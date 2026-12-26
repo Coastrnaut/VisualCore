@@ -508,7 +508,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`; `--name host-core-r3 -- timeout 540
   swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`. Refs: all FR;
   SC-R03G2202-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0 with equal PROBE replay-digest 12dd59bc88311f93ea731626db0b3416653ae08fe5d29d2e5d91b13cf7b490b0 (the model's); pinned; host-core-r3 exit 0, 117 tests in 8 suites, replayDigestIsPinned passed; worst-level test 7,095 / 6,530 / 4,048 ms (no fallback); research Tuning written.
-- [ ] T-R03G2202-020 (lead) Probe and the worst-level decision. Expected: exit 0; the eight FR-010 lines once each;
+- [X] T-R03G2202-020 (lead) Probe and the worst-level decision. Expected: exit 0; the eight FR-010 lines once each;
   `PROBE replay-digest` equal to the pin; `PROBE wide-work 1345`; `PROBE worst-work 32761`; `worst-ms` and the
   worst test's times of T-019 compared with 12,500 ms and 25 s: below both, no fallback (recorded); above either, the
   fallback of §The worst level is applied by the lead in C's file (the 32,761 search removed from the test, the row
@@ -516,14 +516,14 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `host-core-rN` and `probe-rN`, each exit 0, before the tick. The milliseconds and the CPU cost per run (three worst
   searches, 98,282 nodes) go to research §Tuning; then T-014 and T-020 are ticked and committed (tasks.md, research
   §Tuning). Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  MoireObservatorySolverProbeTests`. Refs: FR-R03G2202-010; SC-R03G2202-003, 006.
-- [ ] T-R03G2202-021 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
+  MoireObservatorySolverProbeTests`. Refs: FR-R03G2202-010; SC-R03G2202-003, 006. — Verified 2026-12-26: probe exit 0, 4 tests; the eight FR-010 lines once each, replay-digest equal to the pin, wide-work 1345, worst-work 32761, worst-ms 1693; worst-level test 7,095 / 6,530 / 4,048 ms (T-019): below 12,500 ms and 25 s, no fallback; research Tuning updated.
+- [X] T-R03G2202-021 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: eleven rows, ten named tests (rows 3 and 5 share one,
   rows 9 and 10 share one; row 4's worst half and row 11's worst half sit in `worstLevelAttainsTheNodeBound`), all
   passed in `host-core-r3`. A test added here runs in the next free `host-core-rN` before the tick; then the tick is
-  committed. Check: `host-core-r3` (T-019). Refs: FR-R03G2202-006, 008; spec §Replay … Impossible states.
-- [ ] T-R03G2202-022 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains no
+  committed. Check: `host-core-r3` (T-019). Refs: FR-R03G2202-006, 008; spec §Replay … Impossible states. — Verified 2026-12-26: the eleven rows matched to ten tests, each 'passed' in R03-G22-02.host-core-r3.log (grep count 1 each); listed with arguments in research Tuning; no test added.
+- [X] T-R03G2202-022 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains no
   line from this gate and the modules this target compiles against are byte-identical since the clarify commit (scoped,
   so R03-G17-04's VisualCoreScenes lift cannot fail it); no `Package.swift`, `project.yml`, `Catalog/registrations.json`
   or packaged-game path changes (`git show --stat` of the gate's commits listed in the tick); Moire Observatory has no
@@ -535,7 +535,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters
   Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests
   Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs:
-  FR-R03G2202-013; SC-R03G2202-008.
+  FR-R03G2202-013; SC-R03G2202-008. — Verified 2026-12-26: api exit 0, public declarations: 6512; undocumented: 0 (no line from this gate; R03-G17-04's lift not landed); vc-unchanged exit 0, empty stat; git log 27c0aa878..HEAD on Packages/ExperiencesRound03/Package.swift, project.yml, Catalog/registrations.json and docs/apps lists no commit (the gate's commits a6597104c and earlier touch only the five Moire files, specs and checks).
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|

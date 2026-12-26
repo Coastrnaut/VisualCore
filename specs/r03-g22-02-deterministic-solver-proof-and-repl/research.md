@@ -231,3 +231,15 @@ Measured 2026-12-26 (host, debug; `R03-G22-02.host-core`, `-r2`, `-r3`):
   `worst-work 32761`; `wide-ms` 179 / 190 with `wide-work 1345`; `fx-small-ms` 44 / 18. Every figure is far below the
   25 s / 12,500 ms trigger, so the S12 fallback does not apply and the 11 boundaries stay tested.
 - `documented-decls`: 146 / 0, as predicted.
+- `probe` (T-020): exit 0, 4 tests in 1.694 s; the eight FR-010 lines once each: `replay-digest` equal to the pin,
+  `replay-digest-action7-r4 52409c87…`, `replay-digest-empty 1fb6443b…`, `fx-small-ms 10`, `wide-ms 65`,
+  `wide-work 1345`, `worst-ms 1693`, `worst-work 32761`. Below 12,500 ms and 25 s: no fallback. CPU per target run:
+  three worst searches (the probe, the worst-level test at the default budget and at 32,760), 98,282 nodes, about
+  1.7-2.4 s each alone on this Mac.
+- Reasons that cannot fire (T-021; plan §Reasons that cannot fire, arguments there), each asserted by a test that
+  passed in `host-core-r3`: 1 `everySettingIsReachableSoNoStrandedResult`; 2
+  `fullVectorJudgementAgreesWithThePhysicalSky`; 3 and 5 `sharedSearchNeverRefusesBeyondTheBudget`; 4 `workNeverExceedsTheNodeBound` and
+  `worstLevelAttainsTheNodeBound`; 6 `contrastCommitGivesTheContrastReason`; 7
+  `witnessesNeverEditALockedLayerAndCountTheirChanges`; 8 `everyWitnessListsItsActionsAndVerifies`; 9 and 10
+  `certificateEntriesStayInsideTheDomains`; 11 `levelStartsAreNeverTrivial` (worst half in
+  `worstLevelAttainsTheNodeBound`). Eleven rows, ten tests, none added.
