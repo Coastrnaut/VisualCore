@@ -456,7 +456,7 @@ since analyze P1).
 
 Independent test: twin properties on the host; GPU parity on both simulator runtimes; lit stills at tier 0.
 
-- [ ] T-R03G1605-018 [P] [US1] (agent C) Twin tests in `CV/SceneTests/ColorVaultsLookTests.swift` (`@Suite
+- [X] T-R03G1605-018 [P] [US1] (agent C) Twin tests in `CV/SceneTests/ColorVaultsLookTests.swift` (`@Suite
   ("ColorVaultsLook") struct ColorVaultsLookTests`, the 200-scene `static let sweep` built in a loop): no NaN for zero
   normals or views in any class; every class of a part facing away from the key light is > 0 (ambient); floorLit
   unsolved ≤ 0.25, floorDark, tileFilter and pointerClosed ≤ 0.07, tileOpen ≤ 0.20, pointerPass, beaconDim and warn ≤
@@ -468,8 +468,8 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
   centre and < 0.05 in every palette; prints `PROBE pool-centre <hue> <luminance>` for the 12 hues. Expected: fails to
   build until T-019, passes after. Check: `host-look`, `host-look-a2`, `host-look-pin` (T-034). Refs: US1 AC1, AC3;
   FR-R03G1605-001, FR-R03G1605-003, FR-R03G1605-008; SC-R03G1605-004; research D3, D5; checklist CHK009, CHK010,
-  CHK035.
-- [ ] T-R03G1605-019 [US1] (agent B) `CV/Scene/VaultShading.swift` per research D3 and contracts/look.md: the
+  CHK035. — Verified 2026-12-26: agent C's twin tests installed in ColorVaultsLookTests.swift; host-look and host-look-a2 exit 0 (32 tests in 2 suites each), host-look-pin and host-look-all (61 tests in 6 suites) exit 0
+- [X] T-R03G1605-019 [US1] (agent B) `CV/Scene/VaultShading.swift` per research D3 and contracts/look.md: the
   constants as `LookConstant`s in encoding order (`constants`), `hue(step:)`, `poolWeight(q:look:)`,
   `pool(hue:q:look:variety:)` (hue-normalised, integer hues only), `filmThickness(q:look:)`, `warnColour(look:)`,
   `linear(...)` and `color(...)` for the 12 surface cases (the lamp classes through `LitShading.lamp`, never an inline
@@ -477,7 +477,7 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
   `LitShading.fitted` before `encode`; the probe's constants (T-017). No private copy of a shared term. Expected:
   T-018 passes; no `lit + SIMD3<Double>(repeating:` or `base + SIMD3<Double>(repeating:` in the file. Check:
   `host-look` (T-034), `cv-no-lamp-copy` (T-034). Refs: FR-R03G1605-001 … 003, FR-R03G1605-008, FR-R03G1605-009,
-  FR-R03G1605-015; research D0, D3, D5; contracts/look.md.
+  FR-R03G1605-015; research D0, D3, D5; contracts/look.md. — Verified 2026-12-26: agent B's VaultShading.swift installed (lamp classes through LitShading.lamp); build-scene, host-look, host-look-a2, cv-no-lamp-copy exit 0
 - [ ] T-R03G1605-020 [US1] (agent D) `CV/Experience/ColorVaultsShaders.swift` (`#if os(iOS)`, internal): the shared
   vertex stage (`LitProgramUniforms.vertex`); fragments that include `vc/lighting.glsl`, `vc/fit.glsl`,
   `vc/color.glsl`, `vc/glass.glsl`, `vc/glassfilm.glsl`, `vc/hue.glsl`, `vc/wave.glsl`, `vc/radial.glsl`,
@@ -512,7 +512,7 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
 Independent test: on the host, every tile and pointer state of the 200 curriculum scenes equals `HueStep.isOnArc` and
 the records' `blocked`; every coded vertex decodes to its part.
 
-- [ ] T-R03G1605-022 [P] [US2] (agent C) Code and gate-state tests over the sweep: per part the runs of research D1 at
+- [X] T-R03G1605-022 [P] [US2] (agent C) Code and gate-state tests over the sweep: per part the runs of research D1 at
   the snapshot's detail row (vault 36 per chamber; gate 6 · (2a + 2) per tile then the pointer 4s² + 1 or 6(2b + 2)² −
   4; lights (Q + 3)(sides + 1) per lit inner chamber; targets 6 · outline points + marks · (4s² + 1)) add up to the
   part's vertex count; every coded vertex decodes (`VertexCode.code(uvx:scale: 16)`) to its chamber, tile, pointer
@@ -524,21 +524,21 @@ the records' `blocked`; every coded vertex decodes to its part.
   `blocked` (US2 AC2); over every witness turn of the five still levels the gate meshes of the turned gate's hue equal
   the cache's (a turn changes uniforms, not meshes the R03-G16-04 cache keeps; US2 AC3). Expected: fails to build
   until T-023, passes after. Check: `host-look` (T-034). Refs: US2; FR-R03G1605-004, FR-R03G1605-007;
-  SC-R03G1605-003, SC-R03G1605-004; research D1, D2; checklist CHK015, CHK017.
-- [ ] T-R03G1605-023 [US2] (agent B) `CV/Scene/VaultPartCodes.swift`: `VaultPartCodes` (`scale` 16, `pointerCode` 12,
+  SC-R03G1605-003, SC-R03G1605-004; research D1, D2; checklist CHK015, CHK017. — Verified 2026-12-26: agent C's code and gate-state tests installed; host-look exit 0, PROBE codes 200 1275278 0
+- [X] T-R03G1605-023 [US2] (agent B) `CV/Scene/VaultPartCodes.swift`: `VaultPartCodes` (`scale` 16, `pointerCode` 12,
   `runs(_:snapshot:level:)`, `coded(_:snapshot:level:)` with each tube re-marked by `VertexCode.cappedTube(_:start:
   points: Q + 1, sides:)`, `codedParts(_:level:)`; a run mismatch or a `VertexCodeError` is mapped to
   `.codes(part:)` with a plain `catch`, never rethrown; clashes uncoded) and `VaultStateUniforms(snapshot:level:
   palette:variety:)` rooms, roomLit, tiles and pointers from the records only (layout from
   `ColorVaultsSceneCompiler.layout`), padded by `UniformArrayPadding.padded` to 12. Expected: T-022 passes. Check:
-  `host-look` (T-034). Refs: FR-R03G1605-004, FR-R03G1605-007; research D1, D2; contracts/look.md.
+  `host-look` (T-034). Refs: FR-R03G1605-004, FR-R03G1605-007; research D1, D2; contracts/look.md. — Verified 2026-12-26: agent B's VaultPartCodes.swift installed; build-scene and host-look (codes sweep, PROBE codes 200 1275278 0) exit 0
 
 ## Phase 6: User Story 3 — light tubes show the hue transform; targets show whether they hold (P1)
 
 Independent test: on the host, tube hues at s = 0, ½, 1, target states and the solved flag over the 200 scenes; in
 the stills, targets, tubes and pools; in the cv-001 and cv-081 start stills, the dim, red and closed classes.
 
-- [ ] T-R03G1605-024 [P] [US3] (agent C) Tube, target and solved tests over the sweep: per lit inner chamber k with
+- [X] T-R03G1605-024 [P] [US3] (agent C) Tube, target and solved tests over the sweep: per lit inner chamber k with
   parent p the colour at s is `HueWheel.z12.linear(step: hue_p + δ_k · s)`; at s = 1 the integer step (hue_p + δ_k) mod
   12 equals chamber k's record hue exactly and the colour equals `linear(wrapping:)` of it within 1e-9 per linear
   channel (US3 AC1, checklist F8): 722 of 722 tubes, printed as `PROBE tubes 722 0`; δ = 0 gives a constant colour;
@@ -552,26 +552,26 @@ the stills, targets, tubes and pools; in the cv-001 and cv-081 start stills, the
   capped as warn, targets beaconDim of hue 0, gate tile 0 open or filter glass; checklist F11) and never a red
   pointer or a warn class on a hue target. Expected: fails to build until T-025, passes after. Check: `host-look`
   (T-034). Refs: US3; FR-R03G1605-005 … 007; SC-R03G1605-003, SC-R03G1605-004; research D2, D4; spec §Impossible
-  states, §Counterexamples 1 … 3; checklist CHK012 … CHK014, CHK016, CHK044, CHK045.
-- [ ] T-R03G1605-025 [US3] (agent B) In `VaultPartCodes.swift`: `VaultStateUniforms`' tubes (parent hue, shift δ per
+  states, §Counterexamples 1 … 3; checklist CHK012 … CHK014, CHK016, CHK044, CHK045. — Verified 2026-12-26: agent C's tube, target and solved tests installed; host-look exit 0, PROBE tubes 722 0
+- [X] T-R03G1605-025 [US3] (agent B) In `VaultPartCodes.swift`: `VaultStateUniforms`' tubes (parent hue, shift δ per
   lit inner chamber in chamber order), targets (stored target 0 … 12, holds), solved, the three counts, palette and
   variety, padded to 11; in `VaultShading.swift`: `tubeGain(s:look:variety:beat:)` (tubeCore ·
   `TravellingWave.gain(core: 1, …, position: s, beat:)`, length pulseLength · tubePulse, the beat reduced modulo the
   period on the CPU) and `partClass(kind:code:states:gate:)` with the non-emitting rule. Expected: T-024 passes.
-  Check: `host-look` (T-034). Refs: FR-R03G1605-005 … 007; research D2, D4; contracts/look.md.
+  Check: `host-look` (T-034). Refs: FR-R03G1605-005 … 007; research D2, D4; contracts/look.md. — Verified 2026-12-26: VaultStateUniforms' tubes in VaultPartCodes.swift installed; host-look and host-look-a2 exit 0 (tube sweep tests pass)
 
 ## Phase 7: User Story 4 — a travelling pulse and a breathing glow, safely (P1)
 
 Independent test: glow graphs on the host; glow band, flashes, Reduce Motion and Reduce Flashing on both runtimes.
 
-- [ ] T-R03G1605-026 [P] [US4] (agent C) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+- [X] T-R03G1605-026 [P] [US4] (agent C) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
   at 1,290 × 2,796 and 2,048 × 2,732 px within the default quota, at every variety value of the curriculum; Reduce
   Flashing halves the intensity (0.50, 0.45, 0.40) and appends the shared flash limit; tier 3 has no graph; the
   glow intensity is never scaled by a variety (≤ 1.5); the twin's tube gain over one beat period (240) changes by at
   most `TravellingWave.maxStep` per frame at a fixed s, its trough below and crest above 0.55 at the model's normals;
   the pulse runs from s = 0 to s = 1 as the beat grows; Reduce Motion's beat 0 gives equal twin colours at two frame
   indices. Expected: fails to build until T-030, passes after. Check: `host-look` (T-034). Refs: US4 AC2, AC3;
-  FR-R03G1605-005, FR-R03G1605-010; SC-R03G1605-006; research D7; spec §Lessons (effect quota row).
+  FR-R03G1605-005, FR-R03G1605-010; SC-R03G1605-006; research D7; spec §Lessons (effect quota row). — Verified 2026-12-26: agent C's glow-graph, Reduce Flashing, tube-gain, pulse and Reduce Motion host tests installed; host-look exit 0 (glowGraphsValidateAtPhoneAndTabletSizes at 1,290 x 2,796 and 2,048 x 2,732 among the 32 tests)
 - [ ] T-R03G1605-027 [US4] (agent D) `CV/Experience/ColorVaultsLitDrawing.swift` (`#if os(iOS)`, `@MainActor`): a
   `LitPartRenderScene` on the shared `LitPartDrawing` keyed by `VaultLitKey(kind, index)`, `LitDrawingLifecycle` and
   `CodedPartCache`; the backdrop quad first (depth writes off, centre the projection of the world origin through
@@ -605,7 +605,7 @@ Independent test: glow graphs on the host; glow band, flashes, Reduce Motion and
 Independent test: the look digest pinned on 3 platforms; one still per tier; play fingerprint; five lit PNGs per
 runtime with `SHA256SUMS`.
 
-- [ ] T-R03G1605-029 [P] [US5] (agent C) Look-table tests: `VaultLookTable.standard` has 4 looks, tiers 0 … 3 in order
+- [X] T-R03G1605-029 [P] [US5] (agent C) Look-table tests: `VaultLookTable.standard` has 4 looks, tiers 0 … 3 in order
   (the count asserted for the later `qualityTiers` declaration, research D14); light, colours, pools, cores and
   backdrops equal on every tier; tier 3 filmShare 0, pulseAmplitude 0, glow nil; `lines()` gives 6 lines with fields
   2, 21, 79, 79, 79, 75 (the header, the constants line from `VaultShading.constants`, one line per tier); `digest` is
@@ -621,8 +621,8 @@ runtime with `SHA256SUMS`.
   `VaultPalette(name:)` maps the five names and gives prism for an unknown one; `governor(level:budget:)` gives
   levels 0 … 3. Expected: fails to build until T-030, passes after (the pin suite fails while "RECORD" and is skipped
   by the RECORD runs). Check: `host-look`, `host-look-a2`, `host-look-pin` (T-034). Refs: US5 AC1, AC2;
-  FR-R03G1605-011, FR-R03G1605-013; SC-R03G1605-007; research D9, D14; checklist CHK027 … CHK033.
-- [ ] T-R03G1605-030 [US5] (agent B) `CV/Scene/ColorVaultsLook.swift` exactly per contracts/look.md: `VaultLookError`
+  FR-R03G1605-011, FR-R03G1605-013; SC-R03G1605-007; research D9, D14; checklist CHK027 … CHK033. — Verified 2026-12-26: agent C's look-table tests installed; host-look exit 0 (four tiers, six-line encoding, digest, refusals)
+- [X] T-R03G1605-030 [US5] (agent B) `CV/Scene/ColorVaultsLook.swift` exactly per contracts/look.md: `VaultLookError`
   (reason code "r3-g16.look"; `.tier`, `.range(field:value:)` with the shared refusals mapped through
   `LitLight.refusal`, `GlowSettingError.prefixed`, `RadialGradientError.prefixed` and
   `RadialGradient.firstChannel(above:prefix:)`, `.codes(part:)`), `VaultPalette`, `VaultVariety` (throwing init,
@@ -632,7 +632,7 @@ runtime with `SHA256SUMS`.
   values and the probe's tuned ones, `look(tier:)`, `lines()`, `encoded()` through `LookEncoding` and
   `LookEncoding.constantsLine`, `digest`, `governor(level:budget:)`), `VaultPartClass`, `VaultProgram` with
   `init(kind:)`. Expected: T-026 and T-029 pass. Check: `host-look` (T-034). Refs: FR-R03G1605-010, FR-R03G1605-011,
-  FR-R03G1605-013; research D7, D9; contracts/look.md.
+  FR-R03G1605-013; research D7, D9; contracts/look.md. — Verified 2026-12-26: agent B's ColorVaultsLook.swift installed per contracts/look.md; build-scene, host-look, host-look-a2 exit 0, look digest 5c9ae0cc...0b30 equal to the model's
 - [ ] T-R03G1605-031 [US5] (agent E) In `ColorVaultsLitStillTests.swift`, the stills and their paths: cv-001, cv-021,
   cv-041, cv-061, cv-081 at their stored targets, tier 0, beat 0, 256 × 256, their palettes and variety, the final
   render (backdrop, parts, tier-0 glow) written as `<id>.png` only when `VC_WRITE_STILLS` names a folder, `PROBE
@@ -656,7 +656,7 @@ runtime with `SHA256SUMS`.
 
 ## Phase 9: Scene install, the RECORD runs and the pin
 
-- [ ] T-R03G1605-032 (lead) Before the install, confirm in C's draft: each of spec §Lessons' reasons that cannot fire
+- [X] T-R03G1605-032 (lead) Before the install, confirm in C's draft: each of spec §Lessons' reasons that cannot fire
   is asserted by its named test (`VaultLookError.codes` on every curriculum scene and `VertexCode` "scale", "code",
   "total" by the codes sweep (T-022); `cappedTube` "tube" by the lights coding test (T-022); `GlowSetting`
   "softStart" and "intensity", the `RadialGradient` refusals of the five palettes and the `LitLight` refusal by the
@@ -664,14 +664,14 @@ runtime with `SHA256SUMS`.
   2,732 px (T-026); the fit to white of a solved pool (T-018)); and each of spec §Impossible states has a test (T-018,
   T-022, T-024, T-029, or E's T-028, T-031 for the drawn ones). A missing row goes back to agent C or E before T-033.
   Expected: 9 of 9 rows and every impossible state mapped (the map listed in the tick). Check: `host-look` (T-034),
-  `sim-27` (T-035). Refs: spec §Lessons, §Impossible states; data-model.md (validation rules).
-- [ ] T-R03G1605-033 (lead) Install the scene in the scene window (§Install windows): compare B's and C's
+  `sim-27` (T-035). Refs: spec §Lessons, §Impossible states; data-model.md (validation rules). — Verified 2026-12-26: C's draft maps the 9 cannot-fire rows: VaultLookError.codes and VertexCode scale/code/total by codesFollowTheRunsOverTheCurriculum and aPartWithAVertexRemovedIsUncodedAndNamed; cappedTube by the lights coding test; GlowSetting softStart/intensity, RadialGradient palettes and LitLight by invalidLooksAreRefusedWithTheirFields; VaultVariety by the variety sweep; quota at 2,048 x 2,732 by glowGraphsValidateAtPhoneAndTabletSizes; solved-pool fit by solvedPoolCentreReachesTheGlowAndKeepsItsHue; impossible states by T-018/T-022/T-024/T-029 tests and E's drawn checks
+- [X] T-R03G1605-033 (lead) Install the scene in the scene window (§Install windows): compare B's and C's
   cross-references with the frozen list; scan the four drafts for e-mail- or UUID-shaped literals, absolute paths and
   denylisted names; check that C's pin literal is "RECORD"; copy the four files in; read the diff of
   `Package.swift` before the build; fix compile errors in place (listed in the tick). Expected: exit 0 under Swift 6
   strict concurrency, no warning in a Color Vaults file. Check: `--name build-scene -- timeout 540 swift build
-  --package-path Packages/ExperiencesRound03 --build-tests`. Refs: plan §Run-checks row 25, §Order of work 4.
-- [ ] T-R03G1605-034 (lead) Host runs and the pin (§RECORD rule): `host-look` and `host-look-a2` in their own calls,
+  --package-path Packages/ExperiencesRound03 --build-tests`. Refs: plan §Run-checks row 25, §Order of work 4. — Verified 2026-12-26: B's three Scene files and C's test file installed (equal to the green integration build), scanned clean, pin literal RECORD; Package.swift diff read at T-016; build-scene exit 0 with no warning in a Color Vaults file; no compile fix needed
+- [X] T-R03G1605-034 (lead) Host runs and the pin (§RECORD rule): `host-look` and `host-look-a2` in their own calls,
   each exit 0 and both printing the same `PROBE cv-look-digest` (compared from the two logs by the exact pattern); a
   RECORD run that fails or disagrees is followed by `host-look-a3`, `-a4` … (same argv); write the agreed hex into
   `pinnedLookDigest`; then `host-look-pin`, `host-look-all`, `cv-scene-pins` and `cv-no-lamp-copy`; then the scene
@@ -691,7 +691,7 @@ runtime with `SHA256SUMS`.
   202 206`; `--name cv-no-lamp-copy --timeout 540 -- git grep --no-index -L -F -e "lit + SIMD3<Double>(repeating:" -e
   "base + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`. Refs: plan
   §Run-checks rows 26 … 31, §Order of work 4; FR-R03G1605-011, FR-R03G1605-015; SC-R03G1605-003, SC-R03G1605-004,
-  SC-R03G1605-007; research D9, D11; checklist CHK030, CHK031.
+  SC-R03G1605-007; research D9, D11; checklist CHK030, CHK031. — Verified 2026-12-26: host-look and host-look-a2 exit 0, both PROBE cv-look-digest 5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30 (32 tests in 2 suites, 8.8 s each), PROBE codes 200 1275278 0, PROBE tubes 722 0; pin written; host-look-pin exit 0; host-look-all 61 tests in 6 suites with R03-G16-04's scene pins; cv-scene-pins and cv-no-lamp-copy exit 0
 
 ## Phase 10: Experience install, simulators and lit stills
 

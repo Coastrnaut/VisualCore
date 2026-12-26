@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "lit + SIMD3<Double>(repeating:",
+    "-e",
+    "base + SIMD3<Double>(repeating:",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'lit + SIMD3<Double>(repeating:' -e 'base + SIMD3<Double>(repeating:' -- Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:18:50+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.cv-no-lamp-copy.log",
+  "log_sha256": "b667e9984e5e3adb3f1ba8977566aef4946347dd53f0eb98ddce6a96b2e24837",
+  "name": "cv-no-lamp-copy",
+  "started": "2026-12-26T10:18:50+00:00",
+  "timed_out": false
+}
