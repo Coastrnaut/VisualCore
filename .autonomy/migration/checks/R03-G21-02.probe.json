@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenSolverProbeTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSolverProbeTests",
+  "elapsed_seconds": 31.672,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:33:38+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.probe.log",
+  "log_sha256": "cbec740ff5435fb2e9aa336b0cc617a936a91f310f795b0020787710a788194b",
+  "name": "probe",
+  "started": "2026-12-26T03:33:06+00:00",
+  "timed_out": false
+}

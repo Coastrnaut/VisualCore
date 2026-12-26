@@ -491,16 +491,16 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   host-core-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`;
   `--name host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PhaseGardenCoreTests`. Refs: all FR; SC-R03G2102-001 … 009 (host side). — Verified 2026-12-25: host-core (15.3 s) and host-core-r2 (16.0 s) exit 0, every PROBE replay-digest line b552787b86d8df327510e2f0df53e98e28f9241595d201961afbcca5ff731ff7 (the model's); pinned; host-core-r3 exit 0 (114 tests in 8 suites, 8.5 s)
-- [ ] T-R03G2102-021 (lead) Probe. Expected: exit 0; the six FR-010 lines once each; `PROBE replay-digest` equal to the
+- [X] T-R03G2102-021 (lead) Probe. Expected: exit 0; the six FR-010 lines once each; `PROBE replay-digest` equal to the
   pin; `PROBE wide-20k-work 20000`; the milliseconds and the arithmetic bound for a default-budget wide search
   (488,281 / 20,000 ≈ 24.4 times `wide-20k-ms`, model-only) recorded in research §Tuning; then T-015 and T-021 are
   ticked and committed (tasks.md, research §Tuning). Check: `--name probe -- timeout 540 swift test --package-path
-  Packages/ExperiencesRound03 --filter PhaseGardenSolverProbeTests`. Refs: FR-R03G2102-010; SC-R03G2102-006.
-- [ ] T-R03G2102-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is matched
+  Packages/ExperiencesRound03 --filter PhaseGardenSolverProbeTests`. Refs: FR-R03G2102-010; SC-R03G2102-006. — Verified 2026-12-25: probe exit 0 (3 tests, 12.5 s); the six FR-010 lines once each: replay-digest b552787b... (equal to the pin), action5-f2 8af9bbfa..., empty c72331ba..., fx-small-ms 581, wide-20k-ms 12540, wide-20k-work 20000; bound 488,281 / 20,000 x 12.5 s = about 306 s for a default-budget wide search, so it is never run in a test
+- [X] T-R03G2102-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is matched
   to its installed test by name (table below) and listed with its argument in research §Tuning; any row without a
   passing test gets one before the tick. Expected: ten rows, ten named tests, all passed in `host-core-r3`. A test
   added here runs in the next free `host-core-rN` before the tick; then the tick is committed. Check: `host-core-r3`
-  (T-020). Refs: FR-R03G2102-006, 008; spec §Replay … Impossible states.
+  (T-020). Refs: FR-R03G2102-006, 008; spec §Replay … Impossible states. — Verified 2026-12-25: 10 of 10 rows matched to installed tests by name (all nine named functions present in CoreTests; row 4 shares row 3's test and lift cases A-H, host-vc); every one passed in host-core-r3
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|
@@ -517,14 +517,14 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G2102-023 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
+- [X] T-R03G2102-023 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
   digest pin and R03-G21-01's pins hold on both. Before the tick, confirm non-zero `PhaseGardenSolverTests`,
   `PhaseGardenReplayTests` and `PhaseGardenSolverProbeTests` counts in each log (a filter that matched nothing also
   exits 0). Expected: exit 0 each. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
   PhaseGardenCoreTests --result-name r03-g21-02-core-27`; `--name core-26 -- python3 scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test
-  --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-26`. Refs: SC-R03G2102-006, 008.
+  --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-26`. Refs: SC-R03G2102-006, 008. — Verified 2026-12-25: pgrep empty first; core-27 and core-26 exit 0 as a parallel pair, each 114 tests in 8 suites (PhaseGardenSolverTests, PhaseGardenReplayTests and PhaseGardenSolverProbeTests passed with the five R03-G21-01 suites; 13.3 s and 14.9 s); digest and R03-G21-01 pins hold
 - [ ] T-R03G2102-024 (lead) The lift on both runtimes as a parallel pair, after T-023 (`pgrep -fl xcodebuild`
   empty); confirm non-zero `CheapestDialSearchUnitTests`, `CheapestDialSearchTests` and `BinaryBlockSearchTests`
   counts in each log. Expected: exit 0 each. Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package

@@ -174,7 +174,30 @@ and tests use the spec's letters.
 
 ## Tuning
 
-To be filled in at implement from `host-vc`, `host-core` … `host-core-r3`, `probe`, `core-27`, `core-26`, `vc-27`,
-`vc-26` and `ci-mirror-c`: which model values held on the first run, the pinned digest (model `b552787b…`), suite
-durations, the wide-20k time and the default-budget bound by arithmetic (488,281 / 20,000 ≈ 24.4 times it), the
-certificate memory by arithmetic, the group c time, the ten cannot-fire rows with their tests and the CI run ids.
+Measured at implement, 2026-12-25.
+
+- **Model values.** Every value held on the first run: the lift's synthetic table (A … H, the sweep of 1,111 pairs;
+  `host-vc` 24 tests in 3 suites, the new suite 0.3 s), fx-small (3 edits, work 5,033, 3,775 certificate entries
+  with dead ends `1:3707`, 68 solutions), the 24-level table, the 12 seeded fingerprints, the trivial and non-board
+  starts, the budget refusals and wide at 20,000 nodes (undecided, 2,480 met, best `00000001`). The model printed
+  the A-line case as net deltas `(1,-1),(2,2)`; the overload returns ±1 steps `(1,-1),(2,+1),(2,+1)`, as the
+  contract says.
+- **Pinned digest.** `host-core` and `host-core-r2` both printed `PROBE replay-digest b552787b…` (the model's);
+  pinned; `host-core-r3` exit 0. The action-5 (`8af9bbfa…`) and empty-list (`c72331ba…`) digests equal the model's.
+- **Suite durations** (`host-core-r3`, parallel, 114 tests in 8 suites, 8.5 s): solver tests 8.5 s (the four tests
+  reading `wideAt20k` wait on the single 20k search), probe 7.8 s, replay 5.0 s; R03-G21-01's five suites 4.7 … 5.6
+  s. Simulators: `core-27` 13.3 s, `core-26` 14.9 s, 114 tests each.
+- **Wide search.** `probe`: `PROBE wide-20k-ms 12540` on a loaded machine (8.7 s in an agent's run; research S12
+  estimated 3.9 s). A default-budget wide search is bounded by arithmetic: 488,281 / 20,000 ≈ 24.4 × 12.5 s ≈ 306 s,
+  so no test runs it.
+- **Certificate memory by arithmetic.** An entry is a prefix of at most 6 slot values and a constraint index: about
+  6 × 8 + 8 bytes plus an array header of about 32 bytes, ≈ 88 bytes. The largest curriculum certificate is
+  fx-small's 3,775 entries ≈ 0.33 MB; entries never exceed the work, so the default budget bounds any certificate
+  by 500,000 × 88 B ≈ 44 MB, a bound no level approaches.
+- **Reasons that cannot fire.** The ten rows of plan §Reasons that cannot fire map to installed tests by name
+  (tasks.md T-R03G2102-022): `everyLoopIsReachableSoNoStrandedResult`, `fullVectorJudgementAgreesWithThePhysicalRun`,
+  `sharedSearchNeverRefusesBeyondTheBudget` (rows 3 and 4, with lift cases A … H),
+  `contrastCommitGivesTheContrastReason`, `witnessesNeverEditALockedSlotAndCountTheirChanges`, `everyWitnessListsItsActionsAndVerifies`,
+  `actionListIsAsStated` with `lockedSlotIsRefusedOnLocked`, `certificateEntriesStayInsideTheDomains` and
+  `levelStartsAreNeverTrivial`; all passed in `host-core-r3`.
+- **Group c, lift on simulators and CI** are recorded below as they run.

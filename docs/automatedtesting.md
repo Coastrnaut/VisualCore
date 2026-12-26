@@ -5,8 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G16-03, R03-G17-03 curricula; R03-G19-02 and R03-G20-02 solvers, two block-search
-lifts; Polar Waveglass in CI group d).
+Last updated: 2026-12-25 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02 and R03-G21-02 solvers,
+two block-search lifts and the unit-cost dial search; Polar Waveglass in CI group d).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1189,6 +1189,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - CI: with Color Vaults and Pendulum Timeglass the local group c mirror reached 472 s, over the 450 s move line.
     Its heaviest game was Polar Waveglass (scene, look and interaction suites, about 105 s), not a curriculum, so
     Polar Waveglass moved to group d (`ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s locally).
+- **A unit-cost dial search lift and a once-per-loop-slot solver** (R03-G21-02, 2026-12-25).
+  - VisualCoreSimulation gains the unit-cost overload `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)`
+    (any change costs 1; one step per changed entry), written test-first by an agent against a synthetic table from
+    the model's `lift.py`: 12 tests (`host-vc`, 24 tests in 3 suites with the old dial and block suites), API baseline
+    +1 line (6,512). `dial-lines` (`scripts/compare_line_range.py f47afd6f0 … 45 82`) proves the existing overload's
+    lines unchanged; `dial-tests-unchanged` (`git diff --exit-code --stat f47afd6f0 -- …`) its tests.
+  - Phase Garden's solver, certificate, contrast and replay: 114 tests in 8 suites, 8–16 s on the host (`host-core`,
+    `host-core-r2`, `host-core-r3`). Every model value held on the first run (fx-small 3 edits, work 5,033, 3,775
+    certificate entries, 68 solutions; the 24-level table; wide at 20,000 nodes undecided). The replay digest
+    `b552787b…` equals the model's; RECORD runs `host-core` and `host-core-r2`, then pinned.
+  - `searchBranchesOncePerLoopSlot` proves one decision per loop slot: on the 14 levels whose search walks the whole
+    tree the work equals the tree size, so nothing is memoised; `no-judgement-memo` proves the solver names no memo.
+  - The probe prints six lines once each (three replay digests, fx-small and wide-20k milliseconds, wide-20k work);
+    a default-budget wide search is bounded by arithmetic (488,281 / 20,000 ≈ 24.4 × the 20k time), never run.
+  - Lesson: an absence check uses `git grep --no-index -L '<pattern>' -- <file>`, which exits 0 and lists the file
+    when the text is absent; BSD `/usr/bin/grep -L` exits 1 when it lists the file, so it fails a passing check.
 - **Two block-search lifts and a solver on them; a game migrated with its tests byte-identical** (R03-G20-02,
   2026-12-25).
   - VisualCoreSimulation gains `BlockJudgementMemo` (one judgement kept per block depth, the judge passed on every
