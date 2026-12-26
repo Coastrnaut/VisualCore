@@ -229,7 +229,7 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt
   --update`. If another gate commits under these paths first, the tick names the commit and the reason. Refs:
   SC-R03G2302-008, SC-R03G2302-009; FR-R03G2302-013. — Verified 2026-12-26: baseline exit 0 (no change since b6cd31861), baseline-head exit 0 (empty stat 2f56ad1ab..HEAD), documented-decls-before exit 0 (public declarations: 110; undocumented: 0); none of the 13 new names under Packages, no isBoard/pinnedReplayDigest/BlockJudgementMemo under AG, no 'head += 1' under AG/Core
-- [ ] T-R03G2302-002 (lead) Contract compile (checklist CHK012; spec §Lessons; research §1), before T-003 and before
+- [X] T-R03G2302-002 (lead) Contract compile (checklist CHK012; spec §Lessons; research §1), before T-003 and before
   any agent drafts: in a scratchpad copy outside the repository (`Packages/ExperiencesRound03`, `Packages/VisualCore`
   and `Packages/VisualCoreRendering` without their `.build`, and a link named `External` beside `Packages` to the
   repository's `External`, as R03-G22-02's trial; or the plan's trimmed form: a scratch package with
@@ -244,14 +244,14 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   compiled one. Record in research §1: the date, the build result, the count and the copy's form (scratch, not
   evidence; the tests are). Expected: the build completes; 140; no signature change. Check: `build` (T-018), where the
   installed files compile against the same contract. Refs: FR-R03G2302-001, 006 … 010; SC-R03G2302-009; checklist
-  CHK012.
-- [ ] T-R03G2302-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
+  CHK012. — Verified 2026-12-26: contract compile in a scratch copy at 67f2a5559 (R03-G22-02 form): build complete after one stub fix in test code (bare .dark), 0 errors, no Aurora Geode warning; check_public_api on the copy reads 140 (undocumented 0); no contract signature change; research §1 updated
+- [X] T-R03G2302-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, §Replay list, §Counterexamples, contract §Tests and
   data-model.md, plus the seeded levels' full fingerprints from the model's `report.py`; never re-derived by an
   agent), the rules for every file and the scratchpad target paths; agents B, C (or C1, C2) and D (or D1 … D3) start
   together after T-002, tests first. Expected: every cross-agent reference installed at T-018 matches the list
   (mismatches fixed in place and listed in that tick). Check: `build` (T-018). Refs: plan §File ownership; lesson
-  R03-G18-03 T-021 (no FR: the names serve every FR).
+  R03-G18-03 T-021 (no FR: the names serve every FR). — Verified 2026-12-26 (briefs written): agents B (solver), C (solver tests, fixtures, worst suite) and D (replay, replay tests, probe) briefed with the frozen list compiled at T-002 (g2302-impl/T002/frozen-list.md), contracts/solver.md, the model values of the spec and data model, the writing rules and their scratch targets; reference agreement is checked at T-018's build
 - [ ] T-R03G2302-004 (lead) Group a before the move, alone, while the agents draft (plan Install and ordering step 2;
   research S14): re-read group a's filter of `round03-host-tests` from `.github/workflows/ci.yml` at `HEAD` (at tasks
   time line 292, 4 names: `BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago`; 5 with

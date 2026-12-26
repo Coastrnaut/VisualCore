@@ -124,6 +124,30 @@ form (VisualCore has no binary target). Results:
 T-002 at tasks repeats the compile with the agents' test-side fixture API (contracts/solver.md §Tests) before any agent
 drafts; this plan-time trial covers the two Core files only.
 
+T-002 at implement (2026-12-26; scratch, not evidence; the tests are). Copy's form: the R03-G22-02 form, a scratch
+copy outside the repository of `Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`
+at HEAD `67f2a5559` (no foreign uncommitted file under `Packages`), each without `.build`, with a link `External` beside
+`Packages` to the repository's `External`. Added in the copy: `AuroraGeodeSolver.swift` and `AuroraGeodeReplay.swift`
+with every public, internal and private declaration of contracts/solver.md (bodies as its §Behaviour), and the test
+files `AuroraGeodeSolverTests.swift` (C's fixture API: `AuroraGeodeModelRow`, `AuroraGeodeSolverFixtures`, the 23 test
+names, the internal call forms of `searched`, `contrast` and `action(_:in:tick:)`), `AuroraGeodeSolverWorstTests.swift`
+(the two test names; the `ContinuousClock` call through `AuroraGeodeSolverProbeTests.milliseconds(_:)`),
+`AuroraGeodeReplayTests.swift` (`AuroraGeodeReplayScript`, `pinnedReplayDigest` = "RECORD", the 12 test names, every
+public replay form), `AuroraGeodeSolverProbeTests.swift` (`milliseconds(_ duration: Duration) -> Int64`, the 3 test
+names) and a compile-only file calling every committed fixture form of the frozen list once (never installed).
+
+- `timeout 540 swift build --build-tests` in the copy's `Packages/ExperiencesRound03`: the first pass (cold, the whole
+  round-three package, load average near 170 from other projects) reached the 540 s limit after compiling
+  `AuroraGeodeCore` and `AuroraGeodeCoreTests` without a contract error; the incremental continuation stopped on one
+  stub error in test code (a bare `.dark` for `AuroraGeodeJudgement.dark(facet:band:)` in the scratch stub,
+  not a contract line); after that fix "Build complete!" in 31.88 s, 0 errors, no warning in an Aurora Geode file.
+- `check_public_api.py --packages <copy>/Packages/ExperiencesRound03/AuroraGeode --baseline <copy>/x.txt --update`
+  (a copy of the script beside the copy, run from the copy root): "public declarations: 140; undocumented: 0" (110 on
+  the committed module, 30 new lines).
+- No signature change of contracts/solver.md; the frozen list handed to the agents (T-003) is the compiled one. One
+  presentational difference recorded: the compiled replay suite reads `@Suite struct AuroraGeodeReplayTests {` (the
+  contract's first line omits the attribute, as for the other three suites).
+
 ## Measurements (scratch, debug, host; the worst level and test costs)
 
 Machine: 18 cores, heavily loaded by another repository's test processes throughout (one-minute load average 23 …

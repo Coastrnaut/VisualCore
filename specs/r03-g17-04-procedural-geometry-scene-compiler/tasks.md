@@ -320,12 +320,12 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   Packages/VisualCore/Tests/VisualCoreScenesTests`; `--name documented-decls-before -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline
   .build/r03g1704-po-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1. — Verified 2026-12-26: baseline exit 0 against a3b068ee9 (base rule: no newer commit under the four paths), empty stat; documented-decls-before exit 0, 225 / 0; by hand: beaconOutline :329, glyph.shape :342, Double.pi / 4 :351, cv pins :202-:206, VisualCore README sectorRing :828, none of the 25 names and no func hueGlyph / MeshOutline.hueGlyph under Packages.
-- [ ] T-R03G1704-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
+- [X] T-R03G1704-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never
   re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … D start together
   after T-001 (E after T-022, F at T-038). Expected: every cross-agent reference installed at T-008, T-021 and T-028
   matches the list (mismatches fixed in place and listed in those ticks). Check: `host-shared` (T-008),
-  `build-scene` (T-021), `build-experience` (T-028). Refs: FR-R03G1704-001; plan §Parallel work and ownership.
+  `build-scene` (T-021), `build-experience` (T-028). Refs: FR-R03G1704-001; plan §Parallel work and ownership. — Verified 2026-12-26: every cross-agent reference installed at T-007, T-021 and T-028 matched the frozen list (no fix in place); build-scene and build-experience exit 0
 
 ## Phase 2: Foundational — the shared glyph outline and Color Vaults' adoption (blocks every story)
 
