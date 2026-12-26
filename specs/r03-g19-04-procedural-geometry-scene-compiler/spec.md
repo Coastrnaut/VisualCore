@@ -144,8 +144,9 @@ shared code used below:
   share:firstSpoke:steps:)` (MeshPlacement+SectorRing.swift:26; spoke 0 points to −z, spokes run clockwise from
   above): S sectors give 6 S (2 steps + 2) vertices and S (8 steps + 4) triangles. `MeshOutline.hueGlyph`
   (MeshOutline+HueGlyph.swift:22): shape 0 a 12-gon, 1 a triangle, 2 a square, 3 a diamond, by `MeshOutline.polar`
-  (MeshOutline+Polar.swift:30); `HueGlyph` has an internal initializer (HueRing.swift:12), so a game without hues
-  cannot reach it.
+  (MeshOutline+Polar.swift:30); `HueGlyph` has an internal initializer (HueRing.swift:24); a game without hues could
+  reach a glyph only by faking a hue (`HueStep(wrapping: 3 · s).glyph`, HueRing.swift:86, :123), which couples it to
+  the hue numbering.
 - `Mesh.merged` (CurveMeshes.swift:145), `Mesh.translated(by:)` (MeshPlacement.swift:25), `Mesh.validate`
   (MeshValidation.swift:192), `Mesh.digest` (MeshDigest.swift:11), `MeshBounds.sphere(enclosing:)`
   (MeshBounds.swift:41), `SceneMeshBuild.closed` (SceneMeshBuild.swift:35), `SceneRowPlan.firstFitting`
@@ -155,7 +156,8 @@ shared code used below:
   scene compiler. The "Temporal puzzles" budgets (BatchPlanner.swift:118–121; instances, draw calls, vertices) are tier
   0: 4,096, 48, 196,608; tier 1: 2,457, 48, 117,964; tier 2: 1,433, 48, 68,812; tier 3: 819, 48, 39,321.
 - Color Vaults draws its gates with `Mesh.sectorRing` (ColorVaultsSceneCompiler.swift:19, :265) and its beacon badges
-  with `MeshOutline.hueGlyph` (:340), its only caller in the packages.
+  with `MeshOutline.hueGlyph` (:340); Photon Orchard's badges are its second caller
+  (PhotonOrchardSceneCompiler.swift:468).
 - Curriculum facts (model): widths 3 … 23; 1, 2, 3 and 4 pendulums in 20, 40, 24 and 16 levels; loops 2 … 5;
   horizons 3 … 12; 65 locked pendulums in 57 levels; 62 single-tick windows; starts judged `contact` 19 times (one by
   swap) and `unsynced` 81 times. The 100 witnesses hold 366 toggles over 466 settings (start and every step).
@@ -238,8 +240,8 @@ shared code used below:
     `HueGlyph` (internal initializer), so it would copy the four `polar` calls. They are lifted (proposal) as
     `MeshOutline.glyphShape(_ shape: Int, circumradius: Double) throws(MeshError) -> [Vec2]` (shape 0 … 2 as
     `hueGlyph`, any other the diamond) in `MeshOutline+HueGlyph.swift`, with the same calls in the same order;
-    `hueGlyph` forwards to it bit for bit, so Color Vaults (its adopter through `hueGlyph`) keeps its pinned scene
-    digests (`cv-unchanged`) and its source is not edited.
+    `hueGlyph` forwards to it bit for bit, so Color Vaults and Photon Orchard (its two callers) keep their pinned
+    scene digests (`cv-unchanged`, `po-unchanged`) and their sources are not edited.
   - Reused unchanged: `Mesh.flatPrism`, `Mesh.extrusion`, `Mesh.sectorRing`, `Mesh.dialMark`, `Mesh.sphere`,
     `Mesh.bevelledBox`, `Mesh.capsule`, `Mesh.band`, `Mesh.translated(by:)`, `Mesh.merged`, `MeshCache`,
     `SceneMeshBuild`, `SceneRowPlan`, `SphereFraming`, `ProjectedCoverage`, `PartMeshDrawing`. Not used: `Mesh.tube`
@@ -477,9 +479,10 @@ coverage with the shared helper.
   a hold, a contact or a verdict. Geometry is placed from those integers.
 - Deterministic IEEE 754 arithmetic in the shared builders; the same inputs give bit-equal meshes and digests on the
   host and both simulator runtimes.
-- Bounded work: at most 18 parts and 24,535 vertices per scene at row 0 (rules bound); at most 121 echoes per stack
-  and 8 sectors per dial; a toggle rebuilds at most two cached parts; one `MeshCache` of 256 entries holds every key
-  of a witness replay on all four rows (at most 38 keys per row, 152 entries).
+- Bounded work: at most 18 parts and 24,535 vertices per scene at row 0 (rules bound); at most 121 echoes per stack and
+  8 sectors per dial; a toggle rebuilds at most three cached parts (the toggled pendulum's dial, echoes and pendulum);
+  one `MeshCache` of 256 entries (and the default 32 MiB) holds every key of a witness replay on all four rows (at most
+  38 keys per row, 152 entries).
 - Manifold rules: every part watertight (0 boundary edges after the validation's weld), every edge shared by exactly
   two consistently wound triangles, outward faces; shapes of one part never share a position.
 - GL context ownership: the compiler holds no GL object; `PartMeshDrawing` owns the GPU copies of one context
@@ -568,7 +571,7 @@ reproduced: the replay digest `325b0a4e…` (PendulumTimeglassReplayTests.swift:
 | pt-081 target (still) | 5 | g, f, m, w, d0–d3, e0–e3, p0–p3, c, v (18) | 5,165 / 6,244 | 3,977 / 4,584 | 3,079 / 3,188 | 2,331 / 2,136 | synced:5 |
 | pt-093 target (largest) | 9 | g, f, m, w, d0–d3, e0–e3, p0–p3, c, v (18) | 6,726 / 8,084 | 5,150 / 5,868 | 4,040 / 4,148 | 3,032 / 2,732 | synced:9 |
 | pt-011 start (least) | 3 | g, f, m, w, d0, e0, p0, c (8) | 1,638 / 2,228 | 1,198 / 1,512 | 982 / 1,144 | 682 / 676 | unsynced |
-| rules bound | — | 18 parts | 24,535 / 36,488 | 22,547 / 33,876 | 15,477 / 15,496 | 14,233 / 13,844 | — |
+| rules bound | — | 18 parts | 24,535 / 36,488 | 22,547 / 33,876 | 15,477 / 9,688 | 14,233 / 8,036 | — |
 
 Kinds: g ground, f frame, m marks, w window, d<k> dial k, e<k> echoes k, p<k> pendulum k, c cursor, v verdict. The
 rules bound sums every part's largest count under the rules; its largest part is one echo stack, 4,477 vertices at
@@ -762,11 +765,12 @@ R03-G19-05's.
 
 | Name | Argv |
 |---|---|
-| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift Packages/VisualCore/Tests/VisualCoreScenesTests` |
+| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift` |
 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineGlyphShapeTests\|MeshOutlineHueGlyphTests'` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` |
 | `api` | `python3 scripts/check_public_api.py` |
 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` |
+| `po-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests` |
 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` |
 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneProbeTests` |
@@ -825,7 +829,8 @@ R03-G19-05's.
 - The lift (clarification 6): `MeshOutline.glyphShape` added to
   `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift` (with `hueGlyph` forwarding to it) and
   `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineGlyphShapeTests.swift`; edits to
-  `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`. Color Vaults' source is not edited.
+  `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`. Color Vaults' and Photon Orchard's sources
+  are not edited.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `PendulumTimeglassScene`,
   `PendulumTimeglassExperience`, their test targets and library products); `.github/workflows/ci.yml` only if open
   point 3 or the mirror rule moves a game; `README.md` and `docs/automatedtesting.md`.
