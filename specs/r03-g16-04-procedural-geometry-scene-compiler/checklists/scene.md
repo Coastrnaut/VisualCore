@@ -62,7 +62,8 @@ after ImplementationLock-100).
   start and target. Evidence: command exit `host-scene`.
 - [x] CHK011 Is the light tube's path defined exactly (P0, P3, H, the Q + 1 samples)? [Clarity, Spec §Clarifications Q2;
   plan research D2 — research reads "H = 0.25 + 0.5 · plan distance" without saying of which points; the spec's "of the
-  two centres" (the room centres) is the reading that gives the stated bound 1.218700 (notes N2)] Pass: every tube end
+  two centres" (the room centres) is the reading that gives the stated bound 1.218700; research D2 now says so] Pass:
+  every tube end
   within 1e-9 of its room's centre (SC-R03G1604-004). Evidence: command exit `host-scene`.
 - [x] CHK012 Is a target's glyph defined without colour (shape raw ÷ 3, marks raw mod 3 + 1, outline start angles, the
   mark row) and the dark star? [Clarity, Spec §Clarifications Q2; FR-R03G1604-006] Pass: `targetsShowTheirGlyphs` over
@@ -77,7 +78,7 @@ after ImplementationLock-100).
 - [x] CHK015 Does the plan box hold for every part, the pointers included? [Clarity, Spec §Clarifications Q1;
   FR-R03G1604-002; Model predictions Bounds — fixed: the box was chamber 0's hexagon (x ±3.464102), but a pointer of
   half size 0.06 r on the east or west tile of a depth-1 room at 210° or 330° reaches |x| 3.464851 (11 gate readings at
-  the starts and targets: cv-034, cv-082, cv-086, cv-089, cv-097); research D1 to follow (notes N1)] Pass: every scene's
+  the starts and targets: cv-034, cv-082, cv-086, cv-089, cv-097); research D1 now holds it] Pass: every scene's
   positions lie within x ±3.464851, z ±4.000000. Evidence: command exit `host-scene`.
 - [x] CHK016 Are "closed" and "manifold" defined combinatorially, and is interpenetration of shapes inside one part
   addressed? [Clarity, Spec §US3 AC1; FR-R03G1604-009; Clarifications Q2 — fixed: Q2 now states that shapes of one part
@@ -140,7 +141,8 @@ after ImplementationLock-100).
   `manifest-gl` exits 0 with only the compiler's hash moved. Evidence: command exit; source hash.
 - [x] CHK029 Is the API baseline change bounded to exactly one line and committed with the source? [Reuse, Spec
   §Lessons; Exit gates `api`; contracts/scene.md §1] Pass: `api` exits 0; the baseline diff adds 1 line and removes 0
-  (6,510 → 6,511 distinct lines). Evidence: command exit; source hash.
+  (6,510 → 6,511 declaration lines; the file with its one-line header 6,511 → 6,512). Evidence: command exit; source
+  hash.
 - [x] CHK030 Does the lift carry VisualCore's obligations (`///` docs, the whole VisualCoreScenes target, the reference
   regression in two chunks)? [Reuse, Spec §Exit gates; constitution II-a, XIII] Pass: `documented-api`,
   `host-visualcore-scenes`, `reference-1` and `reference-2` exit 0. Evidence: command exit.
@@ -261,8 +263,9 @@ after ImplementationLock-100).
   hash, simulator xcresult and signed device samples deferred? [Testing, Spec §Exit gates — fixed: independent replay
   proof and the stills as this gate's final render screenshots were not named] Pass: each type is tied to its check in
   Exit gates. Evidence: run-check records.
-- [x] CHK057 Is device work tagged for after ImplementationLock-100, with no simulator figure claimed as a device
-  figure? [Testing, Spec §Canonical overrides; Exit gates; plan §Device automation] Pass: no run-check argv names a
+- [x] CHK057 Is device work deferred until after ImplementationLock-100 (no device task; tasks.md's header note
+  records it), with no simulator figure claimed as a device figure? [Testing, Spec §Canonical overrides; Exit gates;
+  plan §Host SwiftPM commands (device automation)] Pass: no run-check argv names a
   physical destination; `guard-device` refuses before the lock. Evidence: command exit; signed device samples deferred.
 - [x] CHK058 Is the documented-declaration count predicted exactly and checked (218 → 303: 74 Scene and 11 Experience
   lines, 0 undocumented)? [Testing, Spec §Lessons — fixed: it read "218 + N"; contracts/scene.md §3] Pass: the reviewer

@@ -15,7 +15,8 @@ prints nothing).
    `PROBE records-digest-200 aae02070…` and `PROBE counts-digest-200 ea06a13f…`.
 3. Scene on the host: `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests`; expect
    the 800-scene sweep, records, closure, cache, refusals, counterexamples and the five pinned digests to pass
-   (`PROBE scene-digest cv-0X1 <hex>`); `--filter ColorVaultsPinSetTests` alone proves no digest is "RECORD".
+   (`PROBE scene-digest cv-0X1 <hex>`); the filter selects the whole test target, so the probe's lines appear too
+   (one sweep per process); `--filter ColorVaultsPinSetTests` alone proves no digest is "RECORD".
 4. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests
    --destination sim-27.2` (then `sim-26.5`); the log holds the same scene digests and

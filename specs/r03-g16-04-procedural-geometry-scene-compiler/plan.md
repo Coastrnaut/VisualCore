@@ -45,8 +45,9 @@ coverage mask are the shared ones. Color Vaults' test filter moves from CI group
 - **Project Type:** SwiftPM library targets inside the experience package of the one app (ADR-0009).
 - **Performance Goals:** one tier-0 compile of cv-096's start (the largest curriculum scene, 15,753 vertices) under
   50 ms on the host in release (printed, not asserted; Standing Wave Garden's 14,544-vertex scene took 19.4 ms); the
-  800-scene sweep computed once per test process and shared by the scene suite, about 35 … 52 s on the host (spec
-  §Lessons), bounded by the 540 s run limit.
+  800-scene sweep computed once per test process and shared by the scene suite and, from phase 2, the probe, about
+  35 … 52 s on the host (spec §Lessons), bounded by the 540 s run limit (§Host SwiftPM commands gives each run's
+  scope and time).
 - **Constraints:** the "Chromatic logic" budgets of tiers 0 … 3 (BatchPlanner.swift:114–117); no GPU, time or
   randomness in the compiler; one writer per file; lines ≤ 120; LF.
 - **Scale/Scope:** at most 15 parts and draw calls, 21 bars and 21,767 vertices per scene at row 0 (rules maximum,
@@ -56,7 +57,7 @@ coverage mask are the shared ones. Color Vaults' test filter moves from CI group
 - **XcodeGen:** no app target links Color Vaults before X-R03-G16, so `project.yml` is unchanged. Gradient Locksmith's
   products stay linked as they are (project.yml:362–366); its source change is bit-identical, so no `xcodegen
   generate` is needed.
-- **Device automation:** prepared but disabled (§Device automation).
+- **Device automation:** none in this gate; no device task (§Host SwiftPM commands, last bullet).
 
 ## Constitution Check
 
@@ -65,9 +66,9 @@ coverage mask are the shared ones. Color Vaults' test filter moves from CI group
 | I Proven renderer only | pass: the shared `MeshRenderer` through `PartMeshDrawing` on the GL ES → ANGLE → Metal path |
 | II App-neutral public API | pass: `Mesh.sectorRing` is game-neutral; game types stay in `ExperiencesRound03` |
 | II-a Preserve the reference | pass: `reference-1`, `reference-2` (VisualCore changes) |
-| III GPU lifecycle and thread ownership | pass: GPU copies owned by the drawing's context, released on warning, teardown, loss |
+| III GPU lifecycle and thread ownership | pass: GPU copies owned by the drawing's context and made, drawn and released only on the render host's main thread with that context current (`RenderScene` is `@MainActor`); released on warning, teardown, loss |
 | IV Host-testable, test-first | pass: the compiler is pure; tests drafted before the code they prove |
-| V Implementation before devices | pass: no device work; the device task waits for ImplementationLock-100 |
+| V Implementation before devices | pass: no device work and no device task; frame time and memory wait for ImplementationLock-100 (tasks.md header note) |
 | VI Evidence over assertion | pass: every count from the model, re-measured by the probe and asserted by tests |
 | VII Accessible UI | pass: shape, count and place tell states apart, never colour alone; no controls here |
 | VIII Public Apple APIs, privacy | pass: no network, tracking or purchase code |
@@ -75,7 +76,7 @@ coverage mask are the shared ones. Color Vaults' test filter moves from CI group
 | X Licensing and provenance | pass: every mesh from the level's numbers and the repository's code |
 | XI One app | pass: targets inside the experience package; no app target, bundle id or scheme |
 | XII One purchase, no ads | pass: entitlement untouched; no ad or tracking code |
-| XIII Code-driven visuals and reuse | pass: the sector ring lifted and adopted bit for bit (D0); no asset |
+| XIII Code-driven visuals and reuse | pass: the sector ring lifted and adopted bit for bit (D0); no asset; identity kept (§Game identity) |
 
 Re-check after design: unchanged (pass).
 
@@ -92,20 +93,20 @@ specs/r03-g16-04-procedural-geometry-scene-compiler/
 
 ```text
 Packages/VisualCore/
-  Sources/VisualCoreScenes/MeshPlacement+SectorRing.swift               (agent D) Mesh.sectorRing
-  Tests/VisualCoreScenesTests/MeshSectorRingTests.swift                 (agent D) host tests
+  Sources/VisualCoreScenes/MeshPlacement+SectorRing.swift               (agent A) Mesh.sectorRing
+  Tests/VisualCoreScenesTests/MeshSectorRingTests.swift                 (agent A) host tests
   README.md                                                             (lead) VisualCoreScenes row
 Packages/ExperiencesRound03/
   Package.swift                                                         (lead) 2 products, 2 targets, 2 test targets
   GradientLocksmith/Scene/GradientLocksmithSceneCompiler.swift          (lead) adopts Mesh.sectorRing
-  ColorVaults/Scene/ColorVaultsScene.swift                              (agent A) kinds, roles, records, snapshot
-  ColorVaults/Scene/ColorVaultsSceneCompiler.swift                      (agent A) layout, compile, fallback, cache
-  ColorVaults/SceneTests/ColorVaultsSceneTests.swift                    (agent B) host and simulator tests
+  ColorVaults/Scene/ColorVaultsScene.swift                              (agent B) kinds, roles, records, snapshot
+  ColorVaults/Scene/ColorVaultsSceneCompiler.swift                      (agent B) layout, compile, fallback, cache
+  ColorVaults/SceneTests/ColorVaultsSceneTests.swift                    (agent C) host and simulator tests
   ColorVaults/SceneTests/ColorVaultsSceneProbeTests.swift               (lead) the non-failing probe
-  ColorVaults/Experience/ColorVaultsGeometryDrawing.swift               (agent C) iOS RenderScene
-  ColorVaults/ExperienceTests/ColorVaultsStillTests.swift               (agent C) stills, release and rebuild
+  ColorVaults/Experience/ColorVaultsGeometryDrawing.swift               (agent D) iOS RenderScene
+  ColorVaults/ExperienceTests/ColorVaultsStillTests.swift               (agent D) stills, release and rebuild
 .github/workflows/ci.yml                                                (lead) ColorVaults from group c to group d
-docs/api/visualcore-public-api.txt                                      (lead) +1 line
+docs/api/visualcore-public-api.txt                                      (lead) +1 declaration line (D0)
 docs/apps/gradient-locksmith/package-manifest.json                      (lead) --write after the adoption
 docs/apps/color-vaults/stills/{ios27,ios26}/cv-0X1.png                  (lead) 10 PNGs under VC_WRITE_STILLS
 README.md, docs/automatedtesting.md                                     (lead)
@@ -113,8 +114,9 @@ README.md, docs/automatedtesting.md                                     (lead)
 
 **Structure Decision**: the per-game `Scene` / `Experience` target pair of every round-three scene gate; the shared
 ring in VisualCoreScenes. Color Vaults has no package manifest yet (it is packaged at its X gate), and it is not a
-registered candidate before R03-G16-10, so `Catalog/registrations.json`, `RealCatalogTests`' registrations list and
-`test_scripts.py`'s linked products are untouched here.
+registered candidate before R03-G16-10, so no presenter, no `Catalog/registrations.json` entry, no
+`RealCatalogTests` registrations line, no `test_scripts.py` linked product, no `project.yml` link and no `xcodegen
+generate` belong to this gate; they come with R03-G16-10 (candidate) and X-R03-G16 (integration).
 
 ## Architecture and data flow
 
@@ -163,8 +165,17 @@ VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── Color
   VisualCoreMath, VisualCoreSimulation], path: "ColorVaults/SceneTests")`, first without `ColorVaultsScene` for the
   probe (SwiftPM refuses a target without sources; R03-G10-04 U1);
 - `.target(name: "ColorVaultsExperience", dependencies: ["ColorVaultsScene", "ColorVaultsCore", VisualCoreRendering
-  (iOS only), VisualCoreScenes, VisualCoreMath], path: "ColorVaults/Experience")` and its test target
-  `ColorVaultsExperienceTests` (plus `ColorVaultsExperience`), each added with its first real sources.
+  (iOS only), VisualCoreScenes, VisualCoreMath], path: "ColorVaults/Experience")`, added with its first real
+  sources;
+- `.testTarget(name: "ColorVaultsExperienceTests", dependencies: ["ColorVaultsExperience", "ColorVaultsScene",
+  "ColorVaultsCore", VisualCoreRendering (iOS only), VisualCoreScenes, VisualCoreMath], path:
+  "ColorVaults/ExperienceTests")`, added with the still tests: the list of `StandingWaveGardenExperienceTests` at
+  R03-G10-04 (commit 263c01177). The still tests use the play fingerprint (`ColorVaultsCore`), the snapshot
+  (`ColorVaultsScene`), `ProjectedCoverage` and the camera (`VisualCoreScenes`, `VisualCoreMath`) and `RenderHost`
+  and `StillImageEncoder` (`VisualCoreRendering`).
+- Above, `VisualCoreScenes`, `VisualCoreMath` and `VisualCoreSimulation` stand for `.product(name: …, package:
+  visualCore)`, and `VisualCoreRendering (iOS only)` for `.product(name: "VisualCoreRendering", package:
+  "VisualCoreRendering", condition: .when(platforms: [.iOS]))`, as in the Standing Wave Garden targets.
 
 ## Decisions (ADR summary)
 
@@ -205,7 +216,12 @@ drawing records its registry and starts observing memory warnings; in `render` i
 `SphereFraming` camera of the snapshot's bounds; it releases everything on `teardown`, on a memory warning and on
 context loss, and rebuilds from the CPU snapshot on the next `render`. The CPU snapshot never depends on the GPU: the
 compiler runs without a context on the host, and the drawing only reads snapshots
-(`compilingLeavesThePlayStateUnchanged` and the still tests' release and rebuild prove both sides).
+(`compilingLeavesThePlayStateUnchanged` and the still tests' release and rebuild prove both sides). Thread
+affinity: `ColorVaultsGeometryDrawing` is `@MainActor` like `RenderScene`, and every GL call (`sync`, draw,
+release) runs on the render host's main thread with the drawing's context current; a Swift actor alone is not
+taken as the EGL-thread guarantee (constitution III), the render host's ownership is. The compiler and
+`VaultSceneCache` are `Sendable` values with no GL and no thread affinity; the memory-warning observer's handler
+releases on the main actor.
 
 ## Numeric stability
 
@@ -245,23 +261,59 @@ pointer less than 1 px; tubes thread the beacons above lit rooms; clash bars cro
   prints each still's part counts; if R03-G16-05 cannot separate the twelve tiles by hue at 256 px, the tile share or
   room ratio is revisited there with new pins, never here silently.
 
+## Game identity
+
+- **Mechanic** (R03-G16-01, unchanged here): a nested tree of chambers in which light reaches a room only through a
+  lit parent and is stopped by a subtractive filter arc on the room's gate; the scene shows exactly that rule.
+- **Geometry signature:** the shared `Mesh.sectorRing` is geometry, not identity. Gradient Locksmith draws
+  concentric wheels of equal blocks around one centre with teeth and belts; Color Vaults draws nested hexagonal
+  pools that step up by depth, one 12-tile ring per inner room coded by tile height (filter 3 : 1 open), one dial
+  pointer per room, arched Bézier light tubes from parent to child, glyph and star beacons and clash bars.
+- **Shader signature:** none in this gate (no GLSL; the shared GLSL ES 3.00 mesh program draws Lambert colours per
+  role). The signature (hue transforms, glass, glow) is R03-G16-05's, which must show it apart from Gradient
+  Locksmith's and the other Chromatic-logic looks.
+
 ## Host SwiftPM commands, simulator matrix and device automation
 
 - Host: `swift test --package-path Packages/VisualCore --filter MeshSectorRingTests`; `swift test --package-path
   Packages/ExperiencesRound03 --filter GradientLocksmith`; `--filter ColorVaultsSceneProbeTests`; `--filter
   ColorVaultsSceneTests` (with `--skip ColorVaultsPinSetTests` before the pins).
+- Scope of `--filter ColorVaultsSceneTests`: the filter is a regular expression over `<target>.<suite>/<test>`, so it
+  selects the whole test target `ColorVaultsSceneTests`: the scene suite, `ColorVaultsPinSetTests` (unless skipped)
+  and the probe `ColorVaultsSceneProbeTests`. From phase 2 the probe reads the same `static let sweep`, so the 800
+  scenes are compiled once per process and the probe's lines also appear in every `host-scene*` log (the RECORD
+  pattern reads only `PROBE scene-digest` lines, which the probe never prints). `--filter ColorVaultsPinSetTests`
+  and `--filter ColorVaultsSceneProbeTests` select one suite each; `pinnedDigests`, `pinnedIndices` and
+  `probeCompileTimeOfTheLargestLevel` never read `sweep`, so `pin-set` and `compile-time` do not compute it.
+- Time against the 540 s limit (`timeout 540` counts the build): measured at R03-G10-04, `host-scene` 47 … 49 s
+  elapsed (sweep class 38.7 … 40.0 s), `probe` 10.6 s, `probe-r2` 16.7 s. Estimated here: sweep 35 … 52 s; the
+  witness-wide tests (replay, cache, one-turn subtree, `isBoard` over the one-turn neighbours) run in parallel after
+  it; an incremental build after an install up to about 120 s; so `host-scene*` about 60 … 240 s and `probe-r2`
+  (its own process, its own sweep) about 50 … 150 s, all below the 432 s warning. Each run's elapsed time is read
+  from its record; a run above 432 s is split by suite (`host-scene*` with `--skip
+  'ColorVaultsPinSetTests|ColorVaultsSceneProbeTests'`, the probe then only as `probe-r2`), never by shortening a
+  test.
 - Simulators (by runtime, never by an identifier): `sim-27.2` and `sim-26.5` through `scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --only-testing
   ColorVaultsSceneTests ColorVaultsExperienceTests`; the two runtimes may run in parallel (separate DerivedData per
-  destination); no system accessibility audit (`VC_RUN_AUDITS` unset).
-- Device automation, prepared but disabled: the tagged task measures frame time and memory of cv-096's start on D1 →
-  D2 → D3 after `python3 scripts/migration_ledger.py guard-device` passes (ImplementationLock-100); before that the
-  guard refuses, `xcodebuild_package.py` refuses physical destinations, and nothing is installed on a device.
+  destination; owner ruling of 2026-11-14, CLAUDE.md rule 7, recorded against the constitution's "one Xcode/test
+  lane per Mac"); no system accessibility audit (`VC_RUN_AUDITS` unset). `xcodebuild_package.py` has no
+  `--max-seconds` (xcodebuild bounds each test at 180 s), so these runs take run-check's `--timeout 540`
+  (§Run-checks).
+- Device automation: no device task in this gate. The header note of tasks.md (§Device and owner items) records
+  that frame time and memory of cv-096's start on D1 → D2 → D3 belong to the device campaign after `python3
+  scripts/migration_ledger.py guard-device` passes (ImplementationLock-100); before that the guard refuses,
+  `xcodebuild_package.py` refuses physical destinations, and nothing is installed on a device.
 
 ## Run-checks
 
-Every check: `python3 scripts/migration_ledger.py run-check --gate R03-G16-04 --name <name> -- <argv>`, with exactly
-this argv (relative paths, no shell, no pipe, no inline script); a rerun takes the next free `-rN`. 29 checks.
+Every check: `python3 scripts/migration_ledger.py run-check --gate R03-G16-04 --name <name> [--timeout 540] --
+<argv>`, with exactly this argv (relative paths, no shell, no pipe, no inline script). A check whose argv does not
+start with `timeout 540` runs with run-check's `--timeout 540` (its default is 600 s). Names: a rerun after a failure
+or a change takes the next free `-rN` of its stem, with two exceptions where `-r2` is a planned run: the RECORD runs
+are `host-scene`, `host-scene-a2`, then `host-scene-a3`, `-a4` … for each RECORD run that failed or whose digests
+disagree (`host-scene-r2` is the run with the pins; its reruns are `host-scene-r3` …), and the phase-1 probe's
+reruns are `probe-a2`, `probe-a3` … (`probe-r2` is phase 2; its reruns are `probe-r3` …). 29 checks.
 
 | # | Name | Argv | Proves |
 |---|---|---|---|
@@ -274,7 +326,7 @@ this argv (relative paths, no shell, no pipe, no inline script); a rerun takes t
 | 7 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | shared target |
 | 8 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneProbeTests` | D4 pieces |
 | 9 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests --skip ColorVaultsPinSetTests` | SC-001 … 005, 007 |
-| 10 | `host-scene-a2` | as `host-scene` | agreeing digests |
+| 10 | `host-scene-a2` | as `host-scene` (further RECORD runs `host-scene-a3`, `-a4` …) | agreeing digests |
 | 11 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | pins hold |
 | 12 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests` | no RECORD |
 | 13 | `probe-r2` | as `probe` (phase 2, through the compiler) | FR-010 fields |
@@ -285,7 +337,7 @@ this argv (relative paths, no shell, no pipe, no inline script); a rerun takes t
 | 18 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1604-cv-api.txt --update` | 303 declarations, 0 undocumented |
 | 19 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow literal |
 | 20 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests.probeCompileTimeOfTheLargestLevel` | SC-008 (printed) |
-| 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (group c's committed filter) | ≤ 540 s |
+| 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (group c's filter after the move of T-R03G1604-022; valid only from that commit on) | ≤ 540 s |
 | 22 | `ci-mirror-d` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SpectrumGarden\|SurfaceSonata\|InterferenceOrchard\|PolarWaveglass\|ColorVaults'` | ≤ 540 s |
 | 23 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | VisualCore change |
 | 24 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | VisualCore change |
@@ -296,29 +348,43 @@ this argv (relative paths, no shell, no pipe, no inline script); a rerun takes t
 | 29 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | catalog |
 
 The pipe characters inside the two filters are regular-expression alternation inside one quoted argument (the table
-escapes them); they are not shell pipes. `documented-decls` writes only the gitignored `.build/` file.
+escapes them); they are not shell pipes. `documented-decls` writes only the gitignored `.build/` file. tasks.md adds
+`documented-decls-before`, `gl-pins`, `type-check-scan-vc` (the slow-literal scan of the VisualCore test file),
+`build-scene`, `build-experience` and `ci-read`, and after any edit to `ColorVaults/SceneTests` once the pins are
+written, the next free `host-scene-rN` and `pin-set-rN`.
+
+API baseline counts (D0): `docs/api/visualcore-public-api.txt` has 6,511 lines today, a one-line `#` header plus
+6,510 declaration lines (`check_public_api.py` prints "public declarations: 6510"; a line is a distinct "module |
+kind | text" entry). The lift adds exactly one declaration line, the first line of `sectorRing`'s declaration: 6,511
+declarations ("public declarations: 6511") in a file of 6,512 lines; "+1" always means that one added and none
+removed.
 
 ## Order of work
 
 1. `baseline`; the install window opens only when `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'`
    prints nothing (R03-G20-02 may compile `Packages/ExperiencesRound03`); it is checked again before each install.
-2. The lift (agent D drafts; the lead installs): `host-shared`, `documented-api`; the adoption: `gl-unchanged`,
-   `check_package_manifest.py --experience r03-g06.gradient-locksmith --write`, `manifest-gl`; the baseline line:
-   `check_public_api.py --update` reviewed to +1 line, `api`; `host-visualcore-scenes`. One commit with the ring, its
-   tests, the baseline line, the adoption and the manifest; push with it (API baseline with the source).
+2. The lift (agent A drafts; the lead installs): `host-shared`, `documented-api`, `type-check-scan-vc`; the
+   adoption: `gl-unchanged`, `check_package_manifest.py --experience r03-g06.gradient-locksmith --write`,
+   `manifest-gl`; the baseline line: `check_public_api.py --update` reviewed to +1 declaration line (6,510 → 6,511
+   declarations, 6,511 → 6,512 file lines), `api`; `host-visualcore-scenes`. One commit with the ring, its tests, the
+   baseline line, the adoption and the manifest; push with it (API baseline with the source).
 3. `Package.swift`: `ColorVaultsSceneTests` with the probe only; `probe` (phase 1: pieces and the rules maximum equal
    the model's table before the compiler exists).
-4. Agents A, B, C draft against the contract from step 2 on (disjoint files). The lead installs the scene sources and
-   targets, runs `host-scene` and `host-scene-a2`, pins the five digests only when both exit 0 with equal values, runs
-   `host-scene-r2`, `pin-set`, `probe-r2` (phase 2), then commits the sources, tests, pins and the ci.yml move (group c
-   → d with a dated comment) together.
+4. Agents B, C and D draft against the contract and the frozen name list from T-R03G1604-002 on, at the same time
+   as agent A (disjoint files). The lead installs the scene sources and targets, runs `host-scene` and
+   `host-scene-a2` (then `-a3`, `-a4` … if a RECORD run fails or the digests disagree), pins the five digests only
+   when two exit-0 runs on the same tree print equal values, runs `host-scene-r2`, `pin-set`, `probe-r2` (phase 2),
+   then commits the sources, tests, pins and the ci.yml move (group c → d with a dated comment) together.
 5. Drawing and stills: `sim-27`, `sim-26` (digests equal to the host), `stills-27`, `stills-26`; commit the 10 PNGs.
 6. `documented-decls` (303), `type-check-scan`, `compile-time`, `ci-mirror-c`, `ci-mirror-d` (warn > 432 s, move the
-   heaviest game > 459 s), `reference-1`, `reference-2`.
+   heaviest game > 459 s; only after step 4's committed `ci.yml` move, since the `ci-mirror-c` argv is group c's
+   filter without `ColorVaults`), `reference-1`, `reference-2`.
 7. README (R03-G16 row, package row, date), `Packages/VisualCore/README.md` (VisualCoreScenes row names
    `Mesh.sectorRing`), `docs/automatedtesting.md` (the pin-set suite, the group move); `docs`; `script-tests-a/b/c`
    alone (no run-check or tick meanwhile); read `gh run list` after the push and record the state in research.md.
-8. `/speckit-converge` and `/speckit-implement` until nothing is appended; `catalog` last; seal and record.
+8. `/speckit-converge` and `/speckit-implement` until nothing is appended; after any edit to `ColorVaults/SceneTests`
+   once the pins are written (converge, implement or reconcile), the next free `host-scene-rN` and `pin-set-rN` run
+   before the seal; `catalog` last; seal and record.
 
 `python3 scripts/prepush_scan.py` runs after every commit; evidence holds relative paths only.
 
@@ -327,14 +393,14 @@ escapes them); they are not shell pipes. `documented-decls` writes only the giti
 | Owner | Files | Work |
 |---|---|---|
 | Lead | `Package.swift`, Gradient Locksmith adoption, probe, `ci.yml`, API baseline, GL manifest, READMEs, testing doc, stills, pins, ledger | installs, runs, ticks, commits |
-| Agent A | `ColorVaults/Scene/*.swift` | compiler, snapshot, records, cache |
-| Agent B | `ColorVaults/SceneTests/ColorVaultsSceneTests.swift` (incl. `ColorVaultsPinSetTests`) | host tests over the curriculum |
-| Agent C | `ColorVaults/Experience/ColorVaultsGeometryDrawing.swift`, `ColorVaults/ExperienceTests/ColorVaultsStillTests.swift` | GL drawing and stills |
-| Agent D | `MeshPlacement+SectorRing.swift`, `MeshSectorRingTests.swift` | the shared ring and its tests |
+| Agent A | `MeshPlacement+SectorRing.swift`, `MeshSectorRingTests.swift` | the shared ring and its tests |
+| Agent B | `ColorVaults/Scene/*.swift` | compiler, snapshot, records, cache |
+| Agent C | `ColorVaults/SceneTests/ColorVaultsSceneTests.swift` (incl. `ColorVaultsPinSetTests`) | host tests over the curriculum |
+| Agent D | `ColorVaults/Experience/ColorVaultsGeometryDrawing.swift`, `ColorVaults/ExperienceTests/ColorVaultsStillTests.swift` | GL drawing and stills |
 
 Agents draft in isolated copies against the contract; they do not commit, push or run heavy builds. The lead installs,
 builds, retests every agent result (an agent's report is not evidence), ticks and commits with explicit paths (never
-`git commit -a`). Scene tests (agent B), in `@Suite("ColorVaultsScene") struct ColorVaultsSceneTests` (the form whose
+`git commit -a`). Scene tests (agent C), in `@Suite("ColorVaultsScene") struct ColorVaultsSceneTests` (the form whose
 `compile-time` filter worked at R03-G10-04) with the 800-scene sweep in one `static let sweep`:
 `everyCurriculumLevelCompiles`, `layoutIsTheFixedNest`, `vaultHasOneFloorPerChamber`, `gatesShowTheirFilterAndPointer`,
 `lightsFollowTheField`, `targetsShowTheirGlyphs`, `clashesFollowTheJudgement`, `recordsEqualTheField`,

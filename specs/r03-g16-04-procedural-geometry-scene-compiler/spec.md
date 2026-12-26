@@ -39,8 +39,9 @@ independent model of §Model predictions over the committed resource.
 Canonical overrides:
 
 - **Packaging (ADR-0009, Auto-Creator.md §21).** This feature adds targets to `Packages/ExperiencesRound03` for
-  experience R03-G16 only. It adds no app target, bundle identifier, XcodeGen scheme or per-game store listing, and the
-  app does not link the experience before its integration gate X-R03-G16. The experience is premium; entitlement comes
+  experience R03-G16 only. It adds no app target, bundle identifier, XcodeGen scheme or per-game store listing, and no
+  presenter, registration, `project.yml` link or `xcodegen generate`: Color Vaults becomes a registered candidate
+  with linked products at R03-G16-10 and is integrated at X-R03-G16. The experience is premium; entitlement comes
   from the shared purchase controller, and nothing in this feature touches it. No advertising of any kind.
 - **No new renderer and no GL context in the compiler.** The scene compiler is pure CPU code. Geometry is drawn
   through the existing OpenGL ES → ANGLE → Metal path with the shared adapters of VisualCoreRendering; this feature
@@ -88,8 +89,9 @@ Taken from the prior scene gates (R03-G03-04 … R03-G10-04) and the latest gate
   suite prints every promised field (FR-R03G1604-010); a sealed gate never holds "RECORD" (`pin-set`).
 - **No wall-clock assertion.** Compile times are printed as probes and measured locally; no test compares a duration.
 - **CI group d.** `ColorVaults` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (line
-  312), whose local mirror last took 348.3 s of its 540 s limit (`R03-G19-03.ci-mirror-c`, 2026-12-25); R03-G20-02
-  adds about 20 … 35 s, and this gate's scene bundle about 35 … 52 s (Standing Wave Garden's scene suite ended within
+  312), whose local mirror took 348.3 s of its 540 s limit (`R03-G19-03.ci-mirror-c`, 2026-12-25) and, with
+  R03-G20-02's suites, 384.0 s (`R03-G20-02.ci-mirror-c`, inside the predicted rise of about 20 … 35 s); this gate's
+  scene bundle adds about 35 … 52 s (Standing Wave Garden's scene suite ended within
   51.4 s in that mirror), so group c alone would reach about 400 … 435 s. Color Vaults therefore moves as a whole to
   group d (line 323; last mirror 324.0 s, `R03-G16-03.ci-mirror-d`) in this gate's implement: about 366 … 383 s
   there and 361 … 383 s left in group c (clarify 4), both re-measured at implement (`ci-mirror-c`, `ci-mirror-d`).
@@ -99,9 +101,10 @@ Taken from the prior scene gates (R03-G03-04 … R03-G10-04) and the latest gate
   to `ColorVaultsCoreTests`; the scene tests rebuild the three they use (`r03-g16-fx-small`, `r03-g16-cx-clash`,
   `r03-g16-dozen`) as literals and pin their level fingerprints against R03-G16-01's.
 - **API baseline with the source; install window.** The lift of clarification 6 (`Mesh.sectorRing`, clarify 1), its
-  tests, its one baseline line and Gradient Locksmith's adoption are committed together, counted in distinct baseline
-  lines, and
-  installed only while no other chain compiles `Packages/ExperiencesRound03` (`pgrep -fl
+  tests, its one baseline line and Gradient Locksmith's adoption are committed together. The baseline is counted in
+  declaration lines: today `docs/api/visualcore-public-api.txt` holds a one-line header and 6,510 declaration lines
+  (6,511 lines; "public declarations: 6510"); the lift adds exactly one declaration line (6,511 declarations, a file
+  of 6,512 lines). The lift is installed only while no other chain compiles `Packages/ExperiencesRound03` (`pgrep -fl
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing); Gradient Locksmith's package manifest is
   refreshed in the same commit.
 
@@ -606,7 +609,11 @@ model output (`python3 run_all.py`, run from the repository root):
 - Bounds: lowest y 0 exactly (chamber 0's floor bottom); plan box x ±3.464851 (the model's ±3.464102 is chamber 0's
   hexagon; a depth-1 pointer adds 0.000749, clarification 1), z ±4.000000; highest y at most 1.218700 over every
   curriculum scene with a lit depth-1 chamber (the tube apex plus its radius bounds it) and 1.053200 for a vault with
-  no lit inner chamber. The bounding sphere is `MeshBounds.sphere(enclosing:)` of these positions.
+  no lit inner chamber, both compared with a tolerance of 5e-7: the model prints lengths as micrometre integers, so a
+  printed bound stands for a true maximum within ±5e-7, and binary64 rounding alone exceeds the decimal value (a
+  depth-1 beacon's top mark, 0.24 + 0.535 · 1.52, evaluates to 1.0532000000000001); 5e-7 lies far below the
+  smallest geometric step (0.01 r at depth 3, 2.2e-3). The bounding sphere is `MeshBounds.sphere(enclosing:)` of these
+  positions.
 - Witness cache: over start and witness settings, 1,732 distinct gate keys in total per row (cv-081 the most, 56);
   each turn changes exactly the gate keys of the turned gate's subtree.
 - Scene digests: unknown until the Swift compiler runs (mesh digests hash binary64 bit patterns); pinned by the
@@ -675,19 +682,29 @@ the part drawing or a regular polygon, reuses another game's scene types, or kee
 copy instead of lifting it to VisualCore (the sector ring is lifted as `Mesh.sectorRing`, clarification 6 and
 clarify 1); the hues, lights and clashes come from `ColorVaultsField`, never a second rule.
 
+Identity: sharing the ring with Gradient Locksmith shares geometry, not the picture. Gradient Locksmith shows
+concentric wheels of equal blocks around one centre; Color Vaults shows nested hexagonal pools stepping up by depth,
+one height-coded 12-tile ring per inner room, a dial pointer per room, arched light tubes from parent to child, glyph
+and star beacons and clash bars (plan §Game identity). This gate adds no shader; the shader signature is R03-G16-05's.
+
 ## Exit gates
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks (names as recorded for R03-G10-04; exact argvs in the plan's §Run-checks): `probe` (the planning probe
   of the shared shapes) and `probe-r2` (the same suite through the compiler, every FR-R03G1604-010 field),
-  `host-scene` (the scene tests on the host; `host-scene-a2` the second run that agrees before pinning, both skipping
-  the pin-set suite, `host-scene-r2` … with the pins, clarify 5), `sim-27` and `sim-26` (the scene and still tests on
+  `host-scene` (the scene tests on the host, the probe included, since the filter selects the whole test target;
+  `host-scene-a2` the second run that agrees before pinning, both skipping the pin-set suite; a RECORD run that fails
+  or disagrees is followed by `host-scene-a3`, `-a4` …, never by `-r2`; `host-scene-r2` … with the pins, clarify 5;
+  after any later edit of the scene tests the next free `host-scene-rN` and `pin-set-rN`; a phase-1 probe rerun is
+  `probe-a2` …, since `probe-r2` is phase 2), `sim-27` and `sim-26` (the scene and still tests on
   iOS 27.2 and 26.5 with equal digests), `stills-27` and `stills-26` (the PNGs written and committed), `pin-set` (the
   suite `ColorVaultsPinSetTests` alone, which fails while any digest is "RECORD"), `ci-mirror-c` and `ci-mirror-d`
-  (each within 540 s, §Lessons, clarify 4), `documented-decls`, `type-check-scan` (slow type-checking of test
+  (each within 540 s, §Lessons, clarify 4; `ci-mirror-c` only after the committed `ci.yml` move, whose group c
+  filter it runs), `documented-decls`, `type-check-scan` (slow type-checking of test
   literals), `compile-time` (SC-R03G1604-008, release, printed), `docs`, `baseline`, `script-tests-a`,
   `script-tests-b`, `script-tests-c`, `catalog` last; for the lift also `host-shared` (its VisualCoreScenes tests),
-  `host-visualcore-scenes` (the whole VisualCoreScenes test target), `api` (only its baseline line added),
+  `host-visualcore-scenes` (the whole VisualCoreScenes test target), `type-check-scan-vc` (slow type-checking of
+  the ring's VisualCore tests), `api` (only its baseline line added),
   `documented-api`, `gl-unchanged` (Gradient Locksmith's host tests with every pinned digest), `manifest-gl`,
   `reference-1` and `reference-2` (the seven-step ProjectM reference regression in two chunks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit

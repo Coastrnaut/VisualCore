@@ -19,7 +19,7 @@ the implement step proves it.
   `hues`, `lit`, `walls`, `judge`, `physicalJudge`, `ColorVaultsPuzzle.isBoard`, `ColorVaultsLevel.tree`,
   `turnableGates`, `target(of:)`, `fingerprint`, `HueStep.glyph` (VisualCoreMath, HueRing.swift:121–123).
 - **Copy check, the ring of sector prisms:** Gradient Locksmith's `wheelMesh` (GradientLocksmithSceneCompiler.swift:
-  196–239) builds S blocks (:213–219) and, for a geared wheel, S teeth (:228–236) as `annularSector` + `flatPrism`
+  197–239) builds S blocks (:213–219) and, for a geared wheel, S teeth (:228–236) as `annularSector` + `flatPrism`
   around the origin, then one `Mesh.merged` (:238). Color Vaults' gate wheel is the same ring with S = 12 around a room
   centre and a height per tile. **Lift:** `Mesh.sectorRing(around:inner:outer:heights:share:firstSpoke:steps:)` in a
   new file `MeshPlacement+SectorRing.swift` of VisualCoreScenes (contract §1): sector j is spoke q = (j + firstSpoke)
@@ -34,7 +34,9 @@ the implement step proves it.
   0) = (0, d / 2, 0) exactly; (d) teeth: base y `toothCentre - toothDepth / 2` = 0.17 − 0.03, and (0.17 − 0.03) + 0.03
   is 0.17 in binary64 (checked for this plan: `(0.17 - 0.06 / 2) + 0.06 / 2 == 0.17` is true); (e) `Mesh.merged`
   concatenates positions, normals and uvs and offsets indices by the running vertex count (CurveMeshes.swift:145–166),
-  so `merged([merged(blocks), handle])` equals `merged(blocks + [handle])` element for element. Proof by run:
+  so `merged([merged(blocks), handle])` equals `merged(blocks + [handle])` element for element; (f) the ring's new
+  refusals cannot fire for Gradient Locksmith: `offset` is validated to 0 ..< S before any part is built
+  (GradientLocksmithSceneCompiler.swift:171), S ≥ 3, the shares are 0.90 and 0.30 and the base is finite. Proof by run:
   `gl-unchanged` (every Gradient Locksmith host suite, its five pinned scene digests at
   GradientLocksmithSceneTests.swift:53–57 and its golden tests unchanged) and `manifest-gl` (only the compiler's hash
   moves in `docs/apps/gradient-locksmith/package-manifest.json`, rewritten with `--write` in the same commit).
@@ -73,8 +75,9 @@ the implement step proves it.
   t: Double(q) / Double(Q))` of `CubicBezierChain(points: [P0, P0 + (0, H, 0), P3 + (0, H, 0), P3], closed: false)`,
   P0 = (x_p + 0.04 R u_x, top_p + 0.02, z_p + 0.04 R u_z) with u the unit plan direction to the child, P3 = (x_k,
   top_k + 0.02, z_k), H = 0.25 + 0.5 · plan distance of the two room centres; `Mesh.tube(path:radius: 0.06 r_k,
-  sides:, caps: true, closed: false)`: (Q + 3)(sides + 1) vertices, 2 sides (Q + 1) triangles. The plan projection is P0 + (P3 − P0)(3t² − 2t³),
-  strictly increasing on (0, 1], so the samples are distinct and the tube's "2 distinct points" refusal cannot fire.
+  sides:, caps: true, closed: false)`: (Q + 3)(sides + 1) vertices, 2 sides (Q + 1) triangles. The plan projection
+  is P0 + (P3 − P0)(3t² − 2t³), strictly increasing on (0, 1], so the samples are distinct and the tube's "2 distinct
+  points" refusal cannot fire.
 - **targets 0:** per targeted inner chamber a prism of thickness 0.05 r centred at (x, top + 0.40 r, z): a hue target
   t's glyph `HueStep(t).glyph` (shape 0 circle: `polar` 12 equal radii ★ from π/2; 1 triangle: 3 from π/2; 2 square:
   4 from π/4; 3 diamond: 4 from π/2; circumradius 0.30 r) with `marks` spheres of radius 0.05 r ★ centred on the room's
@@ -83,8 +86,9 @@ the implement step proves it.
   order. The part depends on the level and the row only (clarify 2).
 - **clashes 0:** per clashing wall [a, b] in the judgement's order (index i) `Mesh.capsule(from: (x_a, y, z_a), to:
   (x_b, y, z_b), radius: 0.03, segments:)`, y = max(top_a, top_b) + 0.30 + 0.01 · i.
-- ★ marks the three choices the spec leaves open (circle start angle, mark row centring, the pointer and sample
-  formulas); none changes a count; the scene digests pin them (D11). The spec fix of notes.md states the first two.
+- ★ marks the three choices the spec left open (circle start angle, mark row centring, the pointer and sample
+  formulas); none changes a count; the scene digests pin them (D11). Spec clarification 2 now states the first two
+  (fixed at the checklist step, CHK011 and CHK015).
 
 ## D3 — Records and digest (spec clarification 4)
 
@@ -115,8 +119,8 @@ Model: rules maximum 21,767 / 15,563 / 12,117 / 7,567 vertices (15 parts); large
 15,753 / 11,453 / 8,799 / 5,545; least cv-019 start 1,106 / 874 / 658 / 458; row sums over the 200 scenes 1,278,942 /
 940,770 / 717,742 / 458,790. Row 0's maximum is below tier 3's 39,321, so no legal scene steps down; the step-down is
 tested with a synthetic budget. Row 3's counts lie inside the shared clamps (sphere ≥ 2, bevel 1 … 16, tube sides
-3 … 256, annular steps ≥ 1). The probe (T-probe) re-measures the pieces and the rules maximum from the Swift builders
-before the compiler is written.
+3 … 256, annular steps ≥ 1). The probe (T-R03G1604-008) re-measures the pieces and the rules maximum from the Swift
+builders before the compiler is written.
 
 ## D5 — Validation order and error mapping (FR-R03G1604-012)
 
@@ -161,10 +165,13 @@ digests and of no count.
 ## D9 — CI group (spec clarify 4)
 
 ColorVaults moves from the round-three group c filter (ci.yml:312) to group d (ci.yml:323) with a dated comment in
-the block above line 323, in the same commit as the scene sources. Mirrors: `ci-mirror-c` (group c's new filter) and
-`ci-mirror-d` (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`). Predicted 361 … 383 s
-and 366 … 383 s; above 432 s the record notes a warning; past 459 s the group's heaviest game moves. If R03-G20-02 has
-changed group c's filter meanwhile, the mirror's argv is the committed filter at that commit.
+the block above line 323, in the same commit as the scene sources. Mirrors: `ci-mirror-c` (group c's new filter,
+without `ColorVaults`; it is the committed filter only from the scene commit on, so the mirror never runs before it)
+and `ci-mirror-d` (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`). Last measured:
+group c with `ColorVaults` 384.0 s (`R03-G20-02.ci-mirror-c`, after R03-G20-02's suites), group d 324.0 s
+(`R03-G16-03.ci-mirror-d`). Predicted 361 … 383 s and 366 … 383 s; above 432 s the record notes a warning; past
+459 s the group's heaviest game moves. If R03-G20-02 has changed group c's filter meanwhile, the mirror's argv is
+the committed filter at that commit.
 
 ## D10 — Reasons that cannot fire on valid input (asserted)
 
@@ -188,8 +195,11 @@ changed group c's filter meanwhile, the mirror's argv is the committed filter at
 Five scene digests (cv-001, cv-021, cv-041, cv-061, cv-081 at their targets, tier 0) start as "RECORD": the digest
 test prints `PROBE scene-digest <id> <hex>` and compares only when pinned. A separate suite `ColorVaultsPinSetTests`
 (one test, `noDigestIsRecord`) fails while any constant is "RECORD"; `host-scene` and `host-scene-a2` skip it
-(`--skip ColorVaultsPinSetTests`), the lead writes the five values only when both exit 0 with equal digests, then
-`host-scene-r2`, `pin-set` (that suite alone) and both simulator runs include it. The scene sources and the pinned test
+(`--skip ColorVaultsPinSetTests`), the lead writes the five values only when both exit 0 with equal digests (a
+RECORD run that fails or disagrees is followed by `host-scene-a3`, `-a4` …; the pair is the first two exit-0 runs on
+the same tree with equal digests), then `host-scene-r2`, `pin-set` (that suite alone) and both simulator runs include
+it. After any later edit to the scene tests (converge, implement or reconcile), the next free `host-scene-rN` and
+`pin-set-rN` run before the seal. The scene sources and the pinned test
 file are committed together after `host-scene-r2`, so no pushed commit holds "RECORD". If a simulator differs, the
 gate stops on that check and the builder that differs is traced and fixed in shared code.
 
@@ -204,4 +214,4 @@ teardown or context loss and rebuilt from the CPU snapshot.
 
 ## CI state at implement
 
-Recorded at the close (T-close): the next `ci` run after the push, read with `gh run list`.
+Recorded at the close (T-R03G1604-034): the next `ci` run after the push, read with `gh run list`.

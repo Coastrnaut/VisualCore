@@ -5,7 +5,7 @@ Every public declaration has `///` documentation giving its range, cost and dete
 `catch` (never `catch let … as`). Test literals use loops, not nested closure literals (type-check scan). No test kit
 or seam is public; seams are internal and used through `@testable import`.
 
-## 1. MeshPlacement+SectorRing.swift (VisualCoreScenes, agent D)
+## 1. MeshPlacement+SectorRing.swift (VisualCoreScenes, agent A)
 
 ```swift
 extension Mesh {
@@ -13,7 +13,8 @@ extension Mesh {
     /// φ_q = π/2 − 2π q ÷ S, half span h = share · (2π ÷ S) ÷ 2, the flat prism of
     /// `MeshOutline.annularSector(inner:outer:from: φ_q − h, to: φ_q + h, steps:)` of depth heights[j] centred at
     /// (base.x, base.y + heights[j] / 2, base.z); merged in sector order. 6 S (2 steps + 2) vertices,
-    /// S (8 steps + 4) triangles. Throws `.invalidInput` for no sector, a non-finite base, share outside (0, 1] or
+    /// S (8 steps + 4) triangles when inner > 0 (inner 0 gives pie sectors of steps + 2 outline points, as
+    /// `annularSector` documents). Throws `.invalidInput` for no sector, a non-finite base, share outside (0, 1] or
     /// firstSpoke outside 0 ..< S (in that order); the outline, prism and merge errors pass through.
     public static func sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double],
                                   share: Double, firstSpoke: Int, steps: Int) throws(MeshError) -> Mesh
@@ -24,9 +25,12 @@ extension Mesh {
   Double(S)` and `share * (2 * Double.pi / Double(S)) / 2`; the centre as `Vec3(base.x, base.y + heights[j] / 2,
   base.z)`. The doc states that a share of 1 makes neighbouring sectors touch (callers keep share < 1 for a closed
   merged ring).
-- API baseline: exactly one new line, `VisualCoreScenes | func | public static func sectorRing(around base: Vec3,
-  inner: Double, outer: Double, heights: [Double],` (6,510 distinct lines at 8e14dc566 → 6,511).
-- Tests (`Tests/VisualCoreScenesTests/MeshSectorRingTests.swift`, agent D):
+- API baseline: exactly one new declaration line, `VisualCoreScenes | func | public static func sectorRing(around
+  base: Vec3, inner: Double, outer: Double, heights: [Double],`. At 8e14dc566 (unchanged at 15a86aab1) the file has
+  6,511 lines: a one-line `#` header and 6,510 declaration lines, each a distinct "module | kind | text" entry
+  ("public declarations: 6510"). After the lift: 6,511 declarations ("public declarations: 6511"), 6,512 file lines;
+  the reviewed diff is +1 / −0.
+- Tests (`Tests/VisualCoreScenesTests/MeshSectorRingTests.swift`, agent A):
   - `equalsTheDirectCalls`: for S in 3 … 12, firstSpoke 0 ..< S, share 0.9, 0.3 and 0.8, steps 1 … 4, bases (0, 0, 0)
     and (1.5, 0.28, −2.25) and alternating heights 0.06 / 0.18: `digest` equal to `Mesh.merged` of the direct
     `annularSector` + `flatPrism` calls written in the test with Gradient Locksmith's expressions;
@@ -41,7 +45,7 @@ extension Mesh {
 
 ## 2. Gradient Locksmith adoption (lead)
 
-`GradientLocksmithSceneCompiler.wheelMesh` (GradientLocksmithSceneCompiler.swift:196–239) becomes:
+`GradientLocksmithSceneCompiler.wheelMesh` (GradientLocksmithSceneCompiler.swift:197–239) becomes:
 
 ```swift
 var meshes: [Mesh] = [try Mesh.sectorRing(around: Vec3(0, 0, 0), inner: inner, outer: inner + ringWidth,
@@ -58,7 +62,7 @@ return try Mesh.merged(meshes)
 The locals `sectorAngle`, `blockHalf`, `toothHalf` go; `outlineAngle` stays (LockPartCodes uses it). Proof:
 `gl-unchanged`, then `check_package_manifest.py --experience r03-g06.gradient-locksmith --write` and `manifest-gl`.
 
-## 3. ColorVaultsScene target (agent A)
+## 3. ColorVaultsScene target (agent B; its tests agent C)
 
 Exact public declaration lines (one per line, as written; the counts below depend on it). Dedup note:
 `check_public_api.py` counts distinct "module | kind | text" lines, so a repeated line in one module counts once.
@@ -174,7 +178,7 @@ Rules:
   74 Scene lines are 4 enums, 8 structs, 5 functions, 1 init, 50 lets (44 distinct instance lets, 6 static) and 6 vars
   (`text` once, `reasonCode`, `recordsDigest`, `digest`, `levelBuilds`, `gateBuilds`).
 
-## 4. ColorVaultsExperience target (agent C)
+## 4. ColorVaultsExperience target (agent D)
 
 `Experience/ColorVaultsGeometryDrawing.swift` (iOS only, `#if os(iOS)`; internal `VaultPartKey` {kind, index}):
 
@@ -206,7 +210,9 @@ Stills (`ExperienceTests/ColorVaultsStillTests.swift`): research D7; `stillsMatc
 ## 5. Probe output (FR-R03G1604-010, lead)
 
 `SceneTests/ColorVaultsSceneProbeTests.swift`, non-failing; phase 1 (before the compiler, shared shapes only), phase 2
-(through the compiler). Lines, all space-separated integers or hex:
+(through the compiler, reading `ColorVaultsSceneTests.sweep`, so a process that runs both suites compiles the 800
+scenes once; `--filter ColorVaultsSceneTests` selects the probe too, plan §Host SwiftPM commands). Lines, all
+space-separated integers or hex:
 
 - `PROBE piece row <r> tile <v> <t> gate-turn <v> <t> gate-pinned <v> <t> floor <v> <t> tube <v> <t> bar <v> <t>
   beacon-circle3 <v> <t> star <v> <t>` (both phases; model table "Pieces");
