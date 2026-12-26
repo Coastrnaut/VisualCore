@@ -830,3 +830,10 @@ of T-001 … T-031, the run-check records and research §Tuning. No source chang
   'pinnedReplayDigest: String = "RECORD"'
   Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift`, exit 0 when no
   "RECORD" pin is present and 1 otherwise (verified by the lead). Only T-034's Check text changed; no box was ticked.
+
+## Phase 14: Convergence
+
+- [ ] T-R03G2002-035 (lead) Re-verify and tick T-R03G2002-002 per tasks.md T-R03G2002-002 and FR-R03G2002-013
+  (partial): every cross-agent name installed at T-007, T-018 and T-019 matches the frozen list; cite `build`,
+  `build-pt`, `build-tll` and a fresh round-three build. Check: `--name build-r2 -- timeout 540 swift build
+  --package-path Packages/ExperiencesRound03 --build-tests`.
