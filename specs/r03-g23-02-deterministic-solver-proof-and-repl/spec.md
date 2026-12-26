@@ -140,24 +140,23 @@ Taken from R03-G22-02 (Moire Observatory), R03-G18-02 (Wavefront Weaver) and R03
   too.
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower.
 - **Tests are short; the worst level has its own test.** Every search of the tests but one is small: the largest
-  small-level work is 3,413 (`r03-g23-cx-detour`). The extreme level `r03-g23-worst` (425,745 enumeration nodes)
-  runs once, alone, in its own test at the default budget; its debug-build time is measured at plan
-  (`PROBE worst-ms`), which decides the fallback of clarify Q12 (open point 3). `r03-g23-wide` runs only at a test
-  budget of 10,000 (`undecided`); its full enumeration (397,550,497 nodes) is bounded by arithmetic, never run. No
-  long or soak run exists, and every test class runs in under 30 s locally (measured as a probe, not asserted).
+  small-level work is 3,413 (`r03-g23-cx-detour`). The extreme level `r03-g23-worst` (425,745 enumeration nodes) runs
+  once, alone, in its own test at the default budget; its debug-build time is measured at plan (`PROBE worst-ms`), which
+  decides the fallback of clarify Q3. `r03-g23-wide` runs only at a test
+  budget of 10,000 (`undecided`); its full enumeration (397,550,497 nodes) is bounded by arithmetic, never run. No long
+  or soak run exists, and every test class runs in under 30 s locally (measured as a probe, not asserted).
 - **CI group c.** `AuroraGeode` is in the `round03-host-tests` group c filter (`ci.yml:312`, job limit 45 minutes,
-  `:286`). The local mirror of group c last took **455.12 s** of its 540 s limit (`R03-G22-02.ci-mirror-c`, 13
-  games), above the 432 s (80 %) warning line and 3.9 s below the 459 s (85 %) move line; in its log the Aurora Geode
-  bundle took 14.00 s (70 tests, 5 suites), Snowflake Foundry 10.92 s and Geode Locksmith 1.89 s. The other groups:
-  group a last took **211.56 s** (`R03-G08-03.ci-mirror-a`, 2026-12-11, filter `:292`, four games) and group d
-  **396.27 s** (`R03-G16-04.ci-mirror-d`, 2026-12-26, filter `:324`). This feature adds a solver suite whose worst
-  test alone may take seconds, so it **plans the group move now** (FR-R03G2302-014): the three round-three games of
-  group c whose -02 … -03 gates are still ahead, `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` (about
-  26.8 s of bundles in the last mirror), move from group c to group a, the group with room (proposal; group a versus a
-  new group e is open point 1). Order: `ci-mirror-a-before` (group a's committed filter, re-measured, as its last
-  measurement is 15 days old), then one `ci.yml` hunk with a dated comment naming the seconds (one writer of
-  `ci.yml`), then `ci-mirror-c` (expected near 428 s) and `ci-mirror-a` (expected near 211.56 + 26.8 + the new suites;
-  both within 540 s, a warning above 432 s).
+  `:286`). The local mirror of group c last took **455.12 s** of its 540 s limit (`R03-G22-02.ci-mirror-c`, 13 games),
+  above the 432 s (80 %) warning line and 3.9 s below the 459 s (85 %) move line; in its log the Aurora Geode bundle
+  took 14.00 s (70 tests, 5 suites), Snowflake Foundry 10.92 s and Geode Locksmith 1.89 s. The other groups: group a
+  last took **211.56 s** (`R03-G08-03.ci-mirror-a`, 2026-12-11, filter `:292`, four games) and group d **396.27 s**
+  (`R03-G16-04.ci-mirror-d`, 2026-12-26, filter `:324`). This feature adds a solver suite whose worst test alone may
+  take seconds, so it **plans the group move now** (FR-R03G2302-014): the three round-three games of group c whose -02 …
+  -03 gates are still ahead, `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` (about 26.8 s of bundles in the last
+  mirror), move from group c to group a, the group with room (clarify Q1; a new group e rejected). Order: `ci-mirror-a-before` (group a's committed filter, re-measured, as its last measurement is 15 days
+  old), then one `ci.yml` hunk with a dated comment naming the seconds (one writer of `ci.yml`), then `ci-mirror-c`
+  (expected near 428 s) and `ci-mirror-a` (expected near 211.56 + 26.8 + the new suites; both within 540 s, a warning
+  above 432 s).
 
 ## Product meaning
 
@@ -263,7 +262,7 @@ gives a hash that is the same in every process and on every platform.
 - Q12: Which budgets do the tests use for the large levels? → A: The default budget 1,000,000 is asserted cheaply: its
   value, the two-free-source bound 840,465 computed from public constants (§Budget versus levels), and fx-small solved
   without a budget equal to fx-small solved with 1,000,000 (work 2,366). `r03-g23-worst` (data-only; 425,745 nodes,
-  `unsolvable`, certificate nil) runs once in its own test at the default budget (fallback: open point 3).
+  `unsolvable`, certificate nil) runs once in its own test at the default budget (fallback: clarify Q3).
   `r03-g23-wide` (4 free sources, 73 interior points; by arithmetic 8^4 · 73 · 72 · 71 · 70 =
   106,997,022,720 boards) runs at budget 10,000 only
   (`undecided(work: 10000)`); its enumeration of 397,550,497 nodes exceeds even `maxBudget`, so no accepted budget
@@ -271,7 +270,7 @@ gives a hash that is the same in every process and on every platform.
 - Q13: Is anything packed or memoized beyond the shared steps? → A: No memo: each enumeration node costs one call of
   the committed `firstViolation`, and a judgement memo (`BlockJudgementMemo`) would be a second judgement path beside
   the committed constraint form. The breadth-first states are `AuroraGeodeSetting` values of the public puzzle, not a
-  packed adapter (proposal; open point 2): a valid level with at most two free sources has at most 414,720 boards, and
+  packed adapter (clarify Q2): a valid level with at most two free sources has at most 414,720 boards, and
   the default budget caps any search at 1,000,000 discovered settings.
 - Q14: Which categories of the prompt do not apply? → A: Camera and gesture timing, geometry, shading, persistence,
   the level catalog, renderer fallback paths and D3 resource caps belong to R03-G23-03 … 10 and the device campaign;
@@ -279,6 +278,28 @@ gives a hash that is the same in every process and on every platform.
   certificate limit. The archived numeric risks ("zero-area faces, z-order transparencies, unmanifold mesh", round3.md
   line 24545) do not reach the truth: the crystal is a set of integer half-planes whose sides have positive length
   (load rule `cuts`), there is no mesh and no floating point.
+
+### Session 2026-12-26 (clarify)
+
+- Q: Where do the three games leaving group c go? → A: To group a, in this gate's commit that adds the solver
+  suites, one `ci.yml` hunk with a dated comment (FR-R03G2302-014). Group a measured 211.56 s; the three games took
+  about 26.8 s of group c's 455.12 s; R03-G17-04 also moves Photon Orchard to group a, and whichever of the two gates
+  edits `ci.yml` second re-reads the committed filters and runs `ci-mirror-a` with both moves in place (one writer of
+  `ci.yml` at a time). Group a above 432 s records a warning; past 459 s its heaviest game moves to group d if
+  `ci-mirror-d` stays under 432 s, else to a new group e (R03-G17-04's rule). Rejected: a new group e now (one more
+  runner per CI run while group a has room, against the runner-capacity cancellations of 2026-12-22); Aurora Geode
+  alone (group c would stay near 441 s, above the warning line).
+- Q: Is the breadth-first state the public setting or a packed code? → A: The public `AuroraGeodePuzzle` directly
+  (no adapter, no third game-local packing type, rule 13). The breadth-first step runs only after the enumeration
+  found a solution, so its largest set is a solvable level's reachable boards, at most 414,720 at two free sources
+  (model `run_all.txt`, the two-free-source bound), about 83 MB at about 0.2 KB per setting; the worst level is
+  decided unsolvable by the enumeration and never reaches the breadth-first step. Rejected: a packed `UInt64` adapter
+  as Wavefront Weaver's (a copy of a packing idea for about 70 MB saved in a test that runs seconds).
+- Q: How does the worst level run in the tests? → A: Once, alone, in `AuroraGeodeSolverWorstTests` at the default
+  budget (`unsolvable`, work 425,745, certificate nil), its time printed. Fallback, fixed now: if the plan's host
+  debug measurement shows that test above 25 s, it runs at budget 100,000 only (`undecided(work: 100000)`) and the
+  425,745 row is bounded by arithmetic from the model, recorded as a dated amendment. Rejected: a smaller extreme
+  level (it would no longer attain the two-free-source bound the default budget is chosen against).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -487,7 +508,7 @@ fingerprints are already pinned.
   uses (VisualCoreMath, VisualCoreParameters, VisualCoreSimulation and their tests) byte-identical, and MUST keep all
   27 pinned values of `AuroraGeodeCoreTests` unchanged.
 - **FR-R03G2302-014**: The feature MUST move `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` from the
-  `round03-host-tests` group c filter to group a (proposal; open point 1) in one `ci.yml` hunk with a dated comment
+  `round03-host-tests` group c filter to group a (clarify Q1) in one `ci.yml` hunk with a dated comment
   naming the measured seconds, after `ci-mirror-a-before`, and MUST then show both changed groups within 540 s locally
   (`ci-mirror-c`, `ci-mirror-a`), a warning noted above 432 s.
 
@@ -875,7 +896,7 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 ## Assumptions
 
 - Every decision of §Clarifications is an autonomous assumption under the owner's standing delegation (the safest
-  well-supported option, recorded); the three open points below go to clarify.
+  well-supported option, recorded); the three open points went to clarify (Session 2026-12-26 (clarify)).
 - Curriculum caps, such as the solver depth per world (the source caps it at 14 … 50 moves, round3.md lines
   24561 … 24570, above the level budget's 40), the budget slack and the size of levels with three or four free
   sources, are R03-G23-03's rules, not solver limits.
@@ -912,17 +933,4 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 
 ## Open points for clarify
 
-1. **Where do the moved games go?** Proposed: `AuroraGeode`, `SnowflakeFoundry` and `GeodeLocksmith` move from group c
-   to group a (211.56 s at its last mirror, 15 days old, so `ci-mirror-a-before` re-measures it first). Alternatives:
-   a new group e for the three (no shared job, one more runner per CI run, which the runner-capacity cancellations of
-   2026-12-22 argue against), or `AuroraGeode` alone to group a (group c would stay near 441 s, still above the
-   432 s warning line).
-2. **Is the breadth-first state the public `AuroraGeodeSetting` or a packed code?** Proposed: the public
-   `AuroraGeodePuzzle` directly (no adapter, no duplicate; about 0.2 KB per setting, at most about 200 MB at the default
-   budget). Alternative: an internal packed `UInt64` adapter as Wavefront Weaver's `PackedWeavePuzzle`
-   (`WavefrontWeaverSolver.swift:265`; 10 bits per source: a 7-bit point index and a 3-bit aim), about 40 bytes per
-   setting, at the cost of a third game-local packing adapter.
-3. **How does the worst level run in the tests?** Proposed: once, alone in `AuroraGeodeSolverWorstTests`, at the
-   default budget (`unsolvable`, work 425,745). Fallback, fixed now: if the plan's host debug measurement shows that
-   test above 25 s, it runs at budget 100,000 only (`undecided(work: 100000)`) and the 425,745 row is bounded by
-   arithmetic from the model, recorded as an amendment. Alternative: a smaller extreme level (fewer interior points).
+None: the three open points of the specify draft were resolved by clarify (Session 2026-12-26 (clarify)).

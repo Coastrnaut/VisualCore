@@ -54,5 +54,5 @@
   solver gate's stakeholders are engineers, and the round-three solver specs (R03-G22-02 and earlier) set this depth.
 - Model values are predictions, not evidence; the replay digest is pinned only under the RECORD rule (two agreeing
   exit-0 host runs, then `pin-set`).
-- Open for clarify: the target group of the CI move, a packed breadth-first state versus the public setting, and how
-  the worst level runs in the tests.
+- Clarify (2026-12-26) resolved the three open points: the moved games go to group a; the breadth-first state is the
+  public setting; the worst level runs once at the default budget with a fixed fallback. Every item still passes.
