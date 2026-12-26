@@ -335,3 +335,9 @@ the checklist; all fourteen rows are the spec's.
 
 To be recorded at the close: the next `ci` run after each push, read with `gh run list` (`ci-read`), and the local
 mirrors `ci-mirror-a` and `ci-mirror-c` with their elapsed times.
+
+Local mirrors after the move (2026-12-26): `ci-mirror-a` stopped at its 540 s limit (exit 124) while another
+project's test run held the machine at a load average of about 127; on a quiet machine `ci-mirror-a-a2` passed in
+342.8 s (group a with Photon Orchard; 244.4 s before) and `ci-mirror-c` in 343.8 s (group c without it; 455.1 s at
+R03-G22-02), both under the 432 s warning, so no fallback move. The move commit 52ee78dae was pushed with T-001 of
+R03-G23-02 before these mirrors ran (an ordering slip; the mirrors on the same tree confirm the move).

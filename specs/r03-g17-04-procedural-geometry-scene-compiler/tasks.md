@@ -673,7 +673,7 @@ compile; refusals; every promised probe line present.
   committed filter is edited and named in the tick. Then the scene commit (§Commits) and `prepush_scan.py`; the push
   waits for T-025. Expected: the diff is one filter line removed from group c's, one appended to group a's and one
   comment. Check: `ci-mirror-a`, `ci-mirror-c` (T-025). Refs: research D9; spec clarify Q1; checklist CHK051, CHK052. — Verified 2026-12-26: ci.yml (filters re-read; no other gate changed them): PhotonOrchard removed from group c's filter, appended to group a's, one dated comment above group a; scene commit c1b2ce99d already made at T-022 (evidence committed as it went), this move in its own commit; prepush_scan before push
-- [ ] T-R03G1704-025 (lead) CI mirrors, each alone, after T-024's commit and before its push (the argvs are the
+- [X] T-R03G1704-025 (lead) CI mirrors, each alone, after T-024's commit and before its push (the argvs are the
   committed filters only from that commit on); re-read both filters from `.github/workflows/ci.yml` at run time (the
   committed filter wins over the argvs below, and a change is named in the tick); last measured: group a 244.4 s
   (`R03-G09-10.ci-local-a`), group c with PhotonOrchard 414.8 s and 382.2 s. Expected: exit 0 each within 540 s,
@@ -698,7 +698,7 @@ compile; refusals; every promised probe line present.
   `'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'`; another game takes the same forms with
   its word, named in the tick. Group d has 35.7 s left below 432 s, so group e is the expected destination. The pipes
   are regular-expression alternation inside one quoted argument, not shell pipes. Refs: research D9; spec §Lessons;
-  SC-R03G1704-008; checklist CHK051, CHK052.
+  SC-R03G1704-008; checklist CHK051, CHK052. — Verified 2026-12-26: filters re-read from ci.yml (lines 293 and 313, unchanged by any other gate); ci-mirror-a exit 124 at 540 s under a foreign load average of about 127 (named in research), ci-mirror-a-a2 exit 0 in 342.8 s, ci-mirror-c exit 0 in 343.8 s, both under 432 s, no fallback; the move commit 52ee78dae was pushed before the mirrors (ordering slip recorded in research §CI state)
 
 ## Phase 8: User Story 5 — real stills from the GL renderer (P2)
 
