@@ -22,7 +22,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-  - Evaluated: none in the spec; three decisions are listed with recommended answers under "Open points for clarify".
+  - Evaluated: none in the spec; the three open decisions were resolved at clarify (2026-12-26, Q10 … Q12).
 - [x] Requirements are testable and unambiguous
   - Evaluated: FR-R03G2003-001 … 012 each name a check (count, digest, certificate re-check, plain count, plain depth,
     key comparison, typed refusal) and the draw list is normative.
@@ -61,4 +61,5 @@
 
 - Model prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf87297995; model catalog digest
   1923e77fed8cc8b13b18881d0f712b0bb7f80a44ebbc16be9da8e65ce551d4f1 (pinned in Swift only by the RECORD rule).
-- Three open points go to clarify: probe counter, uniqueness kind, lifts L1 and L2.
+- Clarify (2026-12-26) resolved the three open points: Q10 probe counter, Q11 uniqueness over pattern sets, Q12
+  lifts L1 and L2 now; 16/16 items still pass.

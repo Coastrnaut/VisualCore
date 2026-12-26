@@ -62,7 +62,7 @@ Canonical overrides:
   `symmetries`, `image(of:under:)` and `transposedImage(of:under:)`, `GridSymmetry`, `ShuttleStep`, `BodyContact`,
   `RingTurns`, `StableHash`).
 - **Reuse (owner ruling 2026-12-03).** Every game-free step of the compiler is already shared, except two small
-  helpers a second grid game with moving bodies would copy; they are proposed as VisualCoreMath lifts (open point 3,
+  helpers a second grid game with moving bodies would copy; they are lifted into VisualCoreMath (Q12,
   FR-R03G2003-012): the image of an axis-aligned step under a grid symmetry (the committed `GridSymmetry` maps cells
   only, GridSymmetry.swift:15-79, CellGrid+Transpose.swift:30) and the start states of a shuttle that stands on a given
   offset at a given tick (the committed `ShuttleStep` steps one tick at a time, ShuttleStep.swift:28-44).
@@ -155,7 +155,7 @@ adds no rule and no second judgement.
      level (id "tl-key", budget 40) at the probe start. A probe start that escapes is a competitor itself
      (`ambiguous(goal: the hidden vector, solutions: [the probe start's])`; the level refuses it as `startSolved`);
      any other refusal is `invalidLevel`. Otherwise the probe counts the escaping pattern sets of the probe level
-     (open point 1: by the compiler's exact timeline counter): one, the hidden, is `settled`; more is `ambiguous(goal:
+     (Q10: by the compiler's exact timeline counter): one, the hidden, is `settled`; more is `ambiguous(goal:
      the hidden vector, solutions: [the first other solution in odometer order])`. The repair against the competitor
      (the shared `CurriculumDraw.competitor`): while the sentinels are fewer than the band's "Most S", add the
      **catcher**, the first sentinel (competitor ticks t = 1, 2, … at which its traveler stands elsewhere than the
@@ -169,7 +169,7 @@ adds no rule and no second judgement.
       the listed toggles whose result differs from the state before the last toggle).
   11. **Solve and accept:** the level is built at the start (id "tl-key", budget 40; a refusal, such as a walk back
       to an escaping pattern set, is `invalidLevel`); `physicalJudge` of the hidden patterns must be `escaped`
-      (`targetFails`); the counter's count and the Hamming distance pre-check the candidate (open point 1: 0
+      (`targetFails`); the counter's count and the Hamming distance pre-check the candidate (Q10: 0
       `unsolvable`, more than 1 `ambiguous`, another solution `targetFails`, a distance outside the band's moves
       `outOfBand`); the R03-G20-02 solver runs from the start with its `defaultBudget` (a thrown
       `LabyrinthSolverError` is `invalidLevel`) and acceptance follows Q4.
@@ -208,7 +208,7 @@ adds no rule and no second judgement.
   - The idea gate (`untaught`, through `CurriculumIdeas.isTaught`) and the duplicate check (`duplicate`) run after
     acceptance, in that order.
   - **Rejected:** a second verdict beside the shared one; accepting a `trivial` witness; uniqueness over timelines
-    instead of pattern sets (open point 2).
+    instead of pattern sets (Q11).
 - Q5: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
   levels come first in their written order, then the 18 generated levels sorted by moves, then the fingerprint of the
   level rebuilt with id "tl-key" and budget 40. Level ids are `tl-001` … `tl-100` (`CurriculumText.levelID(prefix:
@@ -236,17 +236,17 @@ adds no rule and no second judgement.
     are above every band's largest move count (9).
   - The manifest seed is the first-row seed `ab1b4f9f3fee` read as the UInt64 0x0000ab1b4f9f3fee; level and attempt
     seeds come from it through the shared `CurriculumBandFiller` (`SeedDerivation`); nothing else draws randomness.
-- Q7: Is anything lifted into VisualCore? → A: Two proposals, open point 3 (recommended: lift both).
-  - **L1** `CellGrid.stepImage(axis:sign:under:)` (proposal; name to be fixed at plan): the axis (0 along a row, 1
+- Q7: Is anything lifted into VisualCore? → A: Two helpers, both lifted in this gate (Q12).
+  - **L1** `CellGrid.stepImage(axis:sign:under:)` (name to be fixed at plan): the axis (0 along a row, 1
     along a column) and sign of a unit step after a `GridSymmetry`, for the row-column swaps too. Every grid game with
     axis-aligned movers (sentinels here; shuttles, sliders and rails of later rounds) needs it to key layouts under
     the committed `symmetries`, `image(of:under:)` and `transposedImage(of:under:)`.
-  - **L2** `ShuttleStep.starts(amplitude:standingAt:afterTicks:)` (proposal): every valid start (offset ascending, +1
+  - **L2** `ShuttleStep.starts(amplitude:standingAt:afterTicks:)`: every valid start (offset ascending, +1
     before −1) of a shuttle of the amplitude that stands on the offset after the given ticks, by the committed
     `stepped()` (period 4 · amplitude). The catcher repair needs it; Pendulum Timeglass's compiler steps the same
     shuttles (R03-G19-03) and a later "time a mover to a cell" repair would copy it.
   - What stays in `TimeLockLabyrinthCore` is game rule: the hidden-timeline draft, the placement filter, the timeline
-    counter (open point 1), the catcher-and-lock repair, the ideas and the key's image layout.
+    counter (Q10), the catcher-and-lock repair, the ideas and the key's image layout.
 - Q8: Which stored format, and which refusals? → A: The R03-G19-03 layout with Time-Lock Labyrinth names: the resource
   `TimeLockLabyrinthCurriculum.json` of `TimeLockLabyrinthCore` (`resourceName` "TimeLockLabyrinthCurriculum", read
   through `CurriculumText.resourceData`), a `CurriculumDocument` of schema 1 encoded with `CanonicalJSON.encoder` plus
@@ -280,6 +280,34 @@ adds no rule and no second judgement.
     pin) and one `PROBE curriculum-line <index> <line>` per entry. Without the variable the case returns at once.
   - **Rejected:** pinning the model's digest before the Swift compiler runs; a digest over the stored bytes.
 
+### Session 2026-12-26 (clarify; decisions recorded autonomously under the owner's delegation)
+
+The specify draft's three open points, each resolved with its recommended option; no model value changes (the
+prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf87297995 stands).
+
+- Q10: What counts the escaping pattern sets of a probe level and pre-checks a candidate? → A: The compiler's exact,
+  internal timeline counter (each timeline judged once by `TimeLockLabyrinthRun.physicalJudge`, weighted by 2^(unread
+  slots); at most 125 runs) drives the probe, the competitor and the pre-check (count, Hamming distance); the
+  R03-G20-02 solver produces the witness and the refutation certificate of every survivor, and only its `solved` result
+  reaches `CurriculumAcceptance.accept`. Test: the counter equals the solver (count and first other solution in
+  odometer order) on all 100 catalog levels and on the probe test's sampled drafts per band (sized at plan to stay
+  under 30 s per case). Rationale: a solver-driven probe needs a median of 7,231 and a mean of 22,552 search nodes per
+  band-5 probe (model, 40 probe levels; at most 61,567) over about 1,220 attempts with up to 9 probes each, hours of
+  host time at R03-G20-02's measured 176 µs per timeline run. Rejected: the solver everywhere (one mechanism, but not
+  compilable in CI time); a counter that decides acceptance (a second judgement, refused by "Rejection as a duplicate").
+- Q11: Is a level unique over pattern sets or over timelines? → A: Over pattern sets: exactly one escaping pattern
+  set in the whole space, the shared acceptance's `isUnique` and the R03-G20-02 certificate (count 1). Consequence
+  (fact 1): every free gate holds the traveler loop − 1 ticks, so the challenge lies in the start, the sentinels and
+  the toggle count. Test: `verifyCertificate` re-checks a count of 1 and the plain count is 1 on every level
+  (FR-R03G2003-006). Rejected: one escaping timeline with unread slots free (more varied waits, but a game-specific
+  uniqueness, certificate count and target comparison beside the shared acceptance).
+- Q12: Are L1 and L2 lifted into VisualCore now? → A: Yes, both, into VisualCoreMath in this gate (owner reuse ruling
+  2026-12-03): `///` docs, the API baseline lines (about 4, counted at plan), tests in `VisualCoreMathTests`, the
+  VisualCore README sentence and the seven-step reference regression in two chunks; the lift is installed and
+  committed in its own window before the compiler uses it. Test: the lift's tests and `documented-api` exit 0; the
+  committed R03-G20-01/02 pins unchanged. Rejected: keeping both internal until a second user (copies later and a
+  second lift window).
+
 ### Lessons applied up front (from R03-G19-03 and earlier curricula)
 
 - **Tamper entries are found from the resource.** R03-G19-03's spec named pt-023 as the first entry with a locked
@@ -300,7 +328,7 @@ adds no rule and no second judgement.
 - **The probe prints what tasks promise** (`PROBE …` lines per band: attempts, accepted, rejections by reason, moves,
   repair rounds and kinds, work and certificate maxima, seconds), never asserting a time.
 - **Solver cost is measured, not assumed.** R03-G19-03's Swift compile took 7.2 s against the model's 0.44 s (its
-  research §Tuning); a solver-driven probe here would cost far more (open point 1), and the Swift times of this
+  research §Tuning); a solver-driven probe here would cost far more (Q10), and the Swift times of this
   compiler are measured per band at implement (`probe-full`) before any case is sized.
 - **No wall-clock assertions** (CI runners are about 3 times slower); **type checking:** test data built by loops or
   typed array literals, plain `catch` on typed throws.
@@ -548,7 +576,7 @@ the rejection counts.
   check, after the R03-G20-02 solver returns `solved` within its work budget, with the hidden patterns as its target,
   moves in the band's range and at most the level's budget, a contrast, and a stored witness that
   `TimeLockLabyrinthReplay.verify` accepts (Q4). The compiler's exact timeline counter MAY pre-check a candidate (count,
-  competitor, Hamming distance) before the solve only where it equals the solver (open point 1; FR-R03G2003-006).
+  competitor, Hamming distance) before the solve only where it equals the solver (Q10; FR-R03G2003-006).
 - **FR-R03G2003-006**: Every catalog level MUST have exactly one escaping pattern set in the whole space, proven by
   the solver's refutation certificate, which `TimeLockLabyrinthReplay.verifyCertificate` re-checks to a count of 1.
   The independent plain count (`LabyrinthSolverFixtures.plainCount`, every pattern set judged by the plain
@@ -583,9 +611,10 @@ the rejection counts.
   `CurriculumDraw.competitor`, the start the shared `PuzzleWalk.walk` and `PuzzleReplay.replayed`, the idea gate the
   shared `CurriculumIdeas.isTaught`, the key the shared `CanonicalJSON.leastFingerprint` over the grid symmetries of
   `CellGrid`, the text helpers the shared `CurriculumText` and the envelope the shared `CurriculumDocument` with
-  `decodeCatalog`. The two helpers of Q7 (L1, L2) are proposed as additive VisualCoreMath lifts with `///` docs, API
-  baseline lines and tests (open point 3); otherwise they stay internal to the compiler. The R03-G20-01 and R03-G20-02
-  code keeps its behaviour and every pin; new game code goes into new files of `TimeLockLabyrinthCore`.
+  `decodeCatalog`. The two helpers of Q7 (L1, L2) MUST be additive VisualCoreMath lifts with `///` docs, API
+  baseline lines, tests in `VisualCoreMathTests` and the seven-step reference regression in two chunks (Q12). The
+  R03-G20-01 and R03-G20-02 code keeps its behaviour and every pin; new game code goes into new files of
+  `TimeLockLabyrinthCore`.
 
 ### Band shapes (the `probe-full` check may only narrow them)
 
@@ -908,7 +937,7 @@ holds Level, Play, Puzzle, Replay, Run and Solver only, and `Package.swift` decl
 none of the proposed type names occurs under `Packages/` or `Apps/`). It is also rejected if it would add a second
 judgement, a second acceptance verdict, a second walk, a second catalog format beside R03-F07's records, or copy any of
 the shared band assembly, filler, repair, manifest check, competitor pick, idea gate, key, curriculum text and envelope
-instead of calling them. The timeline counter (open point 1) is not a second solver: it judges each timeline with the
+instead of calling them. The timeline counter (Q10) is not a second solver: it judges each timeline with the
 committed `TimeLockLabyrinthRun.physicalJudge`, never decides acceptance (the R03-G20-02 solver's witness does), and
 the tests require it equal to the solver (FR-R03G2003-006).
 
@@ -945,7 +974,7 @@ the tests require it equal to the solver (FR-R03G2003-006).
   `TimeLockLabyrinthProbeTests.swift` (the generator per band, the `writeCurriculum` case behind
   `VC_WRITE_CURRICULUM=1`).
 - `Packages/ExperiencesRound03/Package.swift`: modify (the resource of `TimeLockLabyrinthCore`).
-- If open point 3 is accepted: `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Step.swift` (L1) and
+- `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Step.swift` (L1) and
   `ShuttleStep+Starts.swift` (L2) with tests in `VisualCoreMathTests` and the API baseline lines in `docs/api`.
 - `.github/workflows/ci.yml`: no change expected; modified only by a group move.
 
@@ -975,29 +1004,3 @@ the tests require it equal to the solver (FR-R03G2003-006).
 - Teaching notes are short English strings; localization follows the app's shared string handling later.
 - Other round-three curricula in group c share its headroom; whichever gate's mirror first passes 459 s moves its own
   game.
-
-## Open points for clarify
-
-1. **How does the probe count?** The R03-G19-03 precedent probes with the committed solver. Here the solver's
-   prefixes rarely fail before a free gate is fully decided, so a band-5 probe solve needs a median of 7,231 and a mean
-   of 22,552 search nodes (model, 40 probe levels; up to 61,567), and band 5 makes about 1,220 attempts with up to 9
-   probes each: at R03-G20-02's measured 176 µs per timeline run, hours of host time. Recommended: an exact,
-   internal timeline counter in the compiler (fact 5: each timeline judged once by `physicalJudge`, weighted by
-   2^(unread slots); at most 125 runs) drives the probe, the competitor and a pre-check (count, Hamming distance),
-   and the R03-G20-02 solver produces the witness of every survivor for `CurriculumAcceptance.accept`; the tests
-   require the counter equal to the solver (count and first other solution) on all 100 catalog levels and a sampled
-   set of drafts per band (sized at plan to stay under 30 s per case). Alternative: the solver everywhere (one
-   mechanism, but not compilable in CI time).
-2. **Uniqueness over pattern sets or over timelines?** Pattern-set uniqueness (the shared acceptance's `isUnique`,
-   the R03-G20-02 certificate) forces every free gate to hold the traveler a full loop (fact 1), so the answer pattern
-   is the same shape on every level and the challenge lies in the start, the sentinels and the toggle count.
-   Recommended: keep pattern-set uniqueness (one verdict, one certificate, R03-G19-03 precedent). Alternative: one
-   escaping timeline with unread slots free (more varied waits, but a game-specific uniqueness, certificate count and
-   target comparison beside the shared acceptance, which FR-R03G2003-012 and "Rejection as a duplicate" refuse).
-3. **Lift L1 and L2 now?** L1 (the step image of an axis under a grid symmetry) completes the committed
-   `GridSymmetry` and `transposedImage` for any grid game with axis-aligned movers; L2 (the starts of a shuttle that
-   stands on an offset at a tick) serves the catcher repair and any "time a mover to a cell" repair (Pendulum
-   Timeglass steps the same `ShuttleStep`). Recommended: lift both into VisualCoreMath in this gate (owner reuse
-   ruling 2026-12-03: lift what a second game would copy), with docs, about 4 API baseline lines, tests and the
-   reference regression in two chunks. Alternative: keep both internal now and lift at the first second user, which
-   keeps VisualCore unchanged and skips the reference regression.
