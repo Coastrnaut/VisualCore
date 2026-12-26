@@ -34,7 +34,7 @@
 - As in the earlier round-three scene specs, the shared functions this feature must reuse are named
   (`LatticeLayout.cellCentre`, `LatticeLayout.bed`, `Mesh.flatPrism`, `MeshOutline.glyphShape`, `Mesh.sectorRing`,
   `Mesh.dialMark`, `Mesh.sphere`, `Mesh.bevelledBox`, `Mesh.capsule`, `Mesh.band`, `MeshCache`, `PartMeshDrawing`,
-  the lifted `Mesh.echoStack` and the others) because the duplicate-rejection rule and the reuse ruling of 2026-12-03
+  the shared `Mesh.beads` and the others) because the duplicate-rejection rule and the reuse ruling of 2026-12-03
   require it, and the run-check argvs name Swift test filters because the exit gates must be exact. These names are
   the only implementation detail in the spec; the layout (the grid on the floor, the time stacked above it), the part
   shapes, the doors, dials, path and sweeps, the detail rows and the records are autonomous specify decisions, stated
@@ -50,14 +50,15 @@
   guardrails (vertex bounds, manifold rules, GL context ownership), impossible states, replay strategy (the five still
   witnesses and fx-small's three-toggle path tested, all 362 witness steps step-checked, the other 95 witnesses bounded
   by arithmetic), response to invalid action (reason code `r3-g20.scene`), UI behaviour, limits, memory, 3 real
-  counterexamples, GL-still acceptance (real off-screen frames, PNG with SHA-256, iOS 27.2 and 26.5), source
+  counterexamples, GL-still acceptance (real off-screen frames, PNG with SHA-256, iOS 27.2; 26.5 at X-R03-G20), source
   provenance, exit gates as run-check names with argument lists, traceability to R03-G20-01 … 03, every proposed file
   and the duplicate-rejection conditions are present; the lessons of R03-G16-04, R03-G17-04, R03-G18-04 and
   R03-G19-04 (its Reconcile amendments R1, R2, R3 and R5 among them) are up front and the reasons that cannot fire
   are listed with their arguments.
-- The lift (`Mesh.echoStack`, clarification 6) answers R03-G19-04 clarify Q7, which deferred lifting Pendulum
-  Timeglass's motion-echo stack until this gate; Pendulum Timeglass forwards to it in the same commit and its pinned
-  scene digests must hold (`pt-unchanged`). The lift's exact signature is a proposal until the contract compiles.
+- The lift (`Mesh.beads`, first named `Mesh.echoStack`, clarification 6) answers R03-G19-04 clarify Q7, which deferred
+  lifting Pendulum Timeglass's motion-echo stack until this gate; Pendulum Timeglass forwards to it in the same commit
+  and its pinned scene digests must hold (`pt-unchanged`). The lift's contract is
+  R03-G21-04's (contracts/beads.md); it compiled in a scratch copy at checklist.
 - The three counterexamples (tl-001's wait read from the wrong slot, tl-063's contact by swap, tl-001's contact
   during the hold), every vertex and triangle count and every curriculum fact were computed on 2026-12-26 by the
   independent model over the committed `TimeLockLabyrinthCurriculum.json`; the model first reproduces 16 facts pinned

@@ -91,7 +91,8 @@ Reconcile amendments R1–R7) and from R03-G18-04 (in progress, the `LatticeLayo
   the two scenes or whose mesh or records differ) are frozen in the contract before implement.
 - **Still tests run only on the simulators.** The still suite lives in the iOS-only experience test target (as
   `PendulumTimeglassStillTests` in `PendulumTimeglass/ExperienceTests`); it never runs in `swift test` on the host,
-  so it is never counted in a host run, a CI host group or a `ci-mirror`; its evidence is `stills-27` and `stills-26`.
+  so it is never counted in a host run, a CI host group or a `ci-mirror`; its evidence is `stills-27` here and the iOS
+  26.5 run of X-R03-G20.
 - **CI group time planned.** `TimeLockLabyrinth` is in the `round03-host-tests` group c filter of
   `.github/workflows/ci.yml` (:316), whose last local mirror took 350.2 s (`R03-G20-03.ci-mirror-c`, exit 0,
   2026-12-26) of 540 s. Pendulum Timeglass's scene suites, the nearest pattern, pushed group c to 465.4 s
@@ -114,8 +115,9 @@ Reconcile amendments R1–R7) and from R03-G18-04 (in progress, the `LatticeLayo
   Swift builders before the compiler exists.
 - **Pins and probes (RECORD rule).** Each pinned scene digest starts as "RECORD", which the digest test skips without
   failing while it prints `PROBE scene-digest <id> <hex>`; the value is written in only after two agreeing exit-0 host
-  runs and must then hold on the host and both simulators bit for bit; a probe suite prints every promised field of
-  FR-R03G2004-010 and a test counts its lines against the list; a sealed gate never holds "RECORD" (`pin-set`).
+  runs and must then hold bit for bit on the host and iOS 27.2, and on iOS 26.5 at X-R03-G20; a probe suite prints every
+  promised field of FR-R03G2004-010 and a test counts its lines against the list; a sealed gate never holds "RECORD"
+  (`pin-set`).
 - **No wall-clock assertion; short tests.** Compile times are printed as probes; every test stays under 30 s on the
   host on its own; the replay test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
 - **Fixtures are not shared across test targets.** The ten fixed levels of `TimeLockLabyrinthTestFixtures.swift`
@@ -126,8 +128,10 @@ Reconcile amendments R1–R7) and from R03-G18-04 (in progress, the `LatticeLayo
   tests, its baseline line, Pendulum Timeglass's forwarding (the R03-G18-04 precedent: an adopter's private code is
   replaced by a call to the lift in the same commit) and Pendulum Timeglass's unchanged pins (`pt-unchanged`) are
   committed together. At `cf56bf6a7` `docs/api/visualcore-public-api.txt` held 6,552 lines (a one-line header and
-  6,551 declarations; `dialMark` at :3810, `glyphShape` at :3826). The lift adds exactly its contract's one line; the
-  totals are re-read at the install and the reviewed diff must be +1 / −0. The lift is installed only while no other
+  6,551 declarations; `dialMark` at :3810, `glyphShape` at :3826). The lift adds exactly four lines
+  (`BeadShape`, `beads`, and `SpokeLayout` with `point`, plan O6); the totals are re-read at the install and the
+  reviewed diff must be +4 / −0 (6,555
+  declarations; no change on branch B). The lift is installed only while no other
   chain compiles `Packages/VisualCore` or `Packages/ExperiencesRound03` (`pgrep -fl
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing) and neither package holds another gate's
   uncommitted change, checked again before each install.
@@ -274,15 +278,17 @@ judgement digests) and re-runs the R03-G20-03 decoder checks on all 100 entries.
     pinned by the RECORD rule.
   - **Rejected:** digesting world coordinates (the mesh digests hold them); omitting the readout hash (it ties the
     picture to the committed rule digest of R03-G20-01).
-- Q6: Is anything lifted into VisualCore? → A: One piece: the motion-echo stack (R03-G19-04 clarify Q7's deferral).
+- Q6: Is anything lifted into VisualCore? → A: One piece: the bead stack of the motion echoes (R03-G19-04 clarify Q7).
   - Both temporal games build a ghost trail as one `Mesh.dialMark` per tick, a sphere or a plain box by a per-tick
-    flag, merged. It is lifted (proposal) as `Mesh.echoStack(centres: [Vec3], boxed: [Bool], radius: Double,
-    cubeSize: Double, cubeBevel: Double, sphereSegments: Int, bevelSegments: Int) throws(MeshError) -> Mesh` in
-    `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+EchoStack.swift`: the same `dialMark` calls in the
-    same order (`adjustable` = not boxed), then `Mesh.merged`; refused with `.invalidInput` before any shape when
-    `centres` is empty or the two counts differ. Pendulum Timeglass's `echoesMesh` forwards to it (centres
-    (X(x_k(t)), 0.30, z_t), boxed[t] = t > 0 and held[t − 1]), bit for bit, so its pinned scene digests hold
-    (`pt-unchanged`); Time-Lock Labyrinth's path calls it with boxed[t] = `waited` of tick t.
+    flag, merged. The shared builder is `Mesh.beads(at: [Vec3], shapes: [BeadShape]) throws(MeshError) -> Mesh` in
+    `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`, with `BeadShape` `.sphere(radius:
+    segments:)`, `.cube(edge:bevel:segments:)` and `.badge(outline:depth:)`: one bead per centre, merged in index
+    order, bit-equal to the same dial marks merged; refused with `.invalidInput` before any shape for no centre, a
+    count mismatch or a non-finite centre (contracts/beads.md, the same contract as R03-G21-04's). Both echo loops of
+    Pendulum Timeglass forward to it: `echoesMesh` (centres (X(x_k(t)), 0.30, z_t), a cube when t > 0 and
+    held[t − 1], else a sphere) and the rules-bound loop, bit for bit, so its pinned scene digests hold
+    (`pt-unchanged`). Time-Lock Labyrinth's path calls it with a cube where tick t `waited`, else a sphere. (Amended
+    at checklist, 2026-12-26: this session first proposed the name `Mesh.echoStack` and one forwarded loop.)
   - Reused unchanged: `LatticeLayout.cellCentre`, `LatticeLayout.bed`, `Mesh.flatPrism`, `MeshOutline.glyphShape`,
     `Mesh.sectorRing`, `Mesh.dialMark`, `Mesh.sphere`, `Mesh.bevelledBox`, `Mesh.capsule`, `Mesh.band`,
     `Mesh.translated(by:)`, `Mesh.merged`, `MeshCache`, `SceneMeshBuild`, `SceneRowPlan`, `SphereFraming`,
@@ -301,7 +307,8 @@ specify open point (1 … 3) and one reconciling question; rejected alternatives
 - Q1 (clarify Q1): Which CI host group runs the scene suites? → A: `TimeLockLabyrinth` moves from group c to group e
   with its scene suites, next to `PendulumTimeglass` (group e at 143.3 s; group c at 350.2 s before Wavefront Weaver's
   scene suites, and Pendulum Timeglass's scene suites alone pushed it to 465.4 s); measured by `ci-mirror-e` and
-  `ci-mirror-c-r2` on the final tree; past 459 s in group e, a new group f. Rejected: stay in group c and measure first
+  `ci-mirror-c-r2` on the final tree; past 459 s in group e, a new group at the next free letter (f is Color
+  Vaults' in R03-G16-06). Rejected: stay in group c and measure first
   (it would very likely cross 459 s and cost one more push and mirror).
 - Q2 (clarify Q2): Which tick do stills, sweeps and records use for a stranded run? → A: the horizon (the last tick,
   where the stranding is decided); an escaped run uses the arrival tick a, a caught run the contact tick. Rejected: tick
@@ -311,11 +318,12 @@ specify open point (1 … 3) and one reconciling question; rejected alternatives
   rules, 2,232 in the curriculum's 30-tick horizon); the rules bound stays below tier 3's budget. Rejected: spheres (the
   traveler's trail would look the same); a triangle for every sentinel (identity lost).
 - Q4 (lead, reconciling R03-G21-04 clarify Q1): Who lifts the shared bead stack? → A: whichever of R03-G20-04 and
-  R03-G21-04 reaches implement first. If this gate is first it lifts `Mesh.echoStack` (sphere and box beads, the
-  signature of clarification 6) with Pendulum Timeglass's `echoesMesh` forwarding bit for bit (`pt-unchanged`, its pins
-  equal), and Phase Garden later adds its badge bead to the shared builder only with every existing pin equal; if
-  R03-G21-04 is first, this gate adopts its lifted builder instead and records the name change in research. Rejected:
-  two lifts of one builder (rule 13); a Time-Lock Labyrinth copy.
+  R03-G21-04 reaches implement first. Either way the builder is `Mesh.beads(at:shapes:)` with `BeadShape` (all three
+  shapes, the badge included; clarification 6), one contract in both gates. Branch A: this gate is first and lifts it,
+  with both Pendulum Timeglass loops forwarding bit for bit (`pt-unchanged`, its pins equal), and Phase Garden adopts
+  it. Branch B: R03-G21-04 is first and this gate adopts it. Rejected: two lifts of one builder (rule 13); a Time-Lock
+  Labyrinth copy. (Amended at checklist, 2026-12-26, by the plan's O1 and O3 rulings: the first answer named
+  `Mesh.echoStack` without the badge and forwarded `echoesMesh` only.)
 
 ## Product meaning
 
@@ -405,9 +413,9 @@ simulators, and compiling it never changes the play state.
 **Why this priority**: a deterministic scene makes visual regressions testable and keeps the shaders portraying, not
 deciding.
 
-**Independent Test**: digests of a fixed set of scenes pinned on the host and equal on iOS 27.2 and 26.5; the play
-state's fingerprint is unchanged after compiling and drawing; every recorded position, wait, slot, verdict and the
-judgement equal the rules'.
+**Independent Test**: digests of a fixed set of scenes pinned on the host and equal on iOS 27.2 (iOS 26.5 at
+X-R03-G20, owner's faster-gates rule); the play state's fingerprint is unchanged after compiling and drawing; every
+recorded position, wait, slot, verdict and the judgement equal the rules'.
 
 **Acceptance Scenarios**:
 
@@ -421,7 +429,8 @@ judgement equal the rules'.
 
 ### User Story 5 - Real stills from the GL renderer (Priority: P2)
 
-The meshes are drawn through the existing GL path off screen on both simulators, and the frames are kept as evidence.
+The meshes are drawn through the existing GL path off screen on the iOS 27.2 simulator (iOS 26.5 at X-R03-G20), and
+the frames are kept as evidence.
 
 **Why this priority**: the prompt requires code-only art proven by actual frames captured from the GL renderer.
 
@@ -486,7 +495,7 @@ SHA-256; check coverage with the shared helper.
   the normalized patterns where it is open, with a sphere hub when free and a cube hub when locked.
 - **FR-R03G2004-005**: The traveler MUST have one closed path part with one echo per tick 0 … H on the run's cell, a
   sphere when it moved into that tick (and at tick 0) and a box when it waited during the step into it
-  (`LabyrinthTick.waited`, slot (t − 1) mod L), built by the lifted `Mesh.echoStack` and never told apart by colour
+  (`LabyrinthTick.waited`, slot (t − 1) mod L), built by the shared `Mesh.beads` and never told apart by colour
   alone.
 - **FR-R03G2004-006**: The traveler and each sentinel MUST have one closed part at the shown tick on their cell: a
   sphere for the traveler, a bevelled cube with its glyph tag for a sentinel.
@@ -513,11 +522,11 @@ SHA-256; check coverage with the shared helper.
   still scenes' part counts; the counterexample counts; the cache keys over every witness; the step-check counts.
 - **FR-R03G2004-011**: The scene digest MUST be the SHA-256 of a header (scene schema, tier, detail row), each part's
   kind, index, mesh digest and records in order, the readout line and a closing judgement line, and MUST be equal on
-  the host, iOS 27.2 and iOS 26.5. A replay (a witness's toggles) MUST give one scene per pattern set, equal on a
-  second compile. Compiling or drawing a scene MUST NOT change the play state. GPU copies MUST belong to the GL
-  context that made them, MUST be released on a memory warning or context loss and rebuilt from the CPU scene, and a
-  failure MUST be reported with its reason with nothing partial drawn, through the shared `PartMeshDrawing`; the
-  stills' coverage reference MUST be the shared `ProjectedCoverage`.
+  the host, iOS 27.2 and iOS 26.5 (the iOS 26.5 proof is a run of X-R03-G20). A replay (a witness's toggles) MUST give
+  one scene per pattern set, equal on a second compile. Compiling or drawing a scene MUST NOT change the play state. GPU
+  copies MUST belong to the GL context that made them, MUST be released on a memory warning or context loss and rebuilt
+  from the CPU scene, and a failure MUST be reported with its reason with nothing partial drawn, through the shared
+  `PartMeshDrawing`; the stills' coverage reference MUST be the shared `ProjectedCoverage`.
 - **FR-R03G2004-012**: Invalid inputs MUST be refused with a typed error carrying the reason code `r3-g20.scene`, in
   the order "tier" (outside 0 … 3), "tick" (outside 0 … H), then `isBoard`'s checks in its order: "gates" (a gate
   count other than the level's), "gate <k>" (a list not exactly `loop` values of 0 or 1), "locked <k>" (a locked
@@ -562,7 +571,7 @@ SHA-256; check coverage with the shared helper.
 - **Detail table**: per tier the bevel, sphere, capsule, ring, sector-arc and echo segments (clarification 4).
 - **Timeline stack**: the path (the traveler's route indices and wait flags of ticks 0 … H) and the sweeps (each
   sentinel's cells of ticks 0 … H) (clarification 3).
-- **Echo stack** (lift): the merged per-tick sphere-or-box marks, shared with Pendulum Timeglass's echoes.
+- **Bead stack** (`Mesh.beads`, shared): the merged per-tick sphere or box beads, as in Pendulum Timeglass's echoes.
 - **Level mesh cache**: the level-only parts per detail row and a `MeshCache` of door, dial, path, traveler and
   sentinel parts keyed by (row, kind, index, value).
 
@@ -581,18 +590,20 @@ SHA-256; check coverage with the shared helper.
   judgements equal the rules at the start and target patterns of all 100 levels (the model's records digests;
   `5cf6284c…` over the 200 records texts in catalog order, start before target, at the focus tick).
 - **SC-R03G2004-005**: 5 pinned scene digests (tl-001, tl-021, tl-041, tl-061, tl-081 at their target patterns and
-  escape ticks, tier 0) are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); replaying the witnesses of the five
+  escape ticks, tier 0) are equal on 2 of 2 platforms of this gate (host, iOS 27.2), and iOS 26.5 reproduces them at
+  X-R03-G20; replaying the witnesses of the five
   still levels and the three-toggle path to `r03-g20-fx-small`'s solution at tier 3 gives one scene digest per pattern
   set, equal on a second compile; the step check covers all 362 witness steps, and the cache over the 100 witnesses
   meets 2,151 keys per row (the other 95 witnesses' scenes are bounded by arithmetic, §Replay strategy).
-- **SC-R03G2004-006**: 5 stills per runtime drawn off screen through the GL path meet the coverage bounds (≥ 95 %
-  covered within 1 px, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256.
+- **SC-R03G2004-006**: 5 stills drawn off screen through the GL path on iOS 27.2 (5 more on iOS 26.5 at X-R03-G20) meet
+  the coverage bounds (≥ 95 % covered within 1 px, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256.
 - **SC-R03G2004-007**: At least 5 invalid inputs are refused with `r3-g20.scene` (one per reason of
   FR-R03G2004-012); 0 changes to the play fingerprint; the 3 counterexamples below are each caught as stated; the
   lift leaves Pendulum Timeglass's pinned scene digests unchanged.
 - **SC-R03G2004-008**: Compiling one tier-0 scene of the largest curriculum level takes under 50 ms on the host
-  (measured and printed, not asserted); the host suites pass in their CI group within its limit and the simulator
-  suites on both runtimes; device timing waits for the device campaign.
+  (measured and printed, not asserted; the tick compares the printed value with 50 ms and records a finding above it);
+  the host suites pass in their CI group within its limit and the simulator suites on iOS 27.2; device timing waits for
+  the device campaign.
 
 ## Model predictions
 
@@ -701,7 +712,7 @@ a box (24 / 12). No tier budget counts triangles, and the memory bound is row 0'
 - Step-down seam: the largest scene at tier 0 with a test budget of 11,000 vertices steps to row 2 (10,516); with
   7,000 it is refused `.budget(tier: 0, vertices: 7,748)`.
 - Scene digests: unknown until the Swift compiler runs; pinned by the RECORD rule after two agreeing host runs and
-  reproduced bit for bit on iOS 27.2 and 26.5.
+  reproduced bit for bit on iOS 27.2, and on iOS 26.5 at X-R03-G20.
 
 ## Replay strategy, invalid actions, UI and limits
 
@@ -768,9 +779,11 @@ a box (24 / 12). No tier budget counts triangles, and the memory bound is row 0'
   verdict (1.00, 0.96, 0.80, 1). The door pulse, ghost translucency, trails and emission are R03-G20-05's.
 - Evidence: the test prints `PROBE still <id> <runtime> sha256=<hex>` for the PNG bytes (`StillImageEncoder`,
   StillImage.swift:86); with `TEST_RUNNER_VC_WRITE_STILLS` exported as the absolute path of the runtime's folder it
-  writes the PNGs, committed under `docs/apps/time-lock-labyrinth/stills/{ios27,ios26}/` (10 files). Coverage uses the
-  shared `ProjectedCoverage` of the same meshes and camera (≥ 95 % covered within 1 px, ≤ 2 % stray). These are real
-  GL frames from iOS 27.2 and 26.5 simulators, not mock-ups; simulator frames are never device evidence.
+  writes the PNGs, committed under `docs/apps/time-lock-labyrinth/stills/ios27/` (5 files and `SHA256SUMS`; `ios26` is
+  written at X-R03-G20, which also compares the two runtimes within 2/255). The variable is set for `stills-27` only,
+  and the five hashes printed by `sim-27` must equal `SHA256SUMS`. Coverage uses the shared `ProjectedCoverage` of the
+  same meshes and camera (≥ 95 % covered within 1 px, ≤ 2 % stray). These are real GL frames from the iOS 27.2
+  simulator, not mock-ups; simulator frames are never device evidence.
 
 ## Counterexamples (real cases the compiler must catch)
 
@@ -817,7 +830,7 @@ boundary edges; a scene digest that differs between platforms for the same input
 | `bevelledBox` clamp | bevels 0.02 < 0.03 (panel), 0.02 < 0.05 (lintel), 0.03 < 0.08 (hub), 0.06 < 0.20 (sentinel); the echo box radius 0 | `doorsFollowTheShownSlot`, `bodiesStandAtTheTick` |
 | `Mesh.capsule` refusals | radius 0.03 > 0; segments ≥ 2; length C + 0.60 ≥ 2.6 > 0 | `cursorMarksTheTick` |
 | `Mesh.band` refusals | 0 < inner 0.16 or 0.42 < outer 0.21 or 0.48; bottom < top; segments ≥ 4 | `verdictFollowsThePhysicalJudge`, `routeAndCorridorsFollowTheLevel` |
-| `echoStack` refusals (lift) | centres non-empty (H + 1 ≥ 2) and as many as the flags | `echoStackMatchesDialMarks`, `pathFollowsTheRun` |
+| `Mesh.beads` refusals | centres non-empty (H + 1 ≥ 2), finite, and as many as the shapes | `refusals` and `equalsTheDialMarksBitForBit` (`MeshBeadsTests`), `pathFollowsTheRun` |
 | `Mesh.merged` `.budget`; empty merge | largest part 8,712 vertices and 15,972 indices (sweep 0, rules bound) within `MeshBudget.default`'s 262,144 and 1,572,864 (MeshBuilder.swift:13); every merge has at least one shape | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 25 items, each a valid mesh | `everySceneFitsItsTier` |
@@ -829,15 +842,15 @@ boundary edges; a scene digest that differs between platforms for the same input
 This feature is rejected if it duplicates R03-F04 geometry or R03-F06 batching: it must call the shared lattice
 layout, bed, prism, glyph outline, sector ring, dial mark, sphere, bevelled box, capsule, band, merge, validation,
 bounds, cache and batch-planning functions and the shared scene helpers (`SceneMeshBuild`, `SceneRowPlan`,
-`SphereFraming`, `ProjectedCoverage`, `PartMeshDrawing`, `MeshCache`, the lifted `Mesh.echoStack`), not copy them. It
+`SphereFraming`, `ProjectedCoverage`, `PartMeshDrawing`, `MeshCache`, the shared `Mesh.beads`), not copy them. It
 is also rejected if `TimeLockLabyrinth` already holds a scene compiler (it does not: `TimeLockLabyrinth/` holds
 `Core/` and `CoreTests/` only, checked 2026-12-26), if it adds a private copy of the coverage mask, the part drawing,
-the cache, the lattice placement, a glyph outline, a sector ring or the echo stack, reuses another game's scene types
+the cache, the lattice placement, a glyph outline, a sector ring or the bead stack, reuses another game's scene types
 (Pendulum Timeglass's `TimeglassSceneDetail`, `TimeglassEchoRecord` or its compiler), leaves Pendulum Timeglass's
-private echo loop in place after the lift, or keeps a private helper another game would copy instead of lifting it to
+private echo loops in place after the lift, or keeps a private helper another game would copy instead of lifting it to
 VisualCore; the cells, waits, contacts and verdicts come from `TimeLockLabyrinthRun`, never a second rule.
 
-Identity: sharing the echo stack, the dial and the lattice with Pendulum Timeglass and the round-three lattice games
+Identity: sharing the bead stack, the dial and the lattice with Pendulum Timeglass and the round-three lattice games
 shares builders, not the picture. Pendulum Timeglass shows hanging pendulums over one line, a stack of echoes
 receding behind it and a dial row in front; Time-Lock Labyrinth shows a grid of stepping stones with clockwork doors
 on the route, a dial on every lintel, sentinels on straight rails and the whole run rising above the floor as a
@@ -849,12 +862,14 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks (each through `python3 scripts/migration_ledger.py run-check --gate R03-G20-04 --name <name> --
   <argv>`, relative paths, no shell; final argvs in the plan's §Run-checks, which is the complete list; this table
-  names the core ones); `<base>` is the clarify commit or the newer commit of the plan's base rule:
+  names the core ones); `<base>` is the clarify commit or the newer commit of the plan's base rule;
+  `<export>` and `<clone>` are the relative paths of the export and the APFS clone outside `~/Documents` (plan
+  §Simulator route), written out only in the attested argv:
 
 | Name | Argv |
 |---|---|
 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/TimeLockLabyrinth Packages/ExperiencesRound03/PendulumTimeglass/Scene Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+DialMark.swift` |
-| `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshEchoStackTests\|MeshDialMarkTests'` |
+| `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests\|MeshDialMarkTests'` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` |
 | `api` | `python3 scripts/check_public_api.py` |
 | `pt-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests` |
@@ -866,16 +881,15 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests` |
 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPinSetTests` |
 | `probe-r2` | as `probe` (phase 2, through the compiler) |
-| `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthSceneTests TimeLockLabyrinthExperienceTests --result-name r03g2004-sim-27` |
-| `sim-26` | as `sim-27` with `sim-26.5` and `r03g2004-sim-26` |
-| `stills-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2004-stills-27` (exported `TEST_RUNNER_VC_WRITE_STILLS`, never in the argv) |
-| `stills-26` | as `stills-27` with `sim-26.5` and `r03g2004-stills-26` |
+| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthSceneTests TimeLockLabyrinthExperienceTests --result-name r03g2004-sim-27` |
+| `stills-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2004-stills-27` (exported `TEST_RUNNER_VC_WRITE_STILLS`, never in the argv) |
+| `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills/ios27 --b <export>/docs/apps/time-lock-labyrinth/stills/ios27 --limit 0` |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2004-tl-api.txt --update` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel` |
 | `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass\|TimeLockLabyrinth'` (the group e filter of ci.yml after clarify Q1's move; `ci-mirror-c-r2` the group c filter without `TimeLockLabyrinth`) |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` |
-| `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
+| `reference-2` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
 | `docs` | `python3 scripts/validate_docs.py` |
 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (run alone) |
 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (run alone) |
@@ -883,8 +897,9 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) |
 
   The pipe characters inside the filters are regular-expression alternation inside one quoted argument (the table
-  escapes them), not shell pipes. The reference regression (`reference-1`, `reference-2`) runs because the lift
-  changes VisualCore (CLAUDE.md rule 13); without a VisualCore change it would not. A rerun after a failure or a change
+  escapes them), not shell pipes. The reference regression (`reference-1`, `reference-2`) runs on branch A, because
+  the lift changes VisualCore (CLAUDE.md rule 13), and not on branch B; its two iOS 26 steps belong to that seven-step
+  regression and stay, while every iOS 26.5 run of this game is X-R03-G20's. A rerun after a failure or a change
   takes the next free `-rN` of its stem; the RECORD runs are `host-scene`, `host-scene-a2`, then `-a3` …
   (`host-scene-r2` is the run with the pins); a phase-1 probe rerun is `probe-a2` …; after any edit of the scene tests
   once pinned, the next free `host-scene-rN` and `pin-set-rN` run before the seal. `script-tests-a/b/c` take
@@ -892,9 +907,9 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned scene digests), independent replay proof (the replay subset equal on a second compile,
   the other 95 witnesses bounded by arithmetic, and the Swift records equal to the independent model's records
-  digests, `5cf6284c…` over the 200 curriculum scenes), simulator xcresult, the GL stills (PNG with SHA-256, iOS 27.2
-  and 26.5; the final look is R03-G20-05's). Signed device samples belong to the device campaign after
-  ImplementationLock-100; no figure here is a device measurement.
+  digests, `5cf6284c…` over the 200 curriculum scenes), simulator xcresult, the GL stills (PNG with SHA-256, iOS
+  27.2; iOS 26.5 at X-R03-G20; the final look is R03-G20-05's). Signed device samples belong to the device campaign
+  after ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
 ## Proposed files (not yet built)
@@ -906,16 +921,19 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneTests.swift`: host tests and the
   `TimeLockLabyrinthPinSetTests` suite of `pin-set` (the 800-scene and 2,930-tick sweeps, records, closure, cache,
   refusals, counterexamples, replay subset, digests).
+- `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneFixtures.swift`: the rebuilt fixed
+  levels and the test helpers.
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneProbeTests.swift`: the non-failing
   probe.
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthGeometryDrawing.swift`: iOS drawing on
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthStillTests.swift`: stills (iOS
   only).
-- `docs/apps/time-lock-labyrinth/stills/<runtime>/tl-001.png` … `tl-081.png`: the GL stills (10 files).
-- The lift (clarification 6): `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+EchoStack.swift` and
-  `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshEchoStackTests.swift`; edits to
-  `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`; the forwarding edit of `echoesMesh` in
+- `docs/apps/time-lock-labyrinth/stills/ios27/tl-001.png` … `tl-081.png` and `SHA256SUMS`: the GL stills (5 PNGs).
+- The lift (clarification 6, branch A only): `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`
+  and `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshBeadsTests.swift`; edits to
+  `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`; the forwarding edit of `echoesMesh` and the
+  rules-bound echo loop in
   `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` (its pins unchanged).
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `TimeLockLabyrinthScene`,
   `TimeLockLabyrinthExperience`, their test targets and library products); `.github/workflows/ci.yml` (clarify

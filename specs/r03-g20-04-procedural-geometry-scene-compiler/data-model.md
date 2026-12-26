@@ -17,20 +17,22 @@ declarations were verified by grep at `bfe6e12c8`.
 
 ## 2. Scene types (proposed, `TimeLockLabyrinthScene`)
 
-- `LabyrinthPartKind: String, CaseIterable` — `ground, route, corridors, door, dial, path, sweep, traveler, sentinel,
-  cursor, verdict` (record names; raw values are the record words).
-- `LabyrinthColorRole: CaseIterable` — one per kind (eleven), mapped to colours by the experience only.
-- `LabyrinthPathRecord` — `indices: [Int]` (route index per tick 0 … H), `cells: [Int]`, `waited: [Bool]` (tick 0
-  false).
-- `LabyrinthSentinelRecord` — `sentinel`, `offset`, `cell` at the shown tick.
-- `LabyrinthScenePart` — `kind`, `index`, `mesh: Mesh`, `role`, `records: String`, `vertexCount`.
-- `LabyrinthSceneDetail` — `bevelSegments, sphereSegments, capsuleSegments, ringSegments, arcSteps, echoSegments`;
+- `LabyrinthPartKind: String, Sendable, CaseIterable` — `ground, route, corridors, door, dial, path, sweep, traveler,
+  sentinel, cursor, verdict` (record names; raw values are the record words).
+- `LabyrinthColorRole: Sendable, Equatable, CaseIterable` — one per kind (eleven: `ground, route, corridor, door, dial,
+  path, sweep, traveler, sentinel, cursor, verdict`), mapped to colours by the experience only.
+- `LabyrinthPathRecord` — `indices: [Int]` (route index per tick 0 … H), `cells: [Int]` (the same ticks), `waited:
+  [Bool]` (ticks 1 … H; tick 0 has no step into it), computed `text`.
+- `LabyrinthSentinelRecord` — `sentinel`, `offset`, `cell` at the shown tick, computed `text`.
+- `LabyrinthScenePart` — `kind`, `index`, `role`, `mesh: Mesh`, `records: String`.
+- `LabyrinthSceneDetail` — `tier, bevelSegments, sphereSegments, capsuleSegments, ringSegments, arcSteps, echoSegments`;
   `table` rows 0 … 3: (3,6,3,24,6,3), (2,5,3,18,4,3), (2,4,2,12,3,2), (1,3,2,8,2,2).
 - `LabyrinthSceneSnapshot` — `levelFingerprint`, `patterns`, `tick`, `tier`, `detailTier` (row used), `parts`, `path`,
-  `sentinels`, `verdict: String?`, `readout`, `judgement`, `records`, `vertexCount`, `drawCalls`, `boundsCentre`,
-  `boundsRadius`, computed `recordsDigest`, `digest`, `text`.
-- `TimeLockLabyrinthSceneError: Error, Equatable, SceneBudgetFailure, SceneMeshFailure` — `tier`, `tick`,
-  `patterns(reason: String)`, `budget`, `mesh(MeshError)`; `reasonCode` = `r3-g20.scene`.
+  `sentinels`, `verdict: String?`, `readout`, `judgement`, `vertexCount`, `drawCalls`, `boundsCentre`, `boundsRadius`,
+  computed `recordsDigest`, `digest`; the records text itself is internal (`recordsText`).
+- `TimeLockLabyrinthSceneError: Error, Sendable, Equatable, SceneBudgetFailure` (which includes `SceneMeshFailure`) —
+  `tier(Int)`, `tick(Int)`, `patterns(reason: String)`, `budget(tier: Int, vertices: Int)`, `mesh(part: String,
+  reason: String)`; `reasonCode` = `r3-g20.scene`.
 - `LabyrinthSceneCache` (final class, not Sendable across threads; one per level and thread) — `init(level:)`,
   `snapshot(patterns:tick:tier:)`, `partBuilds`, `levelBuilds`; holds a `MeshCache` (256 entries, 32 MiB).
 
@@ -38,19 +40,21 @@ declarations were verified by grep at `bfe6e12c8`.
 
 ```text
 ground 0 <C>,<R>,<H>
-route 0 <cell>,<cell>,…            (entry first, exit last)
-corridors 0 <j>:<axis>,<cells…>;…
-door <k> <cell>,<open 0|1>,<slot>[l]
-dial <k> <pattern bits>[l]
-path 0 <index list>|<wait bits 1…H>
-sweep <j> <cell list 0…H>
-traveler 0 <tick>,<index>,<cell>[x]   (x on the exit)
-sentinel <j> <tick>,<offset>,<cell>
+route 0 <cell>,<cell>,…                       (entry first, exit last)
+corridors 0 <pivot>,<axis>,<A>;…              (one group per sentinel)
+door <k> <route index>,<cell>,<1 open | 0 closed>[l]
+dial <k> <slot values>[l]
+path 0 <route indices 0…H, comma>|<wait flags 1…H>
+sweep <j> <cells 0…H, comma>
+traveler 0 <route index>,<cell>[e]            (e on the exit)
+sentinel <j> <offset>,<cell>
 cursor 0 <tick>,<slot>
-verdict 0 escaped:<a>+<hold>  |  caught:<t>:<j>[s]@<cell>[,<cell>]
+verdict 0 escaped:<a>+<hold>  |  caught:<t>:<j>@<cell>  |  caught:<t>:<j>s@<traveler cell>,<sentinel cell>
 readout <readoutHash>
 judgement <canonicalText>
 ```
+
+`l` marks a locked gate; the slot is the shown tick mod L. All doors come before all dials.
 
 Records digest: SHA-256 of the record lines (no mesh digests). Scene digest: SHA-256 of `tl-scene 1\n<tier> <row>\n`,
 then per part `<kind> <index> <meshDigest> <records>\n`, then the readout and judgement lines.

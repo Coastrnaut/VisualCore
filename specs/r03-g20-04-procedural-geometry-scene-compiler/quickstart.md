@@ -6,21 +6,21 @@ From the repository root. Checks run only through `python3 scripts/migration_led
 ## Models
 
 ```bash
-python3 -I specs/r03-g20-04-procedural-geometry-scene-compiler/model/run_all.py   # digest 60725005…
-python3 -I specs/r03-g20-04-procedural-geometry-scene-compiler/model/derive.py    # derived digest 32a7a4cd…
+python3 -I .autonomy/private/lead-scripts/g2004/run_all.py   # digest 60725005…
+python3 -I .autonomy/private/lead-scripts/g2004/derive.py    # derived digest 32a7a4cd…
 ```
 
 ## Branch decision (start of implement)
 
 ```bash
-git grep -n -E 'func (echoStack|beads)\(' -- Packages/VisualCore/Sources   # nothing printed: branch A
+git grep -n -E 'func beads\(' -- Packages/VisualCore/Sources   # nothing printed: branch A
 python3 scripts/migration_ledger.py status                                    # R03-G21-04's state
 ```
 
 ## Host
 
 ```bash
-swift test --package-path Packages/VisualCore --filter 'MeshEchoStackTests|MeshDialMarkTests'      # branch A
+swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|MeshDialMarkTests'          # both branches
 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests          # branch A
 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneProbeTests
 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests \
@@ -28,25 +28,32 @@ swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinth
 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests
 ```
 
-## Simulators (from an export outside ~/Documents)
+## Simulator (iOS 27.2, from an export outside ~/Documents)
+
+`<export>` and `<clone>` are relative paths from the repository root (plan §Simulator route). Commit first.
 
 ```bash
-X=<session scratchpad>
-git archive HEAD | tar -x -C "$X/r03g2004-export"
-ditto External/projectm-ios/Build/ANGLEFrameworks "$X/r03g2004-export/External/projectm-ios/Build/ANGLEFrameworks"
-# run-check argv, the export's script by a relative path from the repository root:
+mkdir -p <export> && git archive HEAD | tar -x -C <export>          # into an empty folder
+mkdir -p <export>/External/projectm-ios/Build
+cp -c -R External/projectm-ios/Build/ANGLEFrameworks <export>/External/projectm-ios/Build/
+unset TEST_RUNNER_VC_WRITE_STILLS                                   # sim-27 writes nothing
 python3 <export>/scripts/xcodebuild_package.py \
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
   --only-testing TimeLockLabyrinthSceneTests TimeLockLabyrinthExperienceTests --result-name r03g2004-sim-27
-export TEST_RUNNER_VC_WRITE_STILLS="$X/r03g2004-export/docs/apps/time-lock-labyrinth/stills/ios27"   # stills-27
-mkdir -p docs/apps/time-lock-labyrinth/stills/ios27
-cp "$TEST_RUNNER_VC_WRITE_STILLS"/tl-0*.png docs/apps/time-lock-labyrinth/stills/ios27/
+mkdir -p <export>/docs/apps/time-lock-labyrinth/stills/ios27 docs/apps/time-lock-labyrinth/stills/ios27
+export TEST_RUNNER_VC_WRITE_STILLS="$(cd <export>/docs/apps/time-lock-labyrinth/stills/ios27 && pwd)"   # stills-27
+python3 <export>/scripts/xcodebuild_package.py \
+  --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
+  --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2004-stills-27
+unset TEST_RUNNER_VC_WRITE_STILLS
+cp <export>/docs/apps/time-lock-labyrinth/stills/ios27/tl-0*.png docs/apps/time-lock-labyrinth/stills/ios27/
 (cd docs/apps/time-lock-labyrinth/stills/ios27 && shasum -a 256 tl-0*.png > SHA256SUMS)
-python3 scripts/compare_stills.py --dir docs/apps/time-lock-labyrinth/stills
+python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills/ios27 \
+  --b <export>/docs/apps/time-lock-labyrinth/stills/ios27 --limit 0
 ```
 
-Runtimes one after the other (`sim-27`, then `sim-26`); `VC_RUN_AUDITS` unset. `reference-2` from an APFS clone
-(`cp -cR` of the committed tree into `$X/r03g2004-clone`), its `scripts/release_check.py` by a relative path.
+The five `PROBE still` hashes of both runs equal `SHA256SUMS`. `VC_RUN_AUDITS` stays unset. iOS 26.5 is X-R03-G20's.
+`reference-2` (branch A) runs `<clone>/scripts/release_check.py` from an APFS clone (`cp -c -R`) of the committed tree.
 
 ## CI mirrors
 
