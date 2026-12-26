@@ -668,7 +668,7 @@ no owner step either.
   Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests
   Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2502-013; SC-R03G2502-008. — Verified 2026-12-26: api 'public declarations: 6516; undocumented: 0', no line from this gate; vc-unchanged exit 0 empty stat; the gate's commits 3451c631e and this one touch only GeodeLocksmith Core/CoreTests, the spec dir and check attestations (no Package.swift, project.yml, ci.yml, registrations or packaged path)
-- [ ] T-R03G2502-027 (lead) Core tests on both runtimes as a parallel pair on the committed tree (`pgrep -fl
+- [X] T-R03G2502-027 (lead) Core tests on both runtimes as a parallel pair on the committed tree (`pgrep -fl
   xcodebuild` empty first); the digest pin and R03-G25-01's pins hold on both. Before the tick, confirm non-zero
   `GeodeLocksmithSolverTests`, `GeodeLocksmithReplayTests` and `GeodeLocksmithSolverProbeTests` counts and the
   `RECORD replay-digest` line in each log (a filter that matched nothing also exits 0). Expected: exit 0 each, 120
@@ -676,7 +676,7 @@ no owner step either.
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
   GeodeLocksmithCoreTests --result-name r03-g25-02-core-27`; `--name core-26 -- python3 scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test
-  --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-26`. Refs: SC-R03G2502-006, 008.
+  --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-26`. Refs: SC-R03G2502-006, 008. — Verified 2026-12-26: core-27 (sim-27.2) and core-26 (sim-26.5) as a parallel pair on 61139930d's tree (pgrep empty first), exit 0 each; 'Test run with 120 tests in 8 suites passed' in both (7.2 s, 7.5 s); SolverTests, ReplayTests and SolverProbeTests passed in each log and the RECORD replay-digest line once each; pin and R03-G25-01's pins held
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|

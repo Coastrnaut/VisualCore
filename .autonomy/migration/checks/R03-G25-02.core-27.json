@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GeodeLocksmithCoreTests",
+    "--result-name",
+    "r03-g25-02-core-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-27",
+  "elapsed_seconds": 22.015,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:29:50+00:00",
+  "gate": "R03-G25-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-02.core-27.log",
+  "log_sha256": "933c788d1994b2b918fcc25a6f0fab0d238a357dd0485cde29aeb6e22f49711a",
+  "name": "core-27",
+  "started": "2026-12-26T11:29:28+00:00",
+  "timed_out": false
+}
