@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'",
+  "elapsed_seconds": 5.215,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:18:17+00:00",
+  "gate": "R03-G20-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-04.host-shared.log",
+  "log_sha256": "c1c0ee3c07b9c2be0c93d95d45a8d5e6644e55308f76817ee7a0162fc8dbcf3e",
+  "name": "host-shared",
+  "started": "2026-12-26T23:18:12+00:00",
+  "timed_out": false
+}

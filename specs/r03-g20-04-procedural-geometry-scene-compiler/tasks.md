@@ -159,7 +159,7 @@ edits no VisualCore, API or Pendulum Timeglass file.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2004-001 (lead) Baselines, before any install. Re-read the base rule, `git status`, the API baseline (N at
+- [X] T-R03G2004-001 (lead) Baselines, before any install. Re-read the base rule, `git status`, the API baseline (N at
   T-001, +0 by this gate; 6,560 at analyze) and the `ci.yml` filters of every group.
   - Expected: rows 1 and 3 print nothing; row 2 prints `public declarations: 223; undocumented: 0`; both models print
     their digests and `probe.py` its 343 lines again (`python3 -I -B`, a shell step).
@@ -171,13 +171,13 @@ edits no VisualCore, API or Pendulum Timeglass file.
   - Check: `documented-decls-before` (row 2): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2004-tl-api-before.txt --update`.
   - Check: `tl-core-unchanged` (row 3): `git diff --exit-code --stat f622e65c3 --
-    Packages/ExperiencesRound03/TimeLockLabyrinth/Core Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests`.
-- [ ] T-R03G2004-002 (lead) Confirm the settled branch (research D0). Read `git grep -n -E 'func beads\(|enum
+    Packages/ExperiencesRound03/TimeLockLabyrinth/Core Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests`. — Verified 2026-12-26: baseline, documented-decls-before and tl-core-unchanged exit 0; both diffs empty with base f622e65c3 (git log names no newer commit), "public declarations: 223; undocumented: 0", API baseline N = 6,560; digests 60725005… and 32a7a4cd…; probe.py prints probe.txt again (SHA-256 fb8edeec…).
+- [X] T-R03G2004-002 (lead) Confirm the settled branch (research D0). Read `git grep -n -E 'func beads\(|enum
   SpokeLayout' -- Packages/VisualCore/Sources`, `git status --short Packages/VisualCore` and `git log --oneline -1
   0579eafa2`.
   - Expected: both names are printed from committed files, the status prints nothing, and the forwarding commit is in
     the history. The tick names `f622e65c3` and `0579eafa2`; T-005 … T-010 and T-040 are closed with "not due, adopted
-    from f622e65c3". No run-check.
+    from f622e65c3". No run-check. — Verified 2026-12-26: both names print from committed files, `git status --short Packages/VisualCore` is empty, forwarding commit 0579eafa2 is in the history; adopted from f622e65c3.
 - [ ] T-R03G2004-003 (lead) Contract compile in the export, before agents B … E draft (spec §Lessons). Replace
   `<export>` with `git archive HEAD` and APFS-clone the ANGLE frameworks into it (`cp -c -R`).
   - Write into `<export>` only: every declaration of contracts/scene.md §3 (its internal seams too) and §4 with trivial
@@ -211,28 +211,28 @@ edits no VisualCore, API or Pendulum Timeglass file.
 
 ### The lift: not due, adopted from f622e65c3
 
-- [ ] T-R03G2004-005 The lift's tests. Not due, adopted from f622e65c3: `MeshBeadsTests` (4) and `SpokeLayoutTests` (3)
-  are R03-G21-04's T-005 and T-007; FR-005, FR-007.
-- [ ] T-R03G2004-006 The lift's two source files. Not due, adopted from f622e65c3 (R03-G21-04 T-006, T-008).
-- [ ] T-R03G2004-007 The install and the shared suites. Not due, adopted from f622e65c3 (R03-G21-04 T-009:
-  `host-shared-r2` 11 tests, `host-visualcore-scenes` 858 in 87 suites, `type-check-scan-vc`).
-- [ ] T-R03G2004-008 Pendulum Timeglass's forwarding. Not due, adopted from f622e65c3; the forwarding itself is
-  `0579eafa2` (R03-G21-04 T-011: `pt-unchanged`, `pt-pins`, `pt-forwards`, `pt-no-spoke-copy`, `documented-decls-pt`).
-- [ ] T-R03G2004-009 API baseline and README sentences. Not due, adopted from f622e65c3 (R03-G21-04 T-010: `api`,
-  `documented-api`).
-- [ ] T-R03G2004-010 The reference regression. Not due, adopted from f622e65c3 (R03-G21-04 T-013: `reference-1` and
-  `reference-2-x`, exit 0). It becomes due only if this gate changes a VisualCore file (T-045).
+- [X] T-R03G2004-005 The lift's tests. Not due, adopted from f622e65c3: `MeshBeadsTests` (4) and `SpokeLayoutTests` (3)
+  are R03-G21-04's T-005 and T-007; FR-005, FR-007. — Verified 2026-12-26: not due, adopted from f622e65c3.
+- [X] T-R03G2004-006 The lift's two source files. Not due, adopted from f622e65c3 (R03-G21-04 T-006, T-008). — Verified 2026-12-26: not due, adopted from f622e65c3.
+- [X] T-R03G2004-007 The install and the shared suites. Not due, adopted from f622e65c3 (R03-G21-04 T-009:
+  `host-shared-r2` 11 tests, `host-visualcore-scenes` 858 in 87 suites, `type-check-scan-vc`). — Verified 2026-12-26: not due, adopted from f622e65c3.
+- [X] T-R03G2004-008 Pendulum Timeglass's forwarding. Not due, adopted from f622e65c3; the forwarding itself is
+  `0579eafa2` (R03-G21-04 T-011: `pt-unchanged`, `pt-pins`, `pt-forwards`, `pt-no-spoke-copy`, `documented-decls-pt`). — Verified 2026-12-26: not due, adopted from f622e65c3.
+- [X] T-R03G2004-009 API baseline and README sentences. Not due, adopted from f622e65c3 (R03-G21-04 T-010: `api`,
+  `documented-api`). — Verified 2026-12-26: not due, adopted from f622e65c3.
+- [X] T-R03G2004-010 The reference regression. Not due, adopted from f622e65c3 (R03-G21-04 T-013: `reference-1` and
+  `reference-2-x`, exit 0). It becomes due only if this gate changes a VisualCore file (T-045). — Verified 2026-12-26: not due, adopted from f622e65c3.
 
 ### Adoption and the phase-1 probe (window W2)
 
-- [ ] T-R03G2004-011 (lead) Adopt the installed builders without an edit. `git diff --stat f622e65c3 --` with the two
+- [X] T-R03G2004-011 (lead) Adopt the installed builders without an edit. `git diff --stat f622e65c3 --` with the two
   files is empty (row 1), and contracts/beads.md, corrected at analyze, says what they do. `git diff` of
   `Packages/VisualCore`, `docs/api` and `Packages/ExperiencesRound03/PendulumTimeglass` stays empty for this gate from
   here to the close.
   - Expected: 11 tests in 2 suites pass (4 bead, 3 spoke, and the 4 dial-mark tests, which are free functions). No
     reference regression is due.
   - Check: `host-shared` (row 4): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'`.
+    'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'`. — Verified 2026-12-26: host-shared exit 0, 11 tests in 2 suites and the free dial-mark tests; no edit of the shared files.
 - [ ] T-R03G2004-012 [P] (agent D, after T-004) `TL/SceneTests/TimeLockLabyrinthSceneProbeTests.swift`, phase 1: the
   suite `TimeLockLabyrinthSceneProbeTests` (`.serialized`) with `piecesAndRulesBound`, never failing (a thrown error
   prints `PROBE error <text>`); FR-009, FR-010.
@@ -519,8 +519,8 @@ record equals the rules.
     -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 27): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
     Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`.
-- [ ] T-R03G2004-040 The packaged-game manifests. Not due, adopted from f622e65c3: this gate changes no file that a
-  packaged game links.
+- [X] T-R03G2004-040 The packaged-game manifests. Not due, adopted from f622e65c3: this gate changes no file that a
+  packaged game links. — Verified 2026-12-26: not due, adopted from f622e65c3.
 - [ ] T-R03G2004-041 (lead) Docs, with counts as the logs print them:
   - `README.md`: the R03-G20 row "R03-G20-04 implemented, close pending" and the date, with the installed kind names
     (`ground`, `route`, `corridors`, `door`, `dial`, `path`, `sweep`, `traveler`, `sentinel`, `cursor`, `verdict`) and

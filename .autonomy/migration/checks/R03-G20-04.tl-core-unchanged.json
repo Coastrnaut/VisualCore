@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "f622e65c3",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Core",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests"
+  ],
+  "command": "git diff --exit-code --stat f622e65c3 -- Packages/ExperiencesRound03/TimeLockLabyrinth/Core Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests",
+  "elapsed_seconds": 0.028,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:18:05+00:00",
+  "gate": "R03-G20-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-04.tl-core-unchanged.log",
+  "log_sha256": "a641a64374f3acb628b3f534647b574f90b04bb5190a6c3ceaa4fd8178cc5f7d",
+  "name": "tl-core-unchanged",
+  "started": "2026-12-26T23:18:05+00:00",
+  "timed_out": false
+}

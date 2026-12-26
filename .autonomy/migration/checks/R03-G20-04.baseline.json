@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "f622e65c3",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth",
+    "Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift",
+    "Packages/VisualCore/Sources/VisualCoreScenes/SpokeLayout.swift",
+    "Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+DialMark.swift"
+  ],
+  "command": "git diff --exit-code --stat f622e65c3 -- Packages/ExperiencesRound03/TimeLockLabyrinth Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift Packages/VisualCore/Sources/VisualCoreScenes/SpokeLayout.swift Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+DialMark.swift",
+  "elapsed_seconds": 0.026,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:18:05+00:00",
+  "gate": "R03-G20-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-04.baseline.log",
+  "log_sha256": "cbadb41d5efbecacc29a4eedfc0c15e44671a2d397df38e1550dc49fdff2e82c",
+  "name": "baseline",
+  "started": "2026-12-26T23:18:05+00:00",
+  "timed_out": false
+}
