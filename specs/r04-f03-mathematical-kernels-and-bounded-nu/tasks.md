@@ -24,7 +24,8 @@ device work waits for ImplementationLock-100.
 - [ ] T-R04F03-002 Apply the access edit to `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope.swift` per
   `contracts/ExactPolytope-access.diff` (F1, research N8): `planes` and `rebuilt` internal, `cut(by:)` split out of
   `clipped(by:)`, public `canonicalBytes()` throwing `hashRange`, `hash()` = SHA-256 of `canonicalBytes()` with `///`
-  docs; then `host-math` (all `VisualCoreMathTests` pass, R03-F03's 64-cut golden hash unchanged) and `host-scenes`
+  docs; then `check_public_api.py --update` (+1 line) and `public-api`, committing the baseline with the edit (analyze
+  A2); then `host-math` (all `VisualCoreMathTests` pass, R03-F03's 64-cut golden hash unchanged) and `host-scenes`
   (`PolytopeMeshesTests` unchanged); commit.
 
 ## Phase 3: User Story 1 — contact of two crystal pieces (P1, agent A)
@@ -87,16 +88,17 @@ fixtures; the hash equals the model's K3 hash.
 
 - [ ] T-R04F03-011 [US5] Install `docs/architecture/math-audit-round4.md` from the plan draft
   (`.autonomy/private/lead-scripts/r04f03/math-audit-round4.md`): 51 needs of 25 games in 8 families with their
-  verdicts and file:line citations, the two adapters, the four kernels with their final declaration names; run
-  `audit-names` (every cited name exists).
+  verdicts and file:line citations rechecked after T-002 moved `hash()` (A4), the two adapters, the four kernels with
+  their final declaration names; `audit-names` runs in T-013 after the baseline update (A1).
 
 ## Phase 8: Platforms, API and regression (lead)
 
 - [ ] T-R04F03-012 Commit the kernels; run `math-27` and `math-26` in parallel (VisualCoreMathTests and
   VisualCoreScenesTests on iOS 27.2 and 26.5, the same hashes as the host).
-- [ ] T-R04F03-013 Run `python3 scripts/check_public_api.py --update` (expected +32 lines), then `public-api` (only
-  added lines, 0 undocumented) and `documented-api`; add the four kernels to `Packages/VisualCore/README.md`; commit
-  and push after `prepush_scan.py`.
+- [ ] T-R04F03-013 Run `python3 scripts/check_public_api.py --update` (expected +25 after T-002's +1, A3), then
+  `public-api` (only added lines, 0 undocumented), `documented-api` and `audit-names` (A1); record each kernel suite's
+  host seconds for SC-R04F03-008 (A10); add the four kernels to `Packages/VisualCore/README.md`; commit and push after
+  `prepush_scan.py`.
 - [ ] T-R04F03-014 Run `host-full`, then `reference-1` and `reference-2` after the source commit (seven steps).
 - [ ] T-R04F03-015 Read CI for the pushed source commit (`ci-read`: `gh run view <id> --json
   conclusion,headSha,status,workflowName`); rerun cancelled jobs with `gh run rerun <id> --failed`; fix a real
@@ -120,3 +122,36 @@ fixtures; the hash equals the model's K3 hash.
   writer per file) → T-011 → T-012 … T-015 → T-016 … T-020.
 - US5 (T-011) needs only the final declaration names, so it follows the kernels.
 - MVP: US1 and US2 (Crystal solids, 7 games) after T-002.
+
+## Analyze amendments (2026-12-26)
+
+A read-only analyze pass found 0 critical, 2 high, 8 medium and 10 low findings (20 requirements, 20 tasks, every
+requirement covered; every model number, refusal count and run-check argv checked). Resolved:
+
+- **A1 (high).** `audit-names` cannot pass before the baseline names the new kernels; it moves from T-011 to T-013,
+  after `check_public_api.py --update`.
+- **A2 (high).** T-002 adds the public `ExactPolytope.canonicalBytes()`; its baseline line (+1) and `public-api` are
+  committed with the edit so no push turns CI red.
+- **A3 (medium).** The baseline stores unique normalized lines: 32 declarations give +26 lines (the two
+  `canonicalBytes()` lines are one, and five `MaskHausdorff` member lines equal existing VisualCoreScenes lines);
+  +1 in T-002 and +25 in T-013. Plan updated.
+- **A4 (medium).** The audit's `hash()` citation moves with T-002; T-011 rechecks every file:line citation, since
+  `check_doc_names` checks names only.
+- **A5 (medium).** T-009's verdict grid follows the contract: the test computes each of the 1,296 verdicts in a loop
+  with the exact integer test p²·(dx² + dz²) > q²·D and compares with the reference, rather than holding 1,296
+  literals.
+- **A6 (medium).** T-003 also covers the contract's empty, identical and flat cases, two 64-cut solids, and the
+  `tooManyCuts` refusal on a region whose further intersection would exceed 140 planes, if the contract keeps it.
+- **A7 (medium).** The `cutCount` documentation in the access edit says "0 … 64 for a cut solid, up to 140 for a K1
+  region".
+- **A8 (medium).** K3's memory statement counts every buffer: the `Int32` transform buffer, two row arrays and two
+  boundary masks (about 16.5 MiB at 2,048²).
+- **A9 (medium).** K3 builds its boundary masks through the existing internal `CoverageMask(validatedMin:max:width:
+  height:words:)` (CoverageMask.swift:123); no agent edits CoverageMask.swift.
+- **A10 (medium).** T-013 records each kernel suite's host seconds for SC-R04F03-008.
+- **Low.** spec counterexample 2 now gives the returned direction (32768, 0, 0); the quickstart quotes the `-k`
+  pattern for zsh; plan O8's task numbering is superseded by the installed tasks. O1 (one region-again test, T-003),
+  O2 (K3 time measured, not asserted), O5 (`canonicalBytes` throwing method on `ExactPolytope` and
+  `PolytopeContact`, property on the other two) are kept as planned; O3/O4 were settled as checklist F1/F3, O6 in
+  the private notes, O7 by T-017.
+

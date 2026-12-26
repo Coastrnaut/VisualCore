@@ -68,7 +68,7 @@ compiled the contract and reproduced the K1 and K2 hashes ([research.md](researc
 
 - 4 new source files, 4 new test files and 1 edited source file (`ExactPolytope.swift`, access and canonical bytes).
 - 1 audit document and 1 model file.
-- About +32 API baseline lines.
+- About +26 API baseline lines (32 declarations; 6 normalize to existing or shared entries; analyze A3).
 - Coverage: 51 audited needs, 25 games, 8 families.
 
 ## Constitution Check
@@ -165,7 +165,7 @@ every shared file, every run and every commit.
 | `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeRefractionTests.swift` | new | agent D | tests: 8 fixtures, 7 refusals, 1,296-case grid, hash |
 | `specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py` | new | lead | copy of the specify model, unchanged |
 | `docs/architecture/math-audit-round4.md` | new | lead | the audit (drafted at plan time) |
-| `docs/api/visualcore-public-api.txt` | modify | lead | check_public_api.py --update (+32 lines) |
+| `docs/api/visualcore-public-api.txt` | modify | lead | check_public_api.py --update (+26 lines, A3) |
 | `Packages/VisualCore/README.md` | modify | lead | the four kernels (FR-R04F03-012) |
 | `docs/catalog/shared-feature-map.json`, `Auto-Creator.md` (rendered) | modify | lead | F03 note "As built by R04-F03" |
 | `docs/automatedtesting.md`, `README.md` | modify | lead | testing lessons; status row and date |

@@ -84,7 +84,7 @@ python3 scripts/release_check.py --only reference-test-anglerendering-ios27 refe
 ## Script tests and documents (run alone, never beside a run-check that writes the ledger)
 
 ```bash
-python3 scripts/test_scripts.py -k __main__.[A-L]*
+python3 scripts/test_scripts.py -k '__main__.[A-L]*'
 ```
 
 ```bash

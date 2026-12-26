@@ -317,7 +317,7 @@ prediction digest over the four hashes is `0f2b5cce50bda032e7582e29ec239a3dc89c8
    reports it (SC-R04F03-003, model fixture "rect-spike").
 2. **The critical angle in floating point.** For d = (3, −4, 0), n = (0, 1, 0) and η = 5/3, sin θ · η is exactly 1,
    but the usual `Double` formula k = 1 − η²(1 − cos² θ) gives 2.22 × 10⁻¹⁶, so the beam "refracts" along a direction
-   that depends on rounding. K4 computes K = 0 exactly and returns the surface direction (15, 0, 0).
+   that depends on rounding. K4 computes K = 0 exactly and returns the surface direction (32768, 0, 0).
 3. **A float quarter turn leaves the lattice.** cos(π/2) in `Double` is 6.12 × 10⁻¹⁷, not 0, so turning a piece by a
    float rotation moves lattice vertices off the lattice and changes the canonical hash. K2 turns by signed
    permutations and keeps every vertex exact.
