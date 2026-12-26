@@ -844,10 +844,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 11: Reconcile, converge and close
 
-- [ ] T-R03G1804-040 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
+- [X] T-R03G1804-040 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100). Expected: 0 physical destinations in `show --gate R03-G18-04`'s argvs (read by the lead).
-  Check: source hash (the ledger record). Refs: checklist CHK062; CLAUDE.md rules 5, 9.
+  Check: source hash (the ledger record). Refs: checklist CHK062; CLAUDE.md rules 5, 9. — Verified 2026-12-26: the 40 R03-G18-04 attestations name 4 destinations, all sim-27.2/sim-26.5, and no physical or generic-iOS destination (argvs read by the lead); ledger record pending with no attempts; guard-device not run; every simulator figure in the ticks is labelled as a simulator figure.
 - [ ] T-R03G1804-041 (lead) Reconcile the text with the installed code (the lead; agent F's comparisons are read-only
   and end at T-031): contracts/scene.md (every public and internal declaration, fixture and probe line as installed;
   counts 59 / 11; `cubeTwin()` and the drawing's internal seams), data-model.md, plan.md (file table, the measured
