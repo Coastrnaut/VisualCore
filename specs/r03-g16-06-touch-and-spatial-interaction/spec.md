@@ -47,8 +47,8 @@ Canonical overrides:
     `GestureDeclaration.sceneDefaults`, `SphereFramer` and `ScreenProjection`;
   - the scene picker (`ScenePicker`, `Pickable`, `PickShape`) with exact mesh hits, the nearest hit in depth and its
     screen fallback (`ScenePicker+TouchPick.swift`, minimum touch radius 22 points); the coded pick shapes
-    `PickShape.codedMesh(_:codes:scale:)` and `PickShape.codedBox(_:codes:scale:)` (lift L1 of R03-G09-06) and the
-    tube shape `PickShape.curve(_:closed:radius:)`;
+    `PickShape.codedMesh(_:codes:scale:)` and `PickShape.codedBox(_:codes:scale:)` (lift L1 of R03-G09-06) and
+    `Mesh.subMesh(triangles:)` for the clash-bar slices (Clarifications Q3, amended);
   - the twist-control flow `TwistControlGesture` / `TwistTarget` / `TwistGestureOutput`. A Color Vaults move is one
     hue step of one gate (`ColorVaultsAction.turn(gate:direction:tick:)`, direction ±1), exactly the stepped twist
     that flow carries;
@@ -71,7 +71,9 @@ Canonical overrides:
   - Whatever its interaction would otherwise copy from an earlier game is lifted into VisualCore first. The earlier
     games adopt it with their pinned transcript digests unchanged.
   - The plan's copy check names the lifts (proposals until built). With none found, no shared code changes.
-- **Device-only items:** touch latency, feel and VoiceOver on D1–D3 (after ImplementationLock-100).
+- **Device-only items:** touch latency, feel, VoiceOver and hardware keyboards on D1 → D2 → D3 (after
+  ImplementationLock-100, `guard-device`); D3 is never updated from iPadOS 26.5, and no simulator figure is a device
+  measurement.
   **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
   - R03-G16-04 (pass 2026-12-26, record commit `054ed5ba8`): `ColorVaultsSceneCompiler` and its per-level
@@ -164,6 +166,12 @@ the rejected alternatives are kept so the choice can be tested and revisited.
   no highlight is drawn for it.
   Rejected: coding the clashes part (changes the R03-G16-05 part codes and its pinned look); ignoring bars (a clash
   would have no spoken reading).
+  Amended 2026-12-26 (checklist F5; plan open point O6, the lead's ruling): a bar is picked by its own triangle
+  slice of the clashes part (`.mesh` of the b-th equal slice, `Mesh.subMesh(triangles:)`), not by a
+  `PickShape.curve`. The slice is the drawn capsule itself, and as a mesh it joins gates, floors, tubes and beacons
+  in the one screen fallback ranked by screen distance (a `.tube` would take the picker's own thin-shape fallback
+  first, ahead of a nearer gate). A clashes part whose triangle count is not a multiple of its bar count gives no
+  bar pickables (fail closed). Selection and highlight rules are unchanged.
 - Q: What do a pinned gate, and arrow keys without a selected gate, do? → A: a pinned gate is
   `.control(gate, twist: nil, limit: 0)`: a tap selects and reads it; a drag reports `lockGate` and "Gate k is
   pinned" once, then orbits. Arrow keys with a room or nothing selected send nothing and announce "Select a gate
@@ -246,9 +254,9 @@ transcripts keep the limits and leave the fingerprint unchanged.
 **Acceptance Scenarios**:
 
 1. **Given** a nested room whose floor lies inside the floor of the room around it in the authored view, **When** the
-   touch lands inside the nested room, **Then** the nested room is read (for example "Chamber 3, inside chamber 1:
-   hue 2 (square, one mark), lit, target hue 2 (square, one mark), holds"). No action is sent, and the outer room is
-   not read.
+   touch lands inside the nested room, **Then** the nested room is read (for example "Chamber 3, inside chamber 2,
+   hue 2 (circle, three marks), lit, target hue 2 (circle, three marks), holds"). No action is sent, and the outer
+   room is not read.
 2. **Given** a drag from empty space, **When** it moves, **Then**:
    - yaw and pitch change at π/600 rad per point within the orbit limits;
    - a pinch changes the distance within its limits;
@@ -346,8 +354,8 @@ why, and the play state does not change.
 - **FR-R03G1606-002**: A touch-down MUST pick at most one part through the shared scene picker on the touch-down
   snapshot and camera. The nearest hit in depth wins.
   - Each gate part is one pickable for its gate. The vault, lights and targets parts are split by their R03-G16-05
-    part codes into one pickable per room floor, light tube and beacon (Edge Cases). Each clash bar is its own tube
-    pickable.
+    part codes into one pickable per room floor, light tube and beacon (Edge Cases). Each clash bar is its own mesh
+    pickable, the b-th equal triangle slice of the clashes part (Clarifications Q3, amended).
   - With no surface hit, the shared screen fallback picks a gate, a room or a clash bar within the shared minimum
     touch radius (22 points).
 - **FR-R03G1606-003**: A drag from a turnable gate MUST twist it, clamped to ±1.
@@ -362,11 +370,12 @@ why, and the play state does not change.
   - A gate: "Gate k into chamber k: shift s, pointer on <hue name>", then the filter ("clear glass" or "filter of w
     hues from hue a"), then one of "passes light", "absorbs this hue, chamber k is dark" or "no light reaches it",
     then "turnable" or "pinned".
-  - A room (floor, beacon or tube): "Chamber c" (or "Outer vault"), "inside chamber p", its hue name, "lit" or
-    "dark", then "no target" or "target <hue name or dark>, holds / astray / leaks", then "clashes with chamber b"
-    for each clashing wall it is part of.
+  - A room (floor, beacon or tube): "Chamber c" (or "Outer vault"), "inside chamber p" (left out for the outer
+    vault, which has no parent), its hue name, "lit" or "dark", then "no target" or "target <hue name or dark>,
+    holds / astray / leaks", then "clashes with chamber b" for each clashing wall it is part of.
   - A clash bar (read, not selected): "Clash: chambers a and b are both lit <hue name>".
   - Hue names are `HueStep.name` (number and glyph), so no reading depends on colour.
+  - The parts of a reading are joined by ", " (data-model.md §Readings).
 - **FR-R03G1606-005**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point. A pinch MUST
   change the distance within the limits. A double tap on empty space MUST reset the view. Camera changes MUST never
   change the play state.
@@ -390,9 +399,11 @@ why, and the play state does not change.
 - **FR-R03G1606-008**: Accessibility MUST expose one element per gate and one per room, plus the shared "Reset view"
   when the camera has moved.
   - **Gate label:** "Gate k". **Value:** the reading without the label.
-  - **Adjust** (turnable gates): increment +1, decrement −1. **Custom actions:** Undo, Redo, Restart, Check.
+  - **Adjust** (turnable gates): increment +1, decrement −1.
   - **Pinned gates:** the same label and value; an adjustment gives the cue and text of User Story 2.
   - **Room labels:** "Outer vault" or "Chamber c". **Value:** the room reading; static.
+  - **Custom actions** on every gate and room element, pinned gates included: Undo, Redo, Restart, Check
+    (data-model.md §Accessibility elements).
   - Element frames MUST come from the shared projection of their own vertices (the gate part's bounds;
     `VertexCode.bounds` of the room's floor code). Hidden parts give hidden elements. At most 11 gate and 12 room
     elements.
@@ -406,15 +417,16 @@ why, and the play state does not change.
   for selection, readings, preview, camera, a blocked drag or a cancelled sweep.
 - **FR-R03G1606-011**: Pointer, keyboard and accessibility transcripts MUST replay deterministically: the same
   transcript on the same level gives the same action list, the same final fingerprint and the same replay digest of
-  R03-G16-02 (`ColorVaultsReplay.digest`), on the host and on both simulator runtimes.
+  R03-G16-02 (`ColorVaultsReplay.digest`), on the host and on the iOS 27.2 simulator; the iOS 26.5 run is made at
+  X-R03-G16 (plan open point O3, the lead's ruling under the owner's faster-gates rule).
 - **FR-R03G1606-012**: Every piece Color Vaults' interaction would copy from an earlier game (found by the plan's
   copy check) MUST live in VisualCore: `Packages/VisualCore` for pure pieces, `Packages/VisualCoreRendering` for GPU
   and UIKit.
   - Each lifted piece has `///` docs, an API baseline update and host tests. The earlier games adopt it with their
     pinned transcript digests unchanged, and the reference regression MUST pass when VisualCore changes.
   - Real GL stills of a gate highlight, a room highlight and a pending-turn preview MUST be captured offscreen on
-    both simulator runtimes for three levels. They are stored as PNG evidence with their SHA-256; they are renderer
-    output, not mockups.
+    the iOS 27.2 simulator for three levels (the iOS 26.5 stills at X-R03-G16). They are stored as PNG evidence with
+    their SHA-256; they are renderer output, not mockups.
 
 ### Input schema (proposal)
 
@@ -451,15 +463,18 @@ These are fixed values, not settings:
 ### Measurable Outcomes
 
 - **SC-R03G1606-001**: 16 of 16 scripted touch transcripts give exactly the expected action lists and final
-  fingerprints on the host and on both simulator runtimes. The transcripts are 4 levels (cv-001, cv-021, cv-041,
-  cv-081) × 4 gestures:
+  fingerprints on the host and on the iOS 27.2 simulator (iOS 26.5 at X-R03-G16, plan open point O3). The
+  transcripts are 4 levels (cv-001, cv-021, cv-041, cv-081) × 4 gestures, the first three on gate 1 of each level:
   - a gate sweep +1;
   - a long gate sweep, still one turn;
   - a sweep returned to 0;
-  - a sweep −1 (on cv-041 and cv-081 on a gate of depth 2, whose ring may fall back to screen x).
-- **SC-R03G1606-002**: Depth picking on 3 levels (cv-001, cv-041, cv-081): 100 % of 64 fixture points per level pick
-  the gate, room, clash bar or nothing the CPU ray test names (nearest in depth). No touch on a room, a clash bar or
-  empty space produces an action.
+  - a sweep −1: on gate 1 (depth 1) of cv-001 and cv-021, on gate 3 (depth 2) of cv-041, and on gate 6 (depth 3) of
+    cv-081, whose ring is expected below the touch radius (research D0), so the sweep falls back to screen x (plan
+    open point O5, the lead's ruling).
+- **SC-R03G1606-002**: Depth picking on 3 levels (cv-001, cv-041, cv-081) at their start settings: 100 % of 64
+  fixture points per level (an 8 × 8 lattice, research D0) pick the gate, room, clash bar or nothing the CPU ray test
+  names (nearest in depth), plus one point on cv-001's start clash bar where that test names the bar, which picks
+  the bar. No touch on a room, a clash bar or empty space produces an action.
 - **SC-R03G1606-003**: Camera transcripts keep yaw, pitch and distance within the limits for every event, a reset
   returns the authored view exactly, and the play fingerprint is unchanged by any camera transcript.
 - **SC-R03G1606-004**: Parity:
@@ -472,27 +487,32 @@ These are fixed values, not settings:
 - **SC-R03G1606-005**: A transcript of 10 cases covers each `ActionRejected.Reason` (levelEnded on a solved and on an
   impossible play) plus the blocked drag on a pinned gate. In 10 of 10, the case surfaces its cue and the table's
   announcement (none for `staleTick`) and leaves the fingerprint unchanged.
-- **SC-R03G1606-006**: A transcript replayed twice, and on the host and both simulators, gives the same action list,
-  fingerprint and replay digest. The digest of the fixture transcripts is pinned. The earlier twist-control consumers'
-  pinned transcript digests are unchanged after they adopt any lifted piece.
+- **SC-R03G1606-006**: A transcript replayed twice, and on the host and the iOS 27.2 simulator (iOS 26.5 at
+  X-R03-G16), gives the same action list, fingerprint and replay digest. The digest of the fixture transcripts is
+  pinned. The earlier twist-control consumers' pinned transcript digests are unchanged after they adopt any lifted
+  piece.
 - **SC-R03G1606-007**: The highlight:
   - keeps the selected gate and room within 15° of their role hue in the shading twin. A role below HSV saturation
     0.10 (near-grey glass or steel) has no stable hue; its added light's saturation stays ≤ 0.25 instead;
   - raises their encoded luminance by at least 0.05 over the unselected part in the still. A class already fitted to
     white instead raises the mean saturation of its changed pixels by at least 0.05;
-  - matches the GPU within 2/255;
+  - matches the GPU within 2/255 (iOS 27.2 here, iOS 26.5 at X-R03-G16);
   - leaves the five R03-G16-05 lit stills byte-identical with nothing selected (their `SHA256SUMS`);
   - keeps the R03-G16-05 caps and glow rules passing.
 - **SC-R03G1606-008**: Stills of a gate selection, a room selection and a pending-turn preview for 3 levels (cv-001,
-  cv-041, cv-081) are stored per runtime with their SHA-256. They differ between the runtimes by at most 2/255 per
-  channel.
+  cv-041, cv-081) are stored for iOS 27.2 with their SHA-256 (`docs/apps/color-vaults/stills-input/ios27/`). The
+  iOS 26.5 stills and their comparison (at most 2/255 per channel between the runtimes) are made at X-R03-G16 (plan
+  open point O3, the lead's ruling).
 
 ## Non-functional guardrails
 
 - **Determinism.** The interaction reads no clock, no random source and no device state. Time comes only from event
   timestamps and caller ticks.
 - **Portability.** The highlight is the shared uniform in the existing GLSL ES 3.00 lit fragments, with no extension.
-  Highlighted parts match their CPU twin within 2/255 on both runtimes (as R03-G16-05).
+  Highlighted parts match their CPU twin within 2/255 (as R03-G16-05), on iOS 27.2 in this gate and on iOS 26.5 at
+  X-R03-G16. The highlight variants keep R03-G16-05's budget of at most 44 uniform vectors per program, counted as
+  there; the recorded base programs hold vault 41, gate 29 and targets 28, and the three highlight scalars bring the
+  vault variant to exactly 44. The simulator tests assert the count per variant class (`PROBE uniform-vectors`).
 - **Memory.** The interaction keeps one snapshot reference, one twist flow and one orbit (under 1 MB). A preview
   change rebuilds at most the gate meshes of the turned gate's subtree at hues not cached, the lights and the
   clashes; the vault and targets keep their meshes. Rebuilds are coalesced to one per frame.
@@ -547,9 +567,10 @@ These are fixed values, not settings:
 1. **A nested room over its parent's floor.**
    - In cv-081 room 3 lies inside room 2, inside room 1, inside the outer vault; seen from the authored view all four
      floors overlap where room 3 stands, and room 3's beacon and tube stand above them.
-   - A screen-space nearest-centre pick can choose the wrong room: room 2's centre lies 0.5 · r_2 ≈ 0.29 north of
-     room 3's, while room 3's circumradius is ≈ 0.22, so on the north part of room 3's floor room 2's centre is the
-     nearer one. The depth pick reads what is in front under the finger.
+   - A screen-space nearest-centre pick can choose the wrong room: room 3's centre lies 0.5 · r_2 ≈ 0.29 north of
+     room 2's (room 2's only child sits at φ = π/2, and north is −z), while room 3's circumradius is ≈ 0.22, so on
+     the south part of room 3's floor (more than ≈ 0.14 south of its centre) room 2's centre is the nearer one. The
+     depth pick reads what is in front under the finger.
    - Room 3 must be read where the finger meets its floor first (SC-002).
 2. **The pinned pointer that moved.** In cv-021, turning gate 1 moves the pointers of pinned gates 2, 3 and 4 with it
    (their rooms' hues follow room 1's). A drag on gate 2's moved pointer must give `lockGate` and "Gate 2 is pinned";
@@ -587,22 +608,24 @@ It only maps inputs onto them.
   - gate, room and clash readings;
   - picking fixtures and input refusals;
   - the earlier twist-control consumers' unchanged transcript digests.
-- Simulator tests on iOS 27.2 and 26.5: Color Vaults' adapter (touch bridging, key commands, accessibility
-  elements), the highlight parity, and the highlight and preview stills.
+- Simulator tests on iOS 27.2 (one pass): Color Vaults' adapter (touch bridging, key commands, accessibility
+  elements), the interaction transcripts, the highlight parity, and the highlight and preview stills. The same
+  classes run on iOS 26.5 at X-R03-G16, with SC-008's cross-runtime still comparison.
 - ci-local, the reference regression (two chunks) when VisualCore changes, API baseline, docs and script tests;
   converge until nothing is appended.
 - Evidence types:
   - the exit status of each run-check;
   - independent replay proof: the Core replays each fixture's action list to the pinned digest;
   - final render stills (PNG with SHA-256);
-  - the source hash (the commit) and the simulator run log;
+  - the source hash (the commit), the simulator result bundle (xcresult) and its run log;
   - later, signed device samples after ImplementationLock-100.
   A ticked Markdown box is never evidence.
 
 ## Proposed files (not yet built)
 
-- Shared lifts, if the plan's copy check finds any, in `Packages/VisualCore` with tests, adopted by the earlier
-  twist-control consumers where their bodies are equal.
+- Shared lift L1 (plan open point O1, the lead's ruling): `ScenePickCache<Key>` and `Pickable.wholeMeshes(_:)` in
+  `Packages/VisualCore/Sources/VisualCoreScenes/ScenePickCache.swift` with tests, adopted by Polar Waveglass with
+  its pinned interaction, scene, look and still pins unchanged. The `noHighlight` literal is not lifted (O2).
 - `ColorVaults/Scene/ColorVaultsPicking.swift`: pickables from a snapshot, the room split by part code, the clash
   bars, the gate ring per gate.
 - `ColorVaults/Scene/ColorVaultsInteraction.swift`: the controller on the shared flow, selection and pending turn.

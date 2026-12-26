@@ -27,8 +27,8 @@ extension Pickable {
 ```
 
 Polar Waveglass's internal `PickCache` becomes `ScenePickCache<PolarPickKey>` (an internal `Equatable` struct of
-setting, tier and detail tier); `cutPickables(_:)` calls `pickables(for:make:)`; `wholePickables(_:)` calls
-`Pickable.wholeMeshes(snapshot.parts.map(\.mesh))`.
+setting, tier and detail tier); `cutPickables(_:)` calls `pickables(for:make:)`; `wholePickables(_:)` is removed,
+and its one call site calls `Pickable.wholeMeshes(snapshot.parts.map(\.mesh))`.
 
 ## ColorVaultsScene (pure)
 

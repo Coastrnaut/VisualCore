@@ -42,7 +42,7 @@ export TEST_RUNNER_VC_WRITE_STILLS=<scratchpad>/vc-export/docs/apps/color-vaults
 python3 <export>/scripts/xcodebuild_package.py \
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
   --only-testing ColorVaultsSceneTests/ColorVaultsInteractionTests ColorVaultsExperienceTests/ColorVaultsInputTests \
-  ColorVaultsExperienceTests/ColorVaultsHighlightParityTests ColorVaultsExperienceTests/ColorVaultsLitStillTests \
+  ColorVaultsExperienceTests/ColorVaultsHighlightParityTests \
   --result-name r03g1606-sim-27-x
 ```
 
@@ -55,12 +55,13 @@ Expected:
 - highlighted gate, floor and beacon within 2/255 of `VaultShading` (SC-007);
 - 9 input stills (a gate selection, a room selection and a pending-turn preview for cv-001, cv-041 and cv-081) with
   `SHA256SUMS`, each selection's rise printed as `PROBE input-highlight <level> …` (SC-008, this runtime);
-- the five R03-G16-05 lit stills unchanged with nothing selected (`ColorVaultsLitStillTests` against their
-  `SHA256SUMS`).
+- the five R03-G16-05 lit stills unchanged with nothing selected (`ColorVaultsInputTests`,
+  `PROBE input-lit-unchanged`, each digest equal to its line in the committed `stills-lit/ios27/SHA256SUMS`).
 
-Then copy `<export>/docs/apps/color-vaults/stills-input/ios27` into the repository and run `stills-copy-equal`
-(`compare_stills.py --a <repo copy> --b <export folder> --limit 0`). iOS 26.5 and the cross-runtime comparison of
-SC-008 are not run in this gate (plan open point O3).
+Then copy the nine named stills from `<export>/docs/apps/color-vaults/stills-input/ios27` into the repository and run
+`stills-copy-equal` (`compare_stills.py --a <repo copy> --b <export folder> --ids cv-001-gate … cv-081-preview
+--limit 0`, the nine names of plan §Project Structure). iOS 26.5 and the cross-runtime comparison of SC-008 are made
+at X-R03-G16 (plan open point O3, ruled).
 
 If the export build still stalls (for example on the ANGLE frameworks), examine the log tail and process list first,
 then use an APFS clone of the working tree (`vc-clone`) instead, as `R04-F03.reference-2-x` did.
@@ -71,6 +72,7 @@ then use an APFS clone of the working tree (`vc-clone`) instead, as `R04-F03.ref
   documented API of `VisualCoreScenes`, Polar Waveglass's `docs/apps/polar-waveglass/package-manifest.json` rewritten,
   and the reference regression in two chunks (`reference-1` in the repository, `reference-2-x` from the clone).
 - Color Vaults: `documented-decls`, `documented-api-cv-scene`, `documented-api-cv-experience`, `type-check-scan`.
-- CI group d mirror alone (a move to a new group f if it passes 459 s), docs, script tests a, b, c alone, the CI read
+- Color Vaults moved to a new CI group f, then the group d and group f mirrors, each alone; docs, script tests a, b, c
+alone, the CI read
   (or its deferral by the owner ruling of 2026-12-26, stated as such), converge until nothing is appended, and the
   catalog check last.

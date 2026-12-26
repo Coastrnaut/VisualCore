@@ -36,7 +36,8 @@ The feature has four parts and adds no target.
     with `setHighlight(_:gain:)`. Classes 0 … 5 keep their R03-G16-05 sources byte for byte.
 - **Evidence.** Host transcripts and pins, one iOS 27.2 simulator pass (adapter, highlight parity, input stills, lit
   stills unchanged) run from a `git archive` export outside ~/Documents, the reference regression in two chunks
-  (VisualCore changes), docs, script tests, CI group d, converge, catalog last.
+  (VisualCore changes), docs, script tests, CI groups d and f (Color Vaults moves to a new group f), converge,
+  catalog last.
 
 ## Technical Context
 
@@ -82,12 +83,14 @@ The feature has four parts and adds no target.
   - `swift test --package-path Packages/VisualCore --filter ScenePickCacheTests`;
   - `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsInteractionTests` (and the twin, pin
     and adopter suites of the evidence table);
-  - the CI group d mirror (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`), alone.
+  - the CI group d and f mirrors after Color Vaults moves to group f (`SpectrumGarden|SurfaceSonata|
+    InterferenceOrchard|PolarWaveglass` and `ColorVaults`), each alone.
 - **Simulator testing:** one pass on iOS 27.2 (`sim-27.2`) through `scripts/xcodebuild_package.py`, run from a
   `git archive` export of the committed HEAD outside ~/Documents (the environment fact of 2026-12-26: simulator
   processes block in `open()` under ~/Documents; the route R04-F03 recorded as "As run (2026-12-26)"). The export's
   own script is invoked by a relative path from the repository (see §Simulator route). iOS 26.5 is not run in this
-  gate (CLAUDE.md rule 7, faster gates: iOS 26 at X gates); see open point O3 for the spec's two-runtime wording.
+  gate (CLAUDE.md rule 7, faster gates: iOS 26 at X gates); the spec carries the iOS 26.5 transcripts, parity,
+  stills and SC-008's cross-runtime comparison to X-R03-G16 (open point O3, ruled).
 - **Target platforms:** iOS 26+. The pure layers build and test on the macOS host; the iOS files compile to nothing
   there (`#if os(iOS)`).
 - **Performance goals:**
@@ -103,7 +106,8 @@ The feature has four parts and adds no target.
   - one snapshot reference, one session (arbiter, orbit, phase), one framer: under 1 MB;
   - at most 66 pickables: index copies only for the code-split floors, tubes and beacons (vertex arrays shared
     copy-on-write with the coded parts), whole meshes for gates, one capsule slice per clash bar; under 0.3 MB at
-    tier 0 (estimate, measured by the planning probe, research D0);
+    tier 0 (an estimate by arithmetic from the piece counts the planning probe prints, research D0; the probe
+    measures no bytes);
   - the preview reuses the drawing's cache (the R03-G16-05 budget: at most 256 gate meshes per row);
   - at most three highlight variant programs, built on first use.
 - **XcodeGen:** unchanged. The app links Color Vaults only at X-R03-G16; no `project.yml`, scheme or target change.
@@ -150,7 +154,7 @@ specs/r03-g16-06-touch-and-spatial-interaction/
 | `Packages/VisualCore/Sources/VisualCoreScenes/ScenePickCache.swift` | new | agent A | L1: `ScenePickCache<Key>`, `Pickable.wholeMeshes(_:)` |
 | `Packages/VisualCore/Tests/VisualCoreScenesTests/ScenePickCacheTests.swift` | new | agent A | L1 tests |
 | `Packages/ExperiencesRound03/Package.swift` | edited | lead | VisualCoreUI (iOS) for `ColorVaultsExperience` and its tests; `resources: [.copy("Fixtures")]` for `ColorVaultsSceneTests` |
-| `Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift` | edited | lead (after A) | L1 adoption: `PickCache`, `cutPickables`, `wholePickables` bodies replaced |
+| `Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift` | edited | lead (after A) | L1 adoption: the `PickCache` struct and `wholePickables(_:)` removed (its one call site calls `Pickable.wholeMeshes(snapshot.parts.map(\.mesh))`); `cutPickables(_:)` keeps its name and calls `ScenePickCache.pickables(for:make:)` with an internal `PolarPickKey` |
 | `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsPicking.swift` | new | agent B (after A) | pickables, ring twist, targets, element pickables |
 | `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift` | new | agent B | controller, output, preview, commit mapping, accepted / rejected |
 | `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInputMap.swift` | new | agent C | bindings, controls, readings, texts, settings, `command` / `accessibility` |
@@ -162,12 +166,12 @@ specs/r03-g16-06-touch-and-spatial-interaction/
 | `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsInputView.swift` | new | agent E (after B, C) | UIKit adapter, `SceneInteractionDriving` conformance |
 | `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` | edited | agent F (after lead's shading) | variant classes 6 … 8, `CV_HIGHLIGHT` text |
 | `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsLitDrawing.swift` | edited | agent F | `setHighlight(_:gain:)`, variant class switch, uniforms |
-| `Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsInputTests.swift` | new | agent G | input view, key commands, elements, selection and preview stills |
-| `Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsHighlightParityTests.swift` | new | agent G | highlighted gate, floor, beacon within 2/255 of the twin |
+| `Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsInputTests.swift` | new | agent G | input view, key commands, elements, selection and preview stills; the five R03-G16-05 lit stills re-rendered with nothing selected, each PNG digest equal to its line in the committed `stills-lit/ios27/SHA256SUMS` (literals in the test; `PROBE input-lit-unchanged <id> sha256=<hex>`; never written) |
+| `Packages/ExperiencesRound03/ColorVaults/ExperienceTests/ColorVaultsHighlightParityTests.swift` | new | agent G | highlighted gate, floor, beacon within 2/255 of the twin; at most 44 uniform vectors for each variant class 6 … 8, counted as `ColorVaultsLookParityTests` counts (`PROBE uniform-vectors <class> <count>`) |
 | `docs/api/visualcore-public-api.txt` | edited | lead | baseline (+L1 lines) |
 | `docs/apps/polar-waveglass/package-manifest.json` | edited | lead | rewritten for the adoption |
-| `docs/apps/color-vaults/stills-input/ios27/*.png`, `SHA256SUMS` | new | lead | 9 stills (evidence) |
-| `.github/workflows/ci.yml` | edited only if group d passes 459 s | lead | a new group per the R03-G16-05 rule |
+| `docs/apps/color-vaults/stills-input/ios27/*.png`, `SHA256SUMS` | new | lead | 9 stills (evidence): `cv-<n>-gate` (gate 1 selected), `cv-<n>-room` (chamber 1 selected, with its beacon on cv-001 and cv-041) and `cv-<n>-preview` (a pending +1 on gate 1, nothing selected) for n = 001, 041, 081 |
+| `.github/workflows/ci.yml` | edited | lead | Color Vaults leaves group d for a new group f (`filter: 'ColorVaults'`), with a dated comment (open point O7, ruled) |
 | `README.md`, `docs/automatedtesting.md`, `Packages/VisualCore/README.md` | edited | lead | R03-G16 row and date, test entry, the lift |
 | `specs/r03-g16-06-touch-and-spatial-interaction/*` | edited | lead | contract and data model to implemented names; tasks ticks |
 
@@ -238,6 +242,10 @@ PolarWaveglassScene ─▶ VisualCoreScenes (existing edge; adopts L1)
 
 - **Codes.** Vault, gate, lights and targets codes are decoded at scale 16 (codes ≤ 12) and compared as integers after
   rounding (`VertexCode`, as R03-G16-05). Gate parts need no split; the clashes part is never coded.
+- **Ties.** The shared picker decides, and no game code breaks a tie: depths, and the fallback's screen distances,
+  within 1e-9 · max(1, d) are equal, and then the lower id wins (floor 100 + c, gate 200 + k, tube 300 + j, beacon
+  400 + t, clash bar 500 + b; `ScenePicker.swift`, `ScenePicker+MeshFallback.swift`). The picking fixtures name the
+  expected id at every point.
 - **Clash bars.** The clashes part is the merge of one capsule per clashing wall in record order, each with the same
   vertex and triangle count at a detail row. Bar b is the b-th equal slice of the part's triangles
   (`Mesh.subMesh(triangles:)`); a triangle count that is not a multiple of the bar count makes no bar pickables
@@ -325,17 +333,24 @@ note and its tasks T-012 and T-014):
 3. Copy the ANGLE frameworks the VisualCoreRendering binary targets name
    (`External/projectm-ios/Build/ANGLEFrameworks`, not in a `git archive`, the submodule's build output) into the
    same relative place in the export, as an APFS clone (`cp -c -R`), not a symlink back into ~/Documents (open
-   point O4).
-4. Export `TEST_RUNNER_VC_WRITE_STILLS` in the shell (never in the argv) as the export's own
-   `docs/apps/color-vaults/stills-input/ios27` folder (outside ~/Documents).
+   point O4, ruled: clone first; if row 27 still stalls, the clone route below).
+4. Export `TEST_RUNNER_VC_WRITE_STILLS` in the shell (never in the argv) as the absolute path of the export's own
+   `docs/apps/color-vaults/stills-input/ios27` folder (outside ~/Documents; a relative path does not resolve in the
+   simulator's test process, R03-G16-05 F5).
 5. Run the export's script from the repository root by a relative path
    (`python3 <export>/scripts/xcodebuild_package.py
    …`, row 27), so the attested argv carries no `/Users/` path.
-6. Copy the written stills and `SHA256SUMS` into the repository and compare them byte for byte (row 28).
+6. Copy the nine named stills into the repository with `SHA256SUMS` over exactly those names (`shasum -a 256`, by
+   hand when the test writes none, the R03-G16-05 practice) and compare them byte for byte (row 28, `--ids`).
+
+`ColorVaultsLitStillTests` is not selected in row 27: with the switch set it would write cv-001.png … cv-081.png
+into the same folder, and it does not compare its digests with `SHA256SUMS`. `ColorVaultsInputTests` asserts the
+five lit stills unchanged instead (F15).
 
 The tick records the exported HEAD and the tree hash of `Packages/ExperiencesRound03` and `Packages/VisualCore`.
 The reference chunk 2 runs the same way from an APFS clone of the working tree (`vc-clone`), as `R04-F03.reference-2-x`
-did.
+did. If row 27 stalls with the frameworks cloned in (log tail and process list examined first), it is rerun as
+`sim-27-x-r2` from `<clone>`, an APFS clone of the working tree at the committed HEAD (open point O4).
 
 ## Run-checks
 
@@ -345,7 +360,7 @@ shell environment. A check whose argv does not start with `timeout 540` takes ru
 three script-test runs, which take `--timeout 900`. The `|` inside a `--filter` value is regular-expression
 alternation inside one argument (escaped in the table). Absence checks use `git grep --no-index -L` on one file (exit
 0 exactly when the file lacks every pattern). Reruns take the next free `-rN`; pin reruns take `interaction-host-2`,
-`-3`. `catalog` is last, after any `planning_index.py build`. 43 planned checks plus the conditional ones below. Times
+`-3`. `catalog` is last, after any `planning_index.py build`. 44 planned checks plus the conditional ones below. Times
 are estimates from the recorded runs of R03-G09-06, R03-G16-05 and R04-F03.
 
 | # | Name | Argv | Expected | Est. s |
@@ -376,8 +391,8 @@ are estimates from the recorded runs of R03-G09-06, R03-G16-05 and R04-F03.
 | 24 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | scene, pin-set, look, look-pin, twin and interaction suites pass; scene digests unchanged | 90 … 220 |
 | 25 | `cv-no-pickcache-copy` | `git grep --no-index -L -F -e "struct PickCache" -e "func wholePickables" -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift` | exit 0 (file listed: no copy of L1) | < 1 |
 | 26 | `cv-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` | exit 0 (no shared GLSL function redefined) | < 1 |
-| 27 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests/ColorVaultsInteractionTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name r03g1606-sim-27-x` | interaction transcripts with every `PROBE` line equal to row 23's; input view, keys, elements; highlight parity ≤ 2/255; 9 input stills written with `SHA256SUMS`; the five R03-G16-05 lit stills unchanged; leaks 0 | 180 … 360 |
-| 28 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-input/ios27 --b <export>/docs/apps/color-vaults/stills-input/ios27 --limit 0` | 9 stills, maxdiff 0/255, `SHA256SUMS` ok | < 1 |
+| 27 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests/ColorVaultsInteractionTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests --result-name r03g1606-sim-27-x` | interaction transcripts with every `PROBE` line equal to row 23's; input view, keys, elements; highlight parity ≤ 2/255; `PROBE uniform-vectors` ≤ 44 for classes 6 … 8; the 9 named input stills written; `PROBE input-lit-unchanged` for the five R03-G16-05 lit stills, each equal to its committed digest; leaks 0 | 170 … 340 |
+| 28 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-input/ios27 --b <export>/docs/apps/color-vaults/stills-input/ios27 --ids cv-001-gate cv-001-room cv-001-preview cv-041-gate cv-041-room cv-041-preview cv-081-gate cv-081-room cv-081-preview --limit 0` | 9 stills, maxdiff 0/255, the repository's `SHA256SUMS` ok | < 1 |
 | 29 | `lit-stills-unchanged` | `git diff --exit-code --stat 11c185818 -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit` | exit 0 | < 1 |
 | 30 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api.txt --update` | count before + the contract's new declarations; 0 undocumented | 0.1 |
 | 31 | `documented-api-cv-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults/Scene` | 0 undocumented | 1 |
@@ -385,36 +400,41 @@ are estimates from the recorded runs of R03-G09-06, R03-G16-05 and R04-F03.
 | 33 | `documented-api-pw-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PolarWaveglass/Scene` | 0 undocumented | 1 |
 | 34 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression | 10 … 120 |
 | 35 | `visualcore-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | every scenes test passes with L1 | 60 … 200 |
-| 36 | `ci-mirror-d` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGarden\|SurfaceSonata\|InterferenceOrchard\|PolarWaveglass\|ColorVaults` (alone) | ≤ 459 s (warning above 432 s; last 442.8 s, so a move is likely: §CI group d) | 470 … 520 |
-| 37 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
-| 38 | `script-tests-a` | `python3 scripts/test_scripts.py -k __main__.[A-L]*` (`--timeout 900`, alone) | OK | 45 … 70 |
-| 39 | `script-tests-b` | `python3 scripts/test_scripts.py -k __main__.[M-Z]*` (`--timeout 900`, alone) | OK | 20 … 40 |
-| 40 | `script-tests-c` | `python3 scripts/test_scripts.py -k tool_tests_*` (`--timeout 900`, alone) | OK | 320 … 380 |
-| 41 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
-| 42 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | the pushed head's run green, or the read deferred by the owner ruling of 2026-12-26 and stated as such | < 5 |
-| 43 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0 (last) | 2 |
+| 36 | `ci-mirror-d` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SpectrumGarden\|SurfaceSonata\|InterferenceOrchard\|PolarWaveglass` (alone, after the ci.yml edit) | ≤ 459 s (about 324 s expected: §CI groups d and f) | 300 … 360 |
+| 37 | `ci-mirror-f` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaults` (alone, after the ci.yml edit) | ≤ 459 s (about 160 … 210 s expected: §CI groups d and f) | 160 … 210 |
+| 38 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
+| 39 | `script-tests-a` | `python3 scripts/test_scripts.py -k __main__.[A-L]*` (`--timeout 900`, alone) | OK | 45 … 70 |
+| 40 | `script-tests-b` | `python3 scripts/test_scripts.py -k __main__.[M-Z]*` (`--timeout 900`, alone) | OK | 20 … 40 |
+| 41 | `script-tests-c` | `python3 scripts/test_scripts.py -k tool_tests_*` (`--timeout 900`, alone) | OK | 320 … 380 |
+| 42 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
+| 43 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | the pushed head's run green, or the read deferred by the owner ruling of 2026-12-26 and stated as such | < 5 |
+| 44 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0 (last) | 2 |
 
 Conditional checks:
 - `ci-time-<game>` (`timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <Game>`) for each game
-  of group d, then `ci-mirror-f` and `ci-mirror-d-r2`, when row 36 passes 459 s (§CI group d);
+  of group d, only if row 36 still passes 459 s after the move (§CI groups d and f);
 - `adopt-sim-27-x`, only if a reviewer asks for a simulator proof of the pure adoption (not planned: L1 is pure and
   host-proven, and Polar Waveglass's simulator classes read it only through `PolarWaveglassInteraction`);
 - `planning-index` (`python3 scripts/planning_index.py build`) only if a planning source changes, before `catalog`.
 
-## CI group d
+## CI groups d and f
 
 - Group d filter today (`.github/workflows/ci.yml:328`): `SpectrumGarden|SurfaceSonata|InterferenceOrchard|
   PolarWaveglass|ColorVaults`; last local mirror 442.8 s (`R03-G16-05.ci-mirror-d`), already in the 432 … 459 s
   warning band.
-- New host test time in group d: Color Vaults' interaction and twin suites, predicted 40 … 90 s (Polar Waveglass's
-  interaction suite took 36.7 s, `R03-G09-06.interaction-host-3`); Polar Waveglass's adoption adds no test.
+- New host test time: Color Vaults' interaction and twin suites, predicted 40 … 90 s (Polar Waveglass's interaction
+  suite took 36.7 s, `R03-G09-06.interaction-host-3`); Polar Waveglass's adoption adds no test.
   `ScenePickCacheTests` run in the VisualCore job.
-- `ci-mirror-d` runs alone (no other swift, xcodebuild or script-tests run; `pgrep -fl
-  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing first).
-- 432 … 459 s: research records a warning; nothing moves. Above 459 s: the heaviest game of group d (one per-game run
-  each, `ci-time-<game>`) moves to a new group f (group e is Pendulum Timeglass's) with a dated comment in ci.yml,
-  then `ci-mirror-f` and `ci-mirror-d-r2`; never to group b or c; tests are never shortened to fit. ci.yml is a
-  shared file: the lead edits it only when no other gate's ci.yml window is open.
+- **The move is planned now (open point O7, the lead's ruling 2026-12-26).** Color Vaults leaves group d for a new
+  group f (`filter: 'ColorVaults'`; group e is Pendulum Timeglass's), with a dated comment in ci.yml. Group d keeps
+  `SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass` (324 s at `R03-G16-03`, before Color Vaults
+  joined at R03-G16-04); group f is predicted at about 120 s (442.8 − 324 s, an estimate) plus the new 40 … 90 s.
+  Both mirrors run after the edit (rows 36, 37), each ≤ 459 s; never group b or c; tests are never shortened to fit.
+- Other gates plan a conditional "new group f" (R03-G20-04, R03-G21-03, R03-G21-04, R03-G22-03, R03-G24-03). Once
+  this gate's group f exists, such a move takes the next free letter, named in that gate's tick.
+- Each mirror runs alone (no other swift, xcodebuild or script-tests run; `pgrep -fl
+  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing first). ci.yml is a shared file: the lead edits
+  it only when no other gate's ci.yml window is open.
 
 ## Order of work
 
@@ -435,7 +455,8 @@ Conditional checks:
    `cv-no-vc-copy`. Commit.
 8. Simulator route (§Simulator route): export HEAD, copy the ANGLE frameworks, `sim-27-x` with the stills switch,
    copy the stills, `stills-copy-equal`, `lit-stills-unchanged`. Commit the 9 PNGs and `SHA256SUMS`.
-9. `reference-1`, `reference-2-x` (clone), `visualcore-tests`, `ci-mirror-d` alone (and the conditional group move).
+9. `reference-1`, `reference-2-x` (clone), `visualcore-tests`; the ci.yml edit (Color Vaults to group f, §CI groups
+   d and f); `ci-mirror-d` and `ci-mirror-f`, each alone.
 10. Docs: contract and data model to implemented names; README (R03-G16 row, date); `docs/automatedtesting.md`
     (entry, Last updated); `Packages/VisualCore/README.md` (the L1 row); `documented-decls`, the three
     `documented-api-*`; `docs`, `autocreator`. Commit and push.
@@ -468,29 +489,33 @@ Conditional checks:
 | A shared lift (L1) inside a game gate | Owner reuse ruling (2026-12-03): lift any helper a second game would copy | Copying Polar Waveglass's `PickCache` and `wholePickables` into Color Vaults makes a second copy, against rule 13 |
 | Up to 66 pickables instead of 5 kinds of part | The code split is the only exact split for nested floors, tubes and beacons over one merged part each (research D2) | Nearest-centre splits pick the wrong room (counterexample 1); per-room scene parts change the R03-G16-04 digests |
 
-## Open points for the lead (each with a recommendation)
+## Open points and the lead's rulings (2026-12-26)
 
-- **O1 — L1 scope.** Lift `ScenePickCache` (recommended: Color Vaults is the second consumer of a per-snapshot
-  code-split cut, rule 13) or keep a game-local cache (no shared change, no reference regression). Recommendation:
-  lift, with Polar Waveglass adopting it.
+Each point was raised by this plan with a recommendation; the lead ruled at the checklist step, and the spec and
+plan were corrected where a ruling changes them (checklist F-fixes).
+
+- **O1 — L1 scope.** Lift `ScenePickCache` and `Pickable.wholeMeshes` (Color Vaults is the second consumer of a
+  per-snapshot code-split cut, rule 13) or keep a game-local cache. **Ruling: lift**, with Polar Waveglass adopting
+  both and its pins unchanged (spec §Proposed files, F13; this plan's file table, F14).
 - **O2 — `noHighlight` literal.** Bessel Fountain and Polar Waveglass each hold `noHighlight = (0, wholePart …
-  wholePart)`; Color Vaults would hold a third. Recommendation: do not lift in this gate (a literal of two shared
-  constants, not logic; adoption would add two iOS adopters to the single simulator pass); record the ruling in
-  research D8. Alternative: `HighlightUniforms.wholePartCodes` plus adoption, if the lead reads rule 13 strictly.
-- **O3 — runtimes named by the spec.** FR-011, FR-012, SC-001, SC-006 and SC-008 name both simulator runtimes; this
-  plan runs only iOS 27.2 (lead directive; CLAUDE.md rule 7). Recommendation: record an analyze amendment that moves
-  the iOS 26.5 transcripts, the 26.5 stills and SC-008's cross-runtime ≤ 2/255 comparison to X-R03-G16 (which runs
-  iOS 26 anyway), rather than adding a 26.5 pass here.
-- **O4 — ANGLE frameworks in the export.** A `git archive` lacks `External/projectm-ios/Build/ANGLEFrameworks`, which
-  the VisualCoreRendering binary targets need. Not verified (R04-F03's export ran VisualCore only). Recommendation:
-  APFS-clone that folder into the export; if the build still reads ~/Documents and stalls, use the `vc-clone` route
-  of `reference-2-x` for row 27.
-- **O5 — cv-081's −1 sweep.** SC-001 asks for a gate of depth 2 on cv-081, but its turnable gates are 1 (depth 1),
-  6 (depth 3) and 7 (depth 1) (curriculum read 2026-12-26). Recommendation: use gate 6 (depth 3, a ring below the
-  touch radius, so the screen-x fallback) and amend SC-001's wording at analyze.
-- **O6 — clash bar pick shape.** Clarification Q3 names `PickShape.curve`; the bar is drawn as a capsule and the
-  shared screen fallback reaches only mesh pickables, so a curve bar could not be reached within the touch radius as
-  FR-002 asks. Recommendation: the bar's own triangles (`Mesh.subMesh` of the clashes part, research D2): exact and
-  fallback-eligible; amend clarification Q3's shape name at analyze (selection and highlight rules unchanged).
-- **O7 — CI group d.** Group d already sits at 442.8 s; the new suites will most likely pass 459 s.
-  Recommendation: plan the group f move now (§CI group d) and run `ci-time-*` right after `ci-mirror-d`.
+  wholePart)`; Color Vaults would hold a third. **Ruling: not lifted in this gate** (a literal of two shared
+  constants, not logic; an adoption would add two iOS adopters to the single simulator pass). Research D8 records
+  it among the pieces not lifted. The alternative (`HighlightUniforms.wholePartCodes` plus adoption) stays open for
+  a later gate that changes those drawings anyway.
+- **O3 — runtimes named by the spec.** **Ruling: this gate runs iOS 27.2 only** (the owner's faster-gates rule: a
+  gate's interface evidence is one pass on the iOS 27.x simulator; iOS 26 only at X gates). FR-011, FR-012, SC-001,
+  SC-006, SC-007, SC-008, the portability guardrail and the exit gates now carry the iOS 26.5 transcripts, parity,
+  stills and SC-008's cross-runtime ≤ 2/255 comparison to X-R03-G16 (F11).
+- **O4 — ANGLE frameworks in the export.** **Ruling:** the frameworks are APFS-cloned into the export before row 27;
+  if the run still stalls, row 27 reruns from the `vc-clone` route (§Simulator route, F19).
+- **O5 — cv-081's −1 sweep.** cv-081's turnable gates are 1 (depth 1), 6 (depth 3) and 7 (depth 1) in the stored
+  curriculum. **Ruling: gate 6 (depth 3)**, a ring expected below the touch radius, so the screen-x fallback; SC-001
+  names it (F4).
+- **O6 — clash bar pick shape.** **Ruling: the bar's own triangle slice** of the clashes part (`.mesh` of the b-th
+  equal slice, `Mesh.subMesh(triangles:)`, research D2), amending clarification Q3's `PickShape.curve` with a dated
+  note (F5). Correction of this point's first wording: the picker's own screen fallback does reach `.tube`
+  pickables (thin shapes, `ScenePicker.pick(touch:…)`); the slice is chosen because it is the drawn capsule itself
+  and, as a mesh, joins gates, floors, tubes and beacons in the one mesh fallback ranked by screen distance, where a
+  tube would be taken by the thin-shape fallback first, ahead of a nearer gate (F6).
+- **O7 — CI group d.** **Ruling: plan the move now**: Color Vaults moves from group d to a new group f (group e is
+  Pendulum Timeglass's), with `ci-mirror-d` and `ci-mirror-f` as planned rows 36 and 37 (§CI groups d and f, F20).

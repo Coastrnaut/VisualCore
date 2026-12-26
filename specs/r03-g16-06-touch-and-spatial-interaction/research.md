@@ -84,7 +84,7 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
   ids; the input view projects them through the shared `projectedElements(controls:framing:)`.
 - **Rationale.**
   - Nested floors overlap in the picture; only an exact hit nearest in depth names the room in front
-    (counterexample 1: on the north part of room 3's floor in cv-081 room 2's centre is nearer than room 3's).
+    (counterexample 1: on the south part of room 3's floor in cv-081 room 2's centre is nearer than room 3's).
   - Beacons and tubes stand above the floors, so a tap on them hits them first and names their room (clarification
     Q2).
   - The R03-G16-04 scene digests and the R03-G16-05 part codes are untouched: the coded copies are the drawing's own
@@ -92,9 +92,11 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
   - The sub-meshes are cut once per snapshot through L1 (at most 66 pieces).
 - **Alternatives.**
   - Nearest-centre room splits (counterexample 1).
-  - `PickShape.curve` for clash bars (clarification Q3's wording): a `.tube` is exact up to the caps but the shared
-    screen fallback (`nearestProjectedMesh`) reaches only `.mesh` pickables, so a near-miss on a 0.03-wide bar would
-    find nothing; the triangle slice is the drawn capsule itself (plan open point O6).
+  - `PickShape.curve` for clash bars (clarification Q3's first wording): a `.tube` is exact up to the caps and the
+    picker's own thin-shape fallback reaches it, but that fallback runs before the mesh fallback
+    (`nearestProjectedMesh`), so a near-miss within the touch radius of a bar would take the bar ahead of a nearer
+    gate or floor; the triangle slice is the drawn capsule itself and ranks with every other mesh (plan open point
+    O6, ruled; clarification Q3 amended).
   - `PickShape.capsule(a:b:radius:)` rebuilt from the layout: exact, but also not fallback-eligible.
   - Coding the clashes part (changes the R03-G16-05 codes and look; rejected in clarification Q3).
 
@@ -240,7 +242,7 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
     R03-G09-06 D8 ruled the same);
   - `consistent`, `belongs`, `shownSetting` (game-typed one-liners over the game's own board test);
   - the `noHighlight` literal `(0, wholePart…wholePart)` held by Bessel Fountain and Polar Waveglass: a literal of two
-    shared constants, not logic (plan open point O2 gives the alternative);
+    shared constants, not logic (plan open point O2, ruled: not lifted in this gate);
   - Polar Waveglass's view state struct: Color Vaults' readings come from `ColorVaultsField.readout` of the play, so
     its driver `State` is `ColorVaultsPlay` alone (as Gradient Locksmith's), and no second copy arises.
 - **Rationale.** Owner rulings 2026-12-03 (lift any helper a second game would copy) and CLAUDE.md rule 13.
@@ -261,8 +263,9 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
   The replay digest is the Core's existing `ColorVaultsReplay.digest(level, actions:)`, combined over the fixture
   transcripts in file order and pinned after two agreeing host runs (`interaction-host-1`, `-2`).
 - **Fixture levels.** cv-001, cv-021, cv-041 and cv-081 for the 16 touch transcripts (SC-001; on cv-081 the −1 sweep
-  is on gate 6, plan open point O5); cv-001, cv-041 and cv-081 for 64 lattice points each (SC-002); all five
-  (cv-001 … cv-081) for elements and readings (SC-004); the R03-G16-01 fixture `r03-g16-cx-clash`
+  is on gate 6, plan open point O5); cv-001, cv-041 and cv-081 at their start settings for 64 lattice points each plus
+  one point on cv-001's start clash bar (SC-002); all five (cv-001 … cv-081) for elements and readings (SC-004); the
+  R03-G16-01 fixture `r03-g16-cx-clash`
   (`certifiedImpossible`), rebuilt in the tests, for the impossible play.
 - **Rationale.** The same shape as Polar Waveglass's fixtures, with sweeps by intent.
 
