@@ -46,6 +46,19 @@ Analyze measurement (2026-12-26, a scratch copy outside the repository; a previe
   (gates 1 and 3 of cv-041 among them): a room in front hides it. Every one of the 21 gates has a triangle centroid
   that picks it, so D9's touch-down rule always finds a point.
 
+Probe result (2026-12-26, run-check `probe-r2`, exit 0, 1 test; the first run `probe` placed the pointer of a raised
+tile at the height of a low one, so only its pointer column was wrong):
+- code split: at most 40 pickables over the 200 scenes (100 levels, start and target, tier 0); 0 coding failures; the
+  clashes part always divides by its bars;
+- ring extents of the five fixture levels at 390 × 844: 58.17 … 65.55 points at depth 1, 21.06 … 23.56 at depth 2 and
+  7.87 … 8.42 at depth 3; the sense is −1 for every gate. Gate 3 of cv-041 (21.06) and gate 6 of cv-081 (8.18) read
+  screen x on the phone view (plan O5); at 1024 × 768 gate 3 of cv-041 has 35.10 and twists by its ring;
+- touch reach: another part hides the pointer's centre on 9 of the 21 gates; all 21 have a triangle centroid that
+  picks the gate, so the rule of D9 always finds a point;
+- 8 × 8 lattice over the projected scene box: two or more floors at 12 points of cv-041 and 13 of cv-081; a beacon or
+  tube over a floor at 0 and 2 points; 20 and 19 points are empty. SC-002's beacon-over-floor case therefore uses
+  cv-081.
+
 ## D1 — The twist flow, unchanged
 
 - **Decision.** The controller drives the shared `TwistControlSession<VaultControl>` (which owns

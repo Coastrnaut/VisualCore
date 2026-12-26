@@ -103,7 +103,7 @@ not evidence.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1606-001 (lead) Baselines, before any install and before R03-G17-05's Color Vaults edits.
+- [X] T-R03G1606-001 (lead) Baselines, before any install and before R03-G17-05's Color Vaults edits.
   - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" with a count (6,551 at tasks time; another gate's
     lift may raise it); row 3 prints the count of Color Vaults' declarations.
   - Check: `baseline` (row 1): `git diff --exit-code --stat 11c185818 --
@@ -112,15 +112,15 @@ not evidence.
     docs/apps/polar-waveglass docs/api`.
   - Check: `api-before` (row 2): `python3 scripts/check_public_api.py`.
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api-before.txt --update`.
-- [ ] T-R03G1606-002 (lead) `Packages/ExperiencesRound03/Package.swift`, plus an empty starter
+    Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api-before.txt --update`. — Verified 2026-12-26: baseline exit 0 (no difference to 11c185818), api-before exit 0 (6,551 declarations, 0 undocumented), documented-decls-before exit 0 (390 declarations, 0 undocumented).
+- [X] T-R03G1606-002 (lead) `Packages/ExperiencesRound03/Package.swift`, plus an empty starter
   `CV/SceneTests/Fixtures/interaction-transcripts.json` (schema 1, no transcripts; agent D owns it afterwards).
   - `ColorVaultsExperience` and `ColorVaultsExperienceTests` gain `VisualCoreUI` (package `VisualCoreRendering`,
     `condition: .when(platforms: [.iOS])`), as Polar Waveglass's targets have it.
   - `ColorVaultsSceneTests` gains `resources: [.copy("Fixtures")]`.
   - Expected: the package builds with its tests; no other target's entry changes (`git diff` read first).
-  - Check: `host-build` (row 4): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
-- [ ] T-R03G1606-003 (lead) The planning probe `CV/SceneTests/ColorVaultsInputPlanProbe.swift` (research D0). The type
+  - Check: `host-build` (row 4): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. — Verified 2026-12-26: host-build exit 0 (whole round-three package with tests); only the three Color Vaults targets changed.
+- [X] T-R03G1606-003 (lead) The planning probe `CV/SceneTests/ColorVaultsInputPlanProbe.swift` (research D0). The type
   is named `ColorVaultsInputPlanProbe` so the filter finds it.
   - It prints, over the 100 levels at start and target, tier 0: pieces per kind and any coding failure; the clashes
     part's triangles over its bars; ring extent and sense for every gate at 390 × 844 and 1024 × 768; per fixture gate
@@ -132,7 +132,7 @@ not evidence.
   - Then record the lines in research D0 as a dated annotation and delete the file. Setup commit: `Package.swift`,
     the starter fixture, research.md, the ticks. The probe is never committed.
   - Check: `probe` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    ColorVaultsInputPlanProbe`.
+    ColorVaultsInputPlanProbe`. — Verified 2026-12-26: probe-r2 exit 0 (1 test; at most 40 pickables, 0 coding failures, 0 uneven clash parts; probe exit 0 had a wrong pointer height); result in research D0, probe file removed.
 - [ ] T-R03G1606-004 (lead) Agent briefs: each agent gets the contract, data-model.md, the research sections it needs,
   the probe's results, the fixtures table above, its files, and one frozen list of the names that cross agents
   (contract signatures, with labels, optionality and `throws`).

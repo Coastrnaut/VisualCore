@@ -326,7 +326,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "ColorVaults/SceneTests"),
+                    path: "ColorVaults/SceneTests",
+                    // R03-G16-06: the touch transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G16-04: draws a Color Vaults scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "ColorVaultsExperience",
                 dependencies: ["ColorVaultsScene", "ColorVaultsCore",
@@ -341,7 +343,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G16-06: the shared input view (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "ColorVaults/Experience"),
         .testTarget(name: "ColorVaultsExperienceTests",
                     dependencies: ["ColorVaultsExperience", "ColorVaultsScene", "ColorVaultsCore",
@@ -357,7 +362,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G16-06: the shared input view (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "ColorVaults/ExperienceTests"),
         // R03-G15-01: Interference Orchard's pure rule kernel on the shared cosine table, weighted sum and distance.
         .target(name: "InterferenceOrchardCore",
