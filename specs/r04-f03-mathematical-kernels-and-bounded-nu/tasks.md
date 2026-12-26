@@ -93,8 +93,8 @@ fixtures; the hash equals the model's K3 hash.
 
 ## Phase 8: Platforms, API and regression (lead)
 
-- [ ] T-R04F03-012 Commit the kernels; run `math-27` and `math-26` in parallel (VisualCoreMathTests and
-  VisualCoreScenesTests on iOS 27.2 and 26.5, the same hashes as the host).
+- [X] T-R04F03-012 Commit the kernels; run `math-27` and `math-26` in parallel (VisualCoreMathTests and
+  VisualCoreScenesTests on iOS 27.2 and 26.5, the same hashes as the host). — Verified 2026-12-26: math-27-x exit=0 and math-26-x exit=0 (iOS 27.2 and 26.5): "Test run with 549 tests in 71 suites passed" (VisualCoreMathTests, 4.9 s) and "Test run with 846 tests in 84 suites passed" (VisualCoreScenesTests); "K1 hash 1318680e…", K2 d5bc8cb9…f38a4, "K4 hash bc34a340…" printed, K3 asserted against its golden (suite passed), all equal to the host and the model. Run from a git archive of HEAD 853f5a495 (Packages/VisualCore tree 89b748183, docs 7540be0fb) outside ~/Documents, because since about 12:30 simulator processes block on open() under ~/Documents: the first attempts math-27, math-26, math-27-r2 timed out preparing the test runner (sample: xctest in __open_nocancel on the bundle) and math-27-r3/math-26-r2 (derived data moved out) passed 549 math tests but BatchPlannerTests.budgetTableEqualsTheCommittedDocument, which reads docs/ via #filePath, hit its 180 s limit.
 - [X] T-R04F03-013 Run `python3 scripts/check_public_api.py --update` (expected +25 after T-002's +1, A3), then
   `public-api` (only added lines, 0 undocumented), `documented-api` and `audit-names` (A1); record each kernel suite's
   host seconds for SC-R04F03-008 (A10); add the four kernels to `Packages/VisualCore/README.md`; commit and push after
