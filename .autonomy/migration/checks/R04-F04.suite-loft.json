@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--no-parallel",
+    "--filter",
+    "MeshLoftTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter MeshLoftTests",
+  "elapsed_seconds": 21.133,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:34:09+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.suite-loft.log",
+  "log_sha256": "2326c4062c5cc433b04b882672dc60e992af3db6fc17b777f01612b957456879",
+  "name": "suite-loft",
+  "started": "2026-12-26T23:33:48+00:00",
+  "timed_out": false
+}

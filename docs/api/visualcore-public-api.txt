@@ -3847,6 +3847,7 @@ VisualCoreScenes | func | public static func isInside(_ point: Vec2, viewport: V
 VisualCoreScenes | func | public static func isUpper(_ point: Vec3, at height: Double) -> Bool
 VisualCoreScenes | func | public static func kind(ofDeclaration id: String) -> CameraGesture?
 VisualCoreScenes | func | public static func levelEnded(failed: Bool) -> String
+VisualCoreScenes | func | public static func loft(lower: [Vec3], upper: [Vec3], closed: Bool,
 VisualCoreScenes | func | public static func march(_ shape: SDFShape, ray: Ray3, options: SDFMarchOptions = .standard) -> SDFMarchResult
 VisualCoreScenes | func | public static func mask(_ meshes: [Mesh], viewProjection: Mat4, size: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public static func masks(of field: HeightField) -> FieldGrid
