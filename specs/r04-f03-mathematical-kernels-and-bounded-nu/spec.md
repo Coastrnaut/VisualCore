@@ -220,7 +220,8 @@ in the sources at commit time.
   over a stated canonical byte layout of little-endian `Int64` values, using R03-F03's polytope layout (clarification
   5, research N3) where a solid is hashed. Golden hashes MUST equal the model predictions on all three platforms.
 - **FR-R04F03-010**: Every other Round 4 need MUST be served by the existing declarations the audit names; volume
-  MUST use the adapter path (`PolytopeMeshes.mesh` → `ConvexSolid(mesh:)` → `volume`), clarification Q1; no kernel duplicating an existing declaration may be added.
+  MUST use the adapter path (`PolytopeMeshes.mesh` → `ConvexSolid(mesh:)` → `volume`), clarification Q1; no
+  kernel duplicating an existing declaration may be added.
 - **FR-R04F03-011**: Every new public declaration MUST carry `///` documentation naming its input range, its exactness
   or error bound and its cost bound, MUST be in the API baseline, and MUST be pure (no UIKit, GPU or time source): K1,
   K2 and K4 in VisualCoreMath, K3 in VisualCoreScenes beside `MaskComparison` (clarification Q4). No `Int128` appears
