@@ -222,6 +222,16 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   T-012, T-021) and the checklists (scene.md CHK001, CHK017, CHK018, CHK032, CHK044, CHK047, CHK051; requirements.md
   validation note). No ticked task changed.
 
+## Reconcile amendments (2026-12-25)
+
+- R1: contract §3, §4 and §5 list every internal declaration, test fixture and probe level as installed (phase 2
+  replaced phase 1: two tests, `@testable import`, the literal levels `r03-g16-probe-pieces` and
+  `r03-g16-probe-star`); data-model cache fields and internal types; plan measured times, agent letters and the
+  commit split (the CI move is its own commit `d8af791d7`, group d's filter now at `ci.yml` line 324); research D1,
+  D4, D7, D9, D10 and D11 measured, the mirrors 415 s (c) and 396 s (d); quickstart measured values.
+- R2: the scene-test header and the `pinnedDigests` doc no longer describe the pins as pending (comments only;
+  `host-scene-r3` 28 tests in 3 suites and `pin-set-r2` exit 0 after it).
+
 ## Phase 1: Setup
 
 - [X] T-R03G1604-001 (lead) Baselines and the base commit. The inputs are unchanged since the clarify commit
@@ -517,13 +527,13 @@ compile; refusals.
   `8de3a573…`; `probe-r2` computes the sweep in its own process (estimated 50 … 150 s); a rerun is `probe-r3`.
   Check: `--name probe-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   ColorVaultsSceneProbeTests`. Refs: FR-R03G1604-010; checklist CHK003, CHK024, CHK032. — Verified 2026-12-25: phase-2 probe installed from a drafting agent (compiler layout, VaultSceneFixtures.rulesMaximum(), the shared sweep, Probe* helpers removed, @testable import for the mesh functions, two small literal levels for the beacon and star pieces); probe-r2 exit 0 (2 tests, 33.6 s, 334 PROBE lines, 0 errors): phase-1 lines equal; rows-sum 1276758/938586/715558/456606; largest cv-096 15721; least cv-019 1106; stills cv-001 1,315, cv-021 5,658, cv-041 5,278, cv-061 6,027, cv-081 10,148 at row 0; counterexamples 206/103, 44/13, 55/35; gate-builds-total 1732; records aae02070..., counts 8de3a573...
-- [ ] T-R03G1604-022 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk) `ColorVaults`
+- [X] T-R03G1604-022 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk) `ColorVaults`
   leaves group c's filter (line 312) and ends group d's (line 323:
   `SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`) with a dated comment in the block
   above line 323 ("R03-G16-04 (2026-12-25): ColorVaults moves to group d with its scene suites; clarify 4"); if
   another gate changed either filter meanwhile, the committed filter is edited and named in the tick. Then the scene
   commit (§Commits) and `prepush_scan.py`. Expected: quickstart step 6 holds. Check: `ci-mirror-c`, `ci-mirror-d`
-  (T-030). Refs: research D9; spec clarify 4; checklist CHK021, CHK049.
+  (T-030). Refs: research D9; spec clarify 4; checklist CHK021, CHK049. — Verified 2026-12-25: ci.yml own hunk (ColorVaults leaves group c, ends group d, dated comment), committed as d8af791d7 after the scene commit 801b3ea8a; ci-mirror-c 415 s and ci-mirror-d 396 s exit 0 (T-030); prepush_scan passed at its push
 
 ## Phase 8: User Story 5 — real stills from the GL renderer (P2)
 
@@ -590,7 +600,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (printed, never asserted; recorded in research). Check: `--name compile-time -- timeout 540 swift test -c release
   -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
   ColorVaultsSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1604-008; checklist CHK048. — Verified 2026-12-25: compile-time exit 0 (release, VISUALCORE_AUTOMATION): PROBE scene-compile-ms cv-096 18.898, under 50; recorded in research at T-035
-- [ ] T-R03G1604-030 (lead) CI mirrors, alone, in Phase 9, never before T-022's `ci.yml` move is committed: the
+- [X] T-R03G1604-030 (lead) CI mirrors, alone, in Phase 9, never before T-022's `ci.yml` move is committed: the
   `ci-mirror-c` argv below is group c's filter without `ColorVaults`, which is the committed filter only from that
   commit on (run earlier, it would time a filter CI does not run). Re-read both filters from
   `.github/workflows/ci.yml` at run time (the committed filter wins over the argv below, and a change is named in the
@@ -599,19 +609,19 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   research for the next gate of that group; past 459 s the group's heaviest game moves (own `ci.yml` hunk, dated
   comment) and the mirrors rerun as `-r2`. Check: `ci-mirror-c` and `ci-mirror-d` as in the table below (plan rows
   21, 22; the pipes are regular-expression alternation inside one quoted argument, not shell pipes). Refs: research
-  D9; spec §Lessons; SC-R03G1604-008; checklist CHK049.
+  D9; spec §Lessons; SC-R03G1604-008; checklist CHK049. — Verified 2026-12-25: filters re-read from ci.yml, equal to the argvs; ci-mirror-c exit 0 in 415 s (13 games, above the estimate, below 432 s) and ci-mirror-d exit 0 in 396 s (ColorVaults 28 tests in 3 suites, 58 s), each alone; no move
 
 | Check | Argv after `--name <check> --` |
 |---|---|
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
 | `ci-mirror-d` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SpectrumGarden\|SurfaceSonata\|InterferenceOrchard\|PolarWaveglass\|ColorVaults'` |
 
-- [ ] T-R03G1604-031 (lead) Docs: `README.md` R03-G16 row "R03-G16-04 implemented, close pending" with the scene's
+- [X] T-R03G1604-031 (lead) Docs: `README.md` R03-G16 row "R03-G16-04 implemented, close pending" with the scene's
   facts (5 part kinds, `Mesh.sectorRing`, 800 scenes, 5 pinned digests, 10 stills) and the ExperiencesRound03
   package row, and its date; `docs/automatedtesting.md` R03-G16-04 entry (the scene commands, the RECORD path and
   `ColorVaultsPinSetTests`, the probe lines, the group c → d move, the install window, its "Last updated" line);
   `Packages/VisualCore/README.md` checked (T-007); shared files staged by own hunks only. Expected: exit 0. Check:
-  `--name docs -- python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates.
+  `--name docs -- python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates. — Verified 2026-12-25: README R03-G16 row 'R03-G16-04 implemented, close pending' (5 part kinds, Mesh.sectorRing, 800 scenes, 5 pinned digests, 10 stills) and the ExperiencesRound03 package row, staged by own hunks; testing doc R03-G16-04 entry and Last updated line; Packages/VisualCore/README.md checked (T-007 paragraph present); docs exit 0 (611 dossiers, 0 problems)
 - [ ] T-R03G1604-032 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), alone. Expected: exit 0 each. Check: `--name reference-1 -- python3 scripts/release_check.py
   --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`; `--name reference-2 --
@@ -630,14 +640,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 10: Reconcile and close
 
-- [ ] T-R03G1604-035 (lead) Reconcile the text with the installed code: contracts/scene.md (every public and internal
+- [X] T-R03G1604-035 (lead) Reconcile the text with the installed code: contracts/scene.md (every public and internal
   declaration and fixture name as installed; counts 74 / 11), data-model.md, plan.md (file table and agent letters,
   the measured sweep, mirror and compile times), research D1 (plan box), D4, D9, D10, D11 and §CI state at implement,
   quickstart; the test file headers carry no stale "RECORD" or "not yet confirmed" wording once a run confirmed the
   value; amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` (argv as
   T-028, only after a source change); the next free `docs-rN` (argv as T-031); after any edit to `CV/SceneTests/`
   (a header included) the next free `host-scene-rN` (argv as `host-scene-r2`) and then `pin-set-rN` (argv as
-  `pin-set`). Refs: spec §Lessons; FR-R03G1604-012.
+  `pin-set`). Refs: spec §Lessons; FR-R03G1604-012. — Verified 2026-12-25: contract, data model, plan, research and quickstart reconciled to the installed code from a drafting agent's copies (Reconcile amendments R1, R2); scene-test comments only: host-scene-r3 exit 0 (28 tests in 3 suites) and pin-set-r2 exit 0; documented-decls-r2 303/0; docs-r2 exit 0
 - [ ] T-R03G1604-036 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names, and any converge or
   implement edit to `CV/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never

@@ -45,9 +45,10 @@ coverage mask are the shared ones. Color Vaults' test filter moves from CI group
 - **Target Platform:** iOS 26+ and a macOS 15 host; the experience target compiles to an empty module on macOS.
 - **Project Type:** SwiftPM library targets inside the experience package of the one app (ADR-0009).
 - **Performance Goals:** one tier-0 compile of cv-096's start (the largest curriculum scene, 15,721 vertices) under
-  50 ms on the host in release (printed, not asserted; Standing Wave Garden's 14,544-vertex scene took 19.4 ms); the
-  800-scene sweep computed once per test process and shared by the scene suite and, from phase 2, the probe, about
-  35 … 52 s on the host (spec §Lessons), bounded by the 540 s run limit (§Host SwiftPM commands gives each run's
+  50 ms on the host in release (printed, not asserted; Standing Wave Garden's 14,544-vertex scene took 19.4 ms);
+  measured 18.9 ms (`compile-time`). The 800-scene sweep is computed once per test process and shared by the scene
+  suite and, from phase 2, the probe; it reads the scene digest at tier 3 only and measured 24.5 s on the host
+  (estimated 35 … 52 s, spec §Lessons), bounded by the 540 s run limit (§Host SwiftPM commands gives each run's
   scope and time).
 - **Constraints:** the "Chromatic logic" budgets of tiers 0 … 3 (BatchPlanner.swift:114–117); no GPU, time or
   randomness in the compiler; one writer per file; lines ≤ 120; LF.
@@ -87,7 +88,7 @@ Re-check after design: unchanged (pass).
 
 ```text
 specs/r03-g16-04-procedural-geometry-scene-compiler/
-  spec.md  plan.md  research.md  data-model.md  quickstart.md  contracts/scene.md  checklists/  tasks.md (next step)
+  spec.md  plan.md  research.md  data-model.md  quickstart.md  contracts/scene.md  checklists/  tasks.md
 ```
 
 ### Source Code (repository root)
@@ -99,11 +100,11 @@ Packages/VisualCore/
   README.md                                                             (lead) VisualCoreScenes row
 Packages/ExperiencesRound03/
   Package.swift                                                         (lead) 2 products, 2 targets, 2 test targets
-  GradientLocksmith/Scene/GradientLocksmithSceneCompiler.swift          (lead) adopts Mesh.sectorRing
+  GradientLocksmith/Scene/GradientLocksmithSceneCompiler.swift          (agent A drafts, lead installs) adopts it
   ColorVaults/Scene/ColorVaultsScene.swift                              (agent B) kinds, roles, records, snapshot
   ColorVaults/Scene/ColorVaultsSceneCompiler.swift                      (agent B) layout, compile, fallback, cache
   ColorVaults/SceneTests/ColorVaultsSceneTests.swift                    (agent C) host and simulator tests
-  ColorVaults/SceneTests/ColorVaultsSceneProbeTests.swift               (lead) the non-failing probe
+  ColorVaults/SceneTests/ColorVaultsSceneProbeTests.swift               (lead; phase 2 agent-drafted) the probe
   ColorVaults/Experience/ColorVaultsGeometryDrawing.swift               (agent D) iOS RenderScene
   ColorVaults/ExperienceTests/ColorVaultsStillTests.swift               (agent D) stills, release and rebuild
 .github/workflows/ci.yml                                                (lead) ColorVaults from group c to group d
@@ -234,15 +235,17 @@ five scene digests bit for bit. The model hashes integers only and prints length
 
 - The 100 levels of the stored curriculum (`ColorVaultsCurriculum.load()`, digest `933083ea…` pinned in R03-G16-03),
   at their start and target settings and along their witnesses.
-- Literal levels in the scene tests (not shared with `ColorVaultsCoreTests`): `r03-g16-fx-small`, `r03-g16-cx-clash`
-  (certified impossible), `r03-g16-dozen`, each with its fingerprint pinned to R03-G16-01's
-  (ColorVaultsLevelTests.swift:33–38); the rules maximum (parents [−1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], source 2,
-  every shift 0, every filter width 0, gates 2 … 11 pinned, target 2 on every inner chamber: 21 clashing walls, 15
-  parts); synthetic small budgets for the step-down. Model counts: fx-small start 8,441 / 8,972 at row 0, cx-clash
-  5,803 / 6,292 (`impossible`, physically `unmatched:3::`), dozen 14,983 / 15,516 (`unmatched:1,7::`).
-- Pinned values: the five scene digests (RECORD rule, D11); asserted model values: row sums, extremes, the still
-  records of cv-001 and cv-081, the curriculum records digest `aae02070…` and counts digest `8de3a573…` (D3), 1,732
-  gate builds, the counterexample counts 206 / 44 / 55.
+- Literal levels in the scene tests (`VaultSceneFixtures`, not shared with `ColorVaultsCoreTests`):
+  `r03-g16-fx-small`, `r03-g16-cx-clash` (certified impossible; `cxClashTwin()` is its uncertified twin),
+  `r03-g16-dozen`, each with its fingerprint pinned to R03-G16-01's (ColorVaultsLevelTests.swift:33, :34, :38); the
+  probe's two piece levels `r03-g16-probe-pieces` and `r03-g16-probe-star`; the rules maximum `r03-g16-rules-max`
+  (parents [−1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], source 2, every shift 0, every filter width 0, gates 2 … 11
+  pinned, target 2 on every inner chamber: 21 clashing walls, 15 parts); synthetic small budgets for the step-down.
+  Model counts: fx-small start 8,441 / 8,972 at row 0, cx-clash 5,803 / 6,292 (`impossible`, physically
+  `unmatched:3::`), dozen 14,983 / 15,516 (`unmatched:1,7::`).
+- Pinned values: the five scene digests (RECORD rule, D11; pinned 2026-12-25, values in research D11); asserted
+  model values: row sums, extremes, the still records of cv-001 and cv-081, the curriculum records digest
+  `aae02070…` and counts digest `8de3a573…` (D3), 1,732 gate builds, the counterexample counts 206 / 44 / 55.
 
 ## Pre-mortem: Chromatic logic visual complexity
 
@@ -290,10 +293,12 @@ pointer less than 1 px; tubes thread the beacons above lit rooms; clash bars cro
   elapsed (sweep class 38.7 … 40.0 s), `probe` 10.6 s, `probe-r2` 16.7 s. Estimated here: sweep 35 … 52 s; the
   witness-wide tests (replay, cache, one-turn subtree, `isBoard` over the one-turn neighbours) run in parallel after
   it; an incremental build after an install up to about 120 s; so `host-scene*` about 60 … 240 s and `probe-r2`
-  (its own process, its own sweep) about 50 … 150 s, all below the 432 s warning. Each run's elapsed time is read
-  from its record; a run above 432 s is split by suite (`host-scene*` with `--skip
-  'ColorVaultsPinSetTests|ColorVaultsSceneProbeTests'`, the probe then only as `probe-r2`), never by shortening a
-  test.
+  (its own process, its own sweep) about 50 … 150 s, all below the 432 s warning. Measured here (2026-12-25): sweep
+  24.5 s; `host-scene` 60.5 s and `host-scene-a2` 72.2 s (26 tests in 2 suites, phase-1 probe), `host-scene-r2`
+  107.8 s (27 tests in 3 suites), `probe-r2` 33.6 s (2 tests, 334 lines), `compile-time` 18.9 ms for cv-096; no
+  split was needed. The CI mirrors are research D9's. Each run's elapsed time is read from its record; a run above
+  432 s is split by suite (`host-scene*` with `--skip 'ColorVaultsPinSetTests|ColorVaultsSceneProbeTests'`, the
+  probe then only as `probe-r2`), never by shortening a test.
 - Simulators (by runtime, never by an identifier): `sim-27.2` and `sim-26.5` through `scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --only-testing
   ColorVaultsSceneTests ColorVaultsExperienceTests`; the two runtimes may run in parallel (separate DerivedData per
@@ -375,7 +380,9 @@ removed.
    as agent A (disjoint files). The lead installs the scene sources and targets, runs `host-scene` and
    `host-scene-a2` (then `-a3`, `-a4` … if a RECORD run fails or the digests disagree), pins the five digests only
    when two exit-0 runs on the same tree print equal values, runs `host-scene-r2`, `pin-set`, `probe-r2` (phase 2),
-   then commits the sources, tests, pins and the ci.yml move (group c → d with a dated comment) together.
+   then commits the sources, tests, pins and the ci.yml move (group c → d with a dated comment). As run: the scene
+   commit 801b3ea8a held the sources, tests and pins; the move followed as its own commit d8af791d7, and phase 2 of
+   the probe came with f561b5e87.
 5. Drawing and stills: `sim-27`, `sim-26` (digests equal to the host), `stills-27`, `stills-26`; commit the 10 PNGs.
 6. `documented-decls` (303), `type-check-scan`, `compile-time`, `ci-mirror-c`, `ci-mirror-d` (warn > 432 s, move the
    heaviest game > 459 s; only after step 4's committed `ci.yml` move, since the `ci-mirror-c` argv is group c's
@@ -393,8 +400,8 @@ removed.
 
 | Owner | Files | Work |
 |---|---|---|
-| Lead | `Package.swift`, Gradient Locksmith adoption, probe, `ci.yml`, API baseline, GL manifest, READMEs, testing doc, stills, pins, ledger | installs, runs, ticks, commits |
-| Agent A | `MeshPlacement+SectorRing.swift`, `MeshSectorRingTests.swift` | the shared ring and its tests |
+| Lead | `Package.swift`, Gradient Locksmith adoption (installed), probe (phase 2 drafted by an agent), `ci.yml`, API baseline, GL manifest, READMEs, testing doc, stills, pins, ledger | installs, runs, ticks, commits |
+| Agent A | `MeshPlacement+SectorRing.swift`, `MeshSectorRingTests.swift`, the Gradient Locksmith adoption draft | the shared ring, its tests and the adoption |
 | Agent B | `ColorVaults/Scene/*.swift` | compiler, snapshot, records, cache |
 | Agent C | `ColorVaults/SceneTests/ColorVaultsSceneTests.swift` (incl. `ColorVaultsPinSetTests`) | host tests over the curriculum |
 | Agent D | `ColorVaults/Experience/ColorVaultsGeometryDrawing.swift`, `ColorVaults/ExperienceTests/ColorVaultsStillTests.swift` | GL drawing and stills |
@@ -410,7 +417,9 @@ builds, retests every agent result (an agent's report is not evidence), ticks an
 `fixturesAreR03G1601s`, `digestsArePinned`, `replayGivesOneDigestPerSetting`, `cacheEqualsCompileAndCountsGateBuilds`,
 `gateCacheEvictsOldestPastItsCap`, `compilingLeavesThePlayStateUnchanged`, `impossibleLevelDigestsApart`, `refusals`,
 `probeCompileTimeOfTheLargestLevel`, plus `ColorVaultsPinSetTests .noDigestIsRecord` (a second suite in the same file
-reading `ColorVaultsSceneTests.pinnedDigests`); the reasons that cannot fire are mapped to them in research D10.
+reading `ColorVaultsSceneTests.pinnedDigests`); the reasons that cannot fire are mapped to them in research D10. As
+installed: exactly these 25 tests and the pin-set suite; the fixtures, inspection and sweep-row types are listed in
+contract §3.
 
 Lessons applied: predicted counts from the committed builders (R03-G10-04's 15 % miss); one sweep per process; no
 two shapes of one part share a position; no wall-clock assertion; typed-throws calls caught with a plain `catch`; loops

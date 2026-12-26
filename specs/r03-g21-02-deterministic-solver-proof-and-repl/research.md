@@ -37,7 +37,9 @@
   overload's documentation 45 … 67 and body 68 … 82, closing brace 83. Its callers: seven round-three solvers
   (Standing Wave Garden, Sinewave Sculptor, Photon Orchard, Color Vaults, Spectrum Garden, Interference Orchard,
   Surface Sonata) and `BinaryBlockSearch.swift:87`. Its tests: `CheapestDialSearchTests.swift`,
-  `BinaryBlockSearchTests.swift` (VisualCoreSimulationTests).
+  `BinaryBlockSearchTests.swift` (VisualCoreSimulationTests). As installed (`73db5de29`): 133 lines, header lines
+  6 … 7 and the doc lines 10 … 11, 22 … 23, 27 … 28 and 42 … 43 reworded in place, lines 45 … 82 unchanged
+  (`dial-lines` exit 0), the unit-cost overload at 84 … 132 (doc 84 … 105), closing brace 133.
 - `ProductSearch.run` (`ProductRefutation.swift:104`) refuses in the order domain, variables (`maxVariables` 64),
   budget, keep limit before any node and calls `violated` once per visited node, the root included; its solution count
   saturates at 2⁶². `CheapestSolution` (`CheapestSolution.swift:12`, `record` `:62`) keeps the least cost, then the
@@ -50,11 +52,14 @@
   `90691537f`; at plan time it was still uncommitted in the working tree, when the file had 6,511 lines and the
   check printed 6510. After this gate's lift: 6,513 lines, "public declarations: 6512". The proposed line
   `VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], budget: Int, keepLimit: Int,` is
-  not in it (the existing overload's line ends `wraps: [Bool], budget: Int, keepLimit: Int,`).
+  not in it (the existing overload's line ends `wraps: [Bool], budget: Int, keepLimit: Int,`). As installed: 6,513
+  lines, `api` printed "public declarations: 6512" (exit 0), and the proposed line is baseline line 5,074.
 - Public declarations of the Phase Garden module today (`check_public_api.py --packages
-  Packages/ExperiencesRound03/PhaseGarden`, read-only with a scratch baseline): 113, 0 undocumented.
+  Packages/ExperiencesRound03/PhaseGarden`, read-only with a scratch baseline): 113, 0 undocumented. As installed
+  (`documented-decls`): 142, 0 undocumented.
 - `.github/workflows/ci.yml` line 312: group c of `round03-host-tests` names `PhaseGarden` (and `ColorVaults`, which
   R03-G16-04 moves to group d at its T-022). Latest group c mirror: `R03-G20-02.ci-mirror-c`, 383.97 s of 540 s.
+  As installed, `d8af791d7` made that move: the filter at line 312 names `PhaseGarden` and no longer `ColorVaults`.
 - Name freedom (whole-word grep under `Packages/`, no match): `PhaseGardenSolver`, `BloomSolverError`,
   `BloomSolverResult`, `BloomWitness`, `BloomContrast`, `PhaseGardenReplay`, `BloomSolverFixtures`, `BloomModelRow`,
   `BloomReplayScript`, `PhaseGardenSolverTests`, `PhaseGardenReplayTests`, `PhaseGardenSolverProbeTests`,
@@ -177,19 +182,19 @@ and tests use the spec's letters.
 Measured at implement, 2026-12-25.
 
 - **Model values.** Every value held on the first run: the lift's synthetic table (A … H, the sweep of 1,111 pairs;
-  `host-vc` 24 tests in 3 suites, the new suite 0.3 s), fx-small (3 edits, work 5,033, 3,775 certificate entries
-  with dead ends `1:3707`, 68 solutions), the 24-level table, the 12 seeded fingerprints, the trivial and non-board
-  starts, the budget refusals and wide at 20,000 nodes (undecided, 2,480 met, best `00000001`). The model printed
-  the A-line case as net deltas `(1,-1),(2,2)`; the overload returns ±1 steps `(1,-1),(2,+1),(2,+1)`, as the
-  contract says.
+  `host-vc` 24 tests in 3 suites, the new suite's 11 with the existing 8 and 5, the new suite 0.3 s), fx-small
+  (3 edits, work 5,033, 3,775 certificate entries with dead ends `1:3707`, 68 solutions), the 24-level table, the
+  12 seeded fingerprints, the trivial and non-board starts, the budget refusals and wide at 20,000 nodes (undecided,
+  2,480 met, best `00000001`). The model printed the A-line case as net deltas `(1,-1),(2,2)`; the overload returns
+  ±1 steps `(1,-1),(2,+1),(2,+1)`, as the contract says.
 - **Pinned digest.** `host-core` and `host-core-r2` both printed `PROBE replay-digest b552787b…` (the model's);
   pinned; `host-core-r3` exit 0. The action-5 (`8af9bbfa…`) and empty-list (`c72331ba…`) digests equal the model's.
 - **Suite durations** (`host-core-r3`, parallel, 114 tests in 8 suites, 8.5 s): solver tests 8.5 s (the four tests
   reading `wideAt20k` wait on the single 20k search), probe 7.8 s, replay 5.0 s; R03-G21-01's five suites 4.7 … 5.6
   s. Simulators: `core-27` 13.3 s, `core-26` 14.9 s, 114 tests each.
 - **Wide search.** `probe`: `PROBE wide-20k-ms 12540` on a loaded machine (8.7 s in an agent's run; research S12
-  estimated 3.9 s). A default-budget wide search is bounded by arithmetic: 488,281 / 20,000 ≈ 24.4 × 12.5 s ≈ 306 s,
-  so no test runs it.
+  estimated 3.9 s); the same run printed `PROBE fx-small-ms 581` and `PROBE wide-20k-work 20000`. A default-budget
+  wide search is bounded by arithmetic: 488,281 / 20,000 ≈ 24.4 × 12.5 s ≈ 306 s, so no test runs it.
 - **Certificate memory by arithmetic.** An entry is a prefix of at most 6 slot values and a constraint index: about
   6 × 8 + 8 bytes plus an array header of about 32 bytes, ≈ 88 bytes. The largest curriculum certificate is
   fx-small's 3,775 entries ≈ 0.33 MB; entries never exceed the work, so the default budget bounds any certificate
@@ -197,7 +202,14 @@ Measured at implement, 2026-12-25.
 - **Reasons that cannot fire.** The ten rows of plan §Reasons that cannot fire map to installed tests by name
   (tasks.md T-R03G2102-022): `everyLoopIsReachableSoNoStrandedResult`, `fullVectorJudgementAgreesWithThePhysicalRun`,
   `sharedSearchNeverRefusesBeyondTheBudget` (rows 3 and 4, with lift cases A … H),
-  `contrastCommitGivesTheContrastReason`, `witnessesNeverEditALockedSlotAndCountTheirChanges`, `everyWitnessListsItsActionsAndVerifies`,
-  `actionListIsAsStated` with `lockedSlotIsRefusedOnLocked`, `certificateEntriesStayInsideTheDomains` and
-  `levelStartsAreNeverTrivial`; all passed in `host-core-r3`.
-- **Group c, lift on simulators and CI** are recorded below as they run.
+  `contrastCommitGivesTheContrastReason`, `witnessesNeverEditALockedSlotAndCountTheirChanges`,
+  `everyWitnessListsItsActionsAndVerifies`, `actionListIsAsStated` with `lockedSlotIsRefusedOnLocked`,
+  `certificateEntriesStayInsideTheDomains` and `levelStartsAreNeverTrivial`; all passed in `host-core-r3`.
+- **Lift on simulators.** `vc-27` and `vc-26`: 722 tests in 79 suites each (the whole VisualCoreSimulationTests,
+  the new suite included), exit 0, 61.5 s and 62.7 s wall time with the build.
+- **Documented declarations.** `documented-decls` 142, 0 undocumented (113 + 29, as the contract predicted).
+- **Group c.** `ci-mirror-c` took 383 s with the committed filter (13 games, `ColorVaults` moved to group d in
+  `d8af791d7`), exit 0, below the 432 s warning line; the measured Phase Garden bundle (8.5 s against 2.8 s before)
+  had bounded it at about 390 s. R03-G16-04's own run of the same filter took 415 s minutes earlier (the first
+  after the experience install, with a warm-up build); neither passes 432 s, so no game moves. CI runs are
+  recorded at T-026.

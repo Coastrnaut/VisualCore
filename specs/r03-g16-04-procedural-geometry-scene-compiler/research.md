@@ -2,8 +2,9 @@
 
 All facts below were read from the committed source on 2026-12-25 (HEAD 8e14dc566, the clarify commit). Every count
 comes from the independent model `.autonomy/private/lead-scripts/g1604` (prediction digest `ea25dd9e…` since the
-implement amendment below; `1bbf98a8…` at plan time) or from the committed builders it transcribes. Everything not
-yet built is a proposal until the implement step proves it.
+implement amendment below; `1bbf98a8…` at plan time) or from the committed builders it transcribes. Reconciled with
+the installed code on 2026-12-25 (T-R03G1604-035): every decision below is built; values measured by the gate's runs
+are marked "Measured".
 
 ## D0 — Reuse audit, copy check and the lift (spec clarification 6, clarify 1)
 
@@ -59,6 +60,12 @@ yet built is a proposal until the implement step proves it.
   sibling ring 0.014825, tube start to child ring 0.011600; plan box x ±3.464851 (checklist CHK015:
   a gate pointer on the east or west tile of a depth-1 room at 210° or 330° reaches |x| = 3.464851, 11 times
   at the stored starts and targets; the model's `scene.py` bounds the rooms only), z ±4.000000.
+- Measured (`layoutIsTheFixedNest`, every `host-scene*` run): `layout(_:)` equals the formulas above within 1e-9 on
+  the 100 levels and the four literal levels; rooms by depth 100 / 191 / 172 / 90, 46 levels reach depth 3; every
+  vertex of the 800 scenes lies within x ±3.464851 and z ±4 (+1e-12), the lowest y is exactly 0 and the highest
+  y ≤ 1.218700 (lit) or 1.053200 (unlit) within 5e-7; the widest |x| is the pointer sphere's outer edge, 2 cos(π/6) +
+  1.14 · 1.52 = 3.4648508…, reached by cv-034, cv-082, cv-086, cv-089 and cv-097. The rooms alone stay within
+  x ±3.464102 (`VaultRoom`'s documented range).
 
 ## D2 — Part meshes (spec clarification 2; plan-level precisions marked ★)
 
@@ -122,6 +129,15 @@ tested with a synthetic budget. Row 3's counts lie inside the shared clamps (sph
 3 … 256, annular steps ≥ 1). The probe (T-R03G1604-008) re-measures the pieces and the rules maximum from the Swift
 builders before the compiler is written.
 
+Measured (2026-12-25): `probe` (phase 1, before the compiler) and `probe-r2` (phase 2, through the compiler, 33.6 s,
+334 lines) print every piece and the rules maximum above (row 0 pinned gate 1,100 / 1,020, row 3 380 / 252; rules
+maximum 21,727 / 15,523 / 12,077 / 7,527 with 15 parts) and, from the shared sweep, the row sums, cv-096 start as
+the largest (15,721) and cv-019 start as the least (1,106) at row 0, equal to the model. `rulesMaximumFitsEveryTier`
+asserts the rules maximum per tier. Compile time (`compile-time`, release, `VISUALCORE_AUTOMATION`): cv-096's start
+at tier 0 in 18.9 ms (`PROBE scene-compile-ms cv-096 18.898`; printed, not asserted; target under 50 ms). The
+800-scene sweep is one `static let sweep` shared by the scene suite and the probe; it reads the scene digest at
+tier 3 only (24.5 s for the sweep), the five pinned tier-0 digests being compiled by `digestsArePinned`.
+
 ## D5 — Validation order and error mapping (FR-R03G1604-012)
 
 `.tier(t)` for t outside 0 … 3; then the setting, first failing check: "shifts count" (count ≠ chambers), "shift 0"
@@ -152,7 +168,9 @@ failure seams. Colours (linear RGBA): vault (0.62, 0.70, 0.86, 1), gate (0.86, 0
 their targets, tier 0, 256 × 256 off screen; part counts (model, row 0): cv-001 4 parts, 1,315 vertices; cv-021 7,
 5,658; cv-041 7, 5,278; cv-061 7, 6,027; cv-081 11, 10,148. Coverage by `ProjectedCoverage` (≥ 95 % within 1 px,
 ≤ 2 % stray). `PROBE still <id> <runtime> sha256=<hex>`; PNGs only under an exported `TEST_RUNNER_VC_WRITE_STILLS`
-into `docs/apps/color-vaults/stills/{ios27,ios26}/`.
+into `docs/apps/color-vaults/stills/{ios27,ios26}/`. Measured (`sim-27`, `sim-26`, `stills-27`, `stills-26`): the
+part counts above (`probe-r2`); covered 12,995 … 13,102 pixels, drawn 1.0, stray 0.0; the 10 PNGs hash equal on
+iOS 27.2 and 26.5.
 
 ## D8 — Numeric stability
 
@@ -164,8 +182,9 @@ digests and of no count.
 
 ## D9 — CI group (spec clarify 4)
 
-ColorVaults moves from the round-three group c filter (ci.yml:312) to group d (ci.yml:323) with a dated comment in
-the block above line 323, in the same commit as the scene sources. Mirrors: `ci-mirror-c` (group c's new filter,
+ColorVaults moves from the round-three group c filter (ci.yml:312) to group d with a dated comment in the block
+above group d's filter, which the comment moved to ci.yml:324. As installed, the move is its own commit d8af791d7,
+pushed after the scene commit 801b3ea8a (clarify 4). Mirrors: `ci-mirror-c` (group c's new filter,
 without `ColorVaults`; it is the committed filter only from the scene commit on, so the mirror never runs before it)
 and `ci-mirror-d` (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`). Last measured:
 group c with `ColorVaults` 384.0 s (`R03-G20-02.ci-mirror-c`, after R03-G20-02's suites), group d 324.0 s
@@ -190,6 +209,9 @@ the committed filter at that commit.
 | plan `cap`, `invalidItem` | ≤ 15 items, each a valid mesh | `everySceneFitsItsTier` |
 | gate cache eviction | ≤ 132 keys per row < 256 | `gateCacheEvictsOldestPastItsCap` (cap 4 seam) |
 
+Measured: every test named above passed in `host-scene`, `host-scene-a2` and `host-scene-r2` and on both simulators;
+no scene of the 800 failed or stepped down.
+
 ## D11 — Pins (spec clarify 5)
 
 Five scene digests (cv-001, cv-021, cv-041, cv-061, cv-081 at their targets, tier 0) start as "RECORD": the digest
@@ -202,6 +224,12 @@ it. After any later edit to the scene tests (converge, implement or reconcile), 
 `pin-set-rN` run before the seal. The scene sources and the pinned test
 file are committed together after `host-scene-r2`, so no pushed commit holds "RECORD". If a simulator differs, the
 gate stops on that check and the builder that differs is traced and fixed in shared code.
+
+Measured (2026-12-25): `host-scene` (60.5 s) and `host-scene-a2` (72.2 s), 26 tests in 2 suites each, exit 0 with
+equal values, so no `-a3` run; pinned: cv-001 `bbbc9c02…`, cv-021 `af5b9e60…`, cv-041 `5b223435…`, cv-061
+`9ef3f5d4…`, cv-081 `7eb2e3bf…`; `host-scene-r2` exit 0 (27 tests in 3 suites, 107.8 s) and `pin-set` exit 0;
+committed with the sources in 801b3ea8a. `sim-27` and `sim-26` print the same five digests (the host, iOS 27.2 and
+26.5 agree). The scene test header no longer describes the pins as pending (reconcile).
 
 ## D12 — Memory budget
 
@@ -225,3 +253,7 @@ prediction digest was `1bbf98a8…` before the correction.
 ## CI state at implement
 
 Recorded at the close (T-R03G1604-034): the next `ci` run after the push, read with `gh run list`.
+
+Local mirrors after the group move (`d8af791d7`), each exit 0 within 540 s: `ci-mirror-c` 415 s (13 games,
+above the 361 … 383 s estimate, below the 432 s warning line) and `ci-mirror-d` 396 s (5 games with Color Vaults'
+scene suites, 28 tests in 3 suites in 58 s). No game moves.

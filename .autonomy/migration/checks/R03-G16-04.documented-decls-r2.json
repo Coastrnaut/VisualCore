@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/ColorVaults",
+    "--baseline",
+    ".build/r03g1604-cv-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1604-cv-api.txt --update",
+  "elapsed_seconds": 0.048,
+  "exit_code": 0,
+  "finished": "2026-12-26T04:15:11+00:00",
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-04.documented-decls-r2.log",
+  "log_sha256": "167e71489d7e8df28282c8184be8df5e9703cd4b8e6190f3e2ab72b3acdd1bd5",
+  "name": "documented-decls-r2",
+  "started": "2026-12-26T04:15:11+00:00",
+  "timed_out": false
+}

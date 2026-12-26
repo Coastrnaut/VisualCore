@@ -535,7 +535,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 10: CI
 
-- [ ] T-R03G2102-025 (lead) Group c mirror, alone. Re-read the group c filter of `round03-host-tests` from
+- [X] T-R03G2102-025 (lead) Group c mirror, alone. Re-read the group c filter of `round03-host-tests` from
   `.github/workflows/ci.yml` at run time (at tasks time line 312, 14 games with `ColorVaults` and `PhaseGarden`;
   R03-G16-04's T-022 moves `ColorVaults` to group d, after which the committed filter lacks it) and the latest
   `.autonomy/migration/checks/*.ci-mirror-c.json` (at tasks time `R03-G20-02.ci-mirror-c`, 383.97 s); the argv's
@@ -546,7 +546,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   log's suite times) moves to group d with a dated `ci.yml` comment naming the seconds (own hunk; coordinated with
   R03-G16-04's move, one writer of `ci.yml` at a time), then `--name ci-mirror-d` (group d's new filter) and the next
   free `ci-mirror-c-rN`, each exit 0 under `timeout 540`. Check: `ci-mirror-c` as in the table below (the filter of
-  tasks time; the one read at run time wins). Refs: spec §Exit gates, SC-R03G2102-008.
+  tasks time; the one read at run time wins). Refs: spec §Exit gates, SC-R03G2102-008. — Verified 2026-12-25: group c filter re-read from ci.yml (13 games, ColorVaults moved to group d by R03-G16-04 in d8af791d7); ci-mirror-c exit 0 in 383 s, alone, below the 432 s warning line; no ci.yml edit
 
 | Check | Command (tasks-time filter; replace by the committed one at run time) |
 |---|---|
@@ -584,13 +584,13 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   wide-20k time and the 24.4× bound, the certificate memory by arithmetic, the group c time, the ten cannot-fire rows
   with their tests, the CI run ids); shared files staged by own hunks only. Expected: exit 0. Check: `--name docs --
   python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
-- [ ] T-R03G2102-030 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
+- [X] T-R03G2102-030 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
   declaration and every fixture name as installed, the suites' test counts), data-model.md, plan.md (file table, "as
   installed" wording, group c figures re-checked against the runs), research §0 (the API baseline at 6,512 / 6,513
   after the lift) and §Tuning, quickstart; test file headers carry no stale "RECORD" or "not yet confirmed" wording;
   amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` and
   `documented-api-rN` (argvs as T-018, only after a source change); the next free `docs-rN` (argv as T-029). Refs:
-  spec §Lessons; FR-R03G2102-013.
+  spec §Lessons; FR-R03G2102-013. — Verified 2026-12-25: contract, data model, plan, quickstart and research reconciled to the installed code from a drafting agent's copies (Reconcile amendments R1, R2: the lift suite holds 11 tests); no source change, so no documented-decls-rN; docs-r2 exit 0
 
 ## Phase 13: Close
 
@@ -720,3 +720,12 @@ runtime is consistent (deployment iOS 26.0 and macOS 15; evidence on `sim-27.2` 
 consistent (`r03-g21.phase-garden`, premium; `rulesID` `r03-g21-phase-garden`; reason code `r3-g21.solver` after the
 `r3-gNN.solver` pattern); 67 tests in 5 suites and 9 `checkPin` call sites; `CheapestDialSearch.swift` 83 lines with
 the ring-and-line overload at 45 … 82; every FR and SC maps to at least one task.
+
+## Reconcile amendments (2026-12-25)
+
+- R1: contract, data model, plan, quickstart and research reconciled to the installed code (as-installed wording,
+  test counts 11 / 27 / 17 / 3, line counts, fixture callers, the pinned digest, the committed group c filter, the
+  `ci-mirror-c` time of 383 s).
+- R2: the lift suite `CheapestDialSearchUnitTests` holds 11 tests, not 12: the ticks of T-003 and T-004 and the
+  subject of `73db5de29` say 12; the testing doc and README say 11 (`host-vc` counts 24 tests in 3 suites,
+  11 + 8 + 5).

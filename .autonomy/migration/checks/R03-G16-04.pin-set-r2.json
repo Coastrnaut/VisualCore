@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsPinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests",
+  "elapsed_seconds": 12.103,
+  "exit_code": 0,
+  "finished": "2026-12-26T04:13:50+00:00",
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-04.pin-set-r2.log",
+  "log_sha256": "68dc003df1047b9931d51885869428b79c0b3052c7db910bd59617a256358279",
+  "name": "pin-set-r2",
+  "started": "2026-12-26T04:13:38+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'",
+  "elapsed_seconds": 396.265,
+  "exit_code": 0,
+  "finished": "2026-12-26T04:03:53+00:00",
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-04.ci-mirror-d.log",
+  "log_sha256": "d55bcf7719cb3a1401e6fe2a53641b5e2c4892b6fe2db1fe30478c9b7db4c811",
+  "name": "ci-mirror-d",
+  "started": "2026-12-26T03:57:17+00:00",
+  "timed_out": false
+}

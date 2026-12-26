@@ -24,10 +24,11 @@
 //   the two room centres pushed out by 0.03.
 // Records equal `readout`, `lit`, `hues` and `judge` (physical judgement for the clashes of a certified level).
 //
-// The five scene digests are pinned by the RECORD rule (tasks.md §RECORD rule, research D11): while a pin reads
-// "RECORD", `digestsArePinned` prints `PROBE scene-digest <id> <hex>` and passes; `ColorVaultsPinSetTests` fails while
-// any pin reads "RECORD". `probeCompileTimeOfTheLargestLevel` prints `PROBE scene-compile-ms cv-096 <ms>` (never
-// asserted). `pinnedDigests`, `pinnedIndices` and `probeCompileTimeOfTheLargestLevel` never read `sweep`.
+// The five scene digests are pinned (tasks.md §RECORD rule, research D11; written 2026-12-25 from the two agreeing
+// runs `host-scene` and `host-scene-a2`): `digestsArePinned` prints `PROBE scene-digest <id> <hex>` and requires each
+// digest to equal its pin; `ColorVaultsPinSetTests` fails if a pin ever reads "RECORD" again.
+// `probeCompileTimeOfTheLargestLevel` prints `PROBE scene-compile-ms cv-096 <ms>` (never asserted). `pinnedDigests`,
+// `pinnedIndices` and `probeCompileTimeOfTheLargestLevel` never read `sweep`.
 //
 // Explicit types, plain loops, no time assertion, no closure literals in arrays, no random draw.
 import ColorVaultsCore
@@ -173,7 +174,7 @@ struct VaultSweepRow: Sendable {
     let recordsDigest: String
     /// The snapshot's scene digest (research D3) at tier 3; empty at tiers 0 … 2. `digest` is computed on read and
     /// hashes every mesh (debug SHA-256: about two thirds of the sweep's time when read on every tier); the five
-    /// pinned tier-0 digests are compiled and read by `digestsArePinned`. Kept for the probe; no test reads it.
+    /// pinned tier-0 digests are compiled and read by `digestsArePinned`. No test or probe line reads it.
     let digest: String
     /// The inspection of the snapshot.
     let inspection: VaultSceneInspection
@@ -195,8 +196,8 @@ struct VaultSweepRow: Sendable {
 
     /// The scene reason code of every refusal.
     static let reasonCode: String = "r3-g16.scene"
-    /// The pinned scene digests of cv-001, cv-021, cv-041, cv-061 and cv-081 at their target settings, tier 0. "RECORD"
-    /// until the lead pins the values printed by two agreeing host runs (tasks.md §RECORD rule).
+    /// The pinned scene digests of cv-001, cv-021, cv-041, cv-061 and cv-081 at their target settings, tier 0: the
+    /// values printed by two agreeing host runs (tasks.md §RECORD rule), equal on iOS 27.2 and 26.5.
     static let pinnedDigests: [String: String] = [
         "cv-001": "bbbc9c02d18b679b6dd72f7de6f6a2c9bca2dc7f544f9d7c736ae5b590e3e2a4",
         "cv-021": "af5b9e60e4ca0239a755ea2ee18ddeb019cf018bf62cc21e7c81788cc2940c8f",

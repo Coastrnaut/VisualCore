@@ -7,9 +7,11 @@
 **Input**: Feature specification from `specs/r03-g21-02-deterministic-solver-proof-and-repl/spec.md` (clarified at
 commit `0cd2857a6`, decisions C1 … C5)
 
-Everything named below as a new file, type, member, test or check value is a proposal at plan time; the committed
+Everything named below as a new file, type, member, test or check value was a proposal at plan time; the committed
 inputs are those listed in research.md §0. The proposed declarations compiled in a scratch copy outside the
-repository and reproduced the fx-small and lift case A values (research §1).
+repository and reproduced the fx-small and lift case A values (research §1). As installed (reconciled 2026-12-25,
+T-R03G2102-030): the lift in `73db5de29`, the solver, replay and their tests in `dac6032f9`, the probe in
+`8138390e6`; every name below matches the installed code, and the measured values are in research §Tuning.
 
 ## Summary
 
@@ -51,8 +53,9 @@ and VisualCoreSimulation: no manifest change.
 
 **Storage**: none. Witnesses and certificates are values; R03-G21-03 stores them.
 
-**Testing**: host `swift test` (SwiftPM) for `Packages/VisualCore` (one new suite) and `Packages/ExperiencesRound03`
-(`PhaseGardenCoreTests`, three new suites); simulators through `scripts/xcodebuild_package.py`.
+**Testing**: host `swift test` (SwiftPM) for `Packages/VisualCore` (one new suite, 11 tests as installed) and
+`Packages/ExperiencesRound03` (`PhaseGardenCoreTests`, three new suites: 27, 17 and 3 tests as installed, 114 in 8
+suites with R03-G21-01's); simulators through `scripts/xcodebuild_package.py`.
 
 **Target Platform**: iOS 26+ (simulators `sim-27.2`, `sim-26.5`), macOS 15 host for `swift test`.
 
@@ -61,8 +64,9 @@ and VisualCoreSimulation: no manifest change.
 **Performance Goals**: work counted in visited search nodes, never timed. Model: fx-small 5,033, quad 781, trio 337,
 cx-line 341, the 12 seeded levels 1,493 together; `r03-g21-wide` only at budget 20,000 in tests and the probe.
 Measured in a debug build of the committed code (spec §Lessons): fx-small 130 … 172 ms, wide at 20,000 3.8 … 3.9 s
-(159 ms for fx-small in the scratch compile of this plan). Each test class under 30 s locally (printed, not
-asserted).
+(159 ms for fx-small in the scratch compile of this plan). As installed, on a loaded machine: `PROBE fx-small-ms
+581`, `PROBE wide-20k-ms 12540` (research §Tuning). Each test class under 30 s locally (printed, not asserted; the
+slowest as installed, the solver suite, 8.5 s).
 
 **Constraints**: integers only; no clock (except the probe's printed times in tests), no random source, no floating
 point; the solver is a pure function of level, start and budget; no R03-G21-01 file or pin changes; the VisualCore
@@ -221,18 +225,18 @@ specs/r03-g21-02-deterministic-solver-proof-and-repl/
 └── tasks.md             # Phase 2 output (/speckit-tasks; not created by /speckit-plan)
 ```
 
-### Source Code (repository root; proposals)
+### Source Code (repository root; as installed, lines and tests)
 
 ```text
-Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift                   edit (A drafts, lead)
-Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchUnitTests.swift        new (agent A)
-Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift                         new (agent B)
-Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverTests.swift               new (agent C)
-Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenReplay.swift                         new (agent D)
-Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift               new (agent D)
-Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverProbeTests.swift          new (agent D)
-docs/api/visualcore-public-api.txt, Packages/VisualCore/README.md                             lead
-README.md, docs/automatedtesting.md                                                           lead
+Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift          edit, 83 → 133 (A drafted, lead)
+Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchUnitTests.swift   new, 397, 11 tests (agent A)
+Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift                    new, 277 (agent B)
+Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverTests.swift          new, 1,131, 27 tests (agent C)
+Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenReplay.swift                    new, 161 (agent D)
+Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift          new, 991, 17 tests (agent D)
+Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverProbeTests.swift     new, 100, 3 tests (agent D)
+docs/api/visualcore-public-api.txt (6,513 lines), Packages/VisualCore/README.md         lead
+README.md, docs/automatedtesting.md                                                     lead
 ```
 
 **Structure Decision**: the lift lives in the existing `VisualCoreSimulation` module and its test target; the solver
@@ -291,6 +295,10 @@ strings, absolute paths and UUID-like strings before committing.
    the RECORD pair and the pin.
 5. Rows 21 … 33 run on the final tree; `vc-27`, `vc-26` and both reference chunks once.
 
+As installed: window 1 is `73db5de29` (the lift, its suite and the baseline line, +1 / −0), window 2 is `dac6032f9`
+(the two sources and three test files, the pin after `host-core` and `host-core-r2` agreed) with the probe rows in
+`8138390e6`; ColorVaults' group-d move (`d8af791d7`) landed between them.
+
 ## Fail-closed paths
 
 - **Lift:** unequal lengths, a size below 1, or a start index outside 0 ..< size → nil before any work, `violated`
@@ -307,7 +315,7 @@ strings, absolute paths and UUID-like strings before committing.
 
 ### Reasons that cannot fire (each recorded with its argument and asserted; spec §Impossible states)
 
-| # | Case | Argument | Assertion (proposed test; owner) |
+| # | Case | Argument | Assertion (installed test; owner) |
 |---|---|---|---|
 | 1 | a `stranded` solver result | an edit sets any free slot to any other value, so every board reaches every other | `everyLoopIsReachableSoNoStrandedResult`: plain breadth-first reach of all (n + 1)^F loops on the 24 small levels, 11,088 loops (C) |
 | 2 | target fails the re-judgement | `firstViolation` on a full vector is nil exactly when `physicalJudge` is `synced` | `fullVectorJudgementAgreesWithThePhysicalRun`, 11,088 vectors (C) |
@@ -352,7 +360,7 @@ scripts/migration_ledger.py run-check --gate R03-G21-02 --name <name> -- <argv>`
 | 22 | `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-26` | parallel pair with 21 |
 | 23 | `vc-27` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03-g21-02-vc-27` | parallel pair with 24, after 21/22 |
 | 24 | `vc-26` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreSimulationTests --result-name r03-g21-02-vc-26` | parallel pair with 23 |
-| 25 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | group c's filter of `ci.yml:312` at plan time; the committed filter read at run time wins (without `ColorVaults` once R03-G16-04's T-022 move is committed); alone |
+| 25 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | group c's filter of `ci.yml:312` as installed (`ColorVaults` left it for group d in `d8af791d7`, R03-G16-04's T-022); the committed filter read at run time wins; alone |
 | 26 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | VisualCoreSimulation changed; alone |
 | 27 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | chunk 2; alone |
 | 28 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile) |
@@ -385,9 +393,13 @@ gates' round-three path, cache warm) and `.build/typecheck-vc` (VisualCore alone
 local mirror: `R03-G20-02.ci-mirror-c` 383.97 s of 540 s, with the Phase Garden bundle at 2.8 s (67 tests, 5 suites).
 The bundles run one after another and the suites of one bundle in parallel, so the three new suites add about the time
 of the slowest (the solver suite, about 7 … 9 s with its one 3.9 s wide search; the probe about 4 … 5 s with its own
-wide search): about 388 … 395 s with `ColorVaults` in group c, lower once R03-G16-04 moves it. Above 432 s (80 %) the
-record notes a warning for the next group-c gate. One rule for `ci.yml` (spec, research S14 and tasks T-025 alike): no
-edit unless `ci-mirror-c` exceeds 459 s (85 %); then the heaviest stored-curriculum game of group c moves to group d
+wide search): about 388 … 395 s with `ColorVaults` in group c, lower once R03-G16-04 moves it. Re-checked against the
+installed runs: `host-core-r3` ran the Phase Garden bundle (114 tests, 8 suites) in 8.5 s, solver suite 8.5 s, probe
+7.8 s (above the 4 … 5 s estimate; its wide search took 12.5 s in the separate `probe` run on a loaded machine),
+replay 5.0 s; so the bundle adds about 5.7 s to group c, at most about 390 s even with `ColorVaults`, which
+`d8af791d7` moved to group d; `R03-G21-02.ci-mirror-c` took 383 s with the committed filter. Above 432 s (80 %) the
+record notes a warning for the next group-c gate. One rule for `ci.yml` (spec, research S14 and tasks T-025 alike):
+no edit unless `ci-mirror-c` exceeds 459 s (85 %); then the heaviest stored-curriculum game of group c moves to group d
 (own `ci.yml` hunk, dated comment naming the seconds, one writer of `ci.yml` at a time, coordinated with R03-G16-04's
 move) rather than a test being shortened, followed by `ci-mirror-d` and the next free `ci-mirror-c-rN`. The
 VisualCore `host-tests` job gains one suite of well under a second; the change to `Packages/VisualCore/**/*.swift`

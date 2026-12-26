@@ -1,6 +1,7 @@
 # Data model: R03-G21-02 — Phase Garden solver, proof and replay
 
-Every entity below is a proposal at plan time (2026-12-25); contracts/solver.md lists the declarations.
+Every entity below was a proposal at plan time (2026-12-25) and is written here as installed (reconciled 2026-12-25,
+T-R03G2102-030); contracts/solver.md lists the declarations as installed.
 
 ## VisualCoreSimulation (lift; one new public declaration)
 
@@ -9,7 +10,7 @@ Every entity below is a proposal at plan time (2026-12-25); contracts/solver.md 
 | Unit-cost overload `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)` | `sizes: [Int]`, `start: [Int]`, `budget: Int`, `keepLimit: Int`, `violated: ([Int]) -> Int?` (non-escaping) | nil before any work, `violated` never called, when `sizes.count ≠ start.count`, a size < 1 or a start index outside 0 ..< size; otherwise `ProductSearchError` rethrown unchanged (order domain, variables, budget, keep limit) |
 | Unit cost rows (internal to the overload) | `costs[p]` of `sizes[p]` entries | 0 at `start[p]`, 1 elsewhere; Σ sizes integers; never stored after the call |
 | `CheapestDialOutcome` (existing, unchanged fields) | `search`, `best`, `bestCost`, `bestChanged`, `steps` | from the unit overload: `bestCost == bestChanged`; `steps` one `(index, delta)` per changed entry, index ascending, `delta = best[index] − start[index]` (any non-zero value), `steps.count == bestChanged`; nil exactly when `best` is nil; `Sendable`, not `Equatable` (tuple `steps`): compared field by field, `steps` element by element |
-| Synthetic judge (tests) | sizes, prefix | constraint 0 first: a full vector whose sum is not a multiple of 5; then constraint 1: two neighbouring decided entries equal; otherwise nil |
+| Synthetic judge (tests; `unitJudge(_:entryCount:)`, 11 tests in `CheapestDialSearchUnitTests` as installed) | sizes, prefix | constraint 0 first: a full vector whose sum is not a multiple of 5; then constraint 1: two neighbouring decided entries equal; otherwise nil |
 
 ## PhaseGardenCore
 
@@ -22,7 +23,7 @@ Every entity below is a proposal at plan time (2026-12-25); contracts/solver.md 
 | Search entry vector | `[Int]`, length F = free slots (1 … 8), values 0 … n (n = 2 … 4 flowers) | variable p ↔ free slot `freeSlots[p]`; 0 calm, v a gust on flower v − 1; locked slots are not variables |
 | Board | `GustLoop` | `isBoard`: exactly `loop` values, each 0 … n, every locked slot equal to `level.gusts[slot]`; (n + 1)^F boards |
 | Certificate | `ProductRefutation` (`domainSizes`, entries `deadEnd(prefix:constraint:)` / `solution(_:)`) | `domainSizes == domainSizes(level)`; constraint 0 (cannot sync with its hold by the horizon) or 1 (a wilt on the fixed part of the run); checked from the level alone |
-| Replay digest | `String`, 64 lowercase hex | `FingerprintChain` over the play's `fingerprint` before the first action and after each: actions + 1 fingerprints; model `b552787b…` for the 22-action list |
+| Replay digest | `String`, 64 lowercase hex | `FingerprintChain` over the play's `fingerprint` before the first action and after each: actions + 1 fingerprints; `b552787b…` for the 22-action list, the model's value, pinned as installed (`pinnedReplayDigest`) after two agreeing host runs; action 5 with `f2` `8af9bbfa…`, empty list `c72331ba…` |
 | R03-F07 parts | `(solution: [GustEdit], shortest: Int, explored: Int)` | (moves, move count, work) |
 | Search shape (internal) | `sizes: [Int]` from `searched` | equal to `domainSizes(level)`: F entries of n + 1, F ≤ `PhaseGardenLevel.maxLoop` whatever the horizon |
 
@@ -36,8 +37,8 @@ Every entity below is a proposal at plan time (2026-12-25); contracts/solver.md 
 | Expected rows | `BloomModelRow` (id, kind, edits `s<k> <flower>`, solutions, work, entries, dead ends per constraint, target line, target judgement, contrast text), parsed in a loop by `rows()` from the 24 `;`-separated lines of `static let table` |
 | Plain count | `BloomSolverFixtures.plainCount(_:)`: loops of `IndependentGarden.allLoops` whose `IndependentGarden.run(level, values).judgement` starts with `synced:` (physical, flag ignored) |
 | Plain reach | `BloomSolverFixtures.plainReach(_:from:) -> [String: Int]`: from a full loop (`level.gusts` for the level's start), breadth-first over single edits written in the test (any free slot to any other value 0 … n), keyed by `IndependentGarden.line` of the full loop; fewest edits per loop |
-| Wide at 20,000 | `BloomSolverFixtures.wideAt20k` (`static let`, optional through `try?`, computed once per process, thread-safe lazy initialisation): `searched(wide, start: nil, budget: 20,000)`; a reader records an Issue when it is nil |
-| Replay script | internal `enum BloomReplayScript` in `PhaseGardenReplayTests.swift`: `static let table: [String]` (22 `;`-separated rows: kind, slot id, flower id, tick, expected result `ok` or the refusal reason, loop line, edits, outcome text), `static let actions: [PhaseGardenAction]` (built in a loop), `static func actionFiveF2() -> [PhaseGardenAction]` (contract §Tests) |
+| Wide at 20,000 | `BloomSolverFixtures.wideAt20k` (`static let`, optional through `try?`, computed once per process, thread-safe lazy initialisation): `searched(wide, start: nil, budget: 20,000)`; each of its four readers (all in the solver suite as installed) records an Issue when it is nil |
+| Replay script | internal `enum BloomReplayScript` in `PhaseGardenReplayTests.swift`: `static let table: [String]` (22 `;`-separated rows: kind, slot id, flower id, tick, expected result `ok` or the refusal reason, loop line, edits, outcome text), `static let actions: [PhaseGardenAction]` (built in a loop by `build()` over `fields(_:)`), `static func actionFiveF2() -> [PhaseGardenAction]` (contract §Tests) |
 | Lift cases | `[Int]` literals: sizes `[5, 5, 5]` with starts `[4, 3, 2]`, `[0, 1, 4]`; `[3, 4, 2, 5]` with `[2, 3, 1, 0]`; `[]`; malformed `([5, 5], [0])`, `([5, 5], [0, 5])`, `([5, 5], [0, -1])`, `([5, 0], [0, 0])`; refusals budget 0, 65 entries of size 1, keep limit −1 |
 
 State transitions: none (pure functions). The play's transitions (R03-G21-01) are only replayed.

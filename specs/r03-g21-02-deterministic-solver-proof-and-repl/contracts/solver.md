@@ -1,13 +1,15 @@
 # Contract: unit-cost lift, Phase Garden solver and replay (R03-G21-02)
 
-Every declaration below is a proposal at plan time (2026-12-25). The declarations compiled in a scratch copy outside
-the repository (research §1). Every public and internal declaration carries `///` documentation with its range, cost
-and determinism.
+Every declaration below was a proposal at plan time (2026-12-25) and is written here as installed (reconciled
+2026-12-25, T-R03G2102-030): the lift in `73db5de29`, the solver, replay and tests in `dac6032f9`, the probe in
+`8138390e6`. The declarations first compiled in a scratch copy outside the repository (research §1). Every public and
+internal declaration carries `///` documentation with its range, cost and determinism (documented declarations
+142 / 0 undocumented as installed).
 
 ## VisualCoreSimulation (1 new public declaration; 1 API baseline line)
 
-`Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift` (agent A drafts in a scratch copy; the
-lead installs). Edits, in this order and nothing else:
+`Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift` (agent A drafted in a scratch copy; the
+lead installed it in `73db5de29`; 133 lines as installed). Edits, in this order and nothing else:
 
 1. Lines 10 … 11 (`CheapestDialOutcome` doc), 22 … 23 (`bestCost` doc) and 27 … 28 (`steps` doc) reworded in place,
    two lines each, so no later line moves. The text compiled in the scratch copy (lines 10, 11, 22, 23, 27, 28):
@@ -21,11 +23,12 @@ lead installs). Edits, in this order and nothing else:
 /// many as ``bestCost``), or one move per changed entry (unit cost); nil exactly when ``best`` is nil.
    ```
 
-   (Lines 22, 23, 27 and 28 are indented four spaces in the file.) The file header (1 … 7) and the enum doc (42 … 43)
-   may be reworded in place with the same line counts to name the overload; lines 45 … 82 (the ring-and-line
-   overload's documentation and body) stay byte-identical to `f47afd6f0` (`dial-lines`).
-2. The new overload appended after line 82, before the enum's closing brace (a blank line, then its doc from line 84;
-   the file grows from 83 to 131 lines in the compiled draft):
+   (Lines 22, 23, 27 and 28 are indented four spaces in the file.) As installed, the file header lines 6 … 7 and the
+   enum doc (42 … 43) were reworded in place with the same line counts to name the overload; lines 45 … 82 (the
+   ring-and-line overload's documentation and body) are byte-identical to `f47afd6f0` (`dial-lines`, exit 0).
+2. The new overload appended after line 82, before the enum's closing brace (a blank line 83, then its doc 84 … 105,
+   signature 106 … 107, body to 132, closing brace 133; the file grew from 83 to 133 lines as installed, 131 in the
+   compiled draft, which abbreviated the parameter list):
 
 ```swift
     /// Searches every setting of `sizes` with ``ProductSearch/run(domainSizes:budget:keepLimit:violated:onSolution:)``
@@ -38,7 +41,13 @@ lead installs). Edits, in this order and nothing else:
     /// and for a finished or unfinished search alike the outcome carries the keeper's best, its cost (equal to its
     /// changed count) and one move per changed entry in index order, with delta `best[index] − start[index]`.
     ///
-    /// - Parameters: … (as the ring-and-line overload, without `wraps`)
+    /// - Parameters:
+    ///   - sizes: the domain size of each entry, ≥ 1, at most ``ProductSearch/maxVariables`` entries.
+    ///   - start: the start domain index of each entry, in 0 ..< `sizes[v]`.
+    ///   - budget: the most search nodes to visit, ≥ 1.
+    ///   - keepLimit: the most certificate entries to keep, ≥ 0.
+    ///   - violated: the first violated constraint of a prefix of domain indices, or nil; called once per visited
+    ///     node, never escaping.
     /// - Returns: the outcome, or nil for malformed dials.
     /// - Throws: the shared search's ``ProductSearchError`` unchanged (budget below 1, negative keep limit, more
     ///   than ``ProductSearch/maxVariables`` entries).
@@ -51,6 +60,8 @@ lead installs). Edits, in this order and nothing else:
 The signature's first line must read exactly `    public static func run(sizes: [Int], start: [Int], budget: Int,
 keepLimit: Int,` (one line in the file), so the baseline gains exactly the line
 `VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], budget: Int, keepLimit: Int,`.
+As installed it is baseline line 5,074; the baseline holds 6,513 lines, and `api` printed "public declarations:
+6512" (exit 0).
 
 ### Behaviour
 
@@ -66,9 +77,17 @@ keepLimit: Int,` (one line in the file), so the baseline gains exactly the line
 
 ### Tests: `Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchUnitTests.swift` (agent A)
 
-`@Suite struct CheapestDialSearchUnitTests`; file-private synthetic judge (constraint 0 checked first, then 1; data
-model), a file-private hand composition (`ProductSearch.run` + `CheapestSolution` over 0/1 rows + changed entries),
-plain loops (no nested closure literals in tables). Keep limit 65,536 and budget 4,000,000 unless stated.
+`@Suite struct CheapestDialSearchUnitTests` (11 tests as installed, 397 lines; `host-vc` 24 tests in 3 suites with the
+8 of `CheapestDialSearchTests` and the 5 of `BinaryBlockSearchTests`); file-private synthetic judge `unitJudge(_:
+entryCount:)` (constraint 0 checked first, then 1; data model), a file-private hand composition
+`unitHandCompose(sizes:start:budget:keepLimit:)` into `UnitHandOutcome` (`ProductSearch.run` + `CheapestSolution`
+over 0/1 rows + changed entries), and the private helpers `unitShared`, `flatSteps`, `unitAgrees`, `unitCompare`,
+`unitSizeLists`, `unitStartLists`, `deadEndCounts`, `unitRun` and `unitRefusal`; plain loops (no nested closure
+literals in tables). Keep limit 65,536 and budget 4,000,000 unless stated (`unitRun`'s defaults). The tests, as
+installed: `caseAFindsTheOneChangeSolution`, `caseALineKeepsTheLineDistanceSolution`, `caseBKeepsASolvedStart`,
+`casesCDEStopAtTheBudget`, `caseFDropsTheCertificatePastTheKeepLimit`, `caseGMixedSizes`, `caseHNoEntries`,
+`malformedDialsGiveNilWithoutCallingTheJudge`, `searchRefusalsAreRethrownUnchanged`,
+`sweepAgreesWithTheHandComposition`, `smallBudgetsAgreeWithTheHandComposition`.
 
 `CheapestDialOutcome` is `Sendable` only, not `Equatable` (its `steps` is `[(index: Int, delta: Int)]?`, and tuples
 are not `Equatable`), so every comparison of two outcomes, in this suite and in the Phase Garden tests, is field by
@@ -97,7 +116,7 @@ nil kept distinct from `[]`. No `Equatable` conformance is added to the outcome 
 ## PhaseGardenCore (new public declarations; documented-decls 113 → 142)
 
 ```swift
-// Core/PhaseGardenSolver.swift (agent B)
+// Core/PhaseGardenSolver.swift (agent B; 277 lines as installed)
 
 public enum BloomSolverError: Error, ReasonCodedError, Sendable, Equatable {
     case budget(Int)        // outside 1 … 100,000,000
@@ -145,7 +164,7 @@ extension PhaseGardenPuzzle {                           // additive, in PhaseGar
     public func isBoard(_ state: GustLoop) -> Bool
 }
 
-// Core/PhaseGardenReplay.swift (agent D)
+// Core/PhaseGardenReplay.swift (agent D; 161 lines as installed)
 
 public enum PhaseGardenReplay {
     public static func digest(_ level: PhaseGardenLevel, actions: [PhaseGardenAction]) -> String
@@ -160,17 +179,19 @@ public enum PhaseGardenReplay {
 
 The scan of these declarations gives 31 lines but 29 new normalized lines (`public var reasonCode: String` and
 `public static let maxBudget: Int` already exist in the module), so 113 → 142; the scan of the compiled drafts gave
-exactly "public declarations: 142; undocumented: 0". The `case` lines are not scanned.
+exactly "public declarations: 142; undocumented: 0", and so did the installed sources (`documented-decls`, exit 0).
+The `case` lines are not scanned.
 
 ## Internal declarations (tests reach them through `@testable import`)
 
 ```swift
 extension PhaseGardenSolver {
-    /// solve together with the search sizes and the shared step's raw outcome (nil before the search or for a nil
-    /// outcome). Range, refusals and cost as solve.
+    /// solve together with the search sizes and the shared step's raw outcome (nil when the shared step answered nil
+    /// or refused). Range, refusals and cost as solve.
     static func searched(_ level: PhaseGardenLevel, start: GustLoop?, budget: Int)
         throws(BloomSolverError) -> (result: BloomSolverResult, sizes: [Int], outcome: CheapestDialOutcome?)
-    /// The start value of each variable: `origin.values[freeSlots[p]]`, p ascending. Range: a board. Cost O(F).
+    /// The start value of each variable: `origin.values[freeSlots[p]]`, p ascending (a slot outside the loop,
+    /// never on a board, reads 0). Range: a board. Cost O(loop · locked) for the free slots, then O(F).
     static func startValues(_ level: PhaseGardenLevel, _ origin: GustLoop) -> [Int]
     /// PuzzleContrast.first over PhaseGardenPuzzle with the physical judgement when it is not synced.
     static func contrast(_ level: PhaseGardenLevel, target: GustLoop) -> BloomContrast?
@@ -212,12 +233,16 @@ extension PhaseGardenReplay {   // members of the enum's body
 
 ## Tests: shared fixture API (agent C, used by agent D)
 
-Internal, in `CoreTests/PhaseGardenSolverTests.swift`. The replay and probe tests call `fxB2()`, `cxFlag()`,
-`cxLine()`, `sf(_:)`, `smallLevels()`, `plainCount(_:)`, `rows()` and `wideAt20k` and no other of its names.
+Internal, in `CoreTests/PhaseGardenSolverTests.swift` (1,131 lines as installed). As installed, the replay tests call
+`fxB2()`, `cxFlag()`, `sf(_:)`, `smallLevels()`, `plainCount(_:)` and `rows()` and no other of its names; the probe
+suite calls none of them (it reads `BloomReplayScript` and `PhaseGardenFixtures.fxSmall()` and `wide()` and runs
+its own one timed wide search); `cxLine()` and `wideAt20k` are read only inside the solver suite.
 `wideAt20k` is `try? PhaseGardenSolver.searched(try PhaseGardenFixtures.wide(), start: nil, budget: 20_000)`; every
-test that reads it records an Issue first when it is nil, so no wide assertion passes vacuously. `plainReach(_:from:)`
-takes a full loop (`level.gusts` for the level's start, locked slots included) and returns, keyed by
-`IndependentGarden.line` of the full loop, the fewest single edits to every loop it reaches.
+test that reads it (four as installed: `budgetBoundaries`, `searchBranchesOncePerLoopSlot`,
+`sharedSearchNeverRefusesBeyondTheBudget`, `levelStartsAreNeverTrivial`) records an Issue first when it is nil, so no
+wide assertion passes vacuously. `plainReach(_:from:)` takes a full loop (`level.gusts` for the level's start, locked
+slots included) and returns, keyed by `IndependentGarden.line` of the full loop, the fewest single edits to every loop
+it reaches.
 
 ```swift
 struct BloomModelRow: Sendable {                // one row of spec §Model predictions
@@ -244,6 +269,7 @@ enum BloomSolverFixtures {
     static func make(_ number: Int, periods: [Int], phases: [Int], stamina: [Int], links: [[Int]], loop: Int,
                      start: [Int], locked: [Int], hold: Int, horizon: Int, budget: Int,
                      flagged: Bool) throws(E) -> Level
+    private static func triples(_ flat: [Int]) -> [[Int]]      // links from flat (from, to, nudge) triples
     static func sf(_ n: Int) throws(E) -> Level                // n in 1 … 12; other n: preconditionFailure
     static func smallLevels() throws(E) -> [Level]             // the 24, table order
     static func plainCount(_ level: Level) -> Int              // IndependentGarden, physical, flag ignored
@@ -254,7 +280,8 @@ enum BloomSolverFixtures {
 }
 ```
 
-Internal, in `CoreTests/PhaseGardenReplayTests.swift` (agent D), used by the replay tests and the probe suite:
+Internal, in `CoreTests/PhaseGardenReplayTests.swift` (agent D; 991 lines as installed), used by the replay tests and
+the probe suite (which calls `actions` and `actionFiveF2()` only):
 
 ```swift
 enum BloomReplayScript {
@@ -263,15 +290,25 @@ enum BloomReplayScript {
                                                     // id, flower id ("" unless setGust), tick, expected result ("ok"
                                                     // or the ActionRejected.Reason raw value), loop line, edits,
                                                     // outcome canonical text after the action
-    static let actions: [PhaseGardenAction]         // the 22 actions, built once in a loop from table
+    static let actions: [PhaseGardenAction]         // the 22 actions, built once in a loop from table (= build())
+    static func fields(_ row: String) -> [String]   // the 8 ";"-separated fields of a row, empty fields kept
+    static func build() -> [PhaseGardenAction]      // the loop; an unparsable tick becomes −1 (refused staleTick)
     static func actionFiveF2() -> [PhaseGardenAction]   // actions with row 5's flower "f1" replaced by "f2"
+}
+
+private enum ReplayLevels {                         // every fixture call in a do-catch that records an Issue
+    static func loaded(_ label: String, _ make: () throws -> PhaseGardenLevel) -> PhaseGardenLevel?
+    static func small() -> [PhaseGardenLevel]       // smallLevels(), or [] after an Issue
+    static func rows() -> [String: BloomModelRow]   // rows() keyed by id
+    // fxSmall(), cxCascade(), cxWilt(), cxLate(), locked(), tight(), fxB2(), cxFlag(), sf(_:): optional wrappers
 }
 ```
 
-Suites (names fixed; counts are set at implement):
+Suites as installed (names fixed; 27 + 17 + 3 = 47 new tests; `host-core-r3` 114 tests in 8 suites with
+R03-G21-01's 67 in 5):
 
-- `@Suite struct PhaseGardenSolverTests` (agent C): the 24-row table (verdict, edits, solutions, work, entries,
-  dead ends, target and its judgement, contrast); plain count and plain reach on the 24 (11,088 loops); budget
+- `@Suite struct PhaseGardenSolverTests` (agent C; 27 tests): the 24-row table (verdict, edits, solutions, work,
+  entries, dead ends, target and its judgement, contrast); plain count and plain reach on the 24 (11,088 loops); budget
   boundaries (fx-small 1 / 5,032 / 5,033; quad 780 / 781; trio 336 / 337; cx-late 12 / 13; cx-wilt 3 / 4; wide
   20,000); the 7 refusals and the `02300` board; `defaultBudget` 500,000 ≥ the tree bound computed from `maxLoop`
   and `maxFlowers`; fx-small without a budget equal to 500,000; `searchBranchesOncePerLoopSlot`; the three
@@ -279,21 +316,43 @@ Suites (names fixed; counts are set at implement):
   and 9 of the 9 small fixed levels); the trivial starts (tight from `011` and `100`, locked from `02102`); the
   cannot-fire tests of plan §Reasons that cannot fire; the 12 seeded levels split 3 / 3 / 6; the board tests of
   `isBoard` (R03-G21-01's `PhaseGardenPuzzleTests.swift` stays unedited).
-- `@Suite struct PhaseGardenReplayTests` (agent D): `static let pinnedReplayDigest: String = "RECORD"` (one line,
-  exactly this text until the pin), the non-failing RECORD helper (prints `PROBE replay-digest <hex>`), the 22-action
-  list row by row from `BloomReplayScript.table` (`actionListIsAsStated`), the action-5 `f2` digest differs, the
-  empty-list digest, `lockedSlotIsRefusedOnLocked`, witness
+  Its tests: `dataOnlyFixturesMatchTheModel`, `modelTableHoldsOnEveryLevel`, `seededLevelsSplitThreeThreeSix`,
+  `solutionCountEqualsThePlainCount`, `editCountEqualsThePlainReach`, `witnessesApplyEditByEditToTheirTarget`,
+  `fxSmallIsSolvedInThreeEdits`, `lockedKeepsItsLockedSlots`, `honestImpossibleLevelsAreUnsolvable`,
+  `tiesKeepTheFirstVectorInOdometerOrder`, `counterexampleOneWrongJudgesStopAfterOneNode`,
+  `counterexampleTwoFlagIsContradicted`, `counterexampleThreeAnEditIsOneSlotChange`, `budgetBoundaries`,
+  `defaultsCoverTheWholeTree`, `refusalsCarryTheSolverReason`, `boardRuleAcceptsBoardsAndRefusesTheRest`,
+  `searchBranchesOncePerLoopSlot`, `everyLoopIsReachableSoNoStrandedResult`,
+  `fullVectorJudgementAgreesWithThePhysicalRun`, `sharedSearchNeverRefusesBeyondTheBudget`,
+  `certificateEntriesStayInsideTheDomains`, `levelStartsAreNeverTrivial`, `everyContrastEqualsItsRow`,
+  `contrastSkipsASyncingNeighbour`, `trivialStartsKeepTheTree`, `witnessesNeverEditALockedSlotAndCountTheirChanges`.
+- `@Suite struct PhaseGardenReplayTests` (agent D; 17 tests): `static let pinnedReplayDigest: String =
+  "b552787b…"` as installed (one line; it read `"RECORD"` until the two agreeing RECORD runs, then the lead wrote the
+  digest in, `pin-set` exit 0) and `static let modelReplayDigest` (the model's digest, printed, never asserted); the
+  non-failing RECORD helper `replayDigestIsPinned` (prints `PROBE replay-digest <hex>`, compares with the pin), the
+  22-action list row by row from `BloomReplayScript.table` (`actionListIsAsStated`), the action-5 `f2` digest differs
+  (`digestChangesWithActionFive`), the empty-list digest and the chain of collected fingerprints
+  (`digestEqualsTheChainOfCollectedFingerprints`), `lockedSlotIsRefusedOnLocked`, witness
   actions and `verify` on every witness (fx-b2 refused at its third edit, cx-flag `impossible`), contrast commits on
   the 10 eligible levels, certificates proven (fx-small 68, cx-cascade 1, cx-wilt and cx-late 0, every small level's
   count) and the 6 tampered certificates, `PuzzleValidator.certify` on cx-cascade, sf-01, sf-10, sf-12 (explored 9,
-  7, 4, 7; shortest = edit count; `.goal`, `maxLength` the level budget), `pipelineParts`.
-- `@Suite struct PhaseGardenSolverProbeTests` (agent D; never fails): prints `PROBE replay-digest <hex>`
+  7, 4, 7; shortest = edit count; `.goal`, `maxLength` the level budget), `pipelineParts`. Its tests:
+  `certificatesProveTheModelAndPlainCounts`, `namedCertificates`, `tamperedFxSmallCertificatesAreRefused`,
+  `contrastCommitGivesTheContrastReason`, `fxSmallContrastCommit`, `witnessActionsAreEditsThenCommit`,
+  `everyWitnessListsItsActionsAndVerifies`, `tamperedWitnessesDoNotVerify`, `witnessBeyondTheBudgetDoesNotVerify`,
+  `flaggedLevelDoesNotVerify`, `actionListIsAsStated`, `lockedSlotIsRefusedOnLocked`, `replayDigestIsPinned`,
+  `digestEqualsTheChainOfCollectedFingerprints`, `digestChangesWithActionFive`, `certifyAgreesWithWitnesses`,
+  `pipelinePartsCarryMovesCountAndWork`.
+- `@Suite struct PhaseGardenSolverProbeTests` (agent D; never fails; 3 tests, 100 lines as installed:
+  `replayDigests`, `fxSmallAtTheDefaultBudget`, `wideAtTwentyThousand`): prints `PROBE replay-digest <hex>`
   (`BloomReplayScript.actions`), `PROBE replay-digest-action5-f2 <hex>` (`BloomReplayScript.actionFiveF2()`), `PROBE
-  replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`, `PROBE wide-20k-ms
-  <n>`, `PROBE wide-20k-work <n>`; `static let wideBudget: Int = 20_000`; `static func milliseconds(_:) -> Int64`.
+  replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`, `PROBE wide-20k-ms <n>`, `PROBE wide-20k-work <n>`; `static
+  let wideBudget: Int = 20_000`; `static func milliseconds(_:) -> Int64`; `static func work(_:) -> Int` (the work of a
+  result). As installed it printed the pinned digest, `wide-20k-ms 12540` and `wide-20k-work 20000` (`probe`, exit 0).
 
 Pins: R03-G21-01's suites evaluate 26 pins (9 `checkPin` call sites), unchanged. This feature adds one pin, the
-replay digest, under the RECORD rule (plan §Compile and test plan rows 11 … 13 and 15); the action-5 digest is a
+replay digest, under the RECORD rule (plan §Compile and test plan rows 11 … 13 and 15; as installed pinned to
+`b552787b…`, the model's value, after `host-core` and `host-core-r2` agreed); the action-5 digest is a
 `!=` check against the main digest plus a print; the empty-list digest is compared with the start fingerprint's
 chain computed in the test through `FingerprintChain`, plus a print.
 
