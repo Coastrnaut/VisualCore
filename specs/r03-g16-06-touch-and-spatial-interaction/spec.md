@@ -317,8 +317,8 @@ why, and the play state does not change.
 - **Which room.** Nested floors overlap in the picture. The nearest hit in depth names one: a nested floor lies 0.14
   higher than its parent's, and its beacon and tube stand above it.
 - **Which gate.** Each gate is its own part; its tiles and pointer name gate k. A deep room's ring may be smaller on
-  screen than the touch radius; the twist then reads screen +x (Clarifications Q1), and the screen fallback still reaches
-  the gate within the shared touch radius.
+  screen than the touch radius; the twist then reads screen +x (Clarifications Q1), and the screen fallback still
+  reaches the gate within the shared touch radius.
 - **A part whose codes failed.** The vault, lights or targets part (`VaultLookError.codes`, code 0 everywhere) is
   picked only as a whole: the vault part as chamber 0, the lights part and the targets part only when the level has
   exactly one lit inner room or one target; otherwise it only blocks. Gate parts need no codes. The keyboard and
