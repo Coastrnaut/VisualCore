@@ -2096,6 +2096,7 @@ VisualCoreMath | func | public func slack(at point: GridPoint) -> Int128
 VisualCoreMath | func | public func slerp(_ to: Quat, _ t: Double) -> Quat
 VisualCoreMath | func | public func state(at time: Double) -> OrbitState
 VisualCoreMath | func | public func state(at time: Double) -> State
+VisualCoreMath | func | public func stepImage(axis: Int, sign: Int, under symmetry: GridSymmetry) -> (axis: Int, sign: Int)?
 VisualCoreMath | func | public func stepped() -> ShuttleStep
 VisualCoreMath | func | public func stepped(along axis: LatticeAxis) -> GridPoint?
 VisualCoreMath | func | public func steps(root: HueStep) -> [HueStep]
@@ -2235,6 +2236,7 @@ VisualCoreMath | func | public static func sineTable(halfTurnSteps: Int, scale: 
 VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3) -> Double
 VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
 VisualCoreMath | func | public static func stack(at rank: Int, alphabet: Int, maxHeight: Int) -> [Int]?
+VisualCoreMath | func | public static func starts(amplitude: Int, standingAt offset: Int, afterTicks ticks: Int) -> [ShuttleStep]
 VisualCoreMath | func | public static func stepped(_ position: Int, direction: Int, count: Int) -> Int
 VisualCoreMath | func | public static func steps(
 VisualCoreMath | func | public static func steps(from start: [Int], to target: [Int], sizes: [Int]) -> [(index: Int, delta: Int)]?

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreMathTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+  "elapsed_seconds": 7.984,
+  "exit_code": 0,
+  "finished": "2026-12-26T13:34:08+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.host-vc-math.log",
+  "log_sha256": "cd8e8af26e17a053b462a002871a00656fce65e792369e08adf95007a1f1d681",
+  "name": "host-vc-math",
+  "started": "2026-12-26T13:34:00+00:00",
+  "timed_out": false
+}

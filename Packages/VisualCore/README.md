@@ -665,6 +665,12 @@ prime dividing n) and `CellGrid.transposed` with `CellGrid.transposedImage(of:un
 symmetries of a rectangular grid onto its transpose). Spectrum Garden's compiler tests its lamps for twins and keys
 its levels over all board maps with them. Suites `ModularRankTests` and `CellGridTransposeTests`.
 
+Two more (R03-G20-03): `CellGrid.stepImage(axis:sign:under:)` (`GridSymmetry+Step.swift`) gives the axis and sign
+of a unit step after any of the eight grid symmetries, and `ShuttleStep.starts(amplitude:standingAt:afterTicks:)`
+(`ShuttleStep+Starts.swift`) lists every shuttle start that stands on an offset after a number of steps; Time-Lock
+Labyrinth's compiler keys its sentinels and times its catcher sentinels with them. Suites `GridSymmetryStepTests` and
+`ShuttleStepStartsTests`.
+
 ## Spatial controls (feature 222, R02-F22)
 
 VisualCoreMath adds `Plane3`, `Ray3.intersect(plane:)` and `ScreenProjection` (screen point to world ray and back for any

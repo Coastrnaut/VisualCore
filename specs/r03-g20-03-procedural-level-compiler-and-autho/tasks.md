@@ -197,29 +197,29 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 2: Foundational — the VisualCoreMath lift (its own install-and-commit window; blocks every story)
 
-- [ ] T-R03G2003-003 [P] (agent A) Tests first in `VCMT/GridSymmetryStepTests.swift` (contract `lifts.md` §Tests, one
+- [X] T-R03G2003-003 [P] (agent A) Tests first in `VCMT/GridSymmetryStepTests.swift` (contract `lifts.md` §Tests, one
   `@Suite`): `stepCommutesWithEveryCellMap` (grids 2 … 5 × 2 … 5, every symmetry, cell, axis and sign: stepping a cell
   then mapping it equals mapping it then stepping along the image, through `image(of:under:)` on squares and
   `transposedImage(of:under:)` for the four row-column swaps on rectangles; 4,480 checks at plan);
   `refusesOtherAxesAndSigns` (axis −1, 2; sign 0, ±2: nil); `tableIsExact` (the 16 cells of data-model.md's step-image
   table written out as typed literals). Expected: fails to build until T-005, passes after. Check: `host-vc` (T-007).
-  Refs: FR-R03G2003-012; research D1; contract `lifts.md` §L1.
-- [ ] T-R03G2003-004 [P] (agent A) Tests first in `VCMT/ShuttleStepStartsTests.swift` (one `@Suite`):
+  Refs: FR-R03G2003-012; research D1; contract `lifts.md` §L1. — Verified 2026-12-26: agent A's GridSymmetryStepTests.swift (3 tests incl. tableIsExact) installed at T-007; host-vc exit 0 'Test run with 6 tests in 2 suites passed'
+- [X] T-R03G2003-004 [P] (agent A) Tests first in `VCMT/ShuttleStepStartsTests.swift` (one `@Suite`):
   `equalsBruteForce` (amplitude 1 … 5, every offset −A … A, ticks 0 … 12A: the result equals, in order, every valid
   start (`ShuttleStep(amplitude:offset:direction:)` non-nil) that stands on the offset after `ticks` calls of
   `stepped()`, offset ascending and +1 before −1; two starts for an inner offset, one at an end; 1,535 checks at
   plan); `refusals` (amplitude 0, offset ±(A + 1), ticks −1, amplitude `Int.max`: []); `extremeAmplitudeDoesNotTrap`
   (amplitude `Int.max / 4`, ticks `Int.max`: two starts; research D1 overflow finding). Expected: fails to build until
-  T-006, passes after. Check: `host-vc` (T-007). Refs: FR-R03G2003-012; research D1; contract `lifts.md` §L2.
-- [ ] T-R03G2003-005 (agent A) `VCM/GridSymmetry+Step.swift`: `extension CellGrid { public func stepImage(axis: Int,
+  T-006, passes after. Check: `host-vc` (T-007). Refs: FR-R03G2003-012; research D1; contract `lifts.md` §L2. — Verified 2026-12-26: agent A's ShuttleStepStartsTests.swift (3 tests incl. extremeAmplitudeDoesNotTrap; counts 4,480 and 1,535) installed at T-007; host-vc exit 0 'Test run with 6 tests in 2 suites passed'
+- [X] T-R03G2003-005 (agent A) `VCM/GridSymmetry+Step.swift`: `extension CellGrid { public func stepImage(axis: Int,
   sign: Int, under symmetry: GridSymmetry) -> (axis: Int, sign: Int)? }` exactly per contract §L1 (header comment,
   `///` with range, determinism, cost O(1); one declaration line equal to its baseline line; no game word). Expected:
-  T-003 passes. Check: `host-vc`, `documented-api-vc` (T-007). Refs: FR-R03G2003-012; contract `lifts.md` §L1.
-- [ ] T-R03G2003-006 (agent A) `VCM/ShuttleStep+Starts.swift`: `extension ShuttleStep { public static func
+  T-003 passes. Check: `host-vc`, `documented-api-vc` (T-007). Refs: FR-R03G2003-012; contract `lifts.md` §L1. — Verified 2026-12-26: agent A's GridSymmetry+Step.swift (body as lifts.md §L1, no drift) installed; host-vc exit 0 'Test run with 6 tests in 2 suites passed'; documented-api-vc exit 0
+- [X] T-R03G2003-006 (agent A) `VCM/ShuttleStep+Starts.swift`: `extension ShuttleStep { public static func
   starts(amplitude: Int, standingAt offset: Int, afterTicks ticks: Int) -> [ShuttleStep] }` exactly per contract §L2
   (the `difference < 0 ? difference + period : difference` form, never `(… + period) % period`). Expected: T-004
-  passes. Check: `host-vc`, `documented-api-vc` (T-007). Refs: FR-R03G2003-012; contract `lifts.md` §L2.
-- [ ] T-R03G2003-007 (lead) Install the lift in its own window: `pgrep -fl xcodebuild` and `pgrep -fl
+  passes. Check: `host-vc`, `documented-api-vc` (T-007). Refs: FR-R03G2003-012; contract `lifts.md` §L2. — Verified 2026-12-26: agent A's ShuttleStep+Starts.swift (body as lifts.md §L2) installed; host-vc exit 0 'Test run with 6 tests in 2 suites passed'; documented-api-vc exit 0
+- [X] T-R03G2003-007 (lead) Install the lift in its own window: `pgrep -fl xcodebuild` and `pgrep -fl
   "swift-build|swift-test"` print no repository run; `git status --short Packages/VisualCore docs/api` is empty (else
   wait for the other gate's commit; checklist F13); re-read the baseline count (6,520 declarations in 6,521 lines
   since R03-G19-04's `glyphShape` commit 64756e575; analyze A2); compare A's references with the frozen
@@ -232,8 +232,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   540 -- python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath`; `--name
   type-check-scan-vc -- timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path
   .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: FR-R03G2003-012,
-  SC-R03G2003-008; plan §Order of work 1; checklist F13.
-- [ ] T-R03G2003-008 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py
+  SC-R03G2003-008; plan §Order of work 1; checklist F13. — Verified 2026-12-26: pgrep empty; git status Packages/VisualCore docs/api empty; baseline 6,521 lines (6,520 declarations) re-read; A's drafts equal to the integration copy, scans clean; four files copied together; host-vc exit 0 'Test run with 6 tests in 2 suites passed'; documented-api-vc exit 0; type-check-scan-vc exit 0 with 0 warnings naming the four files
+- [X] T-R03G2003-008 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py
   --update`, the diff reviewed to exactly +2 / −0 lines (`VisualCoreMath | func | public func stepImage(axis: Int,
   sign: Int, under symmetry: GridSymmetry) -> (axis: Int, sign: Int)?` and `VisualCoreMath | func | public static func
   starts(amplitude: Int, standingAt offset: Int, afterTicks ticks: Int) -> [ShuttleStep]`; the file 6,521 → 6,523
@@ -249,7 +249,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `ShuttleStepStartsTests` listed as passed; no count is derived in advance (analyze A11). Check: `--name api-lift
   --timeout 540 -- python3 scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test
   --package-path Packages/VisualCore --filter VisualCoreMathTests`. Refs: FR-R03G2003-012, SC-R03G2003-008; contract
-  `lifts.md` (README sentence); plan §Run-checks `api-lift`, `host-vc-math`; CLAUDE.md rule 13.
+  `lifts.md` (README sentence); plan §Run-checks `api-lift`, `host-vc-math`; CLAUDE.md rule 13. — Verified 2026-12-26: check_public_api --update diff exactly +2/-0 (stepImage(axis:sign:under:), starts(amplitude:standingAt:afterTicks:)), file 6,521 -> 6,523 lines; README paragraph 'Two more (R03-G20-03)' (contract text plus a Suites sentence) after the R03-G13-03 paragraph; api-lift exit 0 'public declarations: 6522; undocumented: 0' PASS; host-vc-math exit 0: 'Executed 0 tests, with 0 failures' and 'Test run with 512 tests in 67 suites passed', GridSymmetryStepTests and ShuttleStepStartsTests passed
 - [ ] T-R03G2003-009 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
   CLAUDE.md rule 13), each alone, in the foreground, after the lift commit. Expected: exit 0 each (3 of 3 and 4 of 4
   steps). Check: `--name reference-1 --timeout 540 -- python3 scripts/release_check.py --only
