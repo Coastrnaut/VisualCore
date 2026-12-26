@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "1bc82161f",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass",
+    "Packages/VisualCore/Sources/VisualCoreMath",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "git diff --exit-code --stat 1bc82161f HEAD -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-26T00:02:33+00:00",
+  "gate": "R03-G19-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-03.baseline-head.log",
+  "log_sha256": "f3c3d90e33ea24948946b2d55bf31dfe7fc5444e83d757e5d042443310f7cfaf",
+  "name": "baseline-head",
+  "started": "2026-12-26T00:02:33+00:00",
+  "timed_out": false
+}

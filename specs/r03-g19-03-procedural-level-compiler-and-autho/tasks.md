@@ -159,7 +159,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1903-001 (lead) Baseline: `PT/`, `VisualCoreMath` and `VisualCoreSimulation` are unchanged since the
+- [X] T-R03G1903-001 (lead) Baseline: `PT/`, `VisualCoreMath` and `VisualCoreSimulation` are unchanged since the
   spec's clarify read commit 1bc82161f in the working tree and at HEAD, and the round-three `Package.swift` is
   unchanged at HEAD since its last commit fb8983bda (R03-G18-03's `WavefrontWeaverCore` resources hunk; plan.md named
   752f488a5 while that hunk was uncommitted; if another gate commits a hunk first, the then-last commit is named and
@@ -168,7 +168,7 @@
   Packages/VisualCore/Sources/VisualCoreSimulation`; `--name baseline-head -- git diff --exit-code --stat 1bc82161f
   HEAD -- <same paths>` (HEAD equality; the working-tree form ignores untracked files); `--name baseline-package --
   git diff --exit-code --stat fb8983bda HEAD -- Packages/ExperiencesRound03/Package.swift` (HEAD form, as plan.md).
-  All three run before T-002 creates the untracked bootstrap resource. Refs: FR-R03G1903-012, SC-R03G1903-008.
+  All three run before T-002 creates the untracked bootstrap resource. Refs: FR-R03G1903-012, SC-R03G1903-008. — Verified 2026-12-25: baseline, baseline-head and baseline-package exit=0 (empty stats against 1bc82161f and fb8983bda)
 
 ## Phase 2: Foundational — resource bootstrap (lead, working tree only; blocks every install)
 
