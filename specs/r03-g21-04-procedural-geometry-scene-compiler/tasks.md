@@ -503,13 +503,13 @@ record equals the rules.
 
 ## Phase 9: The drawing and the stills (iOS 27.2 only, through the export)
 
-- [ ] T-R03G2104-037 (lead) W5: compare agent E's names with the installed scene; install the two files.
+- [X] T-R03G2104-037 (lead) W5: compare agent E's names with the installed scene; install the two files.
   `Package.swift` gains the product and target `PhaseGardenExperience` and the test target
   `PhaseGardenExperienceTests` (`VisualCoreRendering` for iOS only), as Pendulum Timeglass's.
   - Expected: exit 0. The target is empty on macOS, so its first real compile is T-038. Experience commit: the
     manifest, the two files, the ticks.
   - Check: `build-experience` (row 22): `timeout 540 swift build --package-path Packages/ExperiencesRound03
-    --build-tests`.
+    --build-tests`. — Verified 2026-12-26: E's names equal the installed scene; build-experience exit 0.
 - [ ] T-R03G2104-038 (lead) The one simulator pass. Replace `<export>` with `git archive HEAD` and APFS-clone the
   ANGLE frameworks into it; `TEST_RUNNER_VC_WRITE_STILLS` is unset. Run alone.
   - Warm-up first, a shell step within 540 s in the same export: `python3 <export>/scripts/xcodebuild_package.py

@@ -98,6 +98,7 @@ let package = Package(
         .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
         // R03-G21-04: Phase Garden's scene compiler.
         .library(name: "PhaseGardenScene", targets: ["PhaseGardenScene"]),
+        .library(name: "PhaseGardenExperience", targets: ["PhaseGardenExperience"]),
         // R03-G22-01: Moire Observatory's rule kernel (integrated at X-R03-G22).
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
         // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
@@ -179,6 +180,22 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhaseGarden/SceneTests"),
+        // R03-G21-04: draws a Phase Garden scene through the shared GL path (iOS only; empty on macOS).
+        .target(name: "PhaseGardenExperience",
+                dependencies: ["PhaseGardenScene", "PhaseGardenCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "PhaseGarden/Experience"),
+        .testTarget(name: "PhaseGardenExperienceTests",
+                    dependencies: ["PhaseGardenExperience", "PhaseGardenScene", "PhaseGardenCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "PhaseGarden/ExperienceTests"),
         // R03-G20-01: Time-Lock Labyrinth's pure rule kernel on the shared shuttle step, body contact and cell grid.
         .target(name: "TimeLockLabyrinthCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
