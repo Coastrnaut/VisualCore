@@ -267,7 +267,8 @@ Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.sw
 README.md, docs/automatedtesting.md                                                   lead
 ```
 
-The six game files were added by `0135a624e` and are unchanged since; the agent letters are the files' headers.
+The six game files were added by `0135a624e`; `716cef225` rewrote the pin's doc comment in
+`AuroraGeodeReplayTests.swift` (`:234 … 236`), nothing else changed; the agent letters are the files' headers.
 
 **Structure Decision**: the solver lives in the existing `AuroraGeodeCore` module and its test target (existing target
 paths `AuroraGeode/Core` and `AuroraGeode/CoreTests`, `Package.swift:132`, `:137`; `Package.swift` unchanged by this

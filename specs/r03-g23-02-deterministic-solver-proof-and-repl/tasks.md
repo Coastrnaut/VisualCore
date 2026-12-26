@@ -657,7 +657,8 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   runs (`gh run list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a
   failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run
   ids, outcome and the job minutes of `round03-host-tests` groups a and c of the first run after the move in research
-  §Tuning. Expected: `success` for the move commit's run. Check: `--name ci-read -- gh run list --workflow ci.yml
+  §Tuning. Expected: `success` for the first completed run whose head contains `bfb3a760a` (no run has it as
+  head; `51926387501` was cancelled). Check: `--name ci-read -- gh run list --workflow ci.yml
   --branch main --limit 3`. Refs: spec §Exit gates; SC-R03G2302-010.
 
 ## Phase 10: Platforms
@@ -920,8 +921,9 @@ FR and SC maps to at least one task. No shader is changed in this gate.
 
 T-R03G2302-033 read contracts/solver.md, data-model.md, plan.md, research.md and quickstart.md against the installed
 code (the solver commit `0135a624e`: `AuroraGeodeSolver.swift`, `AuroraGeodeReplay.swift` and the four test files,
-unchanged since), the move commit `bfb3a760a`, the 27 check records of this gate and their logs. No source file changes
-from this step, so no `documented-decls-rN` or `documented-api-rN` runs; the declarations, labels, `throws(…)`,
+at the time unchanged since), the move commit `bfb3a760a`, the 27 check records of this gate and their logs. The step
+changed one source comment (R14), checked by `build-r2`, `documented-decls-r2`, `documented-api-r2` and
+`host-core-r4` (all exit 0); the declarations, labels, `throws(…)`,
 optionality and return types of the contract are the installed ones (`documented-decls` 140, undocumented 0).
 
 - R1 contracts/solver.md intro: "Proposals until installed" → as installed in `0135a624e`, with each file's line count,
@@ -985,7 +987,8 @@ optionality and return types of the contract are the installed ones (`documented
 - R14 Test file headers: no "RECORD" or "not yet confirmed" wording in any of the four new test files. One doc comment
   (not a header) still describes the pre-pin state: `AuroraGeodeReplayTests.swift:234 … 236` ("…; until then the
   placeholder word, under which ``replayDigestIsPinned()`` only prints the computed value"), above the pinned value
-  at `:237`; left to the lead (a source edit would need `build-rN`, `documented-api-rN` and `host-core-rN`).
+  at `:237`; the lead rewrote it in `716cef225` (checked by `build-r2`, `documented-decls-r2`, `documented-api-r2`
+  and `host-core-r4`, exit 0 each).
 
 ## Phase 14: Convergence
 
@@ -993,7 +996,7 @@ Appended by `/speckit-converge` round 1 (2026-12-26, HEAD `716cef225`): one medi
 installed code, the 32 check records and their logs. Every FR, SC, acceptance scenario, counterexample and
 cannot-fire row is covered; the pin equals the logged digest in all eight logs that print it.
 
-- [ ] T-R03G2302-036 (lead) Spec cannot-fire row 11 (`spec.md:820`) says a `stranded` result whose reachable count
+- [X] T-R03G2302-036 (lead) Spec cannot-fire row 11 (`spec.md:820`) says a `stranded` result whose reachable count
   "reaches the rest of the budget" cannot occur, but cx-boxed at 89 is stranded with reachable 8 = rest 8 (R6;
   `AuroraGeodeSolverTests.swift:967 … 974`). Reword the row as plan row 11 states it (a `stranded` result from a
   budget stop; reachable ≤ the rest, equal when exactly the rest's settings fill the queue) and add a dated reading
@@ -1001,8 +1004,8 @@ cannot-fire row is covered; the pin equals the logged digest in all eight logs t
   Check: `--name spec-row-11 -- git grep --no-index -L 'reaches the rest of the budget' --
   specs/r03-g23-02-deterministic-solver-proof-and-repl/spec.md`; `--name docs-r2 -- python3
   scripts/validate_docs.py`. Refs: spec §Impossible states row 11; plan row 11; tasks R6; FR-R03G2302-006
-  (contradicts).
-- [ ] T-R03G2302-037 (lead) Reconcile wording against `716cef225`. In contracts/solver.md (intro `:6 … 7`, `:16 …
+  (contradicts). — Verified 2026-12-26: spec cannot-fire row 11 reworded (a stranded result from a budget stop; reachable ≤ the rest, equal for cx-boxed at 89) with converge amendment C1; spec-row-11 and docs-r2 exit 0
+- [X] T-R03G2302-037 (lead) Reconcile wording against `716cef225`. In contracts/solver.md (intro `:6 … 7`, `:16 …
   17`) and plan.md `:270`, state that `716cef225` also rewrote the pin's doc comment
   (`AuroraGeodeReplayTests.swift:234 … 236`; 841 lines). In this file, make the Reconcile preamble name the
   `build-r2`, `documented-decls-r2`, `documented-api-r2` and `host-core-r4` runs; R14 records the fix, as the T-033
@@ -1011,7 +1014,7 @@ cannot-fire row is covered; the pin equals the logged digest in all eight logs t
   reconcile-wording -- git grep --no-index -L -e 'and unchanged since' -e 'are unchanged since' -e 'the lead edited
   one line' -- specs/r03-g23-02-deterministic-solver-proof-and-repl/contracts/solver.md
   specs/r03-g23-02-deterministic-solver-proof-and-repl/plan.md`; `--name docs-r3 -- python3
-  scripts/validate_docs.py`. Refs: T-R03G2302-033 (R1, R9, R14); T-R03G2302-028; spec §Exit gates (contradicts).
+  scripts/validate_docs.py`. Refs: T-R03G2302-033 (R1, R9, R14); T-R03G2302-028; spec §Exit gates (contradicts). — Verified 2026-12-26: contract intro and agents paragraph, plan file note name 716cef225's pin-comment rewrite; Reconcile preamble and R14 name build-r2, documented-decls-r2, documented-api-r2, host-core-r4; T-028 Expected reads the first completed run containing bfb3a760a; reconcile-wording and docs-r3 exit 0
 - [ ] T-R03G2302-038 (lead, or one agent with the lead retesting) Assertions inside existing tests; counts stay
   23 / 2 / 12 / 3 and 110:
   - in `certificatesProveTheirCounts`, assert `deadEnds` per constraint (0, 1, 2) for the 15 levels whose model

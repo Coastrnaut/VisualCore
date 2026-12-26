@@ -344,6 +344,13 @@ Readings fixed by the analyze step (tasks.md §Analyze amendments); the clarific
 - N3 (FR-R03G2302-010, §Lessons): the eight lines come from the `probe` run: six from the non-failing probe suite,
   `worst-ms` and `worst-work` from the worst suite, whose one search is asserted (`undecided(work: 10000)`).
 
+### Amendments 2026-12-26 (converge)
+
+- C1 (FR-R03G2302-006, §Impossible states row 11): the row named "a `stranded` result whose reachable count reaches
+  the rest of the budget" as impossible, but cx-boxed at budget 89 is `stranded` with reachable 8 equal to the rest 8
+  (`AuroraGeodeSolverTests.swift:967 … 974`, reconcile amendment R6). The impossible state is a `stranded` result
+  from a budget stop; reachable ≤ the rest holds and is what the test asserts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a shortest, checkable witness (Priority: P1)
@@ -817,7 +824,7 @@ actions give `0dfb5c23b4f199b93f788f62fbf720e66ca583464dd20a9d24e76fcddfbbf839`)
 | 8 | the no-violation branch of `violations` for a prefix longer than the variables or with a value outside its domain (`:565 … 566`) | `ProductSearch` builds only prefixes of at most 8 entries inside their domains | `certificateEntriesStayInsideTheDomains` (every entry of every kept certificate) |
 | 9 | constraint 1 on a proper prefix | the committed form sets flag 1 only on a full prefix (`:588 … 595`) | the same test: every proper-prefix dead end carries constraint 0 or 2 |
 | 10 | `undecided` at the default budget for a valid level with at most two free sources | work ≤ 840,465 < 1,000,000 (§Budget versus levels) | `defaultBudgetDecidesTwoFreeSources` (the bound from public constants; `r03-g23-worst` attains its enumeration half by arithmetic, amendment P1) |
-| 11 | a `stranded` result whose reachable count reaches the rest of the budget | `exhausted` is returned only after the queue empties within the budget; a walk stopped by the budget is `unfinished` → `undecided` | `strandedIsNeverABudgetStop` (cx-boxed at 88 and 89) |
+| 11 | a `stranded` result from a budget stop | `exhausted` is returned only after the queue empties within the budget, so reachable ≤ the rest (equal when exactly the rest's settings fill the queue: cx-boxed at 89, reachable 8 = rest 8); a walk stopped by the budget is `unfinished` → `undecided` | `strandedIsNeverABudgetStop` (cx-boxed at 88 `undecided`, at 89 `stranded`; converge amendment C1) |
 
 - **UI behaviour:** none in this feature; nothing the solver returns is shown to a player here. The contrast reason
   is the machine text `AuroraGeodeJudgement.canonicalText` (`dark:<facet>.<band>`, `stray:<facet>.<band>`); its

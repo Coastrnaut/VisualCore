@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-e",
+    "and unchanged since",
+    "-e",
+    "are unchanged since",
+    "-e",
+    "the lead edited one line",
+    "--",
+    "specs/r03-g23-02-deterministic-solver-proof-and-repl/contracts/solver.md",
+    "specs/r03-g23-02-deterministic-solver-proof-and-repl/plan.md"
+  ],
+  "command": "git grep --no-index -L -e 'and unchanged since' -e 'are unchanged since' -e 'the lead edited one line' -- specs/r03-g23-02-deterministic-solver-proof-and-repl/contracts/solver.md specs/r03-g23-02-deterministic-solver-proof-and-repl/plan.md",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:53:06+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.reconcile-wording.log",
+  "log_sha256": "c37c45d6d5339859ef264487574401bd5d9fc67ac700837619c4bd644bd3e81d",
+  "name": "reconcile-wording",
+  "started": "2026-12-26T09:53:06+00:00",
+  "timed_out": false
+}

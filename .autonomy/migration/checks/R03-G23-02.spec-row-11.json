@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "reaches the rest of the budget",
+    "--",
+    "specs/r03-g23-02-deterministic-solver-proof-and-repl/spec.md"
+  ],
+  "command": "git grep --no-index -L 'reaches the rest of the budget' -- specs/r03-g23-02-deterministic-solver-proof-and-repl/spec.md",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:52:52+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.spec-row-11.log",
+  "log_sha256": "c86645141b265e68a1ae26ebeb7f1f8d4ceb09f5430200196876bd7d31cb76e6",
+  "name": "spec-row-11",
+  "started": "2026-12-26T09:52:52+00:00",
+  "timed_out": false
+}

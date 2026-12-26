@@ -4,7 +4,8 @@ As installed (reconciled 2026-12-26, T-R03G2302-033). Two new Core files in
 `Packages/ExperiencesRound03/AuroraGeode/Core` (`AuroraGeodeSolver.swift` 280 lines, `AuroraGeodeReplay.swift` 150);
 four new test files in `AuroraGeode/CoreTests` (`AuroraGeodeSolverTests.swift` 984, `AuroraGeodeSolverWorstTests.swift`
 80, `AuroraGeodeReplayTests.swift` 841, `AuroraGeodeSolverProbeTests.swift` 108), all six added by the solver commit
-`0135a624e` and unchanged since. Every public and internal declaration carries a `///` comment (cost and determinism
+`0135a624e`; `716cef225` later rewrote the pin's doc comment (`AuroraGeodeReplayTests.swift:234 … 236`, still 841
+lines), and the Core files have not changed since. Every public and internal declaration carries a `///` comment (cost and determinism
 where it computes). The first lines below compiled unchanged in the plan-time scratch trial and in the T-002 contract
 compile (research §1), and the installed files carry them unchanged: `build` exit 0 with no compile fix (T-018),
 `documented-decls` "public declarations: 140; undocumented: 0" (T-020). The line numbers below (`:n`) are the installed
@@ -13,8 +14,8 @@ import `Foundation`, `Testing`, `VisualCoreMath`, `VisualCoreSimulation` and `@t
 
 Agents as executed (file headers): B wrote `AuroraGeodeSolver.swift`; C wrote `AuroraGeodeSolverTests.swift` and
 `AuroraGeodeSolverWorstTests.swift`; D wrote `AuroraGeodeReplay.swift`, `AuroraGeodeReplayTests.swift` and
-`AuroraGeodeSolverProbeTests.swift`; C and D were not split further. After installation the lead edited one line, the
-digest pin.
+`AuroraGeodeSolverProbeTests.swift`; C and D were not split further. After installation the lead wrote the digest pin
+and, in `716cef225`, rewrote the pin's doc comment.
 
 ## Core: `AuroraGeodeSolver.swift` (agent B)
 
