@@ -694,12 +694,12 @@ no owner step either.
 
 ## Phase 9: Polish — script tests, documents
 
-- [ ] T-R03G2502-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G2502-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate), each with run-check's own `--timeout 900` (its default is 600 s,
   `scripts/migration_ledger.py:836`; the option precedes `--`, the argv is plan's). Expected: exit 0 each. Check:
   `--name script-tests-a --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name
   script-tests-b --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c
-  --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates.
+  --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: run alone in sequence (no other run-check, tick, ledger write or repo write by an agent meanwhile), each --timeout 900: script-tests-a, script-tests-b and script-tests-c exit 0
 - [ ] T-R03G2502-029 (lead) `docs/automatedtesting.md` (the R03-G25-02 entry: the Geode Locksmith solver commands, the
   contract compile with the test-side API, the rings-and-lines search with `wraps` and why not the unit-cost overload
   (sd-08), `PuzzleShortestPath` as test oracle only, the witness checker's `editDistance`, the RECORD path with the
