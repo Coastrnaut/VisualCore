@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhotonOrchardExperienceTests/PhotonOrchardStillTests",
+    "--result-name",
+    "r03g1704-stills-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardStillTests --result-name r03g1704-stills-27",
+  "elapsed_seconds": 13.294,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:29:05+00:00",
+  "gate": "R03-G17-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-04.stills-27.log",
+  "log_sha256": "d9129ff46a570fed448e9a81508310950e1bca87e457db89cad685f8fb2f2b63",
+  "name": "stills-27",
+  "started": "2026-12-26T08:28:52+00:00",
+  "timed_out": false
+}

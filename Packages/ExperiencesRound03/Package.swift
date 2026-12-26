@@ -81,6 +81,7 @@ let package = Package(
         .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
         // R03-G17-04: Photon Orchard's scene compiler and its GL drawing.
         .library(name: "PhotonOrchardScene", targets: ["PhotonOrchardScene"]),
+        .library(name: "PhotonOrchardExperience", targets: ["PhotonOrchardExperience"]),
         // R03-G18-01: Wavefront Weaver's rule kernel (integrated at X-R03-G18).
         .library(name: "WavefrontWeaverCore", targets: ["WavefrontWeaverCore"]),
         // R03-G19-01: Pendulum Timeglass's rule kernel (integrated at X-R03-G19).
@@ -211,6 +212,21 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhotonOrchard/SceneTests"),
+        // R03-G17-04: draws a Photon Orchard scene through the shared GL path (iOS only; empty on macOS).
+        .target(name: "PhotonOrchardExperience",
+                dependencies: ["PhotonOrchardScene", "PhotonOrchardCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "PhotonOrchard/Experience"),
+        .testTarget(name: "PhotonOrchardExperienceTests",
+                    dependencies: ["PhotonOrchardExperience", "PhotonOrchardScene", "PhotonOrchardCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "PhotonOrchard/ExperienceTests"),
         // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
         .target(name: "ColorVaultsCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

@@ -329,7 +329,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
 
 ## Phase 2: Foundational — the shared glyph outline and Color Vaults' adoption (blocks every story)
 
-- [ ] T-R03G1704-003 [P] (agent A) Tests first in `VCT/MeshOutlineHueGlyphTests.swift` (contract §1, `@Suite` with five
+- [X] T-R03G1704-003 [P] (agent A) Tests first in `VCT/MeshOutlineHueGlyphTests.swift` (contract §1, `@Suite` with five
   tests; fixtures: the literal cases below, no seed):
   - `equalsTheDirectPolarCalls`: for all 12 `HueStep(wrapping: h)` (4 shapes × 3 marks) at circumradii 0.16 and
     0.219488 · 0.30, every point equals, bit for bit (`==` on each coordinate), that of the direct
@@ -341,8 +341,8 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
     required, 0 boundary edges, 6 n vertices and 4 n − 4 triangles;
   - `refusals`: circumradius 0, −0.1, NaN and +∞ each throw `.invalidInput` (plain `catch`, case compared), no outline.
   Expected: fails to build until T-004, passes after. Check: `host-shared` (T-008). Refs: research D0; contract §1;
-  checklist CHK019.
-- [ ] T-R03G1704-004 (agent A) `VCS/MeshOutline+HueGlyph.swift`: `extension MeshOutline { public static func
+  checklist CHK019. — Verified 2026-12-26: agent A's MeshOutlineHueGlyphTests installed at T-007 (five tests); host-shared exit 0 (5 tests), host-visualcore-scenes exit 0 (826 tests in 81 suites)
+- [X] T-R03G1704-004 (agent A) `VCS/MeshOutline+HueGlyph.swift`: `extension MeshOutline { public static func
   hueGlyph(_ glyph: HueGlyph, circumradius: Double) throws(MeshError) -> [Vec2] }` exactly per contract §1 and
   research D0: `switch glyph.shape` with shape 3 as `default`, the four `polar(radii: Array(repeating: circumradius,
   count: n), samples: 1, from: a)` calls with the same literal `from` expressions as
@@ -350,8 +350,8 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   MeshOutline+Polar.swift:32–37). `///` docs give range, cost O(12), determinism and the refusal; the declaration is
   one line, equal to the baseline line `public static func hueGlyph(_ glyph: HueGlyph, circumradius: Double)
   throws(MeshError) -> [Vec2]`. No game word. Expected: T-003 passes. Check: `host-shared`, `documented-api` (T-008).
-  Refs: research D0; contract §1.
-- [ ] T-R03G1704-005 (agent A) Draft the adoption in a scratchpad copy of `CV/Scene/ColorVaultsSceneCompiler.swift`
+  Refs: research D0; contract §1. — Verified 2026-12-26: MeshOutline+HueGlyph.swift installed at T-007 (lift commit c5bd6e3c7); host-shared exit 0, documented-api exit 0, api exit 0 (6513/0 PASS, the baseline line equal to the declaration)
+- [X] T-R03G1704-005 (agent A) Draft the adoption in a scratchpad copy of `CV/Scene/ColorVaultsSceneCompiler.swift`
   (from the tree as it stands after R03-G16-04's record): `beaconOutline(target:radius:)`'s hue branch (:339 … :356 at
   `a3b068ee9`) becomes `let glyph: HueGlyph = HueStep(wrapping: target).glyph` and `return (try
   MeshOutline.hueGlyph(glyph, circumradius: glyphRadius * radius), glyph.marks)`; the dark star branch (:330 … :338),
@@ -359,7 +359,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   one
   sentence, "the hue outline is the shared `MeshOutline.hueGlyph`". No other use of `glyph.shape` or `Double.pi / 4`
   remains in the file. Expected: bit-identical meshes (research D0 (a) … (e)). Check: `cv-unchanged`, `cv-pins`,
-  `no-glyph-copy-cv` (T-007). Refs: contract §2; checklist CHK020, CHK021.
+  `no-glyph-copy-cv` (T-007). Refs: contract §2; checklist CHK020, CHK021. — Verified 2026-12-26: the hue branch of beaconOutline calls MeshOutline.hueGlyph (installed at T-007, commit c5bd6e3c7); cv-unchanged exit 0 (28 tests in 3 suites), cv-pins exit 0, no-glyph-copy-cv exit 0
 - [X] T-R03G1704-006 (lead) Open the install window after R03-G16-04's record: `g1604-recorded` exits 0 only when the
   ledger line of R03-G16-04 holds `"status":"pass"` (`migration_ledger.py show` always exits 0, so it is not the
   evidence; until then T-003 … T-005 stay in the scratchpad and the lead works on T-009 … T-020's drafts and briefs
@@ -704,7 +704,7 @@ compile; refusals; every promised probe line present.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G1704-026 [P] [US5] (agent D) Tests first in `PO/ExperienceTests/PhotonOrchardStillTests.swift` (`#if
+- [X] T-R03G1704-026 [P] [US5] (agent D) Tests first in `PO/ExperienceTests/PhotonOrchardStillTests.swift` (`#if
   os(iOS)`; the shape of `CV/ExperienceTests/ColorVaultsStillTests.swift`): `stillsMatchTheCPUCoverage` (po-001,
   po-021, po-041, po-061, po-081 at their targets, tier 0, 256 × 256 through `RenderHost.renderOffscreen`; reference
   `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95 within 1 px, stray ≤
@@ -713,16 +713,16 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   CHK044, CHK045); `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`, rebuild from the CPU
   snapshot, equal coverage); `failureDrawsNothingPartial` (`failSetupForTesting` and `failAfterBuildsForTesting`:
   `failureReason` set, `gpuParts` 0, only the clear colour drawn) (CHK046). Check: `sim-27`, `sim-26` (T-028).
-  Refs: US5; FR-R03G1704-011; research D8.
-- [ ] T-R03G1704-027 [US5] (agent D) `PO/Experience/PhotonOrchardGeometryDrawing.swift` (`#if os(iOS)`): the 11
+  Refs: US5; FR-R03G1704-011; research D8. — Verified 2026-12-26: agent D's PhotonOrchardStillTests installed at T-028; sim-27 and sim-26 exit 0 (3 still tests each; covered 10430/10369/9827/11288/10182 px, drawn 1.0, stray 0.0 on both runtimes)
+- [X] T-R03G1704-027 [US5] (agent D) `PO/Experience/PhotonOrchardGeometryDrawing.swift` (`#if os(iOS)`): the 11
   public lines of contract §4 over `PartMeshDrawing<PhotonPartKey>`, one Lambert `MeshRenderer` per part with the
   colour roles of research D8, clear black, the `SphereFraming` camera of the snapshot's bounds,
   `MemoryWarningObserver` from `setup` to `teardown`, `update` rebuilding only parts whose mesh changed; the header
   states the thread affinity (`@MainActor`, GL calls on the render host's main thread with the context current) and
   that a turn rebuilds the turned prism's part, the beams and the flares only (§Lessons carried); the internal seams
   of the frozen list. Expected: T-026 passes. Check: `sim-27`, `sim-26` (T-028). Refs: contract §4; plan §Context
-  lifecycle; FR-R03G1704-011; constitution I, III.
-- [ ] T-R03G1704-028 (lead) Install the experience in the install window: compare D's references with the frozen
+  lifecycle; FR-R03G1704-011; constitution I, III. — Verified 2026-12-26: PhotonOrchardGeometryDrawing installed at T-028; build-experience exit 0; sim-27 and sim-26 exit 0
+- [X] T-R03G1704-028 (lead) Install the experience in the install window: compare D's references with the frozen
   list; scan the drafts; `Package.swift` (re-read; diff read before the build) gains `.library(name:
   "PhotonOrchardExperience", …)`, `.target(name: "PhotonOrchardExperience", dependencies: ["PhotonOrchardScene",
   "PhotonOrchardCore", VisualCoreRendering (iOS only), VisualCoreScenes, VisualCoreMath], path:
@@ -742,12 +742,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   --only-testing PhotonOrchardExperienceTests/PhotonOrchardStillTests --result-name r03g1704-stills-27`; `--name
   stills-26` (same with `sim-26.5` and `r03g1704-stills-26`). If a simulator digest differs, the gate stops on that
   check and the differing builder is traced and fixed in shared code (research D11). Refs: SC-R03G1704-005, 006;
-  checklist CHK033, CHK044.
-- [ ] T-R03G1704-029 (lead) The experience commit (§Commits) with the 10 PNGs under
+  checklist CHK033, CHK044. — Verified 2026-12-26: D's references match the frozen list; drafts scanned clean; Package.swift gains PhotonOrchardExperience (library, target, test target as planned); build-experience exit 0; sim-27 exit 0 (31 tests in 3 suites, 73 s, plus 3 still tests) and sim-26 exit 0 (78 s), both printing the five pinned digests equal to the host (5 of 5 on 3 of 3 platforms); stills-27 and stills-26 exit 0, 10 PNGs written
+- [X] T-R03G1704-029 (lead) The experience commit (§Commits) with the 10 PNGs under
   `docs/apps/photon-orchard/stills/ios27/` and `ios26/` (`po-001.png`, `po-021.png`, `po-041.png`, `po-061.png`,
   `po-081.png`), their SHA-256 (`shasum -a 256`, read by the lead) equal to the `PROBE still` lines; `prepush_scan.py`.
   Expected: 10 files, scan clean. Check: the stills checks of T-028; source hash (the commit). Refs:
-  SC-R03G1704-006; checklist CHK044.
+  SC-R03G1704-006; checklist CHK044. — Verified 2026-12-26: 10 PNGs under docs/apps/photon-orchard/stills/ios27 and ios26; shasum -a 256 equal to the PROBE still lines and equal across runtimes (po-001 cc9821e9…, po-021 e2848458…, po-041 66c9c1f0…, po-061 41eba4f0…, po-081 e7fe6080…); prepush_scan before push
 
 ## Phase 9: Polish — counts, scans, compile time, docs, reference, scripts, CI
 
