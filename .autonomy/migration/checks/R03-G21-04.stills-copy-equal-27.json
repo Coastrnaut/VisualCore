@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/phase-garden/stills/ios27",
+    "--b",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/docs/apps/phase-garden/stills/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/docs/apps/phase-garden/stills/ios27 --limit 0",
+  "elapsed_seconds": 0.203,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:59:17+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.stills-copy-equal-27.log",
+  "log_sha256": "d1cf73d6420c500d2ab1d905560653b362603c42d7cc06a6520b91d9946c9ad1",
+  "name": "stills-copy-equal-27",
+  "started": "2026-12-26T23:59:17+00:00",
+  "timed_out": false
+}

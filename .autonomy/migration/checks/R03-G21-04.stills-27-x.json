@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhaseGardenExperienceTests/PhaseGardenStillTests",
+    "--result-name",
+    "r03g2104-stills-27-x"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x",
+  "elapsed_seconds": 21.857,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:58:51+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.stills-27-x.log",
+  "log_sha256": "e85f4c98c44e32d2873b2ac9d76cba0a985e9261c5f59255c7a1ca702924f1be",
+  "name": "stills-27-x",
+  "started": "2026-12-26T23:58:29+00:00",
+  "timed_out": false
+}

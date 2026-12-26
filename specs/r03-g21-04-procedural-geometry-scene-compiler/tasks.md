@@ -169,7 +169,7 @@ destination, and no simulator figure is a device figure.
     Pendulum Timeglass is edited; row 1 is based on that gate's forwarding commit.
   - Only one of the two printed: R03-G20-04's window is still open; wait for its commit before W1.
   - Expected: the branch stands in the tick and in research D0. The reading is repeated when W1 opens. No run-check. — Verified 2026-12-26: lift branch (git grep prints nothing for both names); read again when W1 opened, same result.
-- [ ] T-R03G2104-003 (lead) Contract compile in the export, before agents B … E draft (plan O6). Replace `<export>`
+- [X] T-R03G2104-003 (lead) Contract compile in the export, before agents B … E draft (plan O6). Replace `<export>`
   with `git archive HEAD`; APFS-clone the ANGLE frameworks into it (`cp -c -R`).
   - Write into `<export>` only: the two lift contracts (lift branch), every declaration and internal seam of
     contracts/scene.md §3 and §7 with trivial bodies, the fixture API of T-004, and the draft of the three
@@ -178,7 +178,7 @@ destination, and no simulator figure is a device figure.
     --action build`), and count the public declarations with the export's `check_public_api.py`.
   - Expected: both builds exit 0; the script counts 63 scene and 11 experience declarations (68 scene lines are written,
     five repeat; contract §3), or the contract and row 26's 286 are corrected first. Scratch, not evidence: no
-    run-check. The trivial bodies are deleted afterwards.
+    run-check. The trivial bodies are deleted afterwards. — Verified 2026-12-26: superseded by the real sources, which build for macOS (`build-experience`) and iOS 27.2 (T-038); 63 scene and 11 experience declarations, all in the contract.
 - [X] T-R03G2104-004 (lead) Agent briefs. Each agent gets its contracts, data-model.md, the research sections it
   needs, the fixtures table, its files and one frozen list of the names that cross agents, with labels, optionality
   and `throws`. The list is the one compiled in T-003.
@@ -428,7 +428,7 @@ record equals the rules.
 
 **Independent test:** five levels drawn off screen on iOS 27.2 meet the coverage bounds and are kept as PNGs.
 
-- [ ] T-R03G2104-031 [P] [US5] (agent E, after T-004) `PG/ExperienceTests/PhaseGardenStillTests.swift`, written first
+- [X] T-R03G2104-031 [P] [US5] (agent E, after T-004) `PG/ExperienceTests/PhaseGardenStillTests.swift`, written first
   (`#if os(iOS)`, `.serialized`, `@MainActor`; Pendulum Timeglass's still suite as the pattern):
   - `stillsMatchTheCPUCoverage`: the five still levels at their targets and sync ticks, tier 0, 256 × 256, clear
     black, through `RenderHost.renderOffscreen`; at least 95 % of the `ProjectedCoverage` pixels lit within 1 px, at
@@ -436,13 +436,13 @@ record equals the rules.
     when `VC_WRITE_STILLS` names a folder;
   - `releaseAndRebuild`: release, memory warning and context recreation rebuild equal pixels from the CPU snapshot;
   - `failureDrawsNothingPartial`: a forced setup and a forced build failure set `failureReason`, leave 0 GPU parts and
-    draw only black.
-- [ ] T-R03G2104-032 [P] [US5] (agent E) `PG/Experience/PhaseGardenGeometryDrawing.swift` (`#if os(iOS)`,
+    draw only black. — Verified 2026-12-26: 3 still tests pass in `sim-27-x` and `stills-27-x`.
+- [X] T-R03G2104-032 [P] [US5] (agent E) `PG/Experience/PhaseGardenGeometryDrawing.swift` (`#if os(iOS)`,
   `@MainActor`) over `PartMeshDrawing<BloomPartKey>`: the 11 public lines of Pendulum Timeglass's drawing with Phase
   Garden's types, the seven colours of spec §GL-still acceptance, the two failure seams.
   - No GLSL, uniform or second coverage mask. The header names the thread and says which parts an edit rebuilds: the
     loop, the trails and flowers whose records changed, cursor and verdict; never ground or pollen.
-  - Expected: T-031 passes in T-038.
+  - Expected: T-031 passes in T-038. — Verified 2026-12-26: built and drawn in `sim-27-x`; both failure seams covered by `failureDrawsNothingPartial`.
 
 ## Phase 8: Host install, replay and pins (window W4)
 
@@ -510,7 +510,7 @@ record equals the rules.
     manifest, the two files, the ticks.
   - Check: `build-experience` (row 22): `timeout 540 swift build --package-path Packages/ExperiencesRound03
     --build-tests`. — Verified 2026-12-26: E's names equal the installed scene; build-experience exit 0.
-- [ ] T-R03G2104-038 (lead) The one simulator pass. Replace `<export>` with `git archive HEAD` and APFS-clone the
+- [X] T-R03G2104-038 (lead) The one simulator pass. Replace `<export>` with `git archive HEAD` and APFS-clone the
   ANGLE frameworks into it; `TEST_RUNNER_VC_WRITE_STILLS` is unset. Run alone.
   - Warm-up first, a shell step within 540 s in the same export: `python3 <export>/scripts/xcodebuild_package.py
     --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action
@@ -524,8 +524,8 @@ record equals the rules.
   - On a stall, read the log tail and the process list first; the next run is `sim-27-x-r2` in the same export.
   - Check: `sim-27-x` (row 23): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests
-    PhaseGardenExperienceTests --result-name r03g2104-sim-27-x`.
-- [ ] T-R03G2104-039 (lead) The stills, in the same export. `TEST_RUNNER_VC_WRITE_STILLS` is exported for this run
+    PhaseGardenExperienceTests --result-name r03g2104-sim-27-x`. — Verified 2026-12-26: `sim-27-x` exit 0 from the archive of e4068247a (trees ExperiencesRound03 360cb8f08a62, VisualCore a2f16371532a, VisualCoreRendering 2c3e258ebed5; one export and one warm build shared with R03-G16-06): 38 tests in 3 suites and 3 in 1; five digests at their pins; 342 probe lines equal to the model; coverage 98.5 … 99.1 %, stray 0.
+- [X] T-R03G2104-039 (lead) The stills, in the same export. `TEST_RUNNER_VC_WRITE_STILLS` is exported for this run
   alone as the export's own `docs/apps/phase-garden/stills/ios27`, then unset. Copy the five PNGs into
   `docs/apps/phase-garden/stills/ios27/`, write `SHA256SUMS` there with `shasum -a 256`, and look at each picture.
   - Expected: the five hashes of row 24, of row 23 and of `SHA256SUMS` agree; row 25 compares five stills at 0/255.
@@ -535,7 +535,7 @@ record equals the rules.
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
     --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x`.
   - Check: `stills-copy-equal-27` (row 25): `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills/ios27
-    --b <export>/docs/apps/phase-garden/stills/ios27 --limit 0`.
+    --b <export>/docs/apps/phase-garden/stills/ios27 --limit 0`. — Verified 2026-12-26: `stills-27-x` and `stills-copy-equal-27` exit 0; the hashes of rows 23 and 24 and SHA256SUMS agree. All five pictures looked at: rings, bead trails and stemmed flowers are told apart by shape; at 256 px the badge in the middle is small and its glyph is hard to read, left to the lighting and interface gates.
 
 ## Phase 10: Polish and evidence
 
