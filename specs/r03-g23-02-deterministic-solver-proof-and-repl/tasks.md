@@ -17,8 +17,10 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   lists only (no `bash -c`, no `python3 -c`, no pipe; the `|` inside a `--filter` value is regular-expression
   alternation in one argument), relative paths only (never an absolute or scratchpad path in an argv) and a new name for
   every run (the next free `-rN` of its stem after a failure or a change; planned names never take a `-rN` suffix but
-  the RECORD runs `host-core-r2` and `host-core-r3`). The 31 names and argvs are plan.md §Compile and test plan; each
-  task writes its argvs out in full after "Check:". Every run stays under 540 s (`timeout 540` or `--max-seconds`); a
+  the RECORD runs `host-core-r2` and `host-core-r3`). The 31 names and argvs are plan.md §Compile and test plan; the
+  conditional names outside them (`ci-mirror-d`, `ci-mirror-e`, `ci-mirror-a-rN`, `host-core-rN`, any `-rN`; plan
+  §Compile and test plan, A8) run only when their trigger fires and are named in the tick; each task writes its argvs
+  out in full after "Check:". Every run stays under 540 s (`timeout 540` or `--max-seconds`); a
   run that nears it is split by whole test classes into `<check>-a` and `<check>-b`.
 - **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
   after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
@@ -30,8 +32,9 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
 - **Commits:** commit after each task with explicit paths (never `git commit -a`; `tick_task` is given the task's
   paths) and no trailers. Two code commits:
   - **The solver commit** (end of T-022, after the working-tree scans T-019 … T-021): the six Aurora Geode files with
-    the pinned digest, research §1 and §Tuning so far and the ticks of T-002, T-003 and T-005 … T-022. T-017 with
-    T-023 (after `probe`), T-024 and T-025 are then committed each with its tick.
+    the pinned digest, research §1 and §Tuning so far and the ticks of T-002, T-003, T-005 … T-008, T-010 … T-016 and
+    T-018 … T-022. T-009 and T-017 with T-023 (their evidence includes `probe`), then T-024 and T-025 are committed
+    each with its tick (Analyze amendments A12).
   - **The move commit** (T-026): `.github/workflows/ci.yml` alone, so `ci-move` shows that file only; its tick is a
     separate commit that does not touch `ci.yml`.
   - Push in batches after `python3 scripts/prepush_scan.py` passes: the solver commit and the move commit go out
@@ -39,8 +42,9 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     minutes.
   - **Shared files:** `README.md`, `docs/automatedtesting.md` and `.github/workflows/ci.yml` may hold other gates'
     committed changes or uncommitted hunks (at tasks time `README.md` is modified in the working tree by another gate:
-    line 121 and the totals, lines 144 … 145; the R03-G23 row is line 134; R03-G17-04, tasked at `cd056e0d1` and with
-    its lift committed in `c5bd6e3c7`, still plans its own `ci.yml` move and `README.md` edits). Each is re-read at the
+    line 121 and the totals, lines 144 … 145; the R03-G23 row is line 134; R03-G17-04, tasked at `cd056e0d1`, with
+    its lift committed in `c5bd6e3c7` and its scene in `c1b2ce99d`, still plans its own `ci.yml` move and `README.md`
+    edits). Each is re-read at the
     task that touches it. `README.md` is staged only as a blob (T-032, T-035): the edit is applied to a scratchpad copy
     of `git show HEAD:README.md`, written with `git hash-object -w <copy>` and staged with `git update-index
     --cacheinfo 100644,<blob>,README.md`; `git diff --cached -- README.md` shows only this gate's hunks, the same edit
@@ -52,10 +56,13 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   ordering). Every build of `Packages/ExperiencesRound03` compiles the whole round-three package and the VisualCore
   products it uses, so the six game files are copied in at one quiet point (T-018): only while `pgrep -fl
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain, script-test run or
-  install window is open. R03-G17-04 opened its install window at its T-006 (lift `MeshOutline.hueGlyph`, committed in
-  `c5bd6e3c7`; API 6,513) and still has open install steps (its T-009, T-021, T-028) and its `ci.yml` move (T-024,
-  mirrors T-025); `git status --short Packages .github` and `git log --oneline -5` are read first, a foreign
-  uncommitted file under `Packages` is named in the tick, and a failure in a foreign file is named, never edited here.
+  build is running. R03-G17-04 opened its install window at its T-006 (lift `MeshOutline.hueGlyph`, committed in
+  `c5bd6e3c7`; API 6513) and committed its scene install (its T-009 … T-022) in `c1b2ce99d`; its probe phase 2 (its
+  T-023), its `ci.yml` move (T-024, mirrors T-025) and its experience install (T-028) remain. The quiet point is a
+  moment, not the close of that window (Analyze amendments A6): the `pgrep` prints nothing, no foreign chain,
+  script-test run or build is running and no foreign uncommitted file lies under `Packages`; `git status --short
+  Packages .github` and `git log --oneline -5` are read first, a foreign uncommitted file under `Packages` defers the
+  install (named in the tick), and a failure in a foreign committed file is named, never edited here.
   Nothing is edited in the working tree while a run compiles it; agents draft in scratchpad copies (lesson "no source
   edits during a chain").
 - **Ownership** (one writer per file; at most ten agents; agents never build, run `swift test`, commit or push). The
@@ -85,8 +92,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     ([Int]) -> Int?, onSolution: ([Int]) -> Void) throws(ProductSearchError) -> ProductSearchOutcome`
     (`ProductRefutation.swift:104`); `ProductSearchOutcome` `work`, `finished`, `solutionCount`, `refutation` (`:67`);
     `ProductSearchError` (`:44`; `.budget(Int)` among its cases); `ProductRefutation(domainSizes:entries:)` (`:21`),
-    `RefutationEntry` (`:10`, dead end with prefix and constraint, or solution); `RefutationError` (`:166`: `.size`,
-    `.gap(entry:)`, `.overlap`, `.incomplete`, `.notViolated(entry:)`, `.notSolved(entry:)`);
+    `RefutationEntry` (`:10`, dead end with prefix and constraint, or solution); `RefutationError` (`:166`:
+    `.size(String)`, `.gap(entry:)`, `.overlap(entry:)`, `.incomplete`, `.notViolated(entry:)`, `.notSolved(entry:)`);
     `RefutationChecker.verify(_:violates:solves:) throws(RefutationError) -> Int` (`:211`);
     `PuzzleShortestPath.search<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, budget: Int, isGoal:
     (Rules.State) -> Bool) throws(ShortestPathError) -> ShortestPathOutcome<Rules>` (`PuzzleShortestPath.swift:63`)
@@ -117,7 +124,9 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     `editText(_:_:) -> String`; `plainCount(_:) -> Int`; `solved(_:) throws -> AuroraGeodeWitness?`;
   - D's test API: `enum AuroraGeodeReplayScript` (`static func actions() -> [AuroraGeodeAction]`, `static let
     expected: [String]`), `AuroraGeodeReplayTests.pinnedReplayDigest: String` (exactly `static let pinnedReplayDigest:
-    String = "RECORD"` until the pin), and the probe's clock helper of T-002 (point F2 of §Points for analyze);
+    String = "RECORD"` until the pin), and the probe's clock helper `AuroraGeodeSolverProbeTests.milliseconds(_
+    duration: Duration) -> Int64` (internal `static func`, whole milliseconds truncated; the worst suite calls it;
+    Analyze amendments A3);
   - the committed call forms of `AuroraGeodeTestFixtures.swift` (contract §Committed test fixtures): `enum
     AuroraGeodeFixtures` :46, each `static func … throws(E) -> Level`: `fxSmall()` :56, `cxOpposite()` :63,
     `cxSpill()` :70, `cxCollide()` :77, `solo()` :87, `locked()` :95, `plain()` :102, `bevels()` :109, `wide()` :117,
@@ -127,9 +136,9 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
     `checkPin(_ label: String, _ actual: String, _ pinned: String, sourceLocation: SourceLocation =
     #_sourceLocation)` :36 (records an Issue on "RECORD", :40; never used for the new pin); `struct AuroraGeodeLCG`
     :212 (`init(seed: UInt64)` :217, `mutating func next(_ bound: Int) -> Int` :222; not used at run time); `enum
-    AuroraGeodeReference` :230 with `judgeText(_:_:) -> String` :339 (physical), `judgeText(_:_:certified:)` :360,
-    `successors` :417, `reachable(_:) -> [AuroraGeodeSetting: Int]` :447 (from the stored start),
-    `shortestCount(_:to:) -> Int` :465.
+    AuroraGeodeReference` :230 with `judgeText(_:_:) -> String` :339 (physical), `judgeText(_:_:certified:) -> String`
+    :360, `line(_:) -> String` :365, `successors(_:_:) -> [AuroraGeodeSetting]` :417, `reachable(_:) ->
+    [AuroraGeodeSetting: Int]` :447 (from the stored start), `shortestCount(_:to:) -> Int` :465 (A20).
   T-018 compares every cross-agent reference with this list before the first build.
 - **Fixtures (deterministic; no random source, clock or floating point in any test but the printed times of the probe
   and the worst suite):** R03-G23-01's ten fixed levels (read-only); the data-only `r03-g23-cx-boxed`,
@@ -148,13 +157,16 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   printed digests are equal; the lead then writes the value and the next run (`host-core-r3`, or the next free `-rN`)
   must pass with it. The lines are read with the exact pattern `^PROBE replay-digest [0-9a-f]{64}$` (the probe suite
   runs inside `AuroraGeodeCoreTests` too, so a host-core log holds two such lines, and `PROBE
-  replay-digest-action7-a3` / `-empty` share the prefix). The gate is never sealed with "RECORD" (`pin-set`, T-035).
+  replay-digest-action7-a3` / `-empty` and the pin helper's `PROBE replay-digest-model` share the prefix; A21). The
+  gate is never sealed with "RECORD" (`pin-set`, T-035).
 - **Paths:** `AG` is `Packages/ExperiencesRound03/AuroraGeode`. Argvs always spell the full relative path.
 - **Test time:** each test class under 30 s on the host (measured from the "Suite … passed after" lines, printed,
   never asserted; CI runners are about 3× slower). `r03-g23-worst` runs once per pass, only in
   `worstLevelIsUndecidedAtTheFallbackBudget` at budget 10,000 (the clarify fallback, settled at plan, amendment P1);
   its 425,745 row is arithmetic in `worstLevelBoundsFollowByArithmetic`; the probe runs no worst search; `r03-g23-wide`
-  runs only at 10,000 (in `wideLevelIsUndecidedAtTenThousand` and the probe). No soak, endurance or long replay run.
+  is searched at 10,000 only in `wideLevelIsUndecidedAtTenThousand` and the probe, at 1,000 in
+  `sharedStepsNeverRefuseBeyondTheBudget`, and not at all in `levelStartsAreNeverTrivial` (A10). No soak, endurance or
+  long replay run.
   Test runs go in their own call (`run_in_background` when long), never with a trailing `&`; no two `swift test` runs
   of one package overlap.
 - **The 30 s line after the fallback** (research S17, checklist CHK042): the class nearest the line is the solver
@@ -224,7 +236,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   `Packages/VisualCore` by path and the module's ten files as `AuroraGeodeCore` and `AuroraGeodeCoreTests`), add the
   two Core sources with every public and internal declaration of contracts/solver.md (bodies as its §Behaviour, or
   trivial) and test files holding C's fixture API, the worst suite's two test names, D's `AuroraGeodeReplayScript`,
-  `pinnedReplayDigest`, the probe's clock helper (F2) and calls of every committed fixture form of the frozen list;
+  `pinnedReplayDigest`, the probe's clock helper `AuroraGeodeSolverProbeTests.milliseconds(_:)` with a call from the
+  worst suite (A3) and calls of every committed fixture form of the frozen list;
   `timeout 540 swift build --build-tests` in the copy; `check_public_api.py --packages` on the copy (a copy of the
   script beside it, since its baseline must lie under its root) reads 140. A signature that does not compile is
   corrected in contracts/solver.md first and named in research §1 and the tick; the frozen list (T-003) is the
@@ -246,7 +259,9 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   copied exactly as one argument; `git status --short Packages .github` read first and any foreign uncommitted source
   named (it compiles with the run). No other run-check, `swift` run or ledger write meanwhile. The tick names the
   `ci.yml` line, the names and the seconds (`elapsed_seconds` of the attestation), which go into T-026's dated
-  comment. Expected: exit 0 within 540 s (last measured `R03-G09-10.ci-local-a` 244.41 s). Check: `--name
+  comment (beside R03-G17-04's `ci-mirror-a` seconds if `PhotonOrchard` joins group a after this run; A5). It stays in
+  Phase 1: it reads group a only, so R03-G17-04's A7 (group c) does not hold it back. Expected: exit 0 within 540 s
+  (last measured `R03-G09-10.ci-local-a` 244.41 s). Check: `--name
   ci-mirror-a-before -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago'` (the filter as re-read). Refs:
   FR-R03G2302-014; SC-R03G2302-010.
@@ -352,16 +367,19 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   - `omittedBudgetEqualsTheDefault` (contract 5; clarify Q12): `AuroraGeodeSolver.defaultBudget` 1,000,000,
     `AuroraGeodeSolver.maxBudget` 100,000,000 (not `AuroraGeodeLevel.maxBudget`, 40), `certificateLimit` 65,536;
     fx-small without a budget equals fx-small at 1,000,000 (work 2,366);
-  - `fullVectorsAgreeWithThePhysicalJudgement` (contract 9; FR-002): on all 38,232 full vectors of the 24,
-    `firstViolation` nil exactly when `physicalJudge` is `solved`; 0 for a collision, 1 dark, 2 stray (a loop per
-    level, one vector at a time);
+  - `fullVectorsAgreeWithThePhysicalJudgement` (contract 9; FR-002): on all 38,232 full vectors of the 24
+    (collisions included), `firstViolation` 0 exactly for a collision; on every other vector nil exactly when
+    `physicalJudge` is `solved`, 1 when dark, 2 when stray (A15; a loop per level, one vector at a time);
   - `wideLevelIsUndecidedAtTenThousand` (contract 16; US2-5): `undecided(work: 10000)`; 397,550,497 = 1 + 592 · (1 +
     89 + 7,764 + 663,684) > `maxBudget`, computed in the test;
   - cannot-fire rows (plan §Reasons that cannot fire): `sharedStepsNeverRefuseBeyondTheBudget` (contract 17; rows 1,
-    2: the 24 and wide; nothing but `.budget` reaches the mapping; the raw `search` of `searched` non-nil after a guard
-    pass; `walkBudget` nil whenever rest < 1, fx-small at 793 `undecided(work: 793)` with `walk` nil);
-    `everyTargetIsSolvedPhysically` (contract 18; row 3: the 17 solved small levels); `levelStartsAreNeverTrivial`
-    (contract 19; row 4: the 24 and wide); `certificateEntriesStayInsideTheDomains` (contract 21; rows 8, 9: every
+    2: the 24 at the default budget and wide at budget 1,000 only, `undecided(work: 1000)` with `search` non-nil and
+    unfinished by the shared budget rule, `ProductRefutation.swift:132` (A10); nothing but `.budget` reaches the
+    mapping; the raw `search` of `searched` non-nil after a guard pass; `walkBudget` nil whenever rest < 1, fx-small at
+    793 `undecided(work: 793)` with `walk` nil); `everyTargetIsSolvedPhysically` (contract 18; row 3: the 17 solved
+    small levels); `levelStartsAreNeverTrivial` (contract 19; row 4: no result of the 24 is `trivial`, and
+    `physicalJudge` of the start of the 24 and of wide is not `solved`, wide without a search; A10);
+    `certificateEntriesStayInsideTheDomains` (contract 21; rows 8, 9: every
     entry of every kept certificate at most 2F values, each inside its domain; every proper-prefix dead end carries
     constraint 0 or 2); `defaultBudgetDecidesTwoFreeSources` (contract 22; row 10: 1 + 656 + 648 · 656 + 648 · 640 =
     840,465 < 1,000,000 computed in a loop from `AuroraGeodeLevel.compassCount` and `maxSide`);
@@ -372,8 +390,9 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
 - [ ] T-R03G2302-009 [P] [US2] (agent C, or C2) Write `AG/CoreTests/AuroraGeodeSolverWorstTests.swift`, `@Suite struct
   AuroraGeodeSolverWorstTests` (2 tests; clarify Q3 fallback, amendment P1, applied from the start):
   `worstLevelIsUndecidedAtTheFallbackBudget` — one search of `AuroraGeodeSolverFixtures.worst()` at budget 10,000 →
-  `undecided(work: 10000)`; prints `PROBE worst-ms <n>` (`ContinuousClock` through the clock helper of F2, printed,
-  never asserted) and `PROBE worst-work 10000` (the work read from the result); `worstLevelBoundsFollowByArithmetic` —
+  `undecided(work: 10000)`; prints `PROBE worst-ms <n>` (`ContinuousClock` through
+  `AuroraGeodeSolverProbeTests.milliseconds(_:)`, A3; printed, never asserted) and `PROBE worst-work 10000` (the
+  work read from the result); `worstLevelBoundsFollowByArithmetic` —
   no search: the fingerprint `3f91b099…`, 81 interior points (`AuroraGeodeCrystal.domainSizes(worst) == [8, 81, 8,
   81]`), 414,720 boards (648 · 640), 1 + 8 + 648 + 5,184 + 419,904 = 425,745 nodes, 419,904 entries > 65,536 (the
   certificate would be nil), 840,465 < `defaultBudget`, each computed in the test, and the worst row of `rowLines`
@@ -489,17 +508,19 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   error <text>`), 3 tests (`printsReplayDigests`, `printsSmallFixtureTime`, `printsWideTimeAndWork`); on every run it
   prints exactly once each `PROBE replay-digest <hex>` (`AuroraGeodeReplayScript.actions()`), `PROBE
   replay-digest-action7-a3 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`, `PROBE wide-ms <n>` and
-  `PROBE wide-work <n>` (budget 10,000; model 10000); times from `ContinuousClock` through the clock helper of F2
-  (whole milliseconds, truncated). No worst search: `worst-ms` and `worst-work` come from the worst suite (T-009). The
+  `PROBE wide-work <n>` (budget 10,000; model 10000); times from `ContinuousClock` through the suite's `static func
+  milliseconds(_ duration: Duration) -> Int64` (whole milliseconds, truncated; also called by the worst suite, A3). No
+  worst search: `worst-ms` and `worst-work` come from the worst suite (T-009). The
   header states that the suite runs inside every run of the target and that the `probe` row filters it with the worst
   suite (plan §Context lifecycle). Expected: the six lines appear once each in the `probe` log. Check: `probe` (T-023).
   Refs: FR-R03G2302-010; spec §Nonfunctional guardrails.
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe
 
-- [ ] T-R03G2302-018 (lead) Install B's, C's and D's drafts at one quiet point (the `pgrep` of §No lift window prints
-  nothing; no other gate's chain, script-test run or install window is open, R03-G17-04's included; `git status
-  --short Packages .github` read and any foreign uncommitted source named): list every `AuroraGeodeSolverFixtures.`,
+- [ ] T-R03G2302-018 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
+  `pgrep` prints nothing; no other gate's chain, script-test run or build is running; no foreign uncommitted file
+  under `Packages`, read with `git status --short Packages .github`; R03-G17-04's install window may stay open for its
+  T-023 and T-028, A6): list every `AuroraGeodeSolverFixtures.`,
   `AuroraGeodeFixtures.`, `AuroraGeodeReference.`, `AuroraGeodeSolver.`, `AuroraGeodeReplay.`,
   `AuroraGeodeReplayScript.`, `AuroraGeodeCrystal.`, `ProductSearch.`, `PuzzleShortestPath.` and `PuzzleReplay.`
   reference in the new files (`grep -rho` of the prefixes, `sort -u`) and compare each with its declaration (name,
@@ -544,7 +565,8 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   R03-G23-01's 70 tests and 27 pins at their 10 `checkPin` call sites included. Record in research §Tuning whether the
   digest equals the model's `daf06bf5…`, which model values held on the first run, each new suite's "passed after"
   seconds and `PROBE worst-ms` in each log (a class above 30 s: §The 30 s line). Then the solver commit (the six
-  Aurora Geode files, research §1 and §Tuning, tasks.md ticks T-002, T-003, T-005 … T-016, T-018 … T-022). Expected:
+  Aurora Geode files, research §1 and §Tuning, tasks.md ticks T-002, T-003, T-005 … T-008, T-010 … T-016, T-018 …
+  T-022; T-009 and T-017 wait for `probe`, A12). Expected:
   exit 0 three times, equal digests, "Test run with 110 tests in 9 suites" (70 + 23 + 2 + 12 + 3; a different count
   is read from the log and explained). Check: `--name host-core -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`; `--name host-core-r2 -- timeout 540 swift test
@@ -593,19 +615,23 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
 
 ## Phase 9: CI — the group move (FR-R03G2302-014; one writer of `ci.yml`)
 
-The window: T-026 … T-027 run after R03-G17-04's T-024 … T-025 (its `ci.yml` move and mirrors) if that window has
-started, or before it if it has not (its T-024 unticked and no uncommitted `ci.yml` hunk of it); never while it is
-open (T-024 ticked, T-025 not, or a foreign uncommitted `ci.yml` hunk). No group-c mirror of this gate runs from
-R03-G17-04's T-021 install until its T-025 (its A7). While waiting, T-029 … T-031 go first.
+The window (Analyze amendments A1): T-026 … T-027 run after R03-G17-04's T-024 … T-025 (its `ci.yml` move and
+mirrors) are ticked; never while they are open (T-024 ticked, T-025 not, or a foreign uncommitted `ci.yml` hunk). The
+branch "before it if it has not started" of the tasks draft is closed: R03-G17-04's T-021 install is committed
+(`c1b2ce99d`), so its A7 (no other gate's group-c mirror until its T-025) holds now, and its scene suites run in group
+c until its own move. While waiting, T-029 … T-031 go first, then the drafts of T-032; the solver commit is pushed
+only with the move commit after T-027 (§Commits), so CI never runs the new suites in group c.
 
 - [ ] T-R03G2302-026 (lead) The move commit, right after the solver commit (and its follow-up ticks): re-read
   `.github/workflows/ci.yml` from `HEAD` (`git show HEAD:.github/workflows/ci.yml`; at tasks time group a line 292 with
-  4 names, group c line 312 with 13; if R03-G17-04 moved `PhotonOrchard` first, group a has 5 and group c 12) and
+  4 names, group c line 312 with 13; after R03-G17-04's move, the expected state, group a has 5 and group c 12) and
   check that the working-tree copy equals it; remove `|AuroraGeode|SnowflakeFoundry|GeodeLocksmith` from group c's
   filter and append the same three names to group a's; add a dated comment directly above group a's `- group: a` line
   (below R03-G17-04's comment if it landed first): "R03-G23-02 (2026-12-26): AuroraGeode, SnowflakeFoundry and
   GeodeLocksmith move from group c to group a; group c's local mirror took 455.12 s (`R03-G22-02.ci-mirror-c`), group
-  a's <n> s (`R03-G23-02.ci-mirror-a-before`); clarify Q1." with n the seconds of T-004; the join comments at lines
+  a's <n> s (`R03-G23-02.ci-mirror-a-before`) and <m> s with `PhotonOrchard` (`R03-G17-04.ci-mirror-a`); clarify
+  Q1." with n the seconds of T-004 and m those of R03-G17-04's group-a mirror (the clause dropped if `PhotonOrchard`
+  was already in group a at T-004; A5); the join comments at lines
   304 … 306 stay as history. Commit `ci.yml` alone; `git show --format= -U0 HEAD` shows two hunks (amendment P5);
   then `ci-move`. Expected: exit 0; the printed commit is the move commit and its stat names `.github/workflows/ci.yml`
   only; group c's committed filter no longer names the three games (10 names; 9 without `PhotonOrchard`) and group a's
@@ -614,8 +640,8 @@ R03-G17-04's T-021 install until its T-025 (its A7). While waiting, T-029 … T-
 - [ ] T-R03G2302-027 (lead) Group mirrors on the final tree, each alone (no other `swift` run, run-check, tick or
   ledger write meanwhile): re-read both filters from `ci.yml` at `HEAD` at run time; each argv's `--filter` value is
   that committed filter, copied exactly as one argument; the tick names the lines, the name counts and whether
-  `PhotonOrchard` is in group a or c. Expected: exit 0 each within 540 s; group c about 428 s with `PhotonOrchard`
-  (about 360 … 380 s without), group a about 271 … 276 s (about 330 … 350 s with `PhotonOrchard`); the new Aurora Geode
+  `PhotonOrchard` is in group a or c. Expected: exit 0 each within 540 s; with `PhotonOrchard` in group a (the
+  expected state, A1) group c about 340 … 390 s (9 names) and group a about 330 … 350 s (8 names); the new Aurora Geode
   suites' "passed after" seconds in group a's log recorded; above 432 s a warning goes to research §Tuning. Past 459 s
   in group a its heaviest game (the longest "Suite … passed after" line of the log; `BesselFountain` at
   `R03-G09-10.ci-local-a`) moves to group d if `ci-mirror-d` with it stays under 432 s, else to a new group e
@@ -623,10 +649,10 @@ R03-G17-04's T-021 install until its T-025 (its A7). While waiting, T-029 … T-
   receiving group's mirror, all argvs the committed filters. Then push the solver and move commits with their ticks
   after `prepush_scan.py` passes. Check: `--name ci-mirror-c -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter
-  'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`;
+  'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`;
   `--name ci-mirror-a -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
-  (both as re-read). Refs: FR-R03G2302-014; SC-R03G2302-010; research S14.
+  'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
+  (both as re-read; shown with `PhotonOrchard` in group a, A1). Refs: FR-R03G2302-014; SC-R03G2302-010; research S14.
 - [ ] T-R03G2302-028 (lead) After the pushes of the solver and move commits and their follow-ups, read their `ci`
   runs (`gh run list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a
   failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run
@@ -679,10 +705,11 @@ R03-G17-04's T-021 install until its T-025 (its A7). While waiting, T-029 … T-
   docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
 - [ ] T-R03G2302-033 (lead) Reconcile the text with the installed code: contracts/solver.md ("Proposals until
   installed" → as installed; every public and internal declaration and every fixture and test name as installed; the
-  agent labels of this file; the suites' test counts as logged; the clock helper of F2), data-model.md, plan.md (file
-  table and agent labels, "as installed" wording, the `api` count 6513, group a and c figures re-checked against the
-  runs), research §1 and §Tuning, quickstart (the `api` expectation, the mirror figures); test file headers carry no
-  stale "RECORD" or "not yet confirmed" wording; amendments recorded in this file under "Reconcile amendments".
+  agent labels of this file; the suites' test counts as logged; the clock helper `milliseconds(_:)`, A3),
+  data-model.md, plan.md (file table and agent labels, "as installed" wording, the `api` count 6513, group a and c
+  figures re-checked against the runs), research §1 and §Tuning, quickstart (the `api` expectation, the mirror
+  figures); test file headers carry no stale "RECORD" or "not yet confirmed" wording; amendments recorded in this file
+  under "Reconcile amendments".
   Expected: exit 0. Check: the next free `documented-decls-rN` and `documented-api-rN` (argvs as T-020, only after a
   source change); the next free `docs-rN` (argv as T-032). Refs: spec §Lessons; FR-R03G2302-013.
 
@@ -825,3 +852,66 @@ Run-checks (31, plan.md rows 1 … 31): `baseline`, `baseline-head`, `documented
   their trigger fires.
 - F8 T-031 gives each script-test run-check `--timeout 900` (run-check's option, before `--`; its default is 600 s,
   `scripts/migration_ledger.py:836`); the argvs are plan rows 26 … 28 unchanged, which do not mention the option.
+
+## Analyze amendments (2026-12-26)
+
+`/speckit-analyze` cross-checked spec, plan, research, data-model, contracts/solver.md, quickstart, tasks and the
+checklists against the committed code (`AuroraGeode/Core`, `AuroraGeode/CoreTests`, `VisualCoreSimulation`),
+`Packages/ExperiencesRound03/Package.swift`, `.github/workflows/ci.yml`, R03-G17-04's tasks.md, git history at HEAD
+`b6bd87fef` and constitution 2.0.0. 1 high, 8 medium and 13 low findings, each resolved in the documents below or kept
+with a reason; the tasks draft's points F1 … F8 are settled as A2, A3, A4, A5, A6, A7, A8 and A11. No critical finding.
+No task box is ticked by this step, no declaration line of the contract changed (the clock helper is internal test
+code; the count stays 140), and no shader, GLSL or renderer file is touched by this gate.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | HIGH | Phase 9 window: the branch "T-026 … T-027 before R03-G17-04's T-024 if its window has not started" is closed. R03-G17-04's scene install (its T-021) is committed in `c1b2ce99d`, so its A7 (no other gate's group-c mirror until its T-025) holds now, and its scene suites (`PhotonOrchardSceneTests`) run in group c's `PhotonOrchard` filter. A `ci-mirror-c` before its move would break A7 and would include those suites, which the plan's 428 s estimate does not; the estimates (428 s, 360 … 380 s, 271 … 276 s) assumed the plan-time tree | T-026 … T-027 run only after R03-G17-04's T-024 … T-025 are ticked (T-029 … T-031 and the T-032 drafts go first; the solver commit is still pushed only with the move commit after T-027). Expected after both moves: group c 9 names, about 340 … 390 s (R03-G17-04's estimate 367 … 415 s less 26.8 s); group a 8 names, about 330 … 350 s. Phase 9 intro, T-026, T-027 (argvs shown with `PhotonOrchard` in group a), plan Install step 6, rows 22 and 23 (argvs and notes), §CI group timing, research §0 (dated re-read) and S14, spec §Lessons (CI group c), quickstart §The group move |
+| A2 | MEDIUM | F1: the `api` expectation read "public declarations: 6512" in spec §Lessons and §Exit gates, plan row 17, research §0 and quickstart; R03-G17-04's lift `c5bd6e3c7` added `MeshOutline.hueGlyph` (VisualCoreScenes) | 6513 everywhere (6,514 baseline lines; `check_public_api.py`'s scan reads 6513 at `b6bd87fef`); the rule is unchanged (this gate adds no line); 6512 kept only as the specify/plan reading. T-025 already said 6513 |
+| A3 | MEDIUM | F2: both the probe (D) and the worst suite (C) print milliseconds, but the contract named no helper; T-002, T-003, T-009 and T-017 pointed at "the clock helper of F2" | Added: `static func milliseconds(_ duration: Duration) -> Int64` in `AuroraGeodeSolverProbeTests` (D; whole milliseconds, truncated; R03-G22-02's executed form), called by the worst suite as `AuroraGeodeSolverProbeTests.milliseconds(_:)`; in contracts/solver.md §Tests and §Frozen names, the frozen list here, plan §File ownership, research S9, T-002, T-009, T-017. Rejected: inline conversions (two copies of one rule). Internal test code: 140 unchanged |
+| A4 | MEDIUM | F3: plan Install step 5 ran rows 5 … 16 before the solver commit (row 16 is `pin-set`) and quickstart ran `pin-set` "after the pin"; tasks run it once at T-035 | Once, at the close after converge, before `catalog` (as R03-G22-02 executed it); the pin itself is proven by `host-core-r3` (T-022). Plan steps 5 and 7 and row 16, quickstart §After the install and §Closing rows |
+| A5 | LOW | F4: `ci-mirror-a-before` sits in Phase 1 (plan step 2) although the move waits for R03-G17-04 (A1), so `PhotonOrchard` will usually join group a between T-004 and T-026 | Kept in Phase 1 (group a only; A7 concerns group c). T-026's dated comment names T-004's seconds and, when `PhotonOrchard` joined after it, R03-G17-04's `ci-mirror-a` seconds; T-004, T-026, plan step 6, research S14 |
+| A6 | MEDIUM | F5: §No lift window and T-018 required that "no other gate's install window is open, R03-G17-04's included" and listed its open install steps as T-009, T-021, T-028; T-009 … T-022 are committed (`c1b2ce99d`), its T-023 (probe phase 2) and T-028 (experience) remain, so the window can stay open for many tasks | The quiet point is a moment: the `pgrep` prints nothing, no foreign chain, script-test run or build is running and no foreign uncommitted file lies under `Packages` (which defers the install and is named in the tick); R03-G17-04's window may stay open. §No lift window, T-018, plan Install step 4 (its stale "proposes a lift" text replaced), research §0 |
+| A7 | MEDIUM | F6: T-006 and T-010 assert values from spec §Counterexamples that the contract's rows 11 … 13 did not name (cx-boxed's reach of the start and 7 turns and its two solving settings; cx-detour's played edits, the 667 settings within 3 edits and `verify` at budget 4; cx-flag's played commit and the `certified:` count 0) | contracts/solver.md rows 11, 12 and 13 now name every assertion of T-006 and T-010 (no test added; counts 23 / 2 / 12 / 3 stand) |
+| A8 | LOW | F7: conditional run-checks (`ci-mirror-d`, `ci-mirror-e`, `ci-mirror-a-rN` past 459 s; `host-core-rN` for the 30 s split, a test added at T-024, converge; `-rN` reruns) are outside plan's 31 rows, and plan §CI group timing called them "rows" | Plan §Compile and test plan gains a "Conditional run-checks" note (each named in the tick that runs it; the 31 planned names unchanged); §CI group timing says "conditional run-checks"; the Evidence rule above names them |
+| A9 | MEDIUM | FR-010 and spec §Lessons said "a non-failing probe MUST print" all eight lines, but `worst-ms` and `worst-work` come from the worst suite, which asserts its search (amendment P1) | FR-010 and §Lessons say the `probe` run prints them: six from the non-failing probe suite, two from the worst suite; spec analyze amendment N3 records the reading |
+| A10 | MEDIUM | Wide's budget in `sharedStepsNeverRefuseBeyondTheBudget` and `levelStartsAreNeverTrivial` ("the 24 and wide") was unstated while §Test time said wide "runs only at 10,000 (in `wideLevelIsUndecidedAtTenThousand` and the probe)": a third 10,000 search would add about 3 … 8 s to the solver suite near the 30 s line | `sharedStepsNeverRefuseBeyondTheBudget` reads wide through `searched` at budget 1,000 only (`undecided(work: 1000)`, `search` non-nil and unfinished by the shared budget rule, `ProductRefutation.swift:132`, `walk` nil); `levelStartsAreNeverTrivial` judges wide's start without a search. §Test time, T-008, contract rows 17 and 19, research S13 |
+| A11 | LOW | F8: T-031 gives each script-test run-check `--timeout 900` (run-check's own option before `--`, default 600 s, `scripts/migration_ledger.py:836`), which plan rows 26 … 28, the spec's exit table and quickstart did not mention | Kept as T-031 writes it (the argvs stay plan's); plan rows 26 … 28, spec §Exit gates and quickstart §Closing rows name the option |
+| A12 | MEDIUM | §Commits put the ticks of T-005 … T-022 in the solver commit (T-009 and T-017 included) and "T-017 with T-023", while T-022 listed T-005 … T-016 and T-023 ticks T-009, T-017 and T-023 after `probe` | One list: the solver commit carries T-002, T-003, T-005 … T-008, T-010 … T-016 and T-018 … T-022; T-009 and T-017 are ticked with T-023 (their evidence includes `probe`); §Commits and T-022 |
+| A13 | LOW | spec §Lessons said the contract "is compiled at the tasks step … before tasks.md is written"; the plan compiled the two Core files (research §1) and T-002, an implement step, compiles them with the test-side API | §Lessons states both compiles (plan: Core files; T-002: with the fixture API, before any agent drafts) |
+| A14 | LOW | plan cited `Package.swift:93`, `:127 … 135`, `:130`, `:135`; `c1b2ce99d` (R03-G17-04) added 15 lines | `:95`, `:129 … 137`, `:132`, `:137` at `b6bd87fef`, the plan-time lines kept as such; research §0 re-read. No `Package.swift` edit by this gate |
+| A15 | LOW | "`firstViolation` nil exactly when `physicalJudge` is `solved`; 0 for a collision …" over all 38,232 full vectors (collisions included) reads as a biconditional that a physically solving collision vector would break | 0 exactly for a collision; on every other vector nil exactly when solved, 1 when dark, 2 when stray (as spec clarify Q2 orders it); T-008 and contract row 9 |
+| A16 | LOW | Contract replay row 3 listed the model digests as if asserted (T-015: printed; the relations asserted) and row 7 listed cx-detour and cx-flag (tests 6 and 11) and omitted the s1-step-first order that verifies true | Row 3: variant differs, empty equals the chain of the start fingerprint, model values printed, never `checkPin`; row 7: the three tampered copies with their failing steps and preconditions, plus the untampered reorder (amendment P2) |
+| A17 | LOW | SC-004 counts 6 corrupted certificates; T-011 and contract row 9 test a seventh (the empty certificate, `incomplete`); the requirement map says "6 (+1)" | SC-004 names the seventh as an added case; the 6 of 6 criterion stands |
+| A18 | LOW | Two clarify records read against later decisions: clarify answer 1 puts the move "in this gate's commit that adds the solver suites" (tasks: its own commit after the solver commit, so `ci-move` shows `ci.yml` alone); clarify Q12 runs worst "at the default budget" (amendment P1: 10,000) | Records not rewritten; spec "Amendments 2026-12-26 (analyze)" N1 and N2 give the readings |
+| A19 | LOW | plan Install step 6 put the dated comment "directly above group a's `name:` line" (there is none) and step 4 still described R03-G17-04's lift as proposed | "directly above group a's `- group: a` line (`:291`)", as T-026 and research S14; step 4 names the committed lift and scene (A6) |
+| A20 | LOW | Frozen list: `.overlap` written without its label, `.size` without its payload, `successors` without its signature, `line(_:)` missing (contract had it), plan's list without `judgeText(_:_:certified:)` | `.size(String)`, `.overlap(entry:)`, `successors(_:_:) -> [AuroraGeodeSetting]` :417, `line(_:) -> String` :365 here, in plan §File ownership and in contract §Committed test fixtures; plan adds `judgeText(_:_:certified:) -> String` :360 (all read from `AuroraGeodeTestFixtures.swift` and `ProductRefutation.swift:166 … 178`) |
+| A21 | LOW | RECORD rule: the pin helper also prints `PROBE replay-digest-model <hex>` (T-015), which shares the prefix but was not listed among the lines the exact pattern excludes | Listed beside `-action7-a3` and `-empty`; the pattern `^PROBE replay-digest [0-9a-f]{64}$` is unchanged |
+| A22 | LOW | Faster-gates rule (CLAUDE.md rule 7: iOS 26 and the reference regression only at X gates; rule 13 asks the reference only for a VisualCore change) against `core-26`, `reference-1` and `reference-2` in a phase gate without a VisualCore change | Kept with the reason recorded in plan Constitution II-a and research S16: the round-three solver-gate standard (every R03-G01-02 … R03-G22-02 ran them), SC-006's three-runtime digest and the invocation's evidence on `sim-27.2` and `sim-26.5`; package tests only, no app or interface pass on iOS 26 |
+
+Checked without finding (2026-12-26, HEAD `b6bd87fef`): identity `r03-g23.aurora-geode`, premium, code R03-G23
+(`docs/catalog/experience-catalog.json`), no `docs/apps/` manifest naming it; `Package.swift` platforms iOS 26.0 and
+macOS 15.0 (`:14`), evidence on `sim-27.2` and `sim-26.5`; `ProductRefutation.swift` `RefutationEntry` :10,
+`ProductRefutation` :21, `ProductSearchError` :44 (`domain(index:)`, `variables(Int)`, `budget(Int)`,
+`keepLimit(Int)`), `ProductSearchOutcome` :67 (`work`, `finished`, `solutionCount`, `refutation`), `ProductSearch` :80,
+`maxVariables` :82, `run` :104 (unfinished at `work >= budget`, :132), `RefutationError` :166, `RefutationChecker` :195,
+`verify` :211; `PuzzleShortestPath.swift` `ShortestPathError` :11 (one case, `budget(Int)`), `ShortestPathOutcome` :27,
+`search` :63, :114 … 118; `PuzzleContrast.first` :22 (returns `(move:, reason:)?`); `PuzzleReplay.digest` :24,
+`replayed` :49; `FingerprintChain` :8; `PuzzleValidator.certify` :26; `PuzzleLevel.init` :35; `FairnessBudget.init`
+`PuzzleRules.swift:53`; `ReasonCodedError` :8; `LevelWitness` :58; VisualCoreSimulation last changed in `73db5de29`;
+every `AuroraGeodeLevel.swift`, `AuroraGeodeCrystal.swift`, `AuroraGeodePlay.swift` and `AuroraGeodePuzzle.swift` line
+the artifacts cite (among them `maxSide` :171, `compassCount` :175, `maxBudget` :179, `locked` :206,
+`certifiedImpossible` :212, init :219 … 221, `startSolved` :254 … 256, `sourceCount` :328, `freeSources` :334,
+`startSetting` :342; `isInterior` :153, `physicalJudge` :202, `moves` :213, `domainSizes` :266, `firstViolation` :296,
+`violates` :306, `sourceID` :313, `stepTarget` :523, `violations` :556 … 597; `AuroraGeodeAction` :31 with
+`turn(source:aim:tick:)` and `step(source:direction:tick:)`, `ActionRejected` :56 with 11 reasons and the cues of the
+replay list, `fingerprint` :203, `apply` :219, `committedOutcome` :325 … 332, `spend` :336 … 341; `AuroraGeodePuzzle`
+:18, `rulesID` :26, `isSolved` :57); every `AuroraGeodeTestFixtures.swift` line of the frozen list; 70 `@Test` (12 + 18
++ 14 + 19 + 7) and 10 `checkPin` call sites; `AuroraGeodeError.reasonCode` :80 and `AuroraGeodeLevel.maxBudget` the
+only existing lines the new public lines collide with (scan: 110 declarations, 0 undocumented; `public let reason:
+Reason` differs from the contrast's `reason`), so 110 + 32 − 2 = 140; `ci.yml` :279, :286, :291, :292 (4 names), :304,
+:311, :312 (13 names), :323 … 324, last commit `d8af791d7`; `git diff --stat 2f56ad1ab HEAD` over the module and
+VisualCoreSimulation and `git diff --stat 25951945f HEAD` over the six `vc-unchanged` paths empty; README R03-G23 row
+134 and the foreign hunks at 121 and 144 … 145; `docs/automatedtesting.md` "Last updated" line 8; the model values
+cross-checked by arithmetic (work column 14,655; 840,465; 425,745; 397,550,497; 13 boundaries; 11 refusals; 17 / 6 / 1
+verdicts; 8 contrast-commit levels; 15 verifying witnesses; 23 + 2 + 12 + 3 = 40 new tests, 110 in 9 suites); every
+FR and SC maps to at least one task. No shader is changed in this gate.

@@ -53,22 +53,23 @@ Expected: 110 tests in 9 suites pass; the first two host-core runs print `PROBE 
 reads "RECORD" (model `daf06bf5…`); the lead pins only after two agreeing exit-0 runs; the probe run prints eight
 `PROBE` lines, `worst-work 10000` among them (the clarify fallback, amendment P1).
 
-## After the pin
+## After the install
 
 ```text
-git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- \
-    Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift
 python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline \
     .build/r03g2302-ag-api.txt --update
 python3 scripts/check_public_api.py
 ```
 
-Expected: the file listed with exit 0; `public declarations: 140; undocumented: 0`; PASS with no baseline line added.
+Expected: `public declarations: 140; undocumented: 0`; PASS with no baseline line added ("public declarations: 6513"
+since R03-G17-04's lift `c5bd6e3c7`; analyze A2). The pin itself is proven by the third host run; `pin-set` runs once,
+at the close (below; analyze A4).
 
 ## The group move
 
-Lead only, one writer of `ci.yml`, never while R03-G17-04's T-024 … T-025 is open: re-read `ci.yml` from `HEAD` (if
-R03-G17-04 moved `PhotonOrchard` first, group a has 5 names and group c 12), remove
+Lead only, one writer of `ci.yml`, after R03-G17-04's T-024 … T-025 (its A7 holds since its scene install
+`c1b2ce99d`; analyze A1): re-read `ci.yml` from `HEAD` (with `PhotonOrchard` moved, group a has 5 names and group c
+12), remove
 `AuroraGeode|SnowflakeFoundry|GeodeLocksmith` from group c's filter, append them to group a's, add a dated comment
 naming the seconds directly above group a's entry (below R03-G17-04's comment if it landed first), commit `ci.yml`
 alone, then:
@@ -79,8 +80,9 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <grou
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a's committed filter>
 ```
 
-Expected: `ci.yml` only, two hunks (amendment P5); group c 10 names (9 without `PhotonOrchard`), group a 7 (8 with
-it); both mirrors within 540 s (a warning above 432 s; past 459 s the group d / group e rule of plan.md applies).
+Expected: `ci.yml` only, two hunks (amendment P5); group c 9 names (10 if `PhotonOrchard` were still there), group a
+8 (7 without it); both mirrors within 540 s, group c about 340 … 390 s and group a about 330 … 350 s (a warning above
+432 s; past 459 s the group d / group e rule of plan.md applies).
 
 ## Simulators (parallel pair)
 
@@ -93,8 +95,17 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
 
 ## Closing rows
 
-`reference-1`, `reference-2`, `script-tests-a`, `-b`, `-c` (each alone), `docs`, `ci-read` after the pushes, `catalog`
-last (plan.md rows 24 … 31).
+`reference-1`, `reference-2`, `script-tests-a`, `-b`, `-c` (each alone; each through run-check with
+`--timeout 900` before `--`, analyze A11), `docs`, `ci-read` after the pushes, then after converge `pin-set` and
+`catalog` last (plan.md rows 24 … 31 and 16):
+
+```text
+git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- \
+    Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift
+python3 scripts/build_catalog.py --check
+```
+
+Expected: the file listed with exit 0 (no "RECORD" left); the catalog check passes.
 
 ## Using the solver (proposal)
 

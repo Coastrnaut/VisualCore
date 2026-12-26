@@ -86,6 +86,15 @@
   in R03-G23-01's test files, never in `Core`.
 - Working tree at plan time: `README.md` modified by another gate, this gate's `plan.md` untracked; nothing under
   `Packages/` or `.github/` modified.
+- Re-read at analyze (2026-12-26, HEAD `b6bd87fef`; the bullets above stay as audited): the module and
+  VisualCoreSimulation are unchanged since `2f56ad1ab`, and the six `vc-unchanged` paths since `25951945f`; the
+  module's scan reads 110 declarations, 0 undocumented. `docs/api/visualcore-public-api.txt` has 6,514 lines and
+  `check_public_api.py`'s scan 6513 declarations: R03-G17-04's lift `c5bd6e3c7` added `MeshOutline.hueGlyph`
+  (VisualCoreScenes, outside `vc-unchanged`; analyze A2). R03-G17-04's scene commit `c1b2ce99d` (its T-009 … T-022)
+  added the test target `PhotonOrchardSceneTests` to `Packages/ExperiencesRound03/Package.swift` (15 lines), so the
+  Aurora Geode entries are now `:95` (product) and `:129 … 137` (targets; analyze A14), and its scene suites now run
+  in group c's `PhotonOrchard` filter; its T-023 … T-040 are open, its `ci.yml` move (T-024) and mirrors (T-025) not
+  started, and its A7 is in force since its T-021 (analyze A1, A6). `ci.yml` is unchanged since `d8af791d7`.
 
 ## 1. Compile trial at plan (2026-12-26; scratch, not evidence)
 
@@ -205,7 +214,9 @@ solo, locked, plain, bevels, sf-03, sf-06 and sf-09 (amendment P3).
   "RECORD"` read by the non-failing helper `replayDigestIsPinned`, which prints `PROBE replay-digest <hex>` and
   passes until two agreeing exit-0 host runs (lines matching `^PROBE replay-digest [0-9a-f]{64}$`), then compares;
   never `checkPin` (it records an Issue, `AuroraGeodeTestFixtures.swift:40`). The non-failing suite
-  `AuroraGeodeSolverProbeTests` prints six lines; the worst suite prints `worst-ms` and `worst-work`.
+  `AuroraGeodeSolverProbeTests` prints six lines; the worst suite prints `worst-ms` and `worst-work`. Both suites
+  convert durations through one helper, `AuroraGeodeSolverProbeTests.milliseconds(_ duration: Duration) -> Int64`
+  (whole milliseconds, truncated; R03-G22-02's executed form; analyze A3), in the contract and the frozen list.
 - **S10 Observation without a public counter.** An internal `searched(_:start:budget:)` returns the result, the sizes,
   the enumeration outcome, the walk outcome and the walk's budget (nil where a step did not run); `solve` forwards to
   it. Tests read it through `@testable import` for impossible-state rows 1, 2 and 11.
@@ -225,8 +236,11 @@ solo, locked, plain, bevels, sf-03, sf-06 and sf-09 (amendment P3).
   100,000 (the clarify answer's figure) was measured at 29.6 s alone and 35.3 s beside and rejected by the lead on
   2026-12-26: it sits at the 30 s class line and CI runners are about 3x slower, so it would cost group a's mirror 30 …
   90 s; 10,000 keeps the same `undecided` shape (work = budget).
-- **S13 Wide at 10,000.** `r03-g23-wide` runs only at budget 10,000 (`undecided(work: 10000)`; 7.9 s beside other
-  suites under load); its 397,550,497 nodes = 1 + 592 · (1 + 89 + 7,764 + 663,684) are arithmetic from the model's
+- **S13 Wide at 10,000.** `r03-g23-wide` is searched at budget 10,000 (`undecided(work: 10000)`; 7.9 s beside other
+  suites under load) in `wideLevelIsUndecidedAtTenThousand` and the probe only; `sharedStepsNeverRefuseBeyondTheBudget`
+  reads it through `searched` at budget 1,000 (`undecided(work: 1000)` by the shared budget rule, `search` non-nil and
+  unfinished, `ProductRefutation.swift:132`) and `levelStartsAreNeverTrivial` judges its start without a search
+  (analyze A10). Its 397,550,497 nodes = 1 + 592 · (1 + 89 + 7,764 + 663,684) are arithmetic from the model's
   live-prefix counts, asserted as literals.
 - **S14 The group move (clarify answer 1 of the clarify session; FR-R03G2302-014; amendments P4, P5).** One edit of
   `ci.yml` in its own commit, right after the solver commit (so `ci-move` shows `ci.yml` alone):
@@ -241,7 +255,12 @@ solo, locked, plain, bevels, sf-03, sf-06 and sf-09 (amendment P3).
   warning is recorded; past 459 s group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a
   new group e (R03-G17-04's rule, its T-025). Coordination: one writer of `ci.yml` at a time; whichever gate edits
   second re-reads the committed filters and runs `ci-mirror-a` with both moves; no group-c mirror of this gate inside
-  R03-G17-04's install window (its A7).
+  R03-G17-04's install window (its A7). Update at analyze (A1): R03-G17-04's scene commit `c1b2ce99d` put its scene
+  suites into group c's `PhotonOrchard` filter and its A7 is in force since its T-021, so this gate's move and mirrors
+  follow R03-G17-04's T-024 … T-025, and the estimates are the ones after its move: group c about 340 … 390 s (its
+  estimate 367 … 415 s less 26.8 s; 9 names), group a about 330 … 350 s (8 names). The move's dated comment names
+  `ci-mirror-a-before`'s seconds and R03-G17-04's `ci-mirror-a` seconds (the last group-a measurement before this
+  move).
 - **S15 Scoped VisualCore guard.** `vc-unchanged` compares VisualCoreMath, VisualCoreParameters, VisualCoreSimulation
   and their three test targets with the specify commit `25951945f` (FR-R03G2302-013); R03-G17-04's VisualCoreScenes
   lift does not fail it.

@@ -116,21 +116,24 @@ Taken from R03-G22-02 (Moire Observatory), R03-G18-02 (Wavefront Weaver) and R03
   is checked by `pin-set`: `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' --
   <AuroraGeodeReplayTests.swift>`, which lists the file and exits 0 exactly when no RECORD is left. Not `grep -L`:
   the run-check resolves `/usr/bin/grep` (BSD grep 2.6.0), whose exit status is inverted for this use (R03-G21-02).
-- **The probe prints every promised field.** A separate non-failing suite prints `PROBE replay-digest <hex>`,
+- **The probe prints every promised field.** The `probe` run prints `PROBE replay-digest <hex>`,
   `PROBE replay-digest-action7-a3 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`,
-  `PROBE worst-ms <n>`, `PROBE worst-work <n>`, `PROBE wide-ms <n>` and `PROBE wide-work <n>` (FR-R03G2302-010);
-  the record checks each line is present.
+  `PROBE worst-ms <n>`, `PROBE worst-work <n>`, `PROBE wide-ms <n>` and `PROBE wide-work <n>` (FR-R03G2302-010): six
+  from a separate non-failing probe suite, `worst-ms` and `worst-work` from the worst suite (amendment P1; analyze
+  amendment N3); the record checks each line is present.
 - **Run-check argv are argument lists only.** No `bash -c`, no `python3 -c`, no pipes (§Exit gates). Absence checks
   use `git grep --no-index -L`.
 - **No VisualCore change, so no lift window.** The VisualCore modules this solver uses stay byte-identical
-  (`vc-unchanged`) and the API baseline gains no line (`api`; "public declarations: 6512" today). Rule 13 asks no
+  (`vc-unchanged`) and the API baseline gains no line (`api`; "public declarations: 6513" since R03-G17-04's
+  `MeshOutline.hueGlyph` lift `c5bd6e3c7`, analyze A2; the specify step read 6512). Rule 13 asks no
   reference regression for a feature without a VisualCore change; the two chunks `reference-1` and `reference-2` still
   run as the round-three solver-gate standard. The new files go into `AuroraGeode/Core` and `AuroraGeode/CoreTests`
   (existing target paths; `Package.swift` unchanged), and no R03-G23-01 file is edited (`isBoard` lives in an
   extension in the new solver file; `g2301-unchanged`).
-- **The contract is compiled at the tasks step.** The plan's `contracts/solver.md` signatures are compiled in a
-  scratch package against the committed `AuroraGeodeCore` before tasks.md is written (R03-G22-02 found two signature
-  slips only at implement).
+- **The contract is compiled before the agents draft.** The plan compiled the two Core files of
+  `contracts/solver.md` in a scratch package against the committed `AuroraGeodeCore` (research §1), and T-002, the
+  first implement step after the baselines, compiles them again with the test-side fixture API before any agent
+  drafts (R03-G22-02 found two signature slips only at implement; analyze A13).
 - **Documented declarations, exact counts.** `check_public_api.py`'s own scan of
   `Packages/ExperiencesRound03/AuroraGeode` reports 110 public declarations and 0 undocumented today (read on
   2026-12-26 with the script's `scan`, writing nothing). The proposed public surface (clarify Q9) has 32
@@ -161,8 +164,9 @@ Taken from R03-G22-02 (Moire Observatory), R03-G18-02 (Wavefront Weaver) and R03
   `ci-mirror-a-before` (group a's committed filter, re-measured, as its last measurement is 4 days old and taken
   under another check name), then one `ci.yml` edit in one commit with a dated comment naming the seconds (two filter
   lines, `:292` and `:312`, which `git` shows as two hunks; amendment P5; one writer of `ci.yml`), then `ci-mirror-c`
-  (expected near 428 s) and `ci-mirror-a` (expected near 244.41 + 26.8 + the new suites; both within 540 s, a warning
-  above 432 s).
+  and `ci-mirror-a`, both within 540 s, a warning above 432 s. The move and both mirrors wait for R03-G17-04's own
+  `PhotonOrchard` move and mirrors (its T-024 … T-025; its A7 holds since its scene install, `c1b2ce99d`), so the
+  estimates are research S14's after that move: group c about 340 … 390 s, group a about 330 … 350 s (analyze A1).
 
 ## Product meaning
 
@@ -328,6 +332,17 @@ not rewritten.
   answer's 211.56 s (`R03-G08-03.ci-mirror-a`) reads 244.41 s.
 - P5 (one edit, two hunks): the group a and group c filters are 20 lines apart (`ci.yml:292`, `:312`), so the move is
   one edit in one commit that `git` shows as two hunks; `ci-move` reads the commit with `git log -1 --stat`.
+
+### Amendments 2026-12-26 (analyze)
+
+Readings fixed by the analyze step (tasks.md §Analyze amendments); the clarification records above are not rewritten.
+
+- N1 (clarify answer 1): "in this gate's commit that adds the solver suites" reads "in its own commit right after the
+  solver commit" (research S14, T-R03G2302-026), so `ci-move` shows `ci.yml` alone.
+- N2 (clarify Q12): `r03-g23-worst` "runs once in its own test at the default budget" reads "at budget 10,000"
+  (amendment P1); its default-budget row is arithmetic.
+- N3 (FR-R03G2302-010, §Lessons): the eight lines come from the `probe` run: six from the non-failing probe suite,
+  `worst-ms` and `worst-work` from the worst suite, whose one search is asserted (`undecided(work: 10000)`).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -528,9 +543,11 @@ fingerprints are already pinned.
   proven count.
 - **FR-R03G2302-010**: A replay digest MUST hash the play's fingerprint before the first action and after each action
   through the shared `PuzzleReplay` and `FingerprintChain`, refused actions included (their state is unchanged), so a
-  list of n actions chains n + 1 fingerprints; a non-failing probe MUST print `PROBE replay-digest <hex>`,
+  list of n actions chains n + 1 fingerprints; the probe run MUST print `PROBE replay-digest <hex>`,
   `PROBE replay-digest-action7-a3 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`,
-  `PROBE worst-ms <n>`, `PROBE worst-work <n>`, `PROBE wide-ms <n>` and `PROBE wide-work <n>`.
+  `PROBE worst-ms <n>`, `PROBE worst-work <n>`, `PROBE wide-ms <n>` and `PROBE wide-work <n>` (in the `probe` run: six
+  from the non-failing probe suite, `worst-ms` and `worst-work` from the worst suite, which asserts its one search;
+  amendment P1, analyze amendment N3).
 - **FR-R03G2302-011**: Every input MUST be validated before any work: a work budget outside 1 … 100,000,000 or a start
   that is not a board is refused with a typed `ReasonCodedError` (reason code `r3-g23.solver`); no input traps.
 - **FR-R03G2302-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored = work), and
@@ -614,7 +631,8 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   default budget is bounded by arithmetic from the model; `r03-g23-wide` is `undecided(work: 10000)` at
   10,000. **Evidence:** the solver tests (`host-core`); the `no-private-search` run-check; the model.
 - **SC-R03G2302-004**: 100% of the certificates of the 24 small levels are accepted and prove the predicted count; 6 of
-  6 corrupted certificates are refused with the stated reason (User Story 3, scenario 3). `r03-g23-worst`'s
+  6 corrupted certificates are refused with the stated reason (User Story 3, scenario 3; the tests add a seventh case,
+  the empty certificate refused `incomplete`, analyze A17). `r03-g23-worst`'s
   certificate at the default budget is nil: its finished enumeration would keep 419,904 entries (every full vector a
   dead end), above 65,536, asserted by arithmetic (amendment P1; the model and the plan-time scratch trial agree).
   **Evidence:** the shared certificate checker judging with the crystal's public rules only; the model's checker.
@@ -891,7 +909,7 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift` | exit 0, file listed (clarify Q13) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update` | `public declarations: 140; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | PASS; this gate adds or removes no baseline line ("public declarations: 6512" today) |
+| `api` | `python3 scripts/check_public_api.py` | PASS; this gate adds or removes no baseline line ("public declarations: 6513" since R03-G17-04's lift `c5bd6e3c7`; 6512 at specify; analyze A2) |
 | `vc-unchanged` | `git diff --exit-code --stat <specify commit> --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and their three test targets | byte-identical |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeCoreTests --result-name r03-g23-02-core-27` (and `sim-26.5`, `r03-g23-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
@@ -902,7 +920,7 @@ named `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`, 
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter as one argument, read from `ci.yml` at run time (10 names after the move; 9 if R03-G17-04 moved `PhotonOrchard` first) | within 540 s; a warning above 432 s |
 | `ci-mirror-a` | the same with group a's committed filter after the move, read at run time (7 names; 8 with `PhotonOrchard`) | within 540 s; a warning above 432 s |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
-| `script-tests-a`, `script-tests-b`, `script-tests-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (and `'__main__.[M-Z]*'`, `'tool_tests_*'`) | exit 0 |
+| `script-tests-a`, `script-tests-b`, `script-tests-c` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (and `'__main__.[M-Z]*'`, `'tool_tests_*'`), each through run-check with its option `--timeout 900` before `--` (default 600 s; analyze A11) | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 

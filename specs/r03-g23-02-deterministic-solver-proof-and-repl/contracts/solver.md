@@ -206,19 +206,19 @@ enum AuroraGeodeSolverFixtures {
 | 4 | `lockedLevelSolvesFromAnAcceptedBoard` | `5.1/5,2.2/0` on locked: solved, s1 turn 2, s1 step 1, s1 step 2; work 161 + 89 = 250 |
 | 5 | `omittedBudgetEqualsTheDefault` | `defaultBudget == 1_000_000`; fx-small without a budget equals with 1,000,000 (work 2,366) |
 | 6 | `solvedStartGivesATrivialWitness` | fx-small from `3.1/3,2.1/5`: trivial, 0 edits, work 794, contrast s0 turn 0 `dark:2.0` |
-| 7 | `solutionCountsEqualThePlainEnumeration` | `solutionCount` = `plainCount` on every small level with at most two free sources |
+| 7 | `solutionCountsEqualThePlainEnumeration` | `solutionCount` = `plainCount` on the 24 (each has one or two free sources, so `allSettings` lists its boards) |
 | 8 | `witnessLengthsEqualTheBreadthFirstReach` | `moveCount` = the least `AuroraGeodeReference.reachable` depth of a solving setting; every small level but cx-boxed reaches all its settings; cx-boxed 8 of 48 |
-| 9 | `fullVectorsAgreeWithThePhysicalJudgement` | on all 38,232 full vectors of the 24: `firstViolation` nil exactly when `physicalJudge` is solved; 0 for a collision, 1 dark, 2 stray |
+| 9 | `fullVectorsAgreeWithThePhysicalJudgement` | on all 38,232 full vectors of the 24 (collisions included): `firstViolation` 0 exactly for a collision; on every other vector nil exactly when `physicalJudge` is solved, 1 when dark, 2 when stray (analyze A15) |
 | 10 | `contrastIsTheFirstListedMoveOnEverySolvedLevel` | the 17 solved small levels (amendment P3) |
-| 11 | `boxedCounterexampleIsStrandedNotUnsolvable` | stranded, 2 solutions, reachable 8, work 89, 72 entries |
-| 12 | `detourCounterexampleNeedsMoreEditsThanItsBudget` | solved, 4 edits against budget 3, 6 solutions, work 3,413 |
-| 13 | `flagCounterexampleIsContradictedByAWitness` | 2 edits, `contradictsFlag` true |
+| 11 | `boxedCounterexampleIsStrandedNotUnsolvable` | stranded, 2 solutions, reachable 8, work 89, 72 entries (0: 24, 1: 39, 2: 7) that `verifyCertificate` accepts with count 2; `AuroraGeodeReference.reachable(boxed)` holds exactly the start and s0's 7 turns, none solving; the two solving settings have s0 aimed N (2) at `2.3` and `3.3` (spec counterexample 1; analyze A7) |
+| 12 | `detourCounterexampleNeedsMoreEditsThanItsBudget` | solved, 4 edits (s0 step 0, s0 step 1, s0 step 2, s2 step 2) against budget 3, 6 solutions, work 1,921 + 1,492 = 3,413, contrast s0 turn 0 `stray:0.0`; the 4 edits played on `AuroraGeodePlay`: the first three accepted, the fourth refused `budgetExhausted`; the reach within 3 edits holds 667 settings, none solving; with `detour(budget: 4)` the witness verifies (spec counterexample 2; analyze A7) |
+| 13 | `flagCounterexampleIsContradictedByAWitness` | 2 edits (s1 turn 2, s1 step 3), 1 solution, work 197, 152 entries, `contradictsFlag` true; the 2 edits and the commit played end `impossible`; the count of settings whose `AuroraGeodeReference.judgeText(_:_:certified:)` is "solved" is 0, the `judge`-based failure (spec counterexample 3; analyze A7) |
 | 14 | `testLevelsLoadWithTheModelFingerprints` | boxed `4d617598…`, detour `f82980bb…`, flag `6ee0d60d…`, worst `3f91b099…`, sf-01 … sf-12 (full hashes) |
 | 15 | `validatorAgreesOnWitnessLevels` | `PuzzleValidator.certify` explored: solo 152, locked 123, bevels 135, tight 13, sf-07 66, sf-10 51, sf-11 67 |
 | 16 | `wideLevelIsUndecidedAtTenThousand` | `undecided(work: 10000)`; 397,550,497 = 1 + 592 · (1 + 89 + 7,764 + 663,684) > `maxBudget` |
-| 17 | `sharedStepsNeverRefuseBeyondTheBudget` | cannot-fire rows 1 and 2 |
+| 17 | `sharedStepsNeverRefuseBeyondTheBudget` | cannot-fire rows 1 and 2: the 24 through `searched` at the default budget, nothing but `.budget` reaching the mapping and the raw `search` non-nil after a guard pass; `walkBudget` nil whenever rest < 1 (fx-small at 793: `undecided(work: 793)`, `walk` nil); wide (8 variables) through `searched` at budget 1,000 only: `undecided(work: 1000)`, `search` non-nil with `finished` false, `walk` nil (the shared budget rule, `ProductRefutation.swift:132`; analyze A10) |
 | 18 | `everyTargetIsSolvedPhysically` | row 3 |
-| 19 | `levelStartsAreNeverTrivial` | row 4 |
+| 19 | `levelStartsAreNeverTrivial` | row 4: no result of the 24 is `trivial`; on the 24 and wide `physicalJudge` of the level's start is not solved (wide without a search; analyze A10) |
 | 20 | `witnessesNeverEditALockedSourceAndReplay` | row 6 |
 | 21 | `certificateEntriesStayInsideTheDomains` | rows 8 and 9 |
 | 22 | `defaultBudgetDecidesTwoFreeSources` | row 10: 1 + 656 + 648 · 656 + 648 · 640 = 840,465 < 1,000,000 from public constants |
@@ -228,7 +228,7 @@ enum AuroraGeodeSolverFixtures {
 
 | # | Test | Asserts |
 |---|---|---|
-| 1 | `worstLevelIsUndecidedAtTheFallbackBudget` | one search at 10,000: `undecided(work: 10000)`; prints `PROBE worst-ms <n>` and `PROBE worst-work 10000` (clarify Q3 fallback, amendment P1) |
+| 1 | `worstLevelIsUndecidedAtTheFallbackBudget` | one search at 10,000: `undecided(work: 10000)`; prints `PROBE worst-ms <n>` (`ContinuousClock` through `AuroraGeodeSolverProbeTests.milliseconds(_:)`, printed, never asserted) and `PROBE worst-work 10000` (the work read from the result; clarify Q3 fallback, amendment P1) |
 | 2 | `worstLevelBoundsFollowByArithmetic` | no search: fingerprint, 81 interior points, domain sizes `[8, 81, 8, 81]`, 414,720 boards, 1 + 8 + 648 + 5,184 + 419,904 = 425,745 nodes, 419,904 > 65,536 entries (certificate nil), 840,465 < `defaultBudget` |
 
 ### `AuroraGeodeReplayTests` (agent D; 12 tests)
@@ -246,11 +246,11 @@ struct AuroraGeodeReplayTests {
 |---|---|---|
 | 1 | `replayListGivesTheModelReasonsAndCues` | the 24 actions on locked (spec §Replay): each result, reason and cue |
 | 2 | `replayDigestIsPinned` | non-failing while "RECORD" (prints `PROBE replay-digest <hex>`), then equal to the pin |
-| 3 | `variantAndEmptyDigestsMatchTheModel` | action 7 with aim 3 `07363ab5…`; empty list `8eafab8e…`; both differ from the list's |
+| 3 | `variantAndEmptyDigestsMatchTheModel` | action 7 with aim 3 gives a digest different from the list's; the empty list's digest equals the `FingerprintChain` digest of the start fingerprint alone, computed in the test; the model values `07363ab5…` and `8eafab8e…` are printed beside them, not asserted, and `checkPin` is never used (the 24-action digest stays the only new pin; analyze A16) |
 | 4 | `witnessDigestMatchesTheModel` | locked's 3 witness actions: all accepted, play `solved`; the digest equals the chain of the 4 fingerprints collected while replaying them (asserted); the model's `0dfb5c23…` is printed beside it, not pinned (spec US5 scenario 2; the 24-action digest stays the only new pin) |
 | 5 | `digestIsAPureFunctionOfLevelAndActions` | two fresh digests equal; n + 1 chained fingerprints |
 | 6 | `everyWitnessListsItsActionsAndVerifies` | n + 1 actions per witness; verify true on the 15 fitting unflagged solved levels (fixed fx-small, solo, locked, plain, bevels, tight; seeded sf-03, sf-04, sf-06 … sf-12), false on cx-detour and cx-flag (cannot-fire row 7) |
-| 7 | `tamperedWitnessesDoNotVerify` | last edit dropped (`2.2/3,2.1/5`); target `3.1/0,2.1/5` (`dark:2.0`); reorder s0 turn 3, s0 step 5, s0 step 7, s1 step 4 (replay nil); cx-detour and cx-flag false (amendment P2) |
+| 7 | `tamperedWitnessesDoNotVerify` | three copies of fx-small's witness, each with its precondition asserted: last edit dropped (`replayed` reaches `2.2/3,2.1/5`, the replay step); target `3.1/0,2.1/5` (`physicalJudge` `dark:2.0`, the judgement step); reorder s0 turn 3, s0 step 5, s0 step 7, s1 step 4 (`replayed` nil, the replay step); the order with s1's step 4 first verifies true (no tampering; amendment P2). cx-detour and cx-flag are tests 6 and 11 (analyze A16) |
 | 8 | `certificatesProveTheirCounts` | every kept certificate of the 24 verifies and proves the solution count |
 | 9 | `tamperedCertificatesAreRefused` | fx-small: remove 5 → `gap`; 30 as solution → `notSolved`; 160 as dead end → `notViolated`; 0 as constraint 1 → `notViolated`; 0 as solution → `size`; sizes `[8, 10, 8, 9]` → `size`; and the empty certificate → `incomplete` |
 | 10 | `contrastCommitGivesTheContrastReason` | every contrast of the 17 solved small levels and of fx-small's trivial witness: reason = `physicalJudge` of the contrast setting, never `solved` or `impossible` (cannot-fire row 5; SC-R03G2302-005's 100%); the commit after witness and contrast on the 8 levels with witness + 1 ≤ budget, unflagged (fx-small, solo, locked, plain, bevels, sf-03, sf-06, sf-09) reports that reason; fx-small `failedCommit:dark:2.0` |
@@ -268,6 +268,16 @@ struct AuroraGeodeReplayTests {
 No worst search in the probe: `worst-ms` and `worst-work` come from the worst suite, and the `probe` row filters both
 suites. Times are printed, never asserted.
 
+The clock helper (analyze A3; R03-G22-02's executed form), the one conversion of both suites' printed times:
+
+```swift
+    static func milliseconds(_ duration: Duration) -> Int64 {
+```
+
+declared in `struct AuroraGeodeSolverProbeTests` (agent D): whole milliseconds of `duration` (seconds · 1,000 plus
+attoseconds / 10¹⁵, truncated toward zero); `AuroraGeodeSolverWorstTests` (agent C) calls it as
+`AuroraGeodeSolverProbeTests.milliseconds(_:)`. Internal test code, so the 140 public declarations are unchanged.
+
 ## Committed test fixtures (R03-G23-01, read-only; call forms)
 
 `AuroraGeodeTestFixtures.swift`:
@@ -282,7 +292,8 @@ suites. Times are printed, never asserted.
   String) -> AuroraGeodeSetting` :196.
 - `struct AuroraGeodeLCG` :212: `init(seed: UInt64)` :217, `mutating func next(_ bound: Int) -> Int` :222.
 - `enum AuroraGeodeReference` :230: `judgeText(_:_:) -> String` :339 (physical), `judgeText(_:_:certified:)` :360,
-  `line` :365, `successors` :417, `reachable(_:) -> [AuroraGeodeSetting: Int]` :447 (from the stored start),
+  `line(_:) -> String` :365, `successors(_:_:) -> [AuroraGeodeSetting]` :417, `reachable(_:) -> [AuroraGeodeSetting:
+  Int]` :447 (from the stored start),
   `shortestCount(_:to:) -> Int` :465.
 
 ## Committed signatures used (VisualCoreSimulation, unchanged)
@@ -304,5 +315,6 @@ suites. Times are printed, never asserted.
 `AuroraGeodeSolverError`, `AuroraGeodeContrast`, `AuroraGeodeWitness`, `AuroraGeodeSolverResult`,
 `AuroraGeodeSolver`, `isBoard`, `searched`, `contrast`, `AuroraGeodeReplay`, `action(_:in:tick:)`,
 `AuroraGeodeModelRow`, `AuroraGeodeSolverFixtures`, `AuroraGeodeReplayScript`, `pinnedReplayDigest`,
-`replayDigestIsPinned`, the four suite names and every test name above. All free of a whole-word match under
-`Packages/` on 2026-12-26 (research §0).
+`replayDigestIsPinned`, `milliseconds(_:)` (in `AuroraGeodeSolverProbeTests`), the four suite names and every test name
+above. All free of a whole-word match under `Packages/` on 2026-12-26 (research §0); `milliseconds` is a member name
+used by other games' probe suites and is always called qualified.
