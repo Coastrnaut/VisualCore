@@ -35,7 +35,7 @@ Canonical overrides:
   with the measurement; should group e then reach 459 s, `AuroraGeode` moves to a new group f alone (the R03-G21-03
   rule). Snowflake Foundry and Geode Locksmith (group a too) have their -03 gates ahead: whichever gate edits `ci.yml`
   second re-reads the committed filters (one writer of `ci.yml` at a time).
-- **Reference regression.** No VisualCore change is proposed (§Reuse, open point O4), so rule 13 asks no reference
+- **Reference regression.** No VisualCore change is proposed (§Reuse, clarify Q4), so rule 13 asks no reference
   regression; the two chunks `reference-1` and `reference-2` still run as the round-three standard, as R03-G23-02 did,
   and `vc-unchanged` shows VisualCore byte-identical. Should clarify accept a lift, the seven-step regression in two
   chunks, `///` docs and API baseline lines become required.
@@ -99,7 +99,7 @@ Canonical overrides:
   (point, aim) values of the free sources lights the target aurora. The solver counts settings, and two free sources
   that swap places light the same aurora, so a unique placement has exactly f! solving settings (f the free sources):
   the committed fixtures `r03-g23-fx-small` and `r03-g23-plain` have 2 solving settings each and one placement
-  (R03-G23-01 research S5). A strict count of 1 would refuse every level with two free sources (open point O1).
+  (R03-G23-01 research S5). A strict count of 1 would refuse every level with two free sources (clarify Q1).
 - Q3: How is a level built? → A: From a hidden setting (FR-R03G2303-004): the draft draws the crystal, the sources
   and the pre-locks; the target is the hidden setting's own aurora; an exact placement counter (FR-R03G2303-005)
   finds every other placement, and locks separate the hidden one; a seeded walk moves the free sources away; the
@@ -108,7 +108,7 @@ Canonical overrides:
   solver's enumeration: band 5 alone spent 31,967,970 enumeration nodes on 5,467 probes, about 36 … 81 minutes in a
   debug build at R03-G23-02's measured 67 … 152 µs per node. The aurora is the union of the sources' fans, so a
   placement solves exactly when every fan lies inside the target and their union equals it; the counter checks that
-  over at most 8 · 81 candidates per source and pairs of candidates (open point O3). The solver then runs once per
+  over at most 8 · 81 candidates per source and pairs of candidates (clarify Q3). The solver then runs once per
   surviving candidate (137 runs, 309,127 work for the whole compile in the model), and the counter equals the
   solver's count on all 137.
 - Q5: Which symmetry makes two levels the same? → A: The crystal's lattice symmetries (all eight `GridSymmetry`
@@ -121,8 +121,8 @@ Canonical overrides:
   hold at most 2 levels with the same goal (`repeatGoal`). Single-source goals are scarce: uncut crystals of sides
   4 … 6 have only 5 unique single-source goals without a corner spill and 14 with one (model), so a goal-only key
   could not fill band 1 (it exhausted band 1's position 5 in an earlier model run); with the start keyed and no cap,
-  band 1 of the final shapes holds 13 goals over 20 levels, one of them 4 times (open point O2).
-- Q7: How many open points? → A: five (§Open points for clarify), each with a recommended answer; no
+  band 1 of the final shapes holds 13 goals over 20 levels, one of them 4 times (clarify Q2).
+- Q7: How many open points? → A: five, settled in the clarify session below; no
   clarification marker remains in this draft.
 
 ### Lessons applied up front (from R03-G21-03, R03-G20-03 and R03-G23-02)
@@ -140,6 +140,28 @@ Canonical overrides:
 - **No wall-clock assertion**; times are printed as probes. No soak or long replay.
 - **New catalog files keep the shared helpers' order of refusals** (R03-G20-03 Q9) and R03-G23-01/02 files are not
   edited (`g2301-unchanged`, `g2302-unchanged`).
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation (the specify draft's O1 … O5); rejected alternatives are
+recorded.
+
+- Q1 (O1): What does "unique" mean for a level? → A: one placement of the free sources: solutionCount = f! for f
+  interchangeable free sources. Rejected: solutionCount == 1 (refuses every level with two free sources, the committed
+  fixtures included); at most one free source per level (drops the twin idea and caps band 5 at one source's reach).
+- Q2 (O2): What makes two levels duplicates? → A: the same key, which includes the start and folds the 8 lattice
+  symmetries and source relabelings; and at most 2 levels per goal per band (`repeatGoal`). Rejected: a goal-only key
+  (cannot fill band 1); no goal cap (band 1 repeats one goal 4 times).
+- Q3 (O3): Which probe drives the repair? → A: the compiler's exact placement counter over the public `exits`; the
+  solver proves every surviving draft once, and a test asserts that the counter equals the solver on every solve the
+  compile makes. Rejected: the solver as the probe (about an hour of debug-build compile by arithmetic).
+- Q4 (O4): Is a VisualCore lift needed? → A: none; the key composes the committed `CellGrid` images, `stepImage` and
+  `IndexPermutations`. The compass ring, the band reversal and the fan masks have no second user; they are lifted when a
+  second game needs them. Rejected: lifting them now (one caller).
+- Q5 (O5): Which variety names are used? → A: scope "r03-g23"; palettes amethyst, citrine, quartz, tourmaline, obsidian;
+  ranges causticGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, shimmerPace 0.9 … 1.1 (renderer hints, outside the digest, fixed
+  when the resource is written; the scope keeps them apart from Geode Locksmith's). Rejected: a later rename after the
+  resource is stored.
 
 ## Product meaning
 
@@ -305,7 +327,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Each entry MUST carry
   a variety record from `LevelVarietyPlanner.planCurriculum` and its archived world and tier: world = index / 10 + 1
   and tier = world (0-based index; the archived rows carry tiers 1 … 10, ten each). The variety names are proposals
-  fixed when the resource is written (open point O5); the variety is outside the digest.
+  fixed when the resource is written (clarify Q5); the variety is outside the digest.
 - **FR-R03G2303-012**: Invalid manifests and authored recipes MUST be refused with a typed error (proposal:
   `AuroraGeodeCurriculumError`, reason code `r3-g23.curriculum`) naming the first bad value. Band assembly MUST use
   `CurriculumBandAssembly` and `CurriculumBandFiller`; the manifest check `CurriculumManifestCheck`; the start
@@ -546,26 +568,6 @@ ImplementationLock-100. A ticked box is never evidence by itself.
   `AuroraGeodeProbeTests.swift`, `AuroraGeodeRecompileTests.swift`.
 - `README.md` (row and date), `docs/automatedtesting.md` (entry); `.github/workflows/ci.yml` only if the group move
   runs.
-
-## Open points for clarify
-
-- **O1 — Uniqueness.** Placement uniqueness (solutionCount = f!, one placement), strict solutionCount == 1, or at most
-  one free source per level? Recommended: placement uniqueness (Q2). Strict counting refuses every two-free-source
-  level, including the committed fixtures; one free source per level would drop the twin idea and cap band 5's moves
-  at one source's reach.
-- **O2 — Duplicates and goals.** Key with the start included plus a cap of 2 levels per goal per band (`repeatGoal`),
-  a goal-only key, or no goal cap? Recommended: the key with the start and the cap of 2 (Q6); the goal-only key cannot
-  fill band 1, and without the cap band 1 repeats one goal 4 times (13 goals over 20 levels).
-- **O3 — The repair probe.** The compiler's exact placement counter over the public `exits` (the solver proves every
-  survivor, and a test asserts the counter equals the solver on every compile solve), or the solver itself as the
-  probe? Recommended: the counter (Q4; about 1 h of debug-build compile otherwise).
-- **O4 — Lifts.** Is a VisualCore lift needed? Recommended: none. The symmetry key composes committed `CellGrid`
-  images, `stepImage` and `IndexPermutations`; the only game-specific parts (the eight-point compass ring, the band
-  reversal under a reflection and the fan masks) have no second user (only `AuroraGeodeCore` uses a compass, read on
-  2026-12-26); lift them when a second game needs them.
-- **O5 — Variety names.** Proposed: scope "r03-g23", palettes amethyst, citrine, quartz, tourmaline, obsidian, ranges
-  causticGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, shimmerPace 0.9 … 1.1, fixed when the resource is written (outside
-  the digest; a later rename is a resource change the byte-for-byte recompile catches). Recommended: adopt them.
 
 ## Assumptions
 

@@ -149,7 +149,8 @@ Q2; rejected alternatives recorded.
   Rejected: a new group up front.
 - Q5 (O5): Which variety names are used? → A: scope "r03-g25"; palettes amethyst, citrine, agate, quartz, obsidian;
   ranges facetGlow 0.8 … 1.2, shellIridescence 0.85 … 1.15, sparkleRate 0.9 … 1.1 (renderer hints only, outside the
-  digest, fixed when the resource is written). Rejected: names shared with Aurora Geode's palettes.
+  digest, fixed when the resource is written). The scope
+  keeps them apart from Aurora Geode's palettes, four of which have the same names. Rejected: a second name set.
 
 ## Product meaning
 

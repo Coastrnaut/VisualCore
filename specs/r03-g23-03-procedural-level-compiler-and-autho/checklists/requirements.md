@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (five open points, each with a recommended answer)
+- [x] No [NEEDS CLARIFICATION] markers remain (five open points settled by `/speckit-clarify` on 2026-12-26)
 - [x] Requirements are testable and unambiguous (12 FRs, each with an oracle)
 - [x] Success criteria are measurable (8 SCs with model numbers)
 - [x] Success criteria are technology-agnostic outcomes (evidence oracles named separately)
@@ -37,10 +37,10 @@
 - Unbuilt files, the resource, the band shapes, the ideas, the authored notes and the variety names are written as
   proposals.
 - "Unique" is defined as one placement of the free sources (solutionCount = f!), not `isUnique` (solutionCount == 1):
-  the committed two-free-source fixtures have two settings for one placement (open point O1).
+  the committed two-free-source fixtures have two settings for one placement (clarify Q1).
 - The repair probe is the compiler's exact placement counter, not the solver: the solver-probed first model spent
-  about 32 million enumeration nodes in band 5 alone (open point O3); the counter equals the solver on 137 of 137
+  about 32 million enumeration nodes in band 5 alone (clarify Q3); the counter equals the solver on 137 of 137
   compile solves in the model, and a test must keep that true in Swift.
 - Swift costs are arithmetic from R03-G23-02's probe (67 … 152 µs per work unit), to be measured in the plan before
   the recompile and proof ranges are fixed; the counter's Swift cost is not yet known.
-- No VisualCore lift is proposed (open point O4); `vc-unchanged` and the two reference chunks still run.
+- No VisualCore lift is proposed (clarify Q4); `vc-unchanged` and the two reference chunks still run.
