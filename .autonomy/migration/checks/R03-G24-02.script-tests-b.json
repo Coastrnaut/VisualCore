@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py",
+    "-k",
+    "__main__.[M-Z]*"
+  ],
+  "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+  "elapsed_seconds": 22.832,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:10:18+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.script-tests-b.log",
+  "log_sha256": "1b9604cafbc4179038b10e5711494e42d8dff01b7f06a1da9ba99a64b51cac87",
+  "name": "script-tests-b",
+  "started": "2026-12-26T11:09:55+00:00",
+  "timed_out": false
+}

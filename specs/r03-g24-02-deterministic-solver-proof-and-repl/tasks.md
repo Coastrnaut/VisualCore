@@ -638,12 +638,12 @@ no owner step either.
 
 ## Phase 9: Polish — script tests, group a mirror (run after converge, analyze A1), documents
 
-- [ ] T-R03G2402-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G2402-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate), each with run-check's own `--timeout 900` (its default is 600 s,
   `scripts/migration_ledger.py:836`; the option precedes `--`, the argv is plan's). Expected: exit 0 each. Check:
   `--name script-tests-a --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name
   script-tests-b --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c
-  --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates.
+  --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b and -c, each alone with --timeout 900, exit 0
 - [ ] T-R03G2402-029 (lead) Group a's mirror once, alone, on the final source tree: it runs after converge (T-033) and
   before the close (T-034), though listed here (analyze A1; no other `swift` run, run-check, tick or ledger write
   meanwhile; clarify Q15; FR-014): re-read group a's filter from `.github/workflows/ci.yml` at `HEAD` at run time (at
@@ -662,7 +662,7 @@ no owner step either.
   Check: `--name ci-mirror-a -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
   (as re-read). Refs: FR-R03G2402-014; SC-R03G2402-010; research S12.
-- [ ] T-R03G2402-030 (lead) `docs/automatedtesting.md` (the R03-G24-02 entry: the Snowflake Foundry solver commands, the
+- [X] T-R03G2402-030 (lead) `docs/automatedtesting.md` (the R03-G24-02 entry: the Snowflake Foundry solver commands, the
   contract compile with the test-side API, the RECORD path with the `RECORD replay-digest` helper line apart from the
   probe's `PROBE` lines (amendment A2), the default budget 2,000 against the 1,093-node bound with no worst suite,
   `no-private-search` with `CheapestSolution(` and the `git grep --no-index -L` absence checks and why not BSD `grep
@@ -675,7 +675,7 @@ no owner step either.
   complete (model values held, the pinned digest against `b014f566…`, the action-7, empty and witness digests printed,
   each new suite's host duration, `fx-small-ms`, `wide-ms`, `worst-ms`, the 30 s line, memory by arithmetic, the ten
   cannot-fire rows with their tests; `ci-mirror-a` against S12's estimate at T-029). Expected: exit 0. Check: `--name
-  docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
+  docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-26: docs/automatedtesting.md R03-G24-02 entry (commands, contract compile with the test-side API, RECORD label apart from the probe, budget 2,000 against the 1,093-node bound with no worst suite, git grep --no-index -L absence checks, scoped vc-unchanged, conditional reference, simulator XCTest line) and its Last updated line; README R03-G24 row 'R03-G24-02 implemented, close pending' staged as a blob; research Tuning complete except ci-mirror-a (T-029); docs exit 0
 
 ## Phase 10: Reconcile
 

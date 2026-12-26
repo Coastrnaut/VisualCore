@@ -5,8 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02 and
-R03-G23-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes,
+Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02
+and R03-G24-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes,
 `Mesh.sectorRing` and `MeshOutline.hueGlyph`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and Color
 Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a; group c at 350 s,
 group a at 380 s).
@@ -1246,6 +1246,34 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `ci-mirror-d` 396 s locally).
   - Lesson: a model's closed-form vertex count can be off by the welded corners; `Mesh.bevelledBox` has
     6(2b+2)² − 4 vertices, which agent and earlier gates measured; fix the model, not the test.
+- **A snowflake solver on the unit-cost dial search, its RECORD line apart from the probe** (R03-G24-02,
+  2026-12-26).
+  - Snowflake Foundry's solver, certificate, contrast and replay: the shared unit-cost `CheapestDialSearch.run` with
+    the mould's `firstViolation` as the judgement (no private search: `no-private-search` lists both Core files with
+    `head += 1`, `prefix.append(0)`, `ProductSearch.run` and `CheapestSolution(` absent; no judgement memo), the
+    shared `PuzzleShortestPath` only as the tests' oracle; no VisualCore change (`vc-unchanged` scoped; `api` reads
+    6516, no line from this gate). 48 new tests (28 solver, 16 replay, 4 probe), 119 in 8 suites, about 11.5–11.9 s on
+    the host (`host-core`, `-r2`, `-r3`) and 14 s on the iOS 27.2 and 26.5 simulators (`core-27`, `core-26`); every
+    model value of the 26-level table held on the first run.
+  - Commands: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`
+    (the 119 tests) and `--filter SnowflakeFoundrySolverProbeTests` (`probe`, 4 tests, 0.15 s alone).
+  - The default budget 2,000 decides every level: the node bound 1,093 (1 + 3 + 9 + … + 729 for six free dials) is
+    below it, so there is no worst-level suite; the worst level takes 898 nodes (`PROBE worst-work 898`).
+  - RECORD path with its own label (amendment A2): the replay suite's helper prints `RECORD replay-digest <hex>` on
+    every run and passes while the pin reads the placeholder word; the probe alone prints `PROBE` lines. `host-core`
+    and `host-core-r2` printed `b014f566…` (the model's) on both labels, then the pin was written and `host-core-r3`
+    compared it. Reading the pair takes `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest
+    [0-9a-f]{64}$`, one of each per log.
+  - The contract was compiled at plan and again at T-002 with the test-side API (the frozen model-row line format,
+    the replay script, the probe's helpers, the 48 test names as empty functions and a compile-only file calling
+    every committed fixture form once) before three agents drafted; no correction, and the install built with no fix
+    (`documented-decls` 136, undocumented 0; `type-check-scan` printed no warning).
+  - Absence checks use `git grep --no-index -L` (exit 0 when every listed file lacks every pattern); BSD `grep -L`
+    exits 1 when it lists nothing, which a run-check would read as a failure.
+  - The simulator log's XCTest line reads "Executed 0 tests": Swift Testing reports its own "Test run with 119 tests
+    in 8 suites"; the suites are confirmed by name in each log before the tick.
+  - CI: Snowflake Foundry stays in round-three group a; the reference regression did not run (no VisualCore file
+    changed).
 - **A crystal solver on the shared enumeration and breadth-first step, its worst level bounded by arithmetic**
   (R03-G23-02, 2026-12-26).
   - Aurora Geode's solver, certificate, contrast and replay: the shared `ProductSearch.run` counts every solving
