@@ -35,6 +35,9 @@ Canonical overrides:
     `:82`); a Phase Garden level has at most 8 (one per free slot).
   - R03-G07-02 (`CheapestSolution.swift:12`, `record` at `:62`; `PuzzleContrast.swift:22`): the keeper of the cheapest
     solution (least cost, then fewest changed positions, the first of a tie) and the contrast search.
+  - R03-G11-02 (`CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:)`, `CheapestDialSearch.swift:68`,
+    and `CheapestDialOutcome`, `:13`): the search-and-keep step over rings and lines, which this feature extends with a
+    unit-cost overload (clarify C1).
   - R03-G06-02 (`PuzzleReplay.swift:26` `digest`, `:51` `replayed`): the replay digest of a play and the state a
     `PuzzleRules` reaches by a move list.
   - R03-F07 (`LevelWitness.swift:58`, `LevelPipeline`) and R02-F23 (`PuzzleValidator.certify`,
@@ -50,19 +53,20 @@ Canonical overrides:
     `PhaseGardenRun.swift`), the play (`PhaseGardenPlay`, `PhaseGardenAction`, `ActionRejected`, `Outcome`,
     `fingerprint`; `PhaseGardenPlay.swift:31`, `:53`, `:114`, `:192`, `:208`) and the puzzle contract
     (`PhaseGardenPuzzle`, `Move` = `GustEdit`, `PhaseGardenPuzzle.swift:16`).
-- **Reuse (owner ruling of 2026-12-03, CLAUDE.md rule 13).** Every piece above is used unchanged and **nothing is
-  lifted**: VisualCore does not change. The judgement the search needs exists in the run: `firstViolation` is sound on
-  prefixes and exact on full vectors (R03-G21-01, decision 8). The search is `ProductSearch.run` with the run's
-  `firstViolation` as `violated`, and every solution is recorded into a `CheapestSolution` whose cost rows are 0 for a
-  slot's start value and 1 for every other value, so the kept cost is the number of edits. This is the composition six
-  committed round-three solvers already write over the same two shared types (Color Alchemy Spires, Phase Prism, Polar
-  Waveglass, Bessel Fountain, Harmonic Archipelago, Gradient Locksmith; for example
-  `GradientLocksmithSolver.swift:202 … 220`), so it is no new copy of a shared step. The lifted dial steps do not fit
-  and are not bent to fit: `CheapestDialSearch.run` (`CheapestDialSearch.swift:68`) prices a change by its ring or line
-  distance (`RingTurns.costRows`, `:70`), which is not an edit count here (counterexample 3), and
-  `BinaryBlockSearch.run` (`BinaryBlockSearch.swift:78`) accepts two-valued entries only (`:83`), while a slot here
-  has 3 … 5 values. A `costs:` variant of `CheapestDialSearch.run` is the one lift considered; it is proposed for
-  clarify, not adopted (§Open points, 1).
+- **Reuse (owner ruling of 2026-12-03, CLAUDE.md rule 13).** Every piece above is used unchanged, and **one step is
+  lifted** into VisualCoreSimulation (clarify C1): the unit-cost overload
+  `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)`. It runs `ProductSearch.run` with the caller's
+  `violated` and keeps every solution in a `CheapestSolution` whose cost rows are 0 for an entry's start index and 1
+  for every other index, so the kept cost is the number of changed entries, and it lists one step per changed entry.
+  Phase Garden is its first user (the run's `firstViolation` as `violated`; the free slots as entries); R03-G22-02
+  (Moire Observatory, where one edit sets a dial to any of 8 rotations or any offset) is its second. The judgement the
+  search needs exists in the run: `firstViolation` is sound on prefixes and exact on full vectors (R03-G21-01, decision
+  8). No committed step fits as it stands: the ring-and-line `CheapestDialSearch.run` prices a change by its ring or
+  line distance (`RingTurns.costRows`, `:70`), which is not an edit count here (counterexample 3), and
+  `BinaryBlockSearch.run` (`BinaryBlockSearch.swift:78`) accepts two-valued entries only (`:83`), while a slot here has
+  3 … 5 values. Six committed solvers compose `ProductSearch` and `CheapestSolution` with their own distance rows
+  (for example `GradientLocksmithSolver.swift:202 … 220`); none uses 0/1 rows over more than 2 values, so the
+  overload copies no committed body, and the ring-and-line overload and its 8 call sites stay unchanged bit for bit.
 - **The archived basis, made concrete.** "Time-expanded": every candidate loop is judged by one run of the timeline,
   ticks 0 … horizon (at most 120, one snapshot window of the source's state model). "Cycle memoization": a gust at tick
   t is the loop's slot t mod loop (`RingTurns.wrapped`, `PhaseGardenRun.swift:406`), so the search branches once per
@@ -71,7 +75,8 @@ Canonical overrides:
   edit can be undone, edits on different slots commute) collapse into the product: each loop is one setting of the
   free slots, visited at most once in odometer order, so no visited set is kept. "Bounded": one work budget counted in
   visited search nodes; the largest valid level has 8 free slots of 5 values, at most Σ 5^k (k = 0 … 8) = 488,281
-  nodes, so the default budget of 500,000 decides every valid level (clarify Q7).
+  nodes, so the default budget of 500,000 decides every valid level (clarify Q7, C2). The
+  tests assert the one-decision-per-slot shape and the absence of a judgement memo (clarify C5).
 - **Why not a breadth-first walk, and why no `stranded` result.** An edit sets one free slot to any other value
   (`PhaseGardenRun.moves`, `:172`), so the fewest edits to a loop is the number of free slots in which it differs from
   the start, exactly the cost the keeper minimises, and every loop is reachable from every other (R03-G21-01: all 4,096
@@ -98,22 +103,31 @@ Taken from the prior solver gates (R03-G17-02 … R03-G20-02) and from R03-G21-0
 - **Run-check argv are argument lists only.** No `bash -c`, no `python3 -c`, no pipes (R03-G20-02's
   `timeglass-lines` in that form was refused as evidence). The pin check is `grep -L 'pinnedReplayDigest: String =
   "RECORD"' <PhaseGardenReplayTests.swift>`, which lists the file exactly when the pin is set.
-- **Install window.** VisualCore does not change, so there is no VisualCore install window, API-baseline change or
-  reference regression. The new Phase Garden files are installed into `PhaseGarden/Core` and `PhaseGarden/CoreTests`
-  (existing target paths; `Package.swift` unchanged) only while no chain compiles `Packages/ExperiencesRound03`
-  (`pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing), and no R03-G21-01 file is edited
-  (`isBoard` lives in an extension in the new solver file; `g2101-unchanged`).
+- **Install windows.** VisualCore changes (clarify C1), so the lift is installed first, in its own commit: the
+  overload and its doc text in `CheapestDialSearch.swift`, the new `CheapestDialSearchUnitTests.swift`, the one new
+  line of `docs/api/visualcore-public-api.txt` and the `Packages/VisualCore/README.md` row. That commit is pushed
+  with its baseline line, never before it. It is installed only while no chain compiles any package (`pgrep -fl
+  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing), since every round-three package builds
+  VisualCore. R03-G16-04 installs its own VisualCoreScenes lift in the same period. The two install windows never
+  overlap, and whichever lands second regenerates the baseline with both lifts present. The new Phase Garden files
+  follow in a second window, into `PhaseGarden/Core` and `PhaseGarden/CoreTests` (existing target paths;
+  `Package.swift` unchanged), and no R03-G21-01 file is edited (`isBoard` lives in an extension in the new solver
+  file; `g2101-unchanged`). The existing overload keeps its lines: the doc edits of `CheapestDialOutcome` are made in
+  place with the same line count, and the new overload is appended after the existing one, so lines 46 … 82 (the
+  existing overload's documentation and body) stay byte-identical at the same numbers (`dial-lines`).
 - **Documented declarations, exact counts.** `check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden`
   reports `public declarations: 113; undocumented: 0` today (read 2026-12-25). The proposed public surface adds 29
   distinct baseline lines (31 declarations, of which `public var reasonCode: String` and `public static let
   maxBudget: Int` already exist as lines and collapse), so `documented-decls` expects 142 and 0 undocumented (plan
-  re-reads it). Every internal declaration carries `///` with its cost too.
+  re-reads it). Every internal declaration carries `///` with its cost too. The lift adds exactly 1 line to the
+  VisualCore API baseline (6,510 declaration lines today, 6,511 after; clarify C1), documented like its neighbours
+  (`documented-api-sim`).
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower.
 - **Measured before choosing a test budget.** A debug host build of the committed run and the shared `ProductSearch`
   (a scratch copy outside the repository, 2026-12-25, two runs) took 130 … 172 ms for fx-small's 5,033 nodes, 3.8 …
   3.9 s for `r03-g21-wide`'s first 20,000 nodes and 18.6 … 19.1 s for its first 100,000. A whole default-budget search
   of `r03-g21-wide` (488,281 nodes) is therefore about 90 s in a debug build, by arithmetic, so it is a model-only
-  figure and the tests search wide at 20,000 nodes only (clarify Q12).
+  figure and the tests search wide at 20,000 nodes only (clarify Q12, C4).
 - **CI group c.** `PhaseGarden` is in the `round03-host-tests` group c filter (`.github/workflows/ci.yml:312`, job
   limit 45 minutes). The local mirror of group c last took 384.0 s of its 540 s limit (`R03-G20-02.ci-mirror-c`,
   383.97 s), in which the Phase Garden bundle (67 tests, 5 suites) took 2.8 s. The mirror runs bundles one after
@@ -154,12 +168,14 @@ actions gives a hash that is the same in every process and on every platform.
   `physicalJudge` is `synced`. The judgement is the physical one (`certifiedImpossible` plays no part), so the search
   proves or disproves the flag.
 - Q3: Which cost does the witness minimise? → A: The **edit count**: the number of free slots whose value differs from
-  the start. `CheapestSolution` gets cost rows `costs[p][v]` = 0 when v is the start value of variable p, else 1, so
-  the kept cost equals the changed count, and ties go to the first vector in odometer order, as the keeper keeps them.
+  the start. The lifted unit-cost `CheapestDialSearch.run` (clarify C1) gives `CheapestSolution` the cost rows
+  `costs[p][v]` = 0 when v is the start value of variable p, else 1, so the kept cost equals the changed count, and
+  ties go to the first vector in odometer order, as the keeper keeps them.
   The tests check the count against an independent breadth-first count and a plain enumeration, and on small unique
   levels against `PuzzleValidator`.
 - Q4: In which order are the witness edits listed? → A: Free slot ascending, one `GustEdit(slot: s, value: v)` per
-  changed slot with v the target's value. Edits on different slots commute, so every order reaches the target; slot
+  changed slot with v the target's value (the overload's steps in index order: entry p becomes slot `freeSlots[p]` and
+  v the start value plus the step's delta). Edits on different slots commute, so every order reaches the target; slot
   order is fixed so witnesses compare byte for byte. The puzzle accepts every one. On `r03-g21-fx-small` this is s1,
   s3 and s5 to `f1` (target `020202`), the same three edits as R03-G21-01's play witness, in the same order.
 - Q5: What is the proof? → A: The shared `ProductRefutation` over the variable domains (n + 1 each). The checker's
@@ -240,6 +256,137 @@ actions gives a hash that is the same in every process and on every platform.
   limit. The 120-tick snapshot of the source needs no snapshot here: a run is recomputed from the level and the loop
   in at most 120 ticks (R03-G21-01).
 
+### Session 2026-12-25
+
+Clarify; five decisions recorded autonomously under the owner's standing delegation, numbered C1 … C5 in the order below
+(the four points of §Open points, then the meaning of "cycle memoization"). Read first (read-only, at commit
+`f47afd6f0`): `PhaseGardenRun.domainSizes` (`:207`), `violations` (`:481 … 509`, the first undecided tick at `:497 …
+500`) and the gust lookup `RingTurns.wrapped` (`:406`); `CheapestDialSearch.run` (`CheapestDialSearch.swift:68 … 82`),
+`RingTurns.distance` (`RingTurns.swift:24 … 28`), `ProductSearch.run`'s contract "called once per visited node"
+(`ProductRefutation.swift:99`) and `BlockJudgementMemo` (`BlockJudgementMemo.swift:6 … 22`); the cost rows and
+`defaultBudget` of every committed round-three solver; the move contracts of the committed R03-G22-01 … R03-G25-01
+games; the seeded-level sections of the R03-G17-02 … R03-G20-02 specs. C1 was first drafted as a deferral and then
+decided by the lead as a lift in this gate (below). The g2102 model gained `lift.py` for it and was rerun twice with
+agreeing output; the prediction digest is re-recorded in §Model predictions, every earlier value unchanged. The
+once-per-slot figures of C5 come from the same model modules.
+
+- Q: Does VisualCore gain a lift in this gate, and which one? → A: Yes. The unit-cost search ("setting an entry to any
+  other index costs 1") is lifted into VisualCoreSimulation as an additive overload of `CheapestDialSearch.run`. Phase
+  Garden is its first user and Moire Observatory (R03-G22-02) its second. Lead decision of 2026-12-25 under the
+  owner's reuse ruling of 2026-12-03: a helper that another experience will need is planned at plan time as a
+  VisualCore change in the same gate. Facts:
+  - **No committed solver uses unit cost on more than 2 values.** The six that compose `ProductSearch` and
+    `CheapestSolution` pass distance rows: `RingTurns.distance` (`HarmonicArchipelagoSolver.swift:203 … 209`,
+    `GradientLocksmithSolver.swift:202 … 208`), `RingTurns.costRows` (`PolarWaveglassSolver.swift:185`), ring
+    distances in Phase Prism, `BoundedStacks.distance` (`ColorAlchemySpiresSolver.swift:206 … 216`), ring plus level
+    steps (`BesselFountainSolver.swift:262 … 266`). The two binary games use `BinaryBlockSearch`.
+  - **Moire Observatory will need it.** In R03-G22-01 one edit sets a dial to any value (`MoireDialEdit`,
+    `MoireObservatoryLevel.swift:156`; rotations 0 … 7 and offsets, `MoireObservatoryPuzzle.swift:38 … 40`).
+  - **Snowflake Foundry does not.** Its dials have 3 values (`SnowflakeFoundryLevel.swift:116`), and on a ring of 3
+    every change has `RingTurns.distance` 1 (`RingTurns.swift:24 … 28`), so the existing overload already counts its
+    edits.
+
+  The lift (proposal; `run(sizes:start:budget:keepLimit:violated:)` grepped across `Packages/` with no match):
+  - **Signature**, appended in `CheapestDialSearch.swift` after the existing overload:
+    `public static func run(sizes: [Int], start: [Int], budget: Int, keepLimit: Int,` / `violated: (_ prefix: [Int])
+    -> Int?) throws(ProductSearchError) -> CheapestDialOutcome?`.
+  - **`///` docs:** "Searches every setting of `sizes` with ProductSearch.run and keeps the cheapest solution with
+    CheapestSolution over unit cost rows: 0 for an entry's start index, 1 for every other index, so a setting costs
+    the number of entries it changes (one move sets an entry to any index)." It returns nil, before any work and
+    without calling `violated`, exactly when the lengths differ, a size is below 1 or a start index is outside
+    0 ..< size. Otherwise it rethrows `ProductSearchError` unchanged (domain, variables, budget, keep limit). The
+    complexity and determinism notes are as for the ring-and-line overload.
+  - **Outcome:** the existing `CheapestDialOutcome`, no new type. `search`, `best` and `bestChanged` mean what they
+    mean today. `bestCost` equals `bestChanged`, the edit count. `steps` holds one step per changed entry, in index
+    order, with `delta = best[index] − start[index]` (any non-zero value, not ±1), so `start[index] + delta` is the
+    new index and `steps.count` equals `bestChanged`; `steps` is nil exactly when `best` is nil. The doc comments of
+    `CheapestDialOutcome`, `bestCost` and `steps` are reworded in place, with the same line count, to name both
+    overloads. No declaration line changes.
+  - **Unchanged:** the ring-and-line overload's signature, documentation and body (lines 46 … 82, `dial-lines`), its
+    tests (`CheapestDialSearchTests.swift`, `BinaryBlockSearchTests.swift`, `dial-tests-unchanged`) and its 8 call
+    sites (seven round-three solvers and `BinaryBlockSearch.swift:87`), so every existing caller keeps its behaviour
+    bit for bit.
+  - **API baseline:** exactly 1 new line, `VisualCoreSimulation | func | public static func run(sizes: [Int], start:
+    [Int], budget: Int, keepLimit: Int,`, so the file goes from 6,511 to 6,512 lines (6,510 to 6,511 declarations).
+  - **Tests:** a new `CheapestDialSearchUnitTests.swift` in VisualCoreSimulationTests pins the synthetic table of
+    §Model predictions (`lift.py`). A sweep over small shapes compares the overload with a hand composition of
+    `ProductSearch` and `CheapestSolution` over 0/1 rows, as `CheapestDialSearchTests` does for rings and lines.
+  - **README:** the R03-G11-02 entry of the VisualCoreSimulation row of `Packages/VisualCore/README.md` gains "and,
+    from R03-G21-02, its unit-cost overload (any change costs 1; one step per changed entry), used by Phase Garden".
+  - **Phase Garden use:** the solver calls the overload with `domainSizes(level)`, the start's free-slot values,
+    the budget, `certificateLimit` and `firstViolation`. It maps a budget refusal to `.budget` (already checked
+    first) and a nil outcome or any other refusal to `undecided(work: 0)` (cannot fire, §Impossible states row 3).
+    It turns step (p, d) into `GustEdit(slot: freeSlots[p], value: start + d)`.
+
+  The model's overload agrees with its hand-composed solver on 24 of 24 test levels (work, solution count,
+  certificate, best vector and edits) and on wide at 20,000 nodes. Rejected:
+  - a cost-mode enum (`.ring`, `.line`, `.unit`): it either replaces `wraps:` (8 call sites no longer compile) or
+    sits beside it as a second parameter that contradicts `wraps`;
+  - a `costs:` overload taking caller rows: `steps` has no meaning for arbitrary rows, and neither user needs other
+    rows;
+  - a sibling type such as `CheapestEditSearch` with its own outcome: several new baseline lines repeating
+    `CheapestDialOutcome`'s fields;
+  - the first draft's deferral to R03-G22-02: Moire would copy the composition before the lift, against the reuse
+    ruling;
+  - bending the ring-and-line overload: counterexample 3 gives a 2-edit witness where 1 edit suffices.
+
+  Testable:
+  - the synthetic table and the sweep (`host-vc`, `vc-27`, `vc-26`);
+  - `dial-lines` and `dial-tests-unchanged`;
+  - `api`, exactly 1 new baseline line;
+  - Phase Garden's edit count equal to the breadth-first count on 24 of 24 levels (SC-R03G2102-001);
+  - counterexample 3.
+- Q: Which default work budget: 500,000 or the 4,000,000 that many round-three solvers use? → A: 500,000. Of the 20
+  committed round-three solvers, 13 default to 4,000,000, 6 to 1,000,000 and 1 to 2,000,000. Most document a whole-tree
+  bound in the `defaultBudget` comment and take a round figure above it, often far above it: Photon Orchard 4,000,000
+  for at most 1,555 nodes (`PhotonOrchardSolver.swift:141 … 143`), Color Vaults 4,000,000 for 22,621
+  (`ColorVaultsSolver.swift:141 … 143`), Spectrum Garden 4,000,000 and Gradient Locksmith 1,000,000 for the same 271,453
+  (`SpectrumGardenSolver.swift:139 … 141`, `GradientLocksmithSolver.swift:132 … 134`), Bessel Fountain 2,000,000 for
+  1,500,000 (`BesselFountainSolver.swift:135 … 137`). So the shared rule is "a default at or above the whole tree,
+  stated in its comment", not one figure. A Phase Garden level has at most `maxLoop` 8 free slots
+  (`PhaseGardenLevel.swift:162`) of `maxFlowers` + 1 = 5 values (`:148`). Its whole tree therefore has at most Σ 5^k (k
+  = 0 … 8) = 488,281 nodes, and 500,000 is the smallest round figure above that. Every valid level is decided at either
+  default, with the same result and work, so the figure changes no behaviour. 500,000 keeps `defaultBudget` close to
+  what a level can need, so any later raise of the level limits fails the bound test below and forces a recorded update
+  of the default. Rejected: 4,000,000 (the majority figure, but 8 times any level's tree, so it states nothing about
+  Phase Garden levels); 1,000,000 (as sound, further from the bound). Testable: the solver tests assert that
+  `defaultBudget` is 500,000 and at least the tree bound computed from `PhaseGardenLevel.maxLoop` and `maxFlowers`, and
+  that fx-small solved without a budget equals fx-small solved with 500,000 (work 5,033).
+- Q: How many seeded levels: twelve (3 unsolvable, 3 unique, 6 several) or twenty? → A: Twelve, as in §Model
+  predictions (seed 2102, 37 draws). R03-G17-02 … R03-G20-02 each used 20 (R03-G20-02 with the quota 4 / 4 / 12),
+  and none of those specs records a reason for the number. The seeded set exists for an independent check by
+  enumeration and breadth-first count. Twelve covers every result kind at least three times: 3 flagged unsolvable
+  levels that prove their flags (sf-03, sf-04, sf-05), 3 unique levels that join cx-cascade for the validator (sf-01,
+  sf-10, sf-12), a contrast that skips a still-syncing move (sf-06), a locked slot (sf-04, sf-07, sf-08, sf-10),
+  1 … 5 free slots and horizons 9 … 37. Rejected: twenty (it changes the model, the seeded literals and the
+  prediction digest and adds no result kind; with a total seeded work of 1,493 nodes, speed is no reason either way).
+  Testable: the 12 literal rows of §Model predictions, of which the tests count 3 with no solution, 3 with exactly
+  one and 6 with more.
+- Q: At which budget do the tests and the probe search `r03-g21-wide`: 20,000 or 100,000 nodes? → A: 20,000. Both
+  budgets end `undecided`, so neither proves more than the other about wide. The boundary property is proved exactly
+  at fx-small 5,032 / 5,033 and the other pairs of SC-R03G2102-003. Measured in a debug host build of the committed
+  code (§Lessons): 3.8 … 3.9 s at 20,000 nodes, 18.6 … 19.1 s at 100,000. At 100,000 the solver suite would reach
+  about 22 … 24 s locally, close to the 30 s limit per class, about three times that on CI runners, and about 15 s
+  more in group c's 540 s mirror. Rejected: 100,000 (it follows R03-G20-02's figure, where 100,000 nodes were 50,183
+  timeline runs, but here every node is one run). Testable: wide at 20,000 is `undecided(work: 20,000)`; the probe
+  prints `PROBE wide-20k-ms` and `PROBE wide-20k-work 20000`; the solver class stays under 30 s locally (measured,
+  not asserted).
+- Q: What does the archived "cycle memoization" mean here, and how is it tested? → A: **One decision per loop slot**: a
+  gust at tick t is the loop's slot t mod loop (`PhaseGardenRun.swift:406`), so the search has one variable per free
+  slot (`domainSizes`, `:207`): at most `loop` ≤ 8 variables whatever the horizon (≤ 120). Each loop is visited at most
+  once, in odometer order, so the work is at most the whole tree Σ (n + 1)^k (k = 0 … F). Nothing else is memoized: no
+  visited set, no run-state cache, no judgement memo (clarify Q13). `BlockJudgementMemo` is rejected because its key is
+  a prefix cut to whole blocks. It is sound only when the judge reads whole blocks, and the committed `violations` reads
+  every decided slot up to the first undecided tick (`:497 … 500`), so the only sound block size is 1. At block size 1
+  no two nodes share a key: 0 hits in the 13,166 nodes of the 24 small levels (the model). Testable: a new test
+  `searchBranchesOncePerLoopSlot` asserts that on 24 of 24 small levels and on wide the variable count equals the
+  free-slot count (1 … 6 on the 24, with horizons 6 … 48; 8 on wide). It also asserts the work is at most the whole tree
+  (equal on 14 of the 24, for example quad 781 and cx-line 341; wide at 20,000 below 488,281). The run-check
+  `no-judgement-memo` (`grep -L BlockJudgementMemo <PhaseGardenSolver.swift>`) lists the file exactly when the solver
+  does not name the memo, so the file does not name it in a comment either. Rejected: a per-tick search ((n + 1)^horizon
+  sequences, 5¹²⁰ on wide); the block memo (0 hits for its cost); a run-state memo (a second run beside the committed
+  rules, §Rejection as a duplicate).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
@@ -285,6 +432,12 @@ compiler.
 3. **Given** `r03-g21-wide` (8 free slots, 390,625 loops) and budget 20,000, **Then** `undecided(work: 20,000)`.
 4. **Given** budget 0, budget 100,000,001 or a start that is not a board, **When** the solver is called, **Then** it
    throws `BloomSolverError` with reason code `r3-g21.solver` before any work (budget checked first).
+5. **Given** any of the 24 small levels or `r03-g21-wide`, **Then** the search has one variable per free loop slot
+   (1 … 6 on the 24, whose horizons run 6 … 48; 8 on wide), never one per tick, and its work is at most the whole tree
+   Σ (n + 1)^k (k = 0 … F): equal on 14 of the 24 (for example quad 781, cx-line 341), below it on the other 10 and on
+   wide at 20,000 (clarify C5).
+6. **Given** the level limits (at most 8 free slots of 5 values), **Then** the default budget, 500,000, is at least
+   their whole tree of 488,281 nodes (clarify C2).
 
 ### User Story 3 - Uniqueness and impossibility are proven, not asserted (Priority: P1)
 
@@ -366,7 +519,7 @@ fingerprints are already pinned.
   opposite boundary: its 1-edit witness fits and its contrast is not playable after it.
 - **A huge level:** `r03-g21-wide` (8 free slots of 5 values; no prefix of it is a dead end, so the search visits its
   whole tree) is `undecided` at the test budget of 20,000 nodes, the only budget at which a test or probe searches it;
-  at the default budget it is `solved` after 488,281 nodes, a model-only figure (clarify Q12).
+  at the default budget it is `solved` after 488,281 nodes, a model-only figure (clarify Q12, C4).
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused.
 
 ## Requirements *(mandatory)*
@@ -374,18 +527,22 @@ fingerprints are already pinned.
 ### Functional Requirements
 
 - **FR-R03G2102-001**: The solver MUST search the variables of `domainSizes` depth first in variable order with values
-  in ascending order (odometer order), through the shared `ProductSearch.run` with the run's `firstViolation` as the
-  dead-end judge and every solution recorded into the shared `CheapestSolution` over 0/1 cost rows (clarify Q1, Q3).
+  in ascending order (odometer order), through the lifted unit-cost `CheapestDialSearch.run` (clarify C1), which runs
+  the shared `ProductSearch.run` with the run's `firstViolation` as the dead-end judge and records every solution
+  into the shared `CheapestSolution` over 0/1 cost rows (clarify Q1, Q3).
 - **FR-R03G2102-002**: The search MUST be exact and sound: it ends a branch only where `firstViolation` of the prefix
   reports a decided failure, judges every full vector it reaches with the committed rule, and counts every syncing
-  loop. It MUST call no second judgement or run beside the run's public rules (clarify Q2, Q13).
+  loop. It MUST call no second judgement or run beside the run's public rules (clarify Q2, Q13). It MUST branch once
+  per free loop slot (one variable per free slot, never one per tick) and visit each loop at most once, keeping no
+  visited set, run-state cache or judgement memo, so its work is at most the whole tree Σ (n + 1)^k (clarify C5).
 - **FR-R03G2102-003**: The witness MUST minimise the edit count from the start (the number of free slots whose value
   differs), with ties broken by the first vector in odometer order.
 - **FR-R03G2102-004**: The witness MUST list its edits as puzzle moves in free-slot order, one `GustEdit(slot:value:)`
   per changed slot, and every edit MUST be accepted by `PhaseGardenPuzzle.apply`, ending at the target.
 - **FR-R03G2102-005**: The solver MUST be bounded by a work budget counted in visited search nodes (the root and every
   single assignment), and MUST return `undecided(work:)` with the work spent when the budget runs out first. The
-  default budget MUST decide every valid level (500,000 ≥ 488,281).
+  default budget MUST be 500,000 and MUST decide every valid level: it is at least the whole tree of the level limits
+  (8 free slots of 5 values, 488,281 nodes; clarify C2).
 - **FR-R03G2102-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:certificate:)` or
   `undecided(work:)`; the witness carries the target, edits, changed entries, solution count, work, contrast,
   certificate and `contradictsFlag`, and the target is judged again by `physicalJudge` before it is returned.
@@ -411,6 +568,13 @@ fingerprints are already pinned.
 - **FR-R03G2102-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
   `PuzzleValidator.certify` MUST agree with it on the small unique levels of SC-R03G2102-007 (valid, shortest equal to
   the edit count, one solved state).
+- **FR-R03G2102-013**: VisualCoreSimulation MUST provide the unit-cost overload
+  `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)` of clarify C1. It MUST return nil before any work,
+  without calling `violated`, for malformed dials (unequal lengths, a size below 1, a start index outside its
+  domain). It MUST rethrow the shared search's refusals unchanged. It MUST keep the solution with the fewest changed
+  entries, the first in odometer order of a tie, with `bestCost` equal to `bestChanged`. It MUST list one step per
+  changed entry in index order, with delta `best − start`, or nil exactly when no solution is kept. The ring-and-line
+  overload, its tests and its callers MUST stay unchanged, and the API baseline MUST gain exactly that one line.
 
 ### Input schema (proposal)
 
@@ -428,8 +592,8 @@ fingerprints are already pinned.
 - Integers only; no random source, no wall clock, no floating point; the solver is a pure function of level, start and
   budget, and the same inputs give the same result and the same certificate on every platform.
 - Every public and internal declaration carries `///` documentation with its cost; `documented-decls` for the Phase
-  Garden module goes from 113 to 142 public declarations with 0 undocumented (§Lessons). The VisualCore API baseline is
-  unchanged.
+  Garden module goes from 113 to 142 public declarations with 0 undocumented (§Lessons). The VisualCore API baseline
+  gains exactly 1 line, the unit-cost overload (clarify C1), documented like its neighbours.
 - Memory: one prefix of at most 8 entries, the kept solution and at most 65,536 certificate entries; no state set and
   no judgement memo are stored. By arithmetic (an entry of at most 8 `Int`, about 150 bytes with overhead) the
   certificate stays under about 10 MB in the worst case; the largest certificate of the tests is fx-small's 3,775
@@ -438,7 +602,8 @@ fingerprints are already pinned.
   the entitlement stays the shared premium purchase (UA-F08) and no level is unlocked or gated here; original code
   over textbook depth-first enumeration with refutation, no third-party source or asset.
 - Every test class runs in under 30 seconds locally (measured as a probe, not asserted); `r03-g21-wide` is searched in
-  the tests and the probe only with a budget of 20,000.
+  the tests and the probe only with a budget of 20,000 (clarify C4: the solver class about 7 … 9 s in a debug build,
+  where 100,000 nodes would bring it to about 22 … 24 s).
 
 ### Key Entities
 
@@ -456,8 +621,9 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
 - **SC-R03G2102-001**: On 24 of 24 decidable test levels (every R03-G21-01 fixed level but `r03-g21-wide`, the three
   data-only levels and the 12 seeded levels, each at most 4,096 loops) the verdict, edit count, solution count, work
   and certificate size equal the predicted values, and the edit count equals the fewest edits of an exhaustive reach
-  from the start. **Evidence:** the independent model (§Model predictions and its prediction digest); a breadth-first
-  count in the tests (`host-core`).
+  from the start; the 12 seeded levels split 3 with no syncing loop, 3 with exactly one and 6 with more (clarify C3).
+  **Evidence:** the independent model (§Model predictions and its prediction digest); a breadth-first count in the
+  tests (`host-core`).
 - **SC-R03G2102-002**: On 24 of 24 of those levels the solution count equals the number of syncing loops.
   **Evidence:** a plain enumeration of every loop with the physical judgement, in the tests and in the model.
 - **SC-R03G2102-003**: The work budget is honoured at 12 of 12 boundaries (fx-small 1, 5,032 and 5,033; quad 780 and
@@ -465,7 +631,11 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   nodes; 7 of 7 invalid requests are refused before any work, the budget first (budgets 0 and 100,000,001; 5 non-board
   starts: fx-small with 5 values, with 7 values, with a value 4, with a value −1, `r03-g21-locked` with s1 changed);
   `02300` on `r03-g21-locked` is accepted as a board; a solve without a budget equals one with 500,000 on fx-small
-  (work 5,033). **Evidence:** the solver tests (`host-core`); the model.
+  (work 5,033), and the default covers the 488,281-node whole tree of the largest valid level (clarify C2). On 25 of
+  25 levels (those 24 and wide) the search makes one decision per free loop slot, never one per tick, and its work
+  is at most the whole tree (equal on 14 of the 24); the solver keeps no judgement memo (clarify C5).
+  **Evidence:** the solver tests (`host-core`, `searchBranchesOncePerLoopSlot`); the `no-judgement-memo` run-check;
+  the model.
 - **SC-R03G2102-004**: 100% of the certificates of those levels are accepted and prove the predicted count; 6 of 6
   corrupted certificates are refused with the stated reason (the 4 tampered certificates of User Story 3; entry 252, a
   prefix of 5 entries, relabelled a solution, `.size`; domain sizes 5 per variable instead of 4, `.size`, before any
@@ -488,11 +658,19 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   dead ends and the two validator explored counts) are unchanged; R03-G21-01's 10 source and test files are
   byte-identical. **Evidence:** the counterexample tests, the 26 values that 9 `checkPin` call sites of
   `PhaseGardenCoreTests` evaluate (`host-core`), and `g2101-unchanged`.
+- **SC-R03G2102-009**: The lifted unit-cost search reproduces 100% of the predicted synthetic values of §Model
+  predictions: 9 cases (A … H, A-line through the existing overload), 4 malformed starts nil with the judge never
+  called, and 3 refusals. It agrees with a hand composition on every shape of its sweep and with the Phase Garden search
+  on 24 of 24 test levels. The ring-and-line search keeps its documentation, body and tests byte-identical, so its 8
+  call sites behave bit for bit as before, and the API baseline gains exactly 1 line. **Evidence:** `host-vc`, `vc-27`,
+  `vc-26`, `dial-lines`, `dial-tests-unchanged`, `api`, `documented-api-sim`, `reference-1`, `reference-2`; the model's
+  `lift.py`.
 
 ## Model predictions
 
 An independent Python model was built on 2026-12-25 for this specify step (`run_all.py` with `rules.py`, `levels.py`,
-`search.py`, `solver.py`, `gen.py`, `pins.py`, `report.py`, `cx.py`, `replay.py` and `wide.py`; runnable as
+`search.py`, `solver.py`, `gen.py`, `pins.py`, `report.py`, `cx.py`, `replay.py`, `wide.py` and, from clarify C1,
+`lift.py`; runnable as
 `VC_REPO=<repo> python3 run_all.py` from any directory; kept with the lead's private scripts, never committed). Its
 rules were written from the rule text of R03-G21-01 (decisions 1 … 8) and the committed `violations`; before use it
 reproduces all 26 pinned values of `PhaseGardenCoreTests`, read from the committed test files: the ten level
@@ -504,7 +682,8 @@ work counted and the prefix judged on every node, the root included), `CheapestS
 the contrast order and `RefutationChecker.verify` (size pass, tiling, judgements); its counts agree with a plain
 enumeration and with a breadth-first walk on all 24 small levels, and its certificates prove their counts. Edits are
 written `s<k> <flower>` (`calm` or `f<i>`); dead ends by constraint (0 unsynced, 1 wilt); loops as lines. Prediction
-digest of the whole model output: `32b7328bff00cc90f86a24fe3051fd008b465c2d3d47a05758dd313fafcb5f94`.
+digest of the whole model output: `f346dcd0fdb531694d4564ff147b33318d7def8b648d6690b5a4d5f5fdda89aa` (two agreeing runs
+after clarify; the output before `lift.py` is unchanged, and the specify digest `32b7328b…` covered it alone).
 
 | Level | Verdict | Edits / budget | Solutions | Work = timeline runs | Certificate entries (dead ends) | Target (judgement) | Witness edits | Contrast |
 |---|---|---|---|---|---|---|---|---|
@@ -540,6 +719,31 @@ constraint 1; the first solution is entry 170; entry 252 is the first dead end s
 relabelled a dead end of constraint 1 → `notViolated(entry: 170)`; entry 0 relabelled constraint 0 →
 `notViolated(entry: 0)`; entry 252 relabelled a solution → `.size` (the size pass runs before the judgements); domain
 sizes 5 per variable → `.size`, before any entry.
+
+**Unit-cost lift (`lift.py`, clarify C1).** The model transcribes the proposed overload: nil for malformed dials,
+the shared search over the caller's `violated`, the keeper over 0/1 rows, one step per changed entry. Synthetic judge:
+constraint 0 is a full vector whose sum is not a multiple of 5, constraint 1 is two neighbouring decided entries that
+are equal, otherwise nil. Keep limit 65,536 and an unbounded budget unless stated. Vectors are written as lines and
+steps as (entry, delta).
+
+| Case | Sizes / start / budget | Work, finished | Solutions | Certificate (dead ends) | Best, cost = changed | Steps |
+|---|---|---|---|---|---|---|
+| A | 5,5,5 / 432 | 131, yes | 16 | 105 (0: 80, 1: 9) | `032`, 1 | (0, −4) |
+| A-line (the existing overload, `wraps` all false) | 5,5,5 / 432 | 131, yes | 16 | 105 (0: 80, 1: 9) | `424`, cost 3, 2 changed | (1, −1), (2, +1), (2, +1) (single line moves) |
+| B | 5,5,5 / 014 (a solution) | 131, yes | 16 | 105 | `014`, 0 | none (empty) |
+| C | 5,5,5 / 432 / budget 130 | 130, no | 16 | nil | `032`, 1 | (0, −4) |
+| D | 5,5,5 / 432 / budget 9 | 9, no | 1 | nil | `014`, 3 | (0, −4), (1, −2), (2, +2) |
+| E | 5,5,5 / 432 / budget 1 | 1, no | 0 | nil | none | nil |
+| F | 5,5,5 / 432 / keep limit 10 | 131, yes | 16 | nil | `032`, 1 | (0, −4) |
+| G | 3,4,2,5 / 2310 | 104, yes | 11 | 77 (0: 56, 1: 10) | `1310`, 1 | (0, −1) |
+| H | none / none / budget 1, keep 1 | 1, yes | 1 | 1 | empty, 0 | none (empty) |
+
+Case A's first solution is certificate entry 5 (`014`). Malformed dials return nil with the judge never called:
+sizes 5,5 with start `0` (lengths differ), with start 0,5, with start 0,−1, and sizes 5,0 with start 0,0. Refusals
+are rethrown unchanged: budget 0 → `budget(0)`, 65 entries of size 1 → `variables(65)`, keep limit −1 →
+`keepLimit(-1)`. On the Phase Garden levels the overload over `firstViolation` agrees with the hand-composed solver on
+24 of 24 test levels (work, solution count, certificate, best vector and edits) and on `r03-g21-wide` at 20,000 nodes
+(unfinished, 2,480 solutions, best `00000001`).
 
 **Seeded small levels** `r03-g21-sf-01` … `-12` (seed 2102, R03-G21-01's test LCG; 2 … 3 flowers of cycle 3 … 10,
 phases below the cycle, stamina 0 … 2, each ordered flower pair linked with chance 1/3 and nudge 1 … 3, loop 2 … 5,
@@ -613,8 +817,8 @@ fx-small locks no slot, so `lockedSlot` is shown on `r03-g21-locked` (s1 to `f0`
 |---|---|---|---|
 | 1 | a `stranded` solver result (solutions exist, none reachable) | an edit sets any free slot to any other value, so every board reaches every other | `everyLoopIsReachableSoNoStrandedResult`: breadth-first reach of all (n + 1)^F loops on the 24 small levels (11,088 loops) |
 | 2 | a kept target that `physicalJudge` does not sync | `firstViolation` on a full vector is nil exactly when `physicalJudge` is `synced` (R03-G21-01); if it failed, the answer is `undecided(work: 0)`, never a wrong witness | `fullVectorJudgementAgreesWithThePhysicalRun` (11,088 vectors) |
-| 3 | a refusal of `ProductSearch` other than its budget (`domain`, `variables`, `keepLimit`) | sizes are n + 1 ≥ 3, at most 8 ≤ 64 variables, keep limit 65,536 ≥ 0 | `sharedSearchNeverRefusesBeyondTheBudget` (wide at 20,000 and all 24 levels; nothing but `.budget` reaches the error mapping) |
-| 4 | a solution the keeper refuses (`record` false) | every solution is a full vector inside its domains and the rows have n + 1 entries per variable | the same test: the keeper's `recorded` equals the solution count |
+| 3 | a nil outcome of the unit-cost search, or a refusal of the shared search other than its budget (`domain`, `variables`, `keepLimit`) | sizes are n + 1 ≥ 3, the start is a board (values 0 … n), at most 8 ≤ 64 variables, keep limit 65,536 ≥ 0 | `sharedSearchNeverRefusesBeyondTheBudget` (wide at 20,000 and all 24 levels; nothing but `.budget` reaches the error mapping and no outcome is nil) |
+| 4 | a solution the keeper refuses, so a solvable level has no best | every solution is a full vector inside its domains and the unit rows have n + 1 entries per variable | the same test: `best` is non-nil exactly when the solution count is above 0; the lift's own tests (cases A … H) |
 | 5 | a contrast reason `synced` or `impossible` | `PuzzleContrast` takes only non-nil reasons and the reason is `physicalJudge`, which never says `impossible` | `contrastCommitGivesTheContrastReason` over every contrast |
 | 6 | a witness edit of a locked slot, or more edits than changed slots | locked slots are not variables; one edit per changed variable | `witnessesNeverEditALockedSlotAndCountTheirChanges` |
 | 7 | `slotID` or `flowerID` nil in `actions(for:in:)` | the target is a board: slots 0 … loop − 1, values 0 … n | `everyWitnessListsItsActionsAndVerifies` (n + 1 actions per witness) |
@@ -670,11 +874,15 @@ The feature is rejected in any of these cases:
 - it would add a second judgement, run, bloom rule or decided-slot rule beside the run's `firstViolation`,
   `violates`, `physicalJudge`, `moves` and `applied`, or a judgement memo beside the committed constraint form;
 - a shared step already computes the cheapest product setting under 0/1 cost rows with its edits, in which case the
-  solver uses it instead.
+  solver uses it instead of lifting one;
+- the lift would copy a committed body, change the ring-and-line overload's signature, documentation lines 46 … 82,
+  body or tests, or add a second outcome type for the same fields.
 
 None of these holds (checked 2026-12-25: `PhaseGardenCore` holds the level, run, play and puzzle only; no type named
 `PhaseGardenSolver`, `BloomSolverError`, `BloomSolverResult`, `BloomWitness`, `BloomContrast` or `PhaseGardenReplay`
-exists under `Packages/`; `CheapestDialSearch` prices ring and line steps only and `BinaryBlockSearch` two values only).
+exists under `Packages/`; `CheapestDialSearch` prices ring and line steps only, has no `run(sizes:start:budget:
+keepLimit:violated:)`, and `BinaryBlockSearch` takes two values only; no committed solver passes 0/1 rows over more
+than 2 values, so the overload copies nothing).
 
 ## Exit gates
 
@@ -692,41 +900,62 @@ exists under `Packages/`; `CheapestDialSearch` prices ring and line steps only a
 | `g2101-unchanged` | `git diff --exit-code --stat 9f8ebf63c -- <the 4 Core files and 6 CoreTests files of R03-G21-01>` | byte-identical |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2102-pg-api.txt --update` | `public declarations: 142; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | the VisualCore baseline unchanged |
+| `api` | `python3 scripts/check_public_api.py` | the baseline equals the committed one with exactly 1 added line, the unit-cost overload (clarify C1) |
+| `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'CheapestDialSearchUnitTests\|CheapestDialSearchTests\|BinaryBlockSearchTests'` | the new suite and both existing suites pass |
+| `documented-api-sim` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation` | exit 0 |
+| `dial-lines` | `python3 scripts/compare_line_range.py f47afd6f0 Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift 46 82` | exit 0: the ring-and-line overload's documentation and body byte-identical at the same lines |
+| `dial-tests-unchanged` | `git diff --exit-code --stat f47afd6f0 -- Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchTests.swift Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift` | byte-identical |
+| `vc-27`, `vc-26` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03-g21-02-vc-27` (and `sim-26.5`, `r03-g21-02-vc-26`) | pass; run as a parallel pair |
+| `no-judgement-memo` | `grep -L BlockJudgementMemo Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` | the file is listed (the solver uses no judgement memo; clarify C5) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-27` (and `sim-26.5`, `r03-g21-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
 | `docs`, `script-tests-a`, `script-tests-b`, `script-tests-c` | as recorded for R03-G20-02 | exit 0 |
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter (ci.yml:312 at implement) | within 540 s; a warning above 432 s; past 459 s the heaviest stored-curriculum game of group c moves to group d |
+| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | pass (VisualCoreSimulation changes; chunk 1 of the seven-step ProjectM reference regression) |
+| `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | pass (chunk 2) |
 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 
-- No reference regression and no VisualCore simulator run: VisualCore does not change (`api` proves it).
-- Every R03-G21-01 pin is unchanged and its files are byte-identical; the new suites pass on the host and both
-  simulators.
+- The lift is installed and pushed first, in its own install window with its baseline line and README row
+  (§Lessons); `host-vc`, `documented-api-sim`, `dial-lines`, `dial-tests-unchanged` and `api` run on it before the
+  Phase Garden files are installed; `vc-27`, `vc-26` and both reference chunks run once on the final tree.
+- Every R03-G21-01 pin is unchanged and its files are byte-identical; the new suites, the lift's included, pass on
+  the host and both simulators.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
 ## Proposed files (not yet built)
 
-- `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift`: the search over the shared `ProductSearch`
-  and `CheapestSolution`, the witness, the contrast, the results, the errors, and `PhaseGardenPuzzle.isBoard(_:)` in an
-  additive extension (FR-R03G2102-007), so R03-G21-01's files stay unedited.
+- `Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift` (edited, additive): the unit-cost overload
+  inserted after line 82 (inside the enum, after the existing overload), and the doc comments of `CheapestDialOutcome`,
+  `bestCost` and `steps` reworded in place with the same line count (clarify C1).
+- `Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchUnitTests.swift` (new): the synthetic table
+  of §Model predictions, the malformed and refusal cases, and the sweep against a hand composition.
+- `docs/api/visualcore-public-api.txt` (+1 line) and `Packages/VisualCore/README.md` (the VisualCoreSimulation row).
+- `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift`: the search over the lifted unit-cost
+  `CheapestDialSearch.run`, the witness, the contrast, the results, the errors, and `PhaseGardenPuzzle.isBoard(_:)` in
+  an additive extension (FR-R03G2102-007), so R03-G21-01's files stay unedited.
 - `Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenReplay.swift`: the replay digest, the witness actions, the
   witness and certificate checkers, and the R03-F07 parts.
 - `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverTests.swift`: the 24-level table, budget
   boundaries, refusals, certificates and tampering, contrasts, counterexamples, validator agreement and the
-  cannot-fire table (the three data-only levels and the 12 seeded levels as literals).
+  cannot-fire table (the three data-only levels and the 12 seeded levels as literals), the default-budget bound and
+  `searchBranchesOncePerLoopSlot` (clarify C2, C5).
 - `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift`: the 22-action list, its pinned
   digest with the non-failing RECORD helper, the variant and empty digests, the locked-slot refusal, witness actions and
   verification.
 - `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverProbeTests.swift`: the non-failing probe suite
   `PhaseGardenSolverProbeTests` (FR-R03G2102-010).
-- No edit to `Package.swift` (the targets exist), to `.github/workflows/ci.yml` (Phase Garden is in group c) or to any
-  VisualCore file; `docs/api/visualcore-public-api.txt` is unchanged.
+- No edit to any `Package.swift` (the targets exist), to `.github/workflows/ci.yml` (Phase Garden is in group c; the
+  VisualCore tests run in their existing CI job) or to any other VisualCore file.
 - `README.md` and `docs/automatedtesting.md`: the new files and tests, updated with the gate record.
 
 ## Assumptions
 
 - Every decision of §Clarifications is an autonomous assumption under the owner's standing delegation; the clarify
-  step may revisit any of them with the same rule (the safest well-supported option, recorded).
+  session of 2026-12-25 revisited the four open points of specify (C1 … C4) and added C5, by the same rule (the safest
+  well-supported option, recorded).
+- **Second user (clarify C1).** R03-G22-02 (Moire Observatory's solver) adopts the unit-cost overload where its
+  variables are set by value; this feature only records that. Snowflake Foundry (R03-G24-02) needs no new step: its
+  dials have 3 values, and the committed ring rows already count edits.
 - Curriculum caps, such as the edit bands per world (the source caps solver depth per world at 14 … 50 moves, above
   the level budget's 40) and the budget slack, are R03-G21-03's rules, not solver limits.
 - The model values above are predictions; the tests that pin them are written in this feature and are the only
@@ -735,7 +964,8 @@ exists under `Packages/`; `CheapestDialSearch` prices ring and line steps only a
   never holds "RECORD" (`pin-set`).
 - **Traceability:** builds on R03-G21-01 (the level, run, play and puzzle contract; pass 2026-12-25, revision
   `a318bc856`), on R03-G03-02 (the shared search, certificate and chain), on R03-G06-02 (the shared replay loop), on
-  R03-G07-02 (the shared keeper and contrast search), on R03-F07 and R02-F23 (witness shape and validator), all pass.
+  R03-G07-02 (the shared keeper and contrast search), on R03-G11-02 (the search-and-keep step that the lift extends),
+  on R03-F07 and R02-F23 (witness shape and validator), all pass.
   Its shape follows the prior two completions of this phase: R03-G19-02 (Pendulum Timeglass, pass 2026-12-25) and
   R03-G20-02 (Time-Lock Labyrinth, converged 2026-12-25, record pending), whose solver, replay, checker, probe and
   RECORD shapes are mirrored here over a non-binary domain, without their whole-block memo (clarify Q13).
@@ -748,16 +978,7 @@ exists under `Packages/`; `CheapestDialSearch` prices ring and line steps only a
 
 ## Open points for clarify
 
-Decisions recorded autonomously at specify that clarify may revisit; none is a [NEEDS CLARIFICATION] marker.
-
-1. **The one lift considered.** The solver composes `ProductSearch` and `CheapestSolution` with 0/1 rows directly, as
-   six committed solvers compose them. The alternative is a `costs:` overload of `CheapestDialSearch.run` (rows given
-   by the caller, steps replaced by the changed positions), which would change VisualCore, its API baseline and need
-   the reference regression and `vc-27` / `vc-26`. Recommended: no lift now (one game with set-valued edits; rule 13
-   lifts what a second game would copy), revisited when a second game edits slots by value.
-2. **The default budget.** 500,000 (the full tree of the largest level, 488,281, rounded up) against the round-three
-   convention of 4,000,000. Recommended: 500,000, since no valid level needs more.
-3. **The seeded levels.** 12 (quota 3 / 3 / 6, at most 1,024 loops) against R03-G20-02's 20; recommended: 12, which
-   already gives 2 skip cases, 4 unique levels for the validator and 3 flagged unsolvable levels.
-4. **The test budget of `r03-g21-wide`.** 20,000 nodes (3.8 … 3.9 s debug) against R03-G20-02's 100,000 (here 18.6 …
-   19.1 s); recommended: 20,000, with the default-budget figure model-only.
+None remain. The four points listed by specify were settled in the clarify session of 2026-12-25: the lift (C1; first
+drafted as a deferral, then decided by the lead as the unit-cost overload of `CheapestDialSearch.run` in this gate),
+the default budget 500,000 (C2), 12 seeded levels (C3) and `r03-g21-wide` searched at 20,000 nodes in tests and the
+probe (C4). The same session made the archived "cycle memoization" explicit and testable (C5).
