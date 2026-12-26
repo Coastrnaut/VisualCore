@@ -178,12 +178,13 @@ The model was not extended for this plan; no printed value changed.
   solutions, `rule(level, values:)` non-nil with `physicalJudge` `solved`. Never the solver, `judge` or
   `firstViolation`.
 - **S8 Replay, RECORD and probe (spec Q11, FR-R03G2402-010; amendment A2).** Decision: `PuzzleReplay.digest` over a
-  fresh `SnowflakeFoundryPlay(level:)`; the 22-action list on `r03-g24-locked`; the pin `static let
-  pinnedReplayDigest: String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` and
-  passes until two agreeing exit-0 host runs, then compared; never `checkPin`, which records an Issue
-  (`SnowflakeFoundryTestFixtures.swift:34`). The non-failing suite `SnowflakeFoundrySolverProbeTests` alone prints the
-  eight `PROBE` lines on every run, each once. Context: R03-G22-02 and R03-G23-02 had the replay helper print `PROBE
-  replay-digest` beside the probe's own line, so a target run printed it twice; FR-R03G2402-010 forbids that.
+  fresh `SnowflakeFoundryPlay(level:)`; the 22-action list on `r03-g24-locked`; the pin `static let pinnedReplayDigest:
+  String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` on every run, passes while
+  the pin is "RECORD" and compares once two agreeing exit-0 host runs wrote the value in (analyze A3); never `checkPin`,
+  which records an Issue (`SnowflakeFoundryTestFixtures.swift:34`). The non-failing suite
+  `SnowflakeFoundrySolverProbeTests` alone prints the eight `PROBE` lines on every run, each once. Context: R03-G22-02
+  and R03-G23-02 had the replay helper print `PROBE replay-digest` beside the probe's own line, so a target run printed
+  it twice; FR-R03G2402-010 forbids that.
 - **S9 Observation without a public counter.** Decision: an internal `searched(_:start:budget:)` returns the result,
   the search sizes and the raw `CheapestDialOutcome?`; `solve` forwards to it. `CheapestDialOutcome` is `Sendable`
   only, not `Equatable` (tuple `steps`), so tests compare it field by field.

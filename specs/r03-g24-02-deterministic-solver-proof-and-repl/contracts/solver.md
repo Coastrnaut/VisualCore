@@ -128,8 +128,9 @@ extension SnowflakeFoundryReplay {   // members of the enum's body
   `CheapestSolution(`, `head += 1`, `prefix.append(0)` nor (the solver file) `BlockJudgementMemo`, not even in a
   comment (`no-private-search`, `no-judgement-memo`).
 - `isBoard`: `state.dials.count == SnowflakeFoundryLevel.dialCount` (6); every value 0 ..< `dialValues` (3); for every
-  locked dial d (guarded 0 ≤ d < 6 and d < `level.dials.count`), `state.dials[d] == level.dials[d]`. Cost O(6 +
-  locked). Free dials may hold any value 0 … 2.
+  locked dial d, `state.dials[d] == level.dials[d]`; a locked d outside 0 ..< 6 or not below `level.dials.count` gives
+  false, never a trap (as `MoireObservatorySolver.swift:302 … 305`; analyze A11). Cost O(6 + locked). Free dials may
+  hold any value 0 … 2.
 - `contrast`: `PuzzleContrast.first(SnowflakeFoundryPuzzle(level:), from: target, reason: { physicalJudge == .solved ?
   nil : judgement })`; at most 12 judgements; not work. On all 19 solvable model levels it is the first listed move
   (the first free dial set to its lowest other value).
@@ -207,6 +208,17 @@ enum SnowflakeFoundrySolverFixtures {
 }
 ```
 
+Line format of `table` (frozen at analyze, A4): the 16 fields in the struct's order, separated by `;`; `id` the full
+level id; `kind` `solved` or `unsolvable`; `edits` the `editText` values joined by `,`; `deadEnds` written `c0,c1`;
+`start` and `target` six-digit rule lines; `startJudgement` the canonical text; `contrast` `k<n>-><v> <judgement>`;
+`explored` the breadth-first discovered count; `verifies` and `flagged` `true` or `false`; `-` for an empty edit list
+and for a nil `target`, `contrast` or `explored`. `init?(line:)` is nil unless the line has 16 fields and every number
+parses. The 26 lines are data-model.md §Model rows; fx-small's:
+
+| Format | Example (fx-small) |
+|---|---|
+| `id;kind;edits;budget;solutions;work;entries;c0,c1;start;startJudgement;target;contrast;explored;reach;verifies;flagged` | `r03-g24-fx-small;solved;k2->1,k3->2,k4->0,k6->1;6;1;25;17;10,6;100220;missing:1.-2;112021;k1->0 missing:1.-3;408;729;true;false` |
+
 Internal, in `CoreTests/SnowflakeFoundryReplayTests.swift` (agent D), used by the replay tests and the probe suite:
 
 ```swift
@@ -224,7 +236,8 @@ enum SnowflakeFoundryReplayScript {
 
 The replay test file also holds a private `enum ReplayLevels` (one loader per level it reads, each call inside a
 do-catch that records an issue), the only place in that file that names `SnowflakeFoundrySolverFixtures` and
-`SnowflakeFoundryFixtures` levels.
+`SnowflakeFoundryFixtures` levels. Its loader `fxSmallBudgetFour()` builds fx-small's fields with budget 4 (id
+`r03-g24-fx-small-b4`) through the level initializer, for replay test 8 (analyze A5); C's fixture API is unchanged.
 
 Suites (names fixed; 28 + 16 + 4 = 48 new tests; with R03-G24-01's 71 in 5, "119 tests in 8 suites" expected in
 `host-core` ×3, `core-27` and `core-26`):
@@ -304,13 +317,14 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests; with R03-G24-01's 71 in 5, "119
      (all but cx-short and cx-flag).
   7. `tamperedWitnessesDoNotVerify`: the three fx-small copies of §Behaviour `verify`, each precondition asserted.
   8. `witnessBeyondTheBudgetDoesNotVerify`: cx-short plays ok, ok, ok, `budgetExhausted`, ok and ends
-     `failedCommit:missing:0.2`; `verify` false; fx-small's data with budget 4 verifies.
+     `failedCommit:missing:0.2`; `verify` false; `ReplayLevels.fxSmallBudgetFour()` verifies.
   9. `flaggedLevelDoesNotVerify`: cx-flag's play ends `impossible` while `PuzzleReplay.replayed` reaches the target.
   10. `trivialWitnessDoesNotVerify`: locked's trivial witness from `100102` is false at the replay step.
   11. `actionListIsAsStated`: the 22 rows, all 9 refusal reasons with their cues (`shakeDial` for unknownDial and
       valueOutOfRange, `lockDial` for lockedDial, `flashBudget` for budgetExhausted, `none` otherwise).
   12. `replayDigestIsPinned`: the non-failing pin helper: prints `RECORD replay-digest <hex>` and `RECORD
-      replay-digest-model <hex>`, asserts 64 lowercase hex characters, compares with the pin once it holds a digest.
+      replay-digest-model <hex>` on every run, before and after the pin (analyze A3), asserts 64 lowercase hex
+      characters, compares with the pin once it holds a digest; its doc comment states the rule, not the pin's state.
   13. `digestEqualsTheChainOfCollectedFingerprints`: 23 fingerprints; refusals repeat the previous one; the empty list
       equals the start fingerprint's chain (model `3b2e75fd…`).
   14. `digestChangesWithActionSeven`: `actionSevenV2()` digest differs (model `00b2a043…`, printed).

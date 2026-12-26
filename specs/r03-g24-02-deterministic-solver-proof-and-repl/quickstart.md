@@ -46,13 +46,14 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
   --destination sim-26.5 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-26
 ```
 
-## 5. Close (after converge)
+## 5. Before converge, after converge, close
 
-1. `ci-mirror-a` once, alone, on the final tree: group a's filter read from `ci.yml` (line 296, 8 names) as one
-   argument; under 432 s expected (estimate 385 … 395 s); past 459 s the R03-G17-04 move rule.
-2. `script-tests-a`, `-b`, `-c` with run-check `--timeout 900`, each alone.
-3. `docs`, `ci-read` (`gh run list --workflow ci.yml --branch main --limit 3`; never watch a queued run).
-4. `pin-set` (no "RECORD" pin left), then `catalog` last.
+1. Before converge: `script-tests-a`, `-b`, `-c` with run-check `--timeout 900`, each alone; `docs`; `ci-read` (`gh
+   run list --workflow ci.yml --branch main --limit 3`; never watch a queued run).
+2. After converge (analyze A1): `ci-mirror-a` once, alone, on the final tree: group a's filter read from `ci.yml`
+   (line 296, 8 names) as one argument; under 432 s expected (estimate 385 … 395 s); past 459 s the R03-G17-04 move
+   rule; a later change under `Packages` takes the next free `ci-mirror-a-rN`.
+3. Close: `pin-set` (no "RECORD" pin left), then `catalog` last.
 
 No reference regression: no VisualCore file changes (amendment A1). If one does, `reference-1` and `reference-2` run,
 each alone, with run-check `--timeout 900`.

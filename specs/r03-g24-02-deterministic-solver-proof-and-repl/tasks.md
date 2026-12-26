@@ -18,15 +18,15 @@ no owner step either.
 
 - **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G24-02 --name <check> [--timeout <s>] --
   <argv>`, argument lists only (no `bash -c`, no `python3 -c`, no pipe, no redirection; the `|` inside a `--filter`
-  value is regular-expression alternation in one argument), relative paths only (never an absolute or scratchpad path
-  in an argv) and a new name for every run (the next free `-rN` of its stem after a failure or a change; planned names
+  value is regular-expression alternation in one argument), relative paths only (never an absolute or scratchpad path in
+  an argv) and a new name for every run (the next free `-rN` of its stem after a failure or a change; planned names
   never take a `-rN` suffix but the RECORD runs `host-core-r2` and `host-core-r3`). The 26 names and argvs are plan.md
   §Compile and test plan; the conditional names outside them (plan §Conditional run-checks: `reference-1` and
   `reference-2` only if a VisualCore file changes; `ci-mirror-d`, `ci-mirror-e` and `ci-mirror-a-rN` only if group a
-  passes 459 s; `host-core-rN` and any other `-rN` after a failure, a change or the 30 s split) run only when their
-  trigger fires and are named in the tick; each task writes its argvs out in full after "Check:". Every run stays
-  under 540 s (`timeout 540` or `--max-seconds`); a run that nears it is split by whole test classes into
-  `<check>-a` and `<check>-b`.
+  passes 459 s, `ci-mirror-a-rN` also after a change under `Packages` that follows T-029 (analyze A1); `host-core-rN`
+  and any other `-rN` after a failure, a change or the 30 s split) run only when their trigger fires and are named in
+  the tick; each task writes its argvs out in full after "Check:". Every run stays under 540 s (`timeout 540` or
+  `--max-seconds`); a run that nears it is split by whole test classes into `<check>-a` and `<check>-b`.
 - **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
   after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
   `exit=0`, and copies every count as the log prints it ("Test run with N tests in M suites", "public declarations:
@@ -62,8 +62,8 @@ no owner step either.
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints no run of this repository, no other gate's chain,
   script-test run or build is running and no foreign uncommitted file lies under `Packages`; `git status --short
   Packages .github` and `git log --oneline -5` are read first. A foreign uncommitted file under `Packages` defers the
-  install (named in the tick); at tasks time untracked R03-G16-05 files lie under
-  `Packages/ExperiencesRound03/ColorVaults` (§Facts), so the install waits for that gate's commit. A failure in a
+  install (named in the tick); the R03-G16-05 files untracked at tasks time are committed (`561d3e0fe`) and the
+  status is empty at analyze (HEAD `bf7a7a14a`, §Facts, analyze A2), so the rule stands unchanged. A failure in a
   foreign committed file is named, never edited here. Nothing is edited in the working tree while a run compiles it;
   agents draft in scratchpad copies (lesson "no source edits during a chain").
 - **Ownership** (one writer per file; at most ten agents; agents never build, run `swift test`, commit or push). The
@@ -120,10 +120,10 @@ no owner step either.
     `verifyCertificate(_:_:) throws(RefutationError) -> Int`, `pipelineParts(_:) -> (solution:, shortest:,
     explored:)`, the internal `action(_:tick:) -> SnowflakeFoundryAction?`;
   - C's fixture API (contract §Tests): `SnowflakeFoundryModelRow` (16 fields in the contract's order: `id`, `kind`,
-    `edits: [String]`, `budget`, `solutions`, `work`, `entries`, `deadEnds: [Int]`, `start`, `startJudgement`,
-    `target: String?`, `contrast: String?`, `explored: Int?`, `reach`, `verifies`, `flagged`; `init?(line:)`, one
-    `;`-separated line in that field order, edits joined by `,`, dead ends `c0,c1`, `-` for nil; the line format is
-    frozen at T-002, notes point 4); `SnowflakeFoundrySolverFixtures` (`typealias Level`, `E`, `F`, `Cell`):
+    `edits: [String]`, `budget`, `solutions`, `work`, `entries`, `deadEnds: [Int]`, `start`, `startJudgement`, `target:
+    String?`, `contrast: String?`, `explored: Int?`, `reach`, `verifies`, `flagged`; `init?(line:)`, one `;`-separated
+    line in that field order, edits joined by `,`, dead ends `c0,c1`, `-` for nil; the line format is frozen by
+    contracts/solver.md §Tests, analyze A4); `SnowflakeFoundrySolverFixtures` (`typealias Level`, `E`, `F`, `Cell`):
     `cxPinned()`, `cxShort()`, `cxFlag()`, `worst()`, `sf(_:)`, `make(_:mould:seeds:ticks:start:locked:budget:
     flagged:target:)` — each `throws(E) -> Level`; `modelLevels() throws(E) -> [Level]`; `sfID(_:) -> String`;
     `plainCount(_:) -> Int`; `breadthFirst(_:) -> (length: Int, target: SnowflakeFoundryRule, explored: Int)?`;
@@ -153,8 +153,8 @@ no owner step either.
   `r03-g24-worst` (mould 1,1,1,1,1,1, seed `1.0`, 7 ticks, start `111111`, no lock, target `1.0`, budget 40) with data
   and fingerprints as data-model.md §Test fixtures; the 12 seeded levels `r03-g24-sf-01 … 12` of spec §Seeded small
   levels as literals (the model drew them once with seed 2402 through `SnowflakeFoundryLCG`, 600 draws; the tests
-  hold the literals, no seed at run time; full fingerprints, start judgements and dead ends per constraint from the
-  model's `run_all.txt`, handed over in the briefs). Expected values are the g2402 model's
+  hold the literals, no seed at run time; full fingerprints, start judgements and dead ends per constraint from
+  data-model.md §Model rows, copied from the model's output at analyze, A6). Expected values are the g2402 model's
   (`.autonomy/private/lead-scripts/g2402`, `VC_REPO=<repo> python3 run_all.py` from a copy, prediction digest
   `a24fe8e13a8a984eae22b98d2f3d397533c260fbf5faf7a4ef02e2bf8af85964`). A level the initializer refuses, or a value
   that differs, is traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned to
@@ -162,7 +162,7 @@ no owner step either.
 - **RECORD rule** (plan rows 11 … 13 and 25, §The RECORD rule; spec amendment A2; research S8): the replay digest is
   the only new pin. While `pinnedReplayDigest` is "RECORD" it is read through the non-failing helper
   `replayDigestIsPinned` (model: `MoireObservatoryReplayTests.replayDigestIsPinned`,
-  `MoireObservatoryReplayTests.swift:925`, with the printed label changed) that prints `RECORD replay-digest <hex>`
+  `MoireObservatoryReplayTests.swift:928`, with the printed label changed) that prints `RECORD replay-digest <hex>`
   and `RECORD replay-digest-model <hex>` and passes, never through `checkPin`. The `PROBE replay-digest` line belongs
   to the probe suite only, so each host-core log holds one line matching `^RECORD replay-digest [0-9a-f]{64}$` and one
   matching `^PROBE replay-digest [0-9a-f]{64}$` (the patterns exclude `RECORD replay-digest-model`, `PROBE
@@ -256,7 +256,7 @@ no owner step either.
 - [ ] T-R03G2402-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, §Seeded small levels, §Refusals, §Tampered
   certificates, §Validator explored counts, §Replay list and §Counterexamples, contract §Tests and data-model.md, plus
-  the seeded levels' full fingerprints, start judgements and dead ends per constraint from the model's `run_all.txt`;
+  the seeded levels' full fingerprints, start judgements and dead ends per constraint from data-model.md §Model rows;
   never re-derived by an agent), the rules for every file and the scratchpad target paths; agents B, C and D (or D1 …
   D3) start together after T-002, tests first (C and D write their tests before B's and D's sources are seen). Expected:
   every cross-agent reference installed at T-019 matches the list (mismatches fixed in place and listed in that tick).
@@ -277,7 +277,7 @@ no owner step either.
   is "solved"; physical, the flag ignored); `breadthFirst` (`PuzzleShortestPath.search(SnowflakeFoundryPuzzle(level:),
   from: level.startRule, budget: 729, isGoal: isSolved)`; `found` → length, target, discovered count; nil otherwise);
   `wholeTree` (1 + Σ 3^k, k = 1 … F, in a loop); `editText` (`k<dial + 1>-><value>`); `static let table` the 26 rows
-  (values of spec §Model predictions and the model's `run_all.txt`) and `rows()` built in a loop. Then the first test
+  (the lines of data-model.md §Model rows, analyze A6) and `rows()` built in a loop. Then the first test
   of `@Suite struct SnowflakeFoundrySolverTests`, `dataOnlyFixturesMatchTheModel` (contract test 1): cx-pinned
   `95faa7f6da886ae09f4c971c757fcde8ed9ccea118140fd41668040bbdb6a289`, cx-short
   `1fad8986f727e49b3c73c6221137ea8c4c235f78167d5e8d8825189954fd3749`, cx-flag
@@ -293,8 +293,9 @@ no owner step either.
   (empty fields kept), `build()` (a loop; an unparsable number becomes −1), `static let actions = build()` and
   `actionSevenV2()` (row 7's value 0 replaced by 2); and the private `enum ReplayLevels`, one loader per level the
   file reads (`SnowflakeFoundryFixtures.fxSmall()`, `locked()`; `SnowflakeFoundrySolverFixtures.cxShort()`,
-  `cxFlag()`, `modelLevels()`; fx-small's data with budget 4 through the level initializer, notes point 5), each call
-  inside a do-catch that records an issue — the only place in the file naming a level loader. Fixtures: the replay
+  `cxFlag()`, `modelLevels()`; `fxSmallBudgetFour()`, fx-small's fields with budget 4 and id `r03-g24-fx-small-b4`
+  through the level initializer, analyze A5), each call inside a do-catch that records an issue — the only place in
+  the file naming a level loader. Fixtures: the replay
   list; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-010; SC-R03G2402-006.
 
 ## Phase 3: User Story 1 — every solvable level has a minimal, checkable witness (P1) 🎯 MVP
@@ -356,8 +357,8 @@ no owner step either.
     the first line of each declaration exactly as the contract (`check_public_api.py` keys by it; 31 public first
     lines, 29 new after `reasonCode` and `maxBudget` collapse);
   - `extension SnowflakeFoundryPuzzle { public func isBoard(_ state: SnowflakeFoundryRule) -> Bool }` (research S3:
-    exactly `dialCount` dials; each 0 ..< `dialValues`; every locked dial d with 0 ≤ d < 6 and d < `level.dials.count`
-    equal to its stored value; never traps; O(6 + locked));
+    exactly `dialCount` dials; each 0 ..< `dialValues`; every locked dial d equal to its stored value, a locked d
+    outside 0 ..< 6 or not below `level.dials.count` giving false (analyze A11); never traps; O(6 + locked));
   - the steps of contract §Behaviour in that order: budget → `.budget(budget)`; board → `.start("board")`; both
     before any node; `CheapestDialSearch.run(sizes: SnowflakeFoundryMould.domainSizes(level), start:
     startValues(level, origin), budget:, keepLimit: certificateLimit, violated: {
@@ -502,8 +503,9 @@ no owner step either.
   - `replayDigestIsPinned` (contract 12), the non-failing pin helper: `static let pinnedReplayDigest: String =
     "RECORD"` (exactly this one line, the only place the file holds that text) and `static let modelReplayDigest:
     String = "b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106"`; prints `RECORD replay-digest <hex>`
-    and `RECORD replay-digest-model <hex>` (never asserted), asserts 64 lowercase hex characters and compares with the
-    pin only when it is not "RECORD"; never `checkPin`, never a line starting `PROBE `;
+    and `RECORD replay-digest-model <hex>` on every run, before and after the pin (never asserted; analyze A3), asserts
+    64 lowercase hex characters and compares with the pin only when it is not "RECORD"; never `checkPin`, never a line
+    starting `PROBE `; its doc comment states this rule, not the pin's state;
   - `digestEqualsTheChainOfCollectedFingerprints` (contract 13; US5-1, US5-3): the digest equals the chain of the 23
     fingerprints collected by hand (before the first action and after each, refused ones repeating the previous); two
     fresh digests equal; the empty list's digest equals the `FingerprintChain` digest of the start fingerprint alone,
@@ -634,7 +636,7 @@ no owner step either.
 | 9 `dialID` nil in `actions(for:in:)` | `everyWitnessListsItsActionsAndVerifies`, n + 1 actions (T-007) |
 | 10 the no-violation branch for a too-long or out-of-domain prefix | `certificateEntriesStayInsideTheDomains` (T-011) |
 
-## Phase 9: Polish — script tests, group a mirror, documents
+## Phase 9: Polish — script tests, group a mirror (run after converge, analyze A1), documents
 
 - [ ] T-R03G2402-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate), each with run-check's own `--timeout 900` (its default is 600 s,
@@ -642,33 +644,37 @@ no owner step either.
   `--name script-tests-a --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name
   script-tests-b --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c
   --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates.
-- [ ] T-R03G2402-029 (lead) Group a's mirror once, alone, on the final source tree (no other `swift` run, run-check,
-  tick or ledger write meanwhile; clarify Q15; FR-014): re-read group a's filter from `.github/workflows/ci.yml` at
-  `HEAD` at run time (at tasks time line 296, 8 names); the argv's `--filter` value is that committed filter, copied
-  exactly as one argument; `git status --short Packages .github` read first and any foreign uncommitted source named
-  (it compiles with the run). The tick names the line, the name count, the seconds (`elapsed_seconds`) and the
-  Snowflake Foundry bundle's "passed after" seconds. Expected: exit 0 within 540 s, about 385 … 395 s (379.7 s at
-  `R03-G23-02.ci-mirror-a` plus the new suites; research S12); above 432 s a warning goes to research §Tuning; past
-  459 s group a's heaviest game (the longest "Suite … passed after" line of the log) moves to group d if `ci-mirror-d`
-  with it stays under 432 s, else to a new group e (R03-G17-04's rule), each move a dated `ci.yml` comment in its own
-  commit with the next free `ci-mirror-a-rN` and the receiving group's mirror, all argvs the committed filters. If a
-  later step (reconcile or converge) changes a file under `Packages`, the tree is no longer final (notes point 1).
+- [ ] T-R03G2402-029 (lead) Group a's mirror once, alone, on the final source tree: it runs after converge (T-033) and
+  before the close (T-034), though listed here (analyze A1; no other `swift` run, run-check, tick or ledger write
+  meanwhile; clarify Q15; FR-014): re-read group a's filter from `.github/workflows/ci.yml` at `HEAD` at run time (at
+  tasks time line 296, 8 names); the argv's `--filter` value is that committed filter, copied exactly as one argument;
+  `git status --short Packages .github` read first and any foreign uncommitted source named (it compiles with the run).
+  The tick names the line, the name count, the seconds (`elapsed_seconds`), the Snowflake Foundry bundle's "passed
+  after" seconds and whether R03-G25-02's Geode Locksmith solver suites are in the measured tree (analyze A13).
+  Expected: exit 0 within 540 s, about 385 … 395 s (379.7 s at `R03-G23-02.ci-mirror-a` plus the new suites; research
+  S12); above 432 s a warning goes to research §Tuning; past 459 s group a's heaviest game (the longest "Suite …
+  passed after" line of the log) moves to group d if `ci-mirror-d` with it stays under 432 s, else to a new group e
+  (R03-G17-04's rule), each move a dated `ci.yml` comment in its own commit with the next free `ci-mirror-a-rN` and
+  the receiving group's mirror, all argvs the committed filters. A file under `Packages` changed after this run (none
+  planned) takes the next free `ci-mirror-a-rN` on the new tree. The seconds then go into research §Tuning (against
+  S12's estimate), the README R03-G24 row (a blob, as in §Commits) and `docs/automatedtesting.md` (own hunks), checked
+  by the next free `docs-rN` (argv as T-030), all before T-034.
   Check: `--name ci-mirror-a -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
   (as re-read). Refs: FR-R03G2402-014; SC-R03G2402-010; research S12.
-- [ ] T-R03G2402-030 (lead) `docs/automatedtesting.md` (the R03-G24-02 entry: the Snowflake Foundry solver commands,
-  the contract compile with the test-side API, the RECORD path with the `RECORD replay-digest` helper line apart from
-  the probe's `PROBE` lines (amendment A2), the default budget 2,000 against the 1,093-node bound with no worst suite,
+- [ ] T-R03G2402-030 (lead) `docs/automatedtesting.md` (the R03-G24-02 entry: the Snowflake Foundry solver commands, the
+  contract compile with the test-side API, the RECORD path with the `RECORD replay-digest` helper line apart from the
+  probe's `PROBE` lines (amendment A2), the default budget 2,000 against the 1,093-node bound with no worst suite,
   `no-private-search` with `CheapestSolution(` and the `git grep --no-index -L` absence checks and why not BSD `grep
-  -L`, the scoped `vc-unchanged`, the conditional reference regression, the one `ci-mirror-a` with its seconds, and its
-  "Last updated" line, line 8 at tasks time; own hunks only); `README.md` R03-G24 row (line 135 at tasks time:
-  "R03-G24-02 implemented, close pending" with the solver's facts — the shared unit-cost `CheapestDialSearch.run`
-  with the mould's `firstViolation`, `PuzzleShortestPath` as test oracle only, no VisualCore change, 26-level
-  table, default budget 2,000 against the 1,093-node bound, digest pinned, the test counts as logged, group a's
-  mirror seconds — until `record`) and its date, staged as a blob as in §Commits (never `git add README.md`); research
-  §Tuning complete (model values held, the pinned digest against `b014f566…`, the action-7, empty and witness digests
-  printed, each new suite's host duration, `fx-small-ms`, `wide-ms`, `worst-ms`, the 30 s line, memory by arithmetic,
-  `ci-mirror-a` against S12's estimate, the ten cannot-fire rows with their tests). Expected: exit 0. Check: `--name
+  -L`, the scoped `vc-unchanged`, the conditional reference regression, the one `ci-mirror-a` (seconds at T-029), and
+  its "Last updated" line, line 8 at tasks time; own hunks only); `README.md` R03-G24 row (line 135 at tasks time:
+  "R03-G24-02 implemented, close pending" with the solver's facts — the shared unit-cost `CheapestDialSearch.run` with
+  the mould's `firstViolation`, `PuzzleShortestPath` as test oracle only, no VisualCore change, 26-level table, default
+  budget 2,000 against the 1,093-node bound, digest pinned, the test counts as logged, group a's mirror seconds added at
+  T-029 — until `record`) and its date, staged as a blob as in §Commits (never `git add README.md`); research §Tuning
+  complete (model values held, the pinned digest against `b014f566…`, the action-7, empty and witness digests printed,
+  each new suite's host duration, `fx-small-ms`, `wide-ms`, `worst-ms`, the 30 s line, memory by arithmetic, the ten
+  cannot-fire rows with their tests; `ci-mirror-a` against S12's estimate at T-029). Expected: exit 0. Check: `--name
   docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
 
 ## Phase 10: Reconcile
@@ -690,8 +696,9 @@ no owner step either.
   list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a failure is
   fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record in research
   §Tuning the run ids, outcomes and the job minutes of `round03-host-tests` group a of the first completed run whose
-  head contains the solver commit (named by its id in T-023's tick; a later push may cancel the run whose head it is).
-  Expected: `success` for that run. Check: `--name ci-read -- gh run list --workflow ci.yml --branch main --limit 3`.
+  head contains the solver commit (the commit T-023's tick names; a later push may cancel the run whose head it is).
+  `ci-read` runs while that run is among the three it lists; if it is not, the next free `ci-read-rN` (the argv below
+  with `--limit 10`, the change named in the tick) lists it (analyze A8). Expected: `success` for that run. Check: `--name ci-read -- gh run list --workflow ci.yml --branch main --limit 3`.
   Refs: spec §Exit gates; FR-R03G2402-014; SC-R03G2402-010.
 
 ## Phase 12: Converge
@@ -700,7 +707,7 @@ no owner step either.
   appends nothing (the appended tasks continue the numbering in a Phase 14: Convergence); every appended task is ticked
   only on an exit-0 run of the checks it names (for a source change: the next free `build-rN`,
   `type-check-scan-rN`, `documented-api-rN` and `host-core-rN`), and a source change after the solver commit is
-  committed with its tick (and makes `ci-mirror-a`'s tree stale: notes point 1). Converge first reads every new doc
+  committed with its tick (T-029 then runs on the final tree; analyze A1). Converge first reads every new doc
   comment against FR-R03G2402-009 and every test that names an edit list against the play rule. Check: the checks
   the appended tasks name. Refs: spec §Exit gates.
 
@@ -728,7 +735,8 @@ no owner step either.
 - `git status --short Packages .github`: untracked R03-G16-05 files under `Packages/ExperiencesRound03/ColorVaults`
   (four `Scene`/`SceneTests` files at `0b6e25ce6`; minutes later those were gone and four `Experience`/
   `ExperienceTests` files had appeared, with `docs/apps/color-vaults/stills-lit/`); nothing else modified. Any such
-  file defers T-019 until that gate commits it (§No lift window).
+  file defers T-019 until that gate commits it (§No lift window). Re-read at analyze (HEAD `bf7a7a14a`): the four
+  `Experience`/`ExperienceTests` files are committed in `561d3e0fe` and the output is empty (analyze A2).
 - R03-G24-01's `@Test` counts by file: Counterexample 13, Level 15, Mould 18, Play 19, Puzzle 6 (71 in 5 suites).
 - `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)` at `CheapestDialSearch.swift:106 … 107`; every
   `SnowflakeFoundryTestFixtures.swift` line of the frozen list (`checkPin` :30, the enum :40, `cells` :60, the levels
@@ -738,7 +746,12 @@ no owner step either.
 - The model folder `.autonomy/private/lead-scripts/g2402` holds `run_all.txt` with the 26 rows, the seeded levels'
   full fingerprints, start judgements and dead ends per constraint, and the 12 contrast-commit levels.
 - Other gates at HEAD: R03-G16-05 (probe phase, uncommitted scene files above) and R03-G18-04 (clarified, Wavefront
-  Weaver; its files lie outside `SF/`).
+  Weaver; its files lie outside `SF/`). Re-read at analyze (HEAD `bf7a7a14a`, analyze A13): R03-G16-05 committed its
+  experience files and its reference regression (`dbd57452f`); R03-G18-04's plan (`bf7a7a14a`) proposes a
+  VisualCoreScenes lift (`LatticeLayout`, 3 more API baseline lines, outside `vc-unchanged`'s scope; `api` would read
+  6519 if it lands before T-026, the rule unchanged and the commit named in the tick) and edits Photon Orchard (group
+  a); R03-G25-02 (Geode Locksmith; specified `f5bdd1908`, clarified `4012a4f6b`; no VisualCore change) adds solver
+  suites to `GeodeLocksmith` in group a and runs its own `ci-mirror-a`.
 
 ## Dependencies
 
@@ -747,8 +760,8 @@ no owner step either.
   T-013; T-015; T-016 → T-017; T-018 (three files; tests before the source parts they exercise).
 - T-004 … T-018 → T-019 (install at a quiet point, build) → T-020, T-021, T-022 (scans on the working tree) → T-023
   (host runs, pin, solver commit) → T-024 (probe) → T-025 → T-026 (api, vc-unchanged, push) → T-027 (simulators) →
-  T-028 (script tests) → T-029 (group a mirror) → T-030 (documents, `docs`) → T-031 (reconcile) → T-032 (CI read) →
-  T-033 (converge) → T-034 (close).
+  T-028 (script tests) → T-030 (documents, `docs`) → T-031 (reconcile) → T-032 (CI read) → T-033 (converge) →
+  T-029 (group a mirror on the final tree, analyze A1) → T-034 (close).
 - C and D write against B's contract and D against C's fixture API by the frozen list while all draft; nothing is
   installed before T-019.
 - One `swift` run of a package at a time; the mirror and the script tests run alone; `pin-set` after converge; the
@@ -772,7 +785,7 @@ MVP: the shared fixtures (T-004, T-005) and User Story 1 (T-006 … T-009): a mi
 solvable level, checked against a plain enumeration, a breadth-first oracle, `PuzzleValidator` and a fresh play. Then
 the bounds, refusals, sweeps and node bound (US2), the certificates, impossibility and counterexamples (US3), the
 rejection case (US4) and the replay digest with the probe (US5), then the install, scans, host runs and the pin,
-platforms, script tests, the group a mirror, documents, reconcile, CI, converge and the close.
+platforms, script tests, documents, reconcile, CI, converge, the group a mirror on the final tree and the close.
 
 ## Traceability
 
@@ -813,14 +826,75 @@ platforms, script tests, the group a mirror, documents, reconcile, CI, converge 
 | US5 replay digest (P2) | 016, 017, 018, 023 (pin), 024, 027 |
 | Cross-cutting | 001 … 003, 019, 021, 022, 025, 026, 028 … 034 |
 
-Run-checks (26, plan.md rows 1 … 26): `baseline`, `baseline-head`, `documented-decls-before` (T-001); `build`
-(T-019); `g2401-unchanged`, `no-private-search`, `no-judgement-memo` (T-020); `documented-decls`, `documented-api`
-(T-021); `type-check-scan` (T-022); `host-core`, `host-core-r2`, `host-core-r3` (T-023); `probe` (T-024); `api`,
-`vc-unchanged` (T-026); `core-27`, `core-26` (T-027); `script-tests-a`, `-b`, `-c` (T-028); `ci-mirror-a` (T-029);
-`docs` (T-030); `ci-read` (T-032); `pin-set`, `catalog` (T-034). Conditional (plan §Conditional run-checks):
-`reference-1`, `reference-2` (only if a VisualCore file changes; none planned); `ci-mirror-d`, `ci-mirror-e`,
-`ci-mirror-a-rN` (T-029, past 459 s); `host-core-rN` and other `-rN` (a failure, a change, the 30 s split, T-025,
-T-031, T-033).
+Run-checks (26, plan.md rows 1 … 26): `baseline`, `baseline-head`, `documented-decls-before` (T-001); `build` (T-019);
+`g2401-unchanged`, `no-private-search`, `no-judgement-memo` (T-020); `documented-decls`, `documented-api` (T-021);
+`type-check-scan` (T-022); `host-core`, `host-core-r2`, `host-core-r3` (T-023); `probe` (T-024); `api`, `vc-unchanged`
+(T-026); `core-27`, `core-26` (T-027); `script-tests-a`, `-b`, `-c` (T-028); `ci-mirror-a` (T-029); `docs` (T-030);
+`ci-read` (T-032); `pin-set`, `catalog` (T-034). Conditional (plan §Conditional run-checks): `reference-1`,
+`reference-2` (only if a VisualCore file changes; none planned); `ci-mirror-d`, `ci-mirror-e`, `ci-mirror-a-rN` (T-029,
+past 459 s or after a later change under `Packages`); `host-core-rN` and other `-rN` (a failure, a change, the 30 s
+split, T-025, T-031, T-033).
 
 Test counts: solver suite 1 (T-004) + 8 (T-006) + 10 (T-010) + 8 (T-011) + 1 (T-014) = 28; replay suite 6 (T-007) +
 4 (T-012) + 2 (T-015) + 4 (T-016) = 16; probe suite 4 (T-018); 48 new, 119 in 8 suites with R03-G24-01's 71.
+
+## Analyze amendments (2026-12-26)
+
+`/speckit-analyze` cross-checked spec, plan, research, data-model, contracts/solver.md, quickstart, tasks and both
+checklists against the committed code (`SnowflakeFoundry/Core`, `SnowflakeFoundry/CoreTests`, `VisualCoreSimulation`,
+`MoireObservatorySolver.swift` and its replay tests), `Packages/ExperiencesRound03/Package.swift`,
+`.github/workflows/ci.yml`, the g2402 model's output, git history at HEAD `bf7a7a14a` and constitution 2.0.0. 0
+critical, 0 high, 5 medium and 8 low findings, each resolved in the documents below or kept with a reason; the tasks
+draft's 13 points are settled as listed after the table. Here A1 … A13 name the analyze amendments, cited in the edited
+text as "analyze An"; the plan's spec amendments keep their names ("amendment A1 … A3", spec §Amendments (plan)). No
+task box is ticked by this step, no public declaration line of the contract changed (136 stands) and no shader, GLSL or
+renderer file is touched by this gate.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | `ci-mirror-a` placement: plan Install step 5 and quickstart §5 run it "once, alone, on the final tree after converge", T-029 sat in Polish before reconcile, CI read and converge, and the conditional list allowed `ci-mirror-a-rN` only past 459 s; plan step 5 also put rows 20 … 24 "at the close" while T-028, T-030 and T-032 run before converge | T-029 runs after T-033 and before T-034 (it keeps its number); a change under `Packages` after it takes the next free `ci-mirror-a-rN`; its seconds go into research §Tuning, the README row (blob) and the testing doc at T-029 with the next free `docs-rN`. Evidence bullet, Phase 9 heading, T-029, T-030, T-033, Dependencies, Implementation strategy, run-check list; plan Install step 5 and §Conditional run-checks; quickstart §5 |
+| A2 | LOW | §No lift window and §Facts deferred the install for untracked R03-G16-05 files under `ColorVaults`; they are committed in `561d3e0fe` and `git status --short Packages .github` is empty at `bf7a7a14a` | The quiet-point rule is unchanged and now holds; §No lift window and §Facts re-read |
+| A3 | LOW | Contract replay test 12 did not say whether the RECORD helper keeps printing once the pin holds a digest; plan and research S8 read as "until the pin" | It prints `RECORD replay-digest <hex>` and `RECORD replay-digest-model <hex>` on every run, passes while the pin is "RECORD" and compares once it holds a digest; its doc comment states the rule, not the state (R03-G23-02 R14). Contract test 12, T-016, plan §The RECORD rule, research S8 |
+| A4 | MEDIUM | The `SnowflakeFoundryModelRow` text of a `table` line was frozen nowhere in the documents (tasks pointed at a private draft) though C writes and D reads it | Frozen in contracts/solver.md §Tests: the 16 fields in the struct's order, `;`-separated, edits joined by `,`, dead ends `c0,c1`, `-` for an empty edit list or a nil, `true`/`false`; data-model §Test fixtures points to it; T-003's frozen list cites it |
+| A5 | LOW | Replay test 8 needs fx-small's data with budget 4, but no loader was named (`variant` keeps the budget; C's API has `cxShort()` only) | D's private `ReplayLevels.fxSmallBudgetFour()` (fx-small's fields, budget 4, id `r03-g24-fx-small-b4`, through the level initializer); C's frozen fixture list unchanged. Contract §Tests and test 8, T-005 |
+| A6 | MEDIUM | The 26-row table and solver test 1 need every start, start judgement, dead ends per constraint and the seeded fingerprints; the spec gives them only in part and the tasks took the rest from the private model output | data-model.md §Model rows holds the 26 full fingerprints and the 26 `table` lines, copied from the model's output (its digest `a24fe8e1…` re-computed equal); §Fixtures, T-003, T-004 and plan §Deterministic fixture format cite it |
+| A7 | MEDIUM | tasks.md cited "notes point 1", "4" and "5" four times (T-003's list, T-005, T-029, T-033): a draft outside the repository, so the record would point nowhere | Each replaced by its analyze amendment (A1, A4, A5); no "notes point" is left in the feature's documents |
+| A8 | LOW | T-032 said the run is "named by its id in T-023's tick" (the run exists only after T-026's push), and `--limit 3` may no longer list that run after later pushes | The solver commit is the one T-023's tick names; `ci-read` runs while the run is among the three listed, else the next free `ci-read-rN` with `--limit 10`, the argv change named in the tick |
+| A9 | LOW | Amendment ids collide: the plan's spec amendments are A1 … A3 and are cited as "amendment A1 … A3" throughout | Kept; analyze amendments are cited "analyze An" in every edited line, as this section's header states |
+| A10 | MEDIUM | CLAUDE.md rule 7's faster-gates ruling (2026-11-14) keeps iOS 26 for X gates; plan amendment A1 cites that ruling to make the reference chunks conditional but kept `core-26` without a reason | Kept with the reason in plan §Simulator matrix: SC-R03G2402-006 asks the digest on 3 runtimes, and `core-26` is a package test, no app or interface pass (R03-G23-02 analyze A22 kept it for the same reasons) |
+| A11 | LOW | `isBoard` for a locked index outside the level: data-model and checklist CHK018 say false, the contract's "guarded" and T-008's wording read as skipped | False, never a trap, as `MoireObservatorySolver.swift:302 … 305`; contract §Behaviour and T-008 (cannot happen on a valid level, whose loader refuses such a lock) |
+| A12 | LOW | The RECORD-rule bullet cited `MoireObservatoryReplayTests.swift:925`, a doc-comment line; the test function is at `:928` | `:928` |
+| A13 | LOW | §Facts listed two other gates; at `bf7a7a14a` R03-G18-04's plan proposes a VisualCoreScenes lift (`LatticeLayout`, +3 API baseline lines) and Photon Orchard edits (group a), and R03-G25-02 (specified and clarified) adds solver suites to `GeodeLocksmith` in group a with its own `ci-mirror-a` | §Facts re-read: `api` may read 6519 before T-026 (rule unchanged, commit named in the tick; `vc-unchanged` is out of the lift's scope); T-029's tick names whether R03-G25-02's suites are in the measured tree |
+
+Settled points of the tasks draft: (1) A1; (2) A2; (3) A3; (4) A4; (5) A5; (6) A6; (7) the solver commit is pushed at
+T-026 with the ticks of T-024 … T-026, as §Commits and T-026 already say (no change); (8) A8; (9) cx-short stays in
+US3 (T-011, T-012), its search boundary 24 / 25 among the 51 of T-010 (no change); (10) `probe` prints "4 tests in 1
+suite" and every host-core log holds the eight `PROBE` lines once each; the filter `SnowflakeFoundrySolverProbeTests`
+matches that suite only (no other planned or committed suite name contains it; no change); (11) the 30 s split moves
+the two sweep tests into their own suite in the same file only if a class passes 30 s in two logs, by a dated
+amendment then (no change); (12) the counts to watch stand: `api` 6516 (6519 if R03-G18-04's lift lands first, A13),
+`documented-decls` 136, "119 tests in 8 suites", 28 + 16 + 4 new tests, 26 planned run-checks; (13) no task carries
+`[device]` or `[owner]`, as the header says (no change).
+
+Checked without finding (2026-12-26, HEAD `bf7a7a14a`): every file:line the artifacts cite in
+`SnowflakeFoundryLevel.swift` (:19, :37, :81, :87, :91 … 94, :105, :116, :132, :144, :164, :168, :170, :180, :182,
+:211, :218 … 220, :242 … 245, :302, :342, :349), `SnowflakeFoundryMould.swift` (:9 … 13, :23 … 36, :78, :155,
+:161 … 168, :174 … 183, :190 … 198, :202, :208, :218, :233, :243, :250 … 257, :267, :276, :340 … 349, :469 … 487,
+:517 … 552, :534), `SnowflakeFoundryPlay.swift` (:30, :52 … 107, :113, :115, :139, :186 … 201, :207, :264 … 271,
+:276), `SnowflakeFoundryPuzzle.swift` (:1 … 11, :17 … 53) and every `SnowflakeFoundryTestFixtures.swift` line of the
+frozen list (:30, :34, :40, :46, :49, :60, :86 … 163, :169, :179, :205, :210, :215, :224, :261, :300, :305, :311);
+`CheapestDialSearch.swift` (133 lines; :14, :68, :84, :106 … 107, :108, :114, :131 … 132), `CheapestSolution.swift`
+:12, :62, `ProductRefutation.swift` :10, :21, :44, :67, :80, :82, :104, :166, :195, :211, `FingerprintChain.swift` :8,
+`PuzzleContrast.swift` :22, `PuzzleReplay.swift` :24, :49, `PuzzleShortestPath.swift` :27, :63, :117 … 118,
+`LevelWitness.swift` :58, `PuzzleValidator.swift` :26, :73, `PuzzleRules.swift` :53, `PuzzleLevel.swift` :35,
+`ReasonCodedError.swift` :8; VisualCoreMath, VisualCoreParameters and VisualCoreSimulation last changed in `73db5de29`;
+`MoireObservatorySolver.swift` :7, :190, :196, :293; `ci.yml` :286, :292 … 294, :295, :296 (the filter equals T-029's
+argv), last commit `bfb3a760a`; `Package.swift` :98, :120 … 128; `scripts/migration_ledger.py:836`; the pin lines of
+R03-G24-01's five suites and their 71 `@Test` (13 + 15 + 18 + 19 + 6); `round3.md` lines 1091, 25598 … 26662, 25753,
+25771; README R03-G24 row 135 and its foreign hunks at 121 and 144 … 145; the API baseline's 6,517 lines (last commit
+`d03dc8474`); `git diff --stat 49f12f9ea HEAD` over the module and VisualCoreSimulation and `git diff --stat 2dfe3d8ca
+HEAD` over the six `vc-unchanged` paths empty; the 26 planned argvs of tasks.md equal plan.md's rows; the model output
+re-hashed to `a24fe8e1…`; arithmetic: works 1,670 (seeded 360), 628 solutions, 10,620 rules (13 × 729, 11 × 81, 243,
+9), 51 boundaries, 12 contrast-commit levels, 17 verifying witnesses, entries = dead ends + solutions and 3 · entries
+= 2 · work + 1 on all 26 rows; 1 + 8 + 10 + 8 + 1 = 28, 6 + 4 + 2 + 4 = 16 and 4 new tests; every FR and SC maps to at
+least one task; the constitution's II-a asks the reference regression only when a shared seam changes.

@@ -294,9 +294,10 @@ No VisualCore change, so no lift window. One install of the five game files:
    script-test run is running and no foreign uncommitted file lies under `Packages`. `git status --short Packages
    .github` is read first, and a failure in a foreign file is named in the tick, never edited here.
 4. Rows 4 … 14 run on the installed files; the solver commit follows the RECORD pair and the pin.
-5. Rows 15 … 18 run on the committed tree (`core-27` and `core-26` once as a parallel pair); row 19 (`ci-mirror-a`)
-   once, alone, on the final tree after converge (clarify Q15); rows 20 … 24 at the close; row 25 (`pin-set`) after
-   converge, just before row 26 (`catalog`).
+5. Rows 15 … 18 run on the committed tree (`core-27` and `core-26` once as a parallel pair); rows 20 … 24 before
+   converge (tasks T-028, T-030, T-032); row 19 (`ci-mirror-a`) once, alone, on the final tree after converge (clarify
+   Q15; analyze A1), a later change under `Packages` taking the next free `ci-mirror-a-rN`; row 25 (`pin-set`) at the
+   close, just before row 26 (`catalog`).
 
 ## Fail-closed paths
 
@@ -371,9 +372,9 @@ it: `reference-1` (`python3 scripts/release_check.py --only reference-engine-xcf
 reference-build-projectm-ios-sim reference-clean`) and `reference-2` (`python3 scripts/release_check.py --only
 reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
 projectm-reference-ios26`), each alone with run-check `--timeout 900`, **only if a VisualCore file changes** (no task
-plans one; amendment A1); `ci-mirror-d`, `ci-mirror-e` and the next free `ci-mirror-a-rN` (group a past 459 s); the
-next free `host-core-rN` (a class above 30 s in two logs, a convergence source change, a failed run); the next free
-`-rN` of any row after a failure or a change.
+plans one; amendment A1); `ci-mirror-d`, `ci-mirror-e` and the next free `ci-mirror-a-rN` (group a past 459 s; the `-rN`
+also after a change under `Packages` that follows row 19, analyze A1); the next free `host-core-rN` (a class above 30 s
+in two logs, a convergence source change, a failed run); the next free `-rN` of any row after a failure or a change.
 
 ### Host SwiftPM commands
 
@@ -390,14 +391,14 @@ such a suffix except the RECORD runs `host-core-r2` and `host-core-r3`.
 `/usr/bin/grep` (BSD grep 2.6.0), which exits 1 when it lists a file and 0 when it lists none (R03-G21-02 plan
 §Absence checks).
 
-**The RECORD rule:** `SnowflakeFoundryReplayTests.pinnedReplayDigest` starts as "RECORD"; while it does, the helper
-`replayDigestIsPinned` prints `RECORD replay-digest <hex>` and passes (never `checkPin`, which records an Issue on
-"RECORD", `SnowflakeFoundryTestFixtures.swift:34`). The `PROBE replay-digest` line belongs to the probe suite only
-(FR-R03G2402-010; amendment A2), so a run of the target prints each `PROBE` line once. After `host-core` and
-`host-core-r2` exit 0 with agreeing `RECORD replay-digest` and `PROBE replay-digest` lines, the lead writes the value in
-(one line); `host-core-r3` compares it; `pin-set` proves no "RECORD" is left. The model predicts `b014f566…` (spec
-§Model predictions; the plan-time scratch compile printed the same value); a differing Swift value is traced to its
-cause in the model or the code and recorded in research §Tuning, never re-pinned silently.
+**The RECORD rule:** `SnowflakeFoundryReplayTests.pinnedReplayDigest` starts as "RECORD"; the helper
+`replayDigestIsPinned` prints `RECORD replay-digest <hex>` on every run (analyze A3) and passes while it does (never
+`checkPin`, which records an Issue on "RECORD", `SnowflakeFoundryTestFixtures.swift:34`). The `PROBE replay-digest` line
+belongs to the probe suite only (FR-R03G2402-010; amendment A2), so a run of the target prints each `PROBE` line once.
+After `host-core` and `host-core-r2` exit 0 with agreeing `RECORD replay-digest` and `PROBE replay-digest` lines, the
+lead writes the value in (one line); `host-core-r3` compares it; `pin-set` proves no "RECORD" is left. The model
+predicts `b014f566…` (spec §Model predictions; the plan-time scratch compile printed the same value); a differing Swift
+value is traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned silently.
 
 **Probe lines, each owned by one suite:** `SnowflakeFoundrySolverProbeTests` prints, once per run, `PROBE
 replay-digest <hex>`, `PROBE replay-digest-action7-v2 <hex>`, `PROBE replay-digest-empty <hex>` (test
@@ -421,7 +422,9 @@ VisualCore file changes, so no SwiftPM cache key moves.
 `scripts/xcodebuild_package.py` (bounded by `--max-seconds`, default 540), run as a parallel pair after `pgrep -fl
 xcodebuild` shows no run of this repository. No app test, no UI test, no audit (`VC_RUN_AUDITS` unset). Simulators are
 chosen by runtime, never by an identifier from an old log. Developer Tools is enabled on this Mac since 2026-12-24
-(R03-G24-01's simulator runs), so no owner step is expected.
+(R03-G24-01's simulator runs), so no owner step is expected. `core-26` stays although the faster-gates ruling
+(2026-11-14) keeps iOS 26 for X gates: SC-R03G2402-006 asks the digest on 3 runtimes, and the run is a package test,
+no app or interface pass (R03-G23-02 analyze A22 kept it for the same reasons; analyze A10).
 
 **XcodeGen:** none. No new target, no app file, no UI test folder, no `project.yml` change; Snowflake Foundry is
 linked into the app only at its integration gate X-R03-G24.
@@ -436,7 +439,7 @@ observation of this solver is tagged for after the lock.
 `r03-g24-cx-pinned` (tight's data with dial 5 locked, flagged; `95faa7f6…`), `r03-g24-cx-short` (fx-small's data with
 budget 3; `1fad8986…`), `r03-g24-cx-flag` (locked's data, flagged; `02cbfc86…`) and `r03-g24-worst` (`2457ce1a…`), and
 the 12 seeded levels of spec §Model predictions as literals (mould, seeds, ticks, start dials, locked dials, budget,
-flag, target cells; full fingerprints from the model's output). Expected rows are a literal table of `;`-separated
+flag, target cells; full fingerprints of data-model.md §Model rows). Expected rows are a literal table of `;`-separated
 lines parsed in a loop into `SnowflakeFoundryModelRow` (no nested closure or nested array literals, CI type-check
 lesson). Every value except the replay digest is a model prediction asserted directly; the digest follows the RECORD
 rule. A level the initializer refuses, or a value that differs, is traced to its cause in the model or the code and
