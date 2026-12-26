@@ -11,7 +11,10 @@
 // the duplicate check; the compilation of a small five-band manifest (the catalog equals its bands, ids, budgets,
 // worlds, slots, plain uniqueness, `compileSlot` per generated slot of its first band) with its rejection report, an
 // exhausted band and the cross-band duplicate; every rejection reason of spec clarify Q2 reached by a named case or
-// guarded by an asserting test of its argument (T-R03G1803-020).
+// guarded by an asserting test of its argument (T-R03G1803-020), including the three stage guards of the converge
+// task T-R03G1803-040: the draft's `invalidLevel` on a shape with no size or no pattern (no draw; the manifest
+// refuses both shapes), the probe's goal of every recipe whose probe level builds, and the start's replay of every
+// successful walk, the last two on the 20 seeded drafts per standard shape.
 //
 // `enum WeaveCompilerFixtures` (owned here, referenced by the curriculum and probe tests; tasks.md Ownership): the
 // fixed test seed, the small manifest and its shapes (research D11), the exhausted shape, the cross-band manifest, the
@@ -1406,5 +1409,100 @@ enum WeaveCompilerFixtures {
             let solved: WeaveSolverResult = try WavefrontWeaverSolver.solve(entry.level)
             #expect(S.witness(solved)?.target == entry.target, "entry \(entry.index): the witness ends at the target")
         }
+    }
+
+    // MARK: T-R03G1803-040 — the three stage guards
+
+    /// `shape` with its sizes or its patterns replaced; every other field kept.
+    static func reshaped(_ shape: WeaveBandShape, sizes: [[Int]]? = nil,
+                         patterns: [[WeaveRole]]? = nil) -> WeaveBandShape {
+        WeaveBandShape(name: shape.name, sizes: sizes ?? shape.sizes, wavelengths: shape.wavelengths,
+                       patterns: patterns ?? shape.patterns, rocks: shape.rocks, targets: shape.targets,
+                       forbidden: shape.forbidden, mostTargets: shape.mostTargets, mostForbidden: shape.mostForbidden,
+                       walk: shape.walk, moves: shape.moves, slack: shape.slack, ideas: shape.ideas,
+                       attempts: shape.attempts)
+    }
+
+    /// The refusal of a manifest with the standard authored recipes and `shapes`, or nil when it is accepted.
+    static func manifestRefusal(_ shapes: [WeaveBandShape]) -> WeaveCurriculumError? {
+        do throws(WeaveCurriculumError) {
+            _ = try Manifest(id: "ww-guard-test", seed: F.seed, shapes: shapes, authored: Manifest.standardAuthored)
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    @Test func anUndrawableShapeIsAnInvalidLevelNoManifestHolds() {
+        // The draft's guard: a shape without a size or without a pattern is "invalidLevel" before its first draw, and
+        // the manifest check refuses that shape in every band ("sizes", "patterns"), so a checked manifest never
+        // reaches the guard.
+        let reasons: [String] = ["sizes", "patterns"]
+        let seed: UInt64 = SeedDerivation.derive(F.testConstant, index: 102)
+        #expect(Self.manifestRefusal(Manifest.standard.shapes) == nil, "the standard shapes are accepted")
+        for band in 0..<5 {
+            let shape: WeaveBandShape = Self.standardShape(band)
+            var bad: [WeaveBandShape] = []
+            bad.append(Self.reshaped(shape, sizes: []))
+            bad.append(Self.reshaped(shape, patterns: []))
+            for (which, undrawable) in bad.enumerated() {
+                let label: String = "band \(band) without \(reasons[which])"
+                var random: SeededRandom = SeededRandom(seed: seed)
+                #expect(Self.outcome(Compiler.draft(undrawable, random: &random)) == "invalidLevel", "\(label)")
+                #expect(random == SeededRandom(seed: seed), "\(label): the generator is unchanged")
+                var shapes: [WeaveBandShape] = Manifest.standard.shapes
+                shapes[band] = undrawable
+                #expect(Self.manifestRefusal(shapes) == .shape(band: band, reason: reasons[which]), "\(label)")
+            }
+        }
+    }
+
+    @Test(arguments: 0..<5) func everyBuiltProbeLevelHasAGoal(band: Int) {
+        // The probe's "invalidLevel" after a certified trivial solve with more than one solution needs `goal` nil;
+        // `goal` is nil only for a recipe that is not well formed, and a probe level that builds implies one that is.
+        let shape: WeaveBandShape = Self.standardShape(band)
+        var built: Int = 0
+        for index in 0..<20 {
+            var random: SeededRandom = F.draftGenerator(band: band, index: index)
+            guard case .success(let draft) = Compiler.draft(shape, random: &random),
+                  case .success = Compiler.probeLevel(draft) else {
+                continue
+            }
+            built += 1
+            #expect(Compiler.goal(draft) != nil, "band \(band) draft \(index): a probe level without a goal")
+        }
+        #expect(built >= 1, "band \(band): a probe level builds")
+        print("WavefrontWeaverCompilerTests band \(band): goals checked \(built)")
+    }
+
+    @Test(arguments: 0..<5) func everySuccessfulWalkReplays(band: Int) throws {
+        // The start's second "walk" needs `PuzzleReplay.replayed` nil after a walk of listed moves; every walk the
+        // start keeps replays from the hidden placement to the walked start.
+        let shape: WeaveBandShape = Self.standardShape(band)
+        var walked: Int = 0
+        for index in 0..<20 {
+            let label: String = "band \(band) draft \(index)"
+            var random: SeededRandom = F.draftGenerator(band: band, index: index)
+            guard case .success(let draft) = Compiler.draft(shape, random: &random),
+                  case .success(let level) = Compiler.probeLevel(draft) else {
+                continue
+            }
+            var oracle: SeededRandom = random
+            guard case .success(let started) = Compiler.started(draft, walk: shape.walk, random: &random) else {
+                continue
+            }
+            let steps: Int = oracle.int(shape.walk)
+            let puzzle: WavefrontWeaverPuzzle = WavefrontWeaverPuzzle(level: level)
+            let moves: [WeaveMove] = try #require(PuzzleWalk.walk(puzzle, from: draft.target, steps: steps,
+                                                                  random: &oracle), "\(label): the oracle walk")
+            #expect(oracle == random, "\(label): the start draws what the oracle walk draws")
+            #expect(moves.count == steps, "\(label): every step walked")
+            let replayed: WeaveState? = PuzzleReplay.replayed(puzzle, moves: moves, from: draft.target)
+            #expect(replayed != nil && replayed == started.start, "\(label): the walk replays to the start")
+            #expect(started.target == draft.target, "\(label): the hidden placement is kept")
+            walked += 1
+        }
+        #expect(walked >= 1, "band \(band): a walk succeeds")
+        print("WavefrontWeaverCompilerTests band \(band): walks replayed \(walked)")
     }
 }

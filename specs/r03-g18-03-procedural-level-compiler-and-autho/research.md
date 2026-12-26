@@ -202,8 +202,8 @@ test's RECORD branch stays only as the documented path for a future re-pin (neve
 As spec clarify (CI) and plan.md "CI group c": group c (local mirror 297.5 s at R03-G16-03, `ci-mirror-c-r3`), budget
 60 s per new suite, 30 s per case, the mirror at most 459 s, else the move to group d with a dated `ci.yml` comment and
 `ci-mirror-d`, `ci-mirror-c-r2`. The CI probe test stops each band at 20 accepted (model 28, 73, 78, 165 and 545
-attempts, 889 drafts, about 7 s Swift); the 1,000-attempt grounding runs only under `VC_PROBE_FULL=1` (the `probe`
-check, about 29 s locally), never in CI.
+attempts, 889 drafts, about 7 s Swift; the `probe` check, 8.6 s); the 1,000-attempt grounding runs only under
+`VC_PROBE_FULL=1` (the `probe-full` check, 18.6 s locally), never in CI.
 
 ## D15 — Counting draws
 
@@ -292,7 +292,13 @@ invalidLevel 1) come from the same reasons as the grounding's, with `frozen` and
 is refused before acceptance), the probe's `uncertified` and `undecided` and the shared `uncertified` (per standard
 shape the placement space P bounds nodes and certificate entries by 2 · P + 1 ≤ 13,825 < 65,536 ≤ 4,000,000), and the
 shared `unsolvable`, `targetFails` and `noContrast` (every small-catalog level's hidden placement weaves, is the
-witness's target, and its contrast is the target's first listed move with its judgement).
+witness's target, and its contrast is the target's first listed move with its judgement). Three stage guards are
+asserted by the converge task T-R03G1803-040: the draft's `invalidLevel` for a shape without a size or a pattern
+(`WavefrontWeaverCompilerTests.anUndrawableShapeIsAnInvalidLevelNoManifestHolds`: no draw, and the manifest refuses
+the shape as `sizes` or `patterns` in every band), the probe's `invalidLevel` for a nil goal after an ambiguous
+certified solve (`everyBuiltProbeLevelHasAGoal`, 20 seeded drafts per standard shape, 100 goals, and
+`WavefrontWeaverProbeTests.checkProbe` on every probe draft) and the start's second `walk` for a walk that does not
+replay (`everySuccessfulWalkReplays`, 98 of the 100 seeded drafts walk and replay to the walked start).
 
 Host suite times (`host-core-r3`): WavefrontWeaverProbeTests 12.6 s (cumulative clock of the parallel run),
 WavefrontWeaverCurriculumTests 7.3 s, WavefrontWeaverCompilerTests 4.2 s; every case under 30 s. No attempt limit

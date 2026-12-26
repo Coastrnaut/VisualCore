@@ -306,11 +306,12 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `baseline-package` | `git diff --exit-code --stat 752f488a5 -- Packages/ExperiencesRound03/Package.swift` (its last change, Photon Orchard's `resources` hunk; if another gate commits a hunk first, the then-last commit is named and the reason noted) |
 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (after installing agents A and B with the bootstrap `{}` resource and the `Package.swift` entry) |
 | `host-bootstrap` | diagnostic only, never sealing: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests --skip WavefrontWeaverCurriculumTests` with the bootstrap `{}` resource |
-| `probe` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests` (the one-off 1,000-attempt grounding per band of spec clarify, on the Swift compiler; without the switch, as in CI, each band stops at 20 accepted) |
+| `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests` (CI mode, as in CI: each band stops at 20 accepted; ran 2026-12-25, 8.6 s of tests, attempts 28, 73, 78, 165, 545 = model) |
+| `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests` (the one-off 1,000-attempt grounding per band of spec clarify on the Swift compiler, T-R03G1803-023; ran 2026-12-25, 18.6 s of tests) |
 | `probe-r2` | argv as `probe`, only after a tuning change |
 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests/writeCurriculum` |
 | `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests` (r1, r2 with the "RECORD" pin print the digest; r3 after pinning; a failed run keeps its record and the next run takes the next free `-rN`) |
-| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1803-ww-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; 147 public declarations (the log's "public declarations: 147"; the surface file has 148 lines with its header) and 0 undocumented today) |
+| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1803-ww-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; 147 public declarations at plan time, 222 after the gate (both runs' logs: "public declarations: 222; undocumented: 0")) |
 | `documented-api`, `documented-api-r2` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/WavefrontWeaver/Core` (name check; `-r2` only after a later source change) |
 | `api` | `python3 scripts/check_public_api.py` (no `--update`: the VisualCore baseline must be unchanged, no lift; exit 0) |
 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` (earlier digests unchanged; the new suite included) |
@@ -325,11 +326,11 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, before seal and record) |
 
 - **Order.** `baseline`, `baseline-head`, `baseline-package`; agents A and B installed with the bootstrap `{}` resource
-  and the `Package.swift` entry (working tree) → `build` → `host-bootstrap` (diagnostic) → `probe` → `resource-write` →
-  `host-core`, `host-core-r2` (equal printed digests) → pin → `host-core-r3` → `documented-decls`, `documented-api`,
-  `api`, `type-check-scan` (working tree) → one commit (sources, tests, resource, `Package.swift` hunk, pin) →
-  `core-27`/`core-26` (a parallel pair) → `round03-curricula`, `ci-mirror-c` → reference chunks and script tests alone →
-  `docs` → `catalog` last.
+  and the `Package.swift` entry (working tree) → `build` → `host-bootstrap` (diagnostic) → `probe`, `probe-full` →
+  `resource-write` → `host-core`, `host-core-r2` (equal printed digests) → pin → `host-core-r3` → `documented-decls`,
+  `documented-api`, `api`, `type-check-scan` (working tree) → one commit (sources, tests, resource, `Package.swift`
+  hunk, pin) → `core-27`/`core-26` (a parallel pair) → `round03-curricula`, `ci-mirror-c` → reference chunks and
+  script tests alone → `docs` → `catalog` last.
 - **Shared files.** `Package.swift`, `README.md`, `docs/automatedtesting.md` and `ci.yml` are staged by own hunks only,
   after reading `git diff -- <file>` (other gates may hold hunks: `git diff -U0` cut + `git apply --cached
   --unidiff-zero`); other gates' uncommitted round-three sources are compiled into host runs, so `build` passes first.
@@ -379,12 +380,13 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
   83abe76942f8313043aef586c03df96ee8e4482930667427f51567ae0dc69842 is never pinned; the write path prints
   `PROBE curriculum-model-digest equal` or `differ`, and every Swift digest line (`PROBE curriculum-line <index>
   <line>`) so the lead finds the first differing line against the model's `catalog.json` (research D13). The
-  slot-2 entries' attempts (0, 1, 3, 4, 3 in bands 1 … 5), ww-003's line start `be0cf6f8f0058b3449ce` and ww-082's
-  end " 8 1,1,1p10;3,3,0p0;0,3,0p2" are printed comparisons, not assertions. Hard expectations (no draw involved):
-  the five first drafts with their draw counts and verdicts, the authored values of the spec table, authored 1's
-  "ww-key" fingerprint start `35eaada716dc60ffed7c`, authored 8's `65a704ee12e564980658`, ww-001's stored fingerprint
-  start `92ba12905b07cc131bc4` and its line end " 1 0,0,0p10". A difference from the model is a planning finding to
-  trace (first differing draw), never a reason to change the catalog or re-pin a model value untraced.
+  slot-2 entries' attempts (0, 1, 3, 4, 3 in bands 1 … 5) and ww-003's line start `be0cf6f8f0058b3449ce` are printed
+  comparisons, not assertions. Hard expectations (no draw involved): the five first drafts with their draw counts and
+  verdicts, the authored values of the spec table, authored 1's "ww-key" fingerprint start `35eaada716dc60ffed7c`,
+  authored 8's `65a704ee12e564980658`, ww-001's stored fingerprint start `92ba12905b07cc131bc4` and its line end
+  " 1 0,0,0p10", and ww-082's (authored 10's) line end " 8 1,1,1p10;3,3,0p0;0,3,0p2". A difference from the model is
+  a planning finding to trace (first differing draw), never a reason to change the catalog or re-pin a model value
+  untraced.
 - **Probe output:** the probe prints each band as it finishes (`PROBE band <b> <name> …`, band index first), and the
   write path prints `PROBE compile band <b> seconds=<s>` after each band through the internal `compile(_:onBand:)`, so
   a silent run is located at once; no time is asserted.

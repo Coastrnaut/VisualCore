@@ -717,7 +717,7 @@ interface paragraph naming who calls which helper. Research: D13's outcome (equa
 
 ## Phase 15: Convergence
 
-- [ ] T-R03G1803-040 Assert the three unasserted stage reasons (C1) in `WavefrontWeaverCompilerTests.swift`: (a)
+- [X] T-R03G1803-040 Assert the three unasserted stage reasons (C1) in `WavefrontWeaverCompilerTests.swift`: (a)
   `draft` on a shape with `sizes: []` and on one with `patterns: []` returns `invalidLevel` and leaves the generator
   equal to its seed's, and `WeaveCurriculumManifest` refuses each shape (`sizes`, `patterns`), so no checked manifest
   reaches it; (b) on the 20 seeded drafts per standard shape of T-R03G1803-004, whenever `probeLevel(draft)` succeeds
@@ -725,16 +725,16 @@ interface paragraph naming who calls which helper. Research: D13's outcome (equa
   `started` walk replays (`PuzzleReplay.replayed` of the walk's moves from the hidden placement equals the walked
   start). Loops, plain `catch`, no wall-clock assert. Check: `--name host-core-r5 -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests` (exit 0, digest pin unchanged). Refs:
-  T-R03G1803-020, spec Edge Cases, FR-R03G1803-007, -009, SC-R03G1803-007 (partial).
-- [ ] T-R03G1803-041 Record C1's three guards in spec Edge Cases ("Which reasons a test reaches", guard list) and
+  T-R03G1803-020, spec Edge Cases, FR-R03G1803-007, -009, SC-R03G1803-007 (partial). — Verified 2026-12-25: host-core-r5 exit=0 (171 tests in 10 suites; digest 83abe769… unchanged): anUndrawableShapeIsAnInvalidLevelNoManifestHolds, everyBuiltProbeLevelHasAGoal (20 goals per band), everySuccessfulWalkReplays (20/19/19/20/20 walks), probe checkProbe asserts goal
+- [X] T-R03G1803-041 Record C1's three guards in spec Edge Cases ("Which reasons a test reaches", guard list) and
   research §Tuning (unreachable reasons with the asserting test); correct C2: plan.md table (`probe` = the CI-mode
   argv, a `probe-full` row with `env VC_PROBE_FULL=1`, `documented-decls` 222 public declarations after the gate) and
   research D14 (`probe-full`, 18.6 s); correct C3: the header of `WavefrontWeaverCurriculumTests.swift` (line 38) and
   the contract §Tests say ww-082 is authored and asserted; add a "Converge notes" paragraph to tasks.md for
   T-R03G1803-008 (`probe` ran in CI mode), T-R03G1803-023 (`probe-full`), T-R03G1803-009 and the Fixtures bullet
   (ww-082 asserted). Check: `--name docs-r2 -- python3 scripts/validate_docs.py`. Refs: T-R03G1803-037,
-  FR-R03G1803-012 (contradicts).
-- [ ] T-R03G1803-042 After T-040 and T-041 rerun the scans and platforms: `--name documented-decls-r3 -- python3
+  FR-R03G1803-012 (contradicts). — Verified 2026-12-25: docs-r2 exit=0; spec guard list, research D14 (probe 8.6 s, probe-full 18.6 s) and §Tuning, plan probe/probe-full rows and 147/222 declarations, contract §Tests, curriculum test header (ww-082 authored and asserted), Converge notes below
+- [X] T-R03G1803-042 After T-040 and T-041 rerun the scans and platforms: `--name documented-decls-r3 -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline
   .build/r03g1803-ww-api.txt --update` (public declarations: 222; undocumented: 0), `--name type-check-scan-r2 --
   timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
@@ -742,4 +742,18 @@ interface paragraph naming who calls which helper. Research: D13's outcome (equa
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-27.2 --action test --only-testing WavefrontWeaverCoreTests --result-name r03g1803-core-27-r2` and
   `--name core-26-r2` (`sim-26.5`, `r03g1803-core-26-r2`), all exit 0 with a non-zero WavefrontWeaverCurriculumTests
-  count and the pinned digest. Refs: SC-R03G1803-004, -008 (partial).
+  count and the pinned digest. Refs: SC-R03G1803-004, -008 (partial). — Verified 2026-12-25: documented-decls-r3 exit=0 (public declarations: 222; undocumented: 0), type-check-scan-r2 exit=0 (0 slow expressions), core-27-r2 and core-26-r2 exit=0 (171 tests in 10 suites each, curriculum suite present, pinned digest)
+
+## Converge notes (2026-12-25)
+
+Converge round 1 found that three ticked tasks name a check or a value differently from what ran; the tasks stay
+ticked and their text stays as written, read with these notes. T-R03G1803-008: the check named `probe` ran in CI mode
+(argv `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverProbeTests`, without
+`VC_PROBE_FULL`; exit 0, 8.574 s of tests, attempts 28, 73, 78, 165 and 545 equal to the model), not under the
+`env VC_PROBE_FULL=1` its Check line gives. T-R03G1803-023: the 1,000-attempt grounding ran as the check `probe-full`
+(argv `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+WavefrontWeaverProbeTests`; exit 0, 18.560 s of tests), because the name `probe` was already taken by the CI-mode run;
+plan.md's table now has both rows. T-R03G1803-009 and the Fixtures bullet: ww-082 is authored 10 (index 81, the
+second authored entry of band index 4); it holds no draw, and its digest line " 8 1,1,1p10;3,3,0p0;0,3,0p2" is
+asserted (the authored model lines and the band-order test of `WavefrontWeaverCurriculumTests`), not printed; only
+ww-003's line, the slot-2 attempts and the model digest remain printed comparisons (`PROBE curriculum-model …`).

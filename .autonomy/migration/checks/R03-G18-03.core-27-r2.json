@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "WavefrontWeaverCoreTests",
+    "--result-name",
+    "r03g1803-core-27-r2"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverCoreTests --result-name r03g1803-core-27-r2",
+  "elapsed_seconds": 32.639,
+  "exit_code": 0,
+  "finished": "2026-12-26T00:09:41+00:00",
+  "gate": "R03-G18-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-03.core-27-r2.log",
+  "log_sha256": "8f986cb112d8f9f30d7bb47cd379cb99ed3936bc0f007cdd28a59c99ec1512e4",
+  "name": "core-27-r2",
+  "started": "2026-12-26T00:09:09+00:00",
+  "timed_out": false
+}

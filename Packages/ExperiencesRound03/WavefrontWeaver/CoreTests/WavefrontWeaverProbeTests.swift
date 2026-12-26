@@ -23,10 +23,11 @@
 // `WeaveCompilerFixtures.relabelTwinAny`; `firstMove` against `WavefrontWeaverField.moves(probeLevel, hidden).first`
 // (a draft without a first move asserts `firstMove` and `probeStart` nil and is counted in `noFirstMove`); `nodes`
 // against `WavefrontWeaverField.readout(probeLevel, …).nodes` for the hidden placement and, when the probe is
-// ambiguous, for the competitor; after the repair the hidden placement still weaves the probe level; and for each
-// accepted level the witness target is the hidden placement, its move count is at most the drawn walk length, and per
-// source the witness turns equal the ring distance of its phases, its steps are at least the taxicab distance of its
-// cells, and `detour` is among its ideas exactly when some source's steps exceed it (T-R03G1803-013's rule). It
+// ambiguous, for the competitor; `goal` non-nil for every draft whose probe level builds (T-R03G1803-040); after the
+// repair the hidden placement still weaves the probe level; and for each accepted level the witness target is the
+// hidden placement, its move count is at most the drawn walk length, and per source the witness turns equal the ring
+// distance of its phases, its steps are at least the taxicab distance of its cells, and `detour` is among its ideas
+// exactly when some source's steps exceed it (T-R03G1803-013's rule). It
 // asserts only that every band accepts at least one candidate and that every oracle agrees; the figures are read from
 // the log (no wall-clock assertion).
 //
@@ -215,8 +216,8 @@ import VisualCoreSimulation
         tally.nodesChecked += 1
     }
 
-    /// The first move, the probe start and the node helper of a twin-free draft against the field, on its probe level;
-    /// the competitor's nodes too when the probe is ambiguous.
+    /// The first move, the probe start and the node helper of a twin-free draft against the field, on its probe level,
+    /// and its goal (non-nil once the probe level builds); the competitor's nodes too when the probe is ambiguous.
     static func checkProbe(_ draft: WeaveRecipe, band: Int, attempt: Int, tally: inout Tally) {
         guard let first = WavefrontWeaverCompiler.firstMove(draft) else {
             #expect(WavefrontWeaverCompiler.probeStart(draft) == nil,
@@ -225,6 +226,8 @@ import VisualCoreSimulation
             return
         }
         guard case .success(let level) = WavefrontWeaverCompiler.probeLevel(draft) else { return }
+        #expect(WavefrontWeaverCompiler.goal(draft) != nil,
+                "band \(band) attempt \(attempt): a probe level without a goal")
         let listed: WeaveMove? = WavefrontWeaverField.moves(level, draft.target).first
         #expect(listed == first, "band \(band) attempt \(attempt): first move differs from the field's")
         tally.firstMoveChecked += 1

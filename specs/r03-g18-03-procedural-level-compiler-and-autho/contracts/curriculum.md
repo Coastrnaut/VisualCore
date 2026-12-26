@@ -569,7 +569,10 @@ Rules:
   generated slot of its first band); the exhausted band `.exhausted(band: 0, level: 2, rejections: ["twin": 5])`; an
   authored refusal per compiler reason (`twin`, `frozen`, `ambiguous`, `untaught`, `duplicate`); the cross-band
   duplicate `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`; the candidate step reports only named
-  reasons.
+  reasons; the three stage guards (T-R03G1803-040): `draft` on a shape with `sizes: []` or `patterns: []` is
+  `invalidLevel` with the generator unchanged and the manifest refuses that shape (`sizes`, `patterns`), `goal` is
+  non-nil for every seeded draft (20 per standard shape) whose probe level builds, and every successful `started`
+  walk of those drafts replays (`PuzzleReplay.replayed` from the hidden placement equals the walked start).
 - `WavefrontWeaverCurriculumTests` (agent B): 100 levels in band order; on all 100, from the stored resource decoded
   once: the witness verifies within the budget and replays through the public play with a commit; a fresh solve gives
   `solved`, count 1, the stored moves and target; its certificate re-checks to 1 (`verifyCertificate`);
@@ -584,8 +587,9 @@ Rules:
   test prints `PROBE curriculum-digest <value>`, would skip the comparison only while the pin read "RECORD", and
   never uses `WeaverFixtures.checkPin`); authored 1's "ww-key" fingerprint begins
   `35eaada716dc60ffed7c`, authored 8's `65a704ee12e564980658`, ww-001's stored fingerprint `92ba12905b07cc131bc4` and
-  its line ends " 1 0,0,0p10" (hard); ww-003's line start, ww-082's line end and the slot-2 attempts printed against
-  the model (`PROBE curriculum-model …`, not asserted); the resource equals a fresh compile (each band one
+  its line ends " 1 0,0,0p10" (hard); ww-082 is authored 10 (no draw) and its line end " 8 1,1,1p10;3,3,0p0;0,3,0p2"
+  is asserted (hard); ww-003's line start and the slot-2 attempts printed against the model (`PROBE curriculum-model
+  …`, not asserted); the resource equals a fresh compile (each band one
   parameterized case through `compileBand`, printing `PROBE curriculum-compile-seconds <s> band <b>`; one slot per band
   through `compileSlot`); another seed changes generated levels only (band index 0 only); seeds 0 and `UInt64.max`
   (band index 0); at least 6 manifest refusals (each reason above, with the inputs named there); one unfillable band
@@ -606,11 +610,11 @@ Rules:
   `generate`, `repaired`, `started`, the "ww-key" level, `accept`, `ideas`, equal to `candidate`'s reason or value):
   `twin` against `relabelTwinAny`, `nodes` against `readout(probeLevel, …).nodes` (hidden placement and, when
   ambiguous, the competitor), `firstMove` against the field's first listed move (none: `firstMove` and `probeStart`
-  nil), the hidden placement still woven after the repair, and per accepted level the witness target, the walk bound
-  and the per-source turn, step and `detour` rule; asserts only that every band accepts at least one candidate and
-  that the checks agree; `writeCurriculum` compiles through `compile(_:onBand:)` (printing `PROBE compile band <b>
-  seconds=<s> attempts=… rejections=[…]`), prints the digest, `PROBE curriculum-model-digest equal|differ`, every
-  digest line (`PROBE curriculum-line <index> <line>`), the slot-2 attempts, ww-003's line start and ww-082's line
-  end beside the model's, the entry count, the rejection totals and the byte count, and writes the canonical bytes
-  when `VC_WRITE_CURRICULUM` is set ("1" names the module resource, any other value is an output path), else does
-  nothing.
+  nil), `goal` non-nil once the probe level builds, the hidden placement still woven after the repair, and per
+  accepted level the witness target, the walk bound and the per-source turn, step and `detour` rule; asserts only
+  that every band accepts at least one candidate and that the checks agree; `writeCurriculum` compiles through
+  `compile(_:onBand:)` (printing `PROBE compile band <b> seconds=<s> attempts=… rejections=[…]`), prints the digest,
+  `PROBE curriculum-model-digest equal|differ`, every digest line (`PROBE curriculum-line <index> <line>`), the
+  slot-2 attempts, ww-003's line start and ww-082's line end beside the model's, the entry count, the rejection
+  totals and the byte count, and writes the canonical bytes when `VC_WRITE_CURRICULUM` is set ("1" names the module
+  resource, any other value is an output path), else does nothing.

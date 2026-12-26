@@ -366,7 +366,8 @@ gives the same digest 83abe769…; no model value of the specify session changed
     The local group-c mirror was 297.5 s (`R03-G16-03.ci-mirror-c-r3`, after Polar Waveglass moved to group d;
     group d 324.0 s); with Photon Orchard's curriculum suites (about 14 s) and these about 333 s, 126 s under 459 s.
   - The 1,000-attempt grounding table is a measurement the lead repeats once on the Swift compiler during implement
-    (the `probe` check, under `VC_PROBE_FULL=1`), not a CI case; the CI probe test stops each band at 20 accepted.
+    (the `probe-full` check, under `VC_PROBE_FULL=1`), not a CI case; the CI probe test (the `probe` check) stops
+    each band at 20 accepted.
   - **Move procedure** (unchanged from R03-G17-03): if the group-c mirror with the new tests exceeds 459 s or a test
     case reaches 30 s, the lead moves `WavefrontWeaver` from group c's filter to group d's with a dated `ci.yml`
     comment naming the measured time and records `ci-mirror-d` and `ci-mirror-c-r2`, each exit 0 under 540 s. A suite
@@ -642,7 +643,13 @@ the rejection counts.
   `overBudget` (slack 60), `untaught`, `duplicate`. Guards with an asserting test of their argument: shared `trivial`
   (a woven start throws `startSolved`), probe `uncertified` and `undecided` and shared `uncertified` (placement-space
   bound, analyze F2), shared `unsolvable` and `targetFails` (the hidden placement weaves and is a board),
-  `noContrast` (a solved target has the reverse of the witness's last move).
+  `noContrast` (a solved target has the reverse of the witness's last move), and the three stage guards of
+  T-R03G1803-040: draft `invalidLevel` (a shape without a size or without a pattern is refused before any draw, the
+  generator unchanged, and the manifest refuses that shape as `sizes` or `patterns` in every band, so no checked
+  manifest reaches it), the probe's `invalidLevel` after a certified trivial solve with more than one solution
+  (`goal` is non-nil whenever the probe level builds: the 20 seeded drafts per standard shape and every probe draft),
+  and the start's second `walk` (every successful walk of those drafts replays with `PuzzleReplay.replayed` from the
+  hidden placement to the walked start).
 
 ## Requirements *(mandatory)*
 
@@ -1029,7 +1036,7 @@ exists yet (the hidden placement weaves, so the initializer refuses it), and the
 - Uniqueness means one weaving placement in the whole space of free cells and phases (not only among reachable
   states): the solver counts the whole space and certifies it, so the stronger property costs no extra search; that
   the placement is reachable is checked separately (the witness, the plain breadth-first depth).
-- The `probe` check of implement (`VC_PROBE_FULL=1`, 1,000 attempts per band) measures solver work, attempts and
+- The `probe-full` check of implement (`VC_PROBE_FULL=1`, 1,000 attempts per band) measures solver work, attempts and
   compile time per band on the Swift compiler and may narrow the ranges (never widen them).
 - Four sources and λ 2 or 3 (allowed by R03-G18-01) are not used by the catalog (clarify): band 5 keeps the
   archive's first-world cap of 3 controls (Q6); at λ 2 a source's nodes depend only on the parity of its cell's

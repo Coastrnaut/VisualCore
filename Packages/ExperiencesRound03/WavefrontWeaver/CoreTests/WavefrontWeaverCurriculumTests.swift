@@ -35,10 +35,11 @@
 // Resource: its digest equals the pinned 83abe769… (pinned once the writing run and two host runs agreed; the test
 // prints `PROBE curriculum-digest <value>`, would skip the comparison only for a "RECORD" pin, and never uses
 // `WeaverFixtures.checkPin`); the 10 authored digest lines equal the model's (they hold no draw; ww-001 begins
-// 92ba12905b07cc131bc4 and ends " 1 0,0,0p10"); model values of generated levels (ww-003's line, ww-082's line end,
-// the slot-2 attempts, the model digest) are printed as `PROBE curriculum-model …`, not asserted; the file is the
-// canonical encoding of what it decodes to; band index 0 compiles to equal bytes twice; the seed + 1 changes a
-// generated band-0 level and none of its authored ones; seeds 0 and UInt64.max compile band index 0. Refusals carry
+// 92ba12905b07cc131bc4 and ends " 1 0,0,0p10"; ww-082, authored 10, ends " 8 1,1,1p10;3,3,0p0;0,3,0p2", asserted
+// twice); model values of generated levels (ww-003's line, the slot-2 attempts, the model digest) are printed as
+// `PROBE curriculum-model …`, not asserted; the file is the canonical encoding of what it decodes to; band index 0
+// compiles to equal bytes twice; the seed + 1 changes a generated band-0 level and none of its authored ones; seeds 0
+// and UInt64.max compile band index 0. Refusals carry
 // "r3-g18.curriculum": manifest, shape and recipe refusals in the check order, the small manifest with the exhausted
 // shape fails `compile` with `.exhausted` and no partial catalog, the cx-pair recipe as an authored level is refused
 // `twin`, and every stored-form refusal (W1 … W6 and every per-entry and catalog check) has its own tampered copy that
