@@ -878,6 +878,29 @@ enum MoireSolverFixtures {
                     "the ring rows keep 0/2,4/0")
             #expect(ring?.bestChanged == 2)
             #expect(ring?.bestCost == 2)
+            // The ring witness is one edit longer than the budget of 1: the play accepts its first edit and refuses
+            // the second `budgetExhausted` (spec §Counterexamples 3).
+            let ringMoves: [MoireDialEdit] = [MoireDialEdit(layer: 0, dial: .rotation, value: 0),
+                                              MoireDialEdit(layer: 0, dial: .offset, value: 2)]
+            let ringWitness: MoireWitness = MoireWitness(
+                target: MoireSetting(rotations: [0, 4], offsets: [2, 0]), moves: ringMoves, changedEntries: 2,
+                solutionCount: 1, work: 0, contrast: nil, certificate: nil, contradictsFlag: false)
+            #expect(level.budget == 1)
+            var play: MoireObservatoryPlay = MoireObservatoryPlay(level: level)
+            var refused: [ActionRejected.Reason?] = []
+            let ringActions: [MoireObservatoryAction] = MoireObservatoryReplay.actions(for: ringWitness, in: level)
+            #expect(ringActions.count == 3, "two edits and a commit")
+            for index in 0..<2 where index < ringActions.count {
+                switch play.apply(ringActions[index]) {
+                case .success:
+                    refused.append(nil)
+                case .failure(let rejection):
+                    refused.append(rejection.reason)
+                }
+            }
+            let expectedRefusals: [ActionRejected.Reason?] = [nil, .budgetExhausted]
+            #expect(refused == expectedRefusals, "first edit accepted, second refused")
+            #expect(play.edits == 1)
         } catch {
             Issue.record("counterexample 3: \(error)")
         }

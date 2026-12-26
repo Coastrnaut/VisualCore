@@ -873,3 +873,12 @@ R03-G22-01's 69.
 - Test file headers checked: no stale "RECORD" or "not yet confirmed" wording in MoireObservatorySolverTests.swift,
   MoireObservatoryReplayTests.swift or MoireObservatorySolverProbeTests.swift. The pin is the digest, and the remaining
   "placeholder word" text describes the helper's branch accurately. No source change.
+
+## Phase 14: Convergence
+
+- [X] T-R03G2202-032 (lead) In `counterexampleThreeAnEditIsOneDialChange`
+  (`MO/CoreTests/MoireObservatorySolverTests.swift`), play the ring witness `0/2,4/0` on `cxRing()` (budget 1): the
+  first edit (`setRotation` of l0 to 0) is accepted and the second (`setOffset` of l0 to 2) is refused
+  `budgetExhausted`, as spec §Counterexamples 3 and plan state. Check: the next free `build-r2`, `type-check-scan-r2`
+  and `host-core-r4` (argvs as T-015, T-018, T-019), each exit 0 with 117 tests. Per spec §Counterexamples 3;
+  SC-R03G2202-008 (partial). — Verified 2026-12-26: counterexampleThreeAnEditIsOneDialChange plays the ring witness 0/2,4/0 on cx-ring (budget 1): first edit accepted, second refused budgetExhausted, edits 1; build-r2 exit 0; host-core-r4 exit 0, 117 tests in 8 suites, the test passed; type-check-scan-r2 exit 0, 0 warnings.
