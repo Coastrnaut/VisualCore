@@ -10,20 +10,20 @@ its two canonical overrides (Auto-Creator.md §19.4).
 Phase Garden's flowers, gust dial, pollen links and the whole loop of bloom ticks become one deterministic, closed,
 budgeted scene: a new `PhaseGardenScene` target compiles a level, a gust loop and a tick into seven part kinds
 (ground, loop, pollen, flower, trail, cursor, verdict) with integer records, a records digest and a scene digest; a
-`PhaseGardenExperience` target draws it through the shared `PartMeshDrawing` and writes five stills on iOS 27.2 and
-26.5. Every phase, bloom, lone count and verdict is read from one `PhaseGardenRun.readout` (Run.swift:145); the
-geometry never decides one. Two pure helpers are lifted into `VisualCoreScenes` before the scene is written (owner
-ruling 2026-12-03; clarify Q1, Q2): the bead stack `Mesh.beads(at:shapes:)` with `BeadShape`, to which Pendulum
-Timeglass's two echo loops forward bit for bit, and the spoke point `SpokeLayout.point(around:radius:spoke:of:y:)`,
-whose first caller is Phase Garden. The plan's independent model (`.autonomy/private/lead-scripts/g2104`, research
-§Model) reproduces the readout pins `790d7c7b…` and `4630d7a1…`, the nine judgement digests and R03-G21-03's catalog
-digest `4bc24892…` before predicting; prediction digest
-`f9c805e4f47c943e26172f78ccd83deb3f31b0569db0de45d4adefa7f3003f10`.
+`PhaseGardenExperience` target draws it through the shared `PartMeshDrawing` and writes five stills on iOS 27.2
+(iOS 26.5 at X-R03-G21). Every phase, bloom, lone count and verdict is read from one `PhaseGardenRun.readout`
+(Run.swift:145); the geometry never decides one. Two pure helpers are lifted into `VisualCoreScenes` before the scene is
+written (owner ruling 2026-12-03; clarify Q1, Q2): the bead stack `Mesh.beads(at:shapes:)` with `BeadShape`, to which
+Pendulum Timeglass's two echo loops forward bit for bit, and the spoke point
+`SpokeLayout.point(around:radius:spoke:of:y:)`, whose first caller is Phase Garden. The plan's independent model
+(`.autonomy/private/lead-scripts/g2104`, research §Model) reproduces the readout pins `790d7c7b…` and `4630d7a1…`, the
+nine judgement digests and R03-G21-03's catalog digest `4bc24892…` before predicting; prediction digest
+`5b3fc9eb6da60f18db5615c324b0f3dfad8ee581a2d1714750fb0d9a8b4867bc`.
 
-Predicted (model; amendments A1 … A4 of research applied): 800 curriculum focus scenes with row sums 1,201,391 /
-918,839 / 680,367 / 514,175 vertices; 7 … 11 parts per scene; 0 step-downs; largest pg-096 target 9,887 / 7,619 /
-5,487 / 4,143; rules bound 39,426 / 34,448 / 26,839 / 23,835 within the tiers' 196,608 / 117,964 / 68,812 / 39,321;
-records digest `271add8b…` (the spec's); counts digest `eb2eab31…`; 2,245 cached keys over the witnesses, at most 38
+Predicted (model; amendments A1 … A4 and A8 of research applied): 800 curriculum focus scenes with row sums 1,201,391 /
+941,759 / 680,367 / 529,455 vertices; 7 … 11 parts per scene; 0 step-downs; largest pg-096 target 9,887 / 7,799 /
+5,487 / 4,263; rules bound 39,426 / 34,658 / 26,839 / 23,975 within the tiers' 196,608 / 117,964 / 68,812 / 39,321;
+records digest `271add8b…` (the spec's); counts digest `ee693283…`; 2,245 cached keys over the witnesses, at most 38
 per level; 311 witness steps that never rebuild ground, pollen or cursor; 342 probe lines.
 
 ## Technical Context
@@ -32,11 +32,12 @@ per level; 311 witness steps that never rebuild ground, pollen or cursor; 342 pr
 **Primary Dependencies**: `PhaseGardenCore` (R03-G21-01 … 03; read only), `VisualCoreScenes` (shared builders and
 the two lifts), `VisualCoreMath` (`Vec3`, `Vec2`, `StableHash`), `VisualCoreSimulation` (`CurriculumText`,
 `FamilyBudget`, `SceneRowPlan` inputs), `VisualCoreRendering` (iOS only: `PartMeshDrawing`, `MeshRenderer`).
-**Storage**: none at run time; five PNG stills per runtime and their `SHA256SUMS` under
-`docs/apps/phase-garden/stills/ios27` and `ios26` (new folder).
+**Storage**: none at run time; five PNG stills and their `SHA256SUMS` under `docs/apps/phase-garden/stills/ios27`
+(new folder; `ios26` at X-R03-G21).
 **Testing**: host `swift test` of `Packages/VisualCore` and `Packages/ExperiencesRound03` (filters per row);
-simulator runs through the export's `scripts/xcodebuild_package.py` (iOS 27.2 and 26.5); the seven-step reference
-regression in two chunks (a VisualCore change); script tests in three parts.
+simulator runs through the export's `scripts/xcodebuild_package.py` (iOS 27.2 only; the iOS 26.5 runs
+and cross-runtime comparisons move to X-R03-G21, O5); the seven-step reference regression in two chunks (a VisualCore
+change); script tests in three parts.
 **Target Platform**: iOS 26.5 and 27.x (the unified app); the scene target is pure Swift and builds on macOS for host
 tests; the experience target is empty on macOS (`#if canImport(UIKit)` as Pendulum Timeglass's).
 **Project Type**: shared-package lift plus a game's scene and experience targets in `Packages/ExperiencesRound03`.
@@ -44,10 +45,12 @@ tests; the experience target is empty on macOS (`#if canImport(UIKit)` as Pendul
 release run (`compile-time`); estimate under 15 ms on this Mac (Pendulum Timeglass's largest, 8,312 vertices, 7.0 ms;
 scaled by vertex count). Debug test suites under 540 s per run (D14 estimates).
 **Constraints**: closed, non-degenerate meshes on every part; every scene within `FamilyBudget.round3(.temporalPuzzles,
-tier:)` (48 draw calls; vertices per tier above); deterministic bit for bit on host, iOS 27.2 and 26.5; no clock, no
-randomness, no global state; geometry never decides a rule fact; no device run before ImplementationLock-100.
+tier:)` (48 draw calls; vertices per tier above); deterministic bit for bit on host, iOS 27.2 and 26.5 (26.5 proven at
+X-R03-G21); no clock, no randomness, no global state; geometry never decides a rule fact; no device run before
+ImplementationLock-100.
 **Scale/Scope**: 100 curriculum levels, 200 focus scenes per row, 1,696 tick scenes at row 3, 411 witness loops, ten
-fixtures; about 72 new public lines in Phase Garden (Scene about 61, Experience 11) and four in VisualCoreScenes.
+fixtures; 79 new public lines in Phase Garden (Scene 68, Experience 11, counted from the contract) and four in
+VisualCoreScenes.
 
 ## Constitution Check
 
@@ -106,7 +109,7 @@ specs/r03-g21-04-procedural-geometry-scene-compiler/
 | `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneProbeTests.swift` (phase 1 and 2) | agent D | new | 380 |
 | `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift` | agent E | new | 210 |
 | `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenStillTests.swift` | agent E | new | 220 |
-| `docs/apps/phase-garden/stills/ios27/*.png`, `ios26/*.png`, both `SHA256SUMS` | lead (copied from the export) | new | 10 PNG |
+| `docs/apps/phase-garden/stills/ios27/*.png` and its `SHA256SUMS` | lead (copied from the export) | new | 5 PNG |
 | `.github/workflows/ci.yml` (conditional group move, D9) | lead | edited only if `ci-mirror-c` > 459 s | ±1 … 25 |
 | `docs/automatedtesting.md` (Phase Garden scene section, the export route) | lead | edited | +25 |
 | `README.md` (R03-G21 row, date) | lead | edited | ±2 |
@@ -172,10 +175,11 @@ No edge from a Core to a Scene, from a Scene to Rendering, or between games. Pen
 
 `BloomSceneCache.snapshot` and `PhaseGardenSceneCompiler.compile` are `throws(PhaseGardenSceneError)`; nothing is
 built before validation passes (a refused call leaves `levelBuilds` and `partBuilds` unchanged). Mapping:
-`MeshError` from any builder → `.mesh(part: "<kind> <index>")`; `SceneMeshFailure`/`SceneBudgetFailure` of the plan →
-`.budget(tier:vertices:)` (the smallest row's vertices) or `.mesh`; `FamilyBudget` lookup failure → `.tier`. No
-`try!`, no `fatalError`, no force unwrap in the Scene target (`no-copy-pg` also greps `try!`). The experience's
-`render` catches and draws nothing on a refused snapshot (Pendulum Timeglass's pattern).
+`MeshError` from any builder → `.mesh(part: "<kind> <index>", reason:)` through `SceneMeshBuild.closed`; the row plan →
+`.budget(tier:vertices:)` (the last row's vertices) or `.mesh(part: "scene", reason:)`, since the error conforms to
+`SceneBudgetFailure`; `FamilyBudget` lookup failure → `.tier`. No `try!`, no `fatalError`, no force unwrap in the Scene
+target (`no-copy-pg` also greps `try!`). The experience's `render` catches and draws nothing on a refused snapshot
+(Pendulum Timeglass's pattern).
 
 ## Context lifecycle and CPU / renderer isolation
 
@@ -186,8 +190,8 @@ No GL call in the scene target; the still test reads pixels through the shared h
 
 ## Numeric stability
 
-Research D10. Positions within 1e-9 in tests; digests bit for bit across host and both simulators; `sin π` residues
-are deterministic and identical on every platform.
+Research D10. Positions within 1e-9 in tests; digests bit for bit across host and iOS 27.2 (iOS 26.5 at X-R03-G21);
+`sin π` residues are deterministic and identical on every platform.
 
 ## Fixtures
 
@@ -212,18 +216,18 @@ Causes and the plan's guard:
 - the statics' cost is estimated at 1.7 × Pendulum Timeglass's (D14); `host-scene` is timed on its first run and the
   probe's `probeReplayAllCost` stays a separate test (R03-G18-04's R23); if `host-scene` exceeds 300 s the lead
   splits the run by suite (`--filter PhaseGardenSceneTests.<suite>`) before any CI move.
-- group c is mirrored before the scene commit is pushed (row 21); the move to group e (or f) is its own commit with
-  `ci-mirror-e` and `ci-mirror-c-r2` (D9; O4).
+- group c is mirrored before the scene commit is pushed (row 21); the move to group e (or a new group) is its own commit
+  with `ci-mirror-e` and `ci-mirror-c-r2` (D9; O4).
 
 Early warning: `probe` (phase 1) timing, `host-scene`'s first run time, `ci-mirror-c` above 432 s.
 
 ## Game identity
 
-Phase Garden reads as a round garden bed seen from above at an angle: flowers on spokes, their bead trails spiralling
-outward tick by tick, the gust dial at the centre, gold rings where the garden blooms together. Bead shape carries
-the bloom kind (sphere none, cube alone, glyph badge together), never colour alone; tags carry each flower's glyph.
-Colours (`BloomColorRole`): ground deep soil, loop slate with gust amber, pollen pale green, flowers per glyph hue of
-`HueWheel`, trails the flower's hue dimmed, cursor white, verdict gold (synced) or red (wilted).
+Phase Garden reads as a round garden bed seen from above at an angle: flowers on spokes, their bead trails running
+straight outward tick by tick, the gust dial at the centre, gold rings where the garden blooms together. Bead shape
+carries the bloom kind (sphere none, cube alone, glyph badge together), never colour alone; tags carry each flower's
+glyph. Colours: `BloomColorRole` has one role per part kind, mapped to the seven colours of spec §GL-still acceptance;
+hues per flower, a gust accent and separate sync and wilt colours belong to R03-G21-05's look.
 
 ## Simulator route (2026-12-26 environment)
 
@@ -234,40 +238,42 @@ in each attestation's argv, never in these documents). Steps (R04-F03 as run; R0
 1. Commit the sources, tests and the empty stills folders' `.gitkeep` first (the export is of HEAD).
 2. Replace the export: remove the old `vc-export` folder and extract `git archive HEAD` (whole tree) into it.
 3. APFS-clone (`cp -c -R`) `External/projectm-ios/Build/ANGLEFrameworks` into the same relative place in the export
-   (the VisualCoreRendering binary targets; not in an archive; open point O3).
+   (the VisualCoreRendering binary targets; not in an archive; O3, settled).
 4. Export `TEST_RUNNER_VC_WRITE_STILLS` in the shell (never in an argv) as the export's own
-   `docs/apps/phase-garden/stills/ios27` (then `ios26` for row 26).
-5. Run the export's script from the repository root by a relative path (rows 23 … 26).
-6. Copy the PNGs into the repository, write each `SHA256SUMS` (`shasum -a 256 *.png`), compare (rows 27 … 29).
+   `docs/apps/phase-garden/stills/ios27` for row 24 only; it is unset for row 23, which draws the same stills without
+   writing them.
+5. Run the export's script from the repository root by a relative path (rows 23, 24).
+6. Copy the PNGs into the repository, write `SHA256SUMS` (`shasum -a 256 *.png`), compare (row 25).
 
 Each tick records the exported HEAD and the tree hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and
-`Packages/VisualCoreRendering`. `sim-27-x` and `sim-26-x` run in parallel (owner, 2026-11-14), then the stills runs.
+`Packages/VisualCoreRendering`. `stills-27-x` runs after `sim-27-x`.
 
 ## Host SwiftPM commands and timing
 
 Estimates (debug, this Mac): `host-shared` 40 s with the build (scratch 33.9 s); `host-visualcore-scenes` 60 … 120 s;
-`pt-unchanged` 100 … 140 s; `probe` 60 … 120 s; `host-scene` 200 … 320 s (the statics; D14); `ci-mirror-c` 500 … 570 s
-estimated, timed out at 540 s if it exceeds it (then the move is due anyway, and the timeout is the measurement);
-`sim-27-x`/`sim-26-x` 150 … 250 s each in parallel; stills 15 … 30 s each.
+`pt-unchanged` 100 … 140 s; `probe` 60 … 120 s; `host-scene` 100 … 170 s (D9: 1.7 × Pendulum Timeglass's 98.3 s) plus
+the build; `ci-mirror-c` 500 … 570 s estimated, timed out at 540 s if it exceeds it (then the move is due anyway, and
+the timeout is the measurement); `sim-27-x` 150 … 250 s; `stills-27-x` 15 … 30 s.
 
 ## Run-checks
 
-Every row is `python3 scripts/migration_ledger.py run-check R03-G21-04 <name> -- <argv>` from the repository root;
-`--timeout 900` only where marked; base commit `543f5c25d` (clarify), re-read as the newest commit before the first
-source edit and written into the tick. Relative paths only; `<export>`/`<clone>` as above.
+Every row is `python3 scripts/migration_ledger.py run-check --gate R03-G21-04 --name <name> -- <argv>` from the
+repository root (`--timeout 900` before the `--`, only where marked); base commit `543f5c25d` (clarify), re-read as the
+newest commit before the first source edit and written into the tick. Relative paths only; `<export>`/`<clone>` as
+above.
 
 | # | Name | Argv | Proves |
 |---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden Packages/ExperiencesRound03/PendulumTimeglass` | clean start |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api-before.txt --update` | 212 declarations, 0 undocumented |
 | 3 | `pg-core-unchanged` | `git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests` | rule kernel untouched (rerun `pg-core-unchanged-r2` before the seal) |
-| 4 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests\|SpokeLayoutTests\|MeshDialMarkTests'` | D0 lifts (scratch: 11 tests in 2 suites listed plus dial marks) |
+| 4 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests\|SpokeLayoutTests\|MeshDialMarkTests'` | D0 lifts (11 tests: 4 bead, 3 spoke, 4 dial-mark) |
 | 5 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | lift docs |
 | 6 | `api` | `python3 scripts/check_public_api.py` | +4 / −0 (+2 on the adopt branch) |
 | 7 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow literal |
 | 8 | `pt-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests` | forwarding keeps the five pins |
 | 9 | `pt-pins` | `python3 scripts/compare_line_range.py 543f5c25d Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 368 373` | pins unedited |
-| 10 | `pt-forwards` | `git grep --no-index -c -F 'Mesh.beads(' -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` | 2 call sites |
+| 10 | `pt-forwards` | `git grep --no-index -c -F 'try Mesh.beads(' -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` | the printed count is 2 (exit 0 alone also holds for 1; doc comments do not match) |
 | 11 | `documented-decls-pt` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2104-pt-api.txt --update` | 281, 0 undocumented |
 | 12 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | shared target |
 | 13 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneProbeTests` | phase 1: pieces and rules bound equal to the model |
@@ -277,39 +283,36 @@ source edit and written into the tick. Relative paths only; `<export>`/`<clone>`
 | 17 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests` | pins hold |
 | 18 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenScenePinSetTests` | no RECORD |
 | 19 | `probe-r2` | as `probe` (phase 2) | 342 PROBE lines equal to the model's `out.txt` values |
-| 20 | `no-copy-pg` | `git grep --no-index -L -F -e 'polar(' -e 'Double.pi / 4' -e 'sin(' -e 'cos(' -e 'try!' -- Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift` | no private spoke or glyph math |
+| 20 | `no-copy-pg` | `git grep --no-index -L -F -e 'polar(' -e 'Double.pi / 4' -e 'sin(' -e 'cos(' -e 'try!' -- Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift` | no private spoke or glyph math, no `try!`: all three names are printed (exit 0 alone also holds for one) |
 | 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (ci.yml:316 at the base; re-read at the scene commit) | ≤ 432 s or the move (D9) |
-| 22 | `build-experience` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | experience installs |
-| 23 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27-x` | pins and stills drawn on iOS 27.2 |
-| 24 | `sim-26-x` | as `sim-27-x` with `sim-26.5`, `r03g2104-sim-26-x` | iOS 26.5 |
-| 25 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x` (stills folder exported) | five PNGs |
-| 26 | `stills-26-x` | as `stills-27-x` with `sim-26.5`, `r03g2104-stills-26-x`, folder `ios26` | five PNGs |
-| 27 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills/ios27 --b <export>/docs/apps/phase-garden/stills/ios27 --limit 0` | copy exact |
-| 28 | `stills-copy-equal-26` | as row 27 with `ios26` | copy exact |
-| 29 | `stills-compare` | `python3 scripts/compare_stills.py --dir docs/apps/phase-garden/stills` | runtimes within 2/255 |
-| 30 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update` | about 283 (Core 212, Scene about 60, Experience 11), 0 undocumented |
-| 31 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow literal |
-| 32 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel` | SC-008 printed |
-| 33 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | reference chunk 1 |
-| 34 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | reference chunk 2 |
-| 35 | `docs` | `python3 scripts/validate_docs.py` | documents |
-| 36 | `script-tests-a` | `--timeout 900`; `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | tools |
-| 37 | `script-tests-b` | `--timeout 900`; `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | tools |
-| 38 | `script-tests-c` | `--timeout 900`; `python3 scripts/test_scripts.py -k 'tool_tests_*'` (alone) | tools |
-| 39 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state (may be deferred: owner ruling 2026-12-26) |
-| 40 | `pg-in-group` | `git grep --no-index -n -F -e 'PhaseGarden' -- .github/workflows/ci.yml` | which group runs the suites |
-| 41 … 49 | `manifest-none-<slug>` | `git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/<slug>/package-manifest.json` for each of the nine slugs written out | no packaged manifest names a changed path |
-| 50 | `pg-core-unchanged-r2` | as row 3 | before the seal |
-| 51 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | catalog |
+| 22 | `build-experience` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | targets resolve (the experience is empty on macOS; its first real compile is `sim-27-x`) |
+| 23 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27-x` | pins hold and stills are drawn on iOS 27.2; no stills folder exported, so nothing is written |
+| 24 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x` (stills folder exported) | five PNGs; the five `PROBE still` hashes equal row 23's |
+| 25 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills/ios27 --b <export>/docs/apps/phase-garden/stills/ios27 --limit 0` | pixels equal; `SHA256SUMS` equals the five printed hashes (bytes) |
+| 26 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update` | 291 (Core 212, Scene 68, Experience 11; contract §3), 0 undocumented |
+| 27 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow literal |
+| 28 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel` | SC-008: the printed time is read against 50 ms in the tick; above it is a recorded finding, not a failed test |
+| 29 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | reference chunk 1 |
+| 30 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | reference chunk 2 |
+| 31 | `docs` | `python3 scripts/validate_docs.py` | documents |
+| 32 | `script-tests-a` | `--timeout 900`; `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | tools |
+| 33 | `script-tests-b` | `--timeout 900`; `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | tools |
+| 34 | `script-tests-c` | `--timeout 900`; `python3 scripts/test_scripts.py -k 'tool_tests_*'` (alone) | tools |
+| 35 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state (may be deferred: owner ruling 2026-12-26) |
+| 36 | `pg-in-group` | `git grep --no-index -n -F -e 'PhaseGarden' -- .github/workflows/ci.yml` | which group runs the suites |
+| 37 … 45 | `manifest-none-<slug>` | `git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/<slug>/package-manifest.json` for each of the nine slugs written out | no packaged manifest names a changed path |
+| 46 | `pg-core-unchanged-r2` | as row 3 | before the seal |
+| 47 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | catalog |
 | F1 | `ci-mirror-e` (fallback) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group e filter>\|PhaseGarden'` (filter written out at the move) | group e ≤ 432 s |
 | F2 | `ci-mirror-c-r2` (fallback) | row 21's filter without `PhaseGarden` | group c after the move |
-| F3 | `ci-mirror-f` (fallback) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden'` | a new group f |
+| F3 | `ci-mirror-g` (fallback; the letter is the next free one in ci.yml at that commit, f being Color Vaults') | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden'` | the new group |
 | F4 | `adopt-beads` (adopt branch only) | `git grep --no-index -n -F -e 'case badge' -- Packages/VisualCore/Sources/VisualCoreScenes/<adopted file>.swift` | the adopted builder carries the badge |
 
-Fifty-one planned rows (rows 41 … 49 are nine), plus four conditional. Nine manifests at the base: bessel-fountain,
-color-alchemy-spires, gradient-locksmith, harmonic-archipelago, harmonic-helix, phase-prism, polar-waveglass,
-prism-symphony, ripple-clockwork. A `docs-r2` follows any document edit after row 35; `host-scene-r3` follows any
-source edit after row 17.
+Forty-seven planned rows (rows 37 … 45 are nine), plus four conditional. X-R03-G21 runs the scene digests and the
+stills on iOS 26.5, writes `stills/ios26` and compares the runtimes (`compare_stills.py --dir`, 2/255). Nine manifests
+at the base: bessel-fountain, color-alchemy-spires, gradient-locksmith, harmonic-archipelago, harmonic-helix,
+phase-prism, polar-waveglass, prism-symphony, ripple-clockwork. A `docs-r2` follows any document edit after row 31;
+`host-scene-r3` follows any source edit after row 17.
 
 ## Order of work
 
@@ -319,42 +322,50 @@ source edit after row 17.
    `pt-unchanged` equal (row F4); otherwise agent A writes the two lifts and their tests (contracts/beads.md,
    contracts/spoke-layout.md). Lead: rows 4 … 7, baseline +4, VisualCore README sentences; commit "lift".
 3. Lead forwards Pendulum Timeglass's two echo loops to `Mesh.beads` (bit for bit). Rows 8 … 12; commit "forward".
-4. In parallel (agents B, C, D, after step 2's commit): types, compiler, cache; fixtures and tests; probe. Lead adds
-   `Package.swift` targets, then row 13 (phase 1: pieces and rules bound must equal the model before step 5).
+4. Lead: contract compile of the scene and experience in the export (O6). Then in parallel (agents B, C, D): types,
+   compiler, cache; fixtures and tests; probe. Lead adds `Package.swift` targets, then row 13 (phase 1: pieces and rules
+   bound must equal the model before step 5).
 5. Rows 14 … 16 (RECORD), pins written by the lead, rows 17 … 20; commit "scene"; row 21 before pushing it (D9;
    conditional move commit with F1 … F3).
 6. Agent E: drawing and still test; lead: row 22; commit "experience".
-7. Simulator route: export, rows 23 … 29; commit the stills and `SHA256SUMS`.
-8. Rows 30 … 34 (reference chunk 2 from the clone).
-9. Docs: `docs/automatedtesting.md`, README row and date, VisualCore README; row 35; rows 36 … 38 alone; row 39 (may
-   be deferred); rows 40 … 50.
-10. Converge (skill) until nothing is appended; reconcile amendments; `docs-r2`; `planning_index.py build`; row 51
+7. Simulator route: export, rows 23 … 25; commit the stills and `SHA256SUMS`.
+8. Rows 26 … 30 (reference chunk 2 from the clone).
+9. Docs: `docs/automatedtesting.md`, README row and date, VisualCore README; row 31; rows 32 … 34 alone; row 35 (may
+   be deferred); rows 36 … 46.
+10. Converge (skill) until nothing is appended; reconcile amendments; `docs-r2`; `planning_index.py build`; row 47
     last; seal and record.
 
 ## Parallel work and ownership
 
 At most five agents at once (A in step 2; B, C, D in step 4; E in step 6), one writer per file (table above). Agents
 compile nothing heavy; they may run `python3 -I` over the model. The lead retests every agent file before a tick (an
-agent's report is not evidence). Sim runs `sim-27-x` and `sim-26-x` in parallel; no host `swift test` while the
-reference chunk or a sim run is active (the machine's measured slowdown). Script tests run alone.
+agent's report is not evidence). No host `swift test` while the reference chunk or a sim run is active (the machine's
+measured slowdown). Script tests run alone.
 
-## Open points for the lead (each with a recommendation)
+## Open points and the lead's rulings
 
-- **O1 Bead builder name.** R03-G20-04 proposes `Mesh.echoStack(centres:boxed:…)`. Recommend `Mesh.beads(at:shapes:)`
-  with `BeadShape` (adds the badge Phase Garden needs, one builder for both); record it in R03-G20-04's analyze as an
-  amendment if this gate installs first.
-- **O2 Cache capacity and key.** Recommend 256 entries and the intern table with a 4,096-id reset (D7); exact, no
-  hash collision; reset clears both together.
-- **O3 ANGLE frameworks in the export.** Unverified for an `ExperiencesRound03` export at plan. Recommend the APFS
-  clone of step 3; if the export build fails resolving the binary targets, record the failure and copy the folder
-  the error names, never symlink into ~/Documents.
-- **O4 CI group.** Recommend measuring row 21 first; with Time-Lock Labyrinth in group e (R03-G20-04 Q1), group f for
-  Phase Garden is the likely end; coordinate so only one gate edits `ci.yml` at a time.
-- **O5 Pendulum Timeglass on the simulators after the forwarding.** Not planned: the forwarding is pure and proven bit
-  for bit on the host (`pt-unchanged`, five pins); recommend `pt-sim-27-x` only if a reviewer asks.
-- **O6 Contract compile.** Done for the two lifts in a scratch copy (research §Contract compile); recommend no further
-  plan-time compile.
-- **O7 Spec amendments A1 … A7.** Recommend analyze records them in the spec in place (book rule) before tasks.
+- **O1 Bead builder name.** **Ruled:** `Mesh.beads(at:shapes:)` with `BeadShape`. R03-G20-04, which proposed
+  `Mesh.echoStack(centres:boxed:…)`, adopts it if this gate installs first; the reverse holds if R03-G20-04 does.
+- **O2 Cache capacity and key.** **Ruled:** 256 entries and the intern table with a 4,096-id reset (D7); exact, no
+  hash collision; the reset clears both together.
+- **O3 ANGLE frameworks in the export.** **Settled (2026-12-26):** an `ExperiencesRound03` export with the APFS-cloned
+  ANGLE frameworks built and ran a 61-test suite on iOS 27.2. Step 3 stands; never symlink into ~/Documents.
+- **O4 CI group.** **Ruled:** measure row 21 first, then move by the rule of Q4; a new group takes the next free
+  letter at that commit (R03-G16-06 takes f for Color Vaults). Only one gate edits `ci.yml` at a time.
+- **O5 Simulator scope.** **Ruled:** no Pendulum Timeglass simulator run (the forwarding is pure and proven bit for bit
+  on the host by `pt-unchanged`). Every iOS 26.5 run of this game (scene digests, stills) and the comparison between
+  the runtimes move to X-R03-G21 (owner's faster-gates rule). The two iOS 26 steps inside `reference-2-x` stay: they
+  belong to the seven-step reference regression every VisualCore change needs (CLAUDE.md rule 13).
+- **O6 Contract compile.** Done for the two lifts (research §Contract compile). The scene and experience contract is
+  compiled by the lead in the export at step 4, before agents B … E draft (spec §Lessons "Contract compile first");
+  O3 removed the reason to skip it. The frozen name list and the public count are that compile's.
+- **O7 Spec amendments A1 … A8.** **Applied at checklist** in the spec, in place.
+- **O8 Ring segments.** **Ruled (accepted 2026-12-26):** ring segments 24, 24, 12, 12 on rows 0 … 3 (F25). The tick,
+  sync and hold rings are polygons with a corner toward +z, and a flower ray meets a corner only if the segment count
+  fits the ray angles; every multiple of 12 does for 2, 3 and 4 flowers. The counts first proposed missed the rays on
+  two rows: 8 segments crossed two of three rays at 0.932 of the ring's radius, and 18 segments two of four at 0.985.
+  Host test `ringsHaveACornerOnEveryRay` (FR-R03G2104-007). The model was rerun with these rows; the records digest is
+  unchanged. Pendulum Timeglass keeps its own table.
 
 ## Complexity Tracking
 

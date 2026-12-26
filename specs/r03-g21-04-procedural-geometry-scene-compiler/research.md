@@ -5,7 +5,7 @@ clarify Q1 … Q5); the archived `/speckit-plan` prompt of R03-G21-04 with its t
 model of this plan step (`.autonomy/private/lead-scripts/g2104` once the lead installs it: `pgrules.py`,
 `pgfixtures.py`, `pgscene.py`, `run_all.py`, `out.txt`; run from the repository root with
 `python3 -I .autonomy/private/lead-scripts/g2104/run_all.py`; prediction digest, the SHA-256 of its `out.txt`,
-`f9c805e4f47c943e26172f78ccd83deb3f31b0569db0de45d4adefa7f3003f10`), written again from the rule text, not imported
+`5b3fc9eb6da60f18db5615c324b0f3dfad8ee581a2d1714750fb0d9a8b4867bc`), written again from the rule text, not imported
 from the specify draft's scratch model, whose structure it follows; the code at `54f1aa76a`; the executed plans of
 R03-G19-04 (Pendulum Timeglass, the closest pattern) and R03-G18-04 (Wavefront Weaver, its reconcile R1 … R40); the
 simulator route of R04-F03 ("As run (2026-12-26)") and the plan of R03-G16-06 (§Simulator route). Every number below
@@ -49,7 +49,7 @@ amendment A2), nor its trail-key count (D7, amendment A3).
   `.sphere(radius: 0.12, segments: echo)`. Scratch: `equalsTheDialMarksBitForBit` (a six-tick PT-shaped stack equal to
   the merged dial marks, mesh and digest) passes. **Branch at implement:** if R03-G20-04 has installed its lift first,
   this gate adopts it (adding `.badge` only with every existing pin equal) and records the name in D0; otherwise this
-  gate lifts and R03-G20-04 adopts (open point O1).
+  gate lifts and R03-G20-04 adopts `Mesh.beads` (O1, ruled).
 - **Spoke point (clarify Q2).** `SpokeLayout.point(around:radius:spoke:of:y:)` in
   `Packages/VisualCore/Sources/VisualCoreScenes/SpokeLayout.swift` (contracts/spoke-layout.md): (c.x + r sin θ, y,
   c.z − r cos θ), θ = 2π · spoke ÷ count, the expressions of Pendulum Timeglass's dial pointer
@@ -78,7 +78,7 @@ amendment A2), nor its trail-key count (D7, amendment A3).
   `GardenSceneDetail`, `GardenSceneSnapshot` and `GardenSceneCache` (StandingWaveGarden/Scene, used by its
   Experience at StandingWaveGardenGeometryDrawing.swift:33). `PhaseGarden/` holds `Core/` and `CoreTests/` only. The
   compiler holds no `polar(` call, no `Double.pi / 4` and no `sin(`/`cos(` (every spoke through `SpokeLayout`,
-  every bead through `Mesh.beads`; checked by `no-copy-pg`).
+  every bead through `Mesh.beads`; checked by `no-copy-pg` over the three scene files).
 - **API baseline.** `docs/api/visualcore-public-api.txt` has 6,552 lines at `54f1aa76a` (one `#` header, 6,551
   declarations). The lifts add four lines and remove none: `VisualCoreScenes | enum | public enum BeadShape:
   Sendable, Equatable`, `VisualCoreScenes | func | public static func beads(at centres: [Vec3], shapes:
@@ -118,7 +118,7 @@ through the shared builders on all four rows, each closed; names are the probe's
 | `sphere` (0.05 / 0.06: nudge, slot, pointer) | 145 / 264 | 101 / 180 | 65 / 112 | 37 / 60 |
 | `lock-cube` (0.12, bevel 0.02) | 380 / 588 | 212 / 300 | 212 / 300 | 92 / 108 |
 | `capsule` (stem 0.04, arc 0.025) | 44 / 72 | 44 / 72 | 22 / 32 | 22 / 32 |
-| `ring` (band: corolla, tick ring, sync and hold rings) | 125 / 192 | 95 / 144 | 65 / 96 | 45 / 64 |
+| `ring` (band: corolla, tick ring, sync and hold rings) | 125 / 192 | 125 / 192 | 65 / 96 | 65 / 96 |
 | `petals-3` / `petals-12` (sector ring 0.10 … 0.42) | 252 / 156, 1,008 / 624 | 180 / 108, 720 / 432 | 144 / 84, 576 / 336 | 108 / 60, 432 / 240 |
 | `dial-8` (sector ring 0.30 … 0.70) | 672 / 416 | 480 / 288 | 384 / 224 | 288 / 160 |
 | `pips-6` (sector ring 0.12 … 0.24) | 504 / 312 | 360 / 216 | 288 / 168 | 216 / 120 |
@@ -145,10 +145,10 @@ Placements (contract §3 constants; every centre a `SpokeLayout.point` about the
   segments: bead)` when k did not bloom into t (and at t = 0); `.badge(outline: glyphShape(k, 0.16), depth: 0.05)`
   when every flower bloomed into t; `.cube(edge: 0.16, bevel: 0, segments: bevel)` when k bloomed while some flower
   did not.
-- cursor: `Mesh.band(ρ_s − 0.03, ρ_s + 0.03, 0.10, 0.13)` and a sphere of 0.05 on spoke (s mod L) of L at radius
-  1.00, y 0.16 (the slot of the step from s to s + 1).
+- cursor: `Mesh.band(ρ_s − 0.03, ρ_s + 0.03, 0.10, 0.19)` (0.03 above the verdict rings) and a sphere of 0.05 on spoke
+  (s mod L) of L at radius 1.00, y 0.16 (the slot of the step from s to s + 1).
 - verdict: `synced(T)`, the sync ring `Mesh.band(ρ_T − 0.20, ρ_T + 0.20, 0.10, 0.16)` and, when hold > 0, the hold
-  ring `Mesh.band(ρ_{T+hold} − 0.03, ρ_{T+hold} + 0.03, 0.10, 0.16)`; `wilted(t, f)`, one `Mesh.band(0.20, 0.26,
+  ring `Mesh.band(ρ_{T+hold} − 0.05, ρ_{T+hold} + 0.05, 0.10, 0.16)`; `wilted(t, f)`, one `Mesh.band(0.20, 0.26,
   −0.04, 0.04, segments: 4)` moved to flower f's bead of tick t.
 
 Shapes merged into one part never share a position (model gaps, printed by `PROBE gaps`): beads 0.080 radially (pitch
@@ -157,7 +157,8 @@ corner 0.085 from its centre), arcs 0.020 apart between neighbouring beads (pitc
 the tallest petal, corolla 0.040 outside the petals, pip ring 0.080 around the stem, stem 0.060 inside the head's hole.
 A nudge bead sits on its own arc and a stem's cap ends inside no other shape; interpenetration within a part is
 allowed (Pendulum Timeglass's rod enters its bob); closure is the combinatorial check of the shared validation on
-welded positions. Shapes of different parts may interpenetrate (the cursor ring through its tick's beads).
+welded positions. Shapes of different parts may interpenetrate (the tick ring, y 0.10 … 0.19,
+stands in the sync or hold ring of its tick, whose top is 0.16, and touches a bead at phase 0, whose bottom is 0.16).
 
 ## D3 — Records and digest (clarification 5)
 
@@ -173,8 +174,8 @@ same two closing lines. Model values:
 - records digest over the 200 curriculum texts at the focus tick, catalog order, start before target:
   `271add8b2eda5b65507f06479c8356d49746d5e080b1f1c28a7c48258bf9e4cb` (the specify draft's value, reproduced);
 - counts digest (per scene "<id> <start|target> <kinds> <v0> <t0> … <v3> <t3>\n", kinds g, l, p, f<k>, t<k>, c, v):
-  `eb2eab31867cc76609a385d2412fa712d9e6db680de034c46df8207ccff58e53` (first line `pg-001 start g,l,f0,f1,t0,t1,c,v
-  2857 3212 2237 2524 1637 1660 1293 1260`);
+  `ee6932837eeec353db4c668c1defd5f10e7069ed1a08ebfc2cd29ec039448265` (first line `pg-001 start g,l,f0,f1,t0,t1,c,v
+  2857 3212 2297 2620 1637 1660 1333 1324`);
 - still targets: pg-001 `bfbf205a…`, pg-021 `8c35b7c6…`, pg-041 `ac2ebe7c…`, pg-061 `3c866448…`, pg-081
   `cb658e55…`; pg-096 target `3b642e22…`; pg-018 start `a421530e…`; pg-042 target `c3f8e66a…`; pg-022 start
   `472c074d…`;
@@ -206,24 +207,25 @@ n + 1, plus each start with one value more and one fewer: 3,380 loops, 1,556 boa
 
 ## D6 — Detail rows and budget (clarification 4)
 
-Rows (bevel, sphere, capsule, ring, arc steps, bead segments): 0: 3, 6, 3, 24, 6, 3; 1: 2, 5, 3, 18, 4, 3; 2: 2, 4,
-2, 12, 3, 2; 3: 1, 3, 2, 8, 2, 2. Budgets (BatchPlanner.swift:118–121): vertices 196,608 / 117,964 / 68,812 /
-39,321, draw calls 48, instances 4,096 / 2,457 / 1,433 / 819.
+Rows (bevel, sphere, capsule, ring, arc steps, bead segments): 0: 3, 6, 3, 24, 6, 3; 1: 2, 5, 3, 24, 4, 3; 2: 2, 4, 2,
+12, 3, 2; 3: 1, 3, 2, 12, 2, 2. The ring segments are multiples of 12, so a ring has a corner on every ray of 2, 3 and 4
+flowers (plan O8, A8). Budgets (BatchPlanner.swift:118–121): vertices 196,608 / 117,964 / 68,812 / 39,321, draw calls
+48, instances 4,096 / 2,457 / 1,433 / 819.
 
-- **Curriculum (800 scenes):** row sums 1,201,391 / 918,839 / 680,367 / 514,175 vertices and 1,394,620 / 1,049,500 /
-  700,272 / 490,928 triangles; parts 7 (1 scene), 8 (39), 10 (43), 11 (117); 196 verdict parts of 200; 0
+- **Curriculum (800 scenes):** row sums 1,201,391 / 941,759 / 680,367 / 529,455 vertices and 1,394,620 / 1,086,172 /
+  700,272 / 515,376 triangles; parts 7 (1 scene), 8 (39), 10 (43), 11 (117); 196 verdict parts of 200; 0
   step-downs; every scene strictly fewer vertices row by row. Largest pg-096 target (tick 14, 11 parts) 9,887 /
-  7,619 / 5,487 / 4,143; least pg-018 start (tick 2, 8 parts) 2,682 / 2,110 / 1,554 / 1,234.
-- **Every tick 0 … H** of the 200 loops at row 3: 1,696 scenes, largest 4,143 (pg-096 target at tick 14).
+  7,799 / 5,487 / 4,263; least pg-018 start (tick 2, 8 parts) 2,682 / 2,170 / 1,554 / 1,274.
+- **Every tick 0 … H** of the 200 loops at row 3: 1,696 scenes, largest 4,263 (pg-096 target at tick 14).
 - **Rules bound** (amendment A1 of R03-G17-04, reachability ignored; 13 parts: 4 flowers of period 12, stamina 6,
   all bloomed; 12 links of nudge 3; loop 8, every slot gusting flower 0, **7 slots locked** (the level refuses
   locking every slot, PhaseGardenLevel.swift:16, :194); horizon 120 with every bead the shape of most vertices for its
-  flower; both verdict rings): 39,426 / 48,528, 34,448 / 41,704, 26,839 / 20,080, 23,835 / 15,896 (vertices /
+  flower; both verdict rings): 39,426 / 48,528, 34,658 / 42,040, 26,839 / 20,080, 23,975 / 16,120 (vertices /
   triangles). The specify draft's 39,661 / 34,559 / 26,986 / 23,890 locked all eight slots (amendment A1). Each row
   fits its own tier (no legal scene steps down); row 0's bound exceeds tier 3's 39,321, which matters to nothing
   (tier 3 uses row 3). Largest part trail 0: 121 twelve-gon badges, 8,712 / 5,324 on every row.
-- **Step-down seam** (pg-096 target, tier 0): a 6,000-vertex budget gives row 2 (5,487), 5,000 row 3 (4,143), 4,000
-  `.budget(tier: 0, vertices: 4143)`.
+- **Step-down seam** (pg-096 target, tier 0): a 6,000-vertex budget gives row 2 (5,487), 5,000 row 3 (4,263), 4,000
+  `.budget(tier: 0, vertices: 4263)`.
 
 ## D7 — Cache (FR-R03G2104-010)
 
@@ -232,15 +234,16 @@ loop, flower and trail parts in one `MeshCache(maxEntries: 256)` (default 32 MiB
 exactly, and a trail record does not fit in 64 bits (up to 121 phases), so the cache interns each "<kind> <index>
 <records>" text to an id in first-seen order (`recordIDs: [String: Int]`, looked up by key only, never iterated) and
 keys `UInt64(((row · 3 + kind) · 4 + index) · 4,096 + id)`, kind 0 loop, 1 flower, 2 trail. When 4,096 ids are
-interned, the table and the `MeshCache` are cleared together (`removeAll`), so ids are never reused for another
-record; a level's witness walk interns at most 38. Exact (no hash collision possible) and deterministic. The cursor
-and the verdict are built per snapshot. `partBuilds` = `MeshCache.misses`.
+interned, the table and the `MeshCache` are cleared together (`removeAll`) before the next text is interned, so an
+id names one record until the reset and no stored mesh outlives its id; a level's witness walk interns at most 38. Exact
+(no hash collision possible) and deterministic. The cursor and the verdict are built per snapshot.
+`partBuilds` = `MeshCache.misses`.
 
 - Model over the 411 witness loops at their focus ticks: 2,245 distinct (kind, index, records) keys per row in total,
   at most 38 in one level (pg-096); trail keys 985 in total, at most 18 per level. 38 keys × 4 rows = 152 entries:
   above the spec's proposed 128, so the plan takes 256 (Pendulum Timeglass's capacity; amendment A4).
 - Bytes (`Mesh.byteSize`, MeshCache.swift:8: 32 per vertex, 4 per index): largest cached curriculum part 141,520
-  (3,005 / 3,780 at row 0); one level's witness keys on four rows at most 5,358,144 (pg-096); a rules-bound trail part
+  (3,005 / 3,780 at row 0); one level's witness keys on four rows at most 5,370,944 (pg-096); a rules-bound trail part
   342,672, so 128 such entries would hold 43,862,016 bytes and the 32 MiB cap evicts first under the rules.
 - Step check over all 311 witness edits, both loops compiled at the focus tick of the edited loop, a part counted as
   changed when present in only one scene or when its mesh or records differ: loop 311, flower 307, trail 311 (52, 122
@@ -270,10 +273,11 @@ mirror; Phase Garden's scene work is about 1.7 times larger (row sums 3.31 M aga
 1,548 tick scenes), so its scene suites are estimated at 100 … 170 s, and group c with them at 500 … 570 s: above the
 459 s move line. Rule (Q4): `ci-mirror-c` on the committed scene tree before the scene commit is pushed; above 432 s a
 recorded warning; above 459 s Phase Garden moves to group e beside Pendulum Timeglass in its own dated `ci.yml`
-commit, proven by `ci-mirror-e` and `ci-mirror-c-r2`; if group e then passes 459 s, a new group f with Phase Garden
-alone (`ci-mirror-f`, `ci-mirror-e-r2`). R03-G20-04's clarify Q1 moves Time-Lock Labyrinth to group e from the start;
-with it there, group e (143.3 s plus Time-Lock Labyrinth's) plus Phase Garden's 125 … 195 s is likely above 459 s, so
-group f is the probable end (open point O4). Never moved before a measurement.
+commit, proven by `ci-mirror-e` and `ci-mirror-c-r2`; if group e then passes 459 s, a new group with Phase Garden
+alone at the next free letter (R03-G16-06 takes f, so g is expected: `ci-mirror-g`, `ci-mirror-e-r2`). R03-G20-04's
+clarify Q1 moves Time-Lock Labyrinth to group e from the start; with it there, group e (143.3 s plus Time-Lock
+Labyrinth's) plus Phase Garden's 125 … 195 s is likely above 459 s, so the new group is the probable end (O4, ruled:
+measure first). Never moved before a measurement.
 
 ## D10 — Numeric stability
 
@@ -291,8 +295,8 @@ The five scene digests (pg-001, pg-021, pg-041, pg-061, pg-081 at their targets 
 `PhaseGardenScenePinSetTests.noDigestIsRecord` fails while any is, so `host-scene` and `host-scene-a2` skip that
 suite. The lead writes them only when two exit-0 runs on one tree print equal values (each log holds exactly five lines
 matching `^PROBE scene-digest pg-0[02468]1 [0-9a-f]{64}$`), then runs `host-scene-r2` and `pin-set`. A simulator digest
-that differs fails `sim-27-x` or `sim-26-x`; the difference is traced to its builder or libm call, never pinned per
-platform. No scratch digest exists (the compiler was not drafted at plan; §Contract compile).
+that differs fails `sim-27-x` (or the iOS 26.5 run of X-R03-G21); the difference is traced to its builder or libm call,
+never pinned per platform. No scratch digest exists (the compiler was not drafted at plan; §Contract compile).
 
 ## D12 — Memory budget
 
@@ -305,7 +309,7 @@ Arithmetic only (`PROBE memory`); device memory waits for ImplementationLock-100
 
 | Reason | Argument | Test |
 |---|---|---|
-| `.budget` at tiers 0 … 3 | rules bound 39,426 / 34,448 / 26,839 / 23,835 within 196,608 / 117,964 / 68,812 / 39,321 | `rulesBoundFitsEveryTier` |
+| `.budget` at tiers 0 … 3 | rules bound 39,426 / 34,658 / 26,839 / 23,975 within 196,608 / 117,964 / 68,812 / 39,321 | `rulesBoundFitsEveryTier` |
 | `.mesh` on a curriculum level | 800 focus scenes and 1,696 tick scenes compile closed | `everyCurriculumLevelCompiles`, `everyTickCompiles`, `everyPartIsClosed` |
 | `flatPrism` refusals (badges, tags) | 3, 4 or 12 distinct points of positive area; depths 0.03, 0.05 | `loopShowsTheGusts`, `trailsFollowTheRun` |
 | `sectorRing` refusals | L ≥ 2, P ≥ 3, S ≥ 1; heights 0.04 … 0.18; share 0.8; first spoke 0; 0 < inner < outer | `loopShowsTheGusts`, `flowersShowTheTick` |
@@ -318,7 +322,7 @@ Arithmetic only (`PROBE memory`); device memory waits for ImplementationLock-100
 | `Mesh.merged` `.budget`; empty merge | largest part 8,712 vertices within `MeshBudget.default` 262,144 (MeshBuilder.swift:13); every merge ≥ 1 shape | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; tiers 0 … 3 in the table | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 13 items, each a valid mesh | `everySceneFitsItsTier` |
-| cache eviction on a witness replay | 152 ≤ 256 entries; ≤ 5,358,144 bytes < 32 MiB | `sceneCacheEvictsOldestPastItsCap` |
+| cache eviction on a witness replay | 152 ≤ 256 entries; ≤ 5,370,944 bytes < 32 MiB | `sceneCacheEvictsOldestPastItsCap` |
 | `cacheFailure` (`.mesh` through `MeshCache`) | the cached builders' refusals above cannot fire | `cacheEqualsCompileAndCountsPartBuilds` |
 
 ## D14 — Replay strategy and test cost (spec §Replay strategy)
@@ -326,7 +330,7 @@ Arithmetic only (`PROBE memory`); device memory waits for ImplementationLock-100
 Subset at tier 3, compiled twice and compared whole: the witnesses of the five still levels (pg-001 1 edit, pg-021 2,
 pg-041 3, pg-061 4, pg-081 5: 20 loops with the starts) and fx-small's three-edit path to `020202` (4 loops), 24 in
 all; the step check over all 311 edits; the cache against `compile` on all four rows for the five still levels and
-`r03-g21-wide`; the 2,245 keys over all 100 witnesses (`promisedProbeLines`). Cost bound for the other 95 witnesses:
+`r03-g21-wide`; the 2,245 keys over all 100 witnesses (`probeLines`). Cost bound for the other 95 witnesses:
 the 411 settings at tier 3 hold 1,144,468 vertices (model), printed at implement as `PROBE replay-all-ms` (one serial
 compile each; estimate 8 … 16 s from Pendulum Timeglass's 7.2 s for 813,161 vertices). Estimates of the shared walks
 in debug, from Pendulum Timeglass's measurements scaled by 1.7 (D9): sweep 11 … 26 s alone, 70 … 100 s inside a full
@@ -340,44 +344,51 @@ Simulator test runs started from the repository under ~/Documents hang (the runn
 2026-12-26). As R04-F03 ran its runs (plan "As run (2026-12-26)", tasks T-012, T-014) and R03-G16-06 planned them:
 commit first; replace the export folder `<export>` (outside ~/Documents) with `git archive HEAD` of the whole tree;
 APFS-clone (`cp -c -R`) `External/projectm-ios/Build/ANGLEFrameworks` into the same relative place (the
-VisualCoreRendering binary targets, Package.swift:25–27 of that package, are not in an archive; not verified for an
-ExperiencesRound03 export, open point O3); run the export's own `scripts/xcodebuild_package.py` from the repository
-root by a relative path (its `ROOT` is the script's parent, xcodebuild_package.py:25, so the package, DerivedData and
-result bundle are the export's); stills go to the export's `docs/apps/phase-garden/stills/<runtime>` (an exported
-`TEST_RUNNER_VC_WRITE_STILLS`, never in an argv), are copied into the repository and compared byte for byte. The
-reference regression's chunk 2 runs from an APFS clone `<clone>` of the working tree as `R04-F03.reference-2-x` did;
-chunk 1 (no simulator test) runs in the repository. Each tick records the exported HEAD and the tree hashes of
-`Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`.
+VisualCoreRendering binary targets, Package.swift:25–27 of that package, are not in an archive; settled for an
+ExperiencesRound03 export on 2026-12-26 by a 61-test suite on iOS 27.2, O3); run the export's own
+`scripts/xcodebuild_package.py` from the repository root by a relative path (its `ROOT` is the script's parent,
+xcodebuild_package.py:25, so the package, DerivedData and result bundle are the export's); stills go to the export's
+`docs/apps/phase-garden/stills/<runtime>` (an exported `TEST_RUNNER_VC_WRITE_STILLS`, never in an argv), are copied into
+the repository and compared byte for byte. The reference regression's chunk 2 runs from an APFS clone `<clone>` of the
+working tree as `R04-F03.reference-2-x` did; chunk 1 (no simulator test) runs in the repository. Each tick records the
+exported HEAD and the tree hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and
+`Packages/VisualCoreRendering`.
 
 ## Contract compile (plan step, 2026-12-26; scratch, not evidence)
 
 `git archive HEAD Packages/VisualCore` (at `54f1aa76a`) into a scratch folder outside the repository; the two lift
 files of contracts/beads.md and contracts/spoke-layout.md and two test files added; `swift test --filter
 'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'`: build and run 33.9 s, exit 0, all tests passed
-(`MeshBeadsTests` 4, `SpokeLayoutTests` 3, `MeshDialMarkTests` 3 plus one). Printed: bead sphere 37 / 60, box 24 / 12,
-badge 72 / 44; a 121-bead trail of mixed shapes 5,392 / 4,684, closed; the 16 pieces of D2 on all four rows equal to
-the model and each closed. Not compiled at plan: the Phase Garden scene and experience (the ExperiencesRound03 package
-needs the ANGLE binary targets, and the 5-minute budget of this step), and Pendulum Timeglass's forwarding (its five
-pins under `Mesh.beads` are proven only at implement by `pt-unchanged`; the bit-for-bit equality of the call
-sequence is proven by the scratch test above). The installed files are the agents', retested by the lead.
+(`MeshBeadsTests` 4: three of the contract's tests and a pieces table; `SpokeLayoutTests` 3; `MeshDialMarkTests` 4).
+Printed: bead sphere 37 / 60, box 24 / 12, badge 72 / 44; a 121-bead trail of mixed shapes 5,392 / 4,684, closed; the 16
+pieces of D2 on all four rows equal to the model and each closed. Not compiled at plan: the Phase Garden scene and
+experience (the ExperiencesRound03 package needs the ANGLE binary targets, and the 5-minute budget of this step), and
+Pendulum Timeglass's forwarding (its five pins under `Mesh.beads` are proven only at implement by `pt-unchanged`; the
+bit-for-bit equality of the call sequence is proven by the scratch test above). The installed files are the agents',
+retested by the lead.
 
-## Spec amendments found at plan (for analyze)
+## Spec amendments found at plan (applied to the spec at checklist, 2026-12-26)
 
-- **A1** Rules bound: 7 locked slots, not 8 (a level locks at most loop − 1): 39,426 / 34,448 / 26,839 / 23,835
-  vertices with triangles 48,528 / 41,704 / 20,080 / 15,896 (clarification Q4, nonfunctional guardrails, §Reasons,
+- **A1** Rules bound: 7 locked slots, not 8 (a level locks at most loop − 1): 39,426 / 34,658 / 26,839 / 23,975
+  vertices with triangles 48,528 / 42,040 / 20,080 / 16,120 (clarification Q4, nonfunctional guardrails, §Reasons,
   §Limits, §Memory, `rulesBoundFitsEveryTier`).
 - **A2** Vertex counts: a plain box bead has 24 vertices (`bevelledBox` radius 0, MeshShapes.swift:357–358; scratch
-  24 / 12), not 20; every scene with a lone bloom gains 4 vertices per box bead (462 box beads over the 800 scenes'
-  row sums): row sums 1,201,391 / 918,839 / 680,367 / 514,175; largest pg-096 9,887 (row 3 4,143); least pg-018
-  2,682; pg-041 6,108, pg-061 8,437, pg-081 8,323; fx-small start 7,849; wide start 26,620; tick sweep largest 4,143
-  (SC-R03G2104-001, §Model predictions, Edge cases). Triangles and records are unchanged.
+  24 / 12), not 20; every scene with a lone bloom gains 4 vertices per box bead (462 box beads over the 200
+  scenes of each row, so 1,848 vertices per row sum): row sums 1,201,391 / 941,759 / 680,367 / 529,455; largest pg-096
+  9,887 (row 3 4,263); least pg-018 2,682; pg-041 6,108, pg-061 8,437, pg-081 8,323; fx-small start 7,849; wide start
+  26,620; tick sweep largest 4,263 (SC-R03G2104-001, §Model predictions, Edge cases). Triangles and records are
+  unchanged.
 - **A3** Trail keys: 985 distinct (trail record) keys over the 100 witnesses (at most 18 per level), not 1,123 (the
   draft keyed by the full bloom lists, which the mesh does not show); all cached keys 2,245, at most 38 per level
   (SC-R03G2104-005, FR-R03G2104-010).
 - **A4** Cache capacity 256, not 128 (38 keys × 4 rows = 152; nonfunctional guardrails, §Reasons).
-- **A5** Exit gates: the simulator rows run from a `git archive` export (`sim-27-x`, `sim-26-x`, `stills-27-x`,
-  `stills-26-x`, `reference-2-x`; D15); the table is not the complete list (plan §Run-checks); the lift rows are
+- **A5** Exit gates: the simulator rows run from a `git archive` export (`sim-27-x`, `stills-27-x`,
+  `reference-2-x`; D15; iOS 26.5 at X-R03-G21); the table is not the complete list (plan §Run-checks); the lift rows are
   added (Q1, Q2 accepted).
 - **A6** Edge case wording: pg-022's lone pair blooms at tick 1 both after its first edit (`2332`) and at its target
   (`2312`); the spec calls `2312` "after its first edit".
 - **A7** Type prefix `Bloom…` (D0 copy check: the `Garden…` scene names are Standing Wave Garden's).
+- **A8** Ring segments 24, 24, 12, 12 (plan O8, accepted 2026-12-26; clarification Q4, FR-R03G2104-007): the counts
+  first proposed for rows 1 and 3 put ring edges, not corners, on some flower rays. Rows 0 and 2 and every record are
+  unchanged; the vertex and triangle counts of rows 1 and 3, the counts digest and the prediction digest above are the
+  rerun's.

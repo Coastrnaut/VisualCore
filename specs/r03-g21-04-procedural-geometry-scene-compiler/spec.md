@@ -85,7 +85,7 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   copied, never paraphrased.
 - **Still tests run only on the simulators.** The still suite lives in the iOS-only experience test target (as
   `PendulumTimeglassStillTests` in `PendulumTimeglass/ExperienceTests`); it is never counted in a host run, a CI host
-  group or a `ci-mirror`; its evidence is `stills-27` and `stills-26`.
+  group or a `ci-mirror`; its evidence is `stills-27-x` (iOS 26.5 at X-R03-G21).
 - **Pin-set suite name unique.** `PhaseGardenCoreTests` already holds `PhaseGardenCurriculumPinSetTests`
   (CoreTests/PhaseGardenCurriculumPinSetTests.swift); this feature's pin-set suite is `PhaseGardenScenePinSetTests`, and
   every `--filter` in §Exit gates is checked against both names so no filter matches the other suite by accident.
@@ -104,8 +104,9 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   Swift builders before the compiler exists.
 - **Pins and probes (RECORD rule).** Each pinned scene digest starts as "RECORD", which the digest test skips without
   failing while it prints `PROBE scene-digest <id> <hex>`; the value is written in only after two agreeing exit-0 host
-  runs and must then hold on the host and both simulators bit for bit; a probe suite prints every promised field of
-  FR-R03G2104-010 and a test counts its lines against the list; a sealed gate never holds "RECORD" (`pin-set`).
+  runs and must then hold bit for bit on the host and iOS 27.2 here and on iOS 26.5 at X-R03-G21; a probe suite prints
+  every promised field of FR-R03G2104-010 and a test counts its lines against the list; a sealed gate never holds
+  "RECORD" (`pin-set`).
 - **No wall-clock assertion; short tests.** Compile times are printed as probes; every test stays under 30 s on the
   host; the replay test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
 - **Fixtures are not shared across test targets.** The ten fixed levels of `PhaseGardenTestFixtures.swift` (:59–137)
@@ -193,19 +194,20 @@ pinned by the committed run tests and the curriculum's stored judgements. Facts 
     bloomed with every flower (a common bloom); a plain box of edge 0.16 when it bloomed while some flower did not (a
     lone bloom, which spends stamina).
   - **cursor 0** at the shown tick: the tick ring `Mesh.band(inner: ρ_s − 0.03, outer: ρ_s + 0.03, bottom: 0.10, top:
-    0.13)` and a pointer sphere of 0.05 on the loop dial at radius 1.00 on the spoke of slot s mod L (the slot of the
-    step from s to s + 1), y 0.16.
+    0.19)`, 0.03 above the verdict rings so that it stays visible at a sync tick and at the end of a hold, and a pointer
+    sphere of 0.05 on the loop dial at radius 1.00 on the spoke of slot s mod L (the slot of the step from s to s + 1),
+    y 0.16.
   - **verdict 0** from `physicalJudge` (only when synced or wilted): `synced(T)`, the sync ring `Mesh.band(inner: ρ_T −
     0.20, outer: ρ_T + 0.20, bottom: 0.10, top: 0.16)` under the bloom beads and, when hold > 0, the hold ring (inner
-    ρ_{T+hold} − 0.03, outer ρ_{T+hold} + 0.03, same heights); `wilted(t, f)`, one square frame (`Mesh.band(inner:
+    ρ_{T+hold} − 0.05, outer ρ_{T+hold} + 0.05, same heights); `wilted(t, f)`, one square frame (`Mesh.band(inner:
     0.20, outer: 0.26, bottom: −0.04, top: 0.04, segments: 4)`) around flower f's bead of tick t.
   - Shapes merged into one part never share a position (model gaps: beads of one trail 0.08 at least, 0.40 apart
     radially with the largest bead reach 0.16; loop badges on top of their sectors, 0.005 above; slot marks and the
     sectors 0.06 apart; pollen arcs 0.12 apart in height with beads of 0.05, so 0.02 at least; the tag 0.10 above the
     tallest petal; the corolla 0.04 outside the petals; the pip ring around the stem 0.08; the stem stands in the
     head's hole, 0.06 inside the petals). Shapes of different parts may
-    interpenetrate (the cursor ring through its tick's beads); closure is the combinatorial check of FR-R03G2104-009 on
-    welded positions.
+    interpenetrate (the tick ring stands in the sync or hold ring of its tick and touches a bead at phase 0); closure is
+    the combinatorial check of FR-R03G2104-009 on welded positions.
   - **Rejected:** colour alone for a flower's identity, a gust, a locked slot, a bloom, a lone bloom, a spent pip, a
     sync or a wilt (shape and count tell them: glyph, tall or low sector, sphere or cube, sphere, badge or box, rings or
     a square frame); a sync ring at the first common bloom (counterexample 3); blooms judged from a flower's own growth
@@ -221,14 +223,16 @@ pinned by the committed run tests and the curriculum's stored judgements. Facts 
     at row 0, beyond every budget).
 - Q4: What detail does each tier use, and does every scene fit? → A:
   - **Detail rows** (bevel segments, sphere segments, capsule segments, ring segments, sector arc steps, bead sphere
-    segments), the rows of Pendulum Timeglass: tier 0: 3, 6, 3, 24, 6, 3; tier 1: 2, 5, 3, 18, 4, 3; tier 2: 2, 4, 2,
-    12, 3, 2; tier 3: 1, 3, 2, 8, 2, 2. The bed, the glyph badges, the box beads and the square frame are never
+    segments), the rows of Pendulum Timeglass except the ring segments (plan O8): tier 0: 3, 6, 3, 24, 6, 3; tier 1: 2,
+    5, 3, 24, 4, 3; tier 2: 2, 4, 2, 12, 3, 2; tier 3: 1, 3, 2, 12, 2, 2. A multiple of 12 ring segments puts a ring
+    corner on every ray of 2, 3 and 4 flowers. The bed, the glyph badges, the box beads and the square frame are never
     reduced.
-  - **Measured on the model:** the largest curriculum scene is pg-096 at its target (11 parts; 9,867 vertices at row 0,
-    4,123 at row 3); the rules bound (4 flowers of period 12 and stamina 6, 12 links of nudge 3, loop 8 every slot
-    gusting flower 0, horizon 120 with every bead the largest shape of its row, both verdict rings; 13 parts) is 39,661
-    vertices at row 0, 34,559 at row 1, 26,986 at row 2 and 23,890 at row 3. Each row fits its own tier's budget, so no
-    legal scene steps down; the step-down exists for safety and is tested with a reduced budget.
+  - **Measured on the model:** the largest curriculum scene is pg-096 at its target (11 parts; 9,887 vertices at row 0,
+    4,263 at row 3); the rules bound (4 flowers of period 12 and stamina 6, 12 links of nudge 3, loop 8 every slot
+    gusting flower 0, 7 slots locked (a level locks at most loop − 1), horizon 120 with every bead the largest shape of
+    its row, both verdict rings; 13 parts) is 39,426 vertices at row 0, 34,658 at row 1, 26,839 at row 2 and 23,975 at
+    row 3. Each row fits its own tier's budget, so no legal scene steps down; the step-down exists for safety and is
+    tested with a reduced budget.
 - Q5: What exactly is recorded, and what is the digest? → A: Per part (integers only): ground `<n>,<L>,<H>`; loop the
   normalized loop line, then "|", then the locked slots joined by "," (`-` when none); pollen the links
   `<from>><to>+<nudge>` joined by ";"; flower k `<phase>,<lone>/<stamina>` then `c` when it bloomed into s with every
@@ -242,7 +246,7 @@ pinned by the committed run tests and the curriculum's stored judgements. Facts 
   - **Rejected:** digesting world coordinates (the mesh digests hold them); omitting the readout hash (it ties the
     picture to the committed readout of R03-G21-01); recording the bloom order (the readout hash holds it; the picture
     does not show it).
-- Q6: Is anything lifted into VisualCore? → A: Proposed, pending clarify (clarify Q1, Q2): the bead stack of the
+- Q6: Is anything lifted into VisualCore? → A: Yes, accepted at clarify (clarify Q1, Q2): the bead stack of the
   trails (shared with Pendulum Timeglass's echoes and, per R03-G19-04 clarify Q7, Time-Lock Labyrinth's R03-G20-04) and
   the spoke point (r sin θ, y, −r cos θ) about a centre. Reused unchanged: `Mesh.flatPrism`, `Mesh.extrusion`,
   `Mesh.sectorRing`, `Mesh.dialMark`, `Mesh.sphere`, `Mesh.bevelledBox`, `Mesh.capsule`, `Mesh.band`,
@@ -258,11 +262,11 @@ Resolved by the lead under the owner's standing delegation with the recommended 
 (O1 … O5); rejected alternatives recorded.
 
 - Q1 (clarify Q1): Who lifts the shared bead stack (trail / echo builder)? → A: whichever of R03-G20-04 and R03-G21-04
-  reaches implement first lifts it (proposal: `Mesh.beads(at:shapes:)` in VisualCoreScenes, one merged mesh of sphere,
-  box and flat-badge beads in order), with Pendulum Timeglass's echoes forwarding to it bit for bit (`pt-unchanged`, its
-  five pins equal); the other gate adopts it, adding a shape to the list only if its pins and the first caller's pins
-  stay equal. Rejected: a Phase Garden copy (rule 13: the third copy of one builder); waiting for R03-G20-04 (couples
-  two gates' schedules).
+  reaches implement first lifts it (named `Mesh.beads(at:shapes:)` with `BeadShape`, plan O1, in VisualCoreScenes, one
+  merged mesh of sphere, box and flat-badge beads in order), with Pendulum Timeglass's echoes forwarding to it bit for
+  bit (`pt-unchanged`, its five pins equal); the other gate adopts it, adding a shape to the list only if its pins and
+  the first caller's pins stay equal. Rejected: a Phase Garden copy (rule 13: the third copy of one builder); waiting
+  for R03-G20-04 (couples two gates' schedules).
 - Q2 (clarify Q2): Is the spoke point lifted? → A: yes, as `SpokeLayout.point(around:radius:spoke:of:y:)` with Phase
   Garden its first caller; no other game is edited in this gate (Pendulum Timeglass, Bessel Fountain and Gradient
   Locksmith adopt it later only with their pins unchanged, since a +0.0 offset can flip a zero's sign and a mesh
@@ -274,8 +278,8 @@ Resolved by the lead under the owner's standing delegation with the recommended 
 - Q4 (clarify Q4): Which CI host group runs the scene suites? → A: group c, where `PhaseGarden` is; `ci-mirror-c` runs
   on the final tree before the scene suites are pushed; above 432 s the record notes a warning; past 459 s Phase Garden
   moves to group e with Pendulum Timeglass (dated `ci.yml` comment, `ci-mirror-c-r2`, `ci-mirror-e`), and if group e
-  then passes 459 s, to a new group f alone. Never moved before a measurement. Rejected: a new group up front (an idle
-  runner for an unmeasured need).
+  then passes 459 s, to a new group alone at the next free letter (f is taken by Color Vaults in R03-G16-06; plan O4).
+  Never moved before a measurement. Rejected: a new group up front (an idle runner for an unmeasured need).
 - Q5 (clarify Q5): Which layout and tick pitch? → A: the polar mandala of clarification 1 with a radial tick pitch of
   0.40 (curriculum beds of radius 4.2 … 9.4; the rules' 120-tick bed 51.0), distinct from Pendulum Timeglass's straight
   stack. Rejected: a pitch fitted per level (scene scale would differ between levels); a linear axis (repeats Pendulum
@@ -363,15 +367,15 @@ consistently wound.
 
 ### User Story 4 - The same scene everywhere, separate from the truth (Priority: P1)
 
-The scene is a pure function of (level, loop, tick, tier); its digest is the same on the host and both simulators, and
-compiling it never changes the play state.
+The scene is a pure function of (level, loop, tick, tier); its digest is the same on the host and both simulators
+(iOS 27.2 in this gate, iOS 26.5 at X-R03-G21), and compiling it never changes the play state.
 
 **Why this priority**: a deterministic scene makes visual regressions testable and keeps the shaders portraying, not
 deciding.
 
-**Independent Test**: digests of a fixed set of scenes pinned on the host and equal on iOS 27.2 and 26.5; the play
-state's fingerprint is unchanged after compiling and drawing; every recorded phase, bloom, lone count, verdict and the
-judgement equal the rules'.
+**Independent Test**: digests of a fixed set of scenes pinned on the host and equal on iOS 27.2 (iOS 26.5 at
+X-R03-G21); the play state's fingerprint is unchanged after compiling and drawing; every recorded phase, bloom, lone
+count, verdict and the judgement equal the rules'.
 
 **Acceptance Scenarios**:
 
@@ -384,7 +388,8 @@ judgement equal the rules'.
 
 ### User Story 5 - Real stills from the GL renderer (Priority: P2)
 
-The meshes are drawn through the existing GL path off screen on both simulators, and the frames are kept as evidence.
+The meshes are drawn through the existing GL path off screen on the iOS 27.2 simulator (iOS 26.5 at X-R03-G21), and
+the frames are kept as evidence.
 
 **Why this priority**: the prompt requires code-only art proven by actual frames captured from the GL renderer.
 
@@ -403,9 +408,9 @@ with the shared helper.
 ### Edge Cases
 
 - Two flowers (the 20 levels of band 0, all without links): no pollen part; pg-018's start (`120`, `wilted:2:1`) is
-  the least curriculum scene, 8 parts and 2,678 vertices at row 0.
+  the least curriculum scene, 8 parts and 2,682 vertices at row 0.
 - Stamina 0 (146 of the 280 curriculum flowers): no pip ring; the first lone bloom wilts.
-- Two of three flowers blooming together (pg-022 after its first edit, `2312`, tick 1: flowers 1 and 2): both are lone
+- Two of three flowers blooming together (pg-022 after its first edit, `2332`, tick 1: flowers 1 and 2): both are lone
   blooms, so both beads are boxes and both spend a pip (counterexample 2).
 - A cascade bloom (pg-042's target `22212`, tick 7): flower 0 reaches only 8 of 9 by growth and blooms by the nudge
   of link 2>0+2; its bead is the common-bloom badge (counterexample 1).
@@ -417,7 +422,7 @@ with the shared helper.
   never to phase − period; the bead drops to the base height.
 - A `certifiedImpossible` level (`r03-g21-cx-wilt`, `r03-g21-cx-late`, not in the curriculum): the scene compiles; the
   judgement record is `impossible` and every other record stays physical.
-- The longest run (`r03-g21-wide`, horizon 120, loop 8, 4 flowers, 4 links; start `wilted:43:3`): 13 parts and 26,408
+- The longest run (`r03-g21-wide`, horizon 120, loop 8, 4 flowers, 4 links; start `wilted:43:3`): 13 parts and 26,620
   vertices at row 0 at tick 43.
 - A tick past the judgement: the run continues (the readout is always the whole run), so the flowers keep growing.
 - A loop that is not a board (`PhaseGardenPuzzle.isBoard` false: a slot count other than the loop, a value outside
@@ -447,10 +452,12 @@ with the shared helper.
 - **FR-R03G2104-006**: Each flower MUST have one closed part at the shown tick: the stem, the head of P_k petals raised
   exactly below its phase, its glyph tag, the corolla when it bloomed into the tick, and a pip ring of S_k pips raised
   exactly below its lone count when S_k ≥ 1.
-- **FR-R03G2104-007**: The cursor MUST mark the shown tick across every trail and the slot (tick mod L) on the dial;
-  the verdict MUST follow `physicalJudge` only: the sync ring at T and the hold ring at T + hold (when hold > 0), or one
-  square frame on the wilting flower's bead, and no part for `unsynced`. The records MUST state every phase, bloom
-  code, lone count, gust, locked slot, link, the verdict, the readout hash and the judgement text (clarification 5).
+- **FR-R03G2104-007**: The cursor MUST mark the shown tick across every trail and the slot (tick mod L) on the dial; the
+  tick, sync and hold rings MUST have a corner on every flower ray, within 1e-9 of the ring's inner and outer radius,
+  for 2, 3 and 4 flowers on all four detail rows (host test `ringsHaveACornerOnEveryRay`); the verdict MUST follow
+  `physicalJudge` only: the sync ring at T and the hold ring at T + hold (when hold > 0), or one square frame on the
+  wilting flower's bead, and no part for `unsynced`. The records MUST state every phase, bloom code, lone count, gust,
+  locked slot, link, the verdict, the readout hash and the judgement text (clarification 5).
 - **FR-R03G2104-008**: Each tier 0 … 3 MUST have a detail row (bevel, sphere, capsule, ring, sector-arc and bead
   segments) and the scene MUST fit that tier's "Temporal puzzles" budget as planned by the shared batch planner. When
   it does not, the compiler MUST step down to the next row and record it, and MUST refuse with `.budget` if the last
@@ -467,11 +474,11 @@ with the shared helper.
   counterexample counts; the cache keys over every witness; the step-check counts.
 - **FR-R03G2104-011**: The scene digest MUST be the SHA-256 of a header (scene schema, tier, detail row), each part's
   kind, index, mesh digest and records in order, the readout line and a closing judgement line, and MUST be equal on
-  the host, iOS 27.2 and iOS 26.5. A replay (a witness's edits) MUST give one scene per loop, equal on a second
-  compile. Compiling or drawing a scene MUST NOT change the play state. GPU copies MUST belong to the GL context that
-  made them, MUST be released on a memory warning or context loss and rebuilt from the CPU scene, and a failure MUST be
-  reported with its reason with nothing partial drawn, through the shared `PartMeshDrawing`; the stills' coverage
-  reference MUST be the shared `ProjectedCoverage`.
+  the host, iOS 27.2 and iOS 26.5 (the iOS 26.5 run is made at X-R03-G21). A replay (a witness's edits) MUST give one
+  scene per loop, equal on a second compile. Compiling or drawing a scene MUST NOT change the play state. GPU copies
+  MUST belong to the GL context that made them, MUST be released on a memory warning or context loss and rebuilt from
+  the CPU scene, and a failure MUST be reported with its reason with nothing partial drawn, through the shared
+  `PartMeshDrawing`; the stills' coverage reference MUST be the shared `ProjectedCoverage`.
 - **FR-R03G2104-012**: Invalid inputs MUST be refused with a typed error carrying the reason code `r3-g21.scene`, in
   the order "tier" (outside 0 … 3), "tick" (outside 0 … H), then `isBoard`'s checks in its order: "slots" (a value
   count other than the loop), "slot <s>" (a value outside 0 … n), "locked <s>" (a locked slot's value differs from
@@ -493,10 +500,11 @@ with the shared helper.
   bloom, a lone count or a verdict. Geometry is placed from those integers.
 - Deterministic IEEE 754 arithmetic in the shared builders; the same inputs give bit-equal meshes and digests on the
   host and both simulator runtimes.
-- Bounded work: at most 13 parts and 39,661 vertices per scene at row 0 (rules bound); at most 121 beads per trail, 12
-  petals and 6 pips per flower, 8 sectors on the dial, 12 arcs and 36 nudge beads; one `MeshCache` of 128 entries
-  (proposal; the default 32 MiB) holds every key of a witness replay on all four rows (at most 18 trail keys per level
-  and row, model).
+- Bounded work: at most 13 parts and 39,426 vertices per scene at row 0 (rules bound); at most 121 beads per trail, 12
+  petals and 6 pips per flower, 8 sectors on the dial, 12 arcs and 36 nudge beads; one `MeshCache` of 256 entries
+  (amendment A4; the default 32 MiB) holds every key of a witness replay on all four rows (at most 38 keys per level
+  and row, 152 entries, model). Records are interned to exact ids in a table of at most 4,096 ids that is cleared
+  together with the cache (plan O2).
 - No pseudorandom generator and no hash-seed dependence: no record, digest or part order depends on `Dictionary` or
   `Set` iteration (the level-only builds per row and `MeshCache` are looked up by key only, and `MeshCache` evicts the
   least recently used entry by its own counter) or on the completion order of the tests' parallel sweeps (each result
@@ -508,6 +516,9 @@ with the shared helper.
 - No new GLSL, no asset, no font, no third-party code, no network, purchase, tracking or advertising code.
 
 ### Key Entities
+
+Public scene types take the prefix `Bloom…` (as the Core's `BloomTick`), not `Garden…`, which Standing Wave Garden's
+scene owns (amendment A7; contracts/scene.md §3).
 
 - **Scene part**: kind (ground, loop, pollen, flower, trail, cursor, verdict), index, mesh, colour role, records.
 - **Scene snapshot**: the parts in order, the records, the readout line, the judgement text, the tick, the tier, the
@@ -522,9 +533,9 @@ with the shared helper.
 ### Measurable Outcomes
 
 - **SC-R03G2104-001**: 100 % of the 100 curriculum levels compile at their start and target loops at the focus tick on
-  tiers 0 … 3 (800 scenes) with the model's part kinds, vertex counts and triangle counts (row 0 total 1,199,543
-  vertices; largest pg-096 target 9,867; least pg-018 start 2,678), and at every tick 0 … H of both loops on tier 3
-  (1,696 scenes, largest 4,123).
+  tiers 0 … 3 (800 scenes) with the model's part kinds, vertex counts and triangle counts (row 0 total 1,201,391
+  vertices; largest pg-096 target 9,887; least pg-018 start 2,682), and at every tick 0 … H of both loops on tier 3
+  (1,696 scenes, largest 4,263).
 - **SC-R03G2104-002**: 100 % of those scenes fit their tier's budget with no step-down, and for every scene each row has
   strictly fewer vertices than the row before.
 - **SC-R03G2104-003**: 100 % of parts validate as closed with no problem.
@@ -532,18 +543,20 @@ with the shared helper.
   equal the rules at the start and target loops of all 100 levels (the model's records digests; `271add8b…` over the
   200 records texts in catalog order, start before target, at the focus tick).
 - **SC-R03G2104-005**: 5 pinned scene digests (pg-001, pg-021, pg-041, pg-061, pg-081 at their target loops and sync
-  ticks, tier 0) are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); replaying the witnesses of the five still
-  levels and the three-edit path from `r03-g21-fx-small`'s start to `020202` at tier 3 (24 loops) gives one scene digest
-  per loop, equal on a second compile; the step check covers all 311 witness edits, and the cache over the 100
-  witnesses meets 1,123 trail keys per row in total (the other 95 witnesses' scenes are bounded by arithmetic,
-  §Replay strategy).
-- **SC-R03G2104-006**: 5 stills per runtime drawn off screen through the GL path meet the coverage bounds (≥ 95 %
-  covered within 1 px, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256.
+  ticks, tier 0) are equal on the host and iOS 27.2 (the third platform, iOS 26.5, at X-R03-G21); replaying the
+  witnesses of the five still levels and the three-edit path from `r03-g21-fx-small`'s start to `020202` at tier 3 (24
+  loops) gives one scene digest per loop, equal on a second compile; the step check covers all 311 witness edits, and
+  the cache over the 100 witnesses meets 985 trail keys and 2,245 keys (loop, flower, trail) per row in total (the other
+  95 witnesses' scenes are bounded by arithmetic, §Replay strategy).
+- **SC-R03G2104-006**: 5 stills on iOS 27.2 (5 more on iOS 26.5, and their comparison within 2/255 per channel, at
+  X-R03-G21) drawn off screen through the GL path meet the coverage bounds (≥ 95 % covered within 1 px, ≤ 2 % stray) and
+  are kept as PNG evidence with their SHA-256.
 - **SC-R03G2104-007**: At least 5 invalid inputs are refused with `r3-g21.scene` (one per reason of FR-R03G2104-012);
   0 changes to the play fingerprint; the 3 counterexamples below are each caught as stated.
 - **SC-R03G2104-008**: Compiling one tier-0 scene of the largest curriculum level takes under 50 ms on the host
-  (measured and printed, not asserted); the host suites pass in their CI group within its limit and the simulator
-  suites on both runtimes; device timing waits for the device campaign.
+  (measured and printed, not asserted; the tick reads the value against 50 ms and records a finding above it); the host
+  suites pass in their CI group within its limit and the simulator suites on iOS 27.2 (iOS 26.5 at X-R03-G21); device
+  timing waits for the device campaign.
 
 ## Model predictions
 
@@ -556,18 +569,18 @@ the shared builders' counts; `records.py` the records text. No repository Swift 
 
 **Reproduced first**: the readout hashes of `r03-g21-fx-small`'s start `010101` and `020202`
 (PhaseGardenRunTests.swift:47–52, `790d7c7b…` and `4630d7a1…`) and their judgements `wilted:8:2` and `synced:8`; every
-stored target judged `synced`, no start synced. Not reproduced at specify (plan, proposal): the catalog digest
-`4bc24892…`, the ten fixture fingerprints and the judgement digests; the plan's model reproduces them before any count
-is used.
+stored target judged `synced`, no start synced. The plan's model (2026-12-26; prediction digest
+`5b3fc9eb…`) also reproduces the catalog digest `4bc24892…`, the ten fixture fingerprints and the nine judgement
+digests, 29 facts in all, before any count is used; the counts below are the plan's (amendments A1 … A4 and A8).
 
 **Pieces** (vertices / triangles):
 
 | Row | Bed | Bead sphere | Sphere (slot, nudge, pointer) | Locked cube | Capsule (stem, arc) | Ring band | Petal ring, P = 3 | Petal ring, P = 12 | Dial, L = 8 | Box bead | Square frame |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 0 | 100 / 192 | 37 / 60 | 145 / 264 | 380 / 588 | 44 / 72 | 125 / 192 | 252 / 156 | 1,008 / 624 | 672 / 416 | 24 / 12 | 25 / 32 |
-| 1 | 100 / 192 | 37 / 60 | 101 / 180 | 212 / 300 | 44 / 72 | 95 / 144 | 180 / 108 | 720 / 432 | 480 / 288 | 24 / 12 | 25 / 32 |
+| 1 | 100 / 192 | 37 / 60 | 101 / 180 | 212 / 300 | 44 / 72 | 125 / 192 | 180 / 108 | 720 / 432 | 480 / 288 | 24 / 12 | 25 / 32 |
 | 2 | 100 / 192 | 17 / 24 | 65 / 112 | 212 / 300 | 22 / 32 | 65 / 96 | 144 / 84 | 576 / 336 | 384 / 224 | 24 / 12 | 25 / 32 |
-| 3 | 100 / 192 | 17 / 24 | 37 / 60 | 92 / 108 | 22 / 32 | 45 / 64 | 108 / 60 | 432 / 240 | 288 / 160 | 24 / 12 | 25 / 32 |
+| 3 | 100 / 192 | 17 / 24 | 37 / 60 | 92 / 108 | 22 / 32 | 65 / 96 | 108 / 60 | 432 / 240 | 288 / 160 | 24 / 12 | 25 / 32 |
 
 Glyph badges and tags (every row): 12-gon 72 / 44, triangle 18 / 8, square and diamond 24 / 12.
 
@@ -575,21 +588,22 @@ Glyph badges and tags (every row): 12-gon 72 / 44, triangle 18 / 8, square and d
 
 | Scene | Tick | Parts | Row 0 | Row 1 | Row 2 | Row 3 | Judgement |
 |---|---|---|---|---|---|---|---|
-| pg-001 target `222` (still) | 3 | g, l, f0–f1, t0–t1, c, v (8) | 3,267 / 3,792 | 2,557 / 2,960 | 1,867 / 1,952 | 1,463 / 1,456 | synced:3 |
-| pg-021 target `0223` (still) | 4 | g, l, f0–f2, t0–t2, c, v (10) | 4,868 / 5,728 | 3,692 / 4,260 | 2,774 / 2,932 | 2,066 / 2,024 | synced:4 |
-| pg-041 target `30311` (still) | 6 | g, l, p, f0–f2, t0–t2, c, v (11) | 6,104 / 7,248 | 4,676 / 5,448 | 3,468 / 3,656 | 2,616 / 2,552 | synced:6 |
-| pg-061 target `2113111` (still) | 10 | g, l, p, f0–f2, t0–t2, c, v (11) | 8,429 / 9,664 | 6,577 / 7,472 | 4,789 / 4,820 | 3,713 / 3,500 | synced:10 |
-| pg-081 target `32333333` (still) | 8 | g, l, p, f0–f2, t0–t2, c, v (11) | 8,319 / 9,964 | 6,383 / 7,552 | 4,589 / 4,852 | 3,453 / 3,392 | synced:8 |
-| pg-096 target `22222113` (largest) | 14 | g, l, p, f0–f2, t0–t2, c, v (11) | 9,867 / 11,904 | 7,599 / 9,040 | 5,467 / 5,796 | 4,123 / 4,052 | synced:14 |
-| pg-018 start `120` (least) | 2 | g, l, f0–f1, t0–t1, c, v (8) | 2,678 / 3,072 | 2,106 / 2,416 | 1,550 / 1,604 | 1,230 / 1,220 | wilted:2:1 |
-| `r03-g21-fx-small` start | 8 | 11 | 7,825 / 9,224 | 6,525 / 7,864 | 4,325 / 4,392 | 3,617 / 3,616 | wilted:8:2 |
-| `r03-g21-fx-small` `020202` | 8 | 11 | 8,246 / 9,908 | 6,826 / 8,356 | 4,506 / 4,692 | 3,718 / 3,788 | synced:8 |
-| `r03-g21-wide` start | 43 | 13 | 26,408 / 35,828 | 23,868 / 33,204 | 13,548 / 15,592 | 12,172 / 14,104 | wilted:43:3 |
-| rules bound | — | 13 | 39,661 | 34,559 | 26,986 | 23,890 | — |
+| pg-001 target `222` (still) | 3 | g, l, f0–f1, t0–t1, c, v (8) | 3,267 / 3,792 | 2,707 / 3,200 | 1,867 / 1,952 | 1,563 / 1,616 | synced:3 |
+| pg-021 target `0223` (still) | 4 | g, l, f0–f2, t0–t2, c, v (10) | 4,868 / 5,728 | 3,872 / 4,548 | 2,774 / 2,932 | 2,186 / 2,216 | synced:4 |
+| pg-041 target `30311` (still) | 6 | g, l, p, f0–f2, t0–t2, c, v (11) | 6,108 / 7,248 | 4,860 / 5,736 | 3,472 / 3,656 | 2,740 / 2,744 | synced:6 |
+| pg-061 target `2113111` (still) | 10 | g, l, p, f0–f2, t0–t2, c, v (11) | 8,437 / 9,664 | 6,765 / 7,760 | 4,797 / 4,820 | 3,841 / 3,692 | synced:10 |
+| pg-081 target `32333333` (still) | 8 | g, l, p, f0–f2, t0–t2, c, v (11) | 8,323 / 9,964 | 6,567 / 7,840 | 4,593 / 4,852 | 3,577 / 3,584 | synced:8 |
+| pg-096 target `22222113` (largest) | 14 | g, l, p, f0–f2, t0–t2, c, v (11) | 9,887 / 11,904 | 7,799 / 9,328 | 5,487 / 5,796 | 4,263 / 4,244 | synced:14 |
+| pg-018 start `120` (least) | 2 | g, l, f0–f1, t0–t1, c, v (8) | 2,682 / 3,072 | 2,170 / 2,512 | 1,554 / 1,604 | 1,274 / 1,284 | wilted:2:1 |
+| `r03-g21-fx-small` start | 8 | 11 | 7,849 / 9,224 | 6,609 / 7,960 | 4,349 / 4,392 | 3,681 / 3,680 | wilted:8:2 |
+| `r03-g21-fx-small` `020202` | 8 | 11 | 8,246 / 9,908 | 7,006 / 8,644 | 4,506 / 4,692 | 3,838 / 3,980 | synced:8 |
+| `r03-g21-wide` start | 43 | 13 | 26,620 / 35,828 | 24,140 / 33,300 | 13,760 / 15,592 | 12,424 / 14,168 | wilted:43:3 |
+| rules bound | — | 13 | 39,426 / 48,528 | 34,658 / 42,040 | 26,839 / 20,080 | 23,975 / 16,120 | — |
 
 Kinds: g ground, l loop, p pollen, f<k> flower k, t<k> trail k, c cursor, v verdict. The rules bound is the scene of
 every part at its largest vertex count under the rules (amendment A1 of R03-G17-04, reachability ignored); its largest
-part is trail 0, 8,712 vertices on every row (121 twelve-gon badges); the plan adds its triangle column.
+part is trail 0, 8,712 vertices on every row (121 twelve-gon badges, 5,324 triangles). It
+locks 7 of the 8 slots, since a level refuses locking every slot (amendment A1).
 
 - Proposed records text of `r03-g21-fx-small` at `020202`, tick 8 (records digest
   `2b4ce48add3b126d95e3e00b419a81e21f1fb70509916b545ade9bc1d8396327`; the readout line is the committed pin of
@@ -620,16 +634,17 @@ part is trail 0, 8,712 vertices on every row (121 twelve-gon badges); the plan a
   `trail 0 4,5,6,0,1|...c.`, `trail 1 0,2,4,0,2|...c.`, `cursor 0 3,0`, `verdict 0 synced:3+1` (records digest
   `bfbf205a6aca0cd96e804ba455826ebea4004e998f3a96dc2ec77f762794e14d`); pg-021 `8c35b7c6…`; pg-042 (counterexample 1)
   `c3f8e66a…`. The plan's model lists every value.
-- Totals over the 800 scenes: rows 0 … 3 sum 1,199,543, 916,991, 678,519 and 512,327 vertices; parts per scene 7 … 11;
+- Totals over the 800 scenes: rows 0 … 3 sum 1,201,391, 941,759, 680,367 and 529,455 vertices; parts per scene 7 … 11;
   196 of the 200 start and target scenes draw a verdict (the 4 unsynced starts do not).
 - Bounds: lowest y 0 exactly (the bed's bottom; a wilt frame reaches 0.04 below its bead, which stands at y 0.24 or
   higher); highest y the top arc's beads (the glyph tags' 1.115 without links); plan extent the bed's disc. The
   bounding sphere is `MeshBounds.sphere(enclosing:)` of the positions.
-- Witness cache: over the 411 witness loops, 1,123 distinct (level, flower, trail record) keys in total and at most 18
-  in one level; flower keys and GPU bytes per part are computed at plan.
+- Witness cache: over the 411 witness loops, 985 distinct (level, flower, trail record) keys in total and at most 18
+  in one level; with the loop and flower parts 2,245 keys per row, at most 38 in one level (pg-096), so 152 entries
+  on four rows (amendment A3; 1,123 counted full bloom lists, which the mesh does not show).
 - Step-down seam: tested with a reduced test budget at plan (the values follow from the rows above).
 - Scene digests: unknown until the Swift compiler runs; pinned by the RECORD rule after two agreeing host runs and
-  reproduced bit for bit on iOS 27.2 and 26.5.
+  reproduced bit for bit on iOS 27.2 (iOS 26.5 at X-R03-G21).
 
 ## Replay strategy, invalid actions, UI and limits
 
@@ -641,12 +656,12 @@ part is trail 0, 8,712 vertices on every row (121 twelve-gon badges); the plan a
   loop; the
   step check (ground and pollen equal; every other part equal exactly when its records are) runs over all 311 witness
   edits; the cache is checked against `compile` on all four rows for the five still levels and `r03-g21-wide`, and the
-  1,123 trail keys are counted over all 100 witnesses. **Bound for the other 95 witnesses:** each loop is reached
-  through the same `PhaseGardenRun.applied` (checked on all 311 edits); `compile` is a pure function of level, loop,
-  tick and row (no clock, randomness or shared mutable state; equality on a second compile holds wherever it is run),
-  so a second compile can differ only through state the compiler does not have; the counts and records of all 800
-  start and target scenes are pinned by the sweep's digests; and the probe runs the cache over every witness. The cost
-  of running them all is measured at implement and printed; the subset stays the test.
+  985 trail keys and the 2,245 keys per row are counted over all 100 witnesses. **Bound for the other 95 witnesses:**
+  each loop is reached through the same `PhaseGardenRun.applied` (checked on all 311 edits); `compile` is a pure
+  function of level, loop, tick and row (no clock, randomness or shared mutable state; equality on a second compile
+  holds wherever it is run), so a second compile can differ only through state the compiler does not have; the counts
+  and records of all 800 start and target scenes are pinned by the sweep's digests; and the probe runs the cache over
+  every witness. The cost of running them all is measured at implement and printed; the subset stays the test.
 - **Response to invalid action**: an edit of a locked slot, an unknown slot or flower, an unchanged value, a stale tick
   and an edit past the budget are refused by the rule kernel (R03-G21-01, `ActionRejected`, PhaseGardenPlay.swift:53);
   the scene shows the unchanged loop. A loop that is not a board or a tick outside the run is refused by the compiler
@@ -658,8 +673,8 @@ part is trail 0, 8,712 vertices on every row (121 twelve-gon badges); the plan a
   by a count or a shape, as R03-G21-01's spec promised.
 - **Limits**: at most 4 flowers, 4 trails of at most 121 beads, 12 petals and 6 pips per flower, 8 dial sectors, 12
   arcs with 36 nudge beads, 2 verdict rings or 1 frame; at most 13 parts, so 13 draw calls and 13 instances (one draw
-  item per part, `SceneRowPlan`) within the family's 48 and 819 (tier 3); at most 39,661 vertices at row 0.
-- **Memory**: a snapshot holds at most the rules bound, 39,661 vertices at row 0 (at 64 bytes per CPU vertex about
+  item per part, `SceneRowPlan`) within the family's 48 and 819 (tier 3); at most 39,426 vertices at row 0.
+- **Memory**: a snapshot holds at most the rules bound, 39,426 vertices at row 0 (at 64 bytes per CPU vertex about
   2.5 MB before its indices; the largest curriculum scene about 0.8 MB with its indices; the plan computes both);
   the cache's 32 MiB byte cap bounds the rest. GPU copies are released on a memory warning (FR-R03G2104-011).
 - **Accessibility**: flower identity, gusts, locked slots, blooms (common or lone), spent stamina, sync and wilt are
@@ -691,9 +706,9 @@ part is trail 0, 8,712 vertices on every row (121 twelve-gon badges); the plan a
   0.96, 0.80, 1). The spectral petal states, ghost translucency, trails' glow and emission are R03-G21-05's.
 - Evidence: the test prints `PROBE still <id> <runtime> sha256=<hex>` for the PNG bytes (`StillImageEncoder`); with
   `TEST_RUNNER_VC_WRITE_STILLS` exported as the absolute path of the runtime's folder it writes the PNGs, committed
-  under `docs/apps/phase-garden/stills/{ios27,ios26}/` (10 files). Coverage uses the shared `ProjectedCoverage` of the
-  same meshes and camera (≥ 95 % covered within 1 px, ≤ 2 % stray). These are real GL frames from iOS 27.2 and 26.5
-  simulators, not mock-ups; simulator frames are never device evidence.
+  under `docs/apps/phase-garden/stills/ios27/` (5 files; `ios26/`, 5 more, at X-R03-G21). Coverage uses the shared
+  `ProjectedCoverage` of the same meshes and camera (≥ 95 % covered within 1 px, ≤ 2 % stray). These are real GL frames
+  from the iOS 27.2 simulator, not mock-ups; simulator frames are never device evidence.
 
 ## Counterexamples (real cases the compiler must catch)
 
@@ -706,10 +721,11 @@ compiler.
    bead's bloom from phase + 1 + gust alone would draw flower 0's tick-7 bead as a sphere and a common bloom that never
    happened. Over the 411 witness loops 226 blooms are cascade blooms, and 52 of the 100 targets need one at the sync
    tick; the proposal reads the bloom lists of `PhaseGardenRun.ticks` only.
-2. **A lone bloom shared by two flowers.** At pg-022's loop `2312` (after its first edit) flowers 1 and 2 of three
-   bloom together at tick 1; fewer than n bloomed, so both are lone blooms and both lone counts rise to 1. A compiler
-   that calls a bloom "common" when it is not alone would draw two glyph badges and no spent pip. Over the 411 witness
-   loops 284 ticks hold such partial blooms; the proposal codes `c` only when the bloom list has all n flowers.
+2. **A lone bloom shared by two flowers.** At pg-022's loop `2332` (after its first edit; its target `2312` too)
+   flowers 1 and 2 of three bloom together at tick 1; fewer than n bloomed, so both are lone blooms and both lone counts
+   rise to 1. A compiler that calls a bloom "common" when it is not alone would draw two glyph badges and no spent pip.
+   Over the 411 witness loops 284 ticks hold such partial blooms; the proposal codes `c` only when the bloom list has
+   all n flowers.
 3. **A common bloom too late for its hold.** At pg-091's loop `31222020` (after two edits; hold 2, horizon 15) every
    flower blooms first at tick 15, so T + hold = 17 passes the horizon and the run is `unsynced`. A compiler that draws
    the sync ring at the first common bloom would put a won picture on a lost loop; the proposal follows
@@ -732,7 +748,7 @@ digest that differs between platforms for the same inputs.
 
 | Reason | Argument | Test (proposal) |
 |---|---|---|
-| `.budget` at tiers 0 … 3 | rules bound per row 39,661 / 34,559 / 26,986 / 23,890 within tiers 0 … 3 (196,608 / 117,964 / 68,812 / 39,321) | `rulesBoundFitsEveryTier` |
+| `.budget` at tiers 0 … 3 | rules bound per row 39,426 / 34,658 / 26,839 / 23,975 within tiers 0 … 3 (196,608 / 117,964 / 68,812 / 39,321) | `rulesBoundFitsEveryTier` |
 | `.mesh` on a curriculum level | all 800 focus scenes and 1,696 tick scenes compile closed | `everyCurriculumLevelCompiles`, `everyTickCompiles`, `everyPartIsClosed` |
 | `flatPrism` / `extrusion` refusals (badges, tags) | 3, 4 or 12 distinct points of positive area; depths 0.03, 0.05 > 0 | `trailsFollowTheRun`, `loopShowsTheGusts` |
 | `sectorRing` refusals | L ≥ 2, P ≥ 3, S ≥ 1 sectors; heights 0.04 … 0.18 > 0; share 0.8; first spoke 0; 0 < inner < outer | `loopShowsTheGusts`, `flowersShowTheTick` |
@@ -744,7 +760,7 @@ digest that differs between platforms for the same inputs.
 | `Mesh.merged` `.budget`; empty merge | largest part 8,712 vertices within `MeshBudget.default`'s 262,144 (MeshBuilder.swift:13); every merge has at least one shape (H ≥ 1, L ≥ 2, n ≥ 2) | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 13 items, each a valid mesh | `everySceneFitsItsTier` |
-| cache eviction on a witness replay | ≤ 128 entries hold one level's keys on four rows (plan computes the flower and loop keys) | `sceneCacheEvictsOldestPastItsCap` (cap seam) |
+| cache eviction on a witness replay | 152 ≤ 256 entries hold one level's keys on four rows; ≤ 5,370,944 bytes < 32 MiB | `sceneCacheEvictsOldestPastItsCap` (cap seam) |
 | `cacheFailure` (`.mesh` through `MeshCache`) | the cached builders' refusals above cannot fire | `cacheEqualsCompileAndCountsPartBuilds` |
 
 ## Rejection as a duplicate
@@ -772,7 +788,8 @@ signature is R03-G21-05's.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks (each through `python3 scripts/migration_ledger.py run-check --gate R03-G21-04 --name <name> --
   <argv>`, relative paths, no shell; final argvs in the plan's §Run-checks, which is the complete list; this table
-  names the core ones); `<base>` is the clarify commit or the newer commit of the plan's base rule:
+  names the core ones); `<base>` is the clarify commit or the newer commit of the plan's base rule; `<export>` is the
+  relative path of a `git archive HEAD` export outside `~/Documents` (plan §Simulator route; amendment A5):
 
 | Name | Argv |
 |---|---|
@@ -784,10 +801,8 @@ signature is R03-G21-05's.
 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenScenePinSetTests` |
 | `probe-r2` | as `probe` (phase 2, through the compiler) |
 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests` (R03-G21-01 … 03 unchanged) |
-| `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27` |
-| `sim-26` | as `sim-27` with `sim-26.5` and `r03g2104-sim-26` |
-| `stills-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27` (exported `TEST_RUNNER_VC_WRITE_STILLS`, never in the argv) |
-| `stills-26` | as `stills-27` with `sim-26.5` and `r03g2104-stills-26` |
+| `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27-x` (no stills folder exported) |
+| `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x` (exported `TEST_RUNNER_VC_WRITE_STILLS`, never in the argv) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel` |
@@ -798,24 +813,23 @@ signature is R03-G21-05's.
 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (run alone) |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) |
 
-  When a lift of clarify Q1 or Q2 is accepted, the plan adds the VisualCore rows R03-G19-04 used (`host-shared`,
-  `documented-api`, `api`, `host-visualcore-scenes`, `type-check-scan-vc`), the adopters' unchanged-pin rows (for
-  example `pt-unchanged`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PendulumTimeglassSceneTests`) and the reference regression (`reference-1`, `reference-2`: `python3
-  scripts/release_check.py --only …` as R03-G19-04's rows), because the lift changes VisualCore (CLAUDE.md rule 13);
-  without a VisualCore change they do not run. The pipe characters inside the filters are regular-expression
-  alternation inside one quoted argument (the table escapes them), not shell pipes. A filter matches the full test
-  identifier (module, suite, test): `PhaseGardenSceneTests` selects the scene test target, its pin-set suite included,
-  and `PhaseGardenScenePinSetTests` never matches `PhaseGardenCurriculumPinSetTests`; the plan checks each filter
-  against the installed suite names. A rerun after a failure or a change takes
-  the next free `-rN` of its stem; the RECORD runs are `host-scene`, `host-scene-a2`, then `-a3` …; after any edit of
-  the scene tests once pinned, the next free `host-scene-rN` and `pin-set-rN` run before the seal. `script-tests-a/b/c`
-  take run-check's `--timeout 900`.
+  Both lifts of clarify Q1 and Q2 are accepted, so the plan adds the VisualCore rows (`host-shared`, `documented-api`,
+  `api`, `type-check-scan-vc`, `host-visualcore-scenes`), Pendulum Timeglass's unchanged-pin rows (`pt-unchanged`,
+  `pt-pins`, `pt-forwards`, `documented-decls-pt`) and the seven-step reference regression in two chunks
+  (`reference-1`, and `reference-2-x` from a clone outside `~/Documents`), because VisualCore changes (CLAUDE.md rule
+  13). The iOS 26.5 runs of this game and the still comparison between the runtimes are X-R03-G21's (plan O5). The pipe
+  characters inside the filters are regular-expression alternation inside one quoted argument (the table escapes them),
+  not shell pipes. A filter matches the full test identifier (module, suite, test): `PhaseGardenSceneTests` selects the
+  scene test target, its pin-set suite included, and `PhaseGardenScenePinSetTests` never matches
+  `PhaseGardenCurriculumPinSetTests`; the plan checks each filter against the installed suite names. A rerun after a
+  failure or a change takes the next free `-rN` of its stem; the RECORD runs are `host-scene`, `host-scene-a2`, then
+  `-a3` …; after any edit of the scene tests once pinned, the next free `host-scene-rN` and `pin-set-rN` run before the
+  seal. `script-tests-a/b/c` take run-check's `--timeout 900`.
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned scene digests), independent replay proof (the replay subset equal on a second compile,
   the other 95 witnesses bounded by arithmetic, and the Swift records equal to the independent model's records
-  digests, `271add8b…` over the 200 curriculum scenes), simulator xcresult, the GL stills (PNG with SHA-256, iOS 27.2
-  and 26.5; the final look is R03-G21-05's). Signed device samples belong to the device campaign after
+  digests, `271add8b…` over the 200 curriculum scenes), simulator xcresult, the GL stills (PNG with SHA-256, iOS 27.2;
+  iOS 26.5 at X-R03-G21; the final look is R03-G21-05's). Signed device samples belong to the device campaign after
   ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
@@ -832,7 +846,8 @@ signature is R03-G21-05's.
 - `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift`: iOS drawing on
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenStillTests.swift`: stills (iOS only).
-- `docs/apps/phase-garden/stills/<runtime>/pg-001.png` … `pg-081.png`: the GL stills (10 files).
+- `docs/apps/phase-garden/stills/ios27/pg-001.png` … `pg-081.png` and `SHA256SUMS`: the GL stills (5 PNGs; the
+  `ios26` folder at X-R03-G21).
 - Lifts, accepted at clarify (Q1, Q2): their VisualCoreScenes source and test files, edits to
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`, and the adopters' one-call forwarding edits.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `PhaseGardenScene`, `PhaseGardenExperience`, their
