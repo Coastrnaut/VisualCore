@@ -38,9 +38,9 @@
   the layout, the part shapes, the drawn chain, the detail rows and the records are autonomous specify decisions,
   stated as proposals. Read that way, "no implementation details" and "technology-agnostic success criteria" are met
   in the same sense as R03-G16-04's checklist; a strict reader would mark them partial.
-- No [NEEDS CLARIFICATION] marker is in the spec. Five open points remain in §Open points for the clarify step (CI
-  group, the lift's exact shape, a cue for lost beam ends, a colour-free cue for the prism shift, a sixth still); each
-  has a stated default, so the spec is plannable without them.
+- No [NEEDS CLARIFICATION] marker is in the spec. The five open points of the specify draft (CI group, the lift's
+  exact shape, a cue for lost beam ends, a colour-free cue for the prism shift, a sixth still) were answered in the
+  clarify session of 2026-12-26; re-validated after clarify: 16/16 items still pass, no change of state.
 - Validated on 2026-12-25 against the archived prompt: 5 user stories with acceptance scenarios, 12 functional
   requirements (FR-R03G1704-001 … 012), 8 success criteria (SC-R03G1704-001 … 008), input schema, nonfunctional
   guardrails (vertex bounds, manifold rules, GL context ownership), impossible states, replay strategy (32 settings

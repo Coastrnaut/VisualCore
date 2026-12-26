@@ -99,7 +99,7 @@ Taken from the latest scene gate (R03-G16-04, converged) and its predecessors (R
   540 s on the same filter. In the latter's log the Photon Orchard core suites ended within 14.8 s of wall time (they
   run in parallel); Color Vaults' scene suites, the nearest pattern, ended within 58.4 s (`R03-G16-04.ci-mirror-d`).
   Group c with this gate's scene suites would reach about 425 … 475 s, past the 432 s warning (80 %) and possibly the
-  459 s move line (85 %). Proposal (open point 1): Photon Orchard moves as a whole to group a (filter
+  459 s move line (85 %). Decision (clarify Q1): Photon Orchard moves as a whole to group a (filter
   `BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago`, ci.yml:292; last local mirror 244.4 s,
   `R03-G09-10.ci-local-a`, 2026-12-22, same filter), about 300 … 320 s there and 367 … 415 s left in group c; both are
   re-measured at implement (`ci-mirror-a`, `ci-mirror-c`). Above 432 s the record notes a warning; past 459 s the
@@ -232,18 +232,47 @@ Facts of the shared code used below:
 - Q6: Is anything lifted into VisualCore? → A: One piece: the hue glyph outline.
   - Color Vaults' internal static `beaconOutline` (ColorVaultsSceneCompiler.swift:329–357) turns a `HueGlyph` into its
     outline with four `MeshOutline.polar` calls (:342–355: circle 12 radii from π/2, triangle 3 from π/2, square 4 from
-    π/4, diamond 4 from π/2, each radius `circumradius`). Photon Orchard's emitter and fruit badges need the same outline, so
-    it is lifted (proposal) as `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius: Double) throws(MeshError) ->
-    [Vec2]` in a new `MeshOutline+HueGlyph.swift` of VisualCoreScenes, and Color Vaults' hue targets adopt it bit for
+    π/4, diamond 4 from π/2, each radius `circumradius`). Photon Orchard's emitter and fruit badges need the same
+    outline, so it is lifted (proposal) as `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius: Double)
+    throws(MeshError) -> [Vec2]` in a new `MeshOutline+HueGlyph.swift` of VisualCoreScenes, and Color Vaults' hue targets adopt it bit for
     bit (the same calls with the same arguments; its dark star stays Color Vaults' own; its five pinned scene digests
-    unchanged, `cv-unchanged`). The open signature details are open point 2.
+    unchanged, `cv-unchanged`). The signature is settled by clarify Q2.
   - Reused unchanged: `Mesh.sectorRing` (the crowns), `Mesh.dialMark` (the pointers), `MeshCache` (the prism parts),
     `CubicBezierChain` and `Mesh.tube` (the beams). Not lifted: the glyph badge with its mark row (Color Vaults scales
-    its mark offsets as (m − …) · pitch · r, so a shared badge would not be bit-identical there; open point 2); the
+    its mark offsets as (m − …) · pitch · r, so a shared badge would not be bit-identical there; clarify Q2); the
     drawn chain (a Photon Orchard rule over its field).
 - Not applicable here: camera and gesture timing (R03-G17-06), hue shading, glass, glow and beam colours (R03-G17-05),
   versioned persistence (R03-G17-08), the level catalog (R03-G17-03, stored). D3 resource caps: the tier budgets
   above; device measurement waits for ImplementationLock-100.
+
+### Session 2026-12-26 (clarify)
+
+Five questions, the specify draft's open points, answered autonomously under the owner's standing delegation with the
+recommended option. No answer changes a value the model predicts (prediction digest `12c1f2ac…` stands).
+
+- Q: Which CI group runs Photon Orchard's tests after the scene suites are added? → A: Group a. Photon Orchard moves
+  as a whole from the group c filter to group a's, with a dated comment, in the commit that adds the scene suites;
+  `ci-mirror-a` is measured with the new filter and `ci-mirror-c` without it before that commit is pushed, each under
+  432 s; if group a passes 432 s the move goes to group b instead, measured the same way. Rejected: staying in group
+  c (the predicted 425 … 475 s crosses the 432 s warning and may cross the 459 s move line); a new group (one more
+  runner and SwiftPM cache for one game).
+- Q: What shape does the shared hue glyph outline take? → A: `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius:
+  Double) throws(MeshError) -> [Vec2]`, the outline only. The mark row is not lifted, because Color Vaults evaluates
+  its offsets in an order a shared version would not reproduce bit for bit. Color Vaults' `beaconOutline` calls the
+  lift for its four glyph outlines with its scene digests unchanged (`cv-unchanged`). The copy check is a
+  `git grep --no-index -L` for the four literal `MeshOutline.polar` glyph calls in both games' scene compilers.
+  Rejected: a shape index 0 … 3 (loses the type); lifting the mark row (not bit-identical for Color Vaults).
+- Q: Does a beam that is lost (at a leaf, an emitter, the boundary or in a loop) get a shape cue beyond where its tube
+  stops? → A: No. The tube stops where the records say the beam ends, and the end kind is in the records and in the
+  field's description. Shape cues for lost beams belong to the visual signature of R03-G17-05. Rejected: an end cap
+  shape per end kind in this gate (a new part kind and a new mesh bound without a requirement asking for it).
+- Q: Does the prism body show its hue shift without colour? → A: No. The shift stays in the records (`s<shift>`) and
+  the field's description; the colour-free cue is R03-G17-05's. Rejected: a shift glyph on the prism body (adds 12
+  outline variants and a bound to this gate).
+- Q: Are the five target stills enough, or is a start still with a bruised fruit or a reversal added? → A: The five
+  target stills suffice. The broken crown and the stopped tube are asserted on records and meshes (counterexamples 1
+  and 2, po-031 and po-047), which a still would only repeat. Rejected: a sixth still (more simulator time for no new
+  requirement).
 
 ## Product meaning
 
@@ -753,7 +782,7 @@ the shader signature is R03-G17-05's.
   only, so none is refreshed).
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `PhotonOrchardScene`, `PhotonOrchardExperience`, their
   test targets and library products); `.github/workflows/ci.yml` (`PhotonOrchard` moves from the round-three group c
-  filter to group a's, with a dated comment; open point 1); `README.md` and `docs/automatedtesting.md`.
+  filter to group a's, with a dated comment; clarify Q1); `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
 
@@ -770,18 +799,4 @@ the shader signature is R03-G17-05's.
 
 ## Open points
 
-For clarify:
-
-1. **CI group.** Move Photon Orchard as a whole from group c to group a (proposal, §Lessons), to a new group, or stay
-   in group c and accept the 432 s warning; and whether `ci-mirror-a` must be re-measured before the move, since its
-   last mirror is from 2026-12-22.
-2. **The lift's exact shape.** `MeshOutline.hueGlyph(_:circumradius:)` taking a `HueGlyph` (proposal) or a shape index
-   0 … 3; whether the mark row is lifted too (it would need Color Vaults' offset expression `(m − (marks − 1) ÷ 2) ·
-   pitch · r` evaluated in the same order to stay bit-identical); and the copy check of any other private glyph outline.
-3. **Beam ends that are lost.** Whether a beam lost at a leaf, an emitter, the boundary or in a loop gets a shape cue
-   beyond where its tube stops (today the records carry the end; the picture shows the tube stopping at a leaf, an
-   emitter, the boundary or a reversing prism).
-4. **Prism shift cue.** Whether the prism body shows its hue shift colour-free (a glyph of the shift step), or the
-   shift stays in the records and the field's description until R03-G17-05.
-5. **Stills.** Whether the five stills at the targets suffice, or one start still with a bruised fruit or a reversal
-   (po-047, po-031) is added to show the broken crown and a stopped tube in a GL frame.
+None. The five open points of the specify draft were answered in the clarify session of 2026-12-26.
