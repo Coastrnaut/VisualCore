@@ -194,3 +194,11 @@ Implement round 1 (2026-12-25):
   368 … 383 s estimate's top and under the 432 s warning line (459 s move line); no group move. The Time-Lock
   Labyrinth bundle took 20.2 s (113 tests) and the Pendulum Timeglass bundle 47.6 s. R03-G16-04 (clarify 4) moves
   Color Vaults to group d at its implement, which lowers group c again.
+- **Host durations per class** (`host-core-r3`, parallel suites, so times overlap): `TimeLockLabyrinthSolverTests`
+  14.5 s, `TimeLockLabyrinthReplayTests` 3.3 s, `LabyrinthSolverProbeTests` 22.3 s (two wide searches at 100,000);
+  the lifts' suites 0.02 s each (`host-vc`). Simulators (`core-27`, `core-26`): solver 16.0 / 16.9 s, replay 3.2 /
+  3.0 s; `vc-27`, `vc-26`: 711 tests in 78 suites each, both lifts included. Every class stays under 30 s.
+- **Certificate memory by arithmetic** (not measured): the largest certificate the tests build is fx-small's 3,076
+  dead ends of at most 48 `Int` (about 450 bytes each with array and enum overhead), about 1.4 MB; the 65,536-entry
+  limit bounds the worst case under about 30 MB. Device memory waits for the device campaign after
+  ImplementationLock-100.

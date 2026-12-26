@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G16-03, R03-G17-03 curricula; R03-G19-02 solver; Polar Waveglass in CI group d).
+Last updated: 2026-12-25 (R03-G16-03, R03-G17-03 curricula; R03-G19-02 and R03-G20-02 solvers, two block-search
+lifts; Polar Waveglass in CI group d).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1188,6 +1189,29 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - CI: with Color Vaults and Pendulum Timeglass the local group c mirror reached 472 s, over the 450 s move line.
     Its heaviest game was Polar Waveglass (scene, look and interaction suites, about 105 s), not a curriculum, so
     Polar Waveglass moved to group d (`ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s locally).
+- **Two block-search lifts and a solver on them; a game migrated with its tests byte-identical** (R03-G20-02,
+  2026-12-25).
+  - VisualCoreSimulation gains `BlockJudgementMemo` (one judgement kept per block depth, the judge passed on every
+    call, degrading to a fresh judgement rather than trapping) and `BinaryBlockSearch.run` with `BinaryBlockOutcome`
+    and `BlockToggle` (the cheapest dial search over on/off blocks and the toggle list of the best vector), written
+    test-first by two agents against a synthetic table of 3 blocks of 3 from the model's `lift.py` (work 701, 401 judge
+    runs, 252 solutions); 14 tests (`host-vc`), API baseline +17 lines (6,510).
+  - Pendulum Timeglass moved onto both lifts with its 170 tests unchanged: `timeglass-diff` (tests byte-identical to
+    the base commit), `timeglass-lines` (lines 174 … 178 kept, through the new `scripts/compare_line_range.py`) and
+    `timeglass-unchanged` (the memo runs 721 / 41 / 7,841 and the curriculum digest still pinned).
+  - Time-Lock Labyrinth's solver, certificate checker, contrast and replay digest on the lifts: 113 tests in 8 suites,
+    about 22 s on the host (`host-core-r3`), 23–24 s on the iOS 27.2 and 26.5 simulators; the memo runs 3,281 / 25 /
+    49 and 50,183 on wide at 100,000 nodes held on the first run, and the replay digest `892356c3…` equals the model's
+    (RECORD runs `host-core`, `host-core-r2`, then pinned). The probe prints the three promised lines; wide at the
+    default budget is bounded by arithmetic (40 × 8.8 s), never run.
+  - Lesson: an evidence command must be an argument list: `run-check` refuses `bash -c` and inline `python3 -c`, and
+    BSD `cmp` ignores `-n` with skip offsets, so a line-range check needs a tracked tool
+    (`scripts/compare_line_range.py <revision> <path> <first> <last>`).
+  - Lesson: install a lift in the install window (no `xcodebuild`, `swift-build`, `swift-test` or `swift-frontend`
+    running), since every round-three build compiles VisualCoreSimulation; and re-read the last commit under a
+    migrated game's folder before diffing its tests (another gate's converge had moved it twice).
+  - Lesson: a model that writes a level's flag from a fixed id set (`id in CERT`) hashes a flagged copy with the flag
+    false; the Swift test found it (cx-flag `e39f33b3…`, not the model's `c73ff271…`), traced in the model.
 - **A time-expanded search with cycle memo, ported from a Python model** (R03-G19-02, 2026-12-25).
   - `PendulumTimeglassSolver` searches hold schedules loop slot by loop slot with a memo of kept judgements per
     prefix, proves a level impossible with a refutation certificate, and `PendulumTimeglassReplay` pins a replay

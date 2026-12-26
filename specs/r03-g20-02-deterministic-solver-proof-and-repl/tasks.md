@@ -563,7 +563,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 12: Documents and reconcile
 
-- [ ] T-R03G2002-031 (lead) `docs/automatedtesting.md` (the R03-G20-02 entry: the lifts and their synthetic table,
+- [X] T-R03G2002-031 (lead) `docs/automatedtesting.md` (the R03-G20-02 entry: the lifts and their synthetic table,
   the Pendulum Timeglass migration checks `timeglass-diff`, `timeglass-lines`, `timeglass-unchanged`, the Time-Lock
   Labyrinth solver commands, the RECORD path, the probe lines, the memo run counts 3,281 / 25 / 49 / 50,183, the
   install window lesson and its "Last updated" line); `README.md` R03-G20 row ("R03-G20-02 implemented, close
@@ -571,7 +571,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   pinned digest against `892356c3…`, host duration of each new test class, the wide-100k time and the 40× bound, the
   certificate memory by arithmetic, the group c time, the ten unreachable reasons with their tests, the CI run ids);
   shared files staged by own hunks only. Expected: exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`.
-  Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
+  Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-25: docs exit 0; docs/automatedtesting.md R03-G20-02 entry and Last updated line; README R03-G20 row 'R03-G20-02 implemented, close pending' (own hunk via staged blob); research Tuning complete except the CI run ids, which T-028 adds
 - [ ] T-R03G2002-032 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
   declaration and every fixture name as installed), data-model.md, plan.md (the file table; the R03-G19-03 wording,
   the Pendulum Timeglass base `780f1dd91` and the group c figures, aligned at analyze, re-checked against the runs),
