@@ -40,10 +40,11 @@
   shapes, the doors, dials, path and sweeps, the detail rows and the records are autonomous specify decisions, stated
   as proposals. Read that way, "no implementation details" and "technology-agnostic success criteria" are met in the
   same sense as R03-G17-04's and R03-G19-04's checklists; a strict reader would mark them partial.
-- No [NEEDS CLARIFICATION] marker is in the spec. Three open points are listed for clarify, each with a recommended
-  answer: the CI host group (recommended: Time-Lock Labyrinth moves to group e with Pendulum Timeglass), the focus
-  tick of a stranded run (recommended: the horizon) and the sentinel sweeps' shape (recommended: glyph prisms). None
-  changes a model value except the CI group, which no count depends on.
+- No [NEEDS CLARIFICATION] marker is in the spec. The three open points (CI group e, stranded focus tick at the
+  horizon, glyph-prism sweeps) and one reconciling question (the shared bead stack, lifted by whichever of
+  R03-G20-04/R03-G21-04 implements first) were settled by `/speckit-clarify` on 2026-12-26 with the recommended
+  answers (§Clarifications, clarify session); re-validated after clarify, all items still pass. None changes a
+  model value.
 - Validated on 2026-12-26 against the archived prompt: 5 user stories with acceptance scenarios, 12 functional
   requirements (FR-R03G2004-001 … 012), 8 success criteria (SC-R03G2004-001 … 008), input schema, nonfunctional
   guardrails (vertex bounds, manifold rules, GL context ownership), impossible states, replay strategy (the five still

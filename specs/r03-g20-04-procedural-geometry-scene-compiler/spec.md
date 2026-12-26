@@ -97,7 +97,7 @@ Reconcile amendments R1–R7) and from R03-G18-04 (in progress, the `LatticeLayo
   2026-12-26) of 540 s. Pendulum Timeglass's scene suites, the nearest pattern, pushed group c to 465.4 s
   (`R03-G19-04.ci-mirror-c`), past the 459 s move line, and Pendulum Timeglass moved to group e (`ci.yml` comment of
   R03-G19-04; `R03-G19-04.ci-mirror-e` 143.3 s with its core and scene suites); R03-G18-04 adds Wavefront Weaver's
-  scene suites to group c. Open point 1 proposes group e for Time-Lock Labyrinth from the start. The rule stands: the
+  scene suites to group c. Clarify Q1 moves Time-Lock Labyrinth to group e from the start. The rule stands: the
   mirror is measured on the final tree before the scene suites are pushed; above 432 s (80 %) the record notes a
   warning; past 459 s (85 %) a game moves (dated comment, `-r2` mirrors), never a test shortened.
 - **Shared walks are slow in the full suite.** R03-G19-04 R5: tests reading the shared sweeps took 3 … 11 times the
@@ -292,6 +292,30 @@ judgement digests) and re-runs the R03-G20-03 decoder checks on all 100 entries.
 - Not applicable here: camera and gesture timing (R03-G20-06), the door pulse, ghost translucency, trails, reversible
   deformation and interpolation between ticks (R03-G20-05), versioned persistence (R03-G20-08), the level catalog
   (R03-G20-03, stored). D3 resource caps: the tier budgets above; device measurement waits for ImplementationLock-100.
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each
+specify open point (1 … 3) and one reconciling question; rejected alternatives recorded.
+
+- Q1 (clarify Q1): Which CI host group runs the scene suites? → A: `TimeLockLabyrinth` moves from group c to group e
+  with its scene suites, next to `PendulumTimeglass` (group e at 143.3 s; group c at 350.2 s before Wavefront Weaver's
+  scene suites, and Pendulum Timeglass's scene suites alone pushed it to 465.4 s); measured by `ci-mirror-e` and
+  `ci-mirror-c-r2` on the final tree; past 459 s in group e, a new group f. Rejected: stay in group c and measure first
+  (it would very likely cross 459 s and cost one more push and mirror).
+- Q2 (clarify Q2): Which tick do stills, sweeps and records use for a stranded run? → A: the horizon (the last tick,
+  where the stranding is decided); an escaped run uses the arrival tick a, a caught run the contact tick. Rejected: tick
+  0 (shows no consequence of the patterns); the traveler's last wait (undefined when it never waits).
+- Q3 (clarify Q3): Are the sentinel sweeps glyph prisms? → A: yes, one flat glyph-j prism per tick (identity by shape
+  in the stack, never by colour), accepting that sweep 0's twelve-gons make the largest part (8,712 vertices under the
+  rules, 2,232 in the curriculum's 30-tick horizon); the rules bound stays below tier 3's budget. Rejected: spheres (the
+  traveler's trail would look the same); a triangle for every sentinel (identity lost).
+- Q4 (lead, reconciling R03-G21-04 clarify Q1): Who lifts the shared bead stack? → A: whichever of R03-G20-04 and
+  R03-G21-04 reaches implement first. If this gate is first it lifts `Mesh.echoStack` (sphere and box beads, the
+  signature of clarification 6) with Pendulum Timeglass's `echoesMesh` forwarding bit for bit (`pt-unchanged`, its pins
+  equal), and Phase Garden later adds its badge bead to the shared builder only with every existing pin equal; if
+  R03-G21-04 is first, this gate adopts its lifted builder instead and records the name change in research. Rejected:
+  two lifts of one builder (rule 13); a Time-Lock Labyrinth copy.
 
 ## Product meaning
 
@@ -849,7 +873,7 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2004-tl-api.txt --update` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel` |
-| `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass\|TimeLockLabyrinth'` (the group e filter of ci.yml after open point 1's move; `ci-mirror-c-r2` the group c filter without `TimeLockLabyrinth`) |
+| `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass\|TimeLockLabyrinth'` (the group e filter of ci.yml after clarify Q1's move; `ci-mirror-c-r2` the group c filter without `TimeLockLabyrinth`) |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
 | `docs` | `python3 scripts/validate_docs.py` |
@@ -894,8 +918,8 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`; the forwarding edit of `echoesMesh` in
   `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` (its pins unchanged).
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `TimeLockLabyrinthScene`,
-  `TimeLockLabyrinthExperience`, their test targets and library products); `.github/workflows/ci.yml` (open point
-  1); `README.md` and `docs/automatedtesting.md`.
+  `TimeLockLabyrinthExperience`, their test targets and library products); `.github/workflows/ci.yml` (clarify
+  Q1); `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
 
@@ -912,20 +936,3 @@ shader signature (the doors' offset pulse) is R03-G20-05's.
 - **Traceability:** builds on R03-G20-01 (rules), R03-G20-02 (witnesses and replay) and R03-G20-03 (the curriculum),
   all pass; its shape follows R03-G19-04 (the latest executed scene compiler, pass, and the same family), R03-G17-04
   and R03-G16-04, and uses R03-G18-04's `LatticeLayout` lift.
-
-## Open points for clarify
-
-Each has a recommended answer; the spec holds no clarification marker.
-
-1. **Which CI host group runs the scene suites?** Recommended: move `TimeLockLabyrinth` from group c to group e
-   with its scene suites (group e holds `PendulumTimeglass`, the same family, at 143.3 s; group c is at 350.2 s
-   before Wavefront Weaver's scene suites of R03-G18-04, and Pendulum Timeglass's scene suites alone pushed it to
-   465.4 s). Measured by `ci-mirror-e` and `ci-mirror-c-r2` on the final tree; past 459 s in group e a new group f.
-   Rejected: stay in group c and measure first (it would very likely cross 459 s and cost one more push and mirror).
-2. **Which tick do stills, sweeps and records use for a stranded run?** Recommended: the horizon (the last tick, where
-   the stranding is decided; escaped uses the arrival tick a, caught the contact tick). Rejected: tick 0 (shows no
-   consequence of the patterns) and the traveler's last wait (not defined when it never waits).
-3. **Are the sentinel sweeps glyph prisms?** Recommended: yes, one flat glyph-j prism per tick (identity by shape in
-   the stack, never by colour), accepting that sweep 0's twelve-gons make the largest part (8,712 vertices under the
-   rules, 2,232 in the curriculum's 30-tick horizon); the rules bound stays below tier 3's budget. Rejected: spheres
-   (the traveler's trail would look the same) and a triangle for every sentinel (identity lost).
