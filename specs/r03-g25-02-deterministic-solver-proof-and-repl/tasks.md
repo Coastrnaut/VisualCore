@@ -744,17 +744,17 @@ no owner step either.
 
 ## Phase 12: Converge
 
-- [ ] T-R03G2502-032 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G2502-032 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing (the appended tasks continue the numbering in a Phase 15: Convergence); every appended task is
   ticked only on an exit-0 run of the checks it names (for a source change: the next free `build-rN`,
   `type-check-scan-rN`, `documented-api-rN` and `host-core-rN`), and a source change after the solver commit is
   committed with its tick (T-033 then runs on the final tree). Converge first reads every new doc comment against
   FR-R03G2502-009 and every test that names an edit list against the play rule. Check: the checks the appended tasks
-  name. Refs: spec §Exit gates.
+  name. Refs: spec §Exit gates. — Verified 2026-12-26: /speckit-converge round 1 appended nothing (all 14 FR and every SC traced to ticked tasks; 30 solver, 16 replay and 4 probe tests as the contract; pin holds ac62c557...; no TODO/FIXME/fatalError in the solver or replay; new doc comments checked by documented-decls-r1 131/0 and documented-api-r1 exit 0); no appended task, no source change after the reconcile commit
 
 ## Phase 13: Group a mirror on the final tree
 
-- [ ] T-R03G2502-033 (lead) Group a's mirror once, alone, on the final source tree, after converge and before the
+- [X] T-R03G2502-033 (lead) Group a's mirror once, alone, on the final source tree, after converge and before the
   close (no other `swift` run, run-check, tick or ledger write meanwhile; clarify Q17; FR-014): re-read group a's
   filter from `.github/workflows/ci.yml` at `HEAD` at run time (at tasks time line 296, 8 names); the argv's
   `--filter` value is that committed filter, copied exactly as one argument; `git status --short Packages .github`
@@ -773,7 +773,7 @@ no owner step either.
   (argv as T-029), all before T-034. Check: `--name ci-mirror-a -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
-  (as re-read). Refs: FR-R03G2502-014; SC-R03G2502-010; research S12.
+  (as re-read). Refs: FR-R03G2502-014; SC-R03G2502-010; research S12. — Verified 2026-12-26: group a filter re-read at ci.yml:296 (8 names); git status read first: R03-G19-04's uncommitted Package.swift test target and PendulumTimeglassSceneTests (group c files, compiled with the run); ci-mirror-a alone exit 0, elapsed_seconds 335.4 (below 432 s; no move); Geode Locksmith's longest suite GeodeLocksmithSolverTests passed after 6.834 s; R03-G24-02's Snowflake Foundry solver suites are in the measured tree
 
 ## Phase 14: Close
 
