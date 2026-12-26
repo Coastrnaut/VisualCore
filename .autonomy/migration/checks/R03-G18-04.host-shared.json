@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LatticeLayoutTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter LatticeLayoutTests",
+  "elapsed_seconds": 9.955,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:35:58+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.host-shared.log",
+  "log_sha256": "4d279b47074480c682e4ad0e32f8dfff48c9e324782e22bd6ebd718e4a19b4ad",
+  "name": "host-shared",
+  "started": "2026-12-26T11:35:48+00:00",
+  "timed_out": false
+}

@@ -289,7 +289,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 2: Foundational — the shared lattice layout (its own install window; blocks every story)
 
-- [ ] T-R03G1804-003 [P] (agent A) Tests first in `VCT/LatticeLayoutTests.swift` (contract §1, one `@Suite` with five
+- [X] T-R03G1804-003 [P] (agent A) Tests first in `VCT/LatticeLayoutTests.swift` (contract §1, one `@Suite` with five
   tests; fixtures: the literal cases below, no seed):
   - `cellCentreEqualsTheFormula`: for every size 1 … 4 per side and every cell of it (1,000 cells), every coordinate
     equals, bit for bit (`==`), Photon Orchard's expression written in the test, `Double(cell.x) - Double(size.x - 1)
@@ -303,15 +303,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   - `refusals`: side 0, margin −0.1, NaN and +∞, thickness 0 each throw `.invalidInput` (plain `catch`, case
     compared), no mesh.
   Expected: fails to build until T-004, passes after (scratch: 5 of 5 in 0.07 s). Check: `host-shared` (T-005). Refs:
-  research D0; contract §1; checklist CHK020.
-- [ ] T-R03G1804-004 (agent A) `VCS/LatticeLayout.swift`: `public enum LatticeLayout` with `cellCentre(_:size:lift:)`
+  research D0; contract §1; checklist CHK020. — Verified 2026-12-26: agent A's LatticeLayoutTests (5 tests, one suite) installed at T-005; host-shared exit 0, 'Test run with 5 tests in 1 suite passed'
+- [X] T-R03G1804-004 (agent A) `VCS/LatticeLayout.swift`: `public enum LatticeLayout` with `cellCentre(_:size:lift:)`
   and `bed(size:margin:thickness:)` exactly per contract §1 and research D0: the same operations in the same order as
   PhotonOrchardSceneCompiler.swift:149–150 and :417–420; `bed` refuses a side below 1 or a margin not finite or below 0
   with `.invalidInput("lattice bed …")` before any point is made and passes `Mesh.flatPrism`'s own refusal of the
   thickness through; `cellCentre` is total. `///` docs give range, cost O(1), determinism and the refusals; each
   declaration is one line, equal to its baseline line. No game word. Expected: T-003 passes. Check: `host-shared`,
-  `documented-api` (T-005). Refs: research D0; contract §1; checklist CHK020, CHK024.
-- [ ] T-R03G1804-005 (lead) Install the lift in its own install window (the `pgrep` prints nothing; no other chain or
+  `documented-api` (T-005). Refs: research D0; contract §1; checklist CHK020, CHK024. — Verified 2026-12-26: agent A's LatticeLayout.swift installed at T-005 with the contract section 1 signatures (the three api lines below); host-shared, documented-api and type-check-scan-vc exit 0
+- [X] T-R03G1804-005 (lead) Install the lift in its own install window (the `pgrep` prints nothing; no other chain or
   script-test run): compare A's references with the frozen list; scan A's two drafts for e-mail- or UUID-shaped
   literals, absolute paths and denylisted names; copy the two files in together. Expected: exit 0 each; `host-shared`
   "Test run with 5 tests in 1 suite" (derived from T-003's list); `documented-api` exit 0; no
@@ -321,8 +321,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   Packages/VisualCore/Sources/VisualCoreScenes`; `--name type-check-scan-vc -- timeout 540 swift build --package-path
   Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
   -warn-long-expression-type-checking=100`. Refs: research D0; contract §1; plan §Order of work 2, rows 4, 5, 7;
-  checklist CHK020, CHK024.
-- [ ] T-R03G1804-006 (lead) Baseline lines, the shared target and the lift commit: `python3
+  checklist CHK020, CHK024. — Verified 2026-12-26: own install window (pgrep printed no repo build, git status --short Packages empty before the copy); A's names equal the frozen list; scans found no e-mail/UUID literal, absolute path, catch let or denylisted name; host-shared 'Test run with 5 tests in 1 suite passed' exit 0; documented-api exit 0; type-check-scan-vc exit 0 with no warning naming a LatticeLayout file
+- [X] T-R03G1804-006 (lead) Baseline lines, the shared target and the lift commit: `python3
   scripts/check_public_api.py --update` and review the baseline diff to exactly +3 / −0 declaration lines
   (`VisualCoreScenes | enum | public enum LatticeLayout`, `VisualCoreScenes | func | public static func bed(size:
   GridPoint, margin: Double, thickness: Double) throws(MeshError) -> Mesh`, `VisualCoreScenes | func | public static
@@ -338,7 +338,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `--name api --timeout 540 -- python3 scripts/check_public_api.py`; `--name host-visualcore-scenes -- timeout 540
   swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`. Refs: research D0; contract §1; plan
   §Run-checks API baseline counts, rows 6, 12; checklist CHK021, CHK024; constitution II (maximize reuse); CLAUDE.md
-  rule 13.
+  rule 13. — Verified 2026-12-26: check_public_api.py --update gave exactly +3/-0 (public enum LatticeLayout, bed(size:margin:thickness:) throws(MeshError) -> Mesh, cellCentre(_:size:lift:) -> Vec3), file 6,517 -> 6,520 lines; api 'public declarations: 6519; undocumented: 0' exit 0; Packages/VisualCore/README.md one sentence after the hueGlyph paragraph; host-visualcore-scenes 'Test run with 831 tests in 82 suites passed' exit 0
 
 ## Phase 3: Photon Orchard's forwarding (after R03-G17-04's record; runs beside Phases 4 … 9)
 

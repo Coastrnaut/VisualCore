@@ -3530,6 +3530,7 @@ VisualCoreScenes | enum | public enum HarmonicCurves
 VisualCoreScenes | enum | public enum InstanceOrder
 VisualCoreScenes | enum | public enum Kind: String, Sendable, Codable, CaseIterable
 VisualCoreScenes | enum | public enum LSystem
+VisualCoreScenes | enum | public enum LatticeLayout
 VisualCoreScenes | enum | public enum MeshBounds: Sendable, Equatable
 VisualCoreScenes | enum | public enum MeshError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum MeshHeightRamp
@@ -3740,6 +3741,7 @@ VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius
 VisualCoreScenes | func | public static func authoredDistance(radius: Double, aspect: Double) -> Double
 VisualCoreScenes | func | public static func backToFront(depths: [Double]) throws(MeshError) -> [Int]
 VisualCoreScenes | func | public static func band(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
+VisualCoreScenes | func | public static func bed(size: GridPoint, margin: Double, thickness: Double) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public static func bevelledBox(size: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func bounded(by planes: [ClipPlane], min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
 VisualCoreScenes | func | public static func bounds(of mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> MeshBounds
@@ -3750,6 +3752,7 @@ VisualCoreScenes | func | public static func camera(orbit: BoundedOrbit, radius:
 VisualCoreScenes | func | public static func cappedTube(_ mesh: Mesh, start: Int, points: Int,
 VisualCoreScenes | func | public static func capsule(a: Vec3, b: Vec3, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func capsule(from a: Vec3, to b: Vec3, radius: Double, segments: Int, minimumLength: Double = 0,
+VisualCoreScenes | func | public static func cellCentre(_ cell: GridPoint, size: GridPoint, lift: Double) -> Vec3
 VisualCoreScenes | func | public static func centroids(of mesh: Mesh, limit: Int) -> [Vec3]
 VisualCoreScenes | func | public static func chamfered(_ polytope: ExactPolytope, depth: Int) throws(PolytopeMeshError) -> ExactPolytope
 VisualCoreScenes | func | public static func check(_ value: Double, in range: ClosedRange<Double>) -> Bool
