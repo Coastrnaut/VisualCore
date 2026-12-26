@@ -249,3 +249,12 @@ Measured at implement (2026-12-26, host debug, the parallel suites of one `swift
 - Probe: `PROBE wide-work 79` and `PROBE worst-work 898` (both as the model) in every log; `fx-small-ms` 22 / 30 /
   17, `wide-ms` 484 / 612 / 530, `worst-ms` 218 / 247 / 223.
 - `documented-decls`: "public declarations: 136; undocumented: 0", as T-002; `type-check-scan`: no warning.
+- Reasons that cannot fire (plan §Reasons that cannot fire), each with its test found passed once in `host-core-r3`:
+  1 `sharedSearchNeverRefusesBeyondTheBudget`, 2 `everyRuleIsReachable`, 3 `certificatesAreAlwaysKept`, 4
+  `defaultBudgetDecidesEveryLevel`, 5 `levelStartsAreNeverTrivial`, 6 `everyTargetIsSolvedPhysically` with
+  `fullVectorJudgementAgreesWithThePhysicalJudge`, 7 `contrastCommitGivesTheContrastReason`, 8
+  `witnessesEditFreeDialsOnceAndReplay`, 9 `everyWitnessListsItsActionsAndVerifies`, 10
+  `certificateEntriesStayInsideTheDomains`; the arguments as the plan's table states them.
+- `probe` (alone): exit 0, "4 tests in 1 suite"; the eight lines once each, `PROBE replay-digest` equal to the pin,
+  `wide-work 79`, `worst-work 898`; `fx-small-ms` 8, `wide-ms` 144, `worst-ms` 72 (a run alone, faster than inside the
+  parallel target run).

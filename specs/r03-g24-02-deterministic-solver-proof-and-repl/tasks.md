@@ -518,7 +518,7 @@ no owner step either.
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`) and the two private helpers of the contract to
   `SF/Core/SnowflakeFoundryReplay.swift`, `///` docs with costs (5 public functions and the enum in the file).
   Expected: T-016 passes. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-010. — Verified 2026-12-26: digest(_:actions:) through PuzzleReplay.digest; action-7 00b2a043..., empty-list 3b2e75fd... as the model; installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
-- [ ] T-R03G2402-018 [P] [US5] (agent D) Write `SF/CoreTests/SnowflakeFoundrySolverProbeTests.swift`, `@Suite struct
+- [X] T-R03G2402-018 [P] [US5] (agent D) Write `SF/CoreTests/SnowflakeFoundrySolverProbeTests.swift`, `@Suite struct
   SnowflakeFoundrySolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as
   `PROBE error <text>`), 4 tests: `replayDigests` (`PROBE replay-digest <hex>` of
   `SnowflakeFoundryReplayScript.actions`, `PROBE replay-digest-action7-v2 <hex>`, `PROBE replay-digest-empty <hex>`),
@@ -529,7 +529,7 @@ no owner step either.
   SnowflakeFoundrySolverResult) -> Int` (the witness's work for `solved` and `trivial`). The header states that the
   suite runs inside every run of the target and is the only suite that prints a line starting `PROBE `. Expected: the
   eight lines appear once each in the `probe` log and once each in every host-core log. Check: `probe` (T-024). Refs:
-  FR-R03G2402-010; spec §Nonfunctional guardrails.
+  FR-R03G2402-010; spec §Nonfunctional guardrails. — Verified 2026-12-26: SnowflakeFoundrySolverProbeTests (4 tests, the only PROBE printer) installed in 485d89b14; probe exit 0, eight lines once each
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe, platforms
 
@@ -591,17 +591,17 @@ no owner step either.
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`; `--name
   host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   SnowflakeFoundryCoreTests`. Refs: all FR but 014; SC-R03G2402-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0, RECORD and PROBE replay-digest b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106 in both (equal to the model); pin written; host-core-r3 exit 0 with the pin, 119 tests in 8 suites; research Tuning written
-- [ ] T-R03G2402-024 (lead) Probe. Expected: exit 0, "4 tests in 1 suite"; the eight FR-R03G2402-010 lines once each,
+- [X] T-R03G2402-024 (lead) Probe. Expected: exit 0, "4 tests in 1 suite"; the eight FR-R03G2402-010 lines once each,
   each checked present by name; `PROBE replay-digest` equal to the pin; `PROBE wide-work 79`, `PROBE worst-work 898`.
   The milliseconds go to research §Tuning; then T-018 and T-024 are ticked and committed (tasks.md, research §Tuning).
   Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  SnowflakeFoundrySolverProbeTests`. Refs: FR-R03G2402-010; SC-R03G2402-003, 006.
-- [ ] T-R03G2402-025 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is matched
+  SnowflakeFoundrySolverProbeTests`. Refs: FR-R03G2402-010; SC-R03G2402-003, 006. — Verified 2026-12-26: probe exit 0, 4 tests in 1 suite; PROBE replay-digest b014f566...f106 equal to the pin; wide-work 79, worst-work 898; fx-small-ms 8, wide-ms 144, worst-ms 72 in research Tuning
+- [X] T-R03G2402-025 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is matched
   to its installed test by name (table below) and listed with its argument in research §Tuning; any row without a
   passing test gets one before the tick. Expected: ten rows, ten named tests, all passed in `host-core-r3` (each
   test's "passed" line found once in the log). A test added here runs in the next free `host-core-rN` before the tick;
-  then the tick is committed. Check: `host-core-r3` (T-023). Refs: FR-R03G2402-006, 008, 009; spec §Impossible states.
-- [ ] T-R03G2402-026 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains
+  then the tick is committed. Check: `host-core-r3` (T-023). Refs: FR-R03G2402-006, 008, 009; spec §Impossible states. — Verified 2026-12-26: ten cannot-fire rows matched to ten named tests (row 6 with fullVectorJudgementAgreesWithThePhysicalJudge), each found passed once in host-core-r3; listed in research Tuning; no test added
+- [X] T-R03G2402-026 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains
   no line from this gate and the modules this target compiles against are byte-identical since the specify commit
   (scoped, so another gate's VisualCoreScenes or rendering change cannot fail it); no `Package.swift`, `project.yml`,
   `ci.yml`, `Catalog/registrations.json` or packaged-game path changes (`git show --stat` of the gate's commits listed
@@ -612,7 +612,7 @@ no owner step either.
   git diff --exit-code --stat 2dfe3d8ca -- Packages/VisualCore/Sources/VisualCoreMath
   Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests
-  Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2402-013; SC-R03G2402-008.
+  Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2402-013; SC-R03G2402-008. — Verified 2026-12-26: api exit 0, 'public declarations: 6516' (no line from this gate; the only VisualCore commit since specify is R03-G16-05's lift d03dc8474, counted in 6516); vc-unchanged exit 0 empty stat; solver commit 485d89b14 touches no Package.swift, project.yml, ci.yml, registrations.json or packaged-game path
 - [ ] T-R03G2402-027 (lead) Core tests on both runtimes as a parallel pair on the committed tree (`pgrep -fl
   xcodebuild` empty first); the digest pin and R03-G24-01's pins hold on both. Before the tick, confirm non-zero
   `SnowflakeFoundrySolverTests`, `SnowflakeFoundryReplayTests` and `SnowflakeFoundrySolverProbeTests` counts in each
