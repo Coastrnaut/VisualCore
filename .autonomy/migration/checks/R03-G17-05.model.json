@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    ".autonomy/private/lead-scripts/g1705/run_all.py"
+  ],
+  "command": "python3 -I .autonomy/private/lead-scripts/g1705/run_all.py",
+  "elapsed_seconds": 42.911,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:34:25+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.model.log",
+  "log_sha256": "1fcab167d9926abbec4c8e7d874cb6bc77d06b052206730ce8ab2e2eb19d5482",
+  "name": "model",
+  "started": "2026-12-26T23:33:42+00:00",
+  "timed_out": false
+}

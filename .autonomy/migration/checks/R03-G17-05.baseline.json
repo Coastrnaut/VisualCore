@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "55bc531ba",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard",
+    "Packages/VisualCore/Sources/VisualCoreShaderSource",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL",
+    "Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift",
+    "docs/apps/photon-orchard",
+    "docs/apps/color-vaults/stills",
+    "docs/apps/color-vaults/stills-lit"
+  ],
+  "command": "git diff --exit-code --stat 55bc531ba -- Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreShaderSource Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift docs/apps/photon-orchard docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit",
+  "elapsed_seconds": 0.033,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:33:42+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.baseline.log",
+  "log_sha256": "a9667044285d13be76dc374a21380f29b340f1a7c49cadd433ef61e1db09a636",
+  "name": "baseline",
+  "started": "2026-12-26T23:33:42+00:00",
+  "timed_out": false
+}

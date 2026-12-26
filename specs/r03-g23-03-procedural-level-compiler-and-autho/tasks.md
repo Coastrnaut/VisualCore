@@ -111,19 +111,19 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G2303-001 (Lead) Check the ground. `git status --short --branch`, `python3 scripts/migration_ledger.py next`
+- [X] T-R03G2303-001 (Lead) Check the ground. `git status --short --branch`, `python3 scripts/migration_ledger.py next`
   (R03-G23-03 ready), `git diff -- Packages/ExperiencesRound03/Package.swift .github/workflows/ci.yml` (other gates'
   hunks noted), the `pgrep` of §Conventions. Apply the rulings of the analyze step to `SPEC/` first. If
   `.specify/feature.json` names another gate, the Spec Kit prerequisite script needs `SPECIFY_FEATURE_DIRECTORY` set
   to this gate's directory. Expected: no test run of the lead active; HEAD and every foreign path written into the
-  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt.
-- [ ] T-R03G2303-002 (Lead) Base of the unchanged checks. Expected: exit 0 with no file listed (it did at tasks time).
+  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt. — Verified 2026-12-26: HEAD ba4aba9e2, one commit ahead of origin/main; foreign paths in the tree: Color Vaults and Phase Garden sources, `Package.swift` (Phase Garden hunk), README.md and the documents of R03-G16-06 and R03-G21-04; one lead run (Phase Garden, no edits under Packages meanwhile) was active; the analyze rulings stand in ba4aba9e2.
+- [X] T-R03G2303-002 (Lead) Base of the unchanged checks. Expected: exit 0 with no file listed (it did at tasks time).
   If R03-G24-03's or R03-G25-03's lift is committed first, only VisualCoreMath files of that gate may be listed: the
   tick names the commit and `baseline-head-r2` runs with that commit as base for the two VisualCore paths. The
   old tests are not run again on unchanged code: the record `R03-G23-02.host-core-r5` (110 tests in 9 suites) stands.
-  Check: run-check `baseline-head`. After: 001. Refs: SC-R03G2303-008.
-- [ ] T-R03G2303-003 (Lead) Declaration baseline. Expected: "public declarations: 140; undocumented: 0". Check:
-  run-check `documented-decls-before`. After: 001. Refs: FR-R03G2303-012, SC-R03G2303-008.
+  Check: run-check `baseline-head`. After: 001. Refs: SC-R03G2303-008. — Verified 2026-12-26: baseline-head exit 0, no file listed.
+- [X] T-R03G2303-003 (Lead) Declaration baseline. Expected: "public declarations: 140; undocumented: 0". Check:
+  run-check `documented-decls-before`. After: 001. Refs: FR-R03G2303-012, SC-R03G2303-008. — Verified 2026-12-26: documented-decls-before exit 0, "public declarations: 140; undocumented: 0".
 - [ ] T-R03G2303-004 (Lead) Reproduce the model. Run the private `g2303` model with `python3 -B`, writing its output
   to `<scratch>`, never over a reference file, and compare with `cmp`. Print every row of §Fixtures that the output
   does not hold from a private script beside it. Expected: byte-equal output, catalog digest `264830f1…`, prediction

@@ -134,11 +134,11 @@ parity cells are formulas of (x, y). The values below come from the model run re
     Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1705-po-api-before.txt --update`.
   - Check (branch B): `translucent-present` (row T6): `git grep -n -F -e "public var translucentClasses: Set<Int>" -e
     "public static func farToNear(" -- docs/api/visualcore-public-api.txt`.
-- [ ] T-R03G1705-002 (lead) The model `.autonomy/private/lead-scripts/g1705/run_all.py` runs from the repository root.
+- [X] T-R03G1705-002 (lead) The model `.autonomy/private/lead-scripts/g1705/run_all.py` runs from the repository root.
   - Expected: 9 "reproduced yes" lines and `prediction digest
     e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c`. Any other digest stops the gate: no number of the
     contracts may then be used.
-  - Check: `model` (row 2): `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py`.
+  - Check: `model` (row 2): `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py`. — Verified 2026-12-26: model exit 0, 9 "reproduced yes", prediction digest e2432ba4…
 - [ ] T-R03G1705-003 (lead) Agent briefs: each agent gets its contracts, data-model.md, the research sections it needs,
   the fixtures table, its files, and the frozen list of names that cross agents (the contract signatures as corrected at
   analyze, with labels, optionality, isolation and `throws`).

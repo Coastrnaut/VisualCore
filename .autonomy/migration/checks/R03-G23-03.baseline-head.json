@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "13335b7f8",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode",
+    "Packages/VisualCore/Sources/VisualCoreMath",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "git diff --exit-code --stat 13335b7f8 HEAD -- Packages/ExperiencesRound03/AuroraGeode Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 0.025,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:39:04+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.baseline-head.log",
+  "log_sha256": "2fa99004ed9e41f42fe94d4d63d98e61b97900162bd0d868332692af51967d50",
+  "name": "baseline-head",
+  "started": "2026-12-26T23:39:04+00:00",
+  "timed_out": false
+}
