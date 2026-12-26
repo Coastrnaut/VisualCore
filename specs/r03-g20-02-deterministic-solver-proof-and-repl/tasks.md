@@ -1,0 +1,663 @@
+# Tasks: R03-G20-02 — Time-Lock Labyrinth: deterministic solver, proof and replay
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/solver.md](contracts/solver.md), [quickstart.md](quickstart.md), [checklists/solver.md](checklists/solver.md)
+
+**Format**: `T-R03G2002-### [P?] [US?] (owner) Description` — `[P]` runs in parallel (different files, no open
+dependency); `[USn]` names the user story of spec.md; the owner is the lead or agent A … E (plan §File ownership).
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G20-02 --name <check> -- <command>`, with
+  relative paths only (never an absolute or scratchpad path in an argv) and a new name for every run (`<check>-r2`,
+  `-r3` … after a failure or a change). The names and argvs are plan.md §Compile and test plan; the checks this file
+  adds beside them (`baseline-head`, `baseline-timeglass`, `documented-decls-before`, `documented-decls-pt-before`,
+  `build-r2`, `build-r3`, `pin-set`, and the group-move pair of T-027) are named in their tasks. Every run stays under
+  540 s (`timeout 540` or `--max-seconds`); a run that nears it is split by whole test classes into `<check>-a` and
+  `<check>-b`. Each task names its checks after "Check:".
+- **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
+  after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
+  `exit=0`, and copies every count as the log prints it ("Test run with N tests in M suites", "public declarations:
+  N; undocumented: M", a `PROBE` line). A check that failed keeps its record and is named in the tick with the fix;
+  the cited run is the first exit-0 run after the fix. No run-check, tick or ledger write while the script tests of
+  this or another gate run.
+- **Commits:** commit after each task with explicit paths (never `git commit -a`; `tick_task` is given the task's
+  paths) and no trailers. Three code commits, in this order (plan §Rollback reverts them in reverse):
+  - **The lift commit** (T-003 … T-007): the four VisualCoreSimulation files, the 17 lines of
+    `docs/api/visualcore-public-api.txt` (`check_public_api.py --update`), the `Packages/VisualCore/README.md` entry
+    and the ticks, together (lesson "API baseline with the source push").
+  - **The migration commit** (T-017, T-018):
+    `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift` and the ticks.
+  - **The solver commit** (T-008 … T-016, T-019 … T-022): the `isBoard` edit, the two Time-Lock Labyrinth sources,
+    the three test files with the pinned digest, research §Tuning so far and the ticks.
+  - Push in batches (every gate or about 30 minutes) after `python3 scripts/prepush_scan.py` passes; the lift commit
+    is pushed with its baseline lines, never before them.
+  - **Shared files:** `README.md`, `docs/automatedtesting.md`, `.github/workflows/ci.yml` and
+    `Packages/VisualCore/README.md` may hold other gates' uncommitted hunks (at tasks time `README.md` is modified in
+    the working tree by another gate). Before a stage, read `git diff -- <file>` and stage only this gate's hunks
+    (`git diff -U0 -- <file>` cut to the own hunks, then `git apply --cached --unidiff-zero`); never `git add` such a
+    file whole when a foreign hunk is present. `.build/` and `.build-typecheck/` are git-ignored (`.gitignore:43`,
+    `:68`) and never staged; other gates' untracked check records are never staged here.
+- **Order:** tests before the code they prove; the lead installs in the order lifts (A, B) → migration (E) →
+  board rule → C → D.
+- **Install window** (spec §Lessons; checklist CHK005): every build of `Packages/ExperiencesRound03` compiles
+  VisualCoreSimulation, so the lift sources, their tests and the 17 baseline lines are copied into the working tree
+  together, and only while `pgrep -fl xcodebuild` and `pgrep -fl 'swift-build|swift-test|swift-frontend'` both print
+  nothing and no other gate's chain or script-test run is in progress (R03-G19-03's T-035 … T-040 are open at tasks
+  time). The Pendulum Timeglass edit is installed after R03-G19-03's curriculum commit `4d8d3413e` (landed) under the
+  same rule. Nothing is edited in the working tree while a run compiles it; agents draft in scratchpad copies.
+- **Ownership** (plan §File ownership; one writer per file; at most ten agents; agents never build, run `swift test`,
+  commit or push):
+  - Lead: `TimeLockLabyrinthPuzzle.swift` (additive `isBoard`), `PendulumTimeglassSolver.swift` (installs E's draft),
+    `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`, `README.md`, `docs/automatedtesting.md`,
+    `.github/workflows/ci.yml` (only for a group move), the spec documents, the digest pin (one line of D's file,
+    after installation), every install, run, pin, tick and commit.
+  - Agent A: `Packages/VisualCore/Sources/VisualCoreSimulation/BlockJudgementMemo.swift`,
+    `Packages/VisualCore/Tests/VisualCoreSimulationTests/BlockJudgementMemoTests.swift`.
+  - Agent B: `Packages/VisualCore/Sources/VisualCoreSimulation/BinaryBlockSearch.swift`,
+    `Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift` (uses A's memo by its
+    contract, never a copy).
+  - Agent C: `TLL/Core/TimeLockLabyrinthSolver.swift`, `TLL/CoreTests/TimeLockLabyrinthSolverTests.swift` with the
+    shared `LabyrinthModelRow` and `enum LabyrinthSolverFixtures`.
+  - Agent D: `TLL/Core/TimeLockLabyrinthReplay.swift`, `TLL/CoreTests/TimeLockLabyrinthReplayTests.swift`,
+    `TLL/CoreTests/TimeLockLabyrinthSolverProbeTests.swift` (suite `LabyrinthSolverProbeTests`); uses C's
+    `LabyrinthSolverFixtures` and R03-G20-01's `LabyrinthFixtures`, never a second enumeration or fixture copy.
+  - Agent E: a scratchpad draft of `PendulumTimeglassSolver.swift` only.
+  - An agent's ownership ends at installation; afterwards the lead edits the file.
+- **Frozen name list** (T-002; R03-G18-03 T-021 lesson): before the agents start, the lead hands each the same list,
+  each name with `static let` / `static func` / `init` / member, argument labels, `throws(…)`, optionality and return
+  type: the contract's public and internal declarations (lifts, solver, replay, `searched`, `contrast`); C's fixture
+  API (contracts/solver.md §Tests: `LabyrinthModelRow` and its ten fields; `LabyrinthSolverFixtures.cxFlag()`,
+  `fxB2()`, `sf(_:)`, `smallLevels()` — each `throws(TimeLockLabyrinthError)` — and the non-throwing `plainCount(_:)
+  -> Int`, `rows() -> [LabyrinthModelRow]`); D's `static let pinnedReplayDigest: String` (in
+  `TimeLockLabyrinthReplayTests`) and `LabyrinthReplayScript.actions` (T-016); and the committed call forms of
+  `LabyrinthFixtures` (`TimeLockLabyrinthTestFixtures.swift`): throwing `static func` levels `fxSmall()` :63,
+  `cxSwap()` :73, `cxHold()` :83, `cxAfter()` :93, `solo()` :104, `pair()` :113, `locked()` :122, `trio()` :131,
+  `wide()` :146, `tight()` :158, `fixtures()` :165; non-throwing `patterns(_:)` :171, `checkPin(_:_:_:)` :48
+  (records an Issue on "RECORD"), `plainVerdict` :319, `plainLine` :324, `plainToggles` :346, `plainToggled` :355,
+  `plainStart` :362, `plainPatterns(_:values:)` :368, `plainAllPatterns` :382, `plainReachable(_:limit:) ->
+  [LabyrinthPatterns]?` :400, `plainDepths` :450, `plainFirstViolation(_:prefix:)` :466. T-007 and T-019 compare
+  every cross-agent reference with this list before `build`.
+- **Fixtures (deterministic; no random source, clock or floating point in any test but the probe's printed time):**
+  R03-G20-01's ten fixed levels (read-only); the data-only `r03-g20-cx-flag` (cx-after's data with
+  `certifiedImpossible`, model fingerprint `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51`) and
+  `r03-g20-fx-b2` (fx-small's data with budget 2); the 20 seeded levels `r03-g20-sf-01 … 20` of spec §Model
+  predictions as literals (the model drew them once with seed 2002; the tests hold the literals); the synthetic lift
+  cases (3 blocks of 3; starts `[0,0,0, 1,1,1, 0,1,0]`, `[1,0,0, 0,1,0, 0,0,1]`). Expected values are the g2002
+  model's (`.autonomy/private/lead-scripts/g2002`, `python3 run_all.py`, prediction digest
+  `4a3e66fd81eb47e2adf693348639ebe11789e6698d659413752af14afad378a9`). A level the initializer refuses, or a value
+  that differs, is traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned to
+  the Swift output.
+- **RECORD rule** (plan rows 6 … 8, research S9, contract §Pins): the replay digest is the only new pin. While
+  `pinnedReplayDigest` is "RECORD" it is read through a non-failing helper (model
+  `WavefrontWeaverCurriculumTests.swift:876-886`) that prints `PROBE replay-digest <hex>` and passes, never through
+  `LabyrinthFixtures.checkPin`; the pair is the first two exit-0 host runs whose printed digests are equal; the lead
+  then writes the value and the next run (`host-core-r3`, or the next free `-rN`) must pass with it. The gate is never
+  sealed with "RECORD" (`pin-set`, T-034).
+- **Paths:** `TLL` is `Packages/ExperiencesRound03/TimeLockLabyrinth`, `PT` is
+  `Packages/ExperiencesRound03/PendulumTimeglass`, `VCS` is `Packages/VisualCore/Sources/VisualCoreSimulation`, `VCT`
+  is `Packages/VisualCore/Tests/VisualCoreSimulationTests`.
+- **Test time:** each test class under 30 s on the host (measured, printed, never asserted; CI runners are about 3×
+  slower); `r03-g20-wide` searched only at budget 100,000 (tests and probe), never at the default budget (clarify C4);
+  no soak, endurance or long replay run. Test runs go in their own call (`run_in_background` when long), never with
+  a trailing `&`; no two `swift test` runs of one package overlap.
+- **Rules for every file:** Swift 6 strict concurrency, `Sendable` values; `///` docs with range, cost and
+  determinism on every public and internal declaration; a plain `catch` (never `catch let … as T`) around
+  typed-throws calls; loops, not nested closure literals, for test tables; no e-mail- or UUID-shaped literal,
+  absolute path or denylisted ProjectM name; lines at most 120 characters; LF.
+- **Device and owner items:** none. This feature is pure CPU logic (spec §Canonical overrides: device-only items none,
+  owner-only items none); no `[device]` or `[owner]` task exists, no device work before ImplementationLock-100.
+
+## Lessons carried (applied up front)
+
+- **Cross-agent names before the build** (R03-G18-03 T-021): the frozen name list, compared at install.
+- **Exact argvs** (R03-G18-03 T-022): every argv is plan.md's or written out in the task; no `<…>` placeholder is
+  left at implement (the Pendulum Timeglass revision is `4d8d3413e`).
+- **The probe prints what it promises** (R03-G17-03 T-044): the three FR-R03G2002-010 lines on every run.
+- **Every reason that cannot fire is asserted** (R03-G17-03 T-045): plan §Reasons that cannot fire, ten rows, each
+  with its named test (table below; audited at T-022).
+- **Counts as logs:** copied from the log, never recounted.
+- **README rows** say "R03-G20-02 implemented, close pending" until `record` (T-031), then "pass" (T-034).
+- **Install window** and **API baseline with the source push** (above).
+- **CI:** loops, not nested literals; no `catch let … as`; no wall-clock assertion; pushes batched; never `gh run
+  watch` on a queued run; never stop work to wait for CI.
+
+## Phase 1: Setup
+
+- [ ] T-R03G2002-001 (lead) Baseline. The inputs are unchanged since the clarify commit `434a4329a` in the working
+  tree and at HEAD, and Pendulum Timeglass is unchanged since R03-G19-03's curriculum commit `4d8d3413e`; re-read the
+  public-declaration counts before any install (plan rows 13, 14: Time-Lock Labyrinth 120, Pendulum Timeglass 210)
+  and re-grep that `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverResult`, `LabyrinthWitness`,
+  `LabyrinthContrast`, `TimeLockLabyrinthReplay`, `LabyrinthSolverFixtures`, `LabyrinthSolverProbeTests`,
+  `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle` have no whole-word match under
+  `Packages/` (research §0). Expected: exit 0 and an empty stat for each diff; "public declarations: 120;
+  undocumented: 0" and "public declarations: 210; undocumented: 0"; no match. Check: `--name baseline -- git diff
+  --exit-code --stat 434a4329a -- Packages/ExperiencesRound03/TimeLockLabyrinth
+  Packages/VisualCore/Sources/VisualCoreSimulation
+  Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift`; `--name baseline-head -- git
+  diff --exit-code --stat 434a4329a HEAD -- <same paths>` (the working-tree form ignores untracked files);
+  `--name baseline-timeglass -- git diff --exit-code --stat 4d8d3413e HEAD --
+  Packages/ExperiencesRound03/PendulumTimeglass`; `--name documented-decls-before -- python3
+  scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline
+  .build/r03g2002-tll-api.txt --update`; `--name documented-decls-pt-before -- python3 scripts/check_public_api.py
+  --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update`. If
+  another gate commits a later change under `PT/` first, that commit replaces `4d8d3413e` in T-018's checks and the
+  reason is noted in the tick. Refs: SC-R03G2002-008, SC-R03G2002-009.
+- [ ] T-R03G2002-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
+  need (copied from spec §Model predictions and contract §Tests, never re-derived by an agent), the rules for every
+  file and the scratchpad target paths; agents A … E start together after T-001. Expected: every cross-agent
+  reference installed at T-007, T-018 and T-019 matches the list (mismatches fixed in place and listed in those
+  ticks). Check: `build` (T-007), `build-r2` (T-018), `build-r3` (T-019). Refs: FR-R03G2002-013.
+
+## Phase 2: Foundational — the two lifts and the board rule (block every story)
+
+- [ ] T-R03G2002-003 [P] (agent A) Write the tests first in `VCT/BlockJudgementMemoTests.swift` (contract §Tests
+  "memo alone"; synthetic judge of data-model.md: whole blocks only, 0 when a decided block is all 0, else 1 when two
+  neighbouring decided blocks are equal, else nil), each with a closure that counts its calls (one closure per memo):
+  - a prefix whose kept key at its depth is equal reuses the judgement (`runs` unchanged); a changed key judges the
+    whole prefix and replaces that depth; prefixes of length 0 … blocks · blockSize, partial blocks included, give
+    the plain judge's value;
+  - a full vector (depth = blocks) is judged on every call and never kept;
+  - `keptCount` is at most min(blocks, 64) and at most one judgement per depth after every call;
+  - `blocks` 0 judges every call; `blocks` −3 counts as 0 (`blocks` reads 0); `blockSize` 0 and −1 judge every call
+    and keep nothing; `blocks` 1,000 keeps at most 64 depths (degrade, never trap);
+  - `init` gives `runs` 0, `keptCount` 0; two memos fed the same history are `==`, and differ after one more miss.
+  Fixtures: literal prefixes over 3 blocks of 3; no seed. Check: `host-vc` (T-007). Refs: FR-R03G2002-013,
+  SC-R03G2002-009.
+- [ ] T-R03G2002-004 (agent A) Write `VCS/BlockJudgementMemo.swift` per contracts/solver.md and research S1: `public
+  struct BlockJudgementMemo: Sendable, Equatable` with `blockSize`, `blocks` (stored as max(0, given)), `public
+  private(set) var runs`, `keptCount`, `init(blockSize:blocks:)` (O(min(blocks, 64))) and `mutating func judge(_
+  prefix: [Int], using judge: (_ prefix: [Int]) -> Int?) -> Int?` (depth c = prefix.count / blockSize; blockSize < 1,
+  c ≥ blocks or c ≥ 64 → `runs += 1`, judge, not kept; else equal key `prefix[0 ..< c · blockSize]` → kept value; else
+  judge the whole prefix and replace depth c); private kept keys and judgements; the judge never stored; the
+  "same judge for one memo" precondition documented, not checked; no game word in the API. Expected: T-003 passes.
+  Check: `host-vc` (T-007). Refs: FR-R03G2002-002, FR-R03G2002-013.
+- [ ] T-R03G2002-005 [P] (agent B) Write the tests first in `VCT/BinaryBlockSearchTests.swift`, the synthetic table
+  of contract §Tests (`lift.py`), the expected rows built in a loop from literals, `BinaryBlockOutcome` compared by
+  fields (it is not `Equatable`):
+  - 3 × 3 from `000|111|010`, budget 4,000,000, keep limit 65,536, judge through a `BlockJudgementMemo`: finished,
+    work 701, judge runs 401, `keptCount` ≤ 3 at every node, 252 solutions, certificate 351 entries (dead ends
+    constraint 0: 50, constraint 1: 49; 252 solutions), best `001|111|010`, cost 1, toggles `[BlockToggle(block: 0,
+    slot: 2, opens: true)]`; the same with a plain judge: 701 judge runs and equal work, solution count, certificate
+    and best;
+  - from `100|010|001`: the same counts, best = start, cost 0, toggles `[]`;
+  - budget 700: unfinished, work 700, 400 judge runs, certificate nil, 252 solutions so far, best `001|111|010`;
+    budget 701: as the first row;
+  - 0 blocks from `[]`: finished, work 1, 1 judge run, 1 solution, `keptCount` 0, toggles `[]`;
+  - nil and the judge never called (a counting closure reads 0) for a start of 8 entries, a start with a value 2,
+    `blockSize` 0, `blocks` −1, and `blocks` `Int.max` with `blockSize` 2 (overflow);
+  - 13 blocks of 5 (65 zeros) throws `ProductSearchError.variables(65)`; budget 0 on 3 × 3 throws
+    `ProductSearchError.budget(0)` (plain `catch`, error value compared);
+  - whenever `dial.best` is non-nil, `toggles` is non-nil with count `dial.bestCost`, in entry order, each `opens`
+    equal to the start entry being 0 (the "step outside the entries" guard never fires; plan §Reasons row 5 at the
+    lift level).
+  Fixtures: the literals above; no seed. Check: `host-vc` (T-007). Refs: FR-R03G2002-001, FR-R03G2002-013,
+  SC-R03G2002-009.
+- [ ] T-R03G2002-006 (agent B) Write `VCS/BinaryBlockSearch.swift` per contracts/solver.md and research S2, S3:
+  `public struct BlockToggle: Sendable, Hashable` (`block`, `slot`, `opens`, public init), `public struct
+  BinaryBlockOutcome: Sendable` (`dial`, `toggles`, internal init) and `public enum BinaryBlockSearch` with `static
+  func run(blockSize:blocks:start:budget:keepLimit:violated:) throws(ProductSearchError) -> BinaryBlockOutcome?`: nil
+  before any work for blockSize < 1, blocks < 0, an overflowing product (`multipliedReportingOverflow`), a start of
+  another length or a value outside {0, 1}; else `CheapestDialSearch.run(sizes: [2] × n, start:, wraps: [false] × n,
+  budget:, keepLimit:, violated:)` with its error rethrown unchanged and its nil → nil; each step (e, d) with 0 ≤ e < n
+  and d = ±1 → `BlockToggle(block: e / blockSize, slot: e % blockSize, opens: d == 1)`, any other step → `toggles`
+  nil with `dial` intact. No rule of its own, no game word. Expected: T-005 passes. Check: `host-vc` (T-007). Refs:
+  FR-R03G2002-001, FR-R03G2002-013.
+- [ ] T-R03G2002-007 (lead) Install the lifts in the install window and make the lift commit:
+  - confirm the window (`pgrep` lines above print nothing; no other chain or script-test run); compare A's and B's
+    cross-references (`BlockJudgementMemo` members used by B's tests) with the frozen list; scan the four drafts for
+    e-mail- or UUID-shaped literals, absolute paths and denylisted names; copy the four files in;
+  - `python3 scripts/check_public_api.py --update` once; `git diff --numstat docs/api/visualcore-public-api.txt`
+    reads 17 added, 0 removed (6,493 → 6,510 declarations; research S12), each line one of the four types or their
+    members;
+  - `Packages/VisualCore/README.md`: the VisualCoreSimulation row gains the R03-G20-02 lifts (`BlockJudgementMemo`;
+    `BinaryBlockSearch.run`, `BinaryBlockOutcome`, `BlockToggle`), lifted from Pendulum Timeglass and used by
+    Time-Lock Labyrinth (own hunk only);
+  - runs, each in its own call, in this order; then the lift commit (the four files, the baseline, the VisualCore
+    README hunk, tasks.md ticks T-003 … T-007).
+  Expected: every check exit 0; `host-vc` shows both suites with a non-zero test count; no type-check warning in the
+  four files. Check: `--name host-vc -- timeout 540 swift test --package-path Packages/VisualCore --filter
+  'BlockJudgementMemoTests|BinaryBlockSearchTests'`; `--name api -- python3 scripts/check_public_api.py`; `--name
+  documented-api-sim -- python3 scripts/check_documented_api.py --sources
+  Packages/VisualCore/Sources/VisualCoreSimulation`; `--name type-check-scan-vc -- timeout 540 swift build
+  --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
+  -warn-long-expression-type-checking=100`; `--name build -- timeout 540 swift build --package-path
+  Packages/ExperiencesRound03 --build-tests` (the round-three package still compiles with the lifts). Refs:
+  FR-R03G2002-013, SC-R03G2002-009.
+- [ ] T-R03G2002-008 (lead) Board rule, written first in the Time-Lock Labyrinth files: add `public func isBoard(_
+  state: LabyrinthPatterns) -> Bool` to `TLL/Core/TimeLockLabyrinthPuzzle.swift`, additively in an extension (research
+  S4: `gates.count == gateCount`, each list exactly `loop` values of 0 or 1, every locked gate's list equal to its
+  stored pattern; `///` doc with cost O(gates · (loop + locked))). The puzzle body, the run and every R03-G20-01 pin
+  stay unchanged; its tests are agent C's (T-009). Expected: T-009's board cases pass. Check: tick evidence
+  `host-core-r3` (T-020). Refs: FR-R03G2002-007, SC-R03G2002-003.
+
+## Phase 3: User Stories 1 and 2 — minimal witness, sound and bounded search (P1) 🎯 MVP
+
+- [ ] T-R03G2002-009 [P] [US1] [US2] (agent C) Write the tests first in
+  `TLL/CoreTests/TimeLockLabyrinthSolverTests.swift`, part 1, with the file-scope `struct LabyrinthModelRow` and the
+  internal `enum LabyrinthSolverFixtures` of contract §Tests (`cxFlag()`, `fxB2()`, `sf(_:)` for n 1 … 20 with id
+  `r03-g20-sf-<nn>` and the literals of spec §Model predictions, any other n a `preconditionFailure`;
+  `smallLevels()` the 31 levels in the table's order — the nine fixed levels but `wide`, cx-flag, fx-b2, sf-01 … 20;
+  `plainCount(_:)` the pattern sets of
+  `LabyrinthFixtures.plainAllPatterns` whose `plainVerdict` reads `escaped…`; `rows()` the 31 rows built in a loop),
+  every call inside `do { … } catch { Issue.record(…) }`:
+  - fixtures: cx-flag's fingerprint equals `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51`
+    (printed; a mismatch is investigated, never re-pinned); fx-b2 and every sf level build;
+  - board rule (T-008): `isBoard` accepts the start, the target `0001|1000|0010` and all 4,096 pattern sets of
+    `plainReachable(fxSmall, limit: 4,096)`, and `000|011|000` on locked; refuses the five non-board starts of
+    SC-R03G2002-003 (fx-small with 2 gate lists, with a 3-slot list, with a value 2, with a value −1; locked with g1
+    `111`);
+  - model table (SC-001): on the 31 levels, kind, witness toggles (`g<k> s<slot>`), solution count, work, certificate
+    entries, timeline runs and contrast (`g<k> s<slot> <judgement>`) equal the row; dead ends per constraint and the
+    target's `physicalJudge` text only on the eleven fixed and data-only rows (nil elsewhere); seeded totals 4
+    unsolvable (sf-02, -03, -06, -11), 4 unique (sf-17 … -20), 12 several;
+  - oracles: the solution count equals `plainCount` on all 31 (SC-002); the toggle count equals the plain
+    breadth-first depth of the nearest escaping board (`LabyrinthFixtures.plainDepths`) on all 31 (SC-001);
+  - witnesses: toggles accepted one by one by `TimeLockLabyrinthPuzzle.apply` from the start, in entry order (free gate
+    ascending, slot ascending), ending at the target; `physicalJudge(target)` is `escaped`; `moveCount ==
+    changedEntries`; `isUnique` exactly when `solutionCount == 1`; `contradictsFlag` true only on cx-flag (FR-003,
+    FR-004, FR-006);
+  - acceptance scenarios: fx-small solved, g0 s3, g1 s0, g2 s2, target `0001|1000|0010` (`escaped:15`), 4 solutions,
+    work 6,151, 3,076 entries (0: 19, 1: 3,053), contrast g0 s0 `caught:6:0`; locked g0 s2, g2 s1, target
+    `001|011|010` (`escaped:9`), g1 untouched; pair keeps the first tied vector (g0 s1, g1 s0; 5 solutions); cx-swap
+    and cx-hold `unsolvable` with work 1 and 7, 1 and 4 entries;
+  - counterexamples (SC-008): 1 — fx-small as above, and two wrong judges built in the test from the public run (the
+    start run read at every prefix: `unsolvable` after 1 node; a gate judged once any of its slots is set, the rest
+    read closed: 0 solutions in 273 nodes; a mismatch is traced against the model's `cx.py`); 2 — cx-flag `solved` in
+    1 toggle (g0 s2, `escaped:7`; 1 solution, work 15, 8 entries) with `contradictsFlag` true; 3 — solo's contrast
+    skips g0 s0 (`101` still `escaped:5`) and is g0 s1 `caught:3:0`; pair g0 s1 `stranded`; locked g0 s1
+    `caught:3:0`; sf-04 past its first listed toggle (FR-008).
+  Fixtures: as above; no seed at run time. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-001 … 008;
+  SC-R03G2002-001, 002, 003, 005 (solver side), 008.
+- [ ] T-R03G2002-010 [P] [US1] [US2] (agent C) Tests part 2 in the same file:
+  - budgets (SC-003, FR-005): fx-small `undecided(work: 1)` at 1, `undecided(work: 6,150)` at 6,150, `solved` with
+    work 6,151 at 6,151; trio 90 / 91 (`solved`, 2 toggles, 16 solutions); locked 42 / 43; cx-hold `undecided` at 6,
+    `unsolvable` at 7 with its 4-entry certificate; cx-swap `unsolvable` at 1; wide `undecided(work: 100,000)` at
+    100,000 (wide is never searched at a larger budget); `defaultBudget` 4,000,000, `maxBudget` 100,000,000,
+    `certificateLimit` 65,536, and fx-small without a budget equals fx-small at 4,000,000 (work 6,151);
+  - refusals (FR-011, SC-003) with reason code `r3-g20.solver`: budgets 0 and 100,000,001 → `.budget(n)`; the five
+    non-board starts → `.start("board")`; budget 0 with a non-board start → `.budget(0)`; plain `catch`, error value
+    compared;
+  - trivial (edge cases): solo from `101` → `trivial`, 0 toggles, contrast g0 s1 `caught:3:0`; sf-12 from `111` →
+    `trivial`, contrast nil; each with work and certificate equal to the search from the level's start (the search
+    tree does not depend on the start);
+  - fx-b2: `solved`, 3 toggles over its budget of 2 (the solver reports the true minimum); tight: 1 toggle within
+    budget 1, contrast g0 s0 `stranded`;
+  - memo (SC-009, FR-002), through `@testable import`: `searched(_:start:budget:)` gives timeline runs fx-small 3,281,
+    locked 25, trio 49 and wide at 100,000 50,183, and its result equals `solve`'s; a plain run of
+    `BinaryBlockSearch.run` with `TimeLockLabyrinthRun.firstViolation` at every node (no memo) on fx-small, locked
+    and trio gives the same work, solution count, best vector, toggles and certificate; a `BlockJudgementMemo` fed
+    the visited prefixes returns `firstViolation` on every one (checked inside one non-nested closure) with
+    `keptCount` ≤ F after every call;
+  - reasons that cannot fire (plan §Reasons, rows 1 … 5, 7, 10): the breadth-first reach of every small fixed level
+    (`plainReachable(_:limit:)`) holds all 2^entries boards (no `stranded` result); on every pattern set of the 31
+    levels `firstViolation` of the full vector is nil exactly when `physicalJudge` is `escaped` (no failed
+    re-judgement); `BinaryBlockSearch.run` with the solver's sizes and start is non-nil and does not throw on wide at
+    100,000 and on all 31 (no nil, no non-budget refusal), and no result of the tests is `undecided(work: 0)`; every
+    solved or trivial witness has `moves.count == changedEntries` (toggles never nil); no witness toggle names a locked
+    gate (locked, sf-01, sf-09, sf-20; sf-03 and sf-06 are unsolvable, so their certificates are checked instead by
+    T-012); memo-vs-plain agreement above (memo `blockSize` < 1 never reached).
+  Fixtures: as T-009. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-002, 005, 006, 007, 011;
+  SC-R03G2002-003, 009.
+- [ ] T-R03G2002-011 [US1] [US2] (agent C) Write `TLL/Core/TimeLockLabyrinthSolver.swift` per contracts/solver.md and
+  research S5 … S7, S10:
+  - public `LabyrinthSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g20.solver`),
+    `LabyrinthContrast`, `LabyrinthWitness` (public memberwise init, `moveCount`, `isUnique`), `LabyrinthSolverResult`
+    and `TimeLockLabyrinthSolver` (`defaultBudget`, `maxBudget`, `certificateLimit`, `solve(_:start:budget:)`
+    forwarding to `searched`);
+  - validation: budget outside 1 … `maxBudget` → `.budget(budget)`, then `isBoard(start ?? level.startPatterns)`
+    false → `.start("board")`, both before any node;
+  - search: start entry (k, s) = `origin.gates[freeGates[k]][s]`; `memo = BlockJudgementMemo(blockSize: loop, blocks:
+    F)`; `BinaryBlockSearch.run(blockSize: loop, blocks: F, start:, budget:, keepLimit: certificateLimit, violated: {
+    memo.judge($0, using: { TimeLockLabyrinthRun.firstViolation(level, prefix: $0) }) })`; `.budget` →
+    `.budget(budget)`; any other error or nil → `undecided(work: 0)`; unfinished → `undecided(work:)`; no best →
+    `unsolvable(work:certificate:)`;
+  - assembly: `patterns(level, values: best)` must exist and `physicalJudge` be `escaped` and `toggles` non-nil, else
+    `undecided(work:)`; `BlockToggle(b, s, _)` → `LabyrinthToggle(gate: freeGates[b], slot: s)`, b ≥ F →
+    `undecided(work:)`; witness fields per contract; cost 0 → `trivial`, else `solved`;
+  - internal `searched` returning `(result, timelineRuns)` (the memo's `runs`) and `contrast(_:target:)` through
+    `PuzzleContrast.first(TimeLockLabyrinthPuzzle(level:), from: target)` with `physicalJudge` when not `escaped` (not
+    work);
+  - no breadth-first walk, no second judge, keeper, contrast loop, memo or glue (spec §Rejection as a duplicate).
+  Expected: T-009 and T-010 pass; the R03-G20-01 pins hold in the same run. Check: tick evidence `host-core-r3`
+  (T-020). Refs: FR-R03G2002-001 … 008, 011; SC-R03G2002-001, 002, 003, 008, 009.
+
+## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
+
+- [ ] T-R03G2002-012 [P] [US3] [US4] (agent D) Write the tests first in
+  `TLL/CoreTests/TimeLockLabyrinthReplayTests.swift`, part 1, using `LabyrinthSolverFixtures` and `LabyrinthFixtures`
+  (no own enumeration):
+  - every certificate of the 31 levels is accepted by `verifyCertificate` and returns the model's count, equal to
+    `plainCount`; cx-swap and cx-hold prove 0 (1 and 4 entries), trio 16 (46 entries), fx-small 4 (3,076 entries);
+    the unsolvable locked-gate levels sf-03 and sf-06 prove 0 (SC-004);
+  - tampered fx-small certificates (entry 0 the dead end g0 `0000` by constraint 0; entry 1 g0 `0001`, g1 `0000`;
+    entry 3 the full-vector dead end g0 `0001`, g1 `0010`, g2 `0000` by constraint 1; solutions at 41, 42, 49, 50):
+    entry 5 removed → `gap(entry: 5)`; entry 3 relabelled a solution → `notSolved(entry: 3)`; solution 41 relabelled
+    a dead end of constraint 1 → `notViolated(entry: 41)`; entry 0 relabelled constraint 1 → `notViolated(entry: 0)`;
+    entry 1 relabelled a solution → `.size`; domain sizes one entry short → `.size` before any entry; each tampered
+    copy differs from the original only in the intended entry (SC-004);
+  - contrast commit (SC-005): on fx-small, cx-after, solo, pair, locked and trio (witness toggles + 1 ≤ budget, not
+    flagged), the witness actions without the commit, the contrast as one toggle and a commit give exactly
+    `failedCommit` with the contrast's reason (fx-small `failedCommit:caught:6:0`); on every other contrast of the 31
+    the reason equals `physicalJudge` of the toggled target and is never `escaped` or `impossible` (plan §Reasons row
+    6);
+  - `actions(for:in:)`: toggle i at tick i + 1 with id `g<k>`, then `.commit(tick: n + 1)`; every witness's list has
+    n + 1 entries (row 9);
+  - `verify` (FR-009) true for every witness within its budget on an unflagged level (tight included); false for a
+    dropped toggle, a target one toggle off, fx-b2 (the play refuses the third toggle with `budgetExhausted`) and
+    cx-flag (the commit ends `impossible`), while `PuzzleReplay.replayed` still reaches cx-flag's target (US3,
+    counterexample 2).
+  Fixtures: as above; no seed. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-008, 009;
+  SC-R03G2002-004, 005, 008.
+- [ ] T-R03G2002-013 [US3] [US4] (agent D) Write `TLL/Core/TimeLockLabyrinthReplay.swift`, part 1, per the contract
+  and research S8, S14: public `TimeLockLabyrinthReplay` with `actions(for:in:)` (a nil `gateID` → `[]`),
+  `verify(_:witness:)` (board; `PuzzleReplay.replayed` from `level.startPatterns` to the target; `physicalJudge`
+  `escaped`; `moveCount == changedEntries`; a fresh play accepts every action and ends `solved`) and
+  `verifyCertificate(_:_:) throws(RefutationError) -> Int` (`.size` when the domain sizes differ from
+  `domainSizes(level)`; else `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends and,
+  for solutions, a full 0/1 vector whose `patterns` exist and whose `physicalJudge` is `escaped`; never the solver,
+  `judge` or `firstViolation`). Expected: T-012 passes. Check: tick evidence `host-core-r3` (T-020). Refs:
+  FR-R03G2002-009; SC-R03G2002-004, 005.
+
+## Phase 5: User Story 5 — replay digest, validator and probe (P2)
+
+- [ ] T-R03G2002-014 [US5] (agent D) Tests part 2 in `TimeLockLabyrinthReplayTests.swift`:
+  - the 21-action list of spec §Model predictions on fx-small (a literal table read in a loop): each action's
+    acceptance or refusal reason, patterns line, edits and outcome equal the table (7 refusal reasons:
+    `nothingToUndo`, `nothingToRedo`, `unknownGate`, `badSlot`, `staleTick`, `budgetExhausted`, `levelEnded`; no
+    `lockedGate` anywhere in the list, plan §Reasons row 8);
+  - the digest through the RECORD helper: `static let pinnedReplayDigest: String = "RECORD"`; the test prints
+    `PROBE replay-digest <hex>`, asserts 64 lowercase hex characters and compares with the pin only when it is not
+    "RECORD" (model `892356c3cfcb8897762c83db004baa726c68bc3fdadb3344e01d8d4b1bcd4c4b`, printed as `PROBE
+    replay-digest-model <hex>`, not asserted);
+  - action 5 with slot 2 instead of 3: `#expect(changed != digest)` plus a print of the value (model `8e59ec3c…`),
+    never `checkPin`; the empty list's digest equals `FingerprintChain.digest(_:)` of the start fingerprint alone
+    (model `b86cad6e…`, printed);
+  - the digest equals `FingerprintChain.digest(_:)` of the 22 fingerprints collected by hand (before the first action
+    and after each, refused ones included);
+  - `lockedGate` on locked: toggle g1 slot 0 at tick 0 is refused with `lockedGate`, cue `lockGate`, fingerprint
+    unchanged (SC-006);
+  - `PuzzleValidator.certify` (uniqueness `.goal`, `maxLength` the level budget) reports valid, shortest equal to the
+    toggle count and one solved state on cx-after, sf-17, sf-18, sf-19 and sf-20 (SC-007, FR-012);
+  - `pipelineParts` of fx-small: (g0 s3, g1 s0, g2 s2), 3, 6,151 (FR-012).
+  Fixtures: fx-small, locked, cx-after, `LabyrinthSolverFixtures.sf(17)` … `sf(20)`; no seed. Check: `host-core`,
+  `host-core-r2` (RECORD runs, exit 0), tick evidence `host-core-r3` after the pin (T-020). Refs: FR-R03G2002-010,
+  012; SC-R03G2002-006, 007.
+- [ ] T-R03G2002-015 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: TimeLockLabyrinthPlay(level:),
+  actions:, apply: { play, action in _ = play.apply(action) }, fingerprint: { $0.fingerprint })`) and
+  `pipelineParts(_:)` (`(witness.moves, witness.moveCount, witness.work)`) to `TimeLockLabyrinthReplay.swift`, `///`
+  docs with costs. Expected: T-014 passes. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-010, 012.
+- [ ] T-R03G2002-016 [P] [US5] (agent D) Write `TLL/CoreTests/TimeLockLabyrinthSolverProbeTests.swift`, suite
+  `LabyrinthSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
+  error <text>`): on every run it prints exactly `PROBE replay-digest <hex>` (the 21-action list),
+  `PROBE replay-digest-action5-slot2 <hex>` and `PROBE wide-100k-ms <n>` (one `solve(wide, budget: 100,000)` timed
+  with `ContinuousClock`, integer milliseconds; the only clock of the feature), plus `PROBE wide-100k-work <n>` and
+  `PROBE wide-100k-runs <n>` beside it for research §Tuning. The action list is the same literal table as T-014's,
+  declared once in the replay test file as the internal `enum LabyrinthReplayScript` with `static let actions:
+  [TimeLockLabyrinthAction]` (on the frozen list) and read here. Expected: the three FR-010 lines appear once each
+  in the `probe` log. Check: `probe` (T-021). Refs: FR-R03G2002-010; spec §Nonfunctional guardrails.
+
+## Phase 6: Pendulum Timeglass migration (clarify C3)
+
+- [ ] T-R03G2002-017 [P] (agent E) Draft the migrated `PT/Core/PendulumTimeglassSolver.swift` in the scratchpad, from
+  the committed file at `4d8d3413e` (320 lines), per research S11 and contract §Pendulum Timeglass:
+  - lines 174 … 178 byte-identical (the budget guard :176 and the board guard :178); lines 1 … 178 at their line
+    numbers (header 1 … 43 rewritten in place with the same line count to name the lifts; 44 … 173 unchanged unless a
+    doc line names the private memo, each such line listed in the hand-over);
+  - `searched` from line 179: the entry vector as today, then `BinaryBlockSearch.run(blockSize: loop, blocks:
+    free.count, start:, budget:, keepLimit: certificateLimit, violated: { memo.judge($0) })`; `.budget` →
+    `.budget(budget)`, any other error or nil → `undecided(work: 0)`; `BlockToggle(b, s, _)` →
+    `TimeglassToggle(pendulum: free[b], slot: s)`, b ≥ free.count → `undecided(work:)`; results, re-judgement and
+    contrast as today;
+  - `TimeglassJudgementMemo` (same name, internal): `let level`, `private var shared: BlockJudgementMemo`,
+    `init(level:)`, `runs`, `keptCount`, `mutating func judge(_ prefix: [Int]) -> Int?` copying `level` into a local
+    before `shared.judge(prefix, using: { PendulumTimeglassRun.firstViolation(level, prefix: $0) })` (no capture of
+    `self` while `shared` mutates);
+  - public API unchanged (same declarations and docs); no test file touched.
+  Expected (lead-checked at T-018): the model's `lift.py` pins hold (timeline runs 721 / 41 / 7,841; work 1,351 / 71 /
+  14,701). Check: T-018's checks. Refs: FR-R03G2002-013, SC-R03G2002-009.
+- [ ] T-R03G2002-018 (lead) Install the migration after the lift commit, in the install window, and make the
+  migration commit: confirm `git log -1 --format=%h -- Packages/ExperiencesRound03/PendulumTimeglass` is `4d8d3413e`
+  (else name the later commit in the three checks below and in the tick); diff the draft against the committed file
+  (only lines 1 … 43 header text and 179 … end may differ, plus listed doc lines); scan it; copy it in; runs in
+  their own calls; then the migration commit (the file and tasks.md ticks T-017, T-018). Expected: exit 0 for each;
+  `timeglass-unchanged` passes every Pendulum Timeglass suite (the R03-G19-02 pins with runs 721 / 41 / 7,841 and the
+  R03-G19-03 curriculum digest `1a6bfd92…` loaded) with "Test run with N tests" equal to R03-G19-03's 168; "public
+  declarations: 210; undocumented: 0" (equal to T-001). Check: `--name build-r2 -- timeout 540 swift build
+  --package-path Packages/ExperiencesRound03 --build-tests`; `--name timeglass-diff -- git diff --exit-code --stat
+  4d8d3413e -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests`; `--name timeglass-lines -- bash -c 'diff
+  <(git show 4d8d3413e:Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift | sed -n
+  174,178p) <(sed -n 174,178p Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift)'`;
+  `--name timeglass-unchanged -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  PendulumTimeglass`; `--name documented-decls-pt -- python3 scripts/check_public_api.py --packages
+  Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update`; `--name
+  documented-api-pt -- python3 scripts/check_documented_api.py --sources
+  Packages/ExperiencesRound03/PendulumTimeglass/Core`. Refs: FR-R03G2002-013, SC-R03G2002-009.
+
+## Phase 7: Integration — install, host runs, pin, probe
+
+- [ ] T-R03G2002-019 (lead) Install C's and D's drafts (after `host-vc` passed): list every `LabyrinthSolverFixtures.`,
+  `LabyrinthFixtures.`, `TimeLockLabyrinthSolver.`, `TimeLockLabyrinthReplay.` and `BinaryBlockSearch.` /
+  `BlockJudgementMemo.` reference in the new test files (`grep -rho` of the prefixes, `sort -u`) and compare each with
+  its declaration (name, `static let` or `static func`, labels, `try`, optionality, return type); fix mismatches in
+  place and list them in the tick; scan for e-mail- or UUID-shaped literals, absolute paths and denylisted names;
+  read `git status --short Packages/ExperiencesRound03` (other gates' uncommitted sources there compile too); build;
+  fix compile errors in place (recorded in the tick). Expected: exit 0. Check: `--name build-r3 -- timeout 540 swift
+  build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G2002-013 (names), all FR.
+- [ ] T-R03G2002-020 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2` in their own calls
+  are the RECORD runs (every test passes, the digest test prints and passes), each exit 0 and both printing the same
+  `PROBE replay-digest` value (compared from the two logs; a failed run keeps its record and the next takes the next
+  free `-rN`); write it into `pinnedReplayDigest`; `host-core-r3` passes every test with the pin, R03-G20-01's 65
+  tests and 20 pins at their 11 `checkPin` call sites included; record in research §Tuning whether the digest equals
+  the model's `892356c3…` and which model values held on the first run. `host-core-r3` is the tick evidence of T-008
+  … T-015. Then the solver commit (the `isBoard` edit, `TimeLockLabyrinthSolver.swift`, `TimeLockLabyrinthReplay.swift`,
+  the three test files, research §Tuning, tasks.md ticks T-008 … T-016, T-019 … T-022). Expected: exit 0 three times,
+  equal digests. Check: `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  TimeLockLabyrinthCoreTests`; `--name host-core-r2` and `--name host-core-r3` (same argv). Refs: all FR;
+  SC-R03G2002-001 … 009 (host side).
+- [ ] T-R03G2002-021 (lead) Probe. Expected: exit 0; the three FR-010 lines once each; `PROBE replay-digest` equal to
+  the pin; `PROBE wide-100k-work 100000` and `PROBE wide-100k-runs 50183`; the milliseconds and the arithmetic bound
+  for the default budget (40 times them, model-only figure 4,000,000 nodes / 2,007,830 runs) recorded in research
+  §Tuning. Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  LabyrinthSolverProbeTests`. Refs: FR-R03G2002-010; SC-R03G2002-006.
+- [ ] T-R03G2002-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is
+  matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
+  without a passing test gets one before the tick. Expected: ten rows, ten named tests, all passed in `host-core-r3`.
+  Check: `host-core-r3` (T-020). Refs: FR-R03G2002-006, 008; spec §Replay … Impossible states.
+
+| Row (plan §Reasons that cannot fire) | Asserting test (task) |
+|---|---|
+| 1 `stranded` solver result | breadth-first reach of 2^entries boards on the nine small fixed levels (T-010) |
+| 2 target fails the re-judgement | full-vector agreement of `firstViolation` and `physicalJudge` on the 31 levels (T-010) |
+| 3 nil from `BinaryBlockSearch.run` for a board | direct non-nil run on wide at 100,000 and the 31 levels (T-010) |
+| 4 `ProductSearchError` other than `.budget` | same runs do not throw; no `undecided(work: 0)` in the tests (T-010) |
+| 5 `toggles` nil with a best | `moves.count == changedEntries` on every witness (T-010); lift level (T-005) |
+| 6 contrast reason `escaped` or `impossible` | every contrast of the 31 levels (T-012) |
+| 7 witness toggle of a locked gate | every witness of locked, sf-01, sf-09, sf-20 (T-010) |
+| 8 `lockedGate` in the fx-small replay | the 21-action list has none; `r03-g20-locked` shows it (T-014) |
+| 9 `gateID` nil in `actions(for:in:)` | every witness's action list has n + 1 entries (T-012) |
+| 10 memo `blockSize` < 1 inside the solver | memo-vs-plain agreement on fx-small, locked, trio (T-010) |
+
+## Phase 8: Scans (working tree, before the solver commit)
+
+- [ ] T-R03G2002-023 (lead) Documentation of every public declaration of the game files. Expected: "public
+  declarations: 149; undocumented: 0" (120 + 29; contract: 31 stubs, 29 new normalized lines; a different count is
+  re-read from the installed sources and explained in the tick); `documented-api` exit 0. Check: `--name
+  documented-decls -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth
+  --baseline .build/r03g2002-tll-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/TimeLockLabyrinth`. Refs: spec §Lessons (documented declarations).
+- [ ] T-R03G2002-024 (lead) No expression over 100 ms of type checking in a new or edited round-three file (CI
+  type-check lesson; the lift files were scanned at T-007). Expected: exit 0, no warning in the five new Time-Lock
+  Labyrinth files, `TimeLockLabyrinthPuzzle.swift` or `PendulumTimeglassSolver.swift`. Check: `--name type-check-scan
+  -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
+  -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons.
+
+## Phase 9: Platforms
+
+- [ ] T-R03G2002-025 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
+  digest pin and the Pendulum Timeglass pins hold on both. Before the tick, confirm non-zero
+  `TimeLockLabyrinthSolverTests`, `TimeLockLabyrinthReplayTests` and `PendulumTimeglassSolverTests` counts in each log
+  (a filter that matched nothing also exits 0). If a run nears 540 s it is split into `core-27-tll` / `core-27-pt` (same
+  for 26). Expected: exit 0 each. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py --package
+  Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
+  TimeLockLabyrinthCoreTests --only-testing PendulumTimeglassCoreTests --result-name r03-g20-02-core-27`; `--name
+  core-26` (`--destination sim-26.5 --result-name r03-g20-02-core-26`). Refs: SC-R03G2002-006, 008, 009.
+- [ ] T-R03G2002-026 (lead) The lifts on both runtimes as a parallel pair, after T-025 (`pgrep -fl xcodebuild`
+  empty); confirm non-zero `BlockJudgementMemoTests` and `BinaryBlockSearchTests` counts in each log. Expected: exit 0
+  each. Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme
+  VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name
+  r03-g20-02-vc-27`; `--name vc-26` (`--destination sim-26.5 --result-name r03-g20-02-vc-26`). Refs: FR-R03G2002-013,
+  SC-R03G2002-009.
+
+## Phase 10: CI
+
+- [ ] T-R03G2002-027 (lead) Group c mirror. Re-read the group c filter of `round03-host-tests` from
+  `.github/workflows/ci.yml` at run time (today line 312, 14 games with `PendulumTimeglass` and `TimeLockLabyrinth`)
+  and the latest `.autonomy/migration/checks/*.ci-mirror-c.json` (today `R03-G19-03.ci-mirror-c`, 348.3 s with the
+  Pendulum Timeglass curriculum suites); run the mirror alone. Estimate: 348.3 s plus the two new suites (about 20 …
+  35 s), so about 368 … 383 s. Expected: exit 0 under 432 s (80 % of 540 s, spec §Lessons), each new suite under 60 s
+  and no case at 30 s. Past 432 s the heaviest stored-curriculum game of group c (read from the log's suite times)
+  moves from group c's filter to group d's (today line 323) with a dated `ci.yml` comment naming the seconds (own
+  hunk; one writer of `ci.yml`; coordinated with any other gate moving a game), then `--name ci-mirror-d` (group d's
+  new filter) and `--name ci-mirror-c-r2` (group c's new filter), each exit 0 under `timeout 540`. Check:
+  `ci-mirror-c` as in the table below (the filter as of tasks time; the one read at run time wins). Refs: spec §Exit
+  gates, SC-R03G2002-008.
+
+| Check | Command |
+|---|---|
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
+- [ ] T-R03G2002-028 (lead) After the pushes of the lift, migration and solver commits, read their `ci` runs (`gh run
+  list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait; the first run
+  after the lift push rebuilds the round-two and round-three SwiftPM caches, expected); a failure is fixed before the
+  next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and group c
+  duration in research §Tuning. Expected: `success` for the solver commit's run. Check: `--name ci-read -- gh run list
+  --workflow ci.yml --branch main --limit 3`. Refs: spec §Exit gates.
+
+## Phase 11: Reference regression and script tests
+
+- [ ] T-R03G2002-029 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreSimulation
+  changed; CLAUDE.md rule 13), alone. Expected: exit 0 each. Check: `--name reference-1 -- python3
+  scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
+  `--name reference-2 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
+  reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: spec §Exit gates;
+  plan Constitution II-a.
+- [ ] T-R03G2002-030 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+  write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a -- python3
+  scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3 scripts/test_scripts.py -k
+  '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit
+  gates.
+
+## Phase 12: Documents and reconcile
+
+- [ ] T-R03G2002-031 (lead) `docs/automatedtesting.md` (the R03-G20-02 entry: the lifts and their synthetic table,
+  the Pendulum Timeglass migration checks `timeglass-diff`, `timeglass-lines`, `timeglass-unchanged`, the Time-Lock
+  Labyrinth solver commands, the RECORD path, the probe lines, the memo run counts 3,281 / 25 / 49 / 50,183, the
+  install window lesson and its "Last updated" line); `README.md` R03-G20 row ("R03-G20-02 implemented, close
+  pending" with the solver's facts, until `record`) and its date; research §Tuning complete (model values held, the
+  pinned digest against `892356c3…`, host duration of each new test class, the wide-100k time and the 40× bound, the
+  certificate memory by arithmetic, the group c time, the ten unreachable reasons with their tests, the CI run ids);
+  shared files staged by own hunks only. Expected: exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`.
+  Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
+- [ ] T-R03G2002-032 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
+  declaration and every fixture name as installed), data-model.md, plan.md (the file table; the stale "pending
+  R03-G19-03 curriculum commit" wording and the `<R03-G19-03 curriculum commit>` placeholders become `4d8d3413e`; the
+  group c figure becomes the measured one), research §0 and §Tuning, quickstart; test file headers carry no stale
+  "RECORD" or "not yet confirmed" wording once a run confirmed the value; amendments recorded in this file. Expected:
+  exit 0. Check: `--name documented-decls-r2` and `--name documented-api-r2` (argvs as T-023, only after a source
+  change); `--name docs-r2` (argv as T-031). Refs: spec §Lessons; FR-R03G2002-013.
+
+## Phase 13: Close
+
+- [ ] T-R03G2002-033 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+  appends nothing; every appended task is ticked only on an exit-0 run of the checks it names. Check: the checks the
+  appended tasks name. Refs: spec §Exit gates.
+- [ ] T-R03G2002-034 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
+  build`), `seal --gate R03-G20-02` and `record --gate R03-G20-02 --result pass`; the README row then says "R03-G20-02
+  pass" with the date and totals; push after `prepush_scan.py` passes. Expected: exit 0 each. Check: `--name pin-set
+  -- bash -c '! grep -n "pinnedReplayDigest: String = \"RECORD\""
+  Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift'`; `--name catalog --
+  python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+
+## Facts checked at tasks time (2026-12-25, HEAD b442b4adc)
+
+- `git diff --stat 434a4329a HEAD` over `TimeLockLabyrinth/`, `VisualCoreSimulation/` and
+  `PendulumTimeglassSolver.swift` is empty; `git diff --stat 4d8d3413e HEAD -- PendulumTimeglass` is empty;
+  `PendulumTimeglassSolver.swift` has 320 lines with the budget guard at :176 and the board guard at :178.
+- R03-G19-03's curriculum commit `4d8d3413e` has landed; its T-033 recorded `ci-mirror-c` 348.3 s (b442b4adc); its
+  T-034 … T-040 are open and its `reference-1` record is in the working tree (untracked), so its reference and
+  script-test runs may still be in progress: the install window applies.
+- `README.md` holds another gate's uncommitted hunk; stage own hunks only.
+- `.github/workflows/ci.yml` group c (line 312) names 14 games with `PendulumTimeglass` and `TimeLockLabyrinth`;
+  group d (line 323) names 4 (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass`).
+- `.gitignore`: `.build/` (:43), `.build-typecheck/` (:68).
+- `TimeLockLabyrinthCore` holds `TimeLockLabyrinthLevel`, `-Run`, `-Play`, `-Puzzle.swift` (the puzzle 58 lines,
+  `isSolved` :54); the test target is `TimeLockLabyrinthCoreTests` (`Package.swift:158`) with five suites and
+  `LabyrinthFixtures` (`TimeLockLabyrinthTestFixtures.swift:42`, line numbers in the frozen list above).
+- `docs/api/visualcore-public-api.txt` has 6,494 lines (6,493 declarations plus its header);
+  `Packages/VisualCore/README.md` lists VisualCoreSimulation's lifts in its table row (line 10), the last one
+  R03-G12-03.
+- The RECORD helper model is `digestIsPinned` at `WavefrontWeaverCurriculumTests.swift:876-886`.
+
+## Dependencies
+
+- T-001 → T-002 → agents A … E start together.
+- A: T-003 → T-004. B: T-005 → T-006. C: T-009, T-010 → T-011. D: T-012 → T-013; T-014 → T-015; T-016. E: T-017.
+- T-004, T-006 → T-007 (install window, lift commit) → {T-018 (migration commit); T-008 → T-019 (needs T-011, T-013,
+  T-015, T-016)} → T-020 (solver commit) → T-021 → T-022 → T-023, T-024 (before the solver commit; working tree) →
+  {T-025 → T-026} → T-027 → T-028 → T-029 → T-030 → T-031 → T-032 → T-033 → T-034.
+- T-018 and T-019 … T-020 never compile at the same time (one `swift` run of the package at a time); the script tests
+  and the CI mirror run alone; the catalog check is the last command before seal.
+
+## Parallel execution
+
+- Agents A, B, C, D and E draft at once (disjoint files; five of at most ten agents, one writer per file). The
+  test-first part of an agent may be split further only by whole files, never two writers of one file.
+- Example: A takes T-003, T-004 (two files); B T-005, T-006 (two files); C T-009, T-010, T-011 (two files); D T-012
+  … T-016 (three files); E T-017 (one scratchpad draft); the lead T-001, T-002, T-008 and every install and run.
+- `core-27`/`core-26` and `vc-27`/`vc-26` run as parallel runtime pairs, one pair at a time; `documented-*` and `api`
+  may run beside a simulator pair; the next gate's Spec Kit steps may start while the platform and reference runs of
+  this gate run.
+
+## Implementation strategy
+
+MVP: the two lifts (T-003 … T-007) with the board rule and User Stories 1 and 2 (T-008 … T-011): a minimal, counted,
+bounded witness for every small level. Then the proof and rejection case (US3, US4), the replay digest (US5) and the
+migration in its own commit, then scans, platforms, CI, reference, documents and the close.
+
+## Requirement map
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G2002-001 odometer search through `BinaryBlockSearch` | 005, 006, 009, 011 |
+| FR-R03G2002-002 sound pruning, whole-gate memo | 003, 004, 010, 011 |
+| FR-R03G2002-003 minimal toggle count, ties | 009, 011 |
+| FR-R03G2002-004 toggles in entry order, accepted by the puzzle | 009, 011 |
+| FR-R03G2002-005 work budget, `undecided` | 010, 011 |
+| FR-R03G2002-006 result kinds, witness fields, re-judgement | 009, 010, 011, 022 |
+| FR-R03G2002-007 `isBoard`, refusal after the budget | 008, 009, 010, 011 |
+| FR-R03G2002-008 contrast through `PuzzleContrast` | 009, 011, 012, 022 |
+| FR-R03G2002-009 witness checker | 012, 013 |
+| FR-R03G2002-010 replay digest, probe lines | 014, 015, 016, 020, 021 |
+| FR-R03G2002-011 typed refusals `r3-g20.solver` | 010, 011 |
+| FR-R03G2002-012 R03-F07 parts, `PuzzleValidator` | 014, 015 |
+| FR-R03G2002-013 two lifts, Pendulum Timeglass migration | 002 … 007, 017, 018, 026 |
+| SC-R03G2002-001 model table, breadth-first count | 009, 020 |
+| SC-R03G2002-002 plain enumeration count | 009, 020 |
+| SC-R03G2002-003 11 budget boundaries, 7 refusals, one board | 008, 009, 010 |
+| SC-R03G2002-004 certificates, 6 tampered | 012, 013 |
+| SC-R03G2002-005 contrast reason and commit | 009, 012 |
+| SC-R03G2002-006 digest on 3 runtimes, `lockedGate` | 014, 020, 021, 025 |
+| SC-R03G2002-007 `PuzzleValidator` on 5 levels | 014 |
+| SC-R03G2002-008 counterexamples, 20 R03-G20-01 pins | 001, 009, 020, 025, 027 |
+| SC-R03G2002-009 lifts, memo runs, migration pins, 17 baseline lines | 001, 003 … 007, 010, 017, 018, 026 |
+
+## Per-story mapping
+
+| Story | Tasks |
+|---|---|
+| Foundational (lifts, board rule) | 003 … 008 |
+| US1 minimal checkable witness (P1) | 009, 011 (verified by 012, 013) |
+| US2 bounded, sound search (P1) | 009, 010, 011 |
+| US3 uniqueness and impossibility proven (P1) | 012, 013 |
+| US4 rejection case (P1) | 009, 011 (contrast), 012, 013 (commit) |
+| US5 replay digest (P2) | 014, 015, 016, 020 (pin), 021, 025 |
+| Migration (C3) | 017, 018 |
+| Cross-cutting | 001, 002, 019, 022 … 034 |
