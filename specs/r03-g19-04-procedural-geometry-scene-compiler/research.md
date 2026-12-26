@@ -3,13 +3,14 @@
 Inputs: the clarified spec (Q1 … Q9, sessions of 2026-12-26); the independent model
 `.autonomy/private/lead-scripts/g1904` (`run_all.py`, prediction digest
 `a99cf75d3fd26af8873994085d0d3abac64ac01bd12b84add76ab23c589c3f97`, reproduced unchanged at this step, 26 of 26 pinned
-facts) and its plan-step companion `derive.py` (imports `ptrules`, `ptfixtures` and `ptscene` unchanged; derived
-digest `f1a6d69dc09f40483b13dc2a38685db659b9ad7e6079ae2dba7d8588adc81af3`; to be copied beside the model by the lead,
-see notes.md); the code at `215989dc4`; the executed plans of R03-G17-04 (the hue-glyph lift and Photon Orchard's
-scene) and R03-G16-04, and the latest scene plan R03-G18-04. Every number below comes from the model, from
-`derive.py` or from committed code with its line; "scratch" marks a value measured by the plan step's contract compile
-(a copy of `Packages/VisualCore`, `Packages/VisualCoreRendering` and the three game folders of
-`Packages/ExperiencesRound03` outside the repository, with a trimmed manifest; the repository was not changed).
+facts) and its plan-step companion `derive.py` (imports `ptrules`, `ptfixtures` and `ptscene` unchanged; derived digest
+`f1a6d69dc09f40483b13dc2a38685db659b9ad7e6079ae2dba7d8588adc81af3`; kept beside the model as
+`.autonomy/private/lead-scripts/g1904/derive.py`, reproduced at the checklist); the code at `215989dc4`; the executed
+plans of R03-G17-04 (the hue-glyph lift and Photon Orchard's scene) and R03-G16-04, and the latest scene plan
+R03-G18-04. Every number below comes from the model, from `derive.py` or from committed code with its line; "scratch"
+marks a value measured by the plan step's contract compile (a copy of `Packages/VisualCore`,
+`Packages/VisualCoreRendering` and the three game folders of `Packages/ExperiencesRound03` outside the repository, with
+a trimmed manifest; the repository was not changed).
 
 ## D0 — Reuse audit, copy check and the lift (spec clarification 6, clarify Q7)
 
@@ -23,7 +24,7 @@ scene) and R03-G16-04, and the latest scene plan R03-G18-04. Every number below 
   Photon Orchard's badges (PhotonOrchardSceneCompiler.swift:468, plus its scene tests :916, :1596). Neither source is
   edited. Scratch with the forwarding: `ColorVaultsSceneTests` 61 tests in 6 suites pass (its five pins at
   ColorVaultsSceneTests.swift:202–206 and the look pin unchanged; 63.7 s of test time) and `PhotonOrchardSceneTests` 31
-  tests in 3 suites pass (five pins at PhotonOrchardSceneTests.swift:243–247; 53.7 s). Spec amendment A2 (notes.md).
+  tests in 3 suites pass (five pins at PhotonOrchardSceneTests.swift:243–247; 53.7 s). Spec amendment A2.
 - **Why a lift and not `HueStep(wrapping: 3 k).glyph`.** `HueGlyph`'s initializer is internal (HueRing.swift:24), but a
   glyph of each shape is reachable as `HueStep(wrapping: 3 · s).glyph` (HueRing.swift:86, :123). A hue-free game that
   fakes hue steps to reach an outline would couple Pendulum Timeglass to the hue ring's numbering (shape = step ÷ 3);
@@ -38,10 +39,11 @@ scene) and R03-G16-04, and the latest scene plan R03-G18-04. Every number below 
   `Core/` and `CoreTests/` only. The compiler holds no `MeshOutline.polar` call and no `Double.pi / 4` (checked by
   `no-glyph-copy-pt`).
 - **API baseline:** +1 line, `VisualCoreScenes | func | public static func glyphShape(_ shape: Int, circumradius:
-  Double) throws(MeshError) -> [Vec2]`, sorted between `glowBand` (:3794) and `gridPoint` (:3795). Scratch
-  `check_public_api.py --root <copy>`: "public declarations: 6517", "1 added, 0 removed" (6,516 → 6,517 declarations,
-  6,517 → 6,518 file lines at `215989dc4`; R03-G18-04 plans +3, so totals are re-read at the install and the reviewed
-  diff must stay +1 / −0 for this gate).
+  Double) throws(MeshError) -> [Vec2]`, sorted between `glowBand` and `gridPoint` (:3794 and :3795 at `215989dc4`;
+  :3797 and :3798 at `64eb91fc1`). Scratch `check_public_api.py --root <copy>`: "public declarations: 6517", "1 added,
+  0 removed" (6,516 → 6,517 declarations, 6,517 → 6,518 file lines at `215989dc4`). R03-G18-04's lift (`64eb91fc1`,
+  +3) made the committed baseline 6,519 declarations in 6,520 lines, so this gate's line gives 6,520 in 6,521 if
+  nothing else lands first; totals are re-read at the install and the reviewed diff must stay +1 / −0 for this gate.
 
 ## D1 — Layout (spec clarification 1)
 
@@ -151,10 +153,13 @@ row 0 (scratch equal). Every tick 0 … H of the 200 schedules at row 3: 1,548 s
 
 **Rules bound (attained by synthetic parts, `rulesBoundParts(row:)`, 18 parts):** vertices 24,535 / 22,547 / 15,477 /
 14,233 (model and scratch equal); triangles 36,488 / 33,876 / **9,688 / 8,036** (scratch; `derive.py` equal). The
-specify model's triangle column 15,496 / 13,844 for rows 2 and 3 took, per echo, the box's 24 vertices with the
-sphere's 24 triangles (`max` per component, ptscene.py `rules_bound`), which no single shape has; the attained bound
-uses 121 boxes (24 / 12 each). Vertices, which decide the budget, are unchanged. Spec amendment A1. Largest part per row
-(an echo stack of 121 shapes): 4,477 / 7,260 at rows 0 … 1, 2,904 / 1,452 at rows 2 … 3.
+specify model's triangle column 15,496 / 13,844 for rows 2 and 3 took, per echo, the box's 24 vertices with the sphere's
+24 triangles (`max` per component, ptscene.py `rules_bound`), which no single shape has; the attained bound uses 121
+boxes (24 / 12 each). Vertices, which decide the budget, are unchanged. Spec amendment A1. The triangle column is that
+scene's, not a triangle maximum: with sphere echoes a legal scene at rows 2 and 3 holds up to 15,496 / 13,844 triangles
+(12,089 / 10,845 vertices); no tier budget counts triangles and the memory bound (D12) is row 0's, where the sphere echo
+has the most vertices and triangles (959,648 and 860,208 CPU bytes < 2,008,096). Largest part per row (an echo stack of
+121 shapes): 4,477 / 7,260 at rows 0 … 1, 2,904 / 1,452 at rows 2 … 3.
 
 Step-down seam (scratch): pt-093 target at tier 0 with a 5,000-vertex budget steps to row 2 (4,040); with 3,000 it is
 refused `.budget(tier: 0, vertices: 3032)`.
@@ -178,16 +183,16 @@ the byte cap evicts first, while the curriculum's 152 entries stay ≤ 4,124,672
 
 ## D8 — Drawing and stills (spec §GL-still acceptance)
 
-`PendulumTimeglassGeometryDrawing` is Photon Orchard's drawing (PhotonOrchardGeometryDrawing.swift, 196 lines, 11
-public entries) with Pendulum Timeglass's types and the nine colours of the spec (scratch: the renamed copy compiles on
-the host as an empty module; it is iOS-only and first compiled for iOS at `build-experience`/`sim-27`). Stills: pt-001,
+`PendulumTimeglassGeometryDrawing` is Photon Orchard's drawing (PhotonOrchardGeometryDrawing.swift, 196 lines, 11 public
+entries) with Pendulum Timeglass's types and the nine colours of the spec (scratch: the renamed copy compiles on the
+host as an empty module; it is iOS-only and first compiled for iOS at `build-experience`/`sim-27`). Stills: pt-001,
 pt-021, pt-041, pt-061, pt-081 at their target schedules and synchronizing ticks (10, 5, 10, 5, 5), tier 0, 256 × 256;
-still scenes (parts / vertices / cache keys / witness steps, `derive.py`): pt-001 9 / 1,892 / 9 / 2; pt-021 12 / 3,151
-/ 12 / 2; pt-041 12 / 3,144 / 15 / 3; pt-061 15 / 4,864 / 22 / 4; pt-081 18 / 5,165 / 38 / 9. Scale: the authored
-camera stands 2.2 r from the centre with a field of view of π/3 (SphereFraming.swift:72–79), so 256 px span about 2.54
-r: about 20.8 px per world unit for pt-001 (r 4.853) and 9.8 for pt-081 (r 10.270). The rod (0.06) spans 0.6 … 1.2 px,
-the cursor (0.05) 0.5 … 1.0 px, an echo (0.20 … 0.24) at least 2 px; coverage compares the GL frame with the CPU
-projection of the same meshes, so sub-pixel shapes count alike on both sides.
+still scenes (parts / vertices / cache keys / witness steps, `derive.py`): pt-001 9 / 1,892 / 9 / 2; pt-021 12 / 3,151 /
+12 / 2; pt-041 12 / 3,144 / 15 / 3; pt-061 15 / 4,864 / 22 / 4; pt-081 18 / 5,165 / 38 / 9. Scale: the authored camera
+stands 2.2 r from the centre with a field of view of π/3 (SphereFraming.swift:72–79), so 256 px span about 2.54 r: about
+20.8 px per world unit for pt-001 (r 4.853) and 9.8 for pt-081 (r 10.270). The rod (0.06) spans 0.6 … 1.2 px, the cursor
+(0.05) 0.5 … 1.0 px, an echo (0.20 … 0.24) about 2 px or more (a box echo of pt-081 1.96 px); coverage compares the GL
+frame with the CPU projection of the same meshes, so sub-pixel shapes count alike on both sides.
 
 ## D9 — CI group (clarify Q9)
 
@@ -244,7 +249,7 @@ ImplementationLock-100.
 | `Mesh.capsule` refusals | radii 0.03, 0.025; segments ≥ 2; rod ≥ 1.22, cursor ≥ 2.2 long | `pendulumsHangAtTheTick`, `cursorMarksTheTick` |
 | `Mesh.band` refusals | inner 0 or 0.16 < outer 0.24 or 0.21; bottom < top; segments ≥ 4 | `verdictFollowsThePhysicalJudge` |
 | `glyphShape` refusal (lift) | circumradius 0.30, 0.16, 0.10 finite and > 0 | `glyphShapeMatchesHueGlyph` |
-| `Mesh.merged` `.budget`; empty merge | largest part 4,477 < 196,608; every merge has ≥ 1 shape (n ≥ 1, H ≥ 1) | `rulesBoundFitsEveryTier` |
+| `Mesh.merged` `.budget`; empty merge | largest part 4,477 vertices / 21,780 indices < `MeshBudget.default` 262,144 / 1,572,864 (MeshBuilder.swift:13); every merge has ≥ 1 shape (n ≥ 1, H ≥ 1) | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; the table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 18 items, each a valid mesh | `everySceneFitsItsTier` |
 | cache eviction on a witness replay | 152 < 256 entries; ≤ 4,124,672 bytes < 32 MiB | `sceneCacheEvictsOldestPastItsCap` |
@@ -266,9 +271,11 @@ computed once per process in parallel (`static let`), the cache run lives in the
 
 ## Spec amendments found at plan (for analyze)
 
-Exact old/new texts are in notes.md: A1 rules-bound triangles at rows 2 and 3; A2 the two callers of `hueGlyph` and the
-reachability of `HueGlyph`; A3 the exit-gates table is not the complete list (plan §Run-checks adds rows) and
-`script-tests-a/b/c` take `--timeout 900`; A4 the cache's byte cap under the rules bound.
+The exact old and new texts are the spec diff of the plan commit (`d9e7249dc`): A1 rules-bound triangles at rows 2
+and 3; A2 the two callers of `hueGlyph` (`po-unchanged` added) and the reachability of `HueGlyph`; A3 the exit-gates
+table is not the complete list (plan §Run-checks adds rows), the `baseline` argv names the two lift files instead of
+the `VisualCoreScenesTests` folder, and `script-tests-a/b/c` take `--timeout 900`; A4 the cache's byte cap under the
+rules bound; A5 a toggle rebuilds at most three cached parts (dial, echoes and pendulum), not two.
 
 ## Measurements at implement
 

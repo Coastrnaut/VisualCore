@@ -109,14 +109,17 @@ Implement amendments M1–M13) and from the latest specify of R03-G18-04:
   host; the replay test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
 - **Fixtures are not shared across test targets.** The ten fixed levels of `PendulumTimeglassTestFixtures.swift`
   (:57–139) are internal to `PendulumTimeglassCoreTests`; the scene tests rebuild the ones they use (`r03-g19-fx-small`,
-  `r03-g19-cx-swap`, `r03-g19-cx-after`, `r03-g19-wide`) as literals and pin their fingerprints against R03-G19-01's
-  (PendulumTimeglassLevelTests.swift:33–42).
+  `r03-g19-cx-swap`, `r03-g19-cx-after`, `r03-g19-locked` for the "locked <k>" refusal, `r03-g19-wide`) as literals
+  and pin their fingerprints against R03-G19-01's (PendulumTimeglassLevelTests.swift:33, :34, :36, :39, :41).
 - **API baseline with the source; install window.** The lift of clarification 6, its tests, its baseline line and
-  Color Vaults' unchanged pins are committed together. At `307afe932` `docs/api/visualcore-public-api.txt` holds 6,517
-  lines (a one-line header and the declarations; `hueGlyph` at :3797); R03-G16-05 and R03-G18-04 are changing it, so
-  the count is re-read at implement and the lift adds exactly its contract's lines. The lift is installed only while no
-  other chain compiles `Packages/VisualCore` or `Packages/ExperiencesRound03` (`pgrep -fl
-  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing), checked again before each install.
+  the adopters' unchanged pins (Color Vaults, Photon Orchard) are committed together. At `307afe932`
+  `docs/api/visualcore-public-api.txt` held 6,517 lines (`hueGlyph` at :3797); R03-G18-04's `LatticeLayout` lift
+  (`64eb91fc1`, +3 / −0) has since made it 6,520 lines, a one-line header and 6,519 declarations (`glowBand` at
+  :3797, `hueGlyph` at :3800). The lift adds exactly its contract's one line (6,520 declarations in 6,521 lines if no
+  other gate changes the file first); the totals are re-read at the install and the reviewed diff must be +1 / −0. The
+  lift is installed only while no other chain compiles `Packages/VisualCore` or `Packages/ExperiencesRound03` (`pgrep
+  -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing) and neither package holds another gate's
+  uncommitted change (plan §Order of work 1), checked again before each install.
 - **Documented declarations, exact counts.** PendulumTimeglass holds 210 public declarations today, 0 undocumented
   (`python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass`, 2026-12-26). The
   plan's contract lists every new public declaration so the count after implement is predicted exactly and checked
@@ -444,13 +447,14 @@ coverage with the shared helper.
 - **FR-R03G1904-009**: Every part MUST pass the shared mesh validation with closure required (no boundary edge,
   non-manifold edge, inconsistent winding or inverted faces), and its vertex and triangle counts MUST equal the shared
   builders' formulas for its shapes.
-- **FR-R03G1904-010**: Meshes that depend only on the level and detail row (ground, frame, marks, window) MUST be
-  built once per row and reused; a dial and an echoes part MUST be built once per (row, pendulum, slot flags) and a
-  pendulum part once per (row, pendulum, position) through the shared `MeshCache`, so a toggle rebuilds only that
-  pendulum's dial and echoes, and a new tick only the pendulum parts whose position changed, the cursor and the
-  verdict. A probe suite MUST print every promised field: per level and schedule the parts, vertices and triangles per
-  row, the records digest and the judgement; the pieces table and the rules bound per row; the five still scenes' part
-  counts; the counterexample counts; the cache keys over every witness; the step-check counts.
+- **FR-R03G1904-010**: Meshes that depend only on the level and detail row (ground, frame, marks, window) MUST be built
+  once per row and reused; a dial and an echoes part MUST be built once per (row, pendulum, slot flags) and a pendulum
+  part once per (row, pendulum, position) through the shared `MeshCache`, so a toggle rebuilds at most that pendulum's
+  dial, echoes and pendulum part (amendment A5), and a new tick only the pendulum parts whose position changed; the
+  cursor and the verdict are built per snapshot (a new tick changes the cursor's mesh, never the verdict's). A probe
+  suite MUST print every promised field: per level and schedule the parts, vertices and triangles per row, the records
+  digest and the judgement; the pieces table and the rules bound per row; the five still scenes' part counts; the
+  counterexample counts; the cache keys over every witness; the step-check counts.
 - **FR-R03G1904-011**: The scene digest MUST be the SHA-256 of a header (scene schema, tier, detail row), each part's
   kind, index, mesh digest and records in order, the readout line and a closing judgement line, and MUST be equal on
   the host, iOS 27.2 and iOS 26.5. A replay (a witness's toggles) MUST give one scene per schedule, equal on a second
@@ -483,6 +487,10 @@ coverage with the shared helper.
   8 sectors per dial; a toggle rebuilds at most three cached parts (the toggled pendulum's dial, echoes and pendulum);
   one `MeshCache` of 256 entries (and the default 32 MiB) holds every key of a witness replay on all four rows (at most
   38 keys per row, 152 entries).
+- No pseudorandom generator and no hash-seed dependence: no record, digest or part order depends on `Dictionary` or
+  `Set` iteration (the level-only builds per row and `MeshCache` are looked up by key only, and `MeshCache` evicts
+  the least recently used entry by its own counter, MeshCache.swift:62–63) or on the completion order of the tests'
+  parallel sweeps (each result is stored at its index).
 - Manifold rules: every part watertight (0 boundary edges after the validation's weld), every edge shared by exactly
   two consistently wound triangles, outward faces; shapes of one part never share a position.
 - GL context ownership: the compiler holds no GL object; `PartMeshDrawing` owns the GPU copies of one context
@@ -574,8 +582,12 @@ reproduced: the replay digest `325b0a4e…` (PendulumTimeglassReplayTests.swift:
 | rules bound | — | 18 parts | 24,535 / 36,488 | 22,547 / 33,876 | 15,477 / 9,688 | 14,233 / 8,036 | — |
 
 Kinds: g ground, f frame, m marks, w window, d<k> dial k, e<k> echoes k, p<k> pendulum k, c cursor, v verdict. The
-rules bound sums every part's largest count under the rules; its largest part is one echo stack, 4,477 vertices at
-row 0 (121 spheres) and 2,904 at rows 2 and 3 (121 boxes).
+rules bound is the scene of every part at its largest vertex count under the rules (amendment A1); its largest part is
+one echo stack, 4,477 vertices at rows 0 and 1 (121 spheres) and 2,904 at rows 2 and 3 (121 boxes). Its triangle
+column gives that scene's triangles, not a triangle maximum: at rows 2 and 3 a sphere echo has fewer vertices (17)
+but more triangles (24) than a box (24 / 12), so a scene whose bobs all move can hold up to 15,496 and 13,844
+triangles there (the per-part triangle maxima) with fewer vertices. No tier budget counts triangles, and the memory
+bound is row 0's, where the sphere echo has the most of both.
 
 | Fixture scene | Tick | Parts | Row 0 | Row 3 | Records digest | Judgement |
 |---|---|---|---|---|---|---|
@@ -623,8 +635,8 @@ row 0 (121 spheres) and 2,904 at rows 2 and 3 (121 boxes).
 - Bounds: lowest y 0 exactly (the bed's bottom), highest y 1.96 (the beam's top); plan extent the bed's rectangle. The
   bounding sphere is `MeshBounds.sphere(enclosing:)` of the positions.
 - Witness cache: over the 466 witness settings at their focus ticks, 1,795 distinct dial, echoes and pendulum keys per
-  row in total (pt-100 the most, 38); the largest cached curriculum part is 27,136 GPU bytes by `MeshCache`'s own
-  measure.
+  row in total (pt-081 and pt-100 the most, 38 each); the largest cached curriculum part is 27,136 GPU bytes by
+  `MeshCache`'s own measure.
 - Step-down seam: the largest scene at tier 0 with a test budget of 5,000 vertices steps to row 2 (4,040); with 3,000
   it is refused `.budget(tier: 0, vertices: 3,032)`.
 - Scene digests: unknown until the Swift compiler runs; pinned by the RECORD rule after two agreeing host runs and
@@ -656,8 +668,8 @@ row 0 (121 spheres) and 2,904 at rows 2 and 3 (121 boxes).
   are the hold controls, the cursor the time scrubber). The scene carries no text; the colour-free descriptions are
   the run's (`describe`, Run.swift:313, :332).
 - **Limits**: at most 4 pendulums, 4 dials of at most 8 sectors, 4 echo stacks of at most 121 echoes, 2 rails, 4
-  synced rings or 1 frame; at most 18 parts, so 18 draw calls within the family's 48; at most 24,535 vertices at
-  row 0.
+  synced rings or 1 frame; at most 18 parts, so 18 draw calls and 18 instances (one draw item per part,
+  `SceneRowPlan`) within the family's 48 and 819 (tier 3); at most 24,535 vertices at row 0.
 - **Memory**: a snapshot holds at most the rules bound, 24,535 vertices and 36,488 triangles at row 0 (at 64 bytes per
   CPU vertex and 12 per triangle about 2.0 MB; the largest curriculum scene about 0.53 MB). The level-only parts hold
   at most 1,302 vertices and 1,852 triangles at row 0 over the curriculum; a cached part is at most 230,384 GPU bytes by
@@ -668,7 +680,13 @@ row 0 (121 spheres) and 2,904 at rows 2 and 3 (121 boxes).
   sphere or cube bob; sphere or box echo; tall or low sector; rings or a square frame), never by colour alone; this
   feature has no controls or text; Reduce Motion is honoured by R03-G19-05 and R03-G19-07, since this scene has no
   clock.
-- **Portability**: no new GLSL; the shared mesh program already compiles on both simulator runtimes.
+- **Portability**: no new GLSL; the shared mesh program (`MeshRenderer`, MeshRenderer.swift:31–66, expanded under
+  `#version 300 es`, ShaderLibrary.swift:71) already compiles on both simulator runtimes. Its resource use stays far
+  inside the GLSL ES 3.00 minimums: 3 vertex attributes (of 16), 3 `mat4` vertex uniforms (12 of 256 vectors), 5
+  fragment uniforms (5 of 224 vectors), 3 varyings (of 15 vectors) and 32-bit indices (`GL_UNSIGNED_INT`, core in
+  ES 3.00, :175); the largest part has 4,477 vertices. This gate adds no uniform, attribute or shader stage. The
+  prompt's GLSL ES 3.00 work (ghost echoes, trails, reversible deformation, emission, the tick interpolation, their
+  precision and uniform budgets and their compile on both runtimes) is R03-G19-05's and is specified there.
 - **Originality and licensing**: every mesh comes from the level's numbers and the repository's own code.
 - **Paid content, privacy, no ads**: entitlement stays with the shared purchase controller; no network, purchase,
   tracking or advertising code.
@@ -678,8 +696,11 @@ row 0 (121 spheres) and 2,904 at rows 2 and 3 (121 boxes).
 - Stills: pt-001, pt-021, pt-041, pt-061 and pt-081 (the first level of each band) at their target schedules and
   synchronizing ticks, tier 0, drawn off screen at 256 × 256 through `RenderHost.renderOffscreen` (RenderHost.swift:499)
   with the shared Lambert `MeshRenderer` of `PartMeshDrawing`, clear black, and `SphereFraming.authoredCamera` of the
-  scene's bounding sphere. The scenes span widths 4 … 19 and horizons 5 … 10, so the scale is about 10 … 20 px per
-  world unit; an echo (0.20 … 0.24) spans at least 2 px, a rod (0.06) and the cursor (0.05) about 0.5 … 1.2 px.
+  scene's bounding sphere. The scenes span widths 4 … 19 and horizons 5 … 10. The authored camera stands 2.2 r from
+  the centre with a field of view of π/3 (SphereFraming.swift:6), so 256 px span about 2.54 r at the centre's
+  distance, 100.8 ÷ r px per world unit: about 20.8 for pt-001 (r 4.853) down to 9.8 for pt-081 (r 10.270, the plan
+  step's scratch radii, research D1). An echo (0.20 … 0.24) spans about 2.0 … 5.0 px (a box echo of pt-081 1.96 px),
+  a rod (0.06) 0.59 … 1.25 px and the cursor (0.05) 0.49 … 1.04 px.
 - Colour roles (linear RGBA, proposal): ground (0.16, 0.17, 0.22, 1), frame (0.55, 0.50, 0.42, 1), marks (0.92, 0.90,
   0.80, 1), window (0.70, 0.70, 0.76, 1), dials (0.80, 0.66, 0.40, 1), echoes (0.50, 0.62, 0.86, 1), pendulums (0.96,
   0.80, 0.50, 1), cursor (0.90, 0.90, 0.95, 1), verdict (1.00, 0.96, 0.80, 1). Ghost translucency, trails and
@@ -724,18 +745,19 @@ budget; a mesh with boundary edges; a scene digest that differs between platform
 | Reason | Argument | Test (proposal) |
 |---|---|---|
 | `.budget` at tiers 0 … 3 | rules bound 24,535 at row 0 < 39,321 (tier 3) | `rulesBoundFitsEveryTier` |
-| `.mesh` on a curriculum level | all 800 focus scenes and 1,548 tick scenes compile closed | `everyCurriculumLevelCompiles`, `everyPartIsClosed` |
+| `.mesh` on a curriculum level | all 800 focus scenes and 1,548 tick scenes compile closed | `everyCurriculumLevelCompiles`, `everyTickCompiles`, `everyPartIsClosed` |
 | `flatPrism` / `extrusion` refusals (bed, badges, tags) | 4, 3 or 12 distinct points of positive area; depths 0.10, 0.04, 0.03 > 0 | `marksAndDialsShowTheGlyphs` |
 | `sectorRing` refusals | L ≥ 2 sectors, heights 0.06 and 0.18 > 0, share 0.8, first spoke 0, 0 < inner 0.22 < outer 0.40 | `dialsFollowTheSchedule` |
 | `Mesh.sphere`, `dialMark` refusals | radii 0.05, 0.12, 0.22 > 0; segments ≥ 2; finite centres | `echoesFollowTheRun`, `pendulumsHangAtTheTick` |
 | `bevelledBox` clamp | bevels 0.03 < 0.06, 0.015 < 0.02, 0.06 < 0.18; the echo box radius 0 | `pendulumsHangAtTheTick` |
-| `Mesh.capsule` refusals | radii 0.03, 0.025 > 0; segments ≥ 2; rod length ≥ 1.22, cursor length ≥ 2.2 > 0 | `pendulumsHangAtTheTick` |
+| `Mesh.capsule` refusals | radii 0.03, 0.025 > 0; segments ≥ 2; rod length ≥ 1.22, cursor length ≥ 2.2 > 0 | `pendulumsHangAtTheTick`, `cursorMarksTheTick` |
 | `Mesh.band` refusals | 0 ≤ inner 0 or 0.16 < outer 0.21 or 0.24; bottom < top; segments ≥ 4 | `verdictFollowsThePhysicalJudge` |
 | `glyphShape` refusal (lift) | circumradius 0.30, 0.16, 0.10 finite and > 0 | `glyphShapeMatchesHueGlyph` |
-| `Mesh.merged` `.budget`; empty merge | largest part 4,477 (an echo stack, rules bound, row 0) < 196,608; every merge has at least one shape | `rulesBoundFitsEveryTier` |
+| `Mesh.merged` `.budget`; empty merge | largest part 4,477 vertices and 21,780 indices (an echo stack, rules bound, row 0) within `MeshBudget.default`'s 262,144 and 1,572,864 (MeshBuilder.swift:13); every merge has at least one shape (n ≥ 1, H ≥ 1) | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 18 items, each a valid mesh | `everySceneFitsItsTier` |
-| cache eviction on a witness replay | ≤ 38 keys per row × 4 rows = 152 < 256 entries | `sceneCacheEvictsOldestPastItsCap` (cap seam 4) |
+| cache eviction on a witness replay | ≤ 38 keys per row × 4 rows = 152 < 256 entries; ≤ 152 × 27,136 = 4,124,672 bytes < 32 MiB | `sceneCacheEvictsOldestPastItsCap` (cap seam 4) |
+| `cacheFailure` (`.mesh` through `MeshCache`) | the cached builders' refusals above cannot fire | `cacheEqualsCompileAndCountsPartBuilds` |
 
 ## Rejection as a duplicate
 
@@ -786,7 +808,7 @@ R03-G19-05's.
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1904-pt-api.txt --update` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel` |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (the group c filter of ci.yml:316 at that commit; open point 3 may name another group) |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (the group c filter of ci.yml:316 at that commit; past 459 s the plan's fallback rows `ci-mirror-e` and `ci-mirror-c-r2`, clarify Q9) |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
 | `docs` | `python3 scripts/validate_docs.py` |
@@ -832,15 +854,15 @@ R03-G19-05's.
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`. Color Vaults' and Photon Orchard's sources
   are not edited.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `PendulumTimeglassScene`,
-  `PendulumTimeglassExperience`, their test targets and library products); `.github/workflows/ci.yml` only if open
-  point 3 or the mirror rule moves a game; `README.md` and `docs/automatedtesting.md`.
+  `PendulumTimeglassExperience`, their test targets and library products); `.github/workflows/ci.yml` only if the
+  mirror rule of clarify Q9 moves Pendulum Timeglass to group e; `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
 
 - The scene fits the shared sphere framing of the earlier games (`SphereFraming`), sized from the scene's bounding
-  sphere; the thinnest shapes span about 0.5 … 1.2 px in a 256-pixel still of the widest still level (pt-081, width
-  19); coverage compares the GL frame with the CPU projection of the same meshes, so sub-pixel shapes count on both
-  sides alike.
+  sphere; the thinnest shapes span about 0.5 … 1.2 px over the five stills (the cursor 0.49 px and a rod 0.59 px in the
+  widest, pt-081, width 19); coverage compares the GL frame with the CPU projection of the same meshes, so sub-pixel
+  shapes count on both sides alike.
 - The shared Lambert part drawing is enough to prove geometry; ghost translucency, motion trails, reversible
   deformation, emission, bloom and the interpolation between ticks are R03-G19-05.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.

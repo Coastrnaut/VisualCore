@@ -1,15 +1,16 @@
 # Contract: R03-G19-04 scene API
 
-Signatures below are the public surface the gate adds. Every public declaration carries `///` documentation with
-cost, determinism and failure notes (`check_documented_api.py`, `check_public_api.py --packages`). Counts use
+Signatures below are the public surface the gate adds. Every public declaration carries `///` documentation with cost,
+determinism and failure notes (`check_documented_api.py`, `check_public_api.py --packages`). Counts use
 `check_public_api.py`'s normalizer (one entry per distinct "module | kind | first line" in a module; identical lines in
 one module count once). **Compiled at plan** (2026-12-26) in a scratch copy of `Packages/VisualCore`,
 `Packages/VisualCoreRendering` and the Pendulum Timeglass, Photon Orchard and Color Vaults folders of
-`Packages/ExperiencesRound03` (trimmed manifest): every signature below built with `swift build --build-tests` (exit
-0, binary targets resolved), and the counts were measured there: VisualCoreScenes +1 (6,516 → 6,517 declarations at
-`215989dc4`), Pendulum Timeglass 210 → 281 (Scene 60 = 63 public lines of §3, three repeated and counted once: `public
-let pendulum: Int`, `public let tier: Int`, `public var text: String`; Experience 11), Photon Orchard 302 and Color
-Vaults 390 unchanged, 0 undocumented. Internal members are listed for the tests only and are not API.
+`Packages/ExperiencesRound03` (trimmed manifest): every signature below built with `swift build --build-tests` (exit 0,
+binary targets resolved), and the counts were measured there: VisualCoreScenes +1 (6,516 → 6,517 declarations at
+`215989dc4`; 6,519 → 6,520 on the committed baseline since R03-G18-04's lift `64eb91fc1`), Pendulum Timeglass 210 → 281
+(Scene 60 = 63 public lines of §3, three repeated and counted once: `public let pendulum: Int`, `public let tier: Int`,
+`public var text: String`; Experience 11), Photon Orchard 302 and Color Vaults 390 unchanged, 0 undocumented. Internal
+members are listed for the tests only and are not API.
 
 ## §1 VisualCoreScenes: `MeshOutline.glyphShape` (in `MeshOutline+HueGlyph.swift`)
 
@@ -242,10 +243,13 @@ Phase 2 (through the compiler; 342 lines, `derive.py`). Kind codes in `kinds=`: 
 | `PROBE counts_digest <64 hex>` | 1 | `ab655c67…` |
 
 4 + 4 + 205 + 4 + 4 + 4 + 5 + 3 + 101 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 = 342. The 342 lines are
-`PendulumTimeglassSceneTests.promisedProbeLines` (§6), printed by the probe in this order;
-`probeListsEveryPromisedField`
-(in the scene suite, failing) asserts the same list, so a missing field fails a test, not only the probe log. Line
-ownership: the probe prints only these 342 and `PROBE replay-all-ms`; the scene suite prints only `PROBE
+`PendulumTimeglassSceneTests.promisedProbeLines` (§6, one static computed once per process, its witness part in
+parallel per level); `probeListsEveryPromisedField` (in the scene suite, failing) asserts the same list, so a missing
+field fails a test, not only the probe log. Line ownership: the probe prints only these 342 and `PROBE
+replay-all-ms`; within it `piecesAndRulesBound` prints the 240 lines that need no witness walk (every kind of the
+table but `cache_keys` and `steps`, in table order) and `probeCacheAndSteps` prints the 101 `cache_keys` lines, the
+`steps` line and `PROBE replay-all-ms` (the elapsed time of compiling all 466 witness settings at tier 3 at their
+focus ticks, research D14); 240 + 101 + 1 = 342. The scene suite prints only `PROBE
 scene-digest` and `PROBE scene-compile-ms`; the still tests only `PROBE still` and `PROBE still-coverage`; `PROBE
 error <text>` from any of them only on a failure. `bounds` prints the radii the compiler measures (scratch: 4.853 …
 10.270 over the five stills); its `lowest-y` and `highest-y` are asserted by `layoutFollowsTheLine`.
@@ -281,8 +285,8 @@ struct TimeglassSweepRow: Sendable { /* id, label, tick, tier, detailRow, failur
 }
 @Suite struct PendulumTimeglassPinSetTests { @Test func noDigestIsRecord() }
 @Suite("PendulumTimeglassSceneProbeTests", .serialized) struct PendulumTimeglassSceneProbeTests {
-    @Test func piecesAndRulesBound()            // phase 1: 8 lines; phase 2: the 342 lines
-    @Test func probeCacheAndSteps()             // the 466-setting cache run (1,795 keys) and the 366 steps
+    @Test func piecesAndRulesBound()            // phase 1: 8 lines; phase 2: 240 of the 342 lines (§5)
+    @Test func probeCacheAndSteps()             // phase 2: cache_keys (101), steps (1), replay-all-ms (§5)
 }
 ```
 
@@ -290,6 +294,7 @@ The Core fixtures are internal to `PendulumTimeglassCoreTests` (`TimeglassFixtur
 PendulumTimeglassTestFixtures.swift:37), so the five levels are literal copies (:57, :69, :86, :111, :127) with each
 fingerprint pinned to R03-G19-01's. `pinnedDigests`, `pinnedIndices` and `probeCompileTimeOfTheLargestLevel` never
 read `sweep`, `tickSweep` or `promisedProbeLines`. `PendulumTimeglassCurriculum.load()` throws
-`TimeglassCurriculumError` (PendulumTimeglassCurriculum.swift:678). The probe's second test exists from the start
-(scratch: the cache and step runs took 50.1 s serially in debug, above the 30 s rule, research D14); it runs the cache
-over the settings in parallel per level (one `TimeglassSceneCache` per level, never shared).
+`TimeglassCurriculumError` (PendulumTimeglassCurriculum.swift:678). The probe's second test exists from the
+start of phase 2 (in phase 1 the compiler does not exist, so the file holds `piecesAndRulesBound` alone; scratch: the
+cache and step runs took 50.1 s serially in debug, above the 30 s rule, research D14); it runs the cache over the
+settings in parallel per level (one `TimeglassSceneCache` per level, never shared).

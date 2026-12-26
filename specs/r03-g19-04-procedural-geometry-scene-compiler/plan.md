@@ -9,8 +9,10 @@
 step; the plan's derived constants come from the new `derive.py`, which imports the model unchanged and prints its own
 digest `f1a6d69dc09f40483b13dc2a38685db659b9ad7e6079ae2dba7d8588adc81af3`), the executed plan of R03-G17-04 (Photon
 Orchard, the hue-glyph lift; close pending) and the plan of R03-G18-04 (Wavefront Weaver, in implement) as the pattern.
-Facts were read at HEAD `215989dc4` and re-read at `d2ac2a4f4`; no commit after the clarify commit `234d47211`
-touches the paths of `baseline`.
+Facts were read at HEAD `215989dc4`, re-read at `d2ac2a4f4` and, at the checklist, at `6c6bad176` (after R03-G18-04's
+lift `64eb91fc1`, which changed the API baseline, `Packages/VisualCore/README.md` and `VisualCoreScenesTests`); no
+commit after the clarify commit `234d47211` touches the paths of `baseline`, `pt-core-unchanged`, `cv-pins` or
+`po-pins`.
 
 ## Summary
 
@@ -305,11 +307,11 @@ Tests compare positions within 1e-9 and the five scene digests bit for bit. The 
 
 ## Pre-mortem: Temporal puzzles visual complexity
 
-Six months on, a timeglass reads as a blue pile. The echo stacks are the run, yet this feature draws every echo of
-every pendulum in one opaque Lambert colour along a 0.5-pitch time axis: r03-g19-wide stacks 121 echoes per pendulum
-over 60 world units of depth, where near echoes hide far ones and two pendulums' stacks cross on shared positions;
-the rod (0.06) and the cursor (0.05) span 0.5 … 1.2 px in a 256-pixel still of pt-081; the verdict rings (0.21) sit
-at the same height as the echoes they mark.
+Six months on, a timeglass reads as a blue pile. The echo stacks are the run, yet this feature draws every echo of every
+pendulum in one opaque Lambert colour along a 0.5-pitch time axis: r03-g19-wide stacks 121 echoes per pendulum over 60
+world units of depth, where near echoes hide far ones and two pendulums' stacks cross on shared positions; the rod
+(0.06) and the cursor (0.05) span only 0.59 and 0.49 px in a 256-pixel still of pt-081 (1.2 and 1.0 px in pt-001's); the
+verdict rings (0.21) sit at the same height as the echoes they mark.
 
 - **Mitigations here:** shape codes every state (sphere or box echo, sphere or cube bob, tall or low sector, a glyph per
   pendulum on its mark, tag and dial, rings or a square frame halfway for a swap); echoes are 0.24 wide on a 1.0 pitch
@@ -356,7 +358,7 @@ at the same height as the echoes they mark.
   `host-scene*` 50 … 130 s; `probe-r2` 40 … 100 s; `cv-unchanged` about 95 s and `po-unchanged` about 60 s (scratch
   63.7 s and 53.7 s of test time); all below the 432 s warning.
 - Shared statics against the 30 s per-test rule: the scene suite's first reader of `sweep` waits about 7 … 15 s; the
-  probe's cache and step run is its own test `probeCacheAndSteps` from the start (contract §6). A scene-suite test
+  probe's cache and step run is its own test `probeCacheAndSteps` from phase 2 (contract §5, §6). A scene-suite test
   above 30 s whose time is the wait for a shared `static let` is recorded in research. No test is shortened. A run
   above 432 s is split by suite (`host-scene*` with `--skip
   'PendulumTimeglassPinSetTests|PendulumTimeglassSceneProbeTests'`, the probe then only as `probe-r2`).
@@ -447,47 +449,58 @@ analyze step prefers fewer records (then row 41 is one check). The counts above 
 mirror is planned: clarify Q9 names group e as the fallback, and group d's latest mirror (442.8 s,
 `R03-G16-05.ci-mirror-d`) is already above 432 s, so a move there fails by arithmetic.
 
-The pipe characters inside the filters are regular-expression alternation inside one quoted argument (the table
-escapes them); they are not shell pipes. `documented-decls*` write only the git-ignored `.build/` files. The
-`no-glyph-copy-pt` check uses `git grep --no-index -L`, which lists a file that matches none of the patterns and exits
-0 only then (on the scratch draft it exits 0; R03-G17-04's `no-glyph-copy-cv` and `no-glyph-copy-po` used the same
-form). The compiler may hold neither string for any other purpose (the cursor's angle is `2 * Double.pi * …`). After
-any edit to `PendulumTimeglass/SceneTests` once the pins are written, the next free `host-scene-rN` and `pin-set-rN`
-run before the seal.
+The pipe characters inside the filters are regular-expression alternation inside one quoted argument (the table escapes
+them); they are not shell pipes. `documented-decls*` write only the git-ignored `.build/` files. The `no-glyph-copy-pt`
+check uses `git grep --no-index -L`, which lists a file that matches none of the patterns and exits 0 only then (on the
+scratch draft it exits 0; R03-G17-04's `no-glyph-copy-cv` and `no-glyph-copy-po` used the same form). The compiler may
+hold neither string for any other purpose (the cursor's angle is `2 * Double.pi * …`). `PendulumTimeglassScene.swift`
+holds no mesh code (kinds, roles, records, detail table, errors, snapshot; contract §3), so the compiler file is the one
+checked; if implement moves an outline or a builder into it, the same argv on that file runs as `no-glyph-copy-pt-types`
+and the tick names it. After any edit to `PendulumTimeglass/SceneTests` once the pins are written, the next free
+`host-scene-rN` and `pin-set-rN` run before the seal.
 
-The argvs the spec's §Exit gates table does not list (it names the core ones; spec amendment A3):
-`documented-decls-before`, `pt-core-unchanged`, `cv-pins`, `po-unchanged`, `po-pins`, `documented-decls-cv`,
-`documented-decls-po`, `build-scene`, `no-glyph-copy-pt`, `build-experience`, `stills-compare`, `ci-read`,
-`pt-in-group-c`, `manifest-none` (14) and rows 43 … 45; `script-tests-a/b/c` add `--timeout
-900`; `baseline` names the two lift files instead of the whole `VisualCoreScenesTests` folder, because R03-G18-04 adds
-`LatticeLayoutTests.swift` there (amendment A3).
+The argvs the spec's §Exit gates table does not list (it names the core ones, 29 rows; spec amendment A3):
+`documented-decls-before`, `pt-core-unchanged`, `cv-pins`, `po-pins`, `documented-decls-cv`, `documented-decls-po`,
+`build-scene`, `no-glyph-copy-pt`, `build-experience`, `stills-compare`, `ci-read`, `pt-in-group-c`, `manifest-none`
+(13; 29 + 13 = the 42 planned rows; `po-unchanged` is in the spec's table since amendment A2) and rows 43 … 45;
+`script-tests-a/b/c` add `--timeout 900`; `baseline` names the two lift files instead of the whole
+`VisualCoreScenesTests` folder, because R03-G18-04 adds `LatticeLayoutTests.swift` there (amendment A3).
 
-API baseline counts (D0): `docs/api/visualcore-public-api.txt` has 6,517 lines at `d2ac2a4f4`, a one-line `#` header
-plus 6,516 declaration lines. The lift adds exactly one declaration line, `VisualCoreScenes | func | public static func
-glyphShape(_ shape: Int, circumradius: Double) throws(MeshError) -> [Vec2]` (sorted after `glowBand`, :3794): 6,517
-declarations in a file of 6,518 lines (measured on the scratch copy: "1 added, 0 removed"). "+1" always means that
-line added and none removed; R03-G18-04's lift (+3, in implement) and others may change the totals first, so the
-numbers are re-read at the install and the reviewed diff must still be +1 / −0 for this gate.
+API baseline counts (D0): `docs/api/visualcore-public-api.txt` had 6,517 lines at `d2ac2a4f4`, a one-line `#` header
+plus 6,516 declaration lines. R03-G18-04's lift (`64eb91fc1`, `LatticeLayout`, +3 / −0) made it 6,520 lines and 6,519
+declarations ("public declarations: 6519", `R03-G18-04.api`), with `glowBand` at :3797, `gridPoint` at :3798 and
+`hueGlyph` at :3800 (re-read at `6c6bad176`). The lift adds exactly one declaration line, `VisualCoreScenes | func |
+public static func glyphShape(_ shape: Int, circumradius: Double) throws(MeshError) -> [Vec2]`, sorted after
+`glowBand`: 6,520 declarations in a file of 6,521 lines, the new line at :3798, if no other gate changes the file
+first (the scratch copy at `215989dc4` measured "1 added, 0 removed", 6,516 → 6,517). "+1" always means that line
+added and none removed; other gates may change the totals first, so the numbers are re-read at the install and the
+reviewed diff must still be +1 / −0 for this gate. `host-visualcore-scenes` ran 831 tests in 82 suites at
+`64eb91fc1` (`R03-G18-04.host-visualcore-scenes`); with the five tests of the new `MeshOutlineGlyphShapeTests` suite
+it expects 836 tests in 83 suites, re-read the same way.
 
 ## Order of work
 
 1. `baseline`, `documented-decls-before`, `pt-core-unchanged`. The install window opens only when `pgrep -fl
    'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing, no other gate's chain or script-test run is in
-   progress, and `git status --short -- Packages/VisualCore Packages/ExperiencesRound03/ColorVaults
-   Packages/ExperiencesRound03/PhotonOrchard` prints nothing (no other gate's uncommitted lift or forwarding, for
-   example R03-G18-04's `LatticeLayout`, is in the tree the adopters' runs would compile); it is checked again before
-   each install. Mirror isolation: from the lift's install until its commit no other gate's run of
-   `Packages/VisualCore` or `Packages/ExperiencesRound03` starts (group a names `PhotonOrchard`, group d `ColorVaults`);
-   from the probe's install (step 3) until `ci-mirror-c` on the scene commit, and from the experience's install until
-   its commit, no other gate's group-c mirror runs (R03-G18-04's and R03-G23-02's name `PendulumTimeglass`), since
-   each would compile or run this gate's uncommitted files.
+   progress, and `git status --short -- Packages/VisualCore Packages/ExperiencesRound03` prints nothing but this gate's
+   own files (`PendulumTimeglass/` and, from step 3, this gate's `Package.swift` entries): no other gate's uncommitted
+   lift, forwarding, target or test file is in the tree that the adopters' and scene runs compile (`swift test --filter`
+   builds every target of the package, so the evidence would not be the commit's). At `6c6bad176` it prints R03-G18-04's
+   phase-1 `Package.swift` entry and `WavefrontWeaver/SceneTests/`, so the lift waits for R03-G18-04's scene commit (or
+   R03-G18-04 waits for this lift's commit); it is never installed beside another gate's uncommitted files.
+   `Package.swift` holds one gate's uncommitted entries at a time, so each commit takes it by explicit path with only
+   its own gate's lines. The window is checked again before each install. Mirror isolation: from the lift's install
+   until its commit no other gate's run of `Packages/VisualCore` or `Packages/ExperiencesRound03` starts (group a names
+   `PhotonOrchard`, group d `ColorVaults`); from the probe's install (step 3) until `ci-mirror-c` on the scene commit,
+   and from the experience's install until its commit, no other gate's group-c mirror runs (R03-G18-04's and
+   R03-G23-02's name `PendulumTimeglass`), since each would compile or run this gate's uncommitted files.
 2. The lift (agent A drafts; the lead installs): `host-shared`, `documented-api`, `type-check-scan-vc`; the adopters:
-   `cv-unchanged`, `cv-pins`, `po-unchanged`, `po-pins`, `documented-decls-cv`, `documented-decls-po`; the
-   baseline line: `check_public_api.py --update` reviewed to +1 declaration line, `api`;
-   `host-visualcore-scenes`. The lift commit holds the source, its tests, the baseline line and the
-   `Packages/VisualCore/README.md` sentence (after :833, beside `hueGlyph`), and is pushed with them (API baseline with
-   the source). It is made first and alone; it needs no other gate's record (it edits no Color Vaults or Photon
-   Orchard file).
+   `cv-unchanged`, `cv-pins`, `po-unchanged`, `po-pins`, `documented-decls-cv`, `documented-decls-po`; the baseline
+   line: `check_public_api.py --update` reviewed to +1 declaration line, `api`; `host-visualcore-scenes`. The lift
+   commit holds the source, its tests, the baseline line and the `Packages/VisualCore/README.md` sentence (after :833,
+   the end of the `hueGlyph` sentence, before R03-G18-04's `LatticeLayout` sentence at :834–836), and is pushed with
+   them (API baseline with the source). It is made first and alone; it needs no other gate's record (it edits no Color
+   Vaults or Photon Orchard file).
 3. `Package.swift`: `PendulumTimeglassSceneTests` with the probe only; `probe` (phase 1: pieces and the rules bound
    equal the model's table before the compiler exists). No commit of its own: the probe and its ticks join the scene
    commit of step 4.
@@ -546,8 +559,9 @@ in one `static let sweep` and the 1,548 tick scenes in `static let tickSweep`: `
 `counterexamplesAreCaught`, `refusals`, `probeListsEveryPromisedField`, `probeCompileTimeOfTheLargestLevel` (31), plus
 `PendulumTimeglassPinSetTests.noDigestIsRecord` (a second suite in the same file reading
 `PendulumTimeglassSceneTests.pinnedDigests`); the probe file holds `PendulumTimeglassSceneProbeTests` (`.serialized`,
-non-failing) with `piecesAndRulesBound` (8 lines in phase 1, the 342 promised lines in phase 2) and
-`probeCacheAndSteps`; the reasons that cannot fire are mapped to them in research D13.
+non-failing) with `piecesAndRulesBound` (8 lines in phase 1; in phase 2 the 240 promised lines that need no witness
+walk) and, from phase 2, `probeCacheAndSteps` (the 101 `cache_keys` lines, the `steps` line and `PROBE
+replay-all-ms`; contract §5); the reasons that cannot fire are mapped to them in research D13.
 
 Lessons applied (R03-G17-04 as executed, R03-G18-04's plan and analyze): the contract compiled at plan, not at
 implement; predicted counts from the committed builders, and a model error found by the compile corrected before

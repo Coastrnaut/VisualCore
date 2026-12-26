@@ -10,12 +10,13 @@ argv of plan §Run-checks; the plain commands below are the same argvs for readi
 ```bash
 git status --short --branch && git log --oneline -3
 pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'    # must print nothing before an install
+git status --short -- Packages/VisualCore Packages/ExperiencesRound03    # only this gate's own files (plan §Order 1)
 git log -1 --format=%h 234d47211..HEAD -- Packages/ExperiencesRound03/PendulumTimeglass \
   Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift \
   Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift \
   Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineGlyphShapeTests.swift   # empty: base stays 234d47211
 python3 .autonomy/private/lead-scripts/g1904/run_all.py    # prediction digest a99cf75d…, 26 of 26 reproduced
-python3 .autonomy/private/lead-scripts/g1904/derive.py     # derived digest f1a6d69d… (plan companion, notes.md)
+python3 .autonomy/private/lead-scripts/g1904/derive.py     # derived digest f1a6d69d… (plan companion beside the model)
 ```
 
 Run-checks: `baseline`, `documented-decls-before` (210), `pt-core-unchanged`.
@@ -126,7 +127,7 @@ seal and record.
 | Still records digests | pt-001 `c14dd812…`, pt-021 `8b1dd4bb…`, pt-041 `ddfab9a5…`, pt-061 `f443e5da…`, pt-081 `a22dc984…` |
 | Fixture records digests | fx-small start `295620c3…`, solution `1818e8ca…`; cx-swap start `a48d2960…`; cx-after solution `fc1ef2b1…`; wide start `0f5fc4f6…` |
 | Step-down seam (pt-093 target, tier 0) | budget 5,000 → row 2 (4,040); 3,000 → `.budget(tier: 0, vertices: 3032)` |
-| Declarations | VisualCoreScenes +1; Pendulum Timeglass 210 → 281 |
+| Declarations | VisualCoreScenes +1 (6,519 → 6,520 at `64eb91fc1`, re-read at the install); Pendulum Timeglass 210 → 281 |
 
 Scene digests are not predicted; they are pinned by the RECORD rule. The scratch draft's values (`ef0263e5…`,
 `c67f099c…`, `ace6f955…`, `438ede83…`, `36fb7c02…` for pt-001 … pt-081) are a cross-check only.
