@@ -588,9 +588,9 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2002-034 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
   build`), `seal --gate R03-G20-02` and `record --gate R03-G20-02 --result pass`; the README row then says "R03-G20-02
   pass" with the date and totals; push after `prepush_scan.py` passes. Expected: exit 0 each. Check: `--name pin-set
-  -- grep -L 'pinnedReplayDigest: String = "RECORD"'
-  Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift` (exit 0 when no
-  "RECORD" pin is present, 1 otherwise; run-check refuses `bash -c`); `--name catalog -- python3
+  -- git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' --
+  Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift` (exit 0 and the file
+  listed when no "RECORD" pin is present, 1 otherwise; run-check refuses `bash -c`; R12); `--name catalog -- python3
   scripts/build_catalog.py --check`. Refs: spec §Exit gates.
 
 ## Facts checked at tasks time (2026-12-25, HEAD b442b4adc)
@@ -830,6 +830,11 @@ of T-001 … T-031, the run-check records and research §Tuning. No source chang
   'pinnedReplayDigest: String = "RECORD"'
   Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift`, exit 0 when no
   "RECORD" pin is present and 1 otherwise (verified by the lead). Only T-034's Check text changed; no box was ticked.
+- R12 (2026-12-25, found by R03-G21-02's checklist): BSD `/usr/bin/grep -L`, which run-check runs without a shell,
+  exits 1 when it lists the file (pattern absent) and 0 when it lists none, so R11's form would fail on a correct
+  tree; R11's "verified" was wrong. T-034's `pin-set` is now `git grep --no-index -L … -- <file>`, which exits 0 and
+  lists the file exactly when the pattern is absent (both forms measured by the lead on 2026-12-25). Only T-034's
+  Check text changed; no box was ticked.
 
 ## Phase 14: Convergence
 
