@@ -119,11 +119,14 @@ spec, research §Tuning and its installed code) and R03-G25-01's own record:
   `GeodeLocksmith` from group c to group a (`.github/workflows/ci.yml:291 … 296`, filter `:296`, job limit 45 minutes
   `:286`). Group a's local mirror on R03-G23-02's final tree took **379.7 s** (8 names), 52.3 s under the 432 s
   (80 % of 540 s) warning line and 79.3 s under the 459 s move line. Group a also receives R03-G24-02's Snowflake
-  Foundry solver suites (planned, about 50 small tests). This feature adds about 55 small solver tests to
-  `GeodeLocksmithCoreTests` (R03-G25-01 has 70). Every search here is at most 10,885 nodes and the largest of the
-  tests 3,145 (`r03-g25-worst`; §Budget versus levels), so the new suites are estimated at a few seconds; **no group
-  move is planned** (clarify Q17). The gate measures `ci-mirror-a` once on its final tree: within 540 s required,
-  a warning above 432 s, and above 459 s the R03-G17-04 rule applies (the heaviest game of group a moves on).
+  Foundry solver suites (planned, about 50 small tests). This feature adds 50 small solver tests in 3 suites
+  (30 + 16 + 4) to `GeodeLocksmithCoreTests` (R03-G25-01 has 70 in 5). Every search here is at most 10,885 nodes and
+  the largest of the tests 3,145 (`r03-g25-worst`; §Budget versus levels). The bundles run one after another, so the
+  Geode Locksmith bundle is estimated to grow from 1.8 s by about 5 … 10 s (the plan-time copy ran 77 tests in 7.2 s
+  with the sweep) and R03-G24-02's by 5 … 15 s: group a about 390 … 405 s, under 432 s; **no group move is planned**
+  (clarify Q17; plan §CI group timing, research S12). The gate measures `ci-mirror-a` once on its final tree:
+  within 540 s required, a warning above 432 s, and above 459 s the R03-G17-04 rule applies (the heaviest game of
+  group a moves on).
 - **Predict from the committed code, not from a plan.** The model (§Model predictions) transcribes the committed cut,
   placement, `violations`, judgement, readout text, judgement digest, moves, `applied` and the play, and before
   predicting anything reproduces **all 29 pinned values** of `GeodeLocksmithCoreTests` (10 level fingerprints
@@ -133,9 +136,11 @@ spec, research §Tuning and its installed code) and R03-G25-01's own record:
   `GeodeLocksmithPuzzleTests.swift:41`). The four search pins were "not predicted by the model" at R03-G25-01
   (`GeodeLocksmithCounterexampleTests.swift:26 … 28`); this model predicts them exactly.
 - **No VisualCore change, so no lift window.** VisualCoreMath, VisualCoreParameters and VisualCoreSimulation stay
-  byte-identical (`vc-unchanged`) and the API baseline gains no line (`api`: "public declarations: 6516", read on
-  2026-12-26). The two reference chunks run only if a VisualCore file changes (rule 13; faster gates, 2026-11-14;
-  R03-G24-02 amendment A1).
+  byte-identical (`vc-unchanged`) and this gate adds no API baseline line (`api`: "public declarations: 6516", read
+  on 2026-12-26 at `561d3e0fe`; a later foreign commit that moves the count, such as R03-G18-04's planned
+  `LatticeLayout` lift in VisualCoreScenes, is named in the tick). The two reference chunks run only if this gate
+  changes a VisualCore file; another gate's VisualCore change carries its own reference regression (rule 13; faster
+  gates, 2026-11-14; R03-G24-02 amendment A1).
 - **Documented declarations, exact counts.** `check_public_api.py`'s own scan of `Packages/ExperiencesRound03/
   GeodeLocksmith` reports **102** public declarations and 0 undocumented today (read with the script's `scan`,
   writing nothing). The proposed surface (decision Q9) has 31 public declaration lines; `public var reasonCode:
@@ -242,7 +247,8 @@ any list of actions gives a hash that is the same in every process and on every 
 - Q14: Which search carries the archived "exact discrete state BFS"? → A: the shared rings-and-lines
   `CheapestDialSearch.run` carries the solver (one call gives the count, the certificate and the nearest state);
   `PuzzleShortestPath.search` over `GeodeLocksmithPuzzle` is a test oracle only, asserting that the breadth-first
-  edit distance and target equal the solver's on every solvable fixed and seeded level (18 of 18 in the model).
+  edit distance equals the solver's on every solvable fixed and seeded level and, as an observation on these levels
+  only, that the target does too (18 of 18 in the model; the tie rules differ in general, FR-R03G2502-003).
   Rejected: R03-G23-02's two-step form (`ProductSearch`, then `PuzzleShortestPath` with up to 9,072 discovered states
   added to the work), which only adds work since the cost rows already are the breadth-first distance; and the
   unit-cost overload (Overrides, "Which shared search fits").
@@ -363,7 +369,11 @@ edits that reach it and the solution count.
 - **FR-R03G2502-003**: The witness MUST minimise the edit count from the start (ring distance on the normal and the
   free rings, line distance on the offset), ties broken by fewer changed entries, then by the first vector in
   odometer order; the edit count MUST equal the breadth-first distance over `GeodeLocksmithPuzzle` (test oracle
-  `PuzzleShortestPath.search`).
+  `PuzzleShortestPath.search`). The targets need not agree in general: the walk keeps the first goal it meets in the
+  moves' order (free rings +1 then −1, then the normal, then the offset), the solver the fewest changed entries, then
+  the first vector in odometer order. Were g2 turned twice and g1 and g2 each turned once the two nearest solutions,
+  the solver would keep the first (1 changed entry) and the walk, expanding g1+ first, would meet the second. Equal
+  targets are asserted on the 18 solvable test levels only, as an observation (solver test 5).
 - **FR-R03G2502-004**: The witness MUST list its edits in the shared steps' order (normal, offset, free rings inside
   out), each a ±1 `GeodeLocksmithEdit` accepted by `GeodeLocksmithPuzzle.apply` in turn, ending at the target; a
   locked ring is never turned and the offset never leaves −R … R.
@@ -412,17 +422,23 @@ edits that reach it and the solution count.
 ### Nonfunctional guardrails
 
 - Integers only; no random source, no wall clock, no floating point; the solver is a pure function of level, start and
-  budget, giving the same result and certificate on every platform.
+  budget, giving the same result and certificate on every platform. The probe suite's printed times
+  (`ContinuousClock`, tests only, never asserted) are the one clock of the feature.
 - Every public and internal declaration carries `///` documentation with its cost; `documented-decls` goes from 102 to
   131 with 0 undocumented. The VisualCore API baseline is unchanged.
 - Memory: one prefix of at most 5 entries and a certificate of at most 9,072 entries of at most 5 `Int` each (under
   1 MB by arithmetic); no visited set. Bounded by arithmetic, not measured (plan §Memory budget; amendment A4);
   device memory waits for the device campaign.
 - Hash seed: Swift's per-process hash seed changes only `PuzzleShortestPath`'s slot order, never which states are
-  found or their discovery order (`PuzzleShortestPath.swift:117 … 118`), so the breadth-first and validator counts
-  are the same in every process (amendment A3).
+  found or their discovery order (`PuzzleShortestPath.swift:117 … 118`), and `PuzzleValidator` keeps its states in
+  discovery order with a dictionary for lookup only (`PuzzleValidator.swift:73`), so the breadth-first discovered and
+  validator explored counts are the same in every process (amendment A3).
 - Time: at most 10,885 nodes, each one `firstViolation` of at most 36 target cells against at most 36 placed crystals
-  and one half-plane; every test class runs in under 30 s locally (measured as a probe, not asserted).
+  and one half-plane. Every test class runs in under 30 s locally: each suite's duration is read from the host logs
+  (printed by Swift Testing, never asserted), and the probe prints `fx-small-ms`, `deep-ms` and `worst-ms`. The
+  heaviest new test is the full-vector and prefix sweep (solver tests 22 and 23, about 6 s alone at plan). A class
+  above 30 s in two logs is split by whole tests into its own suite and rerun as the next free `host-core-rN` (plan
+  §Conditional run-checks, research §Measurements).
 - Privacy, money and provenance: no network, no stored data, no analytics, advertising or tracking code and no SDK;
   entitlement stays the shared premium purchase; original code over textbook depth-first enumeration with refutation,
   no third-party source or asset.
@@ -539,18 +555,28 @@ hold the literals. Data: rings, crystals (row-major), start, locked rings, budge
 
 | Level | Data | Result |
 |---|---|---|
-| `r03-g25-sd-01` | R2 crystals 0.-2 1.-2 -1.-1 2.0 0.1 1.1 -1.2 start 53/4/2 lock - b4 target 1.-1 2.-1 2.0 1.1 -2.2 | solved 4 (shift− shift− g1− g2−), target 42/4/0; 1 sol; work 145; 120 entries |
-| `r03-g25-sd-02` | R2 crystals 2.-2 -1.-1 0.-1 2.-1 -2.0 -1.0 1.0 2.0 0.1 1.1 -1.2 0.2 start 22/3/2 lock - b5 target 0.-2 1.-2 2.-2 0.-1 2.-1 1.0 0.1 0.2 | solved 5 (shift− shift− g1+ g2+ g2+), target 34/3/0; 2 sol; work 97; 80 entries |
-| `r03-g25-sd-03` | R3 crystals 1.-2 -2.-1 -1.-1 0.-1 1.-1 -2.0 -1.0 2.0 3.0 -3.1 1.1 -2.2 1.2 -3.3 -2.3 -1.3 start 140/0/0 lock - b10 target 1.-3 2.-3 3.-3 -1.-2 0.-2 1.-2 0.-1 1.-1 2.-1 3.-1 -3.0 -2.0 -1.0 2.1 | solved 10 (cut+ cut+ shift+ g1− g2+ g2+ g2+ g3+ g3+ g3+), target 013/2/1; 1 sol; work 151; 127 entries |
-| `r03-g25-sd-04` | R3 crystals 1.-3 0.-2 1.-1 3.-1 -2.0 -2.3 0.3 start 550/4/-3 lock g3 b7 target -2.0 -1.1 -2.2 -2.3 0.3 | solved 6 (cut+ shift+ shift+ shift+ g1− g1−), target 350/5/0; 2 sol; work 73; 62 entries |
-| `r03-g25-sd-05` | R2 crystals 1.0 1.1 0.2 start 25/0/0 lock - b6 target 1.-1 1.1 0.2 | solved 5 (shift+ g1+ g1+ g1+ g2+), target 50/0/1; 12 sol; work 181; 150 entries |
-| `r03-g25-sd-06` | R3 crystals 0.-3 1.-3 2.-3 -2.-1 2.-1 -3.0 -1.1 0.1 -3.3 -1.3 0.3 start 153/2/3 lock - b3 target 0.-3 1.-3 3.-3 2.-1 3.0 -1.1 0.1 2.1 -2.3 -1.3 0.3 | solved 2 (g1− g2+), target 003/2/3; 7 sol; work 175; 147 entries |
-| `r03-g25-sd-07` | R3 crystals 2.-3 0.-1 2.-1 -1.0 1.0 2.0 0.1 -1.2 1.2 -3.3 -1.3 start 053/1/-3 lock - b12 target 0.-1 1.-1 -1.1 0.1 -1.2 1.2 -3.3 -1.3 | solved 10 (cut− shift+ ×4 g1+ g2+ g3+ ×3), target 100/0/1; 2 sol; work 277; 232 entries |
-| `r03-g25-sd-08` | R2 crystals 2.-2 -1.-1 2.-1 1.0 -2.1 -1.1 1.1 start 03/3/0 lock g1 b3 target 1.-2 -1.-1 | solved 3 (cut− shift− g2+), target 04/2/-1; 3 sol; work 49; 40 entries |
+| `r03-g25-sd-01` | R2 crystals 0.-2 1.-2 -1.-1 2.0 0.1 1.1 -1.2 start 53/4/2 lock - b4 target 1.-1 2.-1 2.0 1.1 -2.2 | solved 4 (shift− shift− g1− g2−), target 42/4/0; 1 sol; work 145; 120 entries (111, 8); contrast g1+ `missing:1.-1` |
+| `r03-g25-sd-02` | R2 crystals 2.-2 -1.-1 0.-1 2.-1 -2.0 -1.0 1.0 2.0 0.1 1.1 -1.2 0.2 start 22/3/2 lock - b5 target 0.-2 1.-2 2.-2 0.-1 2.-1 1.0 0.1 0.2 | solved 5 (shift− shift− g1+ g2+ g2+), target 34/3/0; 2 sol; work 97; 80 entries (64, 14); contrast g1+ `missing:1.0` |
+| `r03-g25-sd-03` | R3 crystals 1.-2 -2.-1 -1.-1 0.-1 1.-1 -2.0 -1.0 2.0 3.0 -3.1 1.1 -2.2 1.2 -3.3 -2.3 -1.3 start 140/0/0 lock - b10 target 1.-3 2.-3 3.-3 -1.-2 0.-2 1.-2 0.-1 1.-1 2.-1 3.-1 -3.0 -2.0 -1.0 2.1 | solved 10 (cut+ cut+ shift+ g1− g2+ g2+ g2+ g3+ g3+ g3+), target 013/2/1; 1 sol; work 151; 127 entries (119, 7); contrast g1+ `missing:-1.0` |
+| `r03-g25-sd-04` | R3 crystals 1.-3 0.-2 1.-1 3.-1 -2.0 -2.3 0.3 start 550/4/-3 lock g3 b7 target -2.0 -1.1 -2.2 -2.3 0.3 | solved 6 (cut+ shift+ shift+ shift+ g1− g1−), target 350/5/0; 2 sol; work 73; 62 entries (48, 12); contrast g1+ `missing:-1.1` |
+| `r03-g25-sd-05` | R2 crystals 1.0 1.1 0.2 start 25/0/0 lock - b6 target 1.-1 1.1 0.2 | solved 5 (shift+ g1+ g1+ g1+ g2+), target 50/0/1; 12 sol; work 181; 150 entries (138, 0); contrast g1+ `missing:1.-1` |
+| `r03-g25-sd-06` | R3 crystals 0.-3 1.-3 2.-3 -2.-1 2.-1 -3.0 -1.1 0.1 -3.3 -1.3 0.3 start 153/2/3 lock - b3 target 0.-3 1.-3 3.-3 2.-1 3.0 -1.1 0.1 2.1 -2.3 -1.3 0.3 | solved 2 (g1− g2+), target 003/2/3; 7 sol; work 175; 147 entries (140, 0); contrast g1+ `missing:0.1` |
+| `r03-g25-sd-07` | R3 crystals 2.-3 0.-1 2.-1 -1.0 1.0 2.0 0.1 -1.2 1.2 -3.3 -1.3 start 053/1/-3 lock - b12 target 0.-1 1.-1 -1.1 0.1 -1.2 1.2 -3.3 -1.3 | solved 10 (cut− shift+ ×4 g1+ g2+ g3+ ×3), target 100/0/1; 2 sol; work 277; 232 entries (184, 46); contrast g1+ `missing:0.-1` |
+| `r03-g25-sd-08` | R2 crystals 2.-2 -1.-1 2.-1 1.0 -2.1 -1.1 1.1 start 03/3/0 lock g1 b3 target 1.-2 -1.-1 | solved 3 (cut− shift− g2+), target 04/2/-1; 3 sol; work 49; 40 entries (24, 13); contrast g2+ `missing:-1.-1` |
 | `r03-g25-sd-09` | R2 crystals 0.-2 1.-2 0.-1 1.-1 2.-1 -1.0 1.1 -2.2 start 52/4/0 lock - b2 flagged target 1.-1 -1.0 1.1 -2.2 | unsolvable; work 91; 75 entries (66, 9) |
 | `r03-g25-sd-10` | R2 crystals 2.-1 -2.0 1.0 2.0 -2.1 -1.1 1.1 start 01/5/-1 lock - b1 flagged target -1.1 | unsolvable; work 193; 160 entries (84, 76) |
 | `r03-g25-sd-11` | R2 crystals 0.-2 2.-2 -1.-1 2.-1 -1.1 0.2 start 30/0/0 lock - b3 flagged target 1.0 | unsolvable; work 253; 210 entries (102, 108) |
-| `r03-g25-sd-12` | R3 crystals 0.-3 -1.-2 0.-2 -1.-1 0.-1 2.-1 3.0 -3.1 -2.1 -1.1 1.2 -2.3 start 520/2/3 lock - b11 target 2.-1 3.-1 -1.1 1.1 0.2 1.2 -3.3 -2.3 | solved 9 (cut+ cut+ shift− shift− shift− g1+ g2+ g3− g3−), target 034/4/0; 1 sol; work 127; 107 entries |
+| `r03-g25-sd-12` | R3 crystals 0.-3 -1.-2 0.-2 -1.-1 0.-1 2.-1 3.0 -3.1 -2.1 -1.1 1.2 -2.3 start 520/2/3 lock - b11 target 2.-1 3.-1 -1.1 1.1 0.2 1.2 -3.3 -2.3 | solved 9 (cut+ cut+ shift− shift− shift− g1+ g2+ g3− g3−), target 034/4/0; 1 sol; work 127; 107 entries (85, 21); contrast g1+ `missing:-1.1` |
+
+In every seeded row the certificate entries are followed by the dead ends per constraint (0, 1), as in the main table.
+
+**Start states and their physical judgements** (solver test 2 asserts both): fx-small and cx-short `51/1/1`
+`missing:2.-1`; cx-mass `51/1/1` `missing:1.0`; cx-shape `00/0/0` `missing:2.-2`; cx-cleave `01/0/0` `missing:2.-2`;
+solo `20/5/-1` `missing:2.0`; locked, cx-pinned and cx-flag `00/2/0` `missing:1.-1`; plain `04/3/-1`
+`missing:0.-2`; deep `315/5/0` `missing:2.-1`; wide `341/5/3` `missing:0.-3`; tight `13/0/1` `missing:0.-2`; worst
+`000/0/-3` `missing:0.-2`; the seeded starts as in their rows, judged sd-01 `missing:1.-1`, sd-02 `missing:0.-2`,
+sd-03 `missing:1.-3`, sd-04 `missing:-2.0`, sd-05 `missing:1.-1`, sd-06 `missing:2.-1`, sd-07 `missing:0.-1`, sd-08
+`missing:1.-2`, sd-09 `missing:1.-1`, sd-10 `excess:1.1`, sd-11 `missing:1.0`, sd-12 `missing:3.-1`.
 
 **Unit cost against ring-and-line cost.** Counting changed entries instead of edits keeps another target on 3 of the
 18 solvable levels: `sd-02` `04/3/0` (6 edits, budget 5) instead of `34/3/0` (5); `sd-04` `350/0/0` (7) instead of
@@ -677,8 +703,9 @@ breadth-first walk); the tests repeat them.
 3. **An impossible state: a solving state that turns a locked ring.** `r03-g25-cx-pinned` (data-only;
    `r03-g25-locked`'s data with g1 locked too, flagged; fingerprint `74f00464…`). The state `10/4/0` opens the lock
    physically (`physicalJudge` solved), and a lock-blind search finds it as the only solution (work 91, 3 edits from
-   the start: g1+, cut+, cut+). With the lock only the cut is free: the solver must return `unsolvable(work: 37)`
-   with a 30-entry certificate proving 0 over the 30 reachable states, refuse `10/4/0` as a start
+   the start, listed in the shared steps' order: cut+, cut+, g1+). With the lock only the cut is free: the solver
+   must return `unsolvable(work: 37)` with a 30-entry certificate proving 0 over the 30 reachable states, refuse
+   `10/4/0` as a start
    (`start("board")`), and the play refuses g1+ with `lockedRing`. The flag is honest here; its opposite is
    `r03-g25-cx-flag` (locked's data flagged), which the solver must report `solved` in 3 edits with `contradictsFlag`
    true and `verify` false (its play commits `impossible`); a search that judged full vectors with `judge` instead of
@@ -722,11 +749,11 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift` | exit 0, file listed |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update` | `public declarations: 131; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | PASS; "public declarations: 6516", no baseline line added or removed |
+| `api` | `python3 scripts/check_public_api.py` | PASS; this gate adds or removes no baseline line: "public declarations: 6516" at `561d3e0fe`, or that count moved only by a later foreign commit named in the tick |
 | `vc-unchanged` | `git diff --exit-code --stat <specify commit> --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and their three test targets | byte-identical |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-27` (and `sim-26.5`, `r03-g25-02-core-26`) | pass with the pinned digest; a parallel pair |
-| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | conditional: only if a VisualCore file changes; exit 0; alone |
+| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | conditional: only if this gate changes a VisualCore file; exit 0; alone |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | conditional; exit 0; alone |
 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group a's committed filter as one argument, read from `ci.yml` at run time (`:296`, 8 names) | within 540 s; a warning above 432 s |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
@@ -736,6 +763,8 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
 
 - Every R03-G25-01 pin is unchanged and its files are byte-identical; the new suites pass on the host and both
   simulators. The gate is sealed and recorded; README.md and `docs/automatedtesting.md` are updated with the record.
+- The result bundles of `core-27` and `core-26` stay out of git (CLAUDE.md rule 11); a simulator result is never
+  device evidence (rule 9), and any device sample of this solver waits for ImplementationLock-100.
 
 ## Proposed files (not yet built)
 
@@ -758,7 +787,8 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
 ## Assumptions
 
 - Every decision of §Clarifications is an autonomous assumption under the owner's standing delegation (the safest
-  well-supported option, recorded); three open points go to clarify (§Open points for clarify).
+  well-supported option, recorded); the three open points of the specify draft were settled by clarify Q15 … Q17
+  (§Open points for clarify).
 - Curriculum caps (the source's solver depth 14 … 50 moves per world, round3.md lines 26690 … 26699, against a level
   budget of at most 40) are R03-G25-03's rules, not solver limits; no witness exceeds 3 + 2R + 3 · free edits (18).
 - The model values are predictions; the tests that pin them are the only evidence. While a pin reads "RECORD", a

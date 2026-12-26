@@ -35,7 +35,8 @@ replay-digest <hex>` line, all four equal (model `ac62c557…`). Then the lead w
 
 ## 4. Committed tree
 
-`api` (PASS, 6516, no line added by this gate), `vc-unchanged` (empty from `f5bdd1908`, scoped to VisualCoreMath,
+`api` (PASS, no line added by this gate: 6516 at `561d3e0fe`, or a later foreign commit's move named in the tick),
+`vc-unchanged` (empty from `f5bdd1908`, scoped to VisualCoreMath,
 VisualCoreParameters, VisualCoreSimulation and their tests), then `core-27` and `core-26` as a parallel pair:
 
 ```bash
@@ -57,8 +58,8 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
 README.md is committed through a staged blob built on `HEAD:README.md` (research S16), never `git add README.md`
 while another gate's edit sits in the working tree.
 
-No reference regression: no VisualCore file changes. If one does, `reference-1` and `reference-2` run, each alone,
-with run-check `--timeout 900`.
+No reference regression: this gate changes no VisualCore file. If it does, `reference-1` and `reference-2` run, each
+alone, with run-check `--timeout 900`; another gate's VisualCore change carries its own reference regression.
 
 ## 6. Model (expected values)
 

@@ -23,9 +23,9 @@
   clarify Q15 … Q17 on 2026-12-26.
 - [x] Requirements are testable and unambiguous — every FR names its oracle (plain enumeration, breadth-first walk,
   shared checker, play, validator, pinned digest, run-check).
-- [x] Success criteria are measurable — counts (26 of 26 levels, 52 budget boundaries, 9 refusals, 7 tamperings, 11
-  contrast commits, 9 validator levels, 3 counterexamples, 29 pins, 102 → 131 declarations, a mirror within 540 s)
-  and pinned digests.
+- [x] Success criteria are measurable — counts (26 of 26 levels, 52 budget boundaries, 10 refusals (plan amendment A1),
+  7 tamperings, 11 contrast commits, 9 validator levels, 3 counterexamples, 29 pins, 102 → 131 declarations, a mirror
+  within 540 s) and pinned digests.
 - [x] Success criteria are technology-agnostic (no implementation details) — they state outcomes and the evidence that
   proves them; the named run-checks are evidence references, not implementation choices.
 - [x] All acceptance scenarios are defined — 5 stories, 14 scenarios, each with predicted values.

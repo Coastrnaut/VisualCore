@@ -123,7 +123,7 @@ VisualCore change, so the API baseline gains no line.
 |---|---|---|
 | I Proven renderer only | No rendering; nothing touches GL, EGL, ANGLE or GLSL. | PASS |
 | II App-neutral public API | No VisualCore change (Q13): every algorithmic step is committed and shared; the game types (result, witness, contrast, errors, replay adapter) stay in `GeodeLocksmithCore`; `///` docs on every declaration; the API baseline unchanged (`api`). | PASS |
-| II-a Preserve the reference | Untouched; VisualCore unchanged (`vc-unchanged`), so rule 13 asks no reference regression, and the owner's faster-gates ruling (2026-11-14) keeps it for X gates and shared VisualCore features. `reference-1` and `reference-2` are conditional: they run, each alone, only if a VisualCore file changes, which no task plans (spec §Lessons, §Exit gates). | PASS |
+| II-a Preserve the reference | Untouched; VisualCore unchanged (`vc-unchanged`), so rule 13 asks no reference regression, and the owner's faster-gates ruling (2026-11-14) keeps it for X gates and shared VisualCore features. `reference-1` and `reference-2` are conditional: they run, each alone, only if this gate changes a VisualCore file, which no task plans; another gate's VisualCore change (such as R03-G18-04's planned `LatticeLayout` lift) carries its own (spec §Lessons, §Exit gates). | PASS |
 | III GPU lifecycle and threads | Pure values; closures non-escaping; no context, no thread, no actor. | PASS |
 | IV Host-testable, test-first | Plain enumeration through R03-G25-01's `GeodeLocksmithPlain`, the `PuzzleShortestPath` oracle, the full-vector and prefix sweeps, tampered certificates and witnesses, `PuzzleValidator`, model values, the replay digest pinned by the RECORD rule; R03-G25-01's unchanged 70 tests and 29 pins as the regression oracle. | PASS |
 | V Implementation before devices | No device item; device rows only after ImplementationLock-100. | PASS |
@@ -397,10 +397,11 @@ As argument lists (the run-check's `argv` after `--`), for the rows whose quotin
 it: `reference-1` (`python3 scripts/release_check.py --only reference-engine-xcframework
 reference-build-projectm-ios-sim reference-clean`) and `reference-2` (`python3 scripts/release_check.py --only
 reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-projectm-reference-ios26`), each alone with run-check `--timeout 900`, **only if a VisualCore file changes** (no task
-plans one); `ci-mirror-d`, `ci-mirror-e` and the next free `ci-mirror-a-rN` (group a past 459 s); the next free
-`host-core-rN` (a class above 30 s in two logs, a convergence source change, a failed run); the next free `-rN` of
-any row after a failure or a change.
+projectm-reference-ios26`), each alone with run-check `--timeout 900`, **only if this gate changes a VisualCore
+file** (no task plans one; another gate's VisualCore change carries its own reference regression); `ci-mirror-d`,
+`ci-mirror-e` and the next free `ci-mirror-a-rN` (group a past 459 s); the next free `host-core-rN` (a class above
+30 s in two logs, a convergence source change, a failed run); the next free `-rN` of any row after a failure or a
+change.
 
 ### Host SwiftPM commands
 
@@ -448,7 +449,8 @@ changes, so no SwiftPM cache key moves.
 **Simulator matrix:** `sim-27.2` (the gate's interface evidence runtime) and `sim-26.5`, through
 `scripts/xcodebuild_package.py` (bounded by `--max-seconds`, default 540), run as a parallel pair after `pgrep -fl
 xcodebuild` shows no run of this repository. No app test, no UI test, no audit (`VC_RUN_AUDITS` unset). Simulators are
-chosen by runtime, never by an identifier from an old log.
+chosen by runtime, never by an identifier from an old log. The result bundles (`r03-g25-02-core-27`,
+`r03-g25-02-core-26`) stay out of git (CLAUDE.md rule 11); a simulator result is never device evidence (rule 9).
 
 **XcodeGen:** none. No new target, no app file, no UI test folder, no `project.yml` change; Geode Locksmith is linked
 into the app only at its integration gate X-R03-G25.
@@ -486,7 +488,9 @@ entries), the node bound and the cannot-fire rows 1, 3 and 4.
 - **A3 Oracle counts independent of the hash seed.** The tests assert the breadth-first discovered counts (fx-small
   191 … sd-12 4,419) and the validator's explored counts; spec §Nonfunctional guardrails gains: Swift's per-process
   hash seed changes only `PuzzleShortestPath`'s slot order, never which states are found or their discovery order
-  (`PuzzleShortestPath.swift:117 … 118`), so the counts are the same in every process (R03-G24-02 checklist CHK047).
+  (`PuzzleShortestPath.swift:117 … 118`), and `PuzzleValidator` keeps its states in discovery order with a dictionary
+  for lookup only (`PuzzleValidator.swift:73`), so the counts are the same in every process (R03-G24-02 checklist
+  CHK047).
 - **A4 Memory by arithmetic.** Spec §Nonfunctional guardrails says memory is "under 1 MB by arithmetic" and then
   "Measured on the host only"; nothing measures memory. The sentence becomes "Bounded by arithmetic, not measured
   (plan §Memory budget); device memory waits for the device campaign" (R03-G24-02 checklist CHK048).

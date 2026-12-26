@@ -225,9 +225,11 @@ The model was not extended for this plan; no printed value changed.
   VisualCoreSimulation and their three test targets with the specify commit `f5bdd1908` (FR-R03G2502-013), as at
   R03-G24-02, so another gate's VisualCoreScenes or rendering change does not fail it. This gate's commits stage no
   VisualCore path.
-- **S14 Reference chunks conditional (spec §Lessons).** Decision: `reference-1` and `reference-2` do not run unless a
-  VisualCore file changes (rule 13; the owner's faster-gates ruling of 2026-11-14; R03-G24-02 amendment A1). If any
-  VisualCore file does change, both run, each alone, with run-check `--timeout 900`, and the tick names the file.
+- **S14 Reference chunks conditional (spec §Lessons).** Decision: `reference-1` and `reference-2` do not run unless
+  this gate changes a VisualCore file (rule 13; the owner's faster-gates ruling of 2026-11-14; R03-G24-02 amendment
+  A1); another gate's VisualCore change (such as R03-G18-04's planned `LatticeLayout` lift in VisualCoreScenes)
+  carries its own reference regression. If this gate does change one, both run, each alone, with run-check
+  `--timeout 900`, and the tick names the file.
 - **S15 Absence-check patterns.** Decision: `no-private-search` lists `head += 1`, `prefix.append(0)`,
   `ProductSearch.run` and `CheapestSolution(` (one check, both Core files), `no-judgement-memo` lists
   `BlockJudgementMemo` (solver file). The patterns are basic regular expressions of `git grep`; `(` and `+` are literal
@@ -242,5 +244,6 @@ The model was not extended for this plan; no printed value changed.
 Written at implement: which model values held on the first run; the pinned digest against the model's `ac62c557…`;
 the action-15 (`39a9eed1…`), empty-list (`157f6a5d…`) and witness (`26fc2c3c…`) digests; each new suite's printed
 duration in every log; `PROBE fx-small-ms`, `deep-ms`, `deep-work` (model 211), `worst-ms`, `worst-work` (model
-3,145); the 30 s line; `documented-decls` against 131; `api` against 6516; `ci-mirror-a` against 379.7 s and S12's
+3,145); the 30 s line; `documented-decls` against 131; `api` against 6516 (or a foreign commit's move, named);
+`ci-mirror-a` against 379.7 s and S12's
 estimate; the eleven cannot-fire rows with the test that asserted each; the CI run ids (`ci-read`).
