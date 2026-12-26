@@ -6,8 +6,9 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
 Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02 and R03-G22-02
-solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 scene and `Mesh.sectorRing`; Polar
-Waveglass and Color Vaults in CI group d; group c at 455 s).
+solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes, `Mesh.sectorRing`
+and `MeshOutline.hueGlyph`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard in group a; group c at
+455 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1190,6 +1191,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - CI: with Color Vaults and Pendulum Timeglass the local group c mirror reached 472 s, over the 450 s move line.
     Its heaviest game was Polar Waveglass (scene, look and interaction suites, about 105 s), not a curriculum, so
     Polar Waveglass moved to group d (`ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s locally).
+- **A second scene compiler, a hue-glyph lift and a CI group move** (R03-G17-04, 2026-12-26).
+  - VisualCoreScenes gains `MeshOutline.hueGlyph` (5 tests in `MeshOutlineHueGlyphTests`, API baseline +1, 6,513),
+    installed in its own window after R03-G16-04's record; Color Vaults adopts it (`cv-unchanged` 28 tests, `cv-pins`
+    its digests, `no-glyph-copy-cv` an absence check with `git grep --no-index -L`).
+  - Photon Orchard's scene: the RECORD path as for Color Vaults (`host-scene`, `host-scene-a2` skipping
+    `PhotonOrchardPinSetTests`, five agreeing `PROBE scene-digest` values, pinned, `host-scene-r2`, `pin-set`).
+  - The probe ran in two phases (phase 1 on inline helpers, phase 2 through the compiler: the 336 promised lines,
+    checked by `probeListsEveryPromisedField`). Compiling the 518 witness settings twice took 22 s, 2.7 times the
+    estimate, so the measurement moved into its own non-failing test `probeReplayAllCost` (31 tests in 3 suites,
+    52 s).
+  - `PhotonOrchardExperience`: `sim-27` and `sim-26` print the five host digests; `stills-27` and `stills-26` wrote
+    10 PNGs byte-equal across the runtimes. po-092 compiles in 11.5 ms in release.
+  - CI: Photon Orchard moved from round-three group c to group a with its scene suites (one `ci.yml` hunk, one
+    writer). Lesson: the local `ci-mirror-a` hit its 540 s limit while another project's tests held the machine at a
+    load average of 127; a mirror measures CI time only on a quiet machine, so read `uptime` before one and rerun it
+    when the load has settled.
 - **A scene compiler over 800 scenes and a sector-ring lift** (R03-G16-04, 2026-12-25).
   - VisualCoreScenes gains `Mesh.sectorRing` (6 tests in `MeshSectorRingTests`, API baseline +1), installed in its
     own window; Gradient Locksmith adopts it bit for bit (`gl-unchanged` 208 tests, `gl-pins` its scene digests).

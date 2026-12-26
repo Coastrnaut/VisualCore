@@ -751,7 +751,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 9: Polish — counts, scans, compile time, docs, reference, scripts, CI
 
-- [ ] T-R03G1704-030 (lead) Not touched and no package manifest (§Not touched; checklist CHK055): `project.yml`,
+- [X] T-R03G1704-030 (lead) Not touched and no package manifest (§Not touched; checklist CHK055): `project.yml`,
   `Catalog/registrations.json`, `RealCatalogTests.swift`'s registrations list and `scripts/test_scripts.py`'s linked
   products are unchanged by the gate's commits and no `xcodegen generate` ran; no path of the nine packaged games
   (`docs/apps/*/package-manifest.json`: bessel-fountain, color-alchemy-spires, gradient-locksmith,
@@ -766,20 +766,20 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (polar-waveglass, r03-g09.polar-waveglass), (prism-symphony, r03-g03.prism-symphony), (ripple-clockwork,
   r03-g02.ripple-clockwork). Expected: none of the four paths and no packaged path appears in `git show --stat` of the
   gate's commits (listed in the tick). Check: source hash (the gate's commits); `manifest-<slug>` only if needed.
-  Refs: plan §Structure Decision; spec §Canonical overrides (packaging).
-- [ ] T-R03G1704-031 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
+  Refs: plan §Structure Decision; spec §Canonical overrides (packaging). — Verified 2026-12-26: git show --stat of the gate's commits (53453a4c5 52ee78dae c1b2ce99d c5bd6e3c7 and the earlier spec commits) names no project.yml, Catalog/registrations.json, RealCatalogTests.swift, scripts/test_scripts.py, package manifest or path of the nine packaged games; no xcodegen generate ran; no manifest check needed
+- [X] T-R03G1704-031 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
   declarations: 302; undocumented: 0" (225 + 66 Scene + 11 Experience); no `-warn-long-expression-type-checking`
   warning in a Photon Orchard, Color Vaults or glyph-outline file (read from the log); `git status --short` clean of
   scratch paths. Check: `--name documented-decls --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1704-po-api.txt --update`; `--name type-check-scan
   -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
   -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons; contract §3, §4;
-  checklist CHK049, CHK057.
-- [ ] T-R03G1704-032 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms po-092 <ms>` under 50
+  checklist CHK049, CHK057. — Verified 2026-12-26: documented-decls exit 0 (public declarations: 302; undocumented: 0); type-check-scan exit 0 with no long-expression warning in a Photon Orchard, Color Vaults or glyph-outline file; git status clean of scratch paths
+- [X] T-R03G1704-032 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms po-092 <ms>` under 50
   (printed, never asserted; recorded in research). Check: `--name compile-time -- timeout 540 swift test -c release
   -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
-  PhotonOrchardSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1704-008; checklist CHK050.
-- [ ] T-R03G1704-033 (lead) Docs: `README.md` R03-G17 row "R03-G17-04 implemented, close pending" with the scene's
+  PhotonOrchardSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1704-008; checklist CHK050. — Verified 2026-12-26: compile-time exit 0; PROBE scene-compile-ms po-092 11.546 (under 50, printed only); recorded in research §Measurements at implement
+- [X] T-R03G1704-033 (lead) Docs: `README.md` R03-G17 row "R03-G17-04 implemented, close pending" with the scene's
   facts (7 part kinds, `MeshOutline.hueGlyph` lifted and adopted by Color Vaults, 800 scenes, 5 pinned digests, 10
   stills, the test counts as logged) and the ExperiencesRound03 package row, and its date, staged as a blob: the row
   edit is applied to a scratchpad copy of `git show HEAD:README.md`, written with `git hash-object -w <copy>` and
@@ -789,7 +789,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   the probe lines and `probeListsEveryPromisedField`, the group c → a move and its amended fallback, the install
   window, its "Last updated" line), own hunks only; `Packages/VisualCore/README.md` checked (T-008). Expected: exit
   0. Check: `--name docs --timeout 540 -- python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit
-  gates.
+  gates. — Verified 2026-12-26: README R03-G17 row 'R03-G17-04 implemented, close pending (2026-12-26)' and the ExperiencesRound03 package row staged as a blob (only this gate's hunks; the foreign hunks stay unstaged); docs/automatedtesting.md R03-G17-04 entry and Last updated line; Packages/VisualCore/README.md checked at T-008; docs exit 1 (a tick of R03-G23-02 lacked the colon form; fixed), docs-r2 exit 0
 - [ ] T-R03G1704-034 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), alone. Expected: exit 0 each. Check: `--name reference-1 --timeout 540 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;

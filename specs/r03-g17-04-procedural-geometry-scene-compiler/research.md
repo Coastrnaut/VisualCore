@@ -322,6 +322,15 @@ the checklist; all fourteen rows are the spec's.
   takes about 25 s. If its printed duration passes 30 s, the measurement moves into a second non-failing probe test,
   `probeReplayAllCost` (plan §Host SwiftPM commands).
 
+## Measurements at implement (2026-12-26)
+
+- `compile-time` (release, `-DVISUALCORE_AUTOMATION`): `PROBE scene-compile-ms po-092 11.546`, under the 50 ms bound
+  of SC-R03G1704-008 (printed, never asserted).
+- `probe-r2`: `PROBE replay-all-ms 22053.221` for the 518 witness settings compiled twice at tier 3, about 2.7 times
+  D14's 8.3 s estimate (single thread, debug); printed only, so the probe's replay moved into `probeReplayAllCost`
+  (T-023), and `host-scene-r3` runs 31 tests in 3 suites in 52 s.
+- `host-scene` / `-a2` / `-r2`: 38.1 s, 36.9 s, 39.3 s elapsed; `sim-27` 73 s and `sim-26` 78 s of test time.
+
 ## CI state at implement
 
 To be recorded at the close: the next `ci` run after each push, read with `gh run list` (`ci-read`), and the local

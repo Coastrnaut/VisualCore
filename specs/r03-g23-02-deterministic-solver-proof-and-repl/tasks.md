@@ -251,7 +251,7 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   agent), the rules for every file and the scratchpad target paths; agents B, C (or C1, C2) and D (or D1 … D3) start
   together after T-002, tests first. Expected: every cross-agent reference installed at T-018 matches the list
   (mismatches fixed in place and listed in that tick). Check: `build` (T-018). Refs: plan §File ownership; lesson
-  R03-G18-03 T-021 (no FR: the names serve every FR). — Verified 2026-12-26 (briefs written): agents B (solver), C (solver tests, fixtures, worst suite) and D (replay, replay tests, probe) briefed with the frozen list compiled at T-002 (g2302-impl/T002/frozen-list.md), contracts/solver.md, the model values of the spec and data model, the writing rules and their scratch targets; reference agreement is checked at T-018's build
+  R03-G18-03 T-021 (no FR: the names serve every FR). — Verified 2026-12-26: briefs written; agents B (solver), C (solver tests, fixtures, worst suite) and D (replay, replay tests, probe) briefed with the frozen list compiled at T-002 (g2302-impl/T002/frozen-list.md), contracts/solver.md, the model values of the spec and data model, the writing rules and their scratch targets; reference agreement is checked at T-018's build
 - [ ] T-R03G2302-004 (lead) Group a before the move, alone, while the agents draft (plan Install and ordering step 2;
   research S14): re-read group a's filter of `round03-host-tests` from `.github/workflows/ci.yml` at `HEAD` (at tasks
   time line 292, 4 names: `BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago`; 5 with
