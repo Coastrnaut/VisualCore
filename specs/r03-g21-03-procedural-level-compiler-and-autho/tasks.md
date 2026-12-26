@@ -720,12 +720,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 12: Script tests, documents, reconcile
 
-- [ ] T-R03G2103-048 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G2103-048 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
-  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: SC-R03G2103-008.
-- [ ] T-R03G2103-049 (lead) Documents: `docs/automatedtesting.md` Phase Garden curriculum entry before the R03-G20-03
+  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: SC-R03G2103-008. — Verified 2026-12-26: alone, nothing else writing meanwhile: script-tests-a exit=0 "Ran 557 tests" OK (45.4 s); script-tests-b exit=0 "Ran 508 tests" OK (22.1 s); script-tests-c exit=0 "Ran 356 tests" OK (349.2 s).
+- [X] T-R03G2103-049 (lead) Documents: `docs/automatedtesting.md` Phase Garden curriculum entry before the R03-G20-03
   entry (:1134 at tasks time; the lift `IndexPermutations` and its tests, the two adopters, the level-free fast
   judgement against `physicalJudge`, the walk level, the counter against the solver, the probe's modes and fields,
   the write path as the one 30 s exemption, the RECORD path and the pin set, the `ProofRange` and `RecompileRange`
@@ -739,8 +739,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   gate's hunks, and the same edit is made in the working tree, whose foreign hunks stay unstaged;
   `Packages/VisualCore/README.md` checked (T-009). Expected: exit 0 each. Check: `--name docs --timeout 540 -- python3
   scripts/validate_docs.py`; `--name autocreator --timeout 540 -- python3 scripts/validate_autocreator.py`. Refs:
-  CLAUDE.md rules 16, 17; SC-R03G2103-008; checklist CHK079.
-- [ ] T-R03G2103-050 (lead) Reconcile the text with the installed code: contracts `lifts.md` and `curriculum.md`
+  CLAUDE.md rules 16, 17; SC-R03G2103-008; checklist CHK079. — Verified 2026-12-26: docs/automatedtesting.md entry "A twenty-first stored curriculum on a VisualCoreMath permutation lift" before the R03-G20-03 entry and the Last updated paragraph re-wrapped in place (history lines untouched); README R03-G21 row "R03-G21-03 implemented, close pending" staged as a blob (one hunk), the working tree edited the same way; VisualCore README checked (T-009); docs exit=0 "PASS: 621 feature dossiers checked, 0 problems"; autocreator exit=0 "PASS: steering documents, 16 checks, 0 problems".
+- [X] T-R03G2103-050 (lead) Reconcile the text with the installed code: contracts `lifts.md` and `curriculum.md`
   (every public declaration and every internal name the tests use, `GardenCompilerFixtures`, `ProofRange` and
   `RecompileRange` as installed; the count of T-042), data-model.md, plan.md (file table, measured probe, proof,
   recompile, mirror and simulator times from the records, the commits as executed, the "Measured against predicted"
@@ -748,7 +748,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   "not yet confirmed" model wording; amendments recorded in this file. Expected: exit 0. Check: the next free
   `documented-decls-rN` and `documented-api-rN` (argvs as T-042, only after a source change); after any edit to
   `PG/CoreTests/` the next free `host-core-rN` and then `pin-set-rN`; the next free `docs-rN` (argv as T-049). Refs:
-  FR-R03G2103-012.
+  FR-R03G2103-012. — Verified 2026-12-26: contracts lifts.md and curriculum.md, data-model, plan (As executed, Measured against predicted), research (D1, D6 … D8, D10, §Tuning) and quickstart reconciled with the installed code and the records; spec 16 recompile cases; Reconcile amendments R1 … R10 appended; RecompileTests :406 comment fixed, host-core-r4 exit=0 "Test run with 165 tests in 14 suites", pin-set-r2 exit=0 "Test run with 1 test in 1 suite"; docs exit=0.
 
 ## Phase 13: Converge and close
 
@@ -1020,3 +1020,53 @@ Amendments:
   its numbering for the record. Changed: T-016, T-023, T-036, T-037, T-046.
 - **A22 (count).** The +70 counts distinct normalized lines (the tool keeps a set); a member line equal to one of
   the 142 is not counted again. Changed: contract `curriculum.md`.
+
+## Reconcile amendments (2026-12-26)
+
+T-050, from the installed code (4b62b10b8, 2e2c62bfb, 8d1e9121f) and the run-check logs; task IDs and ticks unchanged.
+
+- **R1 (research §Tuning).** Filled from `probe-full`, `resource-write`, `recompile-measure`, `recompile-measure-r2`,
+  `probe`, `host-core` … `host-core-r3`, `pin`, `pin-set`, `core-27`, `core-26` and `ci-mirror-c`: the grounding
+  equal to the model in every count (accepted 248, 437, 123, 43, 5; counter runs included); the compile 74.35 s
+  (bands 0.02, 0.06, 0.43, 5.90, 67.93 s) with attempts 58, 42, 116, 363, 5,341 and rejections equal to the model,
+  Swift counter runs 1,155 … 8,609,119 beside the model's 1,819 … 10,397,987 (the model counts its authored search);
+  digest 4bc24892… `equal`; 66,233 bytes; no tuning; 165 tests in 14 suites; simulators 53.8 s and 54.3 s; mirror
+  397.6 s.
+- **R2 (research D1, D6, D7, D8, D10).** "At implement" notes: the lift results; the explored maxima equal and the
+  proof and oracle seconds; the compile at about 7.8 µs per counter run and the recompile split; the probe's three
+  modes measured; group c 397.6 s, no move.
+- **R3 (recompile table, research D7, contract `curriculum.md` §Fixtures).** `recompile-measure` (serial) put {band
+  index 4, authored 0, slots 2…7} at 9.69 s and {slots 8…9} at 10.94 s; they were split into {authored 0, slots 2…4},
+  {5…7}, {8} and {9}, giving 16 cases (planned 14); `recompile-measure-r2` every case byte-equal, longest 9.60 s
+  (slot 17), 74.5 s in all. Task texts that say "14 cases" (§Lessons, the frozen name list, T-037) and spec.md :363
+  stand as written; the installed table is the record.
+- **R4 (contract `curriculum.md`).** Internal surface as installed: the manifest's ten bound constants,
+  `standardID`, `standardIdeas`, `recipeProblem(_:index:)`; the decoder's `Place`, `checkPlaces`, `storedID`,
+  `target(_:level:)`, `contrast(move:reason:target:level:)`; the compiler's `Manifest` alias,
+  `GardenSketch.with(phases:stamina:)`, `sketch(of:)`, `syncingPhases`, `consistent`, `Accepted.placed(slot:attempt:)`;
+  names unused by tests marked. The manifest checks in installed order (id slug first; links ≤ n · (n − 1); recipe
+  band and position equal to the index's). Tests: 51 in 6 suites (24, 19, 1, 1, 4, 2) named one by one;
+  `GardenCompilerFixtures` with seven members (three beyond the frozen list), `GardenFirstDraft`,
+  `GardenCounterRange` (7 cases), `GardenSettledCase`, `GardenProbeCase`, `ProofRange`, `RecompileRange` with
+  `AttemptPart`; the 70 public declarations unchanged (212 = 142 + 70, T-042).
+- **R5 (contract `lifts.md`).** The installed header line, the tests' extra checks (stepping equals `all` for
+  n = 0 … 8; [0, 1] → [1, 0]), the adopters' installed call lines (WW :318, NMR :225) and header lines (:43, :34), the
+  installed results and the README paragraph at :674-677.
+- **R6 (data-model.md).** Title no longer "(plan)"; the manifest check order; stored rejections; shape names,
+  attempts and no narrowing; `with(phases:stamina:)`, `sketch(of:)`, `placed(slot:attempt:)`, the decoder helpers;
+  case counts 8 and 16; the resource's size and digest; S4, S5 and the checks between S11 and S13 as installed.
+- **R7 (plan.md).** The file table with installed sizes and commits; §As executed (agents, the lift, curriculum and
+  platforms commits, the `build` and `host-core` failures with their test-side fixes, the "runs -" decision);
+  measured proof, recompile, simulator and mirror times; reruns and checks not run; the additional PROBE lines;
+  pre-mortem outcomes; "Measured against predicted" filled.
+- **R8 (quickstart.md).** Commands as run (the CI-mode `probe` and `pin` added) with the measured value after each
+  step; expected values replaced by the measured ones.
+- **R9 (counter test, T-012, resolved at implement).** `host-core` and `host-core-r2` failed on three
+  `counterEqualsAPlainEnumeration` cases (band index 3 k 10, band index 4 k 19 and 23): every loop of these drafts
+  syncs inside a horizon shorter than the loop, so no carrier level exists (the level refuses `startSolved`) and the
+  test's plain enumeration had no level; the compiler already answered `blocked`. The test now asserts `blocked` with
+  no draw; `host-core-a2` and `host-core-a3` exit 0 with one digest. No source change.
+- **R10 (test file headers).** No stale "not yet confirmed" model wording in the six new test files or the adopters'
+  header lines; one doc comment at `PhaseGardenRecompileTests.swift:406` still reads "(provisional until
+  `recompile-measure`)"; the lead fixed it to "(fixed by `recompile-measure`, 16 cases)" and reran `host-core-r4`
+  and `pin-set-r2`; spec §Nonfunctional guardrails now says 16 cases (14 planned, two split).

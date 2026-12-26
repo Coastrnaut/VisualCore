@@ -360,11 +360,12 @@ plain count is not 1. Each is refused by the decoder or caught by a test.
   proofs and 2.25 s of oracles.
 - The compile (model: 13,063,985 counter runs including its authored search, band 5 10,397,987, 31 s in Python for
   band 5; the Swift compile runs one candidate per authored recipe: about 9.57 million runs, about 60 s serial,
-  research D7, analyze A8) is recompiled byte for byte in the 14 `RecompileRange` cases of the plan: bands 1 … 3
-  whole, bands 4 and 5 by slot ranges through `compileSlot` (`CurriculumBandFiller.fillOne` with the band's stored
-  authored entries and stored generated entries of lower generation slot as the seen set; an entry's `slot` is its
-  generation position, analyze A1) and band 5's slot 19 in two attempt ranges; every case is measured serially
-  (`recompile-measure` with `--no-parallel`, analyze A4) before the table is fixed and split again above 10 s serial.
+  research D7, analyze A8) is recompiled byte for byte in 16 `RecompileRange` cases (14 planned, two split by
+  `recompile-measure`): bands 1 … 3 whole, bands 4 and 5 by slot ranges through `compileSlot`
+  (`CurriculumBandFiller.fillOne` with the band's stored authored entries and stored generated entries of lower
+  generation slot as the seen set; an entry's `slot` is its generation position, analyze A1) and band 5's slot 19 in
+  two attempt ranges; every case is measured serially (`recompile-measure` with `--no-parallel`, analyze A4) before
+  the table is fixed and split again above 10 s serial.
 - The one exemption from the 30 s rule is the write path `writeCurriculum` (plan open point O3): it compiles the
   whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout 540`,
   returns at once without the variable, and is never part of a host, simulator or CI pass.

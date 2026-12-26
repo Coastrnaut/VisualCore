@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenCurriculumPinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCurriculumPinSetTests",
+  "elapsed_seconds": 21.049,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:03:17+00:00",
+  "gate": "R03-G21-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-03.pin-set-r2.log",
+  "log_sha256": "10b90e47c846ec307465b0d5c8652e8edb6cb3a0bdd3c69077e0e273c4ee0180",
+  "name": "pin-set-r2",
+  "started": "2026-12-26T17:02:56+00:00",
+  "timed_out": false
+}

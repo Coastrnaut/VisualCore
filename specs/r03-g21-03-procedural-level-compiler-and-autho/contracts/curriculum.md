@@ -3,11 +3,13 @@
 Files: `PhaseGarden/Core/PhaseGardenCurriculum.swift` (agent B), `PhaseGardenCurriculum+Authored.swift` (agent C),
 `PhaseGardenCompiler.swift` (agent D), all under `Packages/ExperiencesRound03/`. The signatures below compiled at
 plan with stub bodies in a scratch copy (`swift build --build-tests`, exit 0, 0 warnings; research §Contract
-compile). Every public declaration carries `///` docs naming range, determinism and cost; every file header names
-the feature, its FR ids and this contract.
+compile) and are installed as written (curriculum commit 2e2c62bfb, 2026-12-26; reconciled at T-050 from the
+installed files): `documented-decls` "public declarations: 212; undocumented: 0", `documented-api` PASS,
+`type-check-scan` with no long-expression warning naming a Phase Garden file. Every public declaration carries `///`
+docs naming range, determinism and cost; every file header names the feature, its task and FR ids and this contract.
 
 ## The 70 public declarations (as `check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden` prints
-them; 142 → 212)
+them; 142 → 212, measured: `documented-decls-before` 142, `documented-decls` 212, every line below among the 212)
 
 ```text
 public enum PhaseGardenCompiler
@@ -148,14 +150,19 @@ public enum PhaseGardenCompiler {
 }
 ```
 
-Manifest checks, in order: `CurriculumManifestCheck` (id slug 1 … 64, 5 shapes, 10 recipes), then each shape
-(`shapeProblem`: name 1 … 32 characters, flowers 2 … 3, loop 2 … 8, periods within 3 … 12, most stamina 0 … 6,
-links within 0 … 12, hold within 0 … 6, sync within loop … 120, cap 1 … 120, pre-locks below the loop, most locks
-≥ pre-locks, walk ≥ 1, moves ≥ 1, slack 0 … 10, attempts 1 … 10,000, ideas non-empty), then each recipe
-(`recipeProblem`: band 0 … 4, positions 0, 1 in band order, note 1 … 80 characters, search 0 … 9,999). The first
-bad value is named.
+Manifest checks, in order (as installed, `PhaseGardenCurriculum.swift` header): the id a lowercase slug of 1 … 64
+characters (`manifest("id")`), then `CurriculumManifestCheck` (5 shapes `manifest("shapes")`, 10 recipes
+`manifest("authored")`), then each shape (`shapeProblem`: name 1 … 32 characters, flowers 2 … 3, loop 2 … 8, periods
+within 3 … 12, most stamina 0 … 6, links within 0 … 12 and at most n · (n − 1), hold within 0 … 6, sync within
+loop … 120, cap 1 … 120, pre-locks within 0 … loop − 1, most locks within the pre-locks' upper bound … loop − 1, walk
+within 1 … 40, moves within 1 … 40, slack 0 … 10, attempts 1 … 10,000, ideas non-empty), then each recipe
+(`recipeProblem(_:index:)`: band 0 … 4 and equal to index / 2, position 0 … 1 and equal to index mod 2, note 1 … 80
+characters, search 0 … 9,999). The first bad value is named (the field name as the reason).
 
 ## Internal surface (module-internal; used by tests through `@testable import PhaseGardenCore`)
+
+As installed (T-050). Names marked † are not used by any test; everything else is used by at least one of the six
+new test files.
 
 ```swift
 extension PhaseGardenCurriculumManifest {
@@ -163,11 +170,17 @@ extension PhaseGardenCurriculumManifest {
     static let keyBudget: Int                               // PhaseGardenLevel.maxBudget, 40
     static let maxNameLength: Int                           // 32
     static let attemptBounds: ClosedRange<Int>              // 1 ... 10_000
+    static let flowerBounds, loopBounds, periodBounds, staminaBounds, linkBounds, holdBounds, tickBounds,
+               editBounds, slackBounds, searchBounds: ClosedRange<Int>   // † 2...3, 2...8, 3...12, 0...6, 0...12,
+                                                            // 0...6, 1...120, 1...40, 0...10, 0...9_999
+    fileprivate static let standardID: String               // † "phase-garden" (also read by decode, same file)
     static let standardSeed: UInt64                         // 0x0000_d30d_11b5_683c
+    private static let standardIdeas: [Set<PhaseGardenIdea>]   // † the ideas taught through each band
     static let standardShapes: [PhaseGardenBandShape]
     static let standardAuthored: [PhaseGardenRecipe]             // +Authored.swift
     static func shapeProblem(_ shape: PhaseGardenBandShape) -> String?
-    static func recipeProblem(_ recipe: PhaseGardenRecipe) -> String?
+    static func recipeProblem(_ recipe: PhaseGardenRecipe) -> String?   // at its own index 2 · band + position
+    static func recipeProblem(_ recipe: PhaseGardenRecipe, index: Int) -> String?   // † used by the initializer
 }
 extension PhaseGardenCurriculum {
     static let idPrefix: String                             // "pg"
@@ -177,15 +190,25 @@ extension PhaseGardenCurriculum {
     static func digestLine(_ entry: PhaseGardenCurriculumEntry) -> String
     static func witness(_ entry: PhaseGardenCurriculumEntry) -> BloomWitness
     static func resourceBytes() throws(PhaseGardenCurriculumError) -> Data
-    static func checkPositions(_ entries: [PhaseGardenCurriculumEntry]) throws(PhaseGardenCurriculumError)
-    struct StoredEdit, StoredContrast, StoredEntry          // Codable rows of the resource
+    static func checkPositions(_ entries: [PhaseGardenCurriculumEntry]) throws(PhaseGardenCurriculumError)   // †
+    struct Place { let index: Int; let band: Int; let id: String? }   // † one stored place (S3 … S5)
+    static func checkPlaces(_ places: [Place]) throws(PhaseGardenCurriculumError)   // † S3 … S5
+    static func storedID(_ level: StoredJSONValue) -> String?          // † the stored level's id, before decode
+    static func target(_ line: String, level: PhaseGardenLevel) -> GustLoop?        // † S8
+    static func contrast(move: GustEdit, reason: String, target: GustLoop,
+                         level: PhaseGardenLevel) -> BloomContrast?                 // † the stored contrast
+    struct StoredEdit, StoredContrast, StoredEntry          // † Codable rows; StoredEntry.entry() runs S6 … S11
 }
 extension PhaseGardenCompiler {
+    typealias Manifest = PhaseGardenCurriculumManifest      // †
     static let trioFlowers, holdTicks, enduranceStamina, octaveLoop, swarmLinks: Int   // 3, 2, 2, 8, 3
     static let walkID: String                               // "pg-walk"
     static let authoredSeedBase: UInt64                     // 1_000
     static let probeSeedBase: UInt64                        // 0x2103 (seed derive(0x2103 ^ (band + 1), k))
     struct GardenSketch, BloomFacts, GardenDraft, EarliestSync, Settled, Repaired, KeyImage, Accepted
+    // GardenSketch.with(phases:stamina:) (†) copies a sketch with new phases or stamina; KeyImage is Encodable;
+    // Accepted is Sendable only, with placed(slot:attempt:) (†) giving its copy at a generation slot and attempt
+    static func sketch(of level: PhaseGardenLevel) -> GardenSketch                  // † a level's fields as a sketch
     static func judge(_ sketch: GardenSketch, values: [Int], horizon: Int) -> BloomJudgement
     static func facts(_ sketch: GardenSketch, values: [Int], horizon: Int) -> BloomFacts
     static func run(_ sketch: GardenSketch, values: [Int],
@@ -194,9 +217,12 @@ extension PhaseGardenCompiler {
     static func loneCounts(_ sketch: GardenSketch, values: [Int], cap: Int, ticks: Int) -> [Int]
     static func draft(_ shape: PhaseGardenBandShape,
                       random: inout SeededRandom) -> Result<GardenDraft, CurriculumRejection>
+    static func syncingPhases(_ capped: GardenSketch, draftLoop: [Int], sync: Int,
+                              shape: PhaseGardenBandShape) -> [[Int]]   // † the kept phase combinations of a tick
     static func earliest(_ draft: GardenDraft, horizon: Int) -> EarliestSync?
     static func settle(_ draft: GardenDraft, shape: PhaseGardenBandShape,
                        random: inout SeededRandom) -> Result<Settled, CurriculumRejection>
+    static func consistent(_ settled: Settled, locked: [Int]) -> [[Int]]   // † the ties agreeing with the locks
     static func probe(_ settled: Settled, locked: [Int]) -> Result<CurriculumProbe, CurriculumRejection>
     static func repair(_ settled: Settled, locked: [Int], competitor: [Int], mostLocked: Int) -> [Int]?
     static func repaired(_ settled: Settled, mostLocked: Int,
@@ -222,11 +248,11 @@ extension PhaseGardenCompiler {
     static func compile(_ manifest: PhaseGardenCurriculumManifest,
                         onBand: (_ band: Int, _ rejections: [String: Int]) -> Void)
         throws(PhaseGardenCurriculumError) -> PhaseGardenCurriculum
-    static func compileDetailed(_ manifest: PhaseGardenCurriculumManifest, band: Int)
+    static func compileDetailed(_ manifest: PhaseGardenCurriculumManifest, band: Int)   // †
         throws(PhaseGardenCurriculumError) -> (entries: [PhaseGardenCurriculumEntry], rejections: [String: Int])
     static func placed(_ entry: PhaseGardenCurriculumEntry, manifest: PhaseGardenCurriculumManifest,
                        index: Int) throws(PhaseGardenCurriculumError) -> PhaseGardenCurriculumEntry
-    static func finalEntries(_ manifest: PhaseGardenCurriculumManifest, band: Int,
+    static func finalEntries(_ manifest: PhaseGardenCurriculumManifest, band: Int,   // †
                              ordered: [Accepted]) throws(PhaseGardenCurriculumError) -> [PhaseGardenCurriculumEntry]
     static func entry(_ manifest: PhaseGardenCurriculumManifest, band: Int, index: Int, accepted: Accepted,
                       idea: PhaseGardenIdea?, note: String?,
@@ -243,7 +269,11 @@ the stages after the walk in the model's `finish` order (`compiler.py:264-302`):
 the shape's moves → outOfBand), `accept(_:target:moves:slack:budget:)` with the shape's moves and slack, then
 `ideas` → untaught unless `isTaught(_:band:)`, then the geometry key or the fingerprint in `seen` → duplicate.
 `candidate` calls it after `build`; the tests call it for `pg-061`'s relabelings (untaught in band index 2,
-duplicate in band index 3).
+duplicate in band index 3; `relabeledCopiesOfPg061AreUntaughtThenDuplicate`).
+
+The installed `compile(_:onBand:)` reports each band's rejections after the band is assembled (`writeCurriculum`
+times the bands with it); `compileSlot` refuses a band outside the manifest with `shape(band:reason: "band")`;
+`placed(_:manifest:index:)` refuses an index outside the entry's band with `shape(band:reason: "position")`.
 
 Rejection reasons (counts by reason in `exhausted` and the probe): blocked, ambiguous, walk, invalidLevel,
 outOfBand, the `CurriculumAcceptance` verdicts (trivial, unsolvable, undecided, uncertified, targetFails, overBudget,
@@ -263,42 +293,81 @@ with resources); `resource-write` replaces it.
 
 ## Tests (one agent per file; `@testable import PhaseGardenCore`; plain loops, explicit types)
 
-- `PhaseGardenCompilerTests.swift` (agent E), suite `PhaseGardenCompilerTests`: the fast judge equals `physicalJudge`
-  on every loop of 6 fixture gardens; the draft draw order on the model's first drafts (bands 1 … 3 at position 2,
-  attempt 0; bands 4 and 5 blocked before the draft); counter ties and T_min against a plain enumeration; the repair
-  picks the fewest-ties, lowest slot; the walk level's horizon; counterexamples 1 (fx-small: 68 loops, 3 locks), 2
-  (band 1, index 2, attempt 3: ambiguous) and 3a/3b/3c (outOfBand, invalidLevel, unverified); the key equal under
-  relabelings 102 and 210 of `pg-061`, refused through `finish` as `duplicate` in band 4 and `untaught` in band 3;
-  the ideas table; each position-0 authored level lacks its band's second idea and each position-1 level
-  uses it (spec FR-R03G2103-008), and a recipe moved to a search index whose level breaks the rule is refused
-  `recipe(index:reason: "idea")`.
-- `PhaseGardenCurriculumTests.swift` (agent F), suite `PhaseGardenCurriculumTests`: the resource decodes and equals
-  the pinned digest (RECORD rule, through the non-failing RECORD helper of research D9, never `checkPin`); 100
-  entries, 20 per band, ids, authored positions and notes; n ≤ 3 everywhere and n = 3 in bands 2 … 5; moves
-  non-decreasing per band, medians 1 … 5; ideas taught; keys and fingerprints distinct; the manifest checks (at
-  least 6 invalid manifests or recipes, each naming its first bad value; T-029, analyze A12);
-  `rangeIsUniqueAndProven(range:)` over `ProofRange` (8 cases); 30 tampers refused in S-order; the encode–decode round
-  trip byte equal.
-- `PhaseGardenCurriculumPinSetTests.swift` (agent F), suite `PhaseGardenCurriculumPinSetTests`: no pin of this
-  gate reads "RECORD".
-- `PhaseGardenOracleTests.swift` (agent G), suite `PhaseGardenOracleTests`: `plainOraclesAndCertifyAgree(range:)`
-  over `ProofRange` (8 cases): `plainCount` 1, `plainReach` depth = moves, `certify` one solved state with
-  shortest = moves; prints `PROBE oracle-seconds`.
-- `PhaseGardenProbeTests.swift` (agent H), suite `PhaseGardenProbeTests`: `probe(band:)` in CI mode, 100 attempts
-  per band; full mode 1,000 (bands 4 and 5 in two ranges of 500); `writeCurriculum` (env-gated); one unfillable
-  band refused `exhausted` with its counts: the standard manifest with band index 0's attempts 1 (the authored
-  recipes need no attempt; slot 2's attempt 0 is the model's first draft of band 1, `blocked`, out.txt:150), so
-  `compile` throws `exhausted(band: 0, level: 2, rejections: ["blocked": 1])` (analyze A6, tasks O7).
-- `PhaseGardenRecompileTests.swift` (agent I), suite `PhaseGardenRecompileTests`:
-  `rangeRecompilesByteForByte(range:)` over the 14 `RecompileRange` cases of research D7.
+As installed (curriculum commit 2e2c62bfb): 51 tests in 6 suites (24, 19, 1, 1, 4, 2); with the 114 tests in 8 suites
+of R03-G21-01/02, `host-core-r3` "Test run with 165 tests in 14 suites" (27.1 s). A parameterized test counts once.
 
-Fixtures: `ProofRange` {band, slots}: (0, 0…19), (1, 0…19), (2, 0…19), (3, 0…19), (4, 0…4), (4, 5…9), (4, 10…14),
-(4, 15…19). `RecompileRange` {band, authored, slots, attempts}: (0, [0, 1], 2…19, all), (1, …), (2, …) whole;
-(3, [0], 2…19), (3, [1], none); (4, [0], 2…7), (4, [1], none), (4, [], 8…9), (4, [], 10…14), (4, [], 15…16),
-(4, [], 17…17), (4, [], 18…18), (4, [], 19, 0…645), (4, [], 19, 646…1292). Attempt bounds of the last two are the
-model's (slot 19 accepted at attempt 1292); they are re-read from the stored entry's `attempt` at implement. The
-seen set of a slot case is the band's stored authored entries and stored generated entries of lower `slot`, keys
-and fingerprints through `seenKeys(of:)`. A `ProofRange` slot is a band-order position (index mod 20); a
+- `PhaseGardenCompilerTests.swift` (agent E), suite `PhaseGardenCompilerTests`, 24 tests:
+  `fastJudgementEqualsThePhysicalJudgeAndTheTicks` (`run`, `judge`, `facts` against `physicalJudge` and the run's
+  ticks on every loop of `smallGardens`), `aloneBloomsAndLoneCountsFollowTheRun`, `firstDraftsEqualTheModel(band:)`
+  (the model's first drafts: bands 1 … 3 at position 2, attempt 0; bands 4 and 5 blocked before the draft; draw
+  counts by generator equality), `draftsLieInsideTheirShape(band:)`, `counterEqualsAPlainEnumeration(range:)` over
+  `GardenCounterRange.all` (7 cases; ties and T_min against `IndependentGarden`, the settle step; a draft without a
+  carrier level, every loop syncing inside a horizon shorter than the loop, is asserted `blocked` with no draw, found
+  at `host-core`: band index 3 k 10, band index 4 k 19 and 23), `walkLevelHoldsTheHiddenLoopOneTickShort(band:)`,
+  `repairLocksTheFewestTiesLowestSlot(band:)`, `startedWalksThroughPuzzleWalkOneDrawPerStep(band:)`,
+  `precheckAndAcceptReachTheirReasons`, `counterexampleOneNeedsThreeLocks` (fx-small: 68 loops, 3 locks),
+  `counterexampleTwoIsAmbiguousAfterOneLock`, `counterexampleThreeFoldsBackWalksHomeOrIsFlagged` (3a/3b/3c:
+  outOfBand, invalidLevel, unverified), `keyImagesMapEveryPartOfTheGeometry`,
+  `geometryKeyIgnoresRelabelingsAndUnkeyedFields` (relabelings 102 and 210 of `pg-061`),
+  `committedPinsAreUnchanged`, `authoredLevelsUseTheirIdeas`, `everyIdeaHasAConstructedCase`,
+  `introductionAndTaughtFollowTheSharedGate`, `authoredRecipesAreCheckedAndRefusedOnTheIdeaRule` (recipe 0 at search
+  0, 9, 17, 23, 27, 33 refused `recipe(index: 0, reason: "idea")`; spec FR-R03G2103-008),
+  `relabeledCopiesOfPg061AreUntaughtThenDuplicate` (through `finish`: untaught in band index 2, duplicate in band
+  index 3), `aKeyRepeatedAcrossBandsFailsTheJoin` (`CurriculumBandAssembly.joinBands`), `rejectNamesEveryReason`,
+  `guardedReasonsNeverOccurOverSampledDrafts(band:)`, `storedCatalogRejectionsAreNamedReasons`.
+- `PhaseGardenCurriculumTests.swift` (agent F), suite `PhaseGardenCurriculumTests`, 19 tests:
+  `standardManifestMatchesTheSpec`, `catalogHoldsOneHundredGardensInBandOrder`, `levelsFitTheirBandShapes`,
+  `witnessesVerifyWithinTheirBudgets`, `varietyWorldAndTier`, `generatedMovesRise`, `digestIsPinned` (RECORD rule,
+  through the non-failing `checkDigestPin(_:pinned:model:)` of research D9, never `checkPin`), `digestFollowsTheSpec`,
+  `resourceIsCanonicalAndRoundTrips`, `varietyIsOutsideTheDigest`, `firstBandCompilesIdenticallyTwice`,
+  `otherSeedChangesFirstBand` (seed + 1: recipe 0 refused `blocked`, generation slot 2 another level; analyze A2),
+  `rangeIsUniqueAndProven(range:)` over `proofRanges` (8 cases), `keysAndFingerprintsAreDistinct`,
+  `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeUse`, `manifestRefusalsNameTheFirstBadValue` (T-029, analyze
+  A12), `storedTreeReencodesExactly`, `tamperedCatalogsAreRefusedInOrder` (`tamperCount` 30, `tampers(_:)`: one
+  "bytes" tamper and at least one per S1 … S13, in S-order).
+- `PhaseGardenCurriculumPinSetTests.swift` (agent F), suite `PhaseGardenCurriculumPinSetTests`, 1 test
+  `noDigestIsRecord`: no pin of this gate reads "RECORD".
+- `PhaseGardenOracleTests.swift` (agent G), suite `PhaseGardenOracleTests`, 1 test
+  `plainOraclesAndCertifyAgree(range:)` over `PhaseGardenCurriculumTests.proofRanges` (8 cases): `plainCount` 1,
+  `plainReach` depth = moves, `certify` one solved state with shortest = moves; prints `PROBE oracle-seconds … proof
+  - oracle <t>` and `PROBE oracle-explored-max <n> model <m>`.
+- `PhaseGardenProbeTests.swift` (agent H draft, the lead's from T-033), suite `PhaseGardenProbeTests`, 4 tests:
+  `probe(band:)` over `cases` (`GardenProbeCase`; CI mode 5 cases of 100 attempts, full mode `VC_PROBE_FULL=1` 7 cases
+  of 1,000 attempts, band indices 3 and 4 in two ranges of 500), `probeListsEveryPromisedField`,
+  `unfillableBandIsExhausted` (the standard manifest with band index 0's attempts 1, so `compile` throws
+  `exhausted(band: 0, level: 2, rejections: ["blocked": 1])`; analyze A6, tasks O7) and `writeCurriculum`
+  (`VC_WRITE_CURRICULUM=1` only; else it returns at once).
+- `PhaseGardenRecompileTests.swift` (agent I), suite `PhaseGardenRecompileTests`, 2 tests:
+  `rangeRecompilesByteForByte(range:)` over the 16 `RecompileRange` cases of `ranges` (research D7, fixed by
+  `recompile-measure`) and `tableCoversEveryEntryOnce`.
+
+Test-side fixtures, as installed (each owned by one file):
+
+- `enum GardenCompilerFixtures` (`PhaseGardenCompilerTests.swift:41`, E's file only): `advanced(seed:draws:) ->
+  SeededRandom`, `probeSeed(band:attempt:) -> UInt64` (`derive(0x2103 ^ (band + 1), attempt)`), `inverse(_:)`,
+  `relabeledValues(_:relabeling:)`, `sortedRows(_:)`, `relabeled(_:relabeling:) throws(PhaseGardenError) ->
+  PhaseGardenLevel` and `smallGardens() throws(PhaseGardenError) -> [PhaseGardenLevel]` (r03-g21-fx-small,
+  -cx-cascade, -pair, -trio, -quad, -locked). Beside it `GardenFirstDraft` (:126, one first draft of the model),
+  `GardenCounterRange` (:154; `all`: bands 0 … 2 attempts 0…39, bands 3 and 4 in 0…19 and 20…39; "band b attempts
+  x…y") and `GardenSettledCase` (:172).
+- `ProofRange` {band, slots: ClosedRange<Int>} (`PhaseGardenCurriculumTests.swift:49`; "band b slots x…y") and
+  `PhaseGardenCurriculumTests.proofRanges`: (0, 0…19), (1, 0…19), (2, 0…19), (3, 0…19), (4, 0…4), (4, 5…9),
+  (4, 10…14), (4, 15…19); `stored` (the resource decoded once per process, a `Result<PhaseGardenCurriculum,
+  PhaseGardenCurriculumError>`), `pinnedDigest` and `modelDigest` (both 4bc24892…), `checkDigestPin(_:pinned:model:)`.
+- `GardenProbeCase` {band, first, last, isWhole} (`PhaseGardenProbeTests.swift:50`; "band b attempts x…y").
+- `RecompileRange` {band, authored: [Int], slots: ClosedRange<Int>?, attempts: AttemptPart?}
+  (`PhaseGardenRecompileTests.swift:34`; "band b part <label>", label "whole", "a0-s2…19", "a1", "s8", "s19-k1of2"
+  …), `AttemptPart` {index, count} with `bounds(accepted:)` (part p of n covers p · (a + 1) / n … (p + 1) · (a + 1) / n
+  − 1 of the stored entry's accepted attempt a) and `isLast`; `PhaseGardenRecompileTests.ranges` (16 cases):
+  bands 0 … 2 whole; band 3 {authored 0, slots 2…19}, {authored 1}; band 4 {authored 0, slots 2…4}, {slots 5…7},
+  {authored 1}, {8}, {9}, {10…14}, {15…16}, {17}, {18}, {19, part 1 of 2: attempts 0…645}, {19, part 2 of 2:
+  646…1292}; `modelLastSlotAttempt` 1,292 (printed beside the stored attempt, 1,292); `countsRuns`
+  (`VC_RECOMPILE_RUNS=1`; else "runs -", the lead's decision: no doubled counter run).
+
+The plan's 14 cases became 16 at `recompile-measure` (T-037): {band 4, authored 0, slots 2…7} (9.69 s serial) and
+{slots 8…9} (10.94 s) were split into {authored 0, slots 2…4} and {slots 5…7}, and {8} and {9}; the other cases are
+as planned. The seen set of a slot case is the band's stored authored entries and stored generated entries of lower
+`slot`, keys and fingerprints through `seenKeys(of:)`. A `ProofRange` slot is a band-order position (index mod 20); a
 `RecompileRange` slot is a generation slot, the stored entry whose `slot` field equals it (analyze A1). The 30 tamper
 fixtures each change one field of the decoded `StoredJSONValue` tree (at least one per refusal S1 … S13; the list
 of T-029, analyze A7) and re-encode canonically.

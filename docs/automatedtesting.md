@@ -5,13 +5,13 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 and R03-G20-03 curricula, R03-G20-03 with the `CellGrid.stepImage`
-and `ShuttleStep.starts` lifts; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and R03-G25-02
-solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and R03-G19-04
-scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-05's GLSL look
-and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry
-and Geode Locksmith in group a, Pendulum Timeglass in a new group e; group c at 350 s, group e at 143 s, group a at
-335 s).
+Last updated: 2026-12-26 (R03-G16-03, R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the
+`CellGrid.stepImage` and `ShuttleStep.starts` lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02,
+R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and R03-G25-02 solvers, two block-search lifts and the unit-cost dial
+search; R03-G16-04, R03-G17-04, R03-G18-04 and R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`,
+`LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and Color
+Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a, Pendulum Timeglass
+in a new group e; group c at 398 s, group e at 143 s, group a at 335 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1131,6 +1131,28 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A twenty-first stored curriculum on a VisualCoreMath permutation lift, equal to its Python model on the first full
+  compile** (R03-G21-03, 2026-12-26).
+  - Lift first, in its own install-and-commit window: `IndexPermutations.all(count:)` and `next(after:)` (every order
+    of 0 ..< n in ascending lexicographic order; the next order of a multiset), 3 tests against brute force
+    (`host-vc`), API baseline +3 (6,525), the whole `VisualCoreMathTests` (515 tests, `host-vc-math`) and the
+    reference regression in two chunks after the lift commit. Its two private copies, in Wavefront Weaver's and Neon
+    Mosaic Route's tests, were replaced by calls and both suites stayed at 31 and 25 tests (`ww-unchanged`,
+    `nmr-unchanged`); the third copy, VisualCore's own `TileArrangementsTests` oracle, was kept on purpose.
+  - Phase Garden's compiler, curriculum, 10 authored recipes, probe, oracle and recompile tests, drafted by nine agents
+    against the contracts and integrated by the lead: `PhaseGardenCoreTests` grows by 51 tests in 6 suites to 165
+    tests in 14 suites, 27.1 s on the host (`host-core-r3`) and 53.8 s and 54.3 s on the iOS 27.2 and 26.5 simulators.
+  - The Swift port reproduced the model on the first run: `probe-full` (1,000 attempts per band; accepted 248, 437,
+    123, 43, 5) equals the model in every count, reason, move, repair round and counter run, and the write path
+    printed `equal` against the model digest (`4bc24892…`, 66,233 bytes, 144.7 s, of which the compile 74.4 s).
+  - One test-side miss: a draft whose every loop syncs inside a horizon shorter than the loop has no level with an
+    unsynced start, so the test's plain-enumeration carrier was nil (3 of the 140 drafts of 7 counter cases); the compiler already
+    rejected those drafts `blocked`, and the test now asserts that instead of requiring a carrier.
+  - Measure the recompile before fixing its table: `recompile-measure` runs with `--no-parallel` so its seconds are
+    serial; the provisional table had one case at 10.9 s and one at 9.7 s, split into 16 cases, the longest 9.6 s
+    serial (one slot, s17) and 21.7 s under the parallel runner. The oracles run in 8 proof ranges.
+  - CI: `ci-mirror-c` took 397.6 s with Phase Garden's new suites (base 350.2 s), below the 432 s warning, so Phase
+    Garden stays in group c.
 - **A twentieth stored curriculum on two VisualCoreMath lifts, equal to its Python model on the first full compile**
   (R03-G20-03, 2026-12-26).
   - Lift first, in its own install-and-commit window: `CellGrid.stepImage(axis:sign:under:)` (the axis and sign of a

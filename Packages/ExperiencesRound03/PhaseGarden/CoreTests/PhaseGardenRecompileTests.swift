@@ -403,7 +403,7 @@ struct RecompileRange: Sendable, CustomTestStringConvertible {
               + "attempts \(outcome.attempts) runs \(runsText) seconds \(elapsed)")
     }
 
-    /// The table (provisional until `recompile-measure`) covers every band's authored positions 0 and 1 and generation
+    /// The table (fixed by `recompile-measure`, 16 cases) covers every band's authored positions 0 and 1 and generation
     /// slots 2 … 19 exactly once, and the attempt parts of a slot are parts 0 ..< n of one count n, each once.
     @Test func tableCoversEveryEntryOnce() {
         var covered: [[Int]] = []
