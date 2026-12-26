@@ -854,3 +854,26 @@ is asserted by no test (a converge candidate, as R03-G18-03's T-040). The print 
 `PendulumTimeglassCurriculumTests.swift:1694` (installed numbering; printed "spec names pt-023") describes the
 pre-reconcile spec; it now prints "(reconciled)", a test-only output change rerun by `host-core-r4`. No public
 declaration changed, so `documented-decls-r2` and `documented-api-r2` are not run; `docs-r2` checks the documents.
+
+## Phase 15: Convergence
+
+Converge round 1 (2026-12-25) found two test-only gaps; no source, API or digest change.
+
+- [ ] T-R03G1903-041 Assert the draft's `invalidLevel` guards in
+  `PT/CoreTests/PendulumTimeglassCompilerTests.swift` (new test `theDraftRefusesAMalformedShape`): a shape with
+  patterns `[]`, loops `[]` or amplitudes `0...2` is refused `invalidLevel` with no draw (the generator equals
+  `advanced(seed:draws: 0)`, `PendulumTimeglassCompiler.swift:290`); a shape with pattern `[[]]`, loop `[0]` or ticks
+  `-2...-1` is refused `invalidLevel` after exactly 3 draws (`:297`); and `draftPositions` returning nil (`:353-356`)
+  is asserted unreachable (a `ShuttleStep` exists for every amplitude 1 … 4, offset and direction the draft keeps).
+  Update the Reconcile amendments' open item and research §Tuning (D14). Check: `--name host-core-r5 -- timeout 540
+  swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests`; `--name core-27-r2`,
+  `--name core-26-r2` (argvs as T-032's, result names `r03g1903-core-27-r2`, `r03g1903-core-26-r2`); `--name
+  type-check-scan-r2` (argv as T-030's); `--name docs-r2` (argv as T-037's). Refs: FR-R03G1903-012, SC-R03G1903-007,
+  T-R03G1903-020 (partial).
+- [ ] T-R03G1903-042 Reach the decoder's D10 synced-contrast refusal (`PendulumTimeglassCurriculum.swift:735`, today
+  shadowed by the reason-text check at `:736`) with a direct `PendulumTimeglassCurriculum.contrast` case in
+  `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`: on cx-still (3 solutions) take a synchronizing target whose
+  first listed toggle leads to another synchronizing schedule (printed; if cx-still has none, a hand level built in
+  the test, said so), pass that toggle with the synced reason text and expect nil. The stored tamper set stays at 36.
+  Update research D12's outcome. Check: the `host-core-r5`, `core-27-r2`, `core-26-r2`, `type-check-scan-r2` and
+  `docs-r2` runs of T-041. Refs: spec D10, contract §Rules, T-R03G1903-018, T-R03G1903-019 (partial).
