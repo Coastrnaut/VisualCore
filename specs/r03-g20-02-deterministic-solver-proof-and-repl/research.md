@@ -33,7 +33,9 @@
   `PendulumTimeglassCurriculumTests.swift`; its T-034, T-039 and T-040 open at analyze):
   `PendulumTimeglassCompiler.swift` calls `PendulumTimeglassSolver.solve` at two sites and pins its stored
   curriculum; neither commit edits `PendulumTimeglassSolver.swift` (last changed in `14e10f773`, R03-G19-02; the file
-  is byte-identical at both commits, checked at analyze).
+  is byte-identical at both commits, checked at analyze). After analyze, R03-G19-03's implement round 2 (`d6da94db4`)
+  changed `PendulumTimeglassCompilerTests.swift` and `PendulumTimeglassCurriculumTests.swift` only; it is the base the
+  migration checks used (T-001 `baseline-timeglass`, T-018 `timeglass-diff` and `timeglass-lines-r2`).
 - `docs/api/visualcore-public-api.txt`: 6,493 declaration lines (a sorted set of `Module | kind | declaration`;
   duplicates collapse). None of the 17 proposed lift lines exists in it today (checked by scanning drafted signature
   stubs with `scripts/check_public_api.py`'s `scan` into the scratchpad, not by `--update` in the repository).
@@ -46,6 +48,11 @@
   `Packages/` (spec §Rejection as a duplicate); nor have the test-side names `LabyrinthModelRow`,
   `LabyrinthReplayScript`, `pinnedReplayDigest`, `TimeLockLabyrinthSolverTests`, `TimeLockLabyrinthReplayTests`,
   `BlockJudgementMemoTests` and `BinaryBlockSearchTests` (re-grepped at analyze; again at T-001).
+- Installed state (reconciled at T-032, 2026-12-25): every name above now exists exactly as contracts/solver.md
+  lists it; `TimeLockLabyrinth` has 149 public declarations, 0 undocumented (`documented-decls`), `PendulumTimeglass`
+  still 210 (`documented-decls-pt`); `PendulumTimeglassSolver.swift` has 299 lines (migration commit `a4c738155`:
+  header 1 … 43 rewritten in place, `searched` 174 … 235 with 174 … 178 byte-identical, `contrast` 246 … 257, the
+  wrapper `TimeglassJudgementMemo` 269 … 299); the VisualCore baseline has 6,510 declaration lines (+17).
 
 ## Model (commands)
 
@@ -120,7 +127,7 @@ All in `.autonomy/private/lead-scripts/g2002` (git-ignored):
   copies `level` into a local before calling `shared.judge(prefix, using: { PendulumTimeglassRun.firstViolation(level,
   prefix: $0) })` (a closure that captures `self` while `self.shared` is mutated would be an exclusivity error).
   `searched` keeps lines 174 … 178 byte-identical (against the last commit under `PendulumTimeglass/`, `780f1dd91`
-  at analyze), rewrites 179 … 238 around `BinaryBlockSearch.run`, and maps
+  at analyze, `d6da94db4` at install), rewrites 179 … 238 around `BinaryBlockSearch.run` (now 179 … 235), and maps
   `BlockToggle` to `TimeglassToggle(pendulum: free[b], slot: s)`; header lines 1 … 43 are rewritten in place with the
   same line count. Rationale: C3; the model shows the pins hold. Alternatives: a later gate (two copies meanwhile).
 - **S12 API baseline lines.** Decision: exactly these 17 lines added by `python3 scripts/check_public_api.py --update`
@@ -165,10 +172,15 @@ Implement round 1 (2026-12-25):
   of this gate plays cx-flag; the replay digest (fx-small) is unaffected.
 - **`plainCount`.** The contract's wording (`plainVerdict` reads "escaped") would count 0 on cx-flag, whose
   certificate proves 1; the fixture counts with the physical judgement `LabyrinthFixtures.plainJudge` (flag ignored),
-  so the certificate count equals it on all 31 levels. Name and signature unchanged; the contract is reconciled at
-  T-032.
+  so the certificate count equals it on all 31 levels. Name and signature unchanged; contracts/solver.md §Tests and
+  data-model.md state this wording since T-032.
 - **Values read from the model, not the spec table:** timeline runs of the unsolvable seeded rows (sf-02 1, sf-03 17,
   sf-06 17, sf-11 17) and the fx-b2 fingerprint `1576d67c…` (`cx.py`).
+- **Pendulum Timeglass base.** The plan named `780f1dd91`; at T-001 and T-018 the last commit under
+  `PendulumTimeglass/` was `d6da94db4` (R03-G19-03 implement round 2, test files only), so `baseline-timeglass`,
+  `timeglass-diff` and the line check ran against it (the rule of plan Ordering 4). `timeglass-lines` (a `cmp`
+  byte-range form) exited 1 because BSD `cmp` ignores `-n` with skips, and `bash -c` forms are refused as evidence;
+  the tracked `scripts/compare_line_range.py` (with its script test) made `timeglass-lines-r2` exit 0.
 - **Board rule.** The model's `is_board` (`base.py:116`) refuses all five non-board starts of SC-R03G2002-003
   (fx-small with 2 lists, with a 3-slot list, with a value 2, with a value −1; locked with g1 `111`), as `isBoard`
   does.

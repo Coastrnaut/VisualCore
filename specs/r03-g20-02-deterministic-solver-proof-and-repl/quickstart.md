@@ -1,9 +1,9 @@
 # Quickstart: R03-G20-02 validation
 
 Every expected value below is a model prediction from spec §Model predictions (g2002 model, `python3 run_all.py`,
-prediction digest `4a3e66fd…`); the tests that pin them are the only evidence, and a value still reading "RECORD"
-prints and passes until two exit-0 host runs agree, then it is pinned. All commands run from the repository root,
-each as a `run-check` of plan.md §Compile and test plan.
+prediction digest `4a3e66fd…`); the tests that pin them are the only evidence. The one new pin, the replay digest,
+read "RECORD" (printed and passing) until `host-core` and `host-core-r2` agreed; it is now pinned and compared. All
+commands run from the repository root, each as a `run-check` of plan.md §Compile and test plan.
 
 1. Lifts on the host: `timeout 540 swift test --package-path Packages/VisualCore --filter
    'BlockJudgementMemoTests|BinaryBlockSearchTests'` (`host-vc`) — synthetic 3 × 3 from `000|111|010`: work 701, 401
@@ -20,7 +20,8 @@ each as a `run-check` of plan.md §Compile and test plan.
      6,151, 3,076 certificate entries (0: 19, 1: 3,053), contrast g0 s0 `caught:6:0`; 3,281 timeline runs;
    - locked 2 toggles (g0 s2, g2 s1), 4 solutions, work 43, 25 runs; trio 2 toggles, 16 solutions, work 91, 49 runs;
    - cx-swap and cx-hold unsolvable with 1- and 4-entry certificates proving 0;
-   - cx-flag solved in 1 toggle with `contradictsFlag` true and `verify` false; fx-b2's third toggle refused
+   - cx-flag (fingerprint `e39f33b3…`; the model's `c73ff271…` is its data with the flag false) solved in 1 toggle
+     with `contradictsFlag` true and `verify` false; fx-b2's third toggle refused
      (`budgetExhausted`), `verify` false; tight's contrast g0 s0 `stranded`;
    - contrasts: solo g0 s1 `caught:3:0`, pair g0 s1 `stranded`, locked g0 s1 `caught:3:0`; sf-12 from `111` trivial
      with no contrast; solo from `101` trivial with contrast g0 s1 `caught:3:0`;
@@ -32,14 +33,16 @@ each as a `run-check` of plan.md §Compile and test plan.
      `notViolated(entry: 0)`, entry 1 as a solution `.size`, domain sizes `.size`;
    - 20 seeded levels: 4 unsolvable (sf-02, sf-03, sf-06, sf-11), 4 unique (sf-17 … sf-20), 12 several;
      `PuzzleValidator` agrees on cx-after and sf-17 … sf-20;
-   - replay: the 21-action list; digest model `892356c3…` (pinned after two agreeing runs), action 5 with slot 2
-     `8e59ec3c…`, empty list `b86cad6e…`; `lockedGate` on locked leaves the fingerprint unchanged.
+   - replay: the 21-action list; digest `892356c3…` (equal to the model, pinned after two agreeing runs), action 5
+     with slot 2 `8e59ec3c…`, empty list `b86cad6e…`; `lockedGate` on locked leaves the fingerprint unchanged.
 4. Probe: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter LabyrinthSolverProbeTests`
    (`probe`) — prints `PROBE replay-digest <hex>`, `PROBE replay-digest-action5-slot2 <hex>`, `PROBE wide-100k-ms <n>`.
-5. Pendulum Timeglass after the migration (after R03-G19-03's commits under `PendulumTimeglass/`): `git diff
-   --exit-code --stat 780f1dd91 -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests` (`timeglass-diff`; a
-   later commit under that folder replaces `780f1dd91`), the line check
-   (`timeglass-lines`), and `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+5. Pendulum Timeglass after the migration (after R03-G19-03's commits under `PendulumTimeglass/`; the base is the
+   last of them, `d6da94db4` at install, `780f1dd91` at analyze): `git diff --exit-code --stat d6da94db4 --
+   Packages/ExperiencesRound03/PendulumTimeglass/CoreTests` (`timeglass-diff`), the line check `python3
+   scripts/compare_line_range.py d6da94db4
+   Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift 174 178` (`timeglass-lines-r2`),
+   and `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    PendulumTimeglass` (`timeglass-unchanged`) — runs 721 / 41 / 7,841, every R03-G19-02 and R03-G19-03 pin.
 6. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthCoreTests
@@ -49,5 +52,5 @@ each as a `run-check` of plan.md §Compile and test plan.
 7. Scans: `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline
    .build/r03g2002-tll-api.txt --update` (149 declarations, 0 undocumented), the type-check scans of plan.md rows 17
    and 18, the CI group c mirror (filter re-read from `.github/workflows/ci.yml`; about 368 … 383 s expected, a
-   warning above 432 s, a group-d move past 459 s), the reference
+   warning above 432 s, a group-d move past 459 s; measured 383.97 s at T-027), the reference
    chunks, the script tests, `docs`, then `catalog` last.

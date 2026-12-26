@@ -92,7 +92,8 @@ Taken from the prior solver gates (R03-G17-02 … R03-G19-02) and from R03-G20-0
   (`R03-G19-03.ci-mirror-c`, 2026-12-25), measured after R03-G19-03's commit `4d8d3413e` added the Pendulum
   Timeglass Compiler, Curriculum and Probe suites (8.1, 28.0 and 44.7 s in that mirror). The mirror runs the test
   bundles one after another and the suites of one bundle in parallel, so the two new Time-Lock Labyrinth suites add
-  about the time of the slower one (about 20 … 35 s): about 368 … 383 s, re-measured at implement (`ci-mirror-c`).
+  about the time of the slower one (about 20 … 35 s): about 368 … 383 s, re-measured at implement (`ci-mirror-c`:
+  383.97 s, no warning and no move).
   Above 432 s (80 %) the record notes a warning for the next group-c gate; past 459 s (85 %, the line R03-G19-03
   used) the heaviest stored-curriculum game of group c moves to group d rather than a test being shortened.
 - **API baseline with the source.** The two lifts and their baseline lines are committed together (clarify C3). The
@@ -102,8 +103,8 @@ Taken from the prior solver gates (R03-G17-02 … R03-G19-02) and from R03-G20-0
   their tests and their baseline lines are installed together, and only while no other chain compiles that package
   (`pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing); the Pendulum Timeglass edit is
   installed after R03-G19-03's commits under `PendulumTimeglass/` (the curriculum commit `4d8d3413e`, then
-  `780f1dd91`, which changed only `PendulumTimeglassCurriculumTests.swift`; neither touched
-  `PendulumTimeglassSolver.swift`), under the same rule.
+  `780f1dd91`, which changed only `PendulumTimeglassCurriculumTests.swift`, and `d6da94db4`, which changed only test
+  files; none touched `PendulumTimeglassSolver.swift`), under the same rule; the install base was `d6da94db4`.
 
 ## Product meaning
 
@@ -770,8 +771,11 @@ levels; the tests repeat them.
    would find 0 solutions in 273 nodes. The solver must return `solved` in 3 toggles (g0 s3, g1 s0, g2 s2; 4
    solutions, work 6,151, 3,076 certificate entries) with contrast g0 s0, `caught:6:0`.
 2. **A dishonest impossibility flag.** `r03-g20-cx-flag` (data-only; 8 pattern sets): the data of `r03-g20-cx-after`
-   with `certifiedImpossible` true (model fingerprint
-   `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51`). The play's commit after the witness says
+   with `certifiedImpossible` true (fingerprint
+   `e39f33b38aca008e107a93ed0cb9415f87b3792c369c2d7c7310dcd00107fe99`; the model's
+   `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51` is the hash of the same data with the flag
+   false, because the g2001 encoding writes the flag only for cx-swap and cx-hold; research §Tuning). The play's
+   commit after the witness says
    `impossible`, but the physical search must return `solved` in 1 toggle (g0 s2, `escaped:7`; 1 solution, work 15,
    8 certificate entries) with `contradictsFlag` true and `verify` false, so that R03-G20-03 refuses the level. A
    solver that trusted the flag, or judged with `judge` instead of the physical judgement, would report `unsolvable`.
@@ -813,8 +817,9 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
   `documented-api-sim` (the VisualCoreSimulation sources), `host-vc` (the two new VisualCoreSimulation test classes on
   the host), `vc-27` and `vc-26` (`VisualCoreSimulationTests` on iOS 27.2 and 26.5), `timeglass-unchanged` (the
   Pendulum Timeglass host tests after the migration), `timeglass-diff` (`git diff --exit-code` of
-  `PendulumTimeglass/CoreTests` against the last commit under `PendulumTimeglass/` before the migration, `780f1dd91`
-  at analyze: the test files byte-identical), `timeglass-lines` (lines 174 … 178 of `PendulumTimeglassSolver.swift`,
+  `PendulumTimeglass/CoreTests` against the last commit under `PendulumTimeglass/` before the migration, `d6da94db4`
+  at install, `780f1dd91` at analyze: the test files byte-identical), `timeglass-lines` (run as `timeglass-lines-r2`
+  through `scripts/compare_line_range.py`: lines 174 … 178 of `PendulumTimeglassSolver.swift`,
   the guards at :176 and :178, byte-identical to that commit), `documented-decls`, `docs`,
   `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`, `ci-mirror-c` (the local mirror of CI group c of
   `round03-host-tests`, which holds `TimeLockLabyrinth` and `PendulumTimeglass`, re-measured at implement within
@@ -827,7 +832,10 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
   VisualCoreSimulation tests of `BlockJudgementMemo` and `BinaryBlockSearch` pass on the host and both simulators.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
-## Proposed files (not yet built)
+## Proposed files (built)
+
+All built and installed (reconciled at T-032); the lead also added
+`scripts/compare_line_range.py` with `scripts/tests/test_compare_line_range.py` for `timeglass-lines` (T-018).
 
 - `Packages/VisualCore/Sources/VisualCoreSimulation/BlockJudgementMemo.swift`: the lifted whole-block judgement memo.
 - `Packages/VisualCore/Tests/VisualCoreSimulationTests/BlockJudgementMemoTests.swift`: its tests (kept and missed

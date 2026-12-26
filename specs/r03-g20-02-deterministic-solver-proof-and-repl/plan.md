@@ -7,8 +7,9 @@
 **Input**: Feature specification from `specs/r03-g20-02-deterministic-solver-proof-and-repl/spec.md` (clarified at
 commit `434a4329a`, decisions C1 … C5)
 
-Everything named below as a new file, type, member, test or check value is a **proposal** until it is built and its
-run-check passes; the only committed inputs are those listed in research.md §0.
+Everything named below as a new file, type, member, test or check value was a proposal at plan time; it is now
+installed, and this file was reconciled with the installed code and the run-checks at T-032 (2026-12-25). The
+committed inputs are those listed in research.md §0.
 
 ## Summary
 
@@ -33,9 +34,10 @@ search shape into VisualCoreSimulation, game-free (clarify C1 … C3):
 5. **Pendulum Timeglass migration** (C3): `TimeglassJudgementMemo` becomes a thin internal wrapper over
    `BlockJudgementMemo` and `searched` calls `BinaryBlockSearch.run`; its public API, its test files (byte-identical)
    and every pin stay (timeline runs 721 / 41 / 7,841, work 1,351 / 71 / 14,701). Lines 1 … 178 of
-   `PendulumTimeglassSolver.swift` keep their line numbers; the edit is installed after R03-G19-03's commits under
-   `PendulumTimeglass/` (`4d8d3413e`, `780f1dd91`; neither touches this file) and while no other chain compiles the
-   tree.
+   `PendulumTimeglassSolver.swift` keep their line numbers; the edit was installed after R03-G19-03's commits under
+   `PendulumTimeglass/` (the curriculum commit `4d8d3413e`, then `780f1dd91` and `d6da94db4`, which changed test
+   files only; none touches this file) and while no other chain compiled the tree. The base of the migration checks
+   is `d6da94db4`, the last commit under `PendulumTimeglass/` at install (T-018).
 
 No breadth-first walk and no `stranded` result (spec §Why not a breadth-first walk). Every expected value comes from
 the independent g2002 model (`.autonomy/private/lead-scripts/g2002`; `python3 run_all.py`, prediction digest
@@ -73,7 +75,8 @@ point; the solver is a pure function of level, start and budget; no R03-G20-01 o
 VisualCore API baseline gains exactly the 17 lift lines of research S12 and nothing else.
 
 **Scale/Scope**: 2 VisualCoreSimulation sources + 2 test files; 2 game sources + 3 game test files; 1 additive puzzle
-edit; 1 in-place migration edit; API baseline, VisualCore README, README and the testing doc.
+edit; 1 in-place migration edit; API baseline, VisualCore README, README and the testing doc; at implement also 1
+tracked line-range tool with its script test (`scripts/compare_line_range.py`, T-018).
 
 ### Memory budget (arithmetic, not measured)
 
@@ -225,7 +228,7 @@ specs/r03-g20-02-deterministic-solver-proof-and-repl/
 └── tasks.md             # Phase 2 output (/speckit-tasks; not created by /speckit-plan)
 ```
 
-### Source Code (repository root; all proposals)
+### Source Code (repository root; as installed)
 
 ```text
 Packages/VisualCore/Sources/VisualCoreSimulation/BlockJudgementMemo.swift                         new (agent A)
@@ -239,6 +242,7 @@ Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthReplay.swift
 Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift         new (agent D)
 Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthSolverProbeTests.swift    new (agent D)
 Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift                   edit (E drafts, lead)
+scripts/compare_line_range.py, scripts/tests/test_compare_line_range.py                            new (lead, T-018)
 docs/api/visualcore-public-api.txt, Packages/VisualCore/README.md                                   lead
 README.md, docs/automatedtesting.md                                                                 lead
 ```
@@ -274,10 +278,13 @@ e-mail-like strings, absolute paths and UUID-like strings before committing.
    compiles the tree (`pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing).
 4. The Pendulum Timeglass edit is installed after R03-G19-03's commits under `PendulumTimeglass/`: the curriculum
    commit `4d8d3413e` (adds `PendulumTimeglassCompiler.swift`, `PendulumTimeglassCurriculum*.swift`, the resource and
-   three test files) and `780f1dd91` (six lines of `PendulumTimeglassCurriculumTests.swift`); neither touches
-   `PendulumTimeglassSolver.swift`, last changed in `14e10f773`. The last such commit is the base of `timeglass-diff`
-   and `timeglass-lines` (re-read at install; a later one replaces it). `timeglass-unchanged` then also proves the
-   stored curriculum (compiled through `PendulumTimeglassSolver.solve`) is unchanged.
+   three test files), `780f1dd91` (six lines of `PendulumTimeglassCurriculumTests.swift`) and `d6da94db4`
+   (R03-G19-03 implement round 2, after this plan's analyze: `PendulumTimeglassCompilerTests.swift` and
+   `PendulumTimeglassCurriculumTests.swift`); none touches `PendulumTimeglassSolver.swift`, last changed in
+   `14e10f773` before the migration. The last such commit, re-read at install, is the base of `timeglass-diff` and
+   `timeglass-lines`: `d6da94db4` (plan time named `780f1dd91`; T-001 and T-018 read `d6da94db4`, per the rule that a
+   later commit replaces it). `timeglass-unchanged` then also proves the stored curriculum (compiled through
+   `PendulumTimeglassSolver.solve`) is unchanged.
 5. TLL solver and replay files after the lifts compile on the host (`host-vc`).
 
 ## Fail-closed paths
@@ -299,18 +306,18 @@ e-mail-like strings, absolute paths and UUID-like strings before committing.
 
 ### Reasons that cannot fire (each recorded with its argument and asserted)
 
-| Case | Argument | Assertion (proposal) |
+| Case | Argument | Assertion (installed test; research §Tuning) |
 |---|---|---|
-| a `stranded` solver result | every board reaches every other by single toggles | breadth-first reach of all 2^entries boards on the nine small fixed levels |
-| target fails the re-judgement | `firstViolation` on a full vector is nil exactly when `physicalJudge` is `escaped` | full-vector agreement over every pattern set of the 31 small levels |
-| nil from `BinaryBlockSearch.run` / `CheapestDialSearch.run` for a board | sizes 2, values 0/1, equal lengths | asserted on `r03-g20-wide` (48 entries) and every small level: outcome non-nil |
-| `ProductSearchError` other than `.budget` | ≤ 48 ≤ 64 variables, keep limit 65,536 ≥ 0, sizes 2 | same levels; no `undecided(work: 0)` anywhere in the model table |
-| `toggles` nil with a best | steps of a line are ±1 inside the entries | every solved/trivial witness of the tests has toggles |
-| contrast reason `escaped` or `impossible` | contrast keeps only non-escaping judgements; `physicalJudge` never says `impossible` | over every contrast of the tests |
-| a witness toggle of a locked gate | locked gates are not entries | over every witness of the solvable locked-gate levels (`locked`, `sf-01`, `sf-09`, `sf-20`); `sf-03` and `sf-06` are unsolvable, so they have no witness and their certificates prove 0 (tasks T-012) |
-| `lockedGate` in the fx-small replay | fx-small locks no gate | the 21-action list asserts no `lockedGate`; the separate `r03-g20-locked` check shows it |
-| `gateID` nil in `actions(for:in:)` | witness gates are free gates of the level | every witness's action list has n + 1 entries |
-| memo `blockSize` < 1 inside a solver | loop ≥ 2 for a checked level | memo-vs-plain agreement on fx-small, locked, trio |
+| a `stranded` solver result | every board reaches every other by single toggles | breadth-first reach of all 2^entries boards on the nine small fixed levels (`everyBoardIsReachableSoNoStrandedResult`) |
+| target fails the re-judgement | `firstViolation` on a full vector is nil exactly when `physicalJudge` is `escaped` | full-vector agreement over every pattern set of the 31 small levels (`fullVectorJudgementAgreesWithThePhysicalRun`) |
+| nil from `BinaryBlockSearch.run` / `CheapestDialSearch.run` for a board | sizes 2, values 0/1, equal lengths | asserted on `r03-g20-wide` (48 entries) and every small level: outcome non-nil (`sharedSearchNeverRefusesOrReturnsNil`) |
+| `ProductSearchError` other than `.budget` | ≤ 48 ≤ 64 variables, keep limit 65,536 ≥ 0, sizes 2 | same levels; no `undecided(work: 0)` anywhere in the model table (`sharedSearchNeverRefusesOrReturnsNil`) |
+| `toggles` nil with a best | steps of a line are ±1 inside the entries | every solved/trivial witness of the tests has toggles (`witnessesNeverNameALockedGateAndAlwaysCarryTheirToggles`; `BinaryBlockSearchTests` for the lift) |
+| contrast reason `escaped` or `impossible` | contrast keeps only non-escaping judgements; `physicalJudge` never says `impossible` | over every contrast of the tests (`contrastCommitGivesTheContrastReason`) |
+| a witness toggle of a locked gate | locked gates are not entries | over every witness of the solvable locked-gate levels (`locked`, `sf-01`, `sf-09`, `sf-20`); `sf-03` and `sf-06` are unsolvable, so they have no witness and their certificates prove 0 (tasks T-012) (`witnessesNeverNameALockedGateAndAlwaysCarryTheirToggles`) |
+| `lockedGate` in the fx-small replay | fx-small locks no gate | the 21-action list asserts no `lockedGate` (`actionListIsAsStated`); the separate `r03-g20-locked` check shows it (`lockedGateIsRefusedOnLocked`) |
+| `gateID` nil in `actions(for:in:)` | witness gates are free gates of the level | every witness's action list has n + 1 entries (`everyWitnessListsItsActionsAndVerifiesWithinBudget`) |
+| memo `blockSize` < 1 inside a solver | loop ≥ 2 for a checked level | memo-vs-plain agreement on fx-small, locked, trio (`memoEqualsThePlainClosure`) |
 
 ## Compile and test plan
 
@@ -328,11 +335,11 @@ R03-G20-02 --name <name> -- <argv>`. Revisions marked `<…>` are filled in at i
 | 7 | `host-core-r2` | same | second run; the digest is pinned only if both agree, exit 0 |
 | 8 | `host-core-r3` | same | after the pin: every test passes |
 | 9 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter LabyrinthSolverProbeTests` | prints `PROBE replay-digest`, `PROBE replay-digest-action5-slot2`, `PROBE wide-100k-ms` |
-| 10 | `timeglass-diff` | `git diff --exit-code --stat 780f1dd91 -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests` | after the migration install: test files byte-identical to the last commit under `PendulumTimeglass/` (`780f1dd91` at analyze; a later one replaces it) |
-| 11 | `timeglass-lines` | `bash -c 'diff <(git show 780f1dd91:Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift \| sed -n 174,178p) <(sed -n 174,178p Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift)'` | guards :176 and :178 in place (base as row 10; the form of tasks T-018) |
+| 10 | `timeglass-diff` | `git diff --exit-code --stat d6da94db4 -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests` | after the migration install: test files byte-identical to the last commit under `PendulumTimeglass/` (`d6da94db4` at install; `780f1dd91` at analyze) |
+| 11 | `timeglass-lines-r2` | `python3 scripts/compare_line_range.py d6da94db4 Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift 174 178` | guards :176 and :178 in place (base as row 10). The planned `bash -c 'diff <(…) <(…)'` form is refused by run-check as evidence and the first `timeglass-lines` run (a `cmp` byte-range form) exited 1, so the lead added the tracked tool with its test (T-018) |
 | 12 | `timeglass-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass` | every R03-G19-02 pin (721 / 41 / 7,841) and the R03-G19-03 curriculum pins |
 | 13 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2002-tll-api.txt --update` | expected `public declarations: 149; undocumented: 0` (120 today + 29; re-read at implement) |
-| 14 | `documented-decls-pt` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update` | expected the count at `780f1dd91`, unchanged (210; re-read at T-001), 0 undocumented |
+| 14 | `documented-decls-pt` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update` | expected the count at the base, unchanged (210 at T-001 and after the migration), 0 undocumented |
 | 15 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth` | game sources |
 | 16 | `documented-api-pt` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PendulumTimeglass/Core` | migrated file |
 | 17 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new or edited file |
@@ -373,7 +380,9 @@ nodes): the two new TLL suites add about 20 … 35 s (fx-small's 6,151-node sear
 enumeration and breadth-first count of 4,096 boards, five certificate checks of 3,076 entries, wide at 100,000 nodes
 twice with the probe); the migration adds nothing. Expected about 368 … 383 s. Above 432 s (80 %) the record notes a
 warning; past 459 s (85 %, R03-G19-03's line) the heaviest stored-curriculum game of group c moves to group d, as
-R03-G15-03 and R03-G16-03 did, rather than a test being shortened. The VisualCore `host-tests` job (30 minutes) gains
+R03-G15-03 and R03-G16-03 did, rather than a test being shortened. Measured (`ci-mirror-c`, T-027): 383.97 s, under
+the 432 s warning line and the 459 s move line, so no warning and no move; the Time-Lock Labyrinth bundle 20.2 s, the
+Pendulum Timeglass bundle 47.6 s. The VisualCore `host-tests` job (30 minutes) gains
 two suites of well under a second; the change to `Packages/VisualCore/**/*.swift` invalidates the round-three and
 round-two SwiftPM cache keys once, so the first CI run after the push rebuilds (expected, not a failure).
 
@@ -389,13 +398,13 @@ ImplementationLock-100 (`python3 scripts/migration_ledger.py guard-device`), the
 
 **Deterministic fixture format:** levels built in Swift through `TimeLockLabyrinthLevel`'s throwing initializer:
 R03-G20-01's ten fixtures (read-only), the data-only `r03-g20-cx-flag` (cx-after's data with `certifiedImpossible`,
-model fingerprint `c73ff271…`) and `r03-g20-fx-b2` (fx-small's data with budget 2), and the 20 seeded levels of spec
-§Model predictions as literals (columns × rows, route cells, gate route indices, loop, locked gate and stored
-pattern, sentinels as (pivot, axis, A, offset, direction), hold, horizon, budget; free gates all closed). Expected
-rows are a literal table `LabyrinthModelRow` per level built in a loop (no nested closure literals, CI type-check
-lesson). Synthetic lift cases are literals (3 blocks of 3; starts `000|111|010`, `100|010|001`). Values follow the
-RECORD rule: predicted by the model, two agreeing exit-0 host runs, then pinned; the digest must then match on both
-simulators.
+fingerprint `e39f33b3…`; the model's `c73ff271…` is the same data with the flag false, research §Tuning) and
+`r03-g20-fx-b2` (fx-small's data with budget 2), and the 20 seeded levels of spec §Model predictions as literals
+(columns × rows, route cells, gate route indices, loop, locked gate and stored pattern, sentinels as (pivot, axis,
+A, offset, direction), hold, horizon, budget; free gates all closed). Expected rows are a literal table
+`LabyrinthModelRow` per level built in a loop (no nested closure literals, CI type-check lesson). Synthetic lift cases
+are literals (3 blocks of 3; starts `000|111|010`, `100|010|001`). Values follow the RECORD rule: predicted by the
+model, two agreeing exit-0 host runs, then pinned; the digest must then match on both simulators.
 
 **Timeline-run observation:** the internal `searched(_:start:budget:)` returns the result and the memo's run count;
 `solve` forwards to it. Tests read it through `@testable import` and expect fx-small 3,281, locked 25, trio 49 and

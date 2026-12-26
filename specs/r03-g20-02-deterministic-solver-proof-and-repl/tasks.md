@@ -572,13 +572,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   certificate memory by arithmetic, the group c time, the ten unreachable reasons with their tests, the CI run ids);
   shared files staged by own hunks only. Expected: exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`.
   Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-25: docs exit 0; docs/automatedtesting.md R03-G20-02 entry and Last updated line; README R03-G20 row 'R03-G20-02 implemented, close pending' (own hunk via staged blob); research Tuning complete except the CI run ids, which T-028 adds
-- [ ] T-R03G2002-032 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
+- [X] T-R03G2002-032 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
   declaration and every fixture name as installed), data-model.md, plan.md (the file table; the R03-G19-03 wording,
   the Pendulum Timeglass base `780f1dd91` and the group c figures, aligned at analyze, re-checked against the runs),
   research §0 and §Tuning, quickstart; test file headers carry no stale
   "RECORD" or "not yet confirmed" wording once a run confirmed the value; amendments recorded in this file. Expected:
   exit 0. Check: the next free `documented-decls-rN` and `documented-api-rN` (argvs as T-023, only after a source
-  change); the next free `docs-rN` (argv as T-031). Refs: spec §Lessons; FR-R03G2002-013.
+  change); the next free `docs-rN` (argv as T-031). Refs: spec §Lessons; FR-R03G2002-013. — Verified 2026-12-25: docs-r2 exit 0; contract, data model, plan (base d6da94db4, compare_line_range, group c 383.97 s), spec (cx-flag e39f33...), research, quickstart reconciled; test headers comment-only edits (no RECORD wording left); T-034 pin-set now grep -L (run-check refuses bash -c); Reconcile amendments R1-R11; no source change, so no documented-decls/api rerun
 
 ## Phase 13: Close
 
@@ -588,9 +588,10 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2002-034 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
   build`), `seal --gate R03-G20-02` and `record --gate R03-G20-02 --result pass`; the README row then says "R03-G20-02
   pass" with the date and totals; push after `prepush_scan.py` passes. Expected: exit 0 each. Check: `--name pin-set
-  -- bash -c '! grep -n "pinnedReplayDigest: String = \"RECORD\""
-  Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift'`; `--name catalog --
-  python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+  -- grep -L 'pinnedReplayDigest: String = "RECORD"'
+  Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift` (exit 0 when no
+  "RECORD" pin is present, 1 otherwise; run-check refuses `bash -c`); `--name catalog -- python3
+  scripts/build_catalog.py --check`. Refs: spec §Exit gates.
 
 ## Facts checked at tasks time (2026-12-25, HEAD b442b4adc)
 
@@ -774,3 +775,58 @@ Lead note at install (2026-12-25): after this analyze, R03-G19-03's implement ro
 `PendulumTimeglassCompilerTests.swift` and `PendulumTimeglassCurriculumTests.swift` again; per H1 the Pendulum
 Timeglass base is the last commit under `PT/` read at T-001 and again at T-018, so it is `d6da94db4` today or any later
 R03-G19-03 commit, named in the tick. `PendulumTimeglassSolver.swift` is still byte-identical to `4d8d3413e`.
+
+## Reconcile amendments (2026-12-25, T-032)
+
+The text was brought into line with the installed code (`BlockJudgementMemo.swift`, `BinaryBlockSearch.swift`,
+`TimeLockLabyrinthSolver.swift`, `TimeLockLabyrinthReplay.swift`, the `isBoard` extension of
+`TimeLockLabyrinthPuzzle.swift`, the three new test files and the migrated `PendulumTimeglassSolver.swift`), the ticks
+of T-001 … T-031, the run-check records and research §Tuning. No source changed, so no `documented-decls-rN` or
+`documented-api-rN` run is needed; the two test files below changed in comments only.
+
+- R1 contracts/solver.md, now "as installed": every public and internal declaration read from the sources. Added
+  the memo's private `keys` and `judgements`; the replay's internal `action(_:in:tick:)` and its private
+  `applyIgnoringResult` and `playFingerprint` (the `digest` call names them); the `isBoard` extension block; the
+  test-side names as installed (`LabyrinthSolverFixtures`' typealiases `Level`, `E`, `F`, `sfID(_:)`, `make(…)`,
+  `static let table`; `LabyrinthReplayScript.table`, `actions`, `build()`, `actionFiveSlotTwo()`; the private
+  `ReplayLevels`; `pinnedReplayDigest` with its pinned value; `LabyrinthSolverProbeTests.wideBudget` and
+  `milliseconds(_:)`; the suites' test counts 29 / 17 / 2 and the lifts' 9 / 5); the lift test rows as installed
+  (`blockSize` 0, `blocks` −1, `blocks` `Int.max` with `blockSize` 2; `BlockToggle` hashing; memo `blocks` −3 and
+  1,000); `verify`'s order and its action-count guard; Pendulum Timeglass's line ranges (299 lines: `searched`
+  174 … 235, `contrast` 246 … 257, the wrapper 269 … 299; the contract said "lines from 179 on"); the pin state.
+- R2 `plainCount` wording: it counts with `LabyrinthFixtures.plainJudge` (the physical judgement, flag ignored), not
+  `plainVerdict`, which would count 0 on cx-flag whose certificate proves 1 (research §Tuning). Changed: contract
+  §Tests, data-model fixtures.
+- R3 cx-flag fingerprint: the installed test asserts
+  `e39f33b38aca008e107a93ed0cb9415f87b3792c369c2d7c7310dcd00107fe99`; the model's
+  `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51` is the hash of cx-flag's data with the flag
+  false (g2001 `pins.level_json` writes the flag only for cx-swap and cx-hold). Changed: spec §Counterexamples 2,
+  contract, data-model, plan "Deterministic fixture format", quickstart 3. The full `c73ff…` string stays in the spec,
+  labelled as the unflagged hash, because the model's `check_spec.py` requires it. This file's Fixtures bullet and
+  T-009's description, and checklist CHK041, still call `c73ff…` cx-flag's model fingerprint; this entry supersedes
+  them (T-009 and T-010's ticks and research §Tuning record the trace); they are not rewritten, since T-032 changes
+  no other task text here and the checklists are not in its list.
+- R4 Pendulum Timeglass base: the plan named `780f1dd91`; T-001 (`baseline-timeglass`) and T-018 (`timeglass-diff`,
+  `timeglass-lines-r2`) used `d6da94db4`, the last commit under `PendulumTimeglass/` at install (R03-G19-03 implement
+  round 2, test files only), as the rule of plan Ordering 4 and the lead note above require. Changed: plan Summary 5,
+  Ordering 4, rows 10, 11, 14; spec §Lessons (Install window), §Exit gates; research §0, S11, §Tuning; quickstart 5.
+  The Install window bullet, Lessons carried and Facts of this file keep `780f1dd91` as the analyze-time value.
+- R5 `timeglass-lines`: the planned `bash -c 'diff <(…) <(…)'` is refused as evidence and the first `cmp` form exited
+  1; plan row 11 now names `timeglass-lines-r2` (`python3 scripts/compare_line_range.py d6da94db4 … 174 178`), and the
+  plan file table, the spec's file list and Scale/Scope name the tool and its script test (T-018).
+- R6 R03-G19-03's curriculum commit is `4d8d3413e` (plan, spec, research §0; confirmed by `git log`).
+- R7 Group c: `ci-mirror-c` measured 383.97 s (T-027), under the 432 s warning line and the 459 s move line; no
+  warning, no move. Changed: plan CI group timing, spec §Lessons, quickstart 7.
+- R8 plan §Reasons that cannot fire names each installed test (as research §Tuning and T-022); the source-code heading
+  and the spec's "Proposed files" heading no longer say "proposals" or "not yet built"; data-model.md is "as
+  installed" (memo depths from 64 on, the replay digest value, the fixture helpers, the plain count, the script).
+- R9 research §0 gains the installed state (149 and 210 declarations, 6,510 baseline lines, the migration commit
+  `a4c738155` and the Pendulum Timeglass line ranges); research §Tuning gains the Pendulum Timeglass base entry.
+- R10 Test file comments (no code change): `TimeLockLabyrinthReplayTests.swift`'s header and the
+  `pinnedReplayDigest` doc no longer describe the pin as "RECORD until …" or the model value as "not asserted";
+  `TimeLockLabyrinthSolverTests.swift`'s header, `cxFlag()` doc and the fingerprint test's comment name `c73ff…` as
+  the model's unflagged hash rather than "the spec's" value.
+- R11 T-034's `pin-set` check: `bash -c '! grep …'` is refused by run-check; it is now `grep -L
+  'pinnedReplayDigest: String = "RECORD"'
+  Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift`, exit 0 when no
+  "RECORD" pin is present and 1 otherwise (verified by the lead). Only T-034's Check text changed; no box was ticked.

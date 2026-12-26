@@ -19,10 +19,11 @@
 // four unsolvable seeded levels; agent C read them from the same model on 2026-12-25 (`solver.solve(...)['runs']`:
 // sf-02 1, sf-03 17, sf-06 17, sf-11 17), and r03-g20-fx-b2's fingerprint (1576d67c…) from its cx.py run. A value
 // that differs is traced to its cause in the model or the code (research §Tuning), never re-pinned to Swift output.
-// Traced difference (agent C, 2026-12-25): the spec's cx-flag fingerprint c73ff271… is the model's hash of cx-flag's
-// data with `certifiedImpossible` false: the g2001 `pins.level_json` writes the flag as `id in CERT` (cx-swap and
-// cx-hold only) and ignores the `imp=True` that cxlevels.py sets. The same model encoding with the flag true hashes to
-// e39f33b3…, the value asserted below; both are asserted, so the cause stays visible.
+// Traced difference (agent C, 2026-12-25): the model's cx-flag fingerprint c73ff271… is the hash of cx-flag's data
+// with `certifiedImpossible` false: the g2001 `pins.level_json` writes the flag as `id in CERT` (cx-swap and cx-hold
+// only) and ignores the `imp=True` that cxlevels.py sets. The same model encoding with the flag true hashes to
+// e39f33b3…, cx-flag's fingerprint (the spec states it since the T-032 reconcile); both are asserted below (c73ff271…
+// on an unflagged copy), so the cause stays visible.
 //
 // Fixture API (contracts/solver.md §Tests, binding for agent D's replay and probe tests): the file-scope
 // ``LabyrinthModelRow`` and ``LabyrinthSolverFixtures`` `cxFlag()`, `fxB2()`, `sf(_:)`, `smallLevels()` (each
@@ -70,7 +71,7 @@ enum LabyrinthSolverFixtures {
     // MARK: Data-only levels (spec §Counterexamples 2; Edge Cases)
 
     /// r03-g20-cx-flag (counterexample 2): r03-g20-cx-after's data with `certifiedImpossible` true (fingerprint
-    /// e39f33b3…; the spec's c73ff271… is the same data with the flag false, file header). The play's commit after
+    /// e39f33b3…; the model's c73ff271… is the same data with the flag false, file header). The play's commit after
     /// the witness says `impossible`, but the physical search solves it in one toggle (g0 s2) with `contradictsFlag`
     /// true.
     static func cxFlag() throws(E) -> Level {
@@ -504,7 +505,7 @@ enum LabyrinthSolverFixtures {
             print("TimeLockLabyrinthSolverTests cx-flag fingerprint \(flag.fingerprint)")
             print("TimeLockLabyrinthSolverTests fx-b2 fingerprint \(budgetTwo.fingerprint)")
             #expect(flag.fingerprint == "e39f33b38aca008e107a93ed0cb9415f87b3792c369c2d7c7310dcd00107fe99")
-            // The spec's c73ff271… is the model's hash of the same data with the flag false (file header).
+            // The model's c73ff271… is the hash of the same data with the flag false (file header).
             let unflagged: Level = try Level(
                 id: "r03-g20-cx-flag", columns: 6, rows: 5, route: [12, 13, 14, 15, 16, 17], gateIndices: [1],
                 gatePatterns: [[0, 0, 0]], loop: 3, sentinelPivots: [17], sentinelAxes: [1], sentinelAmplitudes: [2],

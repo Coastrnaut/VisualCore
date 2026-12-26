@@ -18,17 +18,18 @@
 //   (tight included); false for a dropped toggle, a target one toggle off, fx-b2 (the third toggle refused
 //   `budgetExhausted`) and cx-flag (the commit ends `impossible`, though `PuzzleReplay.replayed` reaches its target).
 // - Replay digest: the spec's 21-action list on r03-g20-fx-small (7 of the 8 refusal reasons, each once, no
-//   `lockedGate`, plan row 8) equals the spec table action by action; the digest is read through the non-failing
-//   RECORD helper (``TimeLockLabyrinthReplayTests/pinnedReplayDigest``); it equals `FingerprintChain.digest` of the
+//   `lockedGate`, plan row 8) equals the spec table action by action; the digest equals the pinned
+//   ``TimeLockLabyrinthReplayTests/pinnedReplayDigest`` (equal to the model's) and `FingerprintChain.digest` of the
 //   22 fingerprints collected here; action 5 with slot 2 changes it (plain `!=`, printed, never pinned); the empty
 //   list hashes the start fingerprint alone; `lockedGate` on r03-g20-locked leaves the fingerprint as it was.
 // - Shared pipeline: `PuzzleValidator.certify` (uniqueness `.goal`, maxLength the level budget) gives `valid`, shortest
 //   equal to the toggle count and one solved state on cx-after and sf-17 … sf-20; `pipelineParts` gives (moves, move
 //   count, work), fx-small (g0 s3, g1 s0, g2 s2), 3, 6,151.
 //
-// Pinning (tasks.md RECORD rule): while `pinnedReplayDigest` reads "RECORD" the digest test prints
-// `PROBE replay-digest <hex>` and passes (never `LabyrinthFixtures.checkPin`, which records an issue on "RECORD"); the
-// lead writes the value of two agreeing exit-0 host runs, and from then on the test compares it.
+// Pinning (tasks.md RECORD rule): while `pinnedReplayDigest` read "RECORD" the digest test printed
+// `PROBE replay-digest <hex>` and passed (never `LabyrinthFixtures.checkPin`, which records an issue on "RECORD");
+// `host-core` and `host-core-r2` printed the same value, equal to the model's, the lead wrote it in, and the test now
+// compares it on every run (`host-core-r3` onward).
 //
 // No level and no plain enumeration is defined here: the R03-G20-01 levels are `LabyrinthFixtures`', the data-only
 // levels, the seeded levels, the model table and the plain count are the solver suite's (`LabyrinthSolverFixtures`,
@@ -134,10 +135,9 @@ private enum ReplayLevels {
     typealias Solver = TimeLockLabyrinthSolver
     typealias F = LabyrinthFixtures
 
-    /// The pinned digest of ``LabyrinthReplayScript/actions`` on r03-g20-fx-small; "RECORD" until the lead pins the
-    /// value of two agreeing exit-0 host runs (tasks.md RECORD rule). The model's value is
-    /// 892356c3cfcb8897762c83db004baa726c68bc3fdadb3344e01d8d4b1bcd4c4b (spec §Model predictions), printed, not
-    /// asserted.
+    /// The pinned digest of ``LabyrinthReplayScript/actions`` on r03-g20-fx-small: the value of two agreeing exit-0
+    /// host runs (`host-core`, `host-core-r2`; tasks.md RECORD rule), equal to the model's value (spec §Model
+    /// predictions), compared on every run.
     static let pinnedReplayDigest: String = "892356c3cfcb8897762c83db004baa726c68bc3fdadb3344e01d8d4b1bcd4c4b"
 
     // MARK: - Helpers
@@ -805,7 +805,7 @@ private enum ReplayLevels {
 
     /// The digest pin through the non-failing RECORD helper (tasks.md RECORD rule; model
     /// `WavefrontWeaverCurriculumTests.digestIsPinned`): prints `PROBE replay-digest <hex>` and the model's line,
-    /// asserts 64 lowercase hex characters, and compares with the pin only once it is not "RECORD".
+    /// asserts 64 lowercase hex characters, and compares with the pin (skipped only while a pin reads "RECORD").
     @Test func replayDigestIsPinned() {
         guard let small = ReplayLevels.fxSmall() else { return }
         let digest: String = Replay.digest(small, actions: LabyrinthReplayScript.actions)
