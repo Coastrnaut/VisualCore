@@ -223,5 +223,6 @@ The model was not extended for this plan; no printed value changed.
 Written at implement: which model values held on the first run; the pinned digest against the model's `b014f566…`;
 the action-7 (`00b2a043…`), empty-list (`3b2e75fd…`) and witness (`425de14c…`) digests; each new suite's printed
 duration in every log; `PROBE fx-small-ms`, `wide-ms`, `wide-work` (model 79), `worst-ms`, `worst-work` (model 898);
-the 30 s line; `documented-decls` against 136; `api` against 6513; `ci-mirror-a` against 379.7 s and S12's estimate;
+the 30 s line; `documented-decls` against 136; `api` against 6516 (6513 + R03-G16-05's 3 lines of `d03dc8474`);
+`ci-mirror-a` against 379.7 s and S12's estimate;
 the ten cannot-fire rows with the test that asserted each; the CI run ids (`ci-read`).

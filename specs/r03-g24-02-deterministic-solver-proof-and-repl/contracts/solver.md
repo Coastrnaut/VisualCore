@@ -292,7 +292,8 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests; with R03-G24-01's 71 in 5, "119
      0 `notViolated(entry: 9)`; entry 0 as a solution `size("setting")`; entry 0 as constraint 1 `notViolated(entry:
      0)`; the last entry dropped `incomplete`; no entry `incomplete`; entry 8 as a solution `notSolved(entry: 8)`;
      domain sizes `[3, 3, 3, 3, 3]` `.size` before any entry.
-  3. `contrastCommitGivesTheContrastReason` (cannot-fire 7): 19 contrasts judged; on the 12 eligible levels (witness +
+  3. `contrastCommitGivesTheContrastReason` (cannot-fire 7): on each of the 19 contrasts the reason equals
+     `physicalJudge` of the contrast rule and is neither `solved` nor `impossible`; on the 12 eligible levels (witness +
      1 within the budget, not flagged: fx-small, solo, locked, plain, thaw, wide, worst, sf-05, sf-06, sf-08, sf-10,
      sf-12; the set computed in a loop and its count asserted 12) the commit after witness and contrast reports
      `failedCommit:` + the contrast's reason.

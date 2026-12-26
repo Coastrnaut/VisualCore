@@ -37,7 +37,7 @@ Canonical overrides:
     (`maxVariables`, `:82`); a Snowflake Foundry level has 1 … 6 (one per free dial).
   - R03-G07-02 (`PuzzleContrast.first`, `PuzzleContrast.swift:22`), R03-G06-02 (`PuzzleReplay.digest` `:24`,
     `replayed` `:49`), R03-G12-02 (`PuzzleShortestPath.search`, `PuzzleShortestPath.swift:63`; used by the tests as an
-    independent oracle only, clarify point 2), R03-F07 (`LevelWitness.swift:58`) and R02-F23
+    independent oracle only, clarify Q14), R03-F07 (`LevelWitness.swift:58`) and R02-F23
     (`PuzzleValidator.certify`, `PuzzleValidator.swift:26`).
   - R03-G22-02 (Moire Observatory, recorded 2026-12-26): the dial solver this feature mirrors — the unit-cost
     `CheapestDialSearch` with the game's `firstViolation` passed straight through (`MoireObservatorySolver.swift:7`,
@@ -106,7 +106,9 @@ own record:
   R03-G23-02 research §Tuning), 52.3 s under the 432 s (80 % of 540 s) warning line and 79.3 s under the 459 s move
   line. This feature adds about 50 small solver tests to `SnowflakeFoundryCoreTests` (R03-G24-01's 71 tests took
   10.92 s as a bundle in R03-G22-02's group c mirror log). Every search here is at most 1,093 nodes (§Budget versus
-  levels), so the new suites are estimated at a few seconds; **no group move is planned** (clarify point 3). The gate
+  levels); the bundle's suites run in parallel, so the three new suites add about the time of the slowest (the
+  solver suite's full-vector and prefix sweeps, about 5 … 15 s; research S12), group a about 385 … 395 s (plan §CI
+  group timing); **no group move is planned** (clarify Q15). The gate
   measures `ci-mirror-a` once on its final tree: within 540 s required, a warning above 432 s, and above 459 s the
   R03-G17-04 rule applies (the heaviest game of group a moves on).
 - **Predict from the committed code, not from a plan.** The model (§Model predictions) transcribes the committed
@@ -117,9 +119,10 @@ own record:
   84-action play chain `SnowflakeFoundryPlayTests.swift:44 … 45`, the explored count 473
   `SnowflakeFoundryPuzzleTests.swift:40`).
 - **No VisualCore change, so no lift window.** VisualCoreMath, VisualCoreParameters and VisualCoreSimulation stay
-  byte-identical (`vc-unchanged`) and the API baseline gains no line (`api`: "public declarations: 6513", read on
-  2026-12-26). The two reference chunks run only if a VisualCore file changes (rule 13; faster gates, 2026-11-14;
-  amendment A1).
+  byte-identical (`vc-unchanged`) and the API baseline gains no line from this gate (`api`: "public declarations:
+  6516" since R03-G16-05's lift `d03dc8474` added 3 lines in VisualCoreRendering and VisualCoreShaderSource on
+  2026-12-26, outside `vc-unchanged`'s scope; 6513 at the clarify commit). The two reference chunks run only if a
+  VisualCore file changes (rule 13; faster gates, 2026-11-14; amendment A1).
 - **Documented declarations, exact counts.** `check_public_api.py`'s own scan of `Packages/ExperiencesRound03/
   SnowflakeFoundry` reports **107** public declarations and 0 undocumented today (read with the script's `scan`,
   writing nothing). The proposed surface (clarify Q9) has 31 public declaration lines; `public var reasonCode: String`
@@ -314,7 +317,9 @@ edits that reach it and the solution count.
 - A start that already solves (from another board than the level's start): `trivial`, the whole search still runs.
 - Ties: `tight` and every "several" level keep the nearest rule, the first in odometer order among equals.
 - The root refuted: `r03-g24-cx-reach` is `unsolvable(work: 1)` with a one-entry certificate (constraint 0).
-- All dials but one locked: `r03-g24-sf-12` (k2, k3, k4, k6 locked; 2 variables, 9 rules) solves in 2 edits.
+- The fewest variables among the test levels: `r03-g24-sf-12` (k2, k3, k4, k6 locked; 2 variables, 9 rules) solves
+  in 2 edits. No level of the 26 has a single variable (five dials locked); that case (3 rules, whole tree 4 nodes)
+  is covered by the node-bound arithmetic of FR-R03G2402-002 only.
 - A flagged level that solves physically (`r03-g24-cx-flag`), and an honest flagged level that would solve if a locked
   dial could move (`r03-g24-cx-pinned`, counterexample 3).
 - A witness longer than the level budget (`r03-g24-cx-short`, counterexample 2).
@@ -333,7 +338,11 @@ edits that reach it and the solution count.
   mould's public rules and keep no visited set or judgement memo. Its work MUST be at most 1,093 nodes.
 - **FR-R03G2402-003**: The witness MUST minimise the edit count from the start (the free dials whose value differs),
   ties broken by the first vector in odometer order; the edit count MUST equal the breadth-first distance over
-  `SnowflakeFoundryPuzzle` (test oracle `PuzzleShortestPath.search`).
+  `SnowflakeFoundryPuzzle` (test oracle `PuzzleShortestPath.search`). The targets need not be equal in general: the
+  oracle keeps the first goal it discovers (lexicographically first move list), the solver the first vector in
+  odometer order, and under a tie these can differ (three free dials from 000 with solutions 110 and 011: the
+  oracle finds 110 first, the solver keeps 011). Equal targets on the 19 solvable test levels are a model
+  observation that solver test 5 asserts for those levels only.
 - **FR-R03G2402-004**: The witness MUST list its edits in dial order, one `SnowflakeFoundryEdit` per changed free dial,
   each accepted by `SnowflakeFoundryPuzzle.apply` in turn, ending at the target; a locked dial is never edited.
 - **FR-R03G2402-005**: The solver MUST be bounded by a work budget counted in visited search nodes and MUST return
@@ -364,7 +373,7 @@ edits that reach it and the solution count.
   it uses byte-identical and keep all 28 pinned values of `SnowflakeFoundryCoreTests` unchanged.
 - **FR-R03G2402-014**: The feature MUST keep `SnowflakeFoundry` in round-three host group a and show the group a local
   mirror within 540 s on its final tree (`ci-mirror-a`), recording a warning above 432 s and applying R03-G17-04's
-  move rule above 459 s (clarify point 3).
+  move rule above 459 s (clarify Q15).
 
 ### Input schema (proposal)
 
@@ -384,7 +393,12 @@ edits that reach it and the solution count.
 - Every public and internal declaration carries `///` documentation with its cost; `documented-decls` goes from 107 to
   136 with 0 undocumented. The VisualCore API baseline is unchanged.
 - Memory: one prefix of at most 6 entries and a certificate of at most 729 entries of at most 6 `Int` each (well under
-  100 KB by arithmetic); no visited set. Measured on the host only; device memory waits for the device campaign.
+  100 KB by arithmetic); no visited set. Bounded by arithmetic only (plan §Memory budget); no memory is measured at
+  this gate, and device memory waits for the device campaign after ImplementationLock-100.
+- The test oracles do not depend on Swift's per-process hash seed: `PuzzleShortestPath`'s visited table changes only
+  its slot order, never which states are found or their discovery order (`PuzzleShortestPath.swift:117 … 118`), and
+  `PuzzleValidator` keeps its states in discovery order with a dictionary for lookup only
+  (`PuzzleValidator.swift:73`), so the discovered and explored counts asserted by the tests are exact.
 - Time: at most 1,093 nodes, each one three-valued growth of at most 8 ticks × 127 cells × 6 neighbours; every test
   class runs in under 30 s locally (measured as a probe, not asserted).
 - Privacy, money and provenance: no network, no stored data, no analytics, advertising or tracking code and no SDK;
@@ -517,7 +531,8 @@ entry 0 relabelled constraint 1 → `notViolated(entry: 0)`; the last entry drop
 `incomplete`; entry 8 relabelled a solution → `notSolved(entry: 8)`; domain sizes `[3, 3, 3, 3, 3]` → `size`, before
 any entry.
 
-**Validator explored counts (soft; printed and compared at the first host run, as R03-G24-01's 473):** rules within
+**Validator explored counts (asserted directly by replay test 15, plan §Deterministic fixture format; a first-run
+difference is traced, never re-pinned to the Swift output; R03-G24-01 compared its 473 the same way):** rules within
 the level budget, solved rules not expanded: fx-small 729, solo 665, locked 65, thaw 665, wide 729, sf-10 233,
 sf-11 33, sf-12 9.
 
@@ -659,7 +674,7 @@ named `SnowflakeFoundrySolver`, `SnowflakeFoundrySolverError`, `SnowflakeFoundry
 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift` | exit 0, file listed |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update` | `public declarations: 136; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | PASS; "public declarations: 6513", no baseline line added or removed |
+| `api` | `python3 scripts/check_public_api.py` | PASS; "public declarations: 6516" (6513 + R03-G16-05's 3 lines of `d03dc8474`), no baseline line added or removed by this gate; a later foreign commit that moves the count is named in the tick |
 | `vc-unchanged` | `git diff --exit-code --stat <specify commit> --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and their three test targets | byte-identical |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryCoreTests --result-name r03-g24-02-core-27` (and `sim-26.5`, `r03-g24-02-core-26`) | pass with the pinned digest; a parallel pair |
@@ -689,7 +704,7 @@ named `SnowflakeFoundrySolver`, `SnowflakeFoundrySolverError`, `SnowflakeFoundry
   verification.
 - `Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundrySolverProbeTests.swift`: the non-failing
   probe suite, sole owner of the eight `PROBE` lines (no separate worst suite: the worst search is 898 nodes).
-- No edit to `Package.swift` (the targets exist), to `ci.yml` (clarify point 3), to any VisualCore file or to any
+- No edit to `Package.swift` (the targets exist), to `ci.yml` (clarify Q15), to any VisualCore file or to any
   R03-G24-01 file. `README.md` and `docs/automatedtesting.md` updated with the gate record.
 
 ## Assumptions

@@ -35,8 +35,9 @@ replay-digest <hex>` line, all four equal (model `b014f566…`). Then the lead w
 
 ## 4. Committed tree
 
-`api` (PASS, 6513, no line added), `vc-unchanged` (empty from `2dfe3d8ca`, scoped to VisualCoreMath,
-VisualCoreParameters, VisualCoreSimulation and their tests), then `core-27` and `core-26` as a parallel pair:
+`api` (PASS, 6516 since R03-G16-05's `d03dc8474`, no line added by this gate), `vc-unchanged` (empty from
+`2dfe3d8ca`, scoped to VisualCoreMath, VisualCoreParameters, VisualCoreSimulation and their tests), then `core-27`
+and `core-26` as a parallel pair:
 
 ```bash
 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package \
