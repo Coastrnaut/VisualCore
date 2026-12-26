@@ -671,6 +671,11 @@ of a unit step after any of the eight grid symmetries, and `ShuttleStep.starts(a
 Labyrinth's compiler keys its sentinels and times its catcher sentinels with them. Suites `GridSymmetryStepTests` and
 `ShuttleStepStartsTests`.
 
+One more (R03-G21-03), in VisualCoreMath: `IndexPermutations` (`IndexPermutations.swift`) lists every order of the
+indices 0 ..< n in ascending lexicographic order (`all(count:)`, n ≤ 8) and steps a multiset to its next order
+(`next(after:)`). Phase Garden's compiler keys its gardens over every flower relabeling with it; Wavefront Weaver's
+and Neon Mosaic Route's tests use it for their brute-force searches. Suite `IndexPermutationsTests`.
+
 ## Spatial controls (feature 222, R02-F22)
 
 VisualCoreMath adds `Plane3`, `Ray3.intersect(plane:)` and `ScreenProjection` (screen point to world ray and back for any

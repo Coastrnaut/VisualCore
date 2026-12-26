@@ -1975,6 +1975,7 @@ VisualCoreMath | enum | public enum FieldRangeCheck
 VisualCoreMath | enum | public enum GridSymmetry: String, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum HarmonicError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum HarmonicKernel
+VisualCoreMath | enum | public enum IndexPermutations
 VisualCoreMath | enum | public enum IntervalModes
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
@@ -2149,6 +2150,7 @@ VisualCoreMath | func | public static func / (a: Vec3, s: Double) -> Vec3
 VisualCoreMath | func | public static func < (lhs: HexCell, rhs: HexCell) -> Bool
 VisualCoreMath | func | public static func < (lhs: HueStep, rhs: HueStep) -> Bool
 VisualCoreMath | func | public static func == (lhs: ExactPolytope, rhs: ExactPolytope) -> Bool
+VisualCoreMath | func | public static func all(count: Int) -> [[Int]]
 VisualCoreMath | func | public static func area(radiusA: Double, radiusB: Double, distance: Double) throws(OrbitError) -> Double
 VisualCoreMath | func | public static func assess(mantissaBits: Int, magnitude: Double, pixelStep: Double) -> Status
 VisualCoreMath | func | public static func bound(_ segments: Segment3...) -> Double
@@ -2198,6 +2200,7 @@ VisualCoreMath | func | public static func meets(_ a: ClosedRange<Int>, _ b: Clo
 VisualCoreMath | func | public static func minimal<Sample: Equatable>(_ samples: [Sample]) -> Int
 VisualCoreMath | func | public static func minimumPixelStep(mantissaBits: Int, magnitude: Double) -> Double
 VisualCoreMath | func | public static func nearest(_ hits: [RayHit3?]) -> RayHit3?
+VisualCoreMath | func | public static func next(after values: [Int]) -> [Int]?
 VisualCoreMath | func | public static func normalizedAngle(_ radians: Double) -> Double
 VisualCoreMath | func | public static func number(_ value: Double) -> String
 VisualCoreMath | func | public static func overlaps(_ a: Placement, _ b: Placement) -> Bool

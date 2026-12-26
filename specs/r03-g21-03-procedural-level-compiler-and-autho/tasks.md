@@ -180,7 +180,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2103-001 (lead) Baselines and the untouched core. Re-read before any install, by shell (named in the tick,
+- [X] T-R03G2103-001 (lead) Baselines and the untouched core. Re-read before any install, by shell (named in the tick,
   not run-checks): `git diff --stat 72f34d60e HEAD -- PG VCM VCMT Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/ExperiencesRound03/Package.swift WW NMR docs/api .github/workflows/ci.yml` empty (the last `PG/` commit is
   dc8dd48ea; `Package.swift` last changed by d1af1c0ca; `docs/api` and `VCM` by b7ab43820; `ci.yml` by 1c6db33e2);
@@ -203,7 +203,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`; `--name documented-decls-before
   --timeout 540 -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline
   .build/r03g2103-pg-api.txt --update`. Refs: FR-R03G2103-012, SC-R03G2103-008; plan §Run-checks `baseline`,
-  `documented-decls-before`; checklist CHK077.
+  `documented-decls-before`; checklist CHK077. — Verified 2026-12-26: shell re-reads at HEAD 69bf87168 all as listed (diff since 72f34d60e empty; api baseline 6,523 lines, no IndexPermutations; Package.swift :155-164; README :668/:674; ci.yml :315-316/:332-333; WW :308/:330, NMR :204/:244, 31 and 25 @Test; the two RECORD hits are comparisons, no pin; no new name under Packages; ProofRange only in TimeLockLabyrinthCoreTests); baseline exit=0 "Test run with 114 tests in 8 suites"; documented-decls-before exit=0 "public declarations: 142; undocumented: 0".
 - [ ] T-R03G2103-002 (lead) Model rerun and agent briefs. First the lead reruns the model from the repository root,
   `python3 -B .autonomy/private/lead-scripts/g2103/run_all.py` (a shell step, not a run-check; it prints to standard
   output and writes no file, `-B` keeping `__pycache__` out of the model directory; it runs from any directory; about
@@ -223,7 +223,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 2: Foundational — the VisualCoreMath lift L1 (its own install-and-commit window; blocks every story)
 
-- [ ] T-R03G2103-003 [P] (agent A) Tests first in `VCMT/IndexPermutationsTests.swift` (contract `lifts.md` §Tests, one
+- [X] T-R03G2103-003 [P] (agent A) Tests first in `VCMT/IndexPermutationsTests.swift` (contract `lifts.md` §Tests, one
   `@Suite struct IndexPermutationsTests`, plain loops and explicit types): `allEqualsBruteForce` (`all(count: n)`
   equals an odometer brute force over 0 ..< n keeping the bijections, in ascending lexicographic order, for n = 0 … 6:
   1 + 1 + 2 + 6 + 24 + 120 + 720 = 874 orders; `all(count: 8)` has 40,320 orders, the identity first and the reversal
@@ -232,27 +232,27 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `refusesOutOfRangeCounts` (counts −1, 9, `Int.min`, `Int.max` give []; count 0 gives [[]]). Fixture: the literal
   lists above, no seed. Expected: fails to build until T-004, passes after (scratch: 3 of 3 in 0.036 s). Check:
   `host-vc` (T-007). Refs: FR-R03G2103-007, FR-R03G2103-012; research D1; contract `lifts.md` §Tests; checklist
-  CHK031, CHK038.
-- [ ] T-R03G2103-004 (agent A) `VCM/IndexPermutations.swift`: `public enum IndexPermutations` with `public static func
+  CHK031, CHK038. — Verified 2026-12-26: IndexPermutationsTests installed (3 tests: all(count:) against brute force n 0…8, all equals stepping next(after:), n 8 identity to reversal); host-vc exit=0 "Test run with 3 tests in 1 suite".
+- [X] T-R03G2103-004 (agent A) `VCM/IndexPermutations.swift`: `public enum IndexPermutations` with `public static func
   all(count: Int) -> [[Int]]` and `public static func next(after values: [Int]) -> [Int]?` exactly per contract §L1
   (header comment naming R03-G21-03, FR-R03G2103-007, -012 and lift L1; the contract's `///` docs with range,
   determinism and cost; standard library only, no import; each declaration one line equal to its baseline line; no
   game word). Expected: T-003 passes. Check: `host-vc`, `documented-api-vc` (T-007). Refs: FR-R03G2103-012; contract
-  `lifts.md` §L1; checklist CHK031.
-- [ ] T-R03G2103-005 [P] (agent A) Adopter `WW`: the private `nextPermutation(_:) -> [Int]?` with its doc (:308-319)
+  `lifts.md` §L1; checklist CHK031. — Verified 2026-12-26: VCM/IndexPermutations.swift installed per contract lifts.md §L1 (public enum, all(count:) n ≤ 8, next(after:) with the >= / <= duplicate-safe comparisons of both copies); host-vc exit=0; documented-api-vc exit=0 PASS; type-check-scan-vc exit=0, no warning naming a lift file.
+- [X] T-R03G2103-005 [P] (agent A) Adopter `WW`: the private `nextPermutation(_:) -> [Int]?` with its doc (:308-319)
   is removed; its one call (:330) becomes `while let next = IndexPermutations.next(after: permutation) {`; the file
   already imports VisualCoreMath (:45); its header gains one line naming R03-G21-03 T-R03G2103-005 (lift L1 adopted).
   No other line changes; the suite keeps its 31 tests. Expected: `ww-unchanged` passes with the same test count.
   Check: `ww-unchanged` (T-008). Refs: FR-R03G2103-012, SC-R03G2103-008; contract `lifts.md` §Adopters; checklist
-  CHK034.
-- [ ] T-R03G2103-006 [P] (agent A) Adopter `NMR`: the private `nextPermutation(_ values: inout [Int]) -> Bool` with its
+  CHK034. — Verified 2026-12-26: WW diff only the removed private copy, the one call (IndexPermutations.next(after:)) and the header line; ww-unchanged exit=0 "Test run with 31 tests in 1 suite" (31 at T-001), no pin line in the diff.
+- [X] T-R03G2103-006 [P] (agent A) Adopter `NMR`: the private `nextPermutation(_ values: inout [Int]) -> Bool` with its
   doc (:204-221) is removed; its one call (:244) becomes `if let next = IndexPermutations.next(after: hues) { hues =
   next } else { more = false }`; the file already imports VisualCoreMath (:36); a header line names R03-G21-03
   T-R03G2103-006. The removed copy returned false for fewer than 2 values and `next(after:)` gives nil for them, so the
   loop ends the same way (argued in the tick). The suite keeps its 25 tests. Expected: `nmr-unchanged` passes with
   the same test count. Check: `nmr-unchanged` (T-008). Refs: FR-R03G2103-012, SC-R03G2103-008; contract `lifts.md`
-  §Adopters; checklist CHK034. `VCMT/TileArrangementsTests.swift:19` keeps its private oracle (plan A1, O1 of plan).
-- [ ] T-R03G2103-007 (lead) Install the lift in its own window: `pgrep -fl xcodebuild` and `pgrep -fl
+  §Adopters; checklist CHK034. `VCMT/TileArrangementsTests.swift:19` keeps its private oracle (plan A1, O1 of plan). — Verified 2026-12-26: NMR diff only the removed inout copy, the one call (if let next … else more = false, same end-of-loop behaviour) and the header line; nmr-unchanged exit=0 "Test run with 25 tests in 1 suite" (25 at T-001), no pin line.
+- [X] T-R03G2103-007 (lead) Install the lift in its own window: `pgrep -fl xcodebuild` and `pgrep -fl
   "swift-build|swift-test"` print no repository run; `git status --short Packages/VisualCore docs/api
   Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/NeonMosaicRoute` is empty (else wait for the
   other gate's commit); re-read the baseline count (6,522 declarations in 6,523 lines since b7ab43820); compare A's
@@ -267,8 +267,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --sources Packages/VisualCore/Sources/VisualCoreMath`; `--name type-check-scan-vc -- timeout 540 swift build
   --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
   -warn-long-expression-type-checking=100`. Refs: FR-R03G2103-012, SC-R03G2103-008; plan §Order of work 1; checklist
-  CHK031, CHK033.
-- [ ] T-R03G2103-008 (lead) The two adopters, still inside the lift window (before its commit), each alone, one after
+  CHK031, CHK033. — Verified 2026-12-26: no repository xcodebuild/swift run; the four paths clean before the copy; baseline 6,523 lines; A's names equal the frozen list; scan of the four drafts: no e-mail/UUID literal, absolute path, catch let or denylisted name; host-vc exit=0 (3 tests in 1 suite); documented-api-vc exit=0 PASS; type-check-scan-vc exit=0 with 0 long-expression warnings naming the files.
+- [X] T-R03G2103-008 (lead) The two adopters, still inside the lift window (before its commit), each alone, one after
   the other. Expected: exit 0 each; `ww-unchanged` "Test run with 31 tests in 1 suite" and `nmr-unchanged` "Test run
   with 25 tests in 1 suite" (the `@Test` counts read at T-001 and the scratch runs of research D1; a different logged
   count is explained in the tick, never accepted silently). The adopted files' test counts and pins equal those of
@@ -276,8 +276,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `--name ww-unchanged -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   WavefrontWeaverCompilerTests`; `--name nmr-unchanged -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter NeonMosaicRouteCurriculumTests`. Refs: FR-R03G2103-012, SC-R03G2103-008; plan
-  §Run-checks `ww-unchanged`, `nmr-unchanged`; spec §Exit gates; checklist CHK034.
-- [ ] T-R03G2103-009 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py --update`,
+  §Run-checks `ww-unchanged`, `nmr-unchanged`; spec §Exit gates; checklist CHK034. — Verified 2026-12-26: ww-unchanged exit=0 "Test run with 31 tests in 1 suite"; nmr-unchanged exit=0 "Test run with 25 tests in 1 suite"; counts equal T-001's @Test counts.
+- [X] T-R03G2103-009 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py --update`,
   the diff reviewed to exactly +3 / −0 lines (`VisualCoreMath | enum | public enum IndexPermutations`, `VisualCoreMath |
   func | public static func all(count: Int) -> [[Int]]`, `VisualCoreMath | func | public static func next(after values:
   [Int]) -> [Int]?`; the file 6,523 → 6,526 lines); `Packages/VisualCore/README.md` gains the contract's paragraph "One
@@ -290,7 +290,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   VisualCore commit followed b7ab43820; analyze A15). Check: `--name api-lift --timeout 540 -- python3
   scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test --package-path Packages/VisualCore
   --filter VisualCoreMathTests`. Refs: FR-R03G2103-012, SC-R03G2103-008; contract `lifts.md` (baseline lines, README
-  paragraph); plan §Run-checks `api-lift`, `host-vc-math`; checklist CHK032, CHK033, CHK036; CLAUDE.md rule 13.
+  paragraph); plan §Run-checks `api-lift`, `host-vc-math`; checklist CHK032, CHK033, CHK036; CLAUDE.md rule 13. — Verified 2026-12-26: check_public_api.py --update diff exactly +3/-0 (enum IndexPermutations, all(count:), next(after:)), file 6,523 → 6,526 lines; VisualCore README paragraph "One more (R03-G21-03)" placed after "Two more (R03-G20-03)" and before "## Spatial controls"; api-lift exit=0 "public declarations: 6525; undocumented: 0" PASS; host-vc-math exit=0 "Test run with 515 tests in 68 suites" (512 in 67 at R03-G20-03 + 3 in 1; XCTest lines "Executed 0 tests, with 0 failures"), IndexPermutationsTests and TileArrangementsTests passed; lift commit pushed after prepush_scan.
 - [ ] T-R03G2103-010 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
   CLAUDE.md rule 13), each alone, in the foreground, after the lift commit. Expected: exit 0 each (3 of 3 and 4 of 4
   steps). Check: `--name reference-1 --timeout 540 -- python3 scripts/release_check.py --only

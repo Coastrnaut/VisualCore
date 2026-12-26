@@ -40,6 +40,7 @@
 // from the fixed constant 0x5EED1803, the manifest seed or the probe's grounding seeds `derive(0x1803 ^ b, index: k)`
 // through `SeedDerivation`; no clock, no system random source. Loops, not nested closure literals, build the
 // expectations.
+// R03-G21-03 T-R03G2103-005 (lift L1 adopted): the relabeling oracle steps orders with `IndexPermutations.next`.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -305,19 +306,6 @@ enum WeaveCompilerFixtures {
         return result
     }
 
-    /// The next permutation of `values` in lexicographic order; nil after the last.
-    static func nextPermutation(_ values: [Int]) -> [Int]? {
-        var result: [Int] = values
-        var pivot: Int = result.count - 2
-        while pivot >= 0 && result[pivot] >= result[pivot + 1] { pivot -= 1 }
-        guard pivot >= 0 else { return nil }
-        var swap: Int = result.count - 1
-        while result[swap] <= result[pivot] { swap -= 1 }
-        result.swapAt(pivot, swap)
-        result[(pivot + 1)...].reverse()
-        return result
-    }
-
     /// The first relabeling of the hidden placement of `recipe` other than the identity, over every source
     /// permutation in lexicographic order, that anchors and locks allow (an anchored source keeps its cell, a locked
     /// one its phase) and that shows the same plain node list over every cell (the model's `relabel_twin_any`); nil
@@ -327,7 +315,7 @@ enum WeaveCompilerFixtures {
         let hidden: WeaveState = recipe.target
         let wanted: [[Int]] = plainNodes(recipe.size, wavelength: recipe.wavelength, state: hidden)
         var permutation: [Int] = Array(0..<count)
-        while let next = nextPermutation(permutation) {
+        while let next = IndexPermutations.next(after: permutation) {
             permutation = next
             var legal: Bool = true
             for source in 0..<count {

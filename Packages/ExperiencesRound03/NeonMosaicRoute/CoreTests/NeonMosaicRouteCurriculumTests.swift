@@ -31,6 +31,7 @@
 // digest, noncanonical or refused level, bad swap or contrast row, bad reason text, a target that is no board, a
 // witness that does not verify, wrong world, tier or swap count). Explicit types, plain loops (no nested literals),
 // typed throws through `Result`; no `catch let … as`; no wall-clock assertion.
+// R03-G21-03 T-R03G2103-006 (lift L1 adopted): the brute force steps the hues with `IndexPermutations.next`.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -201,26 +202,6 @@ import VisualCoreSimulation
                             start: level.startArrangement, slack: slack(of: entry), idea: nil, note: nil)
     }
 
-    /// The next permutation of `values` in ascending lexicographic order (duplicates allowed), or false after the
-    /// last one.
-    static func nextPermutation(_ values: inout [Int]) -> Bool {
-        guard values.count > 1 else { return false }
-        var pivot: Int = values.count - 2
-        while pivot >= 0 && values[pivot] >= values[pivot + 1] { pivot -= 1 }
-        guard pivot >= 0 else { return false }
-        var swapAt: Int = values.count - 1
-        while values[swapAt] <= values[pivot] { swapAt -= 1 }
-        values.swapAt(pivot, swapAt)
-        var low: Int = pivot + 1
-        var high: Int = values.count - 1
-        while low < high {
-            values.swapAt(low, high)
-            low += 1
-            high -= 1
-        }
-        return true
-    }
-
     /// Every arrangement the public physical judgement solves, over every distinct permutation of the movable start
     /// hues (pinned squares at their level hue), and the number of permutations visited. Cost: one judgement per
     /// arrangement; call only up to ``bruteForceCap``.
@@ -241,7 +222,7 @@ import VisualCoreSimulation
             for slot in 0..<positions.count { arrangement.hues[positions[slot]] = hues[slot] }
             visited += 1
             if Wave.physicalJudge(level, arrangement) == .solved { found.append(arrangement) }
-            more = nextPermutation(&hues)
+            if let next = IndexPermutations.next(after: hues) { hues = next } else { more = false }
         }
         return (solutions: found, visited: visited)
     }

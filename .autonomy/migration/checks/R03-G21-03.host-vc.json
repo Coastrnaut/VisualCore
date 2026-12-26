@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "IndexPermutationsTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter IndexPermutationsTests",
+  "elapsed_seconds": 20.793,
+  "exit_code": 0,
+  "finished": "2026-12-26T16:08:45+00:00",
+  "gate": "R03-G21-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-03.host-vc.log",
+  "log_sha256": "c64e8752ef1bb8142d08bd13d5bd5782afb7e4594e4867f792713388c55d477d",
+  "name": "host-vc",
+  "started": "2026-12-26T16:08:24+00:00",
+  "timed_out": false
+}
