@@ -2,7 +2,7 @@
 
 Measured 2026-12-26 on the lead's Mac (18 cores), debug build, `--no-parallel`, in a scratch copy of `Packages` made by
 `git archive HEAD` with a prototype of the compiler. The prototype is not installed. The model is the specify model,
-rerun; `model/g2303/direct.py` is this plan's only extension and is outside the prediction digest.
+rerun; `direct.py` beside it is this plan's only extension and is outside the prediction digest.
 
 ## D0. The model reproduces, and Swift equals it
 
@@ -83,8 +83,9 @@ answers `notUnique`. Measured by both programs:
 
 **Decision**: uniqueness `.none`, `minLength` 1, `maxLength` = moves, `maxBranching` 32 (two free sources offer at most
 2 · (7 turns + 8 steps) = 30 moves), `nodeBudget` `FairnessBudget.maxNodes`; assert `valid`, `shortest` = moves and the
-solved-state counts above. On all 100 levels `shortest` equalled the moves. **Rejected**: `.goal` (refuses six
-correct levels); a depth large enough to find both settings (no bound on cost).
+solved-state counts above. It explores the whole depth, at most 26,812 states (ag-091, model), and keeps each state's
+move list (spec §Nonfunctional guardrails, memory). On all 100 levels `shortest` equalled the moves. **Rejected**:
+`.goal` (refuses six correct levels); a depth large enough to find both settings (no bound on cost).
 
 ## D7. Sizes of the test cases
 
@@ -116,7 +117,7 @@ with `-warn-long-expression-type-checking=100` named no expression in the new fi
 A non-failing helper prints `PROBE curriculum-digest` and compares only when the pin is not "RECORD"
 (`TimeLockLabyrinthCurriculumTests.checkDigestPin` is the pattern; it is a test helper of another target, so the few
 lines are written again in the game's tests, as each curriculum does). `AuroraGeodeCurriculumPinSetTests` fails while
-the pin reads "RECORD" and is skipped in the two recording runs.
+the pin reads "RECORD" or differs from the model's digest, and is skipped in the two recording runs.
 
 ## Not verified at plan time
 

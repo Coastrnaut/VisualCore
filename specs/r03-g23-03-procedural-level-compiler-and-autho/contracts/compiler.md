@@ -105,7 +105,8 @@ returns no entries.
 | `counterexample2a` … `counterexample3c` | the spec's five cases with their stated numbers |
 | `committedFixturesFollowThePlacementRule` | fx-small accepted as one placement, cx-detour 3 placements |
 | `unfillableBandNamesItsCounts` | attempts 1 → `exhausted` with the counts |
-| `recompileMatchesTheResource(range)` | 8 ranges; every solve's counter = solver; 110 solves over the table |
+| `recompileMatchesTheResource(range)` | 8 ranges; every solve's counter = solver; the case's number of solves |
 
-The counts 110 and 25, 21, 24, 20, 20 are asserted per whole band case and per range (accepted slots plus refused
-solves), from the installed run, not from this document.
+Each recompile case asserts its number of solves (accepted slots plus refused solves) as a model literal: 25, 21, 24,
+20 for bands 1 … 4 and 7, 5, 5, 3 for the four ranges of band 5, 110 in all. No sum over cases is taken, since
+parallel cases share no state.

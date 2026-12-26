@@ -33,14 +33,16 @@
 ## Notes
 
 - Every predicted number comes from the independent Python model (prediction digest e26f3115…); Swift values are
-  the evidence. The catalog digest 264830f1… is pinned only by the RECORD rule.
+  the evidence. The catalog digest 264830f1… is pinned by the RECORD rule, and the pin-set
+  suite asserts that the pin equals it.
 - Unbuilt files, the resource, the band shapes, the ideas, the authored notes and the variety names are written as
   proposals.
 - "Unique" is defined as one placement of the free sources (solutionCount = f!), not `isUnique` (solutionCount == 1):
   the committed two-free-source fixtures have two settings for one placement (clarify Q1).
 - The repair probe is the compiler's exact placement counter, not the solver: the solver-probed first model spent
-  about 32 million enumeration nodes in band 5 alone (clarify Q3); the counter equals the solver on 137 of 137
-  compile solves in the model, and a test must keep that true in Swift.
-- Swift costs are arithmetic from R03-G23-02's probe (67 … 152 µs per work unit), to be measured in the plan before
-  the recompile and proof ranges are fixed; the counter's Swift cost is not yet known.
-- No VisualCore lift is proposed (clarify Q4); `vc-unchanged` and the two reference chunks still run.
+  about 32 million enumeration nodes in band 5 alone (clarify Q3); the counter equals the solver on 110 of 110
+  compile solves in the model (137 of 137 with the recipe searches), and a test must keep that true in Swift.
+- Swift costs were measured in the plan's prototype (compile 36.0 s, proofs 41.0 s serial); the ranges are measured
+  again on the installed code.
+- No VisualCore lift is proposed (clarify Q4); `vc-unchanged` proves it; the two reference chunks run only on
+  a VisualCore change (checklist A2).
