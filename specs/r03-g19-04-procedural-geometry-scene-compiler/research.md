@@ -10,7 +10,10 @@ plans of R03-G17-04 (the hue-glyph lift and Photon Orchard's scene) and R03-G16-
 R03-G18-04. Every number below comes from the model, from `derive.py` or from committed code with its line; "scratch"
 marks a value measured by the plan step's contract compile (a copy of `Packages/VisualCore`,
 `Packages/VisualCoreRendering` and the three game folders of `Packages/ExperiencesRound03` outside the repository, with
-a trimmed manifest; the repository was not changed).
+a trimmed manifest; the repository was not changed). Reconciled with the installed code and the run-check records on
+2026-12-26 (T-039): the lift commit `64756e575`, the scene commit `6b0fd7885`, the CI move commit `1c6db33e2` and the
+experience in the working tree; values measured at implement are marked "installed" or "measured" and collected in
+§Measurements at implement.
 
 ## D0 — Reuse audit, copy check and the lift (spec clarification 6, clarify Q7)
 
@@ -48,6 +51,14 @@ a trimmed manifest; the repository was not changed).
   0 removed" (6,516 → 6,517 declarations, 6,517 → 6,518 file lines at `215989dc4`). R03-G18-04's lift (`64eb91fc1`,
   +3) made the committed baseline 6,519 declarations in 6,520 lines, so this gate's line gives 6,520 in 6,521 if
   nothing else lands first; totals are re-read at the install and the reviewed diff must stay +1 / −0 for this gate.
+- **Installed** (lift commit `64756e575`, T-005 … T-007): `MeshOutline+HueGlyph.swift` has 52 lines with `glyphShape`
+  declared at :40 and `hueGlyph` forwarding to it; `check_public_api.py --update` gave exactly +1 / −0, the line at
+  :3798 between `glowBand` and `gridPoint` (6,520 → 6,521 file lines), and `api` printed "public declarations: 6520";
+  `host-shared` "10 tests in 2 suites", `host-visualcore-scenes` "836 tests in 83 suites"; the adopters
+  `cv-unchanged` "61 tests in 6 suites" and `po-unchanged` "31 tests in 3 suites" passed with their pin lines equal to
+  the base (`cv-pins` :202–206, `po-pins` :243–247), `documented-decls-cv` 390 / 0 and `documented-decls-po` 302 / 0.
+  `no-glyph-copy-pt` exited 0 on the committed compiler (no `polar(` and no `Double.pi / 4`). R03-G20-03's lift
+  (`b7ab43820`, +2) later made the baseline 6,522 declarations.
 
 ## D1 — Layout (spec clarification 1)
 
@@ -58,13 +69,17 @@ outline y to world −z, so the bed spans z −(0.22 + 0.5 H) … 3.10 and y 0 �
 badges and rails on the bed (y 0.10 … 0.14), dial sectors from y 0.10 (0.06 or 0.18 tall), echoes and the cursor at y
 0.30, shadows 0.145 … 0.16, bobs at 0.62, pivots at 1.84, the beam 1.84 … 1.96 (lowest y 0, highest 1.96: the bed's
 bottom and the beam's top). The bounding sphere is `MeshBounds.sphere(enclosing:)`; scratch radii of the five stills:
-pt-001 4.853, pt-021 6.563, pt-041 6.809, pt-061 6.563, pt-081 10.270.
+pt-001 4.853, pt-021 6.563, pt-041 6.809, pt-061 6.563, pt-081 10.270. Installed: `probe-r2` prints `PROBE bounds
+lowest-y=0 highest-y=1.96 radius-min=4.853 radius-max=10.270`, equal to the scratch extremes (the probe prints only
+the smallest and the largest radius).
 
 ## D2 — Part meshes (spec clarification 2)
 
 Nine kinds in scene order: ground 0, frame 0, marks 0, window 0, dial 0 … n − 1, echoes 0 … n − 1, pendulum 0 … n − 1,
-cursor 0, verdict 0 (only when `physicalJudge` is synced or contact). Pieces (vertices / triangles; model and scratch
-equal on all four rows; names are the probe's):
+cursor 0, verdict 0 (only when `physicalJudge` is synced or contact). The 15 pieces (seven single shapes, two dials,
+two echoes and four glyphs; vertices / triangles; model, scratch and the installed builders equal on all four rows,
+printed by `probe` through phase 1's inline builders and by `probe-r2` through `pieceMeshes(row:)`; names are the
+probe's):
 
 | Piece | Row 0 | Row 1 | Row 2 | Row 3 |
 |---|---|---|---|---|
@@ -124,7 +139,9 @@ c, v; `derive.py`): `ab655c67c607b4d1385a616d8d068794fd551910936e1773066ff38e765
 g,f,m,w,d0,e0,p0,c 1897 2648 1457 1932 1101 1312 801 844`). Still targets: pt-001 `c14dd812…`, pt-021 `8b1dd4bb…`,
 pt-041 `ddfab9a5…`, pt-061 `f443e5da…`, pt-081 `a22dc984…`; pt-093 target `648d50aa…`; pt-011 start `cdef33b0…`;
 fixtures fx-small start `295620c3…`, solution `1818e8ca…`, cx-swap start `a48d2960…`, cx-after solution `fc1ef2b1…`,
-wide start `0f5fc4f6…` (all reproduced by the scratch draft).
+wide start `0f5fc4f6…` (all reproduced by the scratch draft). Installed (`probe-r2`): `PROBE records_digest` and
+`PROBE counts_digest` print the two full digests above, and every `PROBE scene` records prefix named here is equal to
+the model's.
 
 ## D4 — The run as geometry (spec clarification 3)
 
@@ -144,6 +161,8 @@ not strictly ascending or an index outside 0 ..< n), then per locked pendulum k 
 tier:)`; its error → `.tier`) → records → per row parts and plan. `PendulumTimeglassSceneError` with `reasonCode`
 "r3-g19.scene" for every case. Scratch refusals: `tier(4)`, `tick(17)` (fx-small, horizon 16), `schedule(reason:
 "slots")`, `"slot 0"` ([[1, 0], …]), `"slot 1"` ([[], [3], …]), `"locked 1"` (r03-g19-locked with empty holds).
+Installed: `boardReason(_:_:)` returns these reasons in this order (PendulumTimeglassSceneCompiler.swift:196–214) and
+`refusals` passes in every `host-scene*` run.
 SC-007 asks for at least five; `refusals` has eight cases (tier −1 and 4, tick −1 and H + 1, "slots", "slot 0" not
 strictly ascending, "slot 1" naming no pendulum, "locked 1"; analyze A4), and a refused snapshot leaves a fresh cache's
 `levelBuilds` and `partBuilds` at 0. Population (analyze A5, R03-G18-04 analyze A5's shape): per curriculum start and
@@ -159,12 +178,17 @@ Rows (bevel, sphere, capsule, ring, arc steps, echo segments): 0: 3, 6, 3, 24, 6
 68,812 / 39,321, draw calls 48, instances 4,096 / 2,457 / 1,433 / 819. Curriculum (800 scenes): row totals 707,161 /
 535,273 / 424,769 / 312,833, strictly decreasing per scene, 0 step-downs, 8 … 18 parts, 119 verdict parts of 200 at
 row 0 (scratch equal). Every tick 0 … H of the 200 schedules at row 3: 1,548 scenes, largest 3,032 (scratch equal).
+Installed (`probe-r2`): `PROBE rows_sum` 707,161 / 535,273 / 424,769 / 312,833, `PROBE largest` pt-093 target 6,726 /
+5,150 / 4,040 / 3,032, `PROBE least` pt-011 start 1,638 / 1,198 / 982 / 682, `PROBE verdicts parts=119 of=200` and
+`PROBE every_tick scenes=1548 largest-row3=3032`, all equal to the model.
 
 **Rules bound (attained by synthetic parts, `rulesBoundParts(row:)`, 18 parts):** vertices 24,535 / 22,547 / 15,477 /
 14,233 (model and scratch equal); triangles 36,488 / 33,876 / **9,688 / 8,036** (scratch; `derive.py` equal). The
 specify model's triangle column 15,496 / 13,844 for rows 2 and 3 took, per echo, the box's 24 vertices with the sphere's
 24 triangles (`max` per component, ptscene.py `rules_bound`), which no single shape has; the attained bound uses 121
-boxes (24 / 12 each). Vertices, which decide the budget, are unchanged. Spec amendment A1. The triangle column is that
+boxes (24 / 12 each). Vertices, which decide the budget, are unchanged. Spec amendment A1. Installed: `probe`
+(phase 1) and `probe-r2` print `PROBE rules_bound` 24,535 / 36,488, 22,547 / 33,876, 15,477 / 9,688 and 14,233 /
+8,036 with `parts=18`. The triangle column is that
 scene's, not a triangle maximum: with sphere echoes a legal scene at rows 2 and 3 holds up to 15,496 / 13,844 triangles
 (12,089 / 10,845 vertices); no tier budget counts triangles and the memory bound (D12) is row 0's, where the sphere echo
 has the most vertices and triangles (959,648 and 860,208 CPU bytes < 2,008,096). Largest part per row (an echo stack of
@@ -172,7 +196,8 @@ has the most vertices and triangles (959,648 and 860,208 CPU bytes < 2,008,096).
 probe's `largest=` prints the vertices (analyze A14).
 
 Step-down seam (scratch): pt-093 target at tier 0 with a 5,000-vertex budget steps to row 2 (4,040); with 3,000 it is
-refused `.budget(tier: 0, vertices: 3032)`.
+refused `.budget(tier: 0, vertices: 3032)`. Installed: `overBudgetStepsDown` and `tooSmallBudgetIsRefused` pass in
+every `host-scene*` run.
 
 ## D7 — Cache (FR-R03G1904-010)
 
@@ -187,7 +212,11 @@ distinct keys per row in total, at most 38 per level (pt-081 and pt-100); 38 × 
 at the window's first tick over all 366 witness steps (scratch equal to the model): dial 366, echoes 366, pendulum 343,
 verdict 159, every other part 0, and only the toggled pendulum's dial, echoes and pendulum; computed once per process as
 the scene tests' `stepRows` (analyze A1). A new tick adds only (pendulum, position) keys not seen before
-(`cacheEqualsCompileAndCountsPartBuilds`, analyze A11). Eviction seam
+(`cacheEqualsCompileAndCountsPartBuilds`, analyze A11). Installed (`probe-r2`): `PROBE cache_keys total 1795`
+(pt-081 and pt-100 38) and `PROBE steps total=366 dial=366 echoes=366 pendulum=343 verdict=159 other=0`, equal to
+the model. As installed, `stepRows` names a part as changed when it is present in only one of the two scenes or its
+mesh or its records differ (`changedParts`, PendulumTimeglassSceneTests.swift:669–685); the counts above are that
+rule's (contract §6 says so since the reconcile). Eviction seam
 `init(level:partCap:)` (cap 4 in `sceneCacheEvictsOldestPastItsCap`). Bytes: largest cached curriculum part 27,136
 (scratch `Mesh.byteSize`, MeshCache.swift:8: 12 + 12 + 8 bytes per vertex, 4 per index); rules bound 230,384 (an echo
 stack of 121 spheres at row 0); 256 such entries would exceed the 32 MiB cap (58,978,304 bytes), so under the rules
@@ -197,30 +226,56 @@ the byte cap evicts first, while the curriculum's 152 entries stay ≤ 4,124,672
 
 `PendulumTimeglassGeometryDrawing` is Photon Orchard's drawing (PhotonOrchardGeometryDrawing.swift, 196 lines, 11 public
 entries) with Pendulum Timeglass's types and the nine colours of the spec (scratch: the renamed copy compiles on the
-host as an empty module; it is iOS-only and first compiled for iOS at `build-experience`/`sim-27`). Stills: pt-001,
-pt-021, pt-041, pt-061, pt-081 at their target schedules and synchronizing ticks (10, 5, 10, 5, 5), tier 0, 256 × 256;
-still scenes (parts / vertices / cache keys / witness steps, `derive.py`): pt-001 9 / 1,892 / 9 / 2; pt-021 12 / 3,151 /
-12 / 2; pt-041 12 / 3,144 / 15 / 3; pt-061 15 / 4,864 / 22 / 4; pt-081 18 / 5,165 / 38 / 9. Scale: the authored camera
-stands 2.2 r from the centre with a field of view of π/3 (SphereFraming.swift:72–79), so 256 px span about 2.54 r: about
-20.8 px per world unit for pt-001 (r 4.853) and 9.8 for pt-081 (r 10.270). The rod (0.06) spans 0.6 … 1.2 px, the cursor
-(0.05) 0.5 … 1.0 px, an echo (0.20 … 0.24) about 2 px or more (a box echo of pt-081 1.96 px); coverage compares the GL
-frame with the CPU projection of the same meshes, so sub-pixel shapes count alike on both sides.
+host as an empty module; it is iOS-only and first compiled for iOS at `sim-27`). Installed (T-029, d1af1c0ca):
+`PendulumTimeglassGeometryDrawing.swift` 206 lines over the shared `PartMeshDrawing<TimeglassPartKey>`, 11 public lines;
+`PendulumTimeglassStillTests.swift` 215 lines, 3 tests; `build-experience` exit 0 (6.4 s, host build with tests). iOS
+runs: `sim-27` (147.8 s) and `sim-26` (134.4 s), run as a parallel pair, exit 0 each: "34 tests in 3 suites" and "3
+tests in 1 suite", the five scene digests equal to the host pins (5 of 5 on 3 of 3 platforms). Stills: pt-001, pt-021,
+pt-041, pt-061, pt-081 at their target schedules and synchronizing ticks (10, 5, 10, 5, 5), tier 0, 256 × 256; still
+scenes (parts / vertices / cache keys / witness steps, `derive.py`; the installed `PROBE still_scene` lines of
+`probe-r2` are equal): pt-001 9 / 1,892 / 9 / 2; pt-021 12 / 3,151 / 12 / 2; pt-041 12 / 3,144 / 15 / 3; pt-061 15 /
+4,864 / 22 / 4; pt-081 18 / 5,165 / 38 / 9. Stills: `stills-27` and `stills-26` exit 0, coverage drawn 1.0 and stray 0.0
+on every still (covered pixels 8,640, 7,778, 9,141, 7,786 and 5,114 on iOS 27.2); hashes pt-001 8a5b6938…, pt-021
+99011f46…, pt-041 e6bda28b…, pt-061 643c240f…, pt-081 759e9510…, equal across runtimes; `stills-compare` worst 0/255
+(limit 2/255), both `SHA256SUMS` ok. Scale: the authored camera stands 2.2 r from the centre with a field of view of π/3
+(SphereFraming.swift:72–79), so 256 px span about 2.54 r: about 20.8 px per world unit for pt-001 (r 4.853) and 9.8 for
+pt-081 (r 10.270). The rod (0.06) spans 0.6 … 1.2 px, the cursor (0.05) 0.5 … 1.0 px, an echo (0.20 … 0.24) about 2 px
+or more (a box echo of pt-081 1.96 px); coverage compares the GL frame with the CPU projection of the same meshes, so
+sub-pixel shapes count alike on both sides.
 
 ## D9 — CI group (clarify Q9)
 
-Group c (ci.yml:315–316) keeps Pendulum Timeglass. Last local mirrors: 350.2 s (`R03-G23-02.ci-mirror-c`), 343.8 s
-(`R03-G17-04.ci-mirror-c`). Adding Photon Orchard's scene suites to group a moved its mirror from 276.3 s
-(`R03-G23-02.ci-mirror-a-before`) to 342.8 … 379.7 s; Pendulum Timeglass's suites are of the same size (sweep about 7 s
-in parallel, the tick sweep, the probe), and R03-G18-04 plans Wavefront Weaver's in group c too. Estimate: group c with
-both 470 … 520 s, above the 459 s move line; with Pendulum Timeglass alone (Wavefront Weaver not yet installed or moved)
-410 … 440 s. Measured at analyze: R03-G18-04's mirror with Wavefront Weaver's scene suites took 374.9 s
-(`R03-G18-04.ci-mirror-c`, exit 0, no move; +24.7 s over 350.2 s), so the estimate with Pendulum Timeglass's suites
-added is 400 … 460 s (analyze A16). Rule (Q9): `ci-mirror-c` on the final tree before the scene commit is pushed; above
-432 s and up to 459 s a recorded warning; above 459 s Pendulum Timeglass moves to group e (created by whichever gate
-needs it first, dated `ci.yml` comment in its own commit after the scene commit, since `ci-mirror-c` runs on the
-committed scene tree; R03-G18-04 analyze A18; analyze A7), proven by `ci-mirror-e` and `ci-mirror-c-r2` before either
-commit is pushed. The move is possible; it is decided by the measurement, not predicted. R03-G20-03 plans Time-Lock
-Labyrinth's suites in group c too, with group a as its own fallback; each gate moves only its own game.
+**Result: Pendulum Timeglass moved from group c to a new group e** (T-026, 2026-12-26; measured, not predicted).
+
+Planned: group c (ci.yml:315–316) keeps Pendulum Timeglass unless the mirror rule moves it. Last local mirrors before
+this gate: 350.2 s (`R03-G23-02.ci-mirror-c`), 343.8 s (`R03-G17-04.ci-mirror-c`). Adding Photon Orchard's scene
+suites to group a moved its mirror from 276.3 s (`R03-G23-02.ci-mirror-a-before`) to 342.8 … 379.7 s; Pendulum
+Timeglass's suites are of the same size (sweep about 7 s in parallel, the tick sweep, the probe), and R03-G18-04
+planned Wavefront Weaver's in group c too. Estimate at plan: group c with both 470 … 520 s, above the 459 s move line;
+with Pendulum Timeglass alone 410 … 440 s. Measured at analyze: R03-G18-04's mirror with Wavefront Weaver's scene
+suites took 374.9 s (`R03-G18-04.ci-mirror-c`, exit 0, no move; +24.7 s over 350.2 s), so the estimate with Pendulum
+Timeglass's suites added became 400 … 460 s (analyze A16). Rule (Q9): `ci-mirror-c` on the committed scene tree before
+the scene commit is pushed; above 432 s and up to 459 s a recorded warning; above 459 s Pendulum Timeglass moves to
+group e (created by whichever gate needs it first, a dated `ci.yml` comment in its own commit after the scene commit;
+R03-G18-04 analyze A18; analyze A7), proven by `ci-mirror-e` and `ci-mirror-c-r2` before either commit is pushed.
+
+Measured (the three figures, run-check `elapsed_seconds`, each exit 0):
+
+- `ci-mirror-c` on the committed scene tree (`6b0fd7885`; group c's filter re-read at ci.yml:316, nine games):
+  **465.4 s**, above the 459 s move line. In its log Pendulum Timeglass's scene target ran "34 tests in 3 suites" in
+  96.4 s and its core target "170 tests in 10 suites" in 39.8 s (`PendulumTimeglassProbeTests` 39.8 s,
+  `PendulumTimeglassCurriculumTests` 27.0 s).
+- The move: a new matrix entry `- group: e` with the filter `'PendulumTimeglass'` and a dated comment in the
+  `round03-host-tests` job, its own commit `1c6db33e2` after the scene commit; group c's filter loses
+  `PendulumTimeglass`; groups a, b and d are unchanged (group d's latest mirror, 442.8 s, is above 432 s).
+- `ci-mirror-e` (`--filter 'PendulumTimeglass'`) on the committed move: **143.3 s**.
+- `ci-mirror-c-r2` (`'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|`
+  `PhaseGarden|MoireObservatory'`, one argument): **331.6 s**.
+
+Both are below 432 s; the records were committed (`a3ea8d45c`) and the scene and move commits are on `origin/main`.
+`pt-in-group-c` (T-031) is not run; its tick names the reviewed `ci.yml` diff. R03-G20-03 later
+measured group c at 350.2 s on the same filter (`R03-G20-03.ci-mirror-c`, no move). The CI duration of group e is read
+at T-037 (§CI state at implement).
 
 ## D10 — Numeric stability
 
@@ -244,7 +299,27 @@ pinned per platform. Scratch values (not pins; the draft is not the installed co
 `c67f099c…`, pt-041 `ace6f955…`, pt-061 `438ede83…`, pt-081 `36fb7c02…`; they give agent C a cross-check if B's
 compiler follows the contract exactly (any changed constant, expression order or merge order changes them).
 
+**Pinned (T-023, 2026-12-26).** `host-scene` and `host-scene-a2` exited 0 ("Test run with 32 tests in 2 suites",
+85.9 s and 85.0 s of test time), and each log held exactly five matching lines with equal values, which equal the
+scratch values above. The lead wrote them into `PendulumTimeglassSceneTests.pinnedDigests`:
+
+| Id | Pinned scene digest (tier 0, target schedule, focus tick) |
+|---|---|
+| pt-001 (tick 10) | `ef0263e5aba7814379f9e1b09eace6aa15b8aa1bdb8243e4cd868d46c96d9be1` |
+| pt-021 (tick 5) | `c67f099c71b0c60829376435c704bb2d7d50aa48310590463d5a1c888277e001` |
+| pt-041 (tick 10) | `ace6f95595785d4b72f40187ece3c0fa7b4df3428f0cefc7ef288cd7f7308b26` |
+| pt-061 (tick 5) | `438ede838cc7cde35e118d0c54444397f0ed04f76f999730f8640f476a9e93e7` |
+| pt-081 (tick 5) | `36fb7c02bccf310dbc70a6b358f38e2fa59d5e89102728ce02404826485e4d94` |
+
+`host-scene-r2` ("33 tests in 3 suites") and `pin-set` ("1 test in 1 suite") passed with them; after the phase-2
+probe `host-scene-r3` ("34 tests in 3 suites") and `pin-set-r2` passed, and the same five values were printed by all
+four host runs and by `ci-mirror-c` and `ci-mirror-e`. No pushed commit held "RECORD" (scene commit `6b0fd7885`).
+Simulators: `sim-27` and `sim-26` printed the five digests equal to the host pins (5 of 5 on 3 of 3 platforms).
+
 ## D12 — Memory budget
+
+Installed (`probe-r2`): `PROBE memory bound-cpu=2008096 bound-gpu=1026696 largest-part-bytes=27136
+bound-part-bytes=230384`, equal to the figures below; the test file asserts the counts (T-019).
 
 At 64 bytes per CPU vertex and 12 per triangle (the snapshot's `Mesh` arrays): rules bound row 0 2,008,096 bytes;
 largest curriculum scene (pt-093 target, 6,726 / 8,084) 527,472 bytes; level-only parts at most 1,302 vertices and
@@ -271,6 +346,10 @@ ImplementationLock-100.
 | cache eviction on a witness replay | 152 < 256 entries; ≤ 4,124,672 bytes < 32 MiB | `sceneCacheEvictsOldestPastItsCap` |
 | `cacheFailure` (`.mesh` through `MeshCache`) | the cached builders' refusals above cannot fire | `cacheEqualsCompileAndCountsPartBuilds` |
 
+Installed: each row's test exists in PendulumTimeglassSceneTests.swift, one function each (T-020, 14 of 14), and
+passes in `host-scene`, `host-scene-a2`, `host-scene-r2` and `host-scene-r3`; the 800 focus and 1,548 tick scenes
+compile closed in the installed compiler (no `PROBE error` in `probe-r2`).
+
 ## D14 — Replay strategy and test cost (spec §Replay strategy)
 
 Subset at tier 3, compiled twice and compared whole: the witnesses of the five still levels (25 schedules) and
@@ -287,6 +366,12 @@ scenes, the 466-state cache run and the 732 step-check compiles serially 50.1 s 
 of five 59.2 ms (debug; `compile-time` measures release). Hence: the sweep, the tick sweep and the step check
 (`stepRows`) are each computed once per process in parallel (`static let`), the cache walk runs once inside
 `promisedProbeLines` (printed by the probe's `probeCacheAndSteps`), and no test re-runs them (analyze A1).
+
+Measured at implement (2026-12-26): `probe-r2` printed `PROBE replay-all-ms 7152.9` and `replay-all settings=466
+failed=0 vertices=813161` (the model's 813,161), inside the 8 … 15 s estimate; the same test printed 11,215.7 ms in
+`host-scene-r3`, 11,536.3 ms in `ci-mirror-c` and 11,385.0 ms in `ci-mirror-e`, where it shares the machine with the
+other targets' tests. The 29-schedule subset passes in `replayGivesOneDigestPerSchedule`. The shared walks' times are
+in §Measurements at implement.
 
 ## Spec amendments found at plan (for analyze)
 
@@ -311,9 +396,53 @@ rules bound; A5 a toggle rebuilds at most three cached parts (dial, echoes and p
 
 ## Measurements at implement
 
-(Filled at implement: elapsed times from the run-check records, the sweep and probe times, `PROBE scene-compile-ms
-pt-093`, the mirror time.)
+Elapsed seconds are the run-check records' `elapsed_seconds` (2026-12-26, host, debug builds unless noted; each exit
+0); test counts are copied from the logs.
+
+| Check | Elapsed | Logged |
+|---|---|---|
+| `host-shared` | 7.5 s | 10 tests in 2 suites |
+| `documented-api` / `api` / `type-check-scan-vc` | 4.2 s / 0.5 s / 6.9 s | "public declarations: 6520; undocumented: 0" (`api`) |
+| `cv-unchanged` / `po-unchanged` | 83.2 s / 65.1 s | 61 tests in 6 suites / 31 tests in 3 suites |
+| `host-visualcore-scenes` | 29.4 s | 836 tests in 83 suites |
+| `probe` (phase 1) | 12.5 s | 1 test in 1 suite; the 8 phase-1 lines equal to the model |
+| `build-scene` | 9.7 s | build complete, no compile fix |
+| `host-scene` / `host-scene-a2` | 98.3 s / 93.7 s | 32 tests in 2 suites (85.9 s / 85.0 s of test time) |
+| `host-scene-r2` | 100.4 s | 33 tests in 3 suites (86.3 s) |
+| `pin-set` / `pin-set-r2` | 11.9 s / 8.8 s | 1 test in 1 suite |
+| `probe-r2` (phase 2) | 87.2 s | 2 tests in 1 suite (74.9 s); 343 PROBE lines (342 + `replay-all-ms`), 0 `PROBE error` |
+| `no-glyph-copy-pt` | 0.0 s | the compiler file listed |
+| `host-scene-r3` | 114.3 s | 34 tests in 3 suites (104.7 s) |
+| `ci-mirror-c` / `ci-mirror-e` / `ci-mirror-c-r2` | 465.4 s / 143.3 s / 331.6 s | research D9 (the move) |
+| `build-experience` | 6.4 s | build complete (the experience module is empty on macOS) |
+| `sim-27` / `sim-26` | 147.8 s / 134.4 s | 34 tests in 3 suites and 3 tests in 1 suite each; digests equal to the host |
+| `stills-27` / `stills-26` / `stills-compare` | exit 0 each | 10 PNGs, hashes equal across runtimes and to their `SHA256SUMS` lines |
+| `documented-decls` / `type-check-scan` / `compile-time` (release) | exit 0 each | 281 / 0; no warning in a Pendulum Timeglass file or `MeshOutline+HueGlyph.swift`; pt-093 8.246 ms |
+
+Shared walks of the scene tests (the plain `scene-tests … -ms` lines, milliseconds):
+
+| Walk | `host-scene` | `-a2` | `-r2` | `-r3` | `probe-r2` | Plan estimate |
+|---|---|---|---|---|---|---|
+| `sweep` (800 scenes) | 40,331.0 | 40,576.4 | 41,607.9 | 56,688.8 | 15,414.0 | 7 … 15 s |
+| `tickSweep` (1,548 scenes) | 68,236.8 | 76,236.2 | 75,413.3 | 89,605.1 | 39,684.6 | 3 … 8 s |
+| `stepRows` (366 steps) | 31,591.1 | 33,920.8 | 35,800.4 | 31,616.8 | 6,281.9 | 8 … 15 s with the cache walk |
+| cache walk (100 levels) | 27,806.6 | 26,899.4 | 27,147.9 | 24,031.7 | 2,651.8 | (as above) |
+
+The estimates held only where the walks ran almost alone (`probe-r2`); in the full `host-scene*` runs the walks are
+computed while every other test of the target runs, and each took about 3 … 11 times its upper estimate. No run came
+near 432 s (largest `host-scene-r3`, 114.3 s), so no run was split. `PROBE scene-compile-ms pt-093` (debug, printed
+while the walks run): 245.6, 236.7, 288.0 and 299.2 ms in `host-scene` … `host-scene-r3` (scratch alone 59.2 ms);
+the release figure is `compile-time`'s: 8.246 ms (`compile-time`, pt-093, under 50 ms).
+
+The 30 s per-test rule (tasks.md §Test time): Swift Testing's per-test times include the wait for the shared statics
+and for the shared thread pool, so tests that read the walks report 33 … 99 s (for example `everyTickCompiles`
+90.7 s and `cursorMarksTheTick` 99.2 s in `host-scene-r3`), and even tests that read no walk report the wait
+(`budgetsExistForEveryTier` 17.4 s in `host-scene`, 38.2 s in `host-scene-r3`). The tick sweep itself, computed once
+per process, takes 68.2 … 89.6 s in a full run. Recorded here as the rule asks; no test was shortened, nothing is
+asserted on time, and each walk runs once per process.
 
 ## CI state at implement
 
-(Filled at implement from `ci-read`.)
+Local mirrors: research D9. Pushed: the lift commit `64756e575`, the scene commit `6b0fd7885` and the move commit
+`1c6db33e2` with their records (`a3ea8d45c`). The `ci` runs, their outcome and group e's duration: recorded at T-037
+(the runs were still queued or cancelled by runner capacity at reconcile).

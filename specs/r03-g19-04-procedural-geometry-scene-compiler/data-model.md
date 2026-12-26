@@ -2,7 +2,8 @@
 
 Types the gate adds (public unless marked internal). Every value type is `Sendable` and `Equatable`; nothing is
 persisted. Signatures are in [contracts/scene.md](contracts/scene.md); every type below compiled in the plan step's
-scratch contract compile (2026-12-26).
+scratch contract compile (2026-12-26) and is installed as described (reconciled 2026-12-26: the lift at `64756e575`,
+the scene at `6b0fd7885`, the experience in the working tree at T-029).
 
 ## VisualCoreScenes (lift)
 
@@ -10,8 +11,8 @@ scratch contract compile (2026-12-26).
 
 - Input: `shape` (any `Int`), `circumradius` (finite, > 0).
 - Output: counter-clockwise outline: shape 0 a 12-gon from π/2, 1 a triangle from π/2, 2 a square from π/4, every
-  other value a diamond (4 points from π/2), by the same `MeshOutline.polar` calls as `hueGlyph`
-  (MeshOutline+HueGlyph.swift:22–33).
+  other value a diamond (4 points from π/2), by the same `MeshOutline.polar` calls as `hueGlyph` had
+  (MeshOutline+HueGlyph.swift:22–33 before the lift; installed, `glyphShape` is declared at :40 of the 52-line file).
 - Errors: `MeshError` of `polar` (a circumradius that is not finite and positive).
 - `hueGlyph(_:circumradius:)` becomes `try glyphShape(glyph.shape, circumradius: circumradius)`: bit-identical
   outlines for every hue (callers ColorVaultsSceneCompiler.swift:340, PhotonOrchardSceneCompiler.swift:468 unchanged).
@@ -98,8 +99,10 @@ and `rulesBoundParts(row:)` for the probe and the bound test.
 ### `TimeglassSceneCache` (final class, not `Sendable`)
 
 `init(level:)`, `snapshot(schedule:tick:tier:)`, `levelBuilds` (level-only rows built), `partBuilds`
-(`MeshCache.misses`). Internal `init(level:partCap:)` (eviction seam), `partCapacity` 256, the budget seam of
-`snapshot`. One owner (one actor), never shared.
+(`MeshCache.misses`, computed, read only). Internal `init(level:partCap:)` (eviction seam), `partCapacity` 256, the
+budget seam of `snapshot`; stored `level`, `fingerprint`, `partMeshes` (the `MeshCache`) and `levelMeshes` (a
+`TimeglassLevelMeshes` per detail row); helpers `planned`, `rowParts`, `cached` (the key of research D7) and
+`levelEntry`. One owner (one actor), never shared.
 
 ### Internal values
 
@@ -113,8 +116,16 @@ and `rulesBoundParts(row:)` for the probe and the bound test.
 
 `@MainActor public final class PendulumTimeglassGeometryDrawing: RenderScene`: `failureReason`, `gpuParts`,
 `init(snapshot:)`, `update(_:)`, `releaseGPU()`, `color(_:)` (nonisolated, the nine linear RGBA colours of the spec),
-`setup`, `resize`, `render`, `teardown`. Internal `TimeglassPartKey` (kind, index); seams `failSetupForTesting`,
-`failAfterBuildsForTesting` under `#if DEBUG || VISUALCORE_AUTOMATION`; `partBuilds` (read only).
+`setup`, `resize`, `render`, `teardown`. Internal `TimeglassPartKey` (kind, index; index 0 for the single parts);
+seams `failSetupForTesting`, `failAfterBuildsForTesting` under `#if DEBUG || VISUALCORE_AUTOMATION`; `partBuilds`
+(read only). Installed over the shared `PartMeshDrawing<TimeglassPartKey>`; `gpuParts` is computed from it.
+
+## Test-side values (internal to `PendulumTimeglassSceneTests`; contract §6)
+
+`TimeglassSweepRow` (one compiled scene without its meshes), `TimeglassStepRow` (id, step, toggled pendulum,
+`changed`: the parts present in only one of the two scenes or whose mesh or records differ, `recordsDiffer`,
+`failure`), and the helpers `TimeglassSceneInspection`, `TimeglassSceneTruth`, `TimeglassVerdictTruth`,
+`TimeglassCount`, `TimeglassDetailRow`. Nothing of them is public or persisted.
 
 ## Relations
 

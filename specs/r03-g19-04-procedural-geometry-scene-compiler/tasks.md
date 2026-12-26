@@ -124,7 +124,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     `echoesMesh(_:record:detail:)`, `pendulumMesh(_:pendulum:position:detail:)`, `cursorMesh(_:tick:detail:)`,
     `ringMesh(at:segments:)`, `role(_:)`, `closedMesh(_:index:_:)`, `cacheFailure(_:kind:index:)`,
     `records(_:schedule:tick:)`, `dialText(mask:loop:locked:)`, `pieceMeshes(row:) -> [(name: String, mesh: Mesh)]` (the
-    14 pieces of the probe's `PROBE piece` line in its field order: bed, box, free-bob, capsule, shadow, synced-ring,
+    15 pieces of the probe's `PROBE piece` line in its field order: bed, box, free-bob, capsule, shadow, synced-ring,
     contact-frame, dial-3, dial-8, echo-sphere, echo-box, glyph-0, glyph-1, glyph-2, glyph-3), `rulesBoundParts(row:) ->
     [TimeglassScenePart]` (18 synthetic parts), `TimeglassSceneCache.partCapacity` (256), `init(level:partCap:)`,
     `snapshot(schedule:tick:tier:budget:)`, the values `TimeglassVerdictShape`, `TimeglassSceneRecords`,
@@ -425,7 +425,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE error <text>`); shared builders
   only (`Mesh.flatPrism`, `Mesh.extrusion`, `Mesh.bevelledBox`, `Mesh.sphere`, `Mesh.capsule`, `Mesh.band`,
   `Mesh.sectorRing`, `Mesh.dialMark`, `Mesh.merged`, `Mesh.translated(by:)`, the committed
-  `MeshOutline.glyphShape`): the 14 pieces of research D2 per detail row (the rows of research D6 written as literals
+  `MeshOutline.glyphShape`): the 15 pieces of research D2 per detail row (the rows of research D6 written as literals
   in the draft) and the 18 rules-bound parts of research D6 / contract §3 (width 24, four pendulums, H 120, L 8,
   pendulums 0 … 2 locked, every slot held, two rails, four synced rings; each echo the shape with more vertices on that
   row), all as `fileprivate` helpers whose names are not on the frozen list and are marked for removal at T-024 (C's
@@ -872,7 +872,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (printed, never asserted; recorded in research §Measurements at implement). Check: `--name compile-time -- timeout
   540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
   PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1904-008; plan row 32; checklist CHK065. — Verified 2026-12-26: compile-time exit 0, PROBE scene-compile-ms pt-093 8.246 (under 50 ms; printed, not asserted)
-- [ ] T-R03G1904-034 (lead) Docs: `README.md` R03-G19 row (`:130` at `d402044fc`) "R03-G19-04 implemented, close
+- [X] T-R03G1904-034 (lead) Docs: `README.md` R03-G19 row (`:130` at `d402044fc`) "R03-G19-04 implemented, close
   pending" with the scene's facts named as the code names them (the nine `TimeglassPartKind` kinds `ground`, `frame`,
   `marks`, `window`, `dial`, `echoes`, `pendulum`, `cursor`, `verdict`; `MeshOutline.glyphShape(_:circumradius:)` lifted
   with `hueGlyph` forwarding to it; 800 focus and 1,548 tick scenes; 5 pinned digests; 10 stills; the host test counts
@@ -885,7 +885,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   phases and `probeListsEveryPromisedField`, group c and its group e fallback, the install windows over the whole
   package, the stills folder, `SHA256SUMS` and `stills-compare`, its "Last updated" line), own hunks only;
   `Packages/VisualCore/README.md` checked (T-007). Expected: exit 0. Check: `--name docs --timeout 540 -- python3
-  scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates; plan row 35; checklist CHK079.
+  scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates; plan row 35; checklist CHK079. — Verified 2026-12-26: README.md R03-G19 row gains 'R03-G19-04 implemented, close pending (2026-12-26)' and the ExperiencesRound03 package row names PendulumTimeglassScene and PendulumTimeglassExperience, both staged as a blob (foreign hunks unstaged); docs/automatedtesting.md gains 'A fourth scene compiler over a glyph-shape lift; Pendulum Timeglass moves to CI group e' before the R03-G18-04 entry and a Last updated paragraph naming R03-G19-04, glyphShape and group e at 143 s; docs exit 0; autocreator exit 0
 - [X] T-R03G1904-035 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), each alone. Expected: exit 0 each. Check: `--name reference-1 --timeout 540 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
@@ -911,7 +911,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100). Expected: 0 physical destinations in `show --gate R03-G19-04`'s argvs (read by the lead).
   Check: source hash (the ledger record). Refs: checklist CHK076; CLAUDE.md rules 5, 9.
-- [ ] T-R03G1904-039 (lead) Reconcile the text with the installed code (the lead; agent F's comparisons are read-only
+- [X] T-R03G1904-039 (lead) Reconcile the text with the installed code (the lead; agent F's comparisons are read-only
   and ended at T-029): contracts/scene.md (every public and internal declaration, fixture and probe line as installed;
   counts 60 / 11; the drawing's internal seams), data-model.md, plan.md (file table, the measured sweep, tick sweep,
   host, probe, mirror, simulator and compile times from the run-check records; the commits as executed), research D0,
@@ -919,7 +919,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   state at implement, quickstart (measured values; the exported stills folder); amendments recorded in this file.
   Expected: exit 0. Check: the next free `documented-decls-rN` (argv as T-032, only after a source change); the next
   free `docs-rN` (argv as T-034); after any edit to `PT/SceneTests/` the next free `host-scene-rN` (argv as
-  `host-scene-r2`) and then `pin-set-rN` (argv as `pin-set`). Refs: spec §Lessons; FR-R03G1904-012.
+  `host-scene-r2`) and then `pin-set-rN` (argv as `pin-set`). Refs: spec §Lessons; FR-R03G1904-012. — Verified 2026-12-26: research, plan, data-model, quickstart and contract scene.md reconciled with the installed code and records (drafted read-only, every placeholder filled by the lead from the logs); '14 pieces' corrected to 15 in the frozen list, T-009's text, the contract, the plan and the probe's comment (:56, :58), then host-scene-r4 exit 0 'Test run with 34 tests in 3 suites passed after 95.415' and pin-set-r3 exit 0; contract §6 changed to the installed changedParts rule; amendments R1-R7 recorded; docs exit 0
 - [ ] T-R03G1904-040 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; any converge or implement
   edit to `PT/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never re-pinned to
@@ -1158,3 +1158,38 @@ in 1 suite", `probe-r2` "2 tests in 1 suite"; `git grep --no-index -L` exits 0 o
   over `R03-G23-02.ci-mirror-c`'s 350.2 s), below research D9's 470 … 520 s for both games; T-026 and research D9
   now estimate 400 … 460 s with Pendulum Timeglass's suites added. The rule (432 s warning, 459 s move) is unchanged
   and the move is decided by the measurement.
+
+## Reconcile amendments (2026-12-26)
+
+Made at T-039 by the lead (agent F's comparisons ended at T-029) against the installed code (lift `64756e575`, scene
+`6b0fd7885`, CI move `1c6db33e2`, experience `d1af1c0ca`) and the run-check records; no box is ticked by
+this section.
+
+- R1 (piece count; agent F, T-021): the probe's `PROBE piece` line has 15 pieces (bed, box, free-bob, capsule,
+  shadow, synced-ring, contact-frame, dial-3, dial-8, echo-sphere, echo-box, glyph-0 … glyph-3: 7 + 2 + 2 + 4), as
+  research D2 lists and `pieceMeshes(row:)` builds (its doc says 15). "14 pieces" is corrected in the frozen list
+  (§Frozen name list), T-009's text (wording only; its tick stands), contract §3, plan §Summary and the probe's doc
+  comment (PendulumTimeglassSceneProbeTests.swift:56, :58), after which `host-scene-r4` and `pin-set-r3` run.
+- R2 (`TimeglassStepRow.changed`; agent F, T-021): the installed `changedParts` names a part present in only one of
+  the two scenes or whose mesh or records differ; contract §6 and data-model now say so (the frozen text said "whose
+  mesh differs") and add the `failure` field. With this rule the step line prints the model's counts (366 / 366 /
+  343 / 159, other 0). The code is kept.
+- R3 (CI group; T-026): the mirror rule fired: `ci-mirror-c` 465.4 s > 459 s; Pendulum Timeglass is in group e
+  (`1c6db33e2`); `ci-mirror-e` 143.3 s, `ci-mirror-c-r2` 331.6 s. Research D9, plan §Summary, §Decisions and rows
+  23, 40, 43 and 44 (row 44's argv written out as run) and quickstart §3 say so; `pt-in-group-c` (T-031) is not run
+  and its tick names the reviewed `ci.yml` diff.
+- R4 (pins; T-023): research D11 holds the five pinned digests in full; they equal the scratch cross-check values,
+  and every host run and both mirrors printed them.
+- R5 (measurements): research §Measurements at implement, plan §Technical Context and §Host SwiftPM commands, and
+  quickstart §Measured values hold the elapsed times of the records and the shared walks' times. The plan's walk
+  estimates held only in `probe-r2`; in the full runs the walks took about 3 … 11 times their upper estimates and the
+  tests that read them report 33 … 99 s (waits on the shared statics, recorded as §Test time asks; no test shortened,
+  nothing asserted on time). Research D14: `PROBE replay-all-ms 7152.9`.
+- R6 (installed facts): contract §1 (the lift file 52 lines, `glyphShape` :40, baseline line :3798), §3 (the cache's
+  further internal members), §4 (the drawing 206 lines over `PartMeshDrawing<TimeglassPartKey>`, `gpuParts`
+  computed), §5 (the probe output as printed), §6 (the test-side helper types); data-model the same; plan the
+  `Package.swift` lines and the commits as executed.
+- R7 (figures recorded at reconcile): `sim-27` 147.8 s and `sim-26` 134.4 s (34 in 3 and 3 in 1 each, digests
+  equal to the host), `stills-27`, `stills-26` and `stills-compare` exit 0 (worst 0/255), `documented-decls` 281 / 0,
+  `type-check-scan` clean, `compile-time` pt-093 8.246 ms; research, plan and quickstart hold them; `ci-read` is
+  recorded at T-037.

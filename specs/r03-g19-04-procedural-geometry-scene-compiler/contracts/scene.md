@@ -12,6 +12,11 @@ binary targets resolved), and the counts were measured there: VisualCoreScenes +
 `public var text: String`; Experience 11), Photon Orchard 302 and Color Vaults 390 unchanged, 0 undocumented. Internal
 members are listed for the tests only and are not API.
 
+**As installed** (reconciled 2026-12-26, T-039): §1 at the lift commit `64756e575` ("public declarations: 6520",
+`api`); §3 at the scene commit `6b0fd7885`, its 63 public lines exactly those below (agent F's comparison, T-021; no
+mismatch); §4 in the working tree at T-029 (11 public lines); the Pendulum Timeglass total of 281 is re-measured by
+`documented-decls` (T-032). Documentation written at plan that the installed code refines is marked "installed".
+
 ## §1 VisualCoreScenes: `MeshOutline.glyphShape` (in `MeshOutline+HueGlyph.swift`)
 
 ```swift
@@ -30,15 +35,18 @@ extension MeshOutline {
 }
 ```
 
-The body of `glyphShape` is today's `hueGlyph` body (MeshOutline+HueGlyph.swift:23–32) with `glyph.shape` replaced by
-`shape`; the `hueGlyph` doc comment (:12–21) is kept and gains "through ``glyphShape(_:circumradius:)``". Baseline:
+The body of `glyphShape` is the former `hueGlyph` body (MeshOutline+HueGlyph.swift:23–32 before the lift) with
+`glyph.shape` replaced by `shape`; the `hueGlyph` doc comment (:12–21) is kept and gains "through
+``glyphShape(_:circumradius:)``". Installed: the file has 52 lines, `glyphShape` declared at :40. Baseline:
 one added line, `VisualCoreScenes | func | public static func glyphShape(_ shape: Int, circumradius: Double)
 throws(MeshError) -> [Vec2]`. Callers of `hueGlyph` (ColorVaultsSceneCompiler.swift:340,
-PhotonOrchardSceneCompiler.swift:468) are not edited; scratch: `ColorVaultsSceneTests` (61 tests, 6 suites) and
-`PhotonOrchardSceneTests` (31 tests, 3 suites) pass with their pins.
+PhotonOrchardSceneCompiler.swift:468) are not edited; scratch and installed: `ColorVaultsSceneTests` (61 tests, 6
+suites, `cv-unchanged`) and `PhotonOrchardSceneTests` (31 tests, 3 suites, `po-unchanged`) pass with their pins. The
+baseline line sits at :3798 (between `glowBand` and `gridPoint`).
 
 Tests (`MeshOutlineGlyphShapeTests.swift`, Swift Testing, five in one suite; scratch 5 of 5 pass, with
-`MeshOutlineHueGlyphTests` 5 of 5): `equalsTheDirectPolarCalls` (shapes −1, 0 … 4, `Int.max`; radii 0.30, 0.16,
+`MeshOutlineHueGlyphTests` 5 of 5; installed: `host-shared` "10 tests in 2 suites"): `equalsTheDirectPolarCalls`
+(shapes −1, 0 … 4, `Int.max`; radii 0.30, 0.16,
 0.10, 0.219488 · 0.30; bit patterns equal to the direct `polar` call), `hueGlyphForwardsBitForBit` (the 12
 `HueStep(wrapping:)` glyphs: `hueGlyph` equal to `glyphShape(glyph.shape, …)` bit for bit), `countsStartsAndOrientation`
 (12 / 3 / 4 / 4 points, first point angle, positive signed area), `prismsAndTagsAreClosed` (`Mesh.flatPrism` depth
@@ -131,7 +139,7 @@ public enum PendulumTimeglassSceneCompiler {
 }
 public final class TimeglassSceneCache {
     public private(set) var levelBuilds: Int
-    public var partBuilds: Int               // MeshCache.misses
+    public var partBuilds: Int               // { partMeshes.misses }: computed, read only (MeshCache.misses)
     public init(level: PendulumTimeglassLevel)
     public func snapshot(schedule: TimeglassSchedule, tick: Int,
                          tier: Int) throws(PendulumTimeglassSceneError) -> TimeglassSceneSnapshot
@@ -164,13 +172,16 @@ String?`; part builders `bedMesh(width:pendulums:horizon:)`, `beamMesh(width:det
 `dialMesh(pendulum:count:held:detail:)`, `echoesMesh(_:record:detail:)`, `pendulumMesh(_:pendulum:position:detail:)`,
 `cursorMesh(_:tick:detail:)`, `ringMesh(at:segments:)`; `role(_:)`, `closedMesh(_:index:_:)`,
 `cacheFailure(_:kind:index:)`, `records(_:schedule:tick:)`, `dialText(mask:loop:locked:)`; `pieceMeshes(row:) ->
-[(name: String, mesh: Mesh)]` (14 pieces of research D2) and `rulesBoundParts(row:) -> [TimeglassScenePart]` (18
+[(name: String, mesh: Mesh)]` (15 pieces of research D2) and `rulesBoundParts(row:) -> [TimeglassScenePart]` (18
 synthetic parts: width 24, four pendulums, H 120, L 8, pendulums 0 … 2 locked, every slot held, echoes as boxes
 where a box has more vertices than the sphere); `TimeglassSceneCache.partCapacity` 256, `init(level:partCap:)`,
 `snapshot(schedule:tick:tier:budget:)`. Values `TimeglassVerdictShape`, `TimeglassSceneRecords`,
 `TimeglassLevelMeshes`, `TimeglassSceneText` (`flags(_:)` only; every integer list of the records is joined by the
 shared `CurriculumText.joined`, so the target depends on VisualCoreSimulation; analyze A3); extension
-`TimeglassSceneSnapshot.recordsText`.
+`TimeglassSceneSnapshot.recordsText`. Installed, beyond the frozen names (internal, not used by the tests' API): the
+cache's stored `level`, `fingerprint`, `partMeshes` (the `MeshCache`) and `levelMeshes` (per detail row), and its
+helpers `planned(schedule:tick:tier:budget:)`, `rowParts(row:tick:records:)`, `cached(row:kind:pendulum:value:_:)`
+(the key below) and `levelEntry(_:)` (`levelBuilds` grows on a row's first use).
 
 The parts (research D1, D2): ground = the bed alone (flat prism of 4 points); frame = the beam (bevelled box (W +
 0.40) × 0.12 × 0.12, bevel 0.03, at (0, 1.90, 1.0)); marks = one `glyphShape(k, 0.30)` badge per pendulum at its mark
@@ -198,15 +209,20 @@ value)`, kind 0 dial, 1 echoes, 2 pendulum; value the slot-flag mask (dial, echo
 #endif
 ```
 
-`PhotonOrchardGeometryDrawing` (PhotonOrchardGeometryDrawing.swift, 196 lines) with Pendulum Timeglass's types;
-colours (linear RGBA, spec §GL-still acceptance): ground (0.16, 0.17, 0.22, 1), frame (0.55, 0.50, 0.42, 1), mark
-(0.92, 0.90, 0.80, 1), window (0.70, 0.70, 0.76, 1), dial (0.80, 0.66, 0.40, 1), echo (0.50, 0.62, 0.86, 1),
-pendulum (0.96, 0.80, 0.50, 1), cursor (0.90, 0.90, 0.95, 1), verdict (1.00, 0.96, 0.80, 1); clear black. Internal
-`TimeglassPartKey` (kind, index). Seams as Photon Orchard's (PhotonOrchardGeometryDrawing.swift:58–70):
-`failSetupForTesting`, `failAfterBuildsForTesting` under `#if DEBUG || VISUALCORE_AUTOMATION`, `partBuilds` (read
-only). Still tests (`PendulumTimeglassStillTests`, iOS only, `sim-27.2` and `sim-26.5`): `stillsMatchTheCPUCoverage`,
-`releaseAndRebuild`, `failureDrawsNothingPartial` (3 tests). Scratch: the renamed copy compiles on the macOS host as
-an empty module (11 public lines counted); its iOS compile is first proven by `build-experience` and `sim-27`.
+`PhotonOrchardGeometryDrawing` (PhotonOrchardGeometryDrawing.swift, 196 lines) with Pendulum Timeglass's types
+(installed: PendulumTimeglassGeometryDrawing.swift, 206 lines, over the shared `PartMeshDrawing<TimeglassPartKey>`;
+`gpuParts` is computed from it, `{ parts.gpuParts }`, read only); colours (linear RGBA, spec §GL-still acceptance):
+ground (0.16, 0.17, 0.22, 1), frame (0.55, 0.50, 0.42, 1), mark (0.92, 0.90, 0.80, 1), window (0.70, 0.70, 0.76, 1),
+dial (0.80, 0.66, 0.40, 1), echo (0.50, 0.62, 0.86, 1), pendulum (0.96, 0.80, 0.50, 1), cursor (0.90, 0.90, 0.95, 1),
+verdict (1.00, 0.96, 0.80, 1); clear black. Internal `TimeglassPartKey` (kind, index). Seams as Photon Orchard's
+(PhotonOrchardGeometryDrawing.swift:58–70): `failSetupForTesting`, `failAfterBuildsForTesting` under `#if DEBUG ||
+VISUALCORE_AUTOMATION`, `partBuilds` (read only). Still tests (`PendulumTimeglassStillTests`, iOS only, `sim-27.2` and
+`sim-26.5`): `stillsMatchTheCPUCoverage`, `releaseAndRebuild`, `failureDrawsNothingPartial` (3 tests). Scratch: the
+renamed copy compiles on the macOS host as an empty module (11 public lines counted). Installed: `build-experience` exit
+0 on the host (the module is empty on macOS); the iOS compile and the three tests: `sim-27` and `sim-26` exit 0, "3
+tests in 1 suite" each, 10 stills equal across iOS 27.2 and 26.5. `Package.swift` (d1af1c0ca) holds the product
+`PendulumTimeglassExperience` beside the scene product and the target and test target of plan §Package dependency graph,
+the list of `PhotonOrchardExperienceTests`.
 
 ## §5 Probe output (`PendulumTimeglassSceneProbeTests`, prints only; `probeListsEveryPromisedField` counts the lines)
 
@@ -256,7 +272,10 @@ runs inside `promisedProbeLines` and the step walk behind `steps` inside `stepRo
 prints them and never walks again (analyze A1). The scene suite prints only `PROBE
 scene-digest` and `PROBE scene-compile-ms`; the still tests only `PROBE still` and `PROBE still-coverage`; `PROBE
 error <text>` from any of them only on a failure. `bounds` prints the radii the compiler measures (scratch: 4.853 …
-10.270 over the five stills); its `lowest-y` and `highest-y` are asserted by `layoutFollowsTheLine`.
+10.270 over the five stills; installed, `probe-r2`: `radius-min=4.853 radius-max=10.270`); its `lowest-y` and
+`highest-y` are asserted by `layoutFollowsTheLine`. Installed: `probe` (phase 1) printed the 8 phase-1 lines equal to
+the model; `probe-r2` printed 343 PROBE lines, the 342 promised (every model value of the table above reproduced) and
+`PROBE replay-all-ms 7152.9`, with no `PROBE error`.
 
 ## §6 Test API of agent C (internal to the test target `PendulumTimeglassSceneTests`; frozen names)
 
@@ -277,7 +296,8 @@ struct TimeglassSweepRow: Sendable { /* id, label, tick, tier, detailRow, failur
     triangles, closure, records, recordsText, judgement, verdict, vertexCount, drawCalls, recordsDigest,
     digest (tier 3 only); no meshes */ }
 struct TimeglassStepRow: Sendable { /* id, step, pendulum (the toggled one), changed (the "<kind> <index>" names of
-    the parts whose mesh differs, scene order), recordsDiffer; row 0 at the window's first tick; analyze A1 */ }
+    the parts present in only one of the two scenes or whose mesh or records differ, scene order), recordsDiffer,
+    failure (a compile error of either side, or nil); row 0 at the window's first tick; analyze A1 */ }
 @Suite("PendulumTimeglassScene") struct PendulumTimeglassSceneTests {   // 31 tests (plan §Parallel work)
     static let pinnedDigests: [String: String]  // keys pt-001, pt-021, pt-041, pt-061, pt-081; "RECORD" first
     static let pinnedIndices: [Int]             // [0, 20, 40, 60, 80]
@@ -297,6 +317,13 @@ struct TimeglassStepRow: Sendable { /* id, step, pendulum (the toggled one), cha
 }
 ```
 
+Installed beside these (internal helpers of the scene suite, not used by the probe or the stills):
+`TimeglassSceneInspection` (mismatch lines per check), `TimeglassSceneTruth` and `TimeglassVerdictTruth` (the run,
+judgements and verdict written again from the Core), `TimeglassCount` and `TimeglassDetailRow` (counts and detail
+rows written again). `changed` counts a records difference as well as a mesh difference (`changedParts`,
+PendulumTimeglassSceneTests.swift:669–685; the frozen text said "whose mesh differs"); with that rule the step check
+prints the model's counts (dial 366, echoes 366, pendulum 343, verdict 159, other 0).
+
 The Core fixtures are internal to `PendulumTimeglassCoreTests` (`TimeglassFixtures`,
 PendulumTimeglassTestFixtures.swift:37), so the five levels are literal copies (:57, :69, :86, :111, :127) with each
 fingerprint pinned to R03-G19-01's. `pinnedDigests`, `pinnedIndices` and `probeCompileTimeOfTheLargestLevel` never
@@ -306,3 +333,6 @@ start of phase 2 (in phase 1 the compiler does not exist, so the file holds `pie
 cache and step runs took 50.1 s serially in debug, above the 30 s rule, research D14). It prints the `cache_keys` and
 `steps` lines of `promisedProbeLines`, whose cache walk runs in parallel per level (one `TimeglassSceneCache` per
 level, never shared), and times its own serial compile of the 466 settings for `PROBE replay-all-ms` (analyze A1).
+Installed: 31 tests in `PendulumTimeglassSceneTests`, 1 in `PendulumTimeglassPinSetTests` and 2 in the probe
+(`host-scene-r3` "34 tests in 3 suites"); the five pins are research D11's; the shared walks' measured times are in
+research §Measurements at implement.

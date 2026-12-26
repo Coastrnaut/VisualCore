@@ -35,15 +35,16 @@ one helper into VisualCore (research D0).
   `PartMeshDrawing`, framed with `SphereFraming` (Photon Orchard's drawing with Pendulum Timeglass's types and colours).
 
 Every other mesh primitive, the merge, validation, digest, row fallback, batch planner, cache, renderer, still encoder
-and coverage mask are the shared ones. Pendulum Timeglass stays in CI group c unless the mirror rule moves it to group
-e (clarify Q9).
+and coverage mask are the shared ones. Pendulum Timeglass was planned for CI group c with group e as the fallback
+(clarify Q9); the mirror on the committed scene tree took 465.4 s, above the 459 s move line, so it moved to a new
+group e in its own commit (research D9).
 
 **Contract compile (plan step, 2026-12-26)**: the contract's public API and a full draft of the compiler were built in a
 scratch copy of `Packages/VisualCore`, `Packages/VisualCoreRendering` and the Pendulum Timeglass, Photon Orchard and
 Color Vaults folders of `Packages/ExperiencesRound03` (outside the repository, trimmed manifest, the ANGLE binary
 targets resolved): `swift build --build-tests` exit 0 with the two new targets and the scene test target. The draft
 reproduces the model in Swift: records digest `616bd199…` over the 200 curriculum scenes, counts digest `ab655c67…`,
-row sums 707,161 / 535,273 / 424,769 / 312,833, no step-down, 119 verdict parts, the 14 pieces and the rules bound's
+row sums 707,161 / 535,273 / 424,769 / 312,833, no step-down, 119 verdict parts, the 15 pieces and the rules bound's
 vertices on all four rows, the five still and five fixture records digests, 1,548 tick scenes with row-3 maximum
 3,032, 1,795 cache keys and the 366-step check (dial 366, echoes 366, pendulum 343, verdict 159), the step-down seam
 and the six refusal reasons. `MeshOutlineGlyphShapeTests` 5 of 5 and `MeshOutlineHueGlyphTests` 5 of 5 pass; with the
@@ -52,6 +53,13 @@ with their pins. `check_public_api.py` on the copy: exactly one added VisualCore
 Timeglass 210 → 281 declarations (Scene 60, Experience 11), Photon Orchard 302 and Color Vaults 390 unchanged, 0
 undocumented. The model's rules-bound triangles at rows 2 and 3 were wrong (research D6, spec amendment A1). No
 repository file was changed by the plan step.
+
+**As executed (2026-12-26):** the lift commit `64756e575` (T-003 … T-007), the scene commit `6b0fd7885` (T-008 …
+T-025: the two scene sources, 31 scene tests and `PendulumTimeglassPinSetTests` with the five pins, the phase-2
+probe), the CI move commit `1c6db33e2` and its records `a3ea8d45c` (T-026), all pushed; the experience (drawing,
+still tests, `Package.swift` entries) is installed in the working tree (T-029) and committed with the stills at
+T-030. The installed code reproduces every model value the probe prints (research D2 … D8); the measured times are in
+research §Measurements at implement.
 
 ## Technical Context
 
@@ -77,6 +85,10 @@ repository file was changed by the plan step.
   `R03-G17-04.compile-time`; the scratch draft took 59.2 ms best of five in debug). **Measured at plan (scratch draft,
   debug):** the 800 focus compiles 31.7 s serially and 6.7 s in parallel; the 1,548 tick scenes, the 466-setting cache
   run and the 732 step-check compiles 50.1 s serially. Hence every sweep runs once per process in parallel (§Host).
+  **Measured at implement (debug, run-check records):** in the full `host-scene*` runs the sweep took 40.3 … 56.7 s,
+  the tick sweep 68.2 … 89.6 s, the step rows 31.6 … 35.8 s and the cache walk 24.0 … 27.8 s, computed while the
+  other tests run; in `probe-r2` 15.4, 39.7, 6.3 and 2.7 s. `PROBE scene-compile-ms pt-093` printed 236.7 … 299.2 ms
+  in debug during the sweeps; the release figure: 8.246 ms (`compile-time`, pt-093).
 - **Constraints:** the "Temporal puzzles" budgets of tiers 0 … 3 (BatchPlanner.swift:118–121); no GPU, time or
   randomness in the compiler; one writer per file; lines ≤ 120; LF.
 - **Scale/Scope:** at most 18 parts and draw calls and 24,535 vertices per scene at row 0 (rules bound, model and
@@ -193,7 +205,9 @@ VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── Pendu
 ```
 
 `Package.swift` entries (lead), next to `PendulumTimeglassCore` (product at :87–88, target at :169–179 at
-`d2ac2a4f4`; re-read at install, the file is shared with other gates):
+`d2ac2a4f4`; re-read at install, the file is shared with other gates; installed: the comment and the two products at
+:92–94, the scene target :187–193, its test target :194–200, the experience target and test target :201–215, the
+experience lines in the working tree until T-030):
 
 - products `.library(name: "PendulumTimeglassScene", …)`, `.library(name: "PendulumTimeglassExperience", …)` under
   the comment "R03-G19-04: Pendulum Timeglass's scene compiler and its GL drawing.";
@@ -231,7 +245,7 @@ No repository ADR is added: the packaging is ADR-0009's, and the lift follows th
 | Cache | level parts per row; dial, echoes, pendulum parts in one `MeshCache` of 256 entries keyed ((row · 3 + kind) · 4 + pendulum) · 256 + value | D7 |
 | Echo stack | built in the game (not lifted) | clarify Q7 |
 | Shown tick | any tick 0 … H; sweeps at the focus tick | clarify Q8 |
-| CI | group c, fallback group e by the mirror rule | D9, clarify Q9 |
+| CI | planned group c, fallback group e by the mirror rule; moved to group e (group c mirror 465.4 s > 459 s; `1c6db33e2`; group e 143.3 s, group c 331.6 s) | D9, clarify Q9 |
 | Stills | five band leaders at their targets and synchronizing ticks, 256 × 256, tier 0 | D8, spec §GL-still acceptance |
 
 ## Swift boundary and fail-closed paths
@@ -357,15 +371,21 @@ verdict rings (0.21) sit at the same height as the echoes they mark.
   Estimated here: the sweep 7 … 15 s and the tick sweep 3 … 8 s in parallel (scratch 6.7 s for 800 compiles in debug);
   the cache over all 466 witness settings and the 366 steps 8 … 15 s in parallel per level (50.1 s serially);
   `host-scene*` 50 … 130 s; `probe-r2` 40 … 100 s; `cv-unchanged` about 95 s and `po-unchanged` about 60 s (scratch
-  63.7 s and 53.7 s of test time); all below the 432 s warning.
+  63.7 s and 53.7 s of test time); all below the 432 s warning. **Measured** (elapsed of the run-check records):
+  `host-shared` 7.5 s, `host-visualcore-scenes` 29.4 s, `cv-unchanged` 83.2 s, `po-unchanged` 65.1 s, `probe` 12.5 s,
+  `build-scene` 9.7 s, `host-scene` 98.3 s, `host-scene-a2` 93.7 s, `host-scene-r2` 100.4 s, `pin-set` 11.9 s,
+  `probe-r2` 87.2 s, `host-scene-r3` 114.3 s, `pin-set-r2` 8.8 s, `build-experience` 6.4 s; the walks inside them as
+  in §Technical Context; none near 432 s, so nothing was split.
 - Shared statics against the 30 s per-test rule: the scene suite's first reader of `sweep` waits about 7 … 15 s; the
   witness cache walk runs once inside `promisedProbeLines` and the 366-step walk once inside `stepRows` (contract §6;
   analyze A1); from phase 2 the probe's `probeCacheAndSteps` prints their lines and times a serial, single compile of
   the 466 witness settings at tier 3 (`PROBE replay-all-ms`, about 8 … 15 s). A scene-suite test above 30 s whose time
-  is the wait for a shared `static let` is recorded in research. No test is shortened. Logged counts expected (analyze
-  A8): `host-shared` 10 tests in 2 suites, `host-visualcore-scenes` 836 in 83, `probe` 1 in 1, `host-scene` 32 in 2,
-  `host-scene-r2` 33 in 3, `pin-set` 1 in 1, `probe-r2` 2 in 1, `host-scene-r3` 34 in 3, each simulator run 34 in 3
-  and 3 in 1 (the log's count is cited). A run
+  is the wait for a shared `static let` is recorded in research (recorded: research §Measurements at implement; the
+  tests that read the walks report 33 … 99 s, `probeCacheAndSteps` 11.2 s in `host-scene-r3`). No test is
+  shortened. Logged counts expected (analyze A8), and logged at implement for every host run: `host-shared` 10 tests in
+  2 suites, `host-visualcore-scenes` 836 in 83, `probe` 1 in 1, `host-scene` 32 in 2, `host-scene-r2` 33 in 3,
+  `pin-set` 1 in 1, `probe-r2` 2 in 1, `host-scene-r3` 34 in 3; each simulator run 34 in 3 and 3 in 1 (`sim-27` and
+  `sim-26` logged 34 in 3 and 3 in 1). A run
   above 432 s is split by suite (`host-scene*` with `--skip
   'PendulumTimeglassPinSetTests|PendulumTimeglassSceneProbeTests'`, the probe then only as `probe-r2`).
 - Simulators (by runtime, never by an identifier): `sim-27.2` and `sim-26.5` through `scripts/xcodebuild_package.py
@@ -374,7 +394,8 @@ verdict rings (0.21) sit at the same height as the echoes they mark.
   DerivedData per destination; owner ruling of 2026-11-14, CLAUDE.md rule 7); no system accessibility audit
   (`VC_RUN_AUDITS` unset). `xcodebuild_package.py` has no `--max-seconds`, so these runs take run-check's `--timeout
   540`. R03-G17-04's `sim-27` and `sim-26` took 440.6 s and 427.0 s in parallel (after a foreign load); if a parallel
-  pair passes 432 s again they run one after the other (a scheduling change, no test change). Still tests run only on
+  pair passes 432 s again they run one after the other (a scheduling change, no test change). Measured: 147.8 s and
+  134.4 s in parallel. Still tests run only on
   `sim-27.2` and `sim-26.5` (never on the host: the experience target is empty on macOS).
 - Device automation (prepared, disabled): no device task in this gate. The header note of tasks.md records that frame
   time and memory of pt-093's target on D1 → D2 → D3 belong to the device campaign after `python3
@@ -425,7 +446,7 @@ with that row's paths is read; if it prints a commit (for example R03-G17-04's c
 | 20 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassPinSetTests` | no RECORD |
 | 21 | `probe-r2` | as `probe` (phase 2, through the compiler) | FR-010, FR-011 fields (342 lines) |
 | 22 | `no-glyph-copy-pt` | `git grep --no-index -L -F -e 'polar(' -e 'Double.pi / 4' -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift` | no private glyph outline (exits 0 on the scratch draft) |
-| 23 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (group c's filter of ci.yml:316 at `d2ac2a4f4`; re-read at the scene commit) | exit 0 within 540 s; above 432 s a recorded warning, above 459 s the fallback of research D9 |
+| 23 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (group c's filter of ci.yml:316 at `d2ac2a4f4`; re-read at the scene commit) | exit 0 within 540 s; above 432 s a recorded warning, above 459 s the fallback of research D9 (ran: 465.4 s, the fallback fired) |
 | 24 | `build-experience` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | experience installs |
 | 25 | `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests PendulumTimeglassExperienceTests --result-name r03g1904-sim-27` | SC-005, 006 |
 | 26 | `sim-26` | as `sim-27` with `sim-26.5`, `r03g1904-sim-26` | SC-005, 006 |
@@ -442,11 +463,11 @@ with that row's paths is read; if it prints a commit (for example R03-G17-04's c
 | 37 | `script-tests-b` | `--timeout 900`; `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (run alone) | tools |
 | 38 | `script-tests-c` | `--timeout 900`; `python3 scripts/test_scripts.py -k 'tool_tests_*'` (run alone) | tools |
 | 39 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state |
-| 40 | `pt-in-group-c` | `git grep --no-index -n -E -e "filter: 'PhasePrism.*PendulumTimeglass" -- .github/workflows/ci.yml` | Pendulum Timeglass still in group c (Q9; exits 0 at `d2ac2a4f4`, :316); other gates may edit `ci.yml`, so no diff against the base; if rows 43 … 44 ran it is not run and the tick names the reviewed `ci.yml` diff |
+| 40 | `pt-in-group-c` | `git grep --no-index -n -E -e "filter: 'PhasePrism.*PendulumTimeglass" -- .github/workflows/ci.yml` | Pendulum Timeglass still in group c (Q9; exits 0 at `d2ac2a4f4`, :316); other gates may edit `ci.yml`, so no diff against the base; if rows 43 … 44 ran it is not run and the tick names the reviewed `ci.yml` diff (rows 43 … 44 ran: not run) |
 | 41 | `manifest-none` | `git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/bessel-fountain/package-manifest.json` | (one of nine; see below) |
 | 42 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | catalog |
-| 43 | `ci-mirror-e` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass'` (or group e's filter with `\|PendulumTimeglass` if another gate opened group e first) | group e ≤ 432 s |
-| 44 | `ci-mirror-c-r2` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group c filter of ci.yml without PendulumTimeglass, written out at the move>'` | group c ≤ 432 s after the move |
+| 43 | `ci-mirror-e` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass'` (or group e's filter with `\|PendulumTimeglass` if another gate opened group e first; this gate opened group e) | group e ≤ 432 s (ran: 143.3 s) |
+| 44 | `ci-mirror-c-r2` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (group c's committed filter without `PendulumTimeglass`, as run at the move) | group c ≤ 432 s after the move (ran: 331.6 s) |
 | 45 | `manifest-<slug>` (conditional) | `python3 scripts/check_package_manifest.py --experience <id>` with the id written out; not expected (no manifest names a path of this gate, checked at plan) | a packaged file changed after all |
 
 Row 41 stands for nine checks in tasks (`manifest-none-<slug>`, one per manifest under `docs/apps/`: bessel-fountain,
@@ -511,7 +532,7 @@ it expects 836 tests in 83 suites, re-read the same way.
    commit holds the source, its tests, the baseline line and the `Packages/VisualCore/README.md` sentence (after :833,
    the end of the `hueGlyph` sentence, before R03-G18-04's `LatticeLayout` sentence at :834–836), and is pushed with
    them (API baseline with the source). It is made first and alone; it needs no other gate's record (it edits no Color
-   Vaults or Photon Orchard file).
+   Vaults or Photon Orchard file). Executed: `64756e575`.
 3. `Package.swift`: `PendulumTimeglassSceneTests` with the probe only; `probe` (phase 1: pieces and the rules bound
    equal the model's table before the compiler exists). No commit of its own: the probe and its ticks join the scene
    commit of step 4.
@@ -521,7 +542,9 @@ it expects 836 tests in 83 suites, re-read the same way.
    runs on the same tree print equal values, runs `host-scene-r2`, `pin-set`, `probe-r2` (phase 2) and
    `no-glyph-copy-pt`, then makes the scene commit: the sources, tests, pins, probe and manifest entries. Before that
    commit is pushed: `ci-mirror-c` alone on the committed tree, exit 0 within 540 s (above 432 s a recorded warning,
-   above 459 s the fallback of research D9); the commit is pushed only after it passes.
+   above 459 s the fallback of research D9); the commit is pushed only after it passes. Executed: scene commit
+   `6b0fd7885`; `ci-mirror-c` 465.4 s, so the fallback: move commit `1c6db33e2` (group e), `ci-mirror-e` 143.3 s,
+   `ci-mirror-c-r2` 331.6 s, records `a3ea8d45c`, then the push.
 5. Drawing and stills: `build-experience`, `sim-27`, `sim-26` (digests equal to the host), `stills-27`, `stills-26`,
    the two `SHA256SUMS` by hand (`shasum -a 256 pt-001.png pt-021.png pt-041.png pt-061.png pt-081.png` inside each
    folder, a shell step, not a run-check; each line equal to its `PROBE still` line), `stills-compare`; commit the 10

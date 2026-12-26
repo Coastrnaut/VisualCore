@@ -53,9 +53,9 @@ struct PendulumTimeglassSceneProbeTests {
     }
 
     /// The eight phase-1 lines through the compiler's seams, in the promised order: `PROBE piece` rows 0 … 3 (the
-    /// 14 pieces of research D2), then `PROBE rules_bound` rows 0 … 3 (the 18 parts of research D6, contract §3).
+    /// 15 pieces of research D2), then `PROBE rules_bound` rows 0 … 3 (the 18 parts of research D6, contract §3).
     /// Every piece and part is validated closed by the seams. A thrown error becomes a `PROBE error` line in place of
-    /// its line. Cost: 4 × (14 pieces + 18 rules-bound parts). Deterministic.
+    /// its line. Cost: 4 × (15 pieces + 18 rules-bound parts). Deterministic.
     static func phaseOneLines() -> [String] {
         var lines: [String] = []
         for row in 0...3 {

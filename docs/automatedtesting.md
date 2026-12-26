@@ -7,10 +7,11 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 
 Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 and R03-G20-03 curricula, R03-G20-03 with the `CellGrid.stepImage`
 and `ShuttleStep.starts` lifts; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and R03-G25-02
-solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04 and R03-G18-04 scenes,
-`Mesh.sectorRing` and `MeshOutline.hueGlyph` and `LatticeLayout`; R03-G16-05's GLSL look and `LitShading.lamp`;
-Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith
-in group a, Pendulum Timeglass in group e; group c at 350 s, group a at 335 s).
+solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and R03-G19-04
+scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-05's GLSL look
+and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry
+and Geode Locksmith in group a, Pendulum Timeglass in a new group e; group c at 350 s, group e at 143 s, group a at
+335 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1247,6 +1248,37 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `compare_stills.py` (`stills-compare-sums`, worst 0/255).
   - CI: `ci-mirror-d` took 442.8 s locally, inside the 432 … 459 s warning band, so nothing moved; the next group-d
     feature measures the group before adding suites.
+- **A fourth scene compiler over a glyph-shape lift; Pendulum Timeglass moves to CI group e** (R03-G19-04,
+  2026-12-26).
+  - VisualCoreScenes gains `MeshOutline.glyphShape(_:circumradius:)`, the colour-free glyph outline by shape index;
+    `MeshOutline.hueGlyph` forwards to it bit for bit (5 tests in `MeshOutlineGlyphShapeTests`, `host-shared` 10 tests
+    in 2 suites, API baseline +1, 6,520 declarations). Both callers of `hueGlyph` were proven inside the lift's own
+    install window, before its commit: `cv-unchanged` (61 tests in 6 suites) and `po-unchanged` (31 tests in 3
+    suites) with their pin lines compared with the base (`cv-pins`, `po-pins`); `host-visualcore-scenes` ran all 836
+    tests in 83 suites.
+  - Install windows cover the whole package: an install starts only when `pgrep` prints nothing and `git status` of
+    `Packages/VisualCore`, `Packages/VisualCoreRendering` and `Packages/ExperiencesRound03` shows only the gate's own
+    files, because `swift test --filter` builds every target of the package and the simulator runs compile the
+    rendering package.
+  - Pendulum Timeglass's scene: nine part kinds (ground, frame, marks, window, dial, echoes, pendulum, cursor,
+    verdict) over 800 focus scenes and every tick of the 200 start and target schedules (1,548 scenes); the RECORD
+    path as before (`host-scene`, `host-scene-a2` skipping `PendulumTimeglassPinSetTests`, five agreeing
+    `PROBE scene-digest` values, pinned, `host-scene-r2`, `pin-set`).
+  - Four shared walks (`sweep`, `tickSweep`, `stepRows` and the witness cache walk inside `promisedProbeLines`) run
+    once per process in parallel and are read by the tests and the probe. In a full run they took 3 … 11 times their
+    estimates (the tick sweep 68 … 90 s), because they share the machine with every other test; the tests that read
+    them report 33 … 99 s of waiting. Recorded in research, never asserted, no test shortened (34 tests in 3 suites,
+    `host-scene-r3` 114 s).
+  - The probe ran in two phases (phase 1 on inline builders before the compiler existed, 8 lines; phase 2 through the
+    compiler's `pieceMeshes(row:)` and `rulesBoundParts(row:)`: the 342 promised lines, checked by
+    `probeListsEveryPromisedField`, and `PROBE replay-all-ms 7152.9` for the 466 witness settings compiled once each).
+  - `PendulumTimeglassExperience`: `sim-27` (147.8 s) and `sim-26` (134.4 s) in parallel, each "34 tests in 3 suites"
+    and "3 tests in 1 suite" with the five host digests; `stills-27` and `stills-26` wrote 10 PNGs under
+    `docs/apps/pendulum-timeglass/stills/` (coverage drawn 1.0, stray 0.0), each folder's `SHA256SUMS` written by hand
+    and checked by `stills-compare` (worst 0/255 between the runtimes). pt-093 compiles in 8.246 ms in release.
+  - CI: `ci-mirror-c` alone on the committed scene tree took 465.4 s, above the 459 s move line, so Pendulum
+    Timeglass moved to a new group e in its own commit after the scene commit; `ci-mirror-e` took 143.3 s and
+    `ci-mirror-c-r2` (group c without it) 331.6 s, both measured on the committed move before the push.
 - **A third scene compiler over a lattice-layout lift; group c holds at 375 s** (R03-G18-04, 2026-12-26).
   - VisualCoreScenes gains `LatticeLayout.bed(size:margin:thickness:)` and `cellCentre(_:size:lift:)` (5 tests in
     `LatticeLayoutTests`, API baseline +3, 6,519 declarations), installed and committed in its own window before any

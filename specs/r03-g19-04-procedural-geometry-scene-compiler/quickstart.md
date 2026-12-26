@@ -72,6 +72,15 @@ then `ci-mirror-e` and `ci-mirror-c-r2`, both ≤ 432 s, before the push (resear
 failure that is not the move is `ci-mirror-c-a2` (analyze A9). No other gate's group-c mirror runs between the
 probe's install and this check.
 
+As run (2026-12-26): `ci-mirror-c` 465.4 s, so Pendulum Timeglass moved to group e (`1c6db33e2`), then:
+
+```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass'   # ci-mirror-e 143.3 s
+timeout 540 swift test --package-path Packages/ExperiencesRound03 \
+  --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|'\
+'PhaseGarden|MoireObservatory'    # ci-mirror-c-r2 331.6 s (group c without PendulumTimeglass)
+```
+
 ## 4. Simulators and stills
 
 ```bash
@@ -136,6 +145,29 @@ seal and record.
 Scene digests are not predicted; they are pinned by the RECORD rule. The scratch draft's values (`ef0263e5…`,
 `c67f099c…`, `ace6f955…`, `438ede83…`, `36fb7c02…` for pt-001 … pt-081) are a cross-check only.
 
+The installed code printed every value of this table that the probe prints (`probe-r2`, 2026-12-26).
+
 ## Measured values
 
-(Filled at implement from the run-check records.)
+From the run-check records (2026-12-26; `elapsed_seconds`, each exit 0; counts as logged). `<…>` marks a figure not
+yet recorded.
+
+| Check | Measured |
+|---|---|
+| `host-shared` / `host-visualcore-scenes` | 7.5 s, 10 tests in 2 suites / 29.4 s, 836 tests in 83 suites |
+| `api` | "public declarations: 6520; undocumented: 0" (the `glyphShape` line at :3798) |
+| `cv-unchanged` / `po-unchanged` | 83.2 s, 61 tests in 6 suites / 65.1 s, 31 tests in 3 suites (pins unchanged) |
+| `probe` (phase 1) | 12.5 s, 1 test in 1 suite, 8 lines equal to the model |
+| `build-scene` | 9.7 s |
+| `host-scene` / `host-scene-a2` | 98.3 s / 93.7 s, 32 tests in 2 suites, five equal digests |
+| `host-scene-r2` / `pin-set` | 100.4 s, 33 tests in 3 suites / 11.9 s, 1 test in 1 suite |
+| `probe-r2` (phase 2) | 87.2 s, 2 tests in 1 suite, 343 PROBE lines, `PROBE replay-all-ms 7152.9` |
+| `host-scene-r3` / `pin-set-r2` | 114.3 s, 34 tests in 3 suites / 8.8 s, 1 test in 1 suite |
+| Pinned scene digests | pt-001 `ef0263e5…`, pt-021 `c67f099c…`, pt-041 `ace6f955…`, pt-061 `438ede83…`, pt-081 `36fb7c02…` (research D11) |
+| `ci-mirror-c` / `ci-mirror-e` / `ci-mirror-c-r2` | 465.4 s (moved) / 143.3 s / 331.6 s |
+| `build-experience` | 6.4 s |
+| `sim-27` / `sim-26` | 147.8 s / 134.4 s; 34 tests in 3 suites and 3 in 1 each; five digests equal to the host |
+| `stills-27` / `stills-26` / `stills-compare` | exit 0; coverage drawn 1.0, stray 0.0; hashes equal across runtimes; worst 0/255 |
+| `documented-decls` / `type-check-scan` / `compile-time` | 281 / 0; no slow expression; pt-093 8.246 ms |
+
+The shared walks' times per run are in research §Measurements at implement.
