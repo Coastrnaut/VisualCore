@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "543f5c25d",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden",
+    "Packages/ExperiencesRound03/PendulumTimeglass"
+  ],
+  "command": "git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden Packages/ExperiencesRound03/PendulumTimeglass",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-26T22:57:23+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.baseline.log",
+  "log_sha256": "5fc00d76d9c42af6d7b514132b3d524efe5a7d3ee6bcba22b9c48c7c880533ab",
+  "name": "baseline",
+  "started": "2026-12-26T22:57:23+00:00",
+  "timed_out": false
+}

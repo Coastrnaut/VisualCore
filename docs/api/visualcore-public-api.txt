@@ -3538,6 +3538,7 @@ VisualCoreScenes | class | public final class SceneNode
 VisualCoreScenes | class | public final class SceneOutputLog<Output>
 VisualCoreScenes | enum | public enum BatchPlanError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum BatchPlanner
+VisualCoreScenes | enum | public enum BeadShape: Sendable, Equatable
 VisualCoreScenes | enum | public enum BeamProfile
 VisualCoreScenes | enum | public enum CameraGesture: String, Sendable, CaseIterable
 VisualCoreScenes | enum | public enum CarryGestureEvent<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable, Equatable
@@ -3609,6 +3610,7 @@ VisualCoreScenes | enum | public enum SkyError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum SkyModel
 VisualCoreScenes | enum | public enum SpatialControlError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum SphereFraming
+VisualCoreScenes | enum | public enum SpokeLayout
 VisualCoreScenes | enum | public enum SteppedCommit
 VisualCoreScenes | enum | public enum SteppedDrag
 VisualCoreScenes | enum | public enum TerrainError: Error, Equatable, Sendable
@@ -3771,6 +3773,7 @@ VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius
 VisualCoreScenes | func | public static func authoredDistance(radius: Double, aspect: Double) -> Double
 VisualCoreScenes | func | public static func backToFront(depths: [Double]) throws(MeshError) -> [Int]
 VisualCoreScenes | func | public static func band(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
+VisualCoreScenes | func | public static func beads(at centres: [Vec3], shapes: [BeadShape]) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public static func bed(size: GridPoint, margin: Double, thickness: Double) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public static func bevelledBox(size: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func bounded(by planes: [ClipPlane], min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
@@ -3866,6 +3869,7 @@ VisualCoreScenes | func | public static func plan(_ items: [DrawItem], view: Mat
 VisualCoreScenes | func | public static func plane(normal: Vec3, offset: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func plane(subdivisions: Int = 1) -> Mesh
 VisualCoreScenes | func | public static func point(among worlds: [Vec3], viewport: Vec2, margin: Double, clearOf centre: Vec2? = nil,
+VisualCoreScenes | func | public static func point(around centre: Vec3, radius: Double, spoke: Int, of count: Int, y: Double) -> Vec3
 VisualCoreScenes | func | public static func point(at position: Vec3) throws(ShadowError) -> ShadowLight
 VisualCoreScenes | func | public static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3]
 VisualCoreScenes | func | public static func polar(radii: [Double], samples: Int, from: Double = 0) throws(MeshError) -> [Vec2]

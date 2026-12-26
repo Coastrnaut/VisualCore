@@ -149,7 +149,7 @@ destination, and no simulator figure is a device figure.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2104-001 (lead) Baselines, before any install. Re-read the base rule, `git status`,
+- [X] T-R03G2104-001 (lead) Baselines, before any install. Re-read the base rule, `git status`,
   `docs/api/visualcore-public-api.txt` (6,556 declarations at analyze) and the `ci.yml` filters of groups c and e.
   - Expected: rows 1 and 3 print nothing; row 2 prints 212 public declarations, 0 undocumented; the model prints its
     digest `010f56a3…` again (`python3 -I .autonomy/private/lead-scripts/g2104/run_all.py`, a shell step).
@@ -158,8 +158,8 @@ destination, and no simulator figure is a device figure.
   - Check: `documented-decls-before` (row 2): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api-before.txt --update`.
   - Check: `pg-core-unchanged` (row 3): `git diff --exit-code --stat 543f5c25d --
-    Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests`.
-- [ ] T-R03G2104-002 (lead) The branch (plan §Order of work 2). Read `git grep -n "func beads\|enum SpokeLayout" --
+    Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests`. — Verified 2026-12-26: baseline and pg-core-unchanged exit 0 with no output, documented-decls-before exit 0 (212 public declarations, 0 undocumented); the model prints 010f56a3… again.
+- [X] T-R03G2104-002 (lead) The branch (plan §Order of work 2). Read `git grep -n "func beads\|enum SpokeLayout" --
   Packages/VisualCore/Sources` by hand; at analyze time it prints nothing.
   - **Lift branch** (nothing printed): this gate lifts. T-005 … T-011 and T-013 run as written; T-012 is ticked "not
     due".
@@ -168,7 +168,7 @@ destination, and no simulator figure is a device figure.
     49 alone, T-012 rows 6 and F4. Rows 5, 7, 8, 9, 11, 12, 29 and 30 are not run. No file of VisualCore, `docs/api` or
     Pendulum Timeglass is edited; row 1 is based on that gate's forwarding commit.
   - Only one of the two printed: R03-G20-04's window is still open; wait for its commit before W1.
-  - Expected: the branch stands in the tick and in research D0. The reading is repeated when W1 opens. No run-check.
+  - Expected: the branch stands in the tick and in research D0. The reading is repeated when W1 opens. No run-check. — Verified 2026-12-26: lift branch (git grep prints nothing for both names); read again when W1 opened, same result.
 - [ ] T-R03G2104-003 (lead) Contract compile in the export, before agents B … E draft (plan O6). Replace `<export>`
   with `git archive HEAD`; APFS-clone the ANGLE frameworks into it (`cp -c -R`).
   - Write into `<export>` only: the two lift contracts (lift branch), every declaration and internal seam of
@@ -198,22 +198,22 @@ destination, and no simulator figure is a device figure.
 
 ## Phase 2: Foundational — the two lifts (windows W1 and W2; blocks every story)
 
-- [ ] T-R03G2104-005 [P] (agent A; lift branch) `VCST/MeshBeadsTests.swift`, written first (contracts/beads.md
+- [X] T-R03G2104-005 [P] (agent A; lift branch) `VCST/MeshBeadsTests.swift`, written first (contracts/beads.md
   §Tests), four tests:
   - `equalsTheDialMarksBitForBit`: a six-bead stack (sphere 0.12, cube 0.20, bevel 0, 3 segments) equals the merged
     dial marks, mesh and digest;
   - `countsAndClosure`: sphere 37 / 60 (3 segments) and 17 / 24 (2), cube 24 / 12, badges 72 / 44, 18 / 8, 24 / 12, 24
     / 12; a 121-bead mixed trail 5,392 / 4,684 is closed;
   - `refusals`: no centre, unequal counts and a non-finite centre throw `.invalidInput`, in that order;
-  - `badgeIsTheFlatPrism`: one badge equals `Mesh.flatPrism` of the same outline (digest).
-- [ ] T-R03G2104-006 (agent A; lift branch) `VCS/MeshPlacement+Beads.swift`: `BeadShape` and `Mesh.beads(at:shapes:)`
-  exactly as contracts/beads.md, `///` docs, no game word. Expected: T-005 passes in T-009.
-- [ ] T-R03G2104-007 [P] (agent A; lift branch) `VCST/SpokeLayoutTests.swift`, written first, three tests:
+  - `badgeIsTheFlatPrism`: one badge equals `Mesh.flatPrism` of the same outline (digest). — Verified 2026-12-26: MeshBeadsTests.swift, 4 tests, passes in host-shared-r2 (exit 0); the 121-bead trail is a round badge, a sphere of 3 segments and a cube in turn, 5,392 / 4,684.
+- [X] T-R03G2104-006 (agent A; lift branch) `VCS/MeshPlacement+Beads.swift`: `BeadShape` and `Mesh.beads(at:shapes:)`
+  exactly as contracts/beads.md, `///` docs, no game word. Expected: T-005 passes in T-009. — Verified 2026-12-26: MeshPlacement+Beads.swift, 2 public declarations; T-005 passes in host-shared-r2.
+- [X] T-R03G2104-007 [P] (agent A; lift branch) `VCST/SpokeLayoutTests.swift`, written first, three tests:
   `equalsThePendulumPointerExpression` (bit patterns, counts 2 … 8, every spoke),
-  `spokeZeroIsNorthAndSpokesRunClockwise` (count 0 taken as 1), `sectorsSitOnTheirSpokes`.
-- [ ] T-R03G2104-008 (agent A; lift branch) `VCS/SpokeLayout.swift`: `SpokeLayout.point(around:radius:spoke:of:y:)` with
-  the expressions and their order of contracts/spoke-layout.md. Expected: T-007 passes in T-009.
-- [ ] T-R03G2104-009 (lead) Open W1 and install agent A's files.
+  `spokeZeroIsNorthAndSpokesRunClockwise` (count 0 taken as 1), `sectorsSitOnTheirSpokes`. — Verified 2026-12-26: SpokeLayoutTests.swift, 3 tests, passes in host-shared-r2 (exit 0).
+- [X] T-R03G2104-008 (agent A; lift branch) `VCS/SpokeLayout.swift`: `SpokeLayout.point(around:radius:spoke:of:y:)` with
+  the expressions and their order of contracts/spoke-layout.md. Expected: T-007 passes in T-009. — Verified 2026-12-26: SpokeLayout.swift, 2 public declarations; T-007 passes in host-shared-r2.
+- [X] T-R03G2104-009 (lead) Open W1 and install agent A's files.
   - Expected: row 4 passes with 11 tests (4 bead, 3 spoke, 4 dial-mark); no expression of the new files is reported
     slow; every scenes test passes (the lift adds 7 tests in 2 suites to the newest logged count;
     `R04-F03.host-scenes-r2` had 846 in 84, and R03-G16-06 has added its pick-cache suite of 5 since).
@@ -224,15 +224,15 @@ destination, and no simulator figure is a device figure.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `host-visualcore-scenes` (row 12): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    VisualCoreScenesTests`.
-- [ ] T-R03G2104-010 (lead; lift branch) API baseline, README sentences and the lift commit.
+    VisualCoreScenesTests`. — Verified 2026-12-26: host-shared-r2 (11 tests; r2 after the trail was set to the contract mix, host-shared had passed too), type-check-scan-vc (no slow expression in the new files) and host-visualcore-scenes (858 tests in 87 suites, 851 in 85 before), all exit 0. The lead wrote the four files.
+- [X] T-R03G2104-010 (lead; lift branch) API baseline, README sentences and the lift commit.
   - `python3 scripts/check_public_api.py --update` (a shell step), then `git diff -- docs/api` is read: +4 / −0,
     exactly the lines of the two contracts (6,556 → 6,560 if no other gate lifted in between).
   - `Packages/VisualCore/README.md` gains one sentence per lift after the `LatticeLayout` sentence (`:871` … `:873`).
   - Expected: 0 undocumented twice. One commit: the four files, the baseline, the README, the ticks. Push; W1 closes.
   - Check: `documented-api` (row 5): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCore/Sources/VisualCoreScenes`.
-  - Check: `api` (row 6): `python3 scripts/check_public_api.py`.
+  - Check: `api` (row 6): `python3 scripts/check_public_api.py`. — Verified 2026-12-26: documented-api and api exit 0, 6,560 declarations (+4 / −0, the contract lines), 0 undocumented; README.md of VisualCore gains the two sentences.
 - [ ] T-R03G2104-011 (lead, after T-010) W2: Pendulum Timeglass forwards to both lifts in
   `PT/Scene/PendulumTimeglassSceneCompiler.swift`, one edit and one commit:
   - `echoesMesh` (`:306` … `:320`) and the rules-bound echoes (`:574` … `:585`) call `Mesh.beads` with `.cube(edge:

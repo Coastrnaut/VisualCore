@@ -871,6 +871,12 @@ and Pendulum Timeglass's badges, dials and tags use it.
 `LatticeLayout.cellCentre(_:size:lift:)` and `LatticeLayout.bed(size:margin:thickness:)` (R03-G18-04,
 `LatticeLayout.swift`) centre a cell of an integer lattice and build the flat bed under it; Wavefront Weaver's scene
 places its lattice with it, and Photon Orchard's `cellCentre(_:_:)` and ground slab forward to it bit for bit.
+`Mesh.beads(at:shapes:)` (R03-G21-04, `MeshPlacement+Beads.swift`) merges a stack or trail of small marks, each a
+`BeadShape` (sphere, bevelled cube or flat badge), into one mesh in index order; Pendulum Timeglass's echo stacks forward
+to it bit for bit, and Phase Garden's pollen trails are built with it.
+`SpokeLayout.point(around:radius:spoke:of:y:)` (R03-G21-04, `SpokeLayout.swift`) is the point on one of n equal spokes
+around a centre, spoke 0 north and clockwise seen from above as in `Mesh.sectorRing`; Pendulum Timeglass's dial pointer
+forwards to it bit for bit, and Phase Garden places every spoke with it.
 The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for
