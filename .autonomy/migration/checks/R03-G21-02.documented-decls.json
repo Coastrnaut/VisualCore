@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/PhaseGarden",
+    "--baseline",
+    ".build/r03g2102-pg-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2102-pg-api.txt --update",
+  "elapsed_seconds": 0.106,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:28:31+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.documented-decls.log",
+  "log_sha256": "2894fff5e92a86c2794a7e7c2ca9fc19bf2c5c251e5d9d175c70b9ee0aea6d24",
+  "name": "documented-decls",
+  "started": "2026-12-26T03:28:31+00:00",
+  "timed_out": false
+}

@@ -171,11 +171,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline
   .build/r03g2102-pg-api.txt --update`. If another gate commits under these paths first, the tick names the commit
   and the reason. Refs: SC-R03G2102-008, SC-R03G2102-009. — Verified 2026-12-25: baseline exit 0 (no change under PhaseGarden since 9f8ebf63c); baseline-head exit 0 (PhaseGarden and VisualCoreSimulation sources and tests unchanged since 0cd2857a6); documented-decls-before 113/0; API baseline PASS at 6,511 declarations (R03-G16-04's sectorRing line present)
-- [ ] T-R03G2102-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
+- [X] T-R03G2102-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions, contract §Tests and data-model.md, never re-derived by an agent), the
   rules for every file and the scratchpad target paths; agents A … D start together after T-001. Expected: every
   cross-agent reference installed at T-005 and T-016 matches the list (mismatches fixed in place and listed in those
-  ticks). Check: `host-vc` (T-005), `build` (T-016). Refs: FR-R03G2102-013.
+  ticks). Check: `host-vc` (T-005), `build` (T-016). Refs: FR-R03G2102-013. — Verified 2026-12-25: briefs and the frozen name list handed to agents A-D before they ran (scratchpad brief); every cross-agent reference compiled in build (exit 0) and host-vc; no mismatch to fix
 
 ## Phase 2: Foundational — the unit-cost lift (blocks every story)
 
@@ -256,7 +256,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 3: User Story 1 — every solvable level has a minimal, checkable witness (P1) 🎯 MVP
 
-- [ ] T-R03G2102-006 [P] [US1] (agent C) Write the tests first in `PG/CoreTests/PhaseGardenSolverTests.swift`, part 1,
+- [X] T-R03G2102-006 [P] [US1] (agent C) Write the tests first in `PG/CoreTests/PhaseGardenSolverTests.swift`, part 1,
   `@Suite struct PhaseGardenSolverTests`, with the file-scope `struct BloomModelRow` and the internal `enum
   BloomSolverFixtures` of contract §Tests (`fxB2()`, `cxFlag()`, `cxLine()` through the level initializer;
   `make(_:periods:phases:stamina:links:loop:start:locked:hold:horizon:budget:flagged:)` with id `sfID(_:)`
@@ -290,8 +290,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     target `0012`, `synced:7`; 45 solutions, work 341, 256 entries) while the existing overload with `wraps` all false
     keeps `2011` (2 edits).
   Fixtures: as above; no seed at run time. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-001 … 004,
-  006; SC-R03G2102-001, 002, 008.
-- [ ] T-R03G2102-007 [US1] [US2] [US4] (agent B) Write `PG/Core/PhaseGardenSolver.swift` per contracts/solver.md and
+  006; SC-R03G2102-001, 002, 008. — Verified 2026-12-25: PhaseGardenSolverTests.swift installed from agent C (27 tests, values from the model output, 14 whole-tree levels match the model's list); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
+- [X] T-R03G2102-007 [US1] [US2] [US4] (agent B) Write `PG/Core/PhaseGardenSolver.swift` per contracts/solver.md and
   research S3 … S7, S10:
   - public `BloomSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g21.solver`),
     `BloomContrast`, `BloomWitness` (public memberwise init, `moveCount`, `isUnique`), `BloomSolverResult` and
@@ -315,11 +315,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     as a duplicate); the file never names the block memo type, not even in a comment (`no-judgement-memo`).
   Expected: T-006, T-008 and T-011 pass; the R03-G21-01 pins hold in the same run; 29 new public declarations. Check:
   tick evidence `host-core-r3` (T-020); `no-judgement-memo` (T-017); `documented-decls` (T-018). Refs:
-  FR-R03G2102-001 … 008, 011; SC-R03G2102-001 … 003, 005, 008.
+  FR-R03G2102-001 … 008, 011; SC-R03G2102-001 … 003, 005, 008. — Verified 2026-12-25: PhaseGardenSolver.swift installed from agent B (fx-small 3 edits, work 5,033, 3,775 certificate entries, 68 solutions, as the model); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
 
 ## Phase 4: User Story 2 — the search is bounded, prunes soundly and fails closed (P1)
 
-- [ ] T-R03G2102-008 [US2] (agent C) Tests part 2 in `PG/CoreTests/PhaseGardenSolverTests.swift`:
+- [X] T-R03G2102-008 [US2] (agent C) Tests part 2 in `PG/CoreTests/PhaseGardenSolverTests.swift`:
   - budgets (SC-003, FR-005), 12 boundaries: fx-small `undecided(work: 1)` at 1, `undecided(work: 5,032)` at 5,032,
     `solved` with work 5,033 at 5,033; quad 780 / 781 (`solved`, 3 edits, 9 solutions); trio 336 / 337; cx-late 12
     `undecided`, 13 `unsolvable` with its 9-entry certificate; cx-wilt 3 / 4; wide `undecided(work: 20,000)` read from
@@ -347,11 +347,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     `certificateEntriesStayInsideTheDomains` (every entry of every kept certificate: length ≤ F, each value inside its
     domain); `levelStartsAreNeverTrivial` (the 24 and wide never `trivial` from their own start).
   Fixtures: as T-006. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-002, 005, 006, 007, 011;
-  SC-R03G2102-003.
+  SC-R03G2102-003. — Verified 2026-12-25: PhaseGardenSolverTests.swift installed from agent C (27 tests, values from the model output, 14 whole-tree levels match the model's list); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
 
 ## Phase 5: User Story 3 — uniqueness and impossibility are proven, not asserted (P1)
 
-- [ ] T-R03G2102-009 [P] [US3] [US1] (agent D) Write the tests first in `PG/CoreTests/PhaseGardenReplayTests.swift`,
+- [X] T-R03G2102-009 [P] [US3] [US1] (agent D) Write the tests first in `PG/CoreTests/PhaseGardenReplayTests.swift`,
   part 1, `@Suite struct PhaseGardenReplayTests`, using `BloomSolverFixtures` and `PhaseGardenFixtures` (no own
   enumeration):
   - certificates (SC-004): every certificate of the 24 levels is accepted by `verifyCertificate` and returns the
@@ -368,8 +368,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     dropped edit, a target one edit off, fx-b2 (the play refuses the third edit with `budgetExhausted`) and cx-flag
     (the commit ends `impossible`), while `PuzzleReplay.replayed` still reaches cx-flag's target (counterexample 2).
   Fixtures: as above; no seed. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-009;
-  SC-R03G2102-004, 008.
-- [ ] T-R03G2102-010 [US3] [US1] (agent D) Write `PG/Core/PhaseGardenReplay.swift`, part 1, per the contract and
+  SC-R03G2102-004, 008. — Verified 2026-12-25: PhaseGardenReplay.swift, PhaseGardenReplayTests.swift and PhaseGardenSolverProbeTests.swift installed from agent D (replay digest equals the model's b552787b..., action-5 8af9bbfa..., empty c72331ba...); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
+- [X] T-R03G2102-010 [US3] [US1] (agent D) Write `PG/Core/PhaseGardenReplay.swift`, part 1, per the contract and
   research S8, S11: public `enum PhaseGardenReplay` with `actions(for:in:)` (any nil id → `[]`), the internal
   `action(_:in:tick:)`, `verify(_:witness:)` (board; `physicalJudge` `synced`; `moveCount == changedEntries`;
   `PuzzleReplay.replayed(PhaseGardenPuzzle(level:), moves:, from: level.startGusts)` equal to the target;
@@ -378,11 +378,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   differ from `domainSizes(level)`; else `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for
   dead ends and, for solutions, `gusts(level, values:)` non-nil with `physicalJudge` `synced`; never the solver,
   `judge` or `firstViolation`). Expected: T-009 passes. Check: tick evidence `host-core-r3` (T-020). Refs:
-  FR-R03G2102-009; SC-R03G2102-004.
+  FR-R03G2102-009; SC-R03G2102-004. — Verified 2026-12-25: PhaseGardenReplay.swift, PhaseGardenReplayTests.swift and PhaseGardenSolverProbeTests.swift installed from agent D (replay digest equals the model's b552787b..., action-5 8af9bbfa..., empty c72331ba...); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
 
 ## Phase 6: User Story 4 — each level carries a rejection case (P1)
 
-- [ ] T-R03G2102-011 [US4] (agent C) Tests part 3 in `PG/CoreTests/PhaseGardenSolverTests.swift`, the solver side of
+- [X] T-R03G2102-011 [US4] (agent C) Tests part 3 in `PG/CoreTests/PhaseGardenSolverTests.swift`, the solver side of
   the contrast (FR-008, SC-005):
   - every contrast of the 24 equals its row (move and `physicalJudge` of the toggled target); fx-small s0 f0
     `wilted:8:2`; tight s0 calm `unsynced`; cx-line s0 f0 `wilted:7:0`;
@@ -392,19 +392,19 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     work and certificate equal to the search from the level's start (the tree does not depend on the start);
   - `witnessesNeverEditALockedSlotAndCountTheirChanges` (row 6): no witness edit names a locked slot (locked, sf-07,
     sf-08, sf-10 solved; sf-04 unsolvable, its certificate proves 0 in T-009) and `moves.count == changedEntries`.
-  Fixtures: as T-006. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-006, 008; SC-R03G2102-005.
-- [ ] T-R03G2102-012 [P] [US4] (agent D) Tests part 2 in `PG/CoreTests/PhaseGardenReplayTests.swift`, the commit
+  Fixtures: as T-006. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-006, 008; SC-R03G2102-005. — Verified 2026-12-25: PhaseGardenSolverTests.swift installed from agent C (27 tests, values from the model output, 14 whole-tree levels match the model's list); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
+- [X] T-R03G2102-012 [P] [US4] (agent D) Tests part 2 in `PG/CoreTests/PhaseGardenReplayTests.swift`, the commit
   side: `contrastCommitGivesTheContrastReason` — on the 10 eligible levels (fx-small, cx-cascade, pair, trio, quad,
   locked, cx-line, sf-06, sf-08, sf-10: witness edits + 1 ≤ budget, not flagged) the witness actions without the
   commit, the contrast as one edit and a commit give exactly `failedCommit` with the contrast's reason (fx-small
   `failedCommit:wilted:8:2`); on every other contrast of the 24 the reason equals `physicalJudge` of the contrast loop
   and is never `synced` or `impossible` (row 5); the eligible set is computed in a loop and its count asserted 10.
   Fixtures: `BloomSolverFixtures.smallLevels()`, `rows()`. Check: tick evidence `host-core-r3` (T-020). Refs:
-  FR-R03G2102-008; SC-R03G2102-005.
+  FR-R03G2102-008; SC-R03G2102-005. — Verified 2026-12-25: PhaseGardenReplay.swift, PhaseGardenReplayTests.swift and PhaseGardenSolverProbeTests.swift installed from agent D (replay digest equals the model's b552787b..., action-5 8af9bbfa..., empty c72331ba...); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
 
 ## Phase 7: User Story 5 — replays hash identically across launches and platforms (P2)
 
-- [ ] T-R03G2102-013 [US5] (agent D) Tests part 3 in `PG/CoreTests/PhaseGardenReplayTests.swift`:
+- [X] T-R03G2102-013 [US5] (agent D) Tests part 3 in `PG/CoreTests/PhaseGardenReplayTests.swift`:
   - `actionListIsAsStated`: the 22-action list of spec §Model predictions on fx-small, declared once as the internal
     `enum BloomReplayScript` (`static let table` of 22 rows of kind, slot id, flower id, tick; `actions` built in a
     loop; `actionFiveF2()`), each action's acceptance or refusal reason, loop line, edit count and outcome equal the
@@ -426,23 +426,23 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   - `pipelineParts` of fx-small: (s1 f1, s3 f1, s5 f1), 3, 5,033 (FR-012).
   Fixtures: fx-small, locked, cx-cascade, `BloomSolverFixtures.sf(1)`, `sf(10)`, `sf(12)`; no seed. Check:
   `host-core`, `host-core-r2` (RECORD runs, exit 0), tick evidence `host-core-r3` after the pin (T-020). Refs:
-  FR-R03G2102-010, 012; SC-R03G2102-006, 007.
-- [ ] T-R03G2102-014 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: PhaseGardenPlay(level:),
+  FR-R03G2102-010, 012; SC-R03G2102-006, 007. — Verified 2026-12-25: PhaseGardenReplay.swift, PhaseGardenReplayTests.swift and PhaseGardenSolverProbeTests.swift installed from agent D (replay digest equals the model's b552787b..., action-5 8af9bbfa..., empty c72331ba...); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
+- [X] T-R03G2102-014 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: PhaseGardenPlay(level:),
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`, the two private helpers of the contract) and
   `pipelineParts(_:)` (`(witness.moves, witness.moveCount, witness.work)`) to `PG/Core/PhaseGardenReplay.swift`, `///`
-  docs with costs. Expected: T-013 passes. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-010, 012.
-- [ ] T-R03G2102-015 [P] [US5] (agent D) Write `PG/CoreTests/PhaseGardenSolverProbeTests.swift`, `@Suite struct
+  docs with costs. Expected: T-013 passes. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2102-010, 012. — Verified 2026-12-25: PhaseGardenReplay.swift, PhaseGardenReplayTests.swift and PhaseGardenSolverProbeTests.swift installed from agent D (replay digest equals the model's b552787b..., action-5 8af9bbfa..., empty c72331ba...); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
+- [X] T-R03G2102-015 [P] [US5] (agent D) Write `PG/CoreTests/PhaseGardenSolverProbeTests.swift`, `@Suite struct
   PhaseGardenSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
   error <text>`): on every run it prints exactly `PROBE replay-digest <hex>` (`BloomReplayScript.actions`), `PROBE
   replay-digest-action5-f2 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE fx-small-ms <n>` (one default-budget
   solve), `PROBE wide-20k-ms <n>` and `PROBE wide-20k-work <n>` (one `solve(wide, budget: wideBudget)`), times from
   `ContinuousClock` through `milliseconds(_:) -> Int64` (the only clock of the feature); `static let wideBudget: Int =
   20_000`. Expected: the six lines appear once each in the `probe` log; `PROBE wide-20k-work 20000`. Check: `probe`
-  (T-021). Refs: FR-R03G2102-010; spec §Nonfunctional guardrails.
+  (T-021). Refs: FR-R03G2102-010; spec §Nonfunctional guardrails. — Verified 2026-12-25: PhaseGardenReplay.swift, PhaseGardenReplayTests.swift and PhaseGardenSolverProbeTests.swift installed from agent D (replay digest equals the model's b552787b..., action-5 8af9bbfa..., empty c72331ba...); build exit 0; host-core and host-core-r2 (RECORD pair, 114 tests in 8 suites, both replay-digest lines b552787b... in each log) and host-core-r3 (pinned) exit 0
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe
 
-- [ ] T-R03G2102-016 (lead) Install B's, C's and D's drafts in window 2 (after the lift commit; the `pgrep` prints
+- [X] T-R03G2102-016 (lead) Install B's, C's and D's drafts in window 2 (after the lift commit; the `pgrep` prints
   nothing; R03-G16-04 between tasks): list every `BloomSolverFixtures.`, `PhaseGardenFixtures.`, `IndependentGarden.`,
   `PhaseGardenSolver.`, `PhaseGardenReplay.`, `BloomReplayScript.` and `CheapestDialSearch.` reference in the new
   files (`grep -rho` of the prefixes, `sort -u`) and compare each with its declaration (name, `static let` or `static
@@ -451,8 +451,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   (R03-G16-04's uncommitted ColorVaults sources compile too; a failure there is named, not edited); build; fix
   compile errors in the five Phase Garden files in place (recorded in the tick). Expected: exit 0. Check: `--name build
   -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G2102-013 (names),
-  all FR.
-- [ ] T-R03G2102-017 (lead) Working-tree guards after `build`, before the solver commit: the solver names no
+  all FR. — Verified 2026-12-25: window 2 (pgrep empty; R03-G16-04 between tasks); cross-agent names compile; scans clean; five files installed; build exit 0 with no error to fix
+- [X] T-R03G2102-017 (lead) Working-tree guards after `build`, before the solver commit: the solver names no
   judgement memo (C5) and R03-G21-01's ten files are byte-identical. Expected: `no-judgement-memo` exit 0 with the
   file listed; `g2101-unchanged` exit 0 and an empty stat. Check: `--name no-judgement-memo -- git grep --no-index -L
   BlockJudgementMemo -- Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift`; `--name
@@ -467,19 +467,19 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPuzzleTests.swift
   Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenRunTests.swift
   Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift`. Refs: FR-R03G2102-002;
-  SC-R03G2102-003, 008.
-- [ ] T-R03G2102-018 (lead) Documentation of every public declaration of the game files. Expected: "public
+  SC-R03G2102-003, 008. — Verified 2026-12-25: no-judgement-memo exit 0 (file listed: the text is absent); g2101-unchanged exit 0 (empty stat over the ten R03-G21-01 files)
+- [X] T-R03G2102-018 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 142; undocumented: 0" (113 + 29; contract: 31 declarations, 29 new normalized lines; a different
   count is re-read from the installed sources and explained in the tick); `documented-api` exit 0. Check: `--name
   documented-decls -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden
   --baseline .build/r03g2102-pg-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/PhaseGarden`. Refs: spec §Lessons (documented declarations).
-- [ ] T-R03G2102-019 (lead) No expression over 100 ms of type checking in a new round-three file (CI type-check
+  --sources Packages/ExperiencesRound03/PhaseGarden`. Refs: spec §Lessons (documented declarations). — Verified 2026-12-25: documented-decls 'public declarations: 142; undocumented: 0' (113 + 29); documented-api exit 0
+- [X] T-R03G2102-019 (lead) No expression over 100 ms of type checking in a new round-three file (CI type-check
   lesson; the lift files were scanned at T-005). Expected: exit 0, no warning naming one of the five new Phase Garden
   files. Check: `--name type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03
   --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
-  Refs: spec §Lessons.
-- [ ] T-R03G2102-020 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
+  Refs: spec §Lessons. — Verified 2026-12-25: type-check-scan exit 0, no warning naming any of the five new Phase Garden files
+- [X] T-R03G2102-020 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
   are the RECORD runs (every test passes, the digest helper prints and passes), each exit 0 and every line matching
   `^PROBE replay-digest [0-9a-f]{64}$` in both logs equal (a failed run keeps its record and the next takes the next
   free `-rN`); write the value into `pinnedReplayDigest`; `host-core-r3` passes every test with the pin, R03-G21-01's
@@ -490,7 +490,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`; `--name
   host-core-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`;
   `--name host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  PhaseGardenCoreTests`. Refs: all FR; SC-R03G2102-001 … 009 (host side).
+  PhaseGardenCoreTests`. Refs: all FR; SC-R03G2102-001 … 009 (host side). — Verified 2026-12-25: host-core (15.3 s) and host-core-r2 (16.0 s) exit 0, every PROBE replay-digest line b552787b86d8df327510e2f0df53e98e28f9241595d201961afbcca5ff731ff7 (the model's); pinned; host-core-r3 exit 0 (114 tests in 8 suites, 8.5 s)
 - [ ] T-R03G2102-021 (lead) Probe. Expected: exit 0; the six FR-010 lines once each; `PROBE replay-digest` equal to the
   pin; `PROBE wide-20k-work 20000`; the milliseconds and the arithmetic bound for a default-budget wide search
   (488,281 / 20,000 ≈ 24.4 times `wide-20k-ms`, model-only) recorded in research §Tuning; then T-015 and T-021 are

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/PhaseGarden"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden",
+  "elapsed_seconds": 6.208,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:28:37+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.documented-api.log",
+  "log_sha256": "0cc8893ba9d49aef56c126a07f51fe5b9be0c7723231bb03b05d9ea44c5d9383",
+  "name": "documented-api",
+  "started": "2026-12-26T03:28:31+00:00",
+  "timed_out": false
+}

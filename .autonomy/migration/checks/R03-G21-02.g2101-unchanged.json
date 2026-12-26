@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "9f8ebf63c",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenLevel.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPlay.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenCounterexampleTests.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenLevelTests.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPlayTests.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPuzzleTests.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenRunTests.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift"
+  ],
+  "command": "git diff --exit-code --stat 9f8ebf63c -- Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenLevel.swift Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPlay.swift Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenCounterexampleTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenLevelTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPlayTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPuzzleTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenRunTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift",
+  "elapsed_seconds": 0.072,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:28:31+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.g2101-unchanged.log",
+  "log_sha256": "da972d89b573d0cbfb9211db0b648b05ffb4eae27780038b3200f433855fe947",
+  "name": "g2101-unchanged",
+  "started": "2026-12-26T03:28:30+00:00",
+  "timed_out": false
+}

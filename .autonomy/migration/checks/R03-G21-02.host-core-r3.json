@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenCoreTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+  "elapsed_seconds": 35.256,
+  "exit_code": 0,
+  "finished": "2026-12-26T03:32:34+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.host-core-r3.log",
+  "log_sha256": "e18950a6d6e023a779991f35f660ef8a5394955d328b3de5864dfa958bdadc88",
+  "name": "host-core-r3",
+  "started": "2026-12-26T03:31:59+00:00",
+  "timed_out": false
+}
