@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/PhotonOrchard",
+    "--baseline",
+    ".build/r03g1704-po-api-before.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1704-po-api-before.txt --update",
+  "elapsed_seconds": 0.045,
+  "exit_code": 0,
+  "finished": "2026-12-26T05:55:14+00:00",
+  "gate": "R03-G17-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-04.documented-decls-before.log",
+  "log_sha256": "c01e8bffd2bc764905579b046dd3efec065040e5017e4e48c89673bc5fd377fb",
+  "name": "documented-decls-before",
+  "started": "2026-12-26T05:55:14+00:00",
+  "timed_out": false
+}

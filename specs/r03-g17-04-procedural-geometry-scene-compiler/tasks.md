@@ -296,7 +296,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1704-001 (lead) Baselines. Re-read before any install: PhotonOrchard's public-declaration count (225, 0
+- [X] T-R03G1704-001 (lead) Baselines. Re-read before any install: PhotonOrchard's public-declaration count (225, 0
   undocumented); `docs/api/visualcore-public-api.txt` (6,513 file lines: a one-line header plus 6,512 declaration
   lines at `a3b068ee9`); Color Vaults' pins at `CV/SceneTests/ColorVaultsSceneTests.swift:202` … `:206` and
   `beaconOutline` at `CV/Scene/ColorVaultsSceneCompiler.swift:329` … `:357` (`glyph.shape` at :342, `Double.pi / 4`
@@ -319,7 +319,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources/VisualCoreScenes
   Packages/VisualCore/Tests/VisualCoreScenesTests`; `--name documented-decls-before -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline
-  .build/r03g1704-po-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1.
+  .build/r03g1704-po-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1. — Verified 2026-12-26: baseline exit 0 against a3b068ee9 (base rule: no newer commit under the four paths), empty stat; documented-decls-before exit 0, 225 / 0; by hand: beaconOutline :329, glyph.shape :342, Double.pi / 4 :351, cv pins :202-:206, VisualCore README sectorRing :828, none of the 25 names and no func hueGlyph / MeshOutline.hueGlyph under Packages.
 - [ ] T-R03G1704-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never
   re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … D start together
