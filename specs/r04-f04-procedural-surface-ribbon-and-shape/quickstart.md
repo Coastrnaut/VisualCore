@@ -1,0 +1,102 @@
+# Quickstart: R04-F04
+
+No device is used. Every command runs through `python3 scripts/migration_ledger.py run-check --gate R04-F04 --name
+<name> -- <command>`; the names are in [plan.md](plan.md) § Evidence. `<export>` and `<clone>` are the relative paths
+of plan § Simulator route.
+
+## Models (predictions)
+
+```bash
+python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_model.py
+```
+
+```bash
+python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_ribbon_check.py
+```
+
+Expected: prediction digest `06aa1fcd928365298f73ddac9242d5f4663eb79007c6e43053b96841c35a7702`; ribbon check digest
+`3b73b78df1122ca629cc168180d5c5c984a2292a181f1bd8634e7747f98f1671` and the L3 digest `7c6b2cca…78c503d6`.
+
+## Host
+
+```bash
+timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests
+```
+
+```bash
+timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc \
+    -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100
+```
+
+```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned
+```
+
+Expected: every digest of the contracts; the pins `b4801697…`, `c29ca9b9…` and `210582b6…` and the Round 3 scene pins
+unchanged; no type-check warning.
+
+## Simulator (iOS 27.2 and 26.5, from the export)
+
+```bash
+python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package \
+    --destination sim-27.2 --action test --result-name r04f04-scenes-27 --only-testing VisualCoreScenesTests
+```
+
+```bash
+python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering \
+    --scheme VisualCoreRendering-Package \
+    --destination sim-27.2 --action test --result-name r04f04-stills-27 \
+    --only-testing VisualCoreRenderingTests/Round4GeometryStillsTests
+```
+
+Export `TEST_RUNNER_VC_WRITE_STILLS` in the shell before the second command, never in its argv. Expected: five PNGs,
+five `PROBE still` lines, 0 leaked GPU objects.
+
+## API and documents
+
+```bash
+python3 scripts/check_public_api.py --update
+```
+
+```bash
+python3 scripts/check_public_api.py
+```
+
+```bash
+python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md
+```
+
+Expected: 11 added lines, none removed, 0 undocumented.
+
+## Reference regression
+
+```bash
+python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean
+```
+
+```bash
+python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 \
+    reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26
+```
+
+## Script tests and close (alone, in this order)
+
+```bash
+python3 scripts/test_scripts.py -k '__main__.[A-L]*'
+```
+
+```bash
+python3 scripts/test_scripts.py -k '__main__.[M-Z]*'
+```
+
+```bash
+python3 scripts/test_scripts.py -k 'tool_tests_*'
+```
+
+```bash
+python3 scripts/validate_autocreator.py
+```
+
+```bash
+python3 scripts/build_catalog.py --check
+```
