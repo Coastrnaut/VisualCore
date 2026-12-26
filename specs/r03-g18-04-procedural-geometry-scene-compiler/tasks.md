@@ -710,7 +710,7 @@ compile; refusals; every promised probe line present.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G1804-029 [P] [US5] (agent D) Tests first in `WW/ExperienceTests/WavefrontWeaverStillTests.swift` (`#if
+- [X] T-R03G1804-029 [P] [US5] (agent D) Tests first in `WW/ExperienceTests/WavefrontWeaverStillTests.swift` (`#if
   os(iOS)`; the shape of `PO/ExperienceTests/PhotonOrchardStillTests.swift`): `stillsMatchTheCPUCoverage` (ww-001,
   ww-021, ww-041, ww-061, ww-081 at their targets, tier 0, 256 × 256 through `RenderHost.renderOffscreen`; reference
   `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95 within 1 px, stray ≤
@@ -720,16 +720,16 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `RenderHost.recreateContext()`, rebuild from the CPU snapshot, equal coverage); `failureDrawsNothingPartial`
   (`failSetupForTesting` and `failAfterBuildsForTesting`: `failureReason` set, `gpuParts` 0, only the clear colour
   drawn) (CHK048). Check: `sim-27`, `sim-26`, `stills-27`, `stills-26` (T-031). Refs: US5; FR-R03G1804-011; research
-  D8.
-- [ ] T-R03G1804-030 [US5] (agent D) `WW/Experience/WavefrontWeaverGeometryDrawing.swift` (`#if os(iOS)`): the 11
+  D8. — Verified 2026-12-26: agent D's WavefrontWeaverStillTests.swift installed (3 tests, 1 suite, iOS only); sim-27 and sim-26 exit 0, each '3 tests in 1 suite passed'; stills-27 and stills-26 exit 0; coverage drawn 1.0, stray 0.0 for ww-001/021/041/061/081 on both runtimes; still hashes equal across 27.2 and 26.5
+- [X] T-R03G1804-030 [US5] (agent D) `WW/Experience/WavefrontWeaverGeometryDrawing.swift` (`#if os(iOS)`): the 11
   public lines of contract §4 over `PartMeshDrawing<WavefrontPartKey>`, one Lambert `MeshRenderer` per part with the
   six colour roles of contract §4, clear black, the `SphereFraming` camera of the snapshot's bounds,
   `MemoryWarningObserver` from `setup` to `teardown`, `update` rebuilding only parts whose mesh changed; the header
   states the thread affinity (`@MainActor`, GL calls on the render host's main thread with the context current) and
   that a step rebuilds the stepped source's part, its shells part and the nodes part only (§Lessons carried); the
   internal seams of the frozen list. Expected: T-029 passes. Check: `sim-27`, `sim-26` (T-031). Refs: contract §4;
-  plan §Context lifecycle; FR-R03G1804-011; constitution I, III.
-- [ ] T-R03G1804-031 (lead) Install the experience in the install window: agent F's read-only comparison of D's drafts
+  plan §Context lifecycle; FR-R03G1804-011; constitution I, III. — Verified 2026-12-26: WavefrontWeaverGeometryDrawing.swift installed (11 public lines of contract §4, header states thread affinity and what a step rebuilds); names cross-checked against the installed scene (no missing symbol); build-experience, sim-27 and sim-26 exit 0
+- [X] T-R03G1804-031 (lead) Install the experience in the install window: agent F's read-only comparison of D's drafts
   with the frozen list and contract §4; scan the drafts; `Package.swift` (re-read; diff read before the build) gains
   `.library(name: "WavefrontWeaverExperience", …)`, `.target(name: "WavefrontWeaverExperience", dependencies:
   ["WavefrontWeaverScene", "WavefrontWeaverCore", VisualCoreRendering (iOS only), VisualCoreScenes, VisualCoreMath],
@@ -761,14 +761,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1804-stills-26`. If a simulator digest
   differs, the gate stops on that check and the differing builder or libm call is traced and fixed in shared code
   (research D11), never pinned per platform. Refs: plan rows 22 … 26, §Host SwiftPM commands; SC-R03G1804-005, 006;
-  checklist CHK030, CHK046.
-- [ ] T-R03G1804-032 (lead) Stills record and the experience commit (§Commits): in each folder
+  checklist CHK030, CHK046. — Verified 2026-12-26: Package.swift gains WavefrontWeaverExperience product, target and test target (diff read); build-experience exit 0; sim-27 (124.7 s) and sim-26 (128.0 s) as a parallel pair exit 0, each '32 tests in 3 suites' and '3 tests in 1 suite', five scene digests equal to host-scene on both runtimes (5 of 5 on 3 of 3 platforms); stills-27 and stills-26 one after the other exit 0, 10 PNGs written (TEST_RUNNER_VC_WRITE_STILLS exported, never in argv)
+- [X] T-R03G1804-032 (lead) Stills record and the experience commit (§Commits): in each folder
   `docs/apps/wavefront-weaver/stills/ios27/` and `ios26/` the five PNGs (`ww-001.png`, `ww-021.png`, `ww-041.png`,
   `ww-061.png`, `ww-081.png`) and a `SHA256SUMS` written by hand (`shasum -a 256 ww-001.png ww-021.png ww-041.png
   ww-061.png ww-081.png` run inside the folder, its output saved as `SHA256SUMS`; a shell step, not a run-check),
   each line equal to the matching `PROBE still` line of `stills-27` / `stills-26`; `prepush_scan.py`. Expected: 10 PNGs
   and 2 `SHA256SUMS`, every hash equal to its probe line; scan clean. Check: the stills checks of T-031; source hash
-  (the commit). Refs: SC-R03G1804-006; spec §GL-still acceptance; checklist CHK046.
+  (the commit). Refs: SC-R03G1804-006; spec §GL-still acceptance; checklist CHK046. — Verified 2026-12-26: docs/apps/wavefront-weaver/stills/ios27 and ios26 each hold ww-001/021/041/061/081.png and SHA256SUMS (shasum -a 256 in the folder); every hash equal to its PROBE still line of stills-27/stills-26 (and equal across runtimes); prepush_scan before push
 
 ## Phase 10: Polish — counts, scans, compile time, docs, reference, scripts, CI
 

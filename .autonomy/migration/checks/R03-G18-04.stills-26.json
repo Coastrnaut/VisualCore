@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "WavefrontWeaverExperienceTests/WavefrontWeaverStillTests",
+    "--result-name",
+    "r03g1804-stills-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1804-stills-26",
+  "elapsed_seconds": 13.95,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:27:32+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.stills-26.log",
+  "log_sha256": "7dfef1ce8af9fb471b94095508b9abe978a6d4139c360ac56b95e6ffa9fc5ec3",
+  "name": "stills-26",
+  "started": "2026-12-26T12:27:18+00:00",
+  "timed_out": false
+}

@@ -86,6 +86,7 @@ let package = Package(
         .library(name: "WavefrontWeaverCore", targets: ["WavefrontWeaverCore"]),
         // R03-G18-04: Wavefront Weaver's scene compiler and its GL drawing.
         .library(name: "WavefrontWeaverScene", targets: ["WavefrontWeaverScene"]),
+        .library(name: "WavefrontWeaverExperience", targets: ["WavefrontWeaverExperience"]),
         // R03-G19-01: Pendulum Timeglass's rule kernel (integrated at X-R03-G19).
         .library(name: "PendulumTimeglassCore", targets: ["PendulumTimeglassCore"]),
         // R03-G20-01: Time-Lock Labyrinth's rule kernel (integrated at X-R03-G20).
@@ -204,6 +205,21 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "WavefrontWeaver/SceneTests"),
+        // R03-G18-04: draws a Wavefront Weaver scene through the shared GL path (iOS only; empty on macOS).
+        .target(name: "WavefrontWeaverExperience",
+                dependencies: ["WavefrontWeaverScene", "WavefrontWeaverCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "WavefrontWeaver/Experience"),
+        .testTarget(name: "WavefrontWeaverExperienceTests",
+                    dependencies: ["WavefrontWeaverExperience", "WavefrontWeaverScene", "WavefrontWeaverCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "WavefrontWeaver/ExperienceTests"),
         // R03-G17-01: Photon Orchard's pure rule kernel on the shared hue ring, lattice axes and lattice step.
         .target(name: "PhotonOrchardCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
