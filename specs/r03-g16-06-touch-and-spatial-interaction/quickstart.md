@@ -73,6 +73,5 @@ then use an APFS clone of the working tree (`vc-clone`) instead, as `R04-F03.ref
   and the reference regression in two chunks (`reference-1` in the repository, `reference-2-x` from the clone).
 - Color Vaults: `documented-decls`, `documented-api-cv-scene`, `documented-api-cv-experience`, `type-check-scan`.
 - Color Vaults moved to a new CI group f, then the group d and group f mirrors, each alone; docs, script tests a, b, c
-alone, the CI read
-  (or its deferral by the owner ruling of 2026-12-26, stated as such), converge until nothing is appended, and the
-  catalog check last.
+  alone, the CI read (or its deferral by the owner ruling of 2026-12-26, stated as such), converge until nothing is
+  appended, and the catalog check last.
