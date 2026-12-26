@@ -1,0 +1,361 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r04-f03-mathematical-kernels-and-bounded-nu/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f03-math-26-r2 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R04-F03.math-26-r2.log",
+      "log_sha256": "64c8c77c92378fe5132db38576e50d432f4434b4e3e0ccdef9779615d3c2633e",
+      "name": "math-26-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f03-math-26 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R04-F03.math-26.log",
+      "log_sha256": "e6a9cd9925570ac2f04c11d2b47755ce4fedaf01858a1114c9cd5e395a7b8380",
+      "name": "math-26",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f03-math-27-r2 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R04-F03.math-27-r2.log",
+      "log_sha256": "beb75351f505d7b57890b16ce63a98382f4922e80820126973da4c35286f6ebf",
+      "name": "math-27-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f03-math-27-r3 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R04-F03.math-27-r3.log",
+      "log_sha256": "58122cfd6fbad224ec6b67e0762def78791271874c805da064e8f4e9ff174812",
+      "name": "math-27-r3",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f03-math-27 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R04-F03.math-27.log",
+      "log_sha256": "a9038cb057a2521e23698b8f13abdb21a1f7443a3d24c53a3f9974771114413a",
+      "name": "math-27",
+      "timed_out": false
+    }
+  ],
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_doc_names.py docs/architecture/math-audit-round4.md",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:59:00+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.audit-names.log",
+      "log_sha256": "59b3380c7012686616286c57ebb8cd6433ab795f569bc43e9cac1cf02b8e5c9b",
+      "name": "audit-names"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:39:13+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.autocreator-plan.log",
+      "log_sha256": "7504fa14bc043bba7af96c786bb76c009cd468d56916a598ed3dfe76d15060f8",
+      "name": "autocreator-plan"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:22:53+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.autocreator-specify.log",
+      "log_sha256": "d94ee0de9d31f37d25196ee86729bd226285bdd89a56aca635bbcfe81ad82e3f",
+      "name": "autocreator-specify"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:07:53+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.autocreator.log",
+      "log_sha256": "9041a9b2ae2c0d8c3ae437bb41dda87a3e08aabbee88532cf6c95aea1fdfa060",
+      "name": "autocreator"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:48:25+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.baseline-host.log",
+      "log_sha256": "f072a50f47ce23195ce55b139d5bd189bbe0d08ce138afa750a3b15997520594",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:41:17+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.catalog.log",
+      "log_sha256": "80cf5034fbeede20c512c945773e42821461b2ed1ca72b04b5c4d80b3c6f6b03",
+      "name": "catalog"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:46:46+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-analyze-r2.log",
+      "log_sha256": "3924194816e804af47641b7dfa050c517bbbfd3595147bfaa5c6a1f44e0e2bf1",
+      "name": "docs-analyze-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:46:38+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-analyze.log",
+      "log_sha256": "976f2bdbf01a0dc926e985c6c023b99bfbf3b2c9f96c386fc320b9c6e574bd5e",
+      "name": "docs-analyze"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:40:10+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-checklist.log",
+      "log_sha256": "a27c7a56bcda8ef12ca249e5ebf42ea74dc36f08e594cc694a48202d0e2a04f7",
+      "name": "docs-checklist"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:23:33+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-clarify.log",
+      "log_sha256": "b12f5c9b2bc6b21d8e480414708899e697a83fe29a44675c188a9174299e5c1e",
+      "name": "docs-clarify"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:39:10+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-plan.log",
+      "log_sha256": "7fce8c04c93bbff8011d0e0d2d6e87db0a4e6f9aeb250e0e77169b75b62e6fff",
+      "name": "docs-plan"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T19:21:20+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-reconcile.log",
+      "log_sha256": "8dbc148aed13328e756a94cbdddb76b3f037c8f7245a14480a1341c45eceb418",
+      "name": "docs-reconcile"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:22:49+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-specify.log",
+      "log_sha256": "6313d5ce8c607c0510ba75678ad41bb3d8186632b5c0f54cbef126d7a7a3a1bd",
+      "name": "docs-specify"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:41:09+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs-tasks.log",
+      "log_sha256": "5ac1f50f841d74a1a5d398deb647e6c3b5190bab007a7bca72481e0bf19e33c6",
+      "name": "docs-tasks"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:07:51+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.docs.log",
+      "log_sha256": "b0f34fc6488c66250c1a2d734bdb0eb9974f9f043cd71af23c236f0a9eac9dd7",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Apps/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:58:59+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.documented-api.log",
+      "log_sha256": "456e9f180cd5cb0b5a19ca09e7a2e870d34b4523148760dfc432d4bb32822f8b",
+      "name": "documented-api"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:33:15+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.host-full.log",
+      "log_sha256": "aec29fedb72e6b23bbd4a1c9fcf668056ad001a085b8aa5fa201a6b034852423",
+      "name": "host-full"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:57:07+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.host-math-r2.log",
+      "log_sha256": "62adbad6338546c71ab92a98ebc24322f45d5c24db213a31ec95892e66f62c3d",
+      "name": "host-math-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:58:13+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.host-math-r3.log",
+      "log_sha256": "329bca01ddb086e0ec74aa9bc6ca1ed33178590807d8d655493f31d8167fc923",
+      "name": "host-math-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:49:01+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.host-math.log",
+      "log_sha256": "1e40dc6d4ada190c4207a33bf836d2e7db283517b74c9ff70c84b8f6ca2aa0c2",
+      "name": "host-math"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:57:38+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.host-scenes-r2.log",
+      "log_sha256": "283bb05cdea15a5a8c0b325446f16bdf1343150f7cd2d70402b75df1d721c520",
+      "name": "host-scenes-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:49:31+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.host-scenes.log",
+      "log_sha256": "2e8b62ec4a1bb237612cb4c436c3bbd67695c7c238284c1249696f6f59204692",
+      "name": "host-scenes"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f03-math-26-x --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:44:15+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.math-26-x.log",
+      "log_sha256": "7537ca7c13b87fe936a0cafc846d042c2bdcd56bcf5b4aa123833ae8f1e7724a",
+      "name": "math-26-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f03-math-27-x --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:43:11+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.math-27-x.log",
+      "log_sha256": "8566574fc57d14c678b7d11a391f432aec95ab4bbc333c4675919dd6d30edc2e",
+      "name": "math-27-x"
+    },
+    {
+      "command": "python3 specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:47:17+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.model.log",
+      "log_sha256": "390a198afedb6cd5d77f861469acaeb936772f17f5da48838f6092033bbf7753",
+      "name": "model"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:48:44+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.public-api-access.log",
+      "log_sha256": "c40c2f02d6630f8248909558d47ee232cdb3575c4f5935142c7dd20779fff504",
+      "name": "public-api-access"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:58:48+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.public-api.log",
+      "log_sha256": "565865f5c4c914507376c1c88d738c6bc1a74e18c81be0b82698efbbcfdc38d6",
+      "name": "public-api"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:52:06+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.reference-1.log",
+      "log_sha256": "32b6da908aa141b8470d71747c888a23c14cbbd4b44b0fe6b9bf30aa353bfd26",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T19:04:27+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.reference-2-x.log",
+      "log_sha256": "452618e81d1d530b7135470183510a5544972e43ce8c4360f2626e58376f94c8",
+      "name": "reference-2-x"
+    },
+    {
+      "command": "python3 scripts/render_autocreator.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T18:07:53+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.render-check.log",
+      "log_sha256": "c03b194007d5a5759fc82c97ae3a0d249bf35f9877b5331ddb8491fbc3a168ee",
+      "name": "render-check"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T19:13:40+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.script-tests-a.log",
+      "log_sha256": "8bb2406e9639c2e0e981b46d77963121280179957386981bece884e825c1de15",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T19:14:08+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.script-tests-b.log",
+      "log_sha256": "ce24e116c1c042f8a069533e2be94bfeadb7910aa1f99f26f4ba6069efc07028",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T19:19:57+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.script-tests-c.log",
+      "log_sha256": "ce3ce611563de374be41d13fe0fe1cc6809e0e7f058d9df7e82a5ae967d6f9e9",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter LatticeRefractionTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:59:31+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.suite-latticerefraction.log",
+      "log_sha256": "3941e210062643a9fdcbeb808a2c2c94deb62c881fb5c580f6ce32a5db9c9ec1",
+      "name": "suite-latticerefraction"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter MaskHausdorffTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:59:34+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.suite-maskhausdorff.log",
+      "log_sha256": "82cb3932966e4ffa8c342cc92436ff625542860031f8437b54003afad72f6925",
+      "name": "suite-maskhausdorff"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter PolytopeContactTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:59:26+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.suite-polytopecontact.log",
+      "log_sha256": "615336eb41fbcee3362ea71688539ec11937fd6d52ef8f1a1c78709508fa9397",
+      "name": "suite-polytopecontact"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter PolytopePlacementTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:59:28+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.suite-polytopeplacement.log",
+      "log_sha256": "b6108a2c89c7d736a7119a4e891ed4937b71181e358561ea0ce86c382d661374",
+      "name": "suite-polytopeplacement"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:58:47+00:00",
+      "log": ".autonomy/logs/migration/R04-F03.type-check-scan.log",
+      "log_sha256": "4d90fb20134ae39c72df419d4c2e004c51b45337d6138756cdd7b7502a8dfc62",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "0802421d7be94614711c156dcb1ff9d5d1987d9a",
+  "revision_number": 1,
+  "sealed": "2026-12-26T21:41:23+00:00"
+}

@@ -100,9 +100,9 @@ fixtures; the hash equals the model's K3 hash.
   host seconds for SC-R04F03-008 (A10); add the four kernels to `Packages/VisualCore/README.md`; commit and push after
   `prepush_scan.py`. — Verified 2026-12-26: check_public_api --update +25 lines (6,551; +26 with T-002, A3); public-api exit=0 "PASS: public API documented and matches the baseline"; documented-api exit=0; audit-names exit=0 (80 names); Packages/VisualCore/README.md section "Round 4 math kernels (R04-F03)"; suite seconds run alone for SC-R04F03-008: contact 1.127, placement 0.043, refraction 0.004, Hausdorff 0.760 (K3 2,048² 0.225 s).
 - [X] T-R04F03-014 Run `host-full`, then `reference-1` and `reference-2` after the source commit (seven steps). — Verified 2026-12-26: host-full exit=0 (swift test of Packages/VisualCore, 12 test runs, 3,623 tests, 0 failures); reference-1 exit=0 "PASS: 3/3 steps passed" (reference-engine-xcframework, reference-build-projectm-ios-sim, reference-clean) in the repo; reference-2-x exit=0 "PASS: 4/4 steps passed" (reference-test-anglerendering-ios27/ios26, projectm-reference-ios27/ios26) run from an APFS clone of the working tree at f58acd603 outside ~/Documents (submodule d93edd178 equal; only .autonomy and another session's README hunks differ), because simulator processes stall on open() under ~/Documents since today (see T-012).
-- [ ] T-R04F03-015 Read CI for the pushed source commit (`ci-read`: `gh run view <id> --json
+- [X] T-R04F03-015 Read CI for the pushed source commit (`ci-read`: `gh run view <id> --json
   conclusion,headSha,status,workflowName`); rerun cancelled jobs with `gh run rerun <id> --failed`; fix a real
-  failure before the close.
+  failure before the close. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains the access edit) has 9 jobs success (checks, simulator-build, app-build, round03 a/b/d/e, round02 a, …), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03 c queued; runs for 4e34e7b4c and f58acd603 were cancelled before any job (superseded), 2ec79ef03 pending. The VisualCore host suite (host-full 3,623 tests) passed locally; host-tests will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 9: Polish and close (lead)
 
@@ -113,8 +113,8 @@ fixtures; the hash equals the model's K3 hash.
 - [X] T-R04F03-018 Reconcile plan, research, data model, contracts and quickstart with the installed code and the
   measured values; record "Reconcile amendments" here. — Verified 2026-12-26: Reconcile amendments R1-R6 recorded below; contract stubs and installed public declarations diff empty (R1); plan Performance Goals, simulator matrix and O1, and quickstart updated with measured values and the ~/Documents recovery; docs-reconcile exit=0 "PASS: 622 feature dossiers checked, 0 problems".
 - [X] T-R04F03-019 Converge and implement in rounds through the skills until converge appends nothing. — Verified 2026-12-26: converge round 1 (speckit-converge invoked) appended nothing: 12 FRs and 8 SCs each evidenced (host, iOS 27.2, iOS 26.5 hashes; contracts equal the installed API; reference 7/7); tasks.md unchanged by converge.
-- [ ] T-R04F03-020 Close: `catalog` (`build_catalog.py --check`) last, `seal --gate R04-F03`, `record --gate R04-F03
-  --result pass`, README row "pass" as a blob, commit, push, `next`.
+- [X] T-R04F03-020 Close: `catalog` (`build_catalog.py --check`) last, `seal --gate R04-F03`, `record --gate R04-F03
+  --result pass`, README row "pass" as a blob, commit, push, `next`. — Verified 2026-12-26: catalog exit=0 (last); seal "38 passing, 5 failed attempts" (the four ~/Documents-stalled simulator runs and the shell-wrapped attempt kept); record R04-F03 pass; README row "pass (2026-12-26)" staged as a blob.
 
 ## Dependencies and parallel execution
 
