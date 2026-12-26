@@ -441,3 +441,13 @@ Work and certificate maxima equal the model's (15, 31, 181, 151, 807; 8, 16, 91,
 `plainOraclesAndCertifyAgree` take 27.456 s together on the host, so no case, band index 4's 196,864 schedules
 included, exceeds the 30 s case bound; on the simulators the curriculum suite takes 34.393 s (iOS 27.2) and 36.034 s
 (iOS 26.5).
+
+Converge round 1 outcomes (2026-12-25). D14: the draft's `invalidLevel` guards are asserted by
+`theDraftRefusesAMalformedShape` (T-R03G1903-041): patterns `[]`, loops `[]` or amplitudes `0...2` refuse before any
+draw; pattern `[[]]`, loop `[0]` or ticks `-2...-1` refuse after exactly 3 draws (pattern, loop, T). `draftPositions`
+returning nil is unreachable from the draft: a `ShuttleStep` exists for all 40 kept (amplitude 1 … 4, offset,
+direction) triples; only the outward pairs the draft excludes give nil. D12: D10's synced guard
+(`PendulumTimeglassCurriculum.contrast`) is reached directly by `aSynchronizingContrastIsRefused` (T-R03G1903-042):
+on cx-still the targets `-|0` and `0|0` have first listed toggle p0 s0 leading to a synchronizing schedule
+(`synced:3`); with that judgement's own text as the reason every later guard passes and the synced guard refuses. The
+stored tamper set stays at 36.

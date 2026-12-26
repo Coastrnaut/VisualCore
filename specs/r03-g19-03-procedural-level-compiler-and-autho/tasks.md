@@ -850,7 +850,7 @@ re-checked against the `probe`, `probe-full`, `resource-write`, `host-core-r3`, 
 Recorded as is, no source change: `PendulumTimeglassCurriculum.maxRepairs` (internal, the decoder's P5 bound)
 duplicates `PendulumTimeglassCompiler.maxRepairs` (public, the repair loop's default), both 8; aliasing the internal
 one to the public one is a one-line change for a later source edit. The draft's `invalidLevel` for a malformed shape
-is asserted by no test (a converge candidate, as R03-G18-03's T-040). The print text of
+was asserted by no test; converge round 1 added `theDraftRefusesAMalformedShape` (T-R03G1903-041). The print text of
 `PendulumTimeglassCurriculumTests.swift:1694` (installed numbering; printed "spec names pt-023") describes the
 pre-reconcile spec; it now prints "(reconciled)", a test-only output change rerun by `host-core-r4`. No public
 declaration changed, so `documented-decls-r2` and `documented-api-r2` are not run; `docs-r2` checks the documents.
@@ -859,7 +859,7 @@ declaration changed, so `documented-decls-r2` and `documented-api-r2` are not ru
 
 Converge round 1 (2026-12-25) found two test-only gaps; no source, API or digest change.
 
-- [ ] T-R03G1903-041 Assert the draft's `invalidLevel` guards in
+- [X] T-R03G1903-041 Assert the draft's `invalidLevel` guards in
   `PT/CoreTests/PendulumTimeglassCompilerTests.swift` (new test `theDraftRefusesAMalformedShape`): a shape with
   patterns `[]`, loops `[]` or amplitudes `0...2` is refused `invalidLevel` with no draw (the generator equals
   `advanced(seed:draws: 0)`, `PendulumTimeglassCompiler.swift:290`); a shape with pattern `[[]]`, loop `[0]` or ticks
@@ -869,11 +869,11 @@ Converge round 1 (2026-12-25) found two test-only gaps; no source, API or digest
   swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests`; `--name core-27-r2`,
   `--name core-26-r2` (argvs as T-032's, result names `r03g1903-core-27-r2`, `r03g1903-core-26-r2`); `--name
   type-check-scan-r2` (argv as T-030's); `--name docs-r2` (argv as T-037's). Refs: FR-R03G1903-012, SC-R03G1903-007,
-  T-R03G1903-020 (partial).
-- [ ] T-R03G1903-042 Reach the decoder's D10 synced-contrast refusal (`PendulumTimeglassCurriculum.swift:735`, today
+  T-R03G1903-020 (partial). — Verified 2026-12-25: theDraftRefusesAMalformedShape added; host-core-r5 exit 0 (170 tests), core-27-r2 and core-26-r2 exit 0 (170 each), type-check-scan-r2 0 slow, docs-r2 exit 0
+- [X] T-R03G1903-042 Reach the decoder's D10 synced-contrast refusal (`PendulumTimeglassCurriculum.swift:735`, today
   shadowed by the reason-text check at `:736`) with a direct `PendulumTimeglassCurriculum.contrast` case in
   `PT/CoreTests/PendulumTimeglassCurriculumTests.swift`: on cx-still (3 solutions) take a synchronizing target whose
   first listed toggle leads to another synchronizing schedule (printed; if cx-still has none, a hand level built in
   the test, said so), pass that toggle with the synced reason text and expect nil. The stored tamper set stays at 36.
   Update research D12's outcome. Check: the `host-core-r5`, `core-27-r2`, `core-26-r2`, `type-check-scan-r2` and
-  `docs-r2` runs of T-041. Refs: spec D10, contract §Rules, T-R03G1903-018, T-R03G1903-019 (partial).
+  `docs-r2` runs of T-041. Refs: spec D10, contract §Rules, T-R03G1903-018, T-R03G1903-019 (partial). — Verified 2026-12-25: aSynchronizingContrastIsRefused reaches the D10 synced guard on cx-still (-|0, p0 s0, synced:3); host-core-r5 exit 0, core-27-r2/26-r2 exit 0; tamper set 36

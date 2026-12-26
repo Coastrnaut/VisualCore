@@ -1366,4 +1366,74 @@ enum TimeglassCompilerFixtures {
             }
         }
     }
+
+    // MARK: T-041 — the draft's invalidLevel guards
+
+    /// `base` with the given patterns, loops, amplitudes or ticks (the other fields kept, unchecked).
+    static func malformed(_ base: TimeglassBandShape, patterns: [[TimeglassRole]]? = nil, loops: [Int]? = nil,
+                          amplitudes: ClosedRange<Int>? = nil, ticks: ClosedRange<Int>? = nil) -> TimeglassBandShape {
+        TimeglassBandShape(name: base.name, patterns: patterns ?? base.patterns, loops: loops ?? base.loops,
+                           amplitudes: amplitudes ?? base.amplitudes, overlap: base.overlap, margin: base.margin,
+                           ticks: ticks ?? base.ticks, before: base.before, after: base.after,
+                           mostLocked: base.mostLocked, walk: base.walk, moves: base.moves, slack: base.slack,
+                           ideas: base.ideas, attempts: base.attempts)
+    }
+
+    @Test func theDraftRefusesAMalformedShape() {
+        // T-R03G1903-041 (`PendulumTimeglassCompiler.swift` draft): the shape guard refuses before any draw, the
+        // drawn-value guard after the pattern, loop and tick draws (3), on four seeds each.
+        let base: TimeglassBandShape = Self.standardShape(0)
+        var beforeDraws: [TimeglassBandShape] = []
+        beforeDraws.append(Self.malformed(base, patterns: []))
+        beforeDraws.append(Self.malformed(base, loops: []))
+        beforeDraws.append(Self.malformed(base, amplitudes: 0...2))
+        var afterThree: [TimeglassBandShape] = []
+        afterThree.append(Self.malformed(base, patterns: [[]]))
+        afterThree.append(Self.malformed(base, loops: [0]))
+        afterThree.append(Self.malformed(base, ticks: -2...(-1)))
+        for index in 0..<4 {
+            let seed: UInt64 = SeedDerivation.derive(0x1903_0041, index: UInt64(index))
+            for (number, shape) in beforeDraws.enumerated() {
+                var random: SeededRandom = SeededRandom(seed: seed)
+                #expect(Self.outcome(Compiler.draft(shape, random: &random)) == "invalidLevel", "shape \(number)")
+                #expect(random == Fixtures.advanced(seed: seed, draws: 0), "shape \(number) drew")
+            }
+            for (number, shape) in afterThree.enumerated() {
+                var random: SeededRandom = SeededRandom(seed: seed)
+                #expect(Self.outcome(Compiler.draft(shape, random: &random)) == "invalidLevel", "shape \(number)")
+                #expect(random == Fixtures.advanced(seed: seed, draws: 3), "shape \(number) draws")
+            }
+        }
+        // `draftPositions` returning nil after the clash step is unreachable from the draft: its four arrays are
+        // appended together, the tick guard keeps T ≥ 0, and a ShuttleStep exists for every amplitude 1 … 4 (the
+        // manifest's bounds; the shape guard keeps A ≥ 1), offset −A … +A and direction the draft keeps (not
+        // outward at an end): 4 · A kept pairs per amplitude, 40 in all.
+        var kept: Int = 0
+        for amplitude in 1...PendulumTimeglassLevel.maxAmplitude {
+            for offset in -amplitude...amplitude {
+                for direction in [1, -1] {
+                    let outward: Bool = (offset == amplitude && direction == 1)
+                        || (offset == -amplitude && direction == -1)
+                    let shuttle: ShuttleStep? = ShuttleStep(amplitude: amplitude, offset: offset,
+                                                            direction: direction)
+                    if outward {
+                        #expect(shuttle == nil, "A \(amplitude) offset \(offset) direction \(direction)")
+                        continue
+                    }
+                    kept += 1
+                    #expect(shuttle?.offset == offset && shuttle?.direction == direction,
+                            "A \(amplitude) offset \(offset) direction \(direction)")
+                    let rows: [[Int]]? = Compiler.draftPositions(pivots: [amplitude], amplitudes: [amplitude],
+                                                                 offsets: [offset], directions: [direction],
+                                                                 loop: 2, schedule: TimeglassSchedule(holds: [[], []]),
+                                                                 through: 0)
+                    #expect(rows == [[amplitude + offset]], "A \(amplitude) offset \(offset)")
+                }
+            }
+        }
+        #expect(kept == 40)
+        // The excluded outward pair is the only nil the helper would see: A 1, offset +1, direction +1.
+        #expect(Compiler.draftPositions(pivots: [1], amplitudes: [1], offsets: [1], directions: [1], loop: 2,
+                                        schedule: TimeglassSchedule(holds: [[], []]), through: 0) == nil)
+    }
 }

@@ -1944,4 +1944,54 @@ import VisualCoreSimulation
         #expect(Curriculum.differences(level, from: level.startSchedule, to: first.target) == expected)
         #expect(Curriculum.differences(level, from: first.target, to: first.target).isEmpty)
     }
+
+    /// T-R03G1903-042: the decoder's D10 synced-contrast refusal (`if case .synced = judgement { return nil }` in
+    /// `PendulumTimeglassCurriculum.contrast`) is reached on cx-still (3 synchronizing schedules): a synchronizing
+    /// target whose first listed toggle leads to another synchronizing schedule, passed with that schedule's own
+    /// `canonicalText` as the reason. Every later guard would accept the row, so the synced guard alone refuses it.
+    @Test func aSynchronizingContrastIsRefused() throws {
+        let level: Level = try X.cxStill()
+        #expect(X.plainCount(level) == 3)
+        var pairs: [(target: TimeglassSchedule, move: TimeglassToggle, moved: TimeglassSchedule)] = []
+        for target in F.plainAllSchedules(level) {
+            guard case .synced = Run.physicalJudge(level, target) else { continue }
+            guard let first = Puzzle(level: level).moves(in: target).first,
+                  let moved = Run.applied(level, target, first) else { continue }
+            if case .synced = Run.physicalJudge(level, moved) { pairs.append((target, first, moved)) }
+        }
+        for pair in pairs {
+            print("PROBE pt-synced-contrast cx-still target \(F.plainLine(pair.target)) move p\(pair.move.pendulum)"
+                  + " s\(pair.move.slot) -> \(F.plainLine(pair.moved)) "
+                  + Run.physicalJudge(level, pair.moved).canonicalText)
+        }
+        let pair = try #require(pairs.first, "cx-still has no synchronizing target with a synchronizing first toggle")
+        let judgement: TimeglassJudgement = Run.physicalJudge(level, pair.moved)
+        let reason: String = judgement.canonicalText
+        #expect(reason.hasPrefix("synced:"))
+        #expect(Curriculum.contrast(move: pair.move, reason: reason, target: pair.target, level: level) == nil)
+        // The later guards all pass: the toggle is legal, the reason is the judgement's own text and the toggle is
+        // the target's first listed toggle. Only the synced guard is left to refuse.
+        #expect(Run.applied(level, pair.target, pair.move) == pair.moved)
+        #expect(judgement.canonicalText == reason)
+        #expect(Puzzle(level: level).moves(in: pair.target).first == pair.move)
+        // Over every synchronizing target of cx-still, its first listed toggle with its own reason is refused exactly
+        // when the toggled schedule synchronizes and accepted otherwise.
+        var accepted: Int = 0
+        for target in F.plainAllSchedules(level) {
+            guard case .synced = Run.physicalJudge(level, target) else { continue }
+            guard let first = Puzzle(level: level).moves(in: target).first,
+                  let moved = Run.applied(level, target, first) else { continue }
+            let text: String = Run.physicalJudge(level, moved).canonicalText
+            let found: TimeglassContrast? = Curriculum.contrast(move: first, reason: text, target: target,
+                                                                level: level)
+            if case .synced = Run.physicalJudge(level, moved) {
+                #expect(found == nil, "\(F.plainLine(target))")
+            } else {
+                #expect(found?.move == first, "\(F.plainLine(target))")
+                accepted += 1
+            }
+        }
+        print("PROBE pt-synced-contrast cx-still pairs=\(pairs.count) accepted=\(accepted)")
+        #expect(Self.tamperCount == 36)
+    }
 }
