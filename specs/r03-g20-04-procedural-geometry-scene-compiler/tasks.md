@@ -233,13 +233,13 @@ edits no VisualCore, API or Pendulum Timeglass file.
     reference regression is due.
   - Check: `host-shared` (row 4): `timeout 540 swift test --package-path Packages/VisualCore --filter
     'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'`. — Verified 2026-12-26: host-shared exit 0, 11 tests in 2 suites and the free dial-mark tests; no edit of the shared files.
-- [ ] T-R03G2004-012 [P] (agent D, after T-004) `TL/SceneTests/TimeLockLabyrinthSceneProbeTests.swift`, phase 1: the
+- [X] T-R03G2004-012 [P] (agent D, after T-004) `TL/SceneTests/TimeLockLabyrinthSceneProbeTests.swift`, phase 1: the
   suite `TimeLockLabyrinthSceneProbeTests` (`.serialized`) with `piecesAndRulesBound`, never failing (a thrown error
   prints `PROBE error <text>`); FR-009, FR-010.
   - It builds the 14 pieces and the 25 rules-bound parts from the shared builders alone, validates each as closed, and
     prints `PROBE piece row=<k> …` and `PROBE rules_bound row=<k> vertices=<v> triangles=<t> parts=25 largest=<v>` for
-    rows 0 … 3: 8 lines. Its helpers are `fileprivate`, carry no frozen name, and are replaced in T-028.
-- [ ] T-R03G2004-013 (lead, after T-011 and T-012) W2: `Packages/ExperiencesRound03/Package.swift` gains only
+    rows 0 … 3: 8 lines. Its helpers are `fileprivate`, carry no frozen name, and are replaced in T-028. — Verified 2026-12-26: phase 1 of TimeLockLabyrinthSceneProbeTests.swift (SHA-256 07b46d15…), run in probe (exit 0).
+- [X] T-R03G2004-013 (lead, after T-011 and T-012) W2: `Packages/ExperiencesRound03/Package.swift` gains only
   the test target `TimeLockLabyrinthSceneTests` (path `TimeLockLabyrinth/SceneTests`; `TimeLockLabyrinthCore`,
   `VisualCoreScenes`, `VisualCoreMath`, `VisualCoreSimulation`), after the core tests. Install agent D's file.
   - Expected: 1 test passes; 8 `PROBE` lines equal to the first eight of `probe.txt`: the pieces of spec §Model
@@ -247,7 +247,7 @@ edits no VisualCore, API or Pendulum Timeglass file.
     `PROBE error`. A difference is traced and corrected before T-031. No commit of its own; the file and the lines
     return with T-031.
   - Check: `probe` (row 13): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    TimeLockLabyrinthSceneProbeTests`.
+    TimeLockLabyrinthSceneProbeTests`. — Verified 2026-12-26: probe exit 0, 1 test; its 8 PROBE lines equal the first 8 of probe.txt (diff empty), no PROBE error. The file and the manifest lines were taken out again (kept in scratch); they return with T-031.
 
 ## Phase 3: US1 — Every pattern set becomes a scene (P1)
 
