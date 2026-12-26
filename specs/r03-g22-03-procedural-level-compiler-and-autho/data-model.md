@@ -1,0 +1,119 @@
+# Data model: R03-G22-03 — Moire Observatory curriculum
+
+Values are immutable `Sendable` structs (contracts/compiler.md). Integers decide every level; the variety record is
+the only floating-point data. Model values from the plan model (research D0 … D12).
+
+## Band shapes (standard manifest; plan A4)
+
+| Band | Name | Layers | Pre | Most locked | Sides | Periods | Targets | Most allowance | Most forbidden | Moves | Slack | Attempts | Ideas |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | first-light | 2 | 0 | 0 | 4 … 6 | 3 … 4 | 1 … 4 | 0 | 0 | 1 … 2 | 3 | 2,000 | turn, slide |
+| 2 | three-lattices | 3 | 0 | 0 | 5 … 7 | 3 … 4 | 1 … 4 | 0 | 3 | 2 … 3 | 3 | 4,000 | trio, veil |
+| 3 | locked-sky | 3 | 1 | 1 | 6 … 8 | 3 … 4 | 2 … 4 | 2 | 4 | 4 … 4 | 3 | 6,000 | lock, stray |
+| 4 | wide-field | 3 | 0 | 1 | 9 … 12 | 3 … 6 | 2 … 4 | 3 | 5 | 5 … 5 | 2 | 8,000 | wide, fine |
+| 5 | full-observatory | 4 | 1 | 1 | 9 … 12 | 3 … 6 | 2 … 8 | 4 | 6 | 6 … 6 | 2 | 10,000 | quartet, cluster |
+
+Targets "1 … 4" with most allowance 0 means every hidden star is a target (the count draw has one value). Constants:
+repair rounds 16, start tries 32, half width 1, veils 0 … min(2, most forbidden), solver budget 40,000, largest
+level budget 40.
+
+## Manifest checks (in order; first bad value throws)
+
+id a slug of 1 … 64 characters (`manifest("id")`); exactly 5 shapes (`manifest("shapes")`); exactly 10 recipes
+(`manifest("authored")`); per shape in band order (`shape(band:reason:)`, reason the field name): name 1 … 32
+characters; layers 2 … 4; prelocked 0 … layers − 1; mostLocked prelocked … layers − 1; sides within 4 … 12; periods
+within 3 … 6; targets within 1 … 8; mostAllowance 0 … 8; mostForbidden 0 … 8; moves within 1 … 40; slack 0 … 10 and
+moves.upperBound + slack ≤ 40 ("slack"); attempts 1 … 10,000; ideas non-empty. Per recipe (`recipe(index:reason:)`):
+band = index / 2 ("band"), position = index mod 2 ("position"), note 1 … 80 characters ("note"), search 0 … 9,999
+("search"). The compiler's `checkAuthored` refuses a recipe whose candidate is rejected ("blocked") or does not use
+its idea or, at position 0, uses the band's second idea ("idea"). Each check reads one field so that a shape valid but
+for one field reports that field (Phase Garden's rule).
+
+## Draft (internal)
+
+`Draft`: width, height, periods [n], locked [indices ascending], rotations [n], offsets [n], anchor (x, y), hidden
+stars (bit mask), targets (row-major), forbidden (row-major), allowance. Draw order: research D3 (1 … 8). Rejections
+before the repair: `strays` (hidden stars > most targets + most allowance), `sparse` (hidden stars < least targets).
+
+## Repair (internal)
+
+Probe: `revealing(level)` (research D2): free layers ascending, per layer the dials (rotation 0 … 7 ascending, the one
+offset lighting the first target) that light every target; odometer product (first free layer slowest); kept when it
+lights no forbidden point and shows at most the allowance of strays. Settled at one. Else the competitor (the first
+revealing setting other than the hidden one) and the repair of research D5; `ambiguous` when none applies or after 16
+rounds.
+
+## Entry (stored)
+
+| Field | Meaning |
+|---|---|
+| `index` | 0 … 99, the position in the catalog |
+| `band` | 0 … 4 = index / 20 |
+| `world`, `tier` | index / 10 + 1 (1 … 10), tier = world |
+| `slot` | 0 or 1 authored; filler position 2 … 19 generated (whatever its place after the sort) |
+| `attempt` | the attempt index k that produced it (authored: the recipe's search index) |
+| `authored`, `idea`, `note` | the recipe's flag, tag and note (absent for a generated level) |
+| `level` | the stored level: id `mo-NNN` (`CurriculumText.levelID(prefix: "mo", index:)`), the drawn start, budget = moves + slack, the R03-G22-01 canonical JSON object |
+| `target` | the hidden setting as its `MoireSetting.line` (for example "4/1,0/0") |
+| `moves` | the witness edits in order, each {layer, dial, value} as `MoireDialEdit`'s canonical form |
+| `moveCount`, `solutionCount`, `work` | witness length, 1, solver work |
+| `repairs` | the repair rounds |
+| `contrast` | the solver's contrast (edit and reason text) |
+| `palette`, `variety` | `LevelVarietyPlanner.planCurriculum` (scope "r03-g22") |
+
+Ordering inside a band: two authored levels (positions 0, 1), then the 18 generated sorted by (move count, "mo-key"
+fingerprint). Digest line: "<stored fingerprint> <moveCount> <target line>"; digest = `CurriculumText.catalogDigest`
+("moire-observatory\n" + lines each + "\n").
+Model digest `ab7c58365f08c5a5e7cf9b1b94ab810ec2af23122f0ef899641db2e73a6fd26b`.
+
+## Geometry key (research D12)
+
+`KeyImage` {allowance, forbiddenX, forbiddenY, height, layers [[period, locked 0/1, rotation, offset]] sorted,
+targetX, targetY, width}; one per `GridSymmetry.allCases` member; key = `CanonicalJSON.leastFingerprint`. A free layer
+enters as [p, 0, 0, 0]; a locked layer as [p, 1, r′, o′] with (r′, o′) the least dial whose lit set on the image sky
+equals the image of its lit set.
+
+## Decoder (S1 … S13; contracts/catalog-resource.md)
+
+Not a catalog document → `resource`; S1 schema ≠ 1 → `schema(n)`; then each `resource`: S2 id ≠ "moire-observatory";
+S3 entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a level
+id ≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a flagged
+level (`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
+`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start does
+not reach the target (each edit legal: `MoireObservatorySky.moves`); S10 a move count ≠ the witness length; S11 a budget
+below the move count; then, per entry as Phase Garden, an unknown idea, a contrast other than the solver's or a witness
+that does not `verify`, an `authored` flag other than (index mod 20 < 2) or an idea and note not present exactly when
+authored; S12 a geometry key or "mo-key" fingerprint (recomputed, internal `seenKeys(of:)`) shared by two entries;
+S13 the recomputed digest ≠ the stored one → `digest`. The recomputed contrast and `verify` cost one solve per entry
+(≤ 281 nodes; about 1 … 4 s debug for 100, measured by `host-core`); if `load()` must stay cheaper, the contrast check
+moves to the host tests (open point for implement, as Phase Garden kept it at load).
+Not re-checked at load: uniqueness, ideas, tags, notes, band order, world, tier, variety, attempts, repairs and
+rejections (host tests prove them).
+
+## Tampers (30; one at least per refusal)
+
+S1 ×2 (schema 0, 2); S2 ×2 (other id, empty id); S3 ×2 (99, 101 entries); S4 ×2 (band 19 / 21, band field wrong); S5
+×3 (index swapped, id mo-000, id mo-1); S6 ×4 (budget 41, rotation 8, offset = period, noncanonical key order); S7 ×1;
+S8 ×3 (target rotation 9, target with too few layers, non-revealing target); S9 ×3 (edit on a locked layer, edit to
+an out-of-range value, witness ending off the target); S10 ×2; S11 ×1; S12 ×2 (repeated key, repeated fingerprint);
+S13 ×2 (one digit of the digest, one changed line with the old digest); plus a truncated document (`resource`).
+Counted 30 with the truncated document; each refused with its stated error.
+
+## Authored (standard manifest)
+
+| Id | Idea | Lacks | Search k | Sky | Moves | Note (proposal) |
+|---|---|---|---|---|---|---|
+| mo-001 | turn | slide | 20 | 5 × 6 | 1 | Turn a lattice until its lines cross on every marked star. |
+| mo-002 | slide | — | 19 | 5 × 5 | 2 | Slide a lattice: its lines shift sideways without turning. |
+| mo-021 | trio | veil | 0 | 5 × 7 | 3 | Three lattices now: a star shines only where all three cross. |
+| mo-022 | veil | — | 6 | 7 × 7 | 3 | A veiled point must stay dark: no star may shine there. |
+| mo-041 | lock | stray | 4 | 8 × 8 | 4 | A locked lattice never moves: tune the others around it. |
+| mo-042 | stray | — | 7 | 6 × 6 | 4 | A few stray stars may shine, up to the allowance shown. |
+| mo-061 | wide | fine | 263 | 9 × 9 | 5 | The sky is wider now: the same rules over more points. |
+| mo-062 | fine | — | 0 | 10 × 9 | 5 | A period of five or six spaces a lattice's lines further apart. |
+| mo-081 | quartet | cluster | 6 | 12 × 10 | 6 | Four lattices: every one must cross on each marked star. |
+| mo-082 | cluster | — | 7 | 10 × 12 | 6 | Five or more marked stars: reveal the whole constellation. |
+
+Sky = width × height. Fixture fingerprints (stored
+level): mo-001 `c01b626a…`, mo-061 `85462a08…`; counterexample levels: pair `c6386907…`, cx-flag `ffed223f…`, fx-b3
+`1652acc2…` (full values in the model's `out.txt` §fixture fingerprints).
