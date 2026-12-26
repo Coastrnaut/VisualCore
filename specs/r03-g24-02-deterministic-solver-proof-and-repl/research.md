@@ -111,6 +111,14 @@ contrast commits and `PuzzleValidator` agreement. Load average 15 … 21 through
 T-R03G2402-002 at implement repeats the compile with the agents' test-side fixture API (contracts/solver.md §Tests) and
 a compile-only file calling every committed fixture form of the frozen list once, before any agent drafts.
 
+- Repeated at implement (T-R03G2402-002, 2026-12-26; scratch, not evidence): the trimmed copy with the two Core
+  sources, C's fixture API (the frozen `SnowflakeFoundryModelRow` line format), D's `SnowflakeFoundryReplayScript`,
+  `pinnedReplayDigest`, `modelReplayDigest`, the probe's `milliseconds(_:)` and `work(_:)`, the 48 test names as empty
+  `@Test` functions and a compile-only file calling every committed fixture form once: `timeout 540 swift build
+  --build-tests` "Build complete!" (8.62 s), no warning or error; `check_public_api.py --root <copy>` "public
+  declarations: 136; undocumented: 0"; no signature of the contract changed. The frozen name list for the briefs is
+  the compiled one.
+
 ## Measurements (scratch, debug, host; load average 15 … 21; not evidence)
 
 | Run | Result | Wall |

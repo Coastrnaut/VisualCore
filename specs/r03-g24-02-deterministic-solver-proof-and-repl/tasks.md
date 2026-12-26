@@ -239,7 +239,7 @@ no owner step either.
   Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update`. If another gate
   commits under these paths first, the tick names the commit and the reason. Refs: FR-R03G2402-013; SC-R03G2402-008,
   009. — Verified 2026-12-26: baseline and baseline-head exit 0 with empty stats (no commit under SnowflakeFoundry or VisualCoreSimulation since 49f12f9ea); documented-decls-before exit 0, public declarations: 107; undocumented: 0; none of the 12 new names has a whole-word match under Packages/, and isBoard, pinnedReplayDigest, BlockJudgementMemo none under SF/
-- [ ] T-R03G2402-002 (lead) Contract compile (spec §Lessons; checklist CHK013; research §1), before T-003 and before
+- [X] T-R03G2402-002 (lead) Contract compile (spec §Lessons; checklist CHK013; research §1), before T-003 and before
   any agent drafts: in a scratchpad copy outside the repository (the plan's trimmed form: `Packages/VisualCore` by
   path and a round-three manifest with only `SnowflakeFoundryCore` and `SnowflakeFoundryCoreTests`), add the two Core
   sources with every public and internal declaration of contracts/solver.md (bodies as its §Behaviour, or trivial)
@@ -252,7 +252,7 @@ no owner step either.
   tick; the frozen list (T-003) is the compiled one. Record in research §1: the date, the build result, the count and
   the copy's form (scratch, not evidence; the tests are). Expected: the build completes; 136; no signature change.
   Check: `build` (T-019), where the installed files compile against the same contract. Refs: FR-R03G2402-001, 006 …
-  010; SC-R03G2402-009; checklist CHK013.
+  010; SC-R03G2402-009; checklist CHK013. — Verified 2026-12-26: contract compile in a trimmed scratch copy (VisualCore by path, round-three manifest with SnowflakeFoundryCore and SnowflakeFoundryCoreTests only): swift build --build-tests 'Build complete!' 8.62 s, no warning; check_public_api.py --root <copy> 'public declarations: 136; undocumented: 0' (107 + 29); no contract signature changed; recorded in research section 1; scratch, not evidence (build at T-019 is)
 - [ ] T-R03G2402-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, §Seeded small levels, §Refusals, §Tampered
   certificates, §Validator explored counts, §Replay list and §Counterexamples, contract §Tests and data-model.md, plus
