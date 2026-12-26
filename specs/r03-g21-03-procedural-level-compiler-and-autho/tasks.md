@@ -204,7 +204,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --timeout 540 -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline
   .build/r03g2103-pg-api.txt --update`. Refs: FR-R03G2103-012, SC-R03G2103-008; plan §Run-checks `baseline`,
   `documented-decls-before`; checklist CHK077. — Verified 2026-12-26: shell re-reads at HEAD 69bf87168 all as listed (diff since 72f34d60e empty; api baseline 6,523 lines, no IndexPermutations; Package.swift :155-164; README :668/:674; ci.yml :315-316/:332-333; WW :308/:330, NMR :204/:244, 31 and 25 @Test; the two RECORD hits are comparisons, no pin; no new name under Packages; ProofRange only in TimeLockLabyrinthCoreTests); baseline exit=0 "Test run with 114 tests in 8 suites"; documented-decls-before exit=0 "public declarations: 142; undocumented: 0".
-- [ ] T-R03G2103-002 (lead) Model rerun and agent briefs. First the lead reruns the model from the repository root,
+- [X] T-R03G2103-002 (lead) Model rerun and agent briefs. First the lead reruns the model from the repository root,
   `python3 -B .autonomy/private/lead-scripts/g2103/run_all.py` (a shell step, not a run-check; it prints to standard
   output and writes no file, `-B` keeping `__pycache__` out of the model directory; it runs from any directory; about
   52 s, 53.7 s at analyze in a scratch copy, where the docstring's "about 3 minutes" is stale), whose last line must
@@ -219,7 +219,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   refuses (`recipe(index: 0, reason: "idea")`; the next such indices 9, 17, 23, 27, 33). Agents A … I start together
   after T-001. Expected: every cross-agent reference installed at T-007 and T-033 matches the list (mismatches fixed
   in place and listed in those ticks). Check: `host-vc` (T-007), `build` (T-033). Refs: FR-R03G2103-002,
-  FR-R03G2103-004, FR-R03G2103-012; plan §Order of work; checklist CHK009, CHK029.
+  FR-R03G2103-004, FR-R03G2103-012; plan §Order of work; checklist CHK009, CHK029. — Verified 2026-12-26: model rerun by the lead (run_all.py, 53.5 s) byte-equal with out.txt, prediction digest 517c0d2a…, catalog digest 4bc24892…; shared brief and frozen names handed to agents A … I; cross-agent references confirmed by build-r2 exit=0 (one test-side fix, T-033) and host-vc exit=0 (T-007).
 
 ## Phase 2: Foundational — the VisualCoreMath lift L1 (its own install-and-commit window; blocks every story)
 
@@ -291,16 +291,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test --package-path Packages/VisualCore
   --filter VisualCoreMathTests`. Refs: FR-R03G2103-012, SC-R03G2103-008; contract `lifts.md` (baseline lines, README
   paragraph); plan §Run-checks `api-lift`, `host-vc-math`; checklist CHK032, CHK033, CHK036; CLAUDE.md rule 13. — Verified 2026-12-26: check_public_api.py --update diff exactly +3/-0 (enum IndexPermutations, all(count:), next(after:)), file 6,523 → 6,526 lines; VisualCore README paragraph "One more (R03-G21-03)" placed after "Two more (R03-G20-03)" and before "## Spatial controls"; api-lift exit=0 "public declarations: 6525; undocumented: 0" PASS; host-vc-math exit=0 "Test run with 515 tests in 68 suites" (512 in 67 at R03-G20-03 + 3 in 1; XCTest lines "Executed 0 tests, with 0 failures"), IndexPermutationsTests and TileArrangementsTests passed; lift commit pushed after prepush_scan.
-- [ ] T-R03G2103-010 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
+- [X] T-R03G2103-010 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
   CLAUDE.md rule 13), each alone, in the foreground, after the lift commit. Expected: exit 0 each (3 of 3 and 4 of 4
   steps). Check: `--name reference-1 --timeout 540 -- python3 scripts/release_check.py --only
   reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`; `--name reference-2 --timeout 540 --
   python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
-  projectm-reference-ios27 projectm-reference-ios26`. Refs: SC-R03G2103-008; plan Constitution II-a; checklist CHK037.
+  projectm-reference-ios27 projectm-reference-ios26`. Refs: SC-R03G2103-008; plan Constitution II-a; checklist CHK037. — Verified 2026-12-26: after lift commit 4b62b10b8, each alone in the foreground: reference-1 exit=0 "PASS: 3/3 steps passed"; reference-2 exit=0 "PASS: 4/4 steps passed".
 
 ## Phase 3: Foundational — resource bootstrap and package line (lead, working tree only; blocks every install)
 
-- [ ] T-R03G2103-011 (lead) After the lift commit (T-009; analyze A16, so the lift-window runs compile no uncommitted
+- [X] T-R03G2103-011 (lead) After the lift commit (T-009; analyze A16, so the lift-window runs compile no uncommitted
   Phase Garden hunk), `PG/Core/Resources/PhaseGardenCurriculum.json` holds `{}` in the working tree only (replaced by
   T-036's generated file, committed only in the curriculum commit), and `Package.swift`'s `PhaseGardenCore` (:156-159 at
   HEAD; re-read) gains `resources: [.copy("Resources/PhaseGardenCurriculum.json")]` as `WavefrontWeaverCore` (:221) has
@@ -309,11 +309,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   hunk only). Both enter the working tree before T-033's first build, since `load()` names `Bundle.module`, which
   SwiftPM generates only for a target with resources. Expected: the package builds and `load()` reads `Bundle.module`
   (the bootstrap gives `resource`, the generated file the catalog). Check: `build` (T-033), `host-core-r3` (T-041).
-  Refs: FR-R03G2103-010, SC-R03G2103-004; plan §Order of work 3; checklist CHK071.
+  Refs: FR-R03G2103-010, SC-R03G2103-004; plan §Order of work 3; checklist CHK071. — Verified 2026-12-26: PhaseGardenCurriculum.json bootstrap {} in the working tree after lift commit 4b62b10b8, Package.swift PhaseGardenCore gains resources [.copy("Resources/PhaseGardenCurriculum.json")] (one hunk, path line with trailing comma); build-r2 exit=0; load() via bundle .module read by pin exit=0 and host-core-r3 exit=0.
 
 ## Phase 4: User Story 1 — a complete, ordered catalog of 100 gardens (P1) 🎯 MVP
 
-- [ ] T-R03G2103-012 [P] [US1] (agent E) Tests first in `PG/CoreTests/PhaseGardenCompilerTests.swift`, part 1, with
+- [X] T-R03G2103-012 [P] [US1] (agent E) Tests first in `PG/CoreTests/PhaseGardenCompilerTests.swift`, part 1, with
   `enum GardenCompilerFixtures` (frozen list):
   - **Fast judgement (research D2).** `run(_:values:horizon:)` / `judge` equal `PhaseGardenRun.physicalJudge` on every
     loop of the free slots of `smallGardens` (six committed fixtures, at most 4,096 loops each, through
@@ -339,8 +339,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     horizon T_min + hold − 1 ≥ 2, start the hidden loop, not synced); `moves` and `applied` on it equal those on the
     level at the stored horizon.
   Expected: fails to build until T-013, passes after. Check: `build`, `host-core-r3`. Refs: FR-R03G2103-002,
-  FR-R03G2103-003, FR-R03G2103-004, SC-R03G2103-002; research D2, D3, D4; checklist CHK009 … CHK015.
-- [ ] T-R03G2103-013 [US1] (agent D) `PG/Core/PhaseGardenCompiler.swift`, part 1 (contract internal surface):
+  FR-R03G2103-003, FR-R03G2103-004, SC-R03G2103-002; research D2, D3, D4; checklist CHK009 … CHK015. — Verified 2026-12-26: PhaseGardenCompilerTests.swift installed (agent E); one fix in checkCounter: a draft whose every loop syncs inside a horizon below the loop length has no carrier level, now asserted blocked with no draw (band 3 k 10, band 4 k 19, 23); host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-013 [US1] (agent D) `PG/Core/PhaseGardenCompiler.swift`, part 1 (contract internal surface):
   `workBudget` (`PhaseGardenSolver.defaultBudget`, 500,000), `maxRepairs` 8, the idea constants, `walkID` "pg-walk",
   `authoredSeedBase` 1,000, `probeSeedBase` 0x2103; `GardenSketch`, `BloomFacts`, `judge`, `facts`, `run`,
   `aloneBlooms`, `loneCounts`, `GardenDraft`, `draft(_:random:)` in the normative draw order of FR-R03G2103-004
@@ -349,8 +349,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   order, pre-locked slots; every range drawn even with one value), `EarliestSync`, `earliest`, `Settled`, `settle`,
   `build`, `walkLevel`, `rebuilt`. `///` docs with range, cost and determinism. Expected: T-012 passes. Check:
   `build`, `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-002, FR-R03G2103-004, FR-R03G2103-012; research D2,
-  D3, D4.
-- [ ] T-R03G2103-014 [P] [US1] (agent F) Tests first in `PG/CoreTests/PhaseGardenCurriculumTests.swift`, part 1:
+  D3, D4. — Verified 2026-12-26: PhaseGardenCompiler.swift part 1 installed (agent D), build-r2 exit=0; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-014 [P] [US1] (agent F) Tests first in `PG/CoreTests/PhaseGardenCurriculumTests.swift`, part 1:
   `stored` (the resource decoded once per process); the standard manifest (id "phase-garden", seed
   0x0000_d30d_11b5_683c, the five shapes equal to spec §Band shapes field by field, 10 recipes with search indices 34,
   4, 26, 0, 11, 41, 72, 634, 166, 921); the catalog holds 100 entries, 20 per band in band order, ids `pg-001` …
@@ -364,16 +364,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   petalGlow 0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (FR-R03G2103-011); `generatedMovesRise` (within each
   band the 18 generated move counts never decrease; the medians rise strictly; printed beside the model's 1, 2, 3, 4, 5;
   US1 AC2). Expected: fails until T-015 and T-036. Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-001, FR-R03G2103-003,
-  FR-R03G2103-011, SC-R03G2103-001, SC-R03G2103-006; checklist CHK001, CHK003, CHK047.
-- [ ] T-R03G2103-015 [US1] (agent B) `PG/Core/PhaseGardenCurriculum.swift`, part 1: `PhaseGardenIdea` (10 cases, one per
+  FR-R03G2103-011, SC-R03G2103-001, SC-R03G2103-006; checklist CHK001, CHK003, CHK047. — Verified 2026-12-26: PhaseGardenCurriculumTests.swift part 1 installed (agent F); host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-015 [US1] (agent B) `PG/Core/PhaseGardenCurriculum.swift`, part 1: `PhaseGardenIdea` (10 cases, one per
   line), `PhaseGardenBandShape`, `PhaseGardenRecipe`, `PhaseGardenCurriculumManifest` (statics `perBand` 20,
   `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80, `maxIDLength` 64, `standard`; internal `keyID` "pg-key",
   `keyBudget` 40, `maxNameLength` 32, `attemptBounds` 1 … 10,000, `standardSeed`, `standardShapes` (spec §Band shapes)),
   `PhaseGardenCurriculumEntry`, `PhaseGardenCurriculum` (id, seed, entries, rejections; `schema` 1, `resourceName`
   "PhaseGardenCurriculum"; internal `idPrefix` "pg", `world(of:)`, `band(of:)`, `isAuthored(_:)`). Expected: T-014's
   manifest and shape cases pass. Check: `build`, `pin`, `documented-decls`. Refs: FR-R03G2103-001, FR-R03G2103-003,
-  FR-R03G2103-011; data-model.md §PhaseGardenCore.
-- [ ] T-R03G2103-016 (lead; agent H drafts) `PG/CoreTests/PhaseGardenProbeTests.swift` (plan §Probe lines; research
+  FR-R03G2103-011; data-model.md §PhaseGardenCore. — Verified 2026-12-26: PhaseGardenCurriculum.swift part 1 installed (agent B); host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites"; documented-decls exit=0 "public declarations: 212; undocumented: 0".
+- [X] T-R03G2103-016 (lead; agent H drafts) `PG/CoreTests/PhaseGardenProbeTests.swift` (plan §Probe lines; research
   D8): `probe(band:)` parameterized over bands 0 … 4 in CI mode (100 attempts per band from `derive(0x2103 ^ (b + 1),
   k)` through `candidate`, no seen set, counts only; asserts that the attempts equal the sum of accepted and
   rejections, that every rejection reason is in the contract's named list and that no guard reason of T-031 appears;
@@ -393,11 +393,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   one `PROBE curriculum-line <index> <line>` per entry and `PROBE resource-bytes <n>`). The full-mode counts are
   printed beside the model's table (accepted 248, 437, 123, 43, 5), never asserted. Expected: passes at T-034,
   T-036, T-038. Check: `probe`, `probe-full`, `resource-write`. Refs: FR-R03G2103-003, FR-R03G2103-009,
-  FR-R03G2103-010, SC-R03G2103-002, SC-R03G2103-007; checklist CHK007, CHK056 … CHK059.
+  FR-R03G2103-010, SC-R03G2103-002, SC-R03G2103-007; checklist CHK007, CHK056 … CHK059. — Verified 2026-12-26: PhaseGardenProbeTests.swift installed (agent H); probe exit=0 "Test run with 4 tests in 1 suite" (3.4 s); probe-full exit=0 (4 tests in 1 suite, 16.9 s).
 
 ## Phase 5: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G2103-017 [P] [US2] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 2, and the pin set file:
+- [X] T-R03G2103-017 [P] [US2] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 2, and the pin set file:
   `pinnedDigest` "RECORD" read through `checkDigestPin(_:pinned:model:)` (research D9; as
   `TimeLockLabyrinthCurriculumTests.swift:322-331`: prints, compares only when not "RECORD", never records an Issue;
   never `checkPin`, which records an Issue on "RECORD"); `modelDigest` the labelled model constant 4bc24892…; the
@@ -413,22 +413,22 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   PhaseGardenCurriculumPinSetTests` with `noDigestIsRecord` (fails while `pinnedDigest` reads "RECORD"; checks 64
   lowercase hex digits; as `TimeLockLabyrinthCurriculumPinSetTests.swift:11-18`). Expected: passes after T-036 … T-040.
   Check: `host-core`, `host-core-r2`, `pin`, `pin-set`. Refs: FR-R03G2103-002, FR-R03G2103-010, SC-R03G2103-004;
-  research D9; checklist CHK039 … CHK044.
-- [ ] T-R03G2103-018 [US2] (agent B) `PhaseGardenCurriculum.swift`, part 2: `digest` through
+  research D9; checklist CHK039 … CHK044. — Verified 2026-12-26: curriculum tests part 2 and PhaseGardenCurriculumPinSetTests installed; pin exit=0 "Test run with 19 tests in 1 suite"; pin-set exit=0 "Test run with 1 test in 1 suite".
+- [X] T-R03G2103-018 [US2] (agent B) `PhaseGardenCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest` (internal `digestLine(_:)`), `encoded()` through `CurriculumDocument` and
   `CanonicalJSON` plus one LF (the stored fields of data-model.md §Stored resource; seed as 16 lowercase hex digits;
   `idea` and `note` absent when nil; no certificate), `StoredEdit`, `StoredContrast`, `StoredEntry`,
   `resourceBytes()`, `witness(_:)`, `load()` through `CurriculumText.resourceData(bundle: .module, name:)`. Expected:
-  T-017's encoding cases pass. Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-010; data-model.md §Stored resource.
-- [ ] T-R03G2103-019 [US2] (agent D) Compiler part 2: public `compile(_:)`, `compileBand(_:band:)`,
+  T-017's encoding cases pass. Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-010; data-model.md §Stored resource. — Verified 2026-12-26: curriculum part 2 (digest, canonical text) installed; resource-write digest 4bc24892… equal to the model; host-core-a2/a3 print the same PROBE curriculum-digest.
+- [X] T-R03G2103-019 [US2] (agent D) Compiler part 2: public `compile(_:)`, `compileBand(_:band:)`,
   `compileSlot(_:band:slot:seen:)`; internal `compile(_:onBand:)`, `compileDetailed(_:band:)`, `placed`,
   `finalEntries`, `entry`, `varieties(_:)` (`LevelVarietyPlanner.planCurriculum`, `varietySpec` scope "r03-g21" with
   the names of FR-R03G2103-011), level seed `derive(S, 20 · band + position)` and attempt seeds `derive(levelSeed, k)`
   through the shared `CurriculumBandFiller` (`fill`, `fillOne`) and `CurriculumBandAssembly` (`assemble`,
   `joinBands`); per band the 2 authored first, then 18 generated sorted by moves then "pg-key" fingerprint.
   Expected: T-017's compile cases pass. Check: `pin`, `host-core-r3`, `resource-write`. Refs: FR-R03G2103-002,
-  FR-R03G2103-010, FR-R03G2103-011, FR-R03G2103-012.
-- [ ] T-R03G2103-020 [P] [US2] (agent I) `PG/CoreTests/PhaseGardenRecompileTests.swift`: `RecompileRange` (band,
+  FR-R03G2103-010, FR-R03G2103-011, FR-R03G2103-012. — Verified 2026-12-26: compiler part 2 (compile, compileBand, compileSlot) installed; resource-write exit=0 compiles 100 entries with attempts 58, 42, 116, 363, 5,341 and rejections equal to the model per band.
+- [X] T-R03G2103-020 [P] [US2] (agent I) `PG/CoreTests/PhaseGardenRecompileTests.swift`: `RecompileRange` (band,
   authored, slots, attempts; `testDescription` "band b part <label>") with the 14 cases of contract `curriculum.md`
   §Fixtures (bands 0 … 2 whole through `compileBand`; band 3 {authored 0, slots 2…19} and {authored 1}; band 4 {authored
   0, slots 2…7}, {authored 1}, {8…9}, {10…14}, {15…16}, {17}, {18}, and slot 19 in two attempt ranges whose bounds are
@@ -442,11 +442,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   attempts <a> runs <r> seconds <t>`. A case's slot is a generation slot: its stored entry is the one whose `slot` field
   equals it (generated entries are stored in band order, so never found by index; analyze A1). Expected: passes after
   T-036; each case at most 10 s serial (T-037 measures). Check: `recompile-measure`, `host-core-r3`. Refs:
-  FR-R03G2103-002, FR-R03G2103-009, FR-R03G2103-010, SC-R03G2103-004; research D7; checklist CHK053 … CHK055, CHK060.
+  FR-R03G2103-002, FR-R03G2103-009, FR-R03G2103-010, SC-R03G2103-004; research D7; checklist CHK053 … CHK055, CHK060. — Verified 2026-12-26: PhaseGardenRecompileTests.swift installed (agent I), table fixed at T-037 (16 cases); recompile-measure-r2 exit=0 "Test run with 2 tests in 1 suite", every case byte-equal and ≤ 9.6 s serial; runs printed "-" (no doubled counter run, lead decision).
 
 ## Phase 6: User Story 3 — each garden unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G2103-021 [P] [US3] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 2:
+- [X] T-R03G2103-021 [P] [US3] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 2:
   - **Repair (CHK017).** `probe` is settled at one tie, else ambiguous with the ties in odometer order; `repair` locks
     the free slot where `CurriculumDraw.competitor` differs that leaves the fewest ties, the lowest slot on a tie, while
     locks < the band's most and at least 2 free slots remain; `repaired` at most 8 rounds with the helper's order of
@@ -472,16 +472,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     same target).
   Expected: fails to build until T-022. Check: `host-core-r3`. Refs: FR-R03G2103-004, FR-R03G2103-005,
   FR-R03G2103-006, FR-R03G2103-007, SC-R03G2103-002, SC-R03G2103-003, SC-R03G2103-007, SC-R03G2103-008; checklist
-  CHK016 … CHK024.
-- [ ] T-R03G2103-022 [US3] (agent D) Compiler part 3: `probe`, `repair`, `repaired` through the shared
+  CHK016 … CHK024. — Verified 2026-12-26: compiler tests part 2 installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-022 [US3] (agent D) Compiler part 3: `probe`, `repair`, `repaired` through the shared
   `CurriculumRepair.repaired` with `CurriculumDraw.competitor`, `started` (walk level, `PuzzleWalk.walk`), `precheck`,
   internal `accept(_:target:moves:slack:budget:)` and public `accept(_:target:moves:slack:)` through
   `CurriculumAcceptance.accept`, internal `finish(_:target:shape:band:seen:)` (precheck, accept, ideas → untaught, key
   or fingerprint in `seen` → duplicate, in the model's `finish` order, `compiler.py:264-302`; analyze A5), `KeyImage`,
   `keyImage(_:relabeling:)` over `IndexPermutations.all(count:)` (L1), public `geometryKey(_:)`
   (`CanonicalJSON.leastFingerprint`), `seenKeys(of:)`. Expected: T-021 passes. Check: `host-core-r3`,
-  `documented-decls`. Refs: FR-R03G2103-004, FR-R03G2103-005, FR-R03G2103-007, FR-R03G2103-012; research D4, D5.
-- [ ] T-R03G2103-023 [P] [US3] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 3:
+  `documented-decls`. Refs: FR-R03G2103-004, FR-R03G2103-005, FR-R03G2103-007, FR-R03G2103-012; research D4, D5. — Verified 2026-12-26: compiler part 3 (probe, repair, repaired) installed; probe-full exit=0 with rounds and locks per band equal to the model.
+- [X] T-R03G2103-023 [P] [US3] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 3:
   `rangeIsUniqueAndProven(range:)` × 8 `ProofRange` cases (bands 0 … 3 whole; band 4 slots 0…4, 5…9, 10…14, 15…19):
   `PhaseGardenSolver.solve` gives `solved` with solution count 1 within `workBudget`, a certificate that
   `PhaseGardenReplay.verifyCertificate` re-checks to 1, target = stored target, moves = moveCount in the band's range, a
@@ -490,19 +490,19 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   "pg-key" fingerprints distinct over the 100 (FR-R03G2103-007); `ProofRange` (band, slots; `testDescription` "band b
   slots x…y"; a slot is a band-order position, index mod 20, analyze A1) is declared in this file. Expected: each case
   under 30 s (research D6: at most 0.44 s proof serial). Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-005,
-  FR-R03G2103-006, FR-R03G2103-007, SC-R03G2103-001, SC-R03G2103-002, SC-R03G2103-003; checklist CHK016, CHK020, CHK052.
-- [ ] T-R03G2103-024 [P] [US3] (agent G) `PG/CoreTests/PhaseGardenOracleTests.swift`:
+  FR-R03G2103-006, FR-R03G2103-007, SC-R03G2103-001, SC-R03G2103-002, SC-R03G2103-003; checklist CHK016, CHK020, CHK052. — Verified 2026-12-26: curriculum tests part 3 installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-024 [P] [US3] (agent G) `PG/CoreTests/PhaseGardenOracleTests.swift`:
   `plainOraclesAndCertifyAgree(range:)` × 8 `ProofRange` cases (F's `ProofRange` and `stored`): plain count 1 at the
   stored target (`BloomSolverFixtures.plainCount`), plain breadth-first depth from the start to the target =
   moveCount (`plainReach(_:from:)`), `PuzzleValidator.certify` with the `.goal` promise and depth = moves giving
   `.valid`, one solved state and shortest = moves under `FairnessBudget`; the explored-state maximum printed beside the
   model's (19, 64, 376, 1,909, 4,096); prints `PROBE oracle-seconds band <b> slots <x>…<y> proof - oracle <t>`.
   Expected: each case under 30 s (research D6: at most 0.74 s serial); the suite measured in the mirror log. Check:
-  `host-core-r3`, `ci-mirror-c`. Refs: FR-R03G2103-006, SC-R03G2103-002; checklist CHK018, CHK021, CHK052.
+  `host-core-r3`, `ci-mirror-c`. Refs: FR-R03G2103-006, SC-R03G2103-002; checklist CHK018, CHK021, CHK052. — Verified 2026-12-26: PhaseGardenOracleTests.swift installed (agent G, 8 proof ranges); host-core-a3 exit=0, oracle cases at most 21.7 s under the parallel runner.
 
 ## Phase 7: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G2103-025 [P] [US4] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 4: the first 2 entries of
+- [X] T-R03G2103-025 [P] [US4] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 4: the first 2 entries of
   each band are the authored recipes in order with their idea tags (gust, lock; trio, stamina; pollen, cascade; hold,
   endurance; octave, swarm) and their notes exactly as spec §Authored levels, each at most 80 characters; position 0
   uses the band's first idea and not its second, position 1 the second (FR-R03G2103-008); the authored values of
@@ -512,14 +512,14 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   certificate 25 / 17 … from the same lines); every entry's ideas taught at or before its band (SC-R03G2103-005); idea
   use printed beside the model's counts (gust 98, lock 96, trio 80, stamina 65, pollen 60, cascade 52, hold 28,
   octave 20, swarm 5, endurance 3). Expected: passes after T-026, T-028 and T-036. Check: `pin`, `host-core-r3`.
-  Refs: FR-R03G2103-008, SC-R03G2103-005; checklist CHK027, CHK028, CHK030, CHK068.
-- [ ] T-R03G2103-026 [P] [US4] (agent C) `PG/Core/PhaseGardenCurriculum+Authored.swift`: the internal
+  Refs: FR-R03G2103-008, SC-R03G2103-005; checklist CHK027, CHK028, CHK030, CHK068. — Verified 2026-12-26: curriculum tests part 4 (authored entries) installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-026 [P] [US4] (agent C) `PG/Core/PhaseGardenCurriculum+Authored.swift`: the internal
   `standardAuthored` (10 `PhaseGardenRecipe(band:position:idea:note:search:)` calls in index order with the spec's tags,
   notes and search indices 34, 4, 26, 0, 11, 41, 72, 634, 166, 921; one initializer call per recipe, typed array
   literal). The level itself is not stored in the recipe: `checkAuthored` builds it from the search index. Expected:
   T-025 and T-027's authored cases pass. Check: `host-core-r3`. Refs: FR-R03G2103-008; data-model.md (authored
-  recipes); checklist CHK028, CHK029.
-- [ ] T-R03G2103-027 [P] [US4] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 3: `ideas(_:witness:)` per spec
+  recipes); checklist CHK028, CHK029. — Verified 2026-12-26: PhaseGardenCurriculum+Authored.swift installed (agent C, ten recipes, search 34, 4, 26, 0, 11, 41, 72, 634, 166, 921; notes from spec §Authored levels); resource-write levels pg-001 … pg-100 equal to the model.
+- [X] T-R03G2103-027 [P] [US4] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 3: `ideas(_:witness:)` per spec
   §Ideas (gust a witness value ≥ 1, lock a locked slot, trio ≥ 3 flowers, stamina a lone bloom in the target run, pollen
   a link, cascade a cascade bloom in the target run, hold ≥ 2, endurance some stamina ≥ 2, octave loop ≥ 8, swarm ≥ 3
   links) on the 10 authored levels (each includes its tag; position 0 lacks the band's second idea) and one constructed
@@ -530,17 +530,17 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   of band index 2, empty seen set) and `duplicate` in band index 3 (seen set the stored `pg-061`'s `seenKeys(of:)`;
   SC-R03G2103-003; analyze A5); a key repeated across bands fails through `joinBands`. Expected: fails to build until
   T-028. Check: `host-core-r3`. Refs: FR-R03G2103-007, FR-R03G2103-008, SC-R03G2103-003, SC-R03G2103-005; checklist
-  CHK024 … CHK027, CHK029.
-- [ ] T-R03G2103-028 [US4] (agent D) Compiler part 4: public `ideas(_:witness:)`, internal `introduction(of:)`,
+  CHK024 … CHK027, CHK029. — Verified 2026-12-26: compiler tests part 3 (ideas) installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-028 [US4] (agent D) Compiler part 4: public `ideas(_:witness:)`, internal `introduction(of:)`,
   `isTaught(_:band:)`, `checkAuthored(_:index:manifest:seen:)` (runs `candidate` once at `derive(derive(S, 1000 + i),
   search)` with the band's seen set; requires the recipe's idea among the level's ideas and, at position 0, the
   band's second idea absent; a failing one refuses the compilation as `recipe(index:reason:)` with the rejection
   reason or "idea"). Expected: T-027 passes. Check: `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-008,
-  FR-R03G2103-012; research D11.
+  FR-R03G2103-012; research D11. — Verified 2026-12-26: compiler part 4 (ideas, introduction) installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
 
 ## Phase 8: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G2103-029 [P] [US5] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 5:
+- [X] T-R03G2103-029 [P] [US5] (agent F) Tests in `PhaseGardenCurriculumTests.swift`, part 5:
   - **Manifest checks in order** (at least 6, each naming the first bad value; US5 AC1): `manifest("id")`,
     `manifest("shapes")` (4 bands), `manifest("authored")` (9 recipes); per shape in band order `shape(band:reason:)`
     for each field of `shapeProblem` (name, flowers 4, loop 9, periods 2…7, most stamina 7, links 0…13, hold 0…7,
@@ -561,16 +561,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     witness edit to the value n + 1; S10 `moveCount` 0; S13 the digest replaced by 64 zeros. Each expects its stated
     case, in S-order (a tamper that breaks two steps gives the earlier).
   Expected: fails until T-030 and T-036. Check: `pin`, `host-core-r3`. Refs: FR-R03G2103-009, FR-R03G2103-010,
-  FR-R03G2103-012, SC-R03G2103-007; checklist CHK008, CHK048 … CHK051.
-- [ ] T-R03G2103-030 [US5] (agent B) `PhaseGardenCurriculum.swift`, part 3: `PhaseGardenCurriculumError` (`manifest`,
+  FR-R03G2103-012, SC-R03G2103-007; checklist CHK008, CHK048 … CHK051. — Verified 2026-12-26: curriculum tests part 5 (refusals, 30 tampers) installed, reason strings aligned with agent B; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-030 [US5] (agent B) `PhaseGardenCurriculum.swift`, part 3: `PhaseGardenCurriculumError` (`manifest`,
   `shape(band:reason:)`, `recipe(index:reason:)`, `exhausted(band:level:rejections:)`, `schema(Int)`, `digest`,
   `resource`; `ReasonCodedError` "r3-g21.curriculum"; `CurriculumFillFailure`, `CurriculumStoreFailure`); the manifest
   initializer's checks through `CurriculumManifestCheck`, then `shapeProblem`, then `recipeProblem` (contract
   §Manifest checks); `decode(_:)` through `CurriculumDocument` / `CurriculumStore.decodeCatalog` in the order S1 …
   S13 (re-encoding each level with `CanonicalJSON` before `PhaseGardenLevel.decode`); `checkPositions(_:)`. Expected:
   T-029 passes. Check: `pin`, `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-009, FR-R03G2103-010,
-  FR-R03G2103-012.
-- [ ] T-R03G2103-031 [P] [US5] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 4 (every reason by stage):
+  FR-R03G2103-012. — Verified 2026-12-26: curriculum part 3 (PhaseGardenCurriculumError, manifest and decoder checks) installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-031 [P] [US5] (agent E) Tests in `PhaseGardenCompilerTests.swift`, part 4 (every reason by stage):
   reached — `blocked` (first drafts of band indices 0, 3, 4), `ambiguous` (counterexample 2 and band index 1's first
   draft), `outOfBand` (counterexample 3a and band index 2's first draft), `invalidLevel` (3b), `unverified` (3c),
   `targetFails` (`accept`), `untaught` and `duplicate` (T-027, through `finish`); guards asserted absent over the
@@ -579,16 +579,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   most 4,096 loops against 500,000 nodes), `uncertified`, `overBudget` (budget = moves + slack), `noContrast`;
   `reject(_:)` maps each to its rejection key; the stored catalog's rejection totals printed beside the model's
   (ambiguous 1,762, blocked 3,813, duplicate 1, outOfBand 254). Expected: fails to build until T-032. Check:
-  `host-core-r3`. Refs: FR-R03G2103-005, FR-R03G2103-009, SC-R03G2103-007; checklist CHK012, CHK019, CHK022.
-- [ ] T-R03G2103-032 [US5] (agent D) Compiler part 5: `Accepted`, `candidate(_:band:random:seen:)` (draft, settle,
+  `host-core-r3`. Refs: FR-R03G2103-005, FR-R03G2103-009, SC-R03G2103-007; checklist CHK012, CHK019, CHK022. — Verified 2026-12-26: compiler tests part 4 (reasons by stage) installed; host-core-a2 and host-core-a3 exit=0 "Test run with 164 tests in 13 suites", host-core-r3 exit=0 "Test run with 165 tests in 14 suites".
+- [X] T-R03G2103-032 [US5] (agent D) Compiler part 5: `Accepted`, `candidate(_:band:random:seen:)` (draft, settle,
   repaired, started, build "pg-key" level, then `finish`: precheck, accept, ideas → `untaught`, key and fingerprint in
   the seen set → `duplicate`, in that order; data-model.md §State transitions; analyze A5), `reject(_:)`; the slot's
   attempts bound (at most 10,000) and `exhausted(band:level:rejections:)` through the shared filler. Expected: T-031
-  passes. Check: `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-005, FR-R03G2103-009.
+  passes. Check: `host-core-r3`, `documented-decls`. Refs: FR-R03G2103-005, FR-R03G2103-009. — Verified 2026-12-26: compiler part 5 (Accepted, candidate, finish in the model order) installed; probe-full exit=0: every band equal to the model (accepted 248, 437, 123, 43, 5; rejections, moves, rounds and counter runs 20083, 232997, 649551, 2253025, 1573138 equal).
 
 ## Phase 9: Integration — install, probe, resource, recompile table and pin
 
-- [ ] T-R03G2103-033 (lead) Install the drafts of agents B … I (install window). First compare every cross-agent
+- [X] T-R03G2103-033 (lead) Install the drafts of agents B … I (install window). First compare every cross-agent
   reference with its declaration: every `PhaseGardenCompiler.<name>`, `GardenCompilerFixtures.<name>`,
   `PhaseGardenCurriculumTests.<name>`, `PhaseGardenCurriculumManifest.<name>`, `PhaseGardenCurriculum.<name>`,
   `ProofRange`, `RecompileRange`, `IndexPermutations.<name>`, `PhaseGardenFixtures.<name>`, `IndependentGarden.<name>`
@@ -600,21 +600,21 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   FR-R03G2103-002, analyze A13); read `git status --short Packages/ExperiencesRound03` (foreign paths named in the
   tick); build; fix compile errors in place (listed). Expected: exit 0. Check: `--name build -- timeout 540 swift build
   --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a fix). Refs: FR-R03G2103-012; plan
-  §Order of work 2, 3.
-- [ ] T-R03G2103-034 (lead) The 1,000-attempt grounding (before the resource; full mode never reads `stored`, and
+  §Order of work 2, 3. — Verified 2026-12-26: B … I installed; scans: no e-mail/UUID literal, absolute path, catch let or denylisted name; PG/Core has no Date, random(, SystemRandomNumberGenerator, ProcessInfo, FileManager or #filePath, bundle .module only in resourceBytes for load(); git status lists only this gate's paths; build exit=1 (PhaseGardenRecompileTests.swift:446, a String concatenation passed as Comment), fixed; build-r2 exit=0.
+- [X] T-R03G2103-034 (lead) The 1,000-attempt grounding (before the resource; full mode never reads `stored`, and
   `writeCurriculum` returns): record per band in research §Tuning the Swift attempts, acceptances, rejections by
   reason, moves, repair rounds, locks, counter runs, work sum and maximum and seconds beside the model's table
   (out.txt :10-14: accepted 248, 437, 123, 43, 5). Expected: exit 0; every band accepts; no reason outside the named
   list and none of the guards; counts equal to the model's per band (a difference is a planning finding traced to the
   first differing draw). Check: `--name probe-full -- env VC_PROBE_FULL=1 timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter PhaseGardenProbeTests`. Refs: FR-R03G2103-003, FR-R03G2103-009,
-  SC-R03G2103-002; checklist CHK058.
-- [ ] T-R03G2103-035 (lead) Tuning: where a band would exhaust or a case nears 10 s serial, narrow the shape by a spec
+  SC-R03G2103-002; checklist CHK058. — Verified 2026-12-26: probe-full exit=0: band 0 248/1000 (ambiguous 465, blocked 287), band 1 437, band 2 123, band 3 22+21=43, band 4 2+3=5; rejections, moves, rounds and counter runs equal to out.txt :10-14 in every band; no guard reason; longest case 8.82 s.
+- [X] T-R03G2103-035 (lead) Tuning: where a band would exhaust or a case nears 10 s serial, narrow the shape by a spec
   amendment (never widen a range; attempts at most 10,000), update the spec band table and §Tuning, and rerun the
   probe. Expected: no change needed (model: worst slot 1,293 of 10,000 attempts), or each change recorded with its
   figure. Check: `--name probe-full-r2` (only after a change; argv as T-034). Refs: FR-R03G2103-003,
-  FR-R03G2103-009; checklist CHK005, CHK006.
-- [ ] T-R03G2103-036 (lead) Generate the resource (a tool run, alone, in the foreground): `resource-write` writes
+  FR-R03G2103-009; checklist CHK005, CHK006. — Verified 2026-12-26: no tuning needed: every band accepts at the model counts, worst slot 1,292 attempts of 10,000; no shape changed.
+- [X] T-R03G2103-036 (lead) Generate the resource (a tool run, alone, in the foreground): `resource-write` writes
   `PG/Core/Resources/PhaseGardenCurriculum.json` and prints the per-band `PROBE compile` lines (attempts against the
   model's 58, 42, 116, 363, 5,341; rejections against out.txt :16-20), the digest, `equal` or `differ`, the lines and
   the bytes (under 1 MB; estimate under 100 KB); record them and the seconds in §Tuning (estimate about 60 s serial,
@@ -624,8 +624,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   research §Tuning (a planning finding; the Swift draw order is fixed, never the model, and the model digest is never
   pinned). Expected: exit 0. Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1 timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests/writeCurriculum`. Refs: FR-R03G2103-002,
-  FR-R03G2103-010, FR-R03G2103-011; spec §Nonfunctional guardrails (the write path); checklist CHK045, CHK056, CHK067.
-- [ ] T-R03G2103-037 (lead) Measure the recompile, then fix the 14 ranges: `recompile-measure` after T-036 (every case
+  FR-R03G2103-010, FR-R03G2103-011; spec §Nonfunctional guardrails (the write path); checklist CHK045, CHK056, CHK067. — Verified 2026-12-26: resource-write exit=0 (144.7 s, the exempt tool run; compile 74.35 s): attempts 58, 42, 116, 363, 5,341 and rejections equal to the model; PROBE curriculum-digest 4bc248922103c802465cf96b2d4f0096fdbbe570bed1589a09e9cfbb78033bf9, curriculum-model-digest equal; 66,233 bytes; no absolute path printed.
+- [X] T-R03G2103-037 (lead) Measure the recompile, then fix the 14 ranges: `recompile-measure` after T-036 (every case
   compares with the stored entries) runs with `--no-parallel` (analyze A4), so its seconds are serial; read every `PROBE
   recompile … seconds` line and the slot-19 attempt bound; a case over 10 s serial is split further by slot or attempt
   range, the table in agent I's file and contract `curriculum.md` §Fixtures updated to the measured cases and the check
@@ -633,54 +633,54 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   every case byte-equal; every case at most 10 s serial (the parallel figures are read against 30 s at T-039). Check:
   `--name recompile-measure -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter
   PhaseGardenRecompileTests`. Refs: FR-R03G2103-009, FR-R03G2103-010, SC-R03G2103-004; research D7 "Measure first";
-  checklist CHK053, CHK054, CHK067.
-- [ ] T-R03G2103-038 (lead) The CI-mode probe (T-016) after T-036 and T-037: every band's 100 attempts counted, every
+  checklist CHK053, CHK054, CHK067. — Verified 2026-12-26: recompile-measure exit=0 (--no-parallel): two cases at or over the margin (band 4 authored 0 slots 2…7 9.69 s, slots 8…9 10.94 s) split into 2…4 / 5…7 and 8 / 9 (16 cases); recompile-measure-r2 exit=0, every case byte-equal, longest s17 9.60 s serial; slot 19 parts 0…645 and 646…1292 (model 1292).
+- [X] T-R03G2103-038 (lead) The CI-mode probe (T-016) after T-036 and T-037: every band's 100 attempts counted, every
   promised field printed, the unfillable band refused `exhausted`, `writeCurriculum` returns at once; seconds per case
   recorded in §Tuning. Expected: exit 0 on the first run. Check: `--name probe -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests`. Refs: FR-R03G2103-003,
-  FR-R03G2103-009, SC-R03G2103-007; checklist CHK007, CHK057, CHK059.
-- [ ] T-R03G2103-039 (lead) Two host runs under RECORD on the same tree (same commit, same uncommitted files), each
+  FR-R03G2103-009, SC-R03G2103-007; checklist CHK007, CHK057, CHK059. — Verified 2026-12-26: probe exit=0 "Test run with 4 tests in 1 suite" (3.4 s): 100 attempts per band counted, every promised field printed, unfillable band exhausted, writeCurriculum returns at once.
+- [X] T-R03G2103-039 (lead) Two host runs under RECORD on the same tree (same commit, same uncommitted files), each
   skipping the pin set: both exit 0 and print the same `PROBE curriculum-digest <value>` line (compared from the two
   logs); every `PROBE oracle-seconds` and `PROBE recompile … seconds` value below 30 s; a failed or disagreeing run is
   followed by `host-core-a2` …. Expected: exit 0 each; one digest; "Test run with N tests in 13 suites" (8 + 5: the
   pin set skipped). Check: `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03
   --filter PhaseGardenCoreTests --skip PhaseGardenCurriculumPinSetTests`; `--name host-core-r2` (same argv). Refs:
-  FR-R03G2103-010, SC-R03G2103-004; spec §Nonfunctional guardrails; checklist CHK040, CHK043.
-- [ ] T-R03G2103-040 (lead) Pin the agreed digest in `PhaseGardenCurriculumTests.swift` (`pinnedDigest`, replacing
+  FR-R03G2103-010, SC-R03G2103-004; spec §Nonfunctional guardrails; checklist CHK040, CHK043. — Verified 2026-12-26: host-core exit=1 and host-core-r2 exit=1 (same three counterEqualsAPlainEnumeration cases, test-side, fixed at T-012); host-core-a2 exit=0 and host-core-a3 exit=0, "Test run with 164 tests in 13 suites", both PROBE curriculum-digest 4bc24892…; every oracle and recompile case below 30 s (longest 21.7 s).
+- [X] T-R03G2103-040 (lead) Pin the agreed digest in `PhaseGardenCurriculumTests.swift` (`pinnedDigest`, replacing
   "RECORD"); confirm `git status --short Packages/ExperiencesRound03 Packages/VisualCore docs/api` lists only this
   gate's paths (else wait for the other gate's commit); run `pin`, then `pin-set`. Expected: exit 0 each; `pin-set`
   "Test run with 1 test in 1 suite". Check: `--name pin -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter PhaseGardenCurriculumTests`; `--name pin-set -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter PhaseGardenCurriculumPinSetTests`. Refs: FR-R03G2103-010,
-  SC-R03G2103-004; checklist CHK043, CHK044.
-- [ ] T-R03G2103-041 (lead) The whole target with the pin and the pin set; every R03-G21-01/02 suite passes with its
+  SC-R03G2103-004; checklist CHK043, CHK044. — Verified 2026-12-26: pinnedDigest set to 4bc248922103c802465cf96b2d4f0096fdbbe570bed1589a09e9cfbb78033bf9; git status lists only this gate's paths; pin exit=0 "Test run with 19 tests in 1 suite"; pin-set exit=0 "Test run with 1 test in 1 suite".
+- [X] T-R03G2103-041 (lead) The whole target with the pin and the pin set; every R03-G21-01/02 suite passes with its
   pins unchanged; tick T-011 … T-041, each citing its own check(s) and `exit=0` (read before each tick); the count is
   copied from the log (114 + the new tests, in 8 + 6 = 14 suites: Compiler, Curriculum, CurriculumPinSet, Oracle,
   Probe and Recompile). Then T-042 … T-044 on the working tree, then the curriculum commit (§Commits). Check: `--name
   host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`.
-  Refs: FR-R03G2103-010, FR-R03G2103-012, SC-R03G2103-004, SC-R03G2103-008; checklist CHK044, CHK077.
+  Refs: FR-R03G2103-010, FR-R03G2103-012, SC-R03G2103-004, SC-R03G2103-008; checklist CHK044, CHK077. — Verified 2026-12-26: host-core-r3 exit=0 "Test run with 165 tests in 14 suites" (114 + 51 in 8 + 6 suites); R03-G21-01/02 pins unchanged.
 
 ## Phase 10: Checks (T-042 … T-044 on the working tree before the curriculum commit)
 
-- [ ] T-R03G2103-042 (lead) Documented declarations of the game files and the name check. Expected: exit 0; "public
+- [X] T-R03G2103-042 (lead) Documented declarations of the game files and the name check. Expected: exit 0; "public
   declarations: 212; undocumented: 0" (142 + 70, contract `curriculum.md`; a different count explained by the
   installed surface and reconciled at T-050); `documented-api` PASS. Check: `--name documented-decls --timeout 540 --
   python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline
   .build/r03g2103-pg-api.txt --update`; `--name documented-api --timeout 540 -- python3
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden`. Refs: FR-R03G2103-012;
-  plan §Run-checks notes.
-- [ ] T-R03G2103-043 (lead) No expression over 100 ms of type checking in a new file. Expected: exit 0; no
+  plan §Run-checks notes. — Verified 2026-12-26: documented-decls exit=0 "public declarations: 212; undocumented: 0" (142 + 70); documented-api exit=0 PASS.
+- [X] T-R03G2103-043 (lead) No expression over 100 ms of type checking in a new file. Expected: exit 0; no
   `-warn-long-expression-type-checking` warning naming a Phase Garden file or an adopter file (read from the log).
   Check: `--name type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
   --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs:
-  SC-R03G2103-008; plan pre-mortem "CI type-check timeouts".
-- [ ] T-R03G2103-044 (lead) Every earlier curriculum digest unchanged and the new suite included (confirm
+  SC-R03G2103-008; plan pre-mortem "CI type-check timeouts". — Verified 2026-12-26: type-check-scan exit=0; no long-expression warning naming a Phase Garden or adopter file.
+- [X] T-R03G2103-044 (lead) Every earlier curriculum digest unchanged and the new suite included (confirm
   `PhaseGardenCurriculumTests` and `NeonMosaicRouteCurriculumTests` in the log); the VisualCore baseline holds only the
   three lift lines since 72f34d60e and lines of other gates' recorded lift commits (named in the tick from `git diff
   72f34d60e -- docs/api/visualcore-public-api.txt`). Expected: exit 0 each; `api-baseline` "public declarations: 6525"
   (or the re-read count of other gates' recorded lifts, named). Check: `--name round03-curricula -- timeout 540 swift
   test --package-path Packages/ExperiencesRound03 --filter CurriculumTests`; `--name api-baseline --timeout 540 --
-  python3 scripts/check_public_api.py`. Refs: FR-R03G2103-012, SC-R03G2103-008; checklist CHK032.
+  python3 scripts/check_public_api.py`. Refs: FR-R03G2103-012, SC-R03G2103-008; checklist CHK032. — Verified 2026-12-26: round03-curricula exit=0 (PhaseGardenCurriculumTests and NeonMosaicRouteCurriculumTests suites passed, every earlier curriculum suite passed); api-baseline exit=0 "public declarations: 6525"; docs/api diff since 72f34d60e only the three lift lines.
 
 ## Phase 11: Platforms and CI
 

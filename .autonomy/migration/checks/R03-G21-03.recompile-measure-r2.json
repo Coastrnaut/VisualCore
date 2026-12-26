@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "PhaseGardenRecompileTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter PhaseGardenRecompileTests",
+  "elapsed_seconds": 84.655,
+  "exit_code": 0,
+  "finished": "2026-12-26T16:25:00+00:00",
+  "gate": "R03-G21-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-03.recompile-measure-r2.log",
+  "log_sha256": "df28b03727518441165196ed947530fffb0016d828a0e52ad1a27bbafdf88f49",
+  "name": "recompile-measure-r2",
+  "started": "2026-12-26T16:23:35+00:00",
+  "timed_out": false
+}
