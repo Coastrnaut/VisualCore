@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "WavefrontWeaver",
+    "--",
+    "docs/apps/harmonic-helix/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/harmonic-helix/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:28:10+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-harmonic-helix.log",
+  "log_sha256": "c5216cdf5fb0cd3f582199f0efe919763fe5fc910951334470cad6be1ec8f56b",
+  "name": "manifest-none-harmonic-helix",
+  "started": "2026-12-26T12:28:10+00:00",
+  "timed_out": false
+}

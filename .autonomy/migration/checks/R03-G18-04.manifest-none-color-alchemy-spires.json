@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "WavefrontWeaver",
+    "--",
+    "docs/apps/color-alchemy-spires/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/color-alchemy-spires/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:28:10+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-color-alchemy-spires.log",
+  "log_sha256": "46809bc1992f839a9ce43a77bad58cbcca5418e461b191ae93fed2014b014cd1",
+  "name": "manifest-none-color-alchemy-spires",
+  "started": "2026-12-26T12:28:10+00:00",
+  "timed_out": false
+}

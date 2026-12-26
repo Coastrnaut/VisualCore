@@ -567,7 +567,7 @@ builders' formulas.
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals; every promised probe line present.
 
-- [ ] T-R03G1804-019 [P] [US4] (agent C) Tests:
+- [X] T-R03G1804-019 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: ww-001, ww-021, ww-041, ww-061, ww-081 at their targets, tier 0; prints `PROBE scene-digest
     <id> <hex>`; compares only when the pin is not "RECORD" (`checkDigest`, §RECORD rule); the digest recomputed from
     research D3's definition equals `snapshot.digest` (SC-005, CHK029);
@@ -607,7 +607,7 @@ compile; refusals; every promised probe line present.
     contract §5; the two digests above) (CHK036, CHK037);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms ww-084 <ms>` for ww-084's target, tier 0;
     printed only (SC-008, CHK051).
-  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-025), `compile-time` (T-035). Refs: US4; FR-R03G1804-010 … 012.
+  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-025), `compile-time` (T-035). Refs: US4; FR-R03G1804-010 … 012. — Verified 2026-12-26: digestsArePinned, WavefrontWeaverPinSetTests.noDigestIsRecord, replayGivesOneDigestPerState, cacheEqualsCompileAndCountsPartBuilds, probeListsEveryPromisedField and probeCompileTimeOfTheLargestLevel installed; host-scene, host-scene-r2 (31 tests in 3 suites), pin-set and pin-set-r2 exit 0; compile-time exit 0 (1 test in 1 suite, PROBE scene-compile-ms ww-084 7.240)
 - [X] T-R03G1804-020 [US4] (agent B) `WavefrontSceneCache` (research D7: the three level-only parts per row,
   `levelBuilds` +1 per row on first use; one `MeshCache(maxEntries: 128)` of source and shells parts keyed
   `UInt64((((row · 2 + kind) · 4 + source) · 64 + cellIndex) · 12 + phase)`, kind 0 source, 1 shells, `partBuilds`
@@ -772,7 +772,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 10: Polish — counts, scans, compile time, docs, reference, scripts, CI
 
-- [ ] T-R03G1804-033 (lead) Not touched, group c and no package manifest (§Not touched; checklist CHK026, CHK054,
+- [X] T-R03G1804-033 (lead) Not touched, group c and no package manifest (§Not touched; checklist CHK026, CHK054,
   CHK059): `project.yml`, `Catalog/registrations.json`, `RealCatalogTests.swift`'s registrations list,
   `scripts/test_scripts.py`'s linked products, `WW/Core` and `WW/CoreTests` are unchanged by the gate's commits
   (`git show --stat` of each, listed in the tick) and no `xcodegen generate` ran; Wavefront Weaver is still in group c
@@ -797,19 +797,19 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (`docs/apps/polar-waveglass/package-manifest.json`), `manifest-none-prism-symphony`
   (`docs/apps/prism-symphony/package-manifest.json`), `manifest-none-ripple-clockwork`
   (`docs/apps/ripple-clockwork/package-manifest.json`); `manifest-<slug>` only if needed. Refs: plan §Structure
-  Decision, rows 39, 40, 45; spec §Canonical overrides (packaging).
-- [ ] T-R03G1804-034 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
+  Decision, rows 39, 40, 45; spec §Canonical overrides (packaging). — Verified 2026-12-26: git show --stat of the gate's commits (340d4c9bf, 704808bfa, 8fdb4372d, 53442d3ca, 64eb91fc1, d2ac2a4f4, 0bf0ef0a4, 5d0a0ab24, 0f50bb773, 5b255876d, bf7a7a14a, 4af6bec4e, efb772d00) touch none of project.yml, registrations.json, RealCatalogTests.swift, test_scripts.py, WW/Core, WW/CoreTests or ci.yml; no xcodegen generate ran; ww-in-group-c exit 0 (group c filter line printed); nine manifest-none-<slug> checks exit 0; no manifest-<slug> needed
+- [X] T-R03G1804-034 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
   declarations: 292; undocumented: 0" (222 + 59 Scene + 11 Experience); no `-warn-long-expression-type-checking`
   warning in a Wavefront Weaver, Photon Orchard or `LatticeLayout` file (read from the log); `git status --short` clean
   of scratch paths. Check: `--name documented-decls --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1804-ww-api.txt --update`; `--name type-check-scan
   -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
   -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons; contract §3, §4; plan
-  rows 27, 28; checklist CHK061.
-- [ ] T-R03G1804-035 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms ww-084 <ms>` under 50
+  rows 27, 28; checklist CHK061. — Verified 2026-12-26: documented-decls exit 0 'public declarations: 292; undocumented: 0'; type-check-scan exit 0 with 20 warnings in docs.swift (1 ColorVaultsSceneTests, 2 HarmonicArchipelagoLookTests, 1 PrismSymphonyLookTests listed by file; none in a Wavefront Weaver, Photon Orchard or LatticeLayout file); git status clean of scratch paths
+- [X] T-R03G1804-035 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms ww-084 <ms>` under 50
   (printed, never asserted; recorded in research §Measurements at implement). Check: `--name compile-time -- timeout
   540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
-  WavefrontWeaverSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1804-008; plan row 29; checklist CHK051.
+  WavefrontWeaverSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1804-008; plan row 29; checklist CHK051. — Verified 2026-12-26: compile-time exit 0 (release, -DVISUALCORE_AUTOMATION): PROBE scene-compile-ms ww-084 7.240 (under 50; printed, never asserted); recorded in research §Measurements at reconcile
 - [ ] T-R03G1804-036 (lead) Docs: `README.md` R03-G18 row "R03-G18-04 implemented, close pending" with the scene's
   facts named as the code names them (the six `WavefrontPartKind` kinds `ground`, `rocks`, `marks`, `source`,
   `shells`, `nodes`; `LatticeLayout.cellCentre(_:size:lift:)` and `bed(size:margin:thickness:)` lifted and Photon

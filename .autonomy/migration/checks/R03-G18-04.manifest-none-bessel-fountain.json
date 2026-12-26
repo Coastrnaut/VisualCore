@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "WavefrontWeaver",
+    "--",
+    "docs/apps/bessel-fountain/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/bessel-fountain/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:28:10+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-bessel-fountain.log",
+  "log_sha256": "bba6d26b8d5f2502b4c1a6c91e719e35b1cfa592d5a3e77fdf153fde2452ab2a",
+  "name": "manifest-none-bessel-fountain",
+  "started": "2026-12-26T12:28:10+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-n",
+    "-E",
+    "-e",
+    "filter: 'PhasePrism.*WavefrontWeaver",
+    "--",
+    ".github/workflows/ci.yml"
+  ],
+  "command": "git grep --no-index -n -E -e 'filter: '\"'\"'PhasePrism.*WavefrontWeaver' -- .github/workflows/ci.yml",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:28:10+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.ww-in-group-c.log",
+  "log_sha256": "c7dbdaa968c862517f4fa95b6c4892ac2e399bee3a4412fc5106a1f7d0a9a07e",
+  "name": "ww-in-group-c",
+  "started": "2026-12-26T12:28:10+00:00",
+  "timed_out": false
+}

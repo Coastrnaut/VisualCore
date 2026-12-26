@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "WavefrontWeaver",
+    "--",
+    "docs/apps/prism-symphony/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/prism-symphony/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:28:10+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-prism-symphony.log",
+  "log_sha256": "c9fa1ca2c746ee3f9b74de2463b1e99d9d390418ad04773ea1687721de35658d",
+  "name": "manifest-none-prism-symphony",
+  "started": "2026-12-26T12:28:10+00:00",
+  "timed_out": false
+}

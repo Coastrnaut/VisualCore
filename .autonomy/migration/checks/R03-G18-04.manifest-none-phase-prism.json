@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhotonOrchard",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "WavefrontWeaver",
+    "--",
+    "docs/apps/phase-prism/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/phase-prism/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:28:10+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.manifest-none-phase-prism.log",
+  "log_sha256": "59896c152334f7182e6ae9788bc4cd1fa06a38d1d621faf28cbce012ce53cd0d",
+  "name": "manifest-none-phase-prism",
+  "started": "2026-12-26T12:28:10+00:00",
+  "timed_out": false
+}
