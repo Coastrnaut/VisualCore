@@ -128,10 +128,11 @@ Taken from R03-G21-02 (Phase Garden) and the prior solver gates, and from R03-G2
   `PROBE wide-ms <n>`, `PROBE wide-work <n>`, `PROBE worst-ms <n>` and `PROBE worst-work <n>` (FR-R03G2202-010); the
   record checks each line is present.
 - **Run-check argv are argument lists only.** No `bash -c`, no `python3 -c`, no pipes (§Exit gates).
-- **No VisualCore change, so no install window and no reference regression.** The overload this feature needs is
-  committed; VisualCore stays byte-identical (`vc-unchanged`), the API baseline gains no line (`api`), and, as for
-  R03-G22-01, no ProjectM reference regression is due. The new files go into `MoireObservatory/Core` and
-  `MoireObservatory/CoreTests` (existing target paths; `Package.swift` unchanged), and no R03-G22-01 file is edited
+- **No VisualCore change, so no install window.** The overload this feature needs is committed; the VisualCore modules
+  this solver uses stay byte-identical (`vc-unchanged`) and the API baseline gains no line (`api`). Rule 13 asks no
+  reference regression for a feature without a VisualCore change; the two chunks `reference-1` and `reference-2` still
+  run as the round-three solver-gate standard (plan amendment 2026-12-26). The new files go into `MoireObservatory/Core`
+  and `MoireObservatory/CoreTests` (existing target paths; `Package.swift` unchanged), and no R03-G22-01 file is edited
   (`isBoard` lives in an extension in the new solver file; `g2201-unchanged`).
 - **Documented declarations, exact counts.** `check_public_api.py --packages`
   `Packages/ExperiencesRound03/MoireObservatory` reports `public declarations: 117; undocumented: 0` today (run
@@ -492,8 +493,9 @@ fingerprints are already pinned.
 - **FR-R03G2202-012**: The witness MUST convert to the R03-F07 shape (solution moves, shortest, explored), and
   `PuzzleValidator.certify` MUST agree with it on the small unique levels of SC-R03G2202-007 (valid, shortest equal to
   the edit count, one solved state).
-- **FR-R03G2202-013**: The feature MUST leave R03-G22-01's ten source and test files and every VisualCore package
-  byte-identical, and MUST keep all 24 pinned values of `MoireObservatoryCoreTests` unchanged.
+- **FR-R03G2202-013**: The feature MUST leave R03-G22-01's ten source and test files and the VisualCore modules it uses
+  (VisualCoreMath, VisualCoreParameters, VisualCoreSimulation and their tests) byte-identical, and MUST keep all 24
+  pinned values of `MoireObservatoryCoreTests` unchanged.
 
 ### Input schema (proposal)
 
@@ -814,7 +816,8 @@ committed and called by Phase Garden only).
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update` | `public declarations: 146; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory` | exit 0 |
 | `api` | `python3 scripts/check_public_api.py` | PASS: the VisualCore baseline unchanged (no added or removed line) |
-| `vc-unchanged` | `git diff --exit-code --stat a3b068ee9 -- Packages/VisualCore` | byte-identical (no VisualCore change, so no reference regression) |
+| `vc-unchanged` | `git diff --exit-code --stat 27c0aa878 --` the VisualCoreMath, VisualCoreParameters and VisualCoreSimulation sources and tests (plan row 17; narrowed at plan 2026-12-26 because R03-G17-04 may land a VisualCoreScenes lift meanwhile) | byte-identical |
+| `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/MoireObservatory/Core/MoireObservatorySolver.swift` | exit 0, file listed (clarify Q13; added at plan) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27` (and `sim-26.5`, `r03-g22-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
