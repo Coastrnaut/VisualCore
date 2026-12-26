@@ -39,6 +39,7 @@
 - The success criteria count transcripts, picks, elements and pixels; the 2/255 and 15° bounds are the project's
   standing renderer-parity measures (as R03-G16-05), not a framework choice.
 - No [NEEDS CLARIFICATION] marker is used. Five open points (ring axis and +1, what a room pick covers, clash bars,
-  pinned gates and arrows, preview tier) carry recommended answers in §Open points for clarify and are settled by
-  `/speckit-clarify`.
+  pinned gates and arrows, preview tier) were settled by `/speckit-clarify` on 2026-12-26 with the recommended
+  answers (§Clarifications, session 2026-12-26, rejected alternatives recorded); re-validated after clarify: all
+  items still pass.
 - Validation passed on the first iteration (2026-12-26).

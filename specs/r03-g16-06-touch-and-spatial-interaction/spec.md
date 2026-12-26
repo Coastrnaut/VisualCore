@@ -138,28 +138,44 @@ undo, redo, restart, check and reset view.
 The interaction never decides the rules. It only produces the normalized actions of R03-G16-01, so the same action
 list gives the same play state whatever the input method.
 
-## Open points for clarify (recommended answers; no [NEEDS CLARIFICATION] markers remain)
+## Clarifications
 
-1. **Which way is +1, and which ring does a gate twist on?** Recommended: the shared `RingTwist` camera form about
-   world (0, −1, 0), centred on the room's centre (x_k, bottom_k, z_k) with radius 1.08 r_k (the pointer's circle).
-   A +1 turn raises the room's hue by one, which moves the pointer one tile clockwise seen from above
-   (`hueAngle` runs clockwise), so a finger moving clockwise round the room seen from above gives +1, the convention
-   Gradient Locksmith's wheels already use (R03-G06-06 clarification). When `usable(at:touchRadius:)` gives nil (a
-   deep room's ring smaller on screen than the touch radius, or edge-on), screen +x travel applies: right is +1.
-2. **What does a room pick cover?** Recommended: a room is selected by its floor (vault code c), its beacon (targets
-   code t) or its light tube (lights code j); all three name chamber c. The gate part k (tiles and pointer) names
-   gate k as a whole: each gate is its own part, so its picking needs no code split.
-3. **Are clash bars selectable?** Recommended: no. A tap on a bar reads the clash and leaves the selection as it was
-   (as Polar Waveglass's rim tube). The clashes part carries no part code (R03-G16-05), so each bar is picked through
-   its own `PickShape.curve` built from the layout and the snapshot's clash records (radius 0.03, the bar's own), and
-   no highlight is drawn for it; coding the part would change the R03-G16-05 codes.
-4. **What do a pinned gate and arrows without a gate do?** Recommended: a pinned gate is `.control(gate, twist: nil,
-   limit: 0)`: a tap selects and reads it, a drag reports `lockGate` and "Gate k is pinned" once and then orbits.
-   Arrow keys with a room or nothing selected send nothing and announce "Select a gate first".
-5. **At which tier is the preview compiled?** Recommended: the preview setting is `ColorVaultsField.turned` of the
-   shown setting, handed to the drawing's existing `update(setting:)` and so compiled through its `VaultSceneCache`
-   at the tier it is showing; rebuilds are coalesced to one per frame. A preview rebuilds only the gate meshes of the
-   turned gate's subtree at hues not cached, the lights and the clashes.
+### Session 2026-12-26
+
+Resolved by the lead under the owner's standing delegation, each with the recommended option of the specify draft;
+the rejected alternatives are kept so the choice can be tested and revisited.
+
+- Q: Which way is +1, and on which ring does a gate twist? → A: the shared `RingTwist` camera form about world
+  (0, −1, 0), centred on the room's centre (x_k, bottom_k, z_k) with radius 1.08 r_k (the pointer's circle). A +1
+  turn raises the room's hue by one and moves the pointer one tile clockwise seen from above (`hueAngle` runs
+  clockwise), so a finger moving clockwise round the room seen from above gives +1, the rule Gradient Locksmith's
+  wheels use (R03-G06-06 clarification). When `usable(at:touchRadius:)` gives nil (a deep room's ring smaller on
+  screen than the touch radius, or edge-on), screen +x travel applies: right is +1.
+  Rejected: screen-space vertical drags (ignore the ring the player sees); a per-gate axis through the pointer (no
+  shared form exists for it); counter-clockwise +1 (contradicts the hue order drawn by R03-G16-05).
+- Q: What does a pick on a room select? → A: a room is selected by its floor (vault code c), its beacon (targets
+  code t) or its light tube (lights code j); all three name chamber c. A gate part k (tiles and pointer) names gate k
+  as a whole; each gate is its own part, so its picking needs no code split.
+  Rejected: floor only (beacons and tubes would be dead to taps); tile-level gate picks (a tile choice is not a
+  move in this game).
+- Q: Can clash bars be selected? → A: no. A tap on a bar reads the clash and leaves the selection as it was (as
+  Polar Waveglass's rim tube). The clashes part stays uncoded, as R03-G16-05 drew it, so each bar is picked through
+  its own `PickShape.curve` built from the layout and the snapshot's clash records (radius 0.03, the bar's own), and
+  no highlight is drawn for it.
+  Rejected: coding the clashes part (changes the R03-G16-05 part codes and its pinned look); ignoring bars (a clash
+  would have no spoken reading).
+- Q: What do a pinned gate, and arrow keys without a selected gate, do? → A: a pinned gate is
+  `.control(gate, twist: nil, limit: 0)`: a tap selects and reads it; a drag reports `lockGate` and "Gate k is
+  pinned" once, then orbits. Arrow keys with a room or nothing selected send nothing and announce "Select a gate
+  first".
+  Rejected: making pinned gates unpickable (the player could not learn why they do not turn); arrows turning the
+  last-used gate (an invisible target).
+- Q: At which quality tier is the drag preview compiled? → A: the preview setting is `ColorVaultsField.turned` of
+  the shown setting, handed to the drawing's existing `ColorVaultsLitDrawing.update(setting:)` and so compiled
+  through its `VaultSceneCache` at the tier it is showing; rebuilds are coalesced to one per frame. A preview
+  rebuilds only the gate meshes of the turned gate's subtree at hues not cached, the lights and the clashes.
+  Rejected: a fixed low tier for previews (a visible pop on release); a second preview cache (duplicates the
+  R03-G16-05 cache and its memory bound).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -301,7 +317,7 @@ why, and the play state does not change.
 - **Which room.** Nested floors overlap in the picture. The nearest hit in depth names one: a nested floor lies 0.14
   higher than its parent's, and its beacon and tube stand above it.
 - **Which gate.** Each gate is its own part; its tiles and pointer name gate k. A deep room's ring may be smaller on
-  screen than the touch radius; the twist then reads screen +x (open point 1), and the screen fallback still reaches
+  screen than the touch radius; the twist then reads screen +x (Clarifications Q1), and the screen fallback still reaches
   the gate within the shared touch radius.
 - **A part whose codes failed.** The vault, lights or targets part (`VaultLookError.codes`, code 0 everywhere) is
   picked only as a whole: the vault part as chamber 0, the lights part and the targets part only when the level has
@@ -336,7 +352,7 @@ why, and the play state does not change.
     touch radius (22 points).
 - **FR-R03G1606-003**: A drag from a turnable gate MUST twist it, clamped to ±1.
   - The shared ring twist about world −y through the pointer's circle (centre the room's centre, radius 1.08 r), so
-    that clockwise seen from above is +1, with the shared screen +x fallback (open point 1).
+    that clockwise seen from above is +1, with the shared screen +x fallback (Clarifications Q1).
   - While twisting, the preview MUST show, at the drawing's current tier, `ColorVaultsField.turned(level, setting,
     DialTurn(control: k, direction: c))` for a pending c = ±1, and the shown setting for c = 0.
   - On release with c ≠ 0, exactly one `.turn(gate: "g<k>", direction: c, tick:)` MUST be sent through
