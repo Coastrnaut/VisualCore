@@ -3622,6 +3622,7 @@ VisualCoreScenes | enum | public enum VertexCodeError: Error, Sendable, Equatabl
 VisualCoreScenes | enum | public indirect enum Node: Sendable, Equatable
 VisualCoreScenes | func | public func action(for pick: PickResult?) -> (id: Int, action: ControlAction)?
 VisualCoreScenes | func | public func add(_ child: SceneNode)
+VisualCoreScenes | func | public func aligned(along direction: Vec3, at origin: Vec3, scale: Double = 1) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public func angle(around center: Vec3) -> Double
 VisualCoreScenes | func | public func background(margin: Int = 1) -> ProjectedCoverage
 VisualCoreScenes | func | public func build() -> Mesh
@@ -3654,6 +3655,7 @@ VisualCoreScenes | func | public func eroded(radius: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public func events(forFrame frame: Int) -> [PointerEvent]
 VisualCoreScenes | func | public func exclusive(depth: [Int], erode: Int = 1) -> ProjectedCoverage
 VisualCoreScenes | func | public func fits(level: Int, perPieceVertices: Int, budget: MeshBudget) -> Bool
+VisualCoreScenes | func | public func framed(origin: Vec3, x: Vec3, y: Vec3, z: Vec3, scale: Double = 1) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public func fromCamera(_ c: Vec2) -> Vec2?
 VisualCoreScenes | func | public func fromNDC(_ n: Vec2) -> Vec2?
 VisualCoreScenes | func | public func fromPixels(_ p: Vec2) -> Vec2?
