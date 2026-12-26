@@ -1125,6 +1125,28 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A nineteenth stored curriculum, equal to its Python model on the first full compile** (R03-G19-03, 2026-12-25).
+  - Pendulum Timeglass's compiler, curriculum, 10 authored recipes and probe, drafted by three agents (A compiler, B
+    curriculum, C the lead's probe) after an analyze round of 19 findings: `PendulumTimeglassCoreTests` grows to 168
+    tests in 10 suites, 39.6 s on the host (`host-core-r3`) and 44.9 s and 46.4 s on the iOS 27.2 and 26.5 simulators
+    (`core-27`, `core-26`); the group-c mirror takes 348.3 s of the 459 s budget, so no group move.
+  - The probe level may not exist: a probe start that synchronizes is refused by the level initializer
+    (`startSolved`), so the draft run, the judgement, the domain vectors and the first listed toggle have level-free
+    twins (`draftPositions`, `draftJudge`, `goal`, `values`, `schedule(_:values:)`, `firstToggle`), each checked
+    against `PendulumTimeglassRun` and the plain test oracles wherever the probe level builds, on every probe draft
+    and every stored level.
+  - The probe has two modes: the CI mode stops each band at 20 accepted (56, 128, 539, 213, 546 attempts, as the
+    model); `VC_PROBE_FULL=1` runs the 1,000-attempt grounding (`probe-full`, accepted 404, 135, 43, 106, 32). Both
+    re-run the candidate's stages one by one on the candidate loop's own drafts and replay every repair round.
+  - The write path (`VC_WRITE_CURRICULUM=1`) printed `equal` against the model digest and every curriculum line
+    (digest `1a6bfd92…`, 65,804 bytes, 7.2 s, 6.5 s of it band 5); two agreeing host runs, then the pin.
+  - The whole-catalog proof re-solves all 100 levels, re-checks each certificate and counts every schedule by brute
+    force (196,864 in band 5) in 27.5 s for five parallel band cases; every unreachable rejection reason has a test
+    that asserts its argument.
+  - The decoder is proven by 36 tampered copies, each with an untampered sibling that decodes; the P1 tamper (a move
+    row of a locked pendulum) takes the first stored entry with a locked pendulum and a move row from the resource.
+  - Lesson: name a tamper's target by a rule the test evaluates on the resource, not by a remembered index; the spec
+    named pt-023, the rule found pt-021 (authored 3), and only the printed `PROBE curriculum-p1-entry` showed it.
 - **An eighteenth stored curriculum, equal to its Python model on the first full compile** (R03-G18-03, 2026-12-25).
   - Wavefront Weaver's compiler, curriculum, 10 authored recipes and probe, drafted by three agents (A compiler, B
     curriculum, C the lead's probe) after an analyze round of 21 findings: `WavefrontWeaverCoreTests` grows to 168

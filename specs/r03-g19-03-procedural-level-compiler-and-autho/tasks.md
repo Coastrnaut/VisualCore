@@ -628,32 +628,32 @@
 
 ## Phase 12: Reference regression and script tests
 
-- [ ] T-R03G1903-035 Run the seven-step reference regression in two chunks (CLAUDE.md rule 13). Check: `--name
+- [X] T-R03G1903-035 Run the seven-step reference regression in two chunks (CLAUDE.md rule 13). Check: `--name
   reference-1 -- python3 scripts/release_check.py --only reference-engine-xcframework
   reference-build-projectm-ios-sim reference-clean`; `--name reference-2 -- python3 scripts/release_check.py --only
   reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-  projectm-reference-ios26`. Refs: SC-R03G1903-008.
-- [ ] T-R03G1903-036 Run the script tests alone in three parts (no other run-check, tick or agent write meanwhile).
+  projectm-reference-ios26`. Refs: SC-R03G1903-008. — Verified 2026-12-25: reference-1 exit 0 (3/3 steps, 25.0 s); reference-2 exit 0 (4/4 steps, 46.9 s)
+- [X] T-R03G1903-036 Run the script tests alone in three parts (no other run-check, tick or agent write meanwhile).
   Check: `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --
   python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py
-  -k 'tool_tests_*'`. Refs: SC-R03G1903-008.
+  -k 'tool_tests_*'`. Refs: SC-R03G1903-008. — Verified 2026-12-25: script-tests-a 557 OK, script-tests-b 508 OK, script-tests-c 352 OK (330.3 s), all exit 0, run alone
 
 ## Phase 13: Documents
 
-- [ ] T-R03G1903-037 (lead) `docs/automatedtesting.md` (the Pendulum Timeglass curriculum entry: the probe's two
+- [X] T-R03G1903-037 (lead) `docs/automatedtesting.md` (the Pendulum Timeglass curriculum entry: the probe's two
   modes and fields, the RECORD path, the model digest comparison, the level-free helpers and their oracles, the
   decoder tamper set and the lessons), `README.md` R03-G19 row ("R03-G19-03 implemented, close pending" with the
   catalog's facts, until `record`) and its date, research §Tuning complete (the probe, `probe-full` and
   `resource-write` figures, the stored catalog's rejection totals beside the probe's, the unreachable reasons of
   T-020 with the test asserting each argument, host suite times per suite and the largest case, the whole-catalog
   proof per band); both shared files staged by own hunks only. Check: `--name docs -- python3
-  scripts/validate_docs.py`. Refs: SC-R03G1903-008.
-- [ ] T-R03G1903-038 (lead) Reconcile the text with the installed code: contract (every public declaration and every
+  scripts/validate_docs.py`. Refs: SC-R03G1903-008. — Verified 2026-12-25: testing-doc entry (nineteenth stored curriculum), README R03-G19 row (implemented, close pending), research Tuning complete; docs exit 0
+- [X] T-R03G1903-038 (lead) Reconcile the text with the installed code: contract (every public declaration and every
   internal name the tests use, `TimeglassCompilerFixtures` as installed), data model, plan file table and research
   §Tuning, D12 and D14 match the sources; the test file headers carry no stale "not yet confirmed" model wording once
   a host run confirmed it; amendments recorded in this file. Check: `--name documented-decls-r2` and `--name
   documented-api-r2` (argvs as T-028's, only after a source change); `--name docs-r2` (argv as T-037's). Refs:
-  FR-R03G1903-012.
+  FR-R03G1903-012. — Verified 2026-12-25: spec, contract, data model, plan, research and quickstart reconciled (pt-021, D10, invalidLevel guards, Repaired.kinds); Reconcile amendments recorded; host-core-r4 exit 0 (168 tests), docs exit 0
 
 ## Phase 14: Close
 
@@ -805,3 +805,52 @@ Puzzle, Solver, Replay, Play) and the shared `Curriculum*` signatures; the 17 or
 (T-008, T-013); every stage reason reached by a named test or asserted unreachable (T-020); no device or owner task.
 Checklist items CHK032 and CHK052 keep their wording as checklist history (the `probe` name and 362 s); this section
 supersedes them.
+
+## Reconcile amendments (2026-12-25)
+
+T-R03G1903-038 reconciled the text with the installed code of 4d8d3413e. Every public declaration of
+`PendulumTimeglassCompiler.swift`, `PendulumTimeglassCurriculum.swift` and `PendulumTimeglassCurriculum+Authored.swift`
+was compared with the contract: the only public-signature difference is `TimeglassRecipe.init`, whose `idea` and
+`note` default to nil (now shown). Contract: the preamble no longer calls it a proposal and gives the declaration count
+(137 before, 210 after, `documented-decls`); the curriculum internals became a Swift block with every internal
+declaration (the manifest's 13 check bounds, `isPattern`, `pattern(_:)`, `patterns(_:)`, `authoredRecipe`,
+`standardAuthored`, the catalog's `maxRepairs`, `resourceBytes()`, `toggle(pendulum:slot:level:)`,
+`differences(_:from:to:)`, `contrast(move:reason:target:level:)`, `StoredMove` with its initializers and
+`value(level:)`, `StoredContrast`, `StoredEntry`) and the helpers the tests call; the compiler block gained the three
+typealiases, the six idea and hold-class constants, `KeyImage`'s fields, `entry(_:_:)`,
+`entry(_:band:index:accepted:authored:varieties:)`, `Accepted.placed(slot:attempt:)` and `@discardableResult` on
+`checkAuthored`; `Repaired.kinds` ("first", "last", "lock") was already listed. Rules: `draft`'s `invalidLevel` for a
+shape the manifest refuses (no draw before the pattern, or after the first three draws), `started`'s walk back to the
+hidden schedule (the candidate's level at that start is refused `startSolved`: catalog index 31, attempt 1; probe band
+index 1, k 156), D10's refusal of a toggled schedule that synchronizes, the installed variety spec. §Tests: the
+installed `TimeglassFirstDraft` and `TimeglassRepairSeed` fields, the pinned digest
+1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b and the P1 entry.
+
+The P1 entry: the spec (stored catalog refusals, D7) named pt-023 as the entry with a locked pendulum and a move row;
+the first such stored entry is pt-021 (authored 3, p1 locked, rows ["p0", 1], ["p0", 3]), which the test finds from
+the resource and tampers as ["p1", 1] (`PROBE curriculum-p1-entry pt-021`). pt-023 (p0 locked) is a later entry.
+Changed: spec (the tamper entries and D7); contract §Tests; analyze M8 and T-R03G1903-018 keep their wording as
+history. The decoder's tamper set is 36: the spec's 30 and the six of the analyze (M2), as the contract states.
+
+Data model: the recipe defaults, the manifest's internals and bounds, the entry's slot and attempt, the catalog's
+bytes, pinned digest, rejection totals and internals (`maxRepairs` beside the compiler's), the draft's
+`invalidLevel`, `ProbeLevel`, the `Repaired` row and the stored-form helpers. Plan: the file table as installed (line
+counts, test counts, resource bytes and digest, the `Package.swift` hunk of 2 insertions and 1 deletion, `ci.yml`
+unchanged at 348.3 s), the interface paragraph naming which helpers each test file calls, the draft `invalidLevel`
+row, `documented-decls` 210 and the resource's 65,804 bytes in the memory budget. Research: D12's outcome (equal,
+pinned, `host-core-r3` passed; D10, the row helpers and the second `maxRepairs`), D13's outcome (27.456 s, no split),
+D14's draft `invalidLevel` row and the start row's test name, and §Tuning's stored totals beside the grounding's, the
+unreachable reasons with the test asserting each, and the whole-catalog proof per band; every §Tuning figure
+re-checked against the `probe`, `probe-full`, `resource-write`, `host-core-r3`, `core-27`, `core-26` and
+`ci-mirror-c` logs. Quickstart: the `documented-decls` count after the feature. Test headers: two comment edits in
+`PendulumTimeglassCurriculumTests.swift` (lines 8-9: the resource is the written catalog, no longer the bootstrap
+`{}`; lines 814-816: the `digestIsPinned` doc no longer describes the "RECORD" phase as current); no header carries
+"not yet confirmed" model wording and the compiler and probe headers are current.
+
+Recorded as is, no source change: `PendulumTimeglassCurriculum.maxRepairs` (internal, the decoder's P5 bound)
+duplicates `PendulumTimeglassCompiler.maxRepairs` (public, the repair loop's default), both 8; aliasing the internal
+one to the public one is a one-line change for a later source edit. The draft's `invalidLevel` for a malformed shape
+is asserted by no test (a converge candidate, as R03-G18-03's T-040). The print text of
+`PendulumTimeglassCurriculumTests.swift:1694` (installed numbering; printed "spec names pt-023") describes the
+pre-reconcile spec; it now prints "(reconciled)", a test-only output change rerun by `host-core-r4`. No public
+declaration changed, so `documented-decls-r2` and `documented-api-r2` are not run; `docs-r2` checks the documents.

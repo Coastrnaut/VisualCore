@@ -247,27 +247,32 @@ specs/r03-g19-03-procedural-level-compiler-and-autho/
 
 ### Source Code (repository root) and file ownership
 
-| File | Change | Owner |
-|---|---|---|
-| `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassCompiler.swift` | new | agent A |
-| `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassCompilerTests.swift` (with `enum TimeglassCompilerFixtures`) | new | agent A |
-| `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassCurriculum.swift` | new | agent B |
-| `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassCurriculum+Authored.swift` | new | agent B |
-| `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassCurriculumTests.swift` | new | agent B |
-| `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassProbeTests.swift` | new | lead |
-| `Packages/ExperiencesRound03/PendulumTimeglass/Core/Resources/PendulumTimeglassCurriculum.json` | new, generated | lead |
-| `Packages/ExperiencesRound03/Package.swift` | modify (resources entry of `PendulumTimeglassCore`, own hunk) | lead |
-| `README.md`, `docs/automatedtesting.md` | modify | lead |
-| `.github/workflows/ci.yml` | none expected; only the group-d move of spec clarify | lead |
+| File | Change | Owner | As installed (4d8d3413e, 2026-12-25) |
+|---|---|---|---|
+| `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassCompiler.swift` | new | agent A | 1,086 lines |
+| `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassCompilerTests.swift` (with `enum TimeglassCompilerFixtures`) | new | agent A | 1,369 lines, 29 tests (5 parameterized per band) |
+| `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassCurriculum.swift` | new | agent B | 907 lines |
+| `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassCurriculum+Authored.swift` | new | agent B | 194 lines, the 10 authored recipes |
+| `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassCurriculumTests.swift` | new | agent B | 1,946 lines, 29 tests, 36 decoder tampers |
+| `Packages/ExperiencesRound03/PendulumTimeglass/CoreTests/PendulumTimeglassProbeTests.swift` | new | lead | 608 lines (`probe(band:)`, `writeCurriculum`) |
+| `Packages/ExperiencesRound03/PendulumTimeglass/Core/Resources/PendulumTimeglassCurriculum.json` | new, generated | lead | 65,804 bytes, one line; digest 1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b (pinned, equal to the model) |
+| `Packages/ExperiencesRound03/Package.swift` | modify (resources entry of `PendulumTimeglassCore`, own hunk) | lead | 2 insertions, 1 deletion: `resources: [.copy("Resources/PendulumTimeglassCurriculum.json")]` |
+| `README.md`, `docs/automatedtesting.md` | modify | lead | T-R03G1903-037 |
+| `.github/workflows/ci.yml` | none expected; only the group-d move of spec clarify | lead | unchanged: `ci-mirror-c` 348.3 s of the 459 s budget, no group move |
 
 The interface between agents A and B is the contract ([contracts/curriculum.md](contracts/curriculum.md)): B's types
 (`TimeglassRole`, `TimeglassIdea`, `TimeglassRecipe`, `TimeglassBandShape`, the manifest, the entry, the error, the
 catalog) are what A's compiler reads and returns; A's internal helpers that B's tests call through `@testable`
 (`recipe(of:)`, `seenKeys(of:)`, `checkAuthored`, `candidate`, `placed`, `varieties`, `draft`, `draftPositions`,
-`draftJudge`, `goal`, `values`, `schedule`, `firstToggle`, `probeStart`, `probeLevel`, `probe`, `repaired`,
-`started`, `keyImage`) are named there; A's test-side `enum TimeglassCompilerFixtures` (the small key-disjoint
-manifest, the exhausted shape, the cross-band copy, the counterexample recipe forms, the five first-draft fixtures,
-the seeded drafts per standard shape, `advanced(seed:draws:)`) is what B's tests and the lead's probe reference. B's
+`draftJudge`, `goal`, `values`, `schedule`, `firstToggle`, `probeStart`, `probeLevel`, `probe`, `repaired`, `started`,
+`keyImage`) are named there (the curriculum tests call `recipe(of:)`, `seenKeys(of:)`, `checkAuthored`, `placed`,
+`varieties`, `draftPositions`, `draftJudge`, `goal`, `values`, `schedule`, `firstToggle`; the probe test calls
+`candidate` and its stages one by one (`draft`, `generate`, `repaired`, `probe`, `repair`, `started`,
+`level(from:id:budget:)`, `accept`, `ideas`, `isTaught`, `geometryKey`), the oracles' helpers (`probeLevel`,
+`probeStart`, `draftPositions`, `draftJudge`, `firstToggle`, `goal`, `values`, `schedule`) and `compile(_:onBand:)`);
+A's test-side `enum TimeglassCompilerFixtures` (the small key-disjoint manifest, the exhausted shape, the cross-band
+copy, the counterexample recipe forms, the five first-draft fixtures, the seeded drafts per standard shape,
+`advanced(seed:draws:)`) is what B's tests and the lead's probe reference. B's
 `TimeglassCurriculumManifest.standardShapes` and `keyID`/`keyBudget` constants are what A's compiler and tests read.
 
 ## Fail-closed paths and numeric stability
@@ -321,6 +326,7 @@ Every rejection reason by stage (spec Q2 "Reasons"; research D14 gives the fixtu
 |---|---|---|
 | draft | `blocked` | reached: probe seed band index 4, k 11 (`derive(0x1903 ^ 4, index: 11)`; catalog index 85, attempt 6); the exhausted shape (5 of 5) |
 | draft | `blocked` (before the offset draw) | unreachable (guard): the track's right end pivot + A rises by 2A(k) + 1 − overlap ≥ 1 from one pendulum to the next, so every earlier start (at most its own pivot + A) lies left of pivot(k) + A(k) and offset +A always stays listed; asserted for every A 1 … 4 and overlap 0 … 2 and on every seeded draft (tasks T-020; the analyze enumeration of A 1 … 4, overlap 0 … 2, margin 0 … 4 and 1 … 4 pendulums found no exception) |
+| draft | `invalidLevel` | unreachable (guard): only a shape the manifest check refuses (an empty pattern or loop list, an amplitude below 1) gives it, before any draw; reconcile 2026-12-25: not asserted by a test |
 | draft | `clash` | reached: counterexample 2 (catalog index 22, attempt 0; first draft of band index 1) |
 | probe | `invalidLevel` | unreachable for a draft (D4: every initializer rule holds; the `startSolved` refusal is `ambiguous`; the solve's budget is in range and the hidden schedule is a board); asserted absent; reached directly by `probe` on a hand recipe whose probe level is refused (width 25 recipe) |
 | probe | `uncertified`, `undecided` | unreachable: at most 2^15 schedules, 65,535 nodes and 32,768 entries per (pattern, loop) of `standardShapes` (asserted per pair) |
@@ -345,14 +351,13 @@ Every rejection reason by stage (spec Q2 "Reasons"; research D14 gives the fixtu
 
 ## Memory budget
 
-Bounded by the solver: one prefix of at most 32 entries, at most 4 kept judgements and a certificate of at most
-32,768 entries in the standard shapes (`certificateLimit` 65,536; the model's largest catalog certificate holds 404).
-The draft holds at most 4 pendulums and ticks 0 … T (T ≤ 12), the probe level's run at most 13 rows of 4 positions;
-the key holds 2 images of at most 4 rows of 14 integers. The resource is estimated at about 70 KB (the model's 100
-canonical levels take 24,687 bytes; Photon Orchard's resource of the same envelope 74,117 bytes) against the 1 MB
-guardrail; its byte count goes to research §Tuning. One decoded catalog in memory; certificates are not stored. The
-whole-catalog proof's plain oracles hold at most 32,768 schedules per level (`plainAllSchedules`, `plainDepths`), one
-level at a time.
+Bounded by the solver: one prefix of at most 32 entries, at most 4 kept judgements and a certificate of at most 32,768
+entries in the standard shapes (`certificateLimit` 65,536; the model's largest catalog certificate holds 404). The draft
+holds at most 4 pendulums and ticks 0 … T (T ≤ 12), the probe level's run at most 13 rows of 4 positions; the key holds
+2 images of at most 4 rows of 14 integers. The resource was estimated at about 70 KB (the model's 100 canonical levels
+take 24,687 bytes; Photon Orchard's resource of the same envelope 74,117 bytes) and is 65,804 bytes as written, against
+the 1 MB guardrail (research §Tuning). One decoded catalog in memory; certificates are not stored. The whole-catalog
+proof's plain oracles hold at most 32,768 schedules per level (`plainAllSchedules`, `plainDepths`), one level at a time.
 
 ## Tests and commands
 
@@ -373,7 +378,7 @@ relative paths only. Builds and app tests run in the foreground or as bounded ba
 | `host-core`, `host-core-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassCoreTests` (with the "RECORD" pin each prints `PROBE curriculum-digest <value>`; the two digests must be equal; a failed run keeps its record and the next run takes the next free `-rN`) |
 | `pin` | an edit, not a run-check: the lead writes the agreed digest into `PendulumTimeglassCurriculumTests` (replacing "RECORD") before any simulator run |
 | `host-core-r3` | argv as `host-core`, after the pin (the tick evidence for the `host-core*` tasks) |
-| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1903-pt-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; today 137 public declarations, the log's "public declarations: 137; undocumented: 0" (the surface file has 138 lines with its header; plan run 2026-12-25 with a scratch baseline path, whose out-of-repository path made the script exit 1 after printing the count, so the check keeps the in-repository `.build/` path); re-read at analyze 2026-12-25 with the same "public declarations: 137; undocumented: 0"; the before count is re-read at implement and the new count recorded at the run) |
+| `documented-decls`, `documented-decls-r2` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1903-pt-api.txt --update` (prints `UNDOCUMENTED` per public declaration without `///` and exits 1 on any; writes the git-ignored `.build/` file instead of comparing; working tree, before the curriculum commit; today 137 public declarations, the log's "public declarations: 137; undocumented: 0" (the surface file has 138 lines with its header; plan run 2026-12-25 with a scratch baseline path, whose out-of-repository path made the script exit 1 after printing the count, so the check keeps the in-repository `.build/` path); re-read at analyze 2026-12-25 with the same "public declarations: 137; undocumented: 0"; after the feature `documented-decls` printed "public declarations: 210; undocumented: 0" (73 new public declarations) |
 | `documented-api`, `documented-api-r2` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PendulumTimeglass/Core` (name check; `-r2` only after a later source change) |
 | `api` | `python3 scripts/check_public_api.py` (no `--update`: the VisualCore baseline must be unchanged, no lift; exit 0) |
 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` (earlier digests unchanged; the new suite included) |

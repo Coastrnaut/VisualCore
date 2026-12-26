@@ -235,6 +235,13 @@ fingerprints of all 10 committed R03-G19-01 fixtures).
   `differ` the lead runs, in the model directory, `grep '^PROBE curriculum-line ' <log> | cut -d' ' -f4- | diff -
   <(tail -n +2 digest-lines.txt)`, traces the first differing draw and records it here; the catalog is not changed to
   match the model. The test carries only the digest, not the model's 100 lines.
+- **Outcome (2026-12-25):** `resource-write` printed `equal` (every line equal), 100 entries and 65,804 bytes;
+  `host-core` and `host-core-r2` (168 tests each) printed the same digest, which was pinned; `host-core-r3` passed with
+  the pin, and `core-27`, `core-26` loaded the same resource. As installed, the decoder's D10 also refuses a contrast
+  whose toggled schedule synchronizes (`PendulumTimeglassCurriculum.contrast(move:reason:target:level:)`), a case the
+  digest-recomputed tamper "synced:10" reaches only through the reason text; the rows are read by
+  `toggle(pendulum:slot:level:)` and compared with `differences(_:from:to:)`; the P5 bound is the curriculum's
+  internal `maxRepairs` (8), a second declaration beside the compiler's public one.
 
 ## D13 — The whole-catalog proof and its cost
 
@@ -245,7 +252,9 @@ limit; its doc comment advises "a few thousand" and `plainNearestDepth`'s "at mo
 levels exceed eightfold: at most 32,768 schedules × 15 toggles ≈ 491,520 dictionary probes per level, the model's
 `certify.py` explores at most 27,824 states), and `PuzzleValidator.certify` (`.valid`, one solved state, shortest =
 moves). Estimated about 10 s in Swift for all 100 (spec), measured per band in §Tuning; a band case nearing 30 s is
-split by slot ranges, never trimmed.
+split by slot ranges, never trimmed. Outcome: `plainOraclesAndCertifyAgree(band:)` took 27.456 s for its five
+parallel cases and `bandIsUniqueAndProven(band:)` passed after 5.912 s (`host-core-r3`, times from the run's start);
+no case was split (§Tuning).
 
 ## D14 — Every rejection reason by stage
 
@@ -257,6 +266,7 @@ test's `derive(0x1903 ^ b, index: k)` (b the band index) or the catalog's level 
 |---|---|---|---|
 | draft | `blocked` | probe b 4, k 11; catalog index 85, attempt 6; the exhausted shape | — |
 | draft | `blocked` (before the offset draw) | — (guard; asserted for every A 1 … 4 and overlap 0 … 2 and on every seeded draft, tasks T-020) | the right end pivot + A rises by 2A(k) + 1 − overlap ≥ 1 per pendulum (A ≥ 1, overlap ≤ 2), so every earlier start (pivot + offset ≤ pivot + A) lies left of pivot(k) + A(k): offset +A is always free (analyze: no exception over A 1 … 4, overlap 0 … 2, margin 0 … 4, 1 … 4 pendulums; `compiler.py` draws the same list) |
+| draft | `invalidLevel` (malformed shape) | — | a shape the manifest check refuses (an empty pattern or loop list, an amplitude below 1: before any draw; an empty pattern, a loop below 1 or a negative tick: after the first three draws); no checked manifest reaches it; reconcile 2026-12-25: no test asserts it |
 | draft | `clash` | counterexample 2: catalog index 22, attempt 0 (first draft of b 1); probe b 1, k 0 | — |
 | probe | `invalidLevel` | a hand recipe of width 25 (`probe` directly) | D4: every rule holds for a draft (with D4's two shape bounds); `startSolved` is `ambiguous`; the solve cannot throw |
 | probe | `uncertified` | — | at most 15 hold bits per (pattern, loop) of `standardShapes`: 32,768 schedules, entries ≤ 32,768 < 65,536 (asserted per pair) |
@@ -264,7 +274,7 @@ test's `derive(0x1903 ^ b, index: k)` (b the band index) or the catalog's level 
 | probe | `undecided` | — | at most 2^16 − 1 = 65,535 visited nodes < 4,000,000 |
 | repair | `ambiguous` | counterexample 1 (`cx-slot` recipe); `cx-still` as a recipe (synchronizing probe start); probe b 0, k 0; catalog index 7, attempt 0 | — |
 | walk | `walk` | — | free · loop ≥ 2 toggles per step, at most one excluded |
-| start | `invalidLevel` | catalog index 31, attempt 1 (walk p1 s2, p1 s1, p1 s2, p1 s1 back to the hidden schedule); probe b 1, k 156 | — |
+| start | `invalidLevel` | catalog index 31, attempt 1 (walk p1 s2, p1 s1, p1 s2, p1 s1 back to the hidden schedule: `started` succeeds, the level at that start is refused `startSolved`); probe b 1, k 156 (`aWalkBackToASynchronizingScheduleIsAnInvalidLevel`) | `started`'s own `.synchronizing` branch: a settled probe always built its level |
 | acceptance | `targetFails` (pre-check) | `accept(cxAfter, target: "-|-", …)` | for a draft: the final level differs from the probe level by start, id and budget only |
 | acceptance | `invalidLevel` (thrown) | internal `accept(…, budget: 0)` | for a draft: budget in range, start the level's own |
 | shared | `trivial` | — | a built level's start never synchronizes (`startSolved`) |
@@ -384,3 +394,50 @@ Host suite times in `host-core-r3`: `PendulumTimeglassCompilerTests` 6.268 s, `P
 `bandEqualsFreshCompile(band:)` 16.237 s. The first stored entry with a locked pendulum and a move row is pt-021
 (authored 3, locked p1), not pt-023 as the spec and task M8 first said; the test finds it from the resource and
 prints `PROBE curriculum-p1-entry pt-021`.
+
+Stored catalog against the probe (`resource-write` beside `probe-full`, both equal to the model): the full compile's
+1,029 rejections over 1,119 attempts (ambiguous 542, clash 345, outOfBand 123, blocked 9, invalidLevel 9, duplicate 1;
+per band 29, 102, 409, 153, 336) come from the same reasons as the grounding's 4,280 over 5,000
+(ambiguous 2,330, clash 1,280, outOfBand 589, invalidLevel 46, blocked 35). `duplicate` arises only in the catalog
+(band index 0: the probe's seen set is empty), and `blocked` only in band index 4 in both. The probe asserts that none
+of its `invalidLevel`s is the probe stage's; the start stage reaches it by a walk back to the hidden schedule.
+
+The reasons that cannot fire, each with the test that asserts its argument:
+
+- probe `invalidLevel` (D4): reached only by a hand recipe of width 25
+  (`PendulumTimeglassCompilerTests.theProbeAndRepairReachTheirReasons`); absent from every probe draft
+  (`PendulumTimeglassProbeTests.probe(band:)`, `unreachableProbe`);
+- probe `uncertified` and `undecided`, shared `uncertified` and `undecided` at 4,000,000: 2^(free · loop) ≤ 32,768
+  schedules, 2^(bits + 1) − 1 nodes below the work budget and 2^bits below `certificateLimit` per (pattern, loop) of
+  `standardShapes` (`theStandardShapesStayWithinTheSearchBounds`), and absent in `probe(band:)`;
+- probe `targetFails` and `unsolvable`, shared `unsolvable`, `targetFails` and `noContrast`: on every small-catalog
+  entry the target synchronizes inside the window, on its probe level too, the witness is unique and the contrast is
+  the target's first listed toggle with its judgement (`theUnreachableReasonsAreGuardedByTheirArguments`); on all 100
+  stored entries the same through `bandIsUniqueAndProven(band:)`;
+- `walk`: a 40-step walk on authored 1's level, 20 seeds, never returns nil
+  (`theUnreachableReasonsAreGuardedByTheirArguments`), and absent in `probe(band:)`;
+- the draft's `blocked` before the offset draw: offset +A always listed for A 1 … 4 and overlap 0 … 2 and on every
+  seeded draft (`theOffsetListAlwaysHoldsPlusA`);
+- shared `trivial`: a level at a synchronizing start throws `startSolved` (the cx-slot recipe at its hidden schedule,
+  `theUnreachableReasonsAreGuardedByTheirArguments`);
+- `overBudget`: moves upper bound + slack ≤ 40 per standard shape (`theStandardShapesStayWithinTheSearchBounds`);
+- over the first 40 candidate attempts of each standard band, no reason outside the named list and none of
+  `uncertified`, `targetFails`, `unsolvable`, `undecided`, `walk`, `trivial`, `overBudget`, `noContrast`, `untaught`
+  (`theUnreachableReasonsAreGuardedByTheirArguments`); `untaught` is reached only by authored 7's copies.
+
+Whole-catalog proof per band (`bandIsUniqueAndProven(band:)`, `plainOraclesAndCertifyAgree(band:)`; every stored
+level re-solved, its certificate re-checked to 1, the plain count 1, the plain depth equal to the move count and
+`certify` valid):
+
+| Band | Levels | Largest free · loop | Schedules judged by `plainCount` | Moves max | Work max | Certificate max / sum |
+|---|---|---|---|---|---|---|
+| 0 first-swing | 20 | 3 | 116 | 2 | 15 | 8 / 116 |
+| 1 held-neighbour | 20 | 4 | 224 | 4 | 31 | 16 / 224 |
+| 2 two-hands | 20 | 8 | 3,008 | 5 | 181 | 91 / 614 |
+| 3 three-shadows | 20 | 9 | 3,024 | 6 | 151 | 76 / 500 |
+| 4 full-timeglass | 20 | 15 | 196,864 | 9 | 807 | 404 / 1,636 |
+
+Work and certificate maxima equal the model's (15, 31, 181, 151, 807; 8, 16, 91, 76, 404). The five band cases of
+`plainOraclesAndCertifyAgree` take 27.456 s together on the host, so no case, band index 4's 196,864 schedules
+included, exceeds the 30 s case bound; on the simulators the curriculum suite takes 34.393 s (iOS 27.2) and 36.034 s
+(iOS 26.5).

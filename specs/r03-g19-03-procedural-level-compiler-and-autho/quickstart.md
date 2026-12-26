@@ -68,8 +68,8 @@ timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
                                                                                      # type-check-scan
 ```
 
-`documented-decls` printed 137 public declarations and 0 undocumented before this feature (re-read at analyze); re-read
-the before count at implement and record the new count.
+`documented-decls` printed 137 public declarations and 0 undocumented before this feature (re-read at analyze) and 210
+public declarations, 0 undocumented, after it (2026-12-25).
 
 ## 6. Commit, then simulators and CI mirror
 

@@ -5,8 +5,8 @@
 // tier = world; every witness verifies with `PendulumTimeglassReplay.verify` and its actions (the toggles, then the
 // `.commit(tick:)` that `actions(for:in:)` appends) played through `PendulumTimeglassPlay.apply(_:)` end `solved` at
 // the target with moveCount = moves.count ≤ budget = moveCount + slack ≤ 40; palettes and variety equal the
-// compiler's `LevelVarietyPlanner` plan. Tests that read the resource fail while it is the bootstrap `{}`; the
-// host-bootstrap run skips this suite.
+// compiler's `LevelVarietyPlanner` plan. The resource is the catalog `writeCurriculum` wrote (65,804 bytes; the
+// bootstrap `{}` it replaced was only ever read by the host-bootstrap run, which skipped this suite).
 //
 // Recompilation: every band is compiled once per process (a shared static per band, `Compiler.compileBand`, printing
 // `PROBE curriculum-compile-seconds <s> band <b>`; no time assertion), one parameterized case per band, each encoding
@@ -811,8 +811,9 @@ import VisualCoreSimulation
 
     // MARK: Digest and resource (SC-004; T-R03G1903-009)
 
-    /// The digest pin. While it reads "RECORD" the value is printed (`PROBE curriculum-digest <value>`) and the test
-    /// passes (spec Q9; never `TimeglassFixtures.checkPin`, which records an Issue on "RECORD").
+    /// The digest pin: the catalog's digest equals ``pinnedDigest`` (spec Q9). The value is printed (`PROBE
+    /// curriculum-digest <value>`) beside the model's; a "RECORD" pin would only print and pass, which is why the
+    /// helper is not `TimeglassFixtures.checkPin` (it records an Issue on "RECORD").
     @Test func digestIsPinned() throws {
         let catalog: Curriculum = try Self.catalog()
         let digest: String = catalog.digest
@@ -1690,7 +1691,7 @@ import VisualCoreSimulation
         let lockedPendulum: Int = lockedEntry.level.locked[0]
         var lockedRows: [TimeglassToggle] = lockedEntry.moves
         lockedRows[0] = TimeglassToggle(pendulum: lockedPendulum, slot: lockedRows[0].slot)
-        print("PROBE curriculum-p1-entry \(lockedEntry.level.id) locked p\(lockedPendulum) spec names pt-023")
+        print("PROBE curriculum-p1-entry \(lockedEntry.level.id) locked p\(lockedPendulum) (reconciled)")
         let lockedSibling: Data = replaced(catalog, index: lockedIndex, by: modified(lockedEntry))
         result.append(Tamper(label: "P1 row of a locked pendulum", check: "P1", expected: .resource,
                              tampered: replaced(catalog, index: lockedIndex,

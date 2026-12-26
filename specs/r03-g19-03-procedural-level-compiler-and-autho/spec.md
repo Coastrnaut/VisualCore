@@ -708,7 +708,10 @@ the rejection counts.
   32,768 schedules), `trivial` (the start never synchronizes), `unsolvable` (the hidden schedule synchronizes),
   `undecided` (work at most 2^16 − 1 = 65,535 nodes against 4,000,000; model 807), `uncertified` (a refutation over at
   most 15 binary variables has at most 32,768 entries, below 65,536), `overBudget` (at most 9 + 4 moves), `noContrast`
-  (above).
+  (above). The start stage's `invalidLevel` is reached by a walk back to the hidden schedule (catalog index 31,
+  attempt 1; probe band index 1, k 156: `started` succeeds, the level at that start is refused `startSolved`). The
+  draft's `invalidLevel` for a shape the manifest check refuses (an empty pattern or loop list, an amplitude below 1;
+  no draw is made) is a guard no checked manifest reaches (reconcile 2026-12-25).
 
 ## Requirements *(mandatory)*
 
@@ -885,7 +888,8 @@ named, and the first failing check decides. The order is Photon Orchard's (`Phot
 Each refusal has at least one tamper of a copy of the stored catalog (30 in all), its digest recomputed except for
 D17; the decoder tests apply each and expect the stated case. The tampers name model entries: pt-001 (one free
 pendulum, loop 2, target "0|0", start "-|-", rows ["p0", 0], ["p0", 1], budget 6, contrast p0 s0 `unsynced`) and
-pt-023 (p0 locked, rows ["p1", 1], ["p1", 2]).
+pt-021, the first stored entry with a locked pendulum and a move row (authored 3, p1 locked, rows ["p0", 1], ["p0",
+3]; reconcile 2026-12-25: the spec first named pt-023, a later entry with p0 locked).
 
 Document (`decodeCatalog`):
 
@@ -904,18 +908,18 @@ Per entry, in stored order:
   index (tamper: pt-001's level id "pt-002");
 - **D6** (check 2) an unknown idea (tamper: pt-001's idea "swing");
 - **D7** (check 3) a move row that names no pendulum (`PendulumTimeglassRun.pendulum(_:id:)`) or a slot outside
-  0 ..< loop (tampers: ["p4", 0]; ["p0", 2] in pt-001); **P1:** a row of a locked pendulum (tamper: pt-023's
-  ["p1", 1] as ["p0", 1]);
+  0 ..< loop (tampers: ["p4", 0]; ["p0", 2] in pt-001); **P1:** a row of a locked pendulum (tamper: pt-021's
+  ["p0", 1] as ["p1", 1]);
 - **D8** (check 4) a move count other than the rows' count (tamper: pt-001's `moveCount` 3); a target that is not a
   board (`PendulumTimeglassPuzzle.isBoard`; tamper: pt-001's target with three slots); **P2:** a target that
   `physicalJudge` does not synchronize (tamper: pt-001's target "-|-");
 - **D9** (check 5) **P3:** move rows that are not exactly the entries where the start and the target differ, in
   `PendulumTimeglassRun.moves` order (the fewest toggles are the Hamming distance; any other list is longer or
   unordered; tamper: pt-001's two rows swapped);
-- **D10** (check 6) a contrast whose row fails D7 or whose reason is not the `canonicalText` of `physicalJudge`
-  after the toggle (tamper: pt-001's contrast reason "synced:10"); **P4:** a contrast that is not the target's first
-  listed toggle (`PendulumTimeglassPuzzle.moves(in:)`; tamper: pt-001's contrast row ["p0", 1] with its true reason
-  `unsynced`);
+- **D10** (check 6) a contrast whose row fails D7, whose toggled schedule synchronizes, or whose reason is not the
+  `canonicalText` of `physicalJudge` after the toggle (tamper: pt-001's contrast reason "synced:10"); **P4:** a
+  contrast that is not the target's first listed toggle (`PendulumTimeglassPuzzle.moves(in:)`; tamper: pt-001's
+  contrast row ["p0", 1] with its true reason `unsynced`);
 - **D11** (check 7) a slot outside 0 ..< 20, a negative attempt or a negative repair count (tamper: pt-001's slot
   20); **P5:** a repair count above 8 (tamper: pt-001's `repairs` 9); a solution count other than 1 (tamper:
   pt-001's `solutionCount` 2);

@@ -2,12 +2,13 @@
 
 Every public declaration has `///` documentation giving its range, cost and determinism. Errors use typed throws or
 `Result`; no `catch let … as` pattern on a typed-throws call (plain `catch`, then `error` is typed). Lines at most 120
-characters. Everything here is a proposal until built; names of internal helpers may change, public names may not
-without an analyze note. The game module `PendulumTimeglassCore` is outside the VisualCore API baseline
-(`scripts/check_public_api.py` skips `Packages/Experiences*`), and nothing is added to VisualCore, so `api` shows no
-baseline change; `documented-decls` (`check_public_api.py --packages …/PendulumTimeglass --update`) checks the `///`
-of every public declaration (137 today, 0 undocumented; re-read at analyze, re-read at implement) and `documented-api`
-their naming. Model files: the R03-G18-03 drafts (`WavefrontWeaverCompiler.swift`, `WavefrontWeaverCurriculum.swift`,
+characters. Reconciled with the installed code of 4d8d3413e on 2026-12-25 (T-R03G1903-038): every public declaration
+below is the installed one, and the internal blocks list every internal declaration of the three source files. The game
+module `PendulumTimeglassCore` is outside the VisualCore API baseline (`scripts/check_public_api.py` skips
+`Packages/Experiences*`), and nothing is added to VisualCore, so `api` shows no baseline change; `documented-decls`
+(`check_public_api.py --packages …/PendulumTimeglass --update`) checks the `///` of every public declaration (137 before
+this feature, re-read at analyze; 210 after it, 0 undocumented, check `documented-decls`) and `documented-api` their
+naming. Model files: the R03-G18-03 drafts (`WavefrontWeaverCompiler.swift`, `WavefrontWeaverCurriculum.swift`,
 `WavefrontWeaverCurriculum+Authored.swift`, `WavefrontWeaverProbeTests.swift`) and the committed R03-G17-03 files
 (`PhotonOrchardCompiler.swift`, `PhotonOrchardCurriculum.swift`, `PhotonOrchardCurriculum+Authored.swift`,
 `PhotonOrchardProbeTests.swift` and their tests).
@@ -226,7 +227,7 @@ public struct TimeglassRecipe: Sendable, Equatable {
     public let note: String?                           // 1 … 80 characters
     public init(width: Int, pivots: [Int], amplitudes: [Int], offsets: [Int], directions: [Int], marks: [Int],
                 loop: Int, window: [Int], locked: [Int], hidden: TimeglassSchedule, start: TimeglassSchedule,
-                slack: Int, idea: TimeglassIdea?, note: String?)
+                slack: Int, idea: TimeglassIdea? = nil, note: String? = nil)
 }
 public struct TimeglassBandShape: Sendable, Equatable {
     public let name: String                            // 1 … 32 characters
@@ -300,18 +301,72 @@ public struct PendulumTimeglassCurriculum: Sendable, Equatable {
 }
 ```
 
-Internal (used by agent A's compiler and the tests through `@testable`): `TimeglassCurriculumManifest.keyID`
-"pt-key", `keyBudget` 40 (`PendulumTimeglassLevel.maxBudget`), `standardSeed` 0x0000_0a0f_b0d5_3eea,
-`standardIdeas` (cumulative per band), `standardShapes` (the spec's band table, names "first-swing",
-"held-neighbour", "two-hands", "three-shadows", "full-timeglass"; attempts 2,000 each, tuned by the lead from the
-probe), `shapeProblem`, `recipeProblem`, `moveBounds` 1 … 12, `slackBounds` 0 … 10;
-`PendulumTimeglassCurriculum.idPrefix` "pt", `digestLine`, `world(of:)`, `band(of:)`, `isAuthored(_:)`,
-`witness(_:)` (the entry's witness for `verify`: `changedEntries: moveCount`, `solutionCount`, `work`, `contrast`,
-`certificate: nil`, `contradictsFlag: false`), `checkPositions`, `StoredEntry`, `StoredMove` (unkeyed row coding
-["p<k>", slot]), `StoredContrast`. `TimeglassCurriculumManifest.standardAuthored` lives in
-`PendulumTimeglassCurriculum+Authored.swift` (agent B), written from the spec's table (pendulum rows as typed `[Int]`
-lists, schedules as `TimeglassSchedule(holds:)` of typed `[[Int]]`) with explicit types and plain initializer calls
-(no nested-closure literals).
+Internal (used by agent A's compiler and the tests through `@testable`), as installed:
+
+```swift
+extension TimeglassCurriculumManifest {
+    static let keyID: String = "pt-key"
+    static let keyBudget: Int = PendulumTimeglassLevel.maxBudget          // 40
+    static let maxNameLength: Int = 32
+    static let patternBounds: ClosedRange<Int> = 1...PendulumTimeglassLevel.maxPendulums      // 1 … 4
+    static let loopBounds: ClosedRange<Int> = PendulumTimeglassLevel.minLoop...PendulumTimeglassLevel.maxLoop  // 2 … 8
+    static let amplitudeBounds: ClosedRange<Int> = 1...PendulumTimeglassLevel.maxAmplitude    // 1 … 4
+    static let overlapBounds: ClosedRange<Int> = 0...2
+    static let marginBounds: ClosedRange<Int> = 0...4
+    static let tickBounds: ClosedRange<Int> = 1...PendulumTimeglassLevel.maxHorizon           // 1 … 120
+    static let wideningBounds: ClosedRange<Int> = 0...4                    // `before` and `after`
+    static let lockedBounds: ClosedRange<Int> = 0...3
+    static let walkBounds: ClosedRange<Int> = 1...PendulumTimeglassLevel.maxBudget            // 1 … 40
+    static let moveBounds: ClosedRange<Int> = 1...12
+    static let slackBounds: ClosedRange<Int> = 0...10
+    static let attemptBounds: ClosedRange<Int> = 1...10_000
+    static func isPattern(_ pattern: [TimeglassRole]) -> Bool
+    static func shapeProblem(_ shape: TimeglassBandShape) -> String?
+    static func recipeProblem(_ recipe: TimeglassRecipe) -> String?
+    static let standardSeed: UInt64 = 0x0000_0a0f_b0d5_3eea
+    static let standardIdeas: [Set<TimeglassIdea>]                       // cumulative per band
+    static func pattern(_ letters: String) -> [TimeglassRole]
+    static func patterns(_ list: [String]) -> [[TimeglassRole]]
+    static let standardShapes: [TimeglassBandShape]                      // the spec's band table, attempts 2,000 each
+    // PendulumTimeglassCurriculum+Authored.swift
+    static let standardAuthored: [TimeglassRecipe]                       // the spec's 10 recipes, in written order
+    static func authoredRecipe(width: Int, rows: [[Int]], loop: Int, window: [Int], locked: [Int], hidden: [[Int]],
+                               start: [[Int]], slack: Int, idea: TimeglassIdea, note: String) -> TimeglassRecipe
+}
+extension PendulumTimeglassCurriculum {
+    static let idPrefix: String = "pt"
+    static let maxRepairs: Int = 8                     // P5; the same value as PendulumTimeglassCompiler.maxRepairs
+    static func world(of index: Int) -> Int
+    static func band(of index: Int) -> Int
+    static func isAuthored(_ index: Int) -> Bool
+    static func digestLine(_ entry: TimeglassCurriculumEntry) -> String
+    static func witness(_ entry: TimeglassCurriculumEntry) -> TimeglassWitness
+    static func resourceBytes() throws(TimeglassCurriculumError) -> Data
+    static func checkPositions(_ entries: [TimeglassCurriculumEntry]) throws(TimeglassCurriculumError)
+    static func toggle(pendulum: String, slot: Int, level: PendulumTimeglassLevel) -> TimeglassToggle?     // D7, P1
+    static func differences(_ level: PendulumTimeglassLevel, from start: TimeglassSchedule,
+                            to target: TimeglassSchedule) -> [TimeglassToggle]                         // D9, P3
+    static func contrast(move: TimeglassToggle, reason: String, target: TimeglassSchedule,
+                         level: PendulumTimeglassLevel) -> TimeglassContrast?                         // D10, P4
+    struct StoredMove: Codable, Sendable, Equatable {  // unkeyed row ["p<k>", slot]
+        let pendulum: String; let slot: Int
+        init(pendulum: String, slot: Int); init(_ toggle: TimeglassToggle, level: PendulumTimeglassLevel)
+        func value(level: PendulumTimeglassLevel) -> TimeglassToggle? }                              // `toggle`
+    struct StoredContrast: Codable, Sendable, Equatable { let move: StoredMove; let reason: String }
+    struct StoredEntry: Codable, Sendable {            // the stored fields of spec Q8
+        init(_ entry: TimeglassCurriculumEntry)
+        func entry() throws(TimeglassCurriculumError) -> TimeglassCurriculumEntry }                  // D5 … D13
+}
+```
+
+`witness(_:)` is the entry's witness for `verify` (`changedEntries: moveCount`, `solutionCount`, `work`,
+`contrast`, `certificate: nil`, `contradictsFlag: false`). The tests call `resourceBytes()` (byte comparison with a
+canonical re-encoding), `idPrefix`, `digestLine`, `witness(_:)`, `StoredMove`, `StoredContrast` and the three
+stored-text helpers; `checkPositions` is reached only through `decode`. The manifest
+bounds are the spec's §Input schema; `standardAuthored` is written with explicit types and plain initializer calls
+(no nested-closure literals). `maxRepairs` is declared both here (internal, the decoder's P5 bound) and in the
+compiler (public, the repair loop's default); both are 8, and a later change may alias the internal one to the
+public one.
 
 ### Manifest checks, in order (each reason reachable)
 
@@ -356,7 +411,8 @@ refuses after the stored object is re-encoded with `CanonicalJSON`, or a level i
 count other than the rows' count; a target that is not a board (`isBoard`); P2 a target that `physicalJudge` does not
 synchronize; (D9) P3 rows other than exactly the toggles of `PendulumTimeglassRun.moves(level, start)` whose entry
 differs between the start and the target, in that order; (D10) a contrast whose row fails D7 or whose reason is not
-the `canonicalText` of `physicalJudge` after the toggle (`PendulumTimeglassRun.applied`); P4 a contrast that is not
+the `canonicalText` of `physicalJudge` after the toggle (`PendulumTimeglassRun.applied`) or whose toggled schedule
+synchronizes; P4 a contrast that is not
 the target's first listed toggle (`PendulumTimeglassPuzzle.moves(in:)`); (D11) a slot outside 0 ..< 20, a negative
 attempt, a negative repair count, P5 a repair count above 8, a solution count other than 1; (D12) a witness that
 `PendulumTimeglassReplay.verify` refuses; (D13) a world other than index / 10 + 1 or a tier other than the world →
@@ -389,11 +445,16 @@ public enum PendulumTimeglassCompiler {
 }
 ```
 
-Internal declarations (names may change; signatures as proposed):
+Internal declarations, as installed:
 
 ```swift
 // No key or bound constants of its own (analyze M5): the compiler reads TimeglassCurriculumManifest.keyID ("pt-key"),
 // keyBudget (40), moveBounds (1 … 12) and PendulumTimeglassCurriculum.idPrefix ("pt"), all declared by agent B.
+typealias Level = PendulumTimeglassLevel; typealias Run = PendulumTimeglassRun
+typealias Manifest = TimeglassCurriculumManifest
+static let duetPendulums: Int = 2; static let trioPendulums: Int = 3; static let quartetPendulums: Int = 4
+static let reachAmplitude: Int = 3; static let cycleLoop: Int = 5      // the idea thresholds of spec §Ideas
+static let holdClasses: Int = 4                                        // none, 0 ..< r, r ..< loop, every slot
 static func build(_ recipe: TimeglassRecipe, start: TimeglassSchedule, id: String,
                   budget: Int) throws(PendulumTimeglassError) -> PendulumTimeglassLevel
 static func copy(_ recipe: TimeglassRecipe, window: [Int]? = nil, locked: [Int]? = nil,
@@ -422,18 +483,22 @@ static func started(_ recipe: TimeglassRecipe, walk: ClosedRange<Int>,
                     random: inout SeededRandom) -> Result<TimeglassRecipe, CurriculumRejection>
 static func accept(_ level: PendulumTimeglassLevel, target: TimeglassSchedule, moves: ClosedRange<Int>, slack: Int,
                    budget: Int) -> Result<TimeglassWitness, CurriculumRejection>
-struct KeyImage: Encodable, Equatable, Sendable    // loop, pendulums, width, window
+struct KeyImage: Encodable, Equatable, Sendable { let loop: Int; let pendulums: [[Int]]; let width: Int
+                                                 let window: [Int] }
 static func keyImage(_ recipe: TimeglassRecipe, mirrored: Bool) -> KeyImage
+static func entry(_ list: [Int], _ index: Int) -> Int                       // list[index], 0 outside the list
 static func seenKeys(of entry: TimeglassCurriculumEntry) -> [String]       // key and "pt-key" fingerprint
 static func introduction(of idea: TimeglassIdea) -> Int
 static func isTaught(_ ideas: Set<TimeglassIdea>, band: Int) -> Bool
 struct Accepted: Sendable { let recipe: TimeglassRecipe; let witness: TimeglassWitness; let repairs: Int
-                            let slot: Int; let attempt: Int }
+                            let slot: Int; let attempt: Int
+                            func placed(slot: Int, attempt: Int) -> Accepted }
 static func compile(_ manifest: TimeglassCurriculumManifest,
                     onBand: (_ band: Int, _ rejections: [String: Int]) -> Void)
     throws(TimeglassCurriculumError) -> PendulumTimeglassCurriculum
 static func compileDetailed(_ manifest: TimeglassCurriculumManifest, band: Int)
     throws(TimeglassCurriculumError) -> (entries: [TimeglassCurriculumEntry], rejections: [String: Int])
+@discardableResult
 static func checkAuthored(_ recipe: TimeglassRecipe, index: Int, band: Int,
                           seen: inout Set<String>) throws(TimeglassCurriculumError) -> Accepted
 static func candidate(_ shape: TimeglassBandShape, band: Int, random: inout SeededRandom,
@@ -442,6 +507,9 @@ static func placed(_ entry: TimeglassCurriculumEntry, manifest: TimeglassCurricu
                    index: Int) throws(TimeglassCurriculumError) -> TimeglassCurriculumEntry
 static func finalEntries(_ manifest: TimeglassCurriculumManifest, band: Int,
                          ordered: [Accepted]) throws(TimeglassCurriculumError) -> [TimeglassCurriculumEntry]
+static func entry(_ manifest: TimeglassCurriculumManifest, band: Int, index: Int, accepted: Accepted,
+                  authored: Bool, varieties: [LevelVariety]) throws(TimeglassCurriculumError)
+    -> TimeglassCurriculumEntry
 static func varieties(_ manifest: TimeglassCurriculumManifest) -> [LevelVariety]
 static func rebudgeted(_ level: PendulumTimeglassLevel, budget: Int) -> PendulumTimeglassLevel?
 static let varietySpec: VarietySpec
@@ -454,7 +522,10 @@ Rules:
   `start.holds`); the hidden schedule is not read. Throws the level's first refusal (`startSolved` when the start
   synchronizes). `build(_:start:id:budget:)` builds at any start (the probe level, the walked start).
 - `draft` follows spec clarify "Draws of one attempt" 1 … 8 (the single source of the draw order; not restated
-  here): the draft has start = hidden and the shape's slack, or `blocked` or `clash`. `generate` = `draft`.
+  here): the draft has start = hidden and the shape's slack, or `blocked` or `clash`. `generate` = `draft`. A shape
+  the manifest check refuses gives `invalidLevel`: an empty pattern or loop list or an amplitude below 1 before any
+  draw, an empty pattern, a loop below 1 or a negative tick after the first three draws (a guard no checked manifest
+  reaches; no test asserts it at reconcile).
 - `draftPositions`: nil when a pendulum's values form no `ShuttleStep` or the lists differ in length; else rows 0 …
   `last`, row 0 the pivots plus offsets, then per tick t each pendulum k with `!schedule.isHeld(k, atTick: t, loop:)`
   steps once. `draftJudge`: over `draftPositions(…, through: window[1])`, scanning t = 0 … window[1]:
@@ -476,7 +547,10 @@ Rules:
   rounds and records each round's kind ("first", "last", "lock") for the probe's report.
 - `started`: `int(walk)`; `PuzzleWalk.walk(PendulumTimeglassPuzzle(level: probeLevel), from: hidden, steps: n,
   random:)` (nil → `walk`); `PuzzleReplay.replayed` (nil → `walk`, unreachable); the recipe with that start. The
-  probe level here is always `.built` (a settled probe built it).
+  probe level here is always `.built` (a settled probe built it; `.synchronizing` gives `invalidLevel`). A walk may
+  return to the hidden schedule: `started` succeeds and the candidate's level at that start is refused `startSolved`,
+  so the attempt is `invalidLevel` (catalog index 31, attempt 1: p1 s2, p1 s1, p1 s2, p1 s1; probe band index 1,
+  k 156).
 - `accept` (research D7): `physicalJudge(level, target)` synced (`targetFails`);
   `PendulumTimeglassSolver.solve(level, start: nil, budget: workBudget)` (thrown: `invalidLevel`); then
   `CurriculumAcceptance.accept` with the summary of spec Q4, `largestBudget` 40 and `replays` = `verify` on
@@ -494,7 +568,7 @@ Rules:
   keyImage(r, mirrored: true)]) ?? CanonicalJSON.fingerprint(keyImage(r, mirrored: false))` (no force unwrap).
 - Assembly as R03-G17/G18-03: `CurriculumBandAssembly.assemble` per band, `finalEntries` with ids
   `CurriculumText.levelID(prefix: "pt", index:)`, budget moves + slack, world, tier, palette and variety
-  (`LevelVarietyPlanner.planCurriculum`, scope "r03-g19"; proposal: palettes "brass", "sandglass", "twilight",
+  (`LevelVarietyPlanner.planCurriculum`, scope "r03-g19"; installed: palettes "brass", "sandglass", "twilight",
   "nocturne", "aurora"; ranges ghostGlow 0.8 … 1.2, echoOpacity 0.85 … 1.15, swingPace 0.9 … 1.1); `compile(_:)` =
   `compile(_:onBand:)` with a no-op = `joinBands` (key `geometryKey` of the entry's recipe, position (band, index)),
   `onBand` called after each band. `compileSlot` runs one generated slot (2 … 19) through
@@ -508,36 +582,38 @@ Rules:
 
 ## Tests
 
-- `PendulumTimeglassCompilerTests` (agent A), with `enum TimeglassCompilerFixtures` (research D11): `smallManifest`
-  and `smallShapes` (key-disjoint classes), `exhaustedShape` (pattern "ff", loop 2, A 4 … 4, overlap 0 … 0, margin 4 …
-  4, ticks 2 … 4, attempts 5), `crossBandManifest` (`smallManifest` with authored index 8 replaced by the line mirror of
+- `PendulumTimeglassCompilerTests` (agent A), with `enum TimeglassCompilerFixtures` (research D11): `smallManifest` and
+  `smallShapes` (key-disjoint classes), `exhaustedShape` (pattern "ff", loop 2, A 4 … 4, overlap 0 … 0, margin 4 … 4,
+  ticks 2 … 4, attempts 5), `crossBandManifest` (`smallManifest` with authored index 8 replaced by the line mirror of
   authored index 2, tagged `lock` with its own note), `cxSlotRecipe` (spec counterexample 1 with start "0|0|-", slack 4,
-  idea `hold`, its own note), `cxStillRecipe` (`cx-still`'s data with hidden "-|0"), `firstDrafts` (the five rows of
-  spec "Model predictions": band, level seed, attempt seed, draft and attempt draws, the drafted recipe, the verdict
-  and, for bands 1 and 5, moves and repairs), `seededDrafts(band:)` (20 per standard shape from
-  `derive(derive(0x5EED_1903, index: UInt64(1 + b)), index: UInt64(i))`), `repairSeeds` (the accepted window-first,
-  window-last and lock seeds of research D5), `mirrored(_:)` and `relisted(_:)` (the line mirror and the reversed
-  pendulum order of a recipe, as `g1903/dup.py`; "both" is `relisted(mirrored(r))`, the two commute) and
-  `advanced(seed:draws:)` (a fresh generator after n `next()` calls). Each is a `static let` or `static func` exactly as
-  the frozen name list of tasks.md states; B's tests and the probe reference them and never redefine them. Cases: the
-  level of a recipe; the five first drafts (recipe fields, draws by generator equality, verdict through `candidate`;
-  hard model values); `draftPositions` equal to `PendulumTimeglassRun.positions(probeLevel, hidden)` on the shared ticks
-  and to `TimeglassFixtures.plainPositions` on the seeded drafts; `draftJudge` equal to `physicalJudge` for the hidden
-  schedule and every certificate solution; `goal` and `schedule(_:values:)` against the run's `schedule(_:values:)`;
-  `firstToggle` equal to the run's first listed toggle; the three counterexamples with the spec's numbers (1: cx-slot
-  probe `trivial`, 2 solutions "-|-|0" and "-|0|-", work 15, 8 certificate entries, competitor tick 4 = hidden tick 4,
-  `repair` nil, `ambiguous` in every band and as an authored recipe `recipe(index:reason: "ambiguous")`; 2: the band-1
-  clash draft with its positions at ticks 0 … 6 and the contact on 5 at tick 6; 3: the outOfBand draft (index 24,
-  attempt 4, start "0,1|0|0,1"), cx-flag solved in 2 toggles, target "1|0", count 1, `contradictsFlag` → `unverified`,
-  unflagged at budget 40 `outOfBand` against 3 … 5, cx-tight `unverified` at its budget 1 and `outOfBand` at 40);
-  cx-still as a recipe: probe start "0|0" synchronizes, `ambiguous`; each reason of research D14 reached by its named
-  fixture or asserted absent; the three repair kinds on their seeds; `accept`'s checks; `ideas` for one level per idea;
-  both key images of authored 7 keep 1 solution and 4 moves; the key ignores the mirror and relisting and sees a moved
-  mark or window; the small manifest (its compilation band by band: ids, budgets, worlds, slots, uniqueness by
-  `plainCount`, `compileSlot` per generated slot of its first band); the exhausted band `.exhausted(band: 0, level: 2,
-  rejections: ["blocked": 5])`; an authored refusal per compiler reason (`ambiguous`, `invalidLevel`, `untaught`,
-  `duplicate`); the cross-band duplicate `.exhausted(band: 4, level: 80, rejections: ["duplicate": 1])`; the candidate
-  step reports only named reasons; the bound per (pattern, loop) of `standardShapes` (2^(free · loop) ≤ 32,768).
+  idea `hold`, its own note), `cxStillRecipe` (`cx-still`'s data with hidden "-|0"), `firstDrafts` (five
+  `TimeglassFirstDraft` rows of spec "Model predictions": band, level seed, draft and attempt draws, width, loop,
+  pendulum rows, locked, window, hidden line, the verdict and, for bands 1 and 5, moves and repairs; the attempt seed is
+  derived), `seededDrafts(band:)` (20 per standard shape from `derive(derive(0x5EED_1903, index: UInt64(1 + b)), index:
+  UInt64(i))`), `repairSeeds` (three `TimeglassRepairSeed` rows: band, attempt, kind, window and locked after the round;
+  the accepted window-first, window-last and lock seeds of research D5), `mirrored(_:)` and `relisted(_:)` (the line
+  mirror and the reversed pendulum order of a recipe, as `g1903/dup.py`; "both" is `relisted(mirrored(r))`, the two
+  commute) and `advanced(seed:draws:)` (a fresh generator after n `next()` calls). Each is a `static let` or `static
+  func` exactly as the frozen name list of tasks.md states; B's tests and the probe reference them and never redefine
+  them. Cases: the level of a recipe; the five first drafts (recipe fields, draws by generator equality, verdict through
+  `candidate`; hard model values); `draftPositions` equal to `PendulumTimeglassRun.positions(probeLevel, hidden)` on the
+  shared ticks and to `TimeglassFixtures.plainPositions` on the seeded drafts; `draftJudge` equal to `physicalJudge` for
+  the hidden schedule and every certificate solution; `goal` and `schedule(_:values:)` against the run's
+  `schedule(_:values:)`; `firstToggle` equal to the run's first listed toggle; the three counterexamples with the spec's
+  numbers (1: cx-slot probe `trivial`, 2 solutions "-|-|0" and "-|0|-", work 15, 8 certificate entries, competitor tick
+  4 = hidden tick 4, `repair` nil, `ambiguous` in every band and as an authored recipe `recipe(index:reason:
+  "ambiguous")`; 2: the band-1 clash draft with its positions at ticks 0 … 6 and the contact on 5 at tick 6; 3: the
+  outOfBand draft (index 24, attempt 4, start "0,1|0|0,1"), cx-flag solved in 2 toggles, target "1|0", count 1,
+  `contradictsFlag` → `unverified`, unflagged at budget 40 `outOfBand` against 3 … 5, cx-tight `unverified` at its
+  budget 1 and `outOfBand` at 40); cx-still as a recipe: probe start "0|0" synchronizes, `ambiguous`; each reason of
+  research D14 reached by its named fixture or asserted absent; the three repair kinds on their seeds; `accept`'s
+  checks; `ideas` for one level per idea; both key images of authored 7 keep 1 solution and 4 moves; the key ignores the
+  mirror and relisting and sees a moved mark or window; the small manifest (its compilation band by band: ids, budgets,
+  worlds, slots, uniqueness by `plainCount`, `compileSlot` per generated slot of its first band); the exhausted band
+  `.exhausted(band: 0, level: 2, rejections: ["blocked": 5])`; an authored refusal per compiler reason (`ambiguous`,
+  `invalidLevel`, `untaught`, `duplicate`); the cross-band duplicate `.exhausted(band: 4, level: 80, rejections:
+  ["duplicate": 1])`; the candidate step reports only named reasons; the bound per (pattern, loop) of `standardShapes`
+  (2^(free · loop) ≤ 32,768).
 - `PendulumTimeglassCurriculumTests` (agent B): 100 levels in band order; on all 100, from the stored resource decoded
   once: the witness verifies within the budget and replays through the public play with a commit; a fresh solve gives
   `solved`, count 1, the stored moves and target; its certificate re-checks to 1 (`verifyCertificate`);
@@ -547,8 +623,10 @@ Rules:
   synchronizes; `draftPositions` of the recipe equals the level's positions (SC-R03G1903-009); the contrast is the
   first listed toggle with its judgement; fingerprints ("pt-key" at 40 and stored) and keys distinct; authored first
   with ideas (tag among them), notes, moves, budgets, witnesses, contrasts, work and certificates of the spec; ideas
-  in order; moves non-decreasing per band and medians strictly rising; world and tier; digest pinned ("RECORD"
-  first, through a non-failing helper that prints `PROBE curriculum-digest <value>`, not `TimeglassFixtures.checkPin`);
+  in order; moves non-decreasing per band and medians strictly rising; world and tier; digest pinned
+  (`digestIsPinned`: "RECORD" until two agreeing host runs, through a non-failing helper that prints `PROBE
+  curriculum-digest <value>`, not `TimeglassFixtures.checkPin`; installed pin
+  1a6bfd925a7e67c4f67e0becf22c8c309ad59a30cc99d5bb7df829aae4411a6b, equal to the model);
   authored 1's "pt-key" fingerprint begins `d0348ab8d7025097552e`, authored 7's `f7543b6da48172052fc4`, pt-001's
   stored fingerprint `98291b89a05141fc915f` and its line ends " 2 0|0" (hard); pt-003's line start, pt-100's line end
   and the slot-2 attempts printed against the model (`PROBE curriculum-model …`, not asserted); the resource equals a
@@ -558,7 +636,9 @@ Rules:
   named there); one unfillable band through `compile` of the small manifest (no partial catalog); authored cx-slot
   refused `ambiguous`; decode refusals D1 … D17 (36 tampers: the spec's 30 of SC-R03G1903-007 and one per sub-check the
   spec names without a tamper: D1 the `schema` key removed, D10 a contrast row ["p4", 0], D11 `attempt` −1 and `repairs`
-  −1, D13 tier 2, D16 an idea on pt-003; P1 … P6 each on a tampered copy whose digest was recomputed and which differs
+  −1, D13 tier 2, D16 an idea on pt-003; the P1 tamper takes the first stored entry with a locked pendulum and a
+  move row, pt-021 (authored 3, p1 locked: its ["p0", 1] as ["p1", 1]; printed `PROBE curriculum-p1-entry`); P1 … P6
+  each on a tampered copy whose digest was recomputed and which differs
   from the stored bytes only in the intended field, its untampered sibling decoding); authored 7 mirrored, relisted and
   both: `geometryKey` equal, "pt-key" `fingerprint`s pairwise different (4), 1 solution and 4 moves each, and each copy
   refused `duplicate` by `checkAuthored` in band index 3 with a seen set holding authored 7's keys (`seenKeys(of:)`) and
