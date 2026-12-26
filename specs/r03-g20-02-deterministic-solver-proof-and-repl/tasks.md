@@ -149,11 +149,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update`. If
   another gate commits a later change under `PT/` first, that commit replaces `780f1dd91` in T-018's checks and the
   reason is noted in the tick. Refs: SC-R03G2002-008, SC-R03G2002-009. — Verified 2026-12-25: baseline, baseline-head exit 0 (no change since 434a4329a); baseline-timeglass exit 0 against d6da94db4 (last PT commit, R03-G19-03 implement round 2, test files only; PendulumTimeglassSolver.swift unchanged since 4d8d3413e); documented-decls-before 120/0, documented-decls-pt-before 210/0; no whole-word match for the 15 new names
-- [ ] T-R03G2002-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
+- [X] T-R03G2002-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions and contract §Tests, never re-derived by an agent), the rules for every
   file and the scratchpad target paths; agents A … E start together after T-001. Expected: every cross-agent
   reference installed at T-007, T-018 and T-019 matches the list (mismatches fixed in place and listed in those
-  ticks). Check: `build` (T-007), `build-pt` (T-018), `build-tll` (T-019). Refs: FR-R03G2002-013.
+  ticks). Check: `build` (T-007), `build-pt` (T-018), `build-tll` (T-019). Refs: FR-R03G2002-013. — Verified 2026-12-25 (converge round 1, T-035): briefs written before the agents ran; all 48 names of the frozen list are present in the installed code; build, build-pt, build-tll and build-r2 exit 0
 
 ## Phase 2: Foundational — the two lifts and the board rule (block every story)
 
@@ -833,7 +833,7 @@ of T-001 … T-031, the run-check records and research §Tuning. No source chang
 
 ## Phase 14: Convergence
 
-- [ ] T-R03G2002-035 (lead) Re-verify and tick T-R03G2002-002 per tasks.md T-R03G2002-002 and FR-R03G2002-013
+- [X] T-R03G2002-035 (lead) Re-verify and tick T-R03G2002-002 per tasks.md T-R03G2002-002 and FR-R03G2002-013
   (partial): every cross-agent name installed at T-007, T-018 and T-019 matches the frozen list; cite `build`,
   `build-pt`, `build-tll` and a fresh round-three build. Check: `--name build-r2 -- timeout 540 swift build
-  --package-path Packages/ExperiencesRound03 --build-tests`.
+  --package-path Packages/ExperiencesRound03 --build-tests`. — Verified 2026-12-25: build-r2 exit 0 (round three with tests); the 48 frozen names found in the installed sources and tests; T-002 ticked
