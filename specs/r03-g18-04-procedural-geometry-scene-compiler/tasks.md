@@ -682,7 +682,7 @@ compile; refusals; every promised probe line present.
   the push waits for T-028. `ci.yml` is not edited (Wavefront Weaver stays in group c, clarify Q15). Expected: the
   commit names only this gate's paths. Check: `ci-mirror-c` (T-028); source hash (the commit). Refs: plan §Order of
   work 4; research D9, D11. — Verified 2026-12-26: the scene commit holds the Scene sources, the scene tests with the five pins, the probe (phase 2), Package.swift's own hunks (product and target WavefrontWeaverScene, WavefrontWeaverSceneTests) and the ticks T-010 ... T-027 (T-019 waits for compile-time); pin-set-r2 exit 0 (no RECORD pin); prepush_scan before the push, which waits for ci-mirror-c (T-028); ci.yml not edited
-- [ ] T-R03G1804-028 (lead) CI mirror alone on the committed scene tree, then the push. Re-read group c's filter from
+- [X] T-R03G1804-028 (lead) CI mirror alone on the committed scene tree, then the push. Re-read group c's filter from
   `.github/workflows/ci.yml` at run time (the committed filter wins over the argv below, and a change is named in the
   tick); `pgrep` prints nothing first. Rule (checklist F1, F2; research D9): **pass on exit 0 within 540 s**; above
   432 s and up to 459 s a warning is recorded in research D9 (the game stays); above 459 s Wavefront Weaver moves out
@@ -704,7 +704,7 @@ compile; refusals; every promised probe line present.
   'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`.
   A changed committed filter replaces these argvs and is named in the tick. The pipes are regular-expression
   alternation inside one quoted argument, not shell pipes. Refs: research D9; spec §Lessons, clarify Q15; plan rows 21,
-  42 … 44; SC-R03G1804-008; checklist CHK053, CHK054.
+  42 … 44; SC-R03G1804-008; checklist CHK053, CHK054. — Verified 2026-12-26: group c's filter re-read at ci.yml:316 (unchanged, 9 names); pgrep printed nothing first; ci-mirror-c alone on the committed scene tree 8fdb4372d: exit 0, elapsed_seconds 374.9 (below the 432 s warning; no move, ci.yml not edited; last measured 350.2 s); the scene suites passed inside it (32 tests in 3 suites); then the push after prepush_scan
 
 ## Phase 9: User Story 5 — real stills from the GL renderer (P2)
 
