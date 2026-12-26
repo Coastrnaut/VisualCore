@@ -322,8 +322,9 @@ free layers; the probe's band 3 drew periods 3 … 5 with up to 2 locks and its 
 smaller than the table. A first probe without the repair, the anchor and the alias rule found at most 2 % of drafts
 unique, and with unaliased rotations but no anchor 20 … 58 % of drafts showed no star at all. Band 5 was not probed
 (three free layers over up to 48 dial values each, 110,592 settings, made the probe too slow); settled by clarify Q1.
-Every level has at most three free layers, so a solve visits at most 1 + 8 · 7 · (1 + 8 + 64) = 4,089 nodes (R03-G22-02's
-bound), and its plain count enumerates at most 48³ = 110,592 settings. Targets stay at most 4 before band 5 so that no
+Every level has at most three free layers, so a solve visits at most 1 + 8 · 7 · (1 + 8 + 64) = 4,089 nodes
+(R03-G22-02's bound), and its plain count enumerates at most 48³ = 110,592 settings. Targets stay at most 4 before band
+5 so that no
 earlier level uses the cluster idea; the probe allowed up to 8 targets in bands 1 and 2 and 5 or 6 in bands 3 and 4,
 so the narrower caps lower its rates by an amount the model measures.
 

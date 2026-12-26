@@ -1,0 +1,633 @@
+# Tasks: R03-G16-06 — Color Vaults: Touch and spatial interaction
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/interaction.md](contracts/interaction.md), [quickstart.md](quickstart.md),
+[checklists/interaction.md](checklists/interaction.md) (fixes F1 … F20 are in spec and plan)
+
+**Format**: `- [ ] T-R03G1606-NNN [P?] [USn?] (owner) description`. `[P]` runs in parallel (different files, no open
+dependency); `[USn]` names the user story of spec.md; the owner is the lead or one agent A … H.
+
+**No device and no owner tasks.** Touch latency, sweep feel, VoiceOver and hardware keyboards on D1 → D2 → D3 belong
+to the device campaign after ImplementationLock-100 (`guard-device`; D3 is never updated from iPadOS 26.5). No argv
+here names a physical destination, and no simulator figure is a device figure.
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G16-06 --name <name> [--timeout <s>] --
+  <argv>`. "Row n" is a row of plan.md §Run-checks; each task writes its argv out.
+  - Argument lists only: no shell wrapper, pipe or inline script. Relative paths only. A new name for every run.
+  - An argv that starts with `timeout 540` needs no option. Every other check takes `--timeout 540` before the `--`,
+    except the three script-test runs (`--timeout 900`).
+  - The `|` in a quoted `--filter` value is alternation inside one argument.
+  - Reruns take the next free `-rN`; pin reruns take `interaction-host-4` and up.
+  - Write switches live in the shell environment of one run, never in an argv.
+- **Ticks:** a box is ticked only after `exit=0` was read in the run-check record. The tick names the date, the
+  checks, and every count as the log prints it. An agent's report is never evidence. No tick, run-check or ledger write
+  happens while script tests run.
+- **`<export>` and `<clone>`** are the relative paths of plan §Simulator route: a `git archive` export and an APFS
+  clone, both outside ~/Documents. The real path stands only in the attested argv.
+- **Paths:** `CV` is `Packages/ExperiencesRound03/ColorVaults`, `PW` is `Packages/ExperiencesRound03/PolarWaveglass`,
+  `VCS` is `Packages/VisualCore/Sources/VisualCoreScenes`, `VCST` is
+  `Packages/VisualCore/Tests/VisualCoreScenesTests`. Argvs are written in full.
+- **Order:** tests are drafted before or together with the code they prove, against the contract. A Swift target
+  compiles only as a whole, so the drafts of US1 … US5 are installed together in T-028; each story's tests are named
+  in its phase and are read there.
+
+### Ownership (one writer per file)
+
+| Owner | Files | Tasks |
+|---|---|---|
+| Lead | `Packages/ExperiencesRound03/Package.swift`; `CV/SceneTests/ColorVaultsInputPlanProbe.swift` (temporary); `PW/Scene/PolarWaveglassInteraction.swift` (adoption); `CV/Scene/VaultShading.swift`; `docs/api/visualcore-public-api.txt`; `docs/apps/polar-waveglass/package-manifest.json`; `docs/apps/color-vaults/stills-input/ios27/`; `.github/workflows/ci.yml`; `README.md`, `docs/automatedtesting.md`, `Packages/VisualCore/README.md`; this spec directory; the interaction pin | T-001 … T-004, T-007 … T-010, T-012, T-028, T-029, T-035 … T-045 |
+| Agent A | `VCS/ScenePickCache.swift`, `VCST/ScenePickCacheTests.swift` | T-005, T-006 |
+| Agent B | `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInteraction.swift` | T-013, T-017, T-019, T-022, T-026 |
+| Agent C | `CV/Scene/ColorVaultsInputMap.swift` | T-014, T-021, T-024, T-027 |
+| Agent D | `CV/SceneTests/ColorVaultsInteractionTests.swift`, `CV/SceneTests/Fixtures/interaction-transcripts.json` | T-015, T-016, T-018, T-020, T-023, T-025 |
+| Agent E | `CV/Experience/ColorVaultsInputView.swift` | T-030 |
+| Agent F | `CV/Experience/ColorVaultsShaders.swift`, `CV/Experience/ColorVaultsLitDrawing.swift` | T-031, T-032 |
+| Agent G | `CV/ExperienceTests/ColorVaultsInputTests.swift`, `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift` | T-033, T-034 |
+| Agent H | `CV/SceneTests/ColorVaultsHighlightTwinTests.swift` | T-011 |
+
+- Agents draft in scratch copies, hand each file over separately, and never build, run tests, commit or push. After
+  the install the file is the lead's.
+- **Shared with R03-G17-05:** that gate later edits `CV/Scene/VaultShading.swift` (`pool`) and
+  `CV/Experience/ColorVaultsShaders.swift` (`cv_pool` and one include line).
+  - Its window opens only when no owner of this gate holds either file: before T-012 starts, or after T-035's commit.
+  - If it installs first, T-012 and T-031 start from the files at HEAD, and row 1 has already been recorded.
+  - No test of this gate pins the text or a hash of those files, so its adoption breaks nothing here.
+- **Other shared files:** `README.md`, `docs/automatedtesting.md`, `ci.yml`, `Package.swift`, the API baseline and
+  `Packages/VisualCore/README.md` are re-read before each edit, and only this gate's hunks are staged. `README.md` is
+  staged only as a blob (T-040), never with `git add` or `git commit -a`.
+- **Install windows:** before each install, `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints
+  nothing and `git status --short Packages .github` shows no foreign file. Nothing is edited while a run compiles the
+  working tree. The three windows are the lift (T-007 … T-009), the shading (T-012) and the interaction (T-028,
+  T-029), each closed by its commit; the iOS layer (T-035) is the fourth.
+- **Commits:** explicit paths, no trailers, one per task or window as named in the tasks; each push follows
+  `python3 scripts/prepush_scan.py`. No commit holds the pin literal "RECORD".
+- **Rules for every file:** Swift 6 strict concurrency; `///` docs with range, cost and determinism; plain `catch`
+  around typed throws; loops instead of nested literals in tests; no clock, random source, absolute path, e-mail- or
+  UUID-shaped literal; GL and UIKit code in `#if os(iOS)`; game GLSL defines only `cv_` functions.
+
+### Fixtures (deterministic; no seed is needed because nothing is random)
+
+Levels come from the stored R03-G16-03 curriculum at their start settings unless a task says otherwise. The values
+below were re-read from the stored JSON by a separate script at tasks time. They are the expected side of the tests,
+not evidence.
+
+| Level | Turnable gates | Pinned | Start hues of rooms 0 … | Dark rooms | Clashes |
+|---|---|---|---|---|---|
+| cv-001 | 1 | none | 3, 3 | none | 0–1 |
+| cv-021 | 1 | 2, 3, 4 | 5, 2, 8, 9, 11 | none | none |
+| cv-041 | 1, 3 | 2, 4 | 8, 11, 9, 0, 10 | 4 | none |
+| cv-061 | 1, 4 | 2, 3 | 7, 11, 6, 3, 9 | none | none |
+| cv-081 | 1, 6, 7 | 2, 3, 4, 5, 8 | 3, 1, 10, 7, 0, 11, 3, 8, 8 | 6 | none |
+
+- **`r03-g16-cx-clash`** (`certifiedImpossible`) is rebuilt in agent D's file from the values of
+  `CV/CoreTests/ColorVaultsTestFixtures.swift`, because a test target cannot import another. A second copy with
+  `certifiedImpossible: false` serves the clash-first commit text (T-025).
+- **Transcripts:** `Fixtures/interaction-transcripts.json`, schema 1, sorted keys, synthetic timestamps, viewport
+  390 × 844. A sweep is stored by intent and expanded from the gate's projected pointer (research D9).
+- **End-to-end scenario:** each touch transcript runs events → controller → `ColorVaultsPlay.apply` → fingerprint
+  and `ColorVaultsReplay.digest`, on the host and on the iOS 27.2 simulator.
+
+### Lessons carried (applied up front)
+
+- `ColorVaultsSceneCompiler.camera` alone overstates ring extents; the probe uses the controller's framed camera
+  (R03-G09-06 I2).
+- A role below HSV saturation 0.10 is bounded by its added light's saturation (≤ 0.25), and a white-fitted class by a
+  mean saturation rise (≥ 0.05).
+- The write switch must be an absolute path in the shell, and the input run must not select a suite that writes other
+  stills (R03-G16-05 F5, checklist F15).
+- Contract and data model take the implemented names in the same commit as the code.
+
+## Phase 1: Setup
+
+- [ ] T-R03G1606-001 (lead) Baselines, before any install and before R03-G17-05's Color Vaults edits.
+  - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" with a count (6,551 at tasks time; another gate's
+    lift may raise it); row 3 prints the count of Color Vaults' declarations.
+  - Check: `baseline` (row 1): `git diff --exit-code --stat 11c185818 --
+    Packages/ExperiencesRound03/ColorVaults Packages/ExperiencesRound03/PolarWaveglass
+    Packages/VisualCore/Sources/VisualCoreScenes Packages/VisualCoreRendering/Sources docs/apps/color-vaults
+    docs/apps/polar-waveglass docs/api`.
+  - Check: `api-before` (row 2): `python3 scripts/check_public_api.py`.
+  - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
+    Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api-before.txt --update`.
+- [ ] T-R03G1606-002 (lead) `Packages/ExperiencesRound03/Package.swift`, plus an empty starter
+  `CV/SceneTests/Fixtures/interaction-transcripts.json` (schema 1, no transcripts; agent D owns it afterwards).
+  - `ColorVaultsExperience` and `ColorVaultsExperienceTests` gain `VisualCoreUI` (package `VisualCoreRendering`,
+    `condition: .when(platforms: [.iOS])`), as Polar Waveglass's targets have it.
+  - `ColorVaultsSceneTests` gains `resources: [.copy("Fixtures")]`.
+  - Expected: the package builds with its tests; no other target's entry changes (`git diff` read first).
+  - Check: `host-build` (row 4): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
+- [ ] T-R03G1606-003 (lead) The planning probe `CV/SceneTests/ColorVaultsInputPlanProbe.swift` (research D0). The type
+  is named `ColorVaultsInputPlanProbe` so the filter finds it.
+  - It prints, over the 100 levels at start and target, tier 0: pieces per kind and any coding failure; the clashes
+    part's triangles over its bars; ring extent and sense for every gate at 390 × 844 and 1024 × 768; lattice points
+    of cv-041 and cv-081 on overlapping floors, and on a beacon or tube over a floor.
+  - Expected: at most 66 pickables per level; a whole number of triangles per bar; no coding failure. The extents say
+    which gates twist by ring and which by screen x, gate 6 of cv-081 in particular (plan O5).
+  - Then record the lines in research D0 as a dated annotation and delete the file. Setup commit: `Package.swift`,
+    the starter fixture, research.md, the ticks. The probe is never committed.
+  - Check: `probe` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    ColorVaultsInputPlanProbe`.
+- [ ] T-R03G1606-004 (lead) Agent briefs: each agent gets the contract, data-model.md, the research sections it needs,
+  the probe's results, the fixtures table above, its files, and one frozen list of the names that cross agents
+  (contract signatures, with labels, optionality and `throws`).
+  - B owns `VaultControl`, `VaultPick`, `VaultSelection`, `VaultPendingTurn`, `VaultFeedback`,
+    `VaultInteractionOutput`; C owns `VaultInputSettings`, `VaultInputError`, `VaultKeyCommand` and the `command` and
+    `accessibility` extension of `ColorVaultsInteraction`.
+  - Expected: the list equals contracts/interaction.md; a change goes into the contract first. No run-check.
+
+## Phase 2: Foundational (blocks every story)
+
+### Lift L1 and Polar Waveglass's adoption
+
+- [ ] T-R03G1606-005 [P] (agent A) `VCST/ScenePickCacheTests.swift`, written first, with small box meshes as fixture:
+  - the first call runs `make` once (`cuts` 1, `key` set); an equal key returns the same ids in the same order and
+    does not run `make` (`cuts` 1);
+  - another key replaces the list (`cuts` 2), and the first key then cuts again (`cuts` 3; one list is kept);
+  - `clear()` sets `key` to nil and the next call cuts again; an empty list is kept like any other;
+  - `Pickable.wholeMeshes` gives one `.mesh` pickable per mesh with id = index, and `[]` for no meshes.
+- [ ] T-R03G1606-006 (agent A) `VCS/ScenePickCache.swift` exactly as contracts/interaction.md §VisualCoreScenes, with
+  `///` docs and no game word. Expected: T-005's assertions hold (proven in T-007).
+- [ ] T-R03G1606-007 (lead) Open the lift window and install A's two files.
+  - Expected: the L1 tests pass; no expression in the new files is reported slow.
+  - Check: `visualcore-lift` (row 6): `timeout 540 swift test --package-path Packages/VisualCore --filter
+    ScenePickCacheTests`.
+  - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
+    --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
+- [ ] T-R03G1606-008 (lead, after T-007) Polar Waveglass adopts L1 in `PW/Scene/PolarWaveglassInteraction.swift`, in
+  its own install step inside the lift window:
+  - the `PickCache` struct goes; `pickCache` becomes a `ScenePickCache<PolarPickKey>` (internal `Equatable` struct of
+    setting, tier, detail tier); `cutPickables(_:)` keeps its name and calls `pickables(for:make:)`;
+  - `wholePickables(_:)` goes; its one call site calls `Pickable.wholeMeshes(snapshot.parts.map(\.mesh))`.
+  - Expected: 31 tests pass with the interaction digest `7205d0a3…ac53` and no test edited; one file hash changes in
+    the manifest. If a pin moves, the lift is corrected, never the pin.
+  - Check: `pw-adopt-host` (row 8): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    PolarWaveglassInteractionTests`.
+  - Check: `pw-no-pickcache-copy` (row 9): `git grep --no-index -L -F -e "struct PickCache" -e "static func
+    wholePickables" -- Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassInteraction.swift`.
+  - Check: `pw-manifest-write` (row 10): `python3 scripts/check_package_manifest.py --experience
+    r03-g09.polar-waveglass --write`.
+  - Check: `pw-manifest` (row 11): `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`.
+- [ ] T-R03G1606-009 (lead) API baseline and the lift commit.
+  - Expected: `git diff -- docs/api` shows only added L1 lines; the count is `api-before` plus L1 (plus any lift
+    another gate committed meanwhile, named in the tick); 0 undocumented.
+  - One commit: both L1 files, the adoption, the manifest, the baseline, the ticks. Push; the window closes.
+  - Check: `api-update` (row 12): `python3 scripts/check_public_api.py --update`.
+  - Check: `api` (row 13): `python3 scripts/check_public_api.py`.
+  - Check: `documented-api-scenes` (row 14): `python3 scripts/check_documented_api.py --sources
+    Packages/VisualCore/Sources/VisualCoreScenes`.
+- [ ] T-R03G1606-010 (lead, after T-009) The reference regression in two chunks and the scenes tests, each run alone.
+  `<clone>` is refreshed from the working tree after the lift commit. A later VisualCore change in this gate repeats
+  all three as `-r2`.
+  - Expected: 3 of 3 steps, 4 of 4 steps, every scenes test passes.
+  - Check: `reference-1` (row 15): `python3 scripts/release_check.py --only reference-engine-xcframework
+    reference-build-projectm-ios-sim reference-clean`.
+  - Check: `reference-2-x` (row 16): `python3 <clone>/scripts/release_check.py --only
+    reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
+    projectm-reference-ios26`.
+  - Check: `visualcore-tests` (row 35): `timeout 540 swift test --package-path Packages/VisualCore --filter
+    VisualCoreScenesTests`.
+
+### The highlight term of the CPU twin
+
+- [ ] T-R03G1606-011 [P] (agent H) `CV/SceneTests/ColorVaultsHighlightTwinTests.swift`, written first (SC-007, host
+  part), over every `VaultPartClass` but the backdrop and the four tiers of `VaultLookTable.standard`:
+  - `highlight: 0`, a negative and a non-finite gain are bit-equal to the call without the argument, for `linear` and
+    `color`;
+  - at gain 0.5 the encoded luminance rises by ≥ 0.05, or the mean saturation by ≥ 0.05 for a white-fitted class;
+  - the hue stays within 15° for a role of HSV saturation ≥ 0.10; `steel` and `frosted` add light of saturation ≤ 0.25;
+  - a capped class stays at or below `SelectionHighlight.raisedCap`;
+  - `highlightRole` gives research D6's role per class; the look digest equals `5c9ae0cc…0b30`.
+  - Every rise is printed as a `PROBE` line. The sample normals and views are fixed values in the file.
+- [ ] T-R03G1606-012 (lead) `CV/Scene/VaultShading.swift`: `highlight: Double = 0` on `linear` and `color`, and
+  `highlightRole(_:hue:look:)`, per data-model.md §VaultShading highlight. Install H's file with it. This window must
+  not overlap R03-G17-05's edit of the same file.
+  - Expected: T-011 passes; the look digest and the five scene digests are unchanged. Shading commit: the two files
+    and the ticks.
+  - Check: `look-twin` (row 17): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    ColorVaultsHighlightTwinTests`.
+  - Check: `look-pin` (row 18): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    ColorVaultsLookPinTests`.
+  - Check: `cv-look-pin-line` (row 19): `python3 scripts/compare_line_range.py 11c185818
+    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift 82 82`.
+  - Check: `cv-scene-pins` (row 20): `python3 scripts/compare_line_range.py 11c185818
+    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`.
+
+### Picking, settings and the fixture frame
+
+- [ ] T-R03G1606-013 (agent B, after T-009) `CV/Scene/ColorVaultsPicking.swift` per research D2, D3 and the contract:
+  - `pickables`: floor 100 + c, gate 200 + k, tube 300 + j, beacon 400 + t, clash bar 500 + b, from
+    `VaultPartCodes.codedParts` with `PickShape.codedMesh` at scale 16; the gate part whole; bar b as the b-th equal
+    triangle slice (`Mesh.subMesh(triangles:)`), none when the count does not divide;
+  - a part whose coding failed: the vault part names chamber 0; the lights or targets part names its only room, else
+    it is the blocker 900;
+  - `pick` over `ScenePicker.touchHit`; no tie is broken in game code;
+  - `twist`: centre (x_k, bottom_k, z_k), axis (0, −1, 0), radius 1.08 r_k, `minimumExtent` the touch radius;
+  - `target`: turnable gate limit 1, pinned gate limit 0 without a twist, room and clash bar `.selectable`, blocker,
+    empty; `elementPickables` with `PickShape.codedBox`.
+  - Expected: `pickablesCoverEveryPiece`, `targetsOfEveryPick` and `twistRingMatchesIndependentRing` pass at T-028.
+- [ ] T-R03G1606-014 [P] (agent C) `VaultInputSettings` and `VaultInputError` in
+  `CV/Scene/ColorVaultsInputMap.swift`: the three ranges through `SceneInputRanges.firstRefusal`, defaults 24, 22,
+  0.5, reason code `r3-g16.input`. Expected: `inputSettingsRefuseOutOfRange` passes at T-028.
+- [ ] T-R03G1606-015 [P] (agent D) The frame of `CV/SceneTests/ColorVaultsInteractionTests.swift` (a struct of that
+  name) and of the fixture file:
+  - the transcript decoder, the sweep expander, the rig (level, snapshot, controller, play) and the rebuilt
+    `r03-g16-cx-clash`;
+  - `fixtureIsWellFormed` (schema 1, unique names, monotone timestamps) and `levelFactsMatchTheFixture` (the fixtures
+    table above);
+  - `inputSettingsRefuseOutOfRange`: each field below, above and non-finite throws `.setting` with `r3-g16.input`;
+  - `pickablesCoverEveryPiece`: per fixture level the ids are exactly those of the snapshot's records; forged coding
+    failures and a clash count that does not divide give the fail-closed lists;
+  - `targetsOfEveryPick` and `twistRingMatchesIndependentRing` (the ring recomputed in the test from
+    `ColorVaultsSceneCompiler.layout`).
+
+## Phase 3: US1 — Sweep a gate (P1)
+
+**Independent test:** a host transcript of pointer events gives the known action list and final fingerprint.
+
+- [ ] T-R03G1606-016 [P] [US1] (agent D) `touchTranscripts` and its 16 fixtures (SC-001). Every fixture stores its
+  expected actions, count and final fingerprint, computed from the Core alone.
+
+  | Level | +1 | long +1 (one turn) | returned to 0 | −1 |
+  |---|---|---|---|---|
+  | cv-001 | g1, shift 0 → 1 | g1, 0 → 1 | g1, nothing | g1, 0 → 11 (the wrap) |
+  | cv-021 | g1, 9 → 10 | g1, 9 → 10 | g1, nothing | g1, 9 → 8 |
+  | cv-041 | g1, 3 → 4 | g1, 3 → 4 | g1, nothing | g3, 1 → 0 (rooms 1 and 3 then clash) |
+  | cv-081 | g1, 10 → 11 | g1, 10 → 11 | g1, nothing | g6, 3 → 2 (screen x; room 6 stays dark) |
+
+  Also, each as its own test:
+  - `previewIsTurned`: while pending, `previewSetting` equals `ColorVaultsField.turned`, no action was sent and the
+    play is unchanged; it is nil at 0, after release and for a play of another level. Turning gate 1 of cv-021 moves
+    the hues of rooms 1 … 4; the preview of gate 3's −1 on cv-041 has one clash;
+  - `clockwiseFromAboveIsPlusOne` on cv-001's gate 1 (ring), and `rightSweepIsPlusOneOnASmallRing` on cv-081's gate 6;
+  - `driftKeepsTheTouchedGate`: a sweep from gate 1 that ends over another gate's ring turns gate 1;
+  - `secondFingerAndCancelSendNothing`; `resizeDuringASweepSendsOneAction`;
+  - `commitActionSendsOneTurnOrNothing`: count ±1 gives the action; count 0, count 2, a pinned gate and chamber 0
+    give nil.
+- [ ] T-R03G1606-017 [US1] (agent B) `CV/Scene/ColorVaultsInteraction.swift`: the types of T-004, the controller on
+  `TwistControlSession<VaultControl>` through `TwistTouchHandling`, one pick per touch-down through
+  `ScenePickCache<VaultPickKey>`, `pending`, `previewSetting`, `commitAction` through `SteppedCommit.unitStep`,
+  `reframe`, `time` and `cancel`, per the contract and research D1, D4, D5.
+  - A snapshot of another level uses `Pickable.wholeMeshes` and only blocks. Non-finite events change nothing.
+  - Expected: T-016's tests pass at T-028.
+
+## Phase 4: US2 — Pinned gates answer instead of moving (P1)
+
+**Independent test:** drags on pinned gates give no action, the cue, the text and an unchanged fingerprint.
+
+- [ ] T-R03G1606-018 [P] [US2] (agent D) `pinnedGatesAnswerAndOrbit` with one fixture drag per pinned gate of cv-021
+  (2, 3, 4), cv-041 (2, 4), cv-061 (2, 3) and cv-081 (2, 3, 4, 5, 8); cv-001 has none.
+  - Each gives `lockGate` and "Gate k is pinned" once, then orbits; no action; the fingerprint is unchanged. A tap
+    selects and reads the gate.
+  - `movedPinnedPointerStaysPinned` (counterexample 2): on cv-021 after an accepted `turn(gate: "g1", direction: 1)`,
+    a drag on gate 2's moved pointer gives the same answer, and neither gate 1 nor gate 2 turns.
+  - `pinnedGatesByKeyAndAdjustment`: → , ← , increment and decrement give the same cue and text and send nothing.
+- [ ] T-R03G1606-019 [US2] (agent B) The `.blocked` event in `ColorVaultsInteraction.swift`: cue and
+  `ColorVaultsInputMap.blockedText` once per drag, then the shared orbit. Expected: T-018 passes at T-028.
+
+## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
+
+**Independent test:** taps on fixture points give the expected selection and texts; camera transcripts keep the limits
+and the fingerprint.
+
+- [ ] T-R03G1606-020 [P] [US3] (agent D) Picking, reading and camera tests:
+  - `pickingAgreesWithTheRayTest` (SC-002): on cv-001, cv-041 and cv-081, 64 lattice points each pick what a CPU ray
+    test over the coded triangles names (`SceneTestGeometry`, nearest in depth); one point on cv-001's clash bar picks
+    the bar. No touch on a room, bar or empty space gives an action;
+  - `nestedRoomIsReadFirst` (counterexample 1): on cv-081 a touch on the south part of room 3's floor reads "Chamber
+    3, inside chamber 2, hue 7 (square, two marks), lit, target dark, leaks";
+  - `tapsSelectAndRead` on the five fixture levels: every reachable gate, floor, beacon and tube selects its control
+    and gives its reading; beacon and tube name the floor's room;
+  - `clashTapReadsAndKeepsTheSelection`: cv-001 gives "Clash: chambers 0 and 1 are both lit hue 3 (triangle, one
+    mark)", with a gate selected before and after;
+  - `readingsAgreeWithTheJudgement` at start and target of the five levels: the words equal `readout`, `judge`, the
+    snapshot records and `VaultStateUniforms`. All three gate states occur ("no light reaches it" at cv-081's target);
+  - `emptyTapClears`; `levelChangeClearsTheSelection`;
+  - `cameraStaysWithinLimits` and `resetReturnsTheAuthoredView` (SC-003): drags from empty space, a room and a clash
+    bar at π/600 rad per point, a pinch, a double tap; the limits hold at every event and the fingerprint is unchanged.
+- [ ] T-R03G1606-021 [P] [US3] (agent C) The readings in `ColorVaultsInputMap.swift`: `gateLabel`, `gateValue`,
+  `roomLabel`, `roomValue`, `clashText`, built from `readout` and `HueStep.name`, parts joined by ", ", no parent for
+  the outer vault (FR-004, research D10). Expected: T-020's reading tests pass at T-028.
+- [ ] T-R03G1606-022 [US3] (agent B) Selection, readings and camera paths in `ColorVaultsInteraction.swift`: a tap
+  selects and announces; a twist selects without reading (`startsTwist(at:)`); a clash bar only reads; an empty tap
+  clears selection and pending; a double tap resets; a level change clears. Expected: T-020 passes at T-028.
+
+## Phase 6: US4 — Play without touch (P1)
+
+**Independent test:** keyboard and accessibility transcripts give the touch transcripts' action lists and fingerprints.
+
+- [ ] T-R03G1606-023 [P] [US4] (agent D) Parity tests (SC-004):
+  - `keyboardAndAccessibilityMatchTouch`: for the 16 intents of T-016, identical action lists, moves and fingerprints
+    (16 of 16 each, printed);
+  - `keyTableAndCommands`: every binding of FR-007 and no other; ⌘Z, ⇧⌘Z, ⌘R and Space send one action at the
+    caller's tick;
+  - `selectionCyclesWrap` and `noSelectionStarts`: gates 1 … n − 1 with pinned ones, rooms 0 … n − 1; the forward key
+    starts at the first and the Shift form at the last; arrows without a gate give "Select a gate first";
+  - `accessibilityControls` on the five levels: one element per gate (id 200 + k, adjustable) and room (id 100 + c,
+    static) with the stated label and value, the four custom actions on each, and "Reset view" once the camera moved;
+    frames come from `elementPickables`.
+- [ ] T-R03G1606-024 [P] [US4] (agent C) `VaultKeyCommand`, `bindings`, `history`, `controls`, `command` and
+  `accessibility` in `ColorVaultsInputMap.swift` (research D7), with `SceneSelectionCycle` for cycling and one shared
+  path for keys and adjustments. Expected: T-023 and `pinnedGatesByKeyAndAdjustment` pass at T-028.
+
+## Phase 7: US5 — Clear answers to impossible moves (P2)
+
+**Independent test:** one transcript per refusal reason gives its cue and text and leaves the fingerprint unchanged.
+
+- [ ] T-R03G1606-025 [P] [US5] (agent D) `refusalsAnnounceAndKeepTheState`, 10 of 10 cases (SC-005); the action is
+  never sent twice:
+
+  | # | Case | Set-up | Cue | Text |
+  |---|---|---|---|---|
+  | 1 | levelEnded, solved | cv-001: g1 +1 three times, check, then a turn | none | shared `levelEnded(failed: false)` |
+  | 2 | levelEnded, impossible | `r03-g16-cx-clash`: check, then a turn | none | "No setting lights this vault" |
+  | 3 | staleTick | cv-001: a turn at the last accepted tick | none | nothing |
+  | 4 | unknownGate | cv-001: forged gate "g9" | `shakeGate` | shared `notPossible` |
+  | 5 | badDirection | cv-001: forged direction 2 | `shakeGate` | shared `notPossible` |
+  | 6 | pinnedGate | cv-021: forged turn of g2 | `lockGate` | "Gate 2 is pinned" |
+  | 7 | budgetExhausted | cv-001: seven turns, then an eighth by release and by key | `flashBudget` | shared `noMovesLeft` |
+  | 8 | nothingToUndo | cv-001 at start: undo | none | shared text |
+  | 9 | nothingToRedo | cv-001 at start: redo | none | shared text |
+  | 10 | blocked drag | cv-021: a drag on gate 2 | `lockGate` | "Gate 2 is pinned" |
+
+  Also:
+  - `sweepOnAnEndedLevelExplainsOnce`: solved and impossible; nothing pending, the text once per gesture;
+  - `acceptedTexts`: after a turn the gate's reading; after undo, redo and restart the selection's reading, or nothing;
+  - `commitTexts`: solved (cv-001); astray (cv-001 at start: "Not solved yet — chamber 1 shows hue 3 (triangle, one
+    mark), wants hue 6 (square, one mark)"); astray and dark (the first such setting in catalog order); leaks (cv-042
+    at its target after g3 +1, chamber 3); clashes (the copy of `r03-g16-cx-clash` that is not certified, after g3
+    −1: chambers 0 and 3); impossible.
+- [ ] T-R03G1606-026 [US5] (agent B) `accepted(_:play:)`, `rejected(_:action:play:)` and the `.explain` event in
+  `ColorVaultsInteraction.swift`: cue and text only, no local state change, no retry, `staleTick` silent. Expected:
+  T-025 passes at T-028.
+- [ ] T-R03G1606-027 [P] [US5] (agent C) `refusalText`, `blockedText`, `commitText`, `endedText`, `impossibleText` and
+  `selectGateFirst` in `ColorVaultsInputMap.swift`, from `SceneAnnouncements` wherever a shared text fits. Expected:
+  T-025 passes at T-028.
+
+## Phase 8: Host install, replay and pin
+
+- [ ] T-R03G1606-028 (lead) Open the interaction window; compare B's, C's and D's cross references with the frozen
+  list; install B and C, then D.
+  - D's `transcriptsReplayAndDigestIsPinned` replays every transcript twice with equal outputs, and combines
+    `ColorVaultsReplay.digest(level, actions:)` over the fixtures in file order. While the pin is "RECORD" it prints
+    `PROBE cv-interaction-digest <hex>` and passes; with a pin it asserts it.
+  - Expected: every test named in T-015 … T-025 passes; `PROBE` lines show picking 64/64 on three levels and parity
+    16/16 twice.
+  - Check: `interaction-host-1` (row 21): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    ColorVaultsInteractionTests`.
+- [ ] T-R03G1606-029 (lead) The pin (SC-006). `interaction-host-2` runs on the same tree; when both digests agree the
+  lead writes the value into D's file, and `interaction-host-3` asserts it.
+  - Expected: three runs, one digest; the whole scene target passes with the five scene digests and the look digest
+    unchanged; Color Vaults holds no copy of L1.
+  - Contract and data model take the implemented names in the same commit. Interaction commit: B's, C's and D's
+    files, the two documents, the ticks. The window closes.
+  - Check: `interaction-host-2` (row 22) and `interaction-host-3` (row 23): the argv of row 21.
+  - Check: `host-scene-all` (row 24): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    ColorVaultsSceneTests`.
+  - Check: `cv-no-pickcache-copy` (row 25): `git grep --no-index -L -F -e "struct PickCache" -e "func
+    wholePickables" -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift`.
+
+## Phase 9: iOS view and highlight
+
+- [ ] T-R03G1606-030 [P] [US4] (agent E, after T-028) `CV/Experience/ColorVaultsInputView.swift` (`#if os(iOS)`): the
+  view on `SceneInteractionView<ColorVaultsInteraction>` with `update(level:snapshot:play:tick:)`.
+  - The driver conformance has `State = ColorVaultsPlay`. The protocol's methods take `state:` where the controller
+    takes `play:`, so it forwards. It also supplies the key bindings, `keyTitle` through the history map,
+    `resetViewCommand`, and the `TwistSelectionOutput` and `TwistSelectionState` conformances.
+  - Element frames come from `elementPickables` through `projectedElements(controls:framing:)`. No GL object.
+  - Expected: T-033 passes at T-036.
+- [ ] T-R03G1606-031 [P] [US3] (agent F, after T-012) `CV/Experience/ColorVaultsShaders.swift`: variant classes 6
+  (vault), 7 (gate) and 8 (targets) under `#define CV_HIGHLIGHT`, with `u_highlight`, `u_highlightCode`,
+  `u_highlightCodeHigh` and `vc_highlightCoveredRange`; the added term mirrors `VaultShading.linear(…, highlight:)`
+  line by line.
+  - The highlight text enters only the variant sources: base classes 0 … 5 keep their text byte for byte.
+    `VaultProgram` keeps six cases. No new uniform beyond the three (the vault variant reaches exactly 44 vectors).
+  - R03-G17-05 later edits `cv_pool` in this file; F touches neither that function nor the include list's order.
+  - Expected: T-034 passes at T-036.
+- [ ] T-R03G1606-032 [US3] (agent F) `CV/Experience/ColorVaultsLitDrawing.swift`: `setHighlight(_:gain:)`.
+  - It stores the shared `SelectionHighlight<VaultSelection>` and moves only the selected parts to their variant:
+    gate k part k, codes 0 … 12; room c the vault part, codes c … c, and its beacon's code t … t when it has a target.
+  - It makes no GL call; a selection the snapshot lacks, a part whose coding failed and the flat fallback draw no
+    highlight; variant programs are built on first use.
+  - Expected: T-033 and T-034 pass at T-036.
+- [ ] T-R03G1606-033 [P] [US4] (agent G) `CV/ExperienceTests/ColorVaultsInputTests.swift`:
+  - touch bridging, every key command, and one element per gate and room on cv-081;
+  - handing the same setting to the drawing twice codes nothing more (`codings` unchanged); a refused preview keeps
+    the picture;
+  - nine stills, written only when `VC_WRITE_STILLS` names a folder: `cv-<n>-gate` (gate 1 selected), `cv-<n>-room`
+    (chamber 1 selected) and `cv-<n>-preview` (+1 pending on gate 1, nothing selected) for n = 001, 041, 081;
+  - each selection's rise over the plain frame on its changed pixels: luminance ≥ 0.05, or mean saturation ≥ 0.05 for
+    a white-fitted class (`PROBE input-highlight <level> …`);
+  - the five R03-G16-05 lit stills re-rendered with nothing selected, each PNG digest equal to its line in the
+    committed `docs/apps/color-vaults/stills-lit/ios27/SHA256SUMS` (literals; `PROBE input-lit-unchanged <id>
+    sha256=<hex>`), never written.
+- [ ] T-R03G1606-034 [P] [US3] (agent G) `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift`:
+  - highlighted gate tiles and pointer, lit and dark floor, and each beacon class within 2/255 of the twin on 64 × 64
+    grids; at strength 0 and for a code outside the covered range the variant equals the base program;
+  - at most 44 uniform vectors for each of the classes 6 … 8 (`PROBE uniform-vectors <class> <count>`);
+  - the base sources 0 … 5 contain neither `CV_HIGHLIGHT` nor `u_highlight` (their text is not pinned: R03-G17-05
+    changes `cv_pool`);
+  - an out-of-range selection draws the plain frame; no GPU object leaks.
+- [ ] T-R03G1606-035 (lead) Install E, F and G; read F's diff to confirm that no base source line changed.
+  - Expected: no slow expression; no shared GLSL function redefined. Experience commit: the five files and the ticks.
+    After it, R03-G17-05 may edit the two shared files.
+  - Check: `type-check-scan` (row 34): `timeout 540 swift build --package-path Packages/ExperiencesRound03
+    --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
+    -warn-long-expression-type-checking=100`.
+  - Check: `cv-no-vc-copy` (row 26): `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
+    Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`.
+
+## Phase 10: Polish and evidence
+
+- [ ] T-R03G1606-036 (lead) The one iOS 27.2 pass from the export (plan §Simulator route).
+  1. Export the committed HEAD into `<export>` and clone the ANGLE frameworks into it with `cp -c -R`. Another gate
+     may be using an export: take a folder of this gate's own, or agree the window first.
+  2. Create `<export>/docs/apps/color-vaults/stills-input/ios27` and export its absolute path in the shell as
+     `TEST_RUNNER_VC_WRITE_STILLS`.
+  3. Run row 27, alone.
+  - Expected: every interaction `PROBE` line equals `interaction-host-3`'s, digest included; parity ≤ 2/255; vectors
+    ≤ 44; nine stills written; five lit digests unchanged; leaks 0. The tick names the exported commit and the tree
+    hashes of `Packages/ExperiencesRound03` and `Packages/VisualCore`.
+  - On a stall, read the log tail and the process list first; `sim-27-x-r2` then runs from `<clone>`. If a cold build
+    reaches 540 s, `sim-27-x-r2` continues in the same `<export>`.
+  - Check: `sim-27-x` (row 27): `python3 <export>/scripts/xcodebuild_package.py --package
+    Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
+    --only-testing ColorVaultsSceneTests/ColorVaultsInteractionTests ColorVaultsExperienceTests/ColorVaultsInputTests
+    ColorVaultsExperienceTests/ColorVaultsHighlightParityTests --result-name r03g1606-sim-27-x`.
+- [ ] T-R03G1606-037 (lead) The stills (SC-008). Copy the nine PNGs into `docs/apps/color-vaults/stills-input/ios27/`,
+  write `SHA256SUMS` over exactly those names, and look at each picture.
+  - Expected: nine stills at 0/255 and the sums ok; the older stills untouched. Stills commit: the PNGs, the sums, the
+    ticks. iOS 26.5 is left to X-R03-G16.
+  - Check: `stills-copy-equal` (row 28): `python3 scripts/compare_stills.py --a
+    docs/apps/color-vaults/stills-input/ios27 --b <export>/docs/apps/color-vaults/stills-input/ios27 --ids
+    cv-001-gate cv-001-room cv-001-preview cv-041-gate cv-041-room cv-041-preview cv-081-gate cv-081-room
+    cv-081-preview --limit 0`.
+  - Check: `lit-stills-unchanged` (row 29): `git diff --exit-code --stat 11c185818 -- docs/apps/color-vaults/stills
+    docs/apps/color-vaults/stills-lit`.
+- [ ] T-R03G1606-038 (lead) `.github/workflows/ci.yml`: Color Vaults leaves group d (`:328` at tasks time) for a new
+  `- group: f` with `filter: 'ColorVaults'`, under a dated comment that names the 442.8 s mirror
+  (`R03-G16-05.ci-mirror-d`) and plan O7. The window opens only when no other gate edits the file; if group f is
+  taken, the next free letter is used and named in the tick.
+  - Then both mirrors, each alone. Expected: each exit 0 in ≤ 459 s; no game is lost from the union of the groups.
+    Above 459 s for group d, the `ci-time-<game>` checks of the plan follow. Tests are never shortened to fit.
+  - CI commit: `ci.yml` alone; it is pushed with or before the interaction and experience commits.
+  - Check: `ci-mirror-d` (row 36): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'`.
+  - Check: `ci-mirror-f` (row 37): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    ColorVaults`.
+- [ ] T-R03G1606-039 (lead) Documented declarations and the contract's names: every public declaration of the new
+  files is in contracts/interaction.md and data-model.md under its implemented name.
+  - Expected: the count equals `documented-decls-before` plus the contract's new declarations; 0 undocumented four
+    times.
+  - Check: `documented-decls` (row 30): `python3 scripts/check_public_api.py --packages
+    Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1606-cv-api.txt --update`.
+  - Check: `documented-api-cv-scene` (row 31): `python3 scripts/check_documented_api.py --sources
+    Packages/ExperiencesRound03/ColorVaults/Scene`.
+  - Check: `documented-api-cv-experience` (row 32): `python3 scripts/check_documented_api.py --sources
+    Packages/ExperiencesRound03/ColorVaults/Experience`.
+  - Check: `documented-api-pw-scene` (row 33): `python3 scripts/check_documented_api.py --sources
+    Packages/ExperiencesRound03/PolarWaveglass/Scene`.
+- [ ] T-R03G1606-040 (lead) Docs, with counts as the logs print them:
+  - `README.md`: the R03-G16 row "R03-G16-06 implemented, close pending" and the date. The edit is made on a copy of
+    `git show HEAD:README.md`, stored with `git hash-object -w` and staged with `git update-index --cacheinfo`; the
+    same edit goes into the working tree, and foreign hunks stay unstaged;
+  - `docs/automatedtesting.md`: the R03-G16-06 entry (commands, pin rule, export route, CI group f) and "Last updated";
+  - `Packages/VisualCore/README.md`: the L1 paragraph.
+  - Expected: exit 0 twice. Docs commit; push.
+  - Check: `docs` (row 38): `python3 scripts/validate_docs.py`.
+  - Check: `autocreator` (row 42): `python3 scripts/validate_autocreator.py`.
+- [ ] T-R03G1606-041 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
+  or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times.
+  - Check: `script-tests-a` (row 39): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
+  - Check: `script-tests-b` (row 40): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
+  - Check: `script-tests-c` (row 41): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
+- [ ] T-R03G1606-042 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
+  says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
+  failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
+  - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`.
+- [ ] T-R03G1606-043 (lead) Reconcile the documents with the code:
+  - spec, plan, research, data model, contract and quickstart name what was built; deviations are dated amendments
+    below; "proposal" is dropped where a thing exists;
+  - the carry-forward to X-R03-G16 is written down: iOS 26.5 transcripts, parity, input stills and the ≤ 2/255
+    comparison of SC-008;
+  - `git show --stat` of the gate's commits names no `project.yml`, `Catalog/registrations.json`, scheme, entitlement,
+    `Vendor/angle` or `External/projectm-ios` path, and no Polar Waveglass file but the interaction and the manifest.
+  - Expected: `docs-r2` (the argv of row 38) exits 0 when a document changed.
+- [ ] T-R03G1606-044 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
+  skill, until converge appends nothing. A task that changes `CV/Scene` or `CV/SceneTests` repeats the pin run
+  (`interaction-host-4` …); one that changes a file of row 27 repeats the export run (`sim-27-x-rN`).
+- [ ] T-R03G1606-045 (lead) The close: no pin is "RECORD"; every planned row has an exit-0 record; `catalog` runs last,
+  after any `planning_index.py build`. Then `seal`, `record --result pass`, the README row "R03-G16-06 pass" with its
+  date (as a blob, T-040), push, and `migration_ledger.py next`.
+  - Check: `catalog` (row 44): `python3 scripts/build_catalog.py --check`.
+
+## Dependencies
+
+- T-001 → T-002 → T-003 → T-004 → every agent.
+- Lift: T-005, T-006 → T-007 → T-008 → T-009 → T-010. T-010 blocks only the close.
+- Shading: T-011 and T-012 are installed together after T-009 (one build tree at a time); T-012 blocks T-031.
+- Host drafts: T-009 → T-013 → T-017 → T-019 → T-022 → T-026 (all agent B, two files, in this order). T-014 → T-021
+  → T-024 → T-027 (agent C, one file). T-015 → T-016 → T-018 → T-020 → T-023 → T-025 (agent D, two files). The three
+  chains run in parallel. `[P]` in them means parallel to the other agents, never to the same agent's tasks.
+- T-012 and the three chains → T-028 → T-029.
+- iOS: T-028 → T-030; T-012 → T-031 → T-032; T-033 and T-034 are drafted from T-004 on. T-029 and all of these →
+  T-035 → T-036 → T-037.
+- T-037 → T-038 → T-039 → T-040 → T-041 → T-042 → T-043 → T-044 → T-045.
+- Stories: US1 has no story before it. US2 needs US1's controller. US3 needs the picking and US1's controller. US4
+  needs US3's readings. US5 needs US1 and US4's command path.
+
+## Parallel example
+
+1. After T-004: agent A drafts the lift, C the input map, D the host tests and fixtures, G the two simulator test
+   files and H the twin tests, all against the contract. The lead writes the `VaultShading` term.
+2. After the lift commit (T-009): B drafts the picking and the controller; the lead installs the shading (T-012) and
+   runs T-010 when nothing else builds.
+3. After T-012: F drafts the variants. After T-028: E drafts the input view.
+4. At most seven agents work at once (B, C, D, E, F, G, H); eight in all. Every `swift test`, mirror, reference chunk,
+   simulator run and script-test run is alone.
+
+## Implementation strategy
+
+- **MVP:** Phases 1 and 2 and US1: a sweep previews and applies one turn, proven by the 16 touch transcripts. The lift
+  with Polar Waveglass's adoption is shippable alone at T-009.
+- **Increments:** US2 (pinned answers), US3 (readings, depth picking, camera), US4 (keyboard and VoiceOver), US5
+  (refusals), then the iOS view and highlight, then the evidence.
+- The gate closes only with all five stories.
+
+## Coverage
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G1606-001 pure controller on the shared flow | T-016, T-017, T-028 |
+| FR-R03G1606-002 one pick per touch-down, nearest in depth, fallback | T-013, T-015, T-020 |
+| FR-R03G1606-003 twist ±1, preview, one action | T-013, T-016, T-017 |
+| FR-R03G1606-004 readings | T-020, T-021, T-022 |
+| FR-R03G1606-005 orbit, pinch, reset | T-020, T-022 |
+| FR-R03G1606-006 selection, highlight, nothing persisted | T-011, T-012, T-020, T-022, T-031 … T-034 |
+| FR-R03G1606-007 keyboard map | T-023, T-024, T-033 |
+| FR-R03G1606-008 accessibility elements | T-013, T-023, T-024, T-030, T-033 |
+| FR-R03G1606-009 refusals: cue, text, unchanged state | T-018, T-019, T-025, T-026, T-027 |
+| FR-R03G1606-010 equal cost for every input method | T-016, T-018, T-023 |
+| FR-R03G1606-011 deterministic replay, host and iOS 27.2 | T-028, T-029, T-036 |
+| FR-R03G1606-012 lifts with adoption; real stills | T-005 … T-010, T-029 (row 25), T-033, T-037 |
+
+| Success criterion | Tasks |
+|---|---|
+| SC-R03G1606-001 16 of 16 touch transcripts | T-016, T-028, T-036 |
+| SC-R03G1606-002 64 points on 3 levels and the clash bar | T-003, T-020, T-028, T-036 |
+| SC-R03G1606-003 camera limits, exact reset, fingerprint | T-020, T-028 |
+| SC-R03G1606-004 parity 16 of 16, elements, state words | T-020, T-023, T-028, T-033, T-036 |
+| SC-R03G1606-005 10 of 10 refusals | T-018, T-025, T-028 |
+| SC-R03G1606-006 replay, pin, earlier digests unchanged | T-008, T-029, T-036 |
+| SC-R03G1606-007 highlight hue, rise, parity, lit stills | T-011, T-012, T-033, T-034, T-036, T-037 |
+| SC-R03G1606-008 nine stills with SHA-256 | T-033, T-036, T-037 |
+
+| Run-check rows of the plan | Task | | Run-check rows of the plan | Task |
+|---|---|---|---|---|
+| 1, 2, 3 | T-001 | | 26, 34 | T-035 |
+| 4 | T-002 | | 27 | T-036 |
+| 5 | T-003 | | 28, 29 | T-037 |
+| 6, 7 | T-007 | | 30, 31, 32, 33 | T-039 |
+| 8, 9, 10, 11 | T-008 | | 36, 37 | T-038 |
+| 12, 13, 14 | T-009 | | 38, 42 | T-040 |
+| 15, 16, 35 | T-010 | | 39, 40, 41 | T-041 |
+| 17, 18, 19, 20 | T-012 | | 43 | T-042 |
+| 21 | T-028 | | 44 | T-045 |
+| 22, 23, 24, 25 | T-029 | | conditional: `ci-time-<game>`, `planning-index` | T-038, T-045 |
+
+The conditional `adopt-sim-27-x` runs only when a reviewer asks for it (plan §Run-checks).
+
+| Edge case or counterexample | Task |
+|---|---|
+| Second finger, cancel, sweep back, shift wrap, resize | T-016 |
+| A turn moves a whole subtree; parts appear or vanish in a preview | T-016 |
+| Counterexample 1 (nested room) | T-020 |
+| Counterexample 2 (moved pinned pointer) | T-018 |
+| Counterexample 3 (long sweep) | T-016 |
+| Dark room's gate | T-016 (cv-081 g6), T-020 |
+| Failed codes, clash slices that do not divide | T-015 |
+| Failed commit, stale tick | T-025 |
+| Level change | T-020 |
+| Lit drawing fell back | T-032, T-034 |
+
+## Points for analyze (2026-12-26, tasks step)
+
+- P1. Plan §Technical Context and §Constitution Check V speak of a task tagged [device]. This list has none; the
+  plan's wording needs the amendment.
+- P2. Plan §Order of work 9 runs `reference-1`, `reference-2-x` and `visualcore-tests` late. T-010 runs them right
+  after the lift commit, the only VisualCore change.
+- P3. Row 27 builds the package in a fresh export and tests it within one 540 s limit. R03-G17-05's plan (its O2)
+  splits a cold build into its own `build-for-testing` check for this reason. A planned `sim-build-27-x` row would be
+  safer than T-036's rerun. Both gates also use an export folder: one re-extraction must not remove the other's.
+- P4. Spec US3 scenario 1's example reading (chamber 3 with target hue 2) occurs at no fixture level's start. T-020
+  uses cv-081's real reading.
+- P5. No setting of the stored curriculum fails by clashes alone (a script over every setting of the turnable gates
+  found 100 solved, 11 leaks first, the rest astray first). The clash commit text therefore needs T-025's constructed
+  level.
+- P6. "Base classes 0 … 5 byte for byte" has no run-check of its own. The proofs are T-034's absence assertion, the
+  diff read in T-035 and the five unchanged lit stills.
+- P7. The GPU glow and flash tests of R03-G16-05 (`ColorVaultsLitStillTests`) are not rerun, because that suite writes
+  stills under the same switch. SC-007's "caps and glow rules" rest on `host-scene-all` and the unchanged lit stills.
+- P8. Spec §Proposed files puts the highlight parity into `ColorVaultsInputTests.swift`; the plan and this list use
+  `ColorVaultsHighlightParityTests.swift`.
