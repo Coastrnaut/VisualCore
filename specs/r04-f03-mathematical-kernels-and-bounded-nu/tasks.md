@@ -106,12 +106,12 @@ fixtures; the hash equals the model's K3 hash.
 
 ## Phase 9: Polish and close (lead)
 
-- [ ] T-R04F03-016 Run `script-tests-a`, `-b`, `-c` alone (nothing else writing `.autonomy/migration`).
+- [X] T-R04F03-016 Run `script-tests-a`, `-b`, `-c` alone (nothing else writing `.autonomy/migration`). — Verified 2026-12-26: run alone: script-tests-a exit=0 "Ran 557 tests in 48.350s" OK; script-tests-b exit=0 "Ran 508 tests in 25.819s" OK; script-tests-c exit=0 "Ran 356 tests in 342.374s" OK.
 - [X] T-R04F03-017 Documents: `docs/automatedtesting.md` entry and Last-updated line; the README shared-features row
   and date staged as a blob; `docs/catalog/shared-feature-map.json` F03 note "As built by R04-F03" rendered with
   `scripts/render_autocreator.py`; run `docs` and `autocreator`. — Verified 2026-12-26: docs/automatedtesting.md entry "Four shared exact kernels for Round 4" and the Last updated paragraph re-wrapped in place (history untouched); README row "Round 4 math kernels (R04-F03)" staged as a blob; shared-feature-map F03 note "As built by R04-F03" rendered (render_autocreator: 18 blocks; render-check exit=0); docs exit=0 "PASS: 622 feature dossiers checked, 0 problems"; autocreator exit=0 "PASS: steering documents, 16 checks, 0 problems".
-- [ ] T-R04F03-018 Reconcile plan, research, data model, contracts and quickstart with the installed code and the
-  measured values; record "Reconcile amendments" here.
+- [X] T-R04F03-018 Reconcile plan, research, data model, contracts and quickstart with the installed code and the
+  measured values; record "Reconcile amendments" here. — Verified 2026-12-26: Reconcile amendments R1-R6 recorded below; contract stubs and installed public declarations diff empty (R1); plan Performance Goals, simulator matrix and O1, and quickstart updated with measured values and the ~/Documents recovery; docs-reconcile exit=0 "PASS: 622 feature dossiers checked, 0 problems".
 - [ ] T-R04F03-019 Converge and implement in rounds through the skills until converge appends nothing.
 - [ ] T-R04F03-020 Close: `catalog` (`build_catalog.py --check`) last, `seal --gate R04-F03`, `record --gate R04-F03
   --result pass`, README row "pass" as a blob, commit, push, `next`.
@@ -155,3 +155,14 @@ requirement covered; every model number, refusal count and run-check argv checke
   `PolytopeContact`, property on the other two) are kept as planned; O3/O4 were settled as checklist F1/F3, O6 in
   the private notes, O7 by T-017.
 
+## Reconcile amendments (T-R04F03-018, 2026-12-26)
+
+- R1: the contract stubs and the installed public declarations of the four kernel files are identical (normalized
+  `public` lines diffed, no difference); contracts unchanged.
+- R2: plan Performance Goals gain the measured suite times and K3 timings (T-013, T-012).
+- R3: plan simulator matrix records how the runs were done: sequentially, from a HEAD export outside ~/Documents,
+  because of the simulator `open()` stall; quickstart gains the same recovery note.
+- R4: plan O1 records its outcome (region passed in again: `cutCount` 274, documented on `cutCount`).
+- R5: the API baseline grew by +26 lines (+1 with T-002, +25 with T-013), as amendment A3 predicted; 6,551 lines.
+- R6: data model and research need no change: every entity, refusal and bound matches the installed code and the
+  model's hashes on host, iOS 27.2 and iOS 26.5.

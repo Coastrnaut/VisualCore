@@ -48,6 +48,10 @@ python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme Vis
 python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f03-math-26 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests
 ```
 
+If the test runner times out while preparing, check whether simulator processes can read ~/Documents (`sample` the
+simulator's `xctest`); if not, run the same commands from a `git archive` of HEAD outside ~/Documents, as on
+2026-12-26.
+
 Expected: the same committed hashes pass on both runtimes. They are the same constants as on the host, so passing on
 all three platforms proves SC-R04F03-001 … 004.
 

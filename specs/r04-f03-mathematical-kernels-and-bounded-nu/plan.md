@@ -57,6 +57,10 @@ compiled the contract and reproduced the K1 and K2 hashes ([research.md](researc
 - K1 on two 64-cut solids: a few milliseconds;
 - K4: O(1).
 
+Measured 2026-12-26 (each suite alone, `--no-parallel --filter`): contact 1.127 s, placement 0.043 s,
+refraction 0.004 s, Hausdorff 0.760 s; K3 on two 2,048² masks 0.225 s on the host and 0.28 … 0.30 s on the
+simulators.
+
 **Constraints**:
 
 - Exact integer decisions; no platform trigonometric or transcendental function; one exact integer square root (K4).
@@ -249,6 +253,9 @@ as in R03-G21-03.
 - **Simulator matrix:** iOS 27.2 (`sim-27.2`) and iOS 26.5 (`sim-26.5`), in parallel. They are package tests, not
   app tests: no app build, no UI tests, no system accessibility audits (those wait for devices). No reference
   regression is needed beyond the two chunks.
+- **As run (2026-12-26):** the two runtimes ran one after the other, each from a `git archive` of HEAD outside
+  ~/Documents, because simulator processes stalled on `open()` under ~/Documents that day (the parallel attempts
+  timed out preparing the test runner). The reference chunk 2 ran from an APFS clone for the same reason.
 - **XcodeGen:** no target link changes (the tests join existing package test targets).
 - **Device automation:** prepared but disabled. There is no device step and none is prepared; pure CPU math has no
   device-only property. The device campaign after ImplementationLock-100 exercises the kernels only through the
@@ -312,7 +319,8 @@ until a Round 4 game adopts them.
 
 - **O1 — K1 regions as inputs.** A K1 region carries up to 140 planes. Passing it to K1 again is accepted and costs
   more; it is never refused (N2). Decide whether the K1 documentation is enough or a test should pin the cost.
-  Proposal: document it and add one test of a region intersected again.
+  Proposal: document it and add one test of a region intersected again. Outcome: done; a region passed in again
+  reaches `cutCount` 274, and the `cutCount` documentation says so.
 - **O2 — K3 timing on the host.** `swift test` builds in debug mode, so two 2,048² transforms may approach the 1 s of
   SC-R04F03-008.
   - Proposal: measure in `host-scenes` and record the value.
