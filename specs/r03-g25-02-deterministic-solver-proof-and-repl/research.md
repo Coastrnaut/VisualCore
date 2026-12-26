@@ -204,8 +204,9 @@ The model was not extended for this plan; no printed value changed.
   checker (rejected: a search in a checker; the oracle stays in the tests).
 - **S9 Replay, RECORD and probe (spec Q11, FR-R03G2502-010).** Decision: `PuzzleReplay.digest` over a fresh
   `GeodeLocksmithPlay(level:)`; the 27-action list on `r03-g25-locked`; the pin `static let pinnedReplayDigest:
-  String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` and passes until two
-  agreeing exit-0 host runs, then compared; never `checkPin`, which records an Issue
+  String = "RECORD"` read by a non-failing helper that prints `RECORD replay-digest <hex>` and `RECORD
+  replay-digest-model <hex>` on every run, before and after the pin, passes while the pin reads "RECORD" and compares
+  once two agreeing exit-0 host runs have pinned the value (analyze A5); never `checkPin`, which records an Issue
   (`GeodeLocksmithTestFixtures.swift:34`). The non-failing suite `GeodeLocksmithSolverProbeTests` alone prints the
   eight `PROBE` lines on every run, each once.
 - **S10 Observation without a public counter.** Decision: an internal `searched(_:start:budget:)` returns the result,
@@ -219,8 +220,10 @@ The model was not extended for this plan; no printed value changed.
   new group e (R03-G17-04's rule), with its own hunk and a dated comment naming the seconds. Above 432 s only a warning
   is recorded. The mirror's argv: group a's committed filter, read from `ci.yml` at run time and copied as one argument
   (8 names at `:296`). Estimate: 379.7 s + the rise of the Geode Locksmith bundle (1.8 s → about 7 … 10 s) + the rise
-  of the Snowflake Foundry bundle (R03-G24-02's estimate, 5 … 15 s) ≈ 390 … 405 s; expected outcome: no edit.
-  Rejected (clarify Q17): a `ci-mirror-a-before` run.
+  of the Snowflake Foundry bundle (R03-G24-02's estimate, 5 … 15 s) ≈ 390 … 405 s with both games' suites (385 …
+  390 s with this gate's alone); margins at least 27 s to 432 s and 54 s to 459 s; expected outcome: no edit. The
+  mirror that runs after whichever gate's solver suites land last measures both; this gate's tick names whether
+  R03-G24-02's suites were in its tree (analyze A8). Rejected (clarify Q17): a `ci-mirror-a-before` run.
 - **S13 Scoped VisualCore guard.** Decision: `vc-unchanged` compares only VisualCoreMath, VisualCoreParameters,
   VisualCoreSimulation and their three test targets with the specify commit `f5bdd1908` (FR-R03G2502-013), as at
   R03-G24-02, so another gate's VisualCoreScenes or rendering change does not fail it. This gate's commits stage no
@@ -245,5 +248,5 @@ Written at implement: which model values held on the first run; the pinned diges
 the action-15 (`39a9eed1…`), empty-list (`157f6a5d…`) and witness (`26fc2c3c…`) digests; each new suite's printed
 duration in every log; `PROBE fx-small-ms`, `deep-ms`, `deep-work` (model 211), `worst-ms`, `worst-work` (model
 3,145); the 30 s line; `documented-decls` against 131; `api` against 6516 (or a foreign commit's move, named);
-`ci-mirror-a` against 379.7 s and S12's
-estimate; the eleven cannot-fire rows with the test that asserted each; the CI run ids (`ci-read`).
+`ci-mirror-a` against 379.7 s and S12's estimate (analyze A9); the eleven cannot-fire rows with the test that
+asserted each; the CI run ids (`ci-read`).

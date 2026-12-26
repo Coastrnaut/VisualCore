@@ -794,7 +794,9 @@ named `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolver
 - The model values are predictions; the tests that pin them are the only evidence. While a pin reads "RECORD", a
   non-failing helper prints its value and the test passes; a sealed gate never holds "RECORD" (`pin-set`).
 - R03-G24-02 runs in parallel on Snowflake Foundry and touches neither `GeodeLocksmith/` nor VisualCore; its suites
-  join the same CI group a, which `ci-mirror-a` measures on this feature's final tree.
+  join the same CI group a. Both gates build the whole round-three package, so their install-to-solver-commit windows
+  never overlap, and the group a mirror that runs after whichever gate's solver suites land last measures both
+  (analyze A8; plan §Install and ordering, §CI group timing).
 - **Traceability to R03-G25-01** (pass; sealed and recorded by `1f7d07319`; module last changed in `a59f998c5`):
 
 | R03-G25-01 item | Used here as |

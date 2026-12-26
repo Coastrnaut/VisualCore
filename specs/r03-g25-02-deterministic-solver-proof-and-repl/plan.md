@@ -303,12 +303,18 @@ No VisualCore change, so no lift window. One install of the five game files:
    VisualCore products it uses, so the five files are copied in only while `pgrep -fl
    'xcodebuild|swift-build|swift-test|swift-frontend'` shows no run of this repository, no other gate's chain or
    script-test run is running and no foreign uncommitted file lies under `Packages`. `git status --short Packages
-   .github` is read first (on 2026-12-26 it listed R03-G16-05's uncommitted Color Vaults files), and a failure in a
-   foreign file is named in the tick, never edited here.
+   .github` is read first (empty at analyze, HEAD `25c9d92e7`; at plan it listed R03-G16-05's Color Vaults files,
+   since committed), and a failure in a foreign file is named in the tick, never edited here. R03-G24-02 (Snowflake
+   Foundry) installs into the same package in parallel, so the two install-to-solver-commit windows never overlap
+   (analyze A8): this install waits while R03-G24-02's five files are uncommitted or any of its runs (`build`, the
+   RECORD runs `host-core` … `host-core-r3`, `probe`) compiles the package, and R03-G24-02's runs wait while this
+   gate's five files are uncommitted; whichever gate installs first commits its solver before the other copies in.
 4. Rows 4 … 14 run on the installed files; the solver commit follows the RECORD pair and the pin.
-5. Rows 15 … 18 run on the committed tree (`core-27` and `core-26` once as a parallel pair); row 19 (`ci-mirror-a`)
-   once, alone, on the final tree after converge (clarify Q17); rows 20 … 24 at the close; row 25 (`pin-set`) after
-   converge, just before row 26 (`catalog`).
+5. Rows 15 … 18 run on the committed tree (`core-27` and `core-26` once as a parallel pair); rows 20 … 22 (script
+   tests, T-028), 23 (`docs`, T-029) and 24 (`ci-read`, T-031) before converge; row 19 (`ci-mirror-a`, T-033) once,
+   alone, on the final tree after converge and before the close (clarify Q17), its seconds then written into the
+   documents and checked by the next free `docs-rN`; row 25 (`pin-set`) and row 26 (`catalog`, last) at the close
+   (T-034) (analyze A6).
 
 ## Fail-closed paths
 
@@ -399,9 +405,12 @@ reference-build-projectm-ios-sim reference-clean`) and `reference-2` (`python3 s
 reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
 projectm-reference-ios26`), each alone with run-check `--timeout 900`, **only if this gate changes a VisualCore
 file** (no task plans one; another gate's VisualCore change carries its own reference regression); `ci-mirror-d`,
-`ci-mirror-e` and the next free `ci-mirror-a-rN` (group a past 459 s); the next free `host-core-rN` (a class above
-30 s in two logs, a convergence source change, a failed run); the next free `-rN` of any row after a failure or a
-change.
+`ci-mirror-e` and the next free `ci-mirror-a-rN` (group a past 459 s); the next free `ci-mirror-a-rN` also after a
+change under `Packages` that follows row 19 (analyze A7); the next free `docs-rN` after a document change that
+follows row 23 (reconcile, the mirror's seconds at T-033); the next free `ci-read-rN` (the row 24 argv with `--limit
+10`) when the run that first contains the solver commit is not among the three listed; the next free `host-core-rN`
+(a class above 30 s in two logs, a convergence source change, a failed run); the next free `-rN` of any row after a
+failure or a change.
 
 ### Host SwiftPM commands
 
@@ -417,14 +426,15 @@ such a suffix except the RECORD runs `host-core-r2` and `host-core-r3`.
 0 exactly when the pattern is absent, and exits 1 when it is present. `grep -L` is not used: the run-check resolves
 `/usr/bin/grep` (BSD grep), whose exit status is inverted for this use (R03-G21-02 plan §Absence checks).
 
-**The RECORD rule:** `GeodeLocksmithReplayTests.pinnedReplayDigest` starts as "RECORD"; while it does, the helper
-`replayDigestIsPinned` prints `RECORD replay-digest <hex>` and passes (never `checkPin`, which records an Issue on
-"RECORD", `GeodeLocksmithTestFixtures.swift:34`). The `PROBE replay-digest` line belongs to the probe suite only
-(FR-R03G2502-010), so a run of the target prints each `PROBE` line once. After `host-core` and `host-core-r2` exit 0
-with agreeing `RECORD replay-digest` and `PROBE replay-digest` lines, the lead writes the value in (one line);
-`host-core-r3` compares it; `pin-set` proves no "RECORD" is left. The model predicts `ac62c557…` (spec §Model
-predictions; the plan-time scratch compile printed the same value); a differing Swift value is traced to its cause
-in the model or the code and recorded in research §Tuning, never re-pinned silently.
+**The RECORD rule:** `GeodeLocksmithReplayTests.pinnedReplayDigest` starts as "RECORD"; the helper
+`replayDigestIsPinned` prints `RECORD replay-digest <hex>` (and `RECORD replay-digest-model <hex>`) on every run,
+before and after the pin, passes while the pin reads "RECORD" and compares once it holds a digest (analyze A5); never
+`checkPin`, which records an Issue on "RECORD" (`GeodeLocksmithTestFixtures.swift:34`). The `PROBE replay-digest` line
+belongs to the probe suite only (FR-R03G2502-010), so a run of the target prints each `PROBE` line once. After
+`host-core` and `host-core-r2` exit 0 with agreeing `RECORD replay-digest` and `PROBE replay-digest` lines, the lead
+writes the value in (one line); `host-core-r3` compares it; `pin-set` proves no "RECORD" is left. The model predicts
+`ac62c557…` (spec §Model predictions; the plan-time scratch compile printed the same value); a differing Swift value is
+traced to its cause in the model or the code and recorded in research §Tuning, never re-pinned silently.
 
 **Probe lines, each owned by one suite:** `GeodeLocksmithSolverProbeTests` prints, once per run, `PROBE
 replay-digest <hex>`, `PROBE replay-digest-action15-v2 <hex>`, `PROBE replay-digest-empty <hex>` (test
@@ -440,7 +450,11 @@ and the Snowflake Foundry bundle 10.3 s (71 tests). The bundles run one after an
 parallel, so the three new suites add about the time of the slowest: the plan-time copy ran 77 tests in 7 suites
 (the 70 committed and 7 trial tests, the full sweep among them) in 7.2 s, about 5.4 s over the committed 1.8 s. Both
 R03-G24-02 (Snowflake Foundry; its estimate 5 … 15 s) and this feature join group a, so group a is estimated at
-379.7 + 5 … 15 + 5 … 10 ≈ 390 … 405 s, under 432 s. Above 432 s (80 %) the record notes a warning; past 459 s (85 %)
+379.7 + (5 … 15) + (5 … 10) ≈ 390 … 405 s with both games' suites (385 … 390 s with this gate's alone), under 432 s
+by at least 27 s and under 459 s by at least 54 s; no game moves. `ci-mirror-a` runs on this gate's final tree; the
+tick names whether R03-G24-02's solver suites are in it, and if they land later, R03-G24-02's own `ci-mirror-a` is
+the run that measures both games (the mirror that runs after whichever gate's suites land last; analyze A8). The
+estimate is re-read against that run. Above 432 s (80 %) the record notes a warning; past 459 s (85 %)
 group a's heaviest game moves to group d if `ci-mirror-d` stays under 432 s, else to a new group e (R03-G17-04's
 rule), with the conditional run-checks `ci-mirror-d`, `ci-mirror-e` and the next free `ci-mirror-a-rN`; then `ci.yml`
 gets its own hunk with a dated comment naming the seconds (one writer of `ci.yml` at a time). No VisualCore file

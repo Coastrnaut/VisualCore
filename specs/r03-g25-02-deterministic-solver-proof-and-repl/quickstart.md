@@ -46,14 +46,16 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
   --destination sim-26.5 --action test --only-testing GeodeLocksmithCoreTests --result-name r03-g25-02-core-26
 ```
 
-## 5. Close (after converge)
+## 5. Before converge, then the close (the order of tasks.md; analyze A6)
 
-1. `ci-mirror-a` once, alone, on the final tree: group a's filter read from `ci.yml` (line 296, 8 names) as one
-   argument; under 432 s expected (estimate 390 … 405 s with R03-G24-02's suites); past 459 s the R03-G17-04 move
-   rule.
-2. `script-tests-a`, `-b`, `-c` with run-check `--timeout 900`, each alone.
-3. `docs`, `ci-read` (`gh run list --workflow ci.yml --branch main --limit 3`; never watch a queued run).
-4. `pin-set` (no "RECORD" pin left), then `catalog` last.
+1. `script-tests-a`, `-b`, `-c` with run-check `--timeout 900`, each alone (T-028).
+2. `docs` (T-029); reconcile (T-030; the next free `docs-rN` after a document change).
+3. `ci-read` (`gh run list --workflow ci.yml --branch main --limit 3`; never watch a queued run; the next free
+   `ci-read-rN` with `--limit 10` if the run is no longer listed) (T-031).
+4. Converge (T-032), then `ci-mirror-a` once, alone, on the final tree: group a's filter read from `ci.yml` (line 296,
+   8 names) as one argument; under 432 s expected (estimate 390 … 405 s with R03-G24-02's suites); past 459 s the
+   R03-G17-04 move rule; its seconds into the documents, checked by the next free `docs-rN` (T-033).
+5. `pin-set` (no "RECORD" pin left), then `catalog` last (T-034).
 
 README.md is committed through a staged blob built on `HEAD:README.md` (research S16), never `git add README.md`
 while another gate's edit sits in the working tree.

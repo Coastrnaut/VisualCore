@@ -123,11 +123,12 @@ xcresult, or a later signed device sample.
   US2 scenario 1, SC-R03G2502-003] Pass: 26 · 2 = 52, as the model's boundary section. Evidence: command exit
   (`budgetBoundaries`).
 - [x] CHK019 Is the board rule exact (R turns each 0 … 5, every locked ring at its stored turn, a normal 0 … 5, an
-  offset −R … R; a locked index outside the level skipped, never a trap) with the refusal order (budget, then board,
-  both before any node) and reason code `r3-g25.solver`, and is "no input traps" grounded in the unchecked state and
-  the tolerant geode? [Clarity, Spec Q8, FR-R03G2502-007, -011; Plan §Fail-closed paths; data-model §Board] Pass:
-  `GeodeLocksmithLevel.swift:88 … 93` and `GeodeLocksmithGeode.swift:21 … 25` cited; `isWellFormed` `:395` re-read
-  as internal. Evidence: command exit (`refusalsCarryTheSolverReason`, `boardRuleAcceptsBoardsAndRefusesTheRest`).
+  offset −R … R; a locked index outside the level giving false, never a trap; analyze A3) with the refusal order
+  (budget, then board, both before any node) and reason code `r3-g25.solver`, and is "no input traps" grounded in
+  the unchecked state and the tolerant geode? [Clarity, Spec Q8, FR-R03G2502-007, -011; Plan §Fail-closed paths;
+  data-model §Board] Pass: `GeodeLocksmithLevel.swift:88 … 93` and `GeodeLocksmithGeode.swift:21 … 25` cited;
+  `isWellFormed` `:395` re-read as internal. Evidence: command exit (`refusalsCarryTheSolverReason`,
+  `boardRuleAcceptsBoardsAndRefusesTheRest`).
 - [x] CHK020 Is the RECORD rule unambiguous: the non-failing helper `replayDigestIsPinned` prints `RECORD
   replay-digest <hex>`, never `checkPin` (Issue at `GeodeLocksmithTestFixtures.swift:34`, re-read), pin line `static
   let pinnedReplayDigest: String = "RECORD"`, written in only after two agreeing exit-0 host runs matched by

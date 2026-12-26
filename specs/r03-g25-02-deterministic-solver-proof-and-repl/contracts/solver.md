@@ -180,8 +180,11 @@ extension GeodeLocksmithReplay {   // members of the enum's body
   solver and replay files name neither `ProductSearch.run`, `CheapestSolution(`, `head += 1`, `prefix.append(0)` nor
   (the solver file) `BlockJudgementMemo`, not even in a comment (`no-private-search`, `no-judgement-memo`).
 - `isBoard`: `state.turns.count == level.rings` (and `level.turns.count == level.rings`, true for a checked level);
-  every turn 0 ..< `turnCount` (6); a normal 0 ..< `normalCount` (6); an offset −R … R; for every locked ring r
-  (guarded 0 ≤ r < R), `state.turns[r] == level.turns[r]`. Cost O(R + locked). Free rings may hold any turn.
+  every turn 0 ..< `turnCount` (6); a normal 0 ..< `normalCount` (6); an offset −R … R; for every locked ring r,
+  0 ≤ r < R and `state.turns[r] == level.turns[r]`: a locked index outside 0 ..< R gives false, never a trap
+  (analyze A3; a loaded level never holds one, `GeodeLocksmithLevel.swift:428 … 430`; the geode's `violations` skips
+  such a ring, `GeodeLocksmithGeode.swift:413`, but the board check fails closed). Cost O(R + locked). Free rings may
+  hold any turn.
 - `contrast`: `PuzzleContrast.first(GeodeLocksmithPuzzle(level:), from: target, reason: { physicalJudge == .solved ?
   nil : judgement })`; at most 10 judgements; not work. On all 18 solvable model levels it is the first listed move.
 - `digest`: `PuzzleReplay.digest(from: GeodeLocksmithPlay(level:), actions:, apply: applyIgnoringResult, fingerprint:
@@ -211,9 +214,10 @@ extension GeodeLocksmithReplay {   // members of the enum's body
 
 ## Tests: shared fixture API (agent C, used by agent D)
 
-Internal, in `CoreTests/GeodeLocksmithSolverTests.swift`. The replay tests call `cxShort()`, `cxFlag()`, `worst()`,
-`sd(_:)`, `modelLevels()`, `plainCount(_:)`, `editText(_:)` and `rows()`; the probe suite calls only `worst()` (and
-reads `GeodeLocksmithReplayScript` and `GeodeLocksmithFixtures.fxSmall()`, `locked()` and `deep()`).
+Internal, in `CoreTests/GeodeLocksmithSolverTests.swift`. The replay tests call `cxShort()`, `cxFlag()`, `sd(_:)`
+and `modelLevels()` (through their `ReplayLevels`, analyze A10), `plainCount(_:)`, `editText(_:)` and `rows()`; the
+probe suite calls only `worst()` (and reads `GeodeLocksmithReplayScript` and `GeodeLocksmithFixtures.fxSmall()`,
+`locked()` and `deep()`).
 
 ```swift
 struct GeodeLocksmithModelRow: Sendable {      // one row of spec §Model predictions and the model's solver table
@@ -260,6 +264,32 @@ enum GeodeLocksmithSolverFixtures {
 }
 ```
 
+Line format of `table` (frozen at analyze, A2): the 17 fields in the struct's order, separated by `;`; `id` the full
+level id; `kind` `solved` or `unsolvable`; `edits` the `editText` values joined by `,`, written with ASCII `+` and `-`
+(`cut+`, `cut-`, `shift+`, `shift-`, `g<k>+`, `g<k>-`; the spec's tables print `−` for reading); `budget`, `changed`,
+`solutions`, `work`, `entries` and `reach` decimal integers without separators; `changed` 0 when unsolvable;
+`deadEnds` written `c0,c1`; `start` and `target` state lines as `GeodeLocksmithState.line` writes them (`51/1/1`,
+`000/0/-3`); `startJudgement` the canonical text; `contrast` the `editText` of the move, one space and the canonical
+text of the reason; `explored` the breadth-first discovered count; `verifies` and `flagged` `true` or `false`; `-`
+for an empty edit list and for a nil `target`, `contrast` or `explored`. `init?(line:)` is nil unless the line has 17
+fields and every number parses. The 26 lines are data-model.md §Model rows (analyze A1); fx-small's:
+
+| Format | Example (fx-small) |
+|---|---|
+| `id;kind;edits;budget;changed;solutions;work;entries;c0,c1;start;startJudgement;target;contrast;explored;reach;verifies;flagged` | `r03-g25-fx-small;solved;cut+,g1-,g2+,g2+;6;3;1;145;120;111,8;51/1/1;missing:2.-1;43/2/1;g1+ missing:-1.1;191;1080;true;false` |
+
+Two further levels (frozen at analyze, A4), each through `GeodeLocksmithFixtures.level` (`:70`, the checking
+initializer) inside a do-catch that records an issue; C's fixture API above is unchanged:
+
+- C, inside solver test 14 only (the one level of the solver test file outside `GeodeLocksmithSolverFixtures`): the
+  lock-free copy of `r03-g25-locked`, `level("locked-free", rings: 2, crystals: "2.-2 0.-1 -2.0 -1.0 -1.1 -2.2 0.2",
+  start: "00/2/0", target: "2.-2 1.-1 -2.2 0.2", budget: 5)` (locked's literals, `:122 … 125`, with no lock and no
+  flag; id `r03-g25-locked-free`): solved at `10/4/0` by cut+ cut+ g1+, work 91, 1 solution (the model's lock-blind
+  search of cx-pinned).
+- D, in the private `ReplayLevels` of the replay test file: `fxSmallBudgetFour()`, `level("fx-small-b4", rings: 2,
+  crystals: "2.-2 0.-1 1.-1 2.0 -2.1", start: "51/1/1", target: "2.-1 -2.0 -1.0 -1.1", budget: 4)` (fx-small's
+  literals, `:85 … 88`, with budget 4; id `r03-g25-fx-small-b4`), for replay test 8.
+
 Internal, in `CoreTests/GeodeLocksmithReplayTests.swift` (agent D), used by the replay tests and the probe suite:
 
 ```swift
@@ -277,7 +307,8 @@ enum GeodeLocksmithReplayScript {
 
 The replay test file also holds a private `enum ReplayLevels` (one loader per level it reads, each call inside a
 do-catch that records an issue), the only place in that file that names `GeodeLocksmithSolverFixtures` and
-`GeodeLocksmithFixtures` levels.
+`GeodeLocksmithFixtures` levels: `GeodeLocksmithFixtures.fxSmall()`, `locked()`; `GeodeLocksmithSolverFixtures`
+`cxShort()`, `cxFlag()`, `sd(_:)`, `modelLevels()`; and `fxSmallBudgetFour()` (above; analyze A4, A10).
 
 Suites (names fixed; 30 + 16 + 4 = 50 new tests; with R03-G25-01's 70 in 5, "120 tests in 8 suites" expected in
 `host-core` ×3, `core-27` and `core-26`):
@@ -311,10 +342,10 @@ Suites (names fixed; 30 + 16 + 4 = 50 new tests; with R03-G25-01's 70 in 5, "120
       count visits all 1,080 states to say 0; 120 of them read `excess`.
   13. `counterexampleTwoWitnessFitsTheSearchNotTheLevel`: cx-short `solved` with fx-small's 4 edits, work 145; at
       search budget 144 `undecided(work: 144)`, at 145 `solved` (the play side is replay test 8).
-  14. `counterexampleThreeALockedRingIsNoVariable`: the lock-free copy of locked's data solved at `10/4/0` by cut+
-      cut+ g1+ (work 91, 1 solution); cx-pinned `unsolvable(work: 37)`, 30 entries (30, 0) over 30 states, sizes
-      [6, 5]; start `10/4/0` refused `.start("board")` on cx-pinned while `physicalJudge` of it is `.solved`; the play
-      refuses g1+ with `lockedRing`.
+  14. `counterexampleThreeALockedRingIsNoVariable`: the lock-free copy of locked's data (`r03-g25-locked-free`,
+      analyze A4) solved at `10/4/0` by cut+ cut+ g1+ (work 91, 1 solution); cx-pinned `unsolvable(work: 37)`, 30
+      entries (30, 0) over 30 states, sizes [6, 5]; start `10/4/0` refused `.start("board")` on cx-pinned while
+      `physicalJudge` of it is `.solved`; the play refuses g1+ with `lockedRing`.
   15. `counterexampleFlagIsContradicted`: cx-flag solved in 3 edits, `contradictsFlag` true; a search written in the
       test that judges full vectors with `judge` (the shared overload with that closure) finds 0 solutions.
   16. `unitCostKeepsAFartherTarget`: the unit-cost overload with the same `violated` keeps sd-02 `04/3/0`, sd-04
@@ -368,7 +399,8 @@ Suites (names fixed; 30 + 16 + 4 = 50 new tests; with R03-G25-01's 70 in 5, "120
      (all but cx-short and cx-flag).
   7. `tamperedWitnessesDoNotVerify`: the three fx-small copies of §Behaviour `verify`, each precondition asserted.
   8. `witnessBeyondTheBudgetDoesNotVerify`: cx-short plays ok, ok, ok, `budgetExhausted`, ok and ends
-     `failedCommit:missing:2.-1` at `42/2/1`; `verify` false; fx-small's data with budget 4 verifies.
+     `failedCommit:missing:2.-1` at `42/2/1`; `verify` false; `ReplayLevels.fxSmallBudgetFour()` (fx-small's data
+     with budget 4; analyze A4) verifies.
   9. `flaggedLevelDoesNotVerify`: cx-flag's play ends `impossible` while `PuzzleReplay.replayed` reaches the target.
   10. `trivialWitnessDoesNotVerify`: locked's trivial witness from `10/4/0` is false at the edit-count step (0 edits,
       distance 3 from the level's start).
@@ -376,7 +408,9 @@ Suites (names fixed; 30 + 16 + 4 = 50 new tests; with R03-G25-01's 70 in 5, "120
       stepOutOfRange, `lockRing` for lockedRing, `bumpCut` for cutOutOfRange, `flashBudget` for budgetExhausted,
       `none` otherwise).
   12. `replayDigestIsPinned`: the non-failing pin helper: prints `RECORD replay-digest <hex>` and `RECORD
-      replay-digest-model <hex>`, asserts 64 lowercase hex characters, compares with the pin once it holds a digest.
+      replay-digest-model <hex>` on every run, before and after the pin, and passes while the pin reads "RECORD"
+      (analyze A5); asserts 64 lowercase hex characters, compares with the pin once it holds a digest; its doc
+      comment states the rule, not the pin's state.
   13. `digestEqualsTheChainOfCollectedFingerprints`: 28 fingerprints; refusals repeat the previous one; the empty
       list equals the start fingerprint's chain (model `157f6a5d…`).
   14. `digestChangesWithActionFifteen`: `actionFifteenV2()` digest differs (model `39a9eed1…`, printed; ends at

@@ -24,7 +24,9 @@ no owner step either.
   §Compile and test plan; the conditional names outside them (plan §Conditional run-checks: `reference-1` and
   `reference-2` only if this gate changes a VisualCore file; `ci-mirror-d`, `ci-mirror-e` and `ci-mirror-a-rN` only if
   group a passes 459 s, `ci-mirror-a-rN` also after a change under `Packages` that follows T-033; `docs-rN` after a
-  document change that follows T-029; `host-core-rN` and any other `-rN` after a failure, a change or the 30 s split)
+  document change that follows T-029; `ci-read-rN` with `--limit 10` when the run that first contains the solver
+  commit is no longer among the three listed (analyze A7); `host-core-rN` and any other `-rN` after a failure, a
+  change or the 30 s split)
   run only when their trigger fires and are named in the tick; each task writes its argvs out in full after "Check:".
   Every run stays under 540 s (`timeout 540` or `--max-seconds`); a run that nears it is split by whole test classes
   into `<check>-a` and `<check>-b`.
@@ -64,9 +66,12 @@ no owner step either.
   script-test run or build is running and no foreign uncommitted file lies under `Packages`; `git status --short
   Packages .github` and `git log --oneline -5` are read first. A foreign uncommitted file under `Packages` (for example
   R03-G24-02's five Snowflake Foundry files between its install and its solver commit) defers the install (named in
-  the tick). The status is empty at tasks time (HEAD `ee0e1d3a5`, §Facts). A failure in a foreign committed file is
-  named, never edited here. Nothing is edited in the working tree while a run compiles it; agents draft in scratchpad
-  copies (lesson "no source edits during a chain").
+  the tick), and so does any running R03-G24-02 `build`, RECORD run (`host-core` … `host-core-r3`) or `probe`; while
+  this gate's five files are uncommitted (T-019 … T-023), R03-G24-02 runs nothing that compiles the package: the two
+  install-to-solver-commit windows never overlap, the first installer commits its solver before the other copies in
+  (analyze A8). The status is empty at tasks time (HEAD `ee0e1d3a5`) and at analyze (HEAD `25c9d92e7`, §Facts). A
+  failure in a foreign committed file is named, never edited here. Nothing is edited in the working tree while a run
+  compiles it; agents draft in scratchpad copies (lesson "no source edits during a chain").
 - **Ownership** (one writer per file; at most ten agents; agents never build, run `swift test`, commit or push). The
   agent letters follow R03-G24-02 (A, a lift agent, is not used); plan §File ownership and contracts/solver.md use the
   same letters:
@@ -313,7 +318,8 @@ no owner step either.
   number becomes −1), `static let actions = build()` and `actionFifteenV2()` (row 15's step +1 replaced by −1); and
   the private `enum ReplayLevels`, one loader per level the file reads (`GeodeLocksmithFixtures.fxSmall()`,
   `locked()`; `GeodeLocksmithSolverFixtures.cxShort()`, `cxFlag()`, `sd(_:)`, `modelLevels()`; `fxSmallBudgetFour()`,
-  fx-small's fields with budget 4 and id `r03-g25-fx-small-b4` through the level initializer), each call inside a
+  fx-small's fields with budget 4 and id `r03-g25-fx-small-b4` through `GeodeLocksmithFixtures.level` with the
+  literals of contracts/solver.md §Tests, analyze A4), each call inside a
   do-catch that records an issue — the only place in the file naming a level loader. Fixtures: the replay list; no
   seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-010; SC-R03G2502-006.
 
@@ -383,8 +389,9 @@ no owner step either.
     public first lines, 29 new after `reasonCode` and `maxBudget` collapse);
   - `extension GeodeLocksmithPuzzle { public func isBoard(_ state: GeodeLocksmithState) -> Bool }` (research S3:
     `state.turns.count == level.rings`; each turn 0 ..< `turnCount`; a normal 0 ..< `normalCount`; an offset −R … R;
-    every locked ring r equal to its stored turn, a locked r outside 0 ..< R giving false (as R03-G24-02 analyze A11);
-    `state.turns[r]` read only after the count check; never traps; O(R + locked));
+    every locked ring r equal to its stored turn, a locked r outside 0 ..< R giving false (analyze A3, as R03-G24-02
+    analyze A11; unreachable for a loaded level, `GeodeLocksmithLevel.swift:428 … 430`); `state.turns[r]` read only
+    after the count check; never traps; O(R + locked));
   - the steps of contract §Behaviour in that order: budget → `.budget(budget)`; board → `.start("board")`; both
     before any node; `CheapestDialSearch.run(sizes: GeodeLocksmithGeode.domainSizes(level), start:
     startValues(level, origin), wraps: wraps(level), budget:, keepLimit: certificateLimit, violated: {
@@ -478,8 +485,9 @@ no owner step either.
     `.solved`; the play refuses `.turnRing(ring: "g1", step: 1, tick: 1)` with `lockedRing`);
     `counterexampleFlagIsContradicted` (contract 15: cx-flag solved in 3 edits, `contradictsFlag` true, the edits
     played; a search written in the test through the shared overload with a `judge`-based full-vector closure finds 0
-    solutions); the lock-free copy is built inside test 14 through `GeodeLocksmithFixtures.level` with locked's
-    literals and no lock, the only level of the file outside `GeodeLocksmithSolverFixtures`;
+    solutions); the lock-free copy (`r03-g25-locked-free`) is built inside test 14 through
+    `GeodeLocksmithFixtures.level` with locked's literals and no lock, as contracts/solver.md §Tests writes it out
+    (analyze A4), the only level of the file outside `GeodeLocksmithSolverFixtures`;
   - `unitCostKeepsAFartherTarget` (contract 16; counterexample 2; spec §Unit cost against ring-and-line cost): the
     unit-cost overload with the same `violated` keeps sd-02 `04/3/0`, sd-04 `350/0/0`, sd-08 `01/1/-1` (edit
     distances 6, 7, 5 by `editDistance`; 3 changed entries each) where the solver keeps `34/3/0`, `350/5/0`,
@@ -578,16 +586,18 @@ no owner step either.
 
 - [ ] T-R03G2502-019 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
   `pgrep` prints nothing; no other gate's chain, script-test run or build is running; no foreign uncommitted file
-  under `Packages`, read with `git status --short Packages .github`): list every `GeodeLocksmithSolverFixtures.`,
-  `GeodeLocksmithFixtures.`, `GeodeLocksmithPlain.`, `GeodeLocksmithSolver.`, `GeodeLocksmithReplay.`,
-  `GeodeLocksmithReplayScript.`, `GeodeLocksmithGeode.`, `CheapestDialSearch.`, `RingTurns.`, `PuzzleShortestPath.`,
-  `PuzzleValidator.` and `PuzzleReplay.` reference in the new files (`grep -rho` of the prefixes, `sort -u`) and
-  compare each with its declaration (name, `static let` or `static func`, labels, `try`, optionality, return type);
-  fix mismatches in place and list them in the tick; scan the five files for e-mail- or UUID-shaped literals, absolute
-  paths, `catch let`, denylisted names and `RECORD` outside the pin line and the helper's printed label; copy them in;
-  build; fix compile errors in the five Geode Locksmith files in place (recorded in the tick). Expected: exit 0.
-  Check: `--name build -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs:
-  all FR; plan §File ownership (names).
+  under `Packages`, read with `git status --short Packages .github`; R03-G24-02 is not between its install and its
+  solver commit, analyze A8; the tick names R03-G24-02's last commit and whether its solver is in): list every
+  `GeodeLocksmithSolverFixtures.`, `GeodeLocksmithFixtures.`, `GeodeLocksmithPlain.`, `GeodeLocksmithSolver.`,
+  `GeodeLocksmithReplay.`, `GeodeLocksmithReplayScript.`, `GeodeLocksmithGeode.`, `CheapestDialSearch.`, `RingTurns.`,
+  `PuzzleShortestPath.`, `PuzzleValidator.` and `PuzzleReplay.` reference in the new files (`grep -rho` of the prefixes,
+  `sort -u`) and compare each with its declaration (name, `static let` or `static func`, labels, `try`, optionality,
+  return type); fix mismatches in place and list them in the tick; scan the five files for e-mail- or UUID-shaped
+  literals, absolute paths, `catch let`, denylisted names and `RECORD` outside the pin line and the helper's printed
+  label; copy them in; build; fix compile errors in the five Geode Locksmith files in place (recorded in the tick).
+  Expected: exit 0. Check:
+  `--name build -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: all FR;
+  plan §File ownership (names).
 - [ ] T-R03G2502-020 (lead) Working-tree guards after `build`, before the solver commit: R03-G25-01's ten files are
   byte-identical; neither Core file holds an own odometer, queue, search call or keeper; the solver names no judgement
   memo. Expected: `g2501-unchanged` exit 0 and an empty stat; `no-private-search` exit 0 with both files listed;
@@ -751,7 +761,9 @@ no owner step either.
   read first and any foreign uncommitted source named (it compiles with the run). The tick names the line, the name
   count, the seconds (`elapsed_seconds`), the Geode Locksmith bundle's "passed after" seconds and whether
   R03-G24-02's Snowflake Foundry solver suites are in the measured tree. Expected: exit 0 within 540 s, about 390 …
-  405 s (379.7 s at `R03-G23-02.ci-mirror-a` plus both gates' new suites; research S12); above 432 s a warning goes to
+  405 s (379.7 s at `R03-G23-02.ci-mirror-a` + 5 … 10 s for this gate's suites + 5 … 15 s for R03-G24-02's; 385 …
+  390 s without the latter; research S12). If R03-G24-02's suites land after this run, R03-G24-02's own
+  `ci-mirror-a` is the run on the tree with both and this tick says so (analyze A8); above 432 s a warning goes to
   research §Tuning; past 459 s group a's heaviest game (the longest "Suite … passed after" line of the log) moves to
   group d if `ci-mirror-d` with it stays under 432 s, else to a new group e (R03-G17-04's rule), each move a dated
   `ci.yml` comment in its own commit with the next free `ci-mirror-a-rN` and the receiving group's mirror, all argvs
@@ -793,6 +805,11 @@ no owner step either.
 - The model folder `.autonomy/private/lead-scripts/g2502` holds `out.txt` (223 lines; prediction digest `b0d6decd…`)
   with the 26 rows, the seeded levels' full fingerprints, the boundaries and the contrast commits; its rows are not
   `;`-separated `table` lines.
+- Re-read at analyze (HEAD `25c9d92e7`, analyze A11): no commit under `GL/`, VisualCoreSimulation or VisualCoreMath
+  since `4012a4f6b` and none under `Packages/VisualCore` since `f5bdd1908`; the baseline still 6,517 lines; `ci.yml`
+  last changed in `bfb3a760a`; README's R03-G25 row line 136, the testing doc's "Last updated" line 8; `git status
+  --short Packages .github` empty (R03-G16-05's Color Vaults edits committed in `25c9d92e7`); R03-G24-02 at T-003
+  (briefs `4fd27f5d4`), not installed.
 - Other gates at HEAD: R03-G24-02 (Snowflake Foundry; implement, T-001 `e13ee039a`; its five files go into
   `Packages/ExperiencesRound03/SnowflakeFoundry` and its suites into group a, with its own `ci-mirror-a`), R03-G16-05
   (script tests green `252e0ea29`; its `tasks.md` modified in the working tree, outside `Packages`) and R03-G18-04
@@ -886,3 +903,46 @@ T-025, T-030, T-032).
 
 Test counts: solver suite 1 (T-004) + 9 (T-006) + 10 (T-010) + 9 (T-011) + 1 (T-014) = 30; replay suite 6 (T-007) +
 4 (T-012) + 2 (T-015) + 4 (T-016) = 16; probe suite 4 (T-018); 50 new, 120 in 8 suites with R03-G25-01's 70.
+
+## Analyze amendments (2026-12-26)
+
+`/speckit-analyze` cross-checked spec, plan, research, data-model, contracts/solver.md, quickstart, tasks and both
+checklists against the committed code (`GeodeLocksmith/Core`, `GeodeLocksmith/CoreTests`, `VisualCoreSimulation`),
+`.github/workflows/ci.yml`, the `R03-G23-02.ci-mirror-a` record and log, the g2502 model's output (its prediction
+digest `b0d6decd…` re-computed from `out.txt`: equal), R03-G24-02's artifacts and analyze amendments, git history at
+HEAD `25c9d92e7` and constitution 2.0.0. 0 critical, 0 high, 4 medium and 8 low findings: eleven resolved in the
+documents below (A1 … A11), one kept with a reason (the long argv line of T-033). Here A1 … A11 name the analyze
+amendments, cited in the edited text as "analyze An"; the plan's spec amendments keep their names ("amendment A1 …
+A4", spec §Amendments (plan)). No task box is ticked by this step, no public declaration line of the contract changed
+(131 stands) and no source, shader, GLSL or renderer file is touched.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | tasks (T-003, T-004, §Fixtures, lessons) cite data-model.md §Model rows for the 26 `table` lines, the start judgements, dead ends and seeded fingerprints, but the section did not exist; the values lived only in the private model output | data-model.md §Model rows added: the 26 full fingerprints and `table` lines, generated by a script from the model's `out.txt` (digest re-computed equal), never typed by hand; sums works 6,428, solutions 41, entries 5,351, reach 79,806, 18 solved, 16 `verifies` |
+| A2 | MEDIUM | The `GeodeLocksmithModelRow` line format was named "as frozen by contracts/solver.md §Tests" (T-003) but frozen nowhere | contracts/solver.md §Tests: 17 `;`-separated fields in the struct's order, edits joined by `,` in ASCII `+`/`-`, dead ends `c0,c1`, state lines as `GeodeLocksmithState.line`, contrast `<edit> <judgement>`, `-` for an empty list or a nil, `true`/`false`; fx-small's line as example (as `SnowflakeFoundryModelRow`, R03-G24-02 analyze A4); data-model §Test fixtures points to it |
+| A3 | LOW | `isBoard` for a locked index outside 0 ..< R: data-model and checklist CHK019 said "skipped", the contract's "guarded", T-008 "false" | One rule, false, never a trap (fails closed; as R03-G24-02 analyze A11); unreachable for a loaded level, whose initializer refuses such a lock (`GeodeLocksmithLevel.swift:428 … 430`); the geode's `violations` skips one (`GeodeLocksmithGeode.swift:413`), a board check does not. data-model §Board, contract §Behaviour, T-008, CHK019 |
+| A4 | LOW | Replay test 8's fx-small-with-budget-4 level and solver test 14's lock-free copy of `r03-g25-locked` had no frozen literal form in the contract | contracts/solver.md §Tests writes both out through `GeodeLocksmithFixtures.level`: `r03-g25-locked-free` (locked's literals, no lock, inside test 14 only) and D's private `ReplayLevels.fxSmallBudgetFour()` (`r03-g25-fx-small-b4`); C's fixture API unchanged; contract tests 8 and 14, data-model §Test fixtures, T-005, T-011 |
+| A5 | LOW | plan §The RECORD rule and research S9 read as "prints and passes until the pin"; contract test 12 did not say whether the helper prints after the pin | The helper prints `RECORD replay-digest <hex>` and `RECORD replay-digest-model <hex>` on every run, before and after the pin, passes while the pin reads "RECORD" and compares once it holds a digest; its doc comment states the rule (R03-G24-02 analyze A3). Plan §The RECORD rule, research S9, contract test 12 |
+| A6 | MEDIUM | plan Install step 5 put rows 20 … 24 (script tests, `docs`, `ci-read`) "at the close" and quickstart §5 ran `ci-mirror-a` before the script tests, while tasks run T-028, T-029, T-031 before converge and T-033 after it | plan step 5 and quickstart §5 follow tasks: script tests, `docs`, reconcile, `ci-read`, converge, `ci-mirror-a` (its seconds checked by the next free `docs-rN`), then `pin-set` and `catalog` last |
+| A7 | LOW | plan §Conditional run-checks named `ci-mirror-a-rN` only past 459 s and omitted `docs-rN` and `ci-read-rN`, which tasks use (T-030, T-031, T-033) | Added: `ci-mirror-a-rN` after a change under `Packages` that follows row 19; `docs-rN` after a document change that follows row 23; `ci-read-rN` (`--limit 10`) when the run is no longer listed; tasks' evidence bullet names `ci-read-rN` |
+| A8 | MEDIUM | R03-G24-02 (Snowflake Foundry, group a too) implements in parallel in the same package: the install rule deferred only on its uncommitted files, not on its running builds and RECORD runs, and which mirror measures both games was open | The two install-to-solver-commit windows never overlap (each gate waits while the other's files are uncommitted or its `build`, RECORD runs or `probe` compile the package; the first installer commits first); the mirror that runs after whichever gate's suites land last measures both, and T-033's tick says whether R03-G24-02's suites were in. Estimate 379.7 + (5 … 10) + (5 … 15) ≈ 390 … 405 s (385 … 390 s without R03-G24-02's), at least 27 s under 432 s and 54 s under 459 s: no warning, no move. tasks §No lift window, T-019, T-033; plan Install step 3, §CI group timing; research S12; spec §Assumptions |
+| A9 | LOW | research §Tuning broke a sentence over a stray short line ("S12's" / "estimate") | Rejoined |
+| A10 | LOW | contracts/solver.md said the replay tests call `worst()`; no replay test reads it and T-005's `ReplayLevels` list omits it | `worst()` dropped from the replay tests' call list (the probe suite alone calls it); the contract lists `ReplayLevels`' loaders as T-005 does |
+| A11 | LOW | §Facts was read at `ee0e1d3a5`; HEAD moved to `25c9d92e7` (R03-G16-05 committed its Color Vaults edits) | §Facts re-read at analyze: inputs unchanged since `4012a4f6b` and `f5bdd1908`, baseline 6,517 lines, `ci.yml` `bfb3a760a`, README row 136, testing doc line 8, `git status --short Packages .github` empty, R03-G24-02 at T-003; plan Install step 3 likewise |
+
+Kept without change: T-033's `--filter` line (134 characters) is one unsplittable argument (the quoted group a filter
+alone is 131 characters), the rule's stated exception; the same line stands in R03-G24-02's T-029.
+
+Settled points of the analyze brief: (1) A1; (2) A2; (3) A3; (4) A4; (5) A5; (6) A6; (7) A7; (8) A8; (9) kept, as
+above.
+
+Checked without finding (2026-12-26, HEAD `25c9d92e7`): the 26 model rows against spec §Model predictions (verdicts,
+edits, changed entries, solutions, work, entries, dead ends, targets, contrasts, start judgements, breadth-first
+counts) and the totals of data-model §Model levels (18 solvable, 8 unsolvable, 41 solving states, 79,806 states, works
+6,428, entries 5,351; seeded works 1,812); the ten fixed fingerprints against `GeodeLocksmithLevelTests.swift:38 …
+47`; the reach split 13 · 1,080 + 4 · 180 + 7 · 9,072 + 1,512 + 30 = 79,806; `documented-decls` 102 → 131 (model
+`api.py`: 31 lines, 29 new); `checkPin` `:30 … 38`; the fixture lines `:70`, `:85`, `:122`; `GeodeLocksmithLevel`
+`:184` (id length 32: `r03-g25-locked-free` and `r03-g25-fx-small-b4` fit), `:428 … 430`; `ci.yml` `:286`, `:295`,
+`:296`; `R03-G23-02.ci-mirror-a` 379.666 s with Geode Locksmith 1.813 s (70 tests in 5 suites) and Snowflake Foundry
+10.307 s (71 tests in 5 suites); every FR and SC traced to at least one task; no task carries `[device]` or `[owner]`;
+the constitution check (I … XIII) unchanged; no line over 120 characters but table rows and the kept argv line.
