@@ -478,7 +478,7 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
   T-018 passes; no `lit + SIMD3<Double>(repeating:` or `base + SIMD3<Double>(repeating:` in the file. Check:
   `host-look` (T-034), `cv-no-lamp-copy` (T-034). Refs: FR-R03G1605-001 … 003, FR-R03G1605-008, FR-R03G1605-009,
   FR-R03G1605-015; research D0, D3, D5; contracts/look.md. — Verified 2026-12-26: agent B's VaultShading.swift installed (lamp classes through LitShading.lamp); build-scene, host-look, host-look-a2, cv-no-lamp-copy exit 0
-- [ ] T-R03G1605-020 [US1] (agent D) `CV/Experience/ColorVaultsShaders.swift` (`#if os(iOS)`, internal): the shared
+- [X] T-R03G1605-020 [US1] (agent D) `CV/Experience/ColorVaultsShaders.swift` (`#if os(iOS)`, internal): the shared
   vertex stage (`LitProgramUniforms.vertex`); fragments that include `vc/lighting.glsl`, `vc/fit.glsl`,
   `vc/color.glsl`, `vc/glass.glsl`, `vc/glassfilm.glsl`, `vc/hue.glsl`, `vc/wave.glsl`, `vc/radial.glsl`,
   `vc/code.glsl` and `vc/lamp.glsl` and define only `cv_` functions (`cv_floor`, `cv_tile`, `cv_pointer`, `cv_tube`,
@@ -495,8 +495,8 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
   `#version 300 es`; analyze A22). Expected: compiles on both
   runtimes; parity within 2/255. Check: `cv-no-vc-copy`, `sim-27`, `sim-26` (T-035). Refs: FR-R03G1605-001,
   FR-R03G1605-002, FR-R03G1605-009; plan §Swift ↔ GLSL boundary; research D6; checklist CHK016, CHK019, CHK020,
-  CHK022.
-- [ ] T-R03G1605-021 [P] [US1] (agent E) `CV/ExperienceTests/ColorVaultsLookParityTests.swift` (XCTest, `#if
+  CHK022. — Verified 2026-12-26: agent D's ColorVaultsShaders.swift with agent G's fixes (lights past count draw the warn class, implement amendment I2) installed; cv-no-vc-copy, sim-27 and sim-26 exit 0, PROBE uniform-vectors vault 41, gate 29, lights 28, targets 28, clashes 16, backdrop 5 (all at most 44)
+- [X] T-R03G1605-021 [P] [US1] (agent E) `CV/ExperienceTests/ColorVaultsLookParityTests.swift` (XCTest, `#if
   os(iOS)`): per class a 64 × 64 grid through the shared `ParityRun`: the 12 surface cases (floorLit unsolved and
   solved, floorDark, tileOpen, tileFilter, pointerPass, pointerClosed, tube over fractional steps and beats 0 and 120,
   beaconHeld, beaconDim, starHeld, warn) and the backdrop in each of the 5 palettes (17 grids, checklist F7), each
@@ -505,7 +505,7 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
   `ShaderProgram.uniforms`, array size times matrix columns, without `u_mvp`) ≤ 44, printed as `PROBE uniform-vectors
   <program> <count>` (checklist F3); prints `PROBE cv-look-digest <hex>`; 0 leaked GPU objects. Expected: as T-035.
   Check: `sim-27`, `sim-26` (T-035). Refs: US1 AC2; FR-R03G1605-009; SC-R03G1605-001, SC-R03G1605-007; spec
-  §Nonfunctional guardrails (portability); checklist CHK018, CHK034.
+  §Nonfunctional guardrails (portability); checklist CHK018, CHK034. — Verified 2026-12-26: agent E's ColorVaultsLookParityTests.swift with agent G's fixes (zero grids by class and solved flag, backdrop uniforms by name, I3) installed; sim-27 and sim-26 exit 0, parity grids within 2/255, look digest equal to the host pin
 
 ## Phase 5: User Story 2 — the hue ring and the filters are visible on every gate (P1)
 
@@ -572,7 +572,7 @@ Independent test: glow graphs on the host; glow band, flashes, Reduce Motion and
   the pulse runs from s = 0 to s = 1 as the beat grows; Reduce Motion's beat 0 gives equal twin colours at two frame
   indices. Expected: fails to build until T-030, passes after. Check: `host-look` (T-034). Refs: US4 AC2, AC3;
   FR-R03G1605-005, FR-R03G1605-010; SC-R03G1605-006; research D7; spec §Lessons (effect quota row). — Verified 2026-12-26: agent C's glow-graph, Reduce Flashing, tube-gain, pulse and Reduce Motion host tests installed; host-look exit 0 (glowGraphsValidateAtPhoneAndTabletSizes at 1,290 x 2,796 and 2,048 x 2,732 among the 32 tests)
-- [ ] T-R03G1605-027 [US4] (agent D) `CV/Experience/ColorVaultsLitDrawing.swift` (`#if os(iOS)`, `@MainActor`): a
+- [X] T-R03G1605-027 [US4] (agent D) `CV/Experience/ColorVaultsLitDrawing.swift` (`#if os(iOS)`, `@MainActor`): a
   `LitPartRenderScene` on the shared `LitPartDrawing` keyed by `VaultLitKey(kind, index)`, `LitDrawingLifecycle` and
   `CodedPartCache`; the backdrop quad first (depth writes off, centre the projection of the world origin through
   `RadialBackdropFrame.centre`, the palette's gradient); programs vault, gate 1 … n − 1, lights, targets, clashes with
@@ -589,8 +589,8 @@ Independent test: glow graphs on the host; glow band, flashes, Reduce Motion and
   recodes only the turned gate's
   subtree, the lights and the clashes. Expected: T-028 and T-031 pass. Check: `sim-27`, `sim-26` (T-035). Refs:
   FR-R03G1605-010 … 012; plan §Context lifecycle, §Swift ↔ GLSL boundary; contracts/look.md; constitution I, III;
-  checklist CHK022.
-- [ ] T-R03G1605-028 [US4] (agent E) In `CV/ExperienceTests/ColorVaultsLitStillTests.swift` (XCTest, `#if
+  checklist CHK022. — Verified 2026-12-26: agent D's ColorVaultsLitDrawing.swift installed, using the shared setIfPresent(_:vec2Floats:)/(_:vec4Floats:) of the lift (I1); sim-27 and sim-26 exit 0 (glow band, PROBE flash 0, release and leaks)
+- [X] T-R03G1605-028 [US4] (agent E) In `CV/ExperienceTests/ColorVaultsLitStillTests.swift` (XCTest, `#if
   os(iOS)`), glow and flashes: at 256 × 256 px the 4-px band outside the held targets' and tubes' silhouettes
   (`ProjectedCoverage.glowBand`) gains ≥ 0.02 mean linear luminance from the glow and backdrop pixels farther than
   16 px from every part stay < 0.05 on 5 of 5 tier-0 target stills (`PROBE glow-band <id> <gain>`); at tier 3 the
@@ -598,7 +598,7 @@ Independent test: glow graphs on the host; glow band, flashes, Reduce Motion and
   every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by `FlashCounter.mostInWindow` (`PROBE flash <max>`);
   with Reduce Flashing no `lastError`, the limiter runs and the band gains 0.3 … 0.7 of the normal band; with Reduce
   Motion frames 0 and 137 are byte-equal. Expected: as T-035. Check: `sim-27`, `sim-26` (T-035). Refs: US4;
-  FR-R03G1605-010, FR-R03G1605-014; SC-R03G1605-005, SC-R03G1605-006; research D7; checklist CHK023 … CHK026.
+  FR-R03G1605-010, FR-R03G1605-014; SC-R03G1605-005, SC-R03G1605-006; research D7; checklist CHK023 … CHK026. — Verified 2026-12-26: agent E's ColorVaultsLitStillTests.swift with agent G's per-chamber floor and cv-081 start check at 2,048 (I3) installed; sim-27, sim-26 (13 tests each), stills-27 and stills-26 exit 0
 
 ## Phase 8: User Story 5 — adaptive quality, same picture everywhere, real hero stills (P2)
 
@@ -633,7 +633,7 @@ runtime with `SHA256SUMS`.
   `LookEncoding.constantsLine`, `digest`, `governor(level:budget:)`), `VaultPartClass`, `VaultProgram` with
   `init(kind:)`. Expected: T-026 and T-029 pass. Check: `host-look` (T-034). Refs: FR-R03G1605-010, FR-R03G1605-011,
   FR-R03G1605-013; research D7, D9; contracts/look.md. — Verified 2026-12-26: agent B's ColorVaultsLook.swift installed per contracts/look.md; build-scene, host-look, host-look-a2 exit 0, look digest 5c9ae0cc...0b30 equal to the model's
-- [ ] T-R03G1605-031 [US5] (agent E) In `ColorVaultsLitStillTests.swift`, the stills and their paths: cv-001, cv-021,
+- [X] T-R03G1605-031 [US5] (agent E) In `ColorVaultsLitStillTests.swift`, the stills and their paths: cv-001, cv-021,
   cv-041, cv-061, cv-081 at their stored targets, tier 0, beat 0, 256 × 256, their palettes and variety, the final
   render (backdrop, parts, tier-0 glow) written as `<id>.png` only when `VC_WRITE_STILLS` names a folder, `PROBE
   lit-still <id> <runtime> sha256=<hex>` through `StillProbe` (checklist F4); a second, pre-glow draw of the same frame
@@ -652,7 +652,7 @@ runtime with `SHA256SUMS`.
   warning each redraw the first frame; 0 leaked GPU objects. Expected: as T-035 and T-036. Check: `sim-27`, `sim-26`
   (T-035), `stills-27`, `stills-26` (T-036). Refs: US1 AC1; US3; US5 AC3; FR-R03G1605-012, FR-R03G1605-014;
   SC-R03G1605-002, SC-R03G1605-005, SC-R03G1605-007, SC-R03G1605-008; spec §Replay; research D8; checklist CHK036 …
-  CHK040, CHK047, CHK048.
+  CHK040, CHK047, CHK048. — Verified 2026-12-26: stills cv-001, cv-021, cv-041, cv-061, cv-081 written to docs/apps/color-vaults/stills-lit/ios27 and ios26; PROBE lit-still SHA-256 equal on both runtimes and equal to PROBE replay-still; stills-compare worst 0/255
 
 ## Phase 9: Scene install, the RECORD runs and the pin
 
@@ -695,7 +695,7 @@ runtime with `SHA256SUMS`.
 
 ## Phase 10: Experience install, simulators and lit stills
 
-- [ ] T-R03G1605-035 (lead) Install the experience in the experience window: compare D's and E's references with the
+- [X] T-R03G1605-035 (lead) Install the experience in the experience window: compare D's and E's references with the
   frozen list; scan the four drafts; copy them in; R03-G10-05's pieces re-read (`git log -1 --format=%h 6114df2c3..HEAD
   --` with row 2's five paths; only if it prints a commit, `r1005-pieces-r2` runs with row 2's argv, its exit 1 is
   kept as
@@ -720,8 +720,8 @@ runtime with `SHA256SUMS`.
   Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift
   Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift`. Refs: plan §Run-checks rows 32 …
   34, §Order of work 5; FR-R03G1605-009 … 012; SC-R03G1605-001, SC-R03G1605-005 … 007; spec clarify Q9; checklist
-  CHK018, CHK020, CHK031, CHK041.
-- [ ] T-R03G1605-036 (lead) Lit stills: `stills-27` and `stills-26` as a parallel pair, each with
+  CHK018, CHK020, CHK031, CHK041. — Verified 2026-12-26: D's and E's files (with G's fixes, equal to the green integration build) installed and scanned clean; r1005 pieces unchanged since 6114df2c3 (git log printed no commit), so r1005-pieces-r2 not run; cv-no-vc-copy exit 0; sim-27 and sim-26 exit 0 as a parallel pair: ColorVaultsSceneTests 61 tests in 6 suites, experience tests 19 + 13 + 6 with 0 failures, PROBE cv-look-digest 5c9ae0cc...0b30 equal to the host pin on 3 of 3 platforms, uniform vectors 41/29/28/28/16/5
+- [X] T-R03G1605-036 (lead) Lit stills: `stills-27` and `stills-26` as a parallel pair, each with
   `TEST_RUNNER_VC_WRITE_STILLS` exported in its own shell as the absolute path of
   `docs/apps/color-vaults/stills-lit/ios27` (then `ios26`), folders created first, the lit still suite alone; then in
   each folder, by hand (a redirection cannot be a run-check argv, checklist CHK039), `shasum -a 256 cv-001.png
@@ -739,7 +739,7 @@ runtime with `SHA256SUMS`.
   `--name stills-compare-sums --timeout 540 -- python3 scripts/compare_stills.py --dir
   docs/apps/color-vaults/stills-lit` (after the sums); `--name g1604-stills-unchanged --timeout 540 -- git diff
   --exit-code --stat efdc13929 -- docs/apps/color-vaults/stills`. Refs: plan §Run-checks rows 35 … 39, §Order of work
-  5, §Simulator matrix; US5 AC3; FR-R03G1605-014; SC-R03G1605-008; research D8; checklist CHK036 … CHK040.
+  5, §Simulator matrix; US5 AC3; FR-R03G1605-014; SC-R03G1605-008; research D8; checklist CHK036 … CHK040. — Verified 2026-12-26: stills-27 and stills-26 exit 0 as a parallel pair (lit still suite alone), 5 PNGs per runtime with SHA-256 equal to the PROBE lit-still lines and the replay stills; SHA256SUMS written by hand in each folder; stills-compare and stills-compare-sums worst 0/255 over 5 stills, both SHA256SUMS ok; g1604-stills-unchanged empty stat
 
 ## Phase 11: Polish — counts, scans, CI group d, reference, docs, scripts, CI
 

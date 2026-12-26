@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:19:21+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.cv-no-vc-copy.log",
+  "log_sha256": "a56e401aef1743eca9dce8d0bf83161420aba9eac3f4f88ca67ce84d8806fffb",
+  "name": "cv-no-vc-copy",
+  "started": "2026-12-26T10:19:21+00:00",
+  "timed_out": false
+}

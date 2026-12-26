@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorVaultsExperienceTests/ColorVaultsLitStillTests",
+    "--result-name",
+    "r03g1605-stills-26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name r03g1605-stills-26",
+  "elapsed_seconds": 51.264,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:24:05+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.stills-26.log",
+  "log_sha256": "adcb67acd5ec7d262d649c91e14c324b3167a5c3d1064627abfc680091ecec44",
+  "name": "stills-26",
+  "started": "2026-12-26T10:23:14+00:00",
+  "timed_out": false
+}

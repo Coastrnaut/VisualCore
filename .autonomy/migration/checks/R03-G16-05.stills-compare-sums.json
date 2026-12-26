@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/color-vaults/stills-lit"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/color-vaults/stills-lit",
+  "elapsed_seconds": 0.21,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:24:54+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.stills-compare-sums.log",
+  "log_sha256": "1e1048f25f31b48468d01e377d3ef8e7404f6b66a9236c779e01fe9075cb48a6",
+  "name": "stills-compare-sums",
+  "started": "2026-12-26T10:24:54+00:00",
+  "timed_out": false
+}
