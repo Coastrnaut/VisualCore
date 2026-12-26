@@ -1,10 +1,10 @@
 # Research: R03-G17-05 — Photon Orchard lit look
 
 Every number below that is not a citation comes from the g1705 model (`.autonomy/private/lead-scripts/g1705` once
-the lead installs it, `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` from the repository root, 214 output
-lines, prediction digest `d354a4b79a9929271cd6103a93aa16cf81da9b1c9159859a5b3eaeac0f44a2f0`, proposed look-table
-digest `d933e535258ce1b503de6bbcb0f6ebe98deb9bec0de60666f176fe21511fdaa5`). Before it predicts anything the model
-reproduces, and stops on any difference:
+the lead installs it, `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` from the repository root, 360 output
+lines, prediction digest `e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c`, proposed look-table digest
+`7a439407d595af7c27a43f7e4f1f2a78d730d1aa8eb0bd7330a216210c6e39ac`; parts 4 and 5, the prism glass, were added at the
+checklist step). Before it predicts anything the model reproduces, and stops on any difference:
 
 - Color Vaults' pinned look digest `5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`
   (`ColorVaultsLookTests.swift:82`) and Polar Waveglass's `3a74d7d8…ec40b1d` with the shared encoders of the g1605
@@ -55,7 +55,7 @@ pins, which stay equal.
 - GLSL used unchanged: `vc/lighting.glsl` (`vc_litLuminance` :35, `vc_capLuminance`, `vc_litBase`, `vc_litSpecular`),
   `vc/fit.glsl`, `vc/color.glsl`, `vc/glass.glsl`, `vc/glassfilm.glsl`, `vc/hue.glsl`, `vc/wave.glsl`, `vc/radial.glsl`,
   `vc/code.glsl`, `vc/lamp.glsl` (`vc_litLamp`). The bundle holds 24 `vc/*.glsl` files; `ShaderBundleTests.includes`
-  lists 22 of them up to `"vc/lamp.glsl"]` (ShaderBundleTests.swift:26).
+  lists all 24, ending with `"vc/lamp.glsl"]` (ShaderBundleTests.swift:26).
 - Not found (proposed by this gate): `LitShading.levelled`, `vc/level.glsl`, every `Orchard*` type (no type named
   `Orchard…` exists in `Packages`, grep 2026-12-26), `PhotonOrchardShaders`, `PhotonOrchardLitDrawing`.
 - Photon Orchard (R03-G17-01 … 04, verified in source): `PhotonPartKind` (PhotonOrchardScene.swift:24),
@@ -86,14 +86,14 @@ pins, which stay equal.
   poolWeight(q:look:))`, zero guard `y > 0`) and its GLSL (`cv_pool`, ColorVaultsShaders.swift:255–256: `h /
   max(vc_litLuminance(h), 1e-5) * u_pool.x * cv_poolWeight(q)`); Photon Orchard's ripe crystals and full crowns (this
   gate); Pendulum Timeglass's look (R03-G19-05, specified 2026-12-26: "glowing emission is normalised by the colour's
-  luminance") would be the third, so the lift must land before that gate's plan.
+  luminance") would be the third, so the lift lands before that gate's look is implemented (plan O6, ruled).
 - CPU twin of the lift: `let y = luminance(colour); guard y > 0 else { return .zero }; return colour / y * luminance`.
   Color Vaults adopts it as `LitShading.levelled(h, luminance: look.poolLevel(variety: variety) * poolWeight(q: q,
   look: look))`: the same operations in the same order (`/ y` then `* k` with k formed first), so its twin is bit for
   bit (asserted by `LitLevelledTests.matchesTheInlinePoolFormula` against the inline expression over 12 hues × 64 q).
 - GPU twin: `return colour / max(vc_litLuminance(colour), 1e-5) * luminance;` — exactly the arithmetic of `cv_pool`'s
   first two factors, so Color Vaults' GLSL can read `vc_litLevelled(h, u_pool.x) * cv_poolWeight(q)` with the same
-  association ((h ÷ m) · a) · w as today. Adopted only if its ten stored lit stills redraw byte-equal (D10).
+  association ((h ÷ m) · a) · w as today. Adopted only if its stored lit stills redraw byte-equal (D10).
 - The guard differs by design between twins for 0 < Y < 1e-5 (CPU: luminance L; GPU: Y ÷ 1e-5 · L): no caller passes
   such a colour (the twelve hues have Y ≥ 0.347688, model), and the parity grid keeps Y ≥ 1e-3 (contracts/level.md).
 - Not lifted: the beam knot table (only this game bends tubes inside prisms), the lost-beam fade (the R03-G16-05
@@ -153,15 +153,20 @@ pins, which stay equal.
   before the cap (so the 0.25 cap from the leg's midpoint is needed and binds); the tail's midpoint factor 0.625 keeps
   ≥ 0.349185 at gain 1 (still visible, capped); badge before its cap ≥ 0.177052; turnable pointer before its cap ≥
   0.467424; warn colour (0.956, 0.320, 0.290), Y 0.453048, before its cap ≤ 0.712446; dark crystal before its cap ≤
-  0.470335; soil before its cap ≤ 0.384392; leaf at the darkest normal 0.001214 (above every backdrop centre only
-  with the ambient, measured by the probe, D3 acceptance). Glow soft start 0.55 · (1 − 0.5) = 0.275 above the largest
-  cap 0.25.
+  0.470335; soil before its cap ≤ 0.384392; leaf at the darkest normal 0.001214.
+  The bed lies below the backdrop by design: its visible top faces +y, which the key light (0.35, −0.45, 0.82) never
+  reaches, so only the ambient lights it. A drafting raster of the seven still and start scenes (checklist step,
+  approximate meshes, class terms of this model) gives ground means 0.0037 … 0.0046 against backdrop means 0.0113 …
+  0.0147, while foliage (0.0391 … 0.0425), lanterns (0.20) and prism glass over the ground (D15) lie above. The probe
+  prints the ground at its real face normals (+y, ±x, ±z) as well. Glow soft start 0.55 · (1 − 0.5) = 0.275 above the
+  largest cap 0.25.
 - Probe acceptance (T-probe): with pulse and rhythm amplitudes 0, over 64 fixed normals facing a fixed view: ripe
-  crystals, solved crowns and beams (gain 1) above prism bodies, prism bodies above ground and foliage, every class
-  above the backdrop centre, every compared mean below 1; every capped class's maximum at or below its cap; beam,
-  ripe crystal (fruitGlow 0.8) and solved crown reach 0.55 face-on; else only cores, albedos, tints, tailLevel and
-  the film range are adjusted inside their ranges and the probe reruns (`probe-a2` …). The caps (0.25, 0.07, 0.20,
-  0.12), the glow threshold 0.55 and tailLevel's maximum 0.5 are requirement values and are never tuned.
+  crystals, solved crowns and beams (gain 1) above prism bodies, prism bodies at opacity 0.50 over the ground above the
+  ground, entered ones above the foliage too, every class but the ground above the backdrop centre, every compared mean
+  below 1; every capped class's maximum at or below its cap; beam, ripe crystal (fruitGlow 0.8) and solved crown reach
+  0.55 face-on; else only cores, albedos, tints, tailLevel and the film range are adjusted inside their ranges and the
+  probe reruns (`probe-a2` …). The caps (0.25, 0.07, 0.20, 0.12), the glow threshold 0.55 and tailLevel's maximum 0.5
+  are requirement values and are never tuned.
 
 ## D4 — Beam knots, sweep, pulse and fade (clarifications 2, 3; clarify Q2, Q3)
 
@@ -193,6 +198,9 @@ pins, which stay equal.
   0.452066, 6, 1] [0.547934, 0.664459, 7, 3]. Start checks: po-047 beam 0 [0.368261, 0.815869, 4, 7], out, s_L
   0.815869 (lost); beam 1 [0.612374, 0.825036, 11, 4] into fruit 0 (bruised, hue 3 against target 1); po-025 beam 0 no
   knot, s_L 0, lost (reversal at prism 0, shift 4, back to its emitter: the tube keeps hue 3, record hue 7).
+- Visibility: the elbow lies in the prism body (circumradius 0.30, height 0.50). With opaque bodies the drafting raster
+  of D3 (256 px, authored camera) shows 119 of the 504 elbow pixels of the five targets, and 7 of 243 in the middle half
+  of the sweeps. The bodies are therefore translucent (D15, plan O9).
 - Alternatives: the record's final hue for the whole tube (counterexample 2); a sweep over the whole tube
   (counterexample 3); a linear RGB blend (greys mid-elbow); a hard step at the elbow's midpoint (no visible
   transform).
@@ -206,15 +214,17 @@ pins, which stay equal.
 
 ## D6 — Programs and draw order
 
-- One program per part kind (`OrchardProgram`): 0 ground, 1 foliage, 2 emitters, 3 prism, 4 fruits, 5 beam, 6
-  flares, 7 backdrop; built once by `LitProgramSource.table(programs: [0, …, 6], vertex: LitProgramUniforms.vertex, …,
-  backdrop: LitBackdropProgram(program: 7, vertex: RadialBackdropFrame.vertexSource, …))` and looked up by
-  `programSource(classIndex:)` through `lookup(… game: "Photon Orchard" …)`; each fragment includes the shared files
-  and `#define PO_PROGRAM <n>` selects `po_shadeLinear`'s branch.
-- Draw order: backdrop (depth writes off), ground, foliage, emitters, prisms 0 … P − 1, fruits, beams 0 … E − 1,
-  flares (the snapshot's part order).
-- Uniform vectors per program (model, counted as R03-G16-05 counted them): ground 16, foliage 16, emitters 20, prism
-  17, fruits 22, beam 25, flares 22, backdrop 5; at most 25, asserted ≤ 32 per program on both runtimes (`PROBE
+- One program per part kind (`OrchardProgram`): 0 ground, 1 foliage, 2 emitters, 3 prism (the body), 4 fruits, 5 beam, 6
+  flares, 7 backdrop, and 8 pointers (a prism's pointer, split from its part, D15); built once by
+  `LitProgramSource.table(programs: [0, …, 6, 8], vertex: LitProgramUniforms.vertex, …, backdrop:
+  LitBackdropProgram(program: 7, vertex: RadialBackdropFrame.vertexSource, …))` and looked up by
+  `programSource(classIndex:)` through `lookup(… game: "Photon Orchard" …)`; each fragment includes the shared files and
+  `#define PO_PROGRAM <n>` selects `po_shadeLinear`'s branch.
+- Draw order: backdrop (depth writes off), ground, foliage, emitters, pointers 0 … P − 1, fruits, beams 0 … E − 1,
+  flares, all opaque in the snapshot's part order; then the prism bodies, translucent, far to near (D15). Class order
+  [7, 0, 1, 2, 8, 4, 5, 6, 3].
+- Uniform vectors per program (model, counted as R03-G16-05 counted them): ground 16, foliage 16, emitters 20, prism 17,
+  pointers 17, fruits 22, beam 25, flares 22, backdrop 5; at most 25, asserted ≤ 32 per program on iOS 27.2 (`PROBE
   uniform-vectors`); compiled counts may be lower (the compiler drops unread uniforms, as Color Vaults' 41/29/28/28/16/5
   against its model's 44/33/31/31/20/4).
 
@@ -236,7 +246,8 @@ pins, which stay equal.
 - po-001, po-021, po-041, po-061, po-081 at their stored targets (all solved), tier 0, beat 0, 256 × 256, palettes
   verdant, dusk, prism, prism, dawn, varieties (fruitGlow, glassSheen, beamPulse) (1.062520, 0.857607, 1.045128),
   (0.998489, 0.969449, 0.929974), (1.045428, 1.101747, 0.963749), (1.117831, 1.054022, 0.936053), (1.131555,
-  0.862734, 0.968311), under `docs/apps/photon-orchard/stills-lit/<runtime>/po-0X1.png` with `SHA256SUMS`.
+  0.862734, 0.968311), under `docs/apps/photon-orchard/stills-lit/ios27/po-0X1.png` with `SHA256SUMS` (`ios26/` at
+  X-R03-G17, plan O4).
 - Contents (model, target): po-001 1 lantern, 1 lit prism with a turnable pointer, 1 ripe crystal and blazing crown,
   1 beam with 1 knot (δ 0); po-021 4 prisms (3 lit, 1 dark, 3 pinned), 1 beam with 3 knots; po-041 3 prisms (2 lit),
   1 beam with 2 knots; po-061 foliage, 2 lanterns, 4 prisms, 2 ripe crystals, 2 beams with 3 knots; po-081 foliage, 2
@@ -252,21 +263,23 @@ pins, which stay equal.
 
 - Encoding: line "po-look 1"; the constants line (`LookEncoding.constantsLine` of D3's constants in the order steel,
   frosted, red, soil, leaf, albedo, lampAlbedo, cap, metalCap, glassCap, darkGlassCap, rimPower, rimIntensity,
-  glowThreshold, filmEdgePower); per tier 0 … 3: tier, `LitLight.encodingFields`, lanternTint, prismTint, warnTint,
-  fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
+  glowThreshold, filmEdgePower); per tier 0 … 3: tier, `LitLight.encodingFields`, lanternTint, prismTint, prismAlpha,
+  warnTint, fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
   pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `encodingFields` (dawn, verdant,
-  prism, dusk, aurora), `GlowSetting.encodingFields` (or "none"). Model: 6 lines (fields 2, 26, 75, 75, 75, 71),
-  digest `d933e535258ce1b503de6bbcb0f6ebe98deb9bec0de60666f176fe21511fdaa5` at the proposed values (changes with any
-  tuning; the pin comes from two agreeing host runs).
+  prism, dusk, aurora), `GlowSetting.encodingFields` (or "none"). Model: 6 lines (fields 2, 26, 76, 76, 76, 72), digest
+  `7a439407d595af7c27a43f7e4f1f2a78d730d1aa8eb0bd7330a216210c6e39ac` at the proposed values (changes with any tuning;
+  the pin comes from two agreeing host runs).
 - Refusal order (first failure, reason code `r3-g17.look`): tier (0 … 3); non-finite fields; the shared light
-  ("light." prefix); lanternTint, prismTint, warnTint (0 … 1); fruitCore, crownCore (0 … 2); beamCore (0 … 4);
-  pointerCore, badgeCore (0 … 1); tailLevel (0 … 0.5); filmMin, filmMax (100 … 800), "filmOrder"; filmIndex (1.0 …
-  2.5); filmShare (0 … 1); pulseLength (0.05 … 1), pulseAmplitude (0 … 0.5), rhythmAmplitude (0 … 0.3),
-  "amplitudeSum" (≤ 0.8); beatPeriod (60 … 720); backdrops per palette (`backdrop.<palette>.` prefix, then any channel
-  above 0.05); glow (`glow.` prefix, soft start above 0.25, intensity ≤ 1.5). Variety (`OrchardVariety`):
+  ("light." prefix); lanternTint, prismTint (0 … 1), prismAlpha (0.35 … 0.6), warnTint (0 … 1); fruitCore, crownCore (0
+  … 2); beamCore (0 … 4); pointerCore, badgeCore (0 … 1); tailLevel (0 … 0.5); filmMin, filmMax (100 … 800),
+  "filmOrder"; filmIndex (1.2 … 2.0: `SurfaceShading.thinFilm` refuses outside it while `vc_thinFilm` clamps, so a wider
+  range would split the twins); filmShare (0 … 1); pulseLength (0.05 … 1), pulseAmplitude (0 … 0.5), rhythmAmplitude (0
+  … 0.3), "amplitudeSum" (≤ 0.8); beatPeriod (60 … 720); backdrops per palette (`backdrop.<palette>.` prefix, then any
+  channel above 0.05); glow (`glow.` prefix, soft start above 0.25, intensity ≤ 1.5). Variety (`OrchardVariety`):
   "variety.fruitGlow" 0.8 … 1.2, "variety.glassSheen" 0.85 … 1.15, "variety.beamPulse" 0.9 … 1.1. Codes:
   `.codes(part:)`; knots: `.knots(beam:)`.
-- At least 14 invalid looks are tested (SC-007 asks ≥ 10): NaN key intensity, lanternTint 1.1, fruitCore 2.1,
+- At least 16 invalid looks are tested (SC-007 asks ≥ 10): NaN key intensity, lanternTint 1.1, prismAlpha 0.61,
+  fruitCore 2.1, filmIndex 2.1,
   tailLevel 0.6, filmMin 600 with filmMax 500, pulse 0.5 with rhythm 0.31, beatPeriod 59, beatPeriod 721, backdrop
   channel 0.06, glow intensity 1.6, glow soft start ≤ 0.25, tier 4, variety fruitGlow 1.3, variety beamPulse 0.8.
 
@@ -278,13 +291,14 @@ pins, which stay equal.
 - GLSL: `cv_pool` returns `vc_litLevelled(h, u_pool.x) * cv_poolWeight(q)` with `#include "vc/level.glsl"`. The
   expanded fragment text changes (Color Vaults has no shader-source pins; it is integrated only at X-R03-G16), and the
   pixels may change by GLSL rounding only if the compiler treats the call differently from the inline expression.
-  Condition (clarify Q1): its ten stored lit stills redraw byte-equal (`cv-stills-27`, `cv-stills-26` at `--limit 0`)
-  and its parity grids stay within 2/255 (`cv-sim-27`, `cv-sim-26`). If either fails, the GLSL edit is reverted by a
+  Condition (clarify Q1, plan O4): its five stored iOS 27 lit stills redraw byte-equal (`cv-stills-27` at `--limit 0`)
+  and its parity grids stay within 2/255 (`cv-sim-27`); the five iOS 26 stills and grids are checked at X-R03-G17 with
+  the same revert. If either fails, the GLSL edit is reverted by a
   new commit (`cv-glsl-revert`), the CPU adoption stays, and this section records the failing check.
 - Shared files: R03-G16-06's plan (2026-12-26) edits `VaultShading.swift` (highlight term, lead) and
   `ColorVaultsShaders.swift` (highlight variants, its agent F). This gate's hunks are disjoint (`pool`, `cv_pool`, one
-  include line); the lead installs them in a window in which no R03-G16-06 agent holds either file and re-reads both
-  at HEAD first (plan O3).
+  include line); the lead installs them only after R03-G16-06 has released both files and re-reads both at HEAD first
+  (plan O3, ruled 2026-12-26).
 - Not adopted: Polar Waveglass, Color Alchemy Spires and the other sealed looks (no hue-normalised term).
 - Alternatives: re-recording Color Vaults' stills (rule 10: sealed evidence); no adoption (two copies of one term).
 
@@ -334,15 +348,15 @@ a case is (level id, start or target); parity cells are formulas of (x, y) in th
   `External/projectm-ios/Build/ANGLEFrameworks` (Package.swift:25, :27; 18 MB, untracked build output of the pinned
   submodule), which `git archive` does not carry. The export therefore gets an APFS clone of that folder
   (`cp -c -R`), not a symlink back into ~/Documents; nothing inside `External` or `Vendor/angle` is changed.
-  Unverified until the first export build (plan open point O1; R03-G16-06's O4 is the same question, and whichever
-  gate builds ExperiencesRound03 from an export first settles it for both).
+  Settled on 2026-12-26 (plan O1): an ExperiencesRound03 export with the cloned frameworks ran a 61-test suite on iOS
+  27.2.
 - A fresh `git archive` gives every file the commit's time, so a re-extracted export rebuilds ExperiencesRound03
   from nothing (R03-G17-04's `sim-27` took 440.6 s in the repository, mostly build). The export is therefore built
-  once per runtime with `--action build-for-testing` (its own run-check, `sim-build-27`, `sim-build-26`) and refreshed
+  once with `--action build-for-testing` (its own run-check, `sim-build-27`) and refreshed
   later by extracting only the files changed since the exported commit (plan O2).
 - Because an export is of HEAD, the code a simulator check proves is committed first (locally; pushed only after the
   check and `ci-mirror-a`); stills are written into the export and copied into the repository, and the copy is
-  proved byte-equal (`stills-copied-27`, `-26`).
+  proved byte-equal (`stills-copied-27`). iOS 26.5 uses the same route at X-R03-G17.
 
 ## D14 — Quality tiers declaration (carried forward)
 
@@ -350,3 +364,57 @@ The look has four tiers. Photon Orchard has no experience core yet (R03-G17-06 �
 `PhotonOrchardExperienceCore.qualityTiers` must equal `OrchardLookTable.standard.looks.count` (4) with a package test
 (lesson "declare quality tiers at P05"). This gate asserts the table's four looks now and carries the declaration to
 R03-G17-06 … 10.
+
+## D15 — Translucent prism glass (plan O9, ruled 2026-12-26)
+
+- Decision: prismLit and prismDark are drawn through the shared translucent classes (contracts/translucent.md) at one
+  opacity, `prismAlpha` = 0.50, the same on every tier. One value for both states, because over an equal background the
+  composites then differ by α times the difference of the two bodies alone: the state can never be cancelled by what
+  lies behind. Range 0.35 … 0.6.
+- Blend: colours are fitted and encoded before the target, so the composite is `encode(body) · α + behind · (1 − α)` in
+  encoded space. sRGB decoding is convex, hence Y(composite) ≤ max(Y(body), Y(behind)): glass adds no light, no cap is
+  passed and no glow starts. Rejected: additive glass (`body + (1 − α) · behind`), which lifts capped classes over the
+  soft start 0.275.
+- Model scan (part 4; authored view, five body normals, five film heights, every tier's and variety's film share):
+
+  | α | Elbow ÷ body | At the trough | One hue step (OKLab) | Two steps | Entered over ground | Not entered |
+  |---|---|---|---|---|---|---|
+  | 0.35 | 6.13 | 4.41 | 0.0258 | 0.0530 | ≤ 0.0300 | ≤ 0.0205 |
+  | 0.40 | 5.21 | 3.82 | 0.0239 | 0.0489 | ≤ 0.0371 | ≤ 0.0248 |
+  | 0.45 | 4.46 | 3.33 | 0.0219 | 0.0449 | ≤ 0.0452 | ≤ 0.0297 |
+  | **0.50** | **3.82** | **2.92** | **0.0200** | **0.0408** | **≤ 0.0541** | **≤ 0.0351** |
+  | 0.55 | 3.29 | 2.57 | 0.0180 | 0.0368 | ≤ 0.0640 | ≤ 0.0410 |
+  | 0.60 | 2.85 | 2.27 | 0.0160 | 0.0327 | ≤ 0.0748 | ≤ 0.0474 |
+  | 0.70 | 2.11 | 1.80 | 0.0121 | 0.0245 | ≤ 0.0996 | ≤ 0.0620 |
+
+  0.50 is the largest value that keeps one hue step at about 0.02 (a just noticeable difference in OKLab) and it lifts
+  entered bodies above the foliage (0.039 … 0.043); below 0.45 an entered body over the bed no longer clears it. A body
+  no beam enters may lie below the foliage; it stays above the ground and the backdrop.
+- Orbit scan at 0.50 (72 views, pitch −1.2 … 1.2): elbow ÷ body 3.59, trough 2.70, one step 0.0180, two steps 0.0371.
+  Seen from below, an uncapped underside is equal entered or not, with opaque bodies too.
+- No glow: the brightest composite over a background that does not glow is 0.2242, below 0.275. A ripe crystal behind
+  glass is at least 1.41 times the brightest capped or dark class behind the same glass (1.20 over the orbit).
+- Raster (part 5; 256 px, authored camera, approximate meshes): 501 of the 504 elbow pixels of the five targets are at
+  least twice as luminous as without the beam (opaque bodies left 119 visible), all 504 differ by at least 0.117 in
+  OKLab, median ratios 4.8 … 7.0. Leaving out pixels another opaque part's mask covers, as the still test does: 494 of
+  494 (87, 126, 61, 131, 89). Entered bodies 0.054 … 0.078, not entered 0.034 … 0.052, ground ≤ 0.0046, backdrop ≤
+  0.0147. The same bodies entered against not entered: 1.35 … 1.53 on average, tiers 0 and 3. In the twin over the
+  ground and the backdrops the mean is 1.41 or more; a single face without film light can fall to 1.06, so the state is
+  judged on the body, not on one face.
+- Acceptance: US2 AC4 and AC5, SC-001, SC-002 and SC-004. Hosts prove the twin bounds (`PROBE glass`), the simulator the
+  composite (`PROBE glass-composite`: 8 backgrounds — black, ground, leaf, a backdrop centre, capped warn, a beam, a
+  ripe crystal, white — one and two bodies deep, ≤ 2/255) and the stills (`PROBE elbow-visible`).
+- Body and pointer: one prism part holds both, and a pointer without depth writes could be painted over by its own body.
+  After coding, the part is split by its vertex runs (body 0 … 17, pointer the rest) with `Mesh.subMesh(triangles:)`:
+  body, program 3, translucent; pointer, program 8, opaque. At most 8 more draw calls. `Mesh.flatPrism` and `laidFlat`
+  wind outward, so culling back faces leaves one front layer per body.
+- Order, prism over prism: far to near by the distance of cell centres from the eye, ties by index
+  (`SphereFraming.farToNear`). It is exact here: bodies are convex and lie inside disjoint, axis-aligned lattice cells
+  around their centres (half extents 0.30, 0.25, 0.30 below 0.5), and the first cell a ray meets has the nearer centre
+  on every axis where the two cells differ. Entered and not entered bodies are one class, so they sort together.
+- Fallback: the flat drawing of R03-G17-04 stays opaque. Elbows are hidden, the hue turn and the entered state are not
+  shown by glass; roles and shapes remain and `fallbackReason` tells why.
+- Branches: A lifts (four Swift files, API +2, both READMEs, T2 … T5), B adopts (T6). Color Vaults' five stills, parity
+  and digest prove the shared drawing unchanged on A.
+- Alternatives: opaque bodies (hue turn hidden); two opacities (the state would depend on the background); dithering
+  (noise in stills, no clean composite check); a cut-away body (changes the R03-G17-04 mesh).

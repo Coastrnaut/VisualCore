@@ -144,23 +144,25 @@ applicable here. Questions whose answer was a proposal at specify are settled in
   (capped 0.07); a bruised crystal and a broken crown are tinted warning red, capped 0.25, never emitting. A full
   crown is a levelled lamp of its fruit's hue capped at 0.25 while unsolved and uncapped when solved (the orchard
   blazes). Lanterns are frosted glass tinted towards their hue (capped 0.20); badges are lamps of their hue capped at
-  0.25 (their glyph shape and marks carry the hue without colour); prism bodies are clear glass with a thin film
-  scaled by glassSheen, capped 0.20 while a beam enters them and 0.12 when none does; a turnable pointer is a soft
-  frosted lamp (capped 0.25), a pinned one lit steel (capped 0.07); ground and foliage are dark (capped 0.07). A lost
-  beam (end leaf, emitter, out or loop) fades along its last leg to tailLevel of its core and is capped at 0.25 from
-  the leg's midpoint on (clarify Q3). Rejected: glowing warnings (a bruised fruit would bloom like a ripe one),
-  raw hue colours for crystals and crowns (the twelve hues differ in luminance, so equal fruits would blaze
-  unequally) and colour-only states (states also differ in brightness, in crown shape and, for pointers, in shape).
+  0.25 (their glyph shape and marks carry the hue without colour); prism bodies are clear translucent glass (opacity
+  prismAlpha 0.50, plan O9) with a thin film scaled by glassSheen, capped 0.20 while a beam enters them and 0.12 when
+  none does, so the elbow shows through; a turnable pointer is a soft frosted lamp (capped 0.25), a pinned one lit steel
+  (capped 0.07); ground and foliage are dark (capped 0.07). A lost beam (end leaf, emitter, out or loop) fades along its
+  last leg to tailLevel of its core and is capped at 0.25 from the leg's midpoint on (clarify Q3). Rejected: glowing
+  warnings (a bruised fruit would bloom like a ripe one), raw hue colours for crystals and crowns (the twelve hues
+  differ in luminance, so equal fruits would blaze unequally) and colour-only states (states also differ in brightness,
+  in crown shape and, for pointers, in shape).
 - Q5: At which settings are the lit stills drawn? → A: the five curriculum levels of R03-G17-04's stills (po-001,
   po-021, po-041, po-061, po-081) at their stored target settings (every one solved, model), tier 0, beat 0,
-  256 × 256, stored per runtime under `docs/apps/photon-orchard/stills-lit/<runtime>/` with `SHA256SUMS`, each
-  runtime's PNGs within 2/255 per channel of the other's; the bruised, broken-crown, dark-crystal, lost-tail and
-  pinned-pointer classes are checked on start settings that show them: po-047 start (a bruised fruit, a dark fruit,
-  a beam that leaves the lattice, a pinned prism) and po-025 start (a beam that reverses at a prism back to its
-  emitter, a dark fruit), drawn but not stored. Rejected: start settings for the stored stills (the solved blaze
-  would not show) and byte equality across runtimes (the blur's rounding is not guaranteed equal). The stills come
-  from the GL renderer on the two simulator runtimes; the host (macOS) has no GL drawing (`PhotonOrchardExperience`
-  links VisualCoreRendering on iOS only, Package.swift:282–288) and proves the twin, codes, states and digest.
+  256 × 256, stored under `docs/apps/photon-orchard/stills-lit/ios27/` with `SHA256SUMS` in this gate; X-R03-G17 adds
+  the `ios26/` folder, its PNGs within 2/255 per channel of these (plan O4, ruled 2026-12-26); the bruised,
+  broken-crown, dark-crystal, lost-tail and pinned-pointer classes are checked on start settings that show them: po-047
+  start (a bruised fruit, a dark fruit, a beam that leaves the lattice, a pinned prism) and po-025 start (a beam that
+  reverses at a prism back to its emitter, a dark fruit), drawn but not stored. Rejected: start settings for the stored
+  stills (the solved blaze would not show) and byte equality across runtimes (the blur's rounding is not guaranteed
+  equal). The stills come from the GL renderer on the iOS 27.2 simulator (iOS 26.5 at X-R03-G17); the host (macOS) has
+  no GL drawing (`PhotonOrchardExperience` links VisualCoreRendering on iOS only, Package.swift:282–288) and proves the
+  twin, codes, states and digest.
 
 ### Session 2026-12-26 (clarify)
 
@@ -171,8 +173,8 @@ rejected alternatives recorded.
   (zero for a colour of zero luminance), GLSL twin `vc_litLevelled` in a new `vc/level.glsl` (a new file, so no existing
   expanded source changes), API baseline +1 line; Color Vaults' `VaultShading.pool` adopts it in its CPU twin bit for
   bit (the same operation order, `h / y * k`) with its pinned look digest and parity unchanged, and its GLSL only if its
-  ten lit stills stay byte-equal. Rejected: a Photon Orchard copy (rule 13: the second game writing it) or raw hues
-  (unequal blaze between hues).
+  ten lit stills stay byte-equal (the five iOS 27 ones checked here, the five iOS 26 ones at X-R03-G17). Rejected: a
+  Photon Orchard copy (rule 13: the second game writing it) or raw hues (unequal blaze between hues).
 - Q2: Where does a beam change hue? → A: a forward sweep by δ across each elbow, constant on legs (clarification 3).
   Rejected: a hard step at the elbow's midpoint (no visible transform), a sweep over the whole tube (counterexample 3).
 - Q3: How does a lost beam end? → A: its last drawn leg fades to tailLevel 0.25 of its core, capped at 0.25 from the
@@ -191,16 +193,16 @@ rejected alternatives recorded.
 The look is what makes Photon Orchard recognisable: a small glass orchard floats over a dark bed under a deep night
 sky, and light is the puzzle made visible. Lanterns of frosted glass, each tinted to its hue, send glowing light
 tubes through the lattice; inside every triangular glass prism the tube bends in a smooth elbow, and across that
-elbow its colour turns along the wheel by the prism's shift, so the player watches the hue transform happen where
-the prism acts. A slow pulse runs along every beam from its lantern. Crystalline fruits hang in their cells: a fruit
-reached only by its own hue flares in that hue, a fruit reached by a wrong hue turns a dull warning red with a broken
-crown, and a fruit no light reaches stays smoked and dark. A beam that is lost (blocked by a leaf, bounced back, out
-of the lattice or caught in a loop) dims along its last leg instead of arriving. When every fruit is ripe the crowns
-ignite and the orchard blazes. Prism glass shimmers with thin-film bands; pinned prisms carry a steel cube, turnable
-ones a soft glowing sphere. This feature lights the meshes of R03-G17-04, adds the hue sweep, pulse and lost-beam
-fade of the beams, the fruit and crown states, the solved blaze, the backdrop and the glow, and keeps the picture
-safe (no flashing) and affordable on every quality tier. The picture only portrays the truth: nothing in the shading
-changes what the rules judge.
+elbow its colour turns along the wheel by the prism's shift, so the light enters in one hue and leaves in the next, and
+the player sees it turn through the translucent glass. A slow pulse runs along every beam from its lantern. Crystalline
+fruits hang in their cells: a fruit reached only by its own hue flares in that hue, a fruit reached by a wrong hue turns
+a dull warning red with a broken crown, and a fruit no light reaches stays smoked and dark. A beam that is lost (blocked
+by a leaf, bounced back, out of the lattice or caught in a loop) dims along its last leg instead of arriving. When every
+fruit is ripe the crowns ignite and the orchard blazes. Prism glass shimmers with thin-film bands; pinned prisms carry a
+steel cube, turnable ones a soft glowing sphere. This feature lights the meshes of R03-G17-04, adds the hue sweep, pulse
+and lost-beam fade of the beams, the fruit and crown states, the solved blaze, the backdrop and the glow, and keeps the
+picture safe (no flashing) and affordable on every quality tier. The picture only portrays the truth: nothing in the
+shading changes what the rules judge.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -218,9 +220,10 @@ measure each class's masked pixels (`ProjectedCoverage`); compare GPU shading wi
 **Acceptance Scenarios**:
 
 1. **Given** a compiled scene at tier 0, a target setting and pulse and rhythm amplitudes 0, **When** it is drawn lit,
-   **Then** ripe crystals, crowns and beams are each brighter in mean luminance than prism bodies, prism bodies
-   brighter than the ground and foliage, and every part brighter than the backdrop, over masks of at least 4 pixels;
-   a part facing away from the key light is still visible (ambient), never pure black.
+   **Then** ripe crystals, crowns and beams are each brighter in mean luminance than prism bodies, prism bodies brighter
+   than the ground, entered ones also brighter than the foliage, and every part except the ground brighter than the
+   backdrop (the bed is a dark silhouette, its mean printed and above 0), over masks of at least 4 pixels; a part facing
+   away from the key light is still visible (ambient), never pure black.
 2. **Given** a grid of normals, view directions, hues (integer and fractional steps), film heights, codes, states
    and beats, **When** the GPU shading and its CPU twin are evaluated for each class and for the backdrop, **Then**
    they agree within 2/255 per 8-bit channel.
@@ -234,7 +237,8 @@ Each beam keeps its hue along straight legs and turns along the wheel by the pri
 pulse runs from the lantern to the end.
 
 **Why this priority**: "GLSL hue transforms" is the hero art, and h_next = (h + δ) mod 12 is the game's rule; the
-player must see which hue leaves each prism.
+player must see which hue leaves each prism. The elbow lies inside the prism body, so the body is translucent (plan O9,
+ruled): the player reads the arriving hue, the turn and the leaving hue through the glass (research D15).
 
 **Independent Test**: on the host, derive every beam's knot table from the records for start and target settings
 of every curriculum level, and compare each leg's integer step with the field's hue after the same prisms.
@@ -251,6 +255,12 @@ of every curriculum level, and compare each leg's integer step with the field's 
 3. **Given** a turn that changes a prism's direction, **When** the next frame is drawn, **Then** the new beam knots
    and prism, fruit and crown states reach the shader as uniforms; the prism and beam meshes are the R03-G17-04
    cache's for that setting.
+4. **Given** a tier-0 target still before the glow pass, **When** it is drawn with and without its beams, **Then** at
+   least 90 % of the elbow pixels that no opaque part but the ground covers are at least twice as luminous with the beam
+   as without it and differ from it by at least 0.10 in OKLab, although they lie behind prism glass.
+5. **Given** a prism body over any background, **When** the frame is blended, **Then** the pixel equals the twin's
+   `encode(body) · α + background · (1 − α)` within 2/255 per channel, two bodies in a row included, and its linear
+   luminance is at most the larger of the body's and the background's.
 
 ### User Story 3 - Fruits, crowns and lost beams show the verdict (Priority: P1)
 
@@ -309,8 +319,8 @@ screenshots of the lit scene drawn by the GL renderer, not mock-ups.
 **Why this priority**: the same app runs on every supported device; the visual regression (R03-G17-09) and the rules
 depend on it.
 
-**Independent Test**: a look digest pinned on the host and both simulators; one still per tier; the play
-fingerprint before and after drawing; five lit PNGs per runtime with their SHA-256.
+**Independent Test**: a look digest pinned on the host and iOS 27.2; one still per tier; the play fingerprint before
+and after drawing; five lit PNGs with their SHA-256.
 
 **Acceptance Scenarios**:
 
@@ -318,10 +328,11 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
    tier 3 has no glow, no pulse and no film (hues, the beam sweep, fruit, crown, pointer and tail states, the solved
    blaze and the backdrop stay).
 2. **Given** the shared governor, **When** frames run over budget or recover, **Then** the drawn tier follows its
-   level (shared rule, unchanged), and the look table's digest equals the pinned value on 3 platforms.
+   level (shared rule, unchanged), and the look table's digest equals the pinned value on the host and
+   iOS 27.2 (iOS 26.5 at X-R03-G17).
 3. **Given** the five still levels at their target settings, beat 0, tier 0, **When** the still test runs with the
-   write switch, **Then** five lit PNGs per runtime are stored with `SHA256SUMS` under
-   `docs/apps/photon-orchard/stills-lit/`, and `PhotonOrchardPlay.fingerprint` (PhotonOrchardPlay.swift:192) is
+   write switch, **Then** five lit PNGs are stored with `SHA256SUMS` under
+   `docs/apps/photon-orchard/stills-lit/ios27/`, and `PhotonOrchardPlay.fingerprint` (PhotonOrchardPlay.swift:192) is
    unchanged by drawing.
 
 ### Edge Cases
@@ -341,6 +352,11 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
 - Two beams through one prism, or one beam entering a prism twice: the body's state is "entered" (entries > 0) and
   carries no beam hue (each beam's tube shows its own hue).
 - A pinned prism (155 in the curriculum): a steel cube pointer, never a glowing sphere.
+- Prism in front of prism: the bodies are drawn far to near by the distance of their cell centres from the eye (ties by
+  prism index), so the nearer glass tints the farther one; an elbow behind two bodies keeps a quarter of its encoded
+  contrast. At most two bodies overlap in the seven checked scenes (model).
+- A pointer in front of or behind its own body: pointers are opaque and drawn before the bodies, so a pointer behind
+  the glass shows through it and one in front hides it.
 - A `certifiedImpossible` level (fixture `r03-g17-cube`, not in the curriculum): the judgement is `impossible`, so
   no blaze; every other state is the physical one.
 - A normal of zero length must not produce NaN colour; the shared base terms guard it. A zero-length elbow interval
@@ -350,12 +366,16 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
 - The glow targets exceed the effect memory quota at a very large view: the shared effect renderer refuses the graph,
   passes the scene through without glow and records the error; at the largest supported view (2,048 × 2,732 px)
   every tier's graph fits the default quota (as in R03-G16-05).
-- A shader compile failure on a runtime: the drawing falls back to the flat `PhotonOrchardGeometryDrawing` of
-  R03-G17-04 and records the reason; nothing crashes.
+- A shader compile failure on a runtime: the drawing falls back to the flat `PhotonOrchardGeometryDrawing` of R03-G17-04
+  and records the reason; nothing crashes. That drawing stays opaque: elbows are hidden inside the bodies, the hue turn
+  is not shown there, and the prism states read by their flat roles and shapes only.
 - The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0 everywhere)
   and its kind's count uniform set to 0, so every vertex takes the part's non-emitting case (emitters: lantern of hue
   0; fruits: the warn class; flares: the warn class; prism: the body); code 0 never borrows emitter 0's, fruit 0's or
   crown 0's state, so no false glow appears; the reason is recorded; every other part still draws lit.
+- A beam's knots cannot be built (its tube's vertex count does not match its bends; cannot fire on a curriculum scene):
+  that beam alone is drawn as a lost beam in its emitter's hue without a sweep, fading over the whole tube and capped at
+  0.25 from its midpoint, so it can never read as arriving; the reason is recorded; everything else draws as usual.
 - A level outside the curriculum: palette prism and variety 1, 1, 1.
 - A curriculum entry whose variety value lies outside its range (none in the stored curriculum; the variety sweep
   test): the drawing uses the neutral variety 1, 1, 1 and the throwing `OrchardVariety` initialiser names the refusal
@@ -382,10 +402,12 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
   crystal and a broken crown tinted warning red capped at 0.25, never emitting; a full crown a levelled lamp of its
   fruit's hue capped at 0.25 unsolved and uncapped (crownCore · fruitGlow) when the judgement is "solved".
 - **FR-R03G1705-005**: Prism bodies MUST be clear glass with a thin film whose thickness follows the height in the
-  body (filmMin … filmMax) and whose share is scaled by glassSheen, capped at 0.20 when entries > 0 and 0.12 when
-  none; a turnable pointer MUST be a frosted lamp capped at 0.25 and a pinned one lit steel capped at 0.07; lanterns
-  MUST be frosted glass tinted towards their hue (capped 0.20) and badges lamps of their hue capped at 0.25; the
-  ground and foliage MUST be dark (capped at 0.07).
+  body (filmMin … filmMax) and whose share is scaled by glassSheen, capped at 0.20 when entries > 0 and 0.12 when none,
+  drawn at opacity prismAlpha (equal for both states) through the translucent classes of the shared lit part drawing
+  (premultiplied alpha, depth test on, depth writes off, back faces culled; contracts/translucent.md), after every
+  opaque class and far to near by cell-centre distance from the eye, ties by index; a turnable pointer MUST be a frosted
+  lamp capped at 0.25 and a pinned one lit steel capped at 0.07; lanterns MUST be frosted glass tinted towards their hue
+  (capped 0.20) and badges lamps of their hue capped at 0.25; the ground and foliage MUST be dark (capped at 0.07).
 - **FR-R03G1705-006**: Lantern, badge, crystal, crown, pointer, beam and solved states MUST be derived from the
   snapshot's records, its judgement text and the level it was compiled from (fingerprint equal) only, and MUST reach
   the shader as uniforms (clarification 2); the vertices MUST carry the codes of clarification 1 through the shared
@@ -394,14 +416,15 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
   `RadialBackdropFrame`) centred on the projection of the scene's bounds centre, in the level's palette (dawn,
   verdant, prism, dusk, aurora) and below 5 % luminance everywhere.
 - **FR-R03G1705-008**: The shading MUST have a CPU twin evaluated from the same look settings; GPU and twin MUST agree
-  within 2/255 per 8-bit channel on a parity grid for every class and the backdrop on both simulator runtimes.
+  within 2/255 per 8-bit channel on a parity grid for every class and the backdrop, and for the composite of a prism
+  body over known backgrounds, on iOS 27.2 here and on iOS 26.5 at X-R03-G17.
 - **FR-R03G1705-009**: The frame MUST pass through the shared emissive pass configured from the tier's shared
   `GlowSetting` with its Reduce Flashing rule (intensity halved, shared flash-limit pass); no other post-processing is
   added. A look table MUST define tiers 0 … 3 (film, pulse, rhythm and glow per tier; light, hues, states, caps and
   backdrops the same on every tier; tier 3 without glow, pulse or film) whose levels equal the presenter's quality
   levels (`qualityTiers`, declared at R03-G17-06/07), the tier MUST come from the shared `FrameTimeGovernor`
   (unchanged), and the table MUST have a SHA-256 digest of its canonical encoding written with the shared
-  `LookEncoding`, pinned in tests and equal on the host and both simulators.
+  `LookEncoding`, pinned in tests and equal on the host and iOS 27.2 (iOS 26.5 at X-R03-G17).
 - **FR-R03G1705-010**: Drawing MUST NOT change the play state (fingerprint unchanged) and MUST NOT feed back into the
   rules. Programs, coded copies and glow targets MUST belong to the GL context that made them, be rebuilt after a
   context loss or resize and released on a memory warning, with no leaked GPU objects, through the shared lit drawing
@@ -409,35 +432,37 @@ fingerprint before and after drawing; five lit PNGs per runtime with their SHA-2
 - **FR-R03G1705-011**: Invalid look settings (non-finite values; a field outside its range; filmMin not below
   filmMax; pulse plus rhythm amplitude above 0.8; a beat period outside 60 … 720; a backdrop channel above 0.05; a glow
   soft start not above 0.25; tailLevel above 0.5; a tier outside 0 … 3; a variety value outside its curriculum range;
-  part codes that cannot be built) MUST be refused with reason code `r3-g17.look`, the first failure named.
-- **FR-R03G1705-012**: Five lit stills per runtime MUST be drawn off screen through the GL path and stored as PNG
-  evidence with `SHA256SUMS` (the final render: backdrop, parts and the tier-0 shared emissive pass); the class order
-  of SC-002 is measured on a second draw of the same frame before the glow pass; the photosensitive check MUST use the
-  shared flash counter; the still and parity tests MUST use the shared `StillProbe`, `ParityRun` and
-  `ProjectedCoverage`. Any piece a second game would copy MUST go to VisualCore with a CPU twin where it has GLSL,
-  `///` docs, tests, an API baseline update and the reference regression (proposal: the levelled hue, clarify Q1).
+  part codes or beam knots that cannot be built) MUST be refused with reason code `r3-g17.look`, the first failure
+  named.
+- **FR-R03G1705-012**: Five lit stills MUST be drawn on iOS 27.2 (and on iOS 26.5 at X-R03-G17) off screen through the
+  GL path and stored as PNG evidence with `SHA256SUMS` (the final render: backdrop, parts and the tier-0 shared emissive
+  pass); a later run without the write switch MUST compare its digests with that file; the class order of SC-002 is
+  measured on a second draw of the same frame before the glow pass; the photosensitive check MUST use the shared flash
+  counter; the still and parity tests MUST use the shared `StillProbe`, `ParityRun` and `ProjectedCoverage`. Any piece a
+  second game would copy MUST go to VisualCore with a CPU twin where it has GLSL, `///` docs, tests, an API baseline
+  update and the reference regression (proposal: the levelled hue, clarify Q1).
 
 ### Input schema (proposal)
 
-`OrchardLook` per tier: `tier` (0 … 3); the shared `LitLight`; `lanternTint`, `prismTint` (0 … 1, glass share
-towards the hue or frosted white), `warnTint` (0 … 1), `fruitCore`, `crownCore` (0 … 2, the levelled luminance before
-fruitGlow), `beamCore` (0 … 4), `pointerCore`, `badgeCore` (0 … 1), `tailLevel` (0 … 0.5), `filmMin`, `filmMax` (nm,
-100 … 800, min < max), `filmIndex` (1.0 … 2.5), `filmShare` (0 … 1), `pulseLength` (0.05 … 1 of a beam),
-`pulseAmplitude` (0 … 0.5), `rhythmAmplitude` (0 … 0.3), `beatPeriod` (60 … 720 frames), five backdrops (the shared
-`RadialGradient`, each channel ≤ 0.05, the same outer colour, radius and falloff), the shared glow setting (nil or
-threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1). Drawing inputs, not look fields: the
-palette name and the three variety values of the curriculum entry (fruitGlow, glassSheen, beamPulse). Constants of
-the twin (one owner, read by the GLSL): steel (0.78, 0.80, 0.85), frosted (0.90, 0.92, 0.95), red (1.0, 0.20,
-0.15), soil (0.10, 0.12, 0.10), leaf (0.06, 0.16, 0.08), albedo 0.30, lamp albedo 0.15 (beams, crystals, crowns),
-cap 0.25, metal cap 0.07, glass cap 0.20, dark-glass cap 0.12, glass rim power 2.5 and intensity 0.35, glow
-threshold 0.55, film edge power 0.
+`OrchardLook` per tier: `tier` (0 … 3); the shared `LitLight`; `lanternTint`, `prismTint` (0 … 1, glass share towards
+the hue or frosted white), `prismAlpha` (0.35 … 0.6, the opacity of prismLit and prismDark), `warnTint` (0 … 1),
+`fruitCore`, `crownCore` (0 … 2, the levelled luminance before fruitGlow), `beamCore` (0 … 4), `pointerCore`,
+`badgeCore` (0 … 1), `tailLevel` (0 … 0.5), `filmMin`, `filmMax` (nm, 100 … 800, min < max), `filmIndex` (1.2 … 2.0, the
+shared thin film's own range), `filmShare` (0 … 1), `pulseLength` (0.05 … 1 of a beam), `pulseAmplitude` (0 … 0.5),
+`rhythmAmplitude` (0 … 0.3), `beatPeriod` (60 … 720 frames), five backdrops (the shared `RadialGradient`, each channel ≤
+0.05, the same outer colour, radius and falloff), the shared glow setting (nil or threshold 0 … 16, knee 0 … 1,
+intensity 0 … 1.5, radius 1 … 16, quality 0 or 1). Drawing inputs, not look fields: the palette name and the three
+variety values of the curriculum entry (fruitGlow, glassSheen, beamPulse). Constants of the twin (one owner, read by the
+GLSL): steel (0.78, 0.80, 0.85), frosted (0.90, 0.92, 0.95), red (1.0, 0.20, 0.15), soil (0.10, 0.12, 0.10), leaf (0.06,
+0.16, 0.08), albedo 0.30, lamp albedo 0.15 (beams, crystals, crowns), cap 0.25, metal cap 0.07, glass cap 0.20,
+dark-glass cap 0.12, glass rim power 2.5 and intensity 0.35, glow threshold 0.55, film edge power 0.
 
 Proposed values (tuned at implement and recorded in research): the shared light of the earlier looks (key (0.35,
 −0.45, 0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35);
-lanternTint 0.5, prismTint 0.15, warnTint 0.8, fruitCore 0.70, crownCore 0.70, beamCore 1.6, pointerCore 0.5,
-badgeCore 0.5, tailLevel 0.25, film 250 … 520 nm at index 1.45, pulseLength 0.5, beat period 240 frames (4 s at 60
-frames per second); backdrop inners dawn (0.034, 0.020, 0.014), verdant (0.010, 0.030, 0.014), prism (0.020, 0.016,
-0.036), dusk (0.030, 0.014, 0.026), aurora (0.008, 0.030, 0.028), outer (0.002, 0.004, 0.003), radius 1, falloff
+lanternTint 0.5, prismTint 0.15, prismAlpha 0.50, warnTint 0.8, fruitCore 0.70, crownCore 0.70, beamCore 1.6,
+pointerCore 0.5, badgeCore 0.5, tailLevel 0.25, film 250 … 520 nm at index 1.45, pulseLength 0.5, beat period 240 frames
+(4 s at 60 frames per second); backdrop inners dawn (0.034, 0.020, 0.014), verdant (0.010, 0.030, 0.014), prism (0.020,
+0.016, 0.036), dusk (0.030, 0.014, 0.026), aurora (0.008, 0.030, 0.028), outer (0.002, 0.004, 0.003), radius 1, falloff
 1.5.
 
 | Tier | Film share | Pulse amplitude | Rhythm | Glow (threshold, knee, intensity, radius, quality) |
@@ -459,8 +484,8 @@ lev(h, L) = the levelled hue (clarify Q1: h ÷ Y(h) · L), lamp(c, a, k) = `LitS
 - ground: capLuminance(soil · albedo · base + spec, 0.07); foliage: capLuminance(leaf · albedo · base + spec, 0.07);
 - lantern: capLuminance(`GlassShading.colour`(tint(frosted, h_e, lanternTint), film at filmMax), 0.20);
 - badge: capLuminance(lamp(h, 0.30, badgeCore), 0.25) (emitter hue or fruit target hue);
-- prismLit / prismDark: capLuminance(`GlassShading.colour`(tint(frosted, frosted, prismTint), film of the body
-  height at filmShare · glassSheen), 0.20 / 0.12);
+- prismLit / prismDark: capLuminance(`GlassShading.colour`(tint(frosted, frosted, prismTint), film of the body height at
+  filmShare · glassSheen), 0.20 / 0.12), opacity prismAlpha (every other class 1);
 - pointerTurn: capLuminance(lamp(frosted, 0.30, pointerCore), 0.25); pointerPinned: capLuminance(steel · albedo ·
   base + spec, 0.07);
 - crystalRipe: lamp(lev(h_t, 1), 0.15, fruitCore · fruitGlow), uncapped; crystalDark: capLuminance(h_t · albedo ·
@@ -472,14 +497,15 @@ lev(h, L) = the levelled hue (clarify Q1: h ÷ Y(h) · L), lamp(c, a, k) = `LitS
   class capped at 0.25 from that leg's midpoint;
 - backdrop: the palette's `RadialGradient.color(at: q)`;
 
-every class is then `LitShading.fitted` and `LitShading.encode`.
+every class is then `LitShading.fitted` and `LitShading.encode`; the two prism classes are multiplied by their opacity
+after the encoding and written with it (premultiplied).
 
 **Canonical encoding (proposal).** Line "po-look 1"; the constants line (`LookEncoding.constantsLine` of steel,
 frosted, red, soil, leaf, albedo, lamp albedo, cap, metal cap, glass cap, dark-glass cap, rim power, rim intensity,
-glow threshold, film edge power); then per tier: tier, `LitLight.encodingFields`, lanternTint, prismTint, warnTint,
-fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
-pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `encodingFields` in palette order
-(dawn, verdant, prism, dusk, aurora, `PhotonOrchardCompiler.varietySpec` order), `GlowSetting.encodingFields`.
+glow threshold, film edge power); then per tier: tier, `LitLight.encodingFields`, lanternTint, prismTint, prismAlpha,
+warnTint, fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
+pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `encodingFields` in palette order (dawn,
+verdant, prism, dusk, aurora, `PhotonOrchardCompiler.varietySpec` order), `GlowSetting.encodingFields`.
 
 ### Nonfunctional guardrails
 
@@ -494,8 +520,9 @@ pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `e
   size times matrix columns, without `u_mvp`) and printed as `PROBE uniform-vectors <program> <count>`.
 - Memory: beside the R03-G17-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
   14 MB), an owned colour and depth target (about 29 MB), at tier 0 two half-size blur targets (about 14 MB) and the
-  coded copies (at the rules maximum 3,548 emitter, 3,264 fruit, 3,184 prism and 1,728 crown vertices at row 0, 11,724
-  × 32 bytes = 375,168 bytes; model); all released on a memory warning.
+  coded copies (at the rules maximum 3,548 emitter, 3,264 fruit, 3,184 prism and 1,728 crown vertices at row 0, 11,724 ×
+  32 bytes = 375,168 bytes; the prism copies are uploaded twice, for body and pointer, at most 101,888 bytes more;
+  model); all released on a memory warning.
 - Test time: the new host suites spend at most 30 s of test time; Photon Orchard runs in CI group a
   (`.github/workflows/ci.yml:295–296`; last local mirrors 379.7 s `R03-G23-02.ci-mirror-a`, 335.4 s
   `R03-G25-02.ci-mirror-a`), re-measured at implement: above 432 s (80 % of 540 s) the record notes a warning, past
@@ -514,6 +541,8 @@ pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `e
 - **PhotonOrchardLitDrawing** (iOS): draws a snapshot lit, with codes, states, knots, beat and backdrop, through the
   glow, and falls back to `PhotonOrchardGeometryDrawing`.
 - **Lift (proposal)**: the levelled hue, `LitShading.levelled(_:luminance:)` with its GLSL twin (clarify Q1).
+- **Lift (plan O9)**: translucent classes of `LitPartDrawing` and the far-to-near order, shared with R03-G18-05;
+  whichever gate implements first lifts them (contracts/translucent.md).
 
 ## Success Criteria *(mandatory)*
 
@@ -522,19 +551,29 @@ pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `e
 - **SC-R03G1705-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each of
   the 14 surface classes (ground, foliage, lantern, badge, prismLit, prismDark, pointerTurn, pointerPinned,
   crystalRipe, crystalDark, warn, crownHeld, crownBlaze, beam) and the backdrop in each of the 5 palettes (19 grids)
-  on 2 of 2 simulator runtimes.
+  on iOS 27.2; The GPU composite of prism bodies equals the twin's blend within 2/255 over 8 known backgrounds, one and
+  two bodies deep. X-R03-G17 repeats the grids and the composite on iOS 26.5.
+
 - **SC-R03G1705-002**: In 5 of 5 tier-0 target stills, drawn with pulse and rhythm amplitudes 0 and measured before
   the glow pass over masks of at least 4 px, ripe crystals, crowns and beams are each above prism bodies, prism bodies
-  above the ground and foliage, and every measured part above the backdrop; classes whose masks are smaller are
-  printed as skipped.
+  above the ground, entered bodies also above the foliage, and every measured part except the ground above the backdrop
+  (a body no beam enters may lie below the foliage: model 0.034 … 0.052 against 0.039 … 0.043). In the same stills at
+  least 90 % of the elbow pixels meet US2 AC4 (model 100 % of 494, at least 61 per still); in the twin, over the
+  backdrops and the ground at the authored view, an elbow at gain 1 is at least 2.5 times as luminous through a body as
+  the body alone (model 3.82), one hue step stays at least 0.015 and two steps 0.030 apart in OKLab (0.0200, 0.0408),
+  and an entered body is on average at least 1.25 times as luminous as the same body not entered (1.35 … 1.53). A class
+  is measured where no other class but the ground covers it, the ground where no class covers it (plan §Host SwiftPM
+  commands, simulator matrix); ripe crystals, crowns, beams, prism bodies and the ground must each hold at least 4 px in
+  every still, else the check fails; any other class below 4 px is printed as skipped.
 - **SC-R03G1705-003**: Over the 200 curriculum scenes (100 levels × start and target), 100 % of coded vertices decode
   to their lantern, badge, crystal, pointer or crown; 100 % of drawn legs' integer steps equal the field's hue after
   the same prisms (438 elbows over 326 beams, model); 100 % of the 174 beams that end at a fruit end at their
   record's final hue (colour within 1e-9 per linear channel); the 18 start reversals keep the emitter's hue (model).
 - **SC-R03G1705-004**: Crystal, crown, pointer, beam-end and solved states equal the records and judgement in 100 % of
   the 200 scenes (start: 7 ripe, 4 bruised, 152 dark fruits and 152 lost beams; target: 163 ripe fruits, 0 lost beams
-  and 100 solved; model); in the CPU twin over the parity grid every capped class stays at or below its cap and every
-  glowing class reaches 0.55 at its stated condition (beam at gain 1, ripe crystal at fruitGlow 0.8, solved crown).
+  and 100 solved; model); in the CPU twin over the parity grid every capped class stays at or below its cap, a prism
+  body over any background that does not glow stays below the glow soft start 0.275 (model 0.2242) and every glowing
+  class reaches 0.55 at its stated condition (beam at gain 1, ripe crystal at fruitGlow 0.8, solved crown).
 - **SC-R03G1705-005**: In 5 of 5 tier-0 target stills the glow raises the mean linear luminance of the 4-px band
   outside the ripe crystals', crowns' and beams' silhouettes by at least 0.02; backdrop pixels farther than 16 px
   from every part stay below 5 % luminance; at tier 3 (no glow graph) the band's mean changes by less than 0.005.
@@ -542,15 +581,16 @@ pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `e
   any 60-frame window (WCAG 2.x general flash threshold) by the shared flash counter; with Reduce Flashing the glow
   intensity is half and the flash-limit pass runs; with Reduce Motion two frames at different frame indices are
   byte-equal.
-- **SC-R03G1705-007**: The look-table digest is equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); at least 10
+- **SC-R03G1705-007**: The look-table digest is equal on the host and iOS 27.2 (iOS 26.5 at X-R03-G17); at least 10
   invalid looks are refused with `r3-g17.look`, each naming its field; a forced shader failure draws the flat
   fallback; 0 leaked GPU objects after release; 0 changes to the play fingerprint; the 3 counterexamples are each
   caught as stated.
-- **SC-R03G1705-008**: 5 lit stills per runtime are stored with `SHA256SUMS` and differ between the runtimes by at
-  most 2/255 per channel; the po-047 and po-025 start checks show the warn, dark, pinned and tail classes they hold;
-  the lift (if accepted at clarify) passes its tests, grows the API baseline by exactly one declaration line and the
-  seven-step reference regression passes in two chunks with every adopting game's pins and stored stills unchanged;
-  CI group a's mirror stays within 459 s; the lit frame's GPU cost is measured on devices only, never claimed from a
+- **SC-R03G1705-008**: 5 lit stills from iOS 27.2 are stored with `SHA256SUMS`; X-R03-G17 stores the five of iOS
+  26.5 and compares them at 2/255 per channel; the po-047 and po-025 start checks show the warn, dark, pinned and tail
+  classes they hold; the lift (if accepted at clarify) passes its tests, grows the API baseline by exactly one
+  declaration line (three when this gate also lifts the translucent classes, contracts/translucent.md) and the
+  seven-step reference regression passes in two chunks with every adopting game's pins and stored stills unchanged; CI
+  group a's mirror stays within 459 s; the lit frame's GPU cost is measured on devices only, never claimed from a
   simulator.
 
 ## Model predictions
@@ -573,9 +613,11 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
 - Shared terms (from the R03-G16-05 model, no specular): base luminance 0.030722 (facing −z) … 1.002944 (facing the
   key); beam at gain 1 at least 0.557730 over 48 fractional steps (the Color Vaults tube class, same formula and
   constants); a lost tail's end at tailLevel 0.25 at most 0.219852; a ripe crystal at lamp albedo 0.15 and fruitCore
-  0.70 lies at 0.564509 (fruitGlow 0.8, darkest normal) … 0.991054 (fruitGlow 1.2, brightest normal), below 1, so the
-  fit never turns it white; at lamp albedo 0.30 it would reach 1.142107 (rejected). A badge before its cap is at least
-  0.177052. Glow soft start 0.55 · (1 − 0.5) = 0.275 above the largest cap 0.25.
+  0.70 lies at 0.564509 (fruitGlow 0.8, darkest normal) … 0.991054 (fruitGlow 1.2, brightest normal), below 1
+  without the specular; the specular glint does pass 1 and is fitted to white, over at most about 10 % of a sphere's
+  disc at fruitGlow 1.2 (0.6 % at 0.8, 2.9 % at 1.0; checklist step); at lamp albedo 0.30 it would reach 1.142107
+  (rejected). A badge before its cap is at least 0.177052. Glow soft start 0.55 · (1 − 0.5) = 0.275 above the largest
+  cap 0.25.
 - Stills (target settings, all solved, palette and variety from the curriculum): po-001 verdant (1 beam, 1 bend, 1
   ripe fruit); po-021 dusk (1 beam, 3 bends, hues 11 → 9 → 4 → 5); po-041 prism (1 beam, 2 bends); po-061 prism (2
   beams, 3 bends, 3 leaves); po-081 dawn (2 beams, 4 bends, 4 leaves, one pinned prism). Start checks: po-047 (fruit 0
@@ -583,6 +625,11 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   (beam 0 of hue 3 reverses at prism 0, shift 4, back to its emitter; the fruit dark).
 - Codes (rules maximum, row 0): emitters ≤ 4 × (380 + 507) = 3,548 vertices, fruits ≤ 6 × (37 + 507) = 3,264, prisms
   ≤ 8 × (18 + 380) = 3,184, crowns ≤ 6 × 288 = 1,728; largest code 11.
+- Prism glass at opacity 0.50 (model parts 4 and 5; encoded-space blend, authored view): the ratios and distances of
+  SC-002; an elbow at the pulse trough still 2.92 times the body; a ripe crystal behind glass at least 1.41 times the
+  brightest capped or dark class behind the same glass. Seen from below, an uncapped underside looks the same entered or
+  not (true of opaque bodies too); the sides and the beam carry the state. With opaque bodies 119 of 504 elbow pixels
+  were visible.
 - Look table digest: unknown until the table is tuned; pinned by the RECORD rule after two agreeing host runs.
 
 ## Lessons applied up front
@@ -594,20 +641,22 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   sha256=<hex>` and `PROBE lit-order <id> <class> <mean> <pixels>` (or `skipped`); `PROBE glow-band <id> <gain>`;
   `PROBE crystal-level <hue> <luminance>` (one line per hue 0 … 11); `PROBE flash <max>`; `PROBE codes <scenes>
   <vertices> <mismatches>`; `PROBE knots <beams> <elbows> <leg-hue mismatches> <end-hue mismatches>`;
-  `PROBE classes <setting> <class> <count>` for every class of §Model predictions; the probe suite never fails, the
-  tests assert.
+  `PROBE glass <elbow ratio> <trough ratio> <one step> <two steps> <entered ratio> <quiet maximum>`; `PROBE
+  glass-composite <maxError>`; `PROBE elbow-visible <id> <pixels> <clear> <minimum ratio>`; `PROBE classes <setting>
+  <class> <count>` for every class of §Model predictions; the probe suite never fails, the tests assert.
 - **Reasons that cannot fire are listed, each with its owning test:** `OrchardLookError.codes` on any curriculum
-  scene (totals match by the model; the codes sweep test); `VertexCode` "scale", "code" and "total" (scale 16 > code
+  scene (totals match by the model; the codes sweep test); `OrchardLookError.knots` on any curriculum scene (the knot
+  sweep test over 4 rows); `VertexCode` "scale", "code" and "total" (scale 16 > code
   11; same test); `cappedTube` "tube" (every tube has at least 2 points and 4 … 10 sides; the beam knot test);
   `GlowSetting` "softStart" and "intensity" for the standard table (0.275 > 0.25; 1.0 ≤ 1.5; the table test);
   `RadialGradient` refusals for the five palettes (channels ≤ 0.05; the table test); `LitLight` refusal for the
   standard light (the table test); `OrchardVariety` refusal for every stored entry (ranges of R03-G17-03; the variety
   sweep test); the effect quota at 2,048 × 2,732 px (the drawing's quota test); the fit to white for a ripe crystal
-  (luminance ≤ 0.991054; the twin bound test). Each is asserted, not assumed.
+  without the specular (luminance ≤ 0.991054; the twin bound test). Each is asserted, not assumed.
 - **Run-check argvs are argument lists only:** no `bash -c`, `python3 -c` or pipes; environment switches
   (`TEST_RUNNER_VC_WRITE_STILLS`) live in the shell environment; every argv path is relative.
-- **Stills from the GL renderer** on iOS 27.2 and 26.5 simulators (chosen by runtime, `sim-27.2`, `sim-26.5`), built
-  once and run in parallel; the host proves the twin, codes, knots, states and digest.
+- **Stills from the GL renderer** on the iOS 27.2 simulator (chosen by runtime, `sim-27.2`), built once, then tested in
+  separate runs under 540 s each, one after the other; the host proves the twin, codes, knots, states and digest.
 - **Order between emitting classes** is measured with pulse and rhythm amplitudes 0, over masks of at least 4 px,
   and every class compared stays below linear luminance 1 (the shared fit turns more into white).
 - **API baseline with the source.** The lift, its baseline line (today 6,551 declarations,
@@ -635,11 +684,12 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   within the shared effect quota; four tiers.
 - **Accessibility**: Reduce Flashing halves the glow and adds the flash limit; Reduce Motion holds the beat; ripe,
   bruised and dark fruits differ in brightness and in crown shape (full, broken, none; R03-G17-04), not only in
-  colour; badges carry hues by glyph shape and marks; pinned and turnable prisms by pointer shape; lost beams by
-  their fading tail. The warning red (linear (0.956, 0.320, 0.290)) lies close to wheel hues 0 and 11, so it is never
-  the only signal: a bruised fruit also has a broken crown and no glow, and the warn class never appears on a badge.
-  The colour-free clue of a prism's shift, touch, focus and spoken descriptions belong to R03-G17-06 and R03-G17-07;
-  all system accessibility audits wait for device testing.
+  colour; badges carry hues by glyph shape and marks; pinned and turnable prisms by pointer shape; entered prisms by
+  brightness and by the beam that enters and leaves them, never by hue; lost beams by their fading tail. The warning red
+  (linear (0.956, 0.320, 0.290)) lies close to wheel hues 0 and 11, so it is never the only signal: a bruised fruit also
+  has a broken crown and no glow, and the warn class never appears on a badge. The colour-free clue of a prism's shift,
+  touch, focus and spoken descriptions belong to R03-G17-06 and R03-G17-07; all system accessibility audits wait for
+  device testing.
 - **Originality and licensing**: shaders and look are written in code over the shared library; no asset, texture,
   font or third-party shader; no generated or purchased art.
 - **Paid content, privacy, no ads**: no network, purchase, tracking or advertising code.
@@ -650,10 +700,10 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   256 × 256 through the shared lit drawing with `PhotonOrchardSceneCompiler.camera` (the shared sphere framing of
   R03-G17-04), the level's palette backdrop and the tier-0 glow. Evidence: `PROBE lit-still <id> <runtime>
   sha256=<hex>`; with `TEST_RUNNER_VC_WRITE_STILLS` exported as the runtime folder the test writes the PNGs, committed
-  under `docs/apps/photon-orchard/stills-lit/{ios27,ios26}/` with `SHA256SUMS` (10 PNGs). The flat stills of
-  R03-G17-04 under `stills/` stay unchanged.
+  under `docs/apps/photon-orchard/stills-lit/ios27/` with `SHA256SUMS` (5 PNGs; `ios26/` follows at X-R03-G17). The flat
+  stills of R03-G17-04 under `stills/` stay unchanged.
 - Coverage and order use the shared `ProjectedCoverage` of the same meshes and camera; the glow band uses
-  `CoverageLayers.glowBand`. These are real GL frames from iOS 27.2 and 26.5 simulators, not mock-ups; simulator
+  `CoverageLayers.glowBand`. These are real GL frames from the iOS 27.2 simulator, not mock-ups; simulator
   frames are never device evidence.
 
 ## Counterexamples (real cases the look must catch)
@@ -678,9 +728,10 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
 A tier outside 0 … 3; a glow intensity above 1.5; a beat period outside 60 … 720; a glowing crystal whose record is
 not ripe; a glowing crown while the judgement is not "solved"; a crown on a dark fruit; a warn class on a ripe fruit or
 a badge; a leg whose integer step differs from the field's hue after the same prisms; a fruit-ending beam whose end hue
-differs from its record's final hue; a lost beam at full core at its end; a glowing pinned pointer; a code outside
-0 … 11 or past its part's runs; a lit frame that changes the play fingerprint; a look digest that differs between
-platforms; a GPU object kept after release.
+differs from its record's final hue; a lost beam at full core at its end; a glowing pinned pointer; a prism body that
+writes depth, is drawn before an opaque part or before a farther body, or brightens a pixel above both itself and its
+background; a code outside 0 … 11 or past its part's runs; a lit frame that changes the play fingerprint; a look digest
+that differs between platforms; a GPU object kept after release.
 
 ## Rejection as a duplicate
 
@@ -689,34 +740,38 @@ R03-G02-05 lighting or governor, the R03-G03-05 hue wheel, glow setting or lit p
 encoding or travelling wave, the R03-G05-05 radial gradient, flash counter or light encoding, the R03-G06-05 part code,
 glass and thin film, the R03-G06-06 lit drawing lifecycle, effect slot or still probes, the R03-G10-05 program table or
 flat-film glass, the R03-G16-05 lamp term or vector-array setters, or the R03-G17-04 scene compiler, cache or flat
-drawing; if it puts a piece a second game would copy into the Photon Orchard targets instead of VisualCore (the
-levelled hue, clarify Q1); if it reuses Color Vaults' look types (`VaultLook`, `VaultShading`, `VaultPartCodes`) or
-copies their code; or if its look restates another game's look under a new name. It is also rejected if Photon Orchard
-already has a lit look (it does not: `PhotonOrchard/Scene` holds `PhotonOrchardScene.swift` and
-`PhotonOrchardSceneCompiler.swift`, `PhotonOrchard/Experience` holds `PhotonOrchardGeometryDrawing.swift` only, checked
-2026-12-26). Identity: Color Vaults shows nested hexagonal rooms with pools and gate wheels seen from above, its tubes
-sweeping over their whole length; Photon Orchard shows a 3D lattice of lanterns, prisms, crystals and leaves whose
-beams change hue only inside prisms and whose fruits flare, bruise or stay dark. A new shared piece goes to VisualCore
-with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and the reference regression.
+drawing; if it puts a piece a second game would copy into the Photon Orchard targets instead of VisualCore (the levelled
+hue, clarify Q1; a blend, cull or depth sort of its own, plan O9); if it reuses Color Vaults' look types (`VaultLook`,
+`VaultShading`, `VaultPartCodes`) or copies their code; or if its look restates another game's look under a new name. It
+is also rejected if Photon Orchard already has a lit look (it does not: `PhotonOrchard/Scene` holds
+`PhotonOrchardScene.swift` and `PhotonOrchardSceneCompiler.swift`, `PhotonOrchard/Experience` holds
+`PhotonOrchardGeometryDrawing.swift` only, checked 2026-12-26). Identity: Color Vaults shows nested hexagonal rooms with
+pools and gate wheels seen from above, its tubes sweeping over their whole length; Photon Orchard shows a 3D lattice of
+lanterns, prisms, crystals and leaves whose beams change hue only inside prisms and whose fruits flare, bruise or stay
+dark. A new shared piece goes to VisualCore with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update
+and the reference regression.
 
 ## Exit gates
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.
 - Run-checks (exact argvs in the plan, each through `python3 scripts/migration_ledger.py run-check --gate R03-G17-05
-  --name <name> -- <argv>`, relative paths, no shell): `probe` (run lengths, knots and tuned constants), `host-look`
+  --name <name> -- <argv>`, relative paths, no shell): `probe` (run lengths and tuned constants), `host-look`
   and `host-look-a2` (two agreeing host runs before the digest is pinned), `host-look-pin` (with the pin),
-  `host-look-all` (look and scene suites together; the five R03-G17-04 scene pins unchanged), `sim-27` and `sim-26`
-  (parity, stills, safety, fallback and leak tests on iOS 27.2 and 26.5, built once), `stills-27`, `stills-26`,
-  `stills-compare` and `stills-compare-sums` (`SHA256SUMS` per runtime, cross-runtime 2/255), `ci-mirror-a` (within
+  `host-look-all` (look and scene suites together; the five R03-G17-04 scene pins unchanged), `sim-27`
+  (parity, stills, safety, fallback and leak tests on iOS 27.2, built once), `stills-27` and `stills-copied-27` (the
+  copy byte-equal and `SHA256SUMS: ok`), `ci-mirror-a` (within
   459 s, a warning above 432 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`, `script-tests-a`,
   `script-tests-b`, `script-tests-c`, `catalog` last; for the lift (if accepted) `host-shader-source`,
   `host-rendering-parity` (iOS parity of the GLSL twin), `api`, `documented-api`, `cv-unchanged` (Color Vaults' look
-  tests with its pinned digest `5c9ae0cc…`), `cv-stills-unchanged` (its ten lit stills redrawn equal to the stored
-  `SHA256SUMS`), `reference-1` and `reference-2`.
+  tests with its pinned digest `5c9ae0cc…`), `far-to-near`, `translucent-27`, `callers-no-translucent` and
+  `readme-translucent` when this gate lifts the translucent classes, `translucent-present` when it adopts them,
+  `po-no-own-pass` always, `cv-sim-27` and `cv-stills-27` (its five iOS 27 lit stills redrawn equal to the stored PNGs),
+  `reference-1` and `reference-2`. The iOS 26.5 runs, the five iOS 26.5 stills, the cross-runtime 2/255 comparison and
+  Color Vaults' five iOS 26 stills are exit items of X-R03-G17 (plan O4).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned look digest), independent replay proof (the g1705 model's prediction digest and its
-  values re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2 and 26.5). Signed
+  values re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2). Signed
   device samples belong to the device campaign after ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` updated with the record.
 
@@ -734,7 +789,7 @@ with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and
   and fallback.
 - `Packages/ExperiencesRound03/PhotonOrchard/ExperienceTests/PhotonOrchardLookParityTests.swift` and
   `PhotonOrchardLitStillTests.swift`: parity, stills, safety, fallback and leaks.
-- `docs/apps/photon-orchard/stills-lit/ios27/` and `.../ios26/`: five lit PNGs and `SHA256SUMS` each.
+- `docs/apps/photon-orchard/stills-lit/ios27/`: five lit PNGs and `SHA256SUMS`.
 - The lift (clarify Q1): `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Levelled.swift`,
   `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLevelledTests.swift`,
   `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/level.glsl`,
@@ -743,6 +798,11 @@ with a CPU twin where it has GLSL, `///` docs, tests, an API baseline update and
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (its include list names every
   `vc/*.glsl` file) and, for the adoption, Color Vaults' `VaultShading.swift` (CPU twin; its GLSL only if its stored
   lit stills stay byte-equal).
+- The translucent lift, only if R03-G18-05 has not landed it (plan O9, branch A): an edit of
+  `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift`, new
+  `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPartTranslucentTests.swift`,
+  `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming+DrawOrder.swift` and
+  `Packages/VisualCore/Tests/VisualCoreScenesTests/FarToNearTests.swift`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (PhotonOrchardScene gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; its tests VisualCoreTestSupport; the
   Experience target VisualCoreEffects, iOS only, as Color Vaults' at Package.swift:308–361); README.md and

@@ -43,7 +43,9 @@ refuses it, the body writes `LitShading.luminance(colour)` (no API change). Reso
 
 API baseline: +1 entry, none removed (`api-update`): `VisualCoreShaderSource | func | public static func
 levelled(_ colour: SIMD3<Double>, luminance: Double) -> SIMD3<Double>`; `check_public_api.py` counts 6,551 → 6,552
-public declarations (`api-before`, `api`; 0 undocumented); the baseline file holds 6,552 → 6,553 lines.
+public declarations (`api-before`, `api`; 0 undocumented); the baseline file holds 6,552 → 6,553 lines. When this gate
+also lifts the translucent classes (contracts/translucent.md, branch A), that lift's two lines come on top (+3
+together).
 
 Fail-closed: not applicable (pure arithmetic with a zero guard); callers' inputs are checked looks and wheel hues.
 
@@ -89,7 +91,8 @@ matches the bundled set and `testEveryIncludeCompilesAloneAndTogether` compiles 
   with colour (0.05 + 0.95 · x/63, 0.5 + 0.5 · y/63, 0.25) (Y ≥ 0.40 > 1e-3) and level 0.5 · (x + y)/126 (0 … 0.5, so
   every result fits below 1 before the fit); GPU `vc_fitLuminance(vc_litLevelled(c, L))` equals
   `LitShading.fitted(LitShading.levelled(c, luminance: L))` within 2/255 per channel; 0 leaked GPU objects; prints
-  `PROBE level-parity <maxError>` on each runtime (`host-rendering-parity`, `-26`, from the export, plan D13).
+  `PROBE level-parity <maxError>` (`host-rendering-parity` on iOS 27.2 from the export, research D13; iOS 26.5 at
+  X-R03-G17).
 
 ## Adoption (research D10)
 
@@ -103,9 +106,9 @@ matches the bundled set and `testEveryIncludeCompilesAloneAndTogether` compiles 
   (the `y` guard moves into the lift). Proof: `cv-unchanged` (the look suites with the pinned digest `5c9ae0cc…0b30`
   and every parity grid), `cv-no-level-copy` (no `h / y *` left in `VaultShading.swift`).
 - Color Vaults, GLSL (conditional, clarify Q1): `cv_pool` becomes `return vc_litLevelled(h, u_pool.x) *
-  cv_poolWeight(q);` and the shared includes gain `#include "vc/level.glsl"`. Kept only if `cv-stills-27` and
-  `cv-stills-26` redraw its five lit stills per runtime byte-equal (`compare_stills.py --limit 0`) and `cv-sim-27`,
-  `cv-sim-26` keep its parity grids within 2/255; otherwise `cv-glsl-revert` restores
+  cv_poolWeight(q);` and the shared includes gain `#include "vc/level.glsl"`. Kept only if `cv-stills-27`
+  shows its five iOS 27 lit stills redrawn byte-equal (`compare_stills.py --limit 0`) and `cv-sim-27` keeps its parity
+  grids within 2/255 (iOS 26.5 at X-R03-G17); otherwise `cv-glsl-revert` restores
   `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` from the gate's start commit by a new
   commit, and research D10 records the failing check.
 - Photon Orchard: `OrchardShading.crystal`, `crown` and the GLSL `po_shadeLinear` call the lift; no inline copy
