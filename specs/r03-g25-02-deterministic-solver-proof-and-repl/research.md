@@ -275,3 +275,12 @@ asserted each; the CI run ids (`ci-read`).
   7.5; `GeodeLocksmithReplayTests` 8.5 / 7.1 / 4.6; `GeodeLocksmithSolverProbeTests` 4.2 / 4.2 / 2.7; no class near
   the 30 s line.
 - `documented-decls` 131, undocumented 0 (as T-002); `type-check-scan` no warning in a new file.
+- `probe` alone: exit 0, 4 tests in 1 suite in 0.18 s; the eight lines once each, `replay-digest` equal to the pin,
+  `deep-work 211`, `worst-work 3145`, `fx-small-ms 2`, `deep-ms 4`, `worst-ms 183`.
+- The eleven reasons that cannot fire (plan §Reasons that cannot fire), each with the test that asserts its argument,
+  each "passed" once in `host-core-r3`: 1 `sharedSearchNeverRefusesBeyondTheBudget`, 2 `everyStateIsReachable`,
+  3 `certificatesAreAlwaysKept`, 4 `defaultBudgetDecidesEveryLevel`, 5 `levelStartsAreNeverTrivial`,
+  6 `everyTargetIsSolvedPhysically`, 7 `contrastCommitGivesTheContrastReason`, 8 `witnessesAreLegalEditsAndReplay`,
+  9 `everyWitnessListsItsActionsAndVerifies`, 10 `certificateEntriesStayInsideTheDomains`,
+  11 `witnessEditsEqualTheBreadthFirstDistance`.
+- `api` "public declarations: 6516" (no line from this gate); `vc-unchanged` empty stat.

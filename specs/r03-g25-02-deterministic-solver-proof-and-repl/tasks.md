@@ -567,7 +567,7 @@ no owner step either.
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`) and the two private helpers of the contract to
   `GL/Core/GeodeLocksmithReplay.swift`, `///` docs with costs (5 public functions and the enum in the file).
   Expected: T-016 passes. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-010. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
-- [ ] T-R03G2502-018 [P] [US5] (agent D) Write `GL/CoreTests/GeodeLocksmithSolverProbeTests.swift`, `@Suite struct
+- [X] T-R03G2502-018 [P] [US5] (agent D) Write `GL/CoreTests/GeodeLocksmithSolverProbeTests.swift`, `@Suite struct
   GeodeLocksmithSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as
   `PROBE error <text>`), 4 tests: `replayDigests` (`PROBE replay-digest <hex>` of
   `GeodeLocksmithReplayScript.actions` on `GeodeLocksmithFixtures.locked()`, `PROBE replay-digest-action15-v2 <hex>`,
@@ -580,7 +580,7 @@ no owner step either.
   `GeodeLocksmithSolverFixtures.worst()`. The header states that the suite runs inside every run of the target and is
   the only suite that prints a line starting `PROBE `. Expected: the eight lines appear once each in the `probe` log
   and once each in every host-core log. Check: `probe` (T-024). Refs: FR-R03G2502-010; spec §Nonfunctional
-  guardrails.
+  guardrails. — Verified 2026-12-26: GeodeLocksmithSolverProbeTests installed at T-019; probe exit 0, 4 tests in 1 suite, the only PROBE printer (host-core logs hold PROBE lines from this suite only)
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe, platforms
 
@@ -644,18 +644,18 @@ no owner step either.
   Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`; `--name host-core-r3 -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`. Refs: all FR but 014;
   SC-R03G2502-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0, each '^RECORD replay-digest' and '^PROBE replay-digest' line ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e (all four equal, the model's); pin written at GeodeLocksmithReplayTests.swift:235; host-core-r3 exit 0 with the pin, 'Test run with 120 tests in 8 suites passed after 7.493 seconds', RECORD line still printed; host 19.9 s, 14.0 s, 7.5 s
-- [ ] T-R03G2502-024 (lead) Probe. Expected: exit 0, "4 tests in 1 suite"; the eight FR-R03G2502-010 lines once each,
+- [X] T-R03G2502-024 (lead) Probe. Expected: exit 0, "4 tests in 1 suite"; the eight FR-R03G2502-010 lines once each,
   each checked present by name; `PROBE replay-digest` equal to the pin; `PROBE deep-work 211`, `PROBE worst-work
   3145`. The milliseconds go to research §Tuning; then T-018 and T-024 are ticked and committed (tasks.md, research
   §Tuning). Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  GeodeLocksmithSolverProbeTests`. Refs: FR-R03G2502-010; SC-R03G2502-003, 006.
-- [ ] T-R03G2502-025 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
+  GeodeLocksmithSolverProbeTests`. Refs: FR-R03G2502-010; SC-R03G2502-003, 006. — Verified 2026-12-26: probe exit 0, 'Test run with 4 tests in 1 suite passed after 0.183 seconds'; the eight lines present once each by name; PROBE replay-digest equals the pin ac62c557...; deep-work 211, worst-work 3145; milliseconds in research Tuning
+- [X] T-R03G2502-025 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: eleven rows, eleven named tests, all passed in
   `host-core-r3` (each test's "passed" line found once in the log). A test added here runs in the next free
   `host-core-rN` before the tick; then the tick is committed. Check: `host-core-r3` (T-023). Refs: FR-R03G2502-006,
-  008, 009; spec §Impossible states.
-- [ ] T-R03G2502-026 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains
+  008, 009; spec §Impossible states. — Verified 2026-12-26: eleven rows, eleven named tests, each 'passed' once in host-core-r3 (listed with their rows in research Tuning); no test added
+- [X] T-R03G2502-026 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains
   no line from this gate (checklist F5) and the modules this target compiles against are byte-identical since the
   specify commit (scoped, so another gate's VisualCoreScenes or rendering change cannot fail it); no `Package.swift`,
   `project.yml`, `ci.yml`, `Catalog/registrations.json` or packaged-game path changes (`git show --stat` of the gate's
@@ -667,7 +667,7 @@ no owner step either.
   diff --exit-code --stat f5bdd1908 -- Packages/VisualCore/Sources/VisualCoreMath
   Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests
-  Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2502-013; SC-R03G2502-008.
+  Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2502-013; SC-R03G2502-008. — Verified 2026-12-26: api 'public declarations: 6516; undocumented: 0', no line from this gate; vc-unchanged exit 0 empty stat; the gate's commits 3451c631e and this one touch only GeodeLocksmith Core/CoreTests, the spec dir and check attestations (no Package.swift, project.yml, ci.yml, registrations or packaged path)
 - [ ] T-R03G2502-027 (lead) Core tests on both runtimes as a parallel pair on the committed tree (`pgrep -fl
   xcodebuild` empty first); the digest pin and R03-G25-01's pins hold on both. Before the tick, confirm non-zero
   `GeodeLocksmithSolverTests`, `GeodeLocksmithReplayTests` and `GeodeLocksmithSolverProbeTests` counts and the
