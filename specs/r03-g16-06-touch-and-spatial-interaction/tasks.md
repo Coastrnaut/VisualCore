@@ -194,7 +194,7 @@ not evidence.
   - Check: `documented-api-scenes` (row 14): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCore/Sources/VisualCoreScenes`. — Verified 2026-12-26: api-update and api exit 0 (6,551 to 6,556, 5
     added lines, all of L1, 0 undocumented), documented-api-scenes exit 0.
-- [ ] T-R03G1606-010 (lead, after T-009) The reference regression in two chunks and the scenes tests, each run alone.
+- [X] T-R03G1606-010 (lead, after T-009) The reference regression in two chunks and the scenes tests, each run alone.
   `<clone>` is refreshed from the working tree after the lift commit. A later VisualCore change in this gate repeats
   all three as `-r2`.
   - Expected: 3 of 3 steps, 4 of 4 steps, every scenes test passes.
@@ -204,7 +204,8 @@ not evidence.
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
     projectm-reference-ios26`.
   - Check: `visualcore-tests` (row 35): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    VisualCoreScenesTests`.
+    VisualCoreScenesTests`. — Verified 2026-12-26: visualcore-tests exit 0 (851 tests in 85 suites), reference-1 exit 0
+    (3 of 3 steps), reference-2-x exit 0 (4 of 4 steps, run in the clone refreshed at ca378e829).
 
 ### The highlight term of the CPU twin
 

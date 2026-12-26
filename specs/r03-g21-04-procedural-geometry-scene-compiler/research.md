@@ -5,7 +5,7 @@ clarify Q1 … Q5); the archived `/speckit-plan` prompt of R03-G21-04 with its t
 model of this plan step (`.autonomy/private/lead-scripts/g2104` once the lead installs it: `pgrules.py`,
 `pgfixtures.py`, `pgscene.py`, `run_all.py`, `out.txt`; run from the repository root with
 `python3 -I .autonomy/private/lead-scripts/g2104/run_all.py`; prediction digest, the SHA-256 of its `out.txt`,
-`5b3fc9eb6da60f18db5615c324b0f3dfad8ee581a2d1714750fb0d9a8b4867bc`), written again from the rule text, not imported
+`010f56a3f4dad15253d8e8e81389b2264c55a3aca933a764ffea36a44be3e3f7`), written again from the rule text, not imported
 from the specify draft's scratch model, whose structure it follows; the code at `54f1aa76a`; the executed plans of
 R03-G19-04 (Pendulum Timeglass, the closest pattern) and R03-G18-04 (Wavefront Weaver, its reconcile R1 … R40); the
 simulator route of R04-F03 ("As run (2026-12-26)") and the plan of R03-G16-06 (§Simulator route). Every number below
@@ -37,8 +37,8 @@ amendment A2), nor its trail-key count (D7, amendment A3).
 ## D0 — Reuse audit and the two lifts (clarify Q1, Q2)
 
 - **Bead stack (clarify Q1).** Nothing named `beads`, `BeadShape` or `echoStack` exists in `Packages/VisualCore` at
-  `54f1aa76a`; R03-G20-04 (Time-Lock Labyrinth) is clarified but has no plan, and its spec proposes the same lift
-  under the name `Mesh.echoStack(centres:boxed:…)` (sphere and box beads only; its spec :277–285, :313–318). This plan
+  `54f1aa76a`, nor at the analyze step; R03-G20-04 (Time-Lock Labyrinth) plans the same lift with the same API since
+  its checklist step (it first proposed `Mesh.echoStack` with sphere and box beads only). This plan
   proposes one builder for both temporal games and Phase Garden's badges: `Mesh.beads(at:shapes:)` with
   `BeadShape` (`.sphere(radius:segments:)`, `.cube(edge:bevel:segments:)`, `.badge(outline:depth:)`) in
   `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift` (contracts/beads.md). A sphere bead is
@@ -47,15 +47,17 @@ amendment A2), nor its trail-key count (D7, amendment A3).
   so Pendulum Timeglass's `echoesMesh` (PendulumTimeglassSceneCompiler.swift:306–320) forwards bit for bit: centres
   (X(x_k(t)), 0.30, z_t), shape `.cube(edge: 0.20, bevel: 0, segments: bevel)` when held into t, else
   `.sphere(radius: 0.12, segments: echo)`. Scratch: `equalsTheDialMarksBitForBit` (a six-tick PT-shaped stack equal to
-  the merged dial marks, mesh and digest) passes. **Branch at implement:** if R03-G20-04 has installed its lift first,
-  this gate adopts it (adding `.badge` only with every existing pin equal) and records the name in D0; otherwise this
-  gate lifts and R03-G20-04 adopts `Mesh.beads` (O1, ruled).
+  the merged dial marks, mesh and digest) passes. **Branch at implement:** whichever
+  of the two gates installs first lifts `Mesh.beads` (three shapes) and `SpokeLayout` and forwards Pendulum Timeglass's
+  two loops and its dial pointer; the other adopts both and edits no VisualCore, API or Pendulum Timeglass file (O1,
+  ruled; plan §Adopt branch).
 - **Spoke point (clarify Q2).** `SpokeLayout.point(around:radius:spoke:of:y:)` in
   `Packages/VisualCore/Sources/VisualCoreScenes/SpokeLayout.swift` (contracts/spoke-layout.md): (c.x + r sin θ, y,
   c.z − r cos θ), θ = 2π · spoke ÷ count, the expressions of Pendulum Timeglass's dial pointer
   (PendulumTimeglassSceneCompiler.swift:359–364) in the same order, and the convention of `Mesh.sectorRing` (spoke 0
-  to −z, clockwise from above; MeshPlacement+SectorRing.swift:11–13). Phase Garden is its first caller; no other game
-  is edited (Q2). Scratch: `equalsThePendulumPointerExpression` (bit patterns, counts 2 … 8, every slot) and
+  to −z, clockwise from above; MeshPlacement+SectorRing.swift:11–13). Phase Garden is its first caller, and Pendulum
+  Timeglass's pointer forwards to it with the bead loops (lead ruling at analyze, which amends Q2; bits equal, contract
+  §Adopters). Scratch: `equalsThePendulumPointerExpression` (bit patterns, counts 2 … 8, every slot) and
   `sectorsSitOnTheirSpokes` pass.
 - **Reused unchanged:** `Mesh.flatPrism` (MeshPlacement.swift:58), `Mesh.band` (:77), `Mesh.sphere` (:121),
   `Mesh.capsule` (:144), `Mesh.translated(by:)` (:25), `Mesh.extrusion` (MeshShapes.swift:160), `Mesh.bevelledBox`
@@ -84,10 +86,10 @@ amendment A2), nor its trail-key count (D7, amendment A3).
   Sendable, Equatable`, `VisualCoreScenes | func | public static func beads(at centres: [Vec3], shapes:
   [BeadShape]) throws(MeshError) -> Mesh`, `VisualCoreScenes | enum | public enum SpokeLayout` and `VisualCoreScenes |
   func | public static func point(around centre: Vec3, radius: Double, spoke: Int, of count: Int, y: Double) ->
-  Vec3` (cases carry no `public` and are not counted, `check_public_api.py`'s DECL pattern): 6,555 declarations in
-  6,556 lines if nothing else lands first. R03-G16-06's plan (`54f1aa76a`) lifts a pick cache into VisualCoreScenes
-  as well, so the totals are re-read at the install and the reviewed diff must be +4 / −0 for this gate (+2 when
-  R03-G20-04 lifted the bead stack first).
+  Vec3` (cases carry no `public` and are not counted, `check_public_api.py`'s DECL pattern): R03-G16-06
+  has since added five (`cd247bff2`), so the file holds 6,556 declarations at analyze and 6,560 in 6,561 lines after
+  this lift if nothing else lands first. The totals are re-read at the install and the reviewed diff must be +4 / −0 for
+  this gate (+0 / −0 when R03-G20-04 lifted both first).
 - **Packaged manifests.** None of the nine `docs/apps/*/package-manifest.json` names `PhaseGarden`,
   `PendulumTimeglass`, `VisualCoreScenes` or `MeshPlacement` (`git grep -l` exits 1 at `54f1aa76a`); Pendulum
   Timeglass and Phase Garden are not packaged before their X gates, so the forwarding refreshes no manifest.
@@ -215,7 +217,8 @@ flowers (plan O8, A8). Budgets (BatchPlanner.swift:118–121): vertices 196,608 
 - **Curriculum (800 scenes):** row sums 1,201,391 / 941,759 / 680,367 / 529,455 vertices and 1,394,620 / 1,086,172 /
   700,272 / 515,376 triangles; parts 7 (1 scene), 8 (39), 10 (43), 11 (117); 196 verdict parts of 200; 0
   step-downs; every scene strictly fewer vertices row by row. Largest pg-096 target (tick 14, 11 parts) 9,887 /
-  7,799 / 5,487 / 4,263; least pg-018 start (tick 2, 8 parts) 2,682 / 2,170 / 1,554 / 1,274.
+  7,799 / 5,487 / 4,263; least pg-018 start (tick 2, 8 parts) 2,682 / 2,170 / 1,554 / 1,274
+  (on row 3 pg-017's start is the least, 1,237).
 - **Every tick 0 … H** of the 200 loops at row 3: 1,696 scenes, largest 4,263 (pg-096 target at tick 14).
 - **Rules bound** (amendment A1 of R03-G17-04, reachability ignored; 13 parts: 4 flowers of period 12, stamina 6,
   all bloomed; 12 links of nudge 3; loop 8, every slot gusting flower 0, **7 slots locked** (the level refuses
@@ -269,15 +272,17 @@ wide) 1.3 … 0.7 px; coverage compares the GL frame with the CPU projection of 
 Group c (ci.yml:316, filter `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|`
 `TimeLockLabyrinth|PhaseGarden|MoireObservatory`) last mirrored at 397.6 s (`R03-G21-03.ci-mirror-c`; Phase Garden's
 core target "165 tests in 14 suites" in 25.4 s of it). Pendulum Timeglass's scene target took 96.4 s inside its
-mirror; Phase Garden's scene work is about 1.7 times larger (row sums 3.31 M against 1.98 M vertices; 1,696 against
+mirror; Phase Garden's scene work is about 1.7 times larger (row sums 3.35 M against 1.98 M vertices; 1,696 against
 1,548 tick scenes), so its scene suites are estimated at 100 … 170 s, and group c with them at 500 … 570 s: above the
 459 s move line. Rule (Q4): `ci-mirror-c` on the committed scene tree before the scene commit is pushed; above 432 s a
 recorded warning; above 459 s Phase Garden moves to group e beside Pendulum Timeglass in its own dated `ci.yml`
 commit, proven by `ci-mirror-e` and `ci-mirror-c-r2`; if group e then passes 459 s, a new group with Phase Garden
-alone at the next free letter (R03-G16-06 takes f, so g is expected: `ci-mirror-g`, `ci-mirror-e-r2`). R03-G20-04's
-clarify Q1 moves Time-Lock Labyrinth to group e from the start; with it there, group e (143.3 s plus Time-Lock
+alone at the next free letter (R03-G16-06 takes f, so g is expected: `ci-mirror-g`, `ci-mirror-e-r2`). R03-G20-04
+plans to move Time-Lock Labyrinth to group e; with it there, group e (143.3 s plus Time-Lock
 Labyrinth's) plus Phase Garden's 125 … 195 s is likely above 459 s, so the new group is the probable end (O4, ruled:
-measure first). Never moved before a measurement.
+measure first). Never moved before a measurement. The committed filters are read from `ci.yml` at the run, since both
+groups move with other gates. A mirror that stops at 540 s leaves a failed attestation; `seal` lists it under failed
+attempts and still seals on the passing ones, so the measurement does not block the gate.
 
 ## D10 — Numeric stability
 
@@ -331,12 +336,12 @@ Subset at tier 3, compiled twice and compared whole: the witnesses of the five s
 pg-041 3, pg-061 4, pg-081 5: 20 loops with the starts) and fx-small's three-edit path to `020202` (4 loops), 24 in
 all; the step check over all 311 edits; the cache against `compile` on all four rows for the five still levels and
 `r03-g21-wide`; the 2,245 keys over all 100 witnesses (`probeLines`). Cost bound for the other 95 witnesses:
-the 411 settings at tier 3 hold 1,144,468 vertices (model), printed at implement as `PROBE replay-all-ms` (one serial
-compile each; estimate 8 … 16 s from Pendulum Timeglass's 7.2 s for 813,161 vertices). Estimates of the shared walks
-in debug, from Pendulum Timeglass's measurements scaled by 1.7 (D9): sweep 11 … 26 s alone, 70 … 100 s inside a full
-run; tick sweep 70 … 150 s inside a full run; step rows and the cache walk 25 … 60 s each. Each is a `static let`
-computed once per process in parallel; no test re-runs them; a test above 30 s whose time is the wait for a shared
-static is recorded at implement, not shortened.
+the 411 settings at tier 3 hold 1,169,988 vertices (model; 1,144,468 before amendment A8), printed at implement as
+`PROBE replay-all-ms` (one serial compile each; estimate 8 … 16 s from Pendulum Timeglass's 7.2 s for 813,161 vertices).
+Estimates of the shared walks in debug, from Pendulum Timeglass's measurements scaled by 1.7 (D9): sweep 11 … 26 s
+alone, 70 … 100 s inside a full run; tick sweep 70 … 150 s inside a full run; step rows and the cache walk 25 … 60 s
+each. Each is a `static let` computed once per process in parallel; no test re-runs them; a test above 30 s whose time
+is the wait for a shared static is recorded at implement, not shortened.
 
 ## D15 — Simulator route (2026-12-26 environment)
 
@@ -350,7 +355,11 @@ ExperiencesRound03 export on 2026-12-26 by a 61-test suite on iOS 27.2, O3); run
 xcodebuild_package.py:25, so the package, DerivedData and result bundle are the export's); stills go to the export's
 `docs/apps/phase-garden/stills/<runtime>` (an exported `TEST_RUNNER_VC_WRITE_STILLS`, never in an argv), are copied into
 the repository and compared byte for byte. The reference regression's chunk 2 runs from an APFS clone `<clone>` of the
-working tree as `R04-F03.reference-2-x` did; chunk 1 (no simulator test) runs in the repository. Each tick records the
+working tree as `R04-F03.reference-2-x` did; chunk 1 (no simulator test) runs in the repository. The script knows
+`build`, `build-for-testing` and `test`, but no `test-without-building`, so row 23 stays one `test` run; a warm-up with
+`--action build-for-testing` in the same export fills the same DerivedData first. The script's 180 s execution
+allowance did not stop a Swift Testing test of 218 s (`R03-G04-09.adoption-sim27-ripple-script`), so a scene test that
+waits longer than that for a shared static still finishes. Each tick records the
 exported HEAD and the tree hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and
 `Packages/VisualCoreRendering`.
 
@@ -392,3 +401,10 @@ retested by the lead.
   first proposed for rows 1 and 3 put ring edges, not corners, on some flower rays. Rows 0 and 2 and every record are
   unchanged; the vertex and triangle counts of rows 1 and 3, the counts digest and the prediction digest above are the
   rerun's.
+
+## Analyze additions (2026-12-26)
+
+The model gained the `pips-6` piece, pg-022 after its first edit (`2332`: tick 4, 10 parts, 4,114 / 4,556, 3,242 /
+3,580, 2,388 / 2,352, 1,892 / 1,776, `wilted:4:2`), the largest and least scene of every row, the box-bead total (462)
+and `probe.txt`. No predicted value changed: only these lines differ from the plan's `out.txt` (digest `5b3fc9eb` then,
+the digest above now). The amendments are listed at the end of tasks.md.

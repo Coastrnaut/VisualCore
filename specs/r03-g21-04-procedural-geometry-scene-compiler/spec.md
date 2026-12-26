@@ -105,8 +105,8 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
 - **Pins and probes (RECORD rule).** Each pinned scene digest starts as "RECORD", which the digest test skips without
   failing while it prints `PROBE scene-digest <id> <hex>`; the value is written in only after two agreeing exit-0 host
   runs and must then hold bit for bit on the host and iOS 27.2 here and on iOS 26.5 at X-R03-G21; a probe suite prints
-  every promised field of FR-R03G2104-010 and a test counts its lines against the list; a sealed gate never holds
-  "RECORD" (`pin-set`).
+  every promised field of FR-R03G2104-010 and counts its lines against the list, and the lead compares them with the
+  model's `probe.txt`; a sealed gate never holds "RECORD" (`pin-set`).
 - **No wall-clock assertion; short tests.** Compile times are printed as probes; every test stays under 30 s on the
   host; the replay test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
 - **Fixtures are not shared across test targets.** The ten fixed levels of `PhaseGardenTestFixtures.swift` (:59–137)
@@ -114,14 +114,14 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   `r03-g21-cx-wilt` for `impossible`, `r03-g21-locked`, `r03-g21-wide`) as literals and pin their fingerprints against
   R03-G21-01's.
 - **API baseline with the source; install window.** Any lift (clarify Q1, Q2) is committed with its tests, its
-  baseline lines and the adopters' unchanged pins. `docs/api/visualcore-public-api.txt` holds 6,552 lines today (a
-  one-line header and 6,551 declarations); the totals are re-read at the install and the reviewed diff must equal the
-  contract's lines. A lift is installed only while no other chain compiles `Packages/VisualCore` or
+  baseline lines and the adopters' unchanged pins. `docs/api/visualcore-public-api.txt` holds 6,557 lines at analyze (a
+  one-line header and 6,556 declarations; R03-G16-06 added five); the totals are re-read at the install and the reviewed
+  diff must equal the contract's lines. A lift is installed only while no other chain compiles `Packages/VisualCore` or
   `Packages/ExperiencesRound03` (`pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing).
 - **Documented declarations, exact counts.** PhaseGarden holds 212 public declarations today, 0 undocumented
   (`python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden`, 2026-12-26). The plan's
   contract lists every new public declaration so the count after implement is predicted exactly and checked
-  (`documented-decls`).
+  (`documented-decls`); the script counts equal lines of one target once.
 
 ## Clarifications
 
@@ -203,7 +203,7 @@ pinned by the committed run tests and the curriculum's stored judgements. Facts 
     0.20, outer: 0.26, bottom: −0.04, top: 0.04, segments: 4)`) around flower f's bead of tick t.
   - Shapes merged into one part never share a position (model gaps: beads of one trail 0.08 at least, 0.40 apart
     radially with the largest bead reach 0.16; loop badges on top of their sectors, 0.005 above; slot marks and the
-    sectors 0.06 apart; pollen arcs 0.12 apart in height with beads of 0.05, so 0.02 at least; the tag 0.10 above the
+    sectors 0.065 apart; pollen arcs 0.12 apart in height with beads of 0.05, so 0.02 at least; the tag 0.105 above the
     tallest petal; the corolla 0.04 outside the petals; the pip ring around the stem 0.08; the stem stands in the
     head's hole, 0.06 inside the petals). Shapes of different parts may
     interpenetrate (the tick ring stands in the sync or hold ring of its tick and touches a bead at phase 0); closure is
@@ -268,9 +268,11 @@ Resolved by the lead under the owner's standing delegation with the recommended 
   the first caller's pins stay equal. Rejected: a Phase Garden copy (rule 13: the third copy of one builder); waiting
   for R03-G20-04 (couples two gates' schedules).
 - Q2 (clarify Q2): Is the spoke point lifted? → A: yes, as `SpokeLayout.point(around:radius:spoke:of:y:)` with Phase
-  Garden its first caller; no other game is edited in this gate (Pendulum Timeglass, Bessel Fountain and Gradient
-  Locksmith adopt it later only with their pins unchanged, since a +0.0 offset can flip a zero's sign and a mesh
-  digest). Rejected: editing the three games now (re-pins risked for no player-visible gain).
+  Garden its first caller. Amended by the lead at analyze (2026-12-26): Pendulum Timeglass's dial pointer, whose
+  expression the function is, forwards to it in the same commit as its bead loops, with its five pins unchanged, so no
+  private copy stays without an owner (CLAUDE.md rule 13). Bessel Fountain and Gradient Locksmith adopt it later only
+  with their pins unchanged, since a +0.0 offset can flip a zero's sign and a mesh digest. Rejected: editing those two
+  now (re-pins risked for no player-visible gain).
 - Q3 (clarify Q3): Is the shown tick an input, and which tick do stills and records use? → A: an `Int` 0 … H is an
   input; stills, sweeps and records use the focus tick: the sync tick T when synced, the wilt tick when wilted, else the
   horizon (R03-G19-04 Q8 precedent; R03-G21-05 and R03-G21-06 need the tick input). Rejected: always the horizon (hides
@@ -408,7 +410,8 @@ with the shared helper.
 ### Edge Cases
 
 - Two flowers (the 20 levels of band 0, all without links): no pollen part; pg-018's start (`120`, `wilted:2:1`) is
-  the least curriculum scene, 8 parts and 2,682 vertices at row 0.
+  the least curriculum scene on rows 0 … 2, 8 parts and 2,682 vertices at row 0 (on row 3 pg-017's start is, 1,237
+  against 1,274).
 - Stamina 0 (146 of the 280 curriculum flowers): no pip ring; the first lone bloom wilts.
 - Two of three flowers blooming together (pg-022 after its first edit, `2332`, tick 1: flowers 1 and 2): both are lone
   blooms, so both beads are boxes and both spend a pip (counterexample 2).
@@ -561,26 +564,27 @@ scene owns (amendment A7; contracts/scene.md §3).
 ## Model predictions
 
 An independent Python model was written for this draft on 2026-12-26 (outside the repository; the lead keeps it under
-`.autonomy/private/lead-scripts/g2104` at plan, proposal). `pgrules.py` writes the R03-G21-01 rules again from the
-run's rule text (its own growth, cascade, resets, lone counts, judgement and readout hash) and reads the committed
-resource itself (`PhaseGardenCurriculum.json`, file SHA-256
-`5e8d5e204828c8fbc40063cf2919956291ef1531da1ac12523521d62f25c34ca`); `scene.py` holds the proposed layout, parts and
-the shared builders' counts; `records.py` the records text. No repository Swift is imported. Integers only are hashed.
+`.autonomy/private/lead-scripts/g2104`). `pgrules.py` writes the R03-G21-01 rules again from the run's rule text (its
+own growth, cascade, resets, lone counts, judgement and readout hash) and reads the committed resource itself
+(`PhaseGardenCurriculum.json`, file SHA-256 `5e8d5e204828c8fbc40063cf2919956291ef1531da1ac12523521d62f25c34ca`);
+`pgfixtures.py` holds the ten fixed levels and the committed pins, `pgscene.py` the layout, the parts, the shared
+builders' counts and the records text; `run_all.py` writes `out.txt` and `probe.txt`, the 342 lines the phase-2 probe
+must print. No repository Swift is imported. Integers only are hashed.
 
 **Reproduced first**: the readout hashes of `r03-g21-fx-small`'s start `010101` and `020202`
 (PhaseGardenRunTests.swift:47–52, `790d7c7b…` and `4630d7a1…`) and their judgements `wilted:8:2` and `synced:8`; every
-stored target judged `synced`, no start synced. The plan's model (2026-12-26; prediction digest
-`5b3fc9eb…`) also reproduces the catalog digest `4bc24892…`, the ten fixture fingerprints and the nine judgement
+stored target judged `synced`, no start synced. The plan's model (2026-12-26, extended at analyze; prediction digest
+`010f56a3…`) also reproduces the catalog digest `4bc24892…`, the ten fixture fingerprints and the nine judgement
 digests, 29 facts in all, before any count is used; the counts below are the plan's (amendments A1 … A4 and A8).
 
 **Pieces** (vertices / triangles):
 
-| Row | Bed | Bead sphere | Sphere (slot, nudge, pointer) | Locked cube | Capsule (stem, arc) | Ring band | Petal ring, P = 3 | Petal ring, P = 12 | Dial, L = 8 | Box bead | Square frame |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | 100 / 192 | 37 / 60 | 145 / 264 | 380 / 588 | 44 / 72 | 125 / 192 | 252 / 156 | 1,008 / 624 | 672 / 416 | 24 / 12 | 25 / 32 |
-| 1 | 100 / 192 | 37 / 60 | 101 / 180 | 212 / 300 | 44 / 72 | 125 / 192 | 180 / 108 | 720 / 432 | 480 / 288 | 24 / 12 | 25 / 32 |
-| 2 | 100 / 192 | 17 / 24 | 65 / 112 | 212 / 300 | 22 / 32 | 65 / 96 | 144 / 84 | 576 / 336 | 384 / 224 | 24 / 12 | 25 / 32 |
-| 3 | 100 / 192 | 17 / 24 | 37 / 60 | 92 / 108 | 22 / 32 | 65 / 96 | 108 / 60 | 432 / 240 | 288 / 160 | 24 / 12 | 25 / 32 |
+| Row | Bed | Bead sphere | Sphere (slot, nudge, pointer) | Locked cube | Capsule (stem, arc) | Ring band | Petal ring, P = 3 | Petal ring, P = 12 | Dial, L = 8 | Pip ring, S = 6 | Box bead | Square frame |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 100 / 192 | 37 / 60 | 145 / 264 | 380 / 588 | 44 / 72 | 125 / 192 | 252 / 156 | 1,008 / 624 | 672 / 416 | 504 / 312 | 24 / 12 | 25 / 32 |
+| 1 | 100 / 192 | 37 / 60 | 101 / 180 | 212 / 300 | 44 / 72 | 125 / 192 | 180 / 108 | 720 / 432 | 480 / 288 | 360 / 216 | 24 / 12 | 25 / 32 |
+| 2 | 100 / 192 | 17 / 24 | 65 / 112 | 212 / 300 | 22 / 32 | 65 / 96 | 144 / 84 | 576 / 336 | 384 / 224 | 288 / 168 | 24 / 12 | 25 / 32 |
+| 3 | 100 / 192 | 17 / 24 | 37 / 60 | 92 / 108 | 22 / 32 | 65 / 96 | 108 / 60 | 432 / 240 | 288 / 160 | 216 / 120 | 24 / 12 | 25 / 32 |
 
 Glyph badges and tags (every row): 12-gon 72 / 44, triangle 18 / 8, square and diamond 24 / 12.
 
@@ -595,6 +599,7 @@ Glyph badges and tags (every row): 12-gon 72 / 44, triangle 18 / 8, square and d
 | pg-081 target `32333333` (still) | 8 | g, l, p, f0–f2, t0–t2, c, v (11) | 8,323 / 9,964 | 6,567 / 7,840 | 4,593 / 4,852 | 3,577 / 3,584 | synced:8 |
 | pg-096 target `22222113` (largest) | 14 | g, l, p, f0–f2, t0–t2, c, v (11) | 9,887 / 11,904 | 7,799 / 9,328 | 5,487 / 5,796 | 4,263 / 4,244 | synced:14 |
 | pg-018 start `120` (least) | 2 | g, l, f0–f1, t0–t1, c, v (8) | 2,682 / 3,072 | 2,170 / 2,512 | 1,554 / 1,604 | 1,274 / 1,284 | wilted:2:1 |
+| pg-022 `2332` (after its first edit) | 4 | g, l, f0–f2, t0–t2, c, v (10) | 4,114 / 4,556 | 3,242 / 3,580 | 2,388 / 2,352 | 1,892 / 1,776 | wilted:4:2 |
 | `r03-g21-fx-small` start | 8 | 11 | 7,849 / 9,224 | 6,609 / 7,960 | 4,349 / 4,392 | 3,681 / 3,680 | wilted:8:2 |
 | `r03-g21-fx-small` `020202` | 8 | 11 | 8,246 / 9,908 | 7,006 / 8,644 | 4,506 / 4,692 | 3,838 / 3,980 | synced:8 |
 | `r03-g21-wide` start | 43 | 13 | 26,620 / 35,828 | 24,140 / 33,300 | 13,760 / 15,592 | 12,424 / 14,168 | wilted:43:3 |
@@ -757,6 +762,7 @@ digest that differs between platforms for the same inputs.
 | `Mesh.capsule` refusals | radii 0.04, 0.025 > 0; segments ≥ 2; stem length 0.76 > 0; arc length ≥ 1.60 · 2 sin(π ÷ 4) > 0 (distinct heads) | `flowersShowTheTick`, `pollenShowsTheLinks` |
 | `Mesh.band` refusals | 0 ≤ inner < outer (ρ_t − 0.20 ≥ 2.20 > 0); bottom < top; segments ≥ 4 | `verdictFollowsThePhysicalJudge` |
 | `glyphShape` refusal | circumradius 0.08, 0.10, 0.16 finite and > 0 | `trailsFollowTheRun` |
+| `Mesh.beads` refusals (lift) | H + 1 ≥ 2 centres, one shape each, all finite | `trailsFollowTheRun`, `MeshBeadsTests.refusals` |
 | `Mesh.merged` `.budget`; empty merge | largest part 8,712 vertices within `MeshBudget.default`'s 262,144 (MeshBuilder.swift:13); every merge has at least one shape (H ≥ 1, L ≥ 2, n ≥ 2) | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 13 items, each a valid mesh | `everySceneFitsItsTier` |
@@ -793,14 +799,14 @@ signature is R03-G21-05's.
 
 | Name | Argv |
 |---|---|
-| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhaseGarden` |
+| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhaseGarden Packages/ExperiencesRound03/PendulumTimeglass` |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneProbeTests` |
 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests` |
 | `host-scene-a2` | as `host-scene` (further RECORD runs `host-scene-a3`, `-a4` …) |
 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests` |
 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenScenePinSetTests` |
 | `probe-r2` | as `probe` (phase 2, through the compiler) |
-| `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests` (R03-G21-01 … 03 unchanged) |
+| `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests` (R03-G21-01 … 03 unchanged; plan row 48) |
 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27-x` (no stills folder exported) |
 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x` (exported `TEST_RUNNER_VC_WRITE_STILLS`, never in the argv) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update` |
@@ -815,12 +821,12 @@ signature is R03-G21-05's.
 
   Both lifts of clarify Q1 and Q2 are accepted, so the plan adds the VisualCore rows (`host-shared`, `documented-api`,
   `api`, `type-check-scan-vc`, `host-visualcore-scenes`), Pendulum Timeglass's unchanged-pin rows (`pt-unchanged`,
-  `pt-pins`, `pt-forwards`, `documented-decls-pt`) and the seven-step reference regression in two chunks
-  (`reference-1`, and `reference-2-x` from a clone outside `~/Documents`), because VisualCore changes (CLAUDE.md rule
-  13). The iOS 26.5 runs of this game and the still comparison between the runtimes are X-R03-G21's (plan O5). The pipe
-  characters inside the filters are regular-expression alternation inside one quoted argument (the table escapes them),
-  not shell pipes. A filter matches the full test identifier (module, suite, test): `PhaseGardenSceneTests` selects the
-  scene test target, its pin-set suite included, and `PhaseGardenScenePinSetTests` never matches
+  `pt-pins`, `pt-forwards`, `pt-no-spoke-copy`, `documented-decls-pt`) and the seven-step reference regression in two
+  chunks (`reference-1`, and `reference-2-x` from a clone outside `~/Documents`), because VisualCore changes (CLAUDE.md
+  rule 13). The iOS 26.5 runs of this game and the still comparison between the runtimes are X-R03-G21's (plan O5). The
+  pipe characters inside the filters are regular-expression alternation inside one quoted argument (the table escapes
+  them), not shell pipes. A filter matches the full test identifier (module, suite, test): `PhaseGardenSceneTests`
+  selects the scene test target, its pin-set suite included, and `PhaseGardenScenePinSetTests` never matches
   `PhaseGardenCurriculumPinSetTests`; the plan checks each filter against the installed suite names. A rerun after a
   failure or a change takes the next free `-rN` of its stem; the RECORD runs are `host-scene`, `host-scene-a2`, then
   `-a3` …; after any edit of the scene tests once pinned, the next free `host-scene-rN` and `pin-set-rN` run before the
@@ -835,14 +841,18 @@ signature is R03-G21-05's.
 
 ## Proposed files (not yet built)
 
-- `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenScene.swift`: part kinds, colour roles, records, detail
-  table, errors, snapshot.
-- `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift`: the layout, the parts, the compiler
-  and its cache (on the shared `MeshCache`).
-- `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift`: host tests and the
-  `PhaseGardenScenePinSetTests` suite of `pin-set` (the 800-scene and 1,696-tick sweeps, records, closure, cache,
-  refusals, counterexamples, replay subset, digests).
-- `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneProbeTests.swift`: the non-failing probe.
+- `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift`: part kinds, colour roles, records, part,
+  detail table, errors, snapshot, part key.
+- `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift`: the layout, the parts, the records and
+  the compiler.
+- `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift`: the cache on the shared `MeshCache`.
+- `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneFixtures.swift`: the ten fixed levels and the
+  shared sweeps (800 focus scenes, 1,696 tick scenes, 311 step rows, 411 witness loops).
+- `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift`: host tests (counts, records,
+  closure, cache, refusals, counterexamples, replay subset, digests).
+- `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenScenePinSetTests.swift`: the suite of `pin-set`.
+- `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneProbeTests.swift`: the probe; it asserts only the
+  number of its lines per kind, never a value.
 - `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift`: iOS drawing on
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenStillTests.swift`: stills (iOS only).

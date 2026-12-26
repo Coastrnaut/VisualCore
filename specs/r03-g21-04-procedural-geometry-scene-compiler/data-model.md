@@ -50,5 +50,5 @@ and loop are reused from the cache.
 ## Volumes (model)
 
 200 focus scenes per row; 1,696 tick scenes at row 3; 411 witness loops; parts 7 (1), 8 (39), 10 (43), 11 (117) per
-focus scene; largest 9,887 vertices (pg-096 target, row 0); rules bound 39,426 (row 0); 2,245 cache keys per row over
-the witnesses (≤ 38 per level); memory research D12.
+focus scene; largest 9,887 vertices (pg-096 target, row 0), least 1,237 (pg-017 start, row 3); rules bound 39,426 (row
+0); 2,245 cache keys per row over the witnesses (≤ 38 per level); memory research D12.

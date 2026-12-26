@@ -53,11 +53,12 @@ VisualCoreScenes | func | public static func beads(at centres: [Vec3], shapes: [
   echo loop (:574–585) call `Mesh.beads` with `.cube(edge: echoBox, bevel: 0, segments: bevelSegments)` where the
   dial mark was fixed and `.sphere(radius: echoRadius, segments: echoSegments)` where it was adjustable. Proof:
   `pt-unchanged` (five pins), `pt-pins`, `pt-forwards` (2), `documented-decls-pt` (281, unchanged: no public line).
-- Time-Lock Labyrinth (R03-G20-04, later): its proposed `echoStack(centres:boxed:…)` becomes `Mesh.beads` with the
-  two shapes (O1, ruled).
+- Time-Lock Labyrinth (R03-G20-04, if later): its path calls `Mesh.beads` with the two shapes (O1, ruled; its own
+  contracts/beads.md states the same API).
 
 ## Branch
 
-If R03-G20-04 installs its lift first, this file is not written: Phase Garden adopts that builder, and a `.badge`
-shape is added only with every pin of R03-G20-04 and Pendulum Timeglass unchanged (row F4); the baseline then grows by
-the added lines only.
+R03-G20-04 plans the same file, API and tests, all three shapes included, with `SpokeLayout` in the same lift. If it
+installs first, this gate writes no VisualCore file: Phase Garden calls the installed builder, no API line is added, and
+row F4 proves that the installed file carries `case badge`. If the installed file ever lacks it, that is a difference
+from both contracts and is settled with that gate before T-019's code is installed.
