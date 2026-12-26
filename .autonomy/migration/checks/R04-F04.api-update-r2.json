@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --update",
+  "elapsed_seconds": 1.161,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:33:24+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.api-update-r2.log",
+  "log_sha256": "18218ff1bef9f083e666a377faca58ef75fde06e542e81755936659c484e053a",
+  "name": "api-update-r2",
+  "started": "2026-12-26T23:33:23+00:00",
+  "timed_out": false
+}

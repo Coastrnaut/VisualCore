@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--no-parallel",
+    "--filter",
+    "PolytopeEdgesTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter PolytopeEdgesTests",
+  "elapsed_seconds": 20.334,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:33:23+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.suite-edges.log",
+  "log_sha256": "127028f579016aad599c2c38bb8169f6347565f369fb8de717ec14ce40b2746a",
+  "name": "suite-edges",
+  "started": "2026-12-26T23:33:03+00:00",
+  "timed_out": false
+}

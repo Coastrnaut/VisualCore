@@ -3820,7 +3820,9 @@ VisualCoreScenes | func | public static func directional(towards d: Vec3) throws
 VisualCoreScenes | func | public static func distanceToSegment(point: Vec3, a: Vec3, b: Vec3) -> Double
 VisualCoreScenes | func | public static func drag(from start: Vec2, step: Vec2, moves: Int, t0: Double = 1,
 VisualCoreScenes | func | public static func drag(from start: Vec2, to end: Vec2, moves: Int, t0: Double,
+VisualCoreScenes | func | public static func edgeTubes(_ polytope: ExactPolytope, edges: [PolytopeEdge], radius: Double, sides: Int,
 VisualCoreScenes | func | public static func edgeTubes(_ polytope: ExactPolytope, radius: Double, sides: Int,
+VisualCoreScenes | func | public static func edges(_ polytope: ExactPolytope) -> [PolytopeEdge]
 VisualCoreScenes | func | public static func effectiveRadius(_ radius: Double) -> Double
 VisualCoreScenes | func | public static func exclusivePixels(own: [Mesh], others: [Mesh], viewProjection: Mat4, size: Int,
 VisualCoreScenes | func | public static func extrusion(outline: [Vec2], depth: Double, caps: Bool,
@@ -3873,6 +3875,7 @@ VisualCoreScenes | func | public static func plane(subdivisions: Int = 1) -> Mes
 VisualCoreScenes | func | public static func point(among worlds: [Vec3], viewport: Vec2, margin: Double, clearOf centre: Vec2? = nil,
 VisualCoreScenes | func | public static func point(around centre: Vec3, radius: Double, spoke: Int, of count: Int, y: Double) -> Vec3
 VisualCoreScenes | func | public static func point(at position: Vec3) throws(ShadowError) -> ShadowLight
+VisualCoreScenes | func | public static func points(_ polytope: ExactPolytope) -> [Vec3]
 VisualCoreScenes | func | public static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3]
 VisualCoreScenes | func | public static func polar(radii: [Double], samples: Int, from: Double = 0) throws(MeshError) -> [Vec2]
 VisualCoreScenes | func | public static func project(_ p: Vec3, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Vec2?
@@ -3932,6 +3935,7 @@ VisualCoreScenes | func | public static func widened(low: Double, high: Double, 
 VisualCoreScenes | func | public static func wrap(_ value: Int, places: Int) -> Int
 VisualCoreScenes | init | public init()
 VisualCoreScenes | init | public init(_ a: CoverageMask, _ b: CoverageMask) throws(ShadowError)
+VisualCoreScenes | init | public init(_ a: Int, _ b: Int)
 VisualCoreScenes | init | public init(_ controls: [ObjectControl]) throws(SceneControlError)
 VisualCoreScenes | init | public init(_ declarations: [GestureDeclaration])
 VisualCoreScenes | init | public init(_ predecessor: Character, _ word: String) throws(PlantError)
@@ -4067,6 +4071,7 @@ VisualCoreScenes | let | public let faces: [[Int]]
 VisualCoreScenes | let | public let family: RenderFamily
 VisualCoreScenes | let | public let far: Double
 VisualCoreScenes | let | public let farCount: Int
+VisualCoreScenes | let | public let first: Int
 VisualCoreScenes | let | public let fovY: Double
 VisualCoreScenes | let | public let frame: SceneFrame
 VisualCoreScenes | let | public let frameInterval: Double
@@ -4171,6 +4176,7 @@ VisualCoreScenes | let | public let rows: Int
 VisualCoreScenes | let | public let rules: [PlantRule]
 VisualCoreScenes | let | public let scale: Double
 VisualCoreScenes | let | public let screenDistance: Double
+VisualCoreScenes | let | public let second: Int
 VisualCoreScenes | let | public let seed: UInt64
 VisualCoreScenes | let | public let segments: Int
 VisualCoreScenes | let | public let sense: Double
@@ -4391,6 +4397,7 @@ VisualCoreScenes | struct | public struct PlantSkeleton: Sendable, Equatable
 VisualCoreScenes | struct | public struct PointerEvent: Sendable, Equatable
 VisualCoreScenes | struct | public struct PointerTracker: Sendable
 VisualCoreScenes | struct | public struct PointerVelocityTracker: Sendable
+VisualCoreScenes | struct | public struct PolytopeEdge: Sendable, Equatable, Hashable
 VisualCoreScenes | struct | public struct ProjectedCoverage: Sendable, Equatable
 VisualCoreScenes | struct | public struct ProjectionPlane: Sendable, Equatable
 VisualCoreScenes | struct | public struct RingTwist: Sendable, Equatable
