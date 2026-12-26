@@ -6,8 +6,8 @@ writeCurriculum` under `VC_WRITE_CURRICULUM=1` (`resource-write`); never edited 
 
 ## Form
 
-The shared `CurriculumDocument` (`CurriculumDocument.swift:24`) encoded by `CurriculumText.resourceData`
-(`CurriculumText.swift:111`): `CanonicalJSON` sorted keys, no whitespace, one trailing LF. Top-level keys: `digest`
+The shared `CurriculumDocument` (`CurriculumDocument.swift:24`) encoded by its `encoded(using:)` (:62) with
+`CanonicalJSON.encoder`: sorted keys, no whitespace, one trailing LF. Top-level keys: `digest`
 (64 lowercase hex), `entries` (100), `id` ("moire-observatory"), `rejections` ({reason: count}, the generated
 attempts' rejections over the whole compile), `schema` (1), `seed` ("00002882fa558351", 16 lowercase hex digits).
 
@@ -15,6 +15,7 @@ Entry keys (sorted): `attempt`, `authored`, `band`, `contrast` ({move {layer, di
 (absent when nil), `index`, `level` (the R03-G22-01 canonical level object, so its fingerprint survives the
 round trip), `moveCount`, `moves` ([{layer, dial, value}]), `palette`, `repairs`, `slot`, `solutionCount`, `target`
 (the hidden setting's line), `tier`, `variety` (JSON numbers), `work`, `world`.
+`idea` is stored as text and read after the level checks, so an unknown tag is refused in the decoder's order.
 No certificate and no geometry key are stored (the decoder recomputes the keys, as Phase Garden's `seenKeys(of:)`).
 
 ## Digest
@@ -26,8 +27,9 @@ runs (research D9). The variety is outside the digest; the byte-for-byte recompi
 
 ## Loading
 
-`MoireObservatoryCurriculum.load()`: `Bundle.module.url(forResource: "MoireObservatoryCurriculum", withExtension:
-"json")` → `decode` (data-model.md §Decoder, S1 … S13). Any failure is a typed `MoireObservatoryCurriculumError`;
+`MoireObservatoryCurriculum.load()`: `resourceBytes()`, which reads the bundled file through
+`CurriculumText.resourceData(bundle: .module, name: "MoireObservatoryCurriculum")` (`CurriculumText.swift:111`) →
+`decode` (data-model.md §Decoder, S1 … S13). Any failure is a typed `MoireObservatoryCurriculumError`;
 the app never falls back to a partial or recompiled catalog.
 
 ## Change rule

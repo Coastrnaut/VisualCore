@@ -6,9 +6,9 @@ Repository-relative commands; run from the repository root. Evidence is recorded
 ## 1. The model (lead; never committed)
 
 ```bash
-cd .autonomy/private/lead-scripts/g2203
-VC_REPO=../../../.. python3 -I run_all.py > out.txt 2> err.txt   # about 13 s; exit 0
-grep -E "catalog digest|prediction digest|band medians" out.txt
+VC_REPO=. python3 -I -B .autonomy/private/lead-scripts/g2203/run_all.py > <scratch>/out.txt   # about 13 s; exit 0
+cmp <scratch>/out.txt .autonomy/private/lead-scripts/g2203/out.txt                            # no output: equal
+grep -E "catalog digest|prediction digest|band medians" <scratch>/out.txt
 ```
 
 Expected: catalog digest `ab7c5836…`, prediction digest `4953f192…` (the pin line reads the committed R03-G22-01/02
@@ -65,6 +65,6 @@ F="${F}TimeLockLabyrinth|PhaseGarden|MoireObservatory"
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter "$F"
 ```
 
-At 459 s or more: move `MoireObservatory` to group e (plan §CI). Then the script tests (three parts, alone),
-`python3 scripts/validate_docs.py`, `python3 scripts/validate_autocreator.py`, the CI read (may be deferred by the
-owner ruling of 2026-12-26) and last `python3 scripts/build_catalog.py --check`.
+At 459 s or more: move `MoireObservatory` to group e, or to the next free letter (plan §CI). Then the script tests
+(three parts, alone), `python3 scripts/validate_docs.py`, `python3 scripts/validate_autocreator.py`, the CI read (may be
+deferred by the owner ruling of 2026-12-26) and last `python3 scripts/build_catalog.py --check`.

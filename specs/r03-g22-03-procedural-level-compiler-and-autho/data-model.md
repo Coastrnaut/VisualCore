@@ -21,27 +21,29 @@ level budget 40.
 
 id a slug of 1 … 64 characters (`manifest("id")`); exactly 5 shapes (`manifest("shapes")`); exactly 10 recipes
 (`manifest("authored")`); per shape in band order (`shape(band:reason:)`, reason the field name): name 1 … 32
-characters; layers 2 … 4; prelocked 0 … layers − 1; mostLocked prelocked … layers − 1; sides within 4 … 12; periods
-within 3 … 6; targets within 1 … 8; mostAllowance 0 … 8; mostForbidden 0 … 8; moves within 1 … 40; slack 0 … 10 and
-moves.upperBound + slack ≤ 40 ("slack"); attempts 1 … 10,000; ideas non-empty. Per recipe (`recipe(index:reason:)`):
-band = index / 2 ("band"), position = index mod 2 ("position"), note 1 … 80 characters ("note"), search 0 … 9,999
-("search"). The compiler's `checkAuthored` refuses a recipe whose candidate is rejected ("blocked") or does not use
-its idea or, at position 0, uses the band's second idea ("idea"). Each check reads one field so that a shape valid but
-for one field reports that field (Phase Garden's rule).
+characters; layers 2 … 4; prelocked max(0, layers − 3) … layers − 1 (at most three free layers); mostLocked prelocked …
+layers − 1; sides within 4 … 12; periods within 3 … 6; targets within 1 … 8; mostAllowance 0 … 8; mostForbidden 0 … 8;
+moves within 1 … 40; slack 0 … 10 and moves.upperBound + slack ≤ 40 ("slack"); attempts 1 … 10,000; ideas non-empty. Per
+recipe (`recipe(index:reason:)`): band = index / 2 ("band"), position = index mod 2 ("position"), note 1 … 80 characters
+("note"), search 0 … 9,999 ("search"). The compiler's `checkAuthored` refuses a recipe whose candidate is rejected (with
+the rejection's own reason, for example "strays") or does not use its idea or, at position 0, uses the idea of the
+band's second recipe ("idea"). Each check reads one field so that a shape valid but for one field reports that field
+(Phase Garden's rule).
 
 ## Draft (internal)
 
-`Draft`: width, height, periods [n], locked [indices ascending], rotations [n], offsets [n], anchor (x, y), hidden
-stars (bit mask), targets (row-major), forbidden (row-major), allowance. Draw order: research D3 (1 … 8). Rejections
-before the repair: `strays` (hidden stars > most targets + most allowance), `sparse` (hidden stars < least targets).
+`Draft`: width, height, periods [n], locked [indices ascending], hidden (the hidden `MoireSetting`: rotations and
+offsets), anchor (x, y), targets (row-major), forbidden (row-major), allowance; the hidden stars are computed. Draw
+order: research D3 (1 … 8). Rejections before the repair: `strays` (hidden stars > most targets + most allowance),
+`sparse` (hidden stars < least targets).
 
 ## Repair (internal)
 
-Probe: `revealing(level)` (research D2): free layers ascending, per layer the dials (rotation 0 … 7 ascending, the one
-offset lighting the first target) that light every target; odometer product (first free layer slowest); kept when it
-lights no forbidden point and shows at most the allowance of strays. Settled at one. Else the competitor (the first
-revealing setting other than the hidden one) and the repair of research D5; `ambiguous` when none applies or after 16
-rounds.
+Probe: `revealing(draft)` (research D2; the public form over a level calls it): free layers ascending, per layer the
+dials (rotation 0 … 7 ascending, the one offset lighting the first target) that light every target; odometer product
+(first free layer slowest); kept when it lights no forbidden point and shows at most the allowance of strays. Settled at
+one. Else the competitor (the first revealing setting other than the hidden one) and the repair of research D5;
+`ambiguous` when none applies or after 16 rounds.
 
 ## Entry (stored)
 
@@ -75,24 +77,27 @@ equals the image of its lit set.
 
 ## Decoder (S1 … S13; contracts/catalog-resource.md)
 
-Not a catalog document → `resource`; S1 schema ≠ 1 → `schema(n)`; then each `resource`: S2 id ≠ "moire-observatory";
-S3 entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a
-level id ≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a
-flagged level (`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
-`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start
-does not reach the target (each edit legal: `MoireObservatorySky.moves`); S10 a move count ≠ the witness length; S11 a
-budget below the move count; then, per entry as Phase Garden, an unknown idea, a contrast other than the first
-breaking edit and its judgement, or a witness that does not `verify` (its `changedEntries` recomputed as the number of
-dials in which the target differs from the start, so a padded witness is refused), an `authored` flag other than
-(index mod 20 < 2) or an idea and note not present exactly when authored; S12 a geometry key or "mo-key" fingerprint
-(recomputed, internal `seenKeys(of:)`) shared by two entries; S13 the recomputed digest ≠ the stored one → `digest`.
-No solve runs at load: the contrast is the first edit of `MoireObservatorySky.moves` from the target that does not
-reveal (at most 48 judgements, on the model's levels at most a few), `MoireObservatoryReplay.verify` replays the
-stored edits without searching, and the key is 8 images with one image dial per locked layer. Budget: `load()` over
-all 100 entries at most 1.0 s on the host in a debug build, measured by `load-measure`. Above it the contrast,
-`verify` and S12 move into the host tests (the same refusals, on the stored entries) and the decoder keeps S1 … S11,
-the idea and authored checks and S13. Not re-checked at load: uniqueness, ideas, tags, notes, band order, world, tier,
-variety, attempts, repairs and rejections (host tests prove them).
+Not a catalog document → `resource`; S1 schema ≠ 1 → `schema(n)`; then each `resource`: S2 id ≠ "moire-observatory"; S3
+entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a level id
+≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a flagged level
+(`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
+`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start does
+not reach the target (`PuzzleReplay.replayed` over `MoireObservatoryPuzzle`, which refuses an illegal edit); S10 a move
+count ≠ the witness length; S11 a budget below the move count; then, per entry as Phase Garden, an unknown idea, a
+contrast other than the first breaking edit and its judgement, or a witness that does not `verify` (its `changedEntries`
+recomputed as the number of dials in which the target differs from the start, so a padded witness is refused), an
+`authored` flag other than (index mod 20 < 2) or an idea and note not present exactly when authored; S12 a geometry key
+or "mo-key" fingerprint (recomputed, internal `seenKeys(of:)`) shared by two entries; S13 the recomputed digest ≠ the
+stored one → `digest`. No solve runs at load: the contrast is the first edit of `MoireObservatorySky.moves` from the
+target that does not reveal (at most 48 judgements, on the model's levels at most a few),
+`MoireObservatoryReplay.verify` replays the stored edits without searching, and the key is 8 images with one image dial
+per locked layer. Budget: `load()` over all 100 entries at most 1.0 s on the host in a debug build, measured by
+`load-measure`. A scratch decoder in this order took about 0.11 s of CPU (analyze, debug, loaded machine): S12 0.07 s,
+`verify` 0.02 s, the contrast 0.003 s. Above 1.0 s only the geometry key of S12 moves, into the host test
+`storedKeysAreDistinct` over the stored entries. The decoder then still refuses two entries whose levels are equal once
+rebuilt with id "mo-key" and budget 40, and keeps every other check, so it refuses 29 of the 30 tampers; the mirrored
+copy of mo-061 is the one that test catches. Not re-checked at load: uniqueness, ideas, tags, notes, band order, world,
+tier, variety, attempts, repairs and rejections (host tests prove them).
 
 ## Tampers (30; at least one per refusal)
 
@@ -102,7 +107,7 @@ variety, attempts, repairs and rejections (host tests prove them).
 | S1 | schema 0; schema 2 | 2 |
 | S2 | another id; the empty id | 2 |
 | S3 | 99 entries; 101 entries | 2 |
-| S4 | 21 entries in band 0 and 19 in band 1; one entry's band field wrong | 2 |
+| S4 | 21 entries in band 0 and 19 in band 1; two entries' band fields exchanged (the counts stay 20) | 2 |
 | S5 | two ids exchanged; mo-001's id "mo-1" | 2 |
 | S6 | budget 41; rotation 8; a start that already reveals | 3 |
 | S7 | one level flagged | 1 |

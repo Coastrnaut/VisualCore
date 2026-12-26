@@ -27,12 +27,12 @@ Canonical overrides:
   uses iOS 27.2 (`sim-27.2`); the iOS 26.5 run (`sim-26.5`) belongs to X-R03-G22 (lead's ruling, 2026-12-26).
 - **CI group.** `MoireObservatory` is in group c of `round03-host-tests` (.github/workflows/ci.yml:315-316, with
   `PhaseGarden` and its stored curriculum). Group c's latest local mirror took 397.6 s on the current filter
-  (`R03-G21-03.ci-mirror-c`). The new tests join that filter; if the measured mirror passes 432 s (warning) the
-  evidence note records it, and at 459 s or more `MoireObservatory` moves to group e (ci.yml:332-333, holding only
-  `PendulumTimeglass`), recorded with the measurement as R03-G21-03 planned (its plan A7); should group e's mirror
-  then reach 459 s, `MoireObservatory` moves to a new group of its own under the next free letter. Both filters are read
-  from ci.yml at run time: R03-G20-04 plans to add Time-Lock Labyrinth to group e and R03-G16-06 to give group f to
-  Color Vaults.
+  (`R03-G21-03.ci-mirror-c`). The new tests join that filter; if the measured mirror passes 432 s (warning) the evidence
+  note records it, and at 459 s or more `MoireObservatory` moves to group e (ci.yml:332-333, holding only
+  `PendulumTimeglass`), recorded with the measurement as R03-G21-03 planned (its plan A7); should group e's mirror then
+  reach 459 s, `MoireObservatory` moves to a new group of its own under the next free letter. Both filters are read from
+  ci.yml at run time: R03-G20-04 plans to add Time-Lock Labyrinth to group e, R03-G21-04 may move Phase Garden, and
+  group f has held Color Vaults since 2026-12-26 (ci.yml:336-337).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes. This
   draft proposes no VisualCore change (clarify Q4); an accepted lift would bring the regression, `///` docs and API
   baseline lines with it.
@@ -142,6 +142,13 @@ Resolved by the lead under the owner's standing delegation with the recommended 
 - iOS 26.5 runs at X-R03-G22, not at this gate (US2, SC-R03G2203-004, §Exit gates).
 - The decoder's load time is a measured requirement of at most 1.0 s (FR-R03G2203-010, SC-R03G2203-009).
 - The clarify answer Q1 needs no narrowing: band 5 fills within 113 of 10,000 attempts per slot.
+
+### Session 2026-12-26 (analyze; the lead's rulings on the tasks step's points)
+
+- P3: a recipe whose candidate is refused reports the rejection's own reason (FR-R03G2203-008, FR-R03G2203-012).
+- P5: above the load budget only the geometry key leaves the decoder (FR-R03G2203-010, SC-R03G2203-009).
+- P7: the anchored settings are defined, at most 512 a level (FR-R03G2203-006).
+- At most three free layers is a manifest check, not only a property of the standard bands (FR-R03G2203-003).
 
 ### Lessons applied up front (from R03-G20-03, R03-G21-03 and earlier curricula)
 
@@ -271,10 +278,10 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
 - **FR-R03G2203-001**: The curriculum MUST hold exactly 100 levels in 5 bands of 20, in band order.
 - **FR-R03G2203-002**: Compilation MUST be a pure, deterministic function of the manifest (id "moire-observatory",
   seed, bands) and the authored recipes, with no clock, no system random source and no file input.
-- **FR-R03G2203-003**: Each band MUST state its shape as in §Band shapes (layers, pre-locks, most locks, sides,
-  periods, targets, most allowance, most forbidden points, moves, slack, attempts, ideas), within the bounds of
-  R03-G22-01, with every free layer of period 3 or more and at most three free layers; a manifest is checked through
-  `CurriculumManifestCheck.validate` before any level is built.
+- **FR-R03G2203-003**: Each band MUST state its shape as in §Band shapes (layers, pre-locks, most locks, sides, periods,
+  targets, most allowance, most forbidden points, moves, slack, attempts, ideas), within the bounds of R03-G22-01, with
+  every free layer of period 3 or more and at most three free layers (layers − pre-locks ≤ 3, refused as "prelocked"); a
+  manifest is checked through `CurriculumManifestCheck.validate` before any level is built.
 - **FR-R03G2203-004**: A generated level MUST be built from a hidden setting, drawing in this order from its attempt's
   `SeededRandom` (fixed at plan, research D3): width, height, one period per layer, the pre-locked
   layers (one combination index), per layer its hidden rotation (a free layer from its period's unaliased rotations
@@ -300,30 +307,33 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
 - **FR-R03G2203-006**: Every catalog level MUST have exactly one revealing setting: the certificate re-checked by
   `MoireObservatoryReplay.verifyCertificate` to a count of 1; on all 100 levels the plain count of the test-side bit
   oracle `PlainBits` over every setting equal to 1 with the stored target, its plain breadth-first distance of the
-  target equal to the move count, and `PuzzleValidator.certify` with depth = moves giving one solved state and
-  shortest = moves. `PlainBits` MUST build its own lit masks from the plain residue rule and MUST call no compiler,
-  solver or sky code. Its reference is `IndependentSky`: on every level of at most 1,024 settings (bands 1 and 3, 40
-  levels) the count over `IndependentSky.allSettings` (MoireObservatoryTestFixtures.swift:270) and the depth of
-  `IndependentSky.reachable` (:320), and on all 100 levels `IndependentSky.judgement` of the target-anchored settings,
-  the start and the target, MUST equal `PlainBits`.
+  target equal to the move count, and `PuzzleValidator.certify` with depth = moves giving one solved state and shortest
+  = moves. `PlainBits` MUST build its own lit masks from the plain residue rule and MUST call no compiler, solver or sky
+  code. Its reference is `IndependentSky`: on every level of at most 1,024 settings (bands 1 and 3, 40 levels) the count
+  over `IndependentSky.allSettings` (MoireObservatoryTestFixtures.swift:270) and the depth of `IndependentSky.reachable`
+  (:320), and on all 100 levels `IndependentSky.judgement` of the target-anchored settings, the start and the target,
+  MUST equal `PlainBits`. The target-anchored settings of a level are every combination of its free layers' eight
+  rotations, each with the one offset that lights the first target: 8^f for f free layers, at most 512 (33,280 over the
+  catalog).
 - **FR-R03G2203-007**: No two catalog levels MAY share a geometry key (least fingerprint over the sky symmetries of
   the level with its layer entries sorted, §Rejection as a duplicate) or the fingerprint of their level rebuilt with
   id "mo-key" and budget 40.
 - **FR-R03G2203-008**: The first 2 levels of each band MUST be authored teaching levels, each with an idea tag and a
   note of at most 80 characters; no level MAY use an idea before the band that introduces it (`CurriculumIdeas`).
-  Position 0 of each band MUST use the band's first idea and MUST NOT use its second (turn without slide, trio
-  without veil, lock without stray, wide without fine, quartet without cluster); position 1 MUST use the second idea
-  (§Authored levels). A recipe whose level breaks either rule is refused `recipe(index:reason: "idea")`.
+  Position 0 of each band MUST use the band's first idea and MUST NOT use its second (turn without slide, trio without
+  veil, lock without stray, wide without fine, quartet without cluster); position 1 MUST use the second idea (§Authored
+  levels). A recipe whose level breaks either rule is refused `recipe(index:reason: "idea")`; one whose candidate the
+  compiler rejects is refused with the rejection's own reason, for example "strays".
 - **FR-R03G2203-009**: Each level slot MUST bound its attempts (at most 10,000); a band that cannot be filled MUST fail
   with its index and rejection counts by reason, and no partial catalog is returned.
-- **FR-R03G2203-010**: The catalog MUST have a digest over "moire-observatory" and one line per level (fingerprint,
-  move count, target line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored as a
-  JSON resource (`MoireObservatoryCurriculum.json`, schema 1) through `CurriculumDocument`, which host
-  tests recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Because `load()`
-  runs while a player waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build,
-  measured serially by the `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s
-  the re-checks that judge or rebuild a level (the contrast, `verify`, the recomputed keys) move into the host tests
-  and the decoder keeps its structural checks and the digest.
+- **FR-R03G2203-010**: The catalog MUST have a digest over "moire-observatory" and one line per level (fingerprint, move
+  count, target line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored as a JSON
+  resource (`MoireObservatoryCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests recompile byte
+  for byte; the app loads only a resource whose schema, entries and digest check. Because `load()` runs while a player
+  waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build, measured serially by the
+  `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s only the recomputed geometry
+  key moves into a named host test over the stored entries; the decoder keeps every other refusal (the contrast,
+  `verify`, equal "mo-key" levels, the digest), so it still refuses every tamper but a symmetric copy of another level.
 - **FR-R03G2203-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
   carry tiers 1 … 10, ten rows each, round3.md lines 24288 … 24387). Variety names (fixed when the resource
@@ -422,17 +432,17 @@ tier.
 
 ### Stored catalog refusals
 
-The decoder refuses, in order: a schema other than 1; a catalog id other than "moire-observatory"; an entry count
-other than 100; a band count other than 20 in any band; an id not `mo-` + three digits in order; a level that does
-not decode (any R03-G22-01 refusal); a flagged level; a target that is not a board of the level
-(`MoireObservatoryPuzzle.isBoard`) or does not reveal; a witness whose replay does not reach the target; a move count
-that differs from the witness; a budget below the moves; an unknown idea tag; a contrast that is not the first
-breaking edit from the target with its judgement; a witness `MoireObservatoryReplay.verify` refuses, its changed
-entries recomputed from start and target; an authored flag other than positions 0 and 1 of each band, or an idea and
-note not present exactly there; a repeated key or fingerprint; a digest mismatch. A document that does not read is
-refused before all of them. 30 tampers cover every refusal at least once, each refused with its stated error. The
-stored level object is re-encoded canonically before it is decoded (`StoredJSONValue`, as Phase Garden), so the order
-of its keys is no refusal; the byte comparison with a fresh compile catches it.
+The decoder refuses, in order: a schema other than 1; a catalog id other than "moire-observatory"; an entry count other
+than 100; a band count other than 20 in any band; an id not `mo-` + three digits in order; a level that does not decode
+(any R03-G22-01 refusal); a flagged level; a target that is not a board of the level (`MoireObservatoryPuzzle.isBoard`)
+or does not reveal; a witness whose replay does not reach the target; a move count that differs from the witness; a
+budget below the moves; an unknown idea tag; a contrast that is not the first breaking edit from the target with its
+judgement; a witness `MoireObservatoryReplay.verify` refuses, its changed entries recomputed from start and target; an
+authored flag other than positions 0 and 1 of each band, or an idea and note not present exactly there; a repeated key
+or "mo-key" fingerprint; a digest mismatch. A document that does not read is refused before all of them. 30 tampers
+cover every refusal at least once, each refused with its stated error. The stored level object is re-encoded canonically
+before it is decoded (`StoredJSONValue`, as Phase Garden), so the order of its keys is no refusal; the byte comparison
+with a fresh compile catches it.
 
 Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness, ideas and the authored tags and
 notes, band move order, world, tier, variety, attempts, repairs and rejections (curriculum, oracle and recompile tests).
@@ -473,7 +483,7 @@ level, the decoder or the compiler, or caught by a test.
 - **Curriculum manifest**: id, seed, five band shapes.
 - **Band shape**: the fields of §Band shapes.
 - **Authored recipe**: band, position, idea tag, note, search index.
-- **Catalog entry**: level, target, witness, moves, ideas, variety, world, tier.
+- **Catalog entry**: level, target, witness, moves, contrast, idea tag and note (authored only), variety, world, tier.
 - **Catalog**: 100 entries and their digest.
 - **Rejection report**: band, slot and counts by reason.
 
@@ -494,11 +504,12 @@ level, the decoder or the compiler, or caught by a test.
 - **SC-R03G2203-006**: Generated moves never decrease within a band, and the medians over all 20 levels of a band are
   2, 3, 4, 5, 6 (strictly rising).
 - **SC-R03G2203-007**: At least 6 invalid manifests or recipes, 1 unfillable band, the 3 counterexamples and 30 of 30
-  tampered resources are each refused as stated.
+  tampered resources are each refused as stated (if the fallback of FR-R03G2203-010 applies, 29 by the decoder and the
+  mirrored copy by the named host test).
 - **SC-R03G2203-008**: R03-G22-01/02 pins and the shared VisualCore declarations stay unchanged, and the new tests run
   on every change within the CI group's time budget (group c below 459 s, or the recorded move).
 - **SC-R03G2203-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build (`load-measure`),
-  or the re-checks named in FR-R03G2203-010 run in the host tests and the measurement is repeated below 1.0 s.
+  or the geometry key is compared in the host tests as FR-R03G2203-010 says and the measurement is repeated below 1.0 s.
 
 ## Model predictions (supplied at plan; the Swift values are the evidence)
 

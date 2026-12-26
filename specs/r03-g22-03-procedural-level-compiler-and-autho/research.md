@@ -2,12 +2,13 @@
 
 Plan-time research (2026-12-26). Every model figure comes from the lead's independent Python model
 (`.autonomy/private/lead-scripts/g2203`, drafted in the plan scratch and copied there by the lead; `VC_REPO=<checkout>
-python3 -I run_all.py`, about 13 s; prediction digest `4953f192…`, catalog digest `ab7c5836…`; full values in the
-model's `out.txt`). The model is the R03-G22-01/02 rules and solver models (`rules.py`, `search.py`, `solver.py`,
-`levels.py`, `pins.py`, `replay.py`, copied unchanged from `lead-scripts/g2202`) and R03-G21-03's `rng.py`
-(`lead-scripts/g2103`), plus `compiler.py`, `catalog.py`, `oracle.py` and `cx.py` written for this feature. It
-never imports repository code. Every Swift figure is an estimate until a run-check measures it; the only Swift
-measurements at plan are two stand-alone `swiftc -Onone` timings in a scratch directory (D6), not repository builds.
+python3 -I -B run_all.py`, output to a scratch file, about 13 s; prediction digest `4953f192…`, catalog digest
+`ab7c5836…`; full values in the model's `out.txt`). The model is the R03-G22-01/02 rules and solver models (`rules.py`,
+`search.py`, `solver.py`, `levels.py`, `pins.py`, `replay.py`, copied unchanged from `lead-scripts/g2202`) and
+R03-G21-03's `rng.py` (`lead-scripts/g2103`), plus `compiler.py`, `catalog.py`, `oracle.py` and `cx.py` written for this
+feature. It never imports repository code. Every Swift figure is an estimate until a run-check measures it; the only
+Swift measurements at plan are two stand-alone `swiftc -Onone` timings in a scratch directory (D6), not repository
+builds.
 
 ## D0 — Self-checks of the model
 
@@ -105,9 +106,11 @@ Side effect in band 4: its one repair lock leaves two free layers (4 dials), whi
 ## D5 — Start, repair, acceptance (FR-R03G2203-004, -005)
 
 - **Start:** `CurriculumDraw.start(target:sizes:halfWidths:moves:tries:random:distance:solves:)`
-  (`CurriculumDraw.swift:41`) over the free layers' vectors [rotation, offset, …] (domain index = value), sizes
-  [8, p, …], half widths 1, the band's moves, **32 tries**; distance = the Hamming distance (one edit sets one dial
-  to any value, so it is the move count); solves = `MoireObservatorySky.physicalJudge` solved. Nil → `outOfBand`.
+  (`CurriculumDraw.swift:41`) over the free layers' vectors [rotation, offset, …] (domain index = value), sizes [8, p,
+  …], half widths 1, the band's moves, **32 tries**; distance = the Hamming distance (one edit sets one dial to any
+  value, so it is the move count); solves = the vector is one of the repaired draft's revealing settings (D2).
+  `physicalJudge` needs a level, and none can hold the hidden start (`startSolved`); by D2 the two agree on every
+  setting. Nil → `outOfBand`.
 - **Repair:** `CurriculumRepair.repaired(_:maxRounds:probe:repair:)` (`CurriculumRepair.swift:41`) with
   **maxRounds 16**; the probe is the enumeration (D2), settled at one revealing setting; the competitor is
   `CurriculumDraw.competitor(goal:solutions:)` (`CurriculumDraw.swift:73`). The repair takes, among the separators —
@@ -139,16 +142,18 @@ dictionary breadth-first search of `IndependentSky.reachable` over the same spac
 per-dial bit masks (three `UInt64` words) took **0.013 s** and an array-indexed breadth-first search 0.27 s.
 
 Consequences (A8): the literal FR-R03G2203-006 oracles (`IndependentSky.allSettings` count and
-`IndependentSky.reachable` on all 100 levels) would cost about 1.6 million judgements in bands 4 and 5, roughly
-800 … 2,000 s of debug CPU, far past the 30 s case rule and the CI group budget. The plan therefore adds a test-side
-plain bit oracle `PlainBits` (in `MoireObservatoryOracleTests.swift`; its own lit masks from the plain residue rule,
-no compiler or sky code): the plain count over every setting and an array breadth-first depth on all 100 levels;
-`IndependentSky` stays the reference where it is affordable — its full count and `reachable` on every level with
-at most 1,024 settings (bands 1 and 3, all 40), and on every level its judgement of the target-anchored settings, the
-start and the target equals `PlainBits` (O2, accepted; written into the spec's FR-006 and SC-002 at checklist).
-`PuzzleValidator.certify` (`PuzzleValidator.swift:26`) with depth = moves runs on all 100 (its node budget 100,000
-covers 76,800); estimated 0.03 … 0.1 ms per explored state, so bands 4 and 5 cost about 40 … 130 s CPU in total and
-are split into ranges of at most 10 s serial measured by `oracle-measure` (O3, accepted).
+`IndependentSky.reachable` on all 100 levels) would cost about 1.6 million judgements in bands 4 and 5, roughly 800 …
+2,000 s of debug CPU, far past the 30 s case rule and the CI group budget. The plan therefore adds a test-side plain bit
+oracle `PlainBits` (in `MoireObservatoryOracleTests.swift`; its own lit masks from the plain residue rule, no compiler
+or sky code): the plain count over every setting and an array breadth-first depth on all 100 levels; `IndependentSky`
+stays the reference where it is affordable — its full count and `reachable` on every level with at most 1,024 settings
+(bands 1 and 3, all 40), and on every level its judgement of the target-anchored settings, the start and the target
+equals `PlainBits` (O2, accepted; written into the spec's FR-006 and SC-002 at checklist). `PuzzleValidator.certify`
+(`PuzzleValidator.swift:26`) with depth = moves runs on all 100 (its node budget 100,000 covers 76,800); estimated 0.03
+… 0.1 ms per explored state, so bands 4 and 5 cost about 40 … 130 s CPU in total and are split into ranges of at most 10
+s serial measured by `oracle-measure` (O3, accepted). The anchored settings add 33,280 `IndependentSky` judgements over
+the catalog (512 a level with three free layers, 64 with two), about 17 s at 0.5 ms and about 11 s of CPU in an
+analyze-time scratch run; the table starts with 12 cases.
 
 Proof per level (solve, `verifyCertificate` to 1, `verify`): at most 281 nodes, about 10 … 40 ms debug; all 100 in
 one case per band.
@@ -165,15 +170,17 @@ case above 10 s. `writeCurriculum` stays the only whole-catalog write path (`VC_
 
 ## D8 — The probe (`MoireObservatoryProbeTests`)
 
-Grounding seeds `derive(0x2203 ^ (band + 1), k)` (band 0-based, so 1-based in the xor, as R03-G21-03 research D8).
-Full mode (`VC_PROBE_FULL=1`): 1,000 attempts per band; the model predicts accepted 275, 164, 146, 75, 38 with
-rejections band 1 {ambiguous 462, strays 263}, band 2 {ambiguous 678, strays 158}, band 3 {ambiguous 654, sparse
-142, strays 58}, band 4 {ambiguous 542, outOfBand 105, sparse 133, strays 145}, band 5 {ambiguous 496, outOfBand 3,
-sparse 463}; moves {1: 64, 2: 211}, {2: 43, 3: 121}, {4: 146}, {5: 75}, {6: 38}. CI mode: 100 attempts per band,
-asserting only attempts = accepted + rejections, named reasons and no guard reason; acceptances printed beside the
-model's, never asserted. Full mode also asserts the counts: the summed accepted, rejections and moves of each band
-equal the row above, so the exit code of `probe-full` proves the agreement (a band is one case, or its parts are
-compared with part rows of the model).
+Grounding seeds `derive(0x2203 ^ (band + 1), k)` (band 0-based, so 1-based in the xor, as R03-G21-03 research D8). Full
+mode (`VC_PROBE_FULL=1`): 1,000 attempts per band; the model predicts accepted 275, 164, 146, 75, 38 with rejections
+band 1 {ambiguous 462, strays 263}, band 2 {ambiguous 678, strays 158}, band 3 {ambiguous 654, sparse 142, strays 58},
+band 4 {ambiguous 542, outOfBand 105, sparse 133, strays 145}, band 5 {ambiguous 496, outOfBand 3, sparse 463}; moves
+{1: 64, 2: 211}, {2: 43, 3: 121}, {4: 146}, {5: 75}, {6: 38}. CI mode: 100 attempts per band, asserting attempts =
+accepted + rejections, named reasons, no guard reason and the model's counts (deterministic, not rates): accepted 27,
+14, 12, 9, 3 with rejections {ambiguous 45, strays 28}, {ambiguous 69, strays 17}, {ambiguous 68, sparse 12, strays 8},
+{ambiguous 51, outOfBand 10, sparse 21, strays 9}, {ambiguous 52, sparse 45}. Repair rounds of the accepted candidates
+in full mode: {0: 275}, {0: 164}, {0: 138, 1: 8}, {0: 64, 1: 11}, {0: 36, 1: 2}; locks 0, 0, 1, 0, 1. Full mode also
+asserts the counts: the summed accepted, rejections and moves of each band equal the row above, so the exit code of
+`probe-full` proves the agreement (a band is one case, or its parts are compared with part rows of the model).
 
 ## D9 — RECORD helper and pin set
 
@@ -185,16 +192,16 @@ exit-0 host runs (`host-core`, `host-core-r2`); `MoireObservatoryCurriculumPinSe
 
 ## D10 — CI (`.github/workflows/ci.yml`)
 
-`MoireObservatory` is in group c of `round03-host-tests` (`ci.yml:315-316`, with `PhaseGarden`); group c's latest
-local mirror took 397.6 s on the current filter (`R03-G21-03.ci-mirror-c`, 2026-12-26 16:51); group e
-(`ci.yml:332-333`, `PendulumTimeglass` alone) last took 143.3 s (`R03-G19-04.ci-mirror-e`). Added serial CPU of this
-gate (estimate): proofs 2 … 5 s, `PlainBits` 5 … 10 s, `IndependentSky` on bands 1 and 3 about 5 … 15 s, `certify`
-40 … 130 s, recompile 2 … 10 s, probe and curriculum tests 3 … 6 s: about 60 … 175 s, so group c is expected at
-455 … 570 s and the move rule of the spec probably applies. Rule (as R03-G21-03 A7): `ci-mirror-c` copies the filter
-verbatim at run time; above 432 s it is noted; at 459 s or more (or stopped at 540 s) `MoireObservatory` moves to
-group e in its own commit with a dated comment, then `ci-mirror-e` (expected 143 + Moire's whole suite) and
-`ci-mirror-c-r2`; should `ci-mirror-e` reach 459 s, a new group with `MoireObservatory` alone under the next free letter
-(`ci-mirror-new`; R03-G16-06 plans to take f, R03-G20-04 to join group e, so ci.yml is read at that time).
+`MoireObservatory` is in group c of `round03-host-tests` (`ci.yml:315-316`, with `PhaseGarden`); group c's latest local
+mirror took 397.6 s on the current filter (`R03-G21-03.ci-mirror-c`, 2026-12-26 16:51); group e (`ci.yml:332-333`,
+`PendulumTimeglass` alone) last took 143.3 s (`R03-G19-04.ci-mirror-e`). Added serial CPU of this gate (estimate):
+proofs 2 … 5 s, `PlainBits` 5 … 10 s, `IndependentSky` on bands 1 and 3 about 5 … 15 s, `certify` 40 … 130 s, recompile
+2 … 10 s, probe and curriculum tests 3 … 6 s: about 60 … 175 s, so group c is expected at 455 … 570 s and the move rule
+of the spec probably applies. Rule (as R03-G21-03 A7): `ci-mirror-c` copies the filter verbatim at run time; above 432 s
+it is noted; at 459 s or more (or stopped at 540 s) `MoireObservatory` moves to group e in its own commit with a dated
+comment, then `ci-mirror-e` (expected 143 + Moire's whole suite) and `ci-mirror-c-r2`; should `ci-mirror-e` reach 459 s,
+a new group with `MoireObservatory` alone under the next free letter (`ci-mirror-new`; f holds Color Vaults since
+ca378e829, R03-G20-04 plans to join group e, so ci.yml is read at that time).
 
 ## D11 — Ideas, authored recipes, variety
 
@@ -233,13 +240,18 @@ duplicates refused while band 1 was filled.
 Since about 12:30 on 2026-12-26 simulator processes have stalled on `open()` under ~/Documents (R04-F03 math-27/26;
 memory note); R03-G21-03's `core-27`/`core-26` from the repository at 16:37 passed, so the stall is intermittent. The
 plan runs iOS 27.2 (iOS 26.5 at X-R03-G22) from a `git archive` export of HEAD outside ~/Documents with the export's own
-`scripts/xcodebuild_package.py` invoked by a relative path, as R04-F03's `math-27-x`/`math-26-x`. Unlike VisualCore,
-`ExperiencesRound03` depends on `VisualCoreRendering`, whose two binary targets point at
-`External/projectm-ios/Build/ANGLEFrameworks` (a submodule's build output, not in `git archive`), so the export step
-clones those two xcframeworks into the export with `cp -cR` (O6 settled by the lead on 2026-12-26: an
-ExperiencesRound03 export with cloned frameworks builds and tests on iOS 27.2).
+`scripts/xcodebuild_package.py` invoked by a relative path, as R04-F03's `math-27-x`/`math-26-x`, in this
+gate's own folder `<export>`. Unlike VisualCore, `ExperiencesRound03`
+depends on `VisualCoreRendering`, whose two binary targets point at `External/projectm-ios/Build/ANGLEFrameworks` (a
+submodule's build output, not in `git archive`), so the export step clones those two xcframeworks into the export with
+`cp -cR` (O6 settled by the lead on 2026-12-26: an ExperiencesRound03 export with cloned frameworks builds and tests on
+iOS 27.2).
 
 ## Contract compile
 
-Not run at plan: the contract is drafted from the R03-G21-03 installed shapes and the committed Moire declarations
-(each cited line read on 2026-12-26). The first `build` at implement is its compile check.
+At plan the contract was drafted from the R03-G21-03 installed shapes and the committed Moire declarations (each cited
+line read on 2026-12-26). At analyze the corrected signatures were type-checked outside the repository against the
+committed sources, with calls of every shared `Curriculum*` helper; the form before the fix failed (the error type
+lacked `CurriculumManifestFailure`). A scratch decoder in the order S1 … S13 refused 30 of 30 tampers of the model's
+catalog with the stated error, and 29 with the geometry key moved out. The first `build` at implement is the compile
+check in the repository.

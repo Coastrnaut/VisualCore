@@ -257,3 +257,5 @@ do not apply: this feature draws nothing.
   the generated levels depend on them, and new band shapes would discard a proven catalog. The three confirmations are
   given: S12 moves to the host tests with the re-solve if the load budget is missed, `changedEntries` is recomputed at
   decode, and `pin-set` and `probe-full` fail on any difference from the model.
+- Analyze, 2026-12-26: the first confirmation is superseded. No solve runs at load, and above the budget only the
+  geometry key of S12 moves into a host test (FR-R03G2203-010); the contrast and `verify` stay in the decoder.
