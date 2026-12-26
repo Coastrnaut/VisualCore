@@ -621,10 +621,10 @@
   seconds (a concurrent Wavefront Weaver move is a separate commit; whichever gate's mirror first passes 459 s moves
   its own game), then records `--name ci-mirror-d` (group d's new filter) and `--name ci-mirror-c-r2` (group c's new
   filter), each exit 0 under `timeout 540`. Refs: SC-R03G1903-008. — Verified 2026-12-25: ci-mirror-c exit 0, 348.3 s (under 459 s, no group move); PendulumTimeglass suites 8.072 / 28.005 / 44.744 s, largest band case 10 s
-- [ ] T-R03G1903-034 (lead) After pushing the curriculum commit, read its `ci` run with `gh run list` (`gh run watch`
+- [X] T-R03G1903-034 (lead) After pushing the curriculum commit, read its `ci` run with `gh run list` (`gh run watch`
   only for a run already `in_progress`, never a queued one; never wait for CI); record the outcome and the group
   duration in research §Tuning; fix any failure before the close. Check: none (CI run ids in §Tuning). Refs:
-  SC-R03G1903-008.
+  SC-R03G1903-008. — Verified 2026-12-25: ci run 51886007532 on 90691537f (descendant of this gate's commits) completed success; group c 1,246.961 s of tests; recorded in research §Tuning (CI read)
 
 ## Phase 12: Reference regression and script tests
 

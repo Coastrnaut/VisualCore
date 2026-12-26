@@ -534,10 +534,10 @@
   InterferenceOrchard|PolarWaveglass'`) with a dated `ci.yml` comment naming the seconds (a concurrent Photon Orchard
   move is a separate commit), then records `--name ci-mirror-d` (group d's new filter) and `--name ci-mirror-c-r2`
   (group c's new filter), each exit 0 under `timeout 540`. Refs: SC-R03G1803-008. — Verified 2026-12-25: ci-mirror-c exit=0 in 357.4 s (< 459 s; filter read from ci.yml); Wavefront Weaver suites at most 11.0 s (probe 11.0, curriculum and compiler below); no group move
-- [ ] T-R03G1803-033 (lead) After pushing the curriculum commit, read its `ci` run with `gh run list` (`gh run watch`
+- [X] T-R03G1803-033 (lead) After pushing the curriculum commit, read its `ci` run with `gh run list` (`gh run watch`
   only for a run already `in_progress`, never a queued one; never wait for CI); record the outcome and the group
   duration in research §Tuning; fix any failure before the close. Check: none (CI run ids in §Tuning). Refs:
-  SC-R03G1803-008.
+  SC-R03G1803-008. — Verified 2026-12-25: ci run 51886007532 on 90691537f (descendant of this gate's commits) completed success; group c 1,246.961 s of tests; recorded in research §Tuning (CI read)
 
 ## Phase 12: Reference regression and script tests
 

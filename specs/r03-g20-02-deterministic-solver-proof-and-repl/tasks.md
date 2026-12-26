@@ -540,12 +540,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 | Check | Command |
 |---|---|
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
-- [ ] T-R03G2002-028 (lead) After the pushes of the lift, migration and solver commits, read their `ci` runs (`gh run
+- [X] T-R03G2002-028 (lead) After the pushes of the lift, migration and solver commits, read their `ci` runs (`gh run
   list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait; the first run
   after the lift push rebuilds the round-two and round-three SwiftPM caches, expected); a failure is fixed before the
   next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and group c
   duration in research §Tuning. Expected: `success` for the solver commit's run. Check: `--name ci-read -- gh run list
-  --workflow ci.yml --branch main --limit 3`. Refs: spec §Exit gates.
+  --workflow ci.yml --branch main --limit 3`. Refs: spec §Exit gates. — Verified 2026-12-25: ci run 51886007532 on 90691537f (descendant of this gate's commits) completed success; group c 1,246.961 s of tests; recorded in research §Tuning (CI read); ci-read exit 0
 
 ## Phase 11: Reference regression and script tests
 

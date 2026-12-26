@@ -214,3 +214,12 @@ Implement round 1 (2026-12-25):
   dead ends of at most 48 `Int` (about 450 bytes each with array and enum overhead), about 1.4 MB; the 65,536-entry
   limit bounds the worst case under about 30 MB. Device memory waits for the device campaign after
   ImplementationLock-100.
+
+### CI read (2026-12-25)
+
+- `ci` run 51886007532 on `90691537f` (a descendant of this gate's last package commit): `completed`, `success`,
+  every job green. It followed the cache-rebuilding lift push, as expected. Round-three half c, the group of this
+  gate's game, ran 2,017 tests in 135 suites in 1,246.961 s of tests after a 466.09 s build (step 1,726 s), within the
+  job's limit. Earlier runs on 0cd2857a6, 666ecfc0c, 7edb7b952, 73db5de29 and 28f6735c4 were cancelled by later pushes
+  (concurrency), not by failures. Run 51882630571 (413789c6a) failed in `checks` only (the R03-G20-02 T-002 tick lacked
+  the validator's annotation form), fixed by `daa016be3` before 90691537f.
