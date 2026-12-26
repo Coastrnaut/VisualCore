@@ -226,3 +226,8 @@ The probe uses an empty seen set, so it never sees `duplicate` or `noCandidate`.
 (`PhotonOrchardCurriculum.json`, T-R03G1703-045) recorded these rejection totals over all 90 generated slots:
 ambiguous 1, blocked 14, clash 16, duplicate 3, noCandidate 4, sparse 16. `noCandidate` is also reached directly by
 `noCandidateIsReachedBeyondTheRingDistances` (40 of 40 repaired draws, `host-core-r4`).
+
+Hosted CI (read 2026-12-25 with `gh run list`/`gh run view`): run 51852624401 on 752f488a5 had every job green except
+`round02-host-tests (c)` and `round03-host-tests (a)`, cancelled after 38–42 minutes for runner capacity, not by a
+test. Run 51863462747 on f29d1526c, a descendant of every commit of this gate, completed `success` in all 11 jobs;
+`round03-host-tests (c)` (this game's group) ran 23:26:56–23:55:12 UTC, 28 min 16 s including the build.

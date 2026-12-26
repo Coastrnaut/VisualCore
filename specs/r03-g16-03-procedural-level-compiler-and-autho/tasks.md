@@ -276,8 +276,8 @@
   move is likely). If it exceeds about 450 s, ColorVaults moves from group c's filter to group d's in `ci.yml` with a
   dated comment naming the seconds, and `--name ci-mirror-d` and `--name ci-mirror-c-r2` are recorded (plan.md's
   "CI group c" procedure). — Verified 2026-12-25: ci-mirror-c exit=0 but 472.4 s (over 450 s; ColorVaultsCoreTests 7 s, the heaviest game Polar Waveglass's scene/look/interaction suites about 105 s), so Polar Waveglass, not Color Vaults, moved from group c to group d in ci.yml with a dated comment; ci-mirror-d exit=0 in 324.0 s; ci-mirror-c-r3 exit=0 in 297.5 s (the rerun of group c took -r3 by mistake for -r2; no -r2 exists)
-- [ ] T-R03G1603-029 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
-  queued run); record the outcome and the group duration in research §Tuning; fix any failure before the close.
+- [X] T-R03G1603-029 (lead) After pushing the resource commit, read its `ci` run with `gh run list` (never watching a
+  queued run); record the outcome and the group duration in research §Tuning; fix any failure before the close. — Verified 2026-12-25: ci run 51863462747 on f29d1526c (descendant of the resource commit) success in all 11 jobs; recorded in research §Tuning
 
 ## Phase 10: Reference regression and script tests
 
@@ -293,8 +293,8 @@
 
 ## Phase 12: Close
 
-- [ ] T-R03G1603-034 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then the catalog
-  check (`--name catalog`, last), `seal --gate R03-G16-03`, `record --gate R03-G16-03 --result pass`, README totals.
+- [X] T-R03G1603-034 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then the catalog
+  check (`--name catalog`, last), `seal --gate R03-G16-03`, `record --gate R03-G16-03 --result pass`, README totals. — Verified 2026-12-25: converged in round 2; catalog exit 0 last; sealed (24 passing); recorded pass
 
 ## Analyze amendments (2026-12-25)
 

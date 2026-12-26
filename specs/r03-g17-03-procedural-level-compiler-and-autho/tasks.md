@@ -481,10 +481,10 @@
   d's with a dated `ci.yml` comment naming the seconds (a concurrent Color Vaults move is a separate commit), then
   records `--name ci-mirror-d` (group d's new filter) and `--name ci-mirror-c-r2` (group c's new filter), each exit 0
   under `timeout 540`. Refs: SC-R03G1703-008. — Verified 2026-12-25: ci-mirror-c exit=0 in 314.1 s with the filter read from ci.yml (Polar Waveglass already in group d); PhotonOrchardCompilerTests 13.9 s and PhotonOrchardCurriculumTests 5.6 s, under 60 s, no case near 30 s; no move
-- [ ] T-R03G1703-037 (lead) After pushing commit 1 and commit 2, read their `ci` runs with `gh run list` (`gh run
+- [X] T-R03G1703-037 (lead) After pushing commit 1 and commit 2, read their `ci` runs with `gh run list` (`gh run
   watch` only for a run already `in_progress`, never a queued one; never wait for CI); record each outcome and the
   group duration in research §Tuning; fix any failure before the close. Check: none (CI run ids in §Tuning). Refs:
-  SC-R03G1703-008.
+  SC-R03G1703-008. — Verified 2026-12-25: ci run 51852624401 (752f488a5) green except two runner-capacity cancels; ci run 51863462747 on f29d1526c success in all 11 jobs, group c 28 min 16 s; recorded in research §Tuning
 
 ## Phase 13: Reference regression and script tests
 
@@ -511,11 +511,11 @@
 
 ## Phase 15: Close
 
-- [ ] T-R03G1703-042 Run `/speckit-converge` and `/speckit-implement` (each through its skill) until nothing is
-  appended; every appended task is ticked only on an exit-0 run. Check: the checks the appended tasks name.
-- [ ] T-R03G1703-043 (lead) The catalog check last, then `seal --gate R03-G17-03` (never with a "RECORD" pin) and
+- [X] T-R03G1703-042 Run `/speckit-converge` and `/speckit-implement` (each through its skill) until nothing is
+  appended; every appended task is ticked only on an exit-0 run. Check: the checks the appended tasks name. — Verified 2026-12-25: converge round 1 appended Phase 16, implement round 2 ticked it on exit-0 runs, converge round 2 appended nothing
+- [X] T-R03G1703-043 (lead) The catalog check last, then `seal --gate R03-G17-03` (never with a "RECORD" pin) and
   `record --gate R03-G17-03 --result pass`, README totals. Check: `--name catalog -- python3
-  scripts/build_catalog.py --check`. Refs: SC-R03G1703-008.
+  scripts/build_catalog.py --check`. Refs: SC-R03G1703-008. — Verified 2026-12-25: catalog exit 0 last; sealed (36 passing, no RECORD pin); recorded pass
 
 ## Analyze amendments (2026-12-25)
 

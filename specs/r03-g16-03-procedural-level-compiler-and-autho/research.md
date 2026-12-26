@@ -168,3 +168,8 @@ bootstrap resource (`host-bootstrap`, curriculum suite skipped) took 6.8 s for 1
 Probe fields (converge, T-R03G1603-038): the probe prints attempts, rejections by reason, moves, repairs, work, the
 largest certificate and seconds per band. Targets after repair and the per-stage counts and seconds (twin tests,
 screens, solves) that T-R03G1603-008 listed were not printed; no tuning was made, so none of them was needed.
+
+Hosted CI (read 2026-12-25 with `gh run list`/`gh run view`): run 51852624401 on 752f488a5 had every job green except
+`round02-host-tests (c)` and `round03-host-tests (a)`, cancelled after 38–42 minutes for runner capacity, not by a
+test. Run 51863462747 on f29d1526c, a descendant of every commit of this gate, completed `success` in all 11 jobs;
+`round03-host-tests (c)` (this game's group) ran 23:26:56–23:55:12 UTC, 28 min 16 s including the build.
