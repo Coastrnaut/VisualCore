@@ -385,7 +385,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 4: The probe, phase 1 (fixes the detail rows before the compiler)
 
-- [ ] T-R03G1804-010 [P] (agent E1) Draft phase 1 of `WW/SceneTests/WavefrontWeaverSceneProbeTests.swift` in a
+- [X] T-R03G1804-010 [P] (agent E1) Draft phase 1 of `WW/SceneTests/WavefrontWeaverSceneProbeTests.swift` in a
   scratchpad copy: `@Suite("WavefrontWeaverSceneProbeTests", .serialized)` with one test `piecesAndRulesBound`,
   non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE error <text>`); shared builders
   only (`LatticeLayout.bed`, `Mesh.bevelledBox`, `Mesh.band`, `Mesh.sphere`, `Mesh.dialMark`, `Mesh.tube`,
@@ -397,8 +397,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   0 … 3 `PROBE piece row=<k> ground=<v>/<t> rock=… target-ring=… forbidden-frame=… movable-body=… anchored-body=…
   oscillator=… tunable-hand=… locked-hand=… node-bead=… facet-3=… facet-6=…` and `PROBE rules_bound row=<k>
   vertices=<v> triangles=<t> parts=12 largest=<v>`, every piece and part validated closed (8 lines). Expected: the
-  values of T-011. Check: `probe` (T-011). Refs: contract §5 phase 1; research D2, D6; checklist CHK035.
-- [ ] T-R03G1804-011 (lead) In the install window, after the lift commit: `Package.swift` (re-read; diff read before
+  values of T-011. Check: `probe` (T-011). Refs: contract §5 phase 1; research D2, D6; checklist CHK035. — Verified 2026-12-26: agent E1's phase-1 probe installed at T-011 (its inline bed and cell centre replaced by the committed LatticeLayout.bed and LatticeLayout.cellCentre at install); probe printed the 8 lines equal to the model
+- [X] T-R03G1804-011 (lead) In the install window, after the lift commit: `Package.swift` (re-read; diff read before
   the run) gains the test target `WavefrontWeaverSceneTests` (path `WavefrontWeaver/SceneTests`; dependencies
   `WavefrontWeaverCore`, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation; without `WavefrontWeaverScene` until
   T-024, since SwiftPM refuses a target without sources, R03-G10-04 U1; the product forms of the Photon Orchard
@@ -414,14 +414,14 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (model or builder), research D2 or D6 is corrected first; a rerun of phase 1 is `probe-a2`, `-a3` … (§Evidence).
   Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   WavefrontWeaverSceneProbeTests`. Refs: research D2, D6; FR-R03G1804-010; plan §Order of work 3, row 13; checklist
-  CHK002, CHK012, CHK013, CHK035.
+  CHK002, CHK012, CHK013, CHK035. — Verified 2026-12-26: after the lift commit 64eb91fc1, Package.swift gained the WavefrontWeaverSceneTests test target (WavefrontWeaverCore, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation; no Scene target yet); E1's names fileprivate and off the frozen list; scans clean; probe exit 0 'Test run with 1 test in 1 suite passed', no PROBE error; rows 0 and 3 pieces exactly as listed, rows 1 and 2 as spec Model predictions; rules bound 18532/27532/6080, 12436/16780/3392, 10724/13644/3392, 6604/6796/1472; group-c mirror window open; not committed (joins the scene commit)
 
 ## Phase 5: User Story 1 — every lattice becomes a scene (P1)
 
 Independent test: the 100 curriculum levels compile at start and target on tiers 0 … 3 with the model's part kinds,
 counts, shells, hands, marks, node beads and records.
 
-- [ ] T-R03G1804-012 [P] (agent B) `WW/Scene/WavefrontWeaverScene.swift` exactly per contract §3:
+- [X] T-R03G1804-012 [P] (agent B) `WW/Scene/WavefrontWeaverScene.swift` exactly per contract §3:
   `WavefrontPartKind` (ground, rocks, marks, source, shells, nodes; `String` raw, `CaseIterable`),
   `WavefrontColorRole` (ground, rock, mark, source, shell, node), `WavefrontSourceRecord` and `WavefrontShellRecord`
   (each with `text` as data-model.md), `WavefrontScenePart`, `WavefrontSceneDetail` with `table` (research D6: rows
@@ -433,8 +433,8 @@ counts, shells, hands, marks, node beads and records.
   <intensities>", "judgement <text>"); member initializers internal. Exactly the public entries the contract counts for
   the scene target (with the compiler's: 59; 62 public lines, three repeated); `///` on every declaration. Expected:
   T-013, T-015, T-017, T-019 pass. Check: `build-scene`, `host-scene` (T-024, T-025). Refs: contract §3;
-  data-model.md; FR-R03G1804-001, 007, 011.
-- [ ] T-R03G1804-013 [P] [US1] (agent C) Tests first in `WW/SceneTests/WavefrontWeaverSceneTests.swift`,
+  data-model.md; FR-R03G1804-001, 007, 011. — Verified 2026-12-26: agent B's WavefrontWeaverScene.swift installed unchanged (agent F: 59 public entries match contract §3, no mismatch); build-scene exit 0 with no WavefrontWeaver warning; host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins
+- [X] T-R03G1804-013 [P] [US1] (agent C) Tests first in `WW/SceneTests/WavefrontWeaverSceneTests.swift`,
   `@Suite("WavefrontWeaverScene") struct WavefrontWeaverSceneTests` with `static let sweep` (800 scenes: curriculum
   order, start and target, tiers 0 … 3; each stored at its catalog index, so no completion order reaches a record) and
   `enum WavefrontSceneFixtures` (§Fixtures):
@@ -504,8 +504,8 @@ counts, shells, hands, marks, node beads and records.
     intensity 14, no bead; 603 equal non-zero readings, 66 troughs, first at ww-082 `1,1,1p10;3,3,2p0;0,3,0p2` cell
     (2, 3, 0), intensity −24 (spec §Counterexamples 1 … 3, SC-007).
   Expected: fails to build until T-014, passes after. Check: `host-scene` (T-025). Refs: US1; FR-R03G1804-001 … 007;
-  SC-R03G1804-001, 004, 007; spec §Counterexamples 1 … 3.
-- [ ] T-R03G1804-014 [US1] (agent B) `WW/Scene/WavefrontWeaverSceneCompiler.swift`: `WavefrontWeaverSceneCompiler`
+  SC-R03G1804-001, 004, 007; spec §Counterexamples 1 … 3. — Verified 2026-12-26: agent C's WavefrontWeaverSceneTests.swift (29 tests, 3,314 lines) installed unchanged; failed to build before the compiler existed (agent C's draft run), passes after: host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins
+- [X] T-R03G1804-014 [US1] (agent B) `WW/Scene/WavefrontWeaverSceneCompiler.swift`: `WavefrontWeaverSceneCompiler`
   with the three constants and `cellCentre(_:_:)` through `LatticeLayout.cellCentre` (research D1), the validation of
   research D5 (tier, then "lists count", per source "cell k", "shared k", "phase k", "anchored k", "locked k";
   nothing read from the field or built before it passes), `crestShell` (research D4: units 1 ÷ (2 k), wall extents,
@@ -521,14 +521,14 @@ counts, shells, hands, marks, node beads and records.
   lattice layout, the bed, a ring, coverage mask, cache, part drawing, convex hull or integer-list joiner; no
   `size.x - 1) / 2`, `size.y - 1) / 2` or
   `Mesh.flatPrism` anywhere in the file. Expected: T-013 passes. Check: `build-scene` (T-024), `host-scene` (T-025),
-  `no-layout-copy-ww` (T-026). Refs: research D1 … D5; FR-R03G1804-001 … 007; checklist CHK015 … CHK017.
+  `no-layout-copy-ww` (T-026). Refs: research D1 … D5; FR-R03G1804-001 … 007; checklist CHK015 … CHK017. — Verified 2026-12-26: agent B's WavefrontWeaverSceneCompiler.swift installed unchanged (uses ConvexHull2D.hull, CurriculumText.joined, LatticeLayout); build-scene exit 0; T-013's tests pass: host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins
 
 ## Phase 6: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan fits its tier's "Wave mathematics" budget; step-down and refusal with
 synthetic budgets.
 
-- [ ] T-R03G1804-015 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` and instances ≤
+- [X] T-R03G1804-015 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount`, `drawCalls` and instances ≤
   `try FamilyBudget.round3(.waveMathematics, tier:)`; 0 step-downs; each row strictly fewer vertices than the row
   before with the same parts, bodies, oscillators, hands, facets, rings, frames, rocks and beads; ≤ 12 items, so `cap`
   and `invalidItem` cannot fire) (SC-002, CHK007 … CHK010); `overBudgetStepsDown` (the internal
@@ -540,27 +540,27 @@ synthetic budgets.
   shells and nodes built only when non-empty; the memory counts of T-021) (CHK012 … CHK014); `budgetsExistForEveryTier`
   (`FamilyBudget.round3(.waveMathematics, tier:)` exists for 0 … 3 with 262,144 / 157,286 / 91,750 / 52,428 vertices,
   48 draws, 4,096 / 2,457 / 1,433 / 819 instances). Check: `host-scene` (T-025). Refs: US2; FR-R03G1804-008; research
-  D6, D13.
-- [ ] T-R03G1804-016 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:, as:
+  D6, D13. — Verified 2026-12-26: the named tests and compiler parts installed from agents C and B; host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins; every test 'passed' in the logs
+- [X] T-R03G1804-016 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:, as:
   WavefrontWeaverSceneError.self, …)`, the internal `compile(_:state:tier:budget:)`, `detailTier`, `vertexCount`,
   `drawCalls`; the budget lookup's error → `.tier`; past row 3 `.budget(tier:vertices:)`; another plan error
   `.mesh(part: "scene", …)`; fail-closed order of contract §3. Check: `host-scene` (T-025). Refs: FR-R03G1804-008;
-  research D5, D6.
+  research D5, D6. — Verified 2026-12-26: the named tests and compiler parts installed from agents C and B; host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins; every test 'passed' in the logs
 
 ## Phase 7: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the edge states validates closed with counts equal to the
 builders' formulas.
 
-- [ ] T-R03G1804-017 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
+- [X] T-R03G1804-017 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
   edges = 3 T ÷ 2; SC-003); `edgeLevelsAreClosed` over the fixtures at start, at fx-small's solution and at every state
   of fx-small's witness, the cube (every object maximum; judgement `impossible`) and `cubeTwin()`, cx1's state (a
   source with fractional radii), a source at φ 0 on its own crest and the state holding the smallest kept facet
   (area 0.024056), on tiers 0 … 3; counts equal the model's; the `extrusion`, `band` and `tube` refusals cannot fire
-  (US3 AC2, research D13). Check: `host-scene` (T-025). Refs: US3; FR-R03G1804-009.
-- [ ] T-R03G1804-018 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
+  (US3 AC2, research D13). Check: `host-scene` (T-025). Refs: US3; FR-R03G1804-009. — Verified 2026-12-26: the named tests and compiler parts installed from agents C and B; host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins; every test 'passed' in the logs
+- [X] T-R03G1804-018 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
   "<kind> <index>" in `.mesh(part:reason:)`; a part caught from `MeshCache` mapped by `cacheFailure` with a plain
-  `catch`; no partial snapshot on a throw. Check: `host-scene` (T-025). Refs: FR-R03G1804-009; plan §Swift boundary.
+  `catch`; no partial snapshot on a throw. Check: `host-scene` (T-025). Refs: FR-R03G1804-009; plan §Swift boundary. — Verified 2026-12-26: the named tests and compiler parts installed from agents C and B; host-scene and host-scene-a2 exit 0, each 30 tests in 2 suites (24.6 s, 24.4 s), host-scene-r2 31 tests in 3 suites (24.2 s) with the pins; every test 'passed' in the logs
 
 ## Phase 8: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
@@ -608,33 +608,33 @@ compile; refusals; every promised probe line present.
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms ww-084 <ms>` for ww-084's target, tier 0;
     printed only (SC-008, CHK051).
   Check: `host-scene`, `host-scene-r2`, `pin-set` (T-025), `compile-time` (T-035). Refs: US4; FR-R03G1804-010 … 012.
-- [ ] T-R03G1804-020 [US4] (agent B) `WavefrontSceneCache` (research D7: the three level-only parts per row,
+- [X] T-R03G1804-020 [US4] (agent B) `WavefrontSceneCache` (research D7: the three level-only parts per row,
   `levelBuilds` +1 per row on first use; one `MeshCache(maxEntries: 128)` of source and shells parts keyed
   `UInt64((((row · 2 + kind) · 4 + source) · 64 + cellIndex) · 12 + phase)`, kind 0 source, 1 shells, `partBuilds`
   its `misses`, the internal `init(level:partCap:)` seam; nodes part and records per snapshot; `compile` uses a fresh
   cache; a non-`Sendable` final class with a `///` note on its single-actor ownership), `recordsDigest` and `digest`
   (D3), bounds via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-  Check: `host-scene` (T-025). Refs: FR-R03G1804-010, 011; research D3, D7, D12; checklist CHK039 … CHK041.
-- [ ] T-R03G1804-021 (lead) Memory bounds stated, not measured on a device: confirm C's draft asserts the counts
+  Check: `host-scene` (T-025). Refs: FR-R03G1804-010, 011; research D3, D7, D12; checklist CHK039 … CHK041. — Verified 2026-12-26: WavefrontSceneCache (agent B) installed; sceneCacheEvictsOldestPastItsCap and the cache tests passed in host-scene, host-scene-a2 and host-scene-r2 (exit 0)
+- [X] T-R03G1804-021 (lead) Memory bounds stated, not measured on a device: confirm C's draft asserts the counts
   research D12's bytes derive from (the rules bound 18,532 / 27,532 at row 0; the level-only parts ≤ 7,304 / 11,212;
   the largest source part 1,035 / 1,656; the largest shells part 612 / 312), so the 1,516,432-byte snapshot, the
   6,782,976-byte cache and the 775,152 GPU bytes follow by arithmetic; a missing count goes back to agent C before
   T-024. Expected: 4 of 4 counts asserted. Check: `host-scene` (T-025). Refs: spec §Memory; research D12; checklist
-  CHK050.
-- [ ] T-R03G1804-022 (lead) Reasons that cannot fire, mapped before install: confirm each of the fourteen rows of
+  CHK050. — Verified 2026-12-26: agent F's read-only report: rulesBoundFitsEveryTier asserts all four research D12 counts at row 0 (18,532 / 27,532; 7,304 / 11,212; 1,035 / 1,656; 612 / 312), 4 of 4; the test passed in host-scene, -a2 and -r2
+- [X] T-R03G1804-022 (lead) Reasons that cannot fire, mapped before install: confirm each of the fourteen rows of
   research D13 is asserted by its named test in C's draft (`.budget` and the merge by `rulesBoundFitsEveryTier`,
   `.mesh` by `everyCurriculumLevelCompiles` and `everyPartIsClosed`, the extrusion and shells rows by
   `shellsFollowTheCrests`, `flatPrism` and `LatticeLayout` by `latticeLayoutBed`, sphere, dial mark, bevel clamp and
   tube by `sourcesShowTheirDials`, `band` by `marksFollowTheReadout`, `unknownBudget` by `budgetsExistForEveryTier`,
   `cap` / `invalidItem` by `everySceneFitsItsTier`, eviction by `sceneCacheEvictsOldestPastItsCap`); a missing row
   goes back to agent C before T-024. Expected: 14 of 14 mapped. Check: `host-scene` (T-025). Refs: FR-R03G1804-012;
-  spec §Reasons that cannot fire; checklist CHK044, CHK045.
-- [ ] T-R03G1804-023 (agent F) Read-only comparison of B's and C's drafts with the frozen name list and contract §3,
+  spec §Reasons that cannot fire; checklist CHK044, CHK045. — Verified 2026-12-26: agent F's read-only report maps all fourteen research D13 rows to their named tests (14 of 14), none missing; each test passed in host-scene, -a2 and -r2
+- [X] T-R03G1804-023 (agent F) Read-only comparison of B's and C's drafts with the frozen name list and contract §3,
   §5, §6 (names, labels, `throws(…)`, optionality, return types, the 59 public entries, the 340-line list's order),
   and of every C reference to B's internal seams; a report of mismatches by file and line, no edit. Expected: the lead
   fixes each mismatch in place before T-024 and lists it in T-024's tick (none expected: B and C start from the plan's
-  compiled draft). Check: `build-scene` (T-024). Refs: plan §Parallel work (agent F); checklist CHK005.
-- [ ] T-R03G1804-024 (lead) Install the scene in the install window (no other gate's group-c mirror from here until
+  compiled draft). Check: `build-scene` (T-024). Refs: plan §Parallel work (agent F); checklist CHK005. — Verified 2026-12-26: agent F's read-only comparison: no mismatch with the frozen names and contract §3, §5, §6 (62 public lines, 59 entries; every C call into B resolves; no fileprivate name collision with the probe); one nit (C's notes omit two seams that exist), no fix
+- [X] T-R03G1804-024 (lead) Install the scene in the install window (no other gate's group-c mirror from here until
   T-028): compare B's and C's cross-references with the frozen list (F's report); scan the drafts for e-mail- or
   UUID-shaped literals, absolute paths and denylisted names; `Package.swift` (re-read; read its diff before the build)
   gains the product `.library(name: "WavefrontWeaverScene", …)` under the comment "R03-G18-04: Wavefront Weaver's scene
@@ -644,8 +644,8 @@ compile; refusals; every promised probe line present.
   `WavefrontWeaverScene` (plan §Package dependency graph, the product forms of the Photon Orchard entries,
   Package.swift:192–229); copy the three files in; fix compile errors in place (listed in the tick). Expected: exit 0
   under Swift 6 strict concurrency. Check: `--name build-scene -- timeout 540 swift build --package-path
-  Packages/ExperiencesRound03 --build-tests`. Refs: plan §Package dependency graph, row 14; checklist CHK027, CHK041.
-- [ ] T-R03G1804-025 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
+  Packages/ExperiencesRound03 --build-tests`. Refs: plan §Package dependency graph, row 14; checklist CHK027, CHK041. — Verified 2026-12-26: install window (no other gate's group-c mirror); drafts scanned: no e-mail- or UUID-shaped literal, absolute path, denylisted name or catch-let; Package.swift diff read: product WavefrontWeaverScene, target WavefrontWeaverScene (Core, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation; path WavefrontWeaver/Scene), WavefrontWeaverSceneTests gains WavefrontWeaverScene; three files copied in; no compile fix needed; build-scene exit 0
+- [X] T-R03G1804-025 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
   each exit 0 and both printing the same five `PROBE scene-digest` values (compared from the two logs by the exact
   pattern); a RECORD run that fails or disagrees is followed by `host-scene-a3`, `-a4` … (same argv), and the pair is
   the first two exit-0 runs on the same tree with equal digests; write the five values into `pinnedDigests`; then
@@ -657,8 +657,8 @@ compile; refusals; every promised probe line present.
   WavefrontWeaverPinSetTests`; `--name host-scene-a2` (same argv); `--name host-scene-r2 -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests`; `--name pin-set -- timeout 540
   swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverPinSetTests`. Refs: SC-R03G1804-001 …
-  005, 007; research D11; plan rows 15 … 18; checklist CHK029.
-- [ ] T-R03G1804-026 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
+  005, 007; research D11; plan rows 15 … 18; checklist CHK029. — Verified 2026-12-26: host-scene and host-scene-a2 exit 0, 30 tests in 2 suites each, both printing the same five PROBE scene-digest values (ww-001 682663d0…, ww-021 9660842a…, ww-041 c2c53a25…, ww-061 4237452e…, ww-081 3c45d375…; equal to the plan step's scratch digests); pinned in pinnedDigests; host-scene-r2 exit 0, 31 tests in 3 suites, 24.2 s (below 432 s); pin-set exit 0, 1 test in 1 suite
+- [X] T-R03G1804-026 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
   scratchpad copy; the lead installs it in the install window): `WavefrontWeaverSceneProbeTests` drops its phase-1
   helpers for `pieceMeshes(row:)` and `rulesBoundParts(row:)` (`@testable import WavefrontWeaverScene`), prints
   `WavefrontWeaverSceneTests.promisedProbeLines` (no second sweep, no second cache run) and keeps its non-failing
@@ -675,13 +675,13 @@ compile; refusals; every promised probe line present.
   1) / 2' -e 'size.y - 1) / 2' -e 'Mesh.flatPrism' --
   Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift`; `--name host-scene-r3`
   (argv as `host-scene-r2`); `--name pin-set-r2` (argv as `pin-set`). Refs: FR-R03G1804-010; contract §5; research
-  D14; plan rows 19, 20; checklist CHK023, CHK036 … CHK038.
-- [ ] T-R03G1804-027 (lead) The scene commit (§Commits): the sources, tests with the pins, the probe (phase 1 of
+  D14; plan rows 19, 20; checklist CHK023, CHK036 … CHK038. — Verified 2026-12-26: agent E's phase-2 probe installed (pieceMeshes/rulesBoundParts via @testable import; prints promisedProbeLines; non-failing); split into piecesAndRulesBound and probeReplayAllCost because together they passed 30 s (agent E: 48.4 s); probe-r2 exit 0, 2 tests in 1 suite, 48.0 s, 341 PROBE lines, 0 PROBE error, PROBE replay-all-ms 26624.6 (research D14 estimated about 4 s); all 8 phase-1 lines of probe equal; no-layout-copy-ww exit 0 (lists the compiler); host-scene-r3 exit 0, 32 tests in 3 suites, 52.3 s; pin-set-r2 exit 0
+- [X] T-R03G1804-027 (lead) The scene commit (§Commits): the sources, tests with the pins, the probe (phase 1 of
   T-011, phase 2 of T-026), `Package.swift`'s own hunk and the ticks of T-010 … T-027; no "RECORD" in any staged file
   (`pin-set-r2` exit 0); `prepush_scan.py`;
   the push waits for T-028. `ci.yml` is not edited (Wavefront Weaver stays in group c, clarify Q15). Expected: the
   commit names only this gate's paths. Check: `ci-mirror-c` (T-028); source hash (the commit). Refs: plan §Order of
-  work 4; research D9, D11.
+  work 4; research D9, D11. — Verified 2026-12-26: the scene commit holds the Scene sources, the scene tests with the five pins, the probe (phase 2), Package.swift's own hunks (product and target WavefrontWeaverScene, WavefrontWeaverSceneTests) and the ticks T-010 ... T-027 (T-019 waits for compile-time); pin-set-r2 exit 0 (no RECORD pin); prepush_scan before the push, which waits for ci-mirror-c (T-028); ci.yml not edited
 - [ ] T-R03G1804-028 (lead) CI mirror alone on the committed scene tree, then the push. Re-read group c's filter from
   `.github/workflows/ci.yml` at run time (the committed filter wins over the argv below, and a change is named in the
   tick); `pgrep` prints nothing first. Rule (checklist F1, F2; research D9): **pass on exit 0 within 540 s**; above

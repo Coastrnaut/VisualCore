@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "WavefrontWeaverPinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverPinSetTests",
+  "elapsed_seconds": 8.789,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:15:11+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.pin-set-r2.log",
+  "log_sha256": "b502514689636470c45cde030e62c27d511c7c11198e751ae19fec583941ca9f",
+  "name": "pin-set-r2",
+  "started": "2026-12-26T12:15:03+00:00",
+  "timed_out": false
+}

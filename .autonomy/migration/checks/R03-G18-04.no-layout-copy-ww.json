@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "size.x - 1) / 2",
+    "-e",
+    "size.y - 1) / 2",
+    "-e",
+    "Mesh.flatPrism",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'size.x - 1) / 2' -e 'size.y - 1) / 2' -e Mesh.flatPrism -- Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:14:01+00:00",
+  "gate": "R03-G18-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-04.no-layout-copy-ww.log",
+  "log_sha256": "27b3410fd555fde3cea6ed0629b9c43fd23ca729c9603aeda039184962482f60",
+  "name": "no-layout-copy-ww",
+  "started": "2026-12-26T12:14:01+00:00",
+  "timed_out": false
+}
