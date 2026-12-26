@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-e",
+    "head += 1",
+    "-e",
+    "prefix.append(0)",
+    "-e",
+    "ProductSearch.run",
+    "-e",
+    "CheapestSolution(",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift"
+  ],
+  "command": "git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -e ProductSearch.run -e 'CheapestSolution(' -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:04:32+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.no-private-search.log",
+  "log_sha256": "a98591ff48ec6dbc388e7cd09e7f640f89103e3e69446918122cb7d777f71ca5",
+  "name": "no-private-search",
+  "started": "2026-12-26T11:04:32+00:00",
+  "timed_out": false
+}

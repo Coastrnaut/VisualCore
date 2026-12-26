@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "42c42e4b7",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryMould.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPlay.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryCounterexampleTests.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryLevelTests.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryMouldTests.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPlayTests.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPuzzleTests.swift",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryTestFixtures.swift"
+  ],
+  "command": "git diff --exit-code --stat 42c42e4b7 -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryLevel.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryMould.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPlay.swift Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryPuzzle.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryCounterexampleTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryLevelTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryMouldTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPlayTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryPuzzleTests.swift Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryTestFixtures.swift",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:04:32+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.g2401-unchanged.log",
+  "log_sha256": "6f997445074926eb9aa76bb9696963cd1e02e80492d019ceff6d14d6d5792144",
+  "name": "g2401-unchanged",
+  "started": "2026-12-26T11:04:32+00:00",
+  "timed_out": false
+}

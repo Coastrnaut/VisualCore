@@ -235,3 +235,17 @@ duration in every log; `PROBE fx-small-ms`, `wide-ms`, `wide-work` (model 79), `
 the 30 s line; `documented-decls` against 136; `api` against 6516 (6513 + R03-G16-05's 3 lines of `d03dc8474`);
 `ci-mirror-a` against 379.7 s and S12's estimate;
 the ten cannot-fire rows with the test that asserted each; the CI run ids (`ci-read`).
+
+Measured at implement (2026-12-26, host debug, the parallel suites of one `swift test` run; not device evidence):
+
+- Every model value held on the first run (`host-core`): 26 of 26 rows, boundaries, refusals, tampered certificates,
+  contrast commits and validator counts; no test was tuned. The RECORD runs `host-core` and `host-core-r2` printed
+  `RECORD replay-digest` and `PROBE replay-digest` `b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106`,
+  all four equal and equal to the model's `b014f566…`; the pin was written and `host-core-r3` passed with it
+  ("Test run with 119 tests in 8 suites", 71 + 28 + 16 + 4). Action-7 `00b2a043…` and empty-list `3b2e75fd…` as the
+  model; the witness digest `425de14c…` is asserted inside the replay suite.
+- New suites, "passed after" in `host-core` / `-r2` / `-r3` (wall time of a parallel run): solver 10.4 / 10.8 /
+  10.6 s, replay 6.5 / 7.4 / 5.5 s, probe 6.8 / 6.2 / 5.5 s; every class far below the 30 s line.
+- Probe: `PROBE wide-work 79` and `PROBE worst-work 898` (both as the model) in every log; `fx-small-ms` 22 / 30 /
+  17, `wide-ms` 484 / 612 / 530, `worst-ms` 218 / 247 / 223.
+- `documented-decls`: "public declarations: 136; undocumented: 0", as T-002; `type-check-scan`: no warning.

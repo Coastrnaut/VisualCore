@@ -264,7 +264,7 @@ no owner step either.
 
 ## Phase 2: Foundational — the shared test fixtures (blocks every story's tests)
 
-- [ ] T-R03G2402-004 [P] (agent C) Write the fixture API first in `SF/CoreTests/SnowflakeFoundrySolverTests.swift`:
+- [X] T-R03G2402-004 [P] (agent C) Write the fixture API first in `SF/CoreTests/SnowflakeFoundrySolverTests.swift`:
   the file-scope `struct SnowflakeFoundryModelRow` (16 fields, `init?(line:)` splitting one `;`-separated line in the
   frozen field order, empty fields kept, a loop) and the internal `enum SnowflakeFoundrySolverFixtures`: `cxPinned()`
   (tight's data, dial 5 locked at 2, `certifiedImpossible`), `cxShort()` (fx-small's data, budget 3), `cxFlag()`
@@ -285,8 +285,8 @@ no owner step either.
   `2457ce1a0164c7f6027dcdf562694e2ee98499deb589b2b1cb06aaecdbcdbe6f` and sf-01 (`f411169b…`) … sf-12 (`c9dbdda8…`)
   with their full model fingerprints (a mismatch is traced against the model's data, never re-pinned). Every throwing
   call inside `do { … } catch { Issue.record(…) }`. Fixtures: as §Fixtures; no seed at run time. Check: tick evidence
-  `host-core-r3` (T-023). Refs: SC-R03G2402-001, 002, 008.
-- [ ] T-R03G2402-005 [P] (agent D) Write the replay script first in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`:
+  `host-core-r3` (T-023). Refs: SC-R03G2402-001, 002, 008. — Verified 2026-12-26: agent C's fixture API (SnowflakeFoundryModelRow, SnowflakeFoundrySolverFixtures, 26 table lines equal to data-model.md Model rows, 12 sf(_:) literals) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-005 [P] (agent D) Write the replay script first in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`:
   the internal `enum SnowflakeFoundryReplayScript` with `static let table` (the 22 rows of spec §Replay list on
   `r03-g24-locked`, one `;`-separated line each: kind `set`/`undo`/`redo`/`restart`/`commit`, dial id, value, tick,
   expected `ok` or the `ActionRejected.Reason` raw value, cue raw value, rule line, edits, outcome text), `fields(_:)`
@@ -296,11 +296,11 @@ no owner step either.
   `cxFlag()`, `modelLevels()`; `fxSmallBudgetFour()`, fx-small's fields with budget 4 and id `r03-g24-fx-small-b4`
   through the level initializer, analyze A5), each call inside a do-catch that records an issue — the only place in
   the file naming a level loader. Fixtures: the replay
-  list; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-010; SC-R03G2402-006.
+  list; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-010; SC-R03G2402-006. — Verified 2026-12-26: agent D's replay script (22 rows checked against the spec, none changed) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
 
 ## Phase 3: User Story 1 — every solvable level has a minimal, checkable witness (P1) 🎯 MVP
 
-- [ ] T-R03G2402-006 [P] [US1] (agent C) Tests part 1 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift` (8 tests):
+- [X] T-R03G2402-006 [P] [US1] (agent C) Tests part 1 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift` (8 tests):
   - `modelTableHoldsOnEveryLevel` (contract 2; SC-001): on the 26, verdict, edits (`editText`), solutions, work,
     certificate entries, dead ends per constraint, start judgement, target line and contrast text equal the row;
     entries = dead ends + solutions asserted per row;
@@ -323,8 +323,8 @@ no owner step either.
     US1-3: locked from `100102` `trivial`, 0 edits, work 13, contrast k3→1 `excess:0.3`; locked from `100202` `solved`
     by k4→1, work 13, the edit played).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-001, 003, 004, 006;
-  SC-R03G2402-001, 002.
-- [ ] T-R03G2402-007 [P] [US1] (agent D) Tests part 1 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`, `@Suite
+  SC-R03G2402-001, 002. — Verified 2026-12-26: solver suite part 1 (8 tests) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-007 [P] [US1] (agent D) Tests part 1 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`, `@Suite
   struct SnowflakeFoundryReplayTests`, the witness side (6 tests):
   - `witnessActionsAreEditsThenCommit` (contract 5): locked's 3 witness actions (`.set(dial: "k3", value: 0, tick:
     1)`, `.set(dial: "k4", value: 1, tick: 2)`, `.commit(tick: 3)`) all accepted, the play `solved`; the digest
@@ -347,8 +347,8 @@ no owner step either.
   - `pipelinePartsCarryMovesCountAndWork` (contract 16; FR-012): every witness gives (moves, moveCount, work); fx-small
     (its 4 edits, 4, 25).
   Fixtures: `ReplayLevels`; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-004, 009, 012;
-  SC-R03G2402-004, 007.
-- [ ] T-R03G2402-008 [US1] [US2] [US3] [US4] (agent B) Write `SF/Core/SnowflakeFoundrySolver.swift` per
+  SC-R03G2402-004, 007. — Verified 2026-12-26: replay suite part 1 installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-008 [US1] [US2] [US3] [US4] (agent B) Write `SF/Core/SnowflakeFoundrySolver.swift` per
   contracts/solver.md and research S1 … S6, S9:
   - public `SnowflakeFoundrySolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g24.solver`),
     `SnowflakeFoundryContrast`, `SnowflakeFoundryWitness` (public memberwise init, `moveCount`, `isUnique`),
@@ -376,8 +376,8 @@ no owner step either.
     `head += 1`, `prefix.append(0)`, `ProductSearch.run` or `CheapestSolution(`, not even in a comment.
   Expected: T-006, T-010, T-011 and T-014 pass; R03-G24-01's 71 tests and 28 pins hold in the same run. Check: tick
   evidence `host-core-r3` (T-023); `no-private-search`, `no-judgement-memo` (T-020); `documented-decls` (T-021).
-  Refs: FR-R03G2402-001 … 008, 011; SC-R03G2402-001 … 003, 005, 008.
-- [ ] T-R03G2402-009 [US1] (agent D) Write `SF/Core/SnowflakeFoundryReplay.swift`, part 1, per the contract and
+  Refs: FR-R03G2402-001 … 008, 011; SC-R03G2402-001 … 003, 005, 008. — Verified 2026-12-26: agent B's SnowflakeFoundrySolver.swift (26 of 26 model rows reproduced; shared CheapestDialSearch, no private search, no judgement memo) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites; no-private-search and no-judgement-memo exit 0
+- [X] T-R03G2402-009 [US1] (agent D) Write `SF/Core/SnowflakeFoundryReplay.swift`, part 1, per the contract and
   research S10: public `enum SnowflakeFoundryReplay` with `actions(for:in:)` (edit i → `.set(dial:
   SnowflakeFoundryMould.dialID(dial), value:, tick: i + 1)`, then `.commit(tick: n + 1)`; any nil id → `[]`; `level`
   not read), the internal `action(_:tick:)`, `verify(_:witness:)` (in order: `isBoard(target)`; `physicalJudge`
@@ -389,11 +389,11 @@ no owner step either.
   a trivial witness (0 edits), the replay comparison, because a level's start never solves (`startSolved`); the three
   tampered witnesses of T-007 at the replay comparison, the physical judgement and the count step. The file never
   contains `head += 1`, `prefix.append(0)`, `ProductSearch.run` or `CheapestSolution(`. Expected: T-007 passes.
-  Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-004, 009, 012; SC-R03G2402-004, 007.
+  Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-004, 009, 012; SC-R03G2402-004, 007. — Verified 2026-12-26: SnowflakeFoundryReplay.swift part 1 installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
 
 ## Phase 4: User Story 2 — the search is bounded, sound and fails closed (P1)
 
-- [ ] T-R03G2402-010 [US2] (agent C) Tests part 2 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift` (10 tests):
+- [X] T-R03G2402-010 [US2] (agent C) Tests part 2 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift` (10 tests):
   - `budgetBoundaries` (contract 16; SC-003, FR-005; US2-1): 51 boundaries: on the 25 levels with W > 1, budget W − 1
     → `undecided(work: W − 1)` and W equal to the default result (fx-small 24 / 25); cx-reach at W = 1 decided
     `unsolvable(work: 1)`; the boundary count computed in the loop and asserted 51;
@@ -423,11 +423,11 @@ no owner step either.
     above 0); `levelStartsAreNeverTrivial` (contract 26; row 5: no result of the 26 is `trivial`; `physicalJudge` of
     each start is not `.solved`); `everyTargetIsSolvedPhysically` (contract 27; row 6: the 19 targets judged `.solved`).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-023); the solver suite's "passed after" seconds in each
-  host-core log. Refs: FR-R03G2402-001, 002, 005, 007, 011; SC-R03G2402-003.
+  host-core log. Refs: FR-R03G2402-001, 002, 005, 007, 011; SC-R03G2402-003. — Verified 2026-12-26: solver suite part 2 (10 tests) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
 
 ## Phase 5: User Story 3 — uniqueness and impossibility are proven, not asserted (P1)
 
-- [ ] T-R03G2402-011 [US3] (agent C) Tests part 3 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift` (8 tests):
+- [X] T-R03G2402-011 [US3] (agent C) Tests part 3 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift` (8 tests):
   - `everyRuleIsReachable` (contract 6; cannot-fire row 2): a `PuzzleShortestPath` walk with no goal ends
     `exhausted(3^F)` on each of the 26; 10,620 rules in all (11 levels of 81, 13 of 729, 1 of 243, 1 of 9);
   - `honestImpossibleLevelsAreUnsolvable` (contract 11; US3-1): cx-symmetry work 10, 7 entries (2, 5); cx-reach work
@@ -448,8 +448,8 @@ no owner step either.
     (contract 25; row 10: every kept entry holds at most F values, each 0 … 2; every dead end carries constraint 0 or
     1).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-002, 006, 007, 009;
-  SC-R03G2402-002, 004, 008.
-- [ ] T-R03G2402-012 [P] [US3] (agent D) Tests part 2 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`, the proof
+  SC-R03G2402-002, 004, 008. — Verified 2026-12-26: solver suite part 3 (8 tests) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-012 [P] [US3] (agent D) Tests part 2 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`, the proof
   and counterexample play side (4 tests):
   - `certificatesProveTheModelAndPlainCounts` (contract 1; SC-004; US3-1): every certificate of the 26 is accepted by
     `verifyCertificate` and returns the row's solution count and `plainCount`; 7 prove 0; worst proves 486 with 599
@@ -466,34 +466,34 @@ no owner step either.
   - `flaggedLevelDoesNotVerify` (contract 9; US3-2): cx-flag's actions played end `impossible` while
     `PuzzleReplay.replayed` reaches the target and `physicalJudge` is `.solved`; `verify` false.
   Fixtures: `ReplayLevels`; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-009;
-  SC-R03G2402-004, 008.
-- [ ] T-R03G2402-013 [US3] (agent D) Add `verifyCertificate(_:_:) throws(RefutationError) -> Int` to
+  SC-R03G2402-004, 008. — Verified 2026-12-26: replay suite part 2 (proof) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-013 [US3] (agent D) Add `verifyCertificate(_:_:) throws(RefutationError) -> Int` to
   `SF/Core/SnowflakeFoundryReplay.swift` (research S7): `.size` naming both size lists when the domain sizes differ
   from `domainSizes(level)`, before any entry; else `RefutationChecker.verify` with `violates(level, prefix:,
   constraint:)` for dead ends and, for solutions, `rule(level, values:)` non-nil with `physicalJudge` `.solved`; never
   the solver, `judge` or `firstViolation`; `certifiedImpossible` plays no part. Expected: T-012 passes. Check: tick
-  evidence `host-core-r3` (T-023). Refs: FR-R03G2402-009; SC-R03G2402-004.
+  evidence `host-core-r3` (T-023). Refs: FR-R03G2402-009; SC-R03G2402-004. — Verified 2026-12-26: verifyCertificate(_:_:) added; the mutation check (count step removed) failed tamperedWitnessesDoNotVerify in the agent's copy; installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
 
 ## Phase 6: User Story 4 — each level carries a rejection case (P1)
 
-- [ ] T-R03G2402-014 [US4] (agent C) Tests part 4 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift`, the solver
+- [X] T-R03G2402-014 [US4] (agent C) Tests part 4 in `SF/CoreTests/SnowflakeFoundrySolverTests.swift`, the solver
   side of the contrast (1 test): `everyContrastEqualsItsRow` (contract 28; FR-008; US4-1): on the 19 solvable levels
   the contrast equals the first move of `SnowflakeFoundryPuzzle.moves(in: target)` (the first free dial set to its
   lowest other value) with `physicalJudge` of the edited rule, and its text equals the row; fx-small k1→0
   `missing:1.-3`, locked k3→1 `excess:0.3`, worst k1→1 `excess:0.-1`. Fixtures: T-004's. Check: tick evidence
-  `host-core-r3` (T-023). Refs: FR-R03G2402-006, 008; SC-R03G2402-005.
-- [ ] T-R03G2402-015 [P] [US4] (agent D) Tests part 3 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`, the commit
+  `host-core-r3` (T-023). Refs: FR-R03G2402-006, 008; SC-R03G2402-005. — Verified 2026-12-26: solver suite part 4 (28 solver tests in all) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-015 [P] [US4] (agent D) Tests part 3 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift`, the commit
   side (2 tests): `contrastCommitGivesTheContrastReason` (contract 3; cannot-fire row 7; SC-005): on each of the 19
   contrasts the reason equals `physicalJudge` of the contrast rule and is neither `solved` nor `impossible`; on the 12
   eligible levels (witness edits + 1 ≤ budget, not flagged: fx-small, solo, locked, plain, thaw, wide, worst, sf-05,
   sf-06, sf-08, sf-10, sf-12; the set computed in a loop and its count asserted 12) the witness actions without the
   commit, the contrast as one edit and a commit give exactly `failedCommit:` + the contrast's reason;
   `lockedContrastCommit` (contract 4; US4-2): `failedCommit:excess:0.3`. Fixtures: `ReplayLevels`. Check: tick
-  evidence `host-core-r3` (T-023). Refs: FR-R03G2402-008; SC-R03G2402-005.
+  evidence `host-core-r3` (T-023). Refs: FR-R03G2402-008; SC-R03G2402-005. — Verified 2026-12-26: replay suite part 3 (commit) installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
 
 ## Phase 7: User Story 5 — replays hash identically across launches and platforms (P2)
 
-- [ ] T-R03G2402-016 [US5] (agent D) Tests part 4 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift` (4 tests):
+- [X] T-R03G2402-016 [US5] (agent D) Tests part 4 in `SF/CoreTests/SnowflakeFoundryReplayTests.swift` (4 tests):
   - `actionListIsAsStated` (contract 11; SC-006): the 22 rows on `r03-g24-locked` (start `101202`, `missing:0.1`):
     each action's acceptance or refusal reason, cue, rule line, edit count and outcome equal the row; all 9 refusal
     reasons appear (`nothingToUndo`, `nothingToRedo`, `unknownDial`, `valueOutOfRange`, `lockedDial`, `unchanged`,
@@ -513,11 +513,11 @@ no owner step either.
   - `digestChangesWithActionSeven` (contract 14; US5-2): `actionSevenV2()` gives a digest different from the list's
     (`#expect(changed != digest)`; model `00b2a043…` printed).
   Fixtures: `SnowflakeFoundryReplayScript`, `ReplayLevels`; no seed. Check: `host-core`, `host-core-r2` (RECORD runs,
-  exit 0), tick evidence `host-core-r3` after the pin (T-023). Refs: FR-R03G2402-010; SC-R03G2402-006.
-- [ ] T-R03G2402-017 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: SnowflakeFoundryPlay(level:),
+  exit 0), tick evidence `host-core-r3` after the pin (T-023). Refs: FR-R03G2402-010; SC-R03G2402-006. — Verified 2026-12-26: replay suite part 4 (16 replay tests in all), RECORD helper prints on every run installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
+- [X] T-R03G2402-017 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: SnowflakeFoundryPlay(level:),
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`) and the two private helpers of the contract to
   `SF/Core/SnowflakeFoundryReplay.swift`, `///` docs with costs (5 public functions and the enum in the file).
-  Expected: T-016 passes. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-010.
+  Expected: T-016 passes. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2402-010. — Verified 2026-12-26: digest(_:actions:) through PuzzleReplay.digest; action-7 00b2a043..., empty-list 3b2e75fd... as the model; installed at T-019 (no mismatch to fix, no compile error), build exit 0; host-core, host-core-r2 (RECORD, digests equal b014f566...f106) and host-core-r3 (pinned) exit 0, 119 tests in 8 suites
 - [ ] T-R03G2402-018 [P] [US5] (agent D) Write `SF/CoreTests/SnowflakeFoundrySolverProbeTests.swift`, `@Suite struct
   SnowflakeFoundrySolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as
   `PROBE error <text>`), 4 tests: `replayDigests` (`PROBE replay-digest <hex>` of
@@ -533,7 +533,7 @@ no owner step either.
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe, platforms
 
-- [ ] T-R03G2402-019 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
+- [X] T-R03G2402-019 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
   `pgrep` prints nothing; no other gate's chain, script-test run or build is running; no foreign uncommitted file
   under `Packages`, read with `git status --short Packages .github`): list every `SnowflakeFoundrySolverFixtures.`,
   `SnowflakeFoundryFixtures.`, `SnowflakeFoundryPlain.`, `SnowflakeFoundrySolver.`, `SnowflakeFoundryReplay.`,
@@ -544,8 +544,8 @@ no owner step either.
   paths, `catch let`, denylisted names and `RECORD` outside the pin line and the helper's printed label; copy them in;
   build; fix compile errors in the five Snowflake Foundry files in place (recorded in the tick). Expected: exit 0.
   Check: `--name build -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs:
-  all FR; plan §File ownership (names).
-- [ ] T-R03G2402-020 (lead) Working-tree guards after `build`, before the solver commit: R03-G24-01's ten files are
+  all FR; plan §File ownership (names). — Verified 2026-12-26: quiet point (pgrep empty, git status --short Packages .github empty); every referenced name declared; scan of the five files: no e-mail or UUID literal, absolute path, catch let, denylisted name, RECORD only on the pin line and the helper labels; build exit 0, no warning
+- [X] T-R03G2402-020 (lead) Working-tree guards after `build`, before the solver commit: R03-G24-01's ten files are
   byte-identical; neither Core file holds an own odometer, queue, search call or keeper; the solver names no judgement
   memo. Expected: `g2401-unchanged` exit 0 and an empty stat; `no-private-search` exit 0 with both files listed;
   `no-judgement-memo` exit 0 with the file listed. Check: `--name g2401-unchanged -- git diff --exit-code --stat
@@ -564,20 +564,20 @@ no owner step either.
   Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryReplay.swift`; `--name no-judgement-memo -- git
   grep --no-index -L BlockJudgementMemo --
   Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift`. Refs: FR-R03G2402-001, 002, 013;
-  SC-R03G2402-003, 008.
-- [ ] T-R03G2402-021 (lead) Documentation of every public declaration of the game files. Expected: "public
+  SC-R03G2402-003, 008. — Verified 2026-12-26: g2401-unchanged exit 0 empty stat; no-private-search exit 0 listing both files; no-judgement-memo exit 0 listing the solver
+- [X] T-R03G2402-021 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 136; undocumented: 0" (107 + 29; 31 public first lines, `reasonCode` and `maxBudget` collapsing; T-002
   printed 136; a different count is re-read from the installed sources and explained in the tick); `documented-api`
   exit 0. Check: `--name documented-decls -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2402-sf-api.txt --update`; `--name documented-api
   -- python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry`. Refs:
-  SC-R03G2402-009.
-- [ ] T-R03G2402-022 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson). Expected:
+  SC-R03G2402-009. — Verified 2026-12-26: documented-decls 'public declarations: 136; undocumented: 0'; documented-api exit 0
+- [X] T-R03G2402-022 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson). Expected:
   exit 0, no warning naming one of the five new Snowflake Foundry files (the plan-time copy printed one in
   `VisualCoreMath/Matrix.swift:125`, not this gate's; named in the tick if it repeats). Check: `--name
   type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path
-  .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons.
-- [ ] T-R03G2402-023 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
+  .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons. — Verified 2026-12-26: type-check-scan exit 0, no warning at all
+- [X] T-R03G2402-023 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
   are the RECORD runs (every test passes, the helper prints and passes), each exit 0, and the lines matching
   `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest [0-9a-f]{64}$` (one of each per log) all four equal
   (a failed run keeps its record and the next takes the next free `-rN`); write the value into `pinnedReplayDigest`
@@ -590,7 +590,7 @@ no owner step either.
   swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`; `--name host-core-r2 --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`; `--name
   host-core-r3 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  SnowflakeFoundryCoreTests`. Refs: all FR but 014; SC-R03G2402-001 … 009 (host side).
+  SnowflakeFoundryCoreTests`. Refs: all FR but 014; SC-R03G2402-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0, RECORD and PROBE replay-digest b014f566e4dfbe6b9a68155316b2d72e718daf9516c33d4f8d09ebbdb306f106 in both (equal to the model); pin written; host-core-r3 exit 0 with the pin, 119 tests in 8 suites; research Tuning written
 - [ ] T-R03G2402-024 (lead) Probe. Expected: exit 0, "4 tests in 1 suite"; the eight FR-R03G2402-010 lines once each,
   each checked present by name; `PROBE replay-digest` equal to the pin; `PROBE wide-work 79`, `PROBE worst-work 898`.
   The milliseconds go to research §Tuning; then T-018 and T-024 are ticked and committed (tasks.md, research §Tuning).

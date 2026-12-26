@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "BlockJudgementMemo",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift"
+  ],
+  "command": "git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundrySolver.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:04:32+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.no-judgement-memo.log",
+  "log_sha256": "393538be6d43808c5a199dc61c673f71a0f6b88651263fbc9a275043651729ee",
+  "name": "no-judgement-memo",
+  "started": "2026-12-26T11:04:32+00:00",
+  "timed_out": false
+}
