@@ -8,29 +8,31 @@ From the repository root. Checks run only through `python3 scripts/migration_led
 ```bash
 python3 -I .autonomy/private/lead-scripts/g2004/run_all.py   # digest 60725005…
 python3 -I .autonomy/private/lead-scripts/g2004/derive.py    # derived digest 32a7a4cd…
+python3 -I -B .autonomy/private/lead-scripts/g2004/probe.py | shasum -a 256   # fb8edeec…, the 343 probe lines
 ```
 
-## Branch decision (start of implement)
+## Adopted builders (start of implement)
 
 ```bash
-git grep -n -E 'func beads\(' -- Packages/VisualCore/Sources   # nothing printed: branch A
-python3 scripts/migration_ledger.py status                                    # R03-G21-04's state
+git grep -n -E 'func beads\(|enum SpokeLayout' -- Packages/VisualCore/Sources   # both printed: lifted in f622e65c3
+git log --oneline -1 0579eafa2                                                 # Pendulum Timeglass forwards
 ```
 
 ## Host
 
 ```bash
-swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|MeshDialMarkTests'          # both branches
-swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests          # branch A
+swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'
 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneProbeTests
 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests \
   --skip TimeLockLabyrinthPinSetTests                                                               # RECORD runs
 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests
 ```
 
+The probe log against the model: contracts/scene.md §5, "Comparison".
+
 ## Simulator (iOS 27.2, from an export outside ~/Documents)
 
-`<export>` and `<clone>` are relative paths from the repository root (plan §Simulator route). Commit first.
+`<export>` is a relative path from the repository root (plan §Simulator route). Commit first.
 
 ```bash
 mkdir -p <export> && git archive HEAD | tar -x -C <export>          # into an empty folder
@@ -53,7 +55,6 @@ python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills/ios27
 ```
 
 The five `PROBE still` hashes of both runs equal `SHA256SUMS`. `VC_RUN_AUDITS` stays unset. iOS 26.5 is X-R03-G20's.
-`reference-2` (branch A) runs `<clone>/scripts/release_check.py` from an APFS clone (`cp -c -R`) of the committed tree.
 
 ## CI mirrors
 

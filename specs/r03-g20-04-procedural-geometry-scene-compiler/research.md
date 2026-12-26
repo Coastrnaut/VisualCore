@@ -4,7 +4,8 @@
 
 Every decision below was settled by reading the committed source at `bfe6e12c8` (the clarify commit is `21366947c`; no
 later commit touches `Packages/ExperiencesRound03/TimeLockLabyrinth`, `Packages/ExperiencesRound03/PendulumTimeglass`
-or `MeshPlacement+DialMark.swift`), by rerunning the specify model, by the plan model `derive.py`, and by a
+or `MeshPlacement+DialMark.swift` up to that reading; at analyze the lift `f622e65c3` and Pendulum Timeglass's
+forwarding `0579eafa2` were read too), by rerunning the specify model, by the plan model `derive.py`, and by a
 scratch compile of the proposed Swift in a `git archive` copy outside the repository (never committed; the numbers it
 gave are cross-checks, the evidence is the run-checks of §Run-checks in the plan).
 
@@ -28,6 +29,11 @@ gave are cross-checks, the evidence is the run-checks of §Run-checks in the pla
   `e6331f29…`), with Pendulum Timeglass's records digest `616bd199…` reproduced first; the refusal population of 1,100
   mutated pattern sets gives 175 boards, 200 `gates`, 675 `gate <k>`, 50 `locked <k>`, with 0 disagreements between the
   reason order and an independently written `isBoard`.
+
+- Added at analyze: `probe.py` (same folder) imports the specify modules unchanged and prints the 343 promised probe
+  lines of contracts/scene.md §5 (`probe.txt`, SHA-256
+  `fb8edeecc8257dc971519f678a7c51af354918adfe4bfb6596e3c9697b4b7d04`); two runs agree. The digests of `run_all.py` and
+  `derive.py` are unchanged.
 
 ## Scratch compile (cross-check, not evidence)
 
@@ -54,30 +60,24 @@ lift, the Pendulum Timeglass forwarding and a draft of the two scene files. Resu
   3.7523, tl-021 5.3871, tl-041 5.7700, tl-061 5.4608, tl-081 6.3190. The scratch scene digests are not pins: the pins
   are written by the RECORD runs of the repository code only.
 - Public declarations of the scene draft: 58 (`check_public_api.py --update` on a scratch root), 0 undocumented.
+- **At analyze**, against the installed `Mesh.beads` and `SpokeLayout.point`: the draft of the scene and a drawing after
+  Pendulum Timeglass's compile (macOS; iOS simulator), 58 + 11 public declarations; compiled with a printer, the draft
+  gives 323 of the 343 probe lines equal to `probe.py`'s (all scenes, extremes, sums, cache keys, bounds and the three
+  digests). Pieces, rules bound, stills, counterexamples, steps, tick sweep, gaps and memory were not in that printer.
 
 ## Decisions
 
-### D0 — The bead-stack lift (clarify Q4, branch A)
+### D0 — Shared builders adopted (clarify Q4; settled at analyze)
 
-- **Decision**: if this gate reaches implement before R03-G21-04, it lifts `Mesh.beads(at:shapes:)` with `BeadShape`
-  (sphere, cube, badge) into `VisualCoreScenes` (new file `MeshPlacement+Beads.swift`; contracts/beads.md, the same
-  signature, order and refusals as R03-G21-04's). Pendulum Timeglass's `echoesMesh`
-  (PendulumTimeglassSceneCompiler.swift:306) and the per-tick loop of `rulesBoundParts` (:574–584) forward to it. API
-  baseline +2 / −0 for the beads, +4 / −0 with `SpokeLayout` (D10b; 6,551 → 6,555).
-- **Rationale**: rule 13 (one builder, no copy) and the lead's ruling O1; the scratch compile proves bit-equal
-  forwarding. Lifting the badge here too leaves one contract for both install orders.
-- **Rejected**: a Time-Lock Labyrinth copy (rule 13); `Mesh.echoStack(centres:boxed:…)` (two shapes only, so Phase
-  Garden would need a second builder or an overload).
-
-### D0b — Adoption (clarify Q4, branch B)
-
-- **Decision**: if R03-G21-04 lifted its bead builder first, this gate calls it for the path and does not touch
-  `VisualCoreScenes`, Pendulum Timeglass or the API baseline. The name and signature are the same as on branch A. The
-  path's vertex counts do not change (a bead is the same `dialMark` piece); the adoption is proven by `host-shared` (the
-  lifted suite at this gate's commit) and by `pathUsesTheSharedStack`.
-- **Consequence**: rows marked [A] in the plan's run-check table are not run; the reference regression is not run
-  (no VisualCore change by this gate). The lead decides the branch once, at the start of implement, from
-  `git grep -n -E 'func beads\(' -- Packages/VisualCore/Sources` and the R03-G21-04 ledger state.
+- **Decision**: R03-G21-04 implemented first. `f622e65c3` holds `BeadShape`, `Mesh.beads(at:shapes:)`
+  (`MeshPlacement+Beads.swift`) and `SpokeLayout.point(around:radius:spoke:of:y:)` (`SpokeLayout.swift`), with 7 tests,
+  4 API lines (6,556 → 6,560) and the README sentences; `0579eafa2` forwards Pendulum Timeglass's two bead loops and its
+  pointer. This gate calls both and does not touch `VisualCoreScenes`, Pendulum Timeglass or the API baseline.
+- **Proof**: `host-shared` (the lifted suites at this gate's commit), `pathUsesTheSharedStack`, `cursorMarksTheTick`,
+  and Pendulum Timeglass's pins inside `ci-mirror-e`. The path's vertex counts do not change (a bead is the same
+  `dialMark` piece). No reference regression is due: no VisualCore change here, and R03-G21-04 ran the seven steps.
+- **Rejected**: a Time-Lock Labyrinth copy (rule 13); `Mesh.echoStack(centres:boxed:…)`, this gate's first proposal (two
+  shapes only, so Phase Garden would need a second builder).
 
 ### D1 — Targets and dependencies
 
@@ -104,6 +104,10 @@ lift, the Pendulum Timeglass forwarding and a draft of the two scene files. Resu
   part `kind index meshDigest records`, `readout`, `judgement`); the records digest omits mesh digests (so the model can
   check it). Swap contacts are read from `readout.ticks[t].contact?.swapped` (Run.swift:71 and BodyContact.swift:18),
   since `LabyrinthJudgement.caught` carries no swap flag (Run.swift:86).
+- **Access (analyze)**: `TimeLockLabyrinthRun.normalized` (Run.swift:452) and `run` (:385) are internal to the core, so
+  the scene passes the validated patterns to `readout`; a board is its own normalized form. `LabyrinthTick` has no
+  offsets: a sentinel's offset is the index of its cell in `level.corridor(j)` minus its amplitude, from the one
+  readout.
 
 ### D4 — Focus tick
 
@@ -152,22 +156,17 @@ lift, the Pendulum Timeglass forwarding and a draft of the two scene files. Resu
 
 - **Decision**: `TimeLockLabyrinth` leaves group c (ci.yml:316) and joins group e (:333) as
   `'PendulumTimeglass|TimeLockLabyrinth'`, with a dated comment; past 459 s in the local mirror a new group at
-  the next free letter (R03-G16-06 takes f for Color Vaults) holds `TimeLockLabyrinth`. Estimate: Pendulum Timeglass
+  the next free letter (g at analyze; f is Color Vaults') holds `TimeLockLabyrinth`. Estimate: Pendulum Timeglass
   143.3 s (R03-G19-04 `ci-mirror-e`) + Time-Lock Labyrinth core about 36 s (its suites in R03-G20-03's `ci-mirror-c`
-  log) + the scene suites 100 … 200 s → 280 … 380 s. Group c without it: 350.2 s minus about 36 s → about 315 s.
+  log) + the scene suites 100 … 200 s → 280 … 380 s alone; Pendulum Timeglass's scene run took
+  192.1 s beside other work (`R03-G21-04.pt-unchanged`), so the mirror runs alone. Group c without it: 397.6 s
+  (`R03-G21-03.ci-mirror-c`) minus about 36 s → about 360 s.
 
-### D10 — Pendulum Timeglass's rules-bound loop
+### D10 — Dial pointer (O6)
 
-- **Decision**: forward both per-tick loops (`echoesMesh` and `rulesBoundParts`' echoes) to the lift, so no copy of the
-  stack stays in Pendulum Timeglass; `rulesBoundFitsEveryTier` and the probe's `rules_bound` lines stay equal
-  (`pt-unchanged`). `no-echo-copy-pt` proves neither loop remains. Ruled by the lead (O3).
-
-### D10b — Dial pointer (O6, ruled 2026-12-26)
-
-- The cursor's pointer repeats Pendulum Timeglass's expression (x + r sin θ, y, z − r cos θ), which R03-G21-04 lifts as
-  `SpokeLayout.point(around:radius:spoke:of:y:)` with the operations in the same order. Branch B calls it. Branch A
-  lifts it together with `Mesh.beads` by that gate's contract, unchanged (+4 / −0 in all); a private copy is refused by
-  CLAUDE.md rule 13.
+- **Decision**: the cursor's pointers call `SpokeLayout.point(around: door, radius: 0.50, spoke: tick mod L, of: L, y:
+  1.10)`, the lift of Pendulum Timeglass's expression (x + r sin θ, y, z − r cos θ). A private copy is refused by
+  CLAUDE.md rule 13; T-033 reads the two scene files for one.
 
 ### D11 — Compile time
 
@@ -178,10 +177,11 @@ lift, the Pendulum Timeglass forwarding and a draft of the two scene files. Resu
 ### D12 — Probe
 
 - **Decision**: 343 promised lines in two tests (241 in `piecesAndRulesBound` plus scenes, 102 in
-  `probeCacheAndSteps`: 101 cache lines and 1 steps line), counted by `probeListsEveryPromisedField` (data model §5).
+  `probeCacheAndSteps`: 101 cache lines and 1 steps line), counted by `probeListsEveryPromisedField` (data model §5);
+  the formats are frozen in contracts/scene.md §5, and the log is compared with the model's `probe.txt`.
 
 ## Measurements to record at implement
 
-`host-shared`, `pt-unchanged`, `host-visualcore-scenes`, `probe`, `host-scene*`, `pin-set`, `probe-r2`, `ci-mirror-e`,
-`ci-mirror-c-r2`, `sim-27`, `stills-27`, `compile-time` (tl-087 ms), `reference-1/2`, and any test above
+`host-shared`, `probe`, `host-scene*`, `pin-set`, `probe-r2`, `ci-mirror-e`,
+`ci-mirror-c-r2`, `sim-27`, `stills-27`, `compile-time` (tl-087 ms), and any test above
 30 s that waits for a shared `static let` (recorded, not shortened).

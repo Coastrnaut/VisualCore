@@ -1,7 +1,7 @@
 # Data Model: R03-G20-04 — Time-Lock Labyrinth scene
 
-All types are proposed (none exists at `bfe6e12c8`; `git grep -w` finds none of the names). Cited existing
-declarations were verified by grep at `bfe6e12c8`.
+All scene types are proposed (none exists at `e7816844f`; `git grep -w` finds none of the names). Cited existing
+declarations were verified by grep at `bfe6e12c8` and again at analyze.
 
 ## 1. Inputs (existing, R03-G20-01 … 03)
 
@@ -71,7 +71,9 @@ witness replay (tl-097), 2,151 per row over the 100 witnesses.
 `piece` (4), `rules_bound` (4), `scene` (205: 200 curriculum + 5 fixtures), `rows_sum` (4), `largest` (4), `least`
 (4), `still_scene` (5), `counterexample` (3), `cache_keys` (101), `steps` (1), `every_tick` (1), `verdicts` (1),
 `bounds` (1), `gaps` (1), `memory` (1), `records_digest` (1), `counts_digest` (1), `echo_stack` (1): 343 lines; the
-first test prints 241, `probeCacheAndSteps` 102.
+first test prints 241, `probeCacheAndSteps` 102 (`cache_keys`, `steps`). The formats are frozen in contracts/scene.md
+§5; the values are the model's `probe.txt`, SHA-256
+`fb8edeecc8257dc971519f678a7c51af354918adfe4bfb6596e3c9697b4b7d04`.
 
 ## 6. State transitions
 

@@ -59,6 +59,7 @@
   lifting Pendulum Timeglass's motion-echo stack until this gate; Pendulum Timeglass forwards to it in the same commit
   and its pinned scene digests must hold (`pt-unchanged`). The lift's contract is
   R03-G21-04's (contracts/beads.md); it compiled in a scratch copy at checklist.
+  Analyze (2026-12-26): R03-G21-04 installed it first (`f622e65c3`, forwarding `0579eafa2`); this gate adopts it.
 - The three counterexamples (tl-001's wait read from the wrong slot, tl-063's contact by swap, tl-001's contact
   during the hold), every vertex and triangle count and every curriculum fact were computed on 2026-12-26 by the
   independent model over the committed `TimeLockLabyrinthCurriculum.json`; the model first reproduces 16 facts pinned

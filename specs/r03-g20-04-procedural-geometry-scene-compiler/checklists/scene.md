@@ -208,6 +208,9 @@ hash, simulator result bundle, and signed device samples only after Implementati
   listed; F11 model folder; F12 constitution table; F13 compile-time estimate and criterion; F14 failure and refusal
   tests; F15 test counts; F16 simulator route; F17 CI letter; F18 `host-shared` common, rows renumbered; F19 exit gates
   and rulings; F20 small corrections; F21 dial pointer (O6); F22 requirements.md notes.
+- **Analyze (2026-12-26):** the items stand as evaluated; the branch they left open is settled. R03-G21-04 lifted
+  `Mesh.beads` and `SpokeLayout` (`f622e65c3`) and this gate adopts them. For CHK037 … CHK040, CHK043, CHK052, CHK055
+  and CHK059 read: no API change here, `host-shared` 11 tests, 31 run-checks and one conditional row, next CI letter g.
 - `/speckit-implement` reads these markers; it does not change them.
 - Evaluated by the lead on 2026-12-26 under the owner's standing delegation: 59 of 59 items pass. O6 is ruled (lift
   `SpokeLayout` with the beads on branch A). The two iOS 26 steps inside `reference-2` stay, since rule 13 asks for all

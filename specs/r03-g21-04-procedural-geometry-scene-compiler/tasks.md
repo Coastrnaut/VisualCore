@@ -517,7 +517,8 @@ record equals the rules.
     build-for-testing`. The script has no `test-without-building`, so row 23 stays one `test` run on the warm build. If
     the cold build reaches 540 s, the warm-up is repeated in the same export before row 23 starts.
   - Expected: scene and still suites pass (38 tests in 3 suites and 3 in 1); five scene digests equal the pins; the
-    log's `^PROBE ` lines without `replay-all-ms`, `scene-compile-ms`, `scene-digest` and `still ` equal `probe.txt`;
+    log's `^PROBE ` lines without `replay-all-ms`, `scene-compile-ms`, `scene-digest`, `still ` and `still-coverage ` equal
+    `probe.txt`;
     five `PROBE still` lines; coverage at least 95 %, stray at most 2 %. The tick names the exported commit and the tree
     hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`.
   - On a stall, read the log tail and the process list first; the next run is `sim-27-x-r2` in the same export.
