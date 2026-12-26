@@ -61,7 +61,7 @@ Canonical overrides:
     (`MoireObservatoryPuzzle`, `State` = `MoireSetting`, `Move` = `MoireDialEdit`, `rulesID`
     "r03-g22-moire-observatory"; `MoireObservatoryPuzzle.swift:17`, `:25`).
 - **Reuse (owner ruling of 2026-12-03, CLAUDE.md rule 13).** Every piece above is used unchanged; **no VisualCore
-  change is proposed** (see Open point 2). The unit-cost overload is exactly the step this game needs: one Moire edit
+  change is proposed** (clarify Q2). The unit-cost overload is exactly the step this game needs: one Moire edit
   sets one dial to any other value (`MoireObservatorySky.applied`, `:219 … 236`), so the fewest edits to a setting is
   the number of dials in which it differs from the start, which is the overload's kept cost (0 for the start index,
   1 for any other, `CheapestDialSearch.swift:115 … 117`). The ring-and-line overload (`:68`) would price a rotation
@@ -144,7 +144,7 @@ Taken from R03-G21-02 (Phase Garden) and the prior solver gates, and from R03-G2
 - **Measured before choosing a test budget.** Every search of the tests is small: the largest fixed level,
   `r03-g22-wide`, is decided at the default budget in 1,345 nodes, and the extreme level `r03-g22-worst` in 32,761
   (the node bound). Their debug-build times are measured at plan (`PROBE wide-ms`, `PROBE worst-ms`) before the tests
-  fix which of them run at the default budget (Open point 3); no long or soak run exists.
+  confirm the fallback of clarify Q3; no long or soak run exists.
 - **CI group c.** `MoireObservatory` is in the `round03-host-tests` group c filter (`ci.yml:312`, job limit 45
   minutes). The local mirror of group c last took 382.19 s of its 540 s limit (`R03-G21-02.ci-mirror-c`) and at most
   414.83 s in the recent runs (`R03-G16-04.ci-mirror-c`). In R03-G21-02's mirror log the slowest Moire suite took
@@ -217,7 +217,7 @@ appear. Replaying any list of actions gives a hash that is the same in every pro
   assignment), each one sky judgement. `undecided(work:)` when the search does not finish;
   `unsolvable(work:certificate:)` when it finishes with no solution; otherwise the kept setting is judged again by
   `physicalJudge` and the result is `trivial(witness)` with 0 edits or `solved(witness)`. The budget is 1 … 100,000,000
-  nodes, default **40,000** (proposal; Open point 1): the smallest round figure at or above the node bound 32,761 of the
+  nodes, default **40,000** (clarify Q1): the smallest round figure at or above the node bound 32,761 of the
   level limits, so a default solve is never `undecided`. There is no `stranded` result (§Impossible states, row 1).
 - Q8: Which start settings does the solver accept? → A: Exactly the boards of the level, by a new public
   `MoireObservatoryPuzzle.isBoard(_:)` (proposal; in an extension in the new solver file, so R03-G22-01's files are not
@@ -260,8 +260,8 @@ appear. Replaying any list of actions gives a hash that is the same in every pro
   budget; no separate wide test budget is needed. `defaultBudget` itself is asserted cheaply: its value, the
   32,761-node bound computed from `MoireObservatoryLevel.maxLayers` (`:187`), `maxPeriod` (`:191`) and
   `rotationCount` (`:193`), and fx-small solved without a budget equal to fx-small solved with 40,000 (work 353). The
-  extreme level `r03-g22-worst` (data-only; 32,761 nodes, `unsolvable`) runs in the tests at the default budget and at
-  32,760 if its measured debug time allows (Open point 3), else it is model-only and bounded by arithmetic.
+  extreme level `r03-g22-worst` (data-only; 32,761 nodes, `unsolvable`) runs in its own test at the default budget and
+  at 32,760 (clarify Q3, with the fallback stated there).
 - Q13: Is anything memoized beyond the product order? → A: No. Each node costs one call of the committed
   `firstViolation` (a proper prefix tests at most 4 layers against at most 8 targets; a full vector one sky of at most
   144 points and 4 layers), so the sky judgements equal the work. A judgement memo (`BlockJudgementMemo`) or a cache of
@@ -273,6 +273,34 @@ appear. Replaying any list of actions gives a hash that is the same in every pro
   certificate limit. The archived numeric risks (phase wrapping, singular derivative, grazing views; round3.md line
   23480) reduce to integer residues here: every offset and residue goes through `RingTurns.wrapped`, there is no
   derivative and no floating point.
+
+### Session 2026-12-26 (clarify)
+
+Five questions, the specify draft's open points, answered autonomously under the owner's standing delegation with the
+recommended option. No answer changes a value the model predicts (prediction digest `f980bb4e…` stands).
+
+- Q: What default work budget does the solver use? → A: 40,000 nodes, the smallest round figure at or above the node
+  bound 32,761 of the level limits; every valid level is decided within it, and `r03-g22-worst` attains the bound.
+  Rejected: 7,000,000 (above the unpruned tree, but the pruned bound is proven and attained, so it only hides a
+  regression longer); 4,000,000 (the round's habit, with no meaning for this game).
+- Q: Is the glue that turns a `CheapestDialOutcome` into the four results lifted into VisualCoreSimulation? → A: No.
+  Every algorithmic step is already shared (`ProductSearch`, the unit-cost `CheapestDialSearch.run`, `PuzzleReplay`,
+  `FingerprintChain`, `PuzzleContrast`); the remaining about 20 lines per game differ in their types (result, witness,
+  move and reason types) and hold no logic a second game copies. Rejected: a generic verdict helper (a VisualCore
+  change with an API line, a lift test, the reference regression and an install window for a mapping of types).
+- Q: Does the extreme level `r03-g22-worst` run in the tests? → A: Yes, at the default budget and at 32,760, in its
+  own test, so SC-R03G2202-003 keeps 11 boundaries. Fallback, fixed now: if the plan's host debug measurement shows
+  that test above 25 s, it runs at 32,760 only (still `undecided` with work 32,760) and the 32,761 row is bounded by
+  arithmetic from the model, recorded as an amendment. Rejected: model-only from the start (loses the one level that
+  attains the bound).
+- Q: How many seeded levels does the test generate? → A: Twelve, under the quota 3 unsolvable / 3 unique / 6 several,
+  with the live-root rule for unsolvable draws (seed 2202, 353 draws). Rejected: twenty (R03-G21-02's twelve is the
+  latest precedent; twenty adds draws without a new case).
+- Q: Are the archived "held for 8 fixed ticks" and "adaptive swept-segment collision" added as rules? → A: No. They are
+  recorded as superseded by R03-G22-01's committed predicate, which has no ticks and no motion; the "bounded
+  integer-frequency enumeration" maps onto the enumeration of the integer dials (period, rotation, offset), and the
+  only adaptive part is the committed per-layer prefix pruning. Rejected: adding either as a rule (no committed state
+  holds time or motion).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -438,7 +466,7 @@ fingerprints are already pinned.
 - **FR-R03G2202-005**: The solver MUST be bounded by a work budget counted in visited search nodes (the root and every
   single assignment), and MUST return `undecided(work:)` with the work spent when the budget runs out first. The
   default budget MUST decide every valid level: it is at least the node bound of the level limits (32,761 nodes;
-  proposed default 40,000, Open point 1).
+  default 40,000, clarify Q1).
 - **FR-R03G2202-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:certificate:)` or
   `undecided(work:)`; the witness carries the target, edits, changed entries, solution count, work, contrast,
   certificate and `contradictsFlag`, and the target is judged again by `physicalJudge` before it is returned.
@@ -759,7 +787,7 @@ The feature is rejected in any of these cases:
   `firstViolation`, `violates`, `physicalJudge`, `moves` and `applied`, or a judgement memo beside the committed
   constraint form;
 - it would copy Phase Garden's solver or replay bodies instead of composing the shared steps (both games call the
-  same overload; only the typed glue differs, Open point 2).
+  same overload; only the typed glue differs, clarify Q2).
 
 None of these holds (checked 2026-12-26: `MoireObservatoryCore` holds the level, sky, play and puzzle only; no type
 named `MoireObservatorySolver`, `MoireSolverError`, `MoireSolverResult`, `MoireWitness`, `MoireContrast` or
@@ -822,7 +850,7 @@ committed and called by Phase Garden only).
 ## Assumptions
 
 - Every decision of §Clarifications is an autonomous assumption under the owner's standing delegation (the safest
-  well-supported option, recorded); the clarify session revisits the open points below.
+  well-supported option, recorded); the clarify session of 2026-12-26 answered the five open points.
 - Curriculum caps, such as the solver depth per world (the source caps it at 14 … 50 moves, round3.md lines
   23495 … 23504, above the level budget's 40) and the budget slack, are R03-G22-03's rules, not solver limits.
 - The model values above are predictions; the tests that pin them are written in this feature and are the only
@@ -857,20 +885,4 @@ committed and called by Phase Garden only).
 
 ## Open points for clarify
 
-1. **Default budget.** 40,000 (proposed: the smallest round figure at or above the node bound 32,761 of the level
-   limits) against 7,000,000 (at or above the unpruned whole tree of 6,324,921) or the round-three majority
-   4,000,000. Every valid level is decided at each, with the same result and work.
-2. **Reuse of the solve glue.** Phase Garden and Moire both turn a `CheapestDialOutcome` into the four results
-   (unfinished → undecided, no best → unsolvable, best re-judged → solved or trivial) and steps into typed moves. Lift
-   a game-free verdict helper into VisualCoreSimulation (a VisualCore change: one API line or more, a lift test, the
-   reference regression in two chunks and an install window), or keep the typed glue per game (proposed: about 20
-   lines that differ only in types; every algorithmic step is already shared).
-3. **The extreme level in the tests.** `r03-g22-worst` at the default budget (32,761 nodes, of which 24,576 full skies
-   of 144 points and 4 layers) and at 32,760, or model-only with the bound proven by arithmetic; decided by the debug
-   build time measured at plan (a class must stay under 30 s; R03-G21-02's 20,000-node limit for its wide level is the
-   precedent).
-4. **Seeded levels.** Twelve under the quota 3 / 3 / 6 with a live-root rule for unsolvable draws (proposed; 353 draws)
-   or twenty as in R03-G17-02 … R03-G20-02.
-5. **The archived predicate's leftovers.** Confirm that "held for 8 fixed ticks" and "adaptive swept-segment collision"
-   have no counterpart (the committed judgement has neither ticks nor motion) and are recorded as superseded by
-   R03-G22-01's predicate, rather than added as a new rule.
+None. The five open points of the specify draft were answered in the clarify session of 2026-12-26.

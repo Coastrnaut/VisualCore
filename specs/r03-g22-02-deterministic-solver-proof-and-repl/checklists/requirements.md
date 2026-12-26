@@ -18,7 +18,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — 14 decisions recorded autonomously; 5 open points listed for clarify.
+- [x] No [NEEDS CLARIFICATION] markers remain — 14 decisions recorded autonomously; the 5 open points were answered in the clarify session of 2026-12-26 (re-validated: 16/16, no change).
 - [x] Requirements are testable and unambiguous — every FR names its oracle (enumeration, breadth-first count,
   shared checker, play, validator, pinned digest).
 - [x] Success criteria are measurable — counts (24 of 24, 11 boundaries, 9 refusals, 6 tamperings, 12 contrast
