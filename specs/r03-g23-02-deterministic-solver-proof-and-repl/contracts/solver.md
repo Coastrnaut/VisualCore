@@ -3,14 +3,15 @@
 As installed (reconciled 2026-12-26, T-R03G2302-033). Two new Core files in
 `Packages/ExperiencesRound03/AuroraGeode/Core` (`AuroraGeodeSolver.swift` 280 lines, `AuroraGeodeReplay.swift` 150);
 four new test files in `AuroraGeode/CoreTests` (`AuroraGeodeSolverTests.swift` 984, `AuroraGeodeSolverWorstTests.swift`
-80, `AuroraGeodeReplayTests.swift` 841, `AuroraGeodeSolverProbeTests.swift` 108), all six added by the solver commit
-`0135a624e`; `716cef225` later rewrote the pin's doc comment (`AuroraGeodeReplayTests.swift:234 … 236`, still 841
-lines), and the Core files have not changed since. Every public and internal declaration carries a `///` comment (cost and determinism
-where it computes). The first lines below compiled unchanged in the plan-time scratch trial and in the T-002 contract
-compile (research §1), and the installed files carry them unchanged: `build` exit 0 with no compile fix (T-018),
-`documented-decls` "public declarations: 140; undocumented: 0" (T-020). The line numbers below (`:n`) are the installed
-files'. Imports: `import VisualCoreMath` and `import VisualCoreSimulation` in both Core files; the four test files
-import `Foundation`, `Testing`, `VisualCoreMath`, `VisualCoreSimulation` and `@testable import AuroraGeodeCore`.
+80, `AuroraGeodeReplayTests.swift` 879, `AuroraGeodeSolverProbeTests.swift` 108), all six added by the solver commit
+`0135a624e`; `716cef225` later rewrote the pin's doc comment (now `AuroraGeodeReplayTests.swift:235 … 237`) and
+`T-R03G2302-038` added assertions inside two replay-file tests (841 → 879 lines); the Core files have not changed since.
+Every public and internal declaration carries a `///` comment (cost and determinism where it computes). The first lines
+below compiled unchanged in the plan-time scratch trial and in the T-002 contract compile (research §1), and the
+installed files carry them unchanged: `build` exit 0 with no compile fix (T-018), `documented-decls` "public
+declarations: 140; undocumented: 0" (T-020). The line numbers below (`:n`) are the installed files'. Imports: `import
+VisualCoreMath` and `import VisualCoreSimulation` in both Core files; the four test files import `Foundation`,
+`Testing`, `VisualCoreMath`, `VisualCoreSimulation` and `@testable import AuroraGeodeCore`.
 
 Agents as executed (file headers): B wrote `AuroraGeodeSolver.swift`; C wrote `AuroraGeodeSolverTests.swift` and
 `AuroraGeodeSolverWorstTests.swift`; D wrote `AuroraGeodeReplay.swift`, `AuroraGeodeReplayTests.swift` and
@@ -292,7 +293,7 @@ install until `host-core` and `host-core-r2` printed the same digest, equal to t
 (T-022), and `host-core-r3`, `probe`, `core-27`, `core-26` and `ci-mirror-a` compared it. The levels are loaded through
 the file's `private enum ReplayLevels` :143 (`Solved`, `solvedSmall`: the 24 small levels solved once per process,
 `small()`, `solved(_:)`, `rows()`, `loaded(_:_:)`, `fxSmall()`, `locked()`, `detour()`, `flag()`), the only level
-loader of the file. Tests at :411 … :787 in the order 1 … 5, 12, 8, 9, 6, 7, 11, 10.
+loader of the file. Tests at :412 … :825 in the order 1 … 5, 12, 8, 9, 6, 7, 11, 10.
 
 | # | Test | Asserts |
 |---|---|---|
@@ -302,8 +303,8 @@ loader of the file. Tests at :411 … :787 in the order 1 … 5, 12, 8, 9, 6, 7,
 | 4 | `witnessDigestMatchesTheModel` | locked's 3 witness actions: all accepted, play `solved`; the digest equals the chain of the 4 fingerprints collected while replaying them (asserted); the model's `0dfb5c23…` is printed beside it, not pinned (spec US5 scenario 2; the 24-action digest stays the only new pin); printed as `AuroraGeodeReplayTests witness digest <hex> (model 0dfb5c23…, agrees)` in all five 110-test logs |
 | 5 | `digestIsAPureFunctionOfLevelAndActions` | two fresh digests equal; 25 chained fingerprints for the 24 actions, equal to a `FingerprintChain` built in the test; a refused action repeats the fingerprint; restart returns to the start fingerprint, undo and redo to earlier snapshots |
 | 6 | `everyWitnessListsItsActionsAndVerifies` | n + 1 actions per witness; verify true on the 15 fitting unflagged solved levels (fixed fx-small, solo, locked, plain, bevels, tight; seeded sf-03, sf-04, sf-06 … sf-12), false on cx-detour and cx-flag (cannot-fire row 7) |
-| 7 | `tamperedWitnessesDoNotVerify` | three copies of fx-small's witness, each with its precondition asserted: last edit dropped (`replayed` reaches `2.2/3,2.1/5`, the replay step); target `3.1/0,2.1/5` (`physicalJudge` `dark:2.0`, the judgement step); reorder s0 turn 3, s0 step 5, s0 step 7, s1 step 4 (`replayed` nil, the replay step); the order with s1's step 4 first verifies true (no tampering; amendment P2). cx-detour and cx-flag are tests 6 and 11 (analyze A16) |
-| 8 | `certificatesProveTheirCounts` | every kept certificate of the 24 verifies and proves the plain count and the model row's count, with the row's entry count; fx-small 2 (712 entries), cx-opposite and cx-spill 0 (80), cx-collide 0 (1,739) |
+| 7 | `tamperedWitnessesDoNotVerify` | four copies of fx-small's witness, each with its precondition asserted: last edit dropped (`replayed` reaches `2.2/3,2.1/5`, the replay step); target `3.1/0,2.1/5` (`physicalJudge` `dark:2.0`, the judgement step); reorder s0 turn 3, s0 step 5, s0 step 7, s1 step 4 (`replayed` nil, the replay step); target `3.1/3,3.1/5`, both sources on point 3.1 (`isBoard` false, the board step 1 of FR-R03G2302-009; T-R03G2302-038); the order with s1's step 4 first verifies true (no tampering; amendment P2). cx-detour and cx-flag are tests 6 and 11 (analyze A16) |
+| 8 | `certificatesProveTheirCounts` | every kept certificate of the 24 verifies and proves the plain count and the model row's count, with the row's entry count; fx-small 2 (712 entries), cx-opposite and cx-spill 0 (80), cx-collide 0 (1,739); dead ends per constraint (0, 1, 2) of the 15 levels whose model row lists them: fx-small 64/568/78, cx-opposite 0/80/0, cx-spill 0/77/3, cx-collide 168/1,512/59, solo 0/148/3, locked 8/142/1, plain 16/106/90, bevels 0/183/0, tight 0/68/3, cx-boxed 24/39/7, cx-detour 312/1,290/133, cx-flag 8/142/1, sf-01 80/719/71, sf-02 8/56/0, sf-05 0/136/0, each with dead ends + solutions = entries (T-R03G2302-038) |
 | 9 | `tamperedCertificatesAreRefused` | fx-small: remove 5 → `gap`; 30 as solution → `notSolved`; 160 as dead end → `notViolated`; 0 as constraint 1 → `notViolated`; 0 as solution → `size`; sizes `[8, 10, 8, 9]` → `size`; and the empty certificate → `incomplete` |
 | 10 | `contrastCommitGivesTheContrastReason` | every contrast of the 17 solved small levels and of fx-small's trivial witness (18 judged): reason = `physicalJudge` of the contrast setting, never `solved` or `impossible` (cannot-fire row 5; SC-R03G2302-005's 100%); the commit after witness and contrast on the 8 levels with witness + 1 ≤ budget, unflagged (fx-small, solo, locked, plain, bevels, sf-03, sf-06, sf-09) reports that reason; fx-small `failedCommit:dark:2.0` |
 | 11 | `overBudgetAndFlaggedWitnessesFailInThePlay` | cx-detour (budget 3, 4 edits): the first three accepted, the fourth `budgetExhausted`; cx-flag: the replay reaches the target, which `physicalJudge` solves, no action refused, the commit ends `impossible` |

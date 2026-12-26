@@ -1015,7 +1015,7 @@ cannot-fire row is covered; the pin equals the logged digest in all eight logs t
   one line' -- specs/r03-g23-02-deterministic-solver-proof-and-repl/contracts/solver.md
   specs/r03-g23-02-deterministic-solver-proof-and-repl/plan.md`; `--name docs-r3 -- python3
   scripts/validate_docs.py`. Refs: T-R03G2302-033 (R1, R9, R14); T-R03G2302-028; spec §Exit gates (contradicts). — Verified 2026-12-26: contract intro and agents paragraph, plan file note name 716cef225's pin-comment rewrite; Reconcile preamble and R14 name build-r2, documented-decls-r2, documented-api-r2, host-core-r4; T-028 Expected reads the first completed run containing bfb3a760a; reconcile-wording and docs-r3 exit 0
-- [ ] T-R03G2302-038 (lead, or one agent with the lead retesting) Assertions inside existing tests; counts stay
+- [X] T-R03G2302-038 (lead, or one agent with the lead retesting) Assertions inside existing tests; counts stay
   23 / 2 / 12 / 3 and 110:
   - in `certificatesProveTheirCounts`, assert `deadEnds` per constraint (0, 1, 2) for the 15 levels whose model
     row lists them: fx-small 64/568/78, cx-opposite 0/80/0, cx-spill 0/77/3, cx-collide 168/1,512/59,
@@ -1032,4 +1032,4 @@ cannot-fire row is covered; the pin equals the logged digest in all eight logs t
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode`; `--name host-core-r5 --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests`; `--name docs-r4
   -- python3 scripts/validate_docs.py`. Refs: SC-R03G2302-001, 004; FR-R03G2302-009; spec §Model predictions
-  (partial).
+  (partial). — Verified 2026-12-26: certificatesProveTheirCounts asserts the dead ends per constraint of the 15 listed levels (each with dead ends + solutions = entries); tamperedWitnessesDoNotVerify adds the 3.1/3,3.1/5 copy (isBoard false, verify false); counts unchanged; build-r3, type-check-scan-r2 (no Aurora Geode warning), documented-api-r3, host-core-r5 (110 tests in 9 suites, 20.0 s, pin digest printed) and docs-r4, docs-r5 exit 0; contract rows 7, 8 and research §Tuning updated

@@ -4,7 +4,8 @@
 // public checks of Aurora Geode's solver output, the replay digest and the shared pipeline parts:
 // - Certificates: every certificate of the 24 small levels (`AuroraGeodeSolverFixtures.small()`) is accepted by
 //   `verifyCertificate`, which returns the plain count (`AuroraGeodeSolverFixtures.plainCount`) and the model row's
-//   count; fx-small proves 2 (712 entries), the flagged cx-opposite, cx-spill and cx-collide 0 (80, 80, 1,739).
+//   count; fx-small proves 2 (712 entries), the flagged cx-opposite, cx-spill and cx-collide 0 (80, 80, 1,739); the
+//   15 certificates whose model row lists dead ends match them per constraint 0, 1, 2 (T-R03G2302-038).
 //   Seven tampered fx-small certificates are refused (entry 0 is the proper-prefix stray dead end `0 0`, entry 30 the
 //   first full-vector dead end, a collision, entry 160 the first solution): entry 5 removed → gap(entry: 5); entry 30
 //   relabelled a solution → notSolved(entry: 30); solution 160 relabelled a dead end of constraint 1 →
@@ -13,8 +14,8 @@
 // - Witness checks (contract rows 6, 7, 11): `actions(for:in:)` gives edit i on tick i + 1 with ids `s<k>`, then the
 //   commit; `verify` is true on the 15 fitting unflagged solved levels and false on cx-detour (the play refuses the
 //   fourth edit `budgetExhausted`) and cx-flag (the commit ends `impossible` though the replay reaches the target);
-//   three tampered copies of fx-small's witness fail at their named step (`AuroraGeodeReplay.verify`), and the
-//   untampered order with s1's step first verifies.
+//   four tampered copies of fx-small's witness fail at their named step (`AuroraGeodeReplay.verify`; the fourth, a
+//   target with both sources on 3.1, at the board check), and the untampered order with s1's step first verifies.
 // - Contrast commit (contract row 10): every contrast reason of the 17 solved small levels and of fx-small's trivial
 //   witness is `physicalJudge` of the contrast setting, never `solved` or `impossible`; on the 8 eligible levels
 //   (witness edits + 1 ≤ budget, not flagged) the witness actions without the commit, the contrast as one edit and a
@@ -597,6 +598,38 @@ private enum ReplayLevels {
             #expect(kept.entries.count == item.entries, "\(item.id) entries")
             #expect(Self.proven(entry.level, kept) == item.count, "\(item.id) count")
         }
+        // Dead ends per constraint (0 collision, 1 dark, 2 stray) of the 15 levels whose model row lists them
+        // (spec §Model predictions, `spec.md:686 … 697`, `:744 … 748`); dead ends + solutions = entries in each row.
+        let split: [(id: String, deadEnds: [Int], solutions: Int, entries: Int)] = [
+            (id: "r03-g23-fx-small", deadEnds: [64, 568, 78], solutions: 2, entries: 712),
+            (id: "r03-g23-cx-opposite", deadEnds: [0, 80, 0], solutions: 0, entries: 80),
+            (id: "r03-g23-cx-spill", deadEnds: [0, 77, 3], solutions: 0, entries: 80),
+            (id: "r03-g23-cx-collide", deadEnds: [168, 1_512, 59], solutions: 0, entries: 1_739),
+            (id: "r03-g23-solo", deadEnds: [0, 148, 3], solutions: 1, entries: 152),
+            (id: "r03-g23-locked", deadEnds: [8, 142, 1], solutions: 1, entries: 152),
+            (id: "r03-g23-plain", deadEnds: [16, 106, 90], solutions: 2, entries: 214),
+            (id: "r03-g23-bevels", deadEnds: [0, 183, 0], solutions: 1, entries: 184),
+            (id: "r03-g23-tight", deadEnds: [0, 68, 3], solutions: 1, entries: 72),
+            (id: "r03-g23-cx-boxed", deadEnds: [24, 39, 7], solutions: 2, entries: 72),
+            (id: "r03-g23-cx-detour", deadEnds: [312, 1_290, 133], solutions: 6, entries: 1_741),
+            (id: "r03-g23-cx-flag", deadEnds: [8, 142, 1], solutions: 1, entries: 152),
+            (id: "r03-g23-sf-01", deadEnds: [80, 719, 71], solutions: 0, entries: 870),
+            (id: "r03-g23-sf-02", deadEnds: [8, 56, 0], solutions: 0, entries: 64),
+            (id: "r03-g23-sf-05", deadEnds: [0, 136, 0], solutions: 0, entries: 136),
+        ]
+        #expect(split.count == 15)
+        for row in split {
+            var total: Int = row.solutions
+            for count in row.deadEnds { total += count }
+            #expect(total == row.entries, "\(row.id): dead ends + solutions = entries")
+            guard let entry = ReplayLevels.solved(row.id), let kept = Self.certificate(entry.result) else {
+                Issue.record("\(row.id): no certificate")
+                continue
+            }
+            #expect(kept.entries.count == row.entries, "\(row.id) entries")
+            #expect(AuroraGeodeSolverTests.deadEnds(kept) == row.deadEnds, "\(row.id) dead ends per constraint")
+            #expect(Self.proven(entry.level, kept) == row.solutions, "\(row.id) count")
+        }
     }
 
     @Test func tamperedCertificatesAreRefused() throws {
@@ -724,6 +757,11 @@ private enum ReplayLevels {
         #expect(puzzle.isBoard(offTarget))
         #expect(Crystal.physicalJudge(level, offTarget).canonicalText == "dark:2.0")
         #expect(!Replay.verify(level, witness: judged))
+        // Target not a board (3.1/3,3.1/5, both sources on point 3.1): the board check (step 1) refuses it.
+        let twoOnOne: Setting = AuroraGeodeFixtures.setting("3.1/3,3.1/5")
+        let unboarded: Witness = Self.rebuilt(found, target: twoOnOne, moves: moves)
+        #expect(twoOnOne.sources.count == 2 && !puzzle.isBoard(twoOnOne), "precondition: not a board")
+        #expect(!Replay.verify(level, witness: unboarded))
         // Reordered (s0 turn 3, s0 step 5, s0 step 7, s1 step 4): s0's step 7 targets 3.1, still s1's point, so the
         // replay is nil at the replay step.
         let reordered: [Edit] = [Self.turn(0, 3), Self.step(0, 5), Self.step(0, 7), Self.step(1, 4)]

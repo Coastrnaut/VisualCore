@@ -373,3 +373,9 @@ Implement round 1 (2026-12-26):
   `03a637630`: cancelled after 19 min 36 s; `gh run view --json jobs` lists no job for either. `51928864961` for
   `8a1fcf358` (R03-G17-04 reconcile and this gate's script tests): pending. No completed run of a commit after the
   move exists yet; T-028 (`ci-read`) records the first one and its group a and group c job minutes.
+- Converge round 1 (T-R03G2302-038, 2026-12-26): `certificatesProveTheirCounts` now also asserts the dead ends per
+  constraint (0, 1, 2) of the 15 certificates whose model row lists them, with dead ends + solutions = entries in each
+  row; `tamperedWitnessesDoNotVerify` adds a fourth copy, target `3.1/3,3.1/5` (both sources on 3.1, `isBoard`
+  false), which `verify` refuses at step 1. Every value held on the first run. Counts unchanged (23 / 2 / 12 / 3, 110
+  tests in 9 suites); `host-core-r5` 20.0 s with the pin `daf06bf5…` printed again, `type-check-scan-r2` no
+  long-expression warning in an Aurora Geode file, `build-r3` and `documented-api-r3` exit 0.

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/AuroraGeode"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode",
+  "elapsed_seconds": 2.741,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:57:53+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.documented-api-r3.log",
+  "log_sha256": "4c8f84cc0aca6e2dde526ca25af9b0ff6ab7cd6b90e6c43a65e62f3eeddc8d12",
+  "name": "documented-api-r3",
+  "started": "2026-12-26T09:57:51+00:00",
+  "timed_out": false
+}
