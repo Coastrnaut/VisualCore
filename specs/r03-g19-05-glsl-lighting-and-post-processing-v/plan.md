@@ -150,7 +150,7 @@ not link the game before its X gate.
 | 1 | `TickBlend` drops the direction at init; resting frames use the resting snapshot | direction-of-travel lerp (176 of 11,400 differ); elapsed time | D1 |
 | 2 | Eight programs, `u_class` for the three machinery parts | one über-program; ten programs | D6 |
 | 3 | A game-local deforming vertex stage for pendulum and cursor | CPU rebuild per frame; lifting it with one user | D4, O5 |
-| 4 | The rod's width is corrected by one gain g | plain shear, whose rod is up to 0.0146 too thick at a step's end | D4, A4 |
+| 4 | The rod's width is corrected by one gain g, the shear continued over the caps | plain shear, whose rod is up to 0.0146 too thick at a step's end; a clamped shear, whose cap rings are up to 0.0121 off | D4, A4 |
 | 5 | Continuous sand weight clamp(τ − t, 0, 1) | a hard side test that pops at the step's start | D3, A1 |
 | 6 | Echo tick from the undeformed z band | `VertexCode` at scale 128 | spec Q3 |
 | 7 | Palette as `vec4[4]` with luminance in w | a new vec3 array setter in VisualCoreRendering | D6 |
@@ -169,7 +169,7 @@ texture beyond the shared glow's.
 | look or variety out of range | throws `r3-g19.look`, first field named; before any GL call |
 | unknown palette name, no entry | nocturne, neutral variety |
 | tick, schedule or tier refused by the cache | `sceneReason`; previous picture kept |
-| part codes do not add up | that part `VertexCode.uncoded`, count uniform 0, no emission, no deformation; `codeReason` |
+| part codes do not add up | that part `VertexCode.uncoded`; count uniform 0 (marks, cursor, verdict), L = −1 (dial), coded flag 0 (pendulum); no emission, no deformation; `codeReason` |
 | step not adjacent, frame outside 0 … N, N = 0, Reduce Motion | cut to the end tick |
 | present does not match the snapshot, or a share at the horizon | drawn at rest |
 | program or buffer build fails, draw throws | flat fallback, `fallbackReason` |
@@ -194,7 +194,9 @@ computed by pure functions that host tests call; only the writers are main-actor
 - `restingTick` avoids comparing a floating τ with an integer; share is exactly 0 at rest.
 - `ease` gives 0 and 1 exactly at the ends; Δ at share 1 is exactly the position difference (half-integers).
 - Zero normals pass the shared guard; luminance divisions use max(Y, 1e-5) and the smallest palette Y is 0.239.
-- The rod gain is √(s² + (d + Δ)²) ÷ √(s² + d²) with s = 1.22, finite and positive for every d.
+- The rod gain is √(s² + (d + Δ)²) ÷ √(s² + d²) with s = 1.22, finite and positive for every d; w is not clamped on the
+  rod, so the map is affine and its normal matrix constant.
+- The film's height share is clamped to 0 … 1: a pole rounded past y 0.40 or 0.84 stays in 240 … 480 nm.
 - Band rounding has a margin of 0.26 of a tick on either side; `highp` is forced in every stage.
 - `pow` in the ghost fade sees 1 − t in 0 … 1 and an exponent 1.5.
 
@@ -215,9 +217,9 @@ test (`PolarWaveglassGoldenTests.swift:229`). Carried forward in tasks.md so the
 
 | Lift | It lands first | This gate lands first |
 |---|---|---|
-| `LitShading.levelled`, `vc/level.glsl` (R03-G17-05) | twin and GLSL call it; no inline division | `emission` and `pt_emission` hold `c ÷ max(Y, 1e-5) · level`; R03-G17-05 or this gate's next edit adopts it, bit-identical, digest unchanged |
+| `LitShading.levelled`, `vc/level.glsl` (R03-G17-05) | twin and GLSL call it; no inline division; row 21 gains the pattern `1e-5` | `emission` and `pt_emission` hold `c ÷ max(Y, 1e-5) · level`; R03-G17-05 or this gate's next edit adopts it, bit-identical, digest unchanged |
 | translucent classes in `LitPartDrawing` (R03-G18-05) | not used; the set stays empty | nothing to do; every class here is opaque |
-| bead stack `Mesh.beads` (R03-G21-04) or the like (R03-G20-04) | re-base row 1 and 20 on that commit; meshes equal bit for bit, so digests, codes and bands hold | that gate edits the scene compiler afterwards; the look suites are its regression |
+| bead stack `Mesh.beads` (R03-G21-04) or the like (R03-G20-04) | re-base rows 1, 19, 20 and 31 on that commit; meshes equal bit for bit, so digests, codes and bands hold | that gate edits the scene compiler afterwards; the look suites are its regression |
 
 ## Pre-mortem — visual complexity of a temporal puzzle
 
@@ -226,8 +228,10 @@ cause: up to 44 echoes, four dials, four bobs and rings compete, and the glow of
 player must align. Signs we would have ignored: `lit-order` passes on means while pt-081's shadows cover fewer than 4
 pixels and are printed as skipped; the glow band rises where two stacks are one unit apart.
 Prevention in this plan: only three classes may exceed 0.25; ghosts fade in 6 ticks to a floor; the shadow must be
-below the bed and its lit badge above every capped class in every still; skipped classes are listed in the tick, and a
-shadow skipped in all five stills fails `litStillsShowTheLook`; the lead looks at each still at full size and records
+below the bed and its lit badge above every capped class in every still; order and glow band are measured at 512 px;
+skipped classes are listed in the tick, and an ordered class (shadow, present echo, lit mark, ring, past and future
+echo) skipped in every scene that holds it fails `litStillsShowTheLook`; the lead looks at each still at full size and
+records
 one sentence per still. If pt-081 is unreadable, `presentLevel` stays in its window (0.5349 … 0.5635) and the glow
 radius of tier 0 is lowered first; the change goes through the model and the digest.
 
@@ -254,7 +258,8 @@ the real relative path appears only in an attestation's argv.
 1. Commit sources and tests; extract `git archive HEAD` into the export, or refresh changed files only.
 2. APFS-clone (`cp -c -R`) `External/projectm-ios/Build/ANGLEFrameworks` into the same place in the export
    (settled by R03-G17-05's O1: an ExperiencesRound03 export builds and tests with it).
-3. Row 25 builds; rows 26 and 27 run **without** the write switch.
+3. Row 25 builds; rows 26 and 27 run **without** the write switch (unset in that shell: row 27 selects
+   `PendulumTimeglassStillTests`, which would write its flat PNGs into the lit folder under the same names).
 4. Row 28 runs `PendulumTimeglassLitStillTests` alone with `TEST_RUNNER_VC_WRITE_STILLS` set in that shell to the
    absolute path of the export's own `docs/apps/pendulum-timeglass/stills-lit/ios27`. Never together with
    `PendulumTimeglassStillTests`: both write `<level>.png` to the switch's folder.
@@ -284,20 +289,20 @@ checks use `git grep --no-index -L` (exit 0 when the file lacks every pattern). 
 | 12 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 steps pass | 30 … 90 |
 | 13 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after the manifest edit | 30 … 180 |
 | 14 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLookProbeTests` | run lengths, bands, camera and rod widths printed | 40 … 150 |
-| 15 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook --skip PendulumTimeglassLookPinTests` | all pass; `PROBE pt-look-digest <hex>`, `PROBE codes 200 407978 0` | 25 … 150 |
+| 15 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook --skip PendulumTimeglassLookPinTests` | all pass; `PROBE pt-look-digest <hex>`, `PROBE codes 200 407978 0`, `PROBE rod-radius <min> <max>` (0.03), `PROBE film 240 360 480` | 25 … 150 |
 | 16 | `host-look-a2` | as 15 | the same digest (RECORD rule) | 25 … 150 |
 | 17 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLookPinTests` | pinned digest equal | 15 … 60 |
 | 18 | `host-look-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests` | scene, pin-set, probe and look suites pass | 110 … 200 |
 | 19 | `pt-scene-pins` | `python3 scripts/compare_line_range.py b0d93b04d Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373` | exit 0 (five scene digests) | < 1 |
 | 20 | `scene-sources-unchanged` | `git diff --exit-code --stat b0d93b04d -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassScene.swift Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassGeometryDrawing.swift` | exit 0 | < 1 |
-| 21 | `pt-no-lamp-copy` | `git grep --no-index -L -F -e "base + SIMD3<Double>(repeating:" -e "lit + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift` | exit 0 (file listed) | < 1 |
+| 21 | `pt-no-lamp-copy` | `git grep --no-index -L -F -e "base + SIMD3<Double>(repeating:" -e "lit + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift` (once `LitShading.levelled` is in the source, one more `-e "1e-5"`) | exit 0 (file listed; with `levelled` the inline division is gone too) | < 1 |
 | 22 | `pt-no-blend-copy` | `git grep --no-index -L -F -w -e ease -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassPartCodes.swift` | exit 0 (file listed: the easing is only in `TickBlend`; the word must not appear in a comment either) | < 1 |
 | 23 | `pt-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift` | exit 0 | < 1 |
-| 24 | `vc-glsl-untouched` | `git diff --exit-code --stat <T-001 commit> -- Packages/VisualCoreRendering/Sources` | exit 0 (no other game's shader pin can change) | < 1 |
+| 24 | `vc-glsl-untouched` | `git diff --exit-code --stat <T-001 commit> -- Packages/VisualCoreRendering/Sources` | exit 0 (no other game's shader pin can change); re-based on the lift's commit when R03-G17-05 or R03-G18-05 lands in between | < 1 |
 | 25 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
 | 26 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests/PendulumTimeglassLookTests PendulumTimeglassSceneTests/PendulumTimeglassLookPinTests PendulumTimeglassExperienceTests/PendulumTimeglassLookParityTests --result-name r03g1905-look-27-x` | 20 grids ≤ 2/255, deformation ≤ 0.5 px, digest equal to the host's, ≤ 32 vectors per program | 60 … 240 |
-| 27 | `sim-27-safety-x` | as 26 with `--only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1905-safety-27-x` (no write switch) | flashes ≤ 3, Reduce Motion and Flashing, fallback, lifecycle, 0 leaks; the flat stills still pass | 60 … 240 |
-| 28 | `stills-27-x` | as 26 with `--only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitStillTests --result-name r03g1905-stills-27-x` (write switch in the shell) | 5 PNGs, `PROBE lit-still`, `lit-order`, `glow-band`; pt-058 pair byte-equal | 40 … 150 |
+| 27 | `sim-27-safety-x` | as 26 with `--only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1905-safety-27-x` (no write switch) | flashes ≤ 3 with a largest region change ≥ 0.1 printed, Reduce Motion and Flashing, fallback, lifecycle, 0 leaks; the five `PROBE still` digests of the flat drawing equal `docs/apps/pendulum-timeglass/stills/ios27/SHA256SUMS`, read line by line before the tick | 60 … 240 |
+| 28 | `stills-27-x` | as 26 with `--only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitStillTests --result-name r03g1905-stills-27-x` (write switch in the shell) | 5 PNGs at 256 px, `PROBE lit-still`; `lit-order` and `glow-band` ≥ 0.02 on 512-px draws of the five and `lit-order` with the future echoes on pt-058 and pt-093; no ordered class skipped in every scene that holds it; pt-058 pair byte-equal | 40 … 200 |
 | 29 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/pendulum-timeglass/stills-lit/ios27 --b docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
 | 30 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/pendulum-timeglass/stills-lit/ios27 --b docs/apps/pendulum-timeglass/stills-lit/ios27 --limit 0` (after `SHA256SUMS`) | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 31 | `g1904-stills-unchanged` | `git diff --exit-code --stat b0d93b04d -- docs/apps/pendulum-timeglass/stills` | exit 0 | < 1 |
@@ -329,7 +334,9 @@ shortened. Host suites compute each sweep once per process (a static fixture), a
 
 ## Order of work
 
-1. **T-001**: rows 1 … 4; re-base the commit if a neighbouring lift touched the scene; write its hash into row 24.
+1. **T-001**: rows 1 … 4; if another gate touched the scene, its tests, its flat drawing or its stills, re-base
+   `b0d93b04d` in rows 1, 19, 20 and 31 together and name the commit; write the T-001 hash into row 24; note whether
+   `LitShading.levelled` is in the source.
 2. **Lift window** (no other gate's agent builds VisualCore): install A's two files; rows 5 … 10; README paragraph;
    one commit with source, tests, baseline and README; rows 11 and 12; push after `prepush_scan.py`.
 3. **Manifest and probe** (lead): Package.swift, row 13, the probe, row 14; probe results annotated into research D3.
@@ -360,21 +367,25 @@ and keeps the working tree still while a chain runs.
 codes over 200 scenes on row 0 (407,978 vertices) and every tick of the five still levels; band rule there and on
 `r03-g19-wide`; states against `PendulumTimeglassRun.readout`, marks and `physicalJudge`; blend over the 674
 transitions of the 100 targets at N 16 … 20 (64,030 pairs, 0 mismatches, 5,794 of the other form printed); deformed
-centres equal the next snapshot's within 1e-12; the rod's half width equals 0.03 within 1e-9 at both ends; camera equal
+centres equal the next snapshot's within 1e-12; **rod radius** (A4): at both ends of every step every ring vertex of
+the deformed rod lies 0.03 from the deformed axis within 1e-12, over the 12 reach pairs of the curriculum and d −6 … 6;
+**film mapping** (A5): 240, 360 and 480 nm at y 0.40, 0.62 and 0.84 within 1e-9, clamped outside; camera equal
 over all ticks of a schedule; class order, caps and glow bands (SC-005); shared-term equality; uncoded parts take the
 non-emitting class; pt-049 at tick 8 is not red. `PendulumTimeglassLookPinTests`: `lookDigestIsPinned`.
 
 ## Implementation decisions
 
 - Look values are the spec's; no tuning is planned. A probe surprise goes through the model first.
-- The safety suite's 60-frame alternation uses 16-frame steps; expected below 2 flashes per window.
+- The safety suite's 60-frame alternation uses 16-frame steps between ticks 2 and 3 of pt-033's target (research D7);
+  expected below 2 flashes per window, with a largest region change of at least 0.1 printed.
+- Carried forward in tasks.md to R03-G19-06: with Reduce Motion a scrub leaves at least 10 frames between two cuts.
 - Seams sit in `#if DEBUG || VISUALCORE_AUTOMATION`; CI builds Release.
 - Typed throws are caught with a plain `catch`. Test literals are loops, not nested closures.
 - The registration summary, catalog text and app target stay untouched.
 
 ## Open points for the lead
 
-Spec amendments (apply at analyze, dated notes); the contracts are already written in the recommended form.
+Spec amendments, applied at the checklist step (2026-12-26); the contracts carry the same form.
 
 - **A1 — side of an echo between ticks.** The spec tints t < τ sand and t > τ glass; the first frame of a step would
   switch echo a from one to the other. Recommend the continuous weight clamp(τ − t, 0, 1), which equals the spec at
@@ -382,11 +393,13 @@ Spec amendments (apply at analyze, dated notes); the contracts are already writt
 - **A2 — where the pulse runs.** "Along each stack from tick 0 toward the present" with one amplitude for all capped
   echoes would also pulse the future. Recommend amplitude · sand weight; every bound of the model still holds because
   the pulse range only narrows.
-- **A3 = O3 — iOS 26.5.** FR-008, FR-010, SC-001, SC-004, SC-007 and SC-008 name both runtimes. Recommend iOS 27.2 here
-  and the 26.5 half at X-R03-G19, as ruled for R03-G16-06 (O3) and R03-G17-05 (O4). Only `stills-lit/ios27` now.
+- **A3 = O3 — iOS 26.5.** FR-008, FR-010, FR-011, SC-001, SC-004, SC-007 and SC-008 named both runtimes. Recommend iOS
+  27.2 here and the 26.5 half at X-R03-G19, as ruled for R03-G16-06 (O3) and R03-G17-05 (O4). Only `stills-lit/ios27`
+  now.
 - **A4 — rod width.** A plain shear keeps the rod's horizontal width, so its true radius ends up to 0.0146 off (0.0446
   instead of 0.03, reach 2 to 1) and snaps at the switch. Recommend the width gain g of contracts/shaders.md: one
-  uniform component; radius 0.03 at both ends.
+  uniform component; radius 0.03 at both ends. Corrected at checklist: this holds only when w is not clamped over the
+  caps (model copy: 0.0179 … 0.0342 with the clamp, 0.03 within 3e-16 without).
 - **A5 — bob film thickness.** The spec gives 240 … 480 nm without saying where. Recommend by height over the bob (y
   0.40 → 240, 0.84 → 480), inside the range the model swept.
 
@@ -399,11 +412,12 @@ Other points:
   second copy would appear; spec Q1 limits this lift to `TickBlend`.
 - **O6 — CI group.** If Time-Lock Labyrinth has joined group e, measure the joint filter; recommend no pre-emptive move.
 - **O4 — uniform counts.** The declared lists reach 19 (dial) and 18 (echoes), above the model's 16 but below the limit
-  of 32. Recommend updating the spec's parenthesis rather than packing tighter.
+  of 32. Recommend updating the spec's parenthesis rather than packing tighter. Applied at checklist: 19, 18, 16
+  (pendulum), 15 (marks), 14 (verdict), 10 (machinery, cursor), 5 (backdrop).
 
-**Ruled by the lead (2026-12-26):** A1 … A5 and O1 … O6 accepted as recommended. The checklist step writes A1 … A5 and
-the uniform counts of O4 into the spec. Two host checks are added there, because the model does not cover them: the rod
-radius of 0.03 at both ends of a step under A4, and the film mapping of A5 at y 0.40, 0.62 and 0.84.
+**Ruled by the lead (2026-12-26):** A1 … A5 and O1 … O6 accepted as recommended. The checklist step wrote A1 … A5 and
+the uniform counts of O4 into the spec and added the two host checks (rod radius under A4, film mapping of A5) to spec
+SC-004 and SC-009, §Host tests and rows 15 and 16. It corrected A4's formula (no clamp on the rod).
 
 ## Complexity Tracking
 

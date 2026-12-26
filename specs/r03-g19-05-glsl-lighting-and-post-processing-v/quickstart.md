@@ -26,19 +26,21 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
    flashes per window, 0 leaked GPU objects.
 6. **Stills** (rows 28 … 30): set `TEST_RUNNER_VC_WRITE_STILLS` in that shell to the absolute path of the export's
    `docs/apps/pendulum-timeglass/stills-lit/ios27` and run `PendulumTimeglassLitStillTests` alone; copy the PNGs, write
-   `SHA256SUMS`, compare with limit 0.
+   `SHA256SUMS`, compare with limit 0. Read `glow-band` (at least 0.02) and `lit-order` in the log; both come from
+   512-px draws that are not stored.
 7. **Look at the five stills** at full size and record one sentence each:
 
    | Still | Must be readable |
    |---|---|
-   | pt-001 (nocturne) | one held pendulum: a column of boxes, the glowing one under the cursor |
+   | pt-001 (nocturne) | one held pendulum: a sphere at tick 0, then ten boxes, the glowing one at the cursor |
    | pt-021 (aurora) | two pendulums, one steel; sand sectors tall in the dials |
    | pt-041 (sandglass) | ten ticks of ghosts fading, never vanishing |
-   | pt-061 (nocturne) | three pendulums, rings on three marks |
-   | pt-081 (aurora) | four pendulums; every shadow a dark disc on a lit badge |
+   | pt-061 (nocturne) | three pendulums, a ring around each of the three glowing echoes |
+   | pt-081 (aurora) | four pendulums; every shadow a dark disc on a lit badge (corners show on all but the circle) |
 
-8. **Transition**: the still suite draws pt-058 from tick 0 to 1 at N = 18, frame 9, forward and backward: byte-equal,
-   the two bobs meeting over the red frame at X(4.5).
+8. **Transition and future**: the still suite draws pt-058 from tick 0 to 1 at N = 18, frame 9, forward and backward:
+   byte-equal, the two bobs meeting at X(4.5), the x of the red frame behind them. This draw and pt-093 at tick 9 are
+   the only ones with future echoes (clear glass, no pulse); no stored still holds one.
 9. **Close**: rows 31 … 43 in order; the script tests and the CI mirror each run alone; `catalog` last.
 
 ## Failure hints

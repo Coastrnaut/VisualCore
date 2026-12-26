@@ -3,8 +3,8 @@
 Everything here is **proposed** (nothing is built) unless a file and line is cited. Every public declaration carries
 `///` docs stating range, cost and determinism (`check_public_api.py --packages
 Packages/ExperiencesRound03/PendulumTimeglass`, 0 undocumented). Reason code of every refusal: `r3-g19.look`. The
-GLSL side is [shaders.md](shaders.md), the lift [tick-blend.md](tick-blend.md). Formulas marked **A1 … A5** need the
-analyze amendment of the same name (plan §Open points).
+GLSL side is [shaders.md](shaders.md), the lift [tick-blend.md](tick-blend.md). Formulas marked **A1 … A5** follow the
+spec amendment of the same name (applied at checklist, 2026-12-26).
 
 ## `Scene/PendulumTimeglassLook.swift` (agent B)
 
@@ -89,7 +89,7 @@ public struct TimeglassLookTable: Sendable, Equatable {
     public func look(tier: Int) throws(TimeglassLookError) -> TimeglassLook
     /// "pt-look 1", the constants line, one line per tier (spec §Canonical encoding). Cost: O(fields).
     public func lines() -> [String]
-    /// The lines joined by "\n". Cost: O(fields).
+    /// The lines concatenated (`lines().joined()`): every `LookEncoding.line` already ends in LF. Cost: O(fields).
     public func encoded() -> String
     /// SHA-256 hex of `encoded()` (`LookEncoding.digest`); the model predicts 79133aac…c756d. Cost: O(fields).
     public var digest: String { get }
@@ -159,7 +159,8 @@ public struct TimeglassStateUniforms: Sendable, Equatable {
     public let horizon: Int, loop: Int, pendulumCount: Int
     /// Δ_k = (X(x_k(a + 1)) − X(x_k(a))) · share per pendulum, padded with zeros to 4.
     public let shifts: [Double]
-    /// Per pendulum the rod's (pivot x, reach X(x_k(a)) − pivot x, Δ_k, width gain) (A4), padded to 4.
+    /// Per pendulum the rod's (pivot x, reach X(x_k(a)) − pivot x, Δ_k, width gain) (A4), padded to 4. With the
+    /// unclamped shear weight (1.84 − y) ÷ 1.22 the rod's radius stays 0.03 on every frame.
     public let rods: [SIMD4<Double>]
     /// −0.5 · share: the cursor rail's slide in z.
     public let slide: Double
@@ -208,7 +209,8 @@ public enum TimeglassShading {
     public static func breath(look: TimeglassLook, beat: Int, period: Int) -> Double
     /// c ÷ Y(c) · level (`LitShading.levelled` once R03-G17-05 has landed; research D5). Cost: O(1).
     public static func emission(_ colour: SIMD3<Double>, level: Double) -> SIMD3<Double>
-    /// The film thickness at bob height y: filmMin at 0.40, filmMax at 0.84 (A5). Cost: O(1).
+    /// The film thickness at bob height y: filmMin + (filmMax − filmMin) · clamp((y − 0.40) ÷ 0.44, 0, 1) (A5), the
+    /// range from `PendulumTimeglassSceneCompiler.bobY` ∓ `bobRadius`. Cost: O(1).
     public static func filmThickness(y: Double, look: TimeglassLook) -> Double
     /// The linear colour of a class before the fit. Inputs a class does not use are ignored.
     public static func linear(class partClass: TimeglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
@@ -242,7 +244,8 @@ public struct TimeglassShadeInputs: Sendable, Equatable {
 ```
 
 Class formulas are spec §Classes; the deformation is research D4. `echoPast`, `echoPresent` and `echoFuture` share one
-formula and differ by `sand` and `presence` only.
+formula and differ by `sand` and `presence` only. Every albedo · base + core sum goes through `LitShading.lamp`, the
+brass too (`specular: .zero`, then + brass · spec), so row `pt-no-lamp-copy` can pass.
 
 ## `Experience/PendulumTimeglassLitDrawing.swift` (agent D, iOS)
 

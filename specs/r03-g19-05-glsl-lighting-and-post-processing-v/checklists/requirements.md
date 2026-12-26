@@ -26,7 +26,7 @@
 - [x] Requirements are testable and unambiguous — each FR names its state source, cap or threshold and its check; the
   glowing range 0.55 … 0.96 at rest and the half-present values, the caps, the reversibility rule and the band rule are
   stated as numbers.
-- [x] Success criteria are measurable — counts (5 of 5 stills, 2 of 2 runtimes, 3 of 3 platforms, 200 scenes, 20
+- [x] Success criteria are measurable — counts (5 of 5 stills, 1 runtime here and 1 at X-R03-G19, 200 scenes, 20
   parity grids, ≥ 12 refusals, every adjacent tick pair of 100 runs at N 16 … 20), thresholds (2/255, 0.5 px, 1e-12,
   0.02, 5 %, 0.25, 0.55 … 0.96, 3 flashes per 60 frames) and time limits (459 s).
 - [x] Success criteria are technology-agnostic (no implementation details) — they are stated as pixels, luminance,
@@ -53,7 +53,7 @@
 - [x] Feature meets measurable outcomes defined in Success Criteria — the spec carries the independent model's numbers
   (prediction digest `fd0873c8…`, clarify extension `409aae29…`), and every threshold a model can decide is met by them:
   glowing classes 0.5691 … 0.9556 at rest inside 0.55 … 0.96, no class above its cap, every class but the exempt shadows
-  above the backdrop on its top faces, 0 code, band and mirrored-frame mismatches, at most 16 of 32 uniform vectors.
+  above the backdrop on its top faces, 0 code, band and mirrored-frame mismatches, at most 19 of 32 uniform vectors.
   What only the GL path can show (2/255 parity, 0.5 px, the 0.02 glow band, flashes, leaks, stills) has no prediction
   and is measured at implement.
 - [x] No implementation details leak into specification — beyond the named reuse constraints and the marked

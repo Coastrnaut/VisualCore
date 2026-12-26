@@ -20,7 +20,8 @@ shared `ShaderLibrary` writes it), no `vc_` definition (row `pt-no-vc-copy`), ev
 | 7 | backdrop | `RadialBackdropFrame.vertexSource` | backdrop | `u_centre`, `u_halfDiagonal`, `u_inner`, `u_outer`, `u_radial` | 5 |
 
 The limit the simulator test asserts is the spec's 32 per program. The model's list counted 16 for echoes and dial with
-tighter packing; the numbers here are the declared lists above and are printed by `PROBE uniform-vectors`.
+tighter packing; the numbers here are the declared lists above, the spec's too, and are printed by `PROBE
+uniform-vectors`. The compiler may drop an unused one, so the printed count can be lower, never higher.
 
 ## Uniforms
 
@@ -75,8 +76,8 @@ void main() {
 #if PT_PROGRAM == 4
     if (u_pendulum.z > 0.5 && u_rod.z != 0.0) {
         if (code == 1) {
-            float w = clamp((1.84 - p.y) / 1.22, 0.0, 1.0);          // literals from TimeglassShading
-            float slope = (w > 0.0 && w < 1.0) ? -1.0 / 1.22 : 0.0;
+            float w = (1.84 - p.y) / 1.22;          // literals from TimeglassShading; not clamped (A4)
+            float slope = -1.0 / 1.22;
             float offset = p.x - (u_rod.x + u_rod.y * w);
             p.x = u_rod.x + (u_rod.y + u_rod.z) * w + offset * u_rod.w;
             float dxdy = ((u_rod.y + u_rod.z) - u_rod.w * u_rod.y) * slope;
@@ -115,7 +116,9 @@ vec3 pt_emission(vec4 c, float level) { return c.rgb / max(c.w, 1e-5) * level; }
 vec3 pt_dim(vec3 c, float core, vec3 base, vec3 spec) {
     return vc_capLuminance(vc_litLamp(c, LAMP_ALBEDO, base, spec, core), CAP);
 }
-vec3 pt_brass(vec3 base, float s) { return BRASS * (u_albedo.y * base + vec3(u_cores.y)) + BRASS * s; }   // uncapped
+vec3 pt_brass(vec3 base, float s) {                                              // uncapped
+    return vc_litLamp(BRASS, u_albedo.y, base, vec3(0.0), u_cores.y) + BRASS * s;
+}
 vec3 pt_echo(vec4 c, float t, vec3 base, vec3 spec) {
     float tau = u_stack.y;
     float sand = clamp(tau - t, 0.0, 1.0);
@@ -140,7 +143,7 @@ vec3 pt_echo(vec4 c, float t, vec3 base, vec3 spec) {
   loop of 8 → sectorHeld or sectorFree with gain `1 + (slotGain − 1) · use`, use = (1 − share) when code = a mod L plus
   share when code = (a + 1) mod L (with L = 1 both, so 1).
 - pendulum: `u_pendulum.z < 0.5` → brass (uncoded); 0 shadow, 1 brass capped, 2 steel when locked else bob
-  (`vc_glassFilmFlat`, thickness by height), 3 glyph.
+  (`vc_glassFilmFlat`, thickness `mix(u_film.x, u_film.y, clamp((v_world.y - 0.40) / 0.44, 0.0, 1.0))`, A5), 3 glyph.
 - verdict: kind 2 → contact; `code < u_verdict.y` → ringSynced; else the ring's capped lamp only.
 - backdrop: `RadialBackdropFrame.fragmentSource(prefix:colour:)` with `vc_radialGradient`.
 

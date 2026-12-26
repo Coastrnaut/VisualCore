@@ -91,7 +91,8 @@ Read at HEAD `c2a675fc2`; all are used as they are:
 | Piece | Where | Use here |
 |---|---|---|
 | `LitLight`, `LitShading.base`, `specular`, `capLuminance`, `fitted`, `encode`; `vc/lighting.glsl`, `vc/fit.glsl` | VisualCoreShaderSource/LitShading.swift:32, :97, :113, :156, :170, :187 | key, ambient, specular, caps, fit, sRGB |
-| `LitShading.lamp`; `vc/lamp.glsl` `vc_litLamp` | LitShading+Lamp.swift:24 (R03-G16-05 lift) | every emitting and dim lamp class |
+| `LitShading.lamp`; `vc/lamp.glsl` `vc_litLamp` | LitShading+Lamp.swift:24 (R03-G16-05 lift) | every emitting and dim lamp class, and the brass (specular 0) |
+| `LitShading.levelled`; `vc/level.glsl` `vc_litLevelled` | planned by R03-G17-05 (contracts/level.md), not in the source at `a0e27aa6e` | the luminance-normalised emission c ÷ Y(c) · level, once it has landed (FR-012) |
 | `GlassShading.tint`, `colour`; `vc/glass.glsl`, `vc/glassfilm.glsl` | GlassShading.swift:55, :65 | free bobs (glass with film), and the echoes' fade toward the night (`tint` with the backdrop as white) |
 | `SurfaceShading.ghostFade`; `vc/surface.glsl` `vc_ghostFade` | SurfaceShading.swift:93 (R03-F05; used by Starlit Cartouche) | the ghost weight of every echo by its tick distance from the present |
 | `Palette` (2 … 8 sRGB stops, `linearStops`) | VisualCoreParameters/Palette.swift:6 | the four pendulum colours of each curriculum palette |
@@ -133,7 +134,10 @@ and are not applicable here.
 - Q2: What moves during a transition, and how? → A: only drawn vertices, in the vertex shader, from uniforms the CPU
   derives from the snapshot of tick a (its echo records hold the positions at a and b): in pendulum k, the shadow, bob
   and tag shift rigidly along x by Δ_k(τ) = (X(x_k(b)) − X(x_k(a))) · (τ − a), and the rod is sheared by Δ_k(τ) ·
-  w(y), w(y) = clamp((1.84 − y) ÷ 1.22, 0, 1), so it stays fixed at the pivot and attached to the bob; the cursor rail
+  w(y), w(y) = (1.84 − y) ÷ 1.22 (0 at the pivot, 1 at the bob, continued linearly over the two caps), with every
+  vertex's x offset from the rod's axis scaled by the gain g = √(1.22² + (d + Δ_k)²) ÷ √(1.22² + d²), d = X(x_k(a)) −
+  X(pivot) (amendment A4), so it stays fixed at the pivot, attached to the bob and 0.03 thick at both ends of the step
+  and between (a plain shear ends up to 0.0146 off and snaps at the switch); the cursor rail
   slides by −0.5 · (τ − a) in z and each dial pointer turns about its dial centre by 2π (τ − a) ÷ L (forward through a
   loop wrap, never backward round the dial); every other part stays as compiled. A held bob has Δ = 0. At τ = a the
   frame is the snapshot of a undeformed; at τ = b the bob, shadow and tag centres equal the snapshot of b's within
@@ -159,28 +163,36 @@ and are not applicable here.
   values: M9). Everything else is capped at linear luminance 0.25, below the glow's soft start 0.275: the brass
   machinery (beam, rods, free dial sectors), the steel of locked bobs, the glass of free bobs, the sand of held sectors,
   the past and future echoes, the window rails, the cursor and the contact frame, which is warning red and never emits.
-  The shadows are the darkest class (capped 0.02, below the bed's 0.07), so a shadow on its lit mark reads as a dark
-  disc ringed by light. Rejected: glowing bobs (four lamps hanging over the line would out-shine the shadows the player
+  The shadows are the darkest class (capped 0.02, below the bed's 0.07), so a shadow (radius 0.24) on its lit mark
+  (circumradius 0.30) reads as a dark disc ringed by light on the circle badge and as a dark disc between lit corners on
+  the triangle, square and diamond. Rejected: glowing bobs (four lamps over the line would out-shine the shadows the
+  player
   must align), a glowing contact (a failure would bloom like the goal) and colour-only states (each state also differs
   in shape, place or brightness; R03-G19-04 clarify 2).
 - Q5: How are the ghosts drawn? → A: as opaque echoes whose lit colour fades toward the palette's night: weight w(t) =
   min(1, ghostFloor + (1 − ghostFloor) · `SurfaceShading.ghostFade(age: |t − τ|, life: ghostLife, curve: ghostCurve)` ·
   echoOpacity) (M3), and colour `GlassShading.tint(white: night, colour: lit, share: w)` capped at 0.25; echoes before
   the present are tinted toward sand, echoes after it toward clear glass (the sand of the timeglass has run into the
-  past), and a travelling pulse (`TravellingWave`) runs along each stack from tick 0 toward the present. ghostFloor
-  keeps every echo visible: the whole run is the puzzle's state. Rejected: alpha-blended ghosts (clarify Q2) and a fade
-  to black (an echo far in the past would vanish).
+  past), by the continuous sand weight sand(t) = clamp(τ − t, 0, 1) (amendment A1): at rest 1 for t < τ and 0 for t ≥
+  τ, so the resting present takes the glass tint, and between ticks the tint passes over without a jump. A travelling
+  pulse (`TravellingWave`) of amplitude pulseAmplitude · sand(t) (amendment A2) runs along the past side of each stack
+  from tick 0 toward the present; the future side does not pulse. ghostFloor keeps every echo visible: the whole run is
+  the puzzle's state. Rejected: alpha-blended ghosts (clarify Q2), a fade to black (an echo far in the past would
+  vanish) and a hard side test t < τ (echo a would change tint on the first frame of a step).
 - Q6: At which settings are the lit stills drawn? → A: the five levels of R03-G19-04's stills (pt-001, pt-021, pt-041,
   pt-061, pt-081) at their target schedules and focus ticks (10, 5, 10, 5, 5; every one `synced`), at rest, tier 0, beat
-  0, 256 × 256, stored per runtime under `docs/apps/pendulum-timeglass/stills-lit/<runtime>/` with `SHA256SUMS`, each
-  runtime's PNGs within 2/255 per channel of the other's. The transition, contact and palette classes the stored stills
+  0, 256 × 256, stored per runtime under `docs/apps/pendulum-timeglass/stills-lit/<runtime>/` with `SHA256SUMS`: `ios27`
+  at this gate, `ios26` at X-R03-G19, where each runtime's PNGs must lie within 2/255 per channel of the other's
+  (amendment A3). The transition, contact and palette classes the stored stills
   do not hold are drawn but not stored: pt-058's start mid-transition from tick 0 to 1 (at a fixed N = 18, τ = 0.5 by
-  forward frame 9 and by backward frame 9, byte-equal; the swapping bobs meet over the contact frame; M7), pt-049's
+  forward frame 9 and by backward frame 9, byte-equal; the swapping bobs meet at the contact frame's x; M7), pt-049's
   target at tick 8 (contact after synchronisation, no red), pt-093's target (twilight) and pt-008's target (brass), so
-  all five palettes are drawn. Rejected: start settings for the stored stills (no rings would show) and byte equality
-  across runtimes (the blur's rounding is not guaranteed equal). The stills come from the GL renderer on the two
-  simulator runtimes; the host has no GL drawing (the Experience target is iOS-only, Package.swift:203–209) and proves
-  the twin, codes, states, blend and digest.
+  all five palettes are drawn. In all five stored stills the focus tick is the horizon, so they hold no future echo; the
+  glass side is measured on pt-058 (ticks 2 … 6 ahead) and pt-093 (tick 9 of 10, four future echoes). Rejected: start
+  settings for the stored stills (no rings would show) and byte equality
+  across runtimes (the blur's rounding is not guaranteed equal). The stills come from the GL renderer on the iOS 27.2
+  simulator here and on iOS 26.5 at X-R03-G19 (A3); the host has no GL drawing (the Experience target is iOS-only,
+  Package.swift:203–209) and proves the twin, codes, states, blend and digest.
 
 ### Session 2026-12-26 (clarify)
 
@@ -240,7 +252,8 @@ stated the old value:
 The look is what makes Pendulum Timeglass recognisable: a small brass machine of time stands in a deep night. Up to
 four pendulums hang from a brass beam, each bob a glass or steel weight tinted in its own colour, and under each bob a
 true-black shadow lies on the line. Behind the line the whole run lies as ghosts: one bead per tick, receding into
-the past, bright near the present and dimming with every tick away from it, never vanishing; beads already lived are
+the past, bright near the present, never brighter with distance and at a floor from the sixth tick, never vanishing;
+beads already lived are
 tinted warm like falling sand, beads still to come cool like empty glass, and a slow pulse of sand runs along each
 stack toward the present. The bead at the present glows in its pendulum's colour. In front the timeglass dials show
 their loop: held slots are filled with sand, free slots stay brass, and the slot in use is a little brighter. When a
@@ -288,15 +301,17 @@ are the puzzle's state: the player reads where every bob will be.
 
 **Independent Test**: on the host, decode every echo vertex's tick, derive each echo's weight, side (past, present,
 future) and presence for the start and target schedules of every curriculum level, and check them against the
-records and τ; in the stills measure the present echoes against the others.
+records and τ; in the stills measure the present echoes against the past ones, and in the drawn checks pt-058 and pt-093
+against the future ones (no stored still holds a future echo).
 
 **Acceptance Scenarios**:
 
 1. **Given** an echoes part, **When** its vertices are decoded, **Then** each vertex's tick by the band rule equals
    the tick of the echo it was built for (over the curriculum and `r03-g19-wide`'s 121 ticks).
 2. **Given** τ and an echo at tick t, **When** its weight is derived, **Then** it is min(1, ghostFloor + (1 −
-   ghostFloor) · ghostFade(|t − τ|) · echoOpacity), non-increasing in |t − τ| and never below ghostFloor (0.35); t < τ
-   is the past side, t > τ the future side; the presence is max(0, 1 − |t − τ|).
+   ghostFloor) · ghostFade(|t − τ|) · echoOpacity), non-increasing in |t − τ| and never below ghostFloor (0.35); its
+   sand weight is clamp(τ − t, 0, 1), so at rest 1 on the past side (t < τ) and 0 at the present and on the future side
+   (A1); the presence is max(0, 1 − |t − τ|).
 3. **Given** a present echo at rest (presence 1), **When** it is shaded face-on in the CPU twin at any palette colour,
    variety and beat, **Then** its linear luminance lies in 0.55 … 0.96; every echo at presence 0 stays at or below 0.25;
    at half presence (τ = a + 0.5) each of the two echoes lies in 0.354 … 0.603 (M9).
@@ -359,8 +374,8 @@ screenshots of the lit scene drawn by the GL renderer, not mock-ups.
 **Why this priority**: the same app runs on every supported device; the visual regression (R03-G19-09) and the rules
 depend on it.
 
-**Independent Test**: a look digest pinned on the host and both simulators; one still per tier; the play fingerprint
-before and after drawing; five lit PNGs per runtime with their SHA-256.
+**Independent Test**: a look digest pinned on the host and the iOS 27.2 simulator (iOS 26.5 at X-R03-G19, A3); one still
+per tier; the play fingerprint before and after drawing; five lit PNGs with their SHA-256.
 
 **Acceptance Scenarios**:
 
@@ -369,21 +384,22 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
    backdrop stay; transitions cost uniforms only).
 2. **Given** the shared governor, **When** frames run over budget or recover, **Then** the drawn tier follows its
    level (shared rule, unchanged), the look table's tier count equals the scene's four detail rows
-   (`TimeglassSceneDetail.table`, PendulumTimeglassScene.swift:164), and its digest equals the pinned value on 3
-   platforms.
+   (`TimeglassSceneDetail.table`, PendulumTimeglassScene.swift:164), and its digest equals the pinned value on the host
+   and iOS 27.2 (iOS 26.5 at X-R03-G19, A3).
 3. **Given** the five still levels at their target schedules and focus ticks, beat 0, tier 0, **When** the still test
-   runs with the write switch, **Then** five lit PNGs per runtime are stored with `SHA256SUMS` under
-   `docs/apps/pendulum-timeglass/stills-lit/`, and `PendulumTimeglassPlay.fingerprint` (PendulumTimeglassPlay.swift:188)
-   is unchanged by drawing.
+   runs with the write switch, **Then** five lit PNGs are stored with `SHA256SUMS` under
+   `docs/apps/pendulum-timeglass/stills-lit/ios27/` (`ios26/` at X-R03-G19, A3), and `PendulumTimeglassPlay.fingerprint`
+   (PendulumTimeglassPlay.swift:188) is unchanged by drawing.
 
 ### Edge Cases
 
 - One pendulum (20 levels): one dial, one stack; no contact is possible, so no red appears.
 - A pendulum held in every slot (pt-001's target `0|0`): the bob never moves; every transition has Δ = 0, the stack
-  is one column of boxes, and only presence, sand and the cursor change.
-- A swap contact (pt-058's start, positions 4, 5 at tick 0 and 5, 4 at tick 1): at τ = 0.5 the two bobs meet at X(4.5)
-  exactly above the contact frame. The entry's own pace gives N = 17, which has no frame at τ = 0.5, so the check fixes
-  N = 18 (M7, counterexample 1).
+  is one column, a sphere at tick 0 (no step leads into it) and boxes at ticks 1 … 10, and only presence, sand and the
+  cursor change.
+- A swap contact (pt-058's start, positions 4, 5 at tick 0 and 5, 4 at tick 1): at τ = 0.5 the two bobs meet at X(4.5),
+  the x of the contact frame, which stands behind them among the echoes (z −0.05; the bobs hang at z 1.0). The entry's
+  own pace gives N = 17, which has no frame at τ = 0.5, so the check fixes N = 18 (M7, counterexample 1).
 - A contact after the synchronising tick (pt-049's target: `synced:7`, both bobs on 4 at tick 8): at tick 8 two bobs
   overlap, no red appears, and the rings still glow (counterexample 2).
 - An unsynced run (81 curriculum starts): no verdict part; the frame glows only from present echoes and lit marks.
@@ -405,7 +421,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - A shader compile failure on a runtime: the drawing falls back to the flat `PendulumTimeglassGeometryDrawing` of
   R03-G19-04 and records the reason; nothing crashes.
 - The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0 everywhere)
-  and its count uniform set to 0, so every vertex takes the part's non-emitting case (marks dim, sectors free brass,
+  and its count uniform set to 0 (the dial has no count: its loop is written as −1; the pendulum its coded flag as 0;
+  an uncoded part is not deformed), so every vertex takes the part's non-emitting case (marks dim, sectors free brass,
   pendulum brass, cursor rail, rings dim); code 0 never borrows badge 0's or ring 0's glow; the reason is recorded;
   every other part still draws lit.
 - A level outside the curriculum: palette nocturne and variety 1, 1, 1.
@@ -430,12 +447,15 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - **FR-R03G1905-003**: The machinery MUST be shaded in fixed classes: bed lacquer (capped 0.07), brass for the beam,
   rods and free dial sectors (capped 0.25), steel for locked bobs (capped 0.25), each of these three with a small
   constant core that keeps its top faces above the backdrop (M4), glass tinted toward the pendulum's colour with the
-  shared thin film for free bobs (capped 0.25), the glyph tags and dial glyphs as dim lamps of the pendulum's colour
+  shared thin film for free bobs (capped 0.25), the film's thickness set by the height over the bob: filmMin +
+  (filmMax − filmMin) · clamp((y − 0.40) ÷ 0.44, 0, 1), so 240 nm at y 0.40, 360 nm at 0.62 and 480 nm at 0.84 (A5; a
+  host test checks the three), the glyph tags and dial glyphs as dim lamps of the pendulum's colour
   (capped 0.25), the window rails and the cursor as soft white lamps (capped 0.25), and the shadows as the darkest class
   (capped 0.02, no core, exempt from the above-backdrop rule; M5).
-- **FR-R03G1905-004**: Every echo MUST take the ghost weight of clarification 5 from its tick distance to τ, the past
-  side tinted toward sand and the future side toward clear glass, faded toward the palette's backdrop colour and capped
-  at 0.25, modulated by the sand pulse; the echo at presence p > 0 MUST add an emission of its pendulum's colour ÷ its
+- **FR-R03G1905-004**: Every echo MUST take the ghost weight of clarification 5 from its tick distance to τ, its tint
+  mixed from clear glass to sand by the sand weight clamp(τ − t, 0, 1) (A1), faded toward the palette's backdrop colour
+  and capped at 0.25, modulated by the sand pulse at amplitude pulseAmplitude · sand weight, so only the past side
+  pulses (A2); the echo at presence p > 0 MUST add an emission of its pendulum's colour ÷ its
   luminance × presentLevel × ghostGlow × p × the breathing gain, so a present echo at rest reaches the glow and lies in
   0.55 … 0.96 face-on; the presences of the two echoes of a transition sum to 1, so their emissions sum to the resting
   emission (M9).
@@ -446,15 +466,17 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   contact frame MUST be warning red, capped at 0.25, never emitting.
 - **FR-R03G1905-006**: Transitions MUST follow clarifications 1 and 2: τ from (a, i, N) only, backward frames
   mirrored, N = round(transitionFrames ÷ swingPace) at least 16 or 0 (cut), only between adjacent ticks; the vertex
-  shader MUST deform only pendulum and cursor vertices, by uniforms, from the snapshot of the lower tick; the CPU
-  meshes and records are never changed; Reduce Motion and N = 0 cut.
+  shader MUST deform only pendulum and cursor vertices, by uniforms, from the snapshot of the lower tick; the deformed
+  rod MUST keep its radius of 0.03 at both ends of a step (the width gain of clarification 2, A4; a host test measures
+  every ring vertex); the CPU meshes and records are never changed; Reduce Motion and N = 0 cut.
 - **FR-R03G1905-007**: Every state (τ, presence, ghost side, Δ_k, cursor slide and turn, held sectors, slot in use,
   on-mark weights, verdict kind, the palette's colours) MUST be derived from the snapshot's records, the curriculum
   entry and the presenter's frame index only, and MUST reach the shader as uniforms; the vertices MUST carry the codes
   of clarification 3 through the shared `VertexCode` (scale 16), and echo ticks MUST come from the band rule.
 - **FR-R03G1905-008**: The shading and the vertex deformation MUST have a CPU twin evaluated from the same look
   settings; GPU and twin MUST agree within 2/255 per 8-bit channel on a parity grid for every class and the backdrop,
-  and deformed vertex positions MUST project within 0.5 px of the twin's, on both simulator runtimes.
+  and deformed vertex positions MUST project within 0.5 px of the twin's, on iOS 27.2 at this gate and on iOS 26.5 at
+  X-R03-G19 (A3).
 - **FR-R03G1905-009**: The frame MUST pass through the shared emissive pass configured from the tier's shared
   `GlowSetting` with its Reduce Flashing rule (intensity halved, shared flash-limit pass); no other post-processing is
   added. The beat MUST be the frame index modulo a beat period of round(beatPeriod ÷ swingPace) frames, never wall-clock
@@ -465,8 +487,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   ghosts, states, transitions and backdrops the same on every tier); tier 3 has no glow, pulse or film. The tier MUST
   come from the shared `FrameTimeGovernor` (unchanged); the tier count MUST equal the scene's detail rows and is the
   value the experience's `qualityTiers` declares at R03-G19-06 or later. The table MUST have a SHA-256 digest of its
-  canonical encoding written with the shared `LookEncoding`, pinned in tests and equal on the host and both
-  simulators.
+  canonical encoding written with the shared `LookEncoding`, pinned in tests and equal on the host and iOS 27.2 (and
+  on iOS 26.5 at X-R03-G19, A3).
 - **FR-R03G1905-011**: Drawing MUST NOT change the play state (fingerprint unchanged) and MUST NOT feed back into the
   rules. Programs, coded copies and glow targets MUST belong to the GL context that made them, be rebuilt after a
   context loss or resize and released on a memory warning, with no leaked GPU objects, through the shared lit drawing
@@ -475,13 +497,21 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   amplitude above 0.4; a beat period outside 60 … 720; a transition length from 1 to 15 frames; a backdrop channel
   above 0.05; a glow soft start not above 0.25; a tier outside 0 … 3; a variety value outside its curriculum range;
   part codes that cannot be built) MUST be refused with reason code `r3-g19.look`, the first failure named. Five lit
-  stills per runtime MUST be drawn off screen through the GL path and stored as PNG evidence with `SHA256SUMS`; the
+  stills MUST be drawn off screen through the GL path and stored as PNG evidence with `SHA256SUMS`, per runtime (iOS
+  27.2 here, iOS 26.5 at X-R03-G19, A3), each the final render (backdrop, parts, tier-0 glow); the
   photosensitive check MUST use the shared flash counter; the still and parity tests MUST use the shared
   `StillProbe`, `ParityRun` and `ProjectedCoverage`.
 - **FR-R03G1905-012**: Any piece that a second game would copy MUST go to VisualCore with a CPU twin where it has GLSL,
   `///` docs, tests, an API baseline update and the reference regression (the reversible tick blend `TickBlend`, clarify
   Q1); the copy check at plan confirms it against the round-three look files and the temporal games that share this
-  signature text (R03-G20 Time-Lock Labyrinth, R03-G21 Phase Garden).
+  signature text (R03-G20 Time-Lock Labyrinth, R03-G21 Phase Garden). The luminance-normalised emission MUST call
+  `LitShading.levelled` and `vc_litLevelled` when R03-G17-05's lift is in the source at install; otherwise it lives in
+  one Swift and one GLSL function with the same operations, and whichever of the two gates is installed second replaces
+  them with the shared pair (values bit-identical, look digest unchanged).
+
+Amendments of the checklist step (2026-12-26, ruled by the lead at plan, written in place above and below): A1 the sand
+weight between ticks, A2 the pulse on the past side only, A3 iOS 26.5 at X-R03-G19 only, A4 the rod's width gain, A5 the
+film's thickness by height; the uniform counts follow the declared lists (plan O4).
 
 ### Input schema (proposal)
 
@@ -500,7 +530,8 @@ the curriculum entry, the frame index, the transition (frame i, length N, direct
 Flashing. Constants of the twin (one owner, read by the GLSL): brass (0.78, 0.56, 0.24), steel (0.78, 0.80, 0.85),
 frosted (0.90, 0.92, 0.95), sand (0.86, 0.66, 0.38), slate (0.10, 0.11, 0.13), red (1.0, 0.20, 0.15), lamp albedo 0.30,
 cap 0.25, bed cap 0.07, shadow cap 0.02, glass rim power 2.5 and intensity 0.35, glow threshold 0.55, film edge power 0,
-pivot height 1.84, rod span 1.22, tick pitch 0.5, echo band origin 0.20.
+pivot height 1.84, rod span 1.22, tick pitch 0.5, echo band origin 0.20. The film's height range 0.40 … 0.84 (A5) is
+the scene compiler's `bobY` ∓ `bobRadius` (0.62, 0.22), read from there and not encoded, so the digest is unchanged.
 
 Proposed values (checked by the model at clarify; any later tuning is recorded in research and re-run through it): the
 shared light of the earlier looks (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground
@@ -525,7 +556,8 @@ twilight (0.98, 0.66, 0.44), (0.60, 0.62, 0.95), (0.95, 0.86, 0.60), (0.78, 0.55
 
 With the variety applied: the fading part of the ghost weight scaled by 0.85 … 1.15 (the weight stays in 0.35 … 1);
 present emission 0.8 … 1.2 times its level; transition 16 … 20 frames and beat period 218 … 267 frames; the glow
-intensity is not scaled (no variety names it), so it stays at most 1.0 ≤ 1.5. The pulse modulates only capped echoes;
+intensity is not scaled (no variety names it), so it stays at most 1.0 ≤ 1.5. The pulse modulates only the capped colour
+of past echoes (A2);
 the present echo breathes by the rhythm alone, so its emission's trough is presentLevel · 0.8 · 0.95 = 0.4256 and its
 crest presentLevel · 1.2 · 1.05 = 0.7056; with the capped echo under it a present echo at rest lies in 0.5691 … 0.9556
 (the levels that fit 0.55 … 0.96 are 0.5349 … 0.5635, §Model predictions).
@@ -535,17 +567,19 @@ of pendulum k, Y(c) its Rec. 709 luminance, lamp(c, a, k) = `LitShading.lamp`, c
 night = the palette backdrop's inner colour:
 
 - bed: cap(lamp(slate, bedAlbedo, bedCore), 0.07); shadow: cap(slate · 0.5 · bedAlbedo · base, 0.02);
-- brass: cap(brass · (brassAlbedo · base + brassCore) + brass · spec, 0.25); steel: cap(lamp(steel, steelAlbedo,
-  steelCore), 0.25);
-- bob: cap(`GlassShading.colour`(tint(frosted, c_k, bobTint), film at filmShare, edge power 0), 0.25);
+- brass: cap(lamp₀(brass, brassAlbedo, brassCore) + brass · spec, 0.25), lamp₀ the shared lamp with specular 0 (the
+  highlight takes the metal's colour); steel: cap(lamp(steel, steelAlbedo, steelCore), 0.25);
+- bob: cap(`GlassShading.colour`(tint(frosted, c_k, bobTint), film at filmShare, thickness by height (A5), edge power
+  0), 0.25);
 - glyph (tags, dial glyphs, unlit marks): cap(lamp(c_k, 0.30, dimLevel), 0.25);
 - markLit: glyph + (c_k ÷ Y(c_k)) · markLevel · on-mark weight, uncapped;
 - rail and cursor: cap(lamp(frosted, 0.30, dimLevel), 0.25);
 - sectorHeld: cap(lamp(sand, 0.30, heldCore · slot gain), 0.25); sectorFree: the uncapped brass · slot gain, capped 0.25
   (slot gain is slotGain in the slot in use, else 1);
 - echo: cap(tint(night, L, w · echoShare · pulse), 0.25) + (c_k ÷ Y(c_k)) · presentLevel · ghostGlow · p · breath, w the
-  ghost weight of clarification 5 (echoOpacity inside it, M3), L = lamp(tint(c_k, sand or frosted, sandTint or
-  glassTint), 0.30, dimLevel) by side;
+  ghost weight of clarification 5 (echoOpacity inside it, M3), L = lamp(m, 0.30, dimLevel) with m = tint(c_k, frosted,
+  glassTint) + (tint(c_k, sand, sandTint) − tint(c_k, frosted, glassTint)) · sand(t), sand(t) = clamp(τ − t, 0, 1) (A1),
+  and pulse the shared wave's gain at amplitude pulseAmplitude · sand(t) (A2);
 - ringSynced: cap(lamp(c_k, 0.30, 0), 0.25) + (c_k ÷ Y(c_k)) · ringLevel, the sum uncapped; contact:
   cap(lamp(tint(steel, red, 0.8), 0.30, dimLevel), 0.25);
 - backdrop: the palette's `RadialGradient.color(at: q)`;
@@ -573,11 +607,13 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
   a transition frame changes uniforms only.
 - Portability: GLSL ES 3.00 through the shared expansion (`#version 300 es` written by the shared `ShaderLibrary`), no
   extension beyond those R03-F02 proved on both runtimes, plain uniforms (no uniform buffer); at most 32 uniform vectors
-  per program (the limit the tests assert; the model's uniform lists need at most 16: echoes and dial 16, marks 15,
-  pendulum and verdict 14, machinery 11, cursor 10, backdrop 5), inside the ES 3.00 minimum of 224 fragment and 256
+  per program (the limit the tests assert; the declared lists of contracts/shaders.md need at most 19: dial 19, echoes
+  18, pendulum 16, marks 15, verdict 14, machinery and cursor 10, backdrop 5), inside the ES 3.00 minimum of 224
+  fragment and 256
   vertex uniform vectors. Counting rule: the sum over the program's active uniforms (`ShaderProgram.uniforms`) of array
   size times matrix columns (1 for a scalar or vector), without the vertex-only `u_mvp`; the simulator tests assert it
-  per program on both runtimes and print `PROBE uniform-vectors <program> <count>`. Loop and branch bounds in the
+  per program (iOS 27.2 here, iOS 26.5 at X-R03-G19) and print `PROBE uniform-vectors <program> <count>`. Loop and
+  branch bounds in the
   shaders are constants (at most 8 sectors, 4 dials).
 - Memory: beside the R03-G19-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about 14 MB),
   an owned colour and depth target (about 29 MB), at tier 0 two half-size blur targets (about 14 MB) (the R03-G16-05
@@ -595,8 +631,8 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
 - **TimeglassLook / TimeglassLookTable**: the look of one tier (above); the four tiers and their digest.
 - **TimeglassPalette / TimeglassVariety**: the five palettes (pendulum colours and backdrop) by curriculum name; the
   entry's three checked variety values (neutral 1, 1, 1 outside the curriculum).
-- **TimeglassPresent**: τ at rest or during a transition (lower tick, frame, length, direction), with the mirrored frame
-  rule, computed by the shared `TickBlend` (clarify Q1).
+- **TimeglassPresent**: τ at rest or during a transition (the lower tick and the eased share of the step), computed by
+  the shared `TickBlend`, which mirrors a backward frame and keeps no direction (clarify Q1).
 - **TimeglassPartCodes**: the coding rules of the marks, dial, pendulum, cursor and verdict parts and the echo band
   rule.
 - **TimeglassStateUniforms**: presence, ghost sides, Δ_k, slide, turn, held sectors, slot in use, on-mark weights and
@@ -612,12 +648,14 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
 - **SC-R03G1905-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each of
   the 15 surface classes (bed, shadow, brass, steel, bob, glyph, markLit, rail and cursor, sectorHeld, sectorFree,
   echo past, echo present, echo future, ringSynced, contact) and the backdrop in each of the 5 palettes (20 grids), and
-  deformed pendulum and cursor vertices project within 0.5 px of the twin's over a grid of τ, on 2 of 2 simulator
-  runtimes.
-- **SC-R03G1905-002**: In 5 of 5 tier-0 stills at rest, drawn with pulse and rhythm amplitudes 0 and measured before the
-  glow pass over masks of at least 4 px, present echoes, lit marks and rings are each above every capped class, brass
-  and bobs above the bed, the bed above the shadows, and every measured part except the shadows above the backdrop (M5);
-  classes whose masks are smaller are printed as skipped.
+  deformed pendulum and cursor vertices project within 0.5 px of the twin's over a grid of τ, on iOS 27.2 (iOS 26.5 at
+  X-R03-G19, A3).
+- **SC-R03G1905-002**: In 5 of 5 tier-0 still scenes at rest, drawn again at 512 × 512 px (the stored stills stay 256 ×
+  256) with pulse and rhythm amplitudes 0 and measured before the glow pass over masks of at least 4 px, present echoes,
+  lit marks and rings are each above every capped class, brass and bobs above the bed, the bed above the shadows, and
+  every measured part except the shadows above the backdrop (M5); classes whose masks are smaller are printed as
+  skipped, and a class of this order that is skipped in every scene that holds it fails the test. The same order holds
+  for the future echoes, which only the drawn checks pt-058 (N = 18, frame 9) and pt-093 hold.
 - **SC-R03G1905-003**: Over the 200 curriculum scenes (100 levels × start and target at their focus ticks) and every
   tick 0 … H of the five still levels, 100 % of coded vertices decode to their badge, sector, glyph, piece, pointer or
   ring, 100 % of echo vertices decode to their tick by the band rule (also all 121 ticks of `r03-g19-wide`), and 100 %
@@ -625,26 +663,35 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
 - **SC-R03G1905-004**: For every adjacent tick pair of the 100 curriculum target runs at every N in 16 … 20, forward
   frame i and backward frame N − i give bit-equal τ, Δ_k, slide and turn (100 %; the direction-of-travel form's
   mismatches are printed for comparison); at every transition end the deformed centres equal the next snapshot's within
-  1e-12; the pt-058 mid-transition pair at the fixed N = 18 (frame 9, τ = 0.5) is byte-equal on each runtime.
-- **SC-R03G1905-005**: In 5 of 5 tier-0 stills the glow raises the mean linear luminance of the 4-px band outside the
-  present echoes', lit marks' and rings' silhouettes by at least 0.02; backdrop pixels farther than 16 px from every
+  1e-12; at both ends of every step every ring vertex of the deformed rod lies 0.03 from the deformed rod axis within
+  1e-12 (A4); the pt-058 mid-transition pair at the fixed N = 18 (frame 9, τ = 0.5) is byte-equal on iOS 27.2 (iOS 26.5
+  at X-R03-G19, A3).
+- **SC-R03G1905-005**: In 5 of 5 tier-0 still scenes drawn at 512 × 512 px the glow raises the mean linear luminance of
+  the 4-px band outside the present echoes', lit marks' and rings' silhouettes by at least 0.02 (estimated 0.0218 …
+  0.0373, least at pt-081; at 256 × 256 px 0.0063 … 0.0168); backdrop pixels farther than 16 px from every
   part stay below 5 % luminance; at tier 3 the band's mean changes by less than 0.005; in the CPU twin every glowing
   class at rest (presence and on-mark weight 1) lies in 0.55 … 0.96 face-on over all 20 palette colours, the stored
   variety extremes and a beat period, and every capped class stays at or below its cap.
 - **SC-R03G1905-006**: Over one beat period (240 frames at 128 × 128 px) and over 60 frames of transitions alternating
-  between two ticks at the shortest length (16 frames), no 8 × 8 region shows more than 3 flashes in any 60-frame
-  window (WCAG 2.x general flash threshold) by the shared flash counter; with Reduce Flashing the glow intensity is half
+  between two ticks at the shortest length (16 frames), both on pt-033's target, the alternation between ticks 2 and 3
+  (the curriculum's largest region change between two ticks), no 8 × 8 region shows more than 3 flashes in any 60-frame
+  window (WCAG 2.x general flash threshold) by the shared flash counter, and the alternation's largest region change is
+  printed and at least 0.1, so the counter had something to count; with Reduce Flashing the glow intensity is half
   and the flash-limit pass runs; with Reduce Motion two frames at different frame indices are byte-equal and a tick
   change cuts.
-- **SC-R03G1905-007**: The look-table digest is equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); the tier count
+- **SC-R03G1905-007**: The look-table digest is equal on the host and iOS 27.2 (the third platform, iOS 26.5, at
+  X-R03-G19, A3); the tier count
   is 4 and equals `TimeglassSceneDetail.table.count`; at least 12 invalid looks are refused with `r3-g19.look`, each
   naming its field; a forced shader failure draws the flat fallback; 0 leaked GPU objects after release; 0 changes to
   the play fingerprint; the five R03-G19-04 scene digests are unchanged.
-- **SC-R03G1905-008**: 5 lit stills per runtime are stored with `SHA256SUMS` and differ between the runtimes by at most
-  2/255 per channel; the pt-049 tick-8, pt-093 and pt-008 checks show the classes they hold; the lift (clarify Q1)
+- **SC-R03G1905-008**: 5 lit stills are stored with `SHA256SUMS` on iOS 27.2; the iOS 26.5 five and the bound of 2/255
+  per channel between the runtimes belong to X-R03-G19 (A3); the pt-058, pt-049 tick-8, pt-093 and pt-008 checks show
+  the classes they hold, among them the future echoes that no stored still holds; the lift (clarify Q1)
   passes its tests, the API baseline grows by exactly its contract's lines, the seven-step reference regression passes
   in two chunks; the CI group e mirror stays within 459 s; the lit frame's GPU cost is measured on devices only, never
   claimed from a simulator.
+- **SC-R03G1905-009**: In a host test the bob's film thickness is 240, 360 and 480 nm within 1e-9 at y 0.40, 0.62 and
+  0.84 and stays inside 240 … 480 nm outside that height range (A5).
 
 ## Model predictions
 
@@ -703,8 +750,16 @@ marked proposal:
 - **States at the focus ticks over the 100 levels**: starts 236 present echoes, 59 lit marks, 0 rings, 19 contact
   frames, 81 unsynced verdicts, 420 of 881 sectors held, 109 of 236 slots in use held; targets 236 present echoes, 236
   lit marks, 236 rings, 0 contact frames, 100 synced verdicts, 474 of 881 sectors held, 122 of 236 slots in use held.
-- **Uniform vectors per program** (proposed lists, with one vector for the cores): echoes 16, dial 16, marks 15,
-  pendulum 14, verdict 14, machinery 11, cursor 10, backdrop 5.
+- **Uniform vectors per program**, the model's tighter packing: echoes 16, dial 16, marks 15, pendulum 14, verdict 14,
+  machinery 11, cursor 10, backdrop 5. The plan's declared lists differ (§Nonfunctional guardrails, at most 19) and are
+  the ones the tests count.
+- **Checklist checks (2026-12-26, a scratch extension of the model; its digests are unchanged)**: A4, over the 12 reach
+  pairs of the 100 levels and over d −6 … 6: ring vertices 0.03 from the axis within 3e-16 on every frame with the
+  gain and the unclamped w, 0.0202 … 0.0446 with the plain shear, 0.0179 … 0.0342 with the gain and a clamped w; the
+  normals stay perpendicular to the axis within 1e-16. A5: 240, 360 and 480 nm at y 0.40, 0.62 and 0.84; over the bob's
+  visible half the luminance is 0.1259 … 0.25 on tiers 0 and 1, from 0.0908 on tier 2 and 0.0185 on tier 3. A1 and A2: a
+  resting present echo, now always on the glass side and without pulse, lies in 0.6078 … 0.9556. The bed and the beam
+  enclose every other part at every tick of the 100 levels, so the bounds and the camera do not depend on the tick.
 - **Digests**: look table with the corrected values and the four core fields
   `79133aacc352d2eff4b1fcb7652b48272b0e4e6ab7c09d7fa02e6c39059c756d` (superseding the draft table's `56d090fd…`);
   prediction digest of the model's run `fd0873c85830850d8349dc8824283e15c823f2550d7db9053fbcab4e4b7cb695`; of its
@@ -734,8 +789,8 @@ marked proposal:
   adds the `Core.qualityTiers == TimeglassLookTable.standard.tiers.count` test (the X-A07 lesson).
 - **Run-check argvs are argument lists only:** no `bash -c`, `python3 -c` or pipes; environment switches
   (`TEST_RUNNER_VC_WRITE_STILLS`) live in the shell environment; every argv path is relative.
-- **Stills from the GL renderer** on iOS 27.2 and 26.5 simulators (chosen by runtime, `sim-27.2`, `sim-26.5`), built
-  once and run in parallel; the host proves the twin, codes, states, blend and digest.
+- **Stills from the GL renderer** on the iOS 27.2 simulator (chosen by runtime, `sim-27.2`), built once; iOS 26.5
+  (`sim-26.5`) at X-R03-G19 (A3); the host proves the twin, codes, states, blend and digest.
 - **Order between emitting classes** is measured with pulse and rhythm amplitudes 0, over masks of at least 4 px, and
   every class compared stays below linear luminance 1 (the shared fit turns more into white).
 - **Scene pins stay.** Nothing here edits the R03-G19-04 scene sources (`PendulumTimeglassScene.swift`,
@@ -766,7 +821,9 @@ marked proposal:
   within the shared effect quota; four tiers; one code per vertex of the coded copies.
 - **Accessibility**: Reduce Flashing halves the glow and adds the flash limit; Reduce Motion cuts transitions and
   holds the beat; pendulum identity is glyph and place first, colour second; held slots are tall and sand; the
-  present is the cursor's place and the only glowing echo; on-mark is a lit badge around the shadow; synchronisation
+  present is the cursor's place and the only glowing echo; past echoes stand on the viewer's side of the cursor rail
+  and future ones behind it, so the side is read from place first, tint second; on-mark is a lit badge under the shadow
+  (its corners, or its rim for the circle, show around the disc); synchronisation
   is rings, contact a square frame. The warning red is never the only signal: it appears only on the contact's square
   frame, never on a pendulum. Touch, focus and spoken descriptions belong to R03-G19-06 and R03-G19-07; all system
   accessibility audits wait for device testing.
@@ -778,8 +835,9 @@ marked proposal:
 
 1. pt-058 at its start (`-|0,1|-`) swaps two bobs between ticks 0 and 1 (positions 4, 5 then 5, 4; the only swap among
    the curriculum's contacts, R03-G19-04); the contact frame stands halfway, at X(4.5). A look that cross-fades the bobs
-   or snaps them would show no meeting at all; the transition moves both bobs so that at τ = 0.5 they meet exactly over
-   the red frame, and the forward and backward frames there are byte-equal. The entry's swingPace 1.0512 gives N = 17,
+   or snaps them would show no meeting at all; the transition moves both bobs so that at τ = 0.5 they meet exactly at
+   the red frame's x, and the forward and backward frames there are byte-equal. The entry's swingPace 1.0512 gives N =
+   17,
    whose frames 8 and 9 lie at τ = 0.4539 and 0.5461, so the check fixes N = 18 and draws frame 9 (M7).
 2. pt-049 at its target is `synced:7`, and at tick 8 both bobs stand on position 4. A look that derived a warning
    from positions at the shown tick would paint a solved run red when the player scrubs to tick 8; red comes only from
@@ -817,18 +875,20 @@ the reference regression.
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.
-- Run-checks (exact argvs in the plan; names proposed): `probe` (run lengths, bands and tuned constants),
-  `host-look` and `host-look-a2` (two agreeing host runs before the digest is pinned), `host-look-pin`,
-  `host-look-all` (look and scene suites together, the five scene digests unchanged), `sim-27` and `sim-26` (parity,
-  stills, transition pair, safety, fallback and leak tests on iOS 27.2 and 26.5, built once), `stills-compare` and
-  `stills-compare-sums` (`SHA256SUMS` per runtime, cross-runtime 2/255), `ci-mirror-e` (within 459 s, a warning above
-  432 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`, `script-tests-a`, `script-tests-b`,
-  `script-tests-c`, `catalog` last; for the lift `host-params` (its tests), `api`, `documented-api`, `reference-1`
-  and `reference-2`.
+- Run-checks (the 43 of plan §Run-checks, exact argvs there), among them: `probe` (run lengths, bands, camera, rod
+  radius, film and class footprints), `host-look` and `host-look-a2` (two agreeing host runs before the digest is
+  pinned; they hold the rod-radius check of A4 and the film check of A5), `host-look-pin`, `host-look-all` (look and
+  scene suites together, the five scene digests unchanged), `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform
+  vectors), `sim-27-safety-x` (flashes, fallback, leaks), `stills-27-x` (stills, transition pair), `stills-copied-27`
+  and `stills-sums-27`, `ci-mirror-e` (within 459 s, a warning above 432 s), `documented-decls`, `type-check-scan`,
+  `docs`, `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`, `catalog` last; for the lift `host-params`
+  (its tests), `api`, `documented-api`, `reference-1` and `reference-2-x`. The iOS 26.5 parity, digest, stills and
+  cross-runtime comparison (2/255) are X-R03-G19's (A3).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned look digest), independent replay proof (the model's prediction digest and its values
-  re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2 and 26.5). Signed
-  device samples belong to the device campaign after ImplementationLock-100; no figure here is a device measurement.
+  re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2; iOS 26.5 at X-R03-G19,
+  A3). Signed device samples belong to the device campaign after ImplementationLock-100; no figure here is a device
+  measurement.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` updated with the record.
 
 ## Proposed files (not yet built)
@@ -844,9 +904,10 @@ the reference regression.
 - `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`: the GLSL sources.
 - `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassLitDrawing.swift`: lit drawing,
   transition, backdrop, glow and fallback.
-- `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassLookParityTests.swift` and
-  `PendulumTimeglassLitStillTests.swift`: parity, stills, transition pair, safety, fallback and leaks.
-- `docs/apps/pendulum-timeglass/stills-lit/ios27/` and `.../ios26/`: five lit PNGs and `SHA256SUMS` each.
+- `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassLookParityTests.swift` (parity),
+  `PendulumTimeglassLitStillTests.swift` (stills, transition pair, drawn checks) and
+  `PendulumTimeglassLitSafetyTests.swift` (safety, fallback and leaks, run without the still write switch).
+- `docs/apps/pendulum-timeglass/stills-lit/ios27/`: five lit PNGs and `SHA256SUMS` (`.../ios26/` at X-R03-G19, A3).
 - The lift (clarify Q1): `Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift` and
   `Packages/VisualCore/Tests/VisualCoreParametersTests/TickBlendTests.swift`; edits to
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`. No GLSL file: the GPU receives τ as a
@@ -863,7 +924,9 @@ the reference regression.
   round-three recipe).
 - Frame budget of the governor: 16.7 ms (60 frames per second); device thresholds are set in the device campaign.
 - The frame index, the transition request, Reduce Motion and Reduce Flashing come from the presenter (R03-G19-06/07);
-  until then the tests drive them directly.
+  until then the tests drive them directly. A cut (Reduce Motion or a jump of more than one tick) has no transition to
+  slow a fast back-and-forth, so the 3-flash limit then rests on the request rate: carried forward to R03-G19-06, whose
+  scrub must leave at least 10 frames between two cuts (6 changes, 3 flashes, in 60 frames).
 - The design's "snapshot every 120 ticks" is the rules' history bound; the look draws the run the scene records
   (horizon ≤ 120) and adds no snapshot of its own. The visual replay golden with seed `887b3cb85fa4` is R03-G19-09's.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.

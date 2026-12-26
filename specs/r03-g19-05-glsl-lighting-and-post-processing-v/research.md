@@ -57,12 +57,14 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 
 ## D3 — Classes
 
-- **Decision**: spec §Classes with M1 … M9, unchanged numbers. Three points the spec leaves open are fixed as A1
+- **Decision**: spec §Classes with M1 … M9, unchanged numbers. Three points the spec left open are fixed as A1
   (continuous sand weight), A2 (pulse amplitude · sand) and A5 (bob film thickness by height).
 - **A1 rationale**: with a hard test, echo a has t = τ at rest and t < τ one frame later; its capped colour would jump
   by the full difference between two tints. The weight is linear in τ and equals the hard test at every resting tick.
 - **A5 rationale**: thickness by world height needs no new attribute; the bob spans y 0.40 … 0.84 (centre 0.62, radius
-  0.22); the cube is steel and has no film. The model swept 240, 360 and 480 nm and no cap broke.
+  0.22); the cube is steel and has no film. The model swept 240, 360 and 480 nm and no cap broke. Checked at checklist
+  over the sphere with the height mapping: 240, 360 and 480 nm at y 0.40, 0.62 and 0.84; luminance on the visible half
+  0.1259 … 0.25 (tiers 0, 1), at least 0.0908 (tier 2) and 0.0185 (tier 3).
 - **Probe results (fill at implement)**: …
 
 ## D4 — Vertex deformation (clarify Q2, Q4)
@@ -73,13 +75,18 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 - **Rod (A4)**: axis A(y) = pivot + d·w. The compiled capsule has radius r across its axis, so its horizontal half width
   is r·√(s² + d²) ÷ s. Plain shear keeps that width; at reach d + Δ the true radius becomes r·√(s² + d²) ÷ √(s² +
   (d + Δ)²), up to 0.0446 for 2 → 1, and snaps to 0.03 at the switch. Scaling the offset from the axis by g = √(s² +
-  (d + Δ)²) ÷ √(s² + d²) keeps the radius 0.03 throughout (arithmetic check: error below 2e-17 for d −6 … 6).
-- **Normals**: inverse transpose of the map (x′ = A′(y) + (x − A(y))·g): n = (n.x ÷ g, n.y − n.x · A″ ÷ g, n.z) with
-  A″ = ((d + Δ) − g·d) · w′ and w′ = −1 ÷ 1.22 inside the span, 0 on the caps. The shading normalises.
-- **Limits**: the end caps are ellipses during a step; they hide in the beam and the bob.
-- **Bounds**: the camera frames the scene's bounds. Bed and beam enclose the pendulums and the cursor, so the bounds
-  should not change with the tick; not measured yet, asserted by a host test (`cameraIsTheSameAtEveryTick`). If it
-  fails, the drawing keeps the lower tick's camera during a step and the finding goes to the lead.
+  (d + Δ)²) ÷ √(s² + d²) keeps the radius 0.03 throughout. w(y) = (1.84 − y) ÷ 1.22 is **not clamped** on the rod: the
+  capsule's rings and caps reach past y 1.84 and 0.62, and a clamp there moves ring vertices to 0.0179 … 0.0342 from
+  the axis at a step's end. Checked at checklist on a model copy over every ring vertex, d −6 … 6, the 12 reach pairs of
+  the curriculum and all frames of N = 18: 0.03 within 3e-16 without the clamp.
+- **Normals**: inverse transpose of the affine map (x′ = A′(y) + (x − A(y))·g): n = (n.x ÷ g, n.y − n.x · A″ ÷ g, n.z)
+  with A″ = ((d + Δ) − g·d) · w′ and w′ = −1 ÷ 1.22 everywhere (perpendicular to the new axis within 1e-16). The
+  shading normalises.
+- **Limits**: the end caps are ellipsoids during a step and sway at most 0.025; they hide in the beam and the bob.
+- **Bounds**: the camera frames the scene's bounds. Checked at checklist on the model copy: at every tick of the 100
+  levels the bed and the beam enclose every other part, so the bounds and the camera are constant. The host test
+  `cameraIsTheSameAtEveryTick` proves it on the real compiler. If it fails, the drawing keeps the lower tick's camera
+  during a step and the finding goes to the lead.
 - **Rejected**: morph targets between two meshes (two vertex buffers per part, new attributes).
 
 ## D5 — Emission and the neighbouring lifts
@@ -103,6 +110,11 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 
 - The flash check draws at 128 × 128: 240 frames of one beat, and 60 frames alternating between two ticks at N = 16.
   A step pair takes 32 frames, so a region sees fewer than two luminance cycles per 60 frames; the limit is 3.
+- **Scene**: pt-033's target, ticks 2 and 3. A rough CPU picture of all 1,348 steps of the 100 levels (start and target)
+  finds a region change of 0.1, the counter's step, in only 171; this one is the largest (0.281 before the glow). A
+  scene without such a change would pass without testing anything.
+- **Cuts**: with Reduce Motion the picture changes in one frame, so the limit depends on how often the presenter asks:
+  at most one cut per 10 frames. Carried forward to R03-G19-06.
 - Reduce Motion: beat 0, `setTransition` cuts. Reduce Flashing: the shared graph halves the intensity and adds its
   limiter. The presenter owns both settings later.
 
@@ -128,6 +140,22 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 
 - A level is measured with three draws, as Color Vaults: drawing alone, the same with pulse and rhythm 0, and the final
   effect scene. Masks from coded sub-meshes (`Mesh.subMesh(triangles:)`) and `ProjectedCoverage`.
+- **Size**: the stored stills are 256 × 256; class order and glow band are measured on unstored 512 × 512 draws. A rough
+  CPU picture at checklist (ray casting; no anti-aliasing, no thin film pattern) with the emissive pass's formulas gives
+  these tier-0 band gains, not a GL result:
+
+  | Level | 256 px | 512 px | Ring pixels 256 / 512 |
+  |---|---|---|---|
+  | pt-001 | 0.0162 | 0.0373 | 1 / 16 |
+  | pt-021 | 0.0168 | 0.0303 | 4 / 20 |
+  | pt-041 | 0.0148 | 0.0325 | 3 / 14 |
+  | pt-061 | 0.0156 | 0.0316 | 13 / 38 |
+  | pt-081 | 0.0063 | 0.0218 | 6 / 22 |
+
+  Polar Waveglass met the same limit (pw-081 0.00856 at 256 px) and measured at 512 px. If pt-081 falls below 0.02 on
+  GL, the size of the measuring draw is raised first; the threshold is not lowered and no look number is tuned for it.
+- **Future echoes**: the five stored stills rest on their horizon, so none shows one. pt-058 (N 18, frame 9; about 170
+  px of future echoes at 256) and pt-093 at tick 9 (four, about 40 px at 512) carry the glass side; both are measured.
 - Echo masks by tick band: a triangle belongs to tick t when its three vertices do.
 - pt-058 (N 18, frame 9, both directions), pt-049 tick 8, pt-093 and pt-008 are drawn and measured, not stored.
 - Replay: each still's stored witness goes through `PendulumTimeglassReplay.actions(for:` (PendulumTimeglassReplay.swift
@@ -142,8 +170,8 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 
 - `run_all.py` rerun on 2026-12-26 from a copy: prediction digest `fd0873c8…cb695`, `predictions.json` byte-identical.
 - `clarify.py`: `409aae29…c694`, look digest `79133aac…c756d`; both equal the spec's.
-- The model does not cover A2's narrowed pulse, A4's gain or A5's height mapping; each stays inside ranges it swept
-  (A2, A5) or is checked by arithmetic (A4).
+- The frozen model does not cover A2's narrowed pulse, A4's gain or A5's height mapping. A scratch extension at
+  checklist (2026-12-26) covers them without changing a digest; its numbers are in spec §Model predictions, D3 and D4.
 
 ## D13 — Quality tiers
 

@@ -50,6 +50,8 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`.
 | presence p(t) | max(0, 1 − \|t − τ\|) | sums to 1 per stack |
 | sand(t) | clamp(τ − t, 0, 1) (A1) | 0 … 1 |
 | Δ_k | (X(x_k(a + 1)) − X(x_k(a))) · share | \|Δ\| ≤ 1; 0 when held |
+| rod gain g_k | √(1.22² + (d + Δ_k)²) ÷ √(1.22² + d²), d the reach at tick a (A4) | radius 0.03 on every frame |
+| film thickness at y | filmMin + (filmMax − filmMin) · clamp((y − 0.40) ÷ 0.44, 0, 1) (A5) | 240, 360, 480 at y 0.40, 0.62, 0.84 |
 | slide, turn | −0.5 · share; 2π · share ÷ L | end at the next tick's cursor |
 | on-mark weight | m(a) · (1 − share) + m(a + 1) · share | 0 … 1 |
 | slot use of s | (1 − share) · [s = a mod L] + share · [s = (a + 1) mod L] | sums to 1 per dial |
