@@ -19,7 +19,8 @@ Canonical overrides:
 
 - **Packaging (ADR-0009).** Phase Garden is experience R03-G21 (`r03-g21.phase-garden`, premium) inside the one
   VisualCore app. This feature extends `PhaseGardenCore` in `Packages/ExperiencesRound03` (R03-G21-01, pass
-  2026-12-25, revision `a318bc856`; the last commit under `PhaseGarden/` is `9f8ebf63c`) and adds no app target,
+  2026-12-25; ledger revision `a318bc856`, the HEAD when `record` ran (R03-G14-01's seal commit), recorded by
+  `2ba888512`; the last commit under `PhaseGarden/` is `9f8ebf63c`) and adds no app target,
   bundle identifier, XcodeGen scheme or store listing. Entitlement is the shared premium purchase (UA-F08) through the
   shared purchase controller; nothing here unlocks or gates a level. Levels and their curriculum are R03-G21-03's work;
   this feature works on any valid level, including the ten fixed levels of R03-G21-01's tests.
@@ -27,7 +28,8 @@ Canonical overrides:
   before ImplementationLock-100; any later device observation of this solver is tagged for after it.
 - **Faster gates.** Started on 2026-12-25 beside R03-G20-02's record (converged, `78d7baeff`) and R03-G16-04's plan;
   nothing here depends on their open tasks. R03-G16-04 moves Color Vaults from CI group c to group d at its implement
-  (§Lessons, CI group c); this feature does not edit `.github/workflows/ci.yml`.
+  (§Lessons, CI group c). This feature edits `.github/workflows/ci.yml` only if its `ci-mirror-c` exceeds 459 s,
+  and then only by the group move of §Lessons (CI group c).
 - **Shared features used (all committed, read on 2026-12-25):**
   - R03-G03-02 (`ProductSearch`, `ProductRefutation`, `RefutationChecker`, `FingerprintChain` in VisualCoreSimulation;
     `ProductRefutation.swift:80`, `:104`, `:195`, `:211`; `FingerprintChain.swift:8`): the search, its certificate and
@@ -36,9 +38,9 @@ Canonical overrides:
   - R03-G07-02 (`CheapestSolution.swift:12`, `record` at `:62`; `PuzzleContrast.swift:22`): the keeper of the cheapest
     solution (least cost, then fewest changed positions, the first of a tie) and the contrast search.
   - R03-G11-02 (`CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:)`, `CheapestDialSearch.swift:68`,
-    and `CheapestDialOutcome`, `:13`): the search-and-keep step over rings and lines, which this feature extends with a
+    and `CheapestDialOutcome`, `:14`): the search-and-keep step over rings and lines, which this feature extends with a
     unit-cost overload (clarify C1).
-  - R03-G06-02 (`PuzzleReplay.swift:26` `digest`, `:51` `replayed`): the replay digest of a play and the state a
+  - R03-G06-02 (`PuzzleReplay.swift:24` `digest`, `:49` `replayed`): the replay digest of a play and the state a
     `PuzzleRules` reaches by a move list.
   - R03-F07 (`LevelWitness.swift:58`, `LevelPipeline`) and R02-F23 (`PuzzleValidator.certify`,
     `PuzzleValidator.swift:26`): the witness is shaped so R03-G21-03 can store it, and small levels are checked
@@ -138,9 +140,12 @@ Taken from the prior solver gates (R03-G17-02 … R03-G20-02) and from R03-G21-0
   383.97 s), in which the Phase Garden bundle (67 tests, 5 suites) took 2.8 s. The mirror runs bundles one after
   another and the suites of one bundle in parallel, so the new suites add about the time of the slowest (the solver
   suite, about 7 … 9 s with its 3.9 s wide search): about 388 … 395 s, re-measured at implement (`ci-mirror-c`).
-  Above 432 s (80 %) the record notes a warning for the next group-c gate; past 459 s (85 %) the heaviest
-  stored-curriculum game of group c moves to group d rather than a test being shortened. R03-G16-04's move of Color
-  Vaults to group d lowers group c further; whichever implement lands second re-measures.
+  Above 432 s (80 %) the record notes a warning for the next group-c gate. One rule for `ci.yml` (spec, research
+  S14, plan and tasks T-025 alike): no edit unless `ci-mirror-c` exceeds 459 s (85 %); then the heaviest
+  stored-curriculum game of group c moves to group d rather than a test being shortened, as plan §CI group timing
+  says (own `ci.yml` hunk, dated comment naming the seconds, one writer of `ci.yml` at a time, then `ci-mirror-d`
+  and the next free `ci-mirror-c-rN`). R03-G16-04's move of Color Vaults to group d lowers group c further; whichever
+  implement lands second re-measures.
 
 ## Product meaning
 
@@ -387,9 +392,11 @@ once-per-slot figures of C5 come from the same model modules.
   no two nodes share a key: 0 hits in the 13,166 nodes of the 24 small levels (the model). Testable: a new test
   `searchBranchesOncePerLoopSlot` asserts that on 24 of 24 small levels and on wide the variable count equals the
   free-slot count (1 … 6 on the 24, with horizons 6 … 48; 8 on wide). It also asserts the work is at most the whole tree
-  (equal on 14 of the 24, for example quad 781 and cx-line 341; wide at 20,000 below 488,281). The run-check
-  `no-judgement-memo` (`git grep --no-index -L BlockJudgementMemo -- <PhaseGardenSolver.swift>`) lists the file and
-  exits 0 exactly when the solver does not name the memo, so the file does not name it in a comment either.
+  (wide at 20,000 below 488,281). The count of levels whose work equals the whole tree, 14 of the 24 (for example quad
+  781 and cx-line 341), is model-only: derived from §Model predictions by arithmetic, to be confirmed by this test.
+  The run-check `no-judgement-memo` (`git grep --no-index -L BlockJudgementMemo -- <PhaseGardenSolver.swift>`)
+  lists the file and exits 0 exactly when the solver does not name the memo, so the file does not name it in a
+  comment either.
   Rejected: a per-tick search ((n + 1)^horizon sequences, 5¹²⁰ on wide); the block memo (0 hits for its cost); a
   run-state memo (a second run beside the committed rules, §Rejection as a duplicate).
 
@@ -440,8 +447,8 @@ compiler.
    throws `BloomSolverError` with reason code `r3-g21.solver` before any work (budget checked first).
 5. **Given** any of the 24 small levels or `r03-g21-wide`, **Then** the search has one variable per free loop slot
    (1 … 6 on the 24, whose horizons run 6 … 48; 8 on wide), never one per tick, and its work is at most the whole tree
-   Σ (n + 1)^k (k = 0 … F): equal on 14 of the 24 (for example quad 781, cx-line 341), below it on the other 10 and on
-   wide at 20,000 (clarify C5).
+   Σ (n + 1)^k (k = 0 … F), below it on wide at 20,000 (clarify C5). The model predicts it equal on 14 of the 24
+   (for example quad 781, cx-line 341) and below it on the other 10 (model-only; confirmed by the test).
 6. **Given** the level limits (at most 8 free slots of 5 values), **Then** the default budget, 500,000, is at least
    their whole tree of 488,281 nodes (clarify C2).
 
@@ -639,7 +646,8 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   `02300` on `r03-g21-locked` is accepted as a board; a solve without a budget equals one with 500,000 on fx-small
   (work 5,033), and the default covers the 488,281-node whole tree of the largest valid level (clarify C2). On 25 of
   25 levels (those 24 and wide) the search makes one decision per free loop slot, never one per tick, and its work
-  is at most the whole tree (equal on 14 of the 24); the solver keeps no judgement memo (clarify C5).
+  is at most the whole tree (equal on 14 of the 24 by the model; model-only until the test confirms it); the solver
+  keeps no judgement memo (clarify C5).
   **Evidence:** the solver tests (`host-core`, `searchBranchesOncePerLoopSlot`); the `no-judgement-memo` run-check;
   the model.
 - **SC-R03G2102-004**: 100% of the certificates of those levels are accepted and prove the predicted count; 6 of 6
@@ -921,7 +929,7 @@ than 2 values, so the overload copies nothing).
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-27` (and `sim-26.5`, `r03-g21-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
 | `docs`, `script-tests-a`, `script-tests-b`, `script-tests-c` | as recorded for R03-G20-02 (plan rows 28 … 31) | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter (ci.yml:312 at implement) | within 540 s; a warning above 432 s; past 459 s the heaviest stored-curriculum game of group c moves to group d |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter (ci.yml:312 at implement) | within 540 s; a warning above 432 s; `ci.yml` is edited only past 459 s: then the heaviest stored-curriculum game of group c moves to group d (own hunk, dated comment), followed by `ci-mirror-d` and the next free `ci-mirror-c-rN` |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | pass (VisualCoreSimulation changes; chunk 1 of the seven-step ProjectM reference regression) |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | pass (chunk 2) |
 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
@@ -955,8 +963,9 @@ than 2 values, so the overload copies nothing).
   verification.
 - `Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenSolverProbeTests.swift`: the non-failing probe suite
   `PhaseGardenSolverProbeTests` (FR-R03G2102-010).
-- No edit to any `Package.swift` (the targets exist), to `.github/workflows/ci.yml` (Phase Garden is in group c; the
-  VisualCore tests run in their existing CI job) or to any other VisualCore file.
+- No edit to any `Package.swift` (the targets exist) or to any other VisualCore file. `.github/workflows/ci.yml` is
+  not edited (Phase Garden is in group c; the VisualCore tests run in their existing CI job) unless `ci-mirror-c`
+  exceeds 459 s, and then only by the group move of §Lessons (CI group c).
 - `README.md` and `docs/automatedtesting.md`: the new files and tests, updated with the gate record.
 
 ## Assumptions
@@ -973,8 +982,9 @@ than 2 values, so the overload copies nothing).
   evidence. While a pin reads "RECORD", a non-failing helper prints its value (`PROBE replay-digest <hex>`) and the test
   passes; the value is written in after two agreeing exit-0 host runs, then compared on every run, and a sealed gate
   never holds "RECORD" (`pin-set`).
-- **Traceability:** builds on R03-G21-01 (the level, run, play and puzzle contract; pass 2026-12-25, revision
-  `a318bc856`), on R03-G03-02 (the shared search, certificate and chain), on R03-G06-02 (the shared replay loop), on
+- **Traceability:** builds on R03-G21-01 (the level, run, play and puzzle contract; pass 2026-12-25, ledger revision
+  `a318bc856`, the HEAD at its record, with the module last changed in `9f8ebf63c`), on R03-G03-02 (the shared search,
+  certificate and chain), on R03-G06-02 (the shared replay loop), on
   R03-G07-02 (the shared keeper and contrast search), on R03-G11-02 (the search-and-keep step that the lift extends),
   on R03-F07 and R02-F23 (witness shape and validator), all pass.
   Its shape follows the prior two completions of this phase: R03-G19-02 (Pendulum Timeglass, pass 2026-12-25) and

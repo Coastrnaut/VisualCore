@@ -81,7 +81,10 @@ the API baseline (+1), the VisualCore README row, README and the testing doc.
   under about 10 MB in the worst case; past the limit `certificate` is nil and nothing more is kept. Largest in the
   tests: fx-small's 3,775 entries (about 0.6 MB); fx-b2 and the tampered copies hold the same size.
 - Tests: the plain enumeration and breadth-first reach hold at most 4,096 loops of one level at a time (as strings and
-  a dictionary, well under 1 MB); wide is searched only at 20,000 nodes, so its certificate is never kept.
+  a dictionary, well under 1 MB). Wide is searched only at 20,000 nodes, so its certificate is never returned; while
+  the search runs, the shared search still holds the entries met so far (at most about 20,000, under about 3 MB by
+  the arithmetic above) and drops them when it stops unfinished. The solver suite's `wideAt20k` and the probe's own
+  wide search may overlap in parallel suites: under about 6 MB together.
 - Device memory waits for the device campaign after ImplementationLock-100.
 
 ### Numeric stability
@@ -182,7 +185,10 @@ are not edited by this gate (R03-G16-04 edits the latter for its own test target
 ### Context lifecycle and CPU/renderer isolation
 
 - No context lifecycle: no GL, no EGL, no render host, no GLSL change. The solver, the lift and the checkers run
-  synchronously on the caller's thread and hold no state between calls.
+  synchronously on the caller's thread and hold no state between calls; no actor, no main-actor isolation, no thread
+  affinity. Swift Testing runs the new suites in parallel with R03-G21-01's: the lazy `static let wideAt20k` is
+  initialised once, thread-safely, by the first reader (the others wait about 3.9 s), and the probe's printed
+  milliseconds are taken under that parallel load (printed, never asserted).
 - CPU/renderer isolation: the solver reads the level's integers and the run's exact judgements only, never render
   state, camera, colour, ghost trails or interpolation. The scene gates (R03-G21-04 … 05) portray the run; they cannot
   change a verdict.
@@ -249,13 +255,21 @@ solver test file.
 One writer per file. Agents draft in scratch copies and never build, run `swift test`, commit or push; B writes
 against A's contract, C against B's, D against B's and C's fixture API (contracts/solver.md §Tests). The lead hands
 every agent the same frozen name list (every declaration with labels, `throws(…)`, optionality and return type, the
-fixture API, `pinnedReplayDigest`, and the committed call forms of `PhaseGardenFixtures`: throwing `static func`
-levels `fxSmall()` :58, `cxCascade()` :66, `cxWilt()` :73, `cxLate()` :81, `pair()` :91, `trio()` :98, `quad()`
-:106, `locked()` :115, `wide()` :124, `tight()` :133, `all()` :139; `checkPin(_:_:_:sourceLocation:)` :38 (records an
-Issue on "RECORD"; never used for the new pin); `LCG` :145; `IndependentGarden.run(_:_:cascade:carry:hold:stamina:)`
-:180, `verdict` :224, `allLoops(_:)` :246, `line(_:)` :271), compares every cross-agent reference with it before
-`build`, retests every agent result before a task is ticked (an agent's report is not evidence) and scans agent files
-for e-mail-like strings, absolute paths and UUID-like strings before committing.
+fixture API, `pinnedReplayDigest`, `BloomReplayScript`, and the committed call forms of `PhaseGardenTestFixtures.swift`
+as contracts/solver.md §Committed test fixtures writes them out: the throwing `static func` levels of `enum
+PhaseGardenFixtures`, each `throws(PhaseGardenError) -> PhaseGardenLevel`, `fxSmall()` :58, `cxCascade()` :66,
+`cxWilt()` :73, `cxLate()` :81, `pair()` :91, `trio()` :98, `quad()` :106, `locked()` :115, `wide()` :124, `tight()`
+:133, `all()` :139 (`-> [PhaseGardenLevel]`); the internal free function (not a member of any type) `func
+checkPin(_ label: String, _ actual: String, _ pinned: String, sourceLocation: SourceLocation = #_sourceLocation)` :38
+(returns nothing; records an Issue on "RECORD"; never used for the new pin); `struct LCG` :145 (`init(seed:
+UInt64)`, `mutating func next(_ bound: Int) -> Int`); `IndependentGarden.run(_ level: PhaseGardenLevel, _ values:
+[Int], cascade: Bool = true, carry: Bool = false, hold: Int? = nil, stamina: [Int]? = nil) -> (ticks:
+[IndependentGarden.Tick], judgement: String)` :180, `IndependentGarden.verdict(_ ticks: [IndependentGarden.Tick],
+flowers: Int, hold: Int, horizon: Int, stamina: [Int]) -> String` :224 (labels `_`, `flowers:`, `hold:`, `horizon:`,
+`stamina:`), `allLoops(_:) -> [[Int]]` :246, `line(_:) -> String` :271; and `CheapestDialOutcome` as `Sendable`, not
+`Equatable`, compared field by field), compares every cross-agent reference with it before `build`, retests every
+agent result before a task is ticked (an agent's report is not evidence) and scans agent files for e-mail-like
+strings, absolute paths and UUID-like strings before committing.
 
 ### Install windows and ordering
 
@@ -372,10 +386,12 @@ local mirror: `R03-G20-02.ci-mirror-c` 383.97 s of 540 s, with the Phase Garden 
 The bundles run one after another and the suites of one bundle in parallel, so the three new suites add about the time
 of the slowest (the solver suite, about 7 … 9 s with its one 3.9 s wide search; the probe about 4 … 5 s with its own
 wide search): about 388 … 395 s with `ColorVaults` in group c, lower once R03-G16-04 moves it. Above 432 s (80 %) the
-record notes a warning for the next group-c gate; past 459 s (85 %) the heaviest stored-curriculum game of group c
-moves to group d (own `ci.yml` hunk, dated comment) rather than a test being shortened. This gate does not edit
-`ci.yml` otherwise. The VisualCore `host-tests` job gains one suite of well under a second; the change to
-`Packages/VisualCore/**/*.swift` invalidates the round-two and round-three SwiftPM cache keys once, so the first CI
+record notes a warning for the next group-c gate. One rule for `ci.yml` (spec, research S14 and tasks T-025 alike): no
+edit unless `ci-mirror-c` exceeds 459 s (85 %); then the heaviest stored-curriculum game of group c moves to group d
+(own `ci.yml` hunk, dated comment naming the seconds, one writer of `ci.yml` at a time, coordinated with R03-G16-04's
+move) rather than a test being shortened, followed by `ci-mirror-d` and the next free `ci-mirror-c-rN`. The
+VisualCore `host-tests` job gains one suite of well under a second; the change to `Packages/VisualCore/**/*.swift`
+invalidates the round-two and round-three SwiftPM cache keys once, so the first CI
 run after the lift push rebuilds (expected, not a failure).
 
 **Simulator matrix:** `sim-27.2` (the gate's interface evidence runtime) and `sim-26.5`, through

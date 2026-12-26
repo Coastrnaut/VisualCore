@@ -70,6 +70,12 @@ keepLimit: Int,` (one line in the file), so the baseline gains exactly the line
 model), a file-private hand composition (`ProductSearch.run` + `CheapestSolution` over 0/1 rows + changed entries),
 plain loops (no nested closure literals in tables). Keep limit 65,536 and budget 4,000,000 unless stated.
 
+`CheapestDialOutcome` is `Sendable` only, not `Equatable` (its `steps` is `[(index: Int, delta: Int)]?`, and tuples
+are not `Equatable`), so every comparison of two outcomes, in this suite and in the Phase Garden tests, is field by
+field: `search` with `==` (`ProductSearchOutcome` is `Equatable`: work, finished, solution count, refutation),
+`best`, `bestCost` and `bestChanged` with `==`, and `steps` element by element (or mapped to `[[index, delta]]`),
+nil kept distinct from `[]`. No `Equatable` conformance is added to the outcome (no declaration line changes).
+
 | Case | Sizes / start / budget | Expected (model `lift.py`) |
 |---|---|---|
 | A | 5,5,5 / 432 | finished, work 131, 16 solutions, 105 entries (dead ends 0: 80, 1: 9), first solution entry 5 `014`, best `032`, cost 1 = changed 1, steps [(0, −4)] |
@@ -208,6 +214,10 @@ extension PhaseGardenReplay {   // members of the enum's body
 
 Internal, in `CoreTests/PhaseGardenSolverTests.swift`. The replay and probe tests call `fxB2()`, `cxFlag()`,
 `cxLine()`, `sf(_:)`, `smallLevels()`, `plainCount(_:)`, `rows()` and `wideAt20k` and no other of its names.
+`wideAt20k` is `try? PhaseGardenSolver.searched(try PhaseGardenFixtures.wide(), start: nil, budget: 20_000)`; every
+test that reads it records an Issue first when it is nil, so no wide assertion passes vacuously. `plainReach(_:from:)`
+takes a full loop (`level.gusts` for the level's start, locked slots included) and returns, keyed by
+`IndependentGarden.line` of the full loop, the fewest single edits to every loop it reaches.
 
 ```swift
 struct BloomModelRow: Sendable {                // one row of spec §Model predictions
@@ -244,6 +254,20 @@ enum BloomSolverFixtures {
 }
 ```
 
+Internal, in `CoreTests/PhaseGardenReplayTests.swift` (agent D), used by the replay tests and the probe suite:
+
+```swift
+enum BloomReplayScript {
+    static let table: [String]                      // the 22 rows of spec §Model predictions, one ";"-separated
+                                                    // line each: kind (setGust, undo, redo, restart, commit), slot
+                                                    // id, flower id ("" unless setGust), tick, expected result ("ok"
+                                                    // or the ActionRejected.Reason raw value), loop line, edits,
+                                                    // outcome canonical text after the action
+    static let actions: [PhaseGardenAction]         // the 22 actions, built once in a loop from table
+    static func actionFiveF2() -> [PhaseGardenAction]   // actions with row 5's flower "f1" replaced by "f2"
+}
+```
+
 Suites (names fixed; counts are set at implement):
 
 - `@Suite struct PhaseGardenSolverTests` (agent C): the 24-row table (verdict, edits, solutions, work, entries,
@@ -257,13 +281,15 @@ Suites (names fixed; counts are set at implement):
   `isBoard` (R03-G21-01's `PhaseGardenPuzzleTests.swift` stays unedited).
 - `@Suite struct PhaseGardenReplayTests` (agent D): `static let pinnedReplayDigest: String = "RECORD"` (one line,
   exactly this text until the pin), the non-failing RECORD helper (prints `PROBE replay-digest <hex>`), the 22-action
-  list row by row, the action-5 `f2` digest differs, the empty-list digest, `lockedSlotIsRefusedOnLocked`, witness
+  list row by row from `BloomReplayScript.table` (`actionListIsAsStated`), the action-5 `f2` digest differs, the
+  empty-list digest, `lockedSlotIsRefusedOnLocked`, witness
   actions and `verify` on every witness (fx-b2 refused at its third edit, cx-flag `impossible`), contrast commits on
   the 10 eligible levels, certificates proven (fx-small 68, cx-cascade 1, cx-wilt and cx-late 0, every small level's
   count) and the 6 tampered certificates, `PuzzleValidator.certify` on cx-cascade, sf-01, sf-10, sf-12 (explored 9,
   7, 4, 7; shortest = edit count; `.goal`, `maxLength` the level budget), `pipelineParts`.
-- `@Suite struct PhaseGardenSolverProbeTests` (agent D; never fails): prints `PROBE replay-digest <hex>`, `PROBE
-  replay-digest-action5-f2 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`, `PROBE wide-20k-ms
+- `@Suite struct PhaseGardenSolverProbeTests` (agent D; never fails): prints `PROBE replay-digest <hex>`
+  (`BloomReplayScript.actions`), `PROBE replay-digest-action5-f2 <hex>` (`BloomReplayScript.actionFiveF2()`), `PROBE
+  replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`, `PROBE wide-20k-ms
   <n>`, `PROBE wide-20k-work <n>`; `static let wideBudget: Int = 20_000`; `static func milliseconds(_:) -> Int64`.
 
 Pins: R03-G21-01's suites evaluate 26 pins (9 `checkPin` call sites), unchanged. This feature adds one pin, the
@@ -296,3 +322,41 @@ PhaseGardenAction: setGust(slot: String, flower: String, tick: Int), undo(tick:)
                    commit(tick:)
 PhaseGardenPuzzle(level:): start, moves(in:), apply(_:to:), isSolved(_:)
 ```
+
+## Committed test fixtures called (read-only, unchanged; `CoreTests/PhaseGardenTestFixtures.swift`)
+
+Frozen call forms, read from the file at `9f8ebf63c` (analyze, 2026-12-25). All are internal to the test target.
+
+```swift
+// :38, a free function at file scope (not a member of PhaseGardenFixtures); returns nothing; records an Issue
+// while `pinned` is "RECORD", so it is never used for the new replay pin
+func checkPin(_ label: String, _ actual: String, _ pinned: String,
+              sourceLocation: SourceLocation = #_sourceLocation)
+enum PhaseGardenFixtures {                                                    // :49
+    static func fxSmall() throws(PhaseGardenError) -> PhaseGardenLevel           // :58
+    static func cxCascade() throws(PhaseGardenError) -> PhaseGardenLevel         // :66
+    static func cxWilt() throws(PhaseGardenError) -> PhaseGardenLevel            // :73
+    static func cxLate() throws(PhaseGardenError) -> PhaseGardenLevel            // :81
+    static func pair() throws(PhaseGardenError) -> PhaseGardenLevel              // :91
+    static func trio() throws(PhaseGardenError) -> PhaseGardenLevel              // :98
+    static func quad() throws(PhaseGardenError) -> PhaseGardenLevel              // :106
+    static func locked() throws(PhaseGardenError) -> PhaseGardenLevel            // :115
+    static func wide() throws(PhaseGardenError) -> PhaseGardenLevel              // :124
+    static func tight() throws(PhaseGardenError) -> PhaseGardenLevel             // :133
+    static func all() throws(PhaseGardenError) -> [PhaseGardenLevel]             // :139, the ten
+}
+struct LCG { init(seed: UInt64); mutating func next(_ bound: Int) -> Int }      // :145
+enum IndependentGarden {                   // :162
+    struct Tick: Equatable { let phases: [Int]; let bloomedSet: [Int]; let lone: [Int] }
+    static func run(_ level: PhaseGardenLevel, _ values: [Int], cascade: Bool = true, carry: Bool = false,
+                    hold: Int? = nil, stamina: [Int]? = nil) -> (ticks: [Tick], judgement: String)   // :180
+    static func verdict(_ ticks: [Tick], flowers n: Int, hold: Int, horizon: Int,
+                        stamina: [Int]) -> String                                  // :224
+    static func allLoops(_ level: PhaseGardenLevel) -> [[Int]]                     // :246, full loops
+    static func line(_ values: [Int]) -> String                                    // :271
+}
+```
+
+`IndependentGarden.run(…).judgement` is the physical judgement text (`synced:T`, `wilted:t:i` or `unsynced`, never
+`impossible`); `verdict` is called with the labels `flowers:`, `hold:`, `horizon:`, `stamina:` (first argument
+unlabelled).

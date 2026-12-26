@@ -42,8 +42,8 @@ test plan (argument lists only).
      budget equals 500,000 on fx-small (work 5,033); `defaultBudget` ≥ 488,281;
    - refusals: budgets 0 and 100,000,001; five non-board starts (fx-small with 5 values, with 7, with a value 4,
      with −1; locked with s1 changed); budget 0 with a non-board start `.budget(0)`; `02300` on locked accepted;
-   - one decision per loop slot: variables = free slots (1 … 6 on the 24, 8 on wide), work ≤ Σ (n + 1)^k, equal on
-     14 of the 24 (quad 781, cx-line 341);
+   - one decision per loop slot: variables = free slots (1 … 6 on the 24, 8 on wide), work ≤ Σ (n + 1)^k; equal on
+     14 of the 24 (quad 781, cx-line 341) is model-only, derived from the model table and confirmed by the test;
    - tampered fx-small certificates: `gap(entry: 5)`, `notSolved(entry: 3)`, `notViolated(entry: 170)`,
      `notViolated(entry: 0)`, entry 252 as a solution `.size`, domain sizes 5 `.size`;
    - 12 seeded levels: 3 unsolvable (sf-03, sf-04, sf-05), 3 unique (sf-01, sf-10, sf-12), 6 several;
@@ -68,5 +68,6 @@ test plan (argument lists only).
 8. Scans and closing checks: `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden
    --baseline .build/r03g2102-pg-api.txt --update` (142 declarations, 0 undocumented), the type-check scans of
    plan rows 20 and 9, the group c mirror (filter re-read from `.github/workflows/ci.yml`; about 388 … 395 s with
-   `ColorVaults`, less after R03-G16-04's move; a warning above 432 s, a group-d move past 459 s), the reference
+   `ColorVaults`, less after R03-G16-04's move; a warning above 432 s; `ci.yml` edited only past 459 s, by the
+   group-d move of plan §CI group timing), the reference
    chunks, the script tests, `docs`, `ci-read`, then `catalog` last.

@@ -60,7 +60,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   - Lead: installs every agent file; `CheapestDialSearch.swift` (installs A's draft),
     `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`, `README.md`, `docs/automatedtesting.md`,
     the spec documents, the digest pin (one line of D's replay test file, after installation), every run, pin, tick,
-    commit and push. No `Package.swift`, `ci.yml` (but a group move of T-025) or R03-G21-01 file is edited.
+    commit and push. No `Package.swift` or R03-G21-01 file is edited. `ci.yml` is not edited unless `ci-mirror-c`
+    exceeds 459 s; then only the group move of T-025 (one rule in spec, research S14, plan and here).
   - Agent A: a scratchpad draft of `VCS/CheapestDialSearch.swift` (the in-place doc rewording and the appended
     overload) and `VCT/CheapestDialSearchUnitTests.swift`.
   - Agent B: `PG/Core/PhaseGardenSolver.swift` (with the additive `PhaseGardenPuzzle.isBoard` extension); calls A's
@@ -82,16 +83,24 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `pipelineParts`, `action(_:in:tick:)`); C's fixture API (contract §Tests: `BloomModelRow` and its ten fields;
   `BloomSolverFixtures.fxB2()`, `cxFlag()`, `cxLine()`, `sf(_:)`, `smallLevels()`, `make(…)` — each
   `throws(PhaseGardenError)` — and the non-throwing `sfID(_:) -> String`, `plainCount(_:) -> Int`, `plainReach(_:from:)
-  -> [String: Int]`, `rows() -> [BloomModelRow]`, `static let table: [String]`, `static let wideAt20k`); D's `static
-  let pinnedReplayDigest: String` (in `PhaseGardenReplayTests`), `BloomReplayScript.table`, `.actions`,
-  `.actionFiveF2()`, `PhaseGardenSolverProbeTests.wideBudget`, `.milliseconds(_:) -> Int64`; and the committed call
-  forms of `PhaseGardenTestFixtures.swift`: throwing `static func` levels of `enum PhaseGardenFixtures` `fxSmall()`
-  :58, `cxCascade()` :66, `cxWilt()` :73, `cxLate()` :81, `pair()` :91, `trio()` :98, `quad()` :106, `locked()` :115,
-  `wide()` :124, `tight()` :133, `all()` :139; the free function `checkPin(_:_:_:sourceLocation:)` :38 (records an
-  Issue on "RECORD"; never used for the new pin); `LCG` :145; `IndependentGarden.run(_:_:cascade:carry:hold:stamina:)
-  -> (ticks: [Tick], judgement: String)` :180, `verdict(_:flowers:hold:horizon:stamina:)` :224, `allLoops(_:) ->
-  [[Int]]` :246, `line(_:) -> String` :271. T-005 and T-016 compare every cross-agent reference with this list before
-  the first build.
+  -> [String: Int]` (from a full loop), `rows() -> [BloomModelRow]`, `static let table: [String]`, `static let
+  wideAt20k` (optional; a reader records an Issue when nil)); D's `static let pinnedReplayDigest: String` (in
+  `PhaseGardenReplayTests`), `enum BloomReplayScript` (`static let table: [String]`, `static let actions:
+  [PhaseGardenAction]`, `static func actionFiveF2() -> [PhaseGardenAction]`; contract §Tests),
+  `PhaseGardenSolverProbeTests.wideBudget`, `.milliseconds(_:) -> Int64`; and the committed call forms of
+  `PhaseGardenTestFixtures.swift` (contract §Committed test fixtures): throwing `static func` levels of `enum
+  PhaseGardenFixtures`, each `throws(PhaseGardenError) -> PhaseGardenLevel`, `fxSmall()` :58, `cxCascade()` :66,
+  `cxWilt()` :73, `cxLate()` :81, `pair()` :91, `trio()` :98, `quad()` :106, `locked()` :115, `wide()` :124,
+  `tight()` :133, `all()` :139 (`-> [PhaseGardenLevel]`); the internal free function at file scope (not a member of
+  `PhaseGardenFixtures`) `func checkPin(_ label: String, _ actual: String, _ pinned: String, sourceLocation:
+  SourceLocation = #_sourceLocation)` :38, returning nothing (records an Issue on "RECORD"; never used for the new
+  pin); `struct LCG` :145 (`init(seed: UInt64)`, `mutating func next(_ bound: Int) -> Int`);
+  `IndependentGarden.run(_ level: PhaseGardenLevel, _ values: [Int], cascade: Bool = true, carry: Bool = false, hold:
+  Int? = nil, stamina: [Int]? = nil) -> (ticks: [IndependentGarden.Tick], judgement: String)` :180;
+  `IndependentGarden.verdict(_ ticks: [IndependentGarden.Tick], flowers: Int, hold: Int, horizon: Int, stamina:
+  [Int]) -> String` :224 (labels `_`, `flowers:`, `hold:`, `horizon:`, `stamina:`); `allLoops(_:) -> [[Int]]` :246;
+  `line(_:) -> String` :271. T-005 and T-016 compare every cross-agent reference with this list before the first
+  build.
 - **Fixtures (deterministic; no random source, clock or floating point in any test but the probe's printed times):**
   R03-G21-01's ten fixed levels (read-only); the data-only `r03-g21-fx-b2` (fx-small's data with budget 2,
   fingerprint `d36bdda38f8e4acb608d342f8b016336e6c05d4345655609687d9ad94f8c65a5`), `r03-g21-cx-flag` (cx-cascade's
@@ -256,8 +265,9 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `wide`, fx-b2, cx-flag, cx-line, sf-01 … 12; `plainCount(_:)` the loops of `IndependentGarden.allLoops` whose
   `IndependentGarden.run(level, values).judgement` starts with "synced:" (physical, flag ignored; never a flag-aware
   judgement, R03-G20-02 R2); `plainReach(_:from:)` breadth-first over single edits written in the test, keyed by
-  `IndependentGarden.line`; `static let table` the 24 `;`-separated rows and `rows()` built in a loop; `static let
-  wideAt20k` = `try? PhaseGardenSolver.searched(wide, start: nil, budget: 20_000)`, computed once), every throwing call
+  `IndependentGarden.line`, starting from a full loop (`level.gusts` for the start); `static let table` the 24
+  `;`-separated rows and `rows()` built in a loop; `static let wideAt20k` = `try? PhaseGardenSolver.searched(wide,
+  start: nil, budget: 20_000)`, computed once, and every reader records an Issue when it is nil), every throwing call
   inside `do { … } catch { Issue.record(…) }`:
   - fixtures: fx-b2, cx-flag and cx-line fingerprints equal the three model values (printed; a mismatch is traced
     against the model's flag and data handling, never re-pinned); every sf level builds;
@@ -325,7 +335,10 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
     non-board starts;
   - one decision per loop slot (C5): `searchBranchesOncePerLoopSlot` — on the 24 and on `wideAt20k`, `sizes` equals
     `domainSizes(level)`, its count equals `freeSlots.count` (1 … 6 on the 24, 8 on wide) and each entry n + 1; work ≤
-    Σ (n + 1)^k, equal on exactly 14 of the 24 (quad 781, cx-line 341 among them), below it on wide;
+    Σ (n + 1)^k on all 24, below it on wide; the levels where work equals the tree are counted in a loop and printed,
+    and the count is compared with the model's 14 (cx-cascade, cx-late, pair, quad, tight, cx-flag, cx-line, sf-01,
+    -03, -04, -09, -10, -11, -12; model-only, derived from spec §Model predictions by arithmetic, so this test is its
+    first confirmation; a mismatch is traced in research §Tuning, never re-pinned to the Swift output);
   - reasons that cannot fire (plan §Reasons, rows 1 … 4, 9, 10): `everyLoopIsReachableSoNoStrandedResult` (plain
     reach holds all (n + 1)^F loops of the 24, 11,088 in all); `fullVectorJudgementAgreesWithThePhysicalRun`
     (`firstViolation` of every full vector nil exactly when `physicalJudge` is `synced`, 11,088 vectors);
@@ -677,3 +690,33 @@ close.
 | US4 rejection case (P1) | 007 (contrast), 011, 012 |
 | US5 replay digest (P2) | 013, 014, 015, 020 (pin), 021, 023 |
 | Cross-cutting | 001, 002, 016, 018, 019, 022 … 032 |
+
+## Analyze amendments (2026-12-25)
+
+`/speckit-analyze` cross-checked spec, plan, research, data-model, contracts/solver.md, quickstart, tasks and the
+checklists against the committed code (`PhaseGarden/Core`, `PhaseGarden/CoreTests`, `VisualCoreSimulation`), the
+ledger (read only), git history, R03-G20-02's executed artifacts and constitution 2.0.0. No critical finding; 1 high,
+7 medium and 5 low, each resolved in the documents below. No task box is ticked by this step.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | HIGH | `ci.yml` rule contradicted: spec (overrides, proposed files) said no edit, research S14 said no edit and a move, plan and T-025 allowed a group move | One rule everywhere: no `ci.yml` edit unless `ci-mirror-c` exceeds 459 s; then the heaviest stored-curriculum game of group c moves to group d (own hunk, dated comment, one writer, then `ci-mirror-d` and the next free `ci-mirror-c-rN`). Spec overrides, §Lessons, exit-gate row, proposed files; research S14; plan §CI group timing; ownership above; quickstart step 8 |
+| A2 | MEDIUM | research §0 API baseline stale (6,511 lines, "public declarations: 6510") | Now 6,512 lines and "6511" before this lift (R03-G16-04's `90691537f` committed), 6,513 and "6512" after; spec, plan, tasks already said so |
+| A3 | MEDIUM | research §0: `git diff --stat f47afd6f0 HEAD -- Packages/VisualCore …` "is empty" no longer holds (`90691537f` adds 3 VisualCoreScenes files) | Scoped to VisualCoreSimulation sources and tests (still empty, as `baseline-head` checks); the VisualCoreScenes change named |
+| A4 | MEDIUM | Frozen call forms incomplete in plan and contract (`checkPin` signature, `IndependentGarden.run` return type, `verdict` labels) | Read from `PhaseGardenTestFixtures.swift`: free function `checkPin(_ label: String, _ actual: String, _ pinned: String, sourceLocation: SourceLocation = #_sourceLocation)` :38; `run(…) -> (ticks: [IndependentGarden.Tick], judgement: String)` :180; `verdict(_:flowers:hold:horizon:stamina:) -> String` :224. New contract §Committed test fixtures; plan §File ownership and the frozen list above updated |
+| A5 | MEDIUM | `BloomReplayScript` used by tasks, data-model and the probe but absent from contract §Tests | Added with frozen types: `static let table: [String]` (22 `;`-separated rows with the expected result), `static let actions: [PhaseGardenAction]`, `static func actionFiveF2() -> [PhaseGardenAction]`; data-model row and frozen list aligned |
+| A6 | MEDIUM | `CheapestDialOutcome` is `Sendable` only (tuple `steps`), but contract, data-model and research did not say how it is compared | Contract §Tests, data-model and research S10: compared field by field (`search` with `==`, `steps` element by element, nil distinct from `[]`); no conformance added |
+| A7 | LOW | "R03-G21-01 … revision `a318bc856`" reads as an R03-G21-01 commit | Checked: the ledger records `a318bc856` (HEAD when `record` ran, R03-G14-01's seal commit); the record commit is its child `2ba888512`; the module's last commit `9f8ebf63c` is an ancestor. Kept, worded as the ledger revision in spec and research |
+| A8 | MEDIUM | "work equals the whole tree on 14 of the 24" stated as fact ("exactly" in T-008); `run_all.txt` does not print it | Marked model-only (derived from the model table by arithmetic: cx-cascade, cx-late, pair, quad, tight, cx-flag, cx-line, sf-01, -03, -04, -09, -10, -11, -12), to be confirmed by `searchBranchesOncePerLoopSlot`; spec C5, US2 scenario 5, SC-003, quickstart, T-008 |
+| A9 | MEDIUM | `wideAt20k` is `try?`: a nil value would let rows 3 and 10, the wide boundary and C5 pass vacuously | Every reader records an Issue when it is nil (contract, data-model, research S12, T-006) |
+| A10 | LOW | spec line refs: `PuzzleReplay.swift:26`/`:51` and `CheapestDialOutcome` `:13` | `:24`/`:49` and `:14` (research already had `:24`/`:49`) |
+| A11 | LOW | plan §Memory: "wide … certificate is never kept" omits the transient entries the shared search holds before it stops | About 20,000 entries (under about 3 MB) held during the wide search and dropped when it stops; with the probe's search in parallel under about 6 MB |
+| A12 | LOW | Thread affinity of the tests unstated (parallel suites, lazy `wideAt20k`, probe timing under load) | plan §Context lifecycle: no actor or thread affinity; lazy thread-safe initialisation; probe times printed, never asserted |
+| A13 | LOW | `plainReach(_:from:)` did not say whether `from` is the free-slot vector or the full loop | A full loop (`level.gusts` for the start), keyed by the full loop's line (contract, data-model, T-006) |
+
+Checked without finding: the 13 proposed names and `pinnedReplayDigest` are still free under `Packages/`; the target
+paths `PhaseGarden/Core` and `PhaseGarden/CoreTests` are the committed targets (`Package.swift` :144 … :152); the
+runtime is consistent (deployment iOS 26.0 and macOS 15; evidence on `sim-27.2` and `sim-26.5`); the identity is
+consistent (`r03-g21.phase-garden`, premium; `rulesID` `r03-g21-phase-garden`; reason code `r3-g21.solver` after the
+`r3-gNN.solver` pattern); 67 tests in 5 suites and 9 `checkPin` call sites; `CheapestDialSearch.swift` 83 lines with
+the ring-and-line overload at 45 … 82; every FR and SC maps to at least one task.

@@ -8,7 +8,7 @@ Every entity below is a proposal at plan time (2026-12-25); contracts/solver.md 
 |---|---|---|
 | Unit-cost overload `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)` | `sizes: [Int]`, `start: [Int]`, `budget: Int`, `keepLimit: Int`, `violated: ([Int]) -> Int?` (non-escaping) | nil before any work, `violated` never called, when `sizes.count ≠ start.count`, a size < 1 or a start index outside 0 ..< size; otherwise `ProductSearchError` rethrown unchanged (order domain, variables, budget, keep limit) |
 | Unit cost rows (internal to the overload) | `costs[p]` of `sizes[p]` entries | 0 at `start[p]`, 1 elsewhere; Σ sizes integers; never stored after the call |
-| `CheapestDialOutcome` (existing, unchanged fields) | `search`, `best`, `bestCost`, `bestChanged`, `steps` | from the unit overload: `bestCost == bestChanged`; `steps` one `(index, delta)` per changed entry, index ascending, `delta = best[index] − start[index]` (any non-zero value), `steps.count == bestChanged`; nil exactly when `best` is nil |
+| `CheapestDialOutcome` (existing, unchanged fields) | `search`, `best`, `bestCost`, `bestChanged`, `steps` | from the unit overload: `bestCost == bestChanged`; `steps` one `(index, delta)` per changed entry, index ascending, `delta = best[index] − start[index]` (any non-zero value), `steps.count == bestChanged`; nil exactly when `best` is nil; `Sendable`, not `Equatable` (tuple `steps`): compared field by field, `steps` element by element |
 | Synthetic judge (tests) | sizes, prefix | constraint 0 first: a full vector whose sum is not a multiple of 5; then constraint 1: two neighbouring decided entries equal; otherwise nil |
 
 ## PhaseGardenCore
@@ -35,9 +35,9 @@ Every entity below is a proposal at plan time (2026-12-25); contracts/solver.md 
 | Seeded levels | `BloomSolverFixtures.sf(_ n: Int)`, n 1 … 12, through `make(_:periods:phases:stamina:links:loop:start:locked:hold:horizon:budget:flagged:)` with id `sfID(_:)` ("r03-g21-sf-<nn>"); the literals of spec §Model predictions (links as `[from, to, nudge]` triples); fingerprints of the model (`report.py`) |
 | Expected rows | `BloomModelRow` (id, kind, edits `s<k> <flower>`, solutions, work, entries, dead ends per constraint, target line, target judgement, contrast text), parsed in a loop by `rows()` from the 24 `;`-separated lines of `static let table` |
 | Plain count | `BloomSolverFixtures.plainCount(_:)`: loops of `IndependentGarden.allLoops` whose `IndependentGarden.run(level, values).judgement` starts with `synced:` (physical, flag ignored) |
-| Plain reach | `BloomSolverFixtures.plainReach(_:from:) -> [String: Int]`: breadth-first over single edits written in the test (any free slot to any other value 0 … n), keyed by `IndependentGarden.line`; fewest edits per loop |
-| Wide at 20,000 | `BloomSolverFixtures.wideAt20k` (`static let`, computed once per process): `searched(wide, start: nil, budget: 20,000)` |
-| Replay script | `BloomReplayScript.table` (22 rows of kind, slot id, flower id, tick), `actions`, `actionFiveF2()` |
+| Plain reach | `BloomSolverFixtures.plainReach(_:from:) -> [String: Int]`: from a full loop (`level.gusts` for the level's start), breadth-first over single edits written in the test (any free slot to any other value 0 … n), keyed by `IndependentGarden.line` of the full loop; fewest edits per loop |
+| Wide at 20,000 | `BloomSolverFixtures.wideAt20k` (`static let`, optional through `try?`, computed once per process, thread-safe lazy initialisation): `searched(wide, start: nil, budget: 20,000)`; a reader records an Issue when it is nil |
+| Replay script | internal `enum BloomReplayScript` in `PhaseGardenReplayTests.swift`: `static let table: [String]` (22 `;`-separated rows: kind, slot id, flower id, tick, expected result `ok` or the refusal reason, loop line, edits, outcome text), `static let actions: [PhaseGardenAction]` (built in a loop), `static func actionFiveF2() -> [PhaseGardenAction]` (contract §Tests) |
 | Lift cases | `[Int]` literals: sizes `[5, 5, 5]` with starts `[4, 3, 2]`, `[0, 1, 4]`; `[3, 4, 2, 5]` with `[2, 3, 1, 0]`; `[]`; malformed `([5, 5], [0])`, `([5, 5], [0, 5])`, `([5, 5], [0, -1])`, `([5, 0], [0, 0])`; refusals budget 0, 65 entries of size 1, keep limit −1 |
 
 State transitions: none (pure functions). The play's transitions (R03-G21-01) are only replayed.

@@ -2,13 +2,17 @@
 
 ## 0. Read-only audit (2026-12-25, at commit `0cd2857a6`, the clarify commit)
 
-- `PhaseGardenCore` (R03-G21-01, pass 2026-12-25, revision `a318bc856`; the last commit under `PhaseGarden/` is
-  `9f8ebf63c`) holds `PhaseGardenLevel.swift` (413 lines), `PhaseGardenRun.swift` (522), `PhaseGardenPlay.swift`
-  (308) and `PhaseGardenPuzzle.swift` (57); `CoreTests` holds `PhaseGardenTestFixtures.swift` (276),
-  `PhaseGardenLevelTests.swift`, `PhaseGardenRunTests.swift`, `PhaseGardenPlayTests.swift`,
-  `PhaseGardenPuzzleTests.swift` and `PhaseGardenCounterexampleTests.swift` (67 tests in 5 suites). No solver, replay
-  or board rule. `git diff --stat f47afd6f0 HEAD -- Packages/VisualCore Packages/ExperiencesRound03/PhaseGarden` is
-  empty.
+- `PhaseGardenCore` (R03-G21-01, pass 2026-12-25 04:10 UTC; the ledger's recorded revision is `a318bc856`, the HEAD
+  when `record` ran, which is R03-G14-01's seal commit; the record commit is its child `2ba888512`; the last commit
+  under `PhaseGarden/` is `9f8ebf63c`, an ancestor of both) holds `PhaseGardenLevel.swift` (413 lines),
+  `PhaseGardenRun.swift` (522), `PhaseGardenPlay.swift` (308) and `PhaseGardenPuzzle.swift` (57); `CoreTests` holds
+  `PhaseGardenTestFixtures.swift` (276), `PhaseGardenLevelTests.swift`, `PhaseGardenRunTests.swift`,
+  `PhaseGardenPlayTests.swift`, `PhaseGardenPuzzleTests.swift` and `PhaseGardenCounterexampleTests.swift` (67 tests in
+  5 suites). No solver, replay or board rule. `git diff --stat f47afd6f0 HEAD --
+  Packages/ExperiencesRound03/PhaseGarden Packages/VisualCore/Sources/VisualCoreSimulation
+  Packages/VisualCore/Tests/VisualCoreSimulationTests` is empty (re-read at analyze, 2026-12-25). Over the whole of
+  `Packages/VisualCore` it is not: R03-G16-04's `90691537f` added `Mesh.sectorRing` in VisualCoreScenes (3 files,
+  251 lines), which this feature neither reads nor edits.
 - `PhaseGardenPuzzle` (`:16`): `rulesID` `r03-g21-phase-garden`, `level`, `start` (the level's `startGusts`),
   `moves(in:)` (= `PhaseGardenRun.moves`: free slots ascending, values 0 … n ascending, the current value skipped; at
   most 8 · 4 = 32), `apply(_:to:)` (= `PhaseGardenRun.applied`), `isSolved(_:)` (`physicalJudge` is `synced`).
@@ -40,11 +44,13 @@
   fewest changed, the first of a tie. `PuzzleContrast.first` (`PuzzleContrast.swift:22`), `PuzzleReplay.digest`
   (`PuzzleReplay.swift:24`) and `replayed` (`:49`), `RefutationChecker.verify` (`ProductRefutation.swift:211`),
   `PuzzleValidator.certify` (`PuzzleValidator.swift:26`).
-- `docs/api/visualcore-public-api.txt`: 6,511 lines (a header and 6,510 declarations; `python3
-  scripts/check_public_api.py` passes with "public declarations: 6510"). The proposed line `VisualCoreSimulation |
-  func | public static func run(sizes: [Int], start: [Int], budget: Int, keepLimit: Int,` is not in it (the existing
-  overload's line ends `wraps: [Bool], budget: Int, keepLimit: Int,`). At plan time R03-G16-04's lift
-  (`Mesh.sectorRing`, VisualCoreScenes, +1 line) is in its install window in the working tree, uncommitted.
+- `docs/api/visualcore-public-api.txt`: 6,512 lines (a header and 6,511 declarations; `python3
+  scripts/check_public_api.py` passes with "public declarations: 6511"; re-read at analyze, 2026-12-25). R03-G16-04's
+  lift line (`VisualCoreScenes | func | public static func sectorRing(…`, baseline line 3,854) was committed in
+  `90691537f`; at plan time it was still uncommitted in the working tree, when the file had 6,511 lines and the
+  check printed 6510. After this gate's lift: 6,513 lines, "public declarations: 6512". The proposed line
+  `VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], budget: Int, keepLimit: Int,` is
+  not in it (the existing overload's line ends `wraps: [Bool], budget: Int, keepLimit: Int,`).
 - Public declarations of the Phase Garden module today (`check_public_api.py --packages
   Packages/ExperiencesRound03/PhaseGarden`, read-only with a scratch baseline): 113, 0 undocumented.
 - `.github/workflows/ci.yml` line 312: group c of `round03-host-tests` names `PhaseGarden` (and `ColorVaults`, which
@@ -139,21 +145,30 @@ and tests use the spec's letters.
 - **S10 Observation without a public counter.** Decision: an internal `searched(_:start:budget:)` returns the result,
   the search sizes and the raw `CheapestDialOutcome?`; `solve` forwards to it. Tests read it through `@testable
   import` for `searchBranchesOncePerLoopSlot`, the wide 20,000 values (2,480 solutions met, best `00000001`) and the
-  cannot-fire rows 3 and 4. (No timeline-run counter: here every node is one run.)
+  cannot-fire rows 3 and 4. (No timeline-run counter: here every node is one run.) `CheapestDialOutcome` is
+  `Sendable` only, not `Equatable`, and its `steps` is an array of tuples, so tests compare it field by field:
+  `search` with `==` (`ProductSearchOutcome` is `Equatable`), `best`, `bestCost` and `bestChanged` with `==`, and
+  `steps` mapped to `[[index, delta]]` (or compared element by element), nil kept distinct from `[]`.
 - **S11 Witness actions.** Decision: edit i (0-based) → `.setGust(slot: slotID(level, slot: s), flower:
   flowerID(level, value: v), tick: i + 1)`, then `.commit(tick: n + 1)`; any nil id gives `[]`. The play then
   decides `budgetExhausted` (fx-b2) and `impossible` (cx-flag).
 - **S12 One wide search per suite.** Decision: the solver suite searches `r03-g21-wide` at 20,000 nodes once per
   process (a `static let` in `BloomSolverFixtures`, read by every wide assertion) and the probe once more, timed.
   Rationale: about 3.9 s per wide search in a debug build; R03-G20-02's probe made two wide searches and took twice
-  one. Estimate: solver suite about 7 … 9 s, probe about 4 … 5 s, replay under 1 s.
+  one. Estimate: solver suite about 7 … 9 s, probe about 4 … 5 s, replay under 1 s. `wideAt20k` is optional (`try?`):
+  every test that reads it first records an Issue when it is nil, so no wide assertion passes vacuously. It is a lazy
+  `static let`, initialised once and thread-safely by whichever parallel test reads it first.
 - **S13 Seeded table and data-only levels.** Decision: the 12 `r03-g21-sf-*` levels (seed 2102) and the three
   data-only levels (`r03-g21-fx-b2`, `r03-g21-cx-flag`, `r03-g21-cx-line`) as Swift literals in `BloomSolverFixtures`;
   expected rows in a loop-built table (CI type-check lesson); plain counts with `IndependentGarden` (the physical
   judgement, flag ignored), never with a flag-aware judgement (R03-G20-02 research §Tuning, `plainCount`).
-- **S14 Group c.** Decision: no `ci.yml` edit; estimate about 388 … 395 s with `ColorVaults` still in group c
-  (383.97 s + the slowest new suite), lower after R03-G16-04's move; a warning above 432 s, a move of the heaviest
-  stored-curriculum game past 459 s.
+- **S14 Group c (one rule for `ci.yml`, analyze 2026-12-25).** Decision: no `ci.yml` edit unless `ci-mirror-c`
+  exceeds 459 s (85 % of 540 s). Only then the heaviest stored-curriculum game of group c (read from the mirror log's
+  suite times) moves to group d, as plan §CI group timing says: this gate's own `ci.yml` hunk with a dated comment
+  naming the seconds, one writer of `ci.yml` at a time (coordinated with R03-G16-04's `ColorVaults` move), then
+  `ci-mirror-d` and the next free `ci-mirror-c-rN`, each exit 0. Above 432 s (80 %) only a warning is recorded.
+  Estimate: about 388 … 395 s with `ColorVaults` still in group c (383.97 s + the slowest new suite), lower after
+  R03-G16-04's move, so the expected outcome is no edit.
 - **S15 Two type-check scratch paths.** Decision: `.build-typecheck` (round three) and `.build/typecheck-vc`
   (VisualCore), both git-ignored, as R03-G20-02.
 
