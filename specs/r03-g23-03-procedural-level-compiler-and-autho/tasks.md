@@ -18,9 +18,10 @@ phase. "Check" is the acceptance proof; "After" lists dependencies. US1 … US5 
 - **Run-check.** `run-check <name>` means `python3 scripts/migration_ledger.py run-check --gate R03-G23-03 --name
   <name> --timeout 600 -- <argv>` (`--timeout 900` for the script tests). An argument list only: no pipe, redirect or
   inline code; relative paths only.
-- **Ticks.** Read `exit=0` and the log first, then tick in a separate step. A filter that matches nothing also exits
-  0, so every test tick quotes the "Test run with N tests in M suites passed" line. Counts are copied from the log,
-  never expected in advance. A ticked box is not evidence by itself.
+- **Ticks.** Read `exit=0` and the log first, then tick in a separate step; the tick ends "— Verified YYYY-MM-DD:
+  <command, result>" (constitution VI). A filter that matches nothing also exits 0, so every test tick quotes the
+  "Test run with N tests in M suites passed" line. Counts are copied from the log, never expected in advance. A ticked
+  box is not evidence by itself.
 - **Reruns.** A repeated check takes a new name with the same argv: `build-r2`, `load-measure-r2`,
   `recompile-measure-r2`, `proof-measure-r2`; RECORD reruns `host-core-a2`, `host-core-a3`; runs after the pin
   `host-core-r4` onwards.
@@ -46,8 +47,8 @@ phase. "Check" is the acceptance proof; "After" lists dependencies. US1 … US5 
   scripts/prepush_scan.py` passes before every push. `python3 scripts/planning_index.py build` precedes the commit of
   this tasks file.
 - **Test size.** Every case is at most 10 s serial and under 30 s in the parallel runner. Times are printed, never
-  asserted. `writeCurriculum` is exempt and runs only under `VC_WRITE_CURRICULUM=1`; for `compileTimeOfTheCatalog` see
-  point P9.
+  asserted. Exempt are the two tool tests: `writeCurriculum`, only under `VC_WRITE_CURRICULUM=1`, and
+  `compileTimeOfTheCatalog`, only under `VC_PROBE_FULL=1`.
 - **Source rules.** LF endings; `///` with range, cost and determinism on every public declaration; typed literals and
   loops instead of nested-closure literals; interpolated literals only in `#expect` comments; no `catch let error as T`
   on a typed-throws call. `Core` holds no `Date`, `.random(`, `SystemRandomNumberGenerator`, `ProcessInfo`,
@@ -89,50 +90,9 @@ this gate's line, stages only this gate's hunk and leaves every other hunk alone
 
 ### Fixtures with fixed values
 
-Values of the lead's model (`out.txt` of the specify model). Rows marked "tasks" were computed with the same unchanged
-model at tasks time; T-R03G2303-004 reproduces all of them. `S` is the standard seed, k an attempt.
-
-| Fixture | Data | Expected |
-|---|---|---|
-| Standard manifest | id "aurora-geode", seed `0x0000c05be896f1c7` | catalog digest `264830f1b872cc5517af91d4949a0f53836613e8c54d1dcfca7a60e15aae0455` |
-| First draft, band 1 (slot 2, k 0) | seed `c54104b5f3a06667` | 7 × 4, no cut, hidden `2.1/7`; targets 4,0,0,0,0,0,3,0; 10 draws; `ambiguous` (counterexample 2a, 15 placements) |
-| First draft, band 2 (tasks) | seed `f3fba274a9228a28` | 5 × 6, no cut, hidden `4.4/7,3.3/1`; targets 7,0,4,0,0,0,1,0; 12 draws; `ambiguous` |
-| First draft, band 3 (tasks) | seed `aba65b6f1fa24cea` | 7 × 7, cuts 0,0,0,0, hidden `1.6/3,5.1/0`; targets 6,0,3,0,6,0,1,0; 12 draws; `ambiguous` |
-| First draft, band 4 (tasks) | seed `cff53580033ed257` | 5 × 5, cuts 2,2,1,2, hidden `1.2/7,2.4/3,1.3/4`, s2 pre-locked; targets 4,0,1,7,6,1,3,6; 15 draft draws; repair locks s1; walked start `2.3/0,2.4/3,1.3/4`; 20 draws; `outOfBand` |
-| First draft, band 5 (tasks) | seed `0a75fb86aae5e78b` | 7 × 8, cuts 0,1,2,1, hidden `5.3/3,4.7/0,4.1/4`, s0 pre-locked; targets 3,0,5,2,5,2,4,0; 15 draws; `ambiguous` |
-| Counterexample 1 | `r03-g23-cx-detour`, `r03-g23-fx-small` | 6 settings, 3 placements; 2 settings, 1 placement (accepted as unique) |
-| Counterexample 2b | band 4, slot 2, k 3 | 107 placements; competitor `2.1/4,4.2/4`; s0 leaves 6 others, s2 26; s0 locked; 7 remain; `ambiguous` |
-| Counterexample 3a | band 3, slot 2, k 8 | walk ends at `1.3/5,3.2/2`, lower bound 2: `outOfBand` |
-| Counterexample 3b | band 1, slot 2, k 441 | walk ends at `1.3/4`, which solves: `invalidLevel` |
-| Counterexample 3c | `r03-g23-cx-flag` | solved in 2 edits, flagged: `unverified` |
-| ag-062 copies (tasks) | `mirrorColumns`; `transpose`; sources relabeled 2, 0, 1 | same geometry and goal key, new fingerprint; band index 3 `duplicate`, band index 2 `untaught`; band index 3 with an empty seen set accepted |
-| `duplicate` in the compile (tasks) | band 2, slot 11, k 0 | `duplicate`; the catalog's only one |
-| `repeatGoal` in the compile (tasks) | band 1: slot 4 k 5; slot 9 k 8; slot 12 k 4 and 35; slot 15 k 13 | the five `repeatGoal` refusals |
-| Unfillable band (tasks) | standard manifest with band 1's attempts set to 1 | slot 2 refused at k 0: `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])` |
-| Recipe 0, idea rule (tasks) | search 7 instead of 149 | an accepted level using turn and spill: `recipe(index: 0, reason: "idea")` |
-| Recipe 0, rejected (tasks) | search 0 instead of 149 | `recipe(index: 0, reason: "ambiguous")` |
-| Seed + 1 (tasks) | seed `0x0000c05be896f1c8`, band 1, slot 2, empty seen set and goals | accepted at k 0, target `2.2/6` (standard seed: k 4); the standard recipe 0 is `ambiguous` there, so a whole compile throws |
-| Goals (tasks for the first figures) | the catalog | distinct goals per band 16, 19, 20, 20, 20; 95 in all; most 2 |
-
-The probe (seeds `derive(0x2303 ^ band index, k)`, empty seen set and goals; tasks for every CI-mode row):
-
-| Band | CI mode, 100 attempts | Full mode, 1,000 attempts |
-|---|---|---|
-| 1 | accepted 12; ambiguous 87, outOfBand 1 | accepted 92; ambiguous 900, invalidLevel 3, outOfBand 5 |
-| 2 | accepted 12; ambiguous 83, outOfBand 4, untaught 1 | accepted 57; ambiguous 885, outOfBand 45, untaught 13 |
-| 3 | accepted 12; ambiguous 57, outOfBand 28, untaught 3 | accepted 99; ambiguous 620, invalidLevel 7, outOfBand 255, untaught 19 |
-| 4 | accepted 6; ambiguous 46, invalidLevel 1, outOfBand 33, shape 14 | accepted 38; ambiguous 518, invalidLevel 10, outOfBand 313, shape 119, untaught 2 |
-| 5 | accepted 1; ambiguous 78, outOfBand 21 | accepted 14; ambiguous 748, invalidLevel 5, outOfBand 233 |
-
-The standard band shapes (spec §Band shapes, verbatim):
-
-| Band | Name | Sides | Cut | n | Pre | L | Walk | Moves | Slack | Tries | Ideas |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | first-light | 4–7 | 0 | 1 | 0 | 0 | 1–3 | 1–2 | 3 | 4,000 | turn, spill |
-| 2 | two-lights | 4–6 | 0 | 2 | 0 | 1 | 2–4 | 2–3 | 3 | 4,000 | + twin, anchor |
-| 3 | bevels | 5–7 | 2 | 2 | 0 | 1 | 3–5 | 3–4 | 3 | 6,000 | + bevel, prism |
-| 4 | triad | 4–6 | 2 | 3 | 1 | 2 | 4–7 | 4–5 | 2 | 8,000 | + trio, overlap |
-| 5 | deep-geode | 5–8 | 2 | 3 | 1 | 2 | 5–9 | 5–6 | 2 | 10,000 | + wide, trek |
+"§Fixtures" in this file means contracts/compiler.md §Fixtures: the first drafts, counterexamples, copies, refusals,
+goals and the probe counts of CI mode and of the ten `ProbeRange` cases. The band shapes are in spec §Band shapes and
+the authored levels in spec §Authored levels. No value is repeated here. T-R03G2303-004 reproduces all of them.
 
 ### Range tables (first form; seconds of research D7, serial, scratch copy)
 
@@ -165,45 +125,46 @@ The standard band shapes (spec §Band shapes, verbatim):
 - [ ] T-R03G2303-003 (Lead) Declaration baseline. Expected: "public declarations: 140; undocumented: 0". Check:
   run-check `documented-decls-before`. After: 001. Refs: FR-R03G2303-012, SC-R03G2303-008.
 - [ ] T-R03G2303-004 (Lead) Reproduce the model. Run the private `g2303` model with `python3 -B`, writing its output
-  to `<scratch>`, never over a reference file, and compare with `cmp`. Print every "tasks" row of §Fixtures from a
-  private script beside it. Expected: byte-equal output, catalog digest `264830f1…`, prediction digest
-  `e26f3115799714682ebbeca51e489804cc0eecea4871f1de4edee6ffe0476d22`, `direct.py` 110 solver runs, the fixture
+  to `<scratch>`, never over a reference file, and compare with `cmp`. Print every row of §Fixtures that the output
+  does not hold from a private script beside it. Expected: byte-equal output, catalog digest `264830f1…`, prediction
+  digest `e26f3115799714682ebbeca51e489804cc0eecea4871f1de4edee6ffe0476d22`, `direct.py` 110 solver runs, the fixture
   tables' values. Check: `cmp` exit 0 and the printed values, quoted in the tick. The model is private, so this is no
   run-check. After: 001. Refs: SC-R03G2303-004, SC-R03G2303-007.
-- [ ] T-R03G2303-005 (Lead) Freeze the names. In `<clone>`, compile stubs of the three contracts and of data-model.md
-  with one empty suite per test file, then write `<scratch>/geode-names.md`: every public declaration with argument
-  labels and `throws`; the internal surface that the tests call (`draft`, `carrier`, `fan`, `placements`, `repaired`,
-  `started`, `lowerBound`, `candidate`, `finish`, `checkAuthored`, `authoredSlots(_:band:)`, `compile(_:onBand:)`,
-  `compileDetailed`, `placed`, `SolveRecord` and its observer, `resourceBytes()`, `refusal(of:)`); the
-  homes of the test types: `RecompileRange` in the recompile file, `ProofRange` in the oracle file,
-  `modelCatalogDigest`, `pinnedCatalogDigest` and the once-per-process `stored` catalog in the curriculum file.
-  Expected: the stubs build and every shared helper accepts the closures. Check: `swift build --build-tests` exit 0 in
-  `<clone>`, read by the lead. After: 001. Refs: FR-R03G2303-012.
+- [ ] T-R03G2303-005 (Lead) Freeze the names. In `<clone>`, compile the Swift blocks of the three contracts with trivial
+  bodies and real calls to the shared helpers, with one empty suite per test file, then copy them to
+  `<scratch>/geode-names.md` with the homes of the test types: `ProbeRange` in the probe file, `RecompileRange` in the
+  recompile file, `ProofRange` in the oracle file, `modelCatalogDigest`, `pinnedCatalogDigest` and the once-per-process
+  `stored` catalog in the curriculum file. The analyze step type-checked the same blocks at `2f7b9db3f`; this repeats
+  it at HEAD. Expected: the stubs build and every shared helper accepts the closures. Check: `swift build
+  --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2303-012.
 
 **Checkpoint**: base clean, model equal, names frozen. Agents A, B and C may start together.
 
 ## Phase 2: Foundational (the pure stages that every story needs)
 
 - [ ] T-R03G2303-006 [P] (agent C) Failing manifest tests in `AG/CoreTests/AuroraGeodeCurriculumTests.swift`: the
-  standard manifest equals the band table and the ten recipes field by field; the contract's cases (bad id, four
-  shapes, nine recipes, three free sources, `mostLocked` = sources, a note of 81 characters, a recipe out of order);
-  and one case per check, valid but for one field, in the order of data-model.md, whose reasons are the field names:
-  `shape(band:reason:)` with "name", "sides", "mostCut", "sources", "prelocked", "mostLocked", "walk", "moves",
-  "slack", "attempts", "ideas"; `recipe(index:reason:)` with "band", "position", "note", "search". Values just outside
-  each bound: an id of 65 characters, a name of 33, sides to 11, attempts 0 and 10,001, `moves.upperBound` + `slack` =
-  41, an empty note, search 10,000. Two bad fields report the first. The reason code is `r3-g23.curriculum`. Expected:
-  they fail against the stubs. Check: the failing names from `<clone>`; pass in `host-core`. After: 005. Refs:
-  FR-R03G2303-003, FR-R03G2303-012, US5-AC1, SC-R03G2303-007.
+  standard manifest equals the band table and the ten recipes field by field; 18 invalid manifests, one per check,
+  each valid but for one value, in the order of data-model.md: a bad id, four shapes and nine recipes as
+  `manifest(_:)`; then the fields, whose reasons are their names: `shape(band:reason:)` with "name", "sides",
+  "mostCut", "sources", "prelocked", "mostLocked", "walk", "moves", "slack", "attempts", "ideas";
+  `recipe(index:reason:)` with "band", "position", "note", "search". Among them the contract's three free sources
+  ("prelocked"), `mostLocked` = sources, a note of 81 characters and a recipe out of order. Further values just
+  outside a bound: an id of 65 characters, a name of 33, sides to 11, attempts 0 and 10,001, `moves.upperBound` +
+  `slack` = 41, an empty note, search 10,000. Two bad fields report the first. The reason code is `r3-g23.curriculum`.
+  Expected: they fail against the stubs. Check: the failing names from `<clone>`; pass in `host-core`. After: 005.
+  Refs: FR-R03G2303-003, FR-R03G2303-012, US5-AC1, SC-R03G2303-007.
 - [ ] T-R03G2303-007 [P] (agent B) Failing stage tests in `AG/CoreTests/AuroraGeodeCompilerTests.swift`:
   `carrierExistsExactlyWhenEverySideIsLeft` (21,412 cut sets); `draftFollowsTheDrawOrder` (the five first drafts of
-  §Fixtures with every field and draw count, one-value ranges included); `fanEqualsTheReadout`;
-  `counterEqualsTheSolver` (fixtures with at most two free sources and 20 accepted drafts of each of the band indices
-  0 … 2 from the probe seeds: placements · f! = `solutionCount`, every certificate solution a listed placement);
-  `counterEqualsAPlainCount` (30 drafts, accepted or not: probe seeds, band indices 0 and 1, attempts 0 … 14);
-  `counterRefusesThreeFreeSources`; `repairLocksTheRuledSource` (counterexample 2b); `repairStopsAtTheMost`
-  (counterexample 2a); the walked start of band 4's first draft. Expected: they fail against the stubs. Check: failing
-  names from `<clone>`; `counter-solver`, then `host-core`. After: 005. Refs: FR-R03G2303-004, FR-R03G2303-005,
-  FR-R03G2303-007, SC-R03G2303-007, edge cases E1, E2, E6, E8.
+  §Fixtures with every field; draws counted by comparing the generator with a second one after that many `next()`
+  calls, one-value ranges included); `fanEqualsTheReadout`; `counterEqualsTheSolver` (the 24 levels of
+  `AuroraGeodeSolverFixtures.small()` and the first 20 accepted drafts of each of the band indices 0 … 2 from the
+  probe seeds, one case per part: placements · f! = `solutionCount`, every certificate solution a listed placement;
+  the drafts use the `Accepted` witness, never a second solve; `worst` is left out); `counterEqualsAPlainCount` (30
+  drafts, accepted or not: probe seeds, band indices 0 and 1, attempts 0 … 14; at least one count above 1);
+  `counterRefusesThreeFreeSources` (three and four free sources); `repairLocksTheRuledSource` (counterexample 2b);
+  `repairStopsAtTheMost` (counterexample 2a); the walked start of band 4's first draft. Expected: they fail against
+  the stubs. Check: failing names from `<clone>`; `counter-solver`, then `host-core`. After: 005. Refs:
+  FR-R03G2303-004, FR-R03G2303-005, FR-R03G2303-007, SC-R03G2303-007, edge cases E1, E2, E6, E8.
 - [ ] T-R03G2303-008 [P] (agent A) `AG/Core/AuroraGeodeCurriculum.swift`, part 1: `AuroraGeodeIdea`,
   `AuroraGeodeBandShape`, `AuroraGeodeRecipe`, `AuroraGeodeCurriculumManifest` checked through
   `CurriculumManifestCheck.validate`, `AuroraGeodeCurriculumEntry`, `AuroraGeodeCurriculum` and
@@ -232,10 +193,12 @@ The standard band shapes (spec §Band shapes, verbatim):
   `counterexample3c` with their stated numbers; `committedFixturesFollowThePlacementRule`; `imagesPreserveSolving`;
   the geometry key and the goal key equal under all eight symmetries and every relabeling on ag-062 and on ag-081 (8 ×
   5, two free sources), with different fingerprints; the lower bound of a level with swapped sources; each idea of
-  spec §Ideas on a level that has it and one that lacks it; the uniqueness summary false for `solutionCount` 2 with
-  one free source. ag-062 and ag-081 come from their recipes, not from the resource. No key text is compared with a
-  model value. Expected: fail against the stubs. Check: failing names from `<clone>`; pass in `host-core`. After: 007.
-  Refs: FR-R03G2303-006, FR-R03G2303-008, FR-R03G2303-009, SC-R03G2303-007, edge cases E2, E3, E4, E5.
+  spec §Ideas on a level that has it and one that lacks it; `introduction(of:)` equal to the standard shapes' new
+  ideas, band by band; `keyLevel` with a solving start refused `invalidLevel`; the uniqueness summary false for
+  `solutionCount` 2 with one free source. ag-062 and ag-081 come from their recipes, not from the resource. No key
+  text is compared with a model value. Expected: fail against the stubs. Check: failing names from `<clone>`; pass in
+  `host-core`. After: 007. Refs: FR-R03G2303-006, FR-R03G2303-008, FR-R03G2303-009, SC-R03G2303-007, edge cases E2,
+  E3, E4, E5.
 - [ ] T-R03G2303-012 (agent A) Compiler, part 2: `lowerBound`, `accept` through `AuroraGeodeSolver.solve` and
   `CurriculumAcceptance.accept` (largest budget 40; `stranded` maps to `unsolvable`; unique = f! solutions, each a
   relabeling of the hidden placement; replay on the level rebudgeted to moves + slack), `ideas`, `geometryKey` through
@@ -265,21 +228,23 @@ per band.
   `host-core` lists the cases as passed. After: 006. Refs: FR-R03G2303-001, FR-R03G2303-003, FR-R03G2303-010,
   FR-R03G2303-011, US1-AC1, US1-AC2, SC-R03G2303-001, SC-R03G2303-006, SC-R03G2303-007.
 - [ ] T-R03G2303-015 [P] [US1] (agent B) `AG/CoreTests/AuroraGeodeProbeTests.swift`, probe part: CI mode 100 attempts
-  per band, full mode 1,000 under `VC_PROBE_FULL=1`, seeds `derive(0x2303 ^ band index, k)`, empty seen set and goals.
-  Both modes assert the accepted counts and rejections of §Fixtures and that every reason is one of data-model.md
-  §Rejection reasons. Prints the lines of plan §Probe lines; a test checks that a line has every promised field.
-  Expected: both modes equal the model. Check: `probe-full` and `probe`. After: 005. Refs: FR-R03G2303-004,
-  FR-R03G2303-010, SC-R03G2303-007.
+  per band, full mode 1,000 under `VC_PROBE_FULL=1` in the ten `ProbeRange` cases of §Fixtures (whole bands 3, 4 and 5
+  pass 10 s serial), seeds `derive(0x2303 ^ band index, k)`, empty seen set and goals. Both modes assert the accepted
+  counts and rejections of §Fixtures and that every reason is one of data-model.md §Rejection reasons. Prints the
+  lines of plan §Probe lines; a test checks that a line has every promised field and that the ten cases cover 1,000
+  attempts of each band once. Expected: both modes equal the model. Check: `probe-full` and `probe`. After: 005. Refs:
+  FR-R03G2303-004, FR-R03G2303-010, SC-R03G2303-007.
 - [ ] T-R03G2303-016 [US1] (agent A) Compiler, part 3: `candidate`, `checkAuthored` (the rejection's own reason, or
-  "idea"), `compile`, `compileBand`, `compileSlot(_:band:slot:seen:goals:)`, `authoredSlots(_:band:)` and the internal
-  forms of 005, over `CurriculumBandAssembly.assemble`, `joinBands` and `CurriculumBandFiller.fillOne`. Goal counts
-  live in the band's closures and count authored levels too. Seeds as contracts/compiler.md §Seeds; generated levels
-  sort by (moves, "ag-key" fingerprint); `slot` keeps the filler position. A band index outside 0 … 4 gives
-  `shape(band:reason: "band")`, a slot outside 2 … 19 "position". Variety: scope "r03-g23"; palettes amethyst, citrine,
-  quartz, tourmaline, obsidian; causticGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, shimmerPace 0.9 … 1.1. World = tier =
-  index / 10 + 1. Every solve reports a `SolveRecord` to the internal observer. Expected: the model's catalog. Check:
-  `resource-write` prints `curriculum-model-digest equal`. After: 009, 012. Refs: FR-R03G2303-001, FR-R03G2303-002,
-  FR-R03G2303-006, FR-R03G2303-008, FR-R03G2303-010, FR-R03G2303-011, FR-R03G2303-012.
+  "idea"), `compile`, `compileBand`, `compileSlot(_:band:slot:seen:goals:)`, `authoredSlots`, `placed` and the other
+  internal forms of contracts/compiler.md with their `observe` closure, over `CurriculumBandAssembly.assemble`,
+  `joinBands` and `CurriculumBandFiller.fillOne`. Goal counts live in the band's closures and count authored levels
+  too. Seeds as contracts/compiler.md §Seeds; generated levels sort by (moves, "ag-key" fingerprint); `slot` keeps the
+  filler position. A band index outside 0 … 4 gives `shape(band:reason: "band")`, a slot outside 2 … 19 "position".
+  Variety: scope "r03-g23"; palettes amethyst, citrine, quartz, tourmaline, obsidian; causticGlow 0.8 … 1.2,
+  facetSheen 0.85 … 1.15, shimmerPace 0.9 … 1.1. World = tier = index / 10 + 1. Every count, solve, filled slot and
+  finished band reports its `Event`; no clock is read. Expected: the model's catalog. Check: `resource-write` prints
+  `curriculum-model-digest equal`. After: 009, 012. Refs: FR-R03G2303-001, FR-R03G2303-002, FR-R03G2303-006,
+  FR-R03G2303-008, FR-R03G2303-010, FR-R03G2303-011, FR-R03G2303-012.
 - [ ] T-R03G2303-017 [US1] (agent B) Same file as 015: `writeCurriculum` returns at once without
   `VC_WRITE_CURRICULUM=1`; with it compiles the standard manifest, writes the resource beside the source found from
   `#filePath` (never printed) and prints the slot, compile, digest, model-digest and byte lines of plan §Probe lines.
@@ -299,11 +264,12 @@ per band.
   `recompileMatchesTheResource(range)` over the 8 `RecompileRange` cases. Authored slots go through `authoredSlots`, a
   generated slot through `compileSlot` with the band's stored authored entries and stored generated entries of lower
   `slot` as seen set and goal counts. The stored entry is found by band and `slot`, never by index; the recompiled one
-  is moved to the stored index before the canonical bytes are compared. Each case asserts its solves (25, 21, 24, 20,
-  7, 5, 5, 3) and, through the observer, placements · f! = `solutionCount` on every one. A second test proves that the
-  table covers every slot of every band once. Prints `PROBE recompile`. Expected: 100 of 100 entries equal, 110
-  solves. Check: `recompile-measure`, `host-core`. After: 005. Refs: FR-R03G2303-002, FR-R03G2303-007,
-  FR-R03G2303-011, US2-AC1, SC-R03G2303-004, SC-R03G2303-007.
+  is moved to the stored index with `placed` before the canonical bytes of the whole entry (a one-entry catalog's
+  `encoded()`) are compared, on the host and on iOS 27.2 alike. Each case asserts its solves (25, 21, 24, 20, 7, 5, 5,
+  3) and, through the observer, placements · f! = `solutionCount` on every one. A second test proves that the table
+  covers every slot of every band once. Prints `PROBE recompile`. Expected: 100 of 100 entries equal, 110 solves.
+  Check: `recompile-measure`, `host-core`. After: 005. Refs: FR-R03G2303-002, FR-R03G2303-007, FR-R03G2303-011,
+  US2-AC1, SC-R03G2303-004, SC-R03G2303-007.
 - [ ] T-R03G2303-020 [P] [US2] (agent C) Digest and load tests in `AuroraGeodeCurriculumTests.swift`:
   `modelCatalogDigest` (the full `264830f1…` value) and `pinnedCatalogDigest` ("RECORD" at first); the non-failing
   helper prints both digest lines and compares once pinned; the digest rebuilt in the test from "aurora-geode" and the
@@ -369,11 +335,12 @@ per band.
 
 - [ ] T-R03G2303-028 [P] [US5] (agent C) The 35 tampers of contracts/catalog-resource.md §Tests in
   `AuroraGeodeCurriculumTests.swift`, one parameterised case per tamper (`@Test(arguments:)`), each built on the
-  parsed tree of the stored file. Every tamper but the two of S17 carries a digest recomputed from its own tree. The
-  mirrored copy of ag-063 in place of ag-064 takes its target, witness and contrast from a solve of the mirrored
-  level. Each asserts the error case and, for `resource`, the step through `refusal(of:)`. The count per step and the
-  total (35) are checked, and the untouched tree decodes. Expected: 35 of 35 refused at their named step. Check:
-  `host-core`. After: 026. Refs: FR-R03G2303-011, US5-AC3, SC-R03G2303-007.
+  parsed tree of the stored file. Every tamper that holds entries, but for the two of S17, carries a digest recomputed
+  from its own tree. S4 exchanges the bands of ag-020 and ag-021; the second S15 tamper stores the second breaking
+  edit with its own right reason. The mirrored copy of ag-063 in place of ag-064 takes its target, witness and
+  contrast from a solve of the mirrored level. Each asserts the error case and, for `resource`, the step through
+  `refusal(of:)`. The count per step and the total (35) are checked, and the untouched tree decodes. Expected: 35 of
+  35 refused at their named step. Check: `host-core`. After: 026. Refs: FR-R03G2303-011, US5-AC3, SC-R03G2303-007.
 - [ ] T-R03G2303-029 [P] [US5] (agent B) Compile refusals in `AuroraGeodeCompilerTests.swift`:
   `unfillableBandNamesItsCounts` gives exactly `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])` and no
   catalog; recipe 0 with search 7 gives `recipe(index: 0, reason: "idea")`, with search 0 `recipe(index: 0, reason:
@@ -382,10 +349,11 @@ per band.
   FR-R03G2303-010, FR-R03G2303-012, US5-AC2, SC-R03G2303-007.
 - [ ] T-R03G2303-030 [US5] (agent A) `AuroraGeodeCurriculum.swift`, part 3: `decode` through
   `CurriculumDocument.decodeCatalog` with S0 … S17 in the order of contracts/catalog-resource.md, S6 … S15 entry by
-  entry, S16 after all entries, the target text strict ("the parsed setting's `line` must equal the stored text"), and
-  the internal `refusal(of:)` over the same checks, not a second decoder. No solve; each key is computed once.
-  Expected: 028 passes. Check: `host-core`; `load-measure`. After: 021, 028. Refs: FR-R03G2303-011, FR-R03G2303-012,
-  US5-AC3, SC-R03G2303-009.
+  entry, S16 after all entries, the target text strict ("the parsed setting's `line` must equal the stored text"), S15
+  equal to `AuroraGeodeSolver.contrast(_:target:)`. One internal `checked(_:)` throws a `Refusal` that names its step;
+  `decode` throws that refusal's public error and `refusal(of:)` returns its name, so there is no second decoder. No
+  solve; each key is computed once. Expected: 028 passes. Check: `host-core`; `load-measure`. After: 021, 028. Refs:
+  FR-R03G2303-011, FR-R03G2303-012, US5-AC3, SC-R03G2303-009.
 
 **Checkpoint**: nine files handed over.
 
@@ -400,9 +368,10 @@ per band.
 - [ ] T-R03G2303-033 (Lead) Counter against solver. Expected: 1 test passed. A difference stops the gate: corner ties
   first (`exits` may return two facets). Check: run-check `counter-solver`. After: 032. Refs: FR-R03G2303-005,
   FR-R03G2303-007.
-- [ ] T-R03G2303-034 (Lead) Full probe. Expected: accepted 92, 57, 99, 38, 14 and the rejections of §Fixtures; a
-  non-zero test count. A difference is traced draw by draw from the first draft on. Check: run-check `probe-full`.
-  After: 033. Refs: FR-R03G2303-004, SC-R03G2303-007.
+- [ ] T-R03G2303-034 (Lead) Full probe. Expected: ten range cases, accepted 92, 57, 99, 38, 14 by band and the
+  rejections of §Fixtures; `compileTimeOfTheCatalog` runs with it (about 40 s); a non-zero test count. A difference is
+  traced draw by draw from the first draft on. Check: run-check `probe-full`. After: 033. Refs: FR-R03G2303-004,
+  SC-R03G2303-007.
 - [ ] T-R03G2303-035 [US1] (Lead) Write the resource, alone. Expected: "Test run with 1 test in 1 suite passed",
   `PROBE curriculum-model-digest equal`, attempts 236, 309, 197, 872, 2,482, agreement on 110 solves, bytes and
   seconds noted. On `differ`, compare the slot lines with research D7 and stop. The next build copies the file. Check:
@@ -411,11 +380,12 @@ per band.
   1.0 s with 100 entries, quoted in the tick; exit 0 alone does not prove the budget. Check: run-check `load-measure`.
   After: 035. Refs: FR-R03G2303-011, SC-R03G2303-009.
 - [ ] T-R03G2303-037 [US2] (Lead) Only if 036 prints more than 1.0 s: first `sample` the run and remove waste in the
-  key code, then measure again. If still above, the fallback of FR-R03G2303-011 as ruled at analyze (point P5): the
-  geometry keys of S16 move to a host test over all 100 stored entries, `decode` keeps an exact-copy comparison, and
-  S15 moves only if that is not enough. Expected: `load-measure-r2` at most 1.0 s and 35 of 35 tampers still refused,
-  each by `decode` or by the named host test. Otherwise ticked "not needed" with the measured value. Check: run-check
-  `load-measure-r2`, same argv as 036. After: 036. Refs: FR-R03G2303-011, SC-R03G2303-007, SC-R03G2303-009.
+  key code, then measure again. If still above, the fallback of FR-R03G2303-011: only the geometry keys of S16 move,
+  to the host test `mirroredCopyFailsTheKeyTest` over the stored entries; `decode` keeps `hasDistinctLevels(_:)`, and
+  S15 stays. Expected: `load-measure-r2` at most 1.0 s; 34 of 35 tampers refused by `decode`, the mirrored ag-063 by
+  that host test. Not expected: a scratch decoder took 0.34 s. Otherwise ticked "not needed" with the measured value.
+  Check: run-check `load-measure-r2`, same argv as 036. After: 036. Refs: FR-R03G2303-011, SC-R03G2303-007,
+  SC-R03G2303-009.
 - [ ] T-R03G2303-038 [US2] (Lead) Measure the recompiles. Expected: 100 entries equal, 110 solves; each `PROBE
   recompile` case at most 10 s serial. A longer case is split by slots, then `recompile-measure-r2`. Check: run-check
   `recompile-measure`. After: 037. Refs: FR-R03G2303-002, SC-R03G2303-004, SC-R03G2303-007.
@@ -436,25 +406,27 @@ per band.
 - [ ] T-R03G2303-045 (Lead) The whole target on the sealing tree. Expected: 15 suites, one test more than 041, the 110
   old tests among them. Check: run-check `host-core-r3`. After: 044. Refs: SC-R03G2303-001 … SC-R03G2303-008.
 - [ ] T-R03G2303-046 (Lead) Old files and declarations. Expected: `g2301-unchanged` and `g2302-unchanged` list
-  nothing; `documented-decls` prints 140 + N (about 208) and undocumented 0; `documented-api` exits 0. Check: the four
-  run-checks, read one by one. After: 045. Refs: FR-R03G2303-012, SC-R03G2303-008.
+  nothing; `documented-decls` prints 208 (140 + 68, unless converge changed the surface) and undocumented 0;
+  `documented-api` exits 0. Check: the four run-checks, read one by one. After: 045. Refs: FR-R03G2303-012,
+  SC-R03G2303-008.
 - [ ] T-R03G2303-047 (Lead) Compiler checks and neighbours. Expected: `type-check-scan` has no warning in this gate's
   files (after a cold stop at 540 s the rerun reuses the cache); `compile-time` prints release seconds per band, on
   which nothing depends; `round03-curricula` passes every curriculum, test count quoted; `api-baseline` passes with no
   change of this gate in `docs/api`. Check: the four run-checks, read one by one. After: 046. Refs: FR-R03G2303-012,
   SC-R03G2303-008.
 - [ ] T-R03G2303-048 (Lead) **Curriculum commit**: three Core files, six test files, the resource, the one-line
-  `Package.swift` hunk, the check records, the ticks. Not pushed before 054. Expected: `git show --stat` lists only
-  these; the staged resource equals the tested one. Check: `git show --stat HEAD`; `python3 scripts/prepush_scan.py`
-  exit 0. After: 047. Refs: FR-R03G2303-011.
+  `Package.swift` hunk, the check records, the ticks. Its push waits for 053 (and 054), because a slow group a would
+  turn CI red; if another gate pushes `main` in between, the commit goes with it, and 053 is then read before the next
+  push. Expected: `git show --stat` lists only these; the staged resource equals the tested one. Check: `git show
+  --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0. After: 047. Refs: FR-R03G2303-011.
 - [ ] T-R03G2303-049 [US2] (Lead) A second whole compile on the committed tree. Expected: `resource-write-r2` prints
   the same digest and byte count; `resource-equal` lists nothing. Check: run-checks `resource-write-r2`, then
   `resource-equal`. After: 048. Refs: FR-R03G2303-002, US2-AC1, SC-R03G2303-004.
 - [ ] T-R03G2303-050 (Lead) Nothing shared changed: compare the curriculum commit with its parent over the shared
-  paths, since other gates change VisualCore meanwhile (point P1). Expected: `vc-unchanged` lists nothing. Only if a
-  shared file did change: the two reference chunks run, each alone, with `///` docs and baseline lines; otherwise the
-  tick says "reference not needed". A later commit of this gate under `Packages/` repeats it as `vc-unchanged-r2`.
-  Check: run-check `vc-unchanged`; if needed `reference-1` and `reference-2`. After: 048. Refs: FR-R03G2303-012,
+  paths, since other gates change VisualCore meanwhile. Expected: `vc-unchanged` lists nothing. Only if a shared file
+  did change: the two reference chunks run, each alone, with `///` docs and baseline lines; otherwise the tick says
+  "reference not needed". A later commit of this gate under `Packages/` repeats it as `vc-unchanged-r2`. Check:
+  run-check `vc-unchanged`; if needed `reference-1` and `reference-2`. After: 048. Refs: FR-R03G2303-012,
   SC-R03G2303-008.
 
 **Checkpoint**: US1 … US5 proven on the host, digest pinned.
@@ -478,9 +450,9 @@ per band.
   335.4 s, forecast 365 … 485 s. A test is never shortened or dropped to fit. Check: run-check `ci-mirror-a`. After:
   048. Refs: SC-R03G2303-008.
 - [ ] T-R03G2303-054 (Lead) Only if 053 fires: move `AuroraGeode` from group a to a new group alone at the next free
-  letter (f is Color Vaults'; g at tasks time), after reading every filter and letter again, with a dated comment, in
-  **its own commit** with these checks. Expected: both groups below 459 s, and each round-three suite in exactly one
-  group. Otherwise ticked "not needed" with the seconds of 053. Check: run-checks `ci-mirror-<letter>` and
+  letter (g at analyze, since f is Color Vaults'), after reading every filter and letter again, with a dated comment,
+  in **its own commit** with these checks. Expected: both groups below 459 s, and each round-three suite in exactly
+  one group. Otherwise ticked "not needed" with the seconds of 053. Check: run-checks `ci-mirror-<letter>` and
   `ci-mirror-a-r2`. After: 053. Refs: SC-R03G2303-008.
 - [ ] T-R03G2303-055 (Lead) **Evidence commit**: the records of 049 … 054, the measured seconds, counts and byte size
   in `research.md`, the evidence note, the ticks; then the first push. Expected: every planned figure has a measured
@@ -520,7 +492,7 @@ per band.
 ## Run-check map (39 names of plan §Run-checks, each in exactly one task)
 
 35 are planned; F1 … F4 are conditional. Reruns keep the argv under a new name. In an argv the `\|` of a table row is
-a plain `|`. Row 20 has a new argv (point P1); all others are the plan's.
+a plain `|`. Every argv equals the plan's; its "as row n" and block forms are written out here.
 
 | # | Name | Task | Argv |
 |---|---|---|---|
@@ -624,7 +596,7 @@ a plain `|`. Row 20 has a new argv (point P1); all others are the plan's.
 | S1 schema 0; schema 2 | 2 | `schema(0)`, `schema(2)` |
 | S2 another id | 1 | `resource` |
 | S3 99 entries; 101 entries | 2 | `resource` |
-| S4 one entry's band | 1 | `resource` |
+| S4 the bands of ag-020 and ag-021 exchanged | 1 | `resource` |
 | S5 an index out of place; ag-001's level id "ag-1" | 2 | `resource` |
 | S6 a start that already solves; side 11; a target on an absent facet | 3 | `resource` |
 | S7 one level flagged | 1 | `resource` |
@@ -635,14 +607,14 @@ a plain `|`. Row 20 has a new argv (point P1); all others are the plan's.
 | S12 budget 1 on ag-021 | 1 | `resource` |
 | S13 an unknown idea tag on ag-001 | 1 | `resource` |
 | S14 ag-003 marked authored; ag-001 without its note | 2 | `resource` |
-| S15 another reason; a contrast edit on a locked source | 2 | `resource` |
+| S15 another reason; the second breaking edit with its own right reason | 2 | `resource` |
 | S16 ag-003 copied into ag-004; a mirrored ag-063 in place of ag-064 | 2 | `resource` |
 | S17 one digest digit; budget + 1 with the old digest | 2 | `digest` |
 | Total | 35 | |
 
 ## Dependencies
 
-- Phase 1 blocks everything; the analyze rulings on P1 … P16 are in the documents before the agents start.
+- Phase 1 blocks everything; the analyze amendments are in the documents before the agents start.
 - Agent chains: A 008, 009, 010, 012, 016, 021, 030. B 007, 011, 024, 029 (compiler tests) and 015, 017 (probe). C
   006, 014, 020, 026, 028 (curriculum tests), 018, 019, and 022, 023.
 - A works against B's and C's tests, so 010 waits for 007, 012 for 011, 021 for 020 and 030 for 028. B and C never wait
@@ -664,62 +636,52 @@ and 022. Three agents, no file with two writers, and the lead does 013, 025 and 
 4. **Close**: Phases 9 and 10. Commits: curriculum (048), the CI move alone if it fires (054), evidence (055), docs
    (057), close (062).
 
-## Points for analyze (tasks step, 2026-12-26)
+## Analyze amendments (2026-12-26)
 
-- **P1 (high). `vc-unchanged` fails as planned.** Row 20 compares 13335b7f8 with the working tree. It exits 1 today:
-  R03-G16-06, R03-G21-04 and R04-F04 have since changed `VisualCoreScenes`, its tests and `docs/api`. The plan's
-  remedy, a base at "that gate's last commit touching those paths", proves nothing, because such a diff is empty by
-  construction. Recommend row 20 as in the map: this gate's curriculum commit against its parent. FR-R03G2303-012 and
-  SC-R03G2303-008 then read "this gate changes no VisualCore file".
-- **P2 (high). Surfaces that are written nowhere.** The contracts give no signature for `candidate`, `finish`,
-  `checkAuthored`, `authoredSlots`, the observer that carries `SolveRecord`, or the per-band callback the write path
-  needs for attempts, work, `exits` and seconds; `SolveRecord` holds none of the last three. The public surface of
-  `AuroraGeodeCurriculum`, its manifest and entry exists only as prose tables, though tests of another agent call it.
-  Recommend two Swift blocks in contracts/compiler.md and contracts/catalog-resource.md, in Phase Garden's installed
-  forms with `goals` added, type-checked in `<clone>` before the agents start; the pin is named `pinnedCatalogDigest`
-  (quickstart §4).
-- **P3 (high). The recompile is not byte for byte.** contracts/compiler.md compares seven fields of a `compileSlot`
-  entry, whose index, world, tier, palette and variety belong to its slot and not to its sorted place.
-  FR-R03G2303-011 asks for bytes. Recommend Phase Garden's `placed(_:manifest:index:)` and a comparison of the whole
-  canonical entry, as 019 is written.
-- **P4 (medium). Bytes on the simulator.** Plan §Numeric stability says that only the host compares bytes; the
-  contract's recompile and `encoded()` tests are not limited to the host. Phase Garden's same tests carry no platform
-  guard and are part of its `core-27` run. Recommend to compare on both and correct the plan's sentence.
-- **P5 (medium). What the load fallback moves.** S16 compares keys only, so moving it leaves `decode` without any
-  duplicate check, and moving S15 saves almost nothing: the contrast is the first legal edit on all 100 levels.
-  Recommend that only the geometry key moves, that `decode` keeps an equality test of the rebuilt "ag-key" levels
-  (34 of 35 tampers), and that the mirrored ag-063 is refused by a named host test. FR-R03G2303-011, SC-R03G2303-007
-  and the resource contract change together.
-- **P6 (medium). S15 accepts any breaking edit.** The data model says "first wrong edit"; the decoder accepts another
-  one with its right reason, and the "not re-checked" list does not say so. Recommend to compare with the solver's
-  existing `contrast(_:target:)`. The mirrored ag-063 then needs its own contrast (first edit turn 0; the mirrored one
-  is turn 3), as 028 already does; "contrast mirrored" goes from the contract.
-- **P7 (medium). One case per tamper.** Each of the 35 decodes is a partial or whole load of up to 1.0 s, so one test
-  could pass 10 s. Recommend one parameterised case per tamper, as in 028.
-- **P8 (medium). `refusal(of:)` has no shape.** It must not become a second decoder whose order can drift. Recommend
-  one internal checking function that throws the step, with `decode` mapping it to the public error; S0, S1 and S17
-  come from the shared document code and are mapped at the same place.
-- **P9 (medium). A second long test.** `compileTimeOfTheCatalog` compiles the whole catalog under `VC_PROBE_FULL=1`,
-  so `probe-full` runs it too, about 36 s in a debug build, although spec §Nonfunctional guardrails names
-  `writeCurriculum` as the one exemption. Recommend that the spec names both as tool tests that are inert in every
-  host, simulator and CI pass; no argv changes.
-- **P10 (medium). CI-mode probe counts.** The plan calls the CI mode "short" and gives neither attempts nor counts.
-  Recommend 100 attempts per band with the asserted counts of §Fixtures (model, tasks time).
-- **P11 (medium). Fixtures without data.** The unfillable band, the refused recipes, "three derived seeds", the 30
-  drafts, the key test's second level and any other-seed case had no values. Recommend §Fixtures as part of
-  contracts/compiler.md. With seed + 1 a whole compile throws at recipe 0, so that case uses `compileSlot`.
-- **P12 (low). Owners.** The plan names four agents, with the recompile file under C. This list has three: sources;
-  compiler and probe tests; catalog, oracle and recompile tests. Recommend to correct plan §Project Structure and
-  §Order of work 3.
-- **P13 (low). Manifest checks without a test.** The contract lists 8 invalid manifests for 15 field checks.
-  Recommend one case per check (006); the eighth contract case, a recipe whose level lacks its idea, is a compile
-  refusal and stands in 029.
-- **P14 (low). Stale group letters.** Color Vaults has held group f since ca378e829, so the plan's "Letter f is free"
-  is out of date and g is next. R03-G24-03's plan still falls back to f. Recommend the wording "next free letter, read
-  at the edit".
-- **P15 (low). S4 tests one half.** "One entry's band" already breaks the count of 20, so "band other than position /
-  20" is never tested alone. Recommend to exchange the band fields of two entries; the count stays 35.
-- **P16 (low). Order and doubles.** This list runs the static checks before the curriculum commit (the plan after it),
-  so that a finding needs no second commit, and pushes only after the group mirror. The contracts list counterexamples
-  2a and 2b twice, as `counterexample2a`/`2b` and as `repairStopsAtTheMost`/`repairLocksTheRuledSource`; recommend one
-  test each. A cold export build and the tests share the 540 s of row 27; recommend the rerun rule of 052, no new row.
+Made by `/speckit-analyze` (findings N1 … N30 in its report); no box was ticked by them. A1 … A16 settle the points P1
+… P16 of the tasks step in order, each as recommended there; A17 onwards are new.
+
+- A1 (P1, `vc-unchanged`): row 20 compares this gate's curriculum commit with its parent. FR-R03G2303-012 and
+  SC-R03G2303-008 say "this gate changes no VisualCore file" (050, plan row 20 and its note, CHK051).
+- A2 (P2, surfaces): contracts/compiler.md §Internal surface and contracts/catalog-resource.md §Public surface hold the
+  Swift declarations. They were compiled with full bodies and real calls to the shared helpers. `compile(_:observe:)`
+  replaces the per-band callback; an `Event` carries `exits`, solves, slots and rejections, and the caller reads the
+  clock (005, 016, 017).
+- A3 (P3, recompile): `placed(_:manifest:index:)` and a comparison of the whole canonical entry (019).
+- A4 (P4, simulator): bytes are compared on the host and on iOS 27.2 (plan §Numeric stability, 019).
+- A5 (P5, load fallback): only the geometry keys of S16 move, to `mirroredCopyFailsTheKeyTest`; `decode` keeps
+  `hasDistinctLevels(_:)` and the contrast (037, FR-R03G2303-011, SC-R03G2303-007, SC-R03G2303-009, plan O6, CHK046).
+- A6 (P6, contrast): S15 compares with `AuroraGeodeSolver.contrast(_:target:)`. The mirrored ag-063 takes its contrast
+  from its own solve: s0 turn 0, `dark:2.0` (028, 030).
+- A7 (P7, tampers): one parameterized case per tamper (028).
+- A8 (P8, step names): one internal `checked(_:)` throws `Refusal`; `decode` and `refusal(of:)` both use it (030).
+- A9 (P9, tool tests): the spec names `writeCurriculum` and `compileTimeOfTheCatalog` as inert tool tests (017).
+- A10 (P10, CI probe): 100 attempts per band with asserted counts (015, plan row 10).
+- A11 (P11, fixtures): the tables moved to contracts/compiler.md §Fixtures, their only home.
+- A12 (P12, owners): plan §Project Structure and §Order of work have three agents.
+- A13 (P13, manifests): 18 invalid manifests, one per check; the recipe whose level lacks its idea is a compile
+  refusal (006, 029, SC-R03G2303-007).
+- A14 (P14, group letter): "next free letter, read at the edit"; g at analyze (054, spec, plan §CI, CHK058).
+- A15 (P15, S4): the tamper exchanges the bands of ag-020 and ag-021; S4 is the position rule, which with S3 implies
+  20 entries per band (028).
+- A16 (P16, order and doubles): static checks before the curriculum commit, the push after the mirror (plan §Order of
+  work 8 … 12); counterexamples 2a and 2b have one test each; a cold export build follows the rerun rule of 052.
+- A17 (new, full probe): ten `ProbeRange` cases with their own model counts, because whole bands 3, 4 and 5 took 19.3,
+  10.6 and 11.5 s serial (015, 034, plan row 5, research D10).
+- A18 (new, what agreement proves): a solved draft has passed the repair, so the 110 solves show a count of 1 only.
+  Counts of 0 … 4 are compared on the 24 small levels and up to 188 with the plain count (007, FR-R03G2303-007).
+- A19 (new, second S15 tamper): an edit on a locked source did not test the rule of A6; the second breaking edit with
+  its own right reason does (028).
+- A20 (new, "idea" refusal): the second idea is that of the band's position-1 recipe (FR-R03G2303-009, 029).
+- A21 (new, idea bands): `introduction(of:)` decides `untaught`, the shapes' `ideas` are labels; a test holds them
+  equal (011).
+- A22 (new, draws): how a test counts draws (007).
+- A23 (new, `joinBands`): it compares the geometry key only, and that is enough (spec §Rejection as a duplicate).
+- A24 (new, tamper digests): which tampers carry a recomputed digest, and its form for a level that does not decode.
+- A25 (new, names): `CurriculumDocument.decodeCatalog` (CurriculumStore.swift:37) in the spec.
+- A26 (new, declaration count): 68 new public lines, 140 → 208, counted on the compiled copy (046, CHK050).
+- A27 (new): checklists/requirements.md says 9 success criteria.
+- A28 (new, probe line): it names its attempt range, since a band now prints several lines (plan §Probe lines).
+- A29 (new, push): the constitution asks for a push right after each commit; 048 states why and how long this one waits
+  and what happens when another gate pushes first.
+- A30 (new, ticks): the tick format of constitution VI stands in §Conventions.

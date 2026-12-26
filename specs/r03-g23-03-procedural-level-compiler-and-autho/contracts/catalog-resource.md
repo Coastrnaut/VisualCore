@@ -22,6 +22,107 @@ LF. Top level: `digest`, `entries`, `id`, `rejections`, `schema`, `seed` (16 low
 
 No certificate is stored.
 
+## Public surface (`AuroraGeodeCurriculum.swift`; `standard` in `AuroraGeodeCurriculum+Authored.swift`)
+
+With the seven functions and two constants of compiler.md this adds 68 public declarations, 140 → 208 (counted at
+analyze on a type-checked copy).
+
+```swift
+public enum AuroraGeodeIdea: String, Sendable, Codable, CaseIterable {
+    case turn, spill, twin, anchor, bevel, prism, trio, overlap, wide, trek   // one case per line in source
+}
+public struct AuroraGeodeBandShape: Sendable, Equatable {
+    public let name: String; public let sides: ClosedRange<Int>; public let mostCut: Int
+    public let sources: ClosedRange<Int>; public let prelocked: ClosedRange<Int>; public let mostLocked: Int
+    public let walk: ClosedRange<Int>; public let moves: ClosedRange<Int>; public let slack: Int
+    public let attempts: Int; public let ideas: Set<AuroraGeodeIdea>
+    public init(name: String, sides: ClosedRange<Int>, mostCut: Int, sources: ClosedRange<Int>,
+                prelocked: ClosedRange<Int>, mostLocked: Int, walk: ClosedRange<Int>, moves: ClosedRange<Int>,
+                slack: Int, attempts: Int, ideas: Set<AuroraGeodeIdea>)
+}
+public struct AuroraGeodeRecipe: Sendable, Equatable {
+    public let band: Int; public let position: Int; public let idea: AuroraGeodeIdea
+    public let note: String; public let search: Int
+    public init(band: Int, position: Int, idea: AuroraGeodeIdea, note: String, search: Int)
+}
+public enum AuroraGeodeCurriculumError: ReasonCodedError, Sendable, Equatable {
+    case manifest(String)
+    case shape(band: Int, reason: String)
+    case recipe(index: Int, reason: String)
+    case exhausted(band: Int, level: Int, rejections: [String: Int])
+    case schema(Int)
+    case digest
+    case resource
+    public var reasonCode: String          // "r3-g23.curriculum"
+}
+extension AuroraGeodeCurriculumError: CurriculumFillFailure {}
+extension AuroraGeodeCurriculumError: CurriculumStoreFailure {}
+public struct AuroraGeodeCurriculumManifest: Sendable, Equatable {
+    public static let perBand: Int          // 20
+    public static let authoredPerBand: Int  // 2
+    public static let bandCount: Int        // 5
+    public static let maxNoteLength: Int    // 80
+    public static let maxIDLength: Int      // 64
+    public let id: String; public let seed: UInt64
+    public let shapes: [AuroraGeodeBandShape]; public let authored: [AuroraGeodeRecipe]
+    public init(id: String, seed: UInt64, shapes: [AuroraGeodeBandShape],
+                authored: [AuroraGeodeRecipe]) throws(AuroraGeodeCurriculumError)
+    public static let standard: AuroraGeodeCurriculumManifest
+}
+public struct AuroraGeodeCurriculumEntry: Sendable, Equatable {    // one `public let` per parameter
+    public init(index: Int, band: Int, world: Int, tier: Int, slot: Int, attempt: Int, authored: Bool,
+                level: AuroraGeodeLevel, target: AuroraGeodeSetting, moves: [AuroraGeodeEdit], moveCount: Int,
+                solutionCount: Int, work: Int, repairs: Int, contrast: AuroraGeodeContrast, idea: AuroraGeodeIdea?,
+                note: String?, palette: String, variety: [String: Double])
+}
+public struct AuroraGeodeCurriculum: Sendable, Equatable {
+    public static let schema: Int           // 1
+    public static let resourceName: String  // "AuroraGeodeCurriculum"
+    public let id: String; public let seed: UInt64
+    public let entries: [AuroraGeodeCurriculumEntry]; public let rejections: [String: Int]
+    public init(id: String, seed: UInt64, entries: [AuroraGeodeCurriculumEntry], rejections: [String: Int])
+    public var digest: String
+    public func encoded() -> Data
+    public static func decode(_ data: Data) throws(AuroraGeodeCurriculumError) -> AuroraGeodeCurriculum
+    public static func load() throws(AuroraGeodeCurriculumError) -> AuroraGeodeCurriculum
+}
+```
+
+Internal members that tests or the compiler call:
+
+```swift
+extension AuroraGeodeCurriculumManifest {
+    static let keyID: String                // "ag-key"
+    static let keyBudget: Int               // AuroraGeodeLevel.maxBudget
+    static func shapeProblem(_ shape: AuroraGeodeBandShape) -> String?
+    static func recipeProblem(_ recipe: AuroraGeodeRecipe, index: Int) -> String?
+}
+extension AuroraGeodeCurriculum {
+    static let idPrefix: String             // "ag"
+    struct Refusal: CurriculumStoreFailure, Sendable, Equatable {   // one refusal of the checks S0 … S17
+        let step: Int; let error: AuroraGeodeCurriculumError
+        var name: String                                            // "S0" … "S17"
+        static func step(_ step: Int) -> Refusal                    // `.resource` at that step
+        static var resource: Refusal                                // S0, called by the shared document code
+        static func schema(_ found: Int) -> Refusal                 // S1
+        static var digest: Refusal                                  // S17
+    }
+    struct StoredEntry: Codable, Sendable {                         // the keys of §Form; `idea` and `reason` as text
+        init(_ entry: AuroraGeodeCurriculumEntry)
+        func entry(at position: Int) throws(Refusal) -> AuroraGeodeCurriculumEntry        // S6 … S15
+    }
+    static func checked(_ data: Data) throws(Refusal) -> AuroraGeodeCurriculum            // the only decoder
+    static func refusal(of data: Data) -> String?                                         // the step's name, or nil
+    static func hasDistinctKeys(_ entries: [AuroraGeodeCurriculumEntry]) -> Bool          // S16
+    static func witness(_ entry: AuroraGeodeCurriculumEntry) -> AuroraGeodeWitness
+    static func resourceBytes() throws(AuroraGeodeCurriculumError) -> Data                // the one `Bundle.module`
+}
+```
+
+`checked` is `CurriculumDocument<StoredEntry>.decodeCatalog(as: Refusal.self, …)`. `decode` calls it and throws the
+refusal's `error`; `refusal(of:)` calls it and returns the refusal's `name`. So there is one order of checks, and the
+steps that the shared document code decides (S0, S1, S17) are named by `Refusal`'s own conformance.
+
 ## Digest
 
 `CurriculumText.catalogDigest(id: "aurora-geode", lines:)`, one line per entry in order:
@@ -37,8 +138,8 @@ a4f88f089cb47c76e312770bc17270de1441bd417526a7b39a0b3e3619752dd1 2 1.2/4
 
 ## Decode order
 
-`CurriculumDocument.decodeCatalog` (existing) reads the document, builds, then compares digests. The first failure is
-thrown; no partial value.
+`CurriculumDocument.decodeCatalog` (existing, `CurriculumStore.swift:37`) reads the schema first, then the document,
+builds, then compares digests. The first failure is thrown; no partial value.
 
 | Step | Refused when | Error |
 |---|---|---|
@@ -46,7 +147,7 @@ thrown; no partial value.
 | S1 | schema other than 1 | `schema(n)` |
 | S2 | id other than "aurora-geode" | `resource` |
 | S3 | entry count other than 100 | `resource` |
-| S4 | a band without exactly 20 entries, or an entry's band other than position / 20 | `resource` |
+| S4 | an entry's band other than position / 20 (with S3 this fixes 20 entries per band) | `resource` |
 | S5 | index other than the position, or level id other than `ag-NNN` in order (read before the level is decoded) | `resource` |
 | S6 | `AuroraGeodeLevel.decode` refuses the level's canonical bytes | `resource` |
 | S7 | `certifiedImpossible` | `resource` |
@@ -57,7 +158,7 @@ thrown; no partial value.
 | S12 | level budget below the moves | `resource` |
 | S13 | an idea tag that is none of the ten | `resource` |
 | S14 | `authored` other than index mod 20 < 2, or `idea` and `note` not present exactly when `authored` | `resource` |
-| S15 | a contrast edit that does not apply to the target, or a reason other than the `canonicalText` of `physicalJudge` after it | `resource` |
+| S15 | a contrast other than the solver's own, `AuroraGeodeSolver.contrast(_:target:)` (the first legal edit that breaks the target, with its judgement's `canonicalText`) | `resource` |
 | S16 | a geometry key shared by two entries | `resource` |
 | S17 | digest mismatch | `digest` |
 
@@ -73,16 +174,23 @@ tier, variety, attempt, repairs, work, solution count, rejections. Tests prove t
 Load cost: no solve; S16 builds 48 images for each of the 40 three-source levels, 16 for the 40 two-source and 8 for
 the 20 one-source levels, 2,720 level encodings. Budget: `load()` over all 100 entries at most 1.0 s on the host in a
 debug build, measured by `load-measure` (`AuroraGeodeCurriculumTests/loadTimeIsPrinted`, `PROBE load`) and never
-asserted. Above it S16's key recomputation moves to the host tests (the same refusal on the stored entries), then
-S15's contrast; S1 … S14 and S17 stay.
+asserted. A decoder written for the analyze step took 0.34 s in a debug build on a loaded machine, 0.30 s of it in S16,
+so the fallback is not expected.
+
+**Fallback above 1.0 s.** Only S16's geometry keys move to a host test. `decode` then refuses two entries whose levels
+are equal once rebuilt with id "ag-key" and budget 40 (`hasDistinctLevels(_:)`, 0.004 s in the same run), which still
+refuses 34 of the 35 tampers; the mirrored ag-063 is refused by the host test `mirroredCopyFailsTheKeyTest` over the
+stored entries through `hasDistinctKeys(_:)`. S1 … S15 and S17 stay: the contrast costs almost nothing, because it is
+the first legal edit on all 100 levels.
 
 ## Writing
 
 `AuroraGeodeProbeTests/writeCurriculum` returns at once unless `VC_WRITE_CURRICULUM=1`. It compiles the whole catalog
 (about 36 s in debug), writes the file beside the source found from `#filePath`, and prints the digest, whether the
-model's is equal, the byte count and per-band figures. It is the one case exempt from the 30 s rule and is run alone
-under `timeout 540`. The file is never edited by hand. Before the first write it holds `{}` and one LF, which `load()`
-refuses with `resource`.
+model's is equal, the byte count and per-band figures. It and `compileTimeOfTheCatalog` (a whole compile under
+`VC_PROBE_FULL=1`, seconds printed) are tool tests, exempt from the 30 s rule and inert in every host, simulator and
+CI pass; the write path is run alone under `timeout 540`. The file is never edited by hand. Before the first write it
+holds `{}` and one LF, which `load()` refuses with `resource`.
 
 ## Tests (`AuroraGeodeCurriculumTests`)
 
@@ -94,9 +202,11 @@ refuses with `resource`.
   `shape` 112, `untaught` 4 (4,006 = 4,096 attempts − 90 accepted).
 - `loadTimeIsPrinted`: `load()` once, `PROBE load`, no time asserted.
 - `encoded()` of the loaded catalog equals the resource bytes.
-- Invalid manifests: bad id, four shapes, nine recipes, three free sources, `mostLocked` = sources, a note of 81
-  characters, a recipe out of order, a recipe whose level lacks its idea (8 cases; the spec asks at least 6).
-- 35 tampers, each breaks one rule in the stored JSON and names its step:
+- Invalid manifests: one case for each of the 18 checks, each valid but for one value: the manifest's id and its
+  numbers of shapes and recipes (a bad id, four shapes, nine recipes), the 11 shape fields and the 4 recipe fields of
+  data-model.md (three free sources, `mostLocked` = sources, a note of 81 characters and a recipe out of order among
+  them). A recipe whose level lacks its idea is a compile refusal (`AuroraGeodeCompilerTests`).
+- 35 tampers, one parameterised case each; each breaks one rule in the stored JSON and names its step:
 
 | Step | Tampers | Count |
 |---|---|---|
@@ -104,7 +214,7 @@ refuses with `resource`.
 | S1 | schema 0; schema 2 | 2 |
 | S2 | another id | 1 |
 | S3 | 99 entries; 101 entries | 2 |
-| S4 | one entry's band | 1 |
+| S4 | the bands of ag-020 and ag-021 exchanged (still 20 per band) | 1 |
 | S5 | an index out of place; ag-001's level id "ag-1" | 2 |
 | S6 | a start that already solves; side 11; a target on an absent facet | 3 |
 | S7 | one level flagged | 1 |
@@ -115,11 +225,13 @@ refuses with `resource`.
 | S12 | budget 1 on ag-021 (2 moves; budget 0 would already fail S6) | 1 |
 | S13 | an unknown idea tag on ag-001 | 1 |
 | S14 | ag-003 marked authored; ag-001 without its note | 2 |
-| S15 | another reason; a contrast edit on a locked source | 2 |
-| S16 | ag-003 copied into ag-004 (index and id kept in order); a mirrored copy of ag-063 in place of ag-064 (level, target, moves and contrast mirrored) | 2 |
+| S15 | another reason; the second breaking edit with its own right reason | 2 |
+| S16 | ag-003 copied into ag-004 (index and id kept in order); a mirrored copy of ag-063 in place of ag-064, with target, witness and contrast from a solve of the mirrored level | 2 |
 | S17 | one digit of the stored digest; budget + 1 on one level with the old digest | 2 |
 | | total | 35 |
 
-Every tamper but the two of S17 carries a digest recomputed from its own content, so only the named step can refuse it.
-A tamper that would trip an earlier step is built so that all earlier steps pass; the test asserts the error case, and
-for `resource` also the step, through an internal `refusal(of:)` that returns the step's name.
+Every tamper that still holds entries, but for the two of S17, carries a digest recomputed from its own content (the
+fingerprint is the hash of the level's canonical bytes, so a level that no longer decodes has one too); only the named
+step can refuse it. All 35 were refused at their named step by the analyze step's decoder. A tamper that would trip an
+earlier step is built so that all earlier steps pass; the test asserts the error case, and for `resource` also the
+step, through an internal `refusal(of:)` that returns the step's name.

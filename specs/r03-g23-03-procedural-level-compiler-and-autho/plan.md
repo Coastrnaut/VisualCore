@@ -31,7 +31,8 @@ settled; what remains is documentation, the decoder, tests and evidence.
   and VisualCoreSimulation (curriculum helpers, `CanonicalJSON`, `PuzzleWalk`, `PuzzleReplay`, `SeededRandom`,
   `SeedDerivation`, `LevelVarietyPlanner`, `StoredJSONValue`). Both are already linked by `AuroraGeodeCore`
   (`Package.swift:136 … 139`). No new dependency.
-- **Storage**: one bundled JSON resource, schema 1, read only. Estimated 70 … 90 kB (Phase Garden's is 66,233 bytes).
+- **Storage**: one bundled JSON resource, schema 1, read only. 72,253 bytes in the analyze step's scratch compile
+  (Phase Garden's is 66,233).
 - **Model comparisons are asserted**: `probe-full` its accepted counts, the recompile cases their solver runs, the
   curriculum suite attempts and rejection counts, the pin-set suite the digest (checklist F10).
 - **Testing**: Swift Testing on the host; one package run on iOS 27.2 through `<export>` (§Simulator route).
@@ -54,7 +55,7 @@ settled; what remains is documentation, the decoder, tests and evidence.
 |---|---|---|---|
 | I Proven renderer only | No rendering; later scene gates draw these levels on ANGLE. | PASS | PASS |
 | II App-neutral public API | No VisualCore change; every game declaration documented (`documented-decls`). | PASS | PASS |
-| II-a Preserve the reference | No shared or ProjectM source changes; `vc-unchanged` shows it (amendment A2). | PASS | PASS |
+| II-a Preserve the reference | This gate changes no shared or ProjectM source; `vc-unchanged` shows it (amendment A2). | PASS | PASS |
 | III GPU lifecycle | Not applicable: pure CPU logic, no context. | PASS | PASS |
 | IV Host-testable, test-first | Tests per file by another agent than the source's; counterexamples as tests. | PASS | PASS |
 | V Implementation before devices | One simulator pass; device automation prepared, disabled (§Devices). | PASS | PASS |
@@ -123,7 +124,8 @@ VisualCoreMath ◄── VisualCoreSimulation ◄── AuroraGeodeCore (+ Auror
 All level logic is integer arithmetic; fans and targets are 24-bit masks in `Int`; the largest intermediate is a pair
 index below 209,628. No floating-point value enters a level, key, order or digest. Variety values are `Double`,
 produced by `LevelVarietyPlanner` and stored in the JSON; they are outside the digest but inside the bytes compared by
-the recompile, so host and simulator compare the digest and decoded entries, and only the host compares bytes.
+the recompile, so host and simulator both compare digest and bytes, as Phase Garden's suites do without a platform
+guard.
 
 ## Project Structure
 
@@ -135,41 +137,45 @@ Files and owners (all proposed unless marked existing; one writer per file):
 | Owner | File | Content |
 |---|---|---|
 | A | `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCompiler.swift` | draft, counter, repair, walk, accept, ideas, key, goal, compile |
-| B | `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCurriculum.swift` | types, manifest checks, digest, encode, decode, load |
-| B | `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCurriculum+Authored.swift` | the ten recipes with notes |
-| C | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCompilerTests.swift` | counter, repair, key, ideas, counterexamples |
-| C | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeProbeTests.swift` | band probe, compile time, `writeCurriculum` |
+| A | `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCurriculum.swift` | types, manifest checks, digest, encode, decode, load |
+| A | `Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCurriculum+Authored.swift` | the ten recipes with notes |
+| B | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCompilerTests.swift` | counter, repair, key, ideas, counterexamples |
+| B | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeProbeTests.swift` | band probe, compile time, `writeCurriculum` |
 | C | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeRecompileTests.swift` | `RecompileRange` table, byte equality |
-| D | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCurriculumTests.swift` | catalog facts, refusals, tampers, pin |
-| D | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCurriculumPinSetTests.swift` | the pin is a digest and equals the model's |
-| D | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeOracleTests.swift` | `ProofRange` table, certificate and plain oracles |
+| C | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCurriculumTests.swift` | catalog facts, refusals, tampers, pin |
+| C | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCurriculumPinSetTests.swift` | the pin is a digest and equals the model's |
+| C | `Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeOracleTests.swift` | `ProofRange` table, certificate and plain oracles |
 | Lead | `Packages/ExperiencesRound03/Package.swift` (existing) | `resources: [.copy("Resources/AuroraGeodeCurriculum.json")]` |
 | Lead | `Packages/ExperiencesRound03/AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json` | `{}` first, then written |
 | Lead | `README.md`, `docs/automatedtesting.md` (existing) | row, date, entry |
 | Lead | `.github/workflows/ci.yml` (existing) | only if the group moves (§CI) |
 
-A and B share only the declarations of data-model.md, so B's types are written first as signatures: the lead commits
-nothing until both compile. C and D write against the contracts while A and B work.
+Agent A writes the sources, agent B the compiler and probe tests, agent C the catalog, oracle and recompile tests. B
+and C write against the two Swift blocks of the contracts, never from A's files. The lead commits nothing until all
+nine files compile together.
 
 Declarations: `AuroraGeodeCore` has 140 public declarations at the base (`check_public_api.py`); the scratch contract
-has 208, so about +68. The number is read from the `documented-decls` record, not asserted beforehand.
+and the analyze step's type-checked copy have 208, so +68. The number is read from the `documented-decls` record, not
+asserted beforehand.
 
 ## Order of work
 
 1. **Base.** Re-read HEAD and the ledger. Rows 1 and 2.
 2. **Bootstrap (lead).** Resource folder with `{}` plus one LF and the `resources:` line in `Package.swift`, so the
    target builds before the catalog exists. No commit yet.
-3. **Parallel writing.** Agents A, B, C, D (at most four), no heavy builds by agents. The lead reads each file.
+3. **Parallel writing.** Agents A, B and C, no heavy builds by agents. The lead reads each file.
 4. **Build and measure (lead).** Rows 3 … 5: `build`, `counter-solver`, `probe-full`.
 5. **Write the resource.** Rows 6 and 7: the write prints its digest and whether the model's is equal; `load-measure`
    is read against 1.0 s. On `differ`, stop and trace; row 14 (`pin-set`) fails on any difference.
 6. **Fix the tables.** Rows 8 and 9 with `--no-parallel`; any case above 10 s serial is split and the row rerun.
 7. **RECORD.** Rows 10 … 12: two agreeing exit-0 runs with the pin reading "RECORD" and the pin-set suite skipped.
-8. **Pin.** The lead writes the digest; rows 13 … 15. Commit "curriculum" (sources, tests, resource, manifest line).
-9. **Byte equality of a second write.** Rows 16 and 17 on the committed tree.
-10. **Static checks.** Rows 18 … 26.
+8. **Pin.** The lead writes the digest; rows 13 … 15.
+9. **Static checks, then the commit.** Rows 18, 19 and 21 … 26, so that a finding needs no second commit; then commit
+   "curriculum" (sources, tests, resource, manifest line), not pushed yet.
+10. **On the committed tree.** Rows 16 and 17 (byte equality of a second write) and row 20 (the commit against its
+    parent).
 11. **Simulator.** Row 27 from an export of the committed HEAD (§Simulator route).
-12. **CI mirror.** Row 28; if it moves the group, rows F1 … F2 and the `ci.yml` commit, before the push.
+12. **CI mirror.** Row 28; if it moves the group, rows F1 … F2 and the `ci.yml` commit. The first push follows.
 13. **Documents, script tests alone, CI read.** Rows 29 … 34.
 14. **Converge** (the skill) until nothing is appended; reconcile; then row 35 (catalog) last; seal and record.
 
@@ -218,8 +224,8 @@ real possibility and is prepared:
 - up to 432 s: nothing changes; above 432 s and below 459 s: a sentence in the evidence note;
 - at 459 s or more, or stopped at 540 s: `AuroraGeode` leaves group a for a **new group alone at the next free
   letter** (amendment A3), with a dated comment naming the measurement, and `ci-mirror-<letter>` and `ci-mirror-a-r2`
-  run before the push. Letter f is free at plan time but claimed by Color Vaults' interaction gate (R03-G16-06), and
-  Time-Lock Labyrinth's scene gate (R03-G20-04) plans to use group e, so the letter is chosen when `ci.yml` is edited.
+  run before the push. Group f holds Color Vaults since `ca378e829`, and Time-Lock Labyrinth's scene gate (R03-G20-04)
+  plans to use group e, so g is next at analyze; the next free letter is read when `ci.yml` is edited.
 - Snowflake Foundry and Geode Locksmith also have curricula ahead in group a. Whichever gate measures 459 s first
   moves **its own** game; one writer of `ci.yml` at a time; the filter in row 28 is re-read from the file at run time.
 
@@ -262,12 +268,12 @@ from the repository root. Relative paths only. Runs above 540 s do not exist; sc
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2303-ag-api-before.txt --update` | 140 declarations |
 | 3 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | contracts compile |
 | 4 | `counter-solver` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCompilerTests/counterEqualsTheSolver` | counter = solver on fixtures and drafts |
-| 5 | `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests` | accepted counts asserted: 92, 57, 99, 38, 14 of 1,000 |
+| 5 | `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests` | ten range cases, counts asserted; accepted 92, 57, 99, 38, 14 of 1,000; it also runs `compileTimeOfTheCatalog` |
 | 6 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests/writeCurriculum` | the resource and its digest |
 | 7 | `load-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeCurriculumTests/loadTimeIsPrinted` | `load()` of 100 entries at most 1.0 s (host, debug, serial; read from `PROBE load`) |
 | 8 | `recompile-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeRecompileTests` | byte equality; each case <= 10 s serial |
 | 9 | `proof-measure` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeOracleTests` | proofs; each case <= 10 s serial |
-| 10 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests` | CI mode is short; write path inert |
+| 10 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests` | 100 attempts per band with asserted counts; both tool tests inert |
 | 11 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests --skip AuroraGeodeCurriculumPinSetTests` | first digest under RECORD |
 | 12 | `host-core-r2` | as `host-core` | second, equal digest |
 | 13 | `pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCurriculumTests` | the pin holds |
@@ -277,7 +283,7 @@ from the repository root. Relative paths only. Runs above 540 s do not exist; sc
 | 17 | `resource-equal` | `git diff --exit-code --stat HEAD -- Packages/ExperiencesRound03/AuroraGeode/Core/Resources/AuroraGeodeCurriculum.json` | both writes byte-equal |
 | 18 | `g2301-unchanged` | see block G1 | R03-G23-01 files untouched |
 | 19 | `g2302-unchanged` | see block G2 | R03-G23-02 files untouched |
-| 20 | `vc-unchanged` | `git diff --exit-code --stat 13335b7f8 -- Packages/VisualCore/Sources Packages/VisualCore/Tests Packages/VisualCore/Package.swift Packages/VisualCoreRendering docs/api` | no shared change (see note) |
+| 20 | `vc-unchanged` | `git diff --exit-code --stat <curriculum commit>^ <curriculum commit> -- Packages/VisualCore/Sources Packages/VisualCore/Tests Packages/VisualCore/Package.swift Packages/VisualCoreRendering docs/api` | no shared change by this gate (see note) |
 | 21 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2303-ag-api.txt --update` | about 208, undocumented 0 |
 | 22 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode` | used shared API documented |
 | 23 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files |
@@ -323,18 +329,16 @@ G2  git diff --exit-code --stat 13335b7f8 --
       Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift
 ```
 
-**Note on row 20.** `Packages/VisualCore/README.md` is left out: another gate changed one line of it after the base
-(checked at plan time; the listed paths show no difference). Other gates in flight plan VisualCore changes (R03-G19-05,
-R03-G20-04, R04-F04, and one of R03-G24-03 and R03-G25-03). If one lands before this gate closes, the base of row 20
-becomes that gate's last commit touching those paths, named in the evidence note with `git log`; the claim stays "this
-gate changed nothing shared".
+**Note on row 20.** It compares this gate's curriculum commit with its parent. A comparison of the base with the working
+tree fails since R03-G16-06, R03-G21-04 and R04-F04 changed `VisualCoreScenes`, its tests and `docs/api`, and a later
+base would prove nothing. A later commit of this gate under `Packages/` repeats the row as `vc-unchanged-r2`.
 
 **Note on row 1 and unstaged work.** Row 1 compares commits, so it also passes while drafts are in the tree.
 
 ## Probe lines
 
 ```text
-PROBE geode band=<b> attempts=<n> accepted=<n> <reason>=<n> …          (probe, probe-full; reasons sorted)
+PROBE geode band=<b> range=<first>…<last> accepted=<n> <reason>=<n> …  (probe, probe-full; reasons sorted)
 PROBE geode slot band=<b> slot=<s> attempt=<k> seconds=<s>             (resource-write)
 PROBE geode compile band=<b> attempts=<n> solves=<n> work=<n> exits=<n> agree=<n> seconds=<s>
 PROBE curriculum-digest <hex>    PROBE curriculum-model-digest equal|differ    PROBE curriculum-bytes <n>
@@ -409,13 +413,13 @@ line in the R03-G23-04 hand-over: check ag-081 … ag-100 first.
 - **O5** Compile seconds in release are unknown (not measured); row 24 prints them. Nothing depends on them.
 - **O6** Load budget. The sibling plans (R03-G24-03, R03-G25-03) measure `load()` in a host debug build against 1.0 s.
   Recommend the same here: read from the printed `PROBE load`, not asserted on CI. If it is above 1.0 s, S16's
-  recomputation of every key at load moves to the host tests first, then S15's contrast re-check.
+  geometry keys move to a host test (amendment A5 of tasks.md).
 
-**Ruled by the lead (2026-12-26):** A1 … A8 and O1 … O5 accepted as recommended; the checklist step writes A1 … A8 into
-the spec. The decoder's load time is measured at implement (`load()` over all 100 entries, host debug build) against a
-budget of 1.0 s and is not asserted on CI, as for the other curricula of this group, because `load()` runs while a
-player waits. Run-check: `load-measure`. The fallback moves the per-entry re-solve and the key recomputation to the
-host tests; this decoder has no per-entry solve, so the keys (S16) move, then the contrast (S15).
+**Ruled by the lead (2026-12-26):** A1 … A8 and O1 … O5 accepted as recommended; the checklist step writes A1 … A8
+into the spec. The decoder's load time is measured at implement (`load()` over all 100 entries, host debug build)
+against a budget of 1.0 s and is not asserted on CI, as for the other curricula of this group, because `load()` runs
+while a player waits. Run-check: `load-measure`. The fallback moves the key recomputation (S16) to a host test; this
+decoder has no per-entry solve, and the contrast (S15) stays because it costs almost nothing.
 
 ## Complexity Tracking
 

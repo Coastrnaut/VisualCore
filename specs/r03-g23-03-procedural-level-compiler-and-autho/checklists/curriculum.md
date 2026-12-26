@@ -34,8 +34,9 @@ do not apply: this feature draws nothing.
   recompile and tamper tests; SC-004 `pin-set`, `core-27`; SC-008 `g2301-unchanged`, `g2302-unchanged`,
   `vc-unchanged`, `ci-mirror-a`; SC-009 `load-measure`. Evidence: command exit.
 - [x] CHK003 Is each stored field listed alike in spec, data model and resource contract? [Spec §Input schema;
-  data-model.md §AuroraGeodeCurriculumEntry; contracts/catalog-resource.md §Form] Pass: every key of the contract has a
-  row in the data model. Evidence: command exit `host-core` (stored bytes equal a re-encoding).
+  data-model.md §AuroraGeodeCurriculumEntry; contracts/catalog-resource.md §Form] Pass: every key of the contract has
+  a row in the data model, and both Swift blocks were type-checked (analyze). Evidence: command exit `host-core`
+  (stored bytes equal a re-encoding).
 - [x] CHK004 Are A1 … A8 and the rulings of 2026-12-26 in the spec itself, not only in the plan? [Spec §Clarifications,
   checklist session; Plan §Amendments] Gap → F1 … F8. Pass: one dated entry each and no contradicting sentence left.
   Evidence: command exit `docs`.
@@ -112,10 +113,11 @@ do not apply: this feature draws nothing.
   and `exits`. Evidence: command exit `counter-solver`.
 - [x] CHK024 Is agreement with the solver required on a stated number of solves that the Swift compiler really makes?
   [Spec §FR-R03G2303-007, §SC-R03G2303-007] Gap → F5: 137 counted the model's index searches. Pass: 110 (25, 21, 24,
-  20, 20), asserted per recompile case. Evidence: command exit `recompile-measure`.
+  20, 20), asserted per recompile case; the spec says that these solves cover a count of 1 only and names the tests
+  for 0 and above 1. Evidence: command exit `recompile-measure`.
 - [x] CHK025 Is the counter also checked against a count that shares no code with it? [Contracts/placement-counter.md
-  §Tests] Pass: `counterEqualsAPlainCount` on 30 drafts, accepted or not, by the independent reference. Evidence:
-  command exit `host-core`.
+  §Tests] Pass: `counterEqualsAPlainCount` on 30 drafts, accepted or not (27 with more than one placement), by the
+  independent reference. Evidence: command exit `host-core`.
 - [x] CHK026 Is its cost bounded by arithmetic? [Spec §Nonfunctional guardrails; contracts/placement-counter.md] Pass:
   648 candidates, 209,628 pairs, 8 calls of `exits` per point; model at most 192 candidates. Evidence: independent
   replay proof (model).
@@ -182,18 +184,18 @@ do not apply: this feature draws nothing.
   contracts/catalog-resource.md §Decode order] Gap → F11: index, idea tag, authored flag, idea and note presence and
   contrast were missing. Pass: S1 … S17 in both. Evidence: command exit `host-core`.
 - [x] CHK043 Has every refusal a tamper, and can each tamper be refused at its named step? [Contracts/
-  catalog-resource.md §Tests] Gap → F11: four refusals had none. Pass: 18 rows summing to 35; the replay carries no
-  budget, so the budget tamper reaches S12; all but S17's carry a recomputed digest. Evidence: command exit
-  `host-core`.
+  catalog-resource.md §Tests] Gap → F11: four refusals had none. Pass: 18 rows summing to 35, one case each; the
+  replay carries no budget, so the budget tamper reaches S12; all but S17's carry a recomputed digest. Evidence:
+  command exit `host-core`.
 - [x] CHK044 Is a refusal that can never fire alone named as such? [Contracts/catalog-resource.md S16] Gap → F11: equal
   fingerprints imply equal keys. Pass: S16 compares keys only and says why. Evidence: command exit `host-core`.
 - [x] CHK045 Is each property the decoder does not check named and proven by a test? [Spec §Stored catalog refusals
   "Not re-checked at load"] Gap → F11: a longer witness, the work and the solution count passed the loader unnamed.
   Pass: each maps to an oracle, curriculum or recompile test. Evidence: command exit `host-core`.
-- [x] CHK046 Is the load time a measured requirement with build, host, bound and consequence? [Spec
-  §FR-R03G2303-011, §SC-R03G2303-009] Gap → F9. Pass: 100 entries, host debug build, serial, at most 1.0 s, never
-  asserted by a test; above it S16, then S15, move to host tests. Evidence: command exit `load-measure` with its
-  printed seconds.
+- [x] CHK046 Is the load time a measured requirement with build, host, bound and consequence? [Spec §FR-R03G2303-011,
+  §SC-R03G2303-009] Gap → F9. Pass: 100 entries, host debug build, serial, at most 1.0 s, never asserted by a test;
+  above it only S16's geometry keys move, to a named host test, and `decode` keeps an equality test. Evidence: command
+  exit `load-measure` with its printed seconds.
 - [x] CHK047 Is the cost of loading described as the decoder behaves? [Contracts/catalog-resource.md §Decode order]
   Gap → F9. Pass: no solve; 2,720 images (40 × 48, 40 × 16, 20 × 8). Evidence: source hash.
 
@@ -209,11 +211,12 @@ do not apply: this feature draws nothing.
 ## Naming, scope and inapplicable areas
 
 - [x] CHK050 Do public names carry the `AuroraGeode` prefix, with `///` docs and a declaration count? [Plan §Project
-  Structure, §Run-checks] Pass: 140 declarations before, about 208 after, 0 undocumented. Evidence: command exit
+  Structure, §Run-checks] Pass: 140 declarations before, 208 after, 0 undocumented. Evidence: command exit
   `documented-decls`, `documented-api`.
 - [x] CHK051 Is reuse required and a VisualCore change excluded, with the regression bound to a change? [Spec
   §Clarifications clarify Q4, §FR-R03G2303-012, "Reference regression"] Gap → F3. Pass: each shared helper named;
-  `reference-1` and `reference-2` only if VisualCore changes. Evidence: command exit `vc-unchanged`, `api-baseline`.
+  `vc-unchanged` compares this gate's commit with its parent; `reference-1` and `reference-2` only if this gate
+  changes VisualCore. Evidence: command exit `vc-unchanged`, `api-baseline`.
 - [x] CHK052 Are UX, accessibility and GLSL ES 3.00 stated as not applicable, with their owners? [Spec §Out of scope,
   §Replay, invalid actions, UI and limits; Plan §Constitution Check I, VII, XIII] Pass: no view, sound or shader file;
   owners are R03-G23-04 onwards. Evidence: source hash.
@@ -233,16 +236,17 @@ do not apply: this feature draws nothing.
   Context] Gap → F14: "below 16 MB" was false for `certify` (26,812 states, 728,821 kept moves), and "at most 18,940
   states" was the solver's figure. Pass: the exception is stated with its arithmetic. Evidence: source hash
   (`PuzzleValidator.swift`).
-- [x] CHK056 Do the case times rest on measurements, with a split rule and one exemption? [Spec §Nonfunctional
+- [x] CHK056 Do the case times rest on measurements, with a split rule and named exemptions? [Spec §Nonfunctional
   guardrails; Plan §Proof and recompile ranges] Gap → F15: the spec kept arithmetic that the plan had measured
-  otherwise (5.8 s against 7.1 s). Pass: 10 s serial, no wall-clock assertion, `writeCurriculum` exempt. Evidence:
-  command exit `recompile-measure`, `proof-measure`.
+  otherwise (5.8 s against 7.1 s). Pass: 10 s serial, the full probe in ten cases, no wall-clock assertion, only the
+  tool tests `writeCurriculum` and `compileTimeOfTheCatalog` exempt and inert in every pass. Evidence: command exit
+  `recompile-measure`, `proof-measure`.
 - [x] CHK057 Are the run-checks numbered and counted correctly, with every reference to a row right? [Plan
   §Run-checks, §Order of work] Gap → F17. Pass: 39 rows, 35 planned, 4 conditional; `catalog` last. Evidence: command
   exit `docs`.
 - [x] CHK058 Does the CI rule still hold when other gates have edited the groups? [Spec "CI group"; Plan §CI] Gap →
-  F4. Pass: note above 432 s, a new group at the next free letter at 459 s or more, filters read at run time. Evidence:
-  command exit `ci-mirror-a`.
+  F4. Pass: note above 432 s, a new group at the next free letter (g at analyze) at 459 s or more, filters and letters
+  read at run time. Evidence: command exit `ci-mirror-a`.
 - [x] CHK059 Is device work excluded, and every evidence type used, deferred or ruled out? [Spec §Exit gates; Plan
   §Devices] Pass: command exit, replay proof, source hash and xcresult used; screenshots not applicable; device samples
   after ImplementationLock-100. Evidence: command exit (`guard-device` refuses).
@@ -260,7 +264,8 @@ do not apply: this feature draws nothing.
 - F1 rulings recorded; F2 iOS 26.5; F3 reference chunks; F4 group move; F5 compile figures; F6 carrier and rays; F7
   `certify`; F8 counterexample 2b; F9 load budget; F10 model comparisons asserted; F11 refusals and tampers; F12 notes;
   F13 reach of the ideas and medians; F14 memory; F15 measured times; F16 plan facts; F17 run-check rows.
-- Measured only at implement: `load()` seconds, the ranges on the installed code, group a's mirror.
+- Measured only at implement: `load()` seconds (0.34 s in the analyze step's scratch copy), the ranges on the
+  installed code, group a's mirror.
 - `/speckit-implement` reads these markers; it does not change them.
 - Evaluated by the lead on 2026-12-26 under the owner's standing delegation: 60 of 60 items pass after fixes F1 … F17.
   CHK017 is accepted as the spec now states it: ag-021 teaches two free lights by hand, the spec says that no generated

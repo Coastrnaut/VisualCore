@@ -5,8 +5,9 @@ All types are proposed, `public`, `Sendable`, `Equatable`, in `AuroraGeodeCore`,
 
 ## AuroraGeodeIdea (String enum, `Codable`, `CaseIterable`)
 
-`turn`, `spill`, `twin`, `anchor`, `bevel`, `prism`, `trio`, `overlap`, `wide`, `trek`; introduced two per band in this
-order (bands 0 … 4). Use conditions: spec §Ideas.
+`turn`, `spill`, `twin`, `anchor`, `bevel`, `prism`, `trio`, `overlap`, `wide`, `trek`; introduced two per band in
+this order (bands 0 … 4) by the compiler's `introduction(of:)`; a shape's `ideas` label its band and decide nothing.
+Use conditions: spec §Ideas.
 
 ## AuroraGeodeBandShape
 
@@ -79,7 +80,7 @@ move count), the other reasons of `CurriculumAcceptance` (existing: `trivial`, `
 | `solutionCount` | Int | f!: 1 or 2 |
 | `work` | Int | solver work |
 | `repairs` | Int | locks the repair added |
-| `contrast` | AuroraGeodeContrast (existing) | first wrong edit and its judgement |
+| `contrast` | AuroraGeodeContrast (existing) | the solver's contrast: the first legal edit that breaks the target, and its judgement |
 | `idea`, `note` | optional | present exactly when authored |
 | `palette` | String | one of the five palettes |
 | `variety` | [String: Double] | `causticGlow`, `facetSheen`, `shimmerPace` |
@@ -94,12 +95,10 @@ The hidden placement and the witness target are the same placement; with two fre
 
 ## Internal types of the compiler
 
-- `GeodeDraft`: width, height, cuts, hidden sources, pre-locked indices (ascending).
-- `PlacementCount`: candidates, placements (sorted candidate indices, lexicographic), `exits` calls.
-- `Repaired`: locks and rounds.
-- `Accepted`: level, slack, witness, repairs, goal, slot, attempt.
-- `SolveRecord`: placements counted, free sources and the solver's `solutionCount`, given to an internal observer so
-  tests can compare them on every solve; the public functions pass an empty observer.
+`GeodeDraft`, `Repaired`, `Finished`, `Accepted`, `SolveRecord` and `Event` are declared in contracts/compiler.md
+§Internal surface, `PlacementCount` in contracts/placement-counter.md, `StoredEntry` and `Refusal` in
+contracts/catalog-resource.md. A `SolveRecord` holds the placements counted, the free sources and the solver's
+`solutionCount` and work of one solve; the public functions pass an empty observer.
 
 ## Maxima handed to the scene gates
 

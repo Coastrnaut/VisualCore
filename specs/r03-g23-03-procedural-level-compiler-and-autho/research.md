@@ -119,11 +119,32 @@ A non-failing helper prints `PROBE curriculum-digest` and compares only when the
 lines are written again in the game's tests, as each curriculum does). `AuroraGeodeCurriculumPinSetTests` fails while
 the pin reads "RECORD" or differs from the model's digest, and is skipped in the two recording runs.
 
-## Not verified at plan time
+## D10. Analyze step: a complete scratch implementation (2026-12-26)
 
-- Release-build seconds; the decoder, encoder, variety wiring and byte size (stubbed in the prototype).
-- The parallel factor for these suites (3 is taken from R03-G20-03).
+The two Swift blocks of the contracts were compiled in an export of `2f7b9db3f` with full bodies: compiler, manifest
+checks, notes, encoder, decoder and variety. Debug build, serial, machine load 13 … 28. Nothing of it is installed, and
+its results are predictions for the installed code.
+
+- The whole compile gave the model's digest `264830f1…`, attempts 236, 309, 197, 872, 2,482, solves 25, 21, 24, 20,
+  20, work 259,125, 1,504,096 `exits` calls, the rejection sums of the spec and 110 agreements, in 43.9 s.
+- The resource has 72,253 bytes; decoding and encoding it again gives the same bytes.
+- `decode` of all 100 entries took 0.34 s, 0.30 s of it for the geometry keys of S16; the equality test of the load
+  fallback took 0.004 s. The budget of 1.0 s has a margin of about three.
+- The 35 tampers were each refused at their named step.
+- Every slot of band indices 0 and 1, recompiled through `authoredSlots`, `compileSlot` and `placed`, equalled its
+  stored bytes (25 and 21 solves).
+- Counter against solver: the 24 small levels in 1.0 s (0 … 4 placements), 20 accepted drafts of the band indices 0,
+  1 and 2 in 0.4, 0.6 and 4.0 s. Counter against the plain count: 30 drafts in 1.4 s, 27 of them with more than one
+  placement, at most 188.
+- The full probe: 1.9, 4.2, 19.3, 10.6 and 11.5 s by band. **Decision**: ten range cases, the longest 8.0 s
+  (contracts/compiler.md §Fixtures). **Rejected**: one case per band (three pass 10 s); fewer attempts (the spec's
+  grounding is 1,000 per band).
+- Counterexamples 2a, 2b, 3a and 3b, the five first drafts with their draws, the ag-062 copies, the unfillable band,
+  both refused recipes and the seed + 1 case gave the values of contracts/compiler.md §Fixtures.
+
+## Not verified before implement
+
+- Release-build seconds; the parallel factor for these suites (3 is taken from R03-G20-03).
 - The group-a mirror with the new tests (estimate only).
 - The iOS 27.2 run of this target through `<export>` (proven there for Color Vaults' suites, not for this one).
-- The counterexamples 2a, 2b and 3a … 3c in Swift: 2b was recomputed with the model's counter only (plan A8), the
-  others are the specify model's output.
+- The proofs and oracles on the installed code (measured for D6 and D7 on the prototype only).

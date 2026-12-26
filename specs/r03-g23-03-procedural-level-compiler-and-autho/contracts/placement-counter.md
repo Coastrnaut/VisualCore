@@ -1,12 +1,17 @@
 # Contract: the placement counter and the lock repair (proposed, internal)
 
-In `AuroraGeodeCompiler.swift`. Internal, tested through `@testable import`.
+In `AuroraGeodeCompiler.swift`, members of `AuroraGeodeCompiler`. Internal, tested through `@testable import`.
+`GeodeDraft` is declared in compiler.md §Internal surface.
 
 ```swift
 struct PlacementCount: Sendable, Equatable {
     let candidates: [AuroraGeodeSource]
     let placements: [[Int]]
     let exits: Int
+}
+struct Repaired: Sendable, Equatable {
+    let locked: [Int]; let rounds: Int
+    let placements: Int                       // the last count; 1 for a settled draft
 }
 static func placements(_ level: AuroraGeodeLevel, targets: [Int]) -> PlacementCount?
 static func repaired(_ draft: GeodeDraft, targets: [Int], mostLocked: Int, onCount: (PlacementCount) -> Void)
@@ -57,12 +62,16 @@ less one, is the number of other placements left after that lock.
 
 | Test | Checks |
 |---|---|
-| `counterEqualsTheSolver` | fixtures with at most two free sources and 20 accepted drafts of each of bands 0 … 2: placements · f! = `solutionCount`, and every certificate solution is a listed placement |
-| `counterEqualsAPlainCount` | 30 small drafts (accepted or not) against `AuroraGeodeFixtures.allSettings` judged by `AuroraGeodeReference.aurora` |
+| `counterEqualsTheSolver` | the 24 levels of `AuroraGeodeSolverFixtures.small()` (counts 0 … 4; an `unsolvable` level counts 0) and the first 20 accepted probe drafts of each of the band indices 0 … 2 (217, 241 and 129 attempts): placements · f! = `solutionCount`, and every certificate solution is a listed placement. The drafts' witness is the `Accepted` one, not a second solve |
+| `counterEqualsAPlainCount` | 30 drafts, accepted or not (probe seeds, band indices 0 and 1, attempts 0 … 14; 27 have more than one placement, at most 188) against `AuroraGeodeFixtures.allSettings` judged by `AuroraGeodeReference.aurora` |
 | `fanEqualsTheReadout` | fan masks against `AuroraGeodeCrystal.readout` for every point and aim of three crystals |
-| `counterRefusesThreeFreeSources` | `r03-g23-wide` (four sources, none locked): nil |
+| `counterRefusesThreeFreeSources` | nil for three free sources (band 4's first draft with no lock) and for four (`r03-g23-wide`) |
 | `repairLocksTheRuledSource` | counterexample 2b: 107 placements, competitor `2.1/4,4.2/4`, locks s0 (6 others left; s2 would leave 26), then 7 placements and `ambiguous` |
 | `repairStopsAtTheMost` | counterexample 2a: 15 placements, no lock allowed, `ambiguous` |
 
-`counterEqualsTheSolver` on every solve of the real compile is asserted in `AuroraGeodeRecompileTests` through the
-`SolveRecord` observer, at no extra cost.
+`r03-g23-worst` also has two free sources but is left out: deciding it takes 840,465 work, about one to two minutes in
+a debug build.
+
+Agreement on every solve of the real compile is asserted in `AuroraGeodeRecompileTests` through the `SolveRecord`s, at
+no extra cost. A solved draft has passed the repair, so its counted number is always 1: these 110 solves prove that the
+counter never overlooks a second placement on them. Counts above 1 are proven by the two tests above.
