@@ -214,7 +214,7 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
 
 ## Phase 1: Setup — baselines, contract compile, briefs, group a before the move
 
-- [ ] T-R03G2302-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Aurora Geode module equals
+- [X] T-R03G2302-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Aurora Geode module equals
   its last commit `b6cd31861` in the working tree; the module and VisualCoreSimulation are unchanged since the clarify
   commit `2f56ad1ab` at HEAD (VisualCoreSimulation's last commit is `73db5de29`, an ancestor); the module has 110
   public declarations; re-grep that `AuroraGeodeSolver`, `AuroraGeodeSolverError`, `AuroraGeodeSolverResult`,
@@ -228,7 +228,7 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   Packages/VisualCore/Sources/VisualCoreSimulation`; `--name documented-decls-before -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt
   --update`. If another gate commits under these paths first, the tick names the commit and the reason. Refs:
-  SC-R03G2302-008, SC-R03G2302-009; FR-R03G2302-013.
+  SC-R03G2302-008, SC-R03G2302-009; FR-R03G2302-013. — Verified 2026-12-26: baseline exit 0 (no change since b6cd31861), baseline-head exit 0 (empty stat 2f56ad1ab..HEAD), documented-decls-before exit 0 (public declarations: 110; undocumented: 0); none of the 13 new names under Packages, no isBoard/pinnedReplayDigest/BlockJudgementMemo under AG, no 'head += 1' under AG/Core
 - [ ] T-R03G2302-002 (lead) Contract compile (checklist CHK012; spec §Lessons; research §1), before T-003 and before
   any agent drafts: in a scratchpad copy outside the repository (`Packages/ExperiencesRound03`, `Packages/VisualCore`
   and `Packages/VisualCoreRendering` without their `.build`, and a link named `External` beside `Packages` to the

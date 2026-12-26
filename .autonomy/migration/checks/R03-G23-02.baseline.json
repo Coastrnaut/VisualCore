@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "b6cd31861",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode"
+  ],
+  "command": "git diff --exit-code --stat b6cd31861 -- Packages/ExperiencesRound03/AuroraGeode",
+  "elapsed_seconds": 0.226,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:08:00+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.baseline.log",
+  "log_sha256": "16a42e7f22db7a1633be8cafe7ddf772f3ca2bde7e28e61f68b7e3365b232588",
+  "name": "baseline",
+  "started": "2026-12-26T08:08:00+00:00",
+  "timed_out": false
+}

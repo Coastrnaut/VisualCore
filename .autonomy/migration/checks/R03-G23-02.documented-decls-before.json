@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/AuroraGeode",
+    "--baseline",
+    ".build/r03g2302-ag-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update",
+  "elapsed_seconds": 0.195,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:08:01+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.documented-decls-before.log",
+  "log_sha256": "c64336ac5ce41034a9347d7e940fee02d2ded9dc361fcca68da295ab4a98e495",
+  "name": "documented-decls-before",
+  "started": "2026-12-26T08:08:01+00:00",
+  "timed_out": false
+}
