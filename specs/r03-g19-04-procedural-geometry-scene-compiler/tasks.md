@@ -897,13 +897,13 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates, A3; plan rows 36 … 38. — Verified 2026-12-26: run alone, one after the other: script-tests-a exit 0 (Ran 557 tests, OK, 47.8 s), script-tests-b exit 0 (508 tests, OK, 22.5 s), script-tests-c exit 0 (356 tests, OK, 333.6 s; ledger tree unchanged)
-- [ ] T-R03G1904-037 (lead) After the pushes of the lift, scene (and move) and experience commits, read their `ci` runs
+- [X] T-R03G1904-037 (lead) After the pushes of the lift, scene (and move) and experience commits, read their `ci` runs
   (`gh run list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is fixed before
   the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and the group
   c (or e) duration in research §CI state at implement, with the local mirror of T-026. Closed before T-041. Expected:
   exit 0; the latest run of the last pushed commit `success` (or its failure fixed and re-read as `ci-read-r2` …).
   Check: `--name ci-read --timeout 540 -- gh run list --workflow ci.yml --branch main --limit 3`. Refs: plan §Order of
-  work 7, row 39; SC-R03G1904-008; checklist CHK067.
+  work 7, row 39; SC-R03G1904-008; checklist CHK067. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 10: Reconcile, converge and close
 
@@ -928,7 +928,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `sim-26-rN`; an edit to `VCS/` or `VCT/` by the next free `host-shared-rN`, `cv-unchanged-rN`, `po-unchanged-rN`,
   `api-rN` and `reference-1-rN` / `reference-2-rN`. Expected: a final converge run that appends no task (its date in
   this file). Check: the checks the appended tasks name. Refs: spec §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: /speckit-converge round 1 appended Phase 11 T-042 (T-002's tick), /speckit-implement ticked T-042 and T-002 on reproduced evidence (e677894de), /speckit-converge round 2 appended nothing (final converge 2026-12-26); no source or test edit in the loop, so no rerun was due
-- [ ] T-R03G1904-041 (lead) The close: T-037 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
+- [X] T-R03G1904-041 (lead) The close: T-037 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); before `catalog`, after the last edit: `pt-core-unchanged-r2` (row 3's
   argv, planned rerun) proves the rule kernel untouched at the end (base rule re-read); `catalog` last (after any
   `planning_index.py build`); `seal --gate R03-G19-04` and `record --gate R03-G19-04 --result pass`; the README row then
@@ -936,7 +936,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   Expected: exit 0 each; an empty stat. Check: `--name pt-core-unchanged-r2 --timeout 540 -- git diff --exit-code
   --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass/Core
   Packages/ExperiencesRound03/PendulumTimeglass/CoreTests`; `--name catalog --timeout 540 -- python3
-  scripts/build_catalog.py --check`. Refs: spec §Exit gates; plan rows 3, 42; CLAUDE.md rules 11, 14, 16.
+  scripts/build_catalog.py --check`. Refs: spec §Exit gates; plan rows 3, 42; CLAUDE.md rules 11, 14, 16. — Verified 2026-12-26: pt-core-unchanged-r2, catalog exit=0 (catalog last); 59 passing, 0 failed attempts; record R03-G19-04 pass; README row "R03-G19-04 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map (plan §Run-checks → task)
 

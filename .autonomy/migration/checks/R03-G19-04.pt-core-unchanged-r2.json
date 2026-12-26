@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "234d47211",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Core",
+    "Packages/ExperiencesRound03/PendulumTimeglass/CoreTests"
+  ],
+  "command": "git diff --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/CoreTests",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:42:50+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.pt-core-unchanged-r2.log",
+  "log_sha256": "b165f865bb07871df0d1d2c93d366f572f79202bbce89e153fa3a1464cc9605a",
+  "name": "pt-core-unchanged-r2",
+  "started": "2026-12-26T21:42:50+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,488 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g19-04-procedural-geometry-scene-compiler/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:38:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.api.log",
+      "log_sha256": "d1b485be91894c7eff9254435a996b4a4d41cfefcfc57ce83abd51f76c2418e6",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:22:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.autocreator.log",
+      "log_sha256": "c803ac747289220744b1c63e927957779929ee602d4f0c0a30a3eee2c6fe1cbe",
+      "name": "autocreator"
+    },
+    {
+      "command": "git diff --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:29:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.baseline.log",
+      "log_sha256": "726fe31542f7d36888fced2dfb8302b6b0248c421b4f0506b60499f3b5999a62",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:59:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.build-experience.log",
+      "log_sha256": "a88f1c636d4ab0de7c6fe041a36dd4c629d648107d0a10a370f141411998c347",
+      "name": "build-experience"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:52:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.build-scene.log",
+      "log_sha256": "63748dd5de3331a86ba74f64be35bce979e5c0b28d07aedfe2d344f17be6d657",
+      "name": "build-scene"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:42:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.catalog.log",
+      "log_sha256": "d313d9071d8fe30ac8a5b93ac1a8601d3a0e73abb118a9a759b01a703d1958d3",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:32:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.ci-mirror-c-r2.log",
+      "log_sha256": "0dd7f089ec687d663e0a53914abcc94a819b8cbd0feca95f165a97b9283f9734",
+      "name": "ci-mirror-c-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:21:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.ci-mirror-c.log",
+      "log_sha256": "65894dca5f5c58cd1f9c13d66614adc4eb7e69b30e703f2dde1fb374de863338",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:24:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.ci-mirror-e.log",
+      "log_sha256": "c0bf40c31ea5a251392cb6ffbf30d82d1230da156cd1e07ed823ab1a01dbffb5",
+      "name": "ci-mirror-e"
+    },
+    {
+      "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:07:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.compile-time.log",
+      "log_sha256": "6674f370071a8d3f76d9ca68c52ee0014e0f43459af90f994f5b6dc3fb4ae0f5",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 234d47211 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:34:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.cv-pins.log",
+      "log_sha256": "9bd2e0becc739f530d85428841b97c486ba451db9b8ff14b8c0e0ba628668d49",
+      "name": "cv-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:34:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.cv-unchanged.log",
+      "log_sha256": "bd2433a60f8cd175e518a8f640fc1efefbb384a78396d50aa608cf1f3f6bc9e5",
+      "name": "cv-unchanged"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:25:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.docs-analyze.log",
+      "log_sha256": "824bad606399b5364c973b2bab8e6ae1779b844c63d3ee4492a2a30bc65fe93f",
+      "name": "docs-analyze"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:59:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.docs-checklist.log",
+      "log_sha256": "ccdcbdcbf3eadef408e2cfa012f7a3982140415cb30fce561bb17a6225b4ac4a",
+      "name": "docs-checklist"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:10:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.docs-tasks.log",
+      "log_sha256": "10ada9da045a774d8f8c61bc2790f9c2063df22013389e244ac4a6eab94d2f5e",
+      "name": "docs-tasks"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:22:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.docs.log",
+      "log_sha256": "9d7e2ac3e6dc77dd16fa8b06e5132fe767a32b37de8c384d6e477cab0f64e9a0",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:32:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.documented-api.log",
+      "log_sha256": "e32553266dbca42d3ca7e7bc41592e7eab25dc2a12d0fa832915c7eabab5406b",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1904-pt-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:29:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.documented-decls-before.log",
+      "log_sha256": "268297926d076320fdd4641312f3d8afb9c0537236cbaf375ee9084576d0335c",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1904-cv-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:35:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.documented-decls-cv.log",
+      "log_sha256": "f8a7e2b2e735cedce987131fd9916f8346e68b8bdbb0b252ecbb51759bf4710e",
+      "name": "documented-decls-cv"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1904-po-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:35:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.documented-decls-po.log",
+      "log_sha256": "c614208b5a446e9319963ef2c22ee25f2922e03bcd3b5640c34504153ca2f4ba",
+      "name": "documented-decls-po"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1904-pt-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.documented-decls.log",
+      "log_sha256": "6723afce8dfb5319c47cc58ecd15885be030119ccacea318240d575261415a13",
+      "name": "documented-decls"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests --skip PendulumTimeglassPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:55:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-scene-a2.log",
+      "log_sha256": "06b584e22a0d2285538a583abdc92eed111058d75aa0931d71f1c985e1f4ec3b",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:57:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-scene-r2.log",
+      "log_sha256": "d288c065f10ab13e20002ad44449dd8f8ef01eeaf1630b7c3c60414e9ef1d627",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:09:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-scene-r3.log",
+      "log_sha256": "978852159f67ed62c2bc885243eb4f3e5efc677f565dccbcba96ada15e4c3e74",
+      "name": "host-scene-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:21:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-scene-r4.log",
+      "log_sha256": "4d43982b8a4c2045aae78151f82fa1eb9ec9a15cfaed771be78eea8efd0b0251",
+      "name": "host-scene-r4"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests --skip PendulumTimeglassPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:54:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-scene.log",
+      "log_sha256": "bd2a30d7d5a0690ee0ebb7b465a046d78081973a9b996aa4b45b030a6ef3d96b",
+      "name": "host-scene"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineGlyphShapeTests|MeshOutlineHueGlyphTests'",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:32:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-shared.log",
+      "log_sha256": "9b59761c43a2f1eb1ba49de0c95f17266e19850defed79a5849ea757ed747490",
+      "name": "host-shared"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:38:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.host-visualcore-scenes.log",
+      "log_sha256": "ee20716f20e0e05860aa58dfd55a2e22fddad296f3cc2caa8586485b672d1da3",
+      "name": "host-visualcore-scenes"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/bessel-fountain/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-bessel-fountain.log",
+      "log_sha256": "800d5c2f68468da88ce6e3fc00ebdb9d0e83261f9a5cc2737525ab2196356b91",
+      "name": "manifest-none-bessel-fountain"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/color-alchemy-spires/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-color-alchemy-spires.log",
+      "log_sha256": "94dfe72ef78de676bcdebb23a86849ca59d7fa3dcda5f0b99356eb9b0242c9a9",
+      "name": "manifest-none-color-alchemy-spires"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/gradient-locksmith/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-gradient-locksmith.log",
+      "log_sha256": "74d55801fdecabe031a6422c5dbb4b42bc091ab58d2c83ea6170622a0baa3698",
+      "name": "manifest-none-gradient-locksmith"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/harmonic-archipelago/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-harmonic-archipelago.log",
+      "log_sha256": "3640c09158fde07422a6425fe26c0e9209da672b25c9e4775b3c8d44f9d47047",
+      "name": "manifest-none-harmonic-archipelago"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/harmonic-helix/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-harmonic-helix.log",
+      "log_sha256": "25d287cc5582199d2cbc01888710bf89b9b7817604c519767ef33e6c4672d19b",
+      "name": "manifest-none-harmonic-helix"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/phase-prism/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-phase-prism.log",
+      "log_sha256": "ebb870c3c40e96730e90639c94937c16dc36ee075b7fd26f0273fe6fe8aa2612",
+      "name": "manifest-none-phase-prism"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/polar-waveglass/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-polar-waveglass.log",
+      "log_sha256": "0be0cf7279013a4234223068d4a39c2ad74710f900b7f92b7e5fe3a96224d36e",
+      "name": "manifest-none-polar-waveglass"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/prism-symphony/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-prism-symphony.log",
+      "log_sha256": "a6f8f049b7bb1bb44090e284a9b31caf37299fea282e22768011e7b1660e113b",
+      "name": "manifest-none-prism-symphony"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PendulumTimeglass -e VisualCoreScenes -e MeshOutline -- docs/apps/ripple-clockwork/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.manifest-none-ripple-clockwork.log",
+      "log_sha256": "b0f67dec480ea7083bf88fd185a79664b10a93cecfee7be408b1e8980c395d9c",
+      "name": "manifest-none-ripple-clockwork"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'polar(' -e 'Double.pi / 4' -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:03:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.no-glyph-copy-pt.log",
+      "log_sha256": "9db22a1922d8c684313118aba8c5b9f8851bafdac9dc8a5e5e5d250635c1675d",
+      "name": "no-glyph-copy-pt"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:09:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.pin-set-r2.log",
+      "log_sha256": "c9d510321d5c83ff9eba601c2c5fff72e6152afd7213aa6973316dafcd13e0c3",
+      "name": "pin-set-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:21:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.pin-set-r3.log",
+      "log_sha256": "c00763a6cf3208f72fd7c8bccc1ad8d97c93b533ca9cdc1fa9021a3a84aa2bc2",
+      "name": "pin-set-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:57:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.pin-set.log",
+      "log_sha256": "f817ab6225aaf4e648d4c62c144a7833eb109ef8c3d688a739a509a996cd617a",
+      "name": "pin-set"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 234d47211 Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 243 247",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:35:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.po-pins.log",
+      "log_sha256": "0c5787ae9598212585de23754236454dd99593009cefaaa827bf4010f7de80aa",
+      "name": "po-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:35:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.po-unchanged.log",
+      "log_sha256": "08d02001a3f1178011aa0973f8abda6d2d4a294865908fe8d6b1eacac00fd630",
+      "name": "po-unchanged"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:03:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.probe-r2.log",
+      "log_sha256": "f75d329a28468e736d2fd28c29c3cf6c359af35959798b278be3a293dd850db5",
+      "name": "probe-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:39:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.probe.log",
+      "log_sha256": "03758b09d90a0a1e2ab9a8ff0692dfb7e4f710dcbb0587df8b3f026bcc84815b",
+      "name": "probe"
+    },
+    {
+      "command": "git diff --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:42:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.pt-core-unchanged-r2.log",
+      "log_sha256": "b165f865bb07871df0d1d2c93d366f572f79202bbce89e153fa3a1464cc9605a",
+      "name": "pt-core-unchanged-r2"
+    },
+    {
+      "command": "git diff --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:29:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.pt-core-unchanged.log",
+      "log_sha256": "ddd304413e7501c2fe7130faae54219286530ad6a31f481659e54af639c79eb6",
+      "name": "pt-core-unchanged"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:08:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.reference-1.log",
+      "log_sha256": "599601905ed325ba1a108ffb1bab906cda8fc281f91a33be8b5161c8c3415032",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:08:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.reference-2.log",
+      "log_sha256": "b6631fdb1b81716e48243e632642fa63afb1c984b13927f5adaf17ab488743d4",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:23:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.script-tests-a.log",
+      "log_sha256": "893d0d91c351f547bb4a9957290196529185aa9cd5893be21be89acf2afd9220",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:24:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.script-tests-b.log",
+      "log_sha256": "675410030fbe0f86fca1084c994fdb697828233192c7ef9df4d070a8fcc4f65a",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:29:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.script-tests-c.log",
+      "log_sha256": "94f554142c3f4dc213d3bde6c742562453c84f3e559977bcbadaf16301e27659",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PendulumTimeglassSceneTests PendulumTimeglassExperienceTests --result-name r03g1904-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:02:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.sim-26.log",
+      "log_sha256": "f9871229ce19d975f2395b8558a3491cb07286cb54e257cf3a247a63d6945590",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests PendulumTimeglassExperienceTests --result-name r03g1904-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:02:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.sim-27.log",
+      "log_sha256": "0e7275d0dc1fca732d7584c99682d9c9e01652484f42ac4c25d2ca9e9e8209ae",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1904-stills-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.stills-26.log",
+      "log_sha256": "77f49ff598bed454c121cd94302e8bc2c12b2c67cd0e3dc2065c5fad1e491bf8",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1904-stills-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.stills-27.log",
+      "log_sha256": "1cd97902d99b4ad2fcb87122cb7016af0dd7c6ebfafa4b12f95d690786dee558",
+      "name": "stills-27"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/pendulum-timeglass/stills",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:05:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.stills-compare.log",
+      "log_sha256": "c72aa2f3aeaf9ce29dcfbd0f013f1ed3d25ab2ea461bb0b4c6a85b37cfba60f1",
+      "name": "stills-compare"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:33:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.type-check-scan-vc.log",
+      "log_sha256": "7a794026754a62e8da3ea3e6cfacf1123c9d5c40d463e52e861cfa2d7625a0b9",
+      "name": "type-check-scan-vc"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:06:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G19-04.type-check-scan.log",
+      "log_sha256": "b9bc9db086d4c6e959c02a5124d3b2aef5741d21e684f1bd0223421e58c69872",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "11c185818d39b483b438d9a513da08832eb9dc54",
+  "revision_number": 1,
+  "sealed": "2026-12-26T21:42:50+00:00"
+}
