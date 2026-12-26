@@ -78,9 +78,10 @@ public struct MoireObservatoryCurriculum: Sendable, Equatable {
     public var digest: String { get }
     /// `CurriculumText.resourceData` of the `CurriculumDocument` (sorted keys, no whitespace, one LF).
     public func encoded() -> Data
-    /// The decode order of data-model.md §Decoder (S1 … S13); the first failure throws.
+    /// The decode order of data-model.md §Decoder (S1 … S13); the first failure throws. A stored target line is read
+    /// back only when its setting's `MoireSetting.line` equals it (the committed type has no parser).
     public static func decode(_ data: Data) throws(MoireObservatoryCurriculumError) -> MoireObservatoryCurriculum
-    /// `Bundle.module` → `decode`; a missing resource throws `.resource`.
+    /// `Bundle.module` → `decode`; a missing resource throws `.resource`. No solve; at most 1.0 s (host, debug).
     public static func load() throws(MoireObservatoryCurriculumError) -> MoireObservatoryCurriculum
 }
 
@@ -153,9 +154,9 @@ line 160). No new dependency, product or target.
 
 | File | Suites and cases (sketch) |
 |---|---|
-| `MoireObservatoryCompilerTests.swift` | alias pools; draft order on a fixed seed; veils dark; `revealing` = solver certificate on the carrier (first 50 attempts per band); repair tie order; start via `CurriculumDraw.start`; key invariance under the 8 symmetries; mo-061 copies (mirrorColumns, transpose): band 4 `duplicate`, band 3 `untaught`; cx1 (`ambiguous`), cx2, cx3 (`unverified`); manifest and recipe refusals |
-| `MoireObservatoryCurriculumTests.swift` | stored = `load()`; `rangeIsUniqueAndProven(range:)` per band; medians 2 … 6; moves non-decreasing; ideas taught; authored tags and notes; world, tier; RECORD digest pin |
-| `MoireObservatoryCurriculumPinSetTests.swift` | no pin reads "RECORD" |
+| `MoireObservatoryCompilerTests.swift` | alias pools; draft order on a fixed seed; veils dark; `revealing` = solver certificate on the carrier (first 50 attempts per band); repair tie order; start via `CurriculumDraw.start`; key invariance under the 8 symmetries; mo-061 copies (mirrorColumns, transpose) through `finish` with band 4's shape: band index 3 `duplicate`, band index 2 `untaught` (with band 3's shape `outOfBand`); cx1 (`ambiguous`), cx2, cx3 (`unverified`); manifest and recipe refusals |
+| `MoireObservatoryCurriculumTests.swift` | stored = `load()`; `loadTimeIsPrinted` (`PROBE load seconds`, not asserted); `rangeIsUniqueAndProven(range:)` per band; medians 2 … 6; moves non-decreasing; ideas taught; authored tags and notes; world, tier; RECORD digest pin |
+| `MoireObservatoryCurriculumPinSetTests.swift` | no pin reads "RECORD"; the digest pin equals the model's digest constant (`ab7c5836…`), so `pin-set` fails on a differing catalog |
 | `MoireObservatoryOracleTests.swift` | `PlainBits` count 1 and depth = moves on all 100; `IndependentSky` equal to `PlainBits` (anchored settings, start, target); full `IndependentSky` on levels ≤ 1,024 settings; `certify` by `OracleRange`; the 30 tampers |
 | `MoireObservatoryProbeTests.swift` | CI mode (100 per band) and full mode (1,000; `VC_PROBE_FULL=1`); `writeCurriculum` (`VC_WRITE_CURRICULUM=1`) |
 | `MoireObservatoryRecompileTests.swift` | `rangeRecompilesByteForByte(range:)`, one `RecompileRange` per band (split after `recompile-measure`) |

@@ -76,32 +76,54 @@ equals the image of its lit set.
 ## Decoder (S1 … S13; contracts/catalog-resource.md)
 
 Not a catalog document → `resource`; S1 schema ≠ 1 → `schema(n)`; then each `resource`: S2 id ≠ "moire-observatory";
-S3 entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a level
-id ≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a flagged
-level (`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
-`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start does
-not reach the target (each edit legal: `MoireObservatorySky.moves`); S10 a move count ≠ the witness length; S11 a budget
-below the move count; then, per entry as Phase Garden, an unknown idea, a contrast other than the solver's or a witness
-that does not `verify`, an `authored` flag other than (index mod 20 < 2) or an idea and note not present exactly when
-authored; S12 a geometry key or "mo-key" fingerprint (recomputed, internal `seenKeys(of:)`) shared by two entries;
-S13 the recomputed digest ≠ the stored one → `digest`. The recomputed contrast and `verify` cost one solve per entry
-(≤ 281 nodes; about 1 … 4 s debug for 100, measured by `host-core`); if `load()` must stay cheaper, the contrast check
-moves to the host tests (open point for implement, as Phase Garden kept it at load).
-Not re-checked at load: uniqueness, ideas, tags, notes, band order, world, tier, variety, attempts, repairs and
-rejections (host tests prove them).
+S3 entries ≠ 100; S4 a band without 20 entries or an entry whose band ≠ index / 20; S5 an index out of place or a
+level id ≠ `mo-NNN`; S6 a level that does not decode (`MoireObservatoryLevel.decode`, any R03-G22-01 refusal); S7 a
+flagged level (`certifiedImpossible`); S8 a target that is not a board (`MoireObservatoryPuzzle.isBoard`,
+`MoireObservatorySolver.swift:293`) or does not reveal (`physicalJudge`); S9 a witness whose replay from the start
+does not reach the target (each edit legal: `MoireObservatorySky.moves`); S10 a move count ≠ the witness length; S11 a
+budget below the move count; then, per entry as Phase Garden, an unknown idea, a contrast other than the first
+breaking edit and its judgement, or a witness that does not `verify` (its `changedEntries` recomputed as the number of
+dials in which the target differs from the start, so a padded witness is refused), an `authored` flag other than
+(index mod 20 < 2) or an idea and note not present exactly when authored; S12 a geometry key or "mo-key" fingerprint
+(recomputed, internal `seenKeys(of:)`) shared by two entries; S13 the recomputed digest ≠ the stored one → `digest`.
+No solve runs at load: the contrast is the first edit of `MoireObservatorySky.moves` from the target that does not
+reveal (at most 48 judgements, on the model's levels at most a few), `MoireObservatoryReplay.verify` replays the
+stored edits without searching, and the key is 8 images with one image dial per locked layer. Budget: `load()` over
+all 100 entries at most 1.0 s on the host in a debug build, measured by `load-measure`. Above it the contrast,
+`verify` and S12 move into the host tests (the same refusals, on the stored entries) and the decoder keeps S1 … S11,
+the idea and authored checks and S13. Not re-checked at load: uniqueness, ideas, tags, notes, band order, world, tier,
+variety, attempts, repairs and rejections (host tests prove them).
 
-## Tampers (30; one at least per refusal)
+## Tampers (30; at least one per refusal)
 
-S1 ×2 (schema 0, 2); S2 ×2 (other id, empty id); S3 ×2 (99, 101 entries); S4 ×2 (band 19 / 21, band field wrong); S5
-×3 (index swapped, id mo-000, id mo-1); S6 ×4 (budget 41, rotation 8, offset = period, noncanonical key order); S7 ×1;
-S8 ×3 (target rotation 9, target with too few layers, non-revealing target); S9 ×3 (edit on a locked layer, edit to
-an out-of-range value, witness ending off the target); S10 ×2; S11 ×1; S12 ×2 (repeated key, repeated fingerprint);
-S13 ×2 (one digit of the digest, one changed line with the old digest); plus a truncated document (`resource`).
-Counted 30 with the truncated document; each refused with its stated error.
+| Refusal | Tampers | Count |
+|---|---|---|
+| not a document | the file cut in half | 1 |
+| S1 | schema 0; schema 2 | 2 |
+| S2 | another id; the empty id | 2 |
+| S3 | 99 entries; 101 entries | 2 |
+| S4 | 21 entries in band 0 and 19 in band 1; one entry's band field wrong | 2 |
+| S5 | two ids exchanged; mo-001's id "mo-1" | 2 |
+| S6 | budget 41; rotation 8; a start that already reveals | 3 |
+| S7 | one level flagged | 1 |
+| S8 | a target rotation 9; a board target that does not reveal | 2 |
+| S9 | an edit on a locked layer (mo-041); a witness that ends off the target | 2 |
+| S10 | moveCount + 1 | 1 |
+| S11 | budget 1 on mo-021 | 1 |
+| idea | an unknown idea tag | 1 |
+| contrast | another edit as contrast | 1 |
+| `verify` | a padded witness (a dial moved away and back, moveCount raised with it, still within the budget) | 1 |
+| authored | mo-003 marked authored; mo-001 without its note | 2 |
+| S12 | mo-003 copied into mo-004; a mirrored copy of mo-061 in place of mo-063 (key repeated, fingerprint new) | 2 |
+| S13 | one digit of the digest; budget + 1 on mo-001 with the old digest | 2 |
+
+30 in all, each refused with its stated error. Every tamper but the two of S13 carries a digest recomputed from its own
+tree, so that only the named refusal can fire. Reordered keys inside a stored level are no tamper: the level is
+re-encoded with `CanonicalJSON` before `MoireObservatoryLevel.decode`.
 
 ## Authored (standard manifest)
 
-| Id | Idea | Lacks | Search k | Sky | Moves | Note (proposal) |
+| Id | Idea | Lacks | Search k | Sky | Moves | Note |
 |---|---|---|---|---|---|---|
 | mo-001 | turn | slide | 20 | 5 × 6 | 1 | Turn a lattice until its lines cross on every marked star. |
 | mo-002 | slide | — | 19 | 5 × 5 | 2 | Slide a lattice: its lines shift sideways without turning. |

@@ -68,7 +68,7 @@ Normative draw order (every draw taken even when its range holds one value; `ran
    (period 3: 0, 4; periods 4 and 5: 0, 2, 4, 6; period 6: 0 … 7), a pre-locked layer from 0 … 7;
 5. the anchor x (0 … w − 1), then y (0 … h − 1); each offset is then `RingTurns.wrapped(−(a·x + b·y), count: p)`;
 6. no draw: the hidden stars; more than (most targets + most allowance) → **strays**; fewer than the least targets →
-   **sparse** (new reason, proposal);
+   **sparse** (new reason, accepted with O5);
 7. the target count in max(least targets, stars − most allowance) … min(most targets, stars); the targets one at
    a time among the remaining stars in row-major order (index draw over the remaining list, removed); the allowance
    = stars − targets (tight);
@@ -88,20 +88,19 @@ period 6 none, the spec's classes exactly.
 
 ## D4 — Move ranges narrowed for bands 3 … 5 (SC-R03G2203-006)
 
-`CurriculumDraw.start` shifts each dial by `random.int(−h ... h)`; with h ≥ 1 a dial changes with probability at
-least 2/3 (h = 1: 2/3; h = 2: 4/5). So the draw favours the upper end of each move range: band 1 (4 dials, moves
-1 … 2) P(2)/P(1) = 3, band 2 (6 dials, 2 … 3) 8/3, band 3 (4 dials, 3 … 4) gives median 3 again. The spec's moves
-(1–2, 2–3, 3–4, 4–5, 5–6) therefore give band medians 2, 3, 3, 4, 5 (the model at plan, first run), not strictly
-rising. The spec allows the model to narrow a shape; the plan narrows **band 3 to moves 4, band 4 to 5 and band 5 to
-6** and keeps half width 1 everywhere. Medians over all 20 levels: **2, 3, 4, 5, 6** (strictly rising; generated
-moves never decrease). SC-R03G2203-006's proposal "1, 2, 3, 4, 5" becomes "2, 3, 4, 5, 6" (a proposal value, not a
-requirement). Rejected: wider half widths per band (a 2-free-layer band cannot reach a robust majority at 4 moves:
-P(4 | in band) ≈ 0.55 at q = 6/7 and 4/5); single-valued moves 1, 2, 3, 4, 5 in every band (loses the variety of
-bands 1 and 2).
+`CurriculumDraw.start` shifts each dial by `random.int(−h ... h)`; with h ≥ 1 a dial changes with probability at least
+2/3 (h = 1: 2/3; h = 2: 4/5). So the draw favours the upper end of each move range: band 1 (4 dials, moves 1 … 2)
+P(2)/P(1) = 3, band 2 (6 dials, 2 … 3) 8/3, band 3 (4 dials, 3 … 4) gives median 3 again. The spec's moves (1–2, 2–3,
+3–4, 4–5, 5–6) therefore give band medians 2, 3, 3, 4, 5 (the model at plan, first run), not strictly rising. The spec
+allows the model to narrow a shape; the plan narrows **band 3 to moves 4, band 4 to 5 and band 5 to 6** and keeps half
+width 1 everywhere. Medians over all 20 levels: **2, 3, 4, 5, 6** (strictly rising; generated moves never decrease).
+SC-R03G2203-006's proposal "1, 2, 3, 4, 5" became "2, 3, 4, 5, 6" (O1, accepted). Rejected: wider half widths per band
+(a 2-free-layer band cannot reach a robust majority at 4 moves: P(4 | in band) ≈ 0.55 at q = 6/7 and 4/5);
+single-valued moves 1, 2, 3, 4, 5 in every band (loses the variety of bands 1 and 2).
 
 Side effect in band 4: its one repair lock leaves two free layers (4 dials), which can never give 5 moves; 19 of its
 138 catalog attempts end `outOfBand` that way. Narrowing band 4's most locks to 0 gives the identical catalog (digest
-`ab7c5836…` in both runs; the 19 become `ambiguous`). Kept at 1 as specified (open point O4).
+`ab7c5836…` in both runs; the 19 become `ambiguous`). Kept at 1 as specified (O4, accepted).
 
 ## D5 — Start, repair, acceptance (FR-R03G2203-004, -005)
 
@@ -146,10 +145,10 @@ plain bit oracle `PlainBits` (in `MoireObservatoryOracleTests.swift`; its own li
 no compiler or sky code): the plain count over every setting and an array breadth-first depth on all 100 levels;
 `IndependentSky` stays the reference where it is affordable — its full count and `reachable` on every level with
 at most 1,024 settings (bands 1 and 3, all 40), and on every level its judgement of the target-anchored settings, the
-start and the target equals `PlainBits` (open point O2; the spec's FR-006 and SC-002 wording is amended at analyze).
+start and the target equals `PlainBits` (O2, accepted; written into the spec's FR-006 and SC-002 at checklist).
 `PuzzleValidator.certify` (`PuzzleValidator.swift:26`) with depth = moves runs on all 100 (its node budget 100,000
 covers 76,800); estimated 0.03 … 0.1 ms per explored state, so bands 4 and 5 cost about 40 … 130 s CPU in total and
-are split into ranges of at most 10 s serial measured by `oracle-measure` (open point O3).
+are split into ranges of at most 10 s serial measured by `oracle-measure` (O3, accepted).
 
 Proof per level (solve, `verifyCertificate` to 1, `verify`): at most 281 nodes, about 10 … 40 ms debug; all 100 in
 one case per band.
@@ -172,14 +171,17 @@ rejections band 1 {ambiguous 462, strays 263}, band 2 {ambiguous 678, strays 158
 142, strays 58}, band 4 {ambiguous 542, outOfBand 105, sparse 133, strays 145}, band 5 {ambiguous 496, outOfBand 3,
 sparse 463}; moves {1: 64, 2: 211}, {2: 43, 3: 121}, {4: 146}, {5: 75}, {6: 38}. CI mode: 100 attempts per band,
 asserting only attempts = accepted + rejections, named reasons and no guard reason; acceptances printed beside the
-model's, never asserted.
+model's, never asserted. Full mode also asserts the counts: the summed accepted, rejections and moves of each band
+equal the row above, so the exit code of `probe-full` proves the agreement (a band is one case, or its parts are
+compared with part rows of the model).
 
 ## D9 — RECORD helper and pin set
 
 As R03-G21-03 D9: `pinnedDigest` starts "RECORD"; `MoireObservatoryCurriculumTests` prints `PROBE curriculum-digest`
 through a non-failing helper and compares with the model's `ab7c5836…`; the lead writes the value after two agreeing
 exit-0 host runs (`host-core`, `host-core-r2`); `MoireObservatoryCurriculumPinSetTests` fails while any pin reads
-"RECORD" and runs last (`pin-set`). No "RECORD" remains in a pinned value at close.
+"RECORD" or differs from the model's digest, and runs after `pin` and again inside `host-core-r3` and `core-27-x`. No
+"RECORD" remains in a pinned value at close.
 
 ## D10 — CI (`.github/workflows/ci.yml`)
 
@@ -191,7 +193,8 @@ gate (estimate): proofs 2 … 5 s, `PlainBits` 5 … 10 s, `IndependentSky` on b
 455 … 570 s and the move rule of the spec probably applies. Rule (as R03-G21-03 A7): `ci-mirror-c` copies the filter
 verbatim at run time; above 432 s it is noted; at 459 s or more (or stopped at 540 s) `MoireObservatory` moves to
 group e in its own commit with a dated comment, then `ci-mirror-e` (expected 143 + Moire's whole suite) and
-`ci-mirror-c-r2`; should `ci-mirror-e` reach 459 s, a new group f with `MoireObservatory` alone (`ci-mirror-f`).
+`ci-mirror-c-r2`; should `ci-mirror-e` reach 459 s, a new group with `MoireObservatory` alone under the next free letter
+(`ci-mirror-new`; R03-G16-06 plans to take f, R03-G20-04 to join group e, so ci.yml is read at that time).
 
 ## D11 — Ideas, authored recipes, variety
 
@@ -204,8 +207,9 @@ Authored search indices (seeds `derive(derive(S, 1000 + i), k)`, i = 2 · band +
 candidate uses the tag and, at position 0, lacks the band's second idea): mo-001 turn k 20, mo-002 slide k 19, mo-021
 trio k 0, mo-022 veil k 6, mo-041 lock k 4, mo-042 stray k 7, mo-061 wide k 263, mo-062 fine k 0, mo-081 quartet
 k 6, mo-082 cluster k 7. Note check against the levels: mo-001 has four targets, so its note should say "every marked
-star" (proposal: "Turn a lattice until its lines cross on every marked star."); the other nine proposals are true of
-their levels (mo-081 three targets, mo-082 eight).
+star" (accepted, O7: "Turn a lattice until its lines cross on every marked star."); the other nine proposals are true
+of their levels (mo-081 three targets, mo-082 eight; mo-062 at the same turn, since a period-6 lattice at rotation 1
+spaces its lines 6/√5 = 2.7 apart and a period-3 lattice at rotation 0 spaces them 3).
 
 Variety: `LevelVarietyPlanner.planCurriculum` (`LevelVariety.swift:215`) with scope "r03-g22", palettes dusk, aurora,
 nebula, ember, deepfield, ranges fringeGlow 0.8 … 1.2, shimmer 0.85 … 1.15, driftPace 0.9 … 1.1; not modelled (outside
@@ -228,11 +232,12 @@ duplicates refused while band 1 was filled.
 
 Since about 12:30 on 2026-12-26 simulator processes have stalled on `open()` under ~/Documents (R04-F03 math-27/26;
 memory note); R03-G21-03's `core-27`/`core-26` from the repository at 16:37 passed, so the stall is intermittent. The
-plan runs both runtimes from a `git archive` export of HEAD outside ~/Documents with the export's own
+plan runs iOS 27.2 (iOS 26.5 at X-R03-G22) from a `git archive` export of HEAD outside ~/Documents with the export's own
 `scripts/xcodebuild_package.py` invoked by a relative path, as R04-F03's `math-27-x`/`math-26-x`. Unlike VisualCore,
 `ExperiencesRound03` depends on `VisualCoreRendering`, whose two binary targets point at
 `External/projectm-ios/Build/ANGLEFrameworks` (a submodule's build output, not in `git archive`), so the export step
-copies those two xcframeworks into the export (unverified at plan; open point O6).
+clones those two xcframeworks into the export with `cp -cR` (O6 settled by the lead on 2026-12-26: an
+ExperiencesRound03 export with cloned frameworks builds and tests on iOS 27.2).
 
 ## Contract compile
 

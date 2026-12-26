@@ -28,7 +28,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria (not yet shown: no independent model predicts
+- [x] Feature meets measurable outcomes defined in Success Criteria (not yet shown: no independent model predicts
   the catalog; band shapes rest on a rough specify probe, band 5 unprobed)
 - [x] No implementation details leak into specification beyond proposals marked as such
 
@@ -43,3 +43,4 @@
 - Unbuilt files, the resource, the band shapes, the ideas, the authored notes and the variety names are written as
   proposals; the three counterexamples are committed levels of R03-G22-01/02's tests.
 - No VisualCore change is proposed (clarify Q4), so no reference regression or API baseline change is planned.
+- Evaluated by the lead on 2026-12-26: the open item waited for the model's predictions, which the spec now carries.

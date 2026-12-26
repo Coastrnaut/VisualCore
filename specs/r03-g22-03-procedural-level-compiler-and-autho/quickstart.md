@@ -24,6 +24,8 @@ env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRo
 env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter MoireObservatoryProbeTests/writeCurriculum                # writes the resource
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
+  --filter MoireObservatoryCurriculumTests/loadTimeIsPrinted          # PROBE load seconds, budget 1.0
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
   --filter MoireObservatoryRecompileTests                            # serial seconds per case
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel \
   --filter MoireObservatoryOracleTests                               # serial seconds per case
@@ -42,15 +44,14 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Moire
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests
 ```
 
-## 4. Simulators (from an export outside ~/Documents; plan §Simulator matrix)
+## 4. Simulator, iOS 27.2 only (from an export outside ~/Documents; plan §Simulator matrix)
 
-Make the export (plan §Simulator matrix, including the two ANGLE xcframeworks), then run both in parallel:
+Make the export (plan §Simulator matrix, including the two ANGLE xcframeworks), then:
 
 ```bash
 python3 <export>/scripts/xcodebuild_package.py \
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
   --only-testing MoireObservatoryCoreTests --result-name r03g2203-core-27-x
-# the same with --destination sim-26.5 --result-name r03g2203-core-26-x
 ```
 
 A stall ("timed out while preparing to run tests"): `sample` the simulator's xctest process before any retry.

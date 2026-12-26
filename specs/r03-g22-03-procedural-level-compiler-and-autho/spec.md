@@ -23,14 +23,16 @@ Canonical overrides:
   advertising, tracking or accounts of any kind.
 - **Superseded parts of the source prompt.** The source's price, "no IAP", per-round device campaign and prior-round
   device prerequisites are superseded (ImplementationLock-100 replaces them). **Device-only items:** none (pure
-  logic). **Owner-only items:** none. No device work before ImplementationLock-100. Simulator runs use the iOS 27.2
-  and iOS 26.5 runtimes (`sim-27.2`, `sim-26.5`).
+  logic). **Owner-only items:** none. No device work before ImplementationLock-100. This gate's simulator run
+  uses iOS 27.2 (`sim-27.2`); the iOS 26.5 run (`sim-26.5`) belongs to X-R03-G22 (lead's ruling, 2026-12-26).
 - **CI group.** `MoireObservatory` is in group c of `round03-host-tests` (.github/workflows/ci.yml:315-316, with
   `PhaseGarden` and its stored curriculum). Group c's latest local mirror took 397.6 s on the current filter
   (`R03-G21-03.ci-mirror-c`). The new tests join that filter; if the measured mirror passes 432 s (warning) the
   evidence note records it, and at 459 s or more `MoireObservatory` moves to group e (ci.yml:332-333, holding only
   `PendulumTimeglass`), recorded with the measurement as R03-G21-03 planned (its plan A7); should group e's mirror
-  then reach 459 s, `MoireObservatory` moves to a new group f alone.
+  then reach 459 s, `MoireObservatory` moves to a new group of its own under the next free letter. Both filters are read
+  from ci.yml at run time: R03-G20-04 plans to add Time-Lock Labyrinth to group e and R03-G16-06 to give group f to
+  Color Vaults.
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes. This
   draft proposes no VisualCore change (clarify Q4); an accepted lift would bring the regression, `///` docs and API
   baseline lines with it.
@@ -76,10 +78,9 @@ Canonical overrides:
 - **Source provenance.** Rules and solver: the committed code above. The archived "u(t) = Σ A_i sin(ω_i t + φ_i)",
   "held for 8 fixed ticks" and "adaptive swept-segment collision" were recorded as superseded by R03-G22-02 (clarify
   answer C5, commit 27c0aa878): the committed kernel has no time, curve or motion, and "bounded integer-frequency
-  enumeration" is the enumeration of the integer dials. Bands, ideas and every predicted number: proposals of this
-  draft, grounded only by a rough specify-time probe (§Band shapes) until the lead's independent Python model
-  predicts every level and digest at plan. The manifest seed is the first archived manifest row's seed
-  `2882fa558351` (round3.md line 24288), read as 0x00002882fa558351.
+  enumeration" is the enumeration of the integer dials. Bands and ideas: written for this feature; every predicted
+  number comes from the lead's independent Python model (§Model predictions). The manifest seed is the first archived
+  manifest row's seed `2882fa558351` (round3.md line 24288), read as 0x00002882fa558351.
 
 ## Clarifications
 
@@ -129,6 +130,19 @@ Resolved by the lead under the owner's standing delegation with the recommended 
   interface features (R03-G22-04 onwards) and are recorded as deferred there, not as curriculum rules. Rejected:
   encoding interface caps in the level compiler.
 
+### Session 2026-12-26 (checklist; the lead's rulings on the plan's open points, written into this spec)
+
+- O1: moves 4, 5 and 6 in bands 3, 4 and 5; medians 2, 3, 4, 5, 6 (§Band shapes, US1, SC-R03G2203-006). This replaces
+  the specify proposal 3–4, 4–5, 5–6 with medians 1 … 5.
+- O2: `PlainBits` is the plain oracle of all 100 levels, `IndependentSky` its reference on the levels of at most 1,024
+  settings and on the anchored settings of every level (US3, FR-R03G2203-006, SC-R03G2203-002).
+- O3: `certify` on all 100 levels, in measured ranges. O4: band 4's most locks stay 1.
+- O5: drafted veils and the reason `sparse` (FR-R03G2203-004, §Edge Cases).
+- O7: mo-001's note says "on every marked star", as the level has four targets.
+- iOS 26.5 runs at X-R03-G22, not at this gate (US2, SC-R03G2203-004, §Exit gates).
+- The decoder's load time is a measured requirement of at most 1.0 s (FR-R03G2203-010, SC-R03G2203-009).
+- The clarify answer Q1 needs no narrowing: band 5 fills within 113 of 10,000 attempts per slot.
+
 ### Lessons applied up front (from R03-G20-03, R03-G21-03 and earlier curricula)
 
 - A plain oracle case of about 12.8 s serial ran 32 … 39 s under the parallel runner (R03-G20-03). Every host test case
@@ -163,15 +177,15 @@ A player opens Moire Observatory and finds 100 levels in 5 bands of 20, ordered 
 1. **Given** the manifest, **When** it is compiled, **Then** there are 100 levels, 20 per band, ids `mo-001` …
    `mo-100` in order.
 2. **Given** a band, **When** its generated levels are read in order, **Then** their move counts never decrease, and
-   the medians of the five bands rise strictly.
+   the medians of the five bands (each over its 20 levels) are 2, 3, 4, 5, 6.
 
 ### User Story 2 - The same catalog everywhere (Priority: P1)
 
-The same build gives the same 100 levels on the host, on iOS 27.2 and on iOS 26.5.
+The same build gives the same 100 levels on the host, on iOS 27.2 and on iOS 26.5 (the last proven at X-R03-G22).
 
 **Why this priority**: the store build and every test must play the same skies.
 
-**Independent Test**: compare the catalog digest on every platform and compile twice.
+**Independent Test**: compare the catalog digest on the host and iOS 27.2 (iOS 26.5 at X-R03-G22) and compile twice.
 
 **Acceptance Scenarios**:
 
@@ -190,9 +204,12 @@ Every level has exactly one revealing setting, reachable in its move count withi
 
 1. **Given** a catalog level, **When** the solver runs, **Then** it returns `solved` with count 1 and the stored
    target, and the certificate re-checks to 1.
-2. **Given** a catalog level, **When** every setting of its free layers is judged by the independent sky of the
-   tests (`IndependentSky`, MoireObservatoryTestFixtures.swift:189), **Then** exactly one reveals, and a plain
-   breadth-first search from the start (`IndependentSky.reachable`) reaches it in exactly the move count.
+2. **Given** a catalog level, **When** every setting of its free layers is judged by the plain bit oracle of the
+   tests (`PlainBits`), **Then** exactly one reveals, and its plain breadth-first search from the start reaches it in
+   exactly the move count.
+3. **Given** a catalog level of at most 1,024 settings, **When** the independent sky of the tests (`IndependentSky`,
+   MoireObservatoryTestFixtures.swift:189) counts and searches the same space, **Then** it gives the same count and
+   depth as `PlainBits`.
 
 ### User Story 4 - An authored teaching sequence (Priority: P2)
 
@@ -231,13 +248,19 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
 - A competitor that shows exactly the hidden setting's star set cannot be separated by any point; the repair locks
   the lowest free layer where it differs when the band allows a lock, else the draft is refused `ambiguous` (the
   specify probe saw this case in 31 … 75 % of the drafts of its shapes).
-- The hidden setting shows more stars than the band's targets plus its most allowance: refused `strays`.
+- The hidden setting shows more stars than the band's targets plus its most allowance: refused `strays`; fewer than
+  the band's least targets: refused `sparse` (model: 316 of the catalog's 946 rejections).
+- With allowance 0 every revealing setting shows exactly the targets, so no point can separate a competitor. The
+  repair cannot act in bands 1 and 2 (no lock allowed), and their forbidden points come only from drafted veils. A
+  veil never changes the hidden setting's judgement.
 - A start draw equal to the target, revealing, or at a distance outside the band is skipped by `CurriculumDraw.start`;
   when no try gives one the draft is refused `outOfBand`.
 - A flagged level (`certifiedImpossible`) never enters the catalog; the solver reports `contradictsFlag` and
   `MoireObservatoryReplay.verify` is false, so the shared acceptance refuses it as `unverified` (counterexample 2).
-- A mirrored, turned or relabeled copy of an earlier level is refused `duplicate` in its own band and, one band
-  earlier, `untaught` when it uses a later idea (the idea gate runs before the duplicate check).
+- A mirrored, turned or relabeled copy of an earlier level is refused `duplicate` in its own band. Judged with the same
+  shape but the band index one lower, it is refused `untaught` when it uses a later idea (the idea gate runs before the
+  duplicate check). Under the earlier band's own shape a copy from band 3, 4 or 5 is already refused `outOfBand`,
+  because its move count lies outside that band's range.
 - A repair may reach the band's most targets, forbidden points and locks with the competitor still revealing:
   `ambiguous`.
 
@@ -253,28 +276,36 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   R03-G22-01, with every free layer of period 3 or more and at most three free layers; a manifest is checked through
   `CurriculumManifestCheck.validate` before any level is built.
 - **FR-R03G2203-004**: A generated level MUST be built from a hidden setting, drawing in this order from its attempt's
-  `SeededRandom` (proposal; the plan fixes it with the model): width, height, one period per layer, the pre-locked
+  `SeededRandom` (fixed at plan, research D3): width, height, one period per layer, the pre-locked
   layers (one combination index), per layer its hidden rotation (a free layer from its period's unaliased rotations
   ascending, a locked layer from 0 … 7), the anchor point (x, then y); each offset is then
   `RingTurns.wrapped(−(a·x + b·y), count: p)` for the layer's normal (a, b), drawn from nothing; then the target count
   and the targets among the hidden stars (row-major, without replacement), the allowance set to the hidden setting's
-  stray count. Every draw is taken even when its range holds one value. The repair MUST use `CurriculumRepair` with the
+  stray count; last the veils: a count in 0 … min(2, the band's most forbidden points), then that many forbidden
+  points among the dark points, the points the hidden setting does not light (row-major, without replacement). Before
+  the target count a draft with more stars than the most targets plus the most allowance is refused `strays`, one with
+  fewer stars than the least targets `sparse`. Every draw is taken even when its range holds one value. The repair MUST
+  use `CurriculumRepair` with the
   competitor of `CurriculumDraw.competitor` and add the separator that leaves the fewest revealing settings: a target
   (a hidden stray the competitor does not light; the allowance drops by one) or a forbidden point (a competitor star
   the hidden setting does not light), targets before forbidden points and the lowest row-major point on a tie; only
   when no point separates, a lock on the lowest free layer where the competitor differs, if the band allows one. The
-  start MUST be drawn by `CurriculumDraw.start` over the free layers' domain-index vectors (proposal; open point O2).
+  start MUST be drawn by `CurriculumDraw.start` over the free layers' domain-index vectors (half width 1, 32 tries;
+  the repair at most 16 rounds).
 - **FR-R03G2203-005**: Every catalog level MUST be accepted only through `CurriculumAcceptance` with every check,
   after `MoireObservatorySolver.solve` returns `solved` within its default budget, with the hidden setting as its
   target, moves in the band's range and at most the budget (moves + slack), a contrast, and a witness
   `MoireObservatoryReplay.verify` accepts. The compiler's counter MAY pre-check (the Hamming distance) before the
   solve.
 - **FR-R03G2203-006**: Every catalog level MUST have exactly one revealing setting: the certificate re-checked by
-  `MoireObservatoryReplay.verifyCertificate` to a count of 1, the plain count over `IndependentSky.allSettings`
-  (MoireObservatoryTestFixtures.swift:270; the solver tests' `plainCount`, MoireObservatorySolverTests.swift:187)
-  equal to 1, the plain breadth-first distance of the target (`IndependentSky.reachable`,
-  MoireObservatoryTestFixtures.swift:320) equal to the move count, and `PuzzleValidator.certify` with depth = moves
-  giving one solved state and shortest = moves.
+  `MoireObservatoryReplay.verifyCertificate` to a count of 1; on all 100 levels the plain count of the test-side bit
+  oracle `PlainBits` over every setting equal to 1 with the stored target, its plain breadth-first distance of the
+  target equal to the move count, and `PuzzleValidator.certify` with depth = moves giving one solved state and
+  shortest = moves. `PlainBits` MUST build its own lit masks from the plain residue rule and MUST call no compiler,
+  solver or sky code. Its reference is `IndependentSky`: on every level of at most 1,024 settings (bands 1 and 3, 40
+  levels) the count over `IndependentSky.allSettings` (MoireObservatoryTestFixtures.swift:270) and the depth of
+  `IndependentSky.reachable` (:320), and on all 100 levels `IndependentSky.judgement` of the target-anchored settings,
+  the start and the target, MUST equal `PlainBits`.
 - **FR-R03G2203-007**: No two catalog levels MAY share a geometry key (least fingerprint over the sky symmetries of
   the level with its layer entries sorted, §Rejection as a duplicate) or the fingerprint of their level rebuilt with
   id "mo-key" and budget 40.
@@ -287,33 +318,40 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2203-010**: The catalog MUST have a digest over "moire-observatory" and one line per level (fingerprint,
   move count, target line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored as a
-  JSON resource (proposal: `MoireObservatoryCurriculum.json`, schema 1) through `CurriculumDocument`, which host
-  tests recompile byte for byte; the app loads only a resource whose schema, entries and digest check.
+  JSON resource (`MoireObservatoryCurriculum.json`, schema 1) through `CurriculumDocument`, which host
+  tests recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Because `load()`
+  runs while a player waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build,
+  measured serially by the `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s
+  the re-checks that judge or rebuild a level (the contrast, `verify`, the recomputed keys) move into the host tests
+  and the decoder keeps its structural checks and the digest.
 - **FR-R03G2203-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
-  carry tiers 1 … 10, ten rows each, round3.md lines 24288 … 24387). Variety names (proposal, fixed when the resource
+  carry tiers 1 … 10, ten rows each, round3.md lines 24288 … 24387). Variety names (fixed when the resource
   is written): scope "r03-g22", palettes dusk, aurora, nebula, ember, deepfield, ranges fringeGlow 0.8 … 1.2,
   shimmer 0.85 … 1.15, driftPace 0.9 … 1.1. The variety record is outside the digest; a later change of a name is a
   resource change that the byte-for-byte recompile catches.
-- **FR-R03G2203-012**: Invalid manifests and authored levels MUST be refused with a typed error (proposal:
-  `MoireObservatoryCurriculumError`, reason code `r3-g22.curriculum`) naming the first bad value. Band assembly MUST
+- **FR-R03G2203-012**: Invalid manifests and authored levels MUST be refused with a typed error
+  (`MoireObservatoryCurriculumError`, reason code `r3-g22.curriculum`) naming the first bad value. Band assembly MUST
   use `CurriculumBandAssembly` and `CurriculumBandFiller`; the key `CanonicalJSON.leastFingerprint` with
   `GridSymmetry` and `CellGrid` for the point images. R03-G22-01/02 code keeps its behaviour and every pin; new game
   code goes into new files of `MoireObservatoryCore`.
 
-### Band shapes (proposal; the model's probe at plan may only narrow them)
+### Band shapes (fixed at plan; the model narrowed the moves of bands 3 … 5)
 
 Moves are the witness's dial edits; budget = moves + slack. "Pre" is the layers locked before the counter, "L" the
 most locks after the repair, "Side" the range of width and height, "T" the target count (all stars when the most
-allowance is 0), "A" the most allowance, "F" the most forbidden points, "Tries" the attempts per slot.
+allowance is 0), "A" the most allowance, "F" the most forbidden points (drafted veils, at most min(2, F), and repair
+separators together), "Tries" the attempts per slot. Bands 3, 4 and 5 hold one move count each, because
+`CurriculumDraw.start` changes each dial with probability 2/3 and wider ranges gave medians 2, 3, 3, 4, 5, not
+strictly rising (research D4).
 
 | Band | Name | Layers | Pre | L | Side | Periods | T | A | F | Moves | Slack | Tries | Ideas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | first-light | 2 | 0 | 0 | 4–6 | 3–4 | all (≤ 4) | 0 | 0 | 1–2 | 3 | 2,000 | turn, slide |
 | 2 | three-lattices | 3 | 0 | 0 | 5–7 | 3–4 | all (≤ 4) | 0 | 3 | 2–3 | 3 | 4,000 | + trio, veil |
-| 3 | locked-sky | 3 | 1 | 1 | 6–8 | 3–4 | 2–4 | 2 | 4 | 3–4 | 3 | 6,000 | + lock, stray |
-| 4 | wide-field | 3 | 0 | 1 | 9–12 | 3–6 | 2–4 | 3 | 5 | 4–5 | 2 | 8,000 | + wide, fine |
-| 5 | full-observatory | 4 | 1 | 1 | 9–12 | 3–6 | 2–8 | 4 | 6 | 5–6 | 2 | 10,000 | + quartet, cluster |
+| 3 | locked-sky | 3 | 1 | 1 | 6–8 | 3–4 | 2–4 | 2 | 4 | 4 | 3 | 6,000 | + lock, stray |
+| 4 | wide-field | 3 | 0 | 1 | 9–12 | 3–6 | 2–4 | 3 | 5 | 5 | 2 | 8,000 | + wide, fine |
+| 5 | full-observatory | 4 | 1 | 1 | 9–12 | 3–6 | 2–8 | 4 | 6 | 6 | 2 | 10,000 | + quartet, cluster |
 
 Grounding (a rough specify-time probe in Python with its own random source, anchor offsets and unaliased rotations, no
 walk, no idea gate; rates only, no level predicted): unique after the repair in 50 of 100 band-1 drafts, 20 of 100
@@ -321,12 +359,14 @@ band-2 drafts (three free layers), 20 of 150 band-3 drafts with two free layers 
 free layers; the probe's band 3 drew periods 3 … 5 with up to 2 locks and its band 4 sides 8 … 10, slightly wider and
 smaller than the table. A first probe without the repair, the anchor and the alias rule found at most 2 % of drafts
 unique, and with unaliased rotations but no anchor 20 … 58 % of drafts showed no star at all. Band 5 was not probed
-(three free layers over up to 48 dial values each, 110,592 settings, made the probe too slow); settled by clarify Q1.
+at specify. The plan's model replaces these rates: of 1,000 grounding attempts per band it accepts 275, 164, 146, 75
+and 38.
+Band 5 keeps the shape of clarify Q1 unnarrowed (model: 38 of 1,000 grounding attempts accepted; worst catalog slot
+113 of 10,000 attempts). Band 4's one repair lock leaves two free layers and so never gives five moves: no band-4
+level holds a lock, and the catalog is identical with L = 0 (research D4; kept at 1 by the lead's ruling on O4).
 Every level has at most three free layers, so a solve visits at most 1 + 8 · 7 · (1 + 8 + 64) = 4,089 nodes
 (R03-G22-02's bound), and its plain count enumerates at most 48³ = 110,592 settings. Targets stay at most 4 before band
-5 so that no earlier level uses the cluster idea; the probe allowed up to 8 targets in bands 1 and 2 and 5 or 6 in
-bands 3 and 4,
-so the narrower caps lower its rates by an amount the model measures.
+5 so that no earlier level uses the cluster idea.
 
 ### Ideas
 
@@ -343,27 +383,34 @@ so the narrower caps lower its rates by an amount the model measures.
 | quartet | 5 | the level has 4 layers |
 | cluster | 5 | 5 or more targets |
 
+What the generated levels practise (model): every idea but cluster is used by at least 14 of its band's 20 levels. In
+band 5 only 2 levels have five or more targets (mo-082 and mo-100), so cluster is mostly taught by its authored level.
+A veil decides uniqueness in 1 of the 59 levels that have one (mo-061); elsewhere it only changes which reason a wrong
+setting shows, since forbidden points are judged before strays. Slide is used by 14 and turn by 17 of band 1's 20.
+Hidden rotations of free layers are 0, 2, 4 or 6 in every layer of period 3 … 5 (6 of 260 free layers show 1, 3 or 7,
+all of period 6), a consequence of the alias rule.
+
 ### Authored levels
 
-The first two levels of each band, found at plan by the model's search over attempt seeds (index k, moves and budget
-as found). Position 0 uses the band's first idea and lacks its second (FR-R03G2203-008); position 1 uses the second.
-Notes are proposals of at most 80 characters, each to be true of its level; the lead may reword them at implement
-under the same rule.
+The first two levels of each band, found at plan by the model's search over attempt seeds. Position 0 uses the band's
+first idea and lacks its second (FR-R03G2203-008); position 1 uses the second. Notes hold at most 80 characters (the
+longest has 63) and each is true of its level (sky, moves and points from the model's `out.txt`); they become bytes at
+`resource-write` and may be reworded before it under the same rule. mo-062's note compares lattices at the same turn.
 
-| Id | Idea | Lacks | Note (proposal) |
-|---|---|---|---|
-| mo-001 | turn | slide | Turn a lattice until its lines cross on the marked star. |
-| mo-002 | slide | — | Slide a lattice: its lines shift sideways without turning. |
-| mo-021 | trio | veil | Three lattices now: a star shines only where all three cross. |
-| mo-022 | veil | — | A veiled point must stay dark: no star may shine there. |
-| mo-041 | lock | stray | A locked lattice never moves: tune the others around it. |
-| mo-042 | stray | — | A few stray stars may shine, up to the allowance shown. |
-| mo-061 | wide | fine | The sky is wider now: the same rules over more points. |
-| mo-062 | fine | — | A period of five or six spaces a lattice's lines further apart. |
-| mo-081 | quartet | cluster | Four lattices: every one must cross on each marked star. |
-| mo-082 | cluster | — | Five or more marked stars: reveal the whole constellation. |
+| Id | Idea | Lacks | k | Moves | Budget | Level facts | Note |
+|---|---|---|---|---|---|---|---|
+| mo-001 | turn | slide | 20 | 1 | 4 | 5 × 6, 4 targets | Turn a lattice until its lines cross on every marked star. |
+| mo-002 | slide | — | 19 | 2 | 5 | 5 × 5, two slides | Slide a lattice: its lines shift sideways without turning. |
+| mo-021 | trio | veil | 0 | 3 | 6 | 5 × 7, no forbidden point | Three lattices now: a star shines only where all three cross. |
+| mo-022 | veil | — | 6 | 3 | 6 | 7 × 7, 1 forbidden point | A veiled point must stay dark: no star may shine there. |
+| mo-041 | lock | stray | 4 | 4 | 7 | 8 × 8, allowance 0 | A locked lattice never moves: tune the others around it. |
+| mo-042 | stray | — | 7 | 4 | 7 | 6 × 6, allowance 2 | A few stray stars may shine, up to the allowance shown. |
+| mo-061 | wide | fine | 263 | 5 | 7 | 9 × 9, periods 3, 3, 4 | The sky is wider now: the same rules over more points. |
+| mo-062 | fine | — | 0 | 5 | 7 | 10 × 9, periods 6, 5, 5 | A period of five or six spaces a lattice's lines further apart. |
+| mo-081 | quartet | cluster | 6 | 6 | 8 | 12 × 10, 3 targets | Four lattices: every one must cross on each marked star. |
+| mo-082 | cluster | — | 7 | 6 | 8 | 10 × 12, 8 targets | Five or more marked stars: reveal the whole constellation. |
 
-### Input schema (proposal)
+### Input schema
 
 Manifest: `id` (slug, "moire-observatory"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes.
 Authored recipe: band, position (0 or 1; position 0 without the band's second idea), idea tag, note (≤ 80
@@ -379,8 +426,13 @@ The decoder refuses, in order: a schema other than 1; a catalog id other than "m
 other than 100; a band count other than 20 in any band; an id not `mo-` + three digits in order; a level that does
 not decode (any R03-G22-01 refusal); a flagged level; a target that is not a board of the level
 (`MoireObservatoryPuzzle.isBoard`) or does not reveal; a witness whose replay does not reach the target; a move count
-that differs from the witness; a budget below the moves; a repeated key or fingerprint; a digest mismatch. Proposal:
-at least one tamper per refusal, 30 in all, each refused.
+that differs from the witness; a budget below the moves; an unknown idea tag; a contrast that is not the first
+breaking edit from the target with its judgement; a witness `MoireObservatoryReplay.verify` refuses, its changed
+entries recomputed from start and target; an authored flag other than positions 0 and 1 of each band, or an idea and
+note not present exactly there; a repeated key or fingerprint; a digest mismatch. A document that does not read is
+refused before all of them. 30 tampers cover every refusal at least once, each refused with its stated error. The
+stored level object is re-encoded canonically before it is decoded (`StoredJSONValue`, as Phase Garden), so the order
+of its keys is no refusal; the byte comparison with a fresh compile catches it.
 
 Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness, ideas and the authored tags and
 notes, band move order, world, tier, variety, attempts, repairs and rejections (curriculum, oracle and recompile tests).
@@ -395,18 +447,22 @@ level, the decoder or the compiler, or caught by a test.
 ### Nonfunctional guardrails
 
 - Every host test case MUST finish within 30 s under the parallel runner; cases are sized to at most 10 s serial by
-  arithmetic from a short Swift measurement and split by level ranges. The plain count of a three-free-layer level
-  enumerates up to 110,592 settings; the plan measures the independent sky's rate before it fixes the ranges.
+  arithmetic from a short Swift measurement and split by level ranges. A catalog level has at most 76,800 settings
+  (model); `IndependentSky` costs about 0.5 ms per setting in a debug build (38 s of CPU for one level of 73,728
+  settings, research D6), so it counts only levels of at most 1,024 settings and `PlainBits` (0.013 s for the same
+  level) counts all 100. The ranges of `certify` are fixed after `oracle-measure`.
 - The compile is recompiled byte for byte in host cases of at most 10 s serial each (whole bands or slot ranges
   through `CurriculumBandFiller.fillOne`, as R03-G21-03's `RecompileRange` cases); each is measured serially before
   the table is fixed.
-- The one exemption from the 30 s rule is the write path (proposal `writeCurriculum`): it compiles the whole catalog
+- The one exemption from the 30 s rule is the write path (`writeCurriculum`): it compiles the whole catalog
   only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout 540`, returns at once
   without the variable, and is never part of a host, simulator or CI pass.
-- Memory, by arithmetic: a certificate of at most 4,089 entries for three free layers (the solver's cap is 65,536),
-  the plain oracles' lists and breadth-first maps of at most 110,592 settings (a few MB), at most 8 key images per
-  level; every test case below 16 MB of live data. No memory figure is asserted; device memory belongs to the device
-  campaign.
+- Memory, by arithmetic: a certificate of at most 4,089 entries for three free layers (the solver's cap is 65,536;
+  model 218), `PlainBits` at most 76,800 distances (600 KB), `IndependentSky` at most 1,024 settings, at most 8 key
+  images per level: every such case below 16 MB of live data. The one exception is `PuzzleValidator.certify`, which
+  keeps every discovered state with its whole move list: 76,800 states of up to 34 moves are about 130 MB for one
+  level, released before the next, so each case certifies its levels one at a time. This is test memory only; the app
+  never calls `certify`. No memory figure is asserted; device memory belongs to the device campaign.
 - Order independence: `Set` and `Dictionary` values (ideas, seen keys, rejections, variety) serve membership and
   lookup only; every listing that reaches the resource or the digest has a defined order (odometer, slot, index,
   row-major) and is encoded by `CanonicalJSON` with sorted keys, so no byte depends on the process's hash seed.
@@ -425,26 +481,41 @@ level, the decoder or the compiler, or caught by a test.
 
 - **SC-R03G2203-001**: The catalog holds 100 levels, 20 per band, and 100 % of witnesses verify within their budget.
 - **SC-R03G2203-002**: 100 % of levels have exactly one revealing setting, proven by a certificate re-checked to 1
-  and by the plain count; the plain breadth-first depth equals the move count on 100 of 100.
+  and by the plain count of `PlainBits`; its plain breadth-first depth equals the move count on 100 of 100;
+  `IndependentSky` agrees with `PlainBits` on 40 of 40 levels of at most 1,024 settings and on the anchored settings,
+  the start and the target of 100 of 100; `certify` passes on 100 of 100.
 - **SC-R03G2203-003**: No two levels share a key or a fingerprint; a mirrored and a transposed copy of authored level
-  `mo-061` are refused as `duplicate` in band 4 and `untaught` in band 3.
-- **SC-R03G2203-004**: The catalog digest matches the pinned value on the host, iOS 27.2 and iOS 26.5 (3 of 3), and
-  compiling twice gives identical bytes; the digest equals the lead's model's.
+  `mo-061` (new fingerprints, the same key), both judged with band 4's shape, are refused as `duplicate` with band 4's
+  index and `untaught` with band 3's.
+- **SC-R03G2203-004**: The catalog digest matches the pinned value on the host and iOS 27.2 (2 of 2 at this gate; iOS
+  26.5 is the third platform, run at X-R03-G22), and compiling twice gives identical bytes; the pinned digest equals
+  the lead's model's `ab7c5836…`, asserted by the pin-set suite.
 - **SC-R03G2203-005**: The first 2 levels of each band are the authored ones in order; 0 levels use an idea early.
-- **SC-R03G2203-006**: Generated moves never decrease within a band, and band medians rise strictly (proposal: 1, 2,
-  3, 4, 5).
+- **SC-R03G2203-006**: Generated moves never decrease within a band, and the medians over all 20 levels of a band are
+  2, 3, 4, 5, 6 (strictly rising).
 - **SC-R03G2203-007**: At least 6 invalid manifests or recipes, 1 unfillable band, the 3 counterexamples and 30 of 30
   tampered resources are each refused as stated.
 - **SC-R03G2203-008**: R03-G22-01/02 pins and the shared VisualCore declarations stay unchanged, and the new tests run
   on every change within the CI group's time budget (group c below 459 s, or the recorded move).
+- **SC-R03G2203-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build (`load-measure`),
+  or the re-checks named in FR-R03G2203-010 run in the host tests and the measurement is repeated below 1.0 s.
 
-## Model predictions (to be supplied at plan; the Swift values are the evidence)
+## Model predictions (supplied at plan; the Swift values are the evidence)
 
-None yet. As in R03-G20-03 and R03-G21-03, the lead commissions an independent Python model (rules and solver ported
-from the R03-G22-01/02 models unchanged; compiler, catalog, oracle and counterexamples written for this feature) that
-predicts per band the attempts, rejections by reason, generated moves and medians, the most settings, solver work
-and explored states, every authored search index, and the catalog digest. Until then every number of §Band shapes is a
-proposal and the specify probe's rates are no prediction.
+The lead's independent Python model (rules and solver of the R03-G22-01/02 models unchanged; compiler, catalog, oracle
+and counterexamples written for this feature; it reproduces 24 of 24 committed pins) fills every band and re-checks 100
+of 100 levels. Catalog digest `ab7c5836…`, prediction digest `4953f192…`.
+
+| Band | Attempts | Worst slot | Rejections | Median moves | Most settings | Most explored |
+|---|---|---|---|---|---|---|
+| 1 | 65 | 9 | ambiguous 23, duplicate 4, strays 20 | 2 | 768 | 145 |
+| 2 | 117 | 15 | ambiguous 75, strays 24 | 3 | 24,576 | 2,344 |
+| 3 | 131 | 27 | ambiguous 86, sparse 16, strays 11 | 4 | 1,024 | 1,024 |
+| 4 | 138 | 36 | ambiguous 66, outOfBand 19, sparse 17, strays 18 | 5 | 76,800 | 49,360 |
+| 5 | 585 | 113 | ambiguous 279, outOfBand 3, sparse 283, strays 2 | 6 | 76,800 | 76,800 |
+
+A solve visits at most 281 nodes. Attempts are those of the 18 generated levels; the ten recipes add one candidate
+each. A Swift value that differs is traced entry by entry; the model is never fitted to the Swift code.
 
 ## Replay, invalid actions, UI and limits
 
@@ -464,9 +535,10 @@ interface features. Limits: budget ≤ 40, at most three free layers and 110,592
    (MoireObservatorySolverTests.swift:72; the data of `r03-g22-locked` with `certifiedImpossible` true) solves in 1
    edit with `contradictsFlag` true and `verify` false; the shared acceptance must refuse it as `unverified`.
 3. **A witness longer than the budget.** The committed `r03-g22-fx-b3` (MoireObservatorySolverTests.swift:64;
-   fx-small's data with budget 3) has a 4-edit witness whose fourth edit the play refuses; a recipe whose
-   budget is below its moves is refused (the acceptance's budget check), so the compiler always stores budget =
-   moves + slack.
+   fx-small's data with budget 3) has a 4-edit witness whose fourth edit the play refuses (`budgetExhausted`), so
+   `verify` is false and the shared acceptance at that budget (slack −1) refuses it as `unverified`; its budget check
+   only compares moves + slack with the largest budget 40 (`overBudget`). A recipe carries no budget: the compiler
+   always stores budget = moves + slack with slack 0 or more, and with slack 3 the same level is accepted.
 
 ## Rejection as a duplicate
 
@@ -481,17 +553,18 @@ when it re-implements the solver, the sky or the replay rather than calling R03-
 
 ## Exit gates
 
-Host: every new test passes and the R03-G22-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2 and
-iOS 26.5. CI: `ci-mirror-c` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or
-stopped at 540 s, the move to group e recorded with `ci-mirror-e` and the next `ci-mirror-c-rN` (and, should
-`ci-mirror-e` reach 459 s, group f with `ci-mirror-f`); the pushed run read with `ci-read`. No API baseline change
-and no reference regression unless a lift is accepted at clarify.
+Host: every new test passes, the R03-G22-01/02 tests are unchanged and the measured `load()` meets its budget
+(SC-R03G2203-009). Simulator: the catalog digest on iOS 27.2 (`core-27-x`); iOS 26.5 runs at X-R03-G22. CI:
+`ci-mirror-c` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or stopped at 540 s,
+the move to group e recorded with `ci-mirror-e` and the next `ci-mirror-c-rN` (and, should `ci-mirror-e` reach 459 s,
+a new group with `ci-mirror-new`); the pushed run read with `ci-read`, or its read deferred and stated in the record
+(owner, 2026-12-26). No API baseline change and no reference regression (no lift, clarify Q4).
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record), independent replay proof (certificate
 re-check, plain count, plain depth, `certify`, witness replay, the lead's model), source hash (the commit a check ran
-on, the pinned digest) and simulator xcresult (iOS 27.2, iOS 26.5). Final render screenshots are not applicable (this
-feature draws nothing; they belong to the scene features of R03-G22); signed device samples come only after
-ImplementationLock-100. A ticked box is never evidence by itself.
+on, the pinned digest) and simulator xcresult (iOS 27.2; iOS 26.5 at X-R03-G22). Final render screenshots are not
+applicable (this feature draws nothing; they belong to the scene features of R03-G22); signed device samples come only
+after ImplementationLock-100. A ticked box is never evidence by itself.
 
 ## Proposed files (not yet built)
 
@@ -512,8 +585,8 @@ ImplementationLock-100. A ticked box is never evidence by itself.
 
 ## Assumptions
 
-The R03-G22-01/02 rules and solver are final. The Swift compiler mirrors the model's draw order exactly. Every rate
-above is from a rough specify probe; every time and count must be measured in Swift.
+The R03-G22-01/02 rules and solver are final. The Swift compiler mirrors the model's draw order exactly. Every count
+above is the model's unless named a specify probe's; every time and count must be measured in Swift.
 
 ## Dependencies
 
