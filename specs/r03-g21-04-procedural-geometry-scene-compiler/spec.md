@@ -93,7 +93,7 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   (:316), whose latest local mirror took 397.6 s (`R03-G21-03.ci-mirror-c`, exit 0, 2026-12-26) of 540 s. Pendulum
   Timeglass's scene suites raised group c from about 350 s to 465.4 s and moved it to group e (ci.yml:329–333; group
   e's mirror 143.3 s, `R03-G19-04.ci-mirror-e`). Phase Garden's scene suites will likely pass the 432 s warning line;
-  the move rule is open point O4.
+  the move rule is clarify Q4.
 - **Run-check argument lists only.** Every run-check is `python3 scripts/migration_ledger.py run-check --gate
   R03-G21-04 --name <name> -- <argv>` with an argument list, relative paths, no `bash -c`, no pipe, no `<…>`
   placeholder left at implement; a stills folder is exported, never in an argv.
@@ -112,7 +112,7 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   are internal to `PhaseGardenCoreTests`; the scene tests rebuild the ones they use (`r03-g21-fx-small`,
   `r03-g21-cx-wilt` for `impossible`, `r03-g21-locked`, `r03-g21-wide`) as literals and pin their fingerprints against
   R03-G21-01's.
-- **API baseline with the source; install window.** Any lift (open points O1, O2) is committed with its tests, its
+- **API baseline with the source; install window.** Any lift (clarify Q1, Q2) is committed with its tests, its
   baseline lines and the adopters' unchanged pins. `docs/api/visualcore-public-api.txt` holds 6,552 lines today (a
   one-line header and 6,551 declarations); the totals are re-read at the install and the reviewed diff must equal the
   contract's lines. A lift is installed only while no other chain compiles `Packages/VisualCore` or
@@ -242,7 +242,7 @@ pinned by the committed run tests and the curriculum's stored judgements. Facts 
   - **Rejected:** digesting world coordinates (the mesh digests hold them); omitting the readout hash (it ties the
     picture to the committed readout of R03-G21-01); recording the bloom order (the readout hash holds it; the picture
     does not show it).
-- Q6: Is anything lifted into VisualCore? → A: Proposed, pending clarify (open points O1, O2): the bead stack of the
+- Q6: Is anything lifted into VisualCore? → A: Proposed, pending clarify (clarify Q1, Q2): the bead stack of the
   trails (shared with Pendulum Timeglass's echoes and, per R03-G19-04 clarify Q7, Time-Lock Labyrinth's R03-G20-04) and
   the spoke point (r sin θ, y, −r cos θ) about a centre. Reused unchanged: `Mesh.flatPrism`, `Mesh.extrusion`,
   `Mesh.sectorRing`, `Mesh.dialMark`, `Mesh.sphere`, `Mesh.bevelledBox`, `Mesh.capsule`, `Mesh.band`,
@@ -251,6 +251,35 @@ pinned by the committed run tests and the curriculum's stored judgements. Facts 
 - Not applicable here: camera and gesture timing (R03-G21-06), ghost translucency, trails' glow, reversible
   deformation and interpolation between ticks (R03-G21-05), versioned persistence (R03-G21-08), the level catalog
   (R03-G21-03, stored). D3 resource caps: the tier budgets above; device measurement waits for ImplementationLock-100.
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each specify open point
+(O1 … O5); rejected alternatives recorded.
+
+- Q1 (clarify Q1): Who lifts the shared bead stack (trail / echo builder)? → A: whichever of R03-G20-04 and R03-G21-04
+  reaches implement first lifts it (proposal: `Mesh.beads(at:shapes:)` in VisualCoreScenes, one merged mesh of sphere,
+  box and flat-badge beads in order), with Pendulum Timeglass's echoes forwarding to it bit for bit (`pt-unchanged`, its
+  five pins equal); the other gate adopts it, adding a shape to the list only if its pins and the first caller's pins
+  stay equal. Rejected: a Phase Garden copy (rule 13: the third copy of one builder); waiting for R03-G20-04 (couples
+  two gates' schedules).
+- Q2 (clarify Q2): Is the spoke point lifted? → A: yes, as `SpokeLayout.point(around:radius:spoke:of:y:)` with Phase
+  Garden its first caller; no other game is edited in this gate (Pendulum Timeglass, Bessel Fountain and Gradient
+  Locksmith adopt it later only with their pins unchanged, since a +0.0 offset can flip a zero's sign and a mesh
+  digest). Rejected: editing the three games now (re-pins risked for no player-visible gain).
+- Q3 (clarify Q3): Is the shown tick an input, and which tick do stills and records use? → A: an `Int` 0 … H is an
+  input; stills, sweeps and records use the focus tick: the sync tick T when synced, the wilt tick when wilted, else the
+  horizon (R03-G19-04 Q8 precedent; R03-G21-05 and R03-G21-06 need the tick input). Rejected: always the horizon (hides
+  the sync moment).
+- Q4 (clarify Q4): Which CI host group runs the scene suites? → A: group c, where `PhaseGarden` is; `ci-mirror-c` runs
+  on the final tree before the scene suites are pushed; above 432 s the record notes a warning; past 459 s Phase Garden
+  moves to group e with Pendulum Timeglass (dated `ci.yml` comment, `ci-mirror-c-r2`, `ci-mirror-e`), and if group e
+  then passes 459 s, to a new group f alone. Never moved before a measurement. Rejected: a new group up front (an idle
+  runner for an unmeasured need).
+- Q5 (clarify Q5): Which layout and tick pitch? → A: the polar mandala of clarification 1 with a radial tick pitch of
+  0.40 (curriculum beds of radius 4.2 … 9.4; the rules' 120-tick bed 51.0), distinct from Pendulum Timeglass's straight
+  stack. Rejected: a pitch fitted per level (scene scale would differ between levels); a linear axis (repeats Pendulum
+  Timeglass).
 
 ## Product meaning
 
@@ -727,7 +756,7 @@ batch-planning functions and the shared scene helpers (`SceneMeshBuild`, `SceneR
 `PhaseGarden` already holds a scene compiler (it does not: `PhaseGarden/` holds `Core/` and `CoreTests/` only, checked
 2026-12-26), if it adds a private copy of the coverage mask, the part drawing, the cache, a glyph outline or a sector
 ring, reuses another game's scene types, or keeps a private helper another game would copy instead of lifting it to
-VisualCore (the bead stack and the spoke point, open points O1, O2); the phases, blooms, lone counts and verdicts come
+VisualCore (the bead stack and the spoke point, clarify Q1, Q2); the phases, blooms, lone counts and verdicts come
 from `PhaseGardenRun`, never a second rule.
 
 Identity: sharing glyph shapes, sector rings and bead shapes with Pendulum Timeglass and Color Vaults shares outlines,
@@ -762,14 +791,14 @@ signature is R03-G21-05's.
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel` |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (the group c filter of ci.yml:316 at that commit; past 459 s the fallback rows of open point O4) |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (the group c filter of ci.yml:316 at that commit; past 459 s the fallback rows of clarify Q4) |
 | `docs` | `python3 scripts/validate_docs.py` |
 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (run alone) |
 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (run alone) |
 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (run alone) |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) |
 
-  When a lift of open point O1 or O2 is accepted, the plan adds the VisualCore rows R03-G19-04 used (`host-shared`,
+  When a lift of clarify Q1 or Q2 is accepted, the plan adds the VisualCore rows R03-G19-04 used (`host-shared`,
   `documented-api`, `api`, `host-visualcore-scenes`, `type-check-scan-vc`), the adopters' unchanged-pin rows (for
   example `pt-unchanged`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PendulumTimeglassSceneTests`) and the reference regression (`reference-1`, `reference-2`: `python3
@@ -804,10 +833,10 @@ signature is R03-G21-05's.
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenStillTests.swift`: stills (iOS only).
 - `docs/apps/phase-garden/stills/<runtime>/pg-001.png` … `pg-081.png`: the GL stills (10 files).
-- Lifts, only if accepted at clarify (O1, O2): their VisualCoreScenes source and test files, edits to
+- Lifts, accepted at clarify (Q1, Q2): their VisualCoreScenes source and test files, edits to
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`, and the adopters' one-call forwarding edits.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `PhaseGardenScene`, `PhaseGardenExperience`, their
-  test targets and library products); `.github/workflows/ci.yml` only if the mirror rule of open point O4 moves Phase
+  test targets and library products); `.github/workflows/ci.yml` only if the mirror rule of clarify Q4 moves Phase
   Garden; `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
@@ -823,29 +852,3 @@ signature is R03-G21-05's.
   evidence.
 - **Traceability:** builds on R03-G21-01 (rules), R03-G21-02 (board rule, witnesses and replay) and R03-G21-03 (the
   curriculum), all pass; its shape follows R03-G19-04 (the latest recorded scene compiler), R03-G17-04 and R03-G16-04.
-
-## Open points for clarify
-
-- **O1: Lift the bead stack (trail / echo builder) now?** Pendulum Timeglass builds its echoes privately
-  (PendulumTimeglassSceneCompiler.swift:306), its clarify Q7 deferred the lift to R03-G20-04, and Phase Garden's trails
-  are the next copy. Recommended: if R03-G20-04's clarify has lifted it when this plan starts, Phase Garden adopts it
-  for its sphere and box beads and adds the badge bead only if the lifted shape list allows it; otherwise Phase Garden
-  lifts it (proposal: `Mesh.beads(at:shapes:)` in VisualCoreScenes, one merged mesh of sphere, box and flat-badge
-  beads in order) with Pendulum Timeglass's echoes forwarding bit for bit (`pt-unchanged`, its five pins equal).
-- **O2: Lift the spoke point?** The expression (centre.x + r sin θ, y, centre.z − r cos θ) with θ = 2π q ÷ S appears
-  in Pendulum Timeglass's pointer (PendulumTimeglassSceneCompiler.swift:359), Bessel Fountain (:129, :149, :370) and
-  Gradient Locksmith (:194), and Phase Garden needs it for rays, slot marks, badges and the pointer. Recommended: lift
-  it (proposal: `SpokeLayout.point(around:radius:spoke:of:y:)`) with Phase Garden its first caller and no other game
-  edited in this gate (each adopts later only with its pins unchanged; a +0.0 offset can change the sign of a zero
-  and so a mesh digest).
-- **O3: Is the shown tick an input, and what is the focus tick?** Recommended: yes, an `Int` 0 … H; stills, sweeps and
-  records use the focus tick: the sync tick T when synced, the wilt tick when wilted, else the horizon (R03-G19-04 Q8
-  precedent; R03-G21-05's interpolation and R03-G21-06's scrub need the tick input).
-- **O4: Which CI host group runs the scene suites?** Recommended: group c, where `PhaseGarden` is; `ci-mirror-c` runs
-  on the final tree before the scene suites are pushed. Above 432 s the record notes a warning; past 459 s Phase Garden
-  moves to group e with Pendulum Timeglass (mirror 143.3 s; dated `ci.yml` comment, `ci-mirror-c-r2`,
-  `ci-mirror-e`), and should group e then pass 459 s, to a new group f alone (R03-G21-03's fallback). Never moving
-  before a measurement.
-- **O5: Radial layout and tick pitch.** Recommended: the polar mandala of clarification 1 with a radial tick pitch of
-  0.40 (curriculum beds of radius 4.2 … 9.4; the rules' 120-tick bed 51.0) over a linear axis, for a distinct identity
-  from Pendulum Timeglass; rejected: a pitch fitted per level.

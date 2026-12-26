@@ -40,10 +40,10 @@
   decisions, stated as proposals. Read that way, "no implementation details" and "technology-agnostic success
   criteria" are met in the same sense as R03-G17-04's and R03-G19-04's checklists; a strict reader would mark them
   partial.
-- No [NEEDS CLARIFICATION] marker is in the spec. Five open points are left for clarify, each with a recommended
-  answer: O1 (lift the bead stack now, coordinated with R03-G20-04, which R03-G19-04 clarify Q7 named as the lift
-  point), O2 (lift the spoke point), O3 (the shown tick as an input and the focus tick), O4 (CI host group with the
-  measured move rule), O5 (radial layout and tick pitch). None blocks planning: each has an informed default.
+- No [NEEDS CLARIFICATION] marker is in the spec. The five open points (O1 bead-stack lift coordinated with
+  R03-G20-04, O2 spoke-point lift, O3 shown and focus tick, O4 CI group and move rule, O5 radial layout and pitch)
+  were settled by `/speckit-clarify` on 2026-12-26 with the recommended answers (§Clarifications, clarify
+  session); re-validated after clarify, all items still pass.
 - Validated on 2026-12-26 against the archived prompt: 5 user stories with acceptance scenarios, 12 functional
   requirements (FR-R03G2104-001 … 012), 8 success criteria (SC-R03G2104-001 … 008), input schema, nonfunctional
   guardrails (vertex bounds, manifold rules, GL context ownership), impossible states, replay strategy (24 loops
