@@ -209,7 +209,7 @@ not evidence.
 
 ### The highlight term of the CPU twin
 
-- [ ] T-R03G1606-011 [P] (agent H) `CV/SceneTests/ColorVaultsHighlightTwinTests.swift`, written first (SC-007, host
+- [X] T-R03G1606-011 [P] (agent H) `CV/SceneTests/ColorVaultsHighlightTwinTests.swift`, written first (SC-007, host
   part), over every `VaultPartClass` but the backdrop and the four tiers of `VaultLookTable.standard`:
   - `highlight: 0`, a negative and a non-finite gain are bit-equal to the call without the argument, for `linear` and
     `color`;
@@ -217,8 +217,8 @@ not evidence.
   - the hue stays within 15° for a role of HSV saturation ≥ 0.10; `steel` and `frosted` add light of saturation ≤ 0.25;
   - a capped class stays at or below `SelectionHighlight.raisedCap`;
   - `highlightRole` gives research D6's role per class; the look digest equals `5c9ae0cc…0b30`.
-  - Every rise is printed as a `PROBE` line. The sample normals and views are fixed values in the file.
-- [ ] T-R03G1606-012 (lead) `CV/Scene/VaultShading.swift`: `highlight: Double = 0` on `linear` and `color`, and
+  - Every rise is printed as a `PROBE` line. The sample normals and views are fixed values in the file. — Verified 2026-12-26: look-twin exit 0, 8 tests. The solved floor is judged by its area-weighted mean luminance (smallest rise 0.1147) and the held star by its limits (fall at most 0.0150, added saturation at most 0.0454); both criteria were set after earlier versions failed, as the file header states.
+- [X] T-R03G1606-012 (lead) `CV/Scene/VaultShading.swift`: `highlight: Double = 0` on `linear` and `color`, and
   `highlightRole(_:hue:look:)`, per data-model.md §VaultShading highlight. Install H's file with it. This window must
   not overlap R03-G17-05's edit of the same file.
   - Expected: T-011 passes; the look digest and the five scene digests are unchanged. Shading commit: the two files
@@ -234,7 +234,7 @@ not evidence.
   - Check: `cv-look-pin-line` (row 19): `python3 scripts/compare_line_range.py 11c185818
     Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift 82 82`.
   - Check: `cv-scene-pins` (row 20): `python3 scripts/compare_line_range.py 11c185818
-    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`.
+    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`. — Verified 2026-12-26: look-twin (8 tests), look-pin (1 test, digest 5c9ae0cc… unchanged), cv-look-pin-line and cv-scene-pins exit 0; the CI part is ca378e829 (group f). The five scene digests run again in host-scene-all (T-029).
 
 ### Picking, settings and the fixture frame
 

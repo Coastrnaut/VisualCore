@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsLookPinTests",
+  "elapsed_seconds": 14.31,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:04:32+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.look-pin.log",
+  "log_sha256": "4b0948d551a795e598893b401d6ddb253a05bb11c2e7ec5b444a5d2b9c612b51",
+  "name": "look-pin",
+  "started": "2026-12-26T23:04:18+00:00",
+  "timed_out": false
+}

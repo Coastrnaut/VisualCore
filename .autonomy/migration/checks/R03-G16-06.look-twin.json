@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsHighlightTwinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsHighlightTwinTests",
+  "elapsed_seconds": 15.684,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:04:18+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.look-twin.log",
+  "log_sha256": "872b97becc3bbab2ff24e02d1a1eebe9e55f34d9338b8fe45e69316dfe6c5940",
+  "name": "look-twin",
+  "started": "2026-12-26T23:04:02+00:00",
+  "timed_out": false
+}

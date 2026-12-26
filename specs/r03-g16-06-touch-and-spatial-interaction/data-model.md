@@ -108,7 +108,7 @@ Every element carries the custom actions Undo, Redo, Restart and Check. Frames a
 
 | Reading | Text (values joined by ", ") | Source |
 |---|---|---|
-| gate k | "Gate k into chamber k: shift s, pointer on <hue name>", filter ("clear glass" or "filter of w hues from hue a"), state ("passes light", "absorbs this hue, chamber k is dark" or "no light reaches it"), "turnable" or "pinned" | `readout.gates`, `readout.chambers` |
+| gate k | "Gate k into chamber k: shift s, pointer on <hue name>", filter ("clear glass" or "filter of w hues from hue a", "1 hue" for w = 1), state ("passes light", "absorbs this hue, chamber k is dark" or "no light reaches it"), "turnable" or "pinned" | `readout.gates`, `readout.chambers` |
 | room c | "Outer vault" or "Chamber c", "inside chamber p", <hue name>, "lit" or "dark", "no target" or "target <hue name or dark>, holds / astray / leaks", then "clashes with chamber b" per clash | `readout.chambers`, `readout.clashes` |
 | clash b | "Clash: chambers a and b are both lit <hue name>" | `snapshot.clashes[b]`, `readout.chambers` |
 

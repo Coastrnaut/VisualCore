@@ -26,6 +26,13 @@
 // - warn (a failing dark target and every clash bar): capLuminance(lamp(warn, albedo, dimLevel), cap 0.25);
 // - backdrop: the prism palette's `backdropLinear(q:look:palette:)` (the backdrop quad is shaded by
 //   `backdrop(q:look:palette:)` with the level's palette);
+// with a selection highlight (R03-G16-06 T-R03G1606-012, data-model.md §VaultShading highlight, research D6) of
+// strength k = `SelectionHighlight.strength(highlight)` > 0, k · `highlightRole(_:hue:look:)` is added to every
+// surface class: to a capped class after its own cap, so the raised cap uncovers no film, the sum then capped at
+// `SelectionHighlight.raisedCap` (max(cap, 0.40)); and an uncapped class (tube, beaconHeld, starHeld) or a solved
+// floor (glass at its cap and role under the raised cap, then the pool) whose sum reaches linear luminance 1, which the
+// fit would draw white, shows its role at full saturation instead (`LitShading.saturatedIfWhite`); k = 0 takes exactly
+// the R03-G16-05 path, bit-equal;
 // then `LitShading.fitted` and `LitShading.encode` (`color(...)`). The constants are the probe's (T-R03G1605-017); a
 // retune changes one named constant here and the look digest. Nothing here reads time, randomness or global state.
 import ColorVaultsCore
@@ -146,12 +153,65 @@ public enum VaultShading {
     ///   - s: The tube's arc fraction 0 … 1 (tube only).
     ///   - variety: The curriculum entry's variety (film share, pool level, pulse length).
     ///   - beat: The integer beat (0 under Reduce Motion).
+    ///   - highlight: The selection highlight gain (R03-G16-06), reduced by `SelectionHighlight.strength` to 0 … 1;
+    ///     0 (the default), negative or non-finite is unhighlighted, bit-equal to R03-G16-05. The backdrop ignores it.
     /// - Returns: Channels ≥ 0; floorLit solved, tube, beaconHeld and starHeld may exceed 1; every capped class's
-    ///   luminance is at or below its cap.
+    ///   luminance is at or below its cap, or at or below `SelectionHighlight.raisedCap` of it when highlighted.
     /// - Complexity: O(1): a few square roots, at most four `pow` calls, two sines. Deterministic.
     public static func linear(class partClass: VaultPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: VaultLook, hue: Double = 0, q: Double = 0, solved: Bool = false,
-                              s: Double = 0, variety: VaultVariety = .neutral, beat: Int = 0) -> SIMD3<Double> {
+                              s: Double = 0, variety: VaultVariety = .neutral, beat: Int = 0,
+                              highlight: Double = 0) -> SIMD3<Double> {
+        let c: Composition = composition(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue,
+                                         q: q, solved: solved, s: s, variety: variety, beat: beat)
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0, partClass != .backdrop else {
+            guard let classCap = c.cap else { return c.colour }
+            let capped: SIMD3<Double> = LitShading.capLuminance(c.colour, cap: classCap)
+            guard let over = c.over else { return capped }
+            return capped + over
+        }
+        let role: SIMD3<Double> = highlightRole(partClass, hue: hue, look: look)
+        let added: SIMD3<Double> = role * strength
+        guard let classCap = c.cap else { return LitShading.saturatedIfWhite(c.colour + added, role: role) }
+        let capped: SIMD3<Double> = LitShading.capLuminance(LitShading.capLuminance(c.colour, cap: classCap) + added,
+                                                            cap: SelectionHighlight<Int>.raisedCap(classCap))
+        guard let over = c.over else { return capped }
+        return LitShading.saturatedIfWhite(capped + over, role: role)
+    }
+
+    /// The role colour a selection highlight adds to a class (R03-G16-06, research D6): the class's own hue colour
+    /// `hue(step:)` for floorLit, floorDark, tileOpen, tileFilter, pointerPass, tube, beaconHeld and beaconDim; steel
+    /// for pointerClosed; frosted for starHeld; `warnColour(look:)` for warn; zero for the backdrop, which is never
+    /// highlighted.
+    ///
+    /// Range: any class and hue step (non-finite gives the wheel's grey) and a checked look; channels 0 … 1.
+    /// Cost: O(1). Deterministic.
+    public static func highlightRole(_ partClass: VaultPartClass, hue: Double, look: VaultLook) -> SIMD3<Double> {
+        switch partClass {
+        case .floorLit, .floorDark, .tileOpen, .tileFilter, .pointerPass, .tube, .beaconHeld, .beaconDim:
+            return self.hue(step: hue)
+        case .pointerClosed: return steel
+        case .starHeld: return frosted
+        case .warn: return warnColour(look: look)
+        case .backdrop: return .zero
+        }
+    }
+
+    /// A class's colour before its luminance cap, the cap (nil: uncapped) and the light added over the capped colour
+    /// (the solved floor's pool; nil: none). Range: channels ≥ 0. Cost: O(1) storage. Deterministic.
+    private struct Composition {
+        var colour: SIMD3<Double>
+        var cap: Double?
+        var over: SIMD3<Double>?
+    }
+
+    /// The terms of a class before the highlight, the cap and the fit (research D3), with the arguments of
+    /// `linear(class:normal:toViewer:look:hue:q:solved:s:variety:beat:highlight:)`. Range: as there. Cost: O(1).
+    /// Deterministic.
+    private static func composition(class partClass: VaultPartClass, normal: SIMD3<Double>,
+                                    toViewer: SIMD3<Double>, look: VaultLook, hue: Double, q: Double, solved: Bool,
+                                    s: Double, variety: VaultVariety, beat: Int) -> Composition {
         let base: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
                                                                                light: look.light))
@@ -169,11 +229,11 @@ public enum VaultShading {
                                                            edgePower: filmEdgePower)
             let pooled: SIMD3<Double> = pool(hue: integerHue(hue), q: q, look: look, variety: variety)
             if solved {
-                return LitShading.capLuminance(glass, cap: glassCap) + pooled * look.solvedGain
+                return Composition(colour: glass, cap: glassCap, over: pooled * look.solvedGain)
             }
-            return LitShading.capLuminance(glass + pooled, cap: floorCap)
+            return Composition(colour: glass + pooled, cap: floorCap)
         case .floorDark:
-            return LitShading.capLuminance(h * albedo * base + spec, cap: metalCap)
+            return Composition(colour: h * albedo * base + spec, cap: metalCap)
         case .tileOpen:
             let glass: SIMD3<Double> = GlassShading.colour(tint: GlassShading.tint(white: frosted, colour: h,
                                                                                    share: look.tileTint),
@@ -183,41 +243,46 @@ public enum VaultShading {
                                                            filmIndex: look.filmIndex,
                                                            filmStrength: look.filmShare(variety: variety),
                                                            edgePower: filmEdgePower)
-            return LitShading.capLuminance(glass, cap: tileCap)
+            return Composition(colour: glass, cap: tileCap)
         case .tileFilter:
-            return LitShading.capLuminance(h * look.filterAlbedo * base + spec, cap: metalCap)
+            return Composition(colour: h * look.filterAlbedo * base + spec, cap: metalCap)
         case .pointerPass:
-            return LitShading.capLuminance(LitShading.lamp(colour: h, albedo: albedo, base: base, specular: spec,
-                                                           core: look.pointerCore), cap: cap)
+            return Composition(colour: LitShading.lamp(colour: h, albedo: albedo, base: base, specular: spec,
+                                                       core: look.pointerCore), cap: cap)
         case .pointerClosed:
-            return LitShading.capLuminance(steel * albedo * base + spec, cap: metalCap)
+            return Composition(colour: steel * albedo * base + spec, cap: metalCap)
         case .tube:
-            return LitShading.lamp(colour: h, albedo: tubeAlbedo, base: base, specular: spec,
-                                   core: tubeGain(s: s, look: look, variety: variety, beat: beat))
+            return Composition(colour: LitShading.lamp(colour: h, albedo: tubeAlbedo, base: base, specular: spec,
+                                                       core: tubeGain(s: s, look: look, variety: variety,
+                                                                      beat: beat)))
         case .beaconHeld:
-            return LitShading.lamp(colour: h, albedo: albedo, base: base, specular: spec, core: look.beaconCore)
+            return Composition(colour: LitShading.lamp(colour: h, albedo: albedo, base: base, specular: spec,
+                                                       core: look.beaconCore))
         case .beaconDim:
-            return LitShading.capLuminance(LitShading.lamp(colour: h, albedo: albedo, base: base, specular: spec,
-                                                           core: look.dimLevel), cap: cap)
+            return Composition(colour: LitShading.lamp(colour: h, albedo: albedo, base: base, specular: spec,
+                                                       core: look.dimLevel), cap: cap)
         case .starHeld:
-            return LitShading.lamp(colour: frosted, albedo: albedo, base: base, specular: spec, core: look.starCore)
+            return Composition(colour: LitShading.lamp(colour: frosted, albedo: albedo, base: base, specular: spec,
+                                                       core: look.starCore))
         case .warn:
-            return LitShading.capLuminance(LitShading.lamp(colour: warnColour(look: look), albedo: albedo, base: base,
-                                                           specular: spec, core: look.dimLevel), cap: cap)
+            return Composition(colour: LitShading.lamp(colour: warnColour(look: look), albedo: albedo, base: base,
+                                                       specular: spec, core: look.dimLevel), cap: cap)
         case .backdrop:
-            return backdropLinear(q: q, look: look, palette: .prism)
+            return Composition(colour: backdropLinear(q: q, look: look, palette: .prism))
         }
     }
 
     /// `LitShading.encode(LitShading.fitted(linear(...)))`, sRGB 0 … 1, with the same arguments as
-    /// `linear(class:normal:toViewer:look:hue:q:solved:s:variety:beat:)`.
+    /// `linear(class:normal:toViewer:look:hue:q:solved:s:variety:beat:highlight:)`; `highlight` 0 (the default),
+    /// negative or non-finite is bit-equal to R03-G16-05.
     ///
     /// Range: each channel 0 … 1. Cost: O(1) plus three `pow` calls. Deterministic.
     public static func color(class partClass: VaultPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                              look: VaultLook, hue: Double = 0, q: Double = 0, solved: Bool = false,
-                             s: Double = 0, variety: VaultVariety = .neutral, beat: Int = 0) -> SIMD3<Double> {
+                             s: Double = 0, variety: VaultVariety = .neutral, beat: Int = 0,
+                             highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, q: q,
-                                      solved: solved, s: s, variety: variety, beat: beat)
+                                      solved: solved, s: s, variety: variety, beat: beat, highlight: highlight)
         return LitShading.encode(LitShading.fitted(c))
     }
 
