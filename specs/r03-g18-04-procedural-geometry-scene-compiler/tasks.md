@@ -857,14 +857,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   exit 0. Check: the next free `documented-decls-rN` (argv as T-034, only after a source change); the next free
   `docs-rN` (argv as T-036); after any edit to `WW/SceneTests/` the next free `host-scene-rN` (argv as `host-scene-r2`)
   and then `pin-set-rN` (argv as `pin-set`). Refs: spec §Lessons; FR-R03G1804-012. — Verified 2026-12-26: reconcile R1 … R40 appended (contracts/scene.md, data-model.md, plan.md, research.md, quickstart.md amended from run-check records and installed code; R39 splits the end kernel proof after R03-G21-03's lift 4b62b10b8; R40 notes T-033's commit list); no code, test or pin changed; docs-r1 exit 0.
-- [ ] T-R03G1804-042 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G1804-042 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; any converge or
   implement edit to `WW/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never
   re-pinned to pass); an edit to a source file by the next free `build-scene-rN` or `build-experience-rN` and
   `documented-decls-rN`; an edit to `WW/Experience*/` by the next free `sim-27-rN` and `sim-26-rN`; an edit to
   `VCS/` or `VCT/` by the next free `host-shared-rN`, `api-rN` and `reference-1-rN` / `reference-2-rN`. Expected: a
   final converge run that appends no task (its date in this file). Check: the checks the appended tasks name. Refs:
-  spec §Exit gates; CLAUDE.md rule 14.
+  spec §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: converge round 1 (skill invoked after reconcile d56a8299f) converged and appended nothing: 12 FR and 8 SC traced; every planned path exists; no TODO; pins set (pin-set-r2); open only T-042 and the close T-043.
 - [ ] T-R03G1804-043 (lead) The close: T-039 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate
   R03-G18-04` and `record --gate R03-G18-04 --result pass`; the README row then says "R03-G18-04 pass" with the date
