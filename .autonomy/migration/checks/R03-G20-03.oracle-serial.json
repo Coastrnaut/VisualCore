@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "TimeLockLabyrinthOracleTests|TimeLockLabyrinthCompilerTests|TimeLockLabyrinthCurriculumTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'TimeLockLabyrinthOracleTests|TimeLockLabyrinthCompilerTests|TimeLockLabyrinthCurriculumTests'",
+  "elapsed_seconds": 125.247,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:11:06+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.oracle-serial.log",
+  "log_sha256": "d4c196d8b7ffb1750b37680f6977b22f031f45b99ebceea00341523d87a4c0d5",
+  "name": "oracle-serial",
+  "started": "2026-12-26T14:09:01+00:00",
+  "timed_out": false
+}

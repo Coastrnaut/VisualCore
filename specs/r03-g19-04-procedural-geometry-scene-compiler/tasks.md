@@ -886,12 +886,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   package, the stills folder, `SHA256SUMS` and `stills-compare`, its "Last updated" line), own hunks only;
   `Packages/VisualCore/README.md` checked (T-007). Expected: exit 0. Check: `--name docs --timeout 540 -- python3
   scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates; plan row 35; checklist CHK079.
-- [ ] T-R03G1904-035 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
+- [X] T-R03G1904-035 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), each alone. Expected: exit 0 each. Check: `--name reference-1 --timeout 540 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
   `--name reference-2 --timeout 540 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution
-  II-a, rows 33, 34; checklist CHK069.
+  II-a, rows 33, 34; checklist CHK069. — Verified 2026-12-26: after the lift (64756e575) and the scene and experience commits, alone in the foreground: reference-1 exit 0 (3 of 3 steps), reference-2 exit 0 (4 of 4 steps)
 - [ ] T-R03G1904-036 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3

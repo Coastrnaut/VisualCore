@@ -1,10 +1,11 @@
 // TimeLockLabyrinthOracleTests — feature R03-G20-03 T-R03G2003-022 (agent G) (User Story 3; FR-R03G2003-006;
 // SC-R03G2003-002; spec Q10, Q11; research D5, D6; contracts/curriculum.md §Tests). Independent oracles over the
 // stored catalog and a committed control:
-// - Plain oracles and the shared pipeline, one case per `ProofRange` (bands 0 … 3 whole, band 4 in five ranges of
-//   four slots; research D5: worst range 16…19 about 13 s at plan). For every stored entry of the range (catalog
-//   position 20 · band + slot): the plain count (`LabyrinthSolverFixtures.plainCount`, the plain judgement over every
-//   pattern set, at most 32,768) is 1 and the stored target is the one that escapes (`LabyrinthFixtures.plainJudge`);
+// - Plain oracles and the shared pipeline, one case per `ProofRange` (bands 0 … 3 whole, band 4 in four ranges of
+//   four slots and 16…17, 18…19; research D5: 16…19 took 12.8 s serially, 32 … 39 s under parallel runs). For
+//   every stored entry of the range (catalog position 20 · band + slot): the plain count
+//   (`LabyrinthSolverFixtures.plainCount`, the plain judgement over every pattern set, at most 32,768) is 1
+//   and the stored target is the one that escapes (`LabyrinthFixtures.plainJudge`);
 //   the plain breadth-first depth (`TimeLockLabyrinthSolverTests.plainNearestDepth`) equals the move count;
 //   `PuzzleValidator.certify` of the stored toggles with the `.goal` promise and `FairnessBudget(minLength: 1,
 //   maxLength: moves, maxBranching: 48, nodeBudget: FairnessBudget.maxNodes)` is `.valid` with one solved state and

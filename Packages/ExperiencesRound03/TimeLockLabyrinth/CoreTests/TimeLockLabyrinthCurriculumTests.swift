@@ -206,11 +206,15 @@ struct ProofRange: Sendable, CustomTestStringConvertible {
         return model
     }
 
-    /// The proof ranges: bands 0 … 3 whole, band 4 in five ranges of four positions (research D5).
+    /// The proof ranges: bands 0 … 3 whole, band 4 in four ranges of four positions and two of two (research D5).
     static let proofRanges: [ProofRange] = {
         var ranges: [ProofRange] = []
         for band in 0..<4 { ranges.append(ProofRange(band: band, slots: 0...19)) }
-        for start in stride(from: 0, to: 20, by: 4) { ranges.append(ProofRange(band: 4, slots: start...(start + 3))) }
+        for start in stride(from: 0, to: 16, by: 4) { ranges.append(ProofRange(band: 4, slots: start...(start + 3))) }
+        // Slots 16 … 19 hold band 5's deepest levels (27,824 boards explored; 12.8 s serially but 32 … 39 s under the
+        // parallel host, simulator and mirror runs), so they are proved in two ranges of two (reconcile, 2026-12-26).
+        ranges.append(ProofRange(band: 4, slots: 16...17))
+        ranges.append(ProofRange(band: 4, slots: 18...19))
         return ranges
     }()
 
