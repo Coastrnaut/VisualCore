@@ -234,9 +234,9 @@ Facts of the shared code used below:
     outline with four `MeshOutline.polar` calls (:342–355: circle 12 radii from π/2, triangle 3 from π/2, square 4 from
     π/4, diamond 4 from π/2, each radius `circumradius`). Photon Orchard's emitter and fruit badges need the same
     outline, so it is lifted (proposal) as `MeshOutline.hueGlyph(_ glyph: HueGlyph, circumradius: Double)
-    throws(MeshError) -> [Vec2]` in a new `MeshOutline+HueGlyph.swift` of VisualCoreScenes, and Color Vaults' hue targets adopt it bit for
-    bit (the same calls with the same arguments; its dark star stays Color Vaults' own; its five pinned scene digests
-    unchanged, `cv-unchanged`). The signature is settled by clarify Q2.
+    throws(MeshError) -> [Vec2]` in a new `MeshOutline+HueGlyph.swift` of VisualCoreScenes, and Color Vaults' hue
+    targets adopt it bit for bit (the same calls with the same arguments; its dark star stays Color Vaults' own; its
+    five pinned scene digests unchanged, `cv-unchanged`). The signature is settled by clarify Q2.
   - Reused unchanged: `Mesh.sectorRing` (the crowns), `Mesh.dialMark` (the pointers), `MeshCache` (the prism parts),
     `CubicBezierChain` and `Mesh.tube` (the beams). Not lifted: the glyph badge with its mark row (Color Vaults scales
     its mark offsets as (m − …) · pitch · r, so a shared badge would not be bit-identical there; clarify Q2); the
