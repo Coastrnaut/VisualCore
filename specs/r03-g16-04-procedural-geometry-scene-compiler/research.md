@@ -54,7 +54,9 @@ the implement step proves it.
   z_k − offset · sin φ, radius `childShare * R`, depth d + 1. Floors: bottom `floorStep * Double(d)`, top bottom +
   `floorThickness`. Radii by depth (model, µm): 4,000,000; 1,520,000; 577,600; 219,488.
 - Margins (model, over the parent's radius, smallest over the curriculum): ring to hexagon edge 0.007413, ring to
-  sibling ring 0.014825, tube start to child ring 0.011600; plan box x ±3.464102, z ±4.000000.
+  sibling ring 0.014825, tube start to child ring 0.011600; plan box x ±3.464851 (checklist CHK015:
+  a gate pointer on the east or west tile of a depth-1 room at 210° or 330° reaches |x| = 3.464851, 11 times
+  at the stored starts and targets; the model's `scene.py` bounds the rooms only), z ±4.000000.
 
 ## D2 — Part meshes (spec clarification 2; plan-level precisions marked ★)
 
@@ -70,7 +72,7 @@ the implement step proves it.
 - **lights 0:** per lit inner chamber in chamber order a tube through ★ the Q + 1 points `chain.position(segment: 0,
   t: Double(q) / Double(Q))` of `CubicBezierChain(points: [P0, P0 + (0, H, 0), P3 + (0, H, 0), P3], closed: false)`,
   P0 = (x_p + 0.04 R u_x, top_p + 0.02, z_p + 0.04 R u_z) with u the unit plan direction to the child, P3 = (x_k,
-  top_k + 0.02, z_k), H = 0.25 + 0.5 · plan distance; `Mesh.tube(path:radius: 0.06 r_k, sides:, caps: true, closed:
+  top_k + 0.02, z_k), H = 0.25 + 0.5 · plan distance of the two room centres; `Mesh.tube(path:radius: 0.06 r_k, sides:, caps: true, closed:
   false)`: (Q + 3)(sides + 1) vertices, 2 sides (Q + 1) triangles. The plan projection is P0 + (P3 − P0)(3t² − 2t³),
   strictly increasing on (0, 1], so the samples are distinct and the tube's "2 distinct points" refusal cannot fire.
 - **targets 0:** per targeted inner chamber a prism of thickness 0.05 r centred at (x, top + 0.40 r, z): a hue target

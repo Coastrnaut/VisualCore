@@ -73,11 +73,15 @@ Taken from the prior scene gates (R03-G03-04 … R03-G10-04) and the latest gate
   rules maximum is 21,767 vertices at row 0, below tier 3's 39,321), `.mesh` on any curriculum level, the clashes
   part at any stored target (a solved vault has no clash), the shared outline and tube refusals (every radius
   positive, every path of distinct points) and `FamilyBudget.round3`'s `unknownBudget` for tiers 0 … 3 each name
-  their argument here, and a test asserts each (FR-R03G1604-012).
+  their argument here; the capsule, sector-ring, dial-mark and Bézier refusals, `Mesh.merged`'s `.budget` (largest
+  part 5,577 vertices), the row plan's `cap` and `invalidItem` and the gate-cache eviction (at most 132 keys per row
+  under a cap of 256) complete the twelve rows of plan research D10, each with its argument and its test, and a test
+  asserts each (FR-R03G1604-012).
 - **Documented declarations, exact counts.** ColorVaults holds 218 public declarations today, 0 undocumented
   (`check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults`, 2026-12-25). The plan's contract lists
-  every new public declaration, so the count after implement is predicted exactly (218 + N) and checked
-  (`documented-decls`); internal declarations carry `///` with their cost and are read at reconcile.
+  every new public declaration, so the count after implement is predicted exactly, 218 + 85 = 303 (74 in the Scene
+  target, 11 in the Experience target, contracts/scene.md §3), and checked (`documented-decls`); internal
+  declarations carry `///` with their cost and are read at reconcile.
 - **Pins and probes.** Each pinned scene digest starts as "RECORD", which the digest test skips without failing
   while it always prints `PROBE scene-digest <id> <hex>`; the value is written in only after two agreeing exit-0
   host runs and then must hold on the host and both simulators bit for bit (clarify 5); a separate non-failing probe
@@ -140,7 +144,11 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
   - Layout margins (model, over the parent's radius, smallest over the curriculum): each child's gate ring (radius
     1.12 r) clears the parent's hexagon edges by 0.0074 R and its siblings' rings by 0.0148 R, and a light tube's start
     (0.04 R from the parent's centre, with its radius) clears every child's ring by 0.0116 R. So no two rooms or rings
-    meet, and the plan box of every scene is chamber 0's hexagon: x ±3.464102, z ±4.000000.
+    meet. Rooms, rings, tubes, beacons and bars stay inside chamber 0's hexagon (x ±3.464102, z ±4.000000); only a
+    pointer (half size 0.06 r) on the east or west tile (hue 3 or 9) of a depth-1 room at φ 210° or 330° reaches
+    past its edge in plan, to |x| = √3 + 1.14 · 1.52 = 3.464851, above the floor (11 gate readings at the curriculum
+    starts and targets: cv-034, cv-082, cv-086, cv-089, cv-097). So every scene's plan box is x ±3.464851,
+    z ±4.000000.
   - **Rejected:** a scale fitted per level (equal rooms would differ between levels); a flat tree diagram (the
     product is nested chambers); children at the parent's centre (a light tube from the parent would share its start
     with the child's floor).
@@ -171,6 +179,9 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
     0.03 between the two room centres at y = max(top_a, top_b) + 0.30 + 0.01 · its index.
   - Shapes merged into one part never share a position (distinct centres, gaps of 0.01 r between stacked shapes,
     tube starts offset per child, clash bars stepped by index).
+    Shapes of one part may interpenetrate (the tube into room k and the tubes out of k meet near k's centre; bars of
+    one room meet at its centre); closure is the combinatorial check of FR-R03G1604-009 on welded positions, proved
+    on every curriculum, fixture and rules-maximum scene.
   - **Rejected:** the pointer at the gate's shift (counterexample 1); a tube from a gate's own filter alone
     (counterexample 2); a bar for every lit same-hue pair (counterexample 3); colour alone for pinned or turnable
     gates, filter or open tiles, hue or dark targets.
@@ -459,7 +470,8 @@ the shared helper.
 - **FR-R03G1604-002**: World positions MUST follow one fixed nested layout for every level (clarification 1): the
   outer vault a hexagon of circumradius 4.0 at the origin, child j of c at 0.5 R toward φ_j = π/2 + 2π j ÷ c with
   circumradius 0.38 R, floors 0.14 d … 0.14 d + 0.10; every child's ring inside its parent's hexagon and clear of its
-  siblings, so the plan box of every scene is chamber 0's hexagon.
+  siblings, so every scene's plan box is chamber 0's hexagon widened only by a depth-1 pointer: x ±3.464851,
+  z ±4.000000 (clarification 1).
 - **FR-R03G1604-003**: The vault MUST be one closed part depending on the level only: one hexagonal floor prism per
   chamber at its layout place and depth.
 - **FR-R03G1604-004**: Each inner chamber MUST become one closed gate part: its wheel of 12 hue tiles, filter tiles
@@ -494,8 +506,8 @@ the shared helper.
   shared `ProjectedCoverage`.
 - **FR-R03G1604-012**: Invalid inputs (a tier outside 0 … 3; a setting that is not a board) MUST be refused with a
   typed error carrying the reason code `r3-g16.scene`, in the order tier, "shifts count", "shift 0", "shift <k>" per
-  chamber in index order, "pinned <k>" per pinned gate in order; every reason that cannot fire on valid input (§Lessons)
-  MUST be asserted by a test with its argument.
+  chamber in index order, "pinned <k>" per pinned gate in order; every reason that cannot fire on valid input
+  (§Lessons; the twelve rows of plan research D10) MUST be asserted by a test with its argument.
 
 ### Input schema (proposal)
 
@@ -591,9 +603,10 @@ model output (`python3 run_all.py`, run from the repository root):
   `3:12:1;4:6:1;6:10:1;7:1:1`. The model's output lists every still record and the 16-hex records digest of all
   200 curriculum scenes and 11 fixture scenes.
 - Totals over the 800 scenes: rows 0 … 3 sum 1,278,942, 940,770, 717,742 and 458,790 vertices.
-- Bounds: lowest y 0 exactly (chamber 0's floor bottom); plan box x ±3.464102, z ±4.000000; highest y at most
-  1.218700 over every curriculum scene with a lit depth-1 chamber (the tube apex plus its radius bounds it) and 1.053200
-  for a vault with no lit inner chamber. The bounding sphere is `MeshBounds.sphere(enclosing:)` of these positions.
+- Bounds: lowest y 0 exactly (chamber 0's floor bottom); plan box x ±3.464851 (the model's ±3.464102 is chamber 0's
+  hexagon; a depth-1 pointer adds 0.000749, clarification 1), z ±4.000000; highest y at most 1.218700 over every
+  curriculum scene with a lit depth-1 chamber (the tube apex plus its radius bounds it) and 1.053200 for a vault with
+  no lit inner chamber. The bounding sphere is `MeshBounds.sphere(enclosing:)` of these positions.
 - Witness cache: over start and witness settings, 1,732 distinct gate keys in total per row (cv-081 the most, 56);
   each turn changes exactly the gate keys of the turned gate's subtree.
 - Scene digests: unknown until the Swift compiler runs (mesh digests hash binary64 bit patterns); pinned by the
@@ -611,7 +624,9 @@ model output (`python3 run_all.py`, run from the repository root):
   15 draw calls, within the family's 64; at most 21,767 vertices at row 0.
 - **Memory**: a scene holds at most its tier's vertex budget (tier 0: 196,608 vertices, at 64 bytes per CPU vertex at
   most 12.6 MB); the largest legal scene is 21,767 vertices (about 1.4 MB). The cache holds one vault and one targets
-  part per detail row and at most 256 gate parts per row. GPU copies are released on a memory warning
+  part per detail row and at most 256 gate parts per row (132 reachable). At 64 bytes per vertex and 12 per triangle
+  the reachable gate parts take at most 10.9 MB at row 0 and 28.6 MB over the four rows, and a play session at one
+  row about 4.6 MB (cv-081's 56 witness keys; plan research D12). GPU copies are released on a memory warning
   (FR-R03G1604-011).
 - **Accessibility**: turnable and pinned gates, filter and open tiles, hue and dark targets, lit and dark rooms and
   clashes are told apart by shape, count and place, never by colour alone; the glyph carries the hue without colour;
@@ -676,8 +691,11 @@ clarify 1); the hues, lights and clashes come from `ColorVaultsField`, never a s
   `documented-api`, `gl-unchanged` (Gradient Locksmith's host tests with every pinned digest), `manifest-gl`,
   `reference-1` and `reference-2` (the seven-step ProjectM reference regression in two chunks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
-  each check ran on, the pinned scene digests), simulator xcresult and the GL stills (iOS 27.2, 26.5). Signed device
-  samples belong to the device campaign after ImplementationLock-100; no figure here is a device measurement.
+  each check ran on, the pinned scene digests), independent replay proof (every stored witness replayed to one scene
+  digest per setting, equal on a second compile, and the Swift records equal to the independent model's records
+  digests, `aae02070…` over the 200 curriculum scenes), simulator xcresult and this gate's final render screenshots,
+  the GL stills (PNG with SHA-256, iOS 27.2 and 26.5; the final look is R03-G16-05's). Signed device samples belong to
+  the device campaign after ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
 ## Proposed files (not yet built)
@@ -685,7 +703,8 @@ clarify 1); the hues, lights and clashes come from `ColorVaultsField`, never a s
 - `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsScene.swift`: snapshot, parts, records, detail table,
   errors.
 - `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift`: layout, the compiler and its cache.
-- `Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift`: host tests (the 800-scene sweep,
+- `Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift`: host tests and the
+  `ColorVaultsPinSetTests` suite of `pin-set` (the 800-scene sweep,
   records, closure, cache, refusals, counterexamples, digests).
 - `Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneProbeTests.swift`: the non-failing probe.
 - `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsGeometryDrawing.swift`: iOS drawing.
