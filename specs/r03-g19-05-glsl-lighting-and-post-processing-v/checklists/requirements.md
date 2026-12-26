@@ -20,11 +20,12 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — none was used; five open points carry recommended answers that the
-  draft already assumes (tick-blend lift, opaque fade, echo band rule, transition scope, glowing classes), for clarify
-  to confirm.
-- [x] Requirements are testable and unambiguous — each FR names its state source, cap or threshold and its check;
-  the glowing range 0.55 … 0.96, the caps, the reversibility rule and the band rule are stated as numbers.
+- [x] No [NEEDS CLARIFICATION] markers remain — none was used; the five open points (tick-blend lift, opaque fade, echo
+  band rule, transition scope, glowing classes) were settled by `/speckit-clarify` on 2026-12-26, with nine model
+  corrections M1 … M9 (§Clarifications, clarify session).
+- [x] Requirements are testable and unambiguous — each FR names its state source, cap or threshold and its check; the
+  glowing range 0.55 … 0.96 at rest and the half-present values, the caps, the reversibility rule and the band rule are
+  stated as numbers.
 - [x] Success criteria are measurable — counts (5 of 5 stills, 2 of 2 runtimes, 3 of 3 platforms, 200 scenes, 20
   parity grids, ≥ 12 refusals, every adjacent tick pair of 100 runs at N 16 … 20), thresholds (2/255, 0.5 px, 1e-12,
   0.02, 5 %, 0.25, 0.55 … 0.96, 3 flashes per 60 frames) and time limits (459 s).
@@ -34,11 +35,12 @@
 - [x] All acceptance scenarios are defined — 3 Given/When/Then scenarios per story, 15 in all.
 - [x] Edge cases are identified — 17 cases, from one-pendulum levels and an always-held bob to the swap contact
   (pt-058), a contact after synchronisation (pt-049), the 121-tick run and code failures.
-- [x] Scope is clearly bounded — camera, gestures, scrub pacing, spoken descriptions, persistence and the presenter
-  are R03-G19-06 … 08; the visual replay golden is R03-G19-09; device timing waits for ImplementationLock-100; the
-  lift is limited to the tick blend (open point 1).
+- [x] Scope is clearly bounded — camera, gestures, scrub pacing, spoken descriptions, persistence and the presenter are
+  R03-G19-06 … 08; the visual replay golden is R03-G19-09; device timing waits for ImplementationLock-100; the lift is
+  limited to the tick blend (clarify Q1).
 - [x] Dependencies and assumptions identified — R03-G19-03 and R03-G19-04 (traceability, commits and file:line
-  citations), the committed shared pieces at HEAD `c2a675fc2`, the opaque-only shared drawing, §Assumptions.
+  citations), the committed shared pieces at HEAD `c2a675fc2`, the shared drawing's opaque path (R03-G18-05's planned
+  translucent classes are not needed, clarify Q2), §Assumptions.
 
 ## Feature Readiness
 
@@ -48,10 +50,12 @@
   FR-011 → SC-007/008; FR-012 → SC-008).
 - [x] User scenarios cover primary flows — lit machinery, ghosts, dials, marks and verdict, reversible transitions
   with safe glow, adaptive quality with real stills.
-- [ ] Feature meets measurable outcomes defined in Success Criteria — partly: the reversibility count (176 of 11,400
-  for the rejected form), the curriculum facts and the band rule were computed while drafting, but the class ranges,
-  run lengths, state counts, uniform vectors and the look digest wait for the independent model
-  (`.autonomy/private/lead-scripts/g1905`, §Model predictions, last item), which is a precondition of clarify.
+- [x] Feature meets measurable outcomes defined in Success Criteria — the spec carries the independent model's numbers
+  (prediction digest `fd0873c8…`, clarify extension `409aae29…`), and every threshold a model can decide is met by them:
+  glowing classes 0.5691 … 0.9556 at rest inside 0.55 … 0.96, no class above its cap, every class but the exempt shadows
+  above the backdrop on its top faces, 0 code, band and mirrored-frame mismatches, at most 16 of 32 uniform vectors.
+  What only the GL path can show (2/255 parity, 0.5 px, the 0.02 glow band, flashes, leaks, stills) has no prediction
+  and is measured at implement.
 - [x] No implementation details leak into specification — beyond the named reuse constraints and the marked
   proposals (see the first item).
 
@@ -60,6 +64,6 @@
 - Validated 2026-12-26 in one pass after two line rewraps and one correction (no package manifest exists yet for
   Pendulum Timeglass, so the lesson was reworded); lines ≤ 120 characters except table rows, LF endings, no absolute
   home paths, session paths, UUIDs or e-mail-like strings.
-- 15 of 16 items pass; the open item is the independent model, which the R03-G16-05 practice ran before its specify
-  commit (prediction digest there `4e91f8f7…`); here it is listed as a precondition of clarify.
+- Re-evaluated at clarify on 2026-12-26: 16 of 16 items pass. The item open at specify was the independent model; it ran
+  before clarify, its six self-checks pass, and its nine corrections are applied in the spec.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.
