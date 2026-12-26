@@ -550,11 +550,11 @@ the shared helper.
 ## Model predictions
 
 An independent Python model was written on 2026-12-25 (kept in `.autonomy/private/lead-scripts/g1604`, with
-`derive.py` for the plan's two derived digests). `cvrules.py` writes the R03-G16-01 rules again from the field's
-rule text and checks them on the committed resource (`ColorVaultsCurriculum.json`, SHA-256 `e7353290…`): all 100 stored targets
-solve, no start solves, every stored turn list leads from the start to the target, every stored contrast reason equals
-the physical judgement of the turned target. `fixtures.py` reproduces the start hues and judgements pinned for the ten
-fixed levels of `ColorVaultsTestFixtures.swift`. `scene.py` holds the proposed layout and parts and the shared
+`derive.py` for the plan's two derived digests). `cvrules.py` writes the R03-G16-01 rules again from the field's rule
+text and checks them on the committed resource (`ColorVaultsCurriculum.json`, SHA-256 `e7353290…`): all 100 stored
+targets solve, no start solves, every stored turn list leads from the start to the target, every stored contrast reason
+equals the physical judgement of the turned target. `fixtures.py` reproduces the start hues and judgements pinned for
+the ten fixed levels of `ColorVaultsTestFixtures.swift`. `scene.py` holds the proposed layout and parts and the shared
 builders' counts. Integers only are hashed; lengths are printed as micrometre integers. Prediction digest of the whole
 model output (`python3 run_all.py`, run from the repository root):
 `1bbf98a8854b9555ad022598d1f0104384114e9b94315d4bb7753c9d84bf9a3f`.
