@@ -179,8 +179,9 @@ adds no rule and no second judgement.
     timeline, the clash guard, the probe and every repair round; 11 the walk length, then one per walk step; no draw in
     the level build, the pre-check, the solve, acceptance, the idea gate, the key or the duplicate check. A full draft
     takes 4 + route draws + gates + loop · locked gates + 2 + sentinels draws (model first drafts: 9, 13, 10, 25, 30).
-  - **Reasons**, in the order they can arise: `blocked`, `clash` (guard), `invalidLevel` (a probe level refused for
-    another reason than `startSolved`; guard), the probe's `unsolvable` and `targetFails` (guards: the hidden pattern
+  - **Reasons**, in the order they can arise: `blocked`, `clash` (guard), `closed` (guard: the recipe's closed level
+    refused; research D3, F5), `invalidLevel` (a probe level refused for another reason than `startSolved`; guard),
+    the probe's `unsolvable` and `targetFails` (guards: the hidden pattern
     set escapes by construction), the repair's `ambiguous`, `walk` (guard: at least 2 toggles are listed),
     `invalidLevel` (the level at the start), `targetFails`, the pre-check's `unsolvable`, `ambiguous`, `targetFails`
     and `outOfBand`, `invalidLevel` (a thrown solver error), the shared acceptance verdicts (`trivial`, `unsolvable`,
@@ -362,12 +363,12 @@ texts. Budget = moves + the band's slack. Each solves uniquely in the stated mov
 Notes (at most 80 characters each; proposal):
 
 1. "A closed slot holds the traveler at the door for one tick of the loop."
-2. "Open the slot the traveler reaches the door in, and it walks straight on."
+2. "Close the slot it arrives in, open the next: it waits a tick, then walks on."
 3. "A locked door keeps its pattern: time the free door around it."
 4. "The traveler must stand on the exit for two ticks, untouched."
 5. "Two free doors: the wait at the first decides the arrival at the second."
 6. "Two sentinels guard the hall; each catches a different early departure."
-7. "The route turns: a sentinel can cross it twice."
+7. "The route winds: each sentinel sweeps a door just past a turn."
 8. "A long swing returns late: count its ticks before you open."
 9. "Three sentinels sweep the maze; only one timing slips past all of them."
 10. "A five-slot loop: each door repeats its pattern every five ticks."
@@ -380,6 +381,9 @@ Notes (at most 80 characters each; proposal):
   slot. Authored 6, 7 and 8 were drawn with one repair round and 9 and 10 with two; as fixed recipes they probe
   `settled` (their hidden pattern set is unique, so the probe start, one toggle away, does not escape).
   Authored 7 and 8 list a locked gate first, so their first free gate is g1 and their contrast toggles g1.
+- Notes 2 and 7 corrected at checklist (F15): authored 2's straight walk (start "10") is the caught start, and its
+  witness closes slot 0 and opens slot 1, so the traveler waits one tick; authored 7's corridors {23, 24, 25} and
+  {17, 18, 19} each meet the route once, at the doors on route indices 11 and 9, each just past a turn.
 - **Rejected:** hand-written recipes not checked on a model (a fair-looking level may have a second solution).
 
 ## Product meaning
@@ -551,7 +555,10 @@ the rejection counts.
   `targetFails` (`accept` with hidden patterns that do not escape), `untaught` (authored 7's copies in band 3),
   `duplicate` (the copies in band 4; the cross-band copy through `joinBands`; the band-1 duplicate of the
   compilation). Guards, each with its argument and asserted absent over the probe test's drafts and the catalog:
-  `clash` (placement filter), `walk` (at least 2 toggles), the probe's `invalidLevel` other than an escaping probe
+  `clash` (placement filter), `closed` (every sentinel, drawn or catcher, is kept only if it never meets the hidden
+  traveler at ticks 0 … horizon, so the closed level has the draft's checked geometry and no tick-0 contact, and
+  its all-closed start never escapes; research D3: 2,017 of 2,017; F5), `walk` (at least 2 toggles), the probe's
+  `invalidLevel` other than an escaping probe
   start (the draft satisfies every rule of the initializer: corridors in the grid and disjoint, no tick-0 contact,
   horizon at most 120), the probe's `unsolvable` and `targetFails` (the hidden pattern set escapes), `trivial` (the
   start never escapes), `undecided`, `uncertified`, `overBudget`, `noContrast` (above).
@@ -779,23 +786,41 @@ Impossible states, each refused or never produced:
 ### Nonfunctional guardrails
 
 - Pure logic, deterministic, `Sendable` values; integers only (the one `Double` field is the variety record of the
-  shared `LevelVarietyPlanner`, kept out of the digest, Q9); no clock or system random source.
+  shared `LevelVarietyPlanner`, kept out of the digest, Q9); no clock or system random source. No draw, candidate
+  order, rejection count, stored byte or digest depends on `Dictionary` or `Set` iteration order or the process's
+  hash seed: sets (`Set<LabyrinthIdea>`, seen keys and fingerprints) serve membership only, every listed order is a
+  sorted, route or `moves` order, and `rejections` and `variety` are written by `CanonicalJSON` with sorted keys.
+  Evidence: two host processes (`host-core`, `host-core-r2`) and both simulators print one digest (corrected at
+  checklist, F11).
 - Each test case runs under 30 s on the host (measured, not asserted on CI); solver work is counted, never timed.
 - **Compile cost.** Per attempt the model makes at most 9 probe counts (8 repair rounds) over at most 125 timelines,
   at most 3 placement scans of at most 2 · 3 · 144 · 12 candidates, one walk and, after the pre-check, one solve of at
   most 65,535 nodes; a key costs at most 8 images. The whole catalog takes 2,581 attempts and about 8 s on the model
   (band 5 about 7 s). No Swift factor for this algorithm is measured yet: R03-G19-03's Swift compile took 16 times its
   model (a solver against a fast model), and Swift running the same counter may be faster than the model. The
-  implement run measures every band (`probe-full`, `resource-write`) and splits a band into per-slot cases if one nears
-  30 s; only the write path compiles the whole catalog in one case.
+  implement run measures every band (`probe`, `probe-full`, `resource-write`) and splits a case that nears 30 s: a
+  band recompile into slot ranges through `compileSlot`, a `probe-full` band into attempt ranges of 250 (same seeds,
+  counts summed). Only `writeCurriculum` compiles the whole catalog in one case; it runs only under
+  `VC_WRITE_CURRICULUM=1` (never in CI or `host-core`, where it returns at once), bounded by the run's `timeout
+  540`, and is the one case exempt from the 30 s rule (corrected at checklist, F9).
 - **Proof cost.** The whole-catalog proof (solve, certificate re-check, plain count over at most 32,768 pattern sets,
-  plain depth over the same, `certify` over at most 29,402 states) is dominated by band 5: its solves sum to 351,964
-  nodes, about 176,000 timeline runs; at R03-G20-02's measured 176 µs per run of the wide fixture (horizon 120;
-  research.md:188 of that gate), about 31 s on this host, less for horizons of at most 30, so band 5's proof is split
-  by slot ranges from the start.
+  plain depth over the same, `certify` over at most 29,402 states) is dominated by band 5. Measured at plan in Swift
+  (research D5; scratch copy, host, serial): band 5's solves 6.7 s, certificate re-checks 6.8 s, plain counts
+  12.2 s, plain depths 17.9 s and `certify` 8.2 s; one n = 15 level 3.6 … 6.0 s for all five. Band 5's proof is
+  therefore split by slot ranges from the start (five ranges of four slots; worst about 13 s for the oracles and
+  8 s for the proof); bands 1 … 4 have n ≤ 12 (about 0.5 s per level for all five), so at most about 10 s per band.
+  The specify estimate (351,964 nodes at R03-G20-02's 176 µs per timeline run, about 31 s) is superseded
+  (corrected at checklist, F10).
 - The stored resource is decoded once and stays under 1 MB (estimate under 100 KB: the model's 100 canonical levels take
   34,348 bytes; Pendulum Timeglass's whole resource is 65,804 bytes; the generated byte count is recorded
   in the plan's Tuning).
+- **Memory (by arithmetic, model sizes).** The largest working sets are one band-5 level's proof: a certificate of
+  at most 32,768 entries (limit 65,536), the plain depth map of at most 32,768 pattern sets of at most 4 gates × 5
+  slots, and `certify`'s at most 29,402 explored states (node budget 1,000,000); at about 1 KB per entry at most
+  (a pattern set is at most 20 small integers) that is under 100 MB per test case, one level at a time. A compile
+  attempt holds at most 125 timelines and 2 · 3 · 144 · 12 = 10,368 placement candidates; the catalog holds 100
+  entries. No memory figure is asserted; device memory belongs to the device campaign (corrected at checklist,
+  F12).
 - **CI time:** the tests stay in `round03-host-tests` group c (`ci.yml:316`; latest local mirror 350.2 s,
   `R03-G23-02.ci-mirror-c`, 2026-12-26); each new suite at most 60 s in the mirror log (a longer one is split or its
   probe trimmed, never its catalog proofs), each test case under 30 s, and the group-c mirror at most 459 s, else
@@ -886,7 +911,10 @@ All from `out.txt` (prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead
 | 4 | f7009770ded8d83f | 5×5, 4 | 9,8,3,2,7,6,11,12,17 | 4L, 5, 7 | (17,0,2,+2,−1); (2,0,2,+2,−1) | 1100\|1000\|0100 | 25 | ambiguous | 25 |
 | 5 | b44e9276df18254e | 7×6, 4 | 23,30,31,24,17,10,11,4,3,2,9,8,1 | 3, 7, 8L, 12 | (10,1,1,−1,+1); (25,0,2,−1,−1) | 0100\|1000\|1101\|1000 | 30 | ambiguous (1 catcher) | 30 |
 
-- CI probe (each band from `derive(0x2003 ^ band, k)` until 20 accepted): 87, 467, 207, 652 and 1,031 attempts.
+- CI probe (plan §Probe lines): the first 4 generated slots (positions 2 … 5) of each band through `compileSlot`,
+  the seen set being the band's stored slots before each, band 5 in two cases of 2 slots; each slot equals its
+  stored entry. The model's "until 20 accepted" counts from `derive(0x2003 ^ band, k)` (87, 467, 207, 652 and
+  1,031 attempts) stay model grounding, not a Swift expectation (corrected at checklist, F8).
 - Counterexamples: the values of the section below.
 
 ## Replay, invalid actions, UI and limits
@@ -951,8 +979,11 @@ the tests require it equal to the solver (FR-R03G2003-006).
   iOS 27.2 and 26.5 simulators, chosen by runtime: `sim-27.2`, `sim-26.5`), `documented-decls`, `documented-api`,
   `type-check-scan`, `api-baseline` (VisualCore unchanged but for accepted lifts; the lift itself through `host-vc`,
   `documented-api-vc`, `type-check-scan-vc`, `api-lift`, `host-vc-math`), `pin-set`, `reference-1` and `reference-2`
-  (the seven-step ProjectM reference regression in two chunks, only when a lift lands), `ci-mirror-c` (under 540 s),
-  `ci-read` (a hosted CI run of the resource commit), `script-tests-a`, `-b`, `-c`, `docs`, `catalog`.
+  (the seven-step ProjectM reference regression in two chunks, only when a lift lands), `ci-mirror-c` (`timeout
+  540`; at most 459 s, else the group move of §Nonfunctional guardrails), `ci-read` (a hosted CI run of the resource
+  commit), `script-tests-a`, `-b`, `-c`, `docs`, `catalog`. The plan's run-check table adds rows (`baseline`,
+  `build`, `documented-decls-before`, `round03-curricula`, `autocreator`) and drops none (corrected at checklist,
+  F10).
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` are updated with the record.
 - Evidence types: exact command exit, independent replay proof (certificate re-check, the plain count, the plain
   breadth-first depth and `certify` on all 100 levels, witness replay, counter against solver), source hash (the

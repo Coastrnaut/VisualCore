@@ -53,9 +53,12 @@ Step image table (s = sign):
 
 ## Stored resource (`TimeLockLabyrinthCurriculum.json`)
 
-`schema`, `id`, `seed`, `digest`, `rejections`, `entries[]` with `level` (canonical level text with trailing LF),
-`target`, `moves` (`gate` id, `slot`), `contrast`, `idea`, `note`, `palette`, `variety`, `work`, `repairs`,
-`attempt`. Refusals D1 … D17 with P1 … P6 (spec "Stored catalog refusals"); every level re-validated by `decode`.
+Document keys `digest`, `entries`, `id`, `rejections`, `schema`, `seed` (16 lowercase hex digits); per entry
+`attempt`, `authored`, `band`, `contrast` ({move, reason}), `idea` and `note` (absent when nil), `index`, `level`
+(the level's canonical JSON object as a `StoredJSONValue`, re-encoded with `CanonicalJSON` before
+`TimeLockLabyrinthLevel.decode`), `moveCount`, `moves` (rows ["g<k>", slot]), `palette`, `repairs`, `slot`,
+`solutionCount`, `target` ({"gates": [[…], …]}), `tier`, `variety`, `work`, `world` (spec Q8; corrected at
+checklist, F16). Refusals D1 … D17 with P1 … P6 (spec "Stored catalog refusals").
 
 ## State transitions
 

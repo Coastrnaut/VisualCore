@@ -3,10 +3,13 @@
 **Branch**: `r03-g20-03-procedural-level-compiler-and-autho` (spec directory only; work on `main`) |
 **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-**Input**: the feature specification (specify 7f71b9f9e, clarify 52381eece, Q1 … Q12) and the committed sources at
+**Input**: the feature specification (specify 7f1a421fa, clarify 52381eece, Q1 … Q12) and the committed sources at
 52381eece. `TimeLockLabyrinth/`, `VisualCoreMath` and `.github/workflows/ci.yml` have no uncommitted change at plan
 time; `Packages/ExperiencesRound03/Package.swift` carries another gate's uncommitted hunk (R03-G18-04's
-`WavefrontWeaverSceneTests` target), which this gate never stages (the lead adds explicit paths only).
+`WavefrontWeaverScene` product, target and `WavefrontWeaverSceneTests` test target at 81978d9a9), which this gate
+never stages (the lead adds explicit paths only; §Order of work 3). Re-read at checklist (81978d9a9): no change
+under `TimeLockLabyrinth/`, `Packages/VisualCore`, `docs/api`, `ci.yml` or the committed `Package.swift` since
+6c6bad176 (corrected at checklist, F17).
 
 ## Summary
 
@@ -105,17 +108,30 @@ Packages/VisualCore/README.md, README.md, docs/automatedtesting.md (lead)
 ## Order of work
 
 1. **Lift window (lead installs; agent A drafts the four lift files in a scratch copy).** `pgrep -fl xcodebuild` and
-   `pgrep -fl "swift-build|swift-test"` print no repo run; `git status --short Packages/VisualCore` empty; copy the
-   four files in together; `host-vc`, `documented-api-vc`, `type-check-scan-vc`; `check_public_api.py --update`
-   reviewed to exactly +2 / −0 (contract `lifts.md`); `api-lift`; README paragraph after
-   `Packages/VisualCore/README.md:662-666` ("Two more (R03-G13-03)"), before "## Spatial controls" (:668);
-   `host-vc-math` (whole `VisualCoreMathTests`); lift commit and push after `prepush_scan.py`; then `reference-1`,
-   `reference-2` (each alone, foreground, under 540 s).
+   `pgrep -fl "swift-build|swift-test"` print no repo run; `git status --short Packages/VisualCore docs/api` empty
+   (`--update` regenerates the whole baseline from the tree, so another gate's uncommitted lift, such as
+   R03-G19-04's `glyphShape`, would enter this diff); re-read the count (6,519 declarations in 6,520 lines at
+   81978d9a9, one more if `glyphShape` was committed first); copy the four files in together; `host-vc`,
+   `documented-api-vc`, `type-check-scan-vc`; `check_public_api.py --update` reviewed to exactly +2 / −0 (contract
+   `lifts.md`); `api-lift`; README paragraph after the "Two more (R03-G13-03)" paragraph
+   (`Packages/VisualCore/README.md:662-666` at 81978d9a9), before "## Spatial controls" (:668), placed by that text;
+   it moves the later `LatticeLayout` sentence (:834-836) and R03-G19-04's planned `glyphShape` sentence down by its
+   own length, so whichever gate installs second re-reads its anchor; `host-vc-math` (whole `VisualCoreMathTests`);
+   lift commit and push after `prepush_scan.py`; then `reference-1`, `reference-2` (each alone, foreground, under
+   540 s). Corrected at checklist (F13).
 2. **Curriculum types (agent B: `TimeLockLabyrinthCurriculum.swift`; agent C: `+Authored.swift` from the model's
    authored recipes; agent D: `TimeLockLabyrinthCurriculumTests.swift` and `...PinSetTests.swift`).**
 3. **Compiler (agent E: `TimeLockLabyrinthCompiler.swift`; agent F: `TimeLockLabyrinthCompilerTests.swift`; agent
    G: `TimeLockLabyrinthOracleTests.swift`; agent H: `TimeLockLabyrinthProbeTests.swift`).** The lead adds the
-   resource line to `Package.swift` (contract `curriculum.md` §Package) when the first `resource-write` succeeds.
+   resource line to `Package.swift` (contract `curriculum.md` §Package) when the first `resource-write` succeeds,
+   and only while `Package.swift` holds no other gate's uncommitted lines: at 81978d9a9 it holds R03-G18-04's
+   `WavefrontWeaverScene` product, target and test target (with `WavefrontWeaver/Scene/` and `SceneTests/`), so the
+   line waits for that scene commit, or is committed at once from a saved one-hunk patch (`git apply --cached`;
+   `git diff --cached` shows that hunk only). Every `swift build` or `swift test` of `Packages/ExperiencesRound03`
+   compiles the whole package, another gate's uncommitted targets included: the sealing runs (`host-core-r3`,
+   `pin-set`, `core-27`, `core-26`, `ci-mirror-c`) run on a tree whose `git status --short
+   Packages/ExperiencesRound03` lists only this gate's paths, and an earlier run on a mixed tree names the foreign
+   paths in its evidence note (corrected at checklist, F14).
 4. **Resource and pin.** `probe`, `probe-full`, `resource-write` (writes the JSON, prints `PROBE curriculum-digest`
    and the comparison with the model digest), `host-core` and `host-core-r2` agreeing on the digest under RECORD,
    `pin` (the lead writes the digest into `pinnedDigest`), `pin-set`, `host-core-r3`.
@@ -152,7 +168,9 @@ An n = 15 level costs 3.6 … 6.0 s for all five; n = 12 about 0.5 s; n = 10 abo
 ## CI (research D7)
 
 Group c filter `ci.yml:316` already names `TimeLockLabyrinth`; no edit expected. Added host time about 52 s serial
-for the proofs plus the compiler and probe cases (estimated under 15 s; measured at `probe`). Mirror: `ci-mirror-c`
+for the proofs, the compiler and probe cases (estimated under 15 s; measured at `probe`) and the band recompiles of
+`bandEqualsFreshCompile` (model 8.1 s for the whole catalog; Swift measured at `probe`; corrected at checklist,
+F7). Mirror: `ci-mirror-c`
 with the filter copied verbatim at run time; each new suite at most 60 s, no case at 30 s. Group c was 350.204 s
 (`R03-G23-02.ci-mirror-c`); R03-G18-04 and R03-G19-04 also add suites there (R03-G19-04 research D9 estimates
 470 … 520 s with both). **Fallback** (spec rule, "whichever gate's mirror first passes 459 s moves its own game"):
@@ -168,7 +186,7 @@ research D9 applies.
 | `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'GridSymmetryStepTests\|ShuttleStepStartsTests'` |
 | `documented-api-vc` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` |
 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
-| `api-lift` | `python3 scripts/check_public_api.py` (after `--update`, "public declarations: 6521") |
+| `api-lift` | `python3 scripts/check_public_api.py` (after `--update`, "public declarations: 6521", or 6522 if R03-G19-04's `glyphShape` was committed first; the diff reviewed to the two L1/L2 lines) |
 | `host-vc-math` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests` |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
@@ -176,31 +194,44 @@ research D9 applies.
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests` |
 | `probe-full` | `env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests` |
 | `resource-write` | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests/writeCurriculum` |
-| `host-core`, `-r2`, `-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests` |
+| `host-core`, `host-core-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests --skip TimeLockLabyrinthCurriculumPinSetTests` (under RECORD, same tree) |
+| `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests` (with the pin; the pin set included) |
 | `pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumTests` |
 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumPinSetTests` |
 | `core-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthCoreTests --result-name r03g2003-core-27` |
 | `core-26` | same with `--destination sim-26.5 --result-name r03g2003-core-26` |
-| `documented-decls` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth/Core` |
+| `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2003-tl-api.txt --update` (before the first Core file: 149 declarations) |
+| `documented-decls` | the same argv after the Core files (223 declarations, undocumented 0; contract `curriculum.md`) |
+| `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `round03-curricula` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests` |
-| `api-baseline` | `python3 scripts/check_public_api.py` (no `--update`; only the two lift lines differ from 52381eece) |
+| `api-baseline` | `python3 scripts/check_public_api.py` (no `--update`; the baseline's diff from 52381eece holds the two lift lines and only lines of other gates' recorded lift commits, named in the evidence note) |
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group c filter of ci.yml:316, verbatim>'` |
+| `ci-read` | `gh run view <run id> --json conclusion,headSha,status,workflowName` (the hosted `ci` run of the resource commit, found with `gh run list`; `gh run watch` only on a run already `in_progress`; as R03-G20-02) |
 | `script-tests-a/b/c` | as R03-G19-03 tasks (unchanged argvs, `--timeout 900`), each alone |
-| `docs` | `python3 scripts/validate_autocreator.py` |
+| `docs` | `python3 scripts/validate_docs.py` (FR, SC and task ids, tick annotations, links; as R03-G19-03 and R03-G20-02) |
+| `autocreator` | `python3 scripts/validate_autocreator.py` (steering documents, catalog and ledgers agree) |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last) |
 
-In the table `\|` is the Markdown escape of `|`; the argv has a plain `|` inside the quotes. `run-check` options
+The filter `TimeLockLabyrinthCoreTests` selects the whole test target, so the two RECORD runs skip
+`TimeLockLabyrinthCurriculumPinSetTests`, which fails by design while the pin reads "RECORD" (as R03-G18-04's
+`host-scene` and R03-G19-04's row 17; corrected at checklist, F1). In the table `\|` is the Markdown escape of
+`|`; the argv has a plain `|` inside the quotes. `run-check` options
 `--timeout 540` (or 900 for script tests) precede `--`. The probe filter names the suite, so
 `probe` also runs `writeCurriculum`, which returns at once without `VC_WRITE_CURRICULUM=1`.
 
 ## Probe lines (research D8)
 
-`PROBE band <b> attempts <a> accepted 20 rejections <reason>=<count>… work <sum> max <max>` per band;
-`PROBE curriculum-digest <hex>`; `PROBE curriculum-model-digest equal|differ`; `PROBE resource-bytes <n>`. CI mode:
-each band compiles its first 4 generated slots through `compileSlot` (seen keys from the stored catalog) and band 5
-in two cases. `VC_PROBE_FULL=1`: 1,000 attempts per band, counts only, may narrow ranges (never widen) by a spec
-amendment.
+`PROBE band <b> mode ci|full attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>… rounds
+<r>=<count>… kinds catcher=<c> lock=<l> work-sum <s> work-max <w> cert-max <e> seconds <t>` per band case (every
+field spec §Lessons promises; seconds printed, never asserted); `PROBE curriculum-digest <hex>`;
+`PROBE curriculum-model-digest equal|differ`; `PROBE curriculum-line <index> <line>` (write path);
+`PROBE curriculum-p1-entry <id>` (decoder tests); `PROBE resource-bytes <n>`. CI mode: each band compiles its
+first 4 generated slots (positions 2 … 5) through `compileSlot`, the seen set being the band's stored slots before
+each (authored and earlier generated; never the band's whole stored set, which holds the slot's own key), and each
+slot must equal its stored entry; band 5 in two cases of 2 slots. `VC_PROBE_FULL=1`: 1,000 attempts per band from
+`derive(0x2003 ^ b, k)`, no seen set, counts only, a band case nearing 30 s split into attempt ranges of 250 (same
+seeds, counts summed); it may narrow ranges (never widen) by a spec amendment (corrected at checklist, F8, F9).
 
 ## Pre-mortem
 

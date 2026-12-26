@@ -35,7 +35,9 @@ certified). Every figure below is a host simulation or model figure, not device 
   Issue on RECORD (unlike `LabyrinthFixtures.checkPin`, `TimeLockLabyrinthTestFixtures.swift:48`, which does). Same
   rule as `PendulumTimeglassCurriculumTests.swift:817`.
 - **RECORD rule.** The digest is pinned only after `host-core` and `host-core-r2`, two exit-0 runs on the same
-  commit, print the same digest; the model digest is a labelled comparison constant, never the pin.
+  tree (the same commit and the same uncommitted files), print the same digest; both skip
+  `TimeLockLabyrinthCurriculumPinSetTests`, which fails by design while the pin reads "RECORD" (corrected at
+  checklist, F1). The model digest is a labelled comparison constant, never the pin.
 - **Pin set.** `TimeLockLabyrinthCurriculumPinSetTests.noDigestIsRecord` fails while any pin of this game's curriculum
   (`pinnedDigest`) is "RECORD" (R03-G18-04, R03-G19-04 precedent: a separate suite, run-check `pin-set`).
 
@@ -90,10 +92,12 @@ at R03-G20-02. Added: proofs about 52 s serial, compiler and probe cases measure
 
 ## D8 — Probe
 
-CI mode compiles the first 4 generated slots per band through `compileSlot` with the stored catalog's seen keys
-(model: CI probe 0.01 … 4.72 s per band; Swift factor unknown, measured at `probe`); `VC_PROBE_FULL=1` 1,000
-attempts per band (model probe-full 0.15 … 4.56 s per band). `writeCurriculum` behind `VC_WRITE_CURRICULUM=1` is
-the only whole-catalog compile.
+CI mode compiles the first 4 generated slots per band (positions 2 … 5) through `compileSlot`, each with the seen
+keys of the band's stored slots before it, and compares each with its stored entry (model: CI probe 0.01 … 4.72 s
+per band; Swift factor unknown, measured at `probe`); `VC_PROBE_FULL=1` 1,000 attempts per band (model probe-full
+0.15 … 4.56 s per band), split into attempt ranges of 250 if a band case nears 30 s. `writeCurriculum` behind
+`VC_WRITE_CURRICULUM=1` is the only whole-catalog compile and the one case exempt from the 30 s rule (spec
+§Nonfunctional guardrails; corrected at checklist, F8, F9).
 
 ## Contract compile (scratch)
 
@@ -101,6 +105,24 @@ Stubs of the three Core files and the curriculum test helpers compiled: `swift b
 Packages/ExperiencesRound03 --build-tests` complete (warnings only in other games' existing tests);
 `check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth` 149 → 223 public declarations
 (+74), undocumented 0; `check_documented_api.py` PASS. VisualCore +2 (D1).
+
+## Spec amendments at plan (A1 … A6; commit 81978d9a9)
+
+Recorded at checklist (F6) from the lead's plan notes, so that each amendment is traceable in the feature
+directory (the plan commit's spec diff holds the text):
+
+- A1 FR-R03G2003-006 and A2 the SC evidence oracles: the plain depth helper is
+  `TimeLockLabyrinthSolverTests.plainNearestDepth` (TimeLockLabyrinthSolverTests.swift:423, a static of the suite
+  struct that begins at :295), not `LabyrinthSolverFixtures`; a scratch call by the old name did not compile.
+- A3 clarify Q12: the API baseline lines are 2 (measured, D1), not "about 4".
+- A4 §Exit gates: the lift's checks (`host-vc`, `documented-api-vc`, `type-check-scan-vc`, `api-lift`,
+  `host-vc-math`), `pin-set`, `script-tests-a`, `-b`, `-c` and `catalog`, named as in plan §Run-checks.
+- A5 §Proposed files: `TimeLockLabyrinthOracleTests.swift` and `TimeLockLabyrinthCurriculumPinSetTests.swift`
+  (two suites keep each under 60 s in the mirror log; the pin set follows R03-G18-04 and R03-G19-04).
+- A6 §Assumptions: the closed level (D3) and its reason `closed` (listed among the reasons by F5).
+
+The checklist's corrections F1 … F17 are named in `checklists/curriculum.md` with old and new text in the gate's
+fix list.
 
 ## Tuning
 

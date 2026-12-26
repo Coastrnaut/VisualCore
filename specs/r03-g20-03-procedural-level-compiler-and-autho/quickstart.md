@@ -2,7 +2,8 @@
 
 All commands from the repository root, relative paths only, each under 540 s, never two host runs at once.
 
-1. Lift window: `pgrep -fl xcodebuild`; `git status --short Packages/VisualCore` empty; install the four lift files;
+1. Lift window: `pgrep -fl xcodebuild`; `git status --short Packages/VisualCore docs/api` empty (F13); install the
+   four lift files;
    `timeout 540 swift test --package-path Packages/VisualCore --filter 'GridSymmetryStepTests|ShuttleStepStartsTests'`
    (expect "Test run with N tests in 2 suites passed"); `python3 scripts/check_public_api.py --update`, review the
    diff to exactly the two lines of `contracts/lifts.md`; `python3 scripts/check_public_api.py` ("public
@@ -18,7 +19,8 @@ All commands from the repository root, relative paths only, each under 540 s, ne
    TimeLockLabyrinthProbeTests/writeCurriculum` (expect `PROBE curriculum-digest <hex>` and
    `PROBE curriculum-model-digest equal`).
 6. Two host runs under RECORD: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-   TimeLockLabyrinthCoreTests`, twice; same digest both times; then pin and run `pin-set` and once more.
+   TimeLockLabyrinthCoreTests --skip TimeLockLabyrinthCurriculumPinSetTests`, twice on the same tree; same digest
+   both times; then pin, run `pin-set` and the whole target once more without the skip (F1).
 7. Simulators in parallel: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthCoreTests
    --result-name r03g2003-core-27` and the same with `sim-26.5` / `r03g2003-core-26`; confirm a non-zero
