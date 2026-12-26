@@ -11,7 +11,9 @@ in tasks.md as an implement amendment and reconciled here.
 ## Shared VisualCore API
 
 One new public declaration ([level.md](level.md)): `LitShading.levelled(_:luminance:)` with its GLSL twin
-`vc_litLevelled` (`vc/level.glsl`). Everything else is used unchanged (research §0).
+`vc_litLevelled` (`vc/level.glsl`). On branch A two more ([translucent.md](translucent.md)):
+`LitPartDrawing.translucentClasses` and `SphereFraming.farToNear(_:eye:)`; on branch B R03-G18-05 has added them.
+Everything else is used unchanged (research §0).
 
 ## PhotonOrchardScene — `Scene/PhotonOrchardLook.swift` (agent B)
 
@@ -34,6 +36,8 @@ public enum OrchardLookError: Error, Sendable, Equatable {
 /// The five backdrop palettes of the curriculum, in encoding order (`PhotonOrchardCompiler.varietySpec` order).
 public enum OrchardPalette: String, Sendable, CaseIterable {
     case dawn, verdant, prism, dusk, aurora
+    /// The position in `allCases`, 0 … 4: the order of `OrchardLook.backdrops` and of the encoding. Cost: O(1).
+    public var index: Int { get }
     /// The palette named `name`; prism for an unknown name. Cost: O(1).
     public init(name: String)
 }
@@ -56,27 +60,60 @@ public struct OrchardVariety: Sendable, Equatable {
 
 /// The look of one quality tier: light, tints, cores, film, pulse, beat, five backdrops and the glow.
 public struct OrchardLook: Sendable, Equatable {
+    /// The quality tier, 0 (richest) … 3.
     public let tier: Int
+    /// The shared key light, hemisphere ambient and specular terms.
     public let light: LitLight
-    public let lanternTint: Double, prismTint: Double, warnTint: Double                 // 0 … 1
-    /// The opacity of prismLit and prismDark (research D15; proposed 0.50 on every tier).
-    public let prismAlpha: Double                                                       // 0.35 … 0.6
-    public let fruitCore: Double, crownCore: Double                                     // 0 … 2
-    public let beamCore: Double                                                         // 0 … 4
-    public let pointerCore: Double, badgeCore: Double                                   // 0 … 1
-    public let tailLevel: Double                                                        // 0 … 0.5
-    public let filmMin: Double, filmMax: Double, filmIndex: Double, filmShare: Double    // 100 … 800 nm, 1.2 … 2, 0 … 1
-    public let pulseLength: Double, pulseAmplitude: Double, rhythmAmplitude: Double     // 0.05 … 1, 0 … 0.5, 0 … 0.3
-    public let beatPeriod: Int                                                          // 60 … 720 frames
-    public let backdrops: [OrchardPalette: RadialGradient]                              // every channel ≤ 0.05
-    public let glow: GlowSetting?                                                       // nil at tier 3
-    /// A checked look. - Throws: the first refusal in the order of research D9. Cost: O(1). Deterministic.
+    /// The lanterns' glass share towards their hue, 0 … 1.
+    public let lanternTint: Double
+    /// The prism bodies' glass share towards frosted white, 0 … 1.
+    public let prismTint: Double
+    /// The opacity of prismLit and prismDark, 0.35 … 0.6 (research D15; proposed 0.50 on every tier).
+    public let prismAlpha: Double
+    /// The warn colour's share from steel towards red, 0 … 1.
+    public let warnTint: Double
+    /// The ripe crystals' levelled luminance before fruitGlow, 0 … 2.
+    public let fruitCore: Double
+    /// The full crowns' levelled luminance before fruitGlow, 0 … 2.
+    public let crownCore: Double
+    /// The beams' lamp core before the pulse and the fade, 0 … 4.
+    public let beamCore: Double
+    /// The turnable pointers' lamp core, 0 … 1.
+    public let pointerCore: Double
+    /// The lamp core of badges and of the warn class, 0 … 1.
+    public let badgeCore: Double
+    /// The share of a lost beam's core left at its end, 0 … 0.5.
+    public let tailLevel: Double
+    /// The film thickness at the foot of a prism body, 100 … 800 nm, below ``filmMax``.
+    public let filmMin: Double
+    /// The film thickness at the top of a prism body and on every lantern, 100 … 800 nm.
+    public let filmMax: Double
+    /// The film's refractive index, 1.2 … 2 (the shared thin film's own range).
+    public let filmIndex: Double
+    /// The film's share before glassSheen, 0 … 1.
+    public let filmShare: Double
+    /// The pulse length before beamPulse, 0.05 … 1 of a beam.
+    public let pulseLength: Double
+    /// The travelling pulse's amplitude, 0 … 0.5.
+    public let pulseAmplitude: Double
+    /// The breathing amplitude, 0 … 0.3; with ``pulseAmplitude`` at most 0.8.
+    public let rhythmAmplitude: Double
+    /// The beat period, 60 … 720 frames.
+    public let beatPeriod: Int
+    /// Five backdrops in `OrchardPalette.allCases` order: every channel ≤ 0.05, one outer colour, radius and falloff.
+    public let backdrops: [RadialGradient]
+    /// The shared glow setting; nil at tier 3.
+    public let glow: GlowSetting?
+    /// A checked look; a number of backdrops other than five is refused as "backdrops" (research D9).
+    /// - Throws: the first refusal in the order of research D9. Cost: O(1). Deterministic.
     public init(tier: Int, light: LitLight, lanternTint: Double, prismTint: Double, prismAlpha: Double,
                 warnTint: Double,
                 fruitCore: Double, crownCore: Double, beamCore: Double, pointerCore: Double, badgeCore: Double,
                 tailLevel: Double, filmMin: Double, filmMax: Double, filmIndex: Double, filmShare: Double,
                 pulseLength: Double, pulseAmplitude: Double, rhythmAmplitude: Double, beatPeriod: Int,
-                backdrops: [OrchardPalette: RadialGradient], glow: GlowSetting?) throws(OrchardLookError)
+                backdrops: [RadialGradient], glow: GlowSetting?) throws(OrchardLookError)
+    /// The palette's backdrop, `backdrops[palette.index]`. Cost: O(1).
+    public func backdrop(_ palette: OrchardPalette) -> RadialGradient
     /// fruitCore · variety.fruitGlow (0.56 … 0.84 at the proposed values). Cost: O(1).
     public func fruitLevel(variety: OrchardVariety) -> Double
     /// crownCore · variety.fruitGlow. Cost: O(1).
@@ -104,8 +141,9 @@ public struct OrchardLookTable: Sendable, Equatable {
     public var encoding: String { get }
     /// SHA-256 hex of `encoding` (model at the proposed values: `7a439407…39ac`). Cost: O(encoding). Deterministic.
     public var digest: String { get }
-    /// The shared `FrameTimeGovernor` over tiers 0 … 3 starting at `level`, budget in ms (16.7 by default).
-    public func governor(level: Int, budget: Double) throws -> FrameTimeGovernor
+    /// The shared `FrameTimeGovernor` over tiers 0 … 3 starting at `level`; `budget` is in seconds, finite and > 0
+    /// (default 1/60, as the governor's own). - Throws: the shared `FrameTimeGovernorError`. Cost: O(1).
+    public func governor(level: Int, budget: Double = 1.0 / 60.0) throws -> FrameTimeGovernor
 }
 
 /// The fourteen surface classes of the spec and the backdrop.
@@ -131,13 +169,19 @@ public enum OrchardProgram: Int, Sendable, CaseIterable {
 ```swift
 /// The part coding rules: runs by R03-G17-04's merge order and the shared builders' vertex counts (research D1).
 public enum OrchardPartCodes {
+    /// The number of codes of the shared `VertexCode`: 16 (codes 0 … 11 are used).
+    public static let scale: Int
     /// The code runs of `part` at `detail` (emitters: lantern 2e, badge and marks 2e + 1; fruits: crystal 2i, badge and
     /// marks 2i + 1; prism: body 0, pointer 1; flares: crown j), nil for ground, foliage and beam parts.
     /// - Throws: `.codes(part:)` when the runs' total differs from the part's vertex count. Cost: O(objects).
     public static func runs(_ part: PhotonScenePart, snapshot: PhotonSceneSnapshot, level: PhotonOrchardLevel)
         throws(OrchardLookError) -> [VertexCodeRun]?
-    /// The coded copy (`VertexCode.coded(_:runs:scale: 16)`) or `VertexCode.uncoded` with the reason.
-    /// Cost: O(vertices). Deterministic.
+    /// The drawn copy of `part`: a coded part through `VertexCode.coded(_:runs:scale: 16)`; a beam part with its two
+    /// caps re-marked by `VertexCode.cappedTube` (uv.y 0 and 1, start 0, the row's tube sides, m points), so uv.y is
+    /// the arc fraction at every vertex; ground and foliage as compiled. A refused coded part is `VertexCode.uncoded`
+    /// with `.codes(part:)`. A beam part whose vertex count is not (m + 2)(n + 1) gets uv.y 1 at every vertex with
+    /// `.knots(beam:)`: its rings cannot be told from its caps, so all of it is drawn as the end of a lost beam
+    /// (at most 0.25). Cost: O(vertices). Deterministic.
     public static func coded(_ part: PhotonScenePart, snapshot: PhotonSceneSnapshot, level: PhotonOrchardLevel)
         -> (mesh: Mesh, reason: OrchardLookError?)
 }
@@ -146,8 +190,9 @@ extension OrchardPartCodes {
     /// A coded prism part split into its body (vertices 0 … 17) and its pointer (the rest), each keeping every vertex
     /// (`Mesh.subMesh(triangles:)`); an uncoded part is all body (nil pointer). Cost: O(triangles). Deterministic.
     public static func splitPrism(_ mesh: Mesh, coded: Bool) -> (body: Mesh, pointer: Mesh?)
-    /// The prism indices in drawing order: `SphereFraming.farToNear` of the prisms' cell centres. Cost: O(n log n).
-    public static func bodyOrder(snapshot: PhotonSceneSnapshot, eye: Vec3) -> [Int]
+    /// The prism indices in drawing order: `SphereFraming.farToNear` of the prisms' cell centres, which
+    /// `PhotonOrchardSceneCompiler.cellCentre(_:_:)` places by the size of `level`. Cost: O(n log n). Deterministic.
+    public static func bodyOrder(snapshot: PhotonSceneSnapshot, level: PhotonOrchardLevel, eye: Vec3) -> [Int]
 }
 
 /// The knot table of one beam (research D4): per bend (s_in, s_out, unreduced hue step entering, shift).
@@ -159,8 +204,9 @@ public struct OrchardBeamKnots: Sendable, Equatable {
     /// The knot table of beam record `index`. - Throws: `.knots(beam:)` when the beam part's vertex count is not
     /// (m + 2)(n + 1). Cost: O(bends). Deterministic.
     public init(index: Int, snapshot: PhotonSceneSnapshot, level: PhotonOrchardLevel) throws(OrchardLookError)
-    /// The fail-closed table of a beam whose knots were refused: no knots and beam (hue, 0, 0, 0), so it is drawn as a
-    /// lost beam (fade over the whole tube, capped from its midpoint). Cost: O(1).
+    /// The fail-closed table of a beam whose knots were refused: no knots and beam (hue, 0, 0, 0), a lost beam without
+    /// a sweep. With the drawn copy's uv.y of 1 (`OrchardPartCodes.coded`) the whole tube shows its end: tailLevel of
+    /// the core, capped at 0.25. Cost: O(1).
     public static func failed(hue: Int) -> OrchardBeamKnots
     /// The unreduced hue step at arc fraction s (a fraction inside a sweep). Cost: O(knots).
     public func step(at s: Double) -> Double
@@ -172,15 +218,25 @@ public struct OrchardBeamKnots: Sendable, Equatable {
 
 /// The state uniforms of one snapshot (research D2).
 public struct OrchardStateUniforms: Sendable, Equatable {
-    public let emitters: [Double]               // hue per emitter, ≤ 4
-    public let fruits: [SIMD2<Double>]          // (target hue, 0 ripe / 1 dark / 2 bruised), ≤ 6
-    public let crowns: [SIMD2<Double>]          // (target hue, 0 full / 2 broken) of reached fruits, ≤ 6
-    public let prisms: [SIMD4<Double>]          // (entered, pinned, shift, centre y), ≤ 8
-    public let beams: [OrchardBeamKnots]        // per beam record, ≤ 4
+    /// The hue 0 … 11 of each emitter, at most 4.
+    public let emitters: [Double]
+    /// Per fruit (target hue, 0 ripe / 1 dark / 2 bruised), at most 6.
+    public let fruits: [SIMD2<Double>]
+    /// Per reached fruit, in fruit order, (target hue, 0 full / 2 broken), at most 6.
+    public let crowns: [SIMD2<Double>]
+    /// Per prism (1 when entered, 1 when pinned, shift 0 … 11, the cell centre's y), at most 8.
+    public let prisms: [SIMD4<Double>]
+    /// One knot table per beam record, at most 4.
+    public let beams: [OrchardBeamKnots]
+    /// The entry counts (emitters, fruits, crowns, prisms).
+    public let counts: SIMD4<Double>
     /// The first beam whose knots were refused (it holds `OrchardBeamKnots.failed(hue:)`), nil otherwise.
     public let knotReason: OrchardLookError?
+    /// True exactly when the judgement text is "solved".
     public let solved: Bool
+    /// The palette of the backdrop.
     public let palette: OrchardPalette
+    /// The checked variety values.
     public let variety: OrchardVariety
     /// The uniforms of `snapshot` for `level` (whose fingerprint equals `snapshot.levelFingerprint`).
     /// Never throws: a refused knot table is replaced and named in `knotReason`; a level mismatch is the caller's
@@ -197,15 +253,59 @@ public struct OrchardStateUniforms: Sendable, Equatable {
 ```swift
 /// The CPU twin of every class and the backdrop: linear RGB before `LitShading.fitted` (research D3, D5).
 public enum OrchardShading {
-    /// The constants of the constants line (steel, frosted, red, soil, leaf, albedo 0.30, lamp albedo 0.15, cap 0.25,
-    /// metal cap 0.07, glass cap 0.20, dark-glass cap 0.12, rim power 2.5, rim intensity 0.35, glow threshold 0.55,
-    /// film edge power 0).
+    /// The metal of pinned pointers and the warn tint: (0.78, 0.80, 0.85).
+    public static let steel: SIMD3<Double>
+    /// The glass white: (0.90, 0.92, 0.95).
+    public static let frosted: SIMD3<Double>
+    /// The warning red: (1.0, 0.20, 0.15).
+    public static let red: SIMD3<Double>
+    /// The ground colour: (0.10, 0.12, 0.10).
+    public static let soil: SIMD3<Double>
+    /// The foliage colour: (0.06, 0.16, 0.08).
+    public static let leaf: SIMD3<Double>
+    /// The albedo of the capped classes: 0.30.
+    public static let albedo: Double
+    /// The albedo of beams, crystals and crowns: 0.15.
+    public static let lampAlbedo: Double
+    /// The lamp cap: 0.25 (never tuned).
+    public static let cap: Double
+    /// The dark class cap: 0.07 (never tuned).
+    public static let metalCap: Double
+    /// The cap of lanterns and entered prisms: 0.20 (never tuned).
+    public static let glassCap: Double
+    /// The cap of prisms no beam enters: 0.12 (never tuned).
+    public static let darkGlassCap: Double
+    /// The glass rim's power: 2.5.
+    public static let rimPower: Double
+    /// The glass rim's intensity: 0.35.
+    public static let rimIntensity: Double
+    /// The glow threshold every glowing class reaches: 0.55 (never tuned).
+    public static let glowThreshold: Double
+    /// The film's edge power: 0 (a flat film).
+    public static let filmEdgePower: Double
+    /// The fifteen constants above in this order: the constants line of the encoding.
     public static let constants: [LookConstant]
-    /// The class colour at a normal, toward the viewer, for one look, variety and state. Covers the fourteen surface
-    /// classes; `beam` takes the knots, the arc fraction and the beat. Cost: O(knots). Deterministic.
+    /// The height of a prism body, 0.50 (R03-G17-04's mesh; geometry, not a look constant, so not encoded).
+    public static let bodyHeight: Double
+    /// The film height of a point of a prism body: clamp((y − centreY) ÷ bodyHeight + 0.5, 0, 1), 0 at the foot and 1
+    /// at the top. The GLSL reads y from `v_world` and centreY from `u_prism`. Cost: O(1). Deterministic.
+    public static func filmHeight(y: Double, centreY: Double) -> Double
+    /// The wheel colour of an integer or fractional hue step (`HueWheel.z12.linear(step:)`). Cost: O(1).
+    public static func hue(step: Double) -> SIMD3<Double>
+    /// The warn colour: `GlassShading.tint(white: steel, colour: red, share: look.warnTint)`. Cost: O(1).
+    public static func warnColour(look: OrchardLook) -> SIMD3<Double>
+    /// The class of a vertex of part (`kind`, `index`) with `code` under `states`. A code at or past its count, or
+    /// `coded` false (a part drawn uncoded), takes the part's non-emitting case: lantern (hue 0) for emitters, warn for
+    /// fruits and flares, the body for a prism. Cost: O(1). Deterministic.
+    public static func partClass(kind: PhotonPartKind, index: Int, code: Int, states: OrchardStateUniforms,
+                                 coded: Bool = true) -> OrchardPartClass
+    /// The class colour at a normal, toward the viewer, for one look and variety. Covers the fourteen surface classes:
+    /// `hue` is read by lanterns, badges, crystals and crowns; `height` (0 … 1, ``filmHeight(y:centreY:)``) by
+    /// prismLit and prismDark only (lanterns use filmMax); `beam`, `s` and `beat` by the beam. Cost: O(knots).
+    /// Deterministic.
     public static func colour(_ part: OrchardPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                              look: OrchardLook, variety: OrchardVariety, hue: Int, beam: OrchardBeamKnots?,
-                              s: Double, beat: Int, solved: Bool) -> SIMD3<Double>
+                              look: OrchardLook, variety: OrchardVariety, hue: Int, height: Double,
+                              beam: OrchardBeamKnots?, s: Double, beat: Int) -> SIMD3<Double>
     /// The ripe crystal: lamp(levelled(h, 1), lampAlbedo, base, spec, fruitLevel), uncapped.
     public static func crystal(hue: Int, normal: SIMD3<Double>, toViewer: SIMD3<Double>, look: OrchardLook,
                                variety: OrchardVariety) -> SIMD3<Double>
@@ -234,7 +334,9 @@ enum PhotonOrchardShaders {                         // internal
     /// The program table, built once per process. Cost: O(programs).
     static let table: [Int: LitProgramSource]
     /// The program of a class index through `LitProgramSource.lookup(… game: "Photon Orchard" …)`.
-    static func programSource(classIndex: Int) throws -> LitProgramSource
+    /// Never throws: an unknown class gives the `#error` program that names the game, which the compiler refuses and
+    /// the lifecycle answers with the flat fallback. `LitPartDrawing.init` takes this as its non-throwing closure.
+    static func programSource(classIndex: Int) -> LitProgramSource
 }
 
 /// Draws a level at a setting lit, with codes, states, knots, beat and backdrop, through the shared glow; falls back
@@ -252,8 +354,9 @@ enum PhotonOrchardShaders {                         // internal
     /// - Throws: the cache's `PhotonOrchardSceneError` for a refused first snapshot.
     public init(level: PhotonOrchardLevel, setting: PhotonSetting, look: OrchardLook, palette: OrchardPalette,
                 variety: OrchardVariety, reduceFlashing: Bool = false) throws(PhotonOrchardSceneError)
-    /// Replaces the drawn setting; only parts whose mesh changed are coded again (the turned prism, the flares); beams
-    /// need no coding (knots are uniforms). A refusal sets `sceneReason`. No GL call. Cost: O(changed vertices).
+    /// Replaces the drawn setting; only parts whose mesh changed are copied again (the turned prism, the flares and the
+    /// beams whose chains changed; knots and states are uniforms). A refusal sets `sceneReason`. No GL call.
+    /// Cost: O(changed vertices).
     public func update(setting: PhotonSetting)
     /// A new look (tier change through the governor): recompiles no program, re-derives the snapshot at the new detail
     /// row when it differs. Cost: as `update`.
@@ -266,28 +369,49 @@ enum PhotonOrchardShaders {                         // internal
     public func setReduceFlashing(_ on: Bool)
     /// Releases every GPU object (programs, coded copies, retired renderers); rebuilt on the next frame. Idempotent.
     public func releaseGPU()
-    /// `LitPartRenderScene` (LitPartRenderScene.swift:81): `litLifecycle`, `litContent`, `unlitDrawing()` (the flat
-    /// `PhotonOrchardGeometryDrawing` of the same snapshot), `drawLit(_:content:)`; `fallbackReason`, `gpuParts`,
-    /// `partBuilds`, `programBuilds`, `retiredCount` come from the protocol extension.
+    /// The shared lit lifecycle (`LitPartRenderScene`, LitPartRenderScene.swift:81); `fallbackReason`, `gpuParts`,
+    /// `partBuilds`, `programBuilds` and `retiredCount` come from the protocol's extension. Cost: O(1).
+    public var litLifecycle: any LitLifecycleControl<PhotonOrchardGeometryDrawing> { get }
+    /// What a lit frame draws: the handed snapshot. Cost: O(1).
+    public var litContent: PhotonSceneSnapshot? { get }
+    /// The flat drawing of the handed snapshot, set up when the lit path fails. Cost: O(parts).
+    public func unlitDrawing() -> PhotonOrchardGeometryDrawing?
+    /// Draws the backdrop, the opaque programs and the prism bodies far to near; called by the lifecycle after its
+    /// sync. - Throws: what the shared drawing throws; the lifecycle then falls back. Cost: one draw per part.
+    public func drawLit(_ context: RenderContext, content snapshot: PhotonSceneSnapshot) throws
+    #if DEBUG || VISUALCORE_AUTOMATION
+    /// Test seam (internal): hands `snapshot` as if the cache had produced it, for a forced code or knot failure.
+    func useSnapshotForTesting(_ snapshot: PhotonSceneSnapshot)
+    /// Test seam (internal): the class order of the next frames; nil is `OrchardProgram.drawOrder`. The elbow test
+    /// leaves the beam class out. The frame before the glow needs no seam: it is this drawing without its effect scene.
+    var drawOrderForTesting: [Int]?
+    #endif
     /// The drawing wrapped in the shared `EffectScene` with the tier's glow (`EffectScene.glowWrapped(content:glow:
     /// reduceFlashing:)`, EffectSceneGlow.swift:20); bypassed at tier 3. - Throws: what `init` throws.
     public static func effectScene(level: PhotonOrchardLevel, setting: PhotonSetting, look: OrchardLook,
                                    palette: OrchardPalette, variety: OrchardVariety,
                                    reduceFlashing: Bool) throws(PhotonOrchardSceneError) -> EffectScene
-    /// The look's glow (`GlowLitScene`, GlowLitScene.swift:16). Cost: O(1).
+}
+
+extension PhotonOrchardLitDrawing: GlowLitScene {
+    /// The look's glow (`GlowLitScene`, GlowLitScene.swift:16; `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come
+    /// from its extension). Cost: O(1).
     public static func glow(of look: OrchardLook) -> GlowSetting?
 }
 ```
+
+Count: `check_public_api.py` counts one declaration per `public` line and equal lines of one target once. The blocks
+above, scanned beside the committed sources, give 424 (302 + 122), 0 undocumented.
 
 ## Guarantees
 
 - Shaders portray truth only: every state uniform comes from the snapshot's records and judgement (D2); drawing
   leaves `PhotonOrchardPlay.fingerprint` unchanged (tested over the 5 still levels and po-047, po-025 starts).
 - Fail closed: a look or variety refusal never reaches the GPU (the drawing uses the checked standard table and the
-  neutral variety); a part code failure draws that part uncoded with its count uniform 0 (no false glow); a knot
-  failure draws that beam as a lost beam in its emitter's hue (cannot fire, asserted); a shader build failure falls back
-  to `PhotonOrchardGeometryDrawing` (opaque; no hue turn visible) with `fallbackReason`; a level mismatch keeps the
-  previous picture.
+  neutral variety); a part code failure draws that part alone uncoded, with its count uniform 0 in its own draw (no
+  false glow, no other prism touched); a knot failure draws that beam as the end of a lost beam in its emitter's hue, at
+  most 0.25 (cannot fire, asserted); a shader build failure falls back to `PhotonOrchardGeometryDrawing` (opaque; no hue
+  turn visible) with `fallbackReason`; a level mismatch keeps the previous picture.
 - Uniform vectors per program ≤ 32 (model ≤ 25, research D6), printed as `PROBE uniform-vectors <program> <count>`.
 - GPU equals CPU within 2/255 per channel on 19 parity grids (14 classes, 5 palettes) on iOS 27.2 (26.5 at X-R03-G17).
 - Prism bodies are translucent (contracts/translucent.md): drawn last, far to near, without depth writes; the composite

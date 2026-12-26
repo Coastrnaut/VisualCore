@@ -15,7 +15,7 @@
   solved blaze) and why.
 - [x] Written for non-technical stakeholders — each story opens in plain language; formulas are confined to the
   clarifications, the input schema, the classes and the model section.
-- [x] All mandatory sections completed — user scenarios with 5 stories and 16 edge cases, 12 functional
+- [x] All mandatory sections completed — user scenarios with 5 stories and 19 edge cases, 12 functional
   requirements (the prompt's count), key entities, 8 success criteria (the prompt's count).
 
 ## Requirement Completeness
@@ -26,13 +26,13 @@
   checks not stored); re-validated after clarify, all items still pass.
 - [x] Requirements are testable and unambiguous — each FR names its state source, cap or threshold and its check;
   the drafting computations give the expected counts and luminance bounds.
-- [x] Success criteria are measurable — counts (5 of 5 stills, 2 of 2 runtimes, 3 of 3 platforms, 200 scenes, 438
+- [x] Success criteria are measurable — counts (5 of 5 stills, 200 scenes, 438
   elbows, 174 fruit-ending beams, 18 reversals, ≥ 10 refusals, 19 parity grids), thresholds (2/255, 1e-9, 0.02, 5 %,
   0.25, 0.55, 3 flashes per 60 frames) and time limits (459 s).
 - [x] Success criteria are technology-agnostic (no implementation details) — they are stated as pixels, luminance,
   counts, digests and flashes; the shared test helpers are named only as the measuring instruments of earlier gates.
-- [x] All acceptance scenarios are defined — 3 Given/When/Then scenarios per story, 15 in all.
-- [x] Edge cases are identified — 16 cases, from starts without a reached fruit (89) and reversals that keep the
+- [x] All acceptance scenarios are defined — 3 to 5 Given/When/Then scenarios per story, 17 in all.
+- [x] Edge cases are identified — 19 cases, from starts without a reached fruit (89) and reversals that keep the
   emitter's hue (18) to code failures, context loss and out-of-range variety.
 - [x] Scope is clearly bounded — camera, input, quality-tier declaration in the presenter, colour-free clues, spoken
   descriptions and persistence are R03-G17-06 … 08; device timing waits for ImplementationLock-100; the lift is
@@ -57,7 +57,6 @@
 
 - Validated 2026-12-26 in one pass: lines ≤ 120 characters except table rows, LF endings, no absolute home paths,
   session paths, UUIDs or e-mail-like strings.
-- Unlike R03-G16-05, no independent model with a prediction digest exists yet; the drafting computations are named
-  as such in §Model predictions, and the plan's g1705 model must first reproduce Color Vaults' pinned look digest and
-  R03-G17-04's records digest.
+- At specify no independent model existed. The plan step's g1705 model has since reproduced Color Vaults' pinned look
+  digest and R03-G17-04's records digest; the counts above were read again at analyze (2026-12-26).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

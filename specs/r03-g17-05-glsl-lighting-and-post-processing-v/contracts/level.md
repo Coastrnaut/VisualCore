@@ -30,22 +30,21 @@ extension LitShading {
     /// - Complexity: O(1), no allocation. Deterministic. GPU parity within 2/255 of `vc_litLevelled` after the fit
     ///   for colours with Y ≥ 1e-3 (the GPU guards Y with max(Y, 1e-5) instead of returning zero).
     public static func levelled(_ colour: SIMD3<Double>, luminance: Double) -> SIMD3<Double> {
-        let y: Double = luminance(colour)
+        let y: Double = LitShading.luminance(colour)
         guard y > 0 else { return .zero }
         return colour / y * luminance
     }
 }
 ```
 
-The parameter label `luminance` shadows the static `luminance(_:)` inside the body only for the unlabelled call
-`luminance(colour)`, which Swift resolves to the static function (a `Double` is not callable); if the compiler
-refuses it, the body writes `LitShading.luminance(colour)` (no API change). Resolved by `host-shader-source`.
+The parameter `luminance` shadows the static `luminance(_:)` inside the body, and the compiler refuses the bare call
+("cannot call value of non-function type 'Double'", type-checked at analyze), so the body writes
+`LitShading.luminance(colour)`.
 
 API baseline: +1 entry, none removed (`api-update`): `VisualCoreShaderSource | func | public static func
-levelled(_ colour: SIMD3<Double>, luminance: Double) -> SIMD3<Double>`; `check_public_api.py` counts 6,551 → 6,552
-public declarations (`api-before`, `api`; 0 undocumented); the baseline file holds 6,552 → 6,553 lines. When this gate
-also lifts the translucent classes (contracts/translucent.md, branch A), that lift's two lines come on top (+3
-together).
+levelled(_ colour: SIMD3<Double>, luminance: Double) -> SIMD3<Double>`; `check_public_api.py` prints N at T-001
+(`api-before`; 6,560 at analyze) and N + 1 afterwards (`api`; 0 undocumented). When this gate also lifts the translucent
+classes (contracts/translucent.md, branch A), that lift's two lines come on top (N + 3).
 
 Fail-closed: not applicable (pure arithmetic with a zero guard); callers' inputs are checked looks and wheel hues.
 
@@ -104,13 +103,16 @@ matches the bundled set and `testEveryIncludeCompilesAloneAndTogether` compiles 
   ```
 
   (the `y` guard moves into the lift). Proof: `cv-unchanged` (the look suites with the pinned digest `5c9ae0cc…0b30`
-  and every parity grid), `cv-no-level-copy` (no `h / y *` left in `VaultShading.swift`).
+  and R03-G16-06's highlight twin), `cv-no-level-copy` (no `h / y *` left in `VaultShading.swift`).
 - Color Vaults, GLSL (conditional, clarify Q1): `cv_pool` becomes `return vc_litLevelled(h, u_pool.x) *
-  cv_poolWeight(q);` and the shared includes gain `#include "vc/level.glsl"`. Kept only if `cv-stills-27`
-  shows its five iOS 27 lit stills redrawn byte-equal (`compare_stills.py --limit 0`) and `cv-sim-27` keeps its parity
-  grids within 2/255 (iOS 26.5 at X-R03-G17); otherwise `cv-glsl-revert` restores
-  `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` from the gate's start commit by a new
-  commit, and research D10 records the failing check.
+  cv_poolWeight(q);` and the shared includes gain `#include "vc/level.glsl"`. R03-G16-06's highlighted solved floor
+  (`cv_solvedGlass`) repeats the glass expression of `cv_floor`, and both call `cv_pool`, so the edit is checked in both
+  places. Kept only if the five iOS 27 lit stills (`cv-stills-27`) and the nine input stills (`cv-input-stills-27`)
+  redraw byte-equal (`compare_stills.py --limit 0`) and `cv-sim-27` keeps the look and the highlight parity grids within
+  2/255 (iOS 26.5 at X-R03-G17); otherwise `cv-glsl-revert` restores
+  `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift` from the pre-adoption commit (never the
+  gate's start commit, which may lack R03-G16-06's variants) by a new commit, and research D10 records the failing
+  check.
 - Photon Orchard: `OrchardShading.crystal`, `crown` and the GLSL `po_shadeLinear` call the lift; no inline copy
   (`po-no-level-copy`).
 - Not adopted: every other sealed look (none writes the term).

@@ -80,17 +80,18 @@ pins, which stay equal.
 
 - Decision: lift `LitShading.levelled(_ colour:, luminance:)` = colour ÷ Y(colour) · luminance (zero for Y ≤ 0) in a
   new file `LitShading+Levelled.swift` (VisualCoreShaderSource) with the GLSL twin `vc_litLevelled` in a new include
-  `GLSL/vc/level.glsl` (guard `VC_LEVEL_GLSL`, `#include "vc/lighting.glsl"`); API baseline +1 line (6,551 → 6,552
-  declarations, file 6,552 → 6,553 lines; `api-before` read 6,551 on 2026-12-26). Nothing else moves.
+  `GLSL/vc/level.glsl` (guard `VC_LEVEL_GLSL`, `#include "vc/lighting.glsl"`); API baseline +1 line (N at T-001, then
+  N + 1; `check_public_api.py` prints 6,560 at analyze). Nothing else moves.
 - Callers: Color Vaults' pool (`VaultShading.pool`, VaultShading.swift:97–101: `h / y * (look.poolLevel(variety:) *
   poolWeight(q:look:))`, zero guard `y > 0`) and its GLSL (`cv_pool`, ColorVaultsShaders.swift:255–256: `h /
   max(vc_litLuminance(h), 1e-5) * u_pool.x * cv_poolWeight(q)`); Photon Orchard's ripe crystals and full crowns (this
   gate); Pendulum Timeglass's look (R03-G19-05, specified 2026-12-26: "glowing emission is normalised by the colour's
   luminance") would be the third, so the lift lands before that gate's look is implemented (plan O6, ruled).
-- CPU twin of the lift: `let y = luminance(colour); guard y > 0 else { return .zero }; return colour / y * luminance`.
-  Color Vaults adopts it as `LitShading.levelled(h, luminance: look.poolLevel(variety: variety) * poolWeight(q: q,
-  look: look))`: the same operations in the same order (`/ y` then `* k` with k formed first), so its twin is bit for
-  bit (asserted by `LitLevelledTests.matchesTheInlinePoolFormula` against the inline expression over 12 hues × 64 q).
+- CPU twin of the lift: `let y = LitShading.luminance(colour); guard y > 0 else { return .zero }; return colour / y *
+  luminance`. Color Vaults adopts it as `LitShading.levelled(h, luminance: look.poolLevel(variety: variety) *
+  poolWeight(q: q, look: look))`: the same operations in the same order (`/ y` then `* k` with k formed first), so its
+  twin is bit for bit (asserted by `LitLevelledTests.matchesTheInlinePoolFormula` against the inline expression over 12
+  hues × 64 q).
 - GPU twin: `return colour / max(vc_litLuminance(colour), 1e-5) * luminance;` — exactly the arithmetic of `cv_pool`'s
   first two factors, so Color Vaults' GLSL can read `vc_litLevelled(h, u_pool.x) * cv_poolWeight(q)` with the same
   association ((h ÷ m) · a) · w as today. Adopted only if its stored lit stills redraw byte-equal (D10).
@@ -111,9 +112,11 @@ pins, which stay equal.
   - fruits: per fruit i code 2i for the crystal (`4 · 3² + 1` = 37 on every row) and 2i + 1 for its badge and marks;
   - prism k: code 0 for the body (18) and 1 for the pointer (a sphere 4s² + 1 when it turns, a cube when pinned);
   - flares: code j for the j-th reached fruit's crown (`6 · 6 · (2a + 2)`: 288, 216, 216, 144);
-  - ground, foliage and beam parts: not coded.
+  - ground and foliage: as compiled. Beam parts: no code, but their caps are re-marked by `VertexCode.cappedTube` (start
+    0, m points, the row's sides), because `Mesh.tube` gives cap vertices uv.y 0.5 and 0.5 ± 0.5 and an unmarked end cap
+    of a lost beam would show its full core (FR-006).
 - A total that differs from the part's vertex count is `OrchardLookError.codes(part:)`; the drawing uses
-  `VertexCode.uncoded` for that part, writes its kind's count uniform 0 and names it in `codeReason`.
+  `VertexCode.uncoded` for that part, writes the count uniform 0 in that part's own draw and names it in `codeReason`.
 - Model over the 200 curriculum scenes at row 0: 579,504 coded vertices, 0 run mismatches, largest scene 6,616
   (po-092 target); largest codes emitters 5, fruits 5, prism 1, flares 2 (all below 16). Rules maxima (4 emitters, 6
   fruits, 8 prisms, 6 crowns, every badge a circle with 3 marks): 3,548 + 3,264 + 3,184 + 1,728 = 11,724 vertices,
@@ -176,7 +179,9 @@ pins, which stay equal.
   r(n + 1) + n, all with the same uv.y). Step entering bend j: h_0 + δ_(b_0) + … + δ_(b_(j−1)) with h_0 the emitter's
   hue (`level.emitterHues[e]`) and δ the prism record's `shift`; last-leg start s_L = s_out(p − 1), or 0 without a
   bend; arrives = the record's end is `.fruit`. A part whose vertex count is not (m + 2)(n + 1) is
-  `OrchardLookError.knots(beam:)` (cannot fire; asserted over 200 scenes × 4 rows).
+  `OrchardLookError.knots(beam:)` (cannot fire; asserted over 200 scenes × 4 rows). Its rings cannot be told from its
+  caps then, so its drawn copy has uv.y 1 everywhere: with the table (h_0, 0, 0, 0) the whole tube shows a lost beam's
+  end, tailLevel of the core and at most 0.25. (A fade over a tube with unmarked caps could reach the full core.)
 - Colour at s: the step is h_0 for s ≤ s_in(0); h_j + δ_j · (s − s_in) ÷ (s_out − s_in) inside bend j; h_j + δ_j
   between bends and after the last; `HueWheel.z12.linear(step:)` / `vc_hueWheel` reduce the unreduced step once
   (step ≤ 11 + 8 · 11 = 99 by the rules; ≤ 29 in the curriculum).
@@ -275,30 +280,38 @@ pins, which stay equal.
   "filmOrder"; filmIndex (1.2 … 2.0: `SurfaceShading.thinFilm` refuses outside it while `vc_thinFilm` clamps, so a wider
   range would split the twins); filmShare (0 … 1); pulseLength (0.05 … 1), pulseAmplitude (0 … 0.5), rhythmAmplitude (0
   … 0.3), "amplitudeSum" (≤ 0.8); beatPeriod (60 … 720); backdrops per palette (`backdrop.<palette>.` prefix, then any
-  channel above 0.05); glow (`glow.` prefix, soft start above 0.25, intensity ≤ 1.5). Variety (`OrchardVariety`):
+  channel above 0.05; a number of palettes other than five is "backdrops" with that number, checked before them); glow
+  (`glow.` prefix, soft start above 0.25, intensity ≤ 1.5). Variety (`OrchardVariety`):
   "variety.fruitGlow" 0.8 … 1.2, "variety.glassSheen" 0.85 … 1.15, "variety.beamPulse" 0.9 … 1.1. Codes:
   `.codes(part:)`; knots: `.knots(beam:)`.
-- At least 16 invalid looks are tested (SC-007 asks ≥ 10): NaN key intensity, lanternTint 1.1, prismAlpha 0.61,
+- 17 invalid looks are tested (SC-007 asks ≥ 10): NaN key intensity, lanternTint 1.1, prismAlpha 0.61,
   fruitCore 2.1, filmIndex 2.1,
   tailLevel 0.6, filmMin 600 with filmMax 500, pulse 0.5 with rhythm 0.31, beatPeriod 59, beatPeriod 721, backdrop
-  channel 0.06, glow intensity 1.6, glow soft start ≤ 0.25, tier 4, variety fruitGlow 1.3, variety beamPulse 0.8.
+  channel 0.06, glow intensity 1.6, glow soft start ≤ 0.25, tier 4, variety fruitGlow 1.3, variety beamPulse 0.8,
+  four backdrops.
 
 ## D10 — Color Vaults adoption (clarify Q1)
 
 - CPU twin: `VaultShading.pool` returns `LitShading.levelled(h, luminance: look.poolLevel(variety: variety) *
   poolWeight(q: q, look: look))`; bit for bit (D0), so the pinned look digest (an encoding of the table, not of the
-  twin) and every parity grid stay as they are; `cv-unchanged` proves the digest and the look suites.
+  twin) and every parity grid stay as they are; `cv-unchanged` proves the digest, the look suites and R03-G16-06's
+  highlight twin.
 - GLSL: `cv_pool` returns `vc_litLevelled(h, u_pool.x) * cv_poolWeight(q)` with `#include "vc/level.glsl"`. The
   expanded fragment text changes (Color Vaults has no shader-source pins; it is integrated only at X-R03-G16), and the
   pixels may change by GLSL rounding only if the compiler treats the call differently from the inline expression.
-  Condition (clarify Q1, plan O4): its five stored iOS 27 lit stills redraw byte-equal (`cv-stills-27` at `--limit 0`)
-  and its parity grids stay within 2/255 (`cv-sim-27`); the five iOS 26 stills and grids are checked at X-R03-G17 with
+  `cv_pool` has two callers after R03-G16-06: `cv_floor` and the highlighted solved floor, whose `cv_solvedGlass`
+  repeats the glass expression of `cv_floor`; the edit is checked in both.
+  Condition (clarify Q1, plan O4): its five stored iOS 27 lit stills and R03-G16-06's nine input stills redraw
+  byte-equal (`cv-stills-27`, `cv-input-stills-27` at `--limit 0`) and the look and highlight parity grids stay within
+  2/255 (`cv-sim-27`). The nine stills are a witness only because they were recorded from a commit before the adoption;
+  the five iOS 26 stills and grids are checked at X-R03-G17 with
   the same revert. If either fails, the GLSL edit is reverted by a
   new commit (`cv-glsl-revert`), the CPU adoption stays, and this section records the failing check.
 - Shared files: R03-G16-06's plan (2026-12-26) edits `VaultShading.swift` (highlight term, lead) and
   `ColorVaultsShaders.swift` (highlight variants, its agent F). This gate's hunks are disjoint (`pool`, `cv_pool`, one
   include line); the lead installs them only after R03-G16-06 has released both files and re-reads both at HEAD first
-  (plan O3, ruled 2026-12-26).
+  (plan O3, ruled 2026-12-26). The hunks are drafted after the commit of T-R03G1606-035 and installed after the export
+  commit of T-R03G1606-036 is made.
 - Not adopted: Polar Waveglass, Color Alchemy Spires and the other sealed looks (no hue-normalised term).
 - Alternatives: re-recording Color Vaults' stills (rule 10: sealed evidence); no adoption (two copies of one term).
 
@@ -311,13 +324,13 @@ pins, which stay equal.
   (`R03-G18-04.po-unchanged`: 128.1 s with the build); the look's 200 compiles at row 0 through the per-level cache
   take about 2 … 4 s, coding 579,504 vertices about 0.5 … 1 s, knots and states under 0.5 s, 19 twin grids of 4,096
   cells under 1 s, refusals, governor and glow graphs under 0.5 s; total about 5 … 12 s against the 30 s budget.
-  `LitLevelledTests` (< 0.1 s) run in the VisualCore job; Color Vaults' adoption adds no test to group d.
+  `LitLevelledTests` (< 0.1 s) run in the VisualCore job; Color Vaults' adoption adds no test to group f.
 - Predicted mirror: 345 … 400 s, before the curriculum suites that R03-G24-03 and R03-G25-03 (Snowflake Foundry,
   Geode Locksmith, both in group a) will add. 432 … 459 s: research records a warning, nothing moves. Above 459 s:
   the heaviest group-a game (by one `ci-time-<game>` run each over every game of group a's committed filter) moves
   to group e (`ci.yml:333`, filter `PendulumTimeglass`, last mirror 143.3 s, `R03-G19-04.ci-mirror-e`) when e's
-  mirror plus that game's time stays ≤ 432 s, else to a new group at the next free letter; never to b, c or d (d's
-  last mirror 442.8 s is already in its warning band). R03-G20-04 (clarified 2026-12-26) also plans Time-Lock
+  mirror plus that game's time stays ≤ 432 s, else to a new group at the next free letter (g since `ca378e829` gave
+  Color Vaults its own group f); never to b, c, d or f. R03-G20-04 (clarified 2026-12-26) also plans Time-Lock
   Labyrinth into group e, so the receiving group is decided from the committed ci.yml at the time of the move, with a
   dated comment, `ci-mirror-<new>` and `ci-mirror-a-r2`. ci.yml is a shared file: the lead edits it only in a window
   in which no other gate's ci.yml task is open.
@@ -353,10 +366,12 @@ a case is (level id, start or target); parity cells are formulas of (x, y) in th
 - A fresh `git archive` gives every file the commit's time, so a re-extracted export rebuilds ExperiencesRound03
   from nothing (R03-G17-04's `sim-27` took 440.6 s in the repository, mostly build). The export is therefore built
   once with `--action build-for-testing` (its own run-check, `sim-build-27`) and refreshed
-  later by extracting only the files changed since the exported commit (plan O2).
-- Because an export is of HEAD, the code a simulator check proves is committed first (locally; pushed only after the
-  check and `ci-mirror-a`); stills are written into the export and copied into the repository, and the copy is
-  proved byte-equal (`stills-copied-27`). iOS 26.5 uses the same route at X-R03-G17.
+  later by extracting only the files changed since the exported commit (plan O2). VisualCoreRendering has its own
+  derived data, so the first of its runs builds that package cold.
+- Because an export is of HEAD, the code a simulator check proves is committed first. It may be pushed once its host
+  checks pass; the simulator evidence follows in a later commit, and the commit message says that it is open. Stills are
+  written into the export and copied into the repository, and the copy is proved byte-equal (`stills-copied-27`). iOS
+  26.5 uses the same route at X-R03-G17.
 
 ## D14 — Quality tiers declaration (carried forward)
 
@@ -418,3 +433,19 @@ R03-G17-06 … 10.
   and digest prove the shared drawing unchanged on A.
 - Alternatives: opaque bodies (hue turn hidden); two opacities (the state would depend on the background); dithering
   (noise in stills, no clean composite check); a cut-away body (changes the R03-G17-04 mesh).
+
+## Analyze additions (2026-12-26)
+
+The model was rerun: 9 "reproduced yes", prediction digest unchanged, 14.9 s; no number above changed. The amendments
+are listed at the end of tasks.md (A1 … A30). New facts, read or computed at analyze:
+
+- `Mesh.tube` caps have uv.y 0.5 and 0.5 ± 0.5; `VertexCode.cappedTube` writes 0 on the first cap and 1 on the second
+  and refuses a wrong vertex count (reason "tube"), the same count that `.knots(beam:)` checks.
+- Re-marked beam copies at the rules maximum: m ≤ 2 + 8 · 9 = 74 points, (74 + 2) · 11 = 836 vertices per beam at row 0,
+  3,344 for four beams, 107,008 bytes.
+- The ten callers of `LitPartDrawing` named in contracts/translucent.md are the ten found by grep; seven of them switch
+  the depth mask in their uniforms closure.
+- `static func levelled(_:luminance:)` with the bare call `luminance(colour)` fails to compile ("cannot call value of
+  non-function type 'Double'"); `LitShading.luminance(colour)` compiles.
+- The contract's public lines beside the committed sources: 424 declarations (302 + 122), 0 undocumented.
+- `ci.yml` at `ca378e829`: group f is `ColorVaults`, e `PendulumTimeglass`; group a's filter is unchanged.

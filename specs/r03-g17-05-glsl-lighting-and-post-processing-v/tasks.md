@@ -27,9 +27,9 @@ names a physical destination, and no simulator figure is a device figure.
   while script tests run.
 - **Branches.** Branch A: this gate lifts the translucent classes. Branch B: R03-G18-05 has lifted them. T-001 decides
   once, by reading HEAD, and records the letter in its tick; nothing decides again later. A task or check marked "branch
-  A" or "branch B" is ticked on the other branch as "not applicable, branch <letter>" and runs nothing. Branch A runs 49
-  checks, branch B 46.
-- **API counts.** N is the count that `api-before` prints at T-001 (6,556 at tasks time). After the lift the count is N
+  A" or "branch B" is ticked on the other branch as "not applicable, branch <letter>" and runs nothing. Branch A, the
+  expected one, runs 50 checks, branch B 47.
+- **API counts.** N is the count that `api-before` prints at T-001 (6,560 at analyze). After the lift the count is N
   + 1 on branch B and N + 3 on branch A. A lift that another gate commits in between is named in the tick and added to
   N.
 - **`<export>` and `<clone>`** are the relative paths of plan §Simulator route: a `git archive` export and an APFS
@@ -41,8 +41,8 @@ names a physical destination, and no simulator figure is a device figure.
 - **Order:** tests are drafted before or independently of the code they prove, against the contracts. A Swift target
   compiles only as a whole, so the drafts of US1 … US5 are installed together (host: T-036; iOS: T-038); each story's
   tests are named in its phase and are read there.
-- **Contract corrections.** Where §Points for analyze names a contract error (P1 … P6), the task below already states
-  the corrected behaviour. The contract is corrected at analyze, before any agent drafts.
+- **Contract corrections.** The contracts were corrected at analyze (§Analyze amendments, A1 … A6 and A21 … A24), before
+  any agent drafts; the tasks below state the same behaviour.
 
 ### Ownership (one writer per file)
 
@@ -59,8 +59,8 @@ names a physical destination, and no simulator figure is a device figure.
 - Agents draft in scratch copies, hand each file over separately, and never build in the repository, run tests, commit
   or push. After the install the file is the lead's.
 - **Shared with R03-G16-06:** `CV/Scene/VaultShading.swift` and `CV/Experience/ColorVaultsShaders.swift` are edited only
-  after the commit of T-R03G1606-035. Only T-015 writes them here; T-014 drafts, T-042 tests them. Every other task may
-  start before that commit.
+  after the commit of T-R03G1606-035 and after T-R03G1606-036 has made its export (A26). Only T-015 writes them here;
+  T-014 drafts, T-042 tests them. Every other task may start before that commit.
 - **Shared with R03-G18-05:** `LitPartDrawing.swift` is opened (T-012, branch A) only while R03-G18-05 has no open task
   on it.
 - **Other shared files:** `README.md`, `docs/automatedtesting.md`, `ci.yml`, `Package.swift`, the API baseline and both
@@ -71,7 +71,8 @@ names a physical destination, and no simulator figure is a device figure.
   working tree. The windows are the lift (T-012, T-013), the adoption (T-015), the probe (T-016), the scene (T-036,
   T-037) and the experience (T-038), each closed by its commit.
 - **Commits:** explicit paths, no trailers, one per window as named in the tasks; `python3 scripts/prepush_scan.py` runs
-  after every commit and before every push. No commit holds the pin literal "RECORD".
+  after every commit and before every push. A commit is pushed once its host checks pass; when a simulator check of it
+  is still open, the message says so. No commit holds the pin literal "RECORD".
 - **Rules for every file:** Swift 6 strict concurrency; `///` docs with range, cost and determinism; plain `catch`
   around typed throws; loops instead of nested literals in tests; no clock, random source, absolute path, e-mail- or
   UUID-shaped literal; GL and UIKit code in `#if os(iOS)`; game GLSL defines only `po_` functions; no `#version` line.
@@ -121,7 +122,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
 - [ ] T-R03G1705-001 (lead) The branch read and the baselines, before any install.
   - Read `docs/api/visualcore-public-api.txt` at HEAD for the two lines of contracts/translucent.md §Shared API. Both
     present: branch B, and the read is recorded as row T6. None present: branch A, and the same argv is run by hand
-    (exit 1), not as a run-check. Exactly one present: stop, read R03-G18-05's lift and settle the contract first (P9).
+    (exit 1), not as a run-check. Exactly one present: stop, read R03-G18-05's lift and settle the contract first (A9).
   - Expected: row 1 prints nothing; row 3 prints "undocumented: 0" and N; row 4 prints 302. If row 1 exits 1, read the
     diff, re-base the hunks named here and run `baseline-r2` on the new commit.
   - Check: `baseline` (row 1): `git diff --exit-code --stat 55bc531ba -- Packages/ExperiencesRound03/PhotonOrchard
@@ -142,7 +143,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
   the fixtures table, its files, and the frozen list of names that cross agents (the contract signatures as corrected at
   analyze, with labels, optionality, isolation and `throws`).
   - B owns every `Orchard…` type of contracts/look.md; D owns `PhotonOrchardShaders` (its `Uniform` names included),
-    `OrchardLitKey` and `PhotonOrchardLitDrawing` with its internal test seams (P5).
+    `OrchardLitKey` and `PhotonOrchardLitDrawing` with its internal test seams (A5).
   - Expected: the list equals contracts/look.md; a change goes into the contract first. No run-check. Setup commit: the
     ticks.
 
@@ -160,8 +161,8 @@ parity cells are formulas of (x, y). The values below come from the model run re
 - [ ] T-R03G1705-005 (agent A) `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Levelled.swift` exactly as
   contracts/level.md §Swift: `public static func levelled(_ colour: SIMD3<Double>, luminance: Double) -> SIMD3<Double>`,
   zero for Y ≤ 0, `colour / y * luminance` in this order.
-  - If the parameter shadows the static function for the compiler, the body writes `LitShading.luminance(colour)`; the
-    declaration does not change. Expected: T-004 passes at T-012.
+  - The parameter shadows the static function, so the body writes `LitShading.luminance(colour)` (A30). Expected: T-004
+    passes at T-012.
 - [ ] T-R03G1705-006 [P] (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/level.glsl` exactly
   as contracts/level.md §GLSL: guard `VC_LEVEL_GLSL`, `#include "vc/lighting.glsl"`, `return colour /
   max(vc_litLuminance(colour), 1e-5) * luminance;`.
@@ -232,32 +233,34 @@ parity cells are formulas of (x, y). The values below come from the model run re
     (two), none removed. "public declarations: N + 1; undocumented: 0" on branch B, N + 3 on branch A. Row 38 and row T5
     each list both files.
   - One commit: the lifts, their tests, the bundle line, the baseline, both READMEs, the ticks. It holds no Color Vaults
-    file (P7). The window closes.
+    file (A7). The window closes; push.
   - Check: `api-update` (row 10): `python3 scripts/check_public_api.py --update`.
   - Check: `api` (row 11): `python3 scripts/check_public_api.py`.
   - Check: `readme-lift` (row 38): `git grep -n -F -e vc_litLevelled -- Packages/VisualCore/README.md
     Packages/VisualCoreRendering/README.md`.
   - Check (branch A): `readme-translucent` (row T5): `git grep -n -F -e translucentClasses -e farToNear --
     Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md`.
-- [ ] T-R03G1705-014 [P] (agent A) Two hand-off hunks for the adoption, drafted from HEAD and re-read after the commit
-  of T-R03G1606-035:
+- [ ] T-R03G1705-014 [P] (agent A) Two hand-off hunks for the adoption, drafted from HEAD after the commit of
+  T-R03G1606-035. The agent also lists every caller of `cv_pool` (`cv_floor` and the highlighted solved floor, whose
+  `cv_solvedGlass` repeats the glass of `cv_floor`) and shows that each reads the same value as before (A27):
   - `Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`: the last three lines of `pool` become `return
     LitShading.levelled(h, luminance: look.poolLevel(variety: variety) * poolWeight(q: q, look: look))`;
   - `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`: `cv_pool` becomes `return
     vc_litLevelled(h, u_pool.x) * cv_poolWeight(q);`, and `#include "vc/level.glsl"` follows the lamp include.
-- [ ] T-R03G1705-015 (lead, after T-013, T-014 and the commit of T-R03G1606-035) The adoption in
+- [ ] T-R03G1705-015 (lead, after T-013, T-014 and the export of T-R03G1606-036) The adoption in
   `Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`, then in
   `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`. The commit before this one is the
   pre-adoption commit; the tick names it.
   - Expected: the inline term is gone; every look suite passes with `PROBE cv-look-digest
-    5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`; the pin line is unchanged.
+    5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`; the highlight twin passes; the pin line is
+    unchanged.
   - If one of the three fails, `cv-cpu-revert` restores `VaultShading.swift` from the pre-adoption commit by a new
     commit, and research D10 says why. The GLSL hunk is proven at T-042.
-  - Adoption commit: the two files and the ticks.
+  - Adoption commit: the two files and the ticks; its message says that the simulator proof (T-042) is open.
   - Check: `cv-no-level-copy` (row 12): `git grep --no-index -L -F -e "h / y *" --
     Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`.
   - Check: `cv-unchanged` (row 13): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    ColorVaultsLook`.
+    'ColorVaultsLook|ColorVaultsHighlightTwinTests'`.
   - Check: `cv-pin-line` (row 14): `python3 scripts/compare_line_range.py 55bc531ba
     Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift 82 82`.
 
@@ -299,16 +302,18 @@ keep their caps and order on the host, and the GPU equals the twin within 2/255 
 - [ ] T-R03G1705-018 [US1] (agent B) `Packages/ExperiencesRound03/PhotonOrchard/Scene/OrchardShading.swift`: the
   constants of research D3 in encoding order, `colour`, `crystal`, `crown`, `opacity` and `backdrop` on the shared terms
   only.
-  - The film thickness follows the height in the body (filmMin … filmMax), so `colour` takes that height as an argument
-    (P2); lanterns use filmMax. Ripe crystals and full crowns call `LitShading.levelled`.
+  - The film thickness follows the height in the body (filmMin … filmMax), so `colour` takes that height, 0 … 1 from
+    `filmHeight(y:centreY:)`, as an argument (A2); lanterns use filmMax. Every constant is a public static (A23). Ripe
+    crystals and full crowns call `LitShading.levelled`.
   - `partClass` maps a code at or past its count to the non-emitting case: "lantern hue 0 unlit, warn for fruits and
-    flares, prism body". Expected: T-017 passes at T-036.
+    flares, prism body", and does the same for a part drawn uncoded. Expected: T-017 passes at T-036.
 - [ ] T-R03G1705-019 [US1] (agent D) `Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift`
   (`#if os(iOS)`, internal): the shared includes of plan §Swift ↔ GLSL boundary, the uniform names, the constants
   written from `OrchardShading`, and `po_shadeLinear` for the ground, foliage, emitters, prism, pointers, fruits and
   backdrop branches of `PO_PROGRAM`.
   - `table` comes from `LitProgramSource.table`; `programSource(classIndex:)` returns `LitProgramSource.lookup(… game:
-    "Photon Orchard" …)` and does not throw (P4).
+    "Photon Orchard" …)` and does not throw (A4). The film height is
+    `(v_world.y - centre y) / 0.50 + 0.5`, clamped (A2).
   - The fragment writes `vec4(encode(fit(colour)) * opacity, opacity)`. Expected: T-020 passes at T-040.
 - [ ] T-R03G1705-020 [P] [US1] (agent E)
   `Packages/ExperiencesRound03/PhotonOrchard/ExperienceTests/PhotonOrchardLookParityTests.swift` (XCTest, `#if
@@ -331,12 +336,13 @@ test:** the knots of 200 scenes equal the field's hues; at least 90 % of the elb
     + 1) vertices;
   - `sweepIsForwardAndContinuous`: equal to the neighbouring legs' colours within 1e-9 at s_in and s_out; δ = 0
     constant; δ = 11 eleven steps forward; a zero-length interval takes the outgoing hue;
-  - `beamCapsReadTheArcEnds`: in the drawn copy of every beam part the first cap reads s = 0 and the second s = 1 (P1);
+  - `beamCapsReadTheArcEnds`: in the drawn copy of every beam part the first cap reads s = 0 and the second s = 1 (A1);
   - `glassKeepsTheElbowVisible`: `PROBE glass <elbow ratio> <trough ratio> <one step> <two steps> <entered ratio> <quiet
     maximum>` with ratio ≥ 2.5, steps ≥ 0.015 and 0.030, entered ≥ 1.25, quiet maximum < 0.275 (model 3.82, 2.92,
     0.0200, 0.0408, 1.35 … 1.53, 0.2242);
   - `compositeAddsNoLight`: over the 8 backgrounds the composite's luminance is at most the larger of body and
     background;
+  - `filmHeightSpansTheBody`: the body's vertices of a compiled prism give 0 at the foot and 1 at the top;
   - `bodyOrderIsFarToNear` from two eyes; `splitPrismKeepsEveryTriangle`: body and pointer triangles together are the
     part's, and every body triangle uses vertices 0 … 17 only; an uncoded part has no pointer;
   - `theSweepStaysInsideElbows` (counterexample 3): po-021's target runs 11 → 9 → 4 → 5, constant on all four legs.
@@ -344,9 +350,10 @@ test:** the knots of 200 scenes equal the field's hues; at least 90 % of the elb
   `OrchardBeamKnots` (research D4), `splitPrism`, `bodyOrder`, and the beam copy.
   - A bend's s_in and s_out are uv.y at rings 1 + j(K + 1) and 1 + j(K + 1) + K of the part at `detailTier`; the step
     stays unreduced; a wrong vertex count throws `.knots(beam:)`, and `failed(hue:)` is (h_0, 0, 0, 0).
-  - A beam part's copy passes `VertexCode.cappedTube(_:start:points:sides:)`, as FR-006 asks. `bodyOrder` needs the
-    level for the cell centres (P3) and calls `SphereFraming.farToNear`. In `OrchardShading.swift`: `beamGain` and the
-    beam class. Expected: T-021 passes at T-036.
+  - A beam part's copy passes `VertexCode.cappedTube(_:start:points:sides:)`, as FR-006 asks; with a wrong vertex count
+    it gets uv.y 1 everywhere and the reason `.knots(beam:)` (A21). `bodyOrder` needs the level for the cell centres
+    (A3) and calls `SphereFraming.farToNear`. In `OrchardShading.swift`: `beamGain` and the beam class. Expected: T-021
+    passes at T-036.
 - [ ] T-R03G1705-023 [US2] (agent D) In `PO/Experience/PhotonOrchardShaders.swift`: `po_beamStep` with the guard `max(…,
   1e-6)`, `po_beamFade`, `po_beam`, and `u_knots[8]`, `u_beam`, `u_prism`, `u_film` with prismAlpha.
   - No blend, cull or sort in the game: the order comes from `OrchardProgram.drawOrder` ([7, 0, 1, 2, 8, 4, 5, 6, 3])
@@ -380,8 +387,8 @@ scenes equal the records; the po-047 and po-025 start checks show the non-target
     blazes;
   - `brokenCodesFallBackSafely`: a part with one vertex too few throws `.codes(part:)`, its uncoded copy has code 0
     everywhere, and a count of 0 or a code past its count gives the non-emitting case (≤ 0.25);
-  - `failedKnotsDrawALostBeam`: a cut beam part is named in `knotReason`, drawn as `failed(hue:)`, and every other state
-    is built;
+  - `failedKnotsDrawALostBeam`: a cut beam part is named in `knotReason`, takes `failed(hue:)` and a copy with uv.y 1
+    everywhere, its class stays ≤ 0.25 at every vertex, and every other state is built;
   - `aBruisedFruitNeverGlows` (counterexample 1, po-047 start) and `aReversalKeepsTheEmittersHue` (counterexample 2,
     po-025 start; 18 readings over the curriculum).
 - [ ] T-R03G1705-026 [US3] (agent B) In `Packages/ExperiencesRound03/PhotonOrchard/Scene/OrchardPartCodes.swift`:
@@ -391,8 +398,8 @@ scenes equal the records; the po-047 and po-025 start checks show the non-target
   - Limits, padded by `UniformArrayPadding.padded(_:count:)`: emitters[4], fruits[6], crowns[6], prisms[8], beams[≤ 4],
     knots[≤ 8]. Nothing is traced or judged here. Expected: T-025 passes at T-036.
 - [ ] T-R03G1705-027 [US3] (agent D) In `PO/Experience/PhotonOrchardShaders.swift`: `po_crystal`, `po_crown`, `po_warn`,
-  and the uploads of `u_emitters`, `u_fruits`, `u_crowns`, `u_solved` and `u_counts`; an uncoded kind's count is written
-  0. Expected: T-020 and T-028 pass at T-040.
+  and the uploads of `u_emitters`, `u_fruits`, `u_crowns`, `u_solved` and `u_counts`; an uncoded part's count is written
+  0 in its own draw only (A22). Expected: T-020 and T-028 pass at T-040.
 - [ ] T-R03G1705-028 [P] [US3] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
   - the class order of SC-002 in the five target frames before the glow, pulse and rhythm 0 (`PROBE lit-order <id>
     <class> <mean> <pixels>` or `skipped`). Masks as plan §Simulator matrix: a class minus every other class but the
@@ -400,7 +407,8 @@ scenes equal the records; the po-047 and po-025 start checks show the non-target
     least 4 px in every still, else the test fails;
   - the po-047 and po-025 start checks (`PROBE lit-start …`): warn, dark, pinned and tail classes at or below their
     caps, drawn and never stored;
-  - a forced code failure and a forced knot failure: the part's pixels stay at or below 0.25 (`PROBE lit-code …`).
+  - a forced code failure and a forced knot failure through `useSnapshotForTesting`: the part's pixels stay at or below
+    0.25 (`PROBE lit-code …`), and one refused prism leaves the other prisms' pointers in place.
 
 ## Phase 6: US4 — A travelling pulse and a breathing glow, safely (P1)
 
@@ -422,7 +430,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     eye changes and rebuilds no renderer.
   - `setBeat`, `setReduceMotion` (beat 0), `setReduceFlashing`, `effectScene` through `EffectScene.glowWrapped`, and the
     `GlowLitScene` conformance with a static `glow(of:)`; the four public witnesses of `LitPartRenderScene` are declared
-    with `///` (P5). Expected: T-031 passes at T-040.
+    with `///` (A5). Expected: T-031 passes at T-040.
 - [ ] T-R03G1705-031 [P] [US4] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
   - the 4-px band outside the ripe crystals', crowns' and beams' silhouettes gains at least 0.02 at tier 0 and changes
     by less than 0.005 at tier 3 (`PROBE glow-band <id> <gain>`); backdrop farther than 16 px stays below 5 %;
@@ -439,19 +447,19 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     prismAlpha 0.50 everywhere; glow soft start 0.275 above 0.25;
   - `encodingHasSixLines`: "po-look 1", the constants line and four tiers with 2, 26, 76, 76, 76 and 72 fields; it
     prints `PROBE po-look-digest <hex>`, and a change of any one field changes the digest;
-  - `invalidLooksAreRefused`: the 16 cases of research D9, each with `r3-g17.look` and its field, and the first failure
+  - `invalidLooksAreRefused`: the 17 cases of research D9, each with `r3-g17.look` and its field, and the first failure
     named when two fields are bad. The ranges are those of contracts/look.md, among them "prismAlpha 0.35 … 0.6",
     "filmIndex 1.2 … 2", "beatPeriod 60 … 720 frames" and "tailLevel 0 … 0.5";
   - `varietyRangesAndNeutral`: 0.8 … 1.2, 0.85 … 1.15, 0.9 … 1.1; all 100 stored entries are accepted; a refused or
     missing value gives `.neutral`; an unknown palette name gives prism;
-  - `governorFollowsTheSharedRule`: a budget of 1/60 second (P6), levels 0 … 3 map to `look(tier:)`, `look(tier: 4)`
+  - `governorFollowsTheSharedRule`: a budget of 1/60 second (A6), levels 0 … 3 map to `look(tier:)`, `look(tier: 4)`
     throws `.tier(4)`;
   - `PhotonOrchardLookPinTests` with the literal "RECORD".
 - [ ] T-R03G1705-033 [US5] (agent B) `Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardLook.swift`:
   `OrchardLookError`, `OrchardPalette`, `OrchardVariety`, `OrchardLook`, `OrchardLookTable`, `OrchardPartClass` and
   `OrchardProgram` per contracts/look.md, refusals in the order of research D9, the encoding through `LookEncoding`, the
   values of T-016.
-  - Every public field gets its own `///` line; the contract's code blocks leave 20 without one. Expected: T-032 and,
+  - Every public field keeps its own `///` line of the contract. Expected: T-032 and,
     through the look, T-017 … T-029 pass at T-036.
 - [ ] T-R03G1705-034 [US5] (agent D) In `PO/Experience/PhotonOrchardLitDrawing.swift`: `update(setting:)`,
   `setLook(_:)`, `codeReason`, `sceneReason`, `unlitDrawing()` (`PhotonOrchardGeometryDrawing`), `releaseGPU()` and the
@@ -461,7 +469,8 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 - [ ] T-R03G1705-035 [P] [US5] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
   - five target stills at 256 × 256, tier 0, beat 0, after the glow (`PROBE lit-still <id> <runtime> sha256=<hex>`),
     written only when `VC_WRITE_STILLS` names a folder. Without the switch the digests are compared with the committed
-    `SHA256SUMS` (`PROBE lit-still-sums equal`, or `absent` when there is none);
+    `SHA256SUMS` (`PROBE lit-still-sums equal`, or `absent` when there is none, as in rows 29 and 30; the first real
+    comparison is a later `sim-27-rN` or X-R03-G17);
   - the replay of each still level's stored turns reaches the target setting and the same PNG digest (`PROBE
     replay-still <id> sha256=<hex>`);
   - one still per tier keeps the class order; a tier step recodes each coded part once; a turn recodes only the turned
@@ -509,7 +518,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   into `<export>` and the ANGLE frameworks cloned with `cp -c -R` (plan §Simulator route 2). The exported commit goes
   into `<export>/.export-head` and the tick.
   - Each run is alone and under 540 s. If row 24 reaches the limit, `sim-build-27-r2` continues in the same `<export>`.
-    Rows T3 and 25 build another package, cold.
+    Rows T3 and 25 build another package: the first of them is cold and may pass its estimate (`-r2` at the limit).
   - Expected: `PROBE level-parity` ≤ 2/255; `vc/level.glsl` compiles alone and together; on branch A first the nine
     translucent tests and `LitPartDrawingTests`; 0 leaks.
   - A compile error is fixed in the repository and committed, and the export is refreshed with the changed files only.
@@ -546,20 +555,25 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     po-041 po-061 po-081 --limit 0`.
   - Check: `g1704-stills-unchanged` (row 32): `git diff --exit-code --stat 55bc531ba --
     docs/apps/photon-orchard/stills`.
-- [ ] T-R03G1705-042 [US5] (lead, after T-015 and T-039; may run before T-040) Part 4: Color Vaults from `<export>`,
-  with `TEST_RUNNER_VC_WRITE_STILLS` set to the absolute path of `<export>/.autonomy/private/r03g1705-cv/ios27` (created
-  first). `.export-head` must contain the adoption commit.
-  - Expected: parity ≤ 2/255; the five lit stills redraw at 0/255; the stored folders are unchanged. On branch A this is
+- [ ] T-R03G1705-042 [US5] (lead, after T-015, T-039 and T-R03G1606-037; may run before T-040) Part 4: Color Vaults from
+  `<export>`, with `TEST_RUNNER_VC_WRITE_STILLS` set to the absolute path of
+  `<export>/.autonomy/private/r03g1705-cv/ios27` (created first). `.export-head` must contain the adoption commit.
+  - Expected: look and highlight parity ≤ 2/255; the five lit stills and the nine input stills redraw at 0/255, the
+    latter with `SHA256SUMS: ok (9 stills)`; the stored folders are unchanged. On branch A this is
     also the proof of the translucent lift for existing callers.
   - On a failure `cv-glsl-revert` restores `ColorVaultsShaders.swift` from the pre-adoption commit named at T-015, never
     from an older one (it holds R03-G16-06's work), by a new commit; research D10 names the failing check. If row 27
-    still differs after it, the translucent lift is the cause: fix it and rerun rows T3, 26 and 27. No still is recorded
-    again.
+    or 45 still differs after it, the translucent lift is the cause: fix it and rerun rows T3, 26, 27 and 45. No still
+    is recorded again.
   - Check: `cv-sim-27` (row 26): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g1705-cv-27 --only-testing
-    ColorVaultsExperienceTests/ColorVaultsLookParityTests ColorVaultsExperienceTests/ColorVaultsLitStillTests`.
+    ColorVaultsExperienceTests/ColorVaultsLookParityTests ColorVaultsExperienceTests/ColorVaultsLitStillTests
+    ColorVaultsExperienceTests/ColorVaultsHighlightParityTests ColorVaultsExperienceTests/ColorVaultsInputTests`.
   - Check: `cv-stills-27` (row 27): `python3 scripts/compare_stills.py --a <export>/.autonomy/private/r03g1705-cv/ios27
     --b docs/apps/color-vaults/stills-lit/ios27 --ids cv-001 cv-021 cv-041 cv-061 cv-081 --limit 0`.
+  - Check: `cv-input-stills-27` (row 45): `python3 scripts/compare_stills.py --a
+    <export>/.autonomy/private/r03g1705-cv/ios27 --b docs/apps/color-vaults/stills-input/ios27 --ids cv-001-gate
+    cv-001-room cv-001-preview cv-041-gate cv-041-room cv-041-preview cv-081-gate cv-081-room cv-081-preview --limit 0`.
   - Check: `cv-stills-untouched` (row 28): `git diff --exit-code --stat 55bc531ba -- docs/apps/color-vaults/stills
     docs/apps/color-vaults/stills-lit`.
 
@@ -568,8 +582,8 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 - [ ] T-R03G1705-043 (lead) Documented declarations and the slow-expression scan. Every public declaration of the new
   files under `Packages/ExperiencesRound03/PhotonOrchard/` is in contracts/look.md and data-model.md under its
   implemented name.
-  - Expected: 302 plus the contract's new declarations. A scan of the contract as written gives 387; the four witnesses
-    of P5 make 391. 0 undocumented; no slow expression.
+  - Expected: 424 (302 plus the 122 of contracts/look.md, scanned at analyze), or the figure of the reconciled contract
+    when a name changed; 0 undocumented; no slow expression.
   - Check: `documented-decls` (row 33): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1705-po-api.txt --update`.
   - Check: `type-check-scan` (row 34): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
@@ -577,13 +591,13 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 - [ ] T-R03G1705-044 (lead) The CI group a mirror, alone, with the filter of `.github/workflows/ci.yml` re-read at HEAD.
   - Expected: exit 0 in ≤ 459 s; above 432 s research D11 notes a warning. Above 459 s: one `ci-time-<game>` run per
     game of the filter, the heaviest game moves (to group e while its mirror stays ≤ 432 s, else to a new group at the
-    next free letter), then `ci-mirror-<new>` and `ci-mirror-a-r2`. No test is shortened.
+    next free letter, g at analyze), then `ci-mirror-<new>` and `ci-mirror-a-r2`. No test is shortened.
   - Check: `ci-mirror-a` (row 35): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`.
 - [ ] T-R03G1705-045 (lead) The seven-step reference regression in two chunks, each alone; `<clone>` is made from the
-  working tree after the last VisualCore change. Row 37 keeps its two iOS 26 steps (plan O4). A later VisualCore or
-  VisualCoreRendering change repeats both as `-r2`.
-  - Expected: 3 of 3 and 4 of 4 steps. Then push the commits of T-013 … T-044 after `python3 scripts/prepush_scan.py`.
+  working tree after the last VisualCore change. Row 37 keeps its two iOS 26 steps (plan O4). Both may run right after
+  T-013, where a failure costs least; a later VisualCore or VisualCoreRendering change repeats both as `-r2`.
+  - Expected: 3 of 3 and 4 of 4 steps. Every commit so far is pushed (`python3 scripts/prepush_scan.py` first).
   - Check: `reference-1` (row 36): `python3 scripts/release_check.py --only reference-engine-xcframework
     reference-build-projectm-ios-sim reference-clean`.
   - Check: `reference-2` (row 37): `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27
@@ -610,8 +624,8 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   code:
   - deviations are dated amendments below; "proposal" is dropped where a thing exists;
   - the carry-forward to X-R03-G17 is written down: iOS 26.5 parity, composite, digest, `LitPartTranslucentTests`
-    (branch A), the five `ios26/` stills with the 2/255 comparison, and Color Vaults' five iOS 26 stills with the same
-    revert;
+    (branch A), the five `ios26/` stills with the 2/255 comparison, Color Vaults' five iOS 26 stills and the
+    highlight parity with the same revert;
   - the carry-forward to R03-G17-06 … 10: `qualityTiers` equals the table's 4 looks (research D14);
   - `git show --stat` of the gate's commits names no `project.yml`, `Catalog/registrations.json`, scheme, entitlement,
     `Vendor/angle` or `External/projectm-ios` path, and no Color Vaults file but the two of T-015.
@@ -632,14 +646,16 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 
 - T-001 → T-002 → T-003 → every agent.
 - Lifts: T-004 … T-007 and, on branch A, T-008 … T-011 → T-012 → T-013. The two agents run in parallel.
-- Adoption: T-013, T-014 and the commit of T-R03G1606-035 → T-015 → T-042. Nothing else waits for it: when that commit
-  is late, T-016 … T-041 go first, and the export is refreshed before T-042.
+- Adoption: commit of T-R03G1606-035 → T-014. T-013, T-014 and the export of T-R03G1606-036 → T-015. T-015, T-039 and
+  T-R03G1606-037 → T-042. Nothing else waits for the adoption: when it is late, T-016 … T-041 go first, and the export
+  is refreshed before T-042.
 - Probe: T-013 → T-016 → T-036. B may draft before the probe; T-016's values enter the table at T-033.
 - Host drafts: T-018 → T-022 → T-026 → T-033 (agent B, three files). T-017 → T-021 → T-025 → T-029 → T-032 (agent C, one
   file). iOS drafts: T-019 → T-023 → T-027 → T-030 → T-034 (agent D, two files). T-020 → T-024 → T-028 → T-031 → T-035
   (agent E, two files). The four chains run in parallel after T-003. `[P]` in them means parallel to the other agents,
   never to the same agent's tasks.
 - T-016, B and C → T-036 → T-037. T-037, D and E → T-038 → T-039 → T-040 → T-041.
+- T-013 → T-045's two checks at the earliest; its box is ticked in the order below.
 - T-041 and T-042 → T-043 → T-044 → T-045 → T-046 → T-047 → T-048 → T-049 → T-050 → T-051.
 - Stories: US1 has no story before it. US2 needs US1's prism class. US3 needs US2's knots for the lost beams. US4 needs
   the beam and the drawing. US5 needs all four for its stills; its look table (T-033) is the type every story reads, so
@@ -692,7 +708,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 |---|---|---|---|---|
 | 1, 3, 4, T6 (B) | T-001 | | 29 | T-040 |
 | 2 | T-002 | | 30, 31, 32 | T-041 |
-| 5 … 9, T2 (A), T4 (A) | T-012 | | 26, 27, 28 | T-042 |
+| 5 … 9, T2 (A), T4 (A) | T-012 | | 26, 27, 28, 45 | T-042 |
 | 10, 11, 38, T5 (A) | T-013 | | 33, 34 | T-043 |
 | 12, 13, 14 | T-015 | | 35 | T-044 |
 | 15 | T-016 | | 36, 37 | T-045 |
@@ -710,7 +726,7 @@ Conditional checks: `baseline-r2` (T-001), `cv-cpu-revert` (T-015), `probe-a2` �
 | Glowing crystal not ripe; warn on a ripe fruit or a badge; crown on a dark fruit | T-025 `statesEqualTheRecords`, `aBruisedFruitNeverGlows` |
 | Glowing crown while not solved | T-025 `onlySolvedOrchardsBlaze` |
 | Leg hue or fruit-end hue differs from the field | T-021 `knotsMatchTheFieldHues` |
-| Lost beam at full core at its end | T-021 `beamCapsReadTheArcEnds`, T-025 `lostBeamsFadeAndAreCapped` |
+| Lost beam at full core at its end | T-021 `beamCapsReadTheArcEnds`, T-025 `lostBeamsFadeAndAreCapped`, `failedKnotsDrawALostBeam` |
 | Glowing pinned pointer | T-017 `cappedClassesStayCapped` |
 | Prism body writes depth, is drawn too early or adds light | T-010, T-021 `bodyOrderIsFarToNear`, `compositeAddsNoLight`, T-024 |
 | Code outside 0 … 11 or past its runs | T-025 `codesCoverEveryVertex`, `brokenCodesFallBackSafely` |
@@ -726,82 +742,58 @@ Conditional checks: `baseline-r2` (T-001), `cv-cpu-revert` (T-015), `probe-a2` �
 | Effect quota at 2,048 × 2,732 px | T-029 `glowGraphsFitTheQuota` |
 | White fit of a ripe crystal without the specular | T-017 `crystalLevelIsEqualForEveryHue` |
 
-## Points for analyze (2026-12-26, tasks step)
+## Analyze amendments (2026-12-26)
 
-In the order of weight. `<spec>` is `specs/r03-g17-05-glsl-lighting-and-post-processing-v`.
+Made by `/speckit-analyze` (findings N1 … N30 in the analyze report); no box was ticked. They replace the twenty points
+for analyze: A1 … A20 answer P1 … P20 in order, A21 … A30 are new. The model was rerun: exit 0, 9 "reproduced yes",
+the same prediction digest, no predicted value changed. Row 1's diff against `55bc531ba` is empty; `check_public_api.py`
+prints 6,560.
 
-1. **P1 (high): beam caps glow.** plan.md:236 and :307, research.md:114, spec.md:120 and :516, data-model.md:28 and
-   contracts/look.md:135 and :256 leave beam parts uncoded, so nothing re-marks their caps; spec.md:414 (FR-006) demands
-   `VertexCode.cappedTube`. The shared tube gives cap vertices uv.y 0.5 and 0.5 ± 0.5
-   (`Packages/VisualCore/Sources/VisualCoreScenes/MeshShapes.swift`:274, :278). An unmarked cap of a lost beam would
-   read s from 0 to 1 and show full core at its end, a listed impossible state (spec.md:731). Color Vaults marks its
-   tubes (`VaultPartCodes.swift`:90). Proposal: `coded` returns the `cappedTube` copy for a beam part (points m, the
-   row's tube sides), cached like the others; "beams need no coding" becomes "beams get their caps re-marked and carry
-   no code". T-021, T-022 and T-035 follow the proposal.
-2. **P2 (high): no film height in the twin.** contracts/look.md:206 … :208 gives `colour` no height, but the prism film
-   follows "the height in the body" (spec.md:404, :487) and parity runs over film heights (spec.md:227). Proposal: a
-   parameter `height: Double` (0 … 1, read by the prism classes only).
-3. **P3 (high): `bodyOrder` cannot find the centres.** contracts/look.md:150 takes the snapshot and the eye. A prism
-   record holds a lattice cell only (`PhotonOrchardScene.swift`, `PhotonPrismRecord`), and
-   `PhotonOrchardSceneCompiler.cellCentre(_:_:)` (:147) needs the level's size. Proposal:
-   `bodyOrder(snapshot:level:eye:)`.
-4. **P4 (medium): `programSource` throws.** contracts/look.md:237 declares `throws`; `LitProgramSource.lookup`
-   (`Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift`:55) does not throw, and
-   `LitPartDrawing.init` takes a non-throwing closure, so the contract as written does not compile. Proposal: drop
-   `throws`.
-5. **P5 (medium): witnesses and seams missing.** contracts/look.md:269 … :271 names `litLifecycle`, `litContent`,
-   `unlitDrawing()` and `drawLit(_:content:)` only in a comment and never declares `GlowLitScene`; a public conformer
-   must declare them public (the R03-G16-05 finding A2). T-024 and T-028 also need internal seams the contract does not
-   list: a draw order without the beam class, a frame before the glow, and a handed snapshot for a forced code or knot
-   failure. Proposal: add the four witnesses, the conformance and the seams (`#if DEBUG || VISUALCORE_AUTOMATION`).
-6. **P6 (medium): governor budget in the wrong unit.** contracts/look.md:107 says "budget in ms (16.7 by default)" and
-   spec.md:818 16.7 ms; `FrameTimeGovernor` takes seconds, default 1/60 (`FrameTimeGovernor.swift`:61). A budget of 16.7
-   would be 16.7 seconds and the tier would never step down. The signature at :108 also has no default. Proposal:
-   "seconds, 1/60".
-7. **P7 (medium): one commit or three.** plan.md:388 … :390 and :575 put the lift, the baseline and the Color Vaults
-   edits into one commit; plan.md:573 … :574 gives the translucent lift its own; contracts/translucent.md:116 and one
-   `api-update` row want lift and baseline together. The adoption must also wait for T-R03G1606-035. This file uses one
-   lift commit (T-013) and one adoption commit (T-015).
-8. **P8 (medium): revert target.** contracts/level.md:111 … :113 restores `ColorVaultsShaders.swift` "from the gate's
-   start commit"; plan.md:385 and :549 say "pre-adoption commit". The start commit may predate R03-G16-06's highlight
-   variants and would erase them. This file follows the plan.
-9. **P9 (medium): the two gates' translucent text.** plan.md:128 calls contracts/translucent.md "the same text as
-   R03-G18-05's", but `specs/r03-g18-05-glsl-lighting-and-post-processing-v/` has no `contracts/` and no plan yet at
-   tasks time. Its clarify Q1 (spec.md:190 … :195) names the classes, not `farToNear`. T6's argv has two patterns and
-   exits 0 when only one line exists. T-001 therefore treats one line as neither branch. Proposal: copy the contract at
-   R03-G18-05's plan step.
-10. **P10 (medium): R03-G16-06's stills are not rechecked.** Rows 26 … 28 cover Color Vaults' look parity and lit
-    stills. After T-R03G1606-037 the nine stills of `docs/apps/color-vaults/stills-input/ios27` and
-    `ColorVaultsHighlightParityTests` also draw `cv_pool`, and row 28 does not name that folder. Proposal: add both to
-    the condition of the GLSL adoption, or state that they are checked at X-R03-G16 and X-R03-G17.
-11. **P11 (medium): held pushes.** plan.md:389 and :588 … :590 hold the pushes of steps 2 … 5 until step 6. `main` is
-    shared with other gates, so a held commit holds every later commit of theirs. Proposal: push the lift commit after
-    T-039 and T-042 and the rest after T-044; or accept the hold and keep T-036 … T-045 in one sitting.
-12. **P12 (medium): stale counts.** plan.md:21, :488, :496 and :558 … :563, research.md:83 … :84, spec.md:662 … :663,
-    quickstart.md:15 and contracts/level.md:46 write 6,551 → 6,552 (6,554). `check_public_api.py` prints 6556 at tasks
-    time (R03-G16-06's five lines), and R03-G21-04 has four more declarations in the working tree, not yet in the
-    baseline: N will move again before T-001. The criterion N + 1 or N + 3 stands; the figures should be dated or
-    dropped.
-13. **P13 (low): reference order.** plan.md:588 runs `reference-1` and `reference-2` at step 6; R03-G16-06 (its I10)
-    moved them right after the lift commit, where a failure costs least. This file follows the plan.
-14. **P14 (low): `Package.swift` in one step.** plan.md:577 changes the manifest once, before the probe. The Experience
-    targets have no file that needs the products until D's files exist, so this file splits it (T-016, T-038).
-15. **P15 (low): second cold build.** plan.md:430 and research.md:355 build once by row 24. Rows T3 and 25 use the
-    package VisualCoreRendering, whose derived data are separate (`scripts/xcodebuild_package.py`, one folder per
-    package and destination), so the first of them builds cold. The estimates of 40 … 120 s and 60 … 180 s may be short;
-    the 540 s limit still holds.
-16. **P16 (low): names only in the data model.** data-model.md:14, :16 and :17 list `scale`, `counts`, `hue(step:)`,
-    `fade`, `warnColour` and `partClass(...)`; contracts/look.md does not declare them. T-018 needs `partClass`. Also
-    `solved` at contracts/look.md:208 repeats what `crownHeld` and `crownBlaze` already say.
-17. **P17 (low): 20 undocumented lines.** The code blocks of contracts/look.md leave 20 public lines without `///` (12
-    fields of `OrchardLook`, :59 … :72; 8 of `OrchardStateUniforms`, :175 … :184), although :4 promises docs for each. A
-    scan of a scratch copy counts 387 declarations (302 + 85), 391 with P5's witnesses. The plan's row 33 names no
-    figure.
-18. **P18 (low): the sums comparison never runs.** plan.md:465 … :468 compares later redraws with `SHA256SUMS`, but rows
-    29 and 30 run before the file is committed, so this gate only prints "absent". Proposal: say that the first real
-    comparison is a `sim-27-rN` or X-R03-G17.
-19. **P19 (low): CI groups moved on.** research.md:319 … :321 cites group d's 442.8 s with Color Vaults. Since commit
-    `ca378e829` Color Vaults is group f, so the next free letter is g and group d is lighter. Group a's filter is
-    unchanged.
-20. **P20 (low): greps read comments.** Rows 12, 22, 23 and T1 match comment text too. Doc comments that quote a
-    forbidden form fail the check. The conventions above list the texts to avoid.
+- A1 (P1, beam caps): a beam part's drawn copy goes through `VertexCode.cappedTube`; it carries no code but its caps
+  read s = 0 and s = 1. Spec, plan, research D1, data model and contracts/look.md say so. The copies add at most 107,008
+  bytes (3,344 vertices, arithmetic from the rules' 8 bends).
+- A2 (P2, film height): `colour` takes `height` (0 … 1, prism classes only); `filmHeight(y:centreY:)` and `bodyHeight`
+  define it for the twin, and the GLSL reads the same from `v_world.y` and the centre y of `u_prism`.
+- A3 (P3): `bodyOrder(snapshot:level:eye:)`.
+- A4 (P4): `programSource(classIndex:)` does not throw. An unknown class gives the shared `#error` program, and the
+  lifecycle answers with the flat fallback.
+- A5 (P5): the four witnesses, the `GlowLitScene` conformance and two internal seams under `#if DEBUG ||
+  VISUALCORE_AUTOMATION` are declared. The frame before the glow needs no seam: it is the drawing without its effect
+  scene.
+- A6 (P6): the governor's budget is in seconds, default 1/60.
+- A7 (P7): one lift commit (T-013) and one adoption commit (T-015); plan and contracts follow.
+- A8 (P8): `cv-glsl-revert` restores from the pre-adoption commit everywhere.
+- A9 (P9): this gate is expected to lift. contracts/translucent.md owns the contract of `translucentClasses` and of
+  `farToNear`; R03-G18-05 adopts it at its plan step. One line without the other in the API baseline is neither branch.
+- A10 (P10): row 26 also selects `ColorVaultsHighlightParityTests` and `ColorVaultsInputTests`; new row 45
+  `cv-input-stills-27` compares the nine input stills. 50 checks on branch A, 47 on branch B.
+- A11 (P11): a commit is pushed once its host checks pass; its message names the simulator checks still open, and no box
+  is ticked before they pass.
+- A12 (P12): N at T-001, then N + 1 or N + 3; absolute counts are dated readings only.
+- A13 (P13): rows 36 and 37 may run right after T-013; a later shared change repeats them.
+- A14 (P14): `Package.swift` changes in two steps (T-016, T-038); the plan says so.
+- A15 (P15): the first VisualCoreRendering run builds cold; `-r2` continues it at the 540 s limit.
+- A16 (P16): `scale`, `counts`, `hue(step:)`, `warnColour(look:)` and `partClass(…)` are in the contract; `fade` stays
+  on `OrchardBeamKnots`; `solved` is gone from `colour`.
+- A17 (P17): every public field has its `///` line. A scan of the corrected contract beside the committed sources gives
+  424 declarations (302 + 122), 0 undocumented; plan row 33 and T-043 name it.
+- A18 (P18): the first comparison with the stored sums is a later `sim-27-rN` or X-R03-G17.
+- A19 (P19): Color Vaults is CI group f; the next free letter is g.
+- A20 (P20): the plan says that rows 12, 22, 23 and T1 read comments too.
+- A21 (N21, failed knots): a tube with a wrong vertex count cannot have its caps found, and a fade over it could show
+  the full core at an unmarked cap. Its copy gets uv.y 1 everywhere, so the whole tube is the end of a lost beam, at
+  most 0.25. This narrows the picture of plan O8; the case cannot fire on the curriculum.
+- A22 (N22, uncoded parts): the count uniform is written 0 in the refused part's own draw, not for its kind: one refused
+  prism must not turn the other prisms' pointers into bodies.
+- A23 (N23): the fifteen constants of `OrchardShading` are public statics, because the GLSL writer lives in another
+  module.
+- A24 (N24): `backdrops` is an array of five in palette order; another number is refused as "backdrops" (17th case).
+- A25 (N25): row 13 also runs `ColorVaultsHighlightTwinTests`.
+- A26 (N26, order with R03-G16-06): the nine input stills prove the adoption only if they show the code before it. T-015
+  waits for the export of T-R03G1606-036, T-042 for the stored stills of T-R03G1606-037.
+- A27 (N27): `cv_solvedGlass` repeats the glass expression of `cv_floor`; T-014 lists both callers of `cv_pool`, and
+  rows 26 and 45 draw both.
+- A28 (N28): there is no `analysis.md`; the results are here and at the end of research.md.
+- A29 (N29): counts of checklists/requirements.md (17 scenarios, 19 edge cases), one typo and stray blank lines.
+- A30 (N30): the bare call `luminance(colour)` does not compile inside `levelled` (type-checked in isolation); the
+  contract writes `LitShading.luminance(colour)`.

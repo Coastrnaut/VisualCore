@@ -117,10 +117,11 @@ applicable here. Questions whose answer was a proposal at specify are settled in
   2e + 1 for its badge and marks (6 · outline points + marks · (4s² + 1)); fruits part code 2i for fruit i's crystal
   (37 vertices on every row) and 2i + 1 for its badge and marks; prism k code 0 for the body (18 vertices) and 1 for
   the pointer (4s² + 1 for a sphere, 6(2b + 2)² − 4 for a cube); flares code j for the j-th reached fruit's crown
-  (6 · 6 · (2a + 2) vertices). Ground, foliage and beam parts are uncoded (one class each; a beam's states are its
-  own per-draw uniforms). Largest code 11 (6 fruits), below the scale 16. Totals that do not match the part's vertex
-  count are the edge case "part codes cannot be built". Rejected: one part per lantern, crystal or crown (up to 16
-  more draw calls) and codes from positions (badges and marks of one object sit inside its cell's cube).
+  (6 · 6 · (2a + 2) vertices). Ground, foliage and beam parts carry no code (one class each; a beam's states are its
+  own per-draw uniforms, and only its caps are re-marked, FR-006). Largest code 11 (6 fruits), below the scale 16.
+  Totals that do not match the part's vertex count are the edge case "part codes cannot be built". Rejected: one part
+  per lantern, crystal or crown (up to 16 more draw calls) and codes from positions (badges and marks of one object sit
+  inside its cell's cube).
 - Q2: How do the states reach the shader? → A: as per-draw uniforms read from the snapshot's records and the level
   only: emitters `u_emitters[4]` (hue); fruits `u_fruits[6]` (target hue, state ripe 0 / dark 1 / bruised 2);
   prism `u_prism` (entries > 0, pinned, shift, the body's cell centre and height for the film); flares
@@ -370,12 +371,13 @@ and after drawing; five lit PNGs with their SHA-256.
   and records the reason; nothing crashes. That drawing stays opaque: elbows are hidden inside the bodies, the hue turn
   is not shown there, and the prism states read by their flat roles and shapes only.
 - The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0 everywhere)
-  and its kind's count uniform set to 0, so every vertex takes the part's non-emitting case (emitters: lantern of hue
-  0; fruits: the warn class; flares: the warn class; prism: the body); code 0 never borrows emitter 0's, fruit 0's or
-  crown 0's state, so no false glow appears; the reason is recorded; every other part still draws lit.
+  and the count uniform set to 0 in that part's own draw, so every vertex takes the part's non-emitting case (emitters:
+  lantern of hue 0; fruits: the warn class; flares: the warn class; prism: the body); code 0 never borrows emitter 0's,
+  fruit 0's or crown 0's state, so no false glow appears; the reason is recorded; every other part still draws lit.
 - A beam's knots cannot be built (its tube's vertex count does not match its bends; cannot fire on a curriculum scene):
-  that beam alone is drawn as a lost beam in its emitter's hue without a sweep, fading over the whole tube and capped at
-  0.25 from its midpoint, so it can never read as arriving; the reason is recorded; everything else draws as usual.
+  that beam alone is drawn as the end of a lost beam in its emitter's hue without a sweep: tailLevel of the core over
+  the whole tube, capped at 0.25, so it can never read as arriving; the reason is recorded; everything else draws as
+  usual.
 - A level outside the curriculum: palette prism and variety 1, 1, 1.
 - A curriculum entry whose variety value lies outside its range (none in the stored curriculum; the variety sweep
   test): the drawing uses the neutral variety 1, 1, 1 and the throwing `OrchardVariety` initialiser names the refusal
@@ -440,7 +442,8 @@ and after drawing; five lit PNGs with their SHA-256.
   measured on a second draw of the same frame before the glow pass; the photosensitive check MUST use the shared flash
   counter; the still and parity tests MUST use the shared `StillProbe`, `ParityRun` and `ProjectedCoverage`. Any piece a
   second game would copy MUST go to VisualCore with a CPU twin where it has GLSL, `///` docs, tests, an API baseline
-  update and the reference regression (proposal: the levelled hue, clarify Q1).
+  update and the reference regression (here: the levelled hue, clarify Q1, and on branch A the
+  translucent classes with the far-to-near order, contracts/translucent.md).
 
 ### Input schema (proposal)
 
@@ -513,7 +516,7 @@ verdant, prism, dusk, aurora, `PhotonOrchardCompiler.varietySpec` order), `GlowS
   is the only animation input; equal inputs give equal pixels on one runtime and within 2/255 across runtimes.
 - Cost: the twin and state derivation are O(parts + records + bends) per snapshot; coded copies O(part vertices) per
   changed part, kept by the shared `CodedPartCache`; a turn recodes only the parts whose mesh changed (the turned
-  prism, the flares), and beams need no coding; states and knots are uniforms.
+  prism, the flares), and a changed beam gets its caps re-marked and carries no code; states and knots are uniforms.
 - Portability: GLSL ES 3.0 through the shared expansion, no extension beyond those R03-F02 proved on both runtimes;
   at most about 32 uniform vectors per program (beam: 8 knots, 1 beam vector and the look; model at plan), inside the
   ES 3.0 minimum of 224 fragment uniform vectors, counted as R03-G16-05 counted them (`ShaderProgram.uniforms`, array
@@ -522,7 +525,8 @@ verdant, prism, dusk, aurora, `PhotonOrchardCompiler.varietySpec` order), `GlowS
   14 MB), an owned colour and depth target (about 29 MB), at tier 0 two half-size blur targets (about 14 MB) and the
   coded copies (at the rules maximum 3,548 emitter, 3,264 fruit, 3,184 prism and 1,728 crown vertices at row 0, 11,724 ×
   32 bytes = 375,168 bytes; the prism copies are uploaded twice, for body and pointer, at most 101,888 bytes more;
-  model); all released on a memory warning.
+  model) and the re-marked beam copies (at most 4 × 76 × 11 = 3,344 vertices, 107,008 bytes, at 8 bends each); all
+  released on a memory warning.
 - Test time: the new host suites spend at most 30 s of test time; Photon Orchard runs in CI group a
   (`.github/workflows/ci.yml:295–296`; last local mirrors 379.7 s `R03-G23-02.ci-mirror-a`, 335.4 s
   `R03-G25-02.ci-mirror-a`), re-measured at implement: above 432 s (80 % of 540 s) the record notes a warning, past
@@ -551,9 +555,8 @@ verdant, prism, dusk, aurora, `PhotonOrchardCompiler.varietySpec` order), `GlowS
 - **SC-R03G1705-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each of
   the 14 surface classes (ground, foliage, lantern, badge, prismLit, prismDark, pointerTurn, pointerPinned,
   crystalRipe, crystalDark, warn, crownHeld, crownBlaze, beam) and the backdrop in each of the 5 palettes (19 grids)
-  on iOS 27.2; The GPU composite of prism bodies equals the twin's blend within 2/255 over 8 known backgrounds, one and
+  on iOS 27.2. The GPU composite of prism bodies equals the twin's blend within 2/255 over 8 known backgrounds, one and
   two bodies deep. X-R03-G17 repeats the grids and the composite on iOS 26.5.
-
 - **SC-R03G1705-002**: In 5 of 5 tier-0 target stills, drawn with pulse and rhythm amplitudes 0 and measured before
   the glow pass over masks of at least 4 px, ripe crystals, crowns and beams are each above prism bodies, prism bodies
   above the ground, entered bodies also above the foliage, and every measured part except the ground above the backdrop
@@ -659,8 +662,8 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   separate runs under 540 s each, one after the other; the host proves the twin, codes, knots, states and digest.
 - **Order between emitting classes** is measured with pulse and rhythm amplitudes 0, over masks of at least 4 px,
   and every class compared stays below linear luminance 1 (the shared fit turns more into white).
-- **API baseline with the source.** The lift, its baseline line (today 6,551 declarations,
-  `docs/api/visualcore-public-api.txt` of 6,552 lines; re-read at plan) and any adoption are committed together;
+- **API baseline with the source.** Each lift and its baseline line are one commit (N declarations at T-001, then N + 1,
+  or N + 3 on branch A); the Color Vaults adoption is a commit of its own after R03-G16-06 has released both files;
   PhotonOrchard holds 302 public declarations, 0 undocumented (`check_public_api.py --packages
   Packages/ExperiencesRound03/PhotonOrchard`, 2026-12-26), and the plan's contract predicts the count after implement.
 - **No slow literals.** Knot and class tables in tests are built with loops, not nested closure literals (CI
@@ -815,7 +818,8 @@ and the reference regression.
   not as post-processing.
 - The tube's uv.y (the arc-length fraction of `Mesh.tube`) is linear between rings, so the knot fractions read from
   the mesh place each elbow's sweep exactly between its first and last ring.
-- Frame budget of the governor: 16.7 ms (60 frames per second); device thresholds are set in the device campaign.
+- Frame budget of the governor: 1/60 second (the shared governor counts in seconds); device thresholds are set in the
+  device campaign.
 - The beat's frame index, Reduce Motion and Reduce Flashing come from the presenter (R03-G17-06/07).
 - Marks (0.06 world units, at least 1.5 px in a 256-px still) and pointers are proven by the twin and parity grid,
   not by still masks.

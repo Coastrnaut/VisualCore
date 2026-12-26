@@ -12,13 +12,13 @@ only).
    digest `487de9e7…6449`, counts `ee5a696d…`, five still records), then the predictions and `prediction digest
    e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c` (about 10 s).
 1. The levelled lift (host): `swift test --package-path Packages/VisualCore --filter LitLevelledTests` — 5 tests;
-   `python3 scripts/check_public_api.py` after `--update` — one more public declaration than before (6552 if no other
-   lift landed first), "undocumented: 0". Branch A of contracts/translucent.md (no `translucentClasses` in the API
-   baseline yet): three more in total, and `swift test --package-path Packages/VisualCore --filter FarToNearTests`
-   passes. Branch B: `git grep -n -F -e "public var translucentClasses: Set<Int>" -- docs/api/visualcore-public-api.txt`
-   prints the line.
-2. Color Vaults' CPU adoption (host): `swift test --package-path Packages/ExperiencesRound03 --filter
-   ColorVaultsLook` — every test passes,
+   `python3 scripts/check_public_api.py` after `--update` — one more public declaration than at T-001,
+   "undocumented: 0". Branch A of contracts/translucent.md (no `translucentClasses` in the API
+   baseline yet, the expected case): three more in total, and `swift test --package-path Packages/VisualCore --filter
+   FarToNearTests` passes. Branch B: `git grep -n -F -e "public var translucentClasses: Set<Int>" --
+   docs/api/visualcore-public-api.txt` prints the line.
+2. Color Vaults' CPU adoption (host, after R03-G16-06's T-035 commit): `swift test --package-path
+   Packages/ExperiencesRound03 --filter 'ColorVaultsLook|ColorVaultsHighlightTwinTests'` — every test passes,
    `PROBE cv-look-digest 5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`.
 3. Probe: `swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardLookProbeTests` — run lengths
    per kind and row and the class luminances of research D3 (it reads committed code only).
@@ -53,9 +53,10 @@ only).
    scripts/compare_stills.py --a <export folder> --b <repo folder> --ids po-001 po-021 po-041 po-061 po-081 --limit 0`)
    — maxdiff 0/255 and `SHA256SUMS: ok (5 stills)`; a missing ok line is a failure (the script skips an absent file
    silently).
-10. Color Vaults' GLSL adoption (conditional): its lit still suite from the export with the write switch pointing at
-    `<export>/.autonomy/private/r03g1705-cv/ios27`, compared with `docs/apps/color-vaults/stills-lit/ios27` at
-    `--limit 0`; any difference → `cv-glsl-revert` (contracts/level.md).
+10. Color Vaults' GLSL adoption (conditional): its look and highlight parity, lit still and input suites from the export
+    with the write switch pointing at `<export>/.autonomy/private/r03g1705-cv/ios27`, compared with
+    `docs/apps/color-vaults/stills-lit/ios27` (5) and `docs/apps/color-vaults/stills-input/ios27` (9) at `--limit 0`;
+    any difference → `cv-glsl-revert` (contracts/level.md).
 11. CI group a locally, alone: `swift test --package-path Packages/ExperiencesRound03 --filter <group a>` with the
     committed filter of `.github/workflows/ci.yml:296` (eight games including PhotonOrchard; plan row 35)
     within 459 s (warning above 432 s).

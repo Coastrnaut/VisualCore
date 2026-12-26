@@ -1,8 +1,10 @@
 # Contract: translucent classes of the shared lit part drawing (lift)
 
-One text for both gates that need it: R03-G17-05 (Photon Orchard's prism bodies) and R03-G18-05 (Wavefront Weaver's
-wave shells, its clarify Q1). Whichever of the two implements first lifts; the other adopts. The text is copied
-unchanged into the other gate's `contracts/`; nothing in it names a game type, and the last section holds both branches.
+One contract for both gates that need it: R03-G17-05 (Photon Orchard's prism bodies) and R03-G18-05 (Wavefront Weaver's
+wave shells, its clarify Q1). This file owns the public contract of `translucentClasses` and of `farToNear`. R03-G17-05
+implements first and lifts (branch A) unless its T-001 finds both lines in the API baseline; R03-G18-05 adopts this
+contract, `farToNear` included, at its plan step (it has a spec but no plan or contract on 2026-12-26, and its spec
+names only the classes). Nothing here names a game type, and the last section holds both branches.
 
 ## Definition
 
@@ -105,7 +107,8 @@ ties by index, empty and single input, a non-finite centre first, equal output o
 ## Branches
 
 Decided at the start of implement by one read: does `docs/api/visualcore-public-api.txt` hold
-`public var translucentClasses: Set<Int>`?
+`public var translucentClasses: Set<Int>` and `public static func farToNear(`? Both: branch B; none: branch A; exactly
+one: stop and settle this contract first.
 
 | | Branch A: this gate implements first (lifts) | Branch B: the other gate has lifted (adopts) |
 |---|---|---|
@@ -113,8 +116,9 @@ Decided at the start of implement by one read: does `docs/api/visualcore-public-
 | API baseline | +2 lines | +0 lines |
 | Run-checks | `far-to-near`, `translucent-27`, `callers-no-translucent`, `readme-translucent`, `api`, Color Vaults' still and parity checks, `reference-1`, `reference-2` | `translucent-present` |
 | Owner | one agent drafts the four Swift files; the lead installs, updates the baseline and the READMEs, runs and commits | the lead reads the API and this contract |
-| Commit | lift, tests, baseline and READMEs together | none |
+| Commit | lift, tests, baseline and READMEs together (in R03-G17-05 one commit with the levelled colour) | none |
 | Both | the game names its classes, orders its parts, proves its own composite within 2/255, and defines no blend, cull or sort of its own (`…-no-own-pass`) | the same |
 
 The two gates never hold `LitPartDrawing.swift` at the same time: the lead opens the edit only when no other gate has an
-open task on that file. If the adopting gate needs a change to this text, both copies change in one commit.
+open task on that file. If the adopting gate needs a change to this contract, it changes here, in one commit with the
+code.
