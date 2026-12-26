@@ -117,9 +117,9 @@ needed: no rule here depends on a hue).
 ### Session 2026-12-26 (specify; decisions recorded autonomously)
 
 Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
-Camera, gesture, persistence and level-catalog questions belong to R03-G18-06 … 08 and R03-G18-03 and are not
-applicable here. The five decisions that change shared code or the look's identity were settled in the clarify session below,
-with their rejected alternatives.
+Camera, gesture, persistence and level-catalog questions belong to R03-G18-06 … 08 and R03-G18-03 and are not applicable
+here. The five decisions that change shared code or the look's identity were settled in the clarify session below, with
+their rejected alternatives.
 
 - Q1: How does a fragment know which piece of a source, or which shell radius, it belongs to? → A: by a coded copy of
   two part kinds through the shared `VertexCode` (scale 16, uv.x), with runs from the R03-G18-04 merge order and the
