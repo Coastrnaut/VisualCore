@@ -7,8 +7,9 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 
 Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02 and
 R03-G23-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes,
-`Mesh.sectorRing` and `MeshOutline.hueGlyph`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora
-Geode, Snowflake Foundry and Geode Locksmith in group a; group c at 350 s, group a at 380 s).
+`Mesh.sectorRing` and `MeshOutline.hueGlyph`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and Color
+Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a; group c at 350 s,
+group a at 380 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1191,6 +1192,25 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - CI: with Color Vaults and Pendulum Timeglass the local group c mirror reached 472 s, over the 450 s move line.
     Its heaviest game was Polar Waveglass (scene, look and interaction suites, about 105 s), not a curriculum, so
     Polar Waveglass moved to group d (`ci-mirror-d` 324 s, `ci-mirror-c-r3` 297 s locally).
+- **A GLSL look with a lifted lamp term, its CPU twin and lit stills** (R03-G16-05, 2026-12-26).
+  - Lift: `LitShading.lamp` (VisualCoreShaderSource, 4 tests in `LitLampTests`) and its GLSL twin `vc_litLamp` in
+    `vc/lamp.glsl`; `host-rendering-parity` and `-26` print `PROBE lamp-parity 0`. `ShaderProgram` gains
+    `setIfPresent(_:vec2Floats:)` and `(_:vec4Floats:)`. Polar Waveglass's CPU twin adopts the lamp (7 sites) with
+    its look digest unchanged (`pw-unchanged` 31 tests, `pw-sim-27`/`-26`, `pw-stills-27`/`-26` at 0/255), and its
+    package manifest is rewritten in the same commit (`manifest-pw-write`, then `manifest-pw`).
+  - The class values came from a probe run once before the look existed (`ColorVaultsLookProbeTests`, run lengths
+    per class); they were recorded in research, not tuned afterwards.
+  - Scene: `VaultLookTable`, `VaultShading` and `VaultPartCodes` (32 look tests in 2 suites). RECORD path:
+    `host-look` and `host-look-a2` printed the same `PROBE cv-look-digest`; pinned in `ColorVaultsLookPinTests`, then
+    `host-look-pin`. `sim-27` and `sim-26` print the same digest and `PROBE uniform-vectors` per program (at most 44;
+    the largest is the vault at 41).
+  - Parity: `ColorVaultsLookParityTests` (6 tests) draws 12 surface grids (the tube at two beats), 5 backdrop grids
+    and 12 zero-vector grids and compares them with the CPU twin within 2/255.
+  - Lit stills: `ColorVaultsLitStillTests` alone per runtime with `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell
+    (`stills-27`, `stills-26`); the `SHA256SUMS` files are written by hand with `shasum -a 256` and read by
+    `compare_stills.py` (`stills-compare-sums`, worst 0/255).
+  - CI: `ci-mirror-d` took 442.8 s locally, inside the 432 … 459 s warning band, so nothing moved; the next group-d
+    feature measures the group before adding suites.
 - **A second scene compiler, a hue-glyph lift and a CI group move** (R03-G17-04, 2026-12-26).
   - VisualCoreScenes gains `MeshOutline.hueGlyph` (5 tests in `MeshOutlineHueGlyphTests`, API baseline +1, 6,513),
     installed in its own window after R03-G16-04's record; Color Vaults adopts it (`cv-unchanged` 28 tests, `cv-pins`

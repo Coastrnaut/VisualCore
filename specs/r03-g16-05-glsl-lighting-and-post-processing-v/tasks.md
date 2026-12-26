@@ -793,22 +793,22 @@ runtime with `SHA256SUMS`.
   `'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'` (a group d changed by another gate takes the
   committed filter minus the moved game, named in the tick). Refs: plan §CI group d timing plan, §Run-checks
   conditional checks; spec clarify Q10; research D11.
-- [ ] T-R03G1605-040 (lead) The seven-step ProjectM reference regression in two chunks, each alone (VisualCore and
+- [X] T-R03G1605-040 (lead) The seven-step ProjectM reference regression in two chunks, each alone (VisualCore and
   VisualCoreRendering changed; CLAUDE.md rule 13). Expected: exit 0 each (3 and 4 steps pass). Check: `--name
   reference-1 --timeout 540 -- python3 scripts/release_check.py --only reference-engine-xcframework
   reference-build-projectm-ios-sim reference-clean`; `--name reference-2 --timeout 540 -- python3
   scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
   projectm-reference-ios27 projectm-reference-ios26`. Refs: plan §Run-checks rows 43, 44, Constitution II-a;
-  SC-R03G1605-009.
-- [ ] T-R03G1605-041 (lead) Not touched and the only manifest (§Not touched): `git show --stat` of the gate's commits
+  SC-R03G1605-009. — Verified 2026-12-26: reference-1 exit 0 (3/3 steps: engine xcframework, projectm-ios sim build, clean) and reference-2 exit 0 (4/4 steps: anglerendering ios27/ios26, projectm reference ios27/ios26), each run alone
+- [X] T-R03G1605-041 (lead) Not touched and the only manifest (§Not touched): `git show --stat` of the gate's commits
   names no `project.yml`, `Catalog/registrations.json`, `RealCatalogTests.swift`, `scripts/test_scripts.py`,
   `PW/Experience`, `PW/ExperienceTests`, Polar Waveglass still folder, `LitProgramTable.swift`, `vc/glassfilm.glsl`,
   sealed source of the five non-adopting games, other package manifest, `Vendor/angle` or `External/projectm-ios`
   path; no `xcodegen generate` ran; `docs/apps/polar-waveglass/package-manifest.json` is in the lift commit with
   `WaveglassShading.swift` (or neither after `pw-revert`). Expected: the listed paths absent (the commits named in
   the tick). Check: source hash (the gate's commits); `manifest-pw` (T-013). Refs: spec §Canonical overrides; research
-  D10; checklist CHK008.
-- [ ] T-R03G1605-042 (lead) Docs: `README.md` R03-G16 row (line 127 at tasks time) "R03-G16-05 implemented, close
+  D10; checklist CHK008. — Verified 2026-12-26: git show --stat of the gate's commits (80b5f975d, 8e8bfc3cd, 03a637630, d03dc8474, 7f01effc1, 0232f1a36, 561d3e0fe, 7c5e6b0e8) names no project.yml, registrations.json, RealCatalogTests.swift, test_scripts.py, PW Experience/ExperienceTests, PW still folder, LitProgramTable.swift, vc/glassfilm.glsl, other package manifest, Vendor/angle or External/projectm-ios path; docs/apps/polar-waveglass/package-manifest.json only in the lift commit d03dc8474 with WaveglassShading.swift; no xcodegen generate ran; manifest-pw exit 0 (T-013)
+- [X] T-R03G1605-042 (lead) Docs: `README.md` R03-G16 row (line 127 at tasks time) "R03-G16-05 implemented, close
   pending" with the look's facts (the lamp lift `LitShading.lamp` / `vc_litLamp`, adopted by Polar Waveglass's CPU
   twin or withdrawn, 12 surface cases and the backdrop, hue-normalised pools, the tube sweep, 17 parity grids on both
   runtimes, the pinned look digest, 10 lit stills with `SHA256SUMS`, the test counts as logged) and its date, staged
@@ -817,7 +817,7 @@ runtime with `SHA256SUMS`.
   `SHA256SUMS` by hand, the pin-hold checks and `pw-revert`, group d's mirror, and the "Last updated" line, line 8 at
   tasks time), own hunks only; the two package READMEs checked (T-015). Expected: exit 0. Check: `--name docs
   --timeout 540 -- python3 scripts/validate_docs.py`. Refs: plan §Run-checks row 45, §Order of work 7; CLAUDE.md
-  rules 16, 17.
+  rules 16, 17. — Verified 2026-12-26: README.md R03-G16 row extended with 'R03-G16-05 implemented, close pending' and the look's facts, staged as a blob (own hunk only); docs/automatedtesting.md R03-G16-05 entry and Last updated line; package READMEs checked at T-015; docs exit 0 (618 dossiers, 0 problems)
 - [ ] T-R03G1605-043 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Each takes run-check's `--timeout 900` (the option precedes `--`; its
   default is 600 s, `scripts/migration_ledger.py:836`; the argvs are plan rows 46 … 48 unchanged; the R03-G23-02 T-031
