@@ -818,14 +818,14 @@ runtime with `SHA256SUMS`.
   tasks time), own hunks only; the two package READMEs checked (T-015). Expected: exit 0. Check: `--name docs
   --timeout 540 -- python3 scripts/validate_docs.py`. Refs: plan §Run-checks row 45, §Order of work 7; CLAUDE.md
   rules 16, 17. — Verified 2026-12-26: README.md R03-G16 row extended with 'R03-G16-05 implemented, close pending' and the look's facts, staged as a blob (own hunk only); docs/automatedtesting.md R03-G16-05 entry and Last updated line; package READMEs checked at T-015; docs exit 0 (618 dossiers, 0 problems)
-- [ ] T-R03G1605-043 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G1605-043 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Each takes run-check's `--timeout 900` (the option precedes `--`; its
   default is 600 s, `scripts/migration_ledger.py:836`; the argvs are plan rows 46 … 48 unchanged; the R03-G23-02 T-031
   practice; analyze P6). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Then push after `prepush_scan.py`. Refs: plan §Run-checks rows 46 … 48;
-  spec §Exit gates.
+  spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b and -c each exit 0, run in sequence with --timeout 900 and no other run-check, tick or ledger write meanwhile
 - [ ] T-R03G1605-044 (lead) After the pushes of the lift, probe, scene and experience commits (and the move commit if
   any), read their `ci` runs (`gh run list`; `gh run watch` only for a run already `in_progress`; never stop to wait);
   a failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run
