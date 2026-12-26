@@ -714,3 +714,32 @@ file table as installed (line counts, resource bytes and digest, `Package.swift`
 interface paragraph naming who calls which helper. Research: D13's outcome (equal, pinned, `host-core-r3` passed) and
 §Tuning's pin sentence; every §Tuning figure re-checked against the logs. Test headers: three comment edits in
 `WavefrontWeaverCurriculumTests.swift` (lines 35-37, 49-55, 78) for the lead; no other header is stale.
+
+## Phase 15: Convergence
+
+- [ ] T-R03G1803-040 Assert the three unasserted stage reasons (C1) in `WavefrontWeaverCompilerTests.swift`: (a)
+  `draft` on a shape with `sizes: []` and on one with `patterns: []` returns `invalidLevel` and leaves the generator
+  equal to its seed's, and `WeaveCurriculumManifest` refuses each shape (`sizes`, `patterns`), so no checked manifest
+  reaches it; (b) on the 20 seeded drafts per standard shape of T-R03G1803-004, whenever `probeLevel(draft)` succeeds
+  `goal(draft)` is non-nil (also asserted in the probe's `checkProbe`); (c) on those drafts, every successful
+  `started` walk replays (`PuzzleReplay.replayed` of the walk's moves from the hidden placement equals the walked
+  start). Loops, plain `catch`, no wall-clock assert. Check: `--name host-core-r5 -- timeout 540 swift test
+  --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCoreTests` (exit 0, digest pin unchanged). Refs:
+  T-R03G1803-020, spec Edge Cases, FR-R03G1803-007, -009, SC-R03G1803-007 (partial).
+- [ ] T-R03G1803-041 Record C1's three guards in spec Edge Cases ("Which reasons a test reaches", guard list) and
+  research §Tuning (unreachable reasons with the asserting test); correct C2: plan.md table (`probe` = the CI-mode
+  argv, a `probe-full` row with `env VC_PROBE_FULL=1`, `documented-decls` 222 public declarations after the gate) and
+  research D14 (`probe-full`, 18.6 s); correct C3: the header of `WavefrontWeaverCurriculumTests.swift` (line 38) and
+  the contract §Tests say ww-082 is authored and asserted; add a "Converge notes" paragraph to tasks.md for
+  T-R03G1803-008 (`probe` ran in CI mode), T-R03G1803-023 (`probe-full`), T-R03G1803-009 and the Fixtures bullet
+  (ww-082 asserted). Check: `--name docs-r2 -- python3 scripts/validate_docs.py`. Refs: T-R03G1803-037,
+  FR-R03G1803-012 (contradicts).
+- [ ] T-R03G1803-042 After T-040 and T-041 rerun the scans and platforms: `--name documented-decls-r3 -- python3
+  scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline
+  .build/r03g1803-ww-api.txt --update` (public declarations: 222; undocumented: 0), `--name type-check-scan-r2 --
+  timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
+  -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`, `--name core-27-r2 -- python3
+  scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
+  --destination sim-27.2 --action test --only-testing WavefrontWeaverCoreTests --result-name r03g1803-core-27-r2` and
+  `--name core-26-r2` (`sim-26.5`, `r03g1803-core-26-r2`), all exit 0 with a non-zero WavefrontWeaverCurriculumTests
+  count and the pinned digest. Refs: SC-R03G1803-004, -008 (partial).
