@@ -507,14 +507,14 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G2002-025 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
+- [X] T-R03G2002-025 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
   digest pin and the Pendulum Timeglass pins hold on both. Before the tick, confirm non-zero
   `TimeLockLabyrinthSolverTests`, `TimeLockLabyrinthReplayTests` and `PendulumTimeglassSolverTests` counts in each log
   (a filter that matched nothing also exits 0). If a run nears 540 s it is split into `core-27-tll` / `core-27-pt` (same
   for 26). Expected: exit 0 each. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
   TimeLockLabyrinthCoreTests --only-testing PendulumTimeglassCoreTests --result-name r03-g20-02-core-27`; `--name
-  core-26` (`--destination sim-26.5 --result-name r03-g20-02-core-26`). Refs: SC-R03G2002-006, 008, 009.
+  core-26` (`--destination sim-26.5 --result-name r03-g20-02-core-26`). Refs: SC-R03G2002-006, 008, 009. — Verified 2026-12-25: core-27 and core-26 exit 0 (parallel pair): Time-Lock Labyrinth 113 tests and Pendulum Timeglass 170 tests on each runtime; TimeLockLabyrinthSolverTests 16.0/16.9 s, TimeLockLabyrinthReplayTests 3.2/3.0 s, PendulumTimeglassSolverTests 31.7/34.3 s passed; replay digest 892356c3... and curriculum digest 1a6bfd92... printed on both
 - [ ] T-R03G2002-026 (lead) The lifts on both runtimes as a parallel pair, after T-025 (`pgrep -fl xcodebuild`
   empty); confirm non-zero `BlockJudgementMemoTests` and `BinaryBlockSearchTests` counts in each log. Expected: exit 0
   each. Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme
