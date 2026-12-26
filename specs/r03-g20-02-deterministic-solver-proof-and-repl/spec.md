@@ -22,7 +22,8 @@ Canonical overrides:
   works on any valid level, including the ten fixed levels of R03-G20-01's tests.
 - **Device-only items:** none (pure logic). **Owner-only items:** none. No device work before ImplementationLock-100.
 - **Faster gates.** Started on 2026-12-25 right after R03-G19-02's record (pass 2026-12-25), beside the curriculum steps
-  of R03-G18-03 and R03-G19-03; nothing here depends on them.
+  of R03-G18-03 and R03-G19-03; nothing here depends on them but the order of the Pendulum Timeglass install, which
+  follows R03-G19-03's commits under `PendulumTimeglass/` (§Lessons, Install window).
 - **Shared features used (all committed, read on 2026-12-25):**
   - R03-G03-02 (`ProductSearch`, `ProductRefutation`, `RefutationChecker`, `FingerprintChain` in
     VisualCoreSimulation): the search, its certificate and the chain under the replay digest. `ProductSearch`
@@ -86,19 +87,23 @@ Taken from the prior solver gates (R03-G17-02 … R03-G19-02) and from R03-G20-0
   FR-R03G2002-010).
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower and no test
   compares a duration.
-- **CI group c.** `TimeLockLabyrinth` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (job
-  limit 45 minutes); the local mirror of group c last took 357.4 s of its 540 s limit (`R03-G18-03.ci-mirror-c`,
-  2026-12-25). That figure predates R03-G19-03's commit `4d8d3413e`, which added the Pendulum Timeglass Compiler,
-  Curriculum and Probe suites (about 6, 27 and 40 s locally) to the same filter, so the time is re-measured at
-  implement (`ci-mirror-c`) rather than taken from either record. Its 80 % line is 432 s; past it the heaviest
-  stored-curriculum game of group c moves to group d rather than a test being shortened.
+- **CI group c.** `TimeLockLabyrinth` and `PendulumTimeglass` are in the `round03-host-tests` group c filter of
+  `.github/workflows/ci.yml` (job limit 45 minutes). The local mirror of group c last took 348.3 s of its 540 s limit
+  (`R03-G19-03.ci-mirror-c`, 2026-12-25), measured after R03-G19-03's commit `4d8d3413e` added the Pendulum
+  Timeglass Compiler, Curriculum and Probe suites (8.1, 28.0 and 44.7 s in that mirror). The mirror runs the test
+  bundles one after another and the suites of one bundle in parallel, so the two new Time-Lock Labyrinth suites add
+  about the time of the slower one (about 20 … 35 s): about 368 … 383 s, re-measured at implement (`ci-mirror-c`).
+  Above 432 s (80 %) the record notes a warning for the next group-c gate; past 459 s (85 %, the line R03-G19-03
+  used) the heaviest stored-curriculum game of group c moves to group d rather than a test being shortened.
 - **API baseline with the source.** The two lifts and their baseline lines are committed together (clarify C3). The
   baseline is a sorted set in which duplicate lines collapse, so its growth is counted in distinct lines: exactly
   17, none of which exists today (6,493 → 6,510; plan research S12).
 - **Install window.** Every build of `Packages/ExperiencesRound03` compiles VisualCoreSimulation, so the lift sources,
   their tests and their baseline lines are installed together, and only while no other chain compiles that package
-  (`pgrep -fl 'swift-build|xcodebuild'` empty); the Pendulum Timeglass edit is installed after R03-G19-03's
-  curriculum commit `4d8d3413e`, under the same rule.
+  (`pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing); the Pendulum Timeglass edit is
+  installed after R03-G19-03's commits under `PendulumTimeglass/` (the curriculum commit `4d8d3413e`, then
+  `780f1dd91`, which changed only `PendulumTimeglassCurriculumTests.swift`; neither touched
+  `PendulumTimeglassSolver.swift`), under the same rule.
 
 ## Product meaning
 
@@ -808,13 +813,13 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
   `documented-api-sim` (the VisualCoreSimulation sources), `host-vc` (the two new VisualCoreSimulation test classes on
   the host), `vc-27` and `vc-26` (`VisualCoreSimulationTests` on iOS 27.2 and 26.5), `timeglass-unchanged` (the
   Pendulum Timeglass host tests after the migration), `timeglass-diff` (`git diff --exit-code` of
-  `PendulumTimeglass/CoreTests` against R03-G19-03's commit `4d8d3413e`: the test files byte-identical),
-  `timeglass-lines` (lines 174 … 178 of `PendulumTimeglassSolver.swift`, the guards at :176 and :178, byte-identical
-  to that commit), `documented-decls`, `docs`,
+  `PendulumTimeglass/CoreTests` against the last commit under `PendulumTimeglass/` before the migration, `780f1dd91`
+  at analyze: the test files byte-identical), `timeglass-lines` (lines 174 … 178 of `PendulumTimeglassSolver.swift`,
+  the guards at :176 and :178, byte-identical to that commit), `documented-decls`, `docs`,
   `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`, `ci-mirror-c` (the local mirror of CI group c of
   `round03-host-tests`, which holds `TimeLockLabyrinth` and `PendulumTimeglass`, re-measured at implement within
-  540 s, §Lessons; past 432 s the heaviest stored-curriculum game of group c moves to group d rather than a test being
-  shortened), `reference-1` and
+  540 s, §Lessons; a warning above 432 s; past 459 s the heaviest stored-curriculum game of group c moves to group d
+  rather than a test being shortened), `reference-1` and
   `reference-2` (the seven-step ProjectM reference regression in two chunks, since VisualCoreSimulation changes) and
   `catalog` last. plan.md §Compile and test plan gives every check's argv, with the build, probe, scan and CI-read
   checks beside these.
@@ -835,7 +840,8 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
   contrast, the results and the errors.
 - `Packages/ExperiencesRound03/TimeLockLabyrinth/Core/TimeLockLabyrinthReplay.swift`: the replay digest, the witness
   actions, the witness and certificate checkers, and the R03-F07 parts.
-- Edit: `TimeLockLabyrinthPuzzle.swift` gets `isBoard(_:)` (FR-R03G2002-007).
+- Edit: `TimeLockLabyrinthPuzzle.swift` gets `isBoard(_:)` in an additive extension (FR-R03G2002-007); its tests
+  are in `TimeLockLabyrinthSolverTests.swift`, so R03-G20-01's test files stay unedited.
 - Edit: `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift`: `TimeglassJudgementMemo`
   becomes a thin wrapper over `BlockJudgementMemo` (same name, initializer and members) and `searched` calls
   `BinaryBlockSearch.run`; lines 1 … 178 keep their line numbers (174 … 178 byte-identical), its tests are
@@ -854,7 +860,9 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
 - Curriculum caps, such as the toggle bands per world (the source caps solver depth per world at 14 … 50 moves) and the
   budget slack, are R03-G20-03's rules, not solver limits.
 - The model values above are predictions; the tests that pin them are written in this feature and are the only
-  evidence. A value pinned "RECORD" prints and records an issue until two host runs agree.
+  evidence. While a pin reads "RECORD", a non-failing helper prints its value (`PROBE replay-digest <hex>`) and the
+  test passes; the value is written in after two agreeing exit-0 host runs, then compared on every run, and a sealed
+  gate never holds "RECORD" (`pin-set`).
 - **Traceability:** builds on R03-G20-01 (the level, run, play and puzzle contract; pass 2026-12-25), on R03-G03-02
   (the shared search, certificate and chain; pass 2026-12-04), on R03-G06-02 (the shared replay loop; pass
   2026-12-05), on R03-G07-02 (the shared keeper and contrast search; pass 2026-12-06), on R03-G11-02 (the lifted

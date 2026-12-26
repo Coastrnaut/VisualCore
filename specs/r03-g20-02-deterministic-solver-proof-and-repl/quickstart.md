@@ -2,8 +2,8 @@
 
 Every expected value below is a model prediction from spec §Model predictions (g2002 model, `python3 run_all.py`,
 prediction digest `4a3e66fd…`); the tests that pin them are the only evidence, and a value still reading "RECORD"
-prints until two host runs agree. All commands run from the repository root, each as a `run-check` of plan.md
-§Compile and test plan.
+prints and passes until two exit-0 host runs agree, then it is pinned. All commands run from the repository root,
+each as a `run-check` of plan.md §Compile and test plan.
 
 1. Lifts on the host: `timeout 540 swift test --package-path Packages/VisualCore --filter
    'BlockJudgementMemoTests|BinaryBlockSearchTests'` (`host-vc`) — synthetic 3 × 3 from `000|111|010`: work 701, 401
@@ -36,8 +36,9 @@ prints until two host runs agree. All commands run from the repository root, eac
      `8e59ec3c…`, empty list `b86cad6e…`; `lockedGate` on locked leaves the fingerprint unchanged.
 4. Probe: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter LabyrinthSolverProbeTests`
    (`probe`) — prints `PROBE replay-digest <hex>`, `PROBE replay-digest-action5-slot2 <hex>`, `PROBE wide-100k-ms <n>`.
-5. Pendulum Timeglass after the migration (after R03-G19-03's curriculum commit): `git diff --exit-code --stat
-   <that commit> -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests` (`timeglass-diff`), the line check
+5. Pendulum Timeglass after the migration (after R03-G19-03's commits under `PendulumTimeglass/`): `git diff
+   --exit-code --stat 780f1dd91 -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests` (`timeglass-diff`; a
+   later commit under that folder replaces `780f1dd91`), the line check
    (`timeglass-lines`), and `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    PendulumTimeglass` (`timeglass-unchanged`) — runs 721 / 41 / 7,841, every R03-G19-02 and R03-G19-03 pin.
 6. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
@@ -47,5 +48,6 @@ prints until two host runs agree. All commands run from the repository root, eac
    sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03-g20-02-vc-27` (and `sim-26.5`).
 7. Scans: `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline
    .build/r03g2002-tll-api.txt --update` (149 declarations, 0 undocumented), the type-check scans of plan.md rows 17
-   and 18, the CI group c mirror (filter re-read from `.github/workflows/ci.yml`, under 432 s expected), the reference
+   and 18, the CI group c mirror (filter re-read from `.github/workflows/ci.yml`; about 368 … 383 s expected, a
+   warning above 432 s, a group-d move past 459 s), the reference
    chunks, the script tests, `docs`, then `catalog` last.

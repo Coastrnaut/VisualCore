@@ -29,19 +29,23 @@
   internal `TimeglassJudgementMemo` 271 … 320 (`level`, `loop`, `depths`, private `keys`, `judgements`,
   `private(set) runs`, `init(level:)`, `keptCount`, `judge(_:)`). Its test reads only `init(level:)`, `judge(_:)`,
   `runs`, `keptCount` and `searched` (PendulumTimeglassSolverTests.swift lines 935 … 1005).
-- R03-G19-03 (pending in the working tree, not committed): `PendulumTimeglassCompiler.swift` calls
-  `PendulumTimeglassSolver.solve` at two sites and pins its stored curriculum; it does not edit
-  `PendulumTimeglassSolver.swift`.
+- R03-G19-03 (committed after this audit: `4d8d3413e`, the curriculum, and `780f1dd91`, six lines of
+  `PendulumTimeglassCurriculumTests.swift`; its T-034, T-039 and T-040 open at analyze):
+  `PendulumTimeglassCompiler.swift` calls `PendulumTimeglassSolver.solve` at two sites and pins its stored
+  curriculum; neither commit edits `PendulumTimeglassSolver.swift` (last changed in `14e10f773`, R03-G19-02; the file
+  is byte-identical at both commits, checked at analyze).
 - `docs/api/visualcore-public-api.txt`: 6,493 declaration lines (a sorted set of `Module | kind | declaration`;
   duplicates collapse). None of the 17 proposed lift lines exists in it today (checked by scanning drafted signature
   stubs with `scripts/check_public_api.py`'s `scan` into the scratchpad, not by `--update` in the repository).
-- Public declarations today (same scan, read-only): `TimeLockLabyrinth` 120, `PendulumTimeglass` 210 (working tree,
-  R03-G19-03 files included), 0 undocumented each.
+- Public declarations today (same scan, read-only): `TimeLockLabyrinth` 120, `PendulumTimeglass` 210 (R03-G19-03's
+  files included, committed since in `4d8d3413e`; re-read at T-001), 0 undocumented each.
 - `.github/workflows/ci.yml` group c of `round03-host-tests` names `PendulumTimeglass` and `TimeLockLabyrinth`.
 - The names `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverResult`, `LabyrinthWitness`,
   `LabyrinthContrast`, `TimeLockLabyrinthReplay`, `LabyrinthSolverFixtures`, `LabyrinthSolverProbeTests`,
   `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle` have no whole-word match under
-  `Packages/` (spec §Rejection as a duplicate; re-grepped for the two new test names at implement).
+  `Packages/` (spec §Rejection as a duplicate); nor have the test-side names `LabyrinthModelRow`,
+  `LabyrinthReplayScript`, `pinnedReplayDigest`, `TimeLockLabyrinthSolverTests`, `TimeLockLabyrinthReplayTests`,
+  `BlockJudgementMemoTests` and `BinaryBlockSearchTests` (re-grepped at analyze; again at T-001).
 
 ## Model (commands)
 
@@ -104,7 +108,8 @@ All in `.autonomy/private/lead-scripts/g2002` (git-ignored):
   Never the solver, never `judge`, never `firstViolation` (an independent path from the search's judgement).
 - **S9 Replay and probe.** Decision: `PuzzleReplay.digest` over a fresh `TimeLockLabyrinthPlay(level:)`; the
   21-action list on fx-small; the digest pin starts "RECORD" behind a non-failing helper that prints `PROBE
-  replay-digest <hex>` (no issue recorded) until two agreeing exit-0 host runs, then compares; `lockedGate` on
+  replay-digest <hex>` (no issue recorded) until two agreeing exit-0 host runs, then compares, and the gate is never
+  sealed with "RECORD" (`pin-set`); `lockedGate` on
   `r03-g20-locked` separately. A separate suite `LabyrinthSolverProbeTests` prints the three FR-R03G2002-010 lines
   on every run and never fails. The name avoids `TimeLockLabyrinthProbeTests`, which R03-G20-03 will likely take
   (as R03-G19-03 took `PendulumTimeglassProbeTests`).
@@ -114,7 +119,8 @@ All in `.autonomy/private/lead-scripts/g2002` (git-ignored):
   `keptCount` as an internal wrapper over a stored `BlockJudgementMemo(blockSize: level.loop, blocks: F)`; `judge`
   copies `level` into a local before calling `shared.judge(prefix, using: { PendulumTimeglassRun.firstViolation(level,
   prefix: $0) })` (a closure that captures `self` while `self.shared` is mutated would be an exclusivity error).
-  `searched` keeps lines 174 … 178 byte-identical, rewrites 179 … 238 around `BinaryBlockSearch.run`, and maps
+  `searched` keeps lines 174 … 178 byte-identical (against the last commit under `PendulumTimeglass/`, `780f1dd91`
+  at analyze), rewrites 179 … 238 around `BinaryBlockSearch.run`, and maps
   `BlockToggle` to `TimeglassToggle(pendulum: free[b], slot: s)`; header lines 1 … 43 are rewritten in place with the
   same line count. Rationale: C3; the model shows the pins hold. Alternatives: a later gate (two copies meanwhile).
 - **S12 API baseline lines.** Decision: exactly these 17 lines added by `python3 scripts/check_public_api.py --update`
@@ -127,8 +133,14 @@ All in `.autonomy/private/lead-scripts/g2002` (git-ignored):
 - **S14 Witness actions.** Decision: toggle i (0-based) → `.toggle(gate: gateID(level, gate: k), slot: s, tick: i +
   1)`, then `.commit(tick: n + 1)`; a nil id gives `[]`. Ticks strictly increase from 1 (no `staleTick`); the play then
   decides `budgetExhausted` (fx-b2) and `impossible` (cx-flag).
-- **S15 Group c.** Decision: keep both games in group c; move the heaviest stored-curriculum game to group d only if
-  the mirror passes 432 s (R03-G15-03 precedent).
+- **S15 Group c.** Decision: keep both games in group c; last mirror 348.3 s (`R03-G19-03.ci-mirror-c`, with the
+  Pendulum Timeglass curriculum suites), estimate about 368 … 383 s. Above 432 s (80 %) record a warning; move the
+  heaviest stored-curriculum game to group d only if the mirror passes 459 s (85 %, R03-G19-03's line; R03-G15-03
+  precedent for the move).
+- **S16 Two type-check scratch paths.** Decision: `.build-typecheck` for the round-three package (the earlier gates'
+  path, cache warm) and `.build/typecheck-vc` for VisualCore. Rationale: one scratch path per package root; sharing
+  one would rewrite its build description at every switch and rebuild in full. Both are git-ignored
+  (`.gitignore:68`, `:43`). Alternative: one shared path (a full rebuild at every switch).
 
 ## Tuning
 

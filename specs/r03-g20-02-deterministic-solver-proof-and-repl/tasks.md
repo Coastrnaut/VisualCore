@@ -7,10 +7,11 @@
 dependency); `[USn]` names the user story of spec.md; the owner is the lead or agent A … E (plan §File ownership).
 
 - **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G20-02 --name <check> -- <command>`, with
-  relative paths only (never an absolute or scratchpad path in an argv) and a new name for every run (`<check>-r2`,
-  `-r3` … after a failure or a change). The names and argvs are plan.md §Compile and test plan; the checks this file
+  relative paths only (never an absolute or scratchpad path in an argv) and a new name for every run (the next free
+  `-rN` of its stem after a failure or a change; planned names never take a `-rN` suffix but the RECORD runs
+  `host-core-r2` and `host-core-r3`). The names and argvs are plan.md §Compile and test plan; the checks this file
   adds beside them (`baseline-head`, `baseline-timeglass`, `documented-decls-before`, `documented-decls-pt-before`,
-  `build-r2`, `build-r3`, `pin-set`, and the group-move pair of T-027) are named in their tasks. Every run stays under
+  `build-pt`, `build-tll`, `pin-set`, and the group-move pair of T-027) are named in their tasks. Every run stays under
   540 s (`timeout 540` or `--max-seconds`); a run that nears it is split by whole test classes into `<check>-a` and
   `<check>-b`. Each task names its checks after "Check:".
 - **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
@@ -26,8 +27,10 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     and the ticks, together (lesson "API baseline with the source push").
   - **The migration commit** (T-017, T-018):
     `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift` and the ticks.
-  - **The solver commit** (T-008 … T-016, T-019 … T-022): the `isBoard` edit, the two Time-Lock Labyrinth sources,
-    the three test files with the pinned digest, research §Tuning so far and the ticks.
+  - **The solver commit** (T-008 … T-015, T-019, T-020, T-023, T-024; made at the end of T-020, after the scans of
+    T-023 and T-024 ran on the working tree): the `isBoard` edit, the two Time-Lock Labyrinth sources, the three test
+    files with the pinned digest, research §Tuning so far and the ticks. T-016 with T-021 (after `probe`) and T-022
+    are then committed each with its tick (tasks.md, research §Tuning and any test T-022 adds).
   - Push in batches (every gate or about 30 minutes) after `python3 scripts/prepush_scan.py` passes; the lift commit
     is pushed with its baseline lines, never before them.
   - **Shared files:** `README.md`, `docs/automatedtesting.md`, `.github/workflows/ci.yml` and
@@ -40,10 +43,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   board rule → C → D.
 - **Install window** (spec §Lessons; checklist CHK005): every build of `Packages/ExperiencesRound03` compiles
   VisualCoreSimulation, so the lift sources, their tests and the 17 baseline lines are copied into the working tree
-  together, and only while `pgrep -fl xcodebuild` and `pgrep -fl 'swift-build|swift-test|swift-frontend'` both print
-  nothing and no other gate's chain or script-test run is in progress (R03-G19-03's T-035 … T-040 are open at tasks
-  time). The Pendulum Timeglass edit is installed after R03-G19-03's curriculum commit `4d8d3413e` (landed) under the
-  same rule. Nothing is edited in the working tree while a run compiles it; agents draft in scratchpad copies.
+  together, and only while `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no
+  other gate's chain or script-test run is in progress (R03-G19-03's T-034, T-039 and T-040 are open at analyze). The
+  Pendulum Timeglass edit is installed after the last commit under `PT/` (`780f1dd91` at analyze, after the
+  curriculum commit `4d8d3413e`) under the same rule. Nothing is edited in the working tree while a run compiles it;
+  agents draft in scratchpad copies.
 - **Ownership** (plan §File ownership; one writer per file; at most ten agents; agents never build, run `swift test`,
   commit or push):
   - Lead: `TimeLockLabyrinthPuzzle.swift` (additive `isBoard`), `PendulumTimeglassSolver.swift` (installs E's draft),
@@ -90,8 +94,9 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `pinnedReplayDigest` is "RECORD" it is read through a non-failing helper (model
   `WavefrontWeaverCurriculumTests.swift:876-886`) that prints `PROBE replay-digest <hex>` and passes, never through
   `LabyrinthFixtures.checkPin`; the pair is the first two exit-0 host runs whose printed digests are equal; the lead
-  then writes the value and the next run (`host-core-r3`, or the next free `-rN`) must pass with it. The gate is never
-  sealed with "RECORD" (`pin-set`, T-034).
+  then writes the value and the next run (`host-core-r3`, or the next free `-rN`) must pass with it. The pair is read
+  with the exact pattern `^PROBE replay-digest [0-9a-f]{64}$` (the model line `PROBE replay-digest-model` and the
+  probe suite's copy share the prefix). The gate is never sealed with "RECORD" (`pin-set`, T-034).
 - **Paths:** `TLL` is `Packages/ExperiencesRound03/TimeLockLabyrinth`, `PT` is
   `Packages/ExperiencesRound03/PendulumTimeglass`, `VCS` is `Packages/VisualCore/Sources/VisualCoreSimulation`, `VCT`
   is `Packages/VisualCore/Tests/VisualCoreSimulationTests`.
@@ -110,7 +115,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 - **Cross-agent names before the build** (R03-G18-03 T-021): the frozen name list, compared at install.
 - **Exact argvs** (R03-G18-03 T-022): every argv is plan.md's or written out in the task; no `<…>` placeholder is
-  left at implement (the Pendulum Timeglass revision is `4d8d3413e`).
+  left at implement (the Pendulum Timeglass base revision is `780f1dd91`, re-read at T-001 and T-018).
 - **The probe prints what it promises** (R03-G17-03 T-044): the three FR-R03G2002-010 lines on every run.
 - **Every reason that cannot fire is asserted** (R03-G17-03 T-045): plan §Reasons that cannot fire, ten rows, each
   with its named test (table below; audited at T-022).
@@ -123,29 +128,32 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 ## Phase 1: Setup
 
 - [ ] T-R03G2002-001 (lead) Baseline. The inputs are unchanged since the clarify commit `434a4329a` in the working
-  tree and at HEAD, and Pendulum Timeglass is unchanged since R03-G19-03's curriculum commit `4d8d3413e`; re-read the
+  tree and at HEAD, and Pendulum Timeglass is unchanged since the last commit under `PT/`, `780f1dd91` (it changed
+  only `PendulumTimeglassCurriculumTests.swift` after the curriculum commit `4d8d3413e`; neither touched
+  `PendulumTimeglassSolver.swift`); re-read the
   public-declaration counts before any install (plan rows 13, 14: Time-Lock Labyrinth 120, Pendulum Timeglass 210)
   and re-grep that `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverResult`, `LabyrinthWitness`,
   `LabyrinthContrast`, `TimeLockLabyrinthReplay`, `LabyrinthSolverFixtures`, `LabyrinthSolverProbeTests`,
-  `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle` have no whole-word match under
+  `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome`, `BlockToggle`, `LabyrinthModelRow`,
+  `LabyrinthReplayScript`, `pinnedReplayDigest` and the four new suite names have no whole-word match under
   `Packages/` (research §0). Expected: exit 0 and an empty stat for each diff; "public declarations: 120;
   undocumented: 0" and "public declarations: 210; undocumented: 0"; no match. Check: `--name baseline -- git diff
   --exit-code --stat 434a4329a -- Packages/ExperiencesRound03/TimeLockLabyrinth
   Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift`; `--name baseline-head -- git
   diff --exit-code --stat 434a4329a HEAD -- <same paths>` (the working-tree form ignores untracked files);
-  `--name baseline-timeglass -- git diff --exit-code --stat 4d8d3413e HEAD --
+  `--name baseline-timeglass -- git diff --exit-code --stat 780f1dd91 HEAD --
   Packages/ExperiencesRound03/PendulumTimeglass`; `--name documented-decls-before -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline
   .build/r03g2002-tll-api.txt --update`; `--name documented-decls-pt-before -- python3 scripts/check_public_api.py
   --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update`. If
-  another gate commits a later change under `PT/` first, that commit replaces `4d8d3413e` in T-018's checks and the
+  another gate commits a later change under `PT/` first, that commit replaces `780f1dd91` in T-018's checks and the
   reason is noted in the tick. Refs: SC-R03G2002-008, SC-R03G2002-009.
 - [ ] T-R03G2002-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions and contract §Tests, never re-derived by an agent), the rules for every
   file and the scratchpad target paths; agents A … E start together after T-001. Expected: every cross-agent
   reference installed at T-007, T-018 and T-019 matches the list (mismatches fixed in place and listed in those
-  ticks). Check: `build` (T-007), `build-r2` (T-018), `build-r3` (T-019). Refs: FR-R03G2002-013.
+  ticks). Check: `build` (T-007), `build-pt` (T-018), `build-tll` (T-019). Refs: FR-R03G2002-013.
 
 ## Phase 2: Foundational — the two lifts and the board rule (block every story)
 
@@ -202,7 +210,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   nil with `dial` intact. No rule of its own, no game word. Expected: T-005 passes. Check: `host-vc` (T-007). Refs:
   FR-R03G2002-001, FR-R03G2002-013.
 - [ ] T-R03G2002-007 (lead) Install the lifts in the install window and make the lift commit:
-  - confirm the window (`pgrep` lines above print nothing; no other chain or script-test run); compare A's and B's
+  - confirm the window (the `pgrep` above prints nothing; no other chain or script-test run); compare A's and B's
     cross-references (`BlockJudgementMemo` members used by B's tests) with the frozen list; scan the four drafts for
     e-mail- or UUID-shaped literals, absolute paths and denylisted names; copy the four files in;
   - `python3 scripts/check_public_api.py --update` once; `git diff --numstat docs/api/visualcore-public-api.txt`
@@ -241,7 +249,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   every call inside `do { … } catch { Issue.record(…) }`:
   - fixtures: cx-flag's fingerprint equals `c73ff2714a0ee337b90ed981e13d048086b2f5ba5b889260e243e165d0b73a51`
     (printed; a mismatch is investigated, never re-pinned); fx-b2 and every sf level build;
-  - board rule (T-008): `isBoard` accepts the start, the target `0001|1000|0010` and all 4,096 pattern sets of
+  - board rule (T-008), in this file (R03-G20-01's `TimeLockLabyrinthPuzzleTests.swift` stays unedited): `isBoard`
+    accepts the start, the target `0001|1000|0010` and all 4,096 pattern sets of
     `plainReachable(fxSmall, limit: 4,096)`, and `000|011|000` on locked; refuses the five non-board starts of
     SC-R03G2002-003 (fx-small with 2 gate lists, with a 3-slot list, with a value 2, with a value −1; locked with g1
     `111`);
@@ -332,8 +341,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     entry 3 the full-vector dead end g0 `0001`, g1 `0010`, g2 `0000` by constraint 1; solutions at 41, 42, 49, 50):
     entry 5 removed → `gap(entry: 5)`; entry 3 relabelled a solution → `notSolved(entry: 3)`; solution 41 relabelled
     a dead end of constraint 1 → `notViolated(entry: 41)`; entry 0 relabelled constraint 1 → `notViolated(entry: 0)`;
-    entry 1 relabelled a solution → `.size`; domain sizes one entry short → `.size` before any entry; each tampered
-    copy differs from the original only in the intended entry (SC-004);
+    entry 1 relabelled a solution → `.size`; domain sizes one entry longer (13 sizes, as the model's `cx.py`) →
+    `.size` before any entry; each tampered copy differs from the original only in the intended entry (SC-004);
   - contrast commit (SC-005): on fx-small, cx-after, solo, pair, locked and trio (witness toggles + 1 ≤ budget, not
     flagged), the witness actions without the commit, the contrast as one toggle and a commit give exactly
     `failedCommit` with the contrast's reason (fx-small `failedCommit:caught:6:0`); on every other contrast of the 31
@@ -398,7 +407,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 ## Phase 6: Pendulum Timeglass migration (clarify C3)
 
 - [ ] T-R03G2002-017 [P] (agent E) Draft the migrated `PT/Core/PendulumTimeglassSolver.swift` in the scratchpad, from
-  the committed file at `4d8d3413e` (320 lines), per research S11 and contract §Pendulum Timeglass:
+  the committed file at `780f1dd91` (320 lines, unchanged since `14e10f773`), per research S11 and contract §Pendulum
+  Timeglass:
   - lines 174 … 178 byte-identical (the budget guard :176 and the board guard :178); lines 1 … 178 at their line
     numbers (header 1 … 43 rewritten in place with the same line count to name the lifts; 44 … 173 unchanged unless a
     doc line names the private memo, each such line listed in the hand-over);
@@ -415,16 +425,17 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   Expected (lead-checked at T-018): the model's `lift.py` pins hold (timeline runs 721 / 41 / 7,841; work 1,351 / 71 /
   14,701). Check: T-018's checks. Refs: FR-R03G2002-013, SC-R03G2002-009.
 - [ ] T-R03G2002-018 (lead) Install the migration after the lift commit, in the install window, and make the
-  migration commit: confirm `git log -1 --format=%h -- Packages/ExperiencesRound03/PendulumTimeglass` is `4d8d3413e`
+  migration commit: confirm `git log -1 --format=%h -- Packages/ExperiencesRound03/PendulumTimeglass` is `780f1dd91`
   (else name the later commit in the three checks below and in the tick); diff the draft against the committed file
   (only lines 1 … 43 header text and 179 … end may differ, plus listed doc lines); scan it; copy it in; runs in
   their own calls; then the migration commit (the file and tasks.md ticks T-017, T-018). Expected: exit 0 for each;
   `timeglass-unchanged` passes every Pendulum Timeglass suite (the R03-G19-02 pins with runs 721 / 41 / 7,841 and the
-  R03-G19-03 curriculum digest `1a6bfd92…` loaded) with "Test run with N tests" equal to R03-G19-03's 168; "public
-  declarations: 210; undocumented: 0" (equal to T-001). Check: `--name build-r2 -- timeout 540 swift build
+  R03-G19-03 curriculum digest `1a6bfd92…` loaded) with "Test run with N tests" equal to R03-G19-03's latest run
+  (168 in `R03-G19-03.host-core-r4`, after `780f1dd91`); "public
+  declarations: 210; undocumented: 0" (equal to T-001). Check: `--name build-pt -- timeout 540 swift build
   --package-path Packages/ExperiencesRound03 --build-tests`; `--name timeglass-diff -- git diff --exit-code --stat
-  4d8d3413e -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests`; `--name timeglass-lines -- bash -c 'diff
-  <(git show 4d8d3413e:Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift | sed -n
+  780f1dd91 -- Packages/ExperiencesRound03/PendulumTimeglass/CoreTests`; `--name timeglass-lines -- bash -c 'diff
+  <(git show 780f1dd91:Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift | sed -n
   174,178p) <(sed -n 174,178p Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift)'`;
   `--name timeglass-unchanged -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   PendulumTimeglass`; `--name documented-decls-pt -- python3 scripts/check_public_api.py --packages
@@ -440,28 +451,32 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   its declaration (name, `static let` or `static func`, labels, `try`, optionality, return type); fix mismatches in
   place and list them in the tick; scan for e-mail- or UUID-shaped literals, absolute paths and denylisted names;
   read `git status --short Packages/ExperiencesRound03` (other gates' uncommitted sources there compile too); build;
-  fix compile errors in place (recorded in the tick). Expected: exit 0. Check: `--name build-r3 -- timeout 540 swift
+  fix compile errors in place (recorded in the tick). Expected: exit 0. Check: `--name build-tll -- timeout 540 swift
   build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G2002-013 (names), all FR.
 - [ ] T-R03G2002-020 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2` in their own calls
   are the RECORD runs (every test passes, the digest test prints and passes), each exit 0 and both printing the same
   `PROBE replay-digest` value (compared from the two logs; a failed run keeps its record and the next takes the next
   free `-rN`); write it into `pinnedReplayDigest`; `host-core-r3` passes every test with the pin, R03-G20-01's 65
   tests and 20 pins at their 11 `checkPin` call sites included; record in research §Tuning whether the digest equals
-  the model's `892356c3…` and which model values held on the first run. `host-core-r3` is the tick evidence of T-008
-  … T-015. Then the solver commit (the `isBoard` edit, `TimeLockLabyrinthSolver.swift`, `TimeLockLabyrinthReplay.swift`,
-  the three test files, research §Tuning, tasks.md ticks T-008 … T-016, T-019 … T-022). Expected: exit 0 three times,
-  equal digests. Check: `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  TimeLockLabyrinthCoreTests`; `--name host-core-r2` and `--name host-core-r3` (same argv). Refs: all FR;
+  the model's `892356c3…`, which model values held on the first run and which of the five non-board starts the
+  model's `is_board` (`base.py`; not printed by `run_all.py`) refuses. `host-core-r3` is the tick evidence of T-008 …
+  T-015. Then the solver commit (the `isBoard` edit, `TimeLockLabyrinthSolver.swift`, `TimeLockLabyrinthReplay.swift`,
+  the three test files, research §Tuning, tasks.md ticks T-008 … T-015, T-019, T-020, T-023, T-024; T-023 and T-024
+  ran before this task, see Dependencies). Expected: exit 0 three times, equal digests. Check: `--name host-core --
+  timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`;
+  `--name host-core-r2` and `--name host-core-r3` (same argv). Refs: all FR;
   SC-R03G2002-001 … 009 (host side).
 - [ ] T-R03G2002-021 (lead) Probe. Expected: exit 0; the three FR-010 lines once each; `PROBE replay-digest` equal to
   the pin; `PROBE wide-100k-work 100000` and `PROBE wide-100k-runs 50183`; the milliseconds and the arithmetic bound
   for the default budget (40 times them, model-only figure 4,000,000 nodes / 2,007,830 runs) recorded in research
-  §Tuning. Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  LabyrinthSolverProbeTests`. Refs: FR-R03G2002-010; SC-R03G2002-006.
+  §Tuning; then T-016 and T-021 are ticked and committed (tasks.md, research §Tuning). Check: `--name probe --
+  timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter LabyrinthSolverProbeTests`. Refs:
+  FR-R03G2002-010; SC-R03G2002-006.
 - [ ] T-R03G2002-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: ten rows, ten named tests, all passed in `host-core-r3`.
-  Check: `host-core-r3` (T-020). Refs: FR-R03G2002-006, 008; spec §Replay … Impossible states.
+  A test added here runs in the next free `host-core-rN` before the tick; then the tick is committed. Check:
+  `host-core-r3` (T-020). Refs: FR-R03G2002-006, 008; spec §Replay … Impossible states.
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|
@@ -476,7 +491,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 | 9 `gateID` nil in `actions(for:in:)` | every witness's action list has n + 1 entries (T-012) |
 | 10 memo `blockSize` < 1 inside the solver | memo-vs-plain agreement on fx-small, locked, trio (T-010) |
 
-## Phase 8: Scans (working tree, before the solver commit)
+## Phase 8: Scans (working tree, after T-019's `build-tll` and before T-020's solver commit)
 
 - [ ] T-R03G2002-023 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 149; undocumented: 0" (120 + 29; contract: 31 stubs, 29 new normalized lines; a different count is
@@ -513,11 +528,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `.github/workflows/ci.yml` at run time (today line 312, 14 games with `PendulumTimeglass` and `TimeLockLabyrinth`)
   and the latest `.autonomy/migration/checks/*.ci-mirror-c.json` (today `R03-G19-03.ci-mirror-c`, 348.3 s with the
   Pendulum Timeglass curriculum suites); run the mirror alone. Estimate: 348.3 s plus the two new suites (about 20 …
-  35 s), so about 368 … 383 s. Expected: exit 0 under 432 s (80 % of 540 s, spec §Lessons), each new suite under 60 s
-  and no case at 30 s. Past 432 s the heaviest stored-curriculum game of group c (read from the log's suite times)
+  35 s), so about 368 … 383 s. Expected: exit 0 at most 459 s (85 % of 540 s, R03-G19-03's line; spec §Lessons), each
+  new suite under 60 s and no case at 30 s; above 432 s (80 %) a warning is recorded in research §Tuning for the next
+  group-c gate. Past 459 s the heaviest stored-curriculum game of group c (read from the log's suite times)
   moves from group c's filter to group d's (today line 323) with a dated `ci.yml` comment naming the seconds (own
   hunk; one writer of `ci.yml`; coordinated with any other gate moving a game), then `--name ci-mirror-d` (group d's
-  new filter) and `--name ci-mirror-c-r2` (group c's new filter), each exit 0 under `timeout 540`. Check:
+  new filter) and the next free `ci-mirror-c-rN` (group c's new filter), each exit 0 under `timeout 540`. Check:
   `ci-mirror-c` as in the table below (the filter as of tasks time; the one read at run time wins). Refs: spec §Exit
   gates, SC-R03G2002-008.
 
@@ -557,12 +573,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   shared files staged by own hunks only. Expected: exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`.
   Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
 - [ ] T-R03G2002-032 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
-  declaration and every fixture name as installed), data-model.md, plan.md (the file table; the stale "pending
-  R03-G19-03 curriculum commit" wording and the `<R03-G19-03 curriculum commit>` placeholders become `4d8d3413e`; the
-  group c figure becomes the measured one), research §0 and §Tuning, quickstart; test file headers carry no stale
+  declaration and every fixture name as installed), data-model.md, plan.md (the file table; the R03-G19-03 wording,
+  the Pendulum Timeglass base `780f1dd91` and the group c figures, aligned at analyze, re-checked against the runs),
+  research §0 and §Tuning, quickstart; test file headers carry no stale
   "RECORD" or "not yet confirmed" wording once a run confirmed the value; amendments recorded in this file. Expected:
-  exit 0. Check: `--name documented-decls-r2` and `--name documented-api-r2` (argvs as T-023, only after a source
-  change); `--name docs-r2` (argv as T-031). Refs: spec §Lessons; FR-R03G2002-013.
+  exit 0. Check: the next free `documented-decls-rN` and `documented-api-rN` (argvs as T-023, only after a source
+  change); the next free `docs-rN` (argv as T-031). Refs: spec §Lessons; FR-R03G2002-013.
 
 ## Phase 13: Close
 
@@ -579,11 +595,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 ## Facts checked at tasks time (2026-12-25, HEAD b442b4adc)
 
 - `git diff --stat 434a4329a HEAD` over `TimeLockLabyrinth/`, `VisualCoreSimulation/` and
-  `PendulumTimeglassSolver.swift` is empty; `git diff --stat 4d8d3413e HEAD -- PendulumTimeglass` is empty;
-  `PendulumTimeglassSolver.swift` has 320 lines with the budget guard at :176 and the board guard at :178.
-- R03-G19-03's curriculum commit `4d8d3413e` has landed; its T-033 recorded `ci-mirror-c` 348.3 s (b442b4adc); its
-  T-034 … T-040 are open and its `reference-1` record is in the working tree (untracked), so its reference and
-  script-test runs may still be in progress: the install window applies.
+  `PendulumTimeglassSolver.swift` is empty; `git diff --stat 4d8d3413e HEAD -- PendulumTimeglass` was empty at
+  `b442b4adc`, but `780f1dd91` (before the tasks commit) changed `PendulumTimeglassCurriculumTests.swift` (6 + / 5 −),
+  so the base is `780f1dd91` (analyze); `PendulumTimeglassSolver.swift` has 320 lines with the budget guard at :176
+  and the board guard at :178.
+- R03-G19-03's curriculum commit `4d8d3413e` has landed; its T-033 recorded `ci-mirror-c` 348.3 s (b442b4adc);
+  `780f1dd91` closed its T-035 … T-038 (reference, script tests, docs); its T-034, T-039 and T-040 are open at
+  analyze, so its converge may still touch `PT/`: the install window and the base re-read at T-018 apply.
 - `README.md` holds another gate's uncommitted hunk; stage own hunks only.
 - `.github/workflows/ci.yml` group c (line 312) names 14 games with `PendulumTimeglass` and `TimeLockLabyrinth`;
   group d (line 323) names 4 (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass`).
@@ -601,8 +619,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - T-001 → T-002 → agents A … E start together.
 - A: T-003 → T-004. B: T-005 → T-006. C: T-009, T-010 → T-011. D: T-012 → T-013; T-014 → T-015; T-016. E: T-017.
 - T-004, T-006 → T-007 (install window, lift commit) → {T-018 (migration commit); T-008 → T-019 (needs T-011, T-013,
-  T-015, T-016)} → T-020 (solver commit) → T-021 → T-022 → T-023, T-024 (before the solver commit; working tree) →
-  {T-025 → T-026} → T-027 → T-028 → T-029 → T-030 → T-031 → T-032 → T-033 → T-034.
+  T-015, T-016)} → T-023, T-024 (scans on the working tree) → T-020 (host runs, pin, solver commit) → T-021 (probe;
+  T-016 ticked) → T-022 → {T-025 → T-026} → T-027 → T-028 → T-029 → T-030 → T-031 → T-032 → T-033 → T-034.
 - T-018 and T-019 … T-020 never compile at the same time (one `swift` run of the package at a time); the script tests
   and the CI mirror run alone; the catalog check is the last command before seal.
 
@@ -661,3 +679,98 @@ migration in its own commit, then scans, platforms, CI, reference, documents and
 | US5 replay digest (P2) | 014, 015, 016, 020 (pin), 021, 025 |
 | Migration (C3) | 017, 018 |
 | Cross-cutting | 001, 002, 019, 022 … 034 |
+
+## Analyze amendments (2026-12-25)
+
+Read-only analyze of spec, plan, research, data model, contract, quickstart, both checklists and this file against
+the committed `TimeLockLabyrinth` Core and CoreTests, `PendulumTimeglassSolver.swift` and its tests,
+VisualCoreSimulation and its tests, `docs/api/visualcore-public-api.txt`, `.github/workflows/ci.yml` and
+`Packages/ExperiencesRound03/Package.swift` at HEAD `9c00c4b6a`, and the g2002 model (`python3 run_all.py` re-run:
+prediction digest `4a3e66fd…`, equal; `check_spec.py` passes on the amended spec). No CRITICAL finding; 2 HIGH,
+6 MEDIUM, 11 LOW. data-model.md and checklists/requirements.md unchanged.
+
+- H1 (HIGH): the Pendulum Timeglass base. `780f1dd91` (R03-G19-03 T-035 … T-038, after `4d8d3413e`) changed
+  `PendulumTimeglassCurriculumTests.swift` (6 + / 5 −), so `baseline-timeglass` (`4d8d3413e HEAD -- PT`) and
+  `timeglass-diff` (`4d8d3413e -- PT/CoreTests`) would exit 1, and T-018's `git log -1` check reads `780f1dd91`.
+  `PendulumTimeglassSolver.swift` is byte-identical at `14e10f773`, `4d8d3413e`, `780f1dd91` and HEAD. The base is
+  now the last commit under `PT/` (`780f1dd91` at analyze; a later one, e.g. from R03-G19-03's open converge,
+  replaces it and is named in the tick). Changed: T-001, T-017, T-018, Install window, Lessons (exact argvs), Facts;
+  plan Summary 5, Ordering 4, rows 10, 11, 14; research §0, S11; quickstart 5; spec §Lessons (Install window),
+  §Exit gates; checklist CHK056, CHK057.
+- H2 (HIGH): the solver commit was made inside T-020 with the ticks of T-016, T-021 and T-022, whose evidence runs
+  later, while T-023 and T-024 were "before the solver commit" but ordered after T-022. Now T-023 and T-024 run on
+  the working tree after `build-tll` and before T-020; the solver commit ticks T-008 … T-015, T-019, T-020, T-023,
+  T-024; T-016 with T-021 and T-022 are committed each with its tick. Changed: Commits, T-020, T-021, T-022,
+  Phase 8 heading, Dependencies.
+- M1 (MEDIUM): plan and research called R03-G19-03's commit pending. It landed as `4d8d3413e` (curriculum, resource
+  line of `Package.swift`) and did not touch `PendulumTimeglassSolver.swift` (verified: `git log` of the file ends
+  at `14e10f773`; same blob hash at both commits). Changed: plan Summary 5, dependency-graph note, Ordering heading
+  and 4, rows 10, 11, 14; research §0; quickstart 5; T-032's reconcile item.
+- M2 (MEDIUM): the RECORD rule. Spec §Assumptions and CHK036 said a "RECORD" pin "prints and records an issue";
+  plan rows 6 … 8, research S9, the contract and this file use a non-failing helper. One rule now: while the pin
+  reads "RECORD" a non-failing helper prints `PROBE replay-digest <hex>` and passes; the value is written after two
+  agreeing exit-0 host runs; a sealed gate never holds "RECORD" (`pin-set`). R03-G19-02's converge (its T-014) moved
+  its pin to `checkPin` only because its own contract required `checkPin`; here every artifact names the helper, so
+  converge has nothing to append for it. Changed: spec §Assumptions; checklist CHK036; contract Pins; research S9;
+  quickstart intro; RECORD rule bullet (exact `PROBE` pattern, see L8).
+- M3 (MEDIUM): group c figures. Spec, plan and CHK051 estimated from `R03-G18-03.ci-mirror-c` 357.4 s (plan:
+  380 … 395 s "plus whatever R03-G19-03 adds"; CHK051 a 450 … 465 s linear sum). The current figure is
+  `R03-G19-03.ci-mirror-c` 348.3 s with the new Pendulum Timeglass suites (log
+  `.autonomy/logs/migration/R03-G19-03.ci-mirror-c.log`: 16 test bundles run one after another, suites of a bundle in
+  parallel; Time-Lock Labyrinth bundle 2.1 s, Pendulum Timeglass 44.7 s). Estimate about 368 … 383 s everywhere.
+  Changed: spec §Lessons; plan CI group timing; research S15; quickstart 7; checklist CHK051.
+- M4 (MEDIUM): the move threshold. Spec, plan, research and T-027 moved a game past 432 s; R03-G19-03 moved past 459 s.
+  One rule now: a warning above 432 s (80 %), recorded in research §Tuning; the move of the heaviest
+  stored-curriculum game to group d past 459 s (85 %). Changed: spec §Lessons, §Exit gates; plan; research S15;
+  quickstart 7; T-027; checklist CHK051.
+- M5 (MEDIUM): run-check names. The rerun rule "`<check>-r2` after a failure" collided with planned names
+  (`build-r2`, `build-r3`, `documented-decls-r2`, `docs-r2`, `ci-mirror-c-r2`). Planned builds are now `build-pt`
+  (T-018) and `build-tll` (T-019); reruns and later runs take the next free `-rN`; only the RECORD runs
+  `host-core-r2`/`-r3` are planned `-rN` names. Every name is unique. Changed: Evidence bullet, T-002, T-018, T-019,
+  T-027, T-032; plan "Check names".
+- M6 (MEDIUM): the install-window process check had three forms (`'swift-build|xcodebuild'` in spec and plan, which
+  misses a running `swift test`; two calls here). One pattern everywhere: `pgrep -fl
+  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing. The `pgrep -fl xcodebuild` before a simulator
+  pair stays. Changed: spec §Lessons; plan Ordering 3; Install window; T-007.
+- L1 (LOW): plan §Reasons row 7 listed `sf-03` and `sf-06` as witnesses; both are unsolvable (model `gen.py`), so the
+  row names `locked`, `sf-01`, `sf-09`, `sf-20` and points to T-012 for the two certificates. Changed: plan row 7
+  (this file's table already said so).
+- L2 (LOW): board-rule tests and `isBoard` placement. Tests stay in `TimeLockLabyrinthSolverTests.swift` (agent C,
+  T-009), not R03-G20-01's `TimeLockLabyrinthPuzzleTests.swift`, which stays unedited (one writer; its 2 `checkPin`
+  sites untouched); R03-G19-02 put its board tests in the puzzle test file because that file was its lead's. The
+  contract said "inside the struct", T-008 "an extension": an additive extension in the same file, as
+  `PendulumTimeglassPuzzle.isBoard`. Changed: contract; spec §Proposed files; plan row C; T-009.
+- L3 (LOW): two type-check scratch paths are kept on purpose: `.build-typecheck` (round three, the earlier gates'
+  warm cache) and `.build/typecheck-vc` (VisualCore alone); one path for two package roots rebuilds in full at every
+  switch. Both git-ignored. Changed: plan "Type-check scratch paths"; research S16.
+- L4 (LOW): plan row 11's `timeglass-lines` argv used a pipe form; it now uses T-018's `diff <(…) <(…)` form.
+- L5 (LOW): T-012 said "domain sizes one entry short"; the model's `cx.py` checks 13 sizes (one longer). Both give
+  `.size`; the test follows the model. Changed: T-012.
+- L6 (LOW): T-001's grep list now also names `LabyrinthModelRow`, `LabyrinthReplayScript`, `pinnedReplayDigest` and
+  the four new suite names (none exists under `Packages/` at analyze). Changed: T-001; research §0.
+- L7 (LOW): the five non-board starts and `000|011|000` rest on the Swift rule; the model's `is_board` (`base.py`)
+  is not printed by `run_all.py`. T-020 records in research §Tuning which of them it refuses (R03-G19-02 F9).
+- L8 (LOW): `PROBE replay-digest <hex>` appears twice in a `host-core` log (helper and probe suite) and shares its
+  prefix with `PROBE replay-digest-model`; the pair is read with `^PROBE replay-digest [0-9a-f]{64}$`. Changed:
+  RECORD rule bullet.
+- L9 (LOW): spec "nothing here depends on them" now names the one ordering dependency (the Pendulum Timeglass
+  install after R03-G19-03's commits). Changed: spec Canonical overrides.
+- L10 (LOW): Facts and Install window named R03-G19-03's T-035 … T-040 open and the `4d8d3413e` diff empty; at
+  analyze T-034, T-039 and T-040 are open and `780f1dd91` is the base. Changed: Facts, Install window.
+- L11 (LOW, constitution VI): the two lifts are recorded as research S1 and S2 (ADR-style), as R03-G11-02's lift,
+  without a new file in `docs/decisions/`; accepted by that precedent (additive types in an existing module, no
+  boundary or dependency change). No change.
+
+### Stale assumptions to verify before execution
+
+- The base `780f1dd91` holds until R03-G19-03's converge or record commits under `PT/`; T-001 and T-018 re-read
+  `git log -1 --format=%h -- Packages/ExperiencesRound03/PendulumTimeglass`.
+- `R03-G19-03.ci-mirror-c` (348.3 s) is the latest group c mirror and group c (`ci.yml` line 312) still names 14
+  games; T-027 re-reads both.
+- Pendulum Timeglass still runs 168 tests (`R03-G19-03.host-core-r4`); T-018 compares with the latest R03-G19-03 run.
+- The VisualCore baseline still has 6,493 declaration lines and none of the 17 lift lines (checked at analyze).
+
+Lead note at install (2026-12-25): after this analyze, R03-G19-03's implement round 2 (`d6da94db4`) changed
+`PendulumTimeglassCompilerTests.swift` and `PendulumTimeglassCurriculumTests.swift` again; per H1 the Pendulum
+Timeglass base is the last commit under `PT/` read at T-001 and again at T-018, so it is `d6da94db4` today or any later
+R03-G19-03 commit, named in the tick. `PendulumTimeglassSolver.swift` is still byte-identical to `4d8d3413e`.

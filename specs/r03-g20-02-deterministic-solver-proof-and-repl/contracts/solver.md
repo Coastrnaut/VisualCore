@@ -115,7 +115,7 @@ public enum TimeLockLabyrinthSolver {
                              budget: Int = defaultBudget) throws(LabyrinthSolverError) -> LabyrinthSolverResult
 }
 
-// Core/TimeLockLabyrinthPuzzle.swift (lead, additive, inside the struct)
+// Core/TimeLockLabyrinthPuzzle.swift (lead, additive extension in the same file, as PendulumTimeglassPuzzle's)
     public func isBoard(_ state: LabyrinthPatterns) -> Bool
 
 // Core/TimeLockLabyrinthReplay.swift (agent D)
@@ -240,4 +240,6 @@ enum LabyrinthSolverFixtures {
 ```
 
 Pins: R03-G20-01's suite evaluates 20 pins (11 `checkPin` call sites); this feature adds one (the replay digest,
-through the non-failing RECORD helper). The action-5 digest is a `!=` check against the main digest plus a print.
+through the non-failing RECORD helper: while `pinnedReplayDigest` reads "RECORD" it prints `PROBE replay-digest <hex>`
+and passes; written after two agreeing exit-0 host runs, then compared; `pin-set` keeps "RECORD" out of a sealed
+gate). The action-5 digest is a `!=` check against the main digest plus a print.

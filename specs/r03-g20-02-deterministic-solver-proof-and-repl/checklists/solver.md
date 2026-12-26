@@ -156,9 +156,10 @@ signed device samples (the device campaign after ImplementationLock-100).
   `notViolated(entry: 41)`, `notViolated(entry: 0)`, entry 1 as a solution `.size`, other domain sizes `.size`)?
   [Measurability, SC-R03G2002-004, User Story 3] Evidence: independent replay proof (the shared checker).
 - [x] CHK036 Is the replay criterion tied to a pinned value on 3 runtimes, written only after two agreeing exit-0
-  host runs (RECORD prints and records an issue), with a one-action change (action 5 slot 2 → `8e59ec3c…`) and the
-  empty-list chain `b86cad6e…`? [Measurability, SC-R03G2002-006, Spec Q11] Evidence: command exit (`host-core`,
-  `-r2`, `-r3`, `core-27`, `core-26`).
+  host runs (while it reads "RECORD" a non-failing helper prints it and passes; `pin-set` keeps it out of a sealed
+  gate), with a one-action change (action 5 slot 2 → `8e59ec3c…`) and the empty-list chain `b86cad6e…`?
+  [Measurability, SC-R03G2002-006, Spec Q11, §Assumptions; wording aligned at analyze 2026-12-25] Evidence: command
+  exit (`host-core`, `-r2`, `-r3`, `core-27`, `core-26`, `pin-set`).
 - [x] CHK037 Is the "eligible fixture" of the contrast commit test defined (witness toggles + 1 ≤ budget, not
   `certifiedImpossible`) and enumerated (fx-small, cx-after, solo, pair, locked, trio; tight, fx-b2 and cx-flag
   excluded by the rule)? [Clarity, User Story 4, SC-R03G2002-005, §Model predictions]
@@ -209,13 +210,12 @@ signed device samples (the device campaign after ImplementationLock-100).
 - [x] CHK050 Performance: is every test class under 30 s locally measured as a probe and never asserted, wide limited
   to 100,000 nodes, and the default-budget cost bounded by arithmetic rather than run? [Non-functional,
   §Nonfunctional guardrails, §Lessons, C4] Evidence: command exit (`probe` prints).
-- [x] CHK051 Is the CI group c budget phrased against a current measurement? [Corrected 2026-12-25: §Lessons "CI group
-  c" says the 357.4 s of `R03-G18-03.ci-mirror-c` predates `4d8d3413e`, which added the Pendulum Timeglass Compiler,
-  Curriculum and Probe suites (about 6, 27 and 40 s locally), so the mirror is re-measured at implement; §Exit gates
-  `ci-mirror-c` says the same, with the 432 s line and the move rule] Note: a linear sum (357.4 + 73 + the plan's
-  20 … 35 s) would be about 450 … 465 s, past 432 s; `swift test` runs suites in parallel, so the sum is only an upper
-  bound, and the move of the heaviest stored-curriculum game to group d is already decided for that case.
-  Evidence: command exit (`ci-mirror-c`, `timeout 540`) with its measured time.
+- [x] CHK051 Is the CI group c budget phrased against a current measurement? [Corrected 2026-12-25: §Lessons "CI
+  group c" first said the 357.4 s of `R03-G18-03.ci-mirror-c` predated `4d8d3413e`; at analyze it gives the measured
+  348.3 s of `R03-G19-03.ci-mirror-c` with the Pendulum Timeglass Compiler, Curriculum and Probe suites, the estimate
+  about 368 … 383 s, a warning above 432 s and the group-d move past 459 s, as R03-G19-03] Note: the mirror runs the
+  test bundles one after another and the suites of one bundle in parallel, so the new suites add about the slower
+  one's time, not their sum. Evidence: command exit (`ci-mirror-c`, `timeout 540`) with its measured time.
 - [x] CHK052 Licensing, originality, paid content, privacy and no advertising: are they stated as unaffected (no
   network, stored data, analytics, advertising, tracking or SDK; entitlement UA-F08, nothing unlocked or gated;
   original code, no third-party source or asset)? [Non-functional, §Nonfunctional guardrails; plan Constitution Check
@@ -235,12 +235,14 @@ signed device samples (the device campaign after ImplementationLock-100).
   C3, SC-R03G2002-009, plan §Ordering 4] Evidence: command exit (`timeglass-unchanged`); independent replay proof
   (`lift_pt.py` on the g1902 model).
 - [x] CHK056 Is "tests byte-identical" made checkable apart from a passing run? [Corrected 2026-12-25: §Exit gates
-  name `timeglass-diff` (`git diff --exit-code` of `PendulumTimeglass/CoreTests` against `4d8d3413e`); a test run
-  alone cannot show the test files are unedited] Evidence: command exit.
+  name `timeglass-diff` (`git diff --exit-code` of `PendulumTimeglass/CoreTests` against the last commit under
+  `PendulumTimeglass/`; `780f1dd91` at analyze, since it changed `PendulumTimeglassCurriculumTests.swift` after
+  `4d8d3413e`); a test run alone cannot show the test files are unedited] Evidence: command exit.
 - [x] CHK057 Are lines 174 … 178 of `PendulumTimeglassSolver.swift` (the guards at :176 and :178 that R03-G19-03's
   tasks cite) required byte-identical, beside lines 1 … 178 at their numbers? [Corrected 2026-12-25: §Exit gates and
   §Proposed files name `timeglass-lines`] Verified 2026-12-25: the committed file has 320 lines with the budget guard
-  at 176 and the board guard at 178, and `4d8d3413e` did not touch it. Evidence: command exit.
+  at 176 and the board guard at 178, and neither `4d8d3413e` nor `780f1dd91` touched it (re-checked at analyze).
+  Evidence: command exit.
 - [x] CHK058 Are the duplicate-rejection conditions (including a third whole-block memo or a second copy of the glue)
   stated and checked against the committed tree? [Dependencies, Spec §Rejection as a duplicate, research §0]
 - [x] CHK059 Is the source of the predictions stated (an independent model that reproduced all 20 R03-G20-01 pins,
