@@ -153,7 +153,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   need (copied from spec §Model predictions and contract §Tests, never re-derived by an agent), the rules for every
   file and the scratchpad target paths; agents A … E start together after T-001. Expected: every cross-agent
   reference installed at T-007, T-018 and T-019 matches the list (mismatches fixed in place and listed in those
-  ticks). Check: `build` (T-007), `build-pt` (T-018), `build-tll` (T-019). Refs: FR-R03G2002-013. — Verified 2026-12-25 (converge round 1, T-035): briefs written before the agents ran; all 48 names of the frozen list are present in the installed code; build, build-pt, build-tll and build-r2 exit 0
+  ticks). Check: `build` (T-007), `build-pt` (T-018), `build-tll` (T-019). Refs: FR-R03G2002-013. — Verified 2026-12-25: (converge round 1, T-035) briefs written before the agents ran; all 48 names of the frozen list are present in the installed code; build, build-pt, build-tll and build-r2 exit 0
 
 ## Phase 2: Foundational — the two lifts and the board rule (block every story)
 
