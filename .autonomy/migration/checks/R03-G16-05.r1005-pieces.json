@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "6114df2c3",
+    "--",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/glassfilm.glsl",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/RadialBackdropFrame.swift",
+    "Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift",
+    "Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift"
+  ],
+  "command": "git diff --exit-code --stat 6114df2c3 -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/glassfilm.glsl Packages/VisualCoreRendering/Sources/VisualCoreRendering/RadialBackdropFrame.swift Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:11:20+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.r1005-pieces.log",
+  "log_sha256": "daade30445b789ee3c3ac2f8e75e119082652bc5f993a7defc2bdfaa5885d004",
+  "name": "r1005-pieces",
+  "started": "2026-12-26T09:11:20+00:00",
+  "timed_out": false
+}

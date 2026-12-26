@@ -276,7 +276,8 @@ Seams: `failSetupForTesting` and `failAfterBuildsForTesting` are the shared publ
   `LitPartRenderScene` witnesses) reads 391 = 303 + 88. The scan counts distinct normalised first lines per target
   folder (`module | kind | text`, duplicates collapse, e.g. `public let tier: Int` already in
   ColorVaultsScene.swift), so the planned figure comes from the scan, never from counting this text by hand.
-  T-002's contract compile re-measures it on the compiled copy; that figure replaces 391 here and is T-037's
-  expectation. Every `public` line of this contract needs its own `///` line at implement (the scan of the contract
-  text as written reads 23 lines without one: the field groups of `VaultLook`, `VaultShading`, `VaultStateUniforms`
+  T-002's contract compile measured 390 = 303 + 87 on the compiled copy (2026-12-26): `fallbackReason` comes from the
+  shared `LitPartRenderScene` extension and is not redeclared; 390 is T-037's expectation.
+  Every `public` line of this contract needs its own `///` line at implement (the scan of the contract text as written
+  reads 23 lines without one: the field groups of `VaultLook`, `VaultShading`, `VaultStateUniforms`
   and the like).

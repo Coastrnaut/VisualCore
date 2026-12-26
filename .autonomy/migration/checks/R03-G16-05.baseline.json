@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "efdc13929",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults",
+    "Packages/ExperiencesRound03/PolarWaveglass",
+    "Packages/VisualCore/Sources/VisualCoreShaderSource",
+    "Packages/VisualCore/Tests/VisualCoreShaderSourceTests",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL",
+    "Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift",
+    "docs/apps/color-vaults",
+    "docs/apps/polar-waveglass",
+    "docs/api"
+  ],
+  "command": "git diff --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/ColorVaults Packages/ExperiencesRound03/PolarWaveglass Packages/VisualCore/Sources/VisualCoreShaderSource Packages/VisualCore/Tests/VisualCoreShaderSourceTests Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift docs/apps/color-vaults docs/apps/polar-waveglass docs/api",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:11:19+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.baseline.log",
+  "log_sha256": "45e348ea36e4b1f84176cb505ca436c0ba07fe281e9236954234416c40d71906",
+  "name": "baseline",
+  "started": "2026-12-26T09:11:19+00:00",
+  "timed_out": false
+}

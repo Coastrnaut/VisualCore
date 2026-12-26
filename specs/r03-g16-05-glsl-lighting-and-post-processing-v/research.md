@@ -18,7 +18,7 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   `RadialGradientError.prefixed`; `VertexCode.coded(_:runs:scale:)` (VisualCoreScenes/VertexCode.swift:71),
   `uncoded` (:47), `value(code:scale:)` (:103), `code(uvx:scale:)` (:113), `cappedTube(_:start:points:sides:)` (:137;
   a capped tube is (points + 2) · (sides + 1) vertices, the two fans last); `LookEncoding` (VisualCoreMath:
-  `number`, `vector`, `line`, `digest`), `LookConstant.constantsLine`, `FieldRangeCheck.firstRefusal`; `GlowSetting`
+  `number`, `vector`, `line`, `digest`), `LookEncoding.constantsLine`, `FieldRangeCheck.firstRefusal`; `GlowSetting`
   (VisualCoreEffectsGraph/GlowSetting.swift:28; `softStartAbove`, cap rule "softStart", `graph(reduceFlashing:)`
   :119) and its `encodingFields`; `FrameTimeGovernor(level:levelCount:budget:)` (VisualCoreDiagnostics);
   `UniformArrayPadding.padded(_:count:)` (VisualCoreShaderSource); `ProjectedCoverage` (VisualCoreScenes);
@@ -57,6 +57,18 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   prism then marks per targeted inner chamber), `clashesMesh` (:375, capsules). `ColorVaultsGeometryDrawing`
   (Experience, flat roles) is the fallback. The curriculum entry carries `palette` and `variety`
   (ColorVaultsCurriculum.swift:425, :427; ranges ColorVaultsCompiler.swift:1083–1091).
+
+- Contract compile (T-R03G1605-002, 2026-12-26; scratch, not evidence): a copy of Packages/VisualCore,
+  Packages/VisualCoreRendering and Packages/ExperiencesRound03 at `80b5f975d` without `.build`, `External` linked,
+  with lamp.md's two files verbatim, the three Scene files and two Experience files (`#if os(iOS)`) holding every
+  declaration of look.md with trivial bodies, test stubs of the frozen list and T-016's Package.swift dependencies.
+  `swift build --build-tests` of VisualCore and of ExperiencesRound03: exit 0; the simulator `build` and
+  `build-for-testing` of ExperiencesRound03-Package on generic-sim through `xcodebuild_package.py`: exit 0, so the
+  static `glow(of:)`, the four `LitPartRenderScene` witnesses and the `@MainActor` writers compile. No contract
+  signature changed. `check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults` reads 390 = 303 + 87
+  (0 undocumented), not 391: `fallbackReason` comes from the `LitPartRenderScene` extension and is not redeclared.
+  The type-only static constants take initialisers, and grouped constants stay one declaration per group. The
+  constants line is `LookEncoding.constantsLine`. VisualCore's whole scan reads 6,514 (0 undocumented).
 
 ## D0 — Copy check (owner ruling 2026-12-03, clarify Q4/Q6)
 

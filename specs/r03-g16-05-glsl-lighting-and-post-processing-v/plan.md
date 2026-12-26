@@ -546,7 +546,7 @@ most five agents run at once here (one writer per file).
 
 Recorded at implement: the probe's run lengths and class luminances, tuned constants, the pinned digest, the
 measured test and mirror times, the uniform vectors per program as compiled, and the Color Vaults
-`documented-decls` count of T-002's contract compile (planned 391 = 303 + 88 by analyze's scan, A4).
+`documented-decls` count of T-002's contract compile (390 = 303 + 87 at T-002; analyze's text scan planned 391, A4).
 
 ## Complexity Tracking
 

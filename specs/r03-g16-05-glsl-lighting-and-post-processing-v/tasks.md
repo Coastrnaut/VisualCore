@@ -225,7 +225,7 @@ since analyze P1).
 
 ## Phase 1: Setup — baselines, contract compile, briefs
 
-- [ ] T-R03G1605-001 (lead) Baselines. Re-read before any install: the baseline paths are unchanged since the plan's
+- [X] T-R03G1605-001 (lead) Baselines. Re-read before any install: the baseline paths are unchanged since the plan's
   commit; R03-G10-05's five pieces keep their blobs (`fe047d1a31f68cebedc9f14915db5b50aaa94c49`,
   `4f70b7c983bf9b686b50e119e69b1fe8e6caa227`, `646d181ebd6affc95cf0777c279d592eacc1427b`,
   `5ecfbb1da1b343626054c7dc83b4778d9174dd85`, `35af181dc5ba54b7ec1613ae44e6357b528902ba`, research D13); the API
@@ -254,8 +254,8 @@ since analyze P1).
   --timeout 540 -- python3 scripts/check_public_api.py`; `--name documented-decls-before --timeout 540 -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
   .build/r03g1605-cv-api-before.txt --update`. Refs: plan §Run-checks rows 1 … 4, §Order of work 1; spec clarify Q9;
-  research D13; checklist CHK041.
-- [ ] T-R03G1605-002 (lead) Contract compile, before any agent drafts (checklist CHK012 practice of R03-G23-02 T-002):
+  research D13; checklist CHK041. — Verified 2026-12-26: base rule printed no commit for either path set (efdc13929 and 6114df2c3 stand); baseline and r1005-pieces exit 0 with empty stats, the five blobs as research D13; api-before 6513 declarations (6,514 lines); documented-decls-before 303, 0 undocumented; none of the 23 names under Packages, no func lamp( under VCS
+- [X] T-R03G1605-002 (lead) Contract compile, before any agent drafts (checklist CHK012 practice of R03-G23-02 T-002):
   in a scratchpad copy outside the repository (`Packages/VisualCore`, `Packages/VisualCoreRendering` and
   `Packages/ExperiencesRound03` without their `.build`, with a link named `External` beside `Packages` to the
   repository's `External`), add `LitShading+Lamp.swift` and `vc/lamp.glsl` exactly as contracts/lamp.md, the three Color
@@ -274,7 +274,7 @@ since analyze P1).
   and the copy's form in research §0 (scratch, not evidence; the tests are). Expected: the host builds and the simulator
   build complete; the count printed; no contract signature change, or each change listed. Check: `host-shader-source`
   (T-009), `build-scene` (T-033) and `sim-27` (T-035), where the installed files compile against the same contract.
-  Refs: contracts/look.md, contracts/lamp.md; plan §Parallel work and ownership; FR-R03G1605-015.
+  Refs: contracts/look.md, contracts/lamp.md; plan §Parallel work and ownership; FR-R03G1605-015. — Verified 2026-12-26: scratch copy at 80b5f975d (not evidence): swift build --build-tests of VisualCore and ExperiencesRound03 exit 0 (one stub error of the copy fixed), generic-sim build and build-for-testing exit 0; no contract signature change; Color Vaults count 390 = 303 + 87 (fallbackReason comes from the shared extension), written into contracts/look.md, plan and T-037; research §0 paragraph added; LookConstant.constantsLine corrected to LookEncoding.constantsLine
 - [ ] T-R03G1605-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contracts, data-model.md,
   research D1 … D10, the model values each agent's tests need (copied from spec §Model predictions and research, never
   re-derived by an agent), §Rules for every file, §RECORD rule (C) and the scratchpad target paths; agents A … E start
@@ -630,7 +630,7 @@ runtime with `SHA256SUMS`.
   `FieldRangeCheck.firstRefusal`; `backdrop(_:)`, `filmShare(variety:)` capped at 1, `poolLevel(variety:)`,
   `pulseLength(variety:)`, `glowGraph(reduceFlashing:)`), `VaultLookTable` (`standard` with the spec §Input schema
   values and the probe's tuned ones, `look(tier:)`, `lines()`, `encoded()` through `LookEncoding` and
-  `LookConstant.constantsLine`, `digest`, `governor(level:budget:)`), `VaultPartClass`, `VaultProgram` with
+  `LookEncoding.constantsLine`, `digest`, `governor(level:budget:)`), `VaultPartClass`, `VaultProgram` with
   `init(kind:)`. Expected: T-026 and T-029 pass. Check: `host-look` (T-034). Refs: FR-R03G1605-010, FR-R03G1605-011,
   FR-R03G1605-013; research D7, D9; contracts/look.md.
 - [ ] T-R03G1605-031 [US5] (agent E) In `ColorVaultsLitStillTests.swift`, the stills and their paths: cv-001, cv-021,
@@ -744,9 +744,10 @@ runtime with `SHA256SUMS`.
 ## Phase 11: Polish — counts, scans, CI group d, reference, docs, scripts, CI
 
 - [ ] T-R03G1605-037 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public declarations:
-  <T-002's count>; undocumented: 0" (T-002's compiled-copy scan, recorded in contracts/look.md §Guarantees; planned 391
-  = 303 + 88 by analyze's scan; the scan counts distinct normalised lines, so a different figure is traced to an added,
-  removed or colliding line and named in the tick, analyze P8); no `-warn-long-expression-type-checking` warning in a
+  <T-002's count>; undocumented: 0" (T-002's compiled-copy scan, recorded in contracts/look.md §Guarantees: 390
+  = 303 + 87, analyze's scan of the text having planned 391; the scan counts distinct normalised lines, so a
+  different figure is traced to an added, removed or colliding line and named in the tick, analyze P8); no
+  `-warn-long-expression-type-checking` warning in a
   Color Vaults, Polar Waveglass or lamp file (read from the log); `git status --short` clean of scratch paths. Check:
   `--name documented-decls --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1605-cv-api.txt --update`; `--name type-check-scan --
@@ -1065,7 +1066,7 @@ expansion; GL on the main actor with the context current (`LitPartRenderScene`, 
 `HueWheel.z12` :24, `linear(step:)` :86, `uniforms` :97, `linear(wrapping:)` :107,
 `TravellingWave.gain(…, beat:, period:)` :30 and `maxStep` :50, `RadialGradient` :39, `color(at:)` :76,
 `firstChannel(above:prefix:)` :98, `VertexCode.coded` :71, `uncoded` :47, `code(uvx:scale:)` :113, `cappedTube` :137,
-`VertexCodeRun` :25, `LookEncoding` :14, `LookConstant.constantsLine` :23, `FieldRangeCheck.firstRefusal` :30,
+`VertexCodeRun` :25, `LookEncoding` :14, `LookEncoding.constantsLine` :23, `FieldRangeCheck.firstRefusal` :30,
 `GlowSetting` :28 and `graph` :119, `GlowSetting.encodingFields(_:)` (GlowSettingEncoding.swift:18), `LitLight.refusal`
 (LitLightRefusal.swift:19), `FrameTimeGovernor.init` throws `FrameTimeGovernorError` (:61), `UniformArrayPadding.padded`
 :13, `ProjectedCoverage.glowBand` (CoverageLayers.swift:104), `Mesh.subMesh(triangles:)` (MeshSelection.swift:14),
