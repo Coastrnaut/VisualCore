@@ -33,7 +33,14 @@ was not changed).
 - **Not lifted** (clarify Q13): the crest facet builder (one consumer); the oscillator ring (a `Mesh.tube` call). The
   facet slab's frame map (local x → e₂, y → e₁, z → n) is 6 lines inside Wavefront Weaver; `Mesh.capsule` holds the
   same shape inline. If a reviewer asks for a shared `Mesh.placed(in:)`, the lift is a later gate's (capsule adoption
-  would touch the pins of every game that draws a capsule).
+  would touch the pins of every game that draws a capsule). The cell text "<x>,<y>,<z>" (`WavefrontSceneText.cell`,
+  as `PhotonSceneText.cell`, PhotonOrchardScene.swift:366) is a one-line interpolation, not logic; it is recorded for
+  a later text lift and not lifted here (a lift would reopen Photon Orchard's pins window).
+- **Shared helpers adopted at analyze** (CLAUDE.md rule 13; spec amendment A4): the facet corners are ordered by
+  `ConvexHull2D.hull` (VisualCoreScenes, ConvexHull2D.swift:14; D4), not a private monotone chain, and the field line
+  is `CurriculumText.joined` (VisualCoreSimulation, CurriculumText.swift:60; D3), not a private joiner (nine games
+  hold one); `WavefrontWeaverScene` gains the `VisualCoreSimulation` product dependency (plan §Package dependency
+  graph). Both give the same values as the scratch draft's private copies, so no model or scratch value changes.
 - **API baseline:** +3 lines (plan §Run-checks); scratch `check_public_api.py --root <copy>`: "public declarations:
   6519", "3 added, 0 removed".
 
@@ -79,7 +86,12 @@ concatenated: `bc5fd415f3d91c44ac862b4c44bd657baaedca9eefd68cf3242dce8a0f9b79b5`
 (first line `ww-001 start g,m,s0,w0,n 1544 2344 1080 1516 832 1072 542 580`). Per-level records digests at the five
 still targets (`derive.py`): ww-001 `cb944282…`, ww-021 `4a9fbd0c…`, ww-041 `9de0eeec…`, ww-061 `6828cdf0…`, ww-081
 `63745a15…`; ww-084 target `ea1181d0…`; ww-019 start `5fb0264d…`; fixtures fx-small start `6daba1f4…`, solution
-`55b48fee…`, cx-coherence start `70c67b02…`, cube start `dc58463d…`.
+`55b48fee…`, cx-coherence start `70c67b02…`, cube start `dc58463d…`. The field line joins the intensities with the
+shared `CurriculumText.joined` (","; negative values with "-"), the same text as the scratch draft's joiner. The cube
+twin (`cubeTwin()`, the cube with `certifiedImpossible: false`) has the cube's parts and part records and the
+physical judgement `unwoven:0,1,2,3,4,5,6,7:` (the model's `physical` at the cube's start, run at analyze; the
+fixture's doc comment, WavefrontWeaverTestFixtures.swift:148), so its judgement line and digests differ from the
+cube's `impossible`.
 
 ## D4 — Crest shells (spec clarification 3; plan-level precisions marked ★)
 
@@ -90,10 +102,17 @@ still targets (`derive.py`): ww-001 `cb944282…`, ww-021 `4a9fbd0c…`, ww-041 
   coordinates at 0 or their extent and solving the third; duplicates are removed exactly (`[Int]` equality); a facet
   is kept with ≥ 3 distinct points. No float tolerance (the spec's "distinctness tolerance" is not needed: the test
   is exact).
-- ★ **Order.** The points are sorted lexicographically and ordered by Andrew's monotone chain on their (u₀, u₁)
-  projection (the plane's normal has a non-zero third component, so the projection is injective); integer cross
-  products only. `Mesh.extrusion` reverses a clockwise outline itself (MeshShapes.swift:171–174), so the octant's
-  mirror does not need a separate orientation rule.
+- ★ **Order** (amended at analyze, spec A4). The distinct points are ordered by the shared `ConvexHull2D.hull`
+  (counter-clockwise from the lexicographically smallest corner; Andrew's monotone chain) of their (u₀, u₁)
+  projection converted to `Double`, and u₂ = 2R − u₀ − u₁ is restored in integers. The coordinates are integers of
+  at most 7 k ≤ 42, so every cross product is an exact integer and the hull's collinearity threshold
+  1e-12 × s² (below 4e-9) decides exactly as the integer test `≤ 0` did; no three distinct points of one facet are
+  collinear (a polygon edge lies in one box face and meets its boundary twice, and the normal (1, 1, 1) is parallel
+  to no box edge), so the hull keeps every distinct point; a differing count throws `.mesh(part: "shells <k>")` and
+  cannot fire. The keep decision (≥ 3 distinct points by `[Int]` equality) stays integer. The projection is
+  injective (the plane's normal has a non-zero third component). The plan step's scratch draft ran a private copy of
+  the same chain with integer cross products, so its values stand. `Mesh.extrusion` reverses a clockwise outline itself
+  (MeshShapes.swift:171–174), so the octant's mirror does not need a separate orientation rule.
 - ★ **Placement.** World point = `LatticeLayout.cellCentre(source cell)` + (σx uₓ, σz u_z, −σy u_y) ÷ (2 k); world
   normal n = (σx, σz, −σy) ÷ √3. The slab: the polygon's centroid o; the frame (e₁, e₂) of `Mesh.orthonormalFrame(n)`
   (MeshPlacement.swift:99; e₁ = n × h, e₂ = e₁ × n, so (e₂, e₁, n) is right-handed); outline (d·e₂, d·e₁) per point;
@@ -115,7 +134,12 @@ off its start cell), "locked k" (a locked source off its start phase) → budget
 → `.tier`) → records → per row parts and plan. The error is `WavefrontWeaverSceneError` with `reasonCode`
 "r3-g18.scene" for every case; `.budget(tier:vertices:)` and `.mesh(part:reason:)` come through `SceneBudgetFailure`
 and `SceneMeshBuild`. Eight refusals (SC-007 asks for at least seven, one per reason): tier −1 and 4, and one state
-for each of the six board reasons.
+for each of the six board reasons; the tests hold nine refusal fixtures (the "cell k" reason twice: outside the
+lattice and on a rock). **Validation equals `isBoard`** (analyze): on the refusal fixtures and on every
+single-source change of the 100 starts, in catalog order, source order, then cells in `cells` order, then the six
+cells one step past the lattice from the source's start cell (x −1, x s_x, y −1, y s_y, z −1, z s_z), then phases
+−1 … 12 at the start cell (the other sources at their start): 7,582 changes, 2,848 boards, 4,734 refused (model
+`is_board`, counted at analyze); `validate` passes exactly the boards and refuses the rest, compared without a mesh.
 
 ## D6 — Detail rows and budget (spec clarification 4)
 
@@ -139,7 +163,9 @@ Model: 584 distinct (source, cell, phase) keys per row over the 100 witnesses (w
 2 parts × 4 rows = 96 < 128 entries. Each witness step changes exactly one source's key; the stepped source's shells
 part is present before and after 377 times, appears or vanishes 17 times, absent both 21 times; the nodes part changes
 273 times, marks records 211 times. Eviction seam `init(level:partCap:)` (cap 4 in
-`sceneCacheEvictsOldestPastItsCap`).
+`sceneCacheEvictsOldestPastItsCap`). The step check compares meshes over all 415 steps, as spec §Replay strategy
+states (analyze): one compile per witness state at tier 3 (515 compiles, 521,529 vertices; about 5.4 s at the
+scratch sweep's rate of 1,398,588 vertices in 14.5 s), printed, never asserted.
 
 ## D8 — Drawing and stills (spec §GL-still acceptance)
 
@@ -158,8 +184,12 @@ other scene tests: estimated 390 … 420 s, below the 432 s warning but close. R
 459 s passes with a recorded warning; above 459 s Wavefront Weaver moves to group d if `ci-mirror-d` with it stays
 ≤ 432 s, else to a new group e (`ci-mirror-e`), and `ci-mirror-c-r2` proves group c without it. Group d's last mirror
 took 442.8 s (`R03-G16-05.ci-mirror-d`, exit 0, 2026-12-26, with R03-G16-05's look suites; R03-G16-04's was 396.3 s),
-already above 432 s, so the move is expected to go to group e. The move edits `ci.yml` with a dated comment in the
-scene commit.
+already above 432 s, so the move is expected to go to group e. **Group d skipped by arithmetic** (analyze): when
+group d's latest recorded mirror over its current filter is already above 432 s, adding a game only adds suites,
+so `ci-mirror-d` cannot stay ≤ 432 s and is not run; the tick names that record. If another gate opened group e
+first (R03-G16-05's T-039 is conditional), the new group takes the next free letter and its check that letter's
+name (`ci-mirror-f`). The move edits `ci.yml` with a dated comment in its own commit after the mirrors (the scene
+commit is already made when `ci-mirror-c` runs on it).
 
 ## D10 — Numeric stability
 
@@ -219,7 +249,8 @@ Subset at tier 3, compiled twice and compared whole: the witnesses of the five s
 four rows for the five still levels and the cube fixture; the 584 keys counted over all 100 witnesses (probe). Cost
 bound for the other 491 states: 521,529 vertices at row 3 over all 515 witness settings (`derive.py`), about 4 s at
 the scratch rate; printed at implement as `PROBE replay-all-ms` (split into `probeReplayAllCost` if the probe test
-passes 30 s).
+passes 30 s). The step check (D7) compiles each of the 515 states once at tier 3 for its mesh comparison; the 29-state
+subset is the one compiled twice and compared whole.
 
 ## Spec amendments found at plan (for analyze)
 
@@ -230,6 +261,22 @@ passes 30 s).
   integers (D4), so no tolerance exists; the guardrail's intent (no float decides a facet) holds more strongly.
 - **A3.** §Exit gates: the table is not the complete list; the plan adds 12 planned rows and the fallback rows (plan
   §Run-checks), and `script-tests-a/b/c` take `--timeout 900`.
+
+## Analyze decisions (2026-12-26)
+
+- **Commits:** the lift alone; the forwarding after `g1704-recorded` exits 0 (joined to the lift only if it already
+  does at the lift install); the phase-1 probe has no commit of its own and joins the scene commit, as R03-G17-04's
+  `c1b2ce99d` held its phase-1 probe.
+- **`g1704-recorded`:** run once, after a hand read of the same pattern prints 1, as R03-G17-04 ran
+  `g1604-recorded` (one record, exit 0).
+- **Simulators:** `sim-27` and `sim-26` run as a parallel pair (owner ruling of 2026-11-14). R03-G17-04's pair took
+  440.6 / 427.0 s, starting minutes after a foreign load of about 127 had timed out its `ci-mirror-a`; R03-G16-05's
+  later pairs took 148.8 / 148.0 s and 139.4 / 139.3 s; the sequential rule of T-031 stays as the fallback.
+- **`ww-core-unchanged-r2`:** the planned rerun of row 38 just before the seal, so the end state is a run-check.
+- **End reconcile:** the lead edits the spec documents; a read-only agent may report mismatches, never edits.
+- **`derive.py`:** at analyze it existed only in the plan step's session temporary folder; the lead copies it to
+  `.autonomy/private/lead-scripts/g1804/` (git-ignored) and reruns it there before the briefs (derived digest
+  `d3f26ce3…`, reproduced at analyze in 25.6 s).
 
 ## Measurements at implement
 

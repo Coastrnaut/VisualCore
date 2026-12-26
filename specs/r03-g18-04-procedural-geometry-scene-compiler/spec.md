@@ -639,7 +639,10 @@ Kinds: g ground, r rocks, m marks, s<k> source k, w<k> shells k, n nodes.
   source or out of the lattice and steps past the budget are refused by the rule kernel (R03-G18-01, `ActionRejected`,
   WavefrontWeaverPlay.swift:57); the scene shows the unchanged state. A state that is not a board is refused by the
   compiler (FR-R03G1804-012) with `r3-g18.scene` and the first failing reason; nothing is built before the checks
-  pass, so nothing partial is returned.
+  pass, so nothing partial is returned. The compiler's validation accepts exactly the states `isBoard` accepts: on
+  the refusal fixtures and on every single-source change of the 100 starts (each source to every lattice cell, to
+  the six cells one step past the lattice on each axis from its start cell, and to every phase −1 … 12):
+  7,582 changes, 2,848 boards and 4,734 refused (model, counted at analyze), compared without building a mesh.
 - **UI behaviour**: this feature has no controls; it provides the picture that R03-G18-06 makes touchable. The scene
   carries no text; the colour-free descriptions are the field's (`describe`, Field :418, :432, :446).
 - **Limits**: at most 4 sources, 16 rocks, 8 targets, 8 forbidden cells, 4 shells parts of at most 6 radii and 28
@@ -742,7 +745,8 @@ platforms for the same inputs.
 This feature is rejected if it duplicates R03-F04 geometry or R03-F06 batching: it must call the shared extrusion,
 sphere, bevelled box, dial mark, band, tube, merge, validation, bounds, cache and batch-planning functions and the
 shared scene helpers (`SceneMeshBuild`, `SceneRowPlan`, `SphereFraming`, `ProjectedCoverage`, `PartMeshDrawing`,
-`MeshCache`, the lifted `LatticeLayout`), not copy them. It is also rejected if `WavefrontWeaver` already holds a scene
+`MeshCache`, the lifted `LatticeLayout`, `ConvexHull2D.hull` for a facet's corner order and `CurriculumText.joined`
+for the field line), not copy them. It is also rejected if `WavefrontWeaver` already holds a scene
 compiler (it does not: `WavefrontWeaver/` holds `Core/` and `CoreTests/` only, checked 2026-12-26), if it adds a
 private copy of the coverage mask, the part drawing, the cache, the lattice layout or a ring, reuses another game's
 scene types, or keeps a private helper another game would copy instead of lifting it to VisualCore (the lattice layout
@@ -818,6 +822,14 @@ shader; the shader signature is R03-G18-05's.
   tolerance exists; no float decides a facet.
 - **A3.** §Exit gates: this table is not the complete list; plan §Run-checks adds 12 planned rows and the fallback rows,
   and `script-tests-a/b/c` take run-check's `--timeout 900`.
+
+### Amendments 2026-12-26 (analyze)
+
+- **A4.** §Rejection as a duplicate: the facet corners are ordered by the shared `ConvexHull2D.hull` (the plan's
+  scratch draft held a private copy of the same monotone chain) and the field line is `CurriculumText.joined`
+  (nine games hold a private joiner); research D0, D3, D4.
+- **A5.** §Replay strategy, invalid actions: the population on which the validation equals `isBoard` is stated
+  (7,582 single-source changes of the 100 starts; research D5).
 
 ## Proposed files (not yet built)
 

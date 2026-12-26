@@ -86,7 +86,7 @@ VisualCoreScenes lines (6,516 → 6,519 declarations) and Wavefront Weaver 222 �
 | Principle | Result |
 |---|---|
 | I Proven renderer only | pass: the shared `MeshRenderer` through `PartMeshDrawing` on the GL ES → ANGLE → Metal path |
-| II App-neutral public API | pass: `LatticeLayout` is game-neutral (a `GridPoint` lattice); game types stay in `ExperiencesRound03` |
+| II App-neutral public API | pass: `LatticeLayout` is game-neutral (a `GridPoint` lattice); game types stay in `ExperiencesRound03`; reuse: the lattice layout lifted and adopted bit for bit (D0), the facet corners by `ConvexHull2D.hull` (D4) and the field line by `CurriculumText.joined` (D3), no private copy (analyze) |
 | II-a Preserve the reference | pass: `reference-1`, `reference-2` (VisualCoreScenes changes) |
 | III GPU lifecycle and thread ownership | pass: GPU copies owned by the drawing's context, made, drawn and released only on the render host's main thread with that context current (`RenderScene` is `@MainActor`); released on warning, teardown, loss |
 | IV Host-testable, test-first | pass: the compiler is pure; tests drafted before the code they prove; the phase-1 probe precedes the compiler |
@@ -98,7 +98,7 @@ VisualCoreScenes lines (6,516 → 6,519 declarations) and Wavefront Weaver 222 �
 | X Licensing and provenance | pass: every mesh from the level's numbers and the repository's code |
 | XI One app | pass: targets inside the experience package; no app target, bundle id, scheme or store listing |
 | XII One purchase, no ads | pass: entitlement stays with the shared purchase controller, untouched; no ad or tracking code |
-| XIII Code-driven visuals and reuse | pass: the lattice layout lifted and adopted bit for bit (D0); no asset; identity kept (§Game identity) |
+| XIII Code-driven visuals | pass: every mesh from the level's numbers and the shared builders; no asset; identity kept (§Game identity) |
 
 Re-check after design: unchanged (pass).
 
@@ -175,7 +175,7 @@ on all 415 witness steps; the nodes part changes 273 times over them, model).
 ```text
 VisualCoreMath ◀── VisualCoreScenes (LatticeLayout, MeshCache, SceneRowPlan, ProjectedCoverage)
 VisualCoreMath, VisualCoreSimulation ◀── WavefrontWeaverCore (R03-G18-01 … 03, unchanged)
-WavefrontWeaverCore, VisualCoreScenes, VisualCoreMath ◀── WavefrontWeaverScene
+WavefrontWeaverCore, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation ◀── WavefrontWeaverScene
 WavefrontWeaverScene, VisualCoreRendering (iOS) ◀── WavefrontWeaverExperience
 VisualCoreScenes ◀── PhotonOrchardScene (forwards cellCentre and groundMesh to LatticeLayout)
 VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── WavefrontWeaverExperience
@@ -186,8 +186,9 @@ re-read at install, the file is shared with other gates):
 
 - products `.library(name: "WavefrontWeaverScene", …)`, `.library(name: "WavefrontWeaverExperience", …)` under the
   comment "R03-G18-04: Wavefront Weaver's scene compiler and its GL drawing.";
-- `.target(name: "WavefrontWeaverScene", dependencies: ["WavefrontWeaverCore", VisualCoreScenes, VisualCoreMath],
-  path: "WavefrontWeaver/Scene")`;
+- `.target(name: "WavefrontWeaverScene", dependencies: ["WavefrontWeaverCore", VisualCoreScenes, VisualCoreMath,
+  VisualCoreSimulation], path: "WavefrontWeaver/Scene")` (`VisualCoreSimulation` for `CurriculumText.joined`,
+  analyze);
 - `.testTarget(name: "WavefrontWeaverSceneTests", dependencies: ["WavefrontWeaverScene", "WavefrontWeaverCore",
   VisualCoreScenes, VisualCoreMath, VisualCoreSimulation], path: "WavefrontWeaver/SceneTests")`, first without
   `WavefrontWeaverScene` for the phase-1 probe (SwiftPM refuses a target without sources; R03-G10-04 U1);
@@ -213,7 +214,7 @@ No repository ADR is added: the packaging is ADR-0009's, and the lift follows th
 | Layout | fixed lattice, pitch 1, layer lift 0.70, lattice y → world −z, lattice z up | D1, clarification 1 |
 | Parts and shapes | six kinds; shape codes the state, not colour | D2, clarification 2 |
 | Records and digest | integer records; float mesh digests pinned bit for bit | D3, D11, clarification 5 |
-| Crest shells | exact integer facets in units of 1 ÷ (2 k), clipped to the lattice walls; slabs by `Mesh.extrusion` in a proper frame of `Mesh.orthonormalFrame`; kept in the game (Q13) | D4, clarification 3 |
+| Crest shells | exact integer facets in units of 1 ÷ (2 k), clipped to the lattice walls; corners ordered by the shared `ConvexHull2D.hull` (exact on these integers); slabs by `Mesh.extrusion` in a proper frame of `Mesh.orthonormalFrame`; kept in the game (Q13) | D4, clarification 3 |
 | Detail rows | four rows; no curriculum or legal scene steps down | D6, clarification 4 |
 | Cache | level parts per row; source and shells parts in one `MeshCache` of 128 entries keyed (((row · 2 + kind) · 4 + source) · 64 + cell) · 12 + phase | D7 |
 | CI | Wavefront Weaver stays in group c (fallback stated in D9) | D9, clarify Q15 |
@@ -262,9 +263,10 @@ R03-G18-06; one test at a time in the tests) and never shared.
 
 ## Numeric stability
 
-Research D10: integer records; the crest shells' kept-or-dropped decision, point set and polygon order are exact
-integers (coordinates in units of 1 ÷ (2 k), so every radius (12 m − φ) ÷ k and every wall at a half cell is an
-integer); binary64 positions from decimal constants, the lattice coordinates and the shared builders' libm `cos`/`sin`
+Research D10: integer records; the crest shells' kept-or-dropped decision and point set are exact integers
+(coordinates in units of 1 ÷ (2 k), so every radius (12 m − φ) ÷ k and every wall at a half cell is an integer), and
+the polygon order is the shared `ConvexHull2D.hull` on those integer values, exact (research D4); binary64 positions
+from decimal constants, the lattice coordinates and the shared builders' libm `cos`/`sin`
 (sphere, tube frames, band), equal on the host, iOS 27.2 and 26.5 in every earlier round-three scene; the facet normal
 (σx, σz, −σy) ÷ √3 and the frame of `Mesh.orthonormalFrame` are pure binary64 arithmetic. Tests compare positions
 within 1e-9 and the five scene digests bit for bit. The model hashes integers only. No float decides an arrival, node,
@@ -351,8 +353,10 @@ answer is drawn where it is hardest to see.
   WavefrontWeaverSceneTests WavefrontWeaverExperienceTests`; the two runtimes may run in parallel (separate
   DerivedData per destination; owner ruling of 2026-11-14, CLAUDE.md rule 7); no system accessibility audit
   (`VC_RUN_AUDITS` unset). `xcodebuild_package.py` has no `--max-seconds`, so these runs take run-check's `--timeout
-  540`. R03-G17-04's `sim-27` and `sim-26` took 440.6 s and 427.0 s in parallel; if a parallel pair passes 432 s again
-  they run one after the other (a scheduling change, no test change). Still tests run only on `sim-27.2` and
+  540`. R03-G17-04's `sim-27` and `sim-26` took 440.6 s and 427.0 s in parallel (after a foreign load); R03-G16-05's
+  later pairs took 148.8 / 148.0 s and 139.4 / 139.3 s, so the pair stays parallel (analyze); if a parallel pair
+  passes 432 s again they run one after the other (a scheduling change, no test change). Still tests run only on
+  `sim-27.2` and
   `sim-26.5` (never on the host: the experience target is empty on macOS).
 - Device automation (prepared, disabled): no device task in this gate. The header note of tasks.md records that frame
   time and memory of ww-084's target on D1 → D2 → D3 belong to the device campaign after `python3
@@ -381,7 +385,7 @@ argvs of rows 1 and 9 and is named in the tick. 41 planned checks (rows 1 … 41
 |---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreScenes Packages/VisualCore/Tests/VisualCoreScenesTests` | clean start |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1804-ww-api-before.txt --update` | 222 declarations, 0 undocumented |
-| 3 | `g1704-recorded` | `git grep --no-index -c -E -e '"id":"R03-G17-04",.*"status":"pass","attempts":' -- .autonomy/migration/ledger.json` | R03-G17-04 recorded pass: exits 1 while it is pending (as at `561d3e0fe`), so the Photon Orchard install window opens only on exit 0 |
+| 3 | `g1704-recorded` | `git grep --no-index -c -E -e '"id":"R03-G17-04",.*"status":"pass","attempts":' -- .autonomy/migration/ledger.json` | R03-G17-04 recorded pass: exits 1 while it is pending (as at `561d3e0fe` and `0f50bb773`), so the Photon Orchard install window opens only on exit 0; run once, after a hand read of the pattern prints 1 (as R03-G17-04 ran `g1604-recorded`: one record, exit 0) |
 | 4 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter LatticeLayoutTests` | D0 |
 | 5 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | lift docs |
 | 6 | `api` | `python3 scripts/check_public_api.py` | only the three `LatticeLayout` lines added (6,519 declarations) |
@@ -416,12 +420,12 @@ argvs of rows 1 and 9 and is named in the tick. 41 planned checks (rows 1 … 41
 | 35 | `script-tests-c` | `--timeout 900`; `python3 scripts/test_scripts.py -k 'tool_tests_*'` (run alone) | tools |
 | 36 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state |
 | 37 | `type-check-scan-po` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --target PhotonOrchardScene --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | the forwarding builds alone |
-| 38 | `ww-core-unchanged` | `git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests` | the rule kernel is untouched |
+| 38 | `ww-core-unchanged` | `git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests` | the rule kernel is untouched (at the start; the planned rerun `ww-core-unchanged-r2`, same argv, just before the seal) |
 | 39 | `ww-in-group-c` | `git grep --no-index -n -E -e "filter: 'PhasePrism.*WavefrontWeaver" -- .github/workflows/ci.yml` | Wavefront Weaver still in group c (Q15; exits 0 at `561d3e0fe`, :316); other gates may edit `ci.yml`, so no diff against the base; if rows 42 … 44 ran it is not run and the tick names the reviewed `ci.yml` diff |
 | 40 | `manifest-none` | `git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/bessel-fountain/package-manifest.json` | (one of nine; see below) |
 | 41 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | catalog |
-| 42 | `ci-mirror-d` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group d filter of ci.yml at that commit>\|WavefrontWeaver'` written out at the move | the moved game fits group d (≤ 432 s; not expected: group d took 442.8 s at `R03-G16-05.ci-mirror-d`) |
-| 43 | `ci-mirror-e` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'WavefrontWeaver'` | new group e ≤ 432 s |
+| 42 | `ci-mirror-d` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group d filter of ci.yml at that commit>\|WavefrontWeaver'` written out at the move | the moved game fits group d (≤ 432 s); not run when group d's latest recorded mirror over its current filter is already above 432 s (442.8 s at `R03-G16-05.ci-mirror-d`): a game only adds suites, so the move goes to group e by arithmetic and the tick names the record |
+| 43 | `ci-mirror-e` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'WavefrontWeaver'` | new group e ≤ 432 s (`ci-mirror-f` and group f if another gate opened group e first) |
 | 44 | `ci-mirror-c-r2` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` | group c ≤ 432 s after the move |
 | 45 | `manifest-<slug>` (conditional) | `python3 scripts/check_package_manifest.py --experience <id>` with the id written out; not expected (no manifest names a path of this gate, checked at plan) | a packaged file changed after all |
 
@@ -460,16 +464,22 @@ numbers are re-read at the install and the reviewed diff must still be +3 / −0
    'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain or script-test run is
    in progress; it is checked again before each install. The Photon Orchard forwarding is installed only after
    R03-G17-04 is recorded (`g1704-recorded` exits 0 only then), so no two gates edit `PhotonOrchard/` at once.
+   Mirror isolation (analyze): from the lift's install until its commit no other gate's run of `Packages/VisualCore`
+   or `Packages/ExperiencesRound03` starts; from the forwarding's install until its commit no other gate's group-a
+   mirror runs (R03-G24-02's and R03-G25-02's name `PhotonOrchard`); from the probe's install (step 3) until
+   `ci-mirror-c` on the scene commit, and from the experience's install until its commit, no other gate's group-c
+   mirror runs (R03-G23-02's names `WavefrontWeaver`), since each would compile or run this gate's uncommitted files.
 2. The lift (agent A drafts; the lead installs): `host-shared`, `documented-api`, `type-check-scan-vc`; the
    forwarding: `po-unchanged`, `po-pins`, `no-layout-copy-po`, `documented-decls-po`, `type-check-scan-po`; the
    baseline lines: `check_public_api.py --update` reviewed to +3 declaration lines (6,516 → 6,519 declarations,
-   6,517 → 6,520 file lines), `api`; `host-visualcore-scenes`. One commit with `LatticeLayout`, its tests, the baseline
-   lines, the forwarding and the `Packages/VisualCore/README.md` sentence; push with it (API baseline with the source).
-   If R03-G17-04 is still pending when the scene sources are ready, steps 3 … 5 go first with `LatticeLayout` alone
-   (the lift has no Photon Orchard dependency) and the forwarding follows as its own commit once `g1704-recorded`
-   exits 0; the API lines then ship with the lift commit.
+   6,517 → 6,520 file lines), `api`; `host-visualcore-scenes`. The lift commit holds `LatticeLayout`, its tests, the
+   baseline lines and the `Packages/VisualCore/README.md` sentence, and is pushed with them (API baseline with the
+   source); it is made first and does not wait for R03-G17-04 or the scene (the lift has no Photon Orchard
+   dependency). The forwarding is its own later commit once `g1704-recorded` exits 0; only if it already exits 0 at
+   the lift's install does the forwarding join the lift commit (amended at analyze to the order tasks.md runs).
 3. `Package.swift`: `WavefrontWeaverSceneTests` with the probe only; `probe` (phase 1: pieces and the rules bound equal
-   the model's table before the compiler exists).
+   the model's table before the compiler exists). No commit of its own: the probe and its ticks join the scene commit
+   of step 4, as in R03-G17-04 (`c1b2ce99d`).
 4. Agents B, C and D draft against the contract and the frozen name list at the same time as agent A (disjoint
    files). The lead installs the scene sources and targets (`build-scene`), runs `host-scene` and `host-scene-a2`
    (then `-a3`, `-a4` … if a RECORD run fails or the digests disagree), pins the five digests only when two exit-0
@@ -486,7 +496,7 @@ numbers are re-read at the install and the reviewed diff must still be +3 / −0
    research §CI state at implement.
 8. `/speckit-converge` and `/speckit-implement` until nothing is appended; after any edit to
    `WavefrontWeaver/SceneTests` once the pins are written, the next free `host-scene-rN` and `pin-set-rN` run before the
-   seal; `catalog` last; seal and record.
+   seal; `ww-core-unchanged-r2` (row 38's argv) after the last edit; `catalog` last; seal and record.
 
 `python3 scripts/prepush_scan.py` runs after every commit; evidence holds relative paths only.
 
@@ -507,7 +517,9 @@ At most six agents at once (A, B, C, D, E1, F); E follows E1. Agents draft in is
 they do not commit, push or run heavy builds. The lead installs, builds, retests every agent result (an agent's report
 is not evidence), ticks and commits with explicit paths (never `git commit -a`). Agents B and C may start from the
 scratch draft of the plan step (contract §3, research D4), which compiled and matched the model, but the installed
-files are theirs and are retested.
+files are theirs and are retested. Agent F's comparisons end at the experience install; the end-of-gate reconcile
+(contract, data model, plan, research, quickstart against the installed code) is the lead's, and a read-only agent
+may only report mismatches (analyze; R03-G17-04's agent F drafted it).
 
 Scene tests (agent C), in `@Suite("WavefrontWeaverScene") struct WavefrontWeaverSceneTests` with the 800-scene sweep in
 one `static let sweep`: `everyCurriculumLevelCompiles`, `layoutIsTheSharedLattice`, `latticeLayoutBed`,

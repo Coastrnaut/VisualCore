@@ -140,13 +140,16 @@ public final class WavefrontSceneCache {
 Member initializers of the records, part, detail and snapshot structs are internal. Internal seams used by the tests
 and the probe (not API): `compile(_:state:tier:budget:)`, `WavefrontSceneCache.init(level:partCap:)`,
 `snapshot(state:tier:budget:)`, `validate`, `boardReason`, `crestShell(size:waveNumber:cell:phase:) ->
-WavefrontCrestShell`, `slicePoints(extent:reach:)`, `worldOffset`, `shellsMesh(_:centre:)`, `facetSlab(_:normal:)`,
+WavefrontCrestShell`, `slicePoints(extent:reach:)` (distinct points by `[Int]` equality, ordered by the shared
+`ConvexHull2D.hull` of their (u₀, u₁) projection; research D4), `worldOffset`, `shellsMesh(_:centre:)`,
+`facetSlab(_:normal:)`,
 `sourceMesh`, `rocksMesh`, `marksMesh`, `nodesMesh`, `role(_:)`, `closedMesh`, `cacheFailure`, `pieceMeshes(row:) ->
 [(name: String, mesh: Mesh)]` (names `ground`, `rock`, `target-ring`, `forbidden-frame`, `movable-body`,
 `anchored-body`, `oscillator`, `tunable-hand`, `locked-hand`, `node-bead`, `facet-3`, `facet-6`; facet-3 is the first
 facet of size 4 × 4 × 4, cell (0, 0, 0), λ 2, φ 6; facet-6 a 6-point facet of λ 3, φ 3) and `rulesBoundParts(row:) ->
 [WavefrontScenePart]` (12 parts, records "bound"); `recordsText`; the values `WavefrontFacet`, `WavefrontCrestShell`,
-`WavefrontSceneRecords`, `WavefrontLevelMeshes`, `WavefrontSceneText`.
+`WavefrontSceneRecords`, `WavefrontLevelMeshes`, `WavefrontSceneText` (`cell` only; the field line is the shared
+`CurriculumText.joined`, so the scene target depends on `VisualCoreSimulation`).
 
 Fail-closed order: tier → board reasons → budget lookup (`FamilyBudget.round3(.waveMathematics, tier:)`; its error →
 `.tier`) → records → per row parts (`SceneMeshBuild.closed`, `MeshCache`) → `SceneRowPlan.firstFitting`. Cache key
@@ -173,7 +176,10 @@ Fail-closed order: tier → board reasons → budget lookup (`FamilyBudget.round
 
 `PhotonOrchardGeometryDrawing` (PhotonOrchardGeometryDrawing.swift) with Wavefront Weaver's types; colours (linear
 RGBA): ground (0.18, 0.20, 0.26, 1), rock (0.40, 0.38, 0.36, 1), mark (0.92, 0.92, 0.86, 1), source (0.96, 0.78, 0.46,
-1), shell (0.46, 0.72, 0.96, 1), node (1.00, 0.98, 0.86, 1). Internal `WavefrontPartKey` (kind, index). Still tests
+1), shell (0.46, 0.72, 0.96, 1), node (1.00, 0.98, 0.86, 1). Internal `WavefrontPartKey` (kind, index). Internal
+seams for the still tests, as Photon Orchard's (PhotonOrchardGeometryDrawing.swift:58–70): `var
+failSetupForTesting: Bool` and `var failAfterBuildsForTesting: Int?` (forwarding to `PartMeshDrawing`) under
+`#if DEBUG || VISUALCORE_AUTOMATION`, and `var partBuilds: Int` (read only, unconditional). Still tests
 (`WavefrontWeaverStillTests`, iOS only, run only on `sim-27.2` and `sim-26.5`): `stillsMatchTheCPUCoverage`,
 `releaseAndRebuild`, `failureDrawsNothingPartial` (3 tests).
 
@@ -228,6 +234,7 @@ enum WavefrontSceneFixtures {
     static func fxSmall() throws(WavefrontWeaverError) -> WavefrontWeaverLevel       // r03-g18-fx-small
     static func cxCoherence() throws(WavefrontWeaverError) -> WavefrontWeaverLevel   // r03-g18-cx-coherence
     static func cube() throws(WavefrontWeaverError) -> WavefrontWeaverLevel          // r03-g18-cube
+    static func cubeTwin() throws(WavefrontWeaverError) -> WavefrontWeaverLevel      // cube, certifiedImpossible: false
     static let cubeRocks: [[Int]], cubeTargets: [[Int]], cubeForbidden: [[Int]]
     static let fxSmallSolution: WeaveState      // [[0, 0, 1], [2, 2, 0]], phases [4, 0] (fixtures :69)
     static let fxSmallWitness: [WeaveMove]      // s1 +y, s1 +y, s1 +1, s1 +1 (WavefrontWeaverReplayTests.swift:146)

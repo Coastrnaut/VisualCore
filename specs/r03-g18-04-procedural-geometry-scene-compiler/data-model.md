@@ -97,13 +97,18 @@ Constants `layerLift` 0.70, `bedMargin` 0.30, `bedThickness` 0.10; `cellCentre(_
 - `WavefrontCrestShell` (`waveNumber`, `scale` = 2 k, `radii`, `facets` per radius; `facetCounts`).
 - `WavefrontSceneRecords` (one state's records, read once per snapshot).
 - `WavefrontLevelMeshes` (ground, optional rocks, marks of one row).
-- `WavefrontSceneText` (`joined`, `cell`), `recordsText`.
+- `WavefrontSceneText` (`cell`), `recordsText` (the field line through the shared `CurriculumText.joined`).
+- A facet's points are distinct by `[Int]` equality and ordered by the shared `ConvexHull2D.hull` (research D4).
 
 ## WavefrontWeaverExperience
 
 `WavefrontWeaverGeometryDrawing` (`RenderScene`, `@MainActor`, iOS only): the class, `failureReason`, `gpuParts`,
 `init(snapshot:)`, `update(_:)`, `releaseGPU()`, `color(_:)`, `setup`, `resize`, `render`, `teardown` (11 public
-entries); an internal `WavefrontPartKey` (kind, index) keys `PartMeshDrawing`.
+entries); an internal `WavefrontPartKey` (kind, index) keys `PartMeshDrawing`. Internal seams (contract §4):
+`failSetupForTesting` and `failAfterBuildsForTesting` under `#if DEBUG || VISUALCORE_AUTOMATION`, `partBuilds`.
+
+Test fixtures (contract §6): `WavefrontSceneFixtures.cubeTwin()` is the cube with `certifiedImpossible: false`
+(judgement `unwoven:0,1,2,3,4,5,6,7:`, research D3).
 
 ## Relations
 

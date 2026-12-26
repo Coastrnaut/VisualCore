@@ -41,10 +41,9 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     the forwarding and the ticks; made only after `g1704-recorded` exits 0 (T-008). If it already exits 0 when the lift
     is installed, the forwarding joins the lift commit (plan §Order of work 2) and the tick says so. Photon Orchard has
     no package manifest, so none is rewritten.
-  - **The probe commit** (T-010, T-011): `Package.swift` (the test target without the scene), the phase-1 probe and
-    the ticks; it holds no pin and no "RECORD".
-  - **The scene commit** (T-012 … T-027): `Package.swift` (scene target and product; the test target gains the
-    scene), the two scene sources, the scene tests with the five pins, the phase-2 probe and the ticks; made only after
+  - **The scene commit** (T-010 … T-027; the phase-1 probe has no commit of its own, as R03-G17-04's `c1b2ce99d`):
+    `Package.swift` (the test target, then the scene target and product), the two scene sources, the scene tests
+    with the five pins, the probe (phase 1 installed at T-011, phase 2 at T-026) and the ticks; made only after
     `host-scene-r2`, `pin-set`, `probe-r2`, `host-scene-r3`, `pin-set-r2` and `no-layout-copy-ww`, so no pushed
     commit holds "RECORD" (research D11); pushed only after T-028's `ci-mirror-c` on the committed tree (plan §Order of
     work 4; R03-G17-04 pushed first, an ordering slip).
@@ -67,9 +66,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   after R03-G17-04 is recorded** (its T-036 and T-040 are open at tasks time; `g1704-recorded`, T-008), so no two
   gates edit `PhotonOrchard/` at once; the scene work (T-010 … T-032) does not wait for it, since the scene needs only
   `LatticeLayout`. From the forwarding's install until its commit no other gate's group-a mirror runs (R03-G24-02's and
-  R03-G25-02's `ci-mirror-a` argvs name `PhotonOrchard` and would compile the uncommitted forwarding); from T-024's
-  install until T-028's `ci-mirror-c` no other gate's group-c mirror runs (R03-G23-02's `ci-mirror-c` names
-  `WavefrontWeaver` and would run this gate's uncommitted scene suites). At each install the lead re-reads the
+  R03-G25-02's `ci-mirror-a` argvs name `PhotonOrchard` and would compile the uncommitted forwarding); from T-011's
+  install (the probe and its test target enter the working tree) until T-028's `ci-mirror-c`, and from T-031's
+  install until T-032's commit, no other gate's group-c mirror runs (R03-G23-02's `ci-mirror-c` names
+  `WavefrontWeaver` and would run this gate's uncommitted suites); from T-005's install until T-006's commit no other
+  gate's run of `Packages/VisualCore` or `Packages/ExperiencesRound03` starts (each compiles VisualCoreScenes). At each
+  install the lead re-reads the
   `ci.yml` group filters (group a `:295` / `:296`, group c `:315` / `:316`, group d `:327` / `:328` at `4fd27f5d4`),
   the API baseline's declaration count (6,516 at `4fd27f5d4`) and the README's R03-G18 row (`:129`); a changed value
   replaces the one written here and is named in the tick.
@@ -131,6 +133,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     WavefrontReadout` (`.cells`, `.targets`, `.forbidden`, `.nodes`), `judge(_:_:)`, `physicalJudge(_:_:)`,
     `applied(_:_:_:) -> WeaveState?`, `readoutHash(_:_:)`; `WeaveJudgement.canonicalText`;
     `WavefrontWeaverPuzzle(level:)`, `.isBoard(_:) -> Bool`; `WavefrontWeaverPlay(level:)`, `.fingerprint`;
+    the shared helpers adopted at analyze: `ConvexHull2D.hull(_ points: [Vec2]) -> [Vec2]` (VisualCoreScenes) and
+    `CurriculumText.joined(_ values: [Int]) -> String` (VisualCoreSimulation);
     `WeaveMove.move(source:axis:)`, `.turn(_:)`.
   - `pinnedDigests`, `pinnedIndices` and `probeCompileTimeOfTheLargestLevel` never read `sweep` or
     `promisedProbeLines`. T-005, T-011, T-024 and T-031 compare every cross-agent reference with this list before the
@@ -184,7 +188,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   e-mail- or UUID-shaped literal, absolute path or denylisted ProjectM name; no `Dictionary` or `Set` iteration order
   in a record, digest or part order (spec §Nonfunctional guardrails); the facet decision in integers only, never a
   float tolerance (spec A2, research D4); no private copy of the layout (`size.x - 1) / 2`, `size.y - 1) / 2`) or of
-  `Mesh.flatPrism` in Wavefront Weaver's compiler; lines at most 120 characters; LF.
+  `Mesh.flatPrism` in Wavefront Weaver's compiler, and no private convex hull or integer-list joiner (the shared
+  `ConvexHull2D.hull` and `CurriculumText.joined`; research D0); lines at most 120 characters; LF.
 - **Device and owner items:** none, and no `[device]` or `[owner]` task: the archived prompt's device assertions are
   overridden (ADR-0009, Auto-Creator.md §21: physical-device testing happens only after ImplementationLock-100) and
   this gate has no owner-only step (no signing, account, purchase or agreement). This note is the gate's device record
@@ -273,7 +278,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G1804-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never
   re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … D start together after
-  T-001 (E1 with them, E after T-025, F before each install). Expected: every cross-agent reference installed at T-005,
+  T-001 (E1 with them, E after T-025, F before each install). First the lead copies the plan step's `derive.py` to
+  `.autonomy/private/lead-scripts/g1804/` (git-ignored; at analyze it existed only in a session temporary folder)
+  and reruns `python3 .autonomy/private/lead-scripts/g1804/derive.py` from the repository root, which must print
+  "DERIVED DIGEST d3f26ce3fe2fde8d179005bdf43c5083f76dc45f99a6633da1c01aae3fb96c27" (a shell step, not a run-check).
+  Expected: every cross-agent reference installed at T-005,
   T-011, T-024 and T-031 matches the list (mismatches fixed in place and listed in those ticks). Check: `host-shared`
   (T-005), `probe` (T-011), `build-scene` (T-024), `build-experience` (T-031). Refs: FR-R03G1804-001; plan §Parallel
   work and ownership.
@@ -324,10 +333,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `LatticeLayout.swift`; Wavefront Weaver's scene places its lattice with it) as its own hunk; make the lift commit
   (§Commits) and push it with its baseline lines after `prepush_scan.py`. Expected: exit 0 each; `api` "public
   declarations: 6519; undocumented: 0" and PASS; `host-visualcore-scenes` the whole target (derived: R03-G17-04 printed
-  826 tests in 81 suites, so at least 831 in 82 now with any later lift's tests; the logged count is cited). Check:
+  826 tests in 81 suites, so 831 tests in 82 suites: no commit after `c5bd6e3c7` touches `VCT/` at `0f50bb773`; a
+  larger logged count is explained by another gate's lift in the tick). Check:
   `--name api --timeout 540 -- python3 scripts/check_public_api.py`; `--name host-visualcore-scenes -- timeout 540
   swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`. Refs: research D0; contract §1; plan
-  §Run-checks API baseline counts, rows 6, 12; checklist CHK021, CHK024; constitution XIII; CLAUDE.md rule 13.
+  §Run-checks API baseline counts, rows 6, 12; checklist CHK021, CHK024; constitution II (maximize reuse); CLAUDE.md
+  rule 13.
 
 ## Phase 3: Photon Orchard's forwarding (after R03-G17-04's record; runs beside Phases 4 … 9)
 
@@ -391,8 +402,9 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   the run) gains the test target `WavefrontWeaverSceneTests` (path `WavefrontWeaver/SceneTests`; dependencies
   `WavefrontWeaverCore`, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation; without `WavefrontWeaverScene` until
   T-024, since SwiftPM refuses a target without sources, R03-G10-04 U1; the product forms of the Photon Orchard
-  entries, Package.swift:209–214); compare E1's references with the frozen list, scan the draft and install it; then
-  the probe commit (§Commits). Expected: exit 0; row 0 `ground=24/12 rock=380/588 target-ring=125/192
+  entries, Package.swift:209–214); compare E1's references with the frozen list, scan the draft and install it (the
+  group-c mirror window opens here, §Install windows); no commit: the probe and these ticks join the scene commit
+  (T-027, §Commits). Expected: exit 0; row 0 `ground=24/12 rock=380/588 target-ring=125/192
   forbidden-frame=25/32 movable-body=145/264 anchored-body=380/588 oscillator=275/480 tunable-hand=145/264
   locked-hand=380/588 node-bead=145/264 facet-3=18/8 facet-6=36/20`, row 3 `ground=24/12 rock=92/108
   target-ring=45/64 forbidden-frame=25/32 movable-body=37/60 anchored-body=92/108 oscillator=45/64 tunable-hand=37/60
@@ -475,9 +487,10 @@ counts, shells, hands, marks, node beads and records.
     scenes equals `bc5fd415f3d91c44ac862b4c44bd657baaedca9eefd68cf3242dce8a0f9b79b5` (US4 AC3, SC-004, CHK004);
   - `oneStepChangesOneSourceKey`: over all 415 witness steps (285 moves, 130 turns; field level) exactly one source's
     (cell, phase) key changes; the stepped source's shells part present before and after 377 times, appears or
-    vanishes 17, absent both 21; the nodes part changes 273 times and the marks records 211; over the 19 steps of the
-    still levels' witnesses (meshes) only the stepped source's part, its shells part, the nodes part and the records
-    differ; ground, rocks, marks mesh and every other source and shells part are equal (US1 AC3);
+    vanishes 17, absent both 21; the nodes part changes 273 times and the marks records 211; over all 415
+    steps (meshes at tier 3: each of the 515 witness states compiled once, about 5.4 s, printed; spec §Replay
+    strategy, research D7, amended at analyze) only the stepped source's part, its shells part, the nodes part and
+    the records differ; ground, rocks, marks mesh and every other source and shells part are equal (US1 AC3);
   - `fixturesAreR03G1801s`: the three literal fixtures' fingerprints equal R03-G18-01's
     (`WavefrontWeaverLevelTests.swift:34`, `:36`, `:42`); fx-small's witness reaches `fxSmallSolution`; their scenes
     the model's at rows 0 and 3 (fx-small start 2,619 / 3,764 and 1,019 / 976, solution 3,399 / 5,308 and 1,151 /
@@ -496,14 +509,17 @@ counts, shells, hands, marks, node beads and records.
   with the three constants and `cellCentre(_:_:)` through `LatticeLayout.cellCentre` (research D1), the validation of
   research D5 (tier, then "lists count", per source "cell k", "shared k", "phase k", "anchored k", "locked k";
   nothing read from the field or built before it passes), `crestShell` (research D4: units 1 ÷ (2 k), wall extents,
-  the plane's points on the box's 12 edges, exact `[Int]` duplicates, Andrew's monotone chain with integer cross
-  products), the facet slabs (`Mesh.extrusion(outline:depth: 0.03, caps: true)` placed by the frame of
+  the plane's points on the box's 12 edges, exact `[Int]` duplicates, the corner order by the shared
+  `ConvexHull2D.hull` of the (u₀, u₁) projection, exact on these integers, research D4 amended at analyze; no
+  private hull), the facet slabs (`Mesh.extrusion(outline:depth: 0.03, caps: true)` placed by the frame of
   `Mesh.orthonormalFrame(n)`, o + e₂ x + e₁ y + n z) and the parts of research D2: ground (`LatticeLayout.bed`), rocks
   (`bevelledBox` + placement, `Mesh.merged`), marks (`Mesh.band` rings and frames), source k (body, oscillator tube,
-  `Mesh.dialMark` hand, one `Mesh.merged`), shells k, nodes; records from `readout`, `readoutHash`'s texts and `judge`;
+  `Mesh.dialMark` hand, one `Mesh.merged`), shells k, nodes; records from `readout`, `readoutHash`'s texts and `judge`
+  (the field line through `CurriculumText.joined`);
   `pieceMeshes(row:)` and `rulesBoundParts(row:)` from the same part builders. The header names the parts a step may
   rebuild (the stepped source's part, its shells part, the nodes part). No private copy of a shared builder, the
-  lattice layout, the bed, a ring, coverage mask, cache or part drawing; no `size.x - 1) / 2`, `size.y - 1) / 2` or
+  lattice layout, the bed, a ring, coverage mask, cache, part drawing, convex hull or integer-list joiner; no
+  `size.x - 1) / 2`, `size.y - 1) / 2` or
   `Mesh.flatPrism` anywhere in the file. Expected: T-013 passes. Check: `build-scene` (T-024), `host-scene` (T-025),
   `no-layout-copy-ww` (T-026). Refs: research D1 … D5; FR-R03G1804-001 … 007; checklist CHK015 … CHK017.
 
@@ -570,14 +586,16 @@ compile; refusals; every promised probe line present.
     ≤ 12 keys per row × 2 parts × 4 rows = 96 < 128 entries (research D13 last row, CHK040);
   - `compilingLeavesThePlayStateUnchanged`: `WavefrontWeaverPlay(level:).fingerprint` before and after compiling every
     still level's target (SC-007, CHK033);
-  - `impossibleLevelDigestsApart`: `cube()` and `cubeTwin()` give equal parts and records but different judgements
-    (`impossible` against the physical `unwoven:0,1,2,3,4,5,6,7:`) and different digests (US4 AC3);
+  - `impossibleLevelDigestsApart`: `cube()` and `cubeTwin()` give equal parts (kinds, indices, meshes and part
+    records) but different judgements (`impossible` against the physical `unwoven:0,1,2,3,4,5,6,7:`, the model's
+    value, research D3) and different `recordsDigest` and `digest` (US4 AC3);
   - `refusals`: tier −1 and 4 (`.tier`), a short positions list ("lists count"), a cell outside the lattice and a cell
     on a rock ("cell k"), two sources on one cell ("shared k"), a phase 12 ("phase k"), a moved anchored source
     ("anchored k") and a turned locked dial ("locked k") each throw with "r3-g18.scene" in research D5's order (≥ 8);
     the internal `validate` accepts exactly what `isBoard` accepts on every refusal fixture and every single-source
-    change of the 100 starts (each source to every lattice cell and one cell outside per axis, and to every phase −1 …
-    12), compared without building a mesh (SC-007, CHK006, CHK042, CHK043);
+    change of the 100 starts in research D5's order (each source to every lattice cell, to the six cells one step
+    past the lattice from its start cell, and to every phase −1 … 12 at its start cell): 7,582 changes, 2,848
+    accepted and 4,734 refused (model, analyze), compared without building a mesh (SC-007, CHK006, CHK042, CHK043);
   - `probeListsEveryPromisedField`: `promisedProbeLines` has 340 lines with the contract §5 counts per prefix (4
     `PROBE piece`, 4 `PROBE rules_bound`, 204 `PROBE scene` each with `kinds=`, `v0..v3=`, `t0..t3=`, `records=` and
     `judgement=`, 4 `PROBE rows_sum`, 4 `PROBE largest`, 4 `PROBE least`, 5 `PROBE still_scene`, 3 `PROBE
@@ -621,7 +639,8 @@ compile; refusals; every promised probe line present.
   UUID-shaped literals, absolute paths and denylisted names; `Package.swift` (re-read; read its diff before the build)
   gains the product `.library(name: "WavefrontWeaverScene", …)` under the comment "R03-G18-04: Wavefront Weaver's scene
   compiler and its GL drawing." and `.target(name: "WavefrontWeaverScene", dependencies: ["WavefrontWeaverCore",
-  VisualCoreScenes, VisualCoreMath], path: "WavefrontWeaver/Scene")`, and `WavefrontWeaverSceneTests` gains
+  VisualCoreScenes, VisualCoreMath, VisualCoreSimulation], path: "WavefrontWeaver/Scene")` (`VisualCoreSimulation`
+  for `CurriculumText.joined`, analyze), and `WavefrontWeaverSceneTests` gains
   `WavefrontWeaverScene` (plan §Package dependency graph, the product forms of the Photon Orchard entries,
   Package.swift:192–229); copy the three files in; fix compile errors in place (listed in the tick). Expected: exit 0
   under Swift 6 strict concurrency. Check: `--name build-scene -- timeout 540 swift build --package-path
@@ -657,8 +676,9 @@ compile; refusals; every promised probe line present.
   Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift`; `--name host-scene-r3`
   (argv as `host-scene-r2`); `--name pin-set-r2` (argv as `pin-set`). Refs: FR-R03G1804-010; contract §5; research
   D14; plan rows 19, 20; checklist CHK023, CHK036 … CHK038.
-- [ ] T-R03G1804-027 (lead) The scene commit (§Commits): the sources, tests with the pins, the phase-2 probe,
-  `Package.swift`'s own hunk and the ticks; no "RECORD" in any staged file (`pin-set-r2` exit 0); `prepush_scan.py`;
+- [ ] T-R03G1804-027 (lead) The scene commit (§Commits): the sources, tests with the pins, the probe (phase 1 of
+  T-011, phase 2 of T-026), `Package.swift`'s own hunk and the ticks of T-010 … T-027; no "RECORD" in any staged file
+  (`pin-set-r2` exit 0); `prepush_scan.py`;
   the push waits for T-028. `ci.yml` is not edited (Wavefront Weaver stays in group c, clarify Q15). Expected: the
   commit names only this gate's paths. Check: `ci-mirror-c` (T-028); source hash (the commit). Refs: plan §Order of
   work 4; research D9, D11.
@@ -669,9 +689,10 @@ compile; refusals; every promised probe line present.
   of group c with a dated comment in `ci.yml` (lead, own hunk), never a test shortened and never to group a or b:
   to group d only if `ci-mirror-d` with it stays ≤ 432 s (not expected: group d's last mirror took 442.8 s,
   `R03-G16-05.ci-mirror-d`; when group d's latest recorded mirror is already above 432 s, `ci-mirror-d` is not run and
-  the tick names that record), else to a new group e (a new matrix entry, `ci-mirror-e`), then `ci-mirror-c-r2` proves
-  group c without it; the move is its own commit and `ww-in-group-c` (T-033) is then not run. Then push the probe,
-  scene (and move) commits after `prepush_scan.py`. Expected: exit 0, estimated 390 … 420 s (last measured 350.2 s,
+  the tick names that record), else to a new group e (a new matrix entry, `ci-mirror-e`; group f and `ci-mirror-f`
+  if another gate opened group e first), then `ci-mirror-c-r2` proves group c without it; the move is its own commit
+  and `ww-in-group-c` (T-033) is then not run. Then push the scene (and move) commits after `prepush_scan.py`. Expected:
+  exit 0, estimated 390 … 420 s (last measured 350.2 s,
   `R03-G23-02.ci-mirror-c`). Check: `--name ci-mirror-c -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter
   'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`;
@@ -715,13 +736,16 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   path: "WavefrontWeaver/Experience")` and `.testTarget(name: "WavefrontWeaverExperienceTests", dependencies:
   ["WavefrontWeaverExperience", "WavefrontWeaverScene", "WavefrontWeaverCore", VisualCoreRendering (iOS only),
   VisualCoreScenes, VisualCoreMath], path: "WavefrontWeaver/ExperienceTests")` (plan §Package dependency graph); copy
-  the two files in; then both runtimes and the stills. `sim-27` and `sim-26` run as a parallel pair; if either passes
-  432 s or times out (R03-G17-04's pair took 440.6 s and 427.0 s), every later simulator run of this gate runs one
+  the two files in (the group-c mirror window reopens until T-032's commit); then both runtimes and the stills.
+  `sim-27` and `sim-26` run as a parallel pair (owner ruling 2026-11-14; R03-G16-05's pairs took 148.8 / 148.0 s and
+  139.4 / 139.3 s); if either passes 432 s or times out (R03-G17-04's pair took 440.6 s and 427.0 s after a load), every
+  later simulator run of this gate runs one
   after the other (a scheduling change, no test change) and a timed-out run is repeated alone as `sim-27-r2` or
   `sim-26-r2`. The stills runs follow one after the other, each in its own call with `TEST_RUNNER_VC_WRITE_STILLS`
   exported in the shell as the absolute path of `docs/apps/wavefront-weaver/stills/ios27`, then `ios26` (never in an
-  argv; unset after). Expected: exit 0 each; `sim-27` and `sim-26` 34 tests in 4 suites each (derived: 31 scene-target
-  tests in 3 suites, 32 if the probe was split, plus 3 still tests), printing the five pinned digests (equal to the
+  argv; unset after). Expected: exit 0 each; `sim-27` and `sim-26` each print two count lines, "31 tests in 3 suites"
+  (the scene target; 32 if the probe was split) and "3 tests in 1 suite" (the still tests), as R03-G17-04's logs
+  did (derived), printing the five pinned digests (equal to the
   host: 5 of 5 on 3 of 3 platforms) and the still lines; 10 PNGs written. Check: `--name build-experience -- timeout
   540 swift build --package-path Packages/ExperiencesRound03 --build-tests`; `--name sim-27 --timeout 540 -- python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination
@@ -810,7 +834,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates, A3; plan rows 33 … 35.
-- [ ] T-R03G1804-039 (lead) After the pushes of the lift, forwarding, probe, scene and experience commits, read their
+- [ ] T-R03G1804-039 (lead) After the pushes of the lift, forwarding, scene and experience commits, read their
   `ci` runs (`gh run list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is
   fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome
   and the group c duration in research §CI state at implement, with the local mirror of T-028. Closed before T-043.
@@ -844,9 +868,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [ ] T-R03G1804-043 (lead) The close: T-039 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   scene-test edit, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate
   R03-G18-04` and `record --gate R03-G18-04 --result pass`; the README row then says "R03-G18-04 pass" with the date
-  and totals, staged as a blob as in T-036; push after `prepush_scan.py` passes. Expected: exit 0 each. Check: `--name
-  catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; plan row 41; CLAUDE.md
-  rules 11, 14, 16.
+  and totals, staged as a blob as in T-036; push after `prepush_scan.py` passes. Before `catalog`, after the last
+  edit: `ww-core-unchanged-r2` (row 38's argv, planned rerun) proves the rule kernel untouched at the end. Expected:
+  exit 0 each; an empty stat. Check: `--name ww-core-unchanged-r2 --timeout 540 -- git diff --exit-code --stat
+  4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests`;
+  `--name catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; plan rows 38,
+  41; CLAUDE.md rules 11, 14, 16.
 
 ## Run-check map (plan §Run-checks → task)
 
@@ -874,7 +901,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 | 20 | `no-layout-copy-ww` | T-026 | 43 | `ci-mirror-e` (fallback) | T-028 |
 | 21 | `ci-mirror-c` | T-028 | 44 | `ci-mirror-c-r2` (fallback) | T-028 |
 | 22 | `build-experience` | T-031 | 45 | `manifest-<slug>` (conditional) | T-033 |
-| 23 | `sim-27` | T-031 | — | `host-scene-r3`, `pin-set-r2` (planned reruns) | T-026 |
+| 23 | `sim-27` | T-031 | — | `host-scene-r3`, `pin-set-r2`; `ww-core-unchanged-r2` (planned reruns) | T-026; T-043 |
 
 Tasks without a run-check of their own: T-002, T-003, T-004, T-007, T-010, T-012 … T-023, T-027, T-029, T-030, T-032,
 T-040 (each names the check of the task that proves it).
@@ -906,7 +933,8 @@ T-040 (each names the check of the task that proves it).
 | Lift and forwarding (research D0; clarification 6; §Rejection as a duplicate) | T-003 … T-009, T-026, T-037 |
 | CI group c (clarify Q15; research D9) | T-028, T-033, T-039 |
 | Memory (spec §Memory; research D12) | T-015, T-021 |
-| Not touched, no manifest (plan §Structure Decision) | T-001 (`ww-core-unchanged`), T-033 |
+| Not touched, no manifest (plan §Structure Decision) | T-001 (`ww-core-unchanged`), T-033, T-043 (`ww-core-unchanged-r2`) |
+| Shared helpers, no private copy (constitution II; CLAUDE.md rule 13; spec §Rejection as a duplicate, A4) | T-014, T-023, T-024 |
 
 ## Dependencies
 
@@ -916,7 +944,8 @@ T-040 (each names the check of the task that proves it).
 - T-007 → T-008 (R03-G17-04 recorded; `g1704-recorded`) → T-009 (forwarding commit). Independent of T-010 … T-032;
   it must be done before T-036's README text names it and before the close (T-043). If R03-G17-04 is still pending at
   T-042, the gate waits on it (a ready gate of another feature is taken meanwhile; not an owner block).
-- T-010 → T-011 (probe commit; rows confirmed) and T-012 … T-022 → T-023 (F) → T-024 → T-025 → T-026 (agent E after
+- T-010 → T-011 (probe installed and run; rows confirmed; no commit) and T-012 … T-022 → T-023 (F) → T-024 → T-025 →
+  T-026 (agent E after
   T-025) → T-027 (scene commit) → T-028 (mirror, then the push).
 - B's tasks (T-012, T-014, T-016, T-018, T-020) share two files and are written in one pass; C's (T-013, T-015,
   T-017, T-019) share one file likewise.
@@ -963,3 +992,74 @@ picture through the GL path. The forwarding is reuse debt paid when R03-G17-04 c
 - `docs/apps/` holds nine package manifests, none naming `PhotonOrchard`, `VisualCoreScenes` or `WavefrontWeaver`;
   `docs/apps/wavefront-weaver/` does not exist; Color Vaults' lit stills keep a `SHA256SUMS` per runtime folder.
 - `README.md` holds another gate's uncommitted hunk; stage own hunks only, as a blob.
+
+## Analyze amendments (2026-12-26)
+
+Made by `/speckit-analyze` (findings in the analyze report; the finding id follows each amendment); no box was ticked.
+Facts re-read at HEAD `0f50bb773`: R03-G17-04 `pending` with no attempt (the `g1704-recorded` pattern prints nothing;
+on R03-G16-04's recorded entry it prints `.autonomy/migration/ledger.json:1`); `R03-G17-04.g1604-recorded` is one
+record, exit 0; `docs/api/visualcore-public-api.txt` 6,517 lines; `ci.yml` group a `:296`, group c `:316`, group d
+`:328` (filters as written in T-028); README R03-G18 row `:129`; no commit after `c5bd6e3c7` touches
+`Packages/VisualCore/Tests/VisualCoreScenesTests`; R03-G17-04's logs print `host-visualcore-scenes` "826 tests in 81
+suites", `host-scene` "29 tests in 2 suites", `sim-27` "31 tests in 3 suites" and "3 tests in 1 suite";
+`ConvexHull2D.hull` at ConvexHull2D.swift:14 and `CurriculumText.joined` at CurriculumText.swift:60; the model and
+`derive.py` reproduce `6f10fdb8…` and `d3f26ce3…`.
+
+- A1 (N1, plan order): plan §Order of work 2 now says the lift commit is made first and alone and the forwarding is
+  its own later commit after `g1704-recorded` exits 0 (joined to the lift only if it already exits 0 at the lift's
+  install), as §Commits and T-006 … T-009 run; it said one lift-plus-forwarding commit.
+- A2 (N2, `g1704-recorded`): kept as one run after a hand read prints 1, as R03-G17-04 ran `g1604-recorded` (one
+  record, exit 0); plan row 3 and research §Analyze decisions say so.
+- A3 (N3, probe commit): no probe commit; the phase-1 probe, its `Package.swift` test target and the ticks of T-010,
+  T-011 join the scene commit (T-027), as R03-G17-04's `c1b2ce99d` held its phase-1 probe and plan §Order of work 3, 4
+  describe; §Commits, T-011, T-027, T-028 (push list), T-039 and §Dependencies amended.
+- A4 (N4, contract gaps): contract §6 declares `WavefrontSceneFixtures.cubeTwin()` (the cube with `certifiedImpossible:
+  false`); contract §4 and data-model declare the drawing's internal seams `failSetupForTesting: Bool` and
+  `failAfterBuildsForTesting: Int?` under `#if DEBUG || VISUALCORE_AUTOMATION` and the unconditional `partBuilds: Int`
+  (PhotonOrchardGeometryDrawing.swift:58–70).
+- A5 (N5, refusal population): `refusals` compares `validate` with `isBoard` on the refusal fixtures and on 7,582
+  single-source changes of the 100 starts (every cell, the six cells one step past the lattice from the start cell,
+  phases −1 … 12; 2,848 accepted, 4,734 refused; model `is_board`, counted at analyze); research D5, spec §Replay
+  strategy (amendment A5) and T-019.
+- A6 (N6, cube twin judgement): the model's `physical` at the cube's start is `unwoven:0,1,2,3,4,5,6,7:` (run at
+  analyze), as the fixture's doc comment says; research D3 and T-019 cite it; the twin differs in `recordsDigest` and
+  `digest`, its parts and part records equal.
+- A7 (N7, mirror isolation): plan §Order of work 1 and §Install windows state the windows: lift install → lift commit
+  (no other gate's run of `Packages/VisualCore` or `Packages/ExperiencesRound03`); forwarding install → its commit
+  (no group-a mirror); T-011's probe install → T-028's `ci-mirror-c` and T-031's install → T-032's commit (no group-c
+  mirror); the group-c window began at T-024, after the probe was already in the working tree.
+- A8 (N8, group d by arithmetic): `ci-mirror-d` is not run while group d's latest recorded mirror over its current
+  filter is above 432 s (442.8 s, `R03-G16-05.ci-mirror-d`): a game only adds suites; the tick names the record; a new
+  group takes the next free letter (`ci-mirror-f`) if another gate opened group e first; plan rows 42, 43, research
+  D9, T-028, quickstart §3.
+- A9 (N9, simulators): `sim-27` / `sim-26` stay a parallel pair (owner ruling 2026-11-14): R03-G16-05's later pairs
+  took 148.8 / 148.0 s and 139.4 / 139.3 s; R03-G17-04's 440.6 / 427.0 s started minutes after a foreign load timed
+  out its `ci-mirror-a`; the sequential fallback of T-031 stays; plan §Host, research, quickstart §4, T-031.
+- A10 (N10, end state of the kernel): `ww-core-unchanged-r2` (row 38's argv, a planned rerun) runs in T-043 after the
+  last edit and before `catalog`; plan row 38 and §Order of work 8, the run-check map and traceability amended.
+- A11 (N11, end reconcile): T-041 stays the lead's; plan §Parallel work says agent F's comparisons end at the experience
+  install and a read-only agent may only report mismatches.
+- A12 (N12, counts as logged): T-006 expects `host-visualcore-scenes` "831 tests in 82 suites" (no later commit touches
+  `VCT/`); T-031 expects two count lines per simulator run, "31 tests in 3 suites" (32 if split) and "3 tests in 1
+  suite", as R03-G17-04's logs print them, not "34 tests in 4 suites".
+- A13 (N13, step check): `oneStepChangesOneSourceKey` compares meshes over all 415 witness steps at tier 3 (515
+  compiles, about 5.4 s, printed), as spec §Replay strategy and US1 AC3 state; the draft limited meshes to 19 steps;
+  research D7, D14.
+- A14 (C1, shared hull): the facet corners are ordered by `ConvexHull2D.hull` of the (u₀, u₁) projection (exact on
+  integers of at most 42; no three facet points collinear), not a private monotone chain (the plan's scratch draft
+  held a copy of the same algorithm); spec §Rejection (amendment A4), research D0, D4, plan Constitution II, decisions
+  and numeric stability, contract §3, data-model, frozen list, rules for every file, T-014.
+- A15 (C2, shared joiner): the field line is `CurriculumText.joined` (nine games hold a private joiner);
+  `WavefrontWeaverScene` gains the `VisualCoreSimulation` product dependency; `WavefrontSceneText` keeps `cell` only;
+  plan §Package dependency graph, research D0, D3, contract §3, data-model, T-014, T-024.
+- A16 (C3, cell text): `WavefrontSceneText.cell` (as `PhotonSceneText.cell`) stays a one-line interpolation, recorded
+  in research D0 for a later text lift; not lifted at this gate.
+- A17 (C4, constitution reference): reuse is constitution II ("Maximize reuse"), not XIII; plan's Constitution Check
+  rows II and XIII and T-006's Refs amended.
+- A18 (I1, CI move commit): research D9 said the `ci.yml` move lands in the scene commit; it is its own commit after
+  the mirrors (the scene commit exists before `ci-mirror-c` runs on it), as T-028 says; quickstart §3 too.
+- A19 (I2, model companion): `derive.py` existed only in the plan step's session temporary folder; T-002 first copies
+  it to `.autonomy/private/lead-scripts/g1804/` and reruns it (derived digest `d3f26ce3…`); quickstart §0 and
+  research §Analyze decisions amended.
+- A20 (I3, refusal count): research D5 said eight refusals; the tests hold nine fixtures ("cell k" outside the lattice
+  and on a rock); D5 amended.

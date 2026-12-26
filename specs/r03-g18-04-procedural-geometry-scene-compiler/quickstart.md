@@ -24,8 +24,9 @@ git diff --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWe
     Packages/ExperiencesRound03/WavefrontWeaver/CoreTests      # ww-core-unchanged
 ```
 
-`derive.py` was written at the plan step beside the model (it imports `wwscene`, `wwrules` and `wwfixtures`
-unchanged). Both live under the git-ignored `.autonomy/private/`; they are the independent model, not evidence.
+`derive.py` was written at the plan step (it imports `wwscene`, `wwrules` and `wwfixtures` unchanged); at analyze it
+was found only in a session temporary folder, so the lead copies it beside the model before the briefs (T-002).
+Both live under the git-ignored `.autonomy/private/`; they are the independent model, not evidence.
 
 ## 1. The shared layout and Photon Orchard's forwarding
 
@@ -81,7 +82,8 @@ wraps the display. The pipes are regular-expression alternation inside one quote
 
 The filter is group c's at ci.yml:316 (`561d3e0fe`), re-read at the scene commit. Last measured group c mirror:
 350.2 s (`R03-G23-02.ci-mirror-c`); expected with the scene suites 390 … 420 s. Above 459 s the fallback of research
-D9 runs (`ci-mirror-d` or `ci-mirror-e`, then `ci-mirror-c-r2`).
+D9 runs (`ci-mirror-d` only while group d's latest recorded mirror is ≤ 432 s, else `ci-mirror-e`, then
+`ci-mirror-c-r2`); the move is its own commit.
 
 ## 4. Simulators and stills
 
@@ -105,8 +107,9 @@ python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --sc
 unset TEST_RUNNER_VC_WRITE_STILLS
 ```
 
-`sim-27` and `sim-26` may run in parallel (R03-G17-04's pair took 440.6 s and 427.0 s that way; run them one after the
-other if the pair passes 432 s again); the stills runs each take their own exported folder; no `VC_RUN_AUDITS`. Still
+`sim-27` and `sim-26` run in parallel (R03-G17-04's pair took 440.6 s and 427.0 s that way after a foreign load,
+R03-G16-05's 148.8 / 148.0 s; run them one after the other if the pair passes 432 s again); the stills runs each take
+their own exported folder; no `VC_RUN_AUDITS`. Still
 tests run only on these two runtimes. PNGs land in `docs/apps/wavefront-weaver/stills/ios27/ww-0X1.png` and
 `ios26/ww-0X1.png` (10 files; the test creates the folder).
 
