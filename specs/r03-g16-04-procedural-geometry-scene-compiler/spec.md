@@ -162,9 +162,10 @@ judgements pinned for the ten fixed levels of R03-G16-01. Facts of the shared co
     toward room k at top_parent + 0.02, P3 at room k's centre at top_k + 0.02 and H = 0.25 + 0.5 × the plan distance
     of the two centres.
   - **targets 0** (always; every level has an inner target): per targeted inner chamber a beacon above its centre: a
-    flat prism of thickness 0.05 r_k centred at top_k + 0.40 r_k, outline by the target's glyph (circle a 12-gon,
-    triangle 3 points from π/2, square 4 points from π/4, diamond 4 points from π/2, circumradius 0.30 r_k), then
-    marks spheres of radius 0.05 r_k in a row along x at pitch 0.14 r_k, 0.01 r_k above the prism; a dark target is a
+    flat prism of thickness 0.05 r_k centred at top_k + 0.40 r_k, outline by the target's glyph (circle a 12-gon
+    from π/2, triangle 3 points from π/2, square 4 points from π/4, diamond 4 points from π/2, circumradius 0.30 r_k),
+    then marks spheres of radius 0.05 r_k in a row along x at pitch 0.14 r_k centred on the room's centre, 0.01 r_k
+    above the prism (plan research D2); a dark target is a
     four-point star (`polar` radii 0.30 r_k and 0.12 r_k alternating, 8 points, from π/2) with no marks.
   - **clashes 0** (only when a wall clashes): per clashing wall [a, b] in the judgement's order a capsule of radius
     0.03 between the two room centres at y = max(top_a, top_b) + 0.30 + 0.01 · its index.
@@ -662,12 +663,16 @@ clarify 1); the hues, lights and clashes come from `ColorVaultsField`, never a s
 ## Exit gates
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
-- Run-checks (names as recorded for R03-G10-04): `probe` (the planning probe), `host-scene` (the scene tests on the
-  host; `host-scene-a2` the second run that agrees before pinning, `host-scene-r2` … with the pins, clarify 5), `sim-27`
-  and `sim-26` (the scene and still tests on iOS 27.2 and 26.5 with equal digests), `stills-27` and `stills-26` (the
-  PNGs written and committed), `pin-set` (no "RECORD" left), `ci-mirror-c` and `ci-mirror-d` (each within 540 s,
-  §Lessons, clarify 4), `documented-decls`, `docs`, `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`,
-  `catalog` last; for the lift also `host-shared` (its VisualCoreScenes tests), `api` (only its baseline line added),
+- Run-checks (names as recorded for R03-G10-04; exact argvs in the plan's §Run-checks): `probe` (the planning probe
+  of the shared shapes) and `probe-r2` (the same suite through the compiler, every FR-R03G1604-010 field),
+  `host-scene` (the scene tests on the host; `host-scene-a2` the second run that agrees before pinning, both skipping
+  the pin-set suite, `host-scene-r2` … with the pins, clarify 5), `sim-27` and `sim-26` (the scene and still tests on
+  iOS 27.2 and 26.5 with equal digests), `stills-27` and `stills-26` (the PNGs written and committed), `pin-set` (the
+  suite `ColorVaultsPinSetTests` alone, which fails while any digest is "RECORD"), `ci-mirror-c` and `ci-mirror-d`
+  (each within 540 s, §Lessons, clarify 4), `documented-decls`, `type-check-scan` (slow type-checking of test
+  literals), `compile-time` (SC-R03G1604-008, release, printed), `docs`, `baseline`, `script-tests-a`,
+  `script-tests-b`, `script-tests-c`, `catalog` last; for the lift also `host-shared` (its VisualCoreScenes tests),
+  `host-visualcore-scenes` (the whole VisualCoreScenes test target), `api` (only its baseline line added),
   `documented-api`, `gl-unchanged` (Gradient Locksmith's host tests with every pinned digest), `manifest-gl`,
   `reference-1` and `reference-2` (the seven-step ProjectM reference regression in two chunks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
