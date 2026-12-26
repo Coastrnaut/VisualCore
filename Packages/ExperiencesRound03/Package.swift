@@ -76,6 +76,7 @@ let package = Package(
         .library(name: "ColorVaultsCore", targets: ["ColorVaultsCore"]),
         // R03-G16-04: Color Vaults' scene compiler and its GL drawing.
         .library(name: "ColorVaultsScene", targets: ["ColorVaultsScene"]),
+        .library(name: "ColorVaultsExperience", targets: ["ColorVaultsExperience"]),
         // R03-G17-01: Photon Orchard's rule kernel (integrated at X-R03-G17).
         .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
         // R03-G18-01: Wavefront Weaver's rule kernel (integrated at X-R03-G18).
@@ -218,6 +219,21 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "ColorVaults/SceneTests"),
+        // R03-G16-04: draws a Color Vaults scene through the shared GL path (iOS only; empty on macOS).
+        .target(name: "ColorVaultsExperience",
+                dependencies: ["ColorVaultsScene", "ColorVaultsCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "ColorVaults/Experience"),
+        .testTarget(name: "ColorVaultsExperienceTests",
+                    dependencies: ["ColorVaultsExperience", "ColorVaultsScene", "ColorVaultsCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "ColorVaults/ExperienceTests"),
         // R03-G15-01: Interference Orchard's pure rule kernel on the shared cosine table, weighted sum and distance.
         .target(name: "InterferenceOrchardCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

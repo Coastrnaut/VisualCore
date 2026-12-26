@@ -243,12 +243,12 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   Packages/VisualCore/Tests/VisualCoreScenesTests docs/apps/gradient-locksmith`; `--name documented-decls-before --
   python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
   .build/r03g1604-cv-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1. — Verified 2026-12-25: baseline exit 0 (empty stat since 8e14dc566; last commit under the paths ac8a5f921 is older); documented-decls-before 218/0; none of the 21 new names has a whole-word match under Packages/; GL pins at SceneTests.swift:53-57; group c filter ci.yml:312, group d :323 (4 games); API baseline 6,511 file lines
-- [ ] T-R03G1604-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
+- [X] T-R03G1604-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
   need (copied from spec §Model predictions, research D1 … D12 and contract §1, never re-derived by an agent), the
   rules for every file and the scratchpad target paths; agents A … D start together after T-001. Expected: every
   cross-agent reference installed at T-007, T-019 and T-025 matches the list (mismatches fixed in place and listed in
   those ticks). Check: `host-shared` (T-007), `build-scene` (T-019), `build-experience` (T-025). Refs:
-  FR-R03G1604-001, plan §Parallel work and ownership.
+  FR-R03G1604-001, plan §Parallel work and ownership. — Verified 2026-12-25: briefs with the frozen name list, contract and model values handed to agents A-D (scratchpad brief); every cross-agent reference compiled: host-shared, build-scene and build-experience-r2 exit 0 (build-experience exit 1 was the lead's own Package.swift bracket typo, fixed in place)
 
 ## Phase 2: Foundational — the shared sector ring and Gradient Locksmith's adoption (blocks every story)
 
@@ -529,7 +529,7 @@ compile; refusals.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G1604-023 [P] [US5] (agent D) Tests first in `CV/ExperienceTests/ColorVaultsStillTests.swift` (`#if
+- [X] T-R03G1604-023 [P] [US5] (agent D) Tests first in `CV/ExperienceTests/ColorVaultsStillTests.swift` (`#if
   os(iOS)`; shape of `StandingWaveGardenStillTests` at commit `263c01177`): `stillsMatchTheCPUCoverage` (cv-001,
   cv-021, cv-041, cv-061, cv-081 at their targets, tier 0, 256 × 256 through `RenderHost.renderOffscreen`; reference
   `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95 within 1 px, stray ≤ 0.02;
@@ -538,14 +538,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`, rebuild from the CPU snapshot, equal
   coverage); `failureDrawsNothingPartial` (`failSetupForTesting` and `failAfterBuildsForTesting`: `failureReason`
   set, `gpuParts` 0, only the clear colour drawn) (CHK042). Check: `sim-27`, `sim-26` (T-025). Refs: US5;
-  FR-R03G1604-011; research D7.
-- [ ] T-R03G1604-024 [US5] (agent D) `CV/Experience/ColorVaultsGeometryDrawing.swift` (`#if os(iOS)`): the 11 public
+  FR-R03G1604-011; research D7. — Verified 2026-12-25: ColorVaultsStillTests.swift installed from agent D (3 tests: coverage, stills, digests); build-experience-r2, sim-27 and sim-26 (27 scene tests + 3 still tests each; five scene digests equal to the host's, 5 of 5 on 3 of 3 platforms), stills-27 and stills-26 exit 0
+- [X] T-R03G1604-024 [US5] (agent D) `CV/Experience/ColorVaultsGeometryDrawing.swift` (`#if os(iOS)`): the 11 public
   lines of contract §4 over `PartMeshDrawing<VaultPartKey>`, one Lambert `MeshRenderer` per part with the colour
   roles of research D7, clear black, the `SphereFraming` camera of the snapshot's bounds, `MemoryWarningObserver`
   from `setup` to `teardown`, `update` rebuilding only parts whose mesh changed; the internal seams of the frozen
   list. Expected: T-023 passes. Check: `sim-27`, `sim-26` (T-025). Refs: contract §4; plan §Context lifecycle;
-  FR-R03G1604-011; constitution I, III.
-- [ ] T-R03G1604-025 (lead) Install the experience in the install window: compare D's references with the frozen
+  FR-R03G1604-011; constitution I, III. — Verified 2026-12-25: ColorVaultsGeometryDrawing.swift installed from agent D (11 public lines, #if os(iOS)); build-experience-r2, sim-27 and sim-26 (27 scene tests + 3 still tests each; five scene digests equal to the host's, 5 of 5 on 3 of 3 platforms), stills-27 and stills-26 exit 0; coverage covered 12995-13102, drawn 1.0, stray 0.0
+- [X] T-R03G1604-025 (lead) Install the experience in the install window: compare D's references with the frozen
   list; scan the drafts; `Package.swift` gains `.library(name: "ColorVaultsExperience", …)`, `.target(name:
   "ColorVaultsExperience", dependencies: ["ColorVaultsScene", "ColorVaultsCore", VisualCoreRendering (iOS only),
   VisualCoreScenes, VisualCoreMath], path: "ColorVaults/Experience")` and `.testTarget(name:
@@ -565,11 +565,11 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   --only-testing ColorVaultsExperienceTests/ColorVaultsStillTests --result-name r03g1604-stills-27`; `--name
   stills-26` (same with `sim-26.5` and `r03g1604-stills-26`). If a simulator digest differs, the gate stops on that
   check and the differing builder is traced and fixed in shared code (research D11). Refs: SC-R03G1604-005, 006;
-  checklist CHK038, CHK041, CHK046.
-- [ ] T-R03G1604-026 (lead) The experience commit (§Commits) with the 10 PNGs under
+  checklist CHK038, CHK041, CHK046. — Verified 2026-12-25: install window (no xcodebuild); scans clean; Package.swift gains the ColorVaultsExperience product, target and test target; build-experience exit 1 on the lead's doubled bracket, build-experience-r2 exit 0; sim-27, sim-26 (parallel), stills-27, stills-26 exit 0 with TEST_RUNNER_VC_WRITE_STILLS exported in the shell; 10 PNGs written
+- [X] T-R03G1604-026 (lead) The experience commit (§Commits) with the 10 PNGs under
   `docs/apps/color-vaults/stills/ios27/` and `ios26/` (`cv-001.png` … `cv-081.png`, their SHA-256 equal to the
   `PROBE still` lines); `prepush_scan.py`. Expected: 10 files, scan clean. Check: the stills checks of T-025; source
-  hash (the commit). Refs: SC-R03G1604-006; checklist CHK041.
+  hash (the commit). Refs: SC-R03G1604-006; checklist CHK041. — Verified 2026-12-25: 10 PNGs under docs/apps/color-vaults/stills/ios27 and ios26, SHA-256 equal to the PROBE still lines (cv-001 975c1619..., cv-021 cc7b289e..., cv-041 6946756c..., cv-061 0c5aa84c..., cv-081 0a22131c..., identical on both runtimes); prepush_scan.py passes
 
 ## Phase 9: Polish — counts, scans, CI, reference, scripts
 
