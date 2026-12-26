@@ -324,7 +324,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass/Core
   Packages/ExperiencesRound03/PendulumTimeglass/CoreTests`. Refs: spec §Lessons (documented declarations); plan §Order
   of work 1, rows 1 … 3; checklist CHK027, CHK075. — Verified 2026-12-26: base rule read (git log 234d47211..HEAD on both path sets printed nothing; base stays 234d47211); baseline, documented-decls-before (210/0) and pt-core-unchanged exit 0; docs/api 6,520 lines, glowBand :3797, gridPoint :3798, hueGlyph :3800; MeshOutline+HueGlyph.swift 34 lines; no whole-word match under Packages/ for the 20 new names and 5 suites; Package.swift moved by R03-G18-04's experience commit 340d4c9bf: PendulumTimeglassCore product :91, targets :173 ... :182 (re-read at install)
-- [ ] T-R03G1904-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
+- [X] T-R03G1904-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never re-derived
   by an agent), the rules for every file and the scratchpad target paths; agents A, B, C, D and E1 start together after
   T-001 (E after T-023, F before each install). First the lead reruns, from the repository root, `python3
@@ -336,7 +336,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   git-ignored; the population script is copied there from the analyze step, analyze A5). Expected: every cross-agent
   reference installed at T-005, T-009, T-022 and T-029 matches the list (mismatches fixed in place and listed in those
   ticks). Check: `host-shared` (T-005), `probe` (T-009), `build-scene` (T-022), `build-experience` (T-029). Refs:
-  FR-R03G1904-001; plan §Parallel work and ownership.
+  FR-R03G1904-001; plan §Parallel work and ownership. — Verified 2026-12-26 (converge round 1, T-042): briefs delivered to agents A, B, C, D, E1, E and F with the frozen list, contract and model values; reruns from the repository root today: run_all.py sha256(out.txt) a99cf75d3fd26af8873994085d0d3abac64ac01bd12b84add76ab23c589c3f97, derive.py 'derived digest f1a6d69dc09f40483b13dc2a38685db659b9ad7e6079ae2dba7d8588adc81af3', refusal_population.py 'population 3428 accepted 1354 refused 2074 slots 200 slot 694 locked 1180 mismatch 0'; host-shared, probe, build-scene and build-experience exit 0
 
 ## Phase 2: Foundational — the `MeshOutline.glyphShape` lift (its own install window; blocks every story)
 
@@ -892,11 +892,11 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `--name reference-2 --timeout 540 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution
   II-a, rows 33, 34; checklist CHK069. — Verified 2026-12-26: after the lift (64756e575) and the scene and experience commits, alone in the foreground: reference-1 exit 0 (3 of 3 steps), reference-2 exit 0 (4 of 4 steps)
-- [ ] T-R03G1904-036 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G1904-036 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
-  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates, A3; plan rows 36 … 38.
+  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates, A3; plan rows 36 … 38. — Verified 2026-12-26: run alone, one after the other: script-tests-a exit 0 (Ran 557 tests, OK, 47.8 s), script-tests-b exit 0 (508 tests, OK, 22.5 s), script-tests-c exit 0 (356 tests, OK, 333.6 s; ledger tree unchanged)
 - [ ] T-R03G1904-037 (lead) After the pushes of the lift, scene (and move) and experience commits, read their `ci` runs
   (`gh run list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is fixed before
   the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and the group
@@ -907,10 +907,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 10: Reconcile, converge and close
 
-- [ ] T-R03G1904-038 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
+- [X] T-R03G1904-038 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100). Expected: 0 physical destinations in `show --gate R03-G19-04`'s argvs (read by the lead).
-  Check: source hash (the ledger record). Refs: checklist CHK076; CLAUDE.md rules 5, 9.
+  Check: source hash (the ledger record). Refs: checklist CHK076; CLAUDE.md rules 5, 9. — Verified 2026-12-26: the 54 run-check argvs of R03-G19-04 (show/check records) name no physical destination (simulators by runtime only: sim-27.2, sim-26.5; 0 hits for platform=iOS device ids, devicectl or UDIDs); no tick reports a simulator figure as a device figure; guard-device not run
 - [X] T-R03G1904-039 (lead) Reconcile the text with the installed code (the lead; agent F's comparisons are read-only
   and ended at T-029): contracts/scene.md (every public and internal declaration, fixture and probe line as installed;
   counts 60 / 11; the drawing's internal seams), data-model.md, plan.md (file table, the measured sweep, tick sweep,
@@ -1193,3 +1193,10 @@ this section.
   equal to the host), `stills-27`, `stills-26` and `stills-compare` exit 0 (worst 0/255), `documented-decls` 281 / 0,
   `type-check-scan` clean, `compile-time` pt-093 8.246 ms; research, plan and quickstart hold them; `ci-read` is
   recorded at T-037.
+
+## Phase 11: Convergence
+
+- [X] T-R03G1904-042 (lead) Tick T-002 on its reproduced evidence: rerun from the repository root `run_all.py`
+  (sha256 `a99cf75d…`), `derive.py` ("derived digest f1a6d69d…") and `refusal_population.py` ("population 3428
+  accepted 1354 refused 2074 … mismatch 0"), cite its four checks (`host-shared`, `probe`, `build-scene`,
+  `build-experience`, exit 0) and tick T-002 per T-R03G1904-002 (partial). — Verified 2026-12-26: the three reruns reproduce (a99cf75d…, f1a6d69d…, 3428/1354/2074 mismatch 0) and the four checks are exit 0; T-002 ticked

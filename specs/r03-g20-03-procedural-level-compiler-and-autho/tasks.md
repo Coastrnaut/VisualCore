@@ -632,11 +632,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 12: Script tests, documents, reconcile
 
-- [ ] T-R03G2003-045 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G2003-045 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
-  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: SC-R03G2003-008.
+  scripts/test_scripts.py -k 'tool_tests_*'`. Refs: SC-R03G2003-008. — Verified 2026-12-26: run alone after R03-G19-04's: script-tests-a exit 0 (Ran 557 tests, OK, 44.7 s), script-tests-b exit 0 (508 tests, OK, 22.5 s), script-tests-c exit 0 (356 tests, OK, 333.8 s; ledger tree unchanged)
 - [X] T-R03G2003-046 (lead) Documents: `docs/automatedtesting.md` Time-Lock Labyrinth curriculum entry (the lift and
   its tests, the closed level, the counter against the solver, the probe's two modes and fields, the RECORD path and
   the pin set, the `ProofRange` split, the decoder tamper set, group c and its fallback, its "Last updated" line; own
