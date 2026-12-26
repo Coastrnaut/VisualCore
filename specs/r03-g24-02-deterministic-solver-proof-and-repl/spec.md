@@ -163,7 +163,7 @@ Replaying any list of actions gives a hash that is the same in every process and
 - Q4: How is the budget counted? → A: Work is the shared search's visited nodes (the root and every single
   assignment). When the search would visit node budget + 1 the result is `undecided(work:)` with the counted nodes.
   The whole search runs even when the start solves, so the count, the work and the certificate are those of the whole
-  rule space. Default budget **2,000** (clarify point 1): the full ternary tree over six free dials has 1 + 3 + … + 729
+  rule space. Default budget **2,000** (clarify Q13): the full ternary tree over six free dials has 1 + 3 + … + 729
   = 1,093 nodes, so every valid level is decided.
 - Q5: What is the proof? → A: The shared `ProductRefutation` over the variable domains, kept whole: it holds at most
   729 entries (one per full vector), far below the 65,536-entry `certificateLimit`, so it is never nil
@@ -210,6 +210,25 @@ Replaying any list of actions gives a hash that is the same in every process and
   the level catalog, renderer fallback paths and D3 resource caps belong to R03-G24-03 … 10 and the device campaign.
   The archived numeric risks ("zero-area faces, z-order transparencies, unmanifold mesh", round3.md line 25610) do not
   reach the truth: the mould is a set of integer cells, there is no mesh and no floating point.
+
+### Session 2026-12-26 (clarify; the lead under the owner's standing delegation)
+
+- Q13: What default work budget does the solver use when the caller gives none? → A: 2,000 search nodes, the
+  smallest round thousand above the bound of 1,093 nodes that a search over six free dials can visit (worst level
+  found 898). Rejected: exactly 1,093 (a later change of the dial count would break it with no visible margin) and
+  40,000 (uniformity with R03-G22-02 buys nothing here and hides how small the space is). Testable by
+  `defaultBudgetDecidesEveryLevel` and the 51 budget boundaries of §Model predictions.
+- Q14: Which search carries the archived "exact discrete state BFS"? → A: the shared unit-cost
+  `CheapestDialSearch.run` carries the solver (one call gives the count, the certificate and the nearest rule);
+  `PuzzleShortestPath.search` over `SnowflakeFoundryPuzzle` is a test oracle only, asserting that the breadth-first
+  edit distance and target equal the solver's on every solvable fixed and seeded level (19 of 19 in the model).
+  Rejected: R03-G23-02's two-step form (`ProductSearch`, then `PuzzleShortestPath` with up to 729 discovered rules
+  added to the work), which only adds work, since an edit sets one free dial and edits on different dials commute.
+- Q15: Where does the Snowflake Foundry suite run in CI, and how is its time checked? → A: it stays in
+  round03-host-tests group a with no `ci.yml` edit; the gate runs `ci-mirror-a` once on its final tree, with the
+  warning above 432 s and R03-G17-04's move rule above 459 s (group a at 379.7 s before this feature). Rejected: a
+  `ci-mirror-a-before` run as well, since the seconds this feature adds are measured directly by the suite's own
+  duration in `host-core`, and a second mirror costs about 6 minutes for no decision.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -310,7 +329,7 @@ edits that reach it and the solution count.
   each accepted by `SnowflakeFoundryPuzzle.apply` in turn, ending at the target; a locked dial is never edited.
 - **FR-R03G2402-005**: The solver MUST be bounded by a work budget counted in visited search nodes and MUST return
   `undecided(work:)` with the nodes counted when the budget runs out first. The default budget MUST decide every valid
-  level (at least 1,093; default 2,000, clarify point 1).
+  level (at least 1,093; default 2,000, clarify Q13).
 - **FR-R03G2402-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:certificate:)` or
   `undecided(work:)`; the witness carries the target, edits, changed entries, solution count, work, contrast,
   certificate and `contradictsFlag`, and the target is judged again by `physicalJudge` before it is returned.
@@ -344,7 +363,7 @@ edits that reach it and the solution count.
 |---|---|---|
 | `level` | `SnowflakeFoundryLevel` | any valid level (R03-G24-01): mould bounds 1 … 6 (7 … 127 cells), 1 … 3 seeds, 1 … 8 ticks, 6 dials 0 … 2, 0 … 5 locked, 1 … 127 target cells, budget 1 … 40 |
 | `start` | `SnowflakeFoundryRule?` | a board of the level (FR-R03G2402-007); nil means the level's start rule |
-| `budget` | integer | work budget in search nodes, 1 … 100,000,000; default 2,000 (proposal) |
+| `budget` | integer | work budget in search nodes, 1 … 100,000,000; default 2,000 (clarify Q13) |
 | `actions` (replay) | `[SnowflakeFoundryAction]` | any list; refused actions are recorded as unchanged states |
 | `witness` (checker) | `SnowflakeFoundryWitness` | checked against the level's start rule only |
 | `certificate` (checker) | `ProductRefutation` | checked against the level alone; domain sizes equal `domainSizes(level)` (3 per free dial) |
@@ -564,7 +583,7 @@ sf-11 33, sf-12 9.
   dispersion", round3.md line 25621). Proposed captures then: the fx-small start and its solver target, the
   cx-pinned level with its locked dial, and the witness replayed at quarter speed; the solver supplies the rules and
   edit lists only.
-- **Limits:** default budget 2,000 (proposal), maximum 100,000,000; at most 1,093 nodes and 729 certificate entries
+- **Limits:** default budget 2,000 (clarify Q13), maximum 100,000,000; at most 1,093 nodes and 729 certificate entries
   per level; at most 6 variables; every test class under 30 s locally (measured, not asserted).
 
 ## Counterexamples (real cases the solver must catch)
@@ -667,7 +686,7 @@ named `SnowflakeFoundrySolver`, `SnowflakeFoundrySolverError`, `SnowflakeFoundry
 ## Assumptions
 
 - Every decision of §Clarifications is an autonomous assumption under the owner's standing delegation (the safest
-  well-supported option, recorded); three open points go to clarify.
+  well-supported option, recorded); three open points went to clarify (resolved, Q13 … Q15).
 - Curriculum caps (the source's solver depth 14 … 50 moves per world, round3.md lines 25625 … 25634, against six dials
   and a level budget of at most 40) are R03-G24-03's rules, not solver limits; with six dials no witness exceeds 6
   edits.
@@ -699,14 +718,6 @@ named `SnowflakeFoundrySolver`, `SnowflakeFoundrySolverError`, `SnowflakeFoundry
 
 ## Open points for clarify
 
-1. **[NEEDS CLARIFICATION] Default budget.** Proposed 2,000, the smallest round thousand above the 1,093-node bound
-   (Moire Observatory used 40,000 above its 32,761). Alternatives: exactly 1,093 (tight, but any future change of the
-   dial count would break it silently), or 40,000 for uniformity with R03-G22-02.
-2. **[NEEDS CLARIFICATION] The archived "exact discrete state BFS".** Proposed: the unit-cost `CheapestDialSearch`
-   carries the solver (one shared call gives count, certificate and nearest rule), and `PuzzleShortestPath.search`
-   is a test oracle only, since the breadth-first distance equals the changed-dial count (19 of 19 model levels agree
-   on distance and target). Alternative: R03-G23-02's two-step form (`ProductSearch`, then `PuzzleShortestPath` with
-   up to 729 discovered rules added to the work).
-3. **[NEEDS CLARIFICATION] CI placement.** Proposed: `SnowflakeFoundry` stays in group a with no `ci.yml` edit; the
-   gate runs `ci-mirror-a` once on its final tree (379.7 s before this feature; estimated a few seconds more).
-   Alternative: run `ci-mirror-a-before` too, to separate this feature's seconds from other gates' growth.
+None. The three points of the specify draft were resolved in the clarify session (Q13 default budget 2,000,
+Q14 `CheapestDialSearch` with `PuzzleShortestPath` as test oracle, Q15 group a with one `ci-mirror-a`).
+

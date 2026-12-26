@@ -18,9 +18,9 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — 12 decisions recorded autonomously (Q1 … Q12); 3 open points are
-  marked for clarify (§Open points for clarify: default budget, the role of the archived breadth-first search, CI
-  placement), each with a proposed answer. Expected to pass after clarify.
+- [x] No [NEEDS CLARIFICATION] markers remain — 12 decisions recorded autonomously (Q1 … Q12); 3 open points are
+  were resolved by clarify on 2026-12-26 (Q13 default budget, Q14 the role of the archived breadth-first search,
+  Q15 CI placement); no marker remains.
 - [x] Requirements are testable and unambiguous — every FR names its oracle (plain enumeration, breadth-first walk,
   shared checker, play, validator, pinned digest, run-check).
 - [x] Success criteria are measurable — counts (26 of 26 levels, 51 budget boundaries, 9 refusals, 7 tamperings, 12
@@ -53,6 +53,6 @@
 
 - Evaluated 2026-12-26 against the drafted spec. Items about technical depth pass with the stated qualification: a
   solver gate's stakeholders are engineers, and the round-three solver specs (R03-G23-02, R03-G22-02) set this depth.
-- One item is open by design: the three [NEEDS CLARIFICATION] points go to `/speckit-clarify`.
+- Clarify 2026-12-26 resolved the three open points (Q13 … Q15); every item passes.
 - Model values are predictions, not evidence; the replay digest is pinned only under the RECORD rule (two agreeing
   exit-0 host runs, then `pin-set`).
