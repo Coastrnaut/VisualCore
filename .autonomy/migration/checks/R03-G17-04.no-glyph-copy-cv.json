@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "glyph.shape",
+    "-e",
+    "Double.pi / 4",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -F -e glyph.shape -e 'Double.pi / 4' -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift",
+  "elapsed_seconds": 0.018,
+  "exit_code": 0,
+  "finished": "2026-12-26T07:41:48+00:00",
+  "gate": "R03-G17-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-04.no-glyph-copy-cv.log",
+  "log_sha256": "541e545335a2db7ffe8cad01ca96a0f4b3e214e0df24f804841789be28ff296e",
+  "name": "no-glyph-copy-cv",
+  "started": "2026-12-26T07:41:48+00:00",
+  "timed_out": false
+}

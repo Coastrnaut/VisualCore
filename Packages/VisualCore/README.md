@@ -828,6 +828,9 @@ marks use them, and Polar Waveglass's gate posts, shard bands and dial marks ado
 `Mesh.sectorRing(around:inner:outer:heights:share:firstSpoke:steps:)` (R03-G16-04, `MeshPlacement+SectorRing.swift`)
 is a ring of closed annular-sector prisms, one per spoke, with sector 0 pointing north and the sectors running clockwise
 seen from above; Color Vaults' gate rings use it, and Gradient Locksmith's wheel blocks and teeth adopt it bit for bit.
+`MeshOutline.hueGlyph(_:circumradius:)` (R03-G17-04, `MeshOutline+HueGlyph.swift`) is the counter-clockwise outline
+of a hue glyph's shape (circle 12-gon, triangle, square or diamond) at a circumradius; Color Vaults' beacons adopt it
+bit for bit, and Photon Orchard's badges use it.
 The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for

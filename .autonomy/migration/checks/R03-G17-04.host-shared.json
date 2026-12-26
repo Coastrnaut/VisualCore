@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshOutlineHueGlyphTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter MeshOutlineHueGlyphTests",
+  "elapsed_seconds": 11.584,
+  "exit_code": 0,
+  "finished": "2026-12-26T07:44:15+00:00",
+  "gate": "R03-G17-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-04.host-shared.log",
+  "log_sha256": "74c98fd2504295f3d1cf2efd79a1cb162af6c4a0eb10e104713d41b3bc7729aa",
+  "name": "host-shared",
+  "started": "2026-12-26T07:44:04+00:00",
+  "timed_out": false
+}

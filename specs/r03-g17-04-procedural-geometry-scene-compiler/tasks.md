@@ -360,7 +360,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   sentence, "the hue outline is the shared `MeshOutline.hueGlyph`". No other use of `glyph.shape` or `Double.pi / 4`
   remains in the file. Expected: bit-identical meshes (research D0 (a) … (e)). Check: `cv-unchanged`, `cv-pins`,
   `no-glyph-copy-cv` (T-007). Refs: contract §2; checklist CHK020, CHK021.
-- [ ] T-R03G1704-006 (lead) Open the install window after R03-G16-04's record: `g1604-recorded` exits 0 only when the
+- [X] T-R03G1704-006 (lead) Open the install window after R03-G16-04's record: `g1604-recorded` exits 0 only when the
   ledger line of R03-G16-04 holds `"status":"pass"` (`migration_ledger.py show` always exits 0, so it is not the
   evidence; until then T-003 … T-005 stay in the scratchpad and the lead works on T-009 … T-020's drafts and briefs
   only; a run that exits 1 keeps its record and the next attempt is `g1604-recorded-r2`); then re-read the shared
@@ -371,8 +371,8 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   agent A's draft is rebased on that commit's compiler). Expected: exit 0 and the line
   `.autonomy/migration/ledger.json:1`. Check: `--name g1604-recorded --timeout 540 -- git grep --no-index -c -E -e
   '"id":"R03-G16-04",.*"status":"pass","attempts":' -- .autonomy/migration/ledger.json`. Refs: plan §Order of work 1,
-  §Run-checks row 37; checklist CHK024.
-- [ ] T-R03G1704-007 (lead) Install the lift and the adoption in the install window (the `pgrep` prints nothing; no
+  §Run-checks row 37; checklist CHK024. — Verified 2026-12-26: g1604-recorded exit 0 (ledger line 1); re-read: API baseline 6,513 file lines, ci.yml groups a :291/:292 (4 games), c :311/:312 (13 with PhotonOrchard), d :323/:324 (5), no commit under ColorVaults after a3b068ee9 (cv-pins base stays a3b068ee9, lines 202-206)
+- [X] T-R03G1704-007 (lead) Install the lift and the adoption in the install window (the `pgrep` prints nothing; no
   other chain or script-test run): scan A's two drafts and the adoption for e-mail- or UUID-shaped literals, absolute
   paths and denylisted names; copy the three files in together; then prove Color Vaults unchanged. Expected: exit 0
   each; `cv-unchanged` passes every `ColorVaultsSceneTests` suite with its five pinned scene digests and the records
@@ -384,8 +384,8 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   range replace `a3b068ee9`, 202 and 206 when T-006 read a newer commit); `--name no-glyph-copy-cv
   --timeout 540 -- git grep --no-index -L -F -e glyph.shape -e 'Double.pi / 4' --
   Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift`. Refs: research D0; contract §2;
-  checklist CHK020, CHK021, CHK024.
-- [ ] T-R03G1704-008 (lead) Lift checks, baseline line and the lift commit: compare A's references with the frozen
+  checklist CHK020, CHK021, CHK024. — Verified 2026-12-26: agent A's two files and the adoption scanned (no e-mail, UUID, absolute path or denylisted name) and installed together; cv-unchanged exit 0 (28 tests in 3 suites, five pinned scene digests), cv-pins exit 0 (lines 202-206 equal to a3b068ee9), no-glyph-copy-cv exit 0 (file listed)
+- [X] T-R03G1704-008 (lead) Lift checks, baseline line and the lift commit: compare A's references with the frozen
   list; `python3 scripts/check_public_api.py --update` and review the baseline diff to exactly +1 / −0 declaration
   lines (the `VisualCoreScenes | func | public static func hueGlyph(_ glyph: HueGlyph, circumradius: Double)
   throws(MeshError) -> [Vec2]` line; "public declarations: 6512" → "6513"; the file 6,513 → 6,514 lines, or the
@@ -405,7 +405,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   -warn-long-expression-type-checking=100`; `--name host-visualcore-scenes -- timeout 540 swift test --package-path
   Packages/VisualCore --filter VisualCoreScenesTests`; `--name documented-decls-cv --timeout 540 -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1704-cv-api.txt
-  --update`. Refs: research D0; contract §1, §2; checklist CHK019, CHK022, CHK023; constitution XIII; CLAUDE.md rule 13.
+  --update`. Refs: research D0; contract §1, §2; checklist CHK019, CHK022, CHK023; constitution XIII; CLAUDE.md rule 13. — Verified 2026-12-26: A's references match the frozen list; baseline +1/-0 (the hueGlyph line), api exit 0 6513/0 PASS; host-shared exit 0 (5 tests in 1 suite); host-visualcore-scenes exit 0 (826 tests in 81 suites); documented-api exit 0; documented-decls-cv 303/0; type-check-scan-vc exit 0, no warning; VisualCore README sentence after the sectorRing paragraph
 
 ## Phase 3: The probe (fixes the detail rows before the compiler)
 

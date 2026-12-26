@@ -3792,6 +3792,7 @@ VisualCoreScenes | func | public static func flatPrism(outline: [Vec2], depth: D
 VisualCoreScenes | func | public static func glowBand(source: ProjectedCoverage, parts: ProjectedCoverage, bandRadius: Int,
 VisualCoreScenes | func | public static func gridPoint(viewport: Vec2, margin: Double, steps: Int, accepts: (Vec2) -> Bool) -> Vec2?
 VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
+VisualCoreScenes | func | public static func hueGlyph(_ glyph: HueGlyph, circumradius: Double) throws(MeshError) -> [Vec2]
 VisualCoreScenes | func | public static func hull(_ points: [Vec2]) -> [Vec2]
 VisualCoreScenes | func | public static func index(of point: Vec3, among points: [Vec3]) -> Int?
 VisualCoreScenes | func | public static func index(of value: Double, among values: [Double]) -> Int?
