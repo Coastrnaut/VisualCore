@@ -3851,6 +3851,7 @@ VisualCoreScenes | func | public static func sample(_ shape: SDFShape, boundsMin
 VisualCoreScenes | func | public static func samples(_ samples: [HarmonicSample], scale: Double,
 VisualCoreScenes | func | public static func scatter(minX: Double, maxX: Double, minZ: Double, maxZ: Double, spacing: Double, maxCount: Int,
 VisualCoreScenes | func | public static func screen(_ world: Vec3, _ camera: OrbitCamera, _ viewport: Vec2) -> Vec2?
+VisualCoreScenes | func | public static func sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double],
 VisualCoreScenes | func | public static func select(_ settings: TerrainSettings, viewpoint: Vec3) throws(TerrainError) -> [TerrainPiece]
 VisualCoreScenes | func | public static func signed(_ value: Int) -> String
 VisualCoreScenes | func | public static func smoothMin(_ a: Double, _ b: Double, _ k: Double) -> Double

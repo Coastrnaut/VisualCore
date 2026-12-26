@@ -205,18 +205,9 @@ public enum GradientLocksmithSceneCompiler {
         let kind: WheelKind = level.wheels[wheel].kind
         let inner: Double = innerRadius(wheel: wheel)
         let depth: Double = height(kind)
-        let sectorAngle: Double = 2 * Double.pi / Double(sectors)
-        let blockHalf: Double = blockShare * sectorAngle / 2
-        let toothHalf: Double = toothShare * sectorAngle / 2
-        var meshes: [Mesh] = []
-        meshes.reserveCapacity(2 * sectors + 1)
-        for sector in 0..<sectors {
-            let phi: Double = outlineAngle((sector + offset) % sectors, sectors: sectors)
-            let outline: [Vec2] = try MeshOutline.annularSector(inner: inner, outer: inner + ringWidth,
-                                                                from: phi - blockHalf, to: phi + blockHalf,
-                                                                steps: detail.arcSteps)
-            meshes.append(try Mesh.flatPrism(outline: outline, depth: depth, centre: Vec3(0, depth / 2, 0)))
-        }
+        var meshes: [Mesh] = [try Mesh.sectorRing(around: Vec3(0, 0, 0), inner: inner, outer: inner + ringWidth,
+                                                  heights: Array(repeating: depth, count: sectors), share: blockShare,
+                                                  firstSpoke: offset, steps: detail.arcSteps)]
         switch kind {
         case .fixed:
             break
@@ -225,15 +216,10 @@ public enum GradientLocksmithSceneCompiler {
             let centre: Vec3 = point(radius: inner + ringWidth / 2, theta: theta, along: 0, y: handleCentre)
             meshes.append(try Mesh.sphere(centre: centre, radius: handleRadius, segments: detail.sphereSegments))
         case .geared:
-            for sector in 0..<sectors {
-                let phi: Double = outlineAngle((sector + offset) % sectors, sectors: sectors)
-                let outline: [Vec2] = try MeshOutline.annularSector(inner: inner + toothInner,
-                                                                    outer: inner + toothOuter,
-                                                                    from: phi - toothHalf, to: phi + toothHalf,
-                                                                    steps: 1)
-                meshes.append(try Mesh.flatPrism(outline: outline, depth: toothDepth,
-                                                 centre: Vec3(0, toothCentre, 0)))
-            }
+            meshes.append(try Mesh.sectorRing(around: Vec3(0, toothCentre - toothDepth / 2, 0),
+                                              inner: inner + toothInner, outer: inner + toothOuter,
+                                              heights: Array(repeating: toothDepth, count: sectors),
+                                              share: toothShare, firstSpoke: offset, steps: 1))
         }
         return try Mesh.merged(meshes)
     }

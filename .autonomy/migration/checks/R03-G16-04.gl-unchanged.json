@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GradientLocksmith"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmith",
+  "elapsed_seconds": 70.415,
+  "exit_code": 0,
+  "finished": "2026-12-26T02:41:07+00:00",
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-04.gl-unchanged.log",
+  "log_sha256": "a5704326015ee6a291181d4401d42494515444082a79d8f747fe72496da2f460",
+  "name": "gl-unchanged",
+  "started": "2026-12-26T02:39:57+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshSectorRingTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter MeshSectorRingTests",
+  "elapsed_seconds": 41.625,
+  "exit_code": 0,
+  "finished": "2026-12-26T02:41:59+00:00",
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-04.host-shared.log",
+  "log_sha256": "6bcfaaf62b48ddafc7d811714c67dcaa828278b8f4e16753023e83efe4599e92",
+  "name": "host-shared",
+  "started": "2026-12-26T02:41:17+00:00",
+  "timed_out": false
+}

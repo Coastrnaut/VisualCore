@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "8e14dc566",
+    "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneTests.swift",
+    "53",
+    "57"
+  ],
+  "command": "python3 scripts/compare_line_range.py 8e14dc566 Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneTests.swift 53 57",
+  "elapsed_seconds": 0.059,
+  "exit_code": 0,
+  "finished": "2026-12-26T02:41:11+00:00",
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-04.gl-pins.log",
+  "log_sha256": "17ee0e6477b47537e5fbb894a009a7c8ec76afb6c9783e1a9cfc330f3cfb5789",
+  "name": "gl-pins",
+  "started": "2026-12-26T02:41:11+00:00",
+  "timed_out": false
+}

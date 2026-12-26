@@ -825,6 +825,9 @@ sample per vertex, bit for bit.
 to a minimum length, and `Mesh.dialMark(at:adjustable:…)` (`MeshPlacement+DialMark.swift`) is a dial mark: a sphere
 when the dial is adjustable, a bevelled cube when it is fixed. Standing Wave Garden's sockets, thorn bands and mode
 marks use them, and Polar Waveglass's gate posts, shard bands and dial marks adopt them bit for bit.
+`Mesh.sectorRing(around:inner:outer:heights:share:firstSpoke:steps:)` (R03-G16-04, `MeshPlacement+SectorRing.swift`)
+is a ring of closed annular-sector prisms, one per spoke, with sector 0 pointing north and the sectors running clockwise
+seen from above; Color Vaults' gate rings use it, and Gradient Locksmith's wheel blocks and teeth adopt it bit for bit.
 The detail-row fallback (R03-G06-04, convergence) is `SceneRowPlan.firstFitting` (`SceneRowPlan.swift`): it plans
 one opaque identity-model draw item per part, steps to the next coarser row while the plan is over budget, and reports
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for

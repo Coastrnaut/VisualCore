@@ -237,7 +237,7 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
 
 ## Phase 2: Foundational — the shared sector ring and Gradient Locksmith's adoption (blocks every story)
 
-- [ ] T-R03G1604-003 [P] (agent A) Tests first in `VCT/MeshSectorRingTests.swift` (contract §1, `@Suite` with six
+- [X] T-R03G1604-003 [P] (agent A) Tests first in `VCT/MeshSectorRingTests.swift` (contract §1, `@Suite` with six
   tests; fixtures: the literal cases below, no seed):
   - `equalsTheDirectCalls`: for S in 3 … 12, firstSpoke 0 ..< S, share 0.9, 0.3 and 0.8, steps 1 … 4, bases
     (0, 0, 0) and (1.5, 0.28, −2.25), alternating heights 0.06 / 0.18: `Mesh.digest` equals that of `Mesh.merged` of
@@ -252,8 +252,8 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   - `refusals`: heights `[]`, a NaN base, share 0, −0.1, 1.1 and NaN, firstSpoke −1 and S each throw `.invalidInput`
     (plain `catch`, case compared); a height 0 and inner ≥ outer throw the builders' `.invalidInput`.
   Expected: fails to build until T-004, passes after. Check: `host-shared` (T-007). Refs: research D0;
-  checklist CHK026, CHK027, CHK045; FR-R03G1604-004.
-- [ ] T-R03G1604-004 (agent A) `VCS/MeshPlacement+SectorRing.swift`: `extension Mesh { public static func
+  checklist CHK026, CHK027, CHK045; FR-R03G1604-004. — Verified 2026-12-25: MeshSectorRingTests (6 tests, one suite) installed from agent A; host-shared exit 0 (6 tests in 1 suite passed); the tooth-base expect rewritten with typed Double locals after a type-check timeout, same arithmetic
+- [X] T-R03G1604-004 (agent A) `VCS/MeshPlacement+SectorRing.swift`: `extension Mesh { public static func
   sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double], share: Double, firstSpoke: Int,
   steps: Int) throws(MeshError) -> Mesh }` exactly per contract §1 and research D0: refusals in the order no sector,
   non-finite base, share outside (0, 1], firstSpoke outside 0 ..< S, before any build; sector j is spoke
@@ -262,15 +262,15 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   vertices), determinism and that a share of 1 makes neighbours touch; the declaration fits the baseline line
   `public static func sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double],` (the line
   break after `heights: [Double],` as the contract writes it). No game word. Expected: T-003 passes. Check:
-  `host-shared`, `documented-api` (T-007). Refs: research D0; contract §1.
-- [ ] T-R03G1604-005 (lead) Draft the adoption in a scratchpad copy of `GL/Scene/GradientLocksmithSceneCompiler.swift`:
+  `host-shared`, `documented-api` (T-007). Refs: research D0; contract §1. — Verified 2026-12-25: Mesh.sectorRing installed (MeshPlacement+SectorRing.swift, contract §1 signature, refusals in contract order); host-shared, host-visualcore-scenes (821 tests in 80 suites), documented-api and api exit 0
+- [X] T-R03G1604-005 (lead) Draft the adoption in a scratchpad copy of `GL/Scene/GradientLocksmithSceneCompiler.swift`:
   `wheelMesh` (:197 … :239) becomes the two `Mesh.sectorRing` calls of contract §2 (blocks around (0, 0, 0) with
   `share: blockShare`, `firstSpoke: offset`, `steps: detail.arcSteps`; for `.geared` teeth around
   `Vec3(0, toothCentre - toothDepth / 2, 0)` with `share: toothShare`, `steps: 1`), the handle sphere appended as
   today and one `Mesh.merged(meshes)`; the locals `sectorAngle`, `blockHalf`, `toothHalf` go, `outlineAngle` stays
   (LockPartCodes uses it). Expected: bit-identical meshes (research D0 (a) … (e)). Check: `gl-unchanged`, `gl-pins`,
-  `manifest-gl` (T-006). Refs: contract §2; checklist CHK027, CHK028; plan §Decisions (ring).
-- [ ] T-R03G1604-006 (lead) Install the lift and the adoption in the install window (the `pgrep` prints nothing; no
+  `manifest-gl` (T-006). Refs: contract §2; checklist CHK027, CHK028; plan §Decisions (ring). — Verified 2026-12-25: adoption drafted by agent A in the scratchpad (wheelMesh -21/+7 lines, sectorAngle/blockHalf/toothHalf removed, outlineAngle kept); installed at T-006; gl-unchanged, gl-pins, manifest-gl exit 0
+- [X] T-R03G1604-006 (lead) Install the lift and the adoption in the install window (the `pgrep` prints nothing; no
   other chain or script-test run): scan A's two drafts and the adoption for e-mail- or UUID-shaped literals,
   absolute paths and denylisted names; copy the four files in together; then prove Gradient Locksmith unchanged and
   refresh its manifest: `python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith --write`
@@ -280,8 +280,8 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   GradientLocksmith`; `--name gl-pins -- python3 scripts/compare_line_range.py 8e14dc566
   Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneTests.swift 53 57`; `--name
   manifest-gl -- python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith`. Refs: research
-  D0; checklist CHK028; spec §Exit gates.
-- [ ] T-R03G1604-007 (lead) Lift checks, baseline line and the lift commit: compare A's references with the frozen
+  D0; checklist CHK028; spec §Exit gates. — Verified 2026-12-25: install window (pgrep empty); scan clean; gl-unchanged exit 0 (208 tests in 17 suites, five pinned scene digests unchanged); gl-pins exit 0 (lines 53-57 equal to 8e14dc566); manifest-gl exit 0 after --write (only the compiler hash moved)
+- [X] T-R03G1604-007 (lead) Lift checks, baseline line and the lift commit: compare A's references with the frozen
   list; `python3 scripts/check_public_api.py --update` and review the baseline diff to exactly +1 / −0 declaration
   lines (the `VisualCoreScenes | func | public static func sectorRing(around base: Vec3, inner: Double, outer: Double,
   heights: [Double],` line; "public declarations: 6510" → "6511"; the file, with its one-line header, 6,511 → 6,512
@@ -298,7 +298,7 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
   Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
   -warn-long-expression-type-checking=100`; `--name host-visualcore-scenes -- timeout 540 swift test --package-path
   Packages/VisualCore --filter VisualCoreScenesTests`. Refs: research D0; checklist CHK026, CHK029, CHK030;
-  constitution XIII; CLAUDE.md rule 13.
+  constitution XIII; CLAUDE.md rule 13. — Verified 2026-12-25: A's references match the frozen list; api baseline +1/-0 (the sectorRing line; 6,511 declarations, 6,512 file lines); host-shared, documented-api, api, type-check-scan-vc (0 long-expression warnings), host-visualcore-scenes exit 0; Packages/VisualCore/README.md names Mesh.sectorRing
 
 ## Phase 3: The probe (fixes the detail rows before the compiler)
 
