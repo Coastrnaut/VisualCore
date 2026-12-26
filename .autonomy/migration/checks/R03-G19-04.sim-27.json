@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PendulumTimeglassSceneTests",
+    "PendulumTimeglassExperienceTests",
+    "--result-name",
+    "r03g1904-sim-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests PendulumTimeglassExperienceTests --result-name r03g1904-sim-27",
+  "elapsed_seconds": 147.798,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:02:15+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.sim-27.log",
+  "log_sha256": "0e7275d0dc1fca732d7584c99682d9c9e01652484f42ac4c25d2ca9e9e8209ae",
+  "name": "sim-27",
+  "started": "2026-12-26T13:59:47+00:00",
+  "timed_out": false
+}

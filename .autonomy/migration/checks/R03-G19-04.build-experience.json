@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--build-tests"
+  ],
+  "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+  "elapsed_seconds": 6.351,
+  "exit_code": 0,
+  "finished": "2026-12-26T13:59:42+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.build-experience.log",
+  "log_sha256": "a88f1c636d4ab0de7c6fe041a36dd4c629d648107d0a10a370f141411998c347",
+  "name": "build-experience",
+  "started": "2026-12-26T13:59:36+00:00",
+  "timed_out": false
+}

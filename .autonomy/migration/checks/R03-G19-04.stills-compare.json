@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/pendulum-timeglass/stills"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/pendulum-timeglass/stills",
+  "elapsed_seconds": 0.15,
+  "exit_code": 0,
+  "finished": "2026-12-26T14:05:33+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.stills-compare.log",
+  "log_sha256": "c72aa2f3aeaf9ce29dcfbd0f013f1ed3d25ab2ea461bb0b4c6a85b37cfba60f1",
+  "name": "stills-compare",
+  "started": "2026-12-26T14:05:32+00:00",
+  "timed_out": false
+}

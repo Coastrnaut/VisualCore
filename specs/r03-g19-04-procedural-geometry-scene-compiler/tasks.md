@@ -769,7 +769,7 @@ compile; refusals; every promised probe line present.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G1904-027 [P] [US5] (agent D) Tests first in `PT/ExperienceTests/PendulumTimeglassStillTests.swift` (`#if
+- [X] T-R03G1904-027 [P] [US5] (agent D) Tests first in `PT/ExperienceTests/PendulumTimeglassStillTests.swift` (`#if
   os(iOS)`; the shape of `PO/ExperienceTests/PhotonOrchardStillTests.swift`): `stillsMatchTheCPUCoverage` (pt-001,
   pt-021, pt-041, pt-061, pt-081 at their target schedules and focus ticks 10, 5, 10, 5, 5, tier 0, 256 × 256 through
   `RenderHost.renderOffscreen`; reference `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`;
@@ -779,16 +779,16 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   (release, memory warning, `RenderHost.recreateContext()`, rebuild from the CPU snapshot, equal coverage);
   `failureDrawsNothingPartial` (`failSetupForTesting` and `failAfterBuildsForTesting`: `failureReason` set, `gpuParts`
   0, only the clear colour drawn) (CHK062). Check: `sim-27`, `sim-26`, `stills-27`, `stills-26` (T-029). Refs: US5;
-  FR-R03G1904-011; research D8.
-- [ ] T-R03G1904-028 [US5] (agent D) `PT/Experience/PendulumTimeglassGeometryDrawing.swift` (`#if os(iOS)`): the 11
+  FR-R03G1904-011; research D8. — Verified 2026-12-26: agent D's PendulumTimeglassStillTests.swift installed at T-029; sim-27 and sim-26 exit 0 'Test run with 3 tests in 1 suite passed'; stills-27 and stills-26 exit 0
+- [X] T-R03G1904-028 [US5] (agent D) `PT/Experience/PendulumTimeglassGeometryDrawing.swift` (`#if os(iOS)`): the 11
   public lines of contract §4 over `PartMeshDrawing<TimeglassPartKey>`, one Lambert `MeshRenderer` per part with the
   nine colour roles of contract §4 (linear RGBA), clear black, the `SphereFraming` camera of the snapshot's bounds,
   `MemoryWarningObserver` from `setup` to `teardown`, `update` rebuilding only parts whose mesh changed; the header
   states the thread affinity (`@MainActor`, GL calls on the render host's main thread with the context current) and
   what a toggle or a new tick may rebuild (§Lessons carried); the internal seams of the frozen list. Expected: T-027
   passes. Check: `sim-27`, `sim-26` (T-029). Refs: contract §4; plan §Context lifecycle; FR-R03G1904-011; constitution
-  I, III.
-- [ ] T-R03G1904-029 (lead) Install the experience in the install window: agent F's read-only comparison of D's drafts
+  I, III. — Verified 2026-12-26: agent D's PendulumTimeglassGeometryDrawing.swift (single parts at index 0, as B's compiler; agent F) installed at T-029; build-experience exit 0; sim-27/sim-26 exit 0; 10 stills drawn
+- [X] T-R03G1904-029 (lead) Install the experience in the install window: agent F's read-only comparison of D's drafts
   with the frozen list and contract §4; scan the drafts; `Package.swift` (re-read; diff read before the build) gains
   `.library(name: "PendulumTimeglassExperience", targets: ["PendulumTimeglassExperience"])` beside the scene product,
   `.target(name: "PendulumTimeglassExperience", dependencies: ["PendulumTimeglassScene", "PendulumTimeglassCore",
@@ -820,8 +820,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1904-stills-26`. If a simulator digest
   differs, the gate stops on that check and the differing builder or libm call is traced and fixed in shared code
   (research D11), never pinned per platform. Refs: plan rows 24 … 28, §Host SwiftPM commands; SC-R03G1904-005, 006;
-  checklist CHK042, CHK060, CHK062, CHK063.
-- [ ] T-R03G1904-030 (lead) Stills record and the experience commit (§Commits): in each folder
+  checklist CHK042, CHK060, CHK062, CHK063. — Verified 2026-12-26: agent F's comparison found no mismatch for D's drafts; scans clean; Package.swift (diff read) gained the PendulumTimeglassExperience product, target (Scene, Core, VisualCoreRendering iOS only, VisualCoreScenes, VisualCoreMath) and test target as Photon Orchard's; build-experience exit 0; sim-27 (147.8 s) and sim-26 (134.4 s) in parallel, exit 0 each, 'Test run with 34 tests in 3 suites passed' and 'Test run with 3 tests in 1 suite passed', five scene digests equal to the host pins (5 of 5 on 3 of 3 platforms); stills-27 and stills-26 one after the other with TEST_RUNNER_VC_WRITE_STILLS exported (not in argv), exit 0, 10 PNGs
+- [X] T-R03G1904-030 (lead) Stills record and the experience commit (§Commits): in each folder
   `docs/apps/pendulum-timeglass/stills/ios27/` and `ios26/` the five PNGs (`pt-001.png`, `pt-021.png`, `pt-041.png`,
   `pt-061.png`, `pt-081.png`) and a `SHA256SUMS` written by hand (`shasum -a 256 pt-001.png pt-021.png pt-041.png
   pt-061.png pt-081.png` run inside the folder, its output saved as `SHA256SUMS`; a shell step, not a run-check), each
@@ -829,7 +829,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   Expected: 10 PNGs and 2 `SHA256SUMS`, every hash equal to its probe line; `stills-compare` exit 0 (every channel
   within 2/255 between the runtimes, every PNG equal to its `SHA256SUMS` line); scan clean. Check: `--name
   stills-compare --timeout 540 -- python3 scripts/compare_stills.py --dir docs/apps/pendulum-timeglass/stills`; source
-  hash (the commit). Refs: SC-R03G1904-006; spec §GL-still acceptance; plan row 29; checklist CHK060.
+  hash (the commit). Refs: SC-R03G1904-006; spec §GL-still acceptance; plan row 29; checklist CHK060. — Verified 2026-12-26: ios27/ and ios26/ hold pt-001, pt-021, pt-041, pt-061, pt-081 and a SHA256SUMS written by shasum -a 256 inside each folder; every line equal to its PROBE still line (pt-001 8a5b6938..., pt-021 99011f46..., pt-041 e6bda28b..., pt-061 643c240f..., pt-081 759e9510..., equal across runtimes); stills-compare exit 0
 
 ## Phase 9: Polish — counts, scans, compile time, docs, reference, scripts, CI
 
