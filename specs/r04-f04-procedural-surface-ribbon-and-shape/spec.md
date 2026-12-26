@@ -73,15 +73,37 @@ Canonical overrides:
     the continuous trail between beads and builds no bead.
   - `SpokeLayout.point(around:radius:spoke:of:y:)` (R03-G21-04 clarify Q2): placement of points on a ring. Round 4
     users (G09 emitters, G11 rings, G15 vessels) adopt it; it is a layout, not a mesh, and L1 does not cover it.
-  - `HexSymmetry` (R03-G24-03 open point O2): no Round 4 geometry need uses hexagonal symmetry (the Round 4 lattices
+  - `HexSymmetry` (R03-G24-03 clarify Q2): no Round 4 geometry need uses hexagonal symmetry (the Round 4 lattices
     are cubic; K2 uses `LatticeSymmetry`).
-  - `LitShading.levelled` (R03-G17-05 clarify Q1) and `TickBlend` (R03-G19-05 open point 1): shading and tick blending,
+  - `LitShading.levelled` (R03-G17-05 clarify Q1) and `TickBlend` (R03-G19-05 clarify Q1): shading and tick blending,
     which belong to R04-F05 (needs 10, 21, 25); not geometry.
 
 ## Clarifications
 
-None yet. Five open points with recommended answers are listed in §Open points for clarify; no requirement waits on
-them, because each has a stated default that the requirements already use.
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each specify open point
+(O1 … O5).
+
+- Q1 (O1): Does L1 carry a uniform scale? → A: yes, `scale` (default 1), applied to local positions before the frame;
+  normals stay unit. It serves nested crystal shells (need 9) and expanding rings. Rejected: rigid only (nested shells
+  need another copied loop); a general `Mat4` transform (mirrors and non-uniform scale need the inverse transpose and
+  break winding).
+- Q2 (O2): Who forwards to L1 in this gate? → A: `Mesh.capsule` only, inside VisualCore. Three capsule digests are
+  pinned in a test before the change and must hold after it, and so must the Round 3 scene digests of its callers.
+  Wavefront Weaver's facet slab and Harmonic Helix's capsule adopt L1 later, only with their pins unchanged. Rejected:
+  no forwarding (a fourth copy stays); editing both games now (re-pin risk for no player-visible gain).
+- Q3 (O3): Which tick codes a resting run in L3? → A: the run's last tick (the departure), so the segment after a rest
+  starts at the tick the object leaves. Rejected: the first tick (the seam jumps ahead at a rest); two vertex pairs per
+  rest (zero-length segments, degenerate triangles for `Mesh.validate`).
+- Q4 (O4): Which normals does a loft carry, and may a loop collapse to a point? → A: flat normals per quad and no
+  collapsed loop; a point-light pyramid is drawn as a truncated shaft from the occluder's silhouette. Rejected: averaged
+  normals (`Mesh.surface` already gives them); an apex loop (changes the stated counts).
+- Q5 (O5): How are the GL stills taken? → A: one new simulator suite in VisualCoreRenderingTests on iOS 27.2 with five
+  offscreen 64 × 64 stills through `PartMeshDrawing`, numeric coverage checks, PNGs kept as evidence. Rejected: no
+  stills (the prompt requires them); golden-pixel comparison (GPU rounding differs between runtimes).
+
+Fact confirmed from the source: `ExactPolytope.vertices` is sorted by exact comparison of x, then y, then z.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -195,7 +217,7 @@ commit time; five stills captured from the GL renderer on the iOS 27.2 simulator
 - L3: an object resting at the start gives v = (last resting tick) ÷ (ticks − 1) at the first point; an object at rest
   for the whole run has 1 distinct position and is refused (the game draws a bead); a trail is open (never closed).
 - L4: an open loft of 2 points gives one quad; a closed loft needs 3 or more points; collapsing a loop to one point
-  (a pyramid) is refused because its quads lose a normal-defining edge (open point O4).
+  (a pyramid) is refused because its quads lose a normal-defining edge (clarify Q4).
 - No user interface; accessibility is not applicable to builders (the games' gates own it); stated.
 
 ## Requirements *(mandatory)*
@@ -235,7 +257,8 @@ commit time; five stills captured from the GL renderer on the iOS 27.2 simulator
   transform and no copy of an existing builder is added.
 - **FR-R04F04-011**: Each lift's fixture digests MUST equal the independent model on the host, iOS 27.2 and iOS 26.5;
   the committed pins of `Mesh.cube`, `PolytopeMeshes` and the harmonic ribbon MUST stay unchanged, and `Mesh.capsule`
-  MUST stay bit-equal (capsule digests of fixed inputs pinned before it forwards to L1, O2); the seven-step reference
+  MUST stay bit-equal (capsule digests of fixed inputs pinned before it forwards to L1, clarify Q2); the seven-step
+  reference
   regression MUST pass in two chunks.
 - **FR-R04F04-012**: The audit document MUST map all 58 needs of the 25 games to a verdict and to declarations by file
   and line, and five stills of the lifts MUST be captured from the GL renderer (not mockups); the VisualCore README,
@@ -397,40 +420,14 @@ Game code is never reused across games directly; a shape of one game stays in it
 - Modified: `Packages/VisualCore/Sources/VisualCoreScenes/PolytopeMeshes.swift` (`edgeTubes` forwards to the subset
   form), `Packages/VisualCore/Sources/VisualCoreScenes/CurveSampler.swift` (the merge rule as one internal helper both
   `CurveSamples` and L3 call, positions unchanged), `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement.swift`
-  (`Mesh.capsule` forwards to L1, open point O2), `docs/api/visualcore-public-api.txt`,
+  (`Mesh.capsule` forwards to L1, clarify Q2), `docs/api/visualcore-public-api.txt`,
   `Packages/VisualCore/README.md`, `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json`.
-
-## Open points for clarify
-
-- **O1 — Does L1 carry a uniform scale?** Recommended: yes, `scale` (default 1) applied to local positions before the
-  frame; normals stay unit. It serves nested crystal shells (need 9) and expanding rings without a second function.
-  Alternatives: rigid only (nested shells need another copied loop); a general `Mat4` transform (rejected: mirrors and
-  non-uniform scale need the inverse transpose and break winding).
-- **O2 — Who forwards to L1 now?** Recommended: `Mesh.capsule` forwards inside VisualCore in this gate (its loop is
-  exactly L1 with scale 1). No capsule digest is pinned in VisualCore today; the Round 3 scene digests of its callers
-  (Pendulum Timeglass, Phase Prism, Color Vaults and others) depend on it, so three capsule digests are pinned in a
-  test before the change and must hold after it. Wavefront Weaver's facet slab and Harmonic
-  Helix's capsule are not edited here; they adopt L1 later only with their pins unchanged (R03-G21-04 clarify Q2
-  precedent). Alternatives: no forwarding (a fourth copy stays in VisualCore); edit both games now (re-pin risk for no
-  player-visible gain).
-- **O3 — Which tick codes a resting run in L3?** Recommended: the run's last tick (the departure), so the segment after
-  a rest starts at the tick the object leaves. Alternatives: the first tick (the seam then jumps ahead at a rest);
-  two vertex pairs per rest (zero-length segments, which `Mesh.validate` reports as degenerate triangles).
-- **O4 — Flat or smooth loft normals, and pyramids?** Recommended: flat per quad and no collapsed loop, so a shaft
-  reads as a faceted volume and every quad has a normal; a point-light pyramid is drawn as a truncated shaft from the
-  occluder's silhouette. Alternatives: averaged normals (`Mesh.surface` already gives them); allowing an apex loop
-  (needs per-quad triangle counts and changes the stated counts).
-- **O5 — How are the GL stills taken?** Recommended: one new simulator suite in VisualCoreRenderingTests on iOS 27.2
-  (the gate's one interface pass), five offscreen 64 × 64 stills through `PartMeshDrawing`, numeric coverage checks,
-  PNGs kept as evidence. Alternatives: no stills (the R03-F04 precedent left frames to the games, but this prompt
-  requires GL screenshots); golden-pixel comparison (rejected: GPU rounding differs between runtimes).
 
 ## Assumptions
 
 - VisualCoreScenes already depends on VisualCoreMath, so L2 adds no dependency; VisualCoreRenderingTests can import
   VisualCoreScenes (the existing `PartMeshDrawingTests` do).
-- `ExactPolytope.vertices` is in the canonical lexicographic order of R03-F03 (the R04-F03 model reproduces R03-F03's
-  committed hash with that order); the L2 hashes depend on it.
+- `ExactPolytope.vertices` is sorted by exact comparison of x, then y, then z (read in `ExactPolytope.swift`).
 - Swift does not contract `a * b + c` into a fused multiply-add in these builders (the model's digests assume it; the
   plan's feasibility check on a scratch copy confirms or corrects the predictions before any test pins them).
 - Source provenance: the archived R4-F04 prompt (round4.md:406), the catalog `design` fields of R04-G01 … G25, section 4

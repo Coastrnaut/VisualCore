@@ -45,22 +45,19 @@
    cross-checks it on a second runtime before a test pins it. Ticked by the lead once the plan states that procedure;
    left unticked in the draft. SC-R04F04-002's subset edge-tube mesh is anchored by the existing pin `c29ca9b9…`
    instead of the model.
-4. No [NEEDS CLARIFICATION] marker is used. Five open points with recommended answers and alternatives are listed in
-   spec §Open points for clarify (L1 scale; who forwards to L1; the tick of a resting run; loft normals and pyramids;
-   how the GL stills are taken). Each recommended answer is already the requirement's default, so no requirement is
-   blocked.
+4. No [NEEDS CLARIFICATION] marker is used. The draft's five open points were settled by `/speckit-clarify` on
+   2026-12-26 (spec §Clarifications Q1 … Q5) with the requirements' own defaults.
 5. Counts checked against the audit probe (`model/audit_round4_geometry.py`, run read-only on 2026-12-26): 58 needs =
    19 covered + 17 composition + 12 gap (L1 7, L2 2, L3 1, L4 2) + 1 pending round-three lift + 9 portrayal; 44 of 44
    named declarations found in `Packages/VisualCore/Sources`. Lift callers: L1 13 games, L2 8, L3 5, L4 5 (each two or
-   more, rule 13). 5 user stories, 12 functional requirements, 8 success criteria, 3 counterexamples, 5 open points.
+   more, rule 13). 5 user stories, 12 functional requirements, 8 success criteria, 3 counterexamples.
 6. The digests in the success criteria are model predictions (proposals). The independent stdlib Python model
    (`model/r04f04_model.py`) reproduces the committed `Mesh.cube()` pin `b4801697…2899e682` (MeshCompatibilityTests),
    which anchors the `Mesh.digest` byte layout; its prediction digest is `06aa1fcd…c35a7702`. It assumes no fused
    multiply-add in the Swift builders (spec §Assumptions); the plan confirms on a scratch copy.
-7. Facts not verified by the draft (for the plan): that `ExactPolytope.vertices` is lexicographic (inferred from the
-   R04-F03 model reproducing R03-F03's hash, not read in code); that the L1 frame tolerance 1e-9 accepts every frame
-   `Mesh.orthonormalFrame` returns; which CI host group runs the new VisualCoreScenes suites; that 64 × 64 offscreen
-   stills through `PartMeshDrawing` resolve the five fixtures with the stated 4-pixel centre check.
+7. Vertex order confirmed on 2026-12-26 in `ExactPolytope.swift` (sorted by x, then y, then z). Still for the plan:
+   that the L1 frame tolerance 1e-9 accepts every frame `Mesh.orthonormalFrame` returns; which CI host group runs the
+   new VisualCoreScenes suites; that 64 × 64 offscreen stills resolve the five fixtures with the 4-pixel centre check.
 8. Pending round-three lifts (`Mesh.echoStack` / `Mesh.beads`, `SpokeLayout.point`, `HexSymmetry`,
    `LitShading.levelled`, `TickBlend`) are referenced, not specified; none was built at the draft date (searched in
    `Packages/VisualCore/Sources`).
