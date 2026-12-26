@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "a59f998c5",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/GeodeLocksmith"
+  ],
+  "command": "git diff --exit-code --stat a59f998c5 HEAD -- Packages/ExperiencesRound03/GeodeLocksmith",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:28:05+00:00",
+  "gate": "R03-G25-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-02.baseline-committed.log",
+  "log_sha256": "b875739bcec66dec86d8bffd6be2700ed75fa433e9a8c120d38141e600cc4666",
+  "name": "baseline-committed",
+  "started": "2026-12-26T11:28:05+00:00",
+  "timed_out": false
+}

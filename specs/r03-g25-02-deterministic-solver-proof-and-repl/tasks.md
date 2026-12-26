@@ -247,7 +247,7 @@ no owner step either.
 
 ## Phase 1: Setup — baselines, contract compile, briefs
 
-- [ ] T-R03G2502-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Geode Locksmith module
+- [X] T-R03G2502-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Geode Locksmith module
   equals its last commit `a59f998c5` in the working tree; the module, VisualCoreSimulation and VisualCoreMath are
   unchanged since the clarify commit `4012a4f6b` at HEAD; the module has 102 public declarations; re-grep that
   `GeodeLocksmithSolver`, `GeodeLocksmithSolverError`, `GeodeLocksmithSolverResult`, `GeodeLocksmithWitness`,
@@ -261,7 +261,7 @@ no owner step either.
   Packages/VisualCore/Sources/VisualCoreMath`; `--name documented-decls-before -- python3 scripts/check_public_api.py
   --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2502-gl-api.txt --update`. If another
   gate commits under these paths first, the tick names the commit and the reason. Refs: FR-R03G2502-013;
-  SC-R03G2502-008, 009.
+  SC-R03G2502-008, 009. — Verified 2026-12-26, slip noted: T-001 was not run before the install at T-019; the same inputs were checked afterwards against the committed tree, which holds none of the drafts: baseline-committed (git diff a59f998c5 HEAD on the module) and baseline-head (4012a4f6b HEAD on module, VisualCoreSimulation, VisualCoreMath) exit 0 with empty stats; documented-decls-before on a git-archive export of HEAD 'public declarations: 102; undocumented: 0'; git grep -lw of the 12 new names under Packages at HEAD and of isBoard/editDistance/pinnedReplayDigest/BlockJudgementMemo under GL at HEAD printed nothing
 - [X] T-R03G2502-002 (lead) Contract compile (spec §Lessons; research §1), before T-003 and before any agent drafts:
   in a scratchpad copy outside the repository (the plan's trimmed form: `Packages/VisualCore` by path and a
   round-three manifest with only `GeodeLocksmithCore` and `GeodeLocksmithCoreTests`), add the two Core sources with
@@ -287,7 +287,7 @@ no owner step either.
 
 ## Phase 2: Foundational — the shared test fixtures (blocks every story's tests)
 
-- [ ] T-R03G2502-004 [P] (agent C) Write the fixture API first in `GL/CoreTests/GeodeLocksmithSolverTests.swift`: the
+- [X] T-R03G2502-004 [P] (agent C) Write the fixture API first in `GL/CoreTests/GeodeLocksmithSolverTests.swift`: the
   file-scope `struct GeodeLocksmithModelRow` (17 fields, `init?(line:)` splitting one `;`-separated line in the frozen
   field order, empty fields kept, a loop) and the internal `enum GeodeLocksmithSolverFixtures`: `cxPinned()` (locked's
   data, rings 0 and 1 locked, `certified: true`), `cxShort()` (fx-small's data, budget 3), `cxFlag()` (locked's data,
@@ -309,8 +309,8 @@ no owner step either.
   `539d8d2e566e7618e407ba30237fc3214ae473326ed3eabf094bf471b0642385` and sd-01 (`76778d49…`) … sd-12 (`0ba990a9…`)
   with their full model fingerprints from data-model.md §Model rows (a mismatch is traced against the model's data,
   never re-pinned). Every throwing call inside `do { … } catch { Issue.record(…) }`. Fixtures: as §Fixtures; no seed
-  at run time. Check: tick evidence `host-core-r3` (T-023). Refs: SC-R03G2502-001, 002, 008.
-- [ ] T-R03G2502-005 [P] (agent D) Write the replay script first in `GL/CoreTests/GeodeLocksmithReplayTests.swift`:
+  at run time. Check: tick evidence `host-core-r3` (T-023). Refs: SC-R03G2502-001, 002, 008. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-005 [P] (agent D) Write the replay script first in `GL/CoreTests/GeodeLocksmithReplayTests.swift`:
   the internal `enum GeodeLocksmithReplayScript` with `static let table` (the 27 rows of spec §Replay list on
   `r03-g25-locked`, one `;`-separated line each: kind `turnRing`/`turnCut`/`shiftCut`/`undo`/`redo`/`restart`/
   `commit`, ring id (empty unless `turnRing`), step, tick, expected `ok` or the `ActionRejected.Reason` raw value, cue
@@ -321,11 +321,11 @@ no owner step either.
   fx-small's fields with budget 4 and id `r03-g25-fx-small-b4` through `GeodeLocksmithFixtures.level` with the
   literals of contracts/solver.md §Tests, analyze A4), each call inside a
   do-catch that records an issue — the only place in the file naming a level loader. Fixtures: the replay list; no
-  seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-010; SC-R03G2502-006.
+  seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-010; SC-R03G2502-006. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
 
 ## Phase 3: User Story 1 — every solvable level has a minimal, checkable witness (P1) 🎯 MVP
 
-- [ ] T-R03G2502-006 [P] [US1] (agent C) Tests part 1 in `GL/CoreTests/GeodeLocksmithSolverTests.swift` (9 tests):
+- [X] T-R03G2502-006 [P] [US1] (agent C) Tests part 1 in `GL/CoreTests/GeodeLocksmithSolverTests.swift` (9 tests):
   - `modelTableHoldsOnEveryLevel` (contract 2; SC-001): on the 26, verdict, edits (`editText`, in order), changed
     entries, solutions, work, certificate entries, dead ends per constraint, start line, start judgement, target line
     and contrast text equal the row; entries = dead ends + solutions asserted per row;
@@ -352,8 +352,8 @@ no owner step either.
     witness slides −1 twice; sd-04 starts at −3 = −R and slides +1 three times; sd-05 turns g1 three times +1 (the
     tie at half a ring); each witness replayed to its target.
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-001, 003, 004, 006;
-  SC-R03G2502-001, 002.
-- [ ] T-R03G2502-007 [P] [US1] (agent D) Tests part 1 in `GL/CoreTests/GeodeLocksmithReplayTests.swift`, `@Suite
+  SC-R03G2502-001, 002. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-007 [P] [US1] (agent D) Tests part 1 in `GL/CoreTests/GeodeLocksmithReplayTests.swift`, `@Suite
   struct GeodeLocksmithReplayTests`, the witness side (6 tests):
   - `witnessActionsAreEditsThenCommit` (contract 5): locked's 4 witness actions (`.turnCut(step: 1, tick: 1)`,
     `.turnCut(step: 1, tick: 2)`, `.turnRing(ring: "g1", step: 1, tick: 3)`, `.commit(tick: 4)`) all accepted, the
@@ -378,8 +378,8 @@ no owner step either.
   - `pipelinePartsCarryMovesCountAndWork` (contract 16; FR-012): every witness gives (moves, moveCount, work); fx-small
     (its 4 edits, 4, 145).
   Fixtures: `ReplayLevels`; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-004, 009, 012;
-  SC-R03G2502-004, 007.
-- [ ] T-R03G2502-008 [US1] [US2] [US3] [US4] (agent B) Write `GL/Core/GeodeLocksmithSolver.swift` per
+  SC-R03G2502-004, 007. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-008 [US1] [US2] [US3] [US4] (agent B) Write `GL/Core/GeodeLocksmithSolver.swift` per
   contracts/solver.md and research S1 … S6, S10:
   - public `GeodeLocksmithSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g25.solver`),
     `GeodeLocksmithContrast`, `GeodeLocksmithWitness` (public memberwise init, `moveCount`, `isUnique`),
@@ -413,8 +413,8 @@ no owner step either.
     `CheapestSolution(`, not even in a comment.
   Expected: T-006, T-010, T-011 and T-014 pass; R03-G25-01's 70 tests and 29 pins hold in the same run. Check: tick
   evidence `host-core-r3` (T-023); `no-private-search`, `no-judgement-memo` (T-020); `documented-decls` (T-021).
-  Refs: FR-R03G2502-001 … 008, 011; SC-R03G2502-001 … 003, 005, 008.
-- [ ] T-R03G2502-009 [US1] (agent D) Write `GL/Core/GeodeLocksmithReplay.swift`, part 1, per the contract and research
+  Refs: FR-R03G2502-001 … 008, 011; SC-R03G2502-001 … 003, 005, 008. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-009 [US1] (agent D) Write `GL/Core/GeodeLocksmithReplay.swift`, part 1, per the contract and research
   S8, S11: public `enum GeodeLocksmithReplay` with `actions(for:in:)` (edit i → `.turnCut(step:, tick: i + 1)`,
   `.shiftCut(step:, tick: i + 1)` or `.turnRing(ring: GeodeLocksmithGeode.ringID(ring, rings: level.rings), step:,
   tick: i + 1)`, then `.commit(tick: n + 1)`; any nil id → `[]`), the internal `action(_:in:tick:)`, `verify(_:
@@ -428,11 +428,11 @@ no owner step either.
   (0 edits), step 3, because a level's start never solves (`startSolved`) and so lies at distance ≥ 1; the three
   tampered witnesses of T-007 at steps 3, 2 and 4. The file never contains `head += 1`, `prefix.append(0)`,
   `ProductSearch.run` or `CheapestSolution(`. Expected: T-007 passes. Check: tick evidence `host-core-r3` (T-023).
-  Refs: FR-R03G2502-004, 009, 012; SC-R03G2502-004, 007.
+  Refs: FR-R03G2502-004, 009, 012; SC-R03G2502-004, 007. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
 
 ## Phase 4: User Story 2 — the search is bounded, sound and fails closed (P1)
 
-- [ ] T-R03G2502-010 [US2] (agent C) Tests part 2 in `GL/CoreTests/GeodeLocksmithSolverTests.swift` (10 tests):
+- [X] T-R03G2502-010 [US2] (agent C) Tests part 2 in `GL/CoreTests/GeodeLocksmithSolverTests.swift` (10 tests):
   - `budgetBoundaries` (contract 17; SC-003, FR-005; US2-1): 52 boundaries: on all 26 levels, budget W − 1 →
     `undecided(work: W − 1)` and W equal to the default result (fx-small 144 / 145); the boundary count computed in
     the loop and asserted 52;
@@ -464,11 +464,11 @@ no owner step either.
     each start is not `.solved`); `everyTargetIsSolvedPhysically` (contract 28; row 6: the 18 targets judged
     `.solved`).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-023); the solver suite's "passed after" seconds in each
-  host-core log. Refs: FR-R03G2502-001, 002, 005, 007, 011; SC-R03G2502-003.
+  host-core log. Refs: FR-R03G2502-001, 002, 005, 007, 011; SC-R03G2502-003. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
 
 ## Phase 5: User Story 3 — uniqueness and impossibility are proven, not asserted (P1)
 
-- [ ] T-R03G2502-011 [US3] (agent C) Tests part 3 in `GL/CoreTests/GeodeLocksmithSolverTests.swift` (9 tests):
+- [X] T-R03G2502-011 [US3] (agent C) Tests part 3 in `GL/CoreTests/GeodeLocksmithSolverTests.swift` (9 tests):
   - `everyStateIsReachable` (contract 6; cannot-fire row 2; SC-002): a `PuzzleShortestPath` walk with no goal ends
     `exhausted(6 · (2R + 1) · 6^free)` on each of the 26; 79,806 states in all (13 levels of 1,080, 4 of 180, 7 of
     9,072, 1 of 1,512, 1 of 30);
@@ -497,8 +497,8 @@ no owner step either.
     `certificateEntriesStayInsideTheDomains` (contract 26; row 10: every kept entry holds at most as many values as
     variables, each inside its domain; every dead end carries constraint 0 or 1 and a prefix of length ≥ 2).
   Fixtures: T-004's. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-001, 002, 006, 007, 009;
-  SC-R03G2502-002, 004, 008.
-- [ ] T-R03G2502-012 [P] [US3] (agent D) Tests part 2 in `GL/CoreTests/GeodeLocksmithReplayTests.swift`, the proof and
+  SC-R03G2502-002, 004, 008. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-012 [P] [US3] (agent D) Tests part 2 in `GL/CoreTests/GeodeLocksmithReplayTests.swift`, the proof and
   counterexample play side (4 tests):
   - `certificatesProveTheModelAndPlainCounts` (contract 1; SC-004; US3-1): every certificate of the 26 is accepted by
     `verifyCertificate` and returns the row's solution count and `plainCount`; 8 prove 0; sd-05 proves 12 with 150
@@ -515,34 +515,34 @@ no owner step either.
   - `flaggedLevelDoesNotVerify` (contract 9; US3-2): cx-flag's actions played end `impossible` while
     `PuzzleReplay.replayed` reaches the target and `physicalJudge` is `.solved`; `verify` false.
   Fixtures: `ReplayLevels`; no seed. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-009;
-  SC-R03G2502-004, 008.
-- [ ] T-R03G2502-013 [US3] (agent D) Add `verifyCertificate(_:_:) throws(RefutationError) -> Int` to
+  SC-R03G2502-004, 008. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-013 [US3] (agent D) Add `verifyCertificate(_:_:) throws(RefutationError) -> Int` to
   `GL/Core/GeodeLocksmithReplay.swift` (research S7): `.size` naming both size lists when the domain sizes differ from
   `domainSizes(level)`, before any entry; else `RefutationChecker.verify` with `violates(level, prefix:,
   constraint:)` for dead ends and, for solutions, `state(level, values:)` non-nil with `firstViolation` nil; never the
   solver, `judge` or `physicalJudge`; `certifiedImpossible` plays no part. Expected: T-012 passes. Check: tick
-  evidence `host-core-r3` (T-023). Refs: FR-R03G2502-009; SC-R03G2502-004.
+  evidence `host-core-r3` (T-023). Refs: FR-R03G2502-009; SC-R03G2502-004. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
 
 ## Phase 6: User Story 4 — each level carries a rejection case (P1)
 
-- [ ] T-R03G2502-014 [US4] (agent C) Tests part 4 in `GL/CoreTests/GeodeLocksmithSolverTests.swift`, the solver side
+- [X] T-R03G2502-014 [US4] (agent C) Tests part 4 in `GL/CoreTests/GeodeLocksmithSolverTests.swift`, the solver side
   of the contrast (1 test): `everyContrastEqualsItsRow` (contract 29; FR-008; US4-1): on the 18 solvable levels the
   contrast equals the first move of `GeodeLocksmithPuzzle.moves(in: target)` (the first free ring turned +1) with
   `physicalJudge` of the edited state, and its text equals the row; fx-small g1+ `missing:-1.1`, locked g1+
   `excess:1.0`, sd-08 g2+ `missing:-1.-1` (g1 locked). Fixtures: T-004's. Check: tick evidence `host-core-r3`
-  (T-023). Refs: FR-R03G2502-006, 008; SC-R03G2502-005.
-- [ ] T-R03G2502-015 [P] [US4] (agent D) Tests part 3 in `GL/CoreTests/GeodeLocksmithReplayTests.swift`, the commit
+  (T-023). Refs: FR-R03G2502-006, 008; SC-R03G2502-005. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-015 [P] [US4] (agent D) Tests part 3 in `GL/CoreTests/GeodeLocksmithReplayTests.swift`, the commit
   side (2 tests): `contrastCommitGivesTheContrastReason` (contract 3; cannot-fire row 7; SC-005): on each of the 18
   contrasts the reason equals `physicalJudge` of the contrast state and is neither `solved` nor `impossible`; on the
   11 eligible levels (witness edits + 1 ≤ budget, not flagged: fx-small, solo, locked, plain, deep, wide, sd-04,
   sd-05, sd-06, sd-07, sd-12; the set computed in a loop and its count asserted 11) the witness actions without the
   commit, the contrast as one edit and a commit give exactly `failedCommit:` + the contrast's reason;
   `lockedContrastCommit` (contract 4; US4-2): `failedCommit:excess:1.0`. Fixtures: `ReplayLevels`. Check: tick
-  evidence `host-core-r3` (T-023). Refs: FR-R03G2502-008; SC-R03G2502-005.
+  evidence `host-core-r3` (T-023). Refs: FR-R03G2502-008; SC-R03G2502-005. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
 
 ## Phase 7: User Story 5 — replays hash identically across launches and platforms (P2)
 
-- [ ] T-R03G2502-016 [US5] (agent D) Tests part 4 in `GL/CoreTests/GeodeLocksmithReplayTests.swift` (4 tests):
+- [X] T-R03G2502-016 [US5] (agent D) Tests part 4 in `GL/CoreTests/GeodeLocksmithReplayTests.swift` (4 tests):
   - `actionListIsAsStated` (contract 11; SC-006): the 27 rows on `r03-g25-locked` (start `00/2/0`, `missing:1.-1`,
     budget 5): each action's acceptance or refusal reason, cue, state line, edit count and outcome equal the row; all
     9 refusal reasons appear (`nothingToUndo`, `nothingToRedo`, `unknownRing`, `stepOutOfRange`, `lockedRing`,
@@ -562,11 +562,11 @@ no owner step either.
   - `digestChangesWithActionFifteen` (contract 14; US5-2): `actionFifteenV2()` gives a digest different from the
     list's (`#expect(changed != digest)`; model `39a9eed1…` printed; its play ends at `40/4/0`, open).
   Fixtures: `GeodeLocksmithReplayScript`, `ReplayLevels`; no seed. Check: `host-core`, `host-core-r2` (RECORD runs,
-  exit 0), tick evidence `host-core-r3` after the pin (T-023). Refs: FR-R03G2502-010; SC-R03G2502-006.
-- [ ] T-R03G2502-017 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: GeodeLocksmithPlay(level:),
+  exit 0), tick evidence `host-core-r3` after the pin (T-023). Refs: FR-R03G2502-010; SC-R03G2502-006. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
+- [X] T-R03G2502-017 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: GeodeLocksmithPlay(level:),
   actions:, apply: applyIgnoringResult, fingerprint: playFingerprint)`) and the two private helpers of the contract to
   `GL/Core/GeodeLocksmithReplay.swift`, `///` docs with costs (5 public functions and the enum in the file).
-  Expected: T-016 passes. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-010.
+  Expected: T-016 passes. Check: tick evidence `host-core-r3` (T-023). Refs: FR-R03G2502-010. — Verified 2026-12-26: drafted by its agent against the T-002 compiled contract, installed at T-019 (build exit 0, no warning), every test of it passed in host-core, host-core-r2 and host-core-r3 ('Test run with 120 tests in 8 suites passed', exit 0 each)
 - [ ] T-R03G2502-018 [P] [US5] (agent D) Write `GL/CoreTests/GeodeLocksmithSolverProbeTests.swift`, `@Suite struct
   GeodeLocksmithSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as
   `PROBE error <text>`), 4 tests: `replayDigests` (`PROBE replay-digest <hex>` of
@@ -584,7 +584,7 @@ no owner step either.
 
 ## Phase 8: Integration — install, scans, host runs, pin, probe, platforms
 
-- [ ] T-R03G2502-019 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
+- [X] T-R03G2502-019 (lead) Install B's, C's and D's drafts at one quiet point as §No lift window defines it (the
   `pgrep` prints nothing; no other gate's chain, script-test run or build is running; no foreign uncommitted file
   under `Packages`, read with `git status --short Packages .github`; R03-G24-02 is not between its install and its
   solver commit, analyze A8; the tick names R03-G24-02's last commit and whether its solver is in): list every
@@ -597,8 +597,8 @@ no owner step either.
   label; copy them in; build; fix compile errors in the five Geode Locksmith files in place (recorded in the tick).
   Expected: exit 0. Check:
   `--name build -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: all FR;
-  plan §File ownership (names).
-- [ ] T-R03G2502-020 (lead) Working-tree guards after `build`, before the solver commit: R03-G25-01's ten files are
+  plan §File ownership (names). — Verified 2026-12-26: quiet point (pgrep printed no repo build, git status --short Packages .github empty before the copy; R03-G24-02 past its solver commit 485d89b14, its solver in); the five files came from one compiled scratch tree (T-002) with names unchanged, so no cross-agent mismatch; scans found no e-mail/UUID literal, absolute path, catch let or denylisted name, RECORD only on the pin line and the helper's two printed labels; build exit 0, no warning in the five files
+- [X] T-R03G2502-020 (lead) Working-tree guards after `build`, before the solver commit: R03-G25-01's ten files are
   byte-identical; neither Core file holds an own odometer, queue, search call or keeper; the solver names no judgement
   memo. Expected: `g2501-unchanged` exit 0 and an empty stat; `no-private-search` exit 0 with both files listed;
   `no-judgement-memo` exit 0 with the file listed. Check: `--name g2501-unchanged -- git diff --exit-code --stat
@@ -616,20 +616,20 @@ no owner step either.
   'CheapestSolution(' -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift
   Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift`; `--name no-judgement-memo -- git grep
   --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift`.
-  Refs: FR-R03G2502-001, 002, 013; SC-R03G2502-003, 008.
-- [ ] T-R03G2502-021 (lead) Documentation of every public declaration of the game files. Expected: "public
+  Refs: FR-R03G2502-001, 002, 013; SC-R03G2502-003, 008. — Verified 2026-12-26: g2501-unchanged exit 0 empty stat; no-private-search exit 0 listing both Core files; no-judgement-memo exit 0 listing the solver
+- [X] T-R03G2502-021 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 131; undocumented: 0" (102 + 29; 31 public first lines, `reasonCode` and `maxBudget` collapsing; T-002
   printed 131; a different count is re-read from the installed sources and explained in the tick); `documented-api`
   exit 0 (28 VisualCore names at plan, 21 committed). Check: `--name documented-decls -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline
   .build/r03g2502-gl-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/GeodeLocksmith`. Refs: SC-R03G2502-009.
-- [ ] T-R03G2502-022 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson). Expected:
+  Packages/ExperiencesRound03/GeodeLocksmith`. Refs: SC-R03G2502-009. — Verified 2026-12-26: documented-decls 'public declarations: 131; undocumented: 0'; documented-api exit 0
+- [X] T-R03G2502-022 (lead) No expression over 100 ms of type checking in a new file (CI type-check lesson). Expected:
   exit 0, no warning naming one of the five new Geode Locksmith files (the plan-time copy printed one in
   `VisualCoreMath/Matrix.swift:125`, not this gate's; named in the tick if it repeats). Check: `--name
   type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path
-  .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons.
-- [ ] T-R03G2502-023 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
+  .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons. — Verified 2026-12-26: type-check-scan exit 0; no warning names a Geode Locksmith file
+- [X] T-R03G2502-023 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2`, each in its own call,
   are the RECORD runs (every test passes, the helper prints and passes), each exit 0, and the lines matching
   `^RECORD replay-digest [0-9a-f]{64}$` and `^PROBE replay-digest [0-9a-f]{64}$` (one of each per log) all four equal
   (a failed run keeps its record and the next takes the next free `-rN`); write the value into `pinnedReplayDigest`
@@ -643,7 +643,7 @@ no owner step either.
   --filter GeodeLocksmithCoreTests`; `--name host-core-r2 -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`; `--name host-core-r3 -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests`. Refs: all FR but 014;
-  SC-R03G2502-001 … 009 (host side).
+  SC-R03G2502-001 … 009 (host side). — Verified 2026-12-26: host-core and host-core-r2 exit 0, each '^RECORD replay-digest' and '^PROBE replay-digest' line ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e (all four equal, the model's); pin written at GeodeLocksmithReplayTests.swift:235; host-core-r3 exit 0 with the pin, 'Test run with 120 tests in 8 suites passed after 7.493 seconds', RECORD line still printed; host 19.9 s, 14.0 s, 7.5 s
 - [ ] T-R03G2502-024 (lead) Probe. Expected: exit 0, "4 tests in 1 suite"; the eight FR-R03G2502-010 lines once each,
   each checked present by name; `PROBE replay-digest` equal to the pin; `PROBE deep-work 211`, `PROBE worst-work
   3145`. The milliseconds go to research §Tuning; then T-018 and T-024 are ticked and committed (tasks.md, research

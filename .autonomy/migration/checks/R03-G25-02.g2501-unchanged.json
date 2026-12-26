@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "a59f998c5",
+    "--",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift"
+  ],
+  "command": "git diff --exit-code --stat a59f998c5 -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift",
+  "elapsed_seconds": 0.031,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:25:14+00:00",
+  "gate": "R03-G25-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-02.g2501-unchanged.log",
+  "log_sha256": "d2dde6fa52a4a77a03c85c02ba276a85aa70f970ad6d9159bacc8a495134e389",
+  "name": "g2501-unchanged",
+  "started": "2026-12-26T11:25:14+00:00",
+  "timed_out": false
+}

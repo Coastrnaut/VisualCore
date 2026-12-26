@@ -258,3 +258,20 @@ duration in every log; `PROBE fx-small-ms`, `deep-ms`, `deep-work` (model 211), 
 3,145); the 30 s line; `documented-decls` against 131; `api` against 6516 (or a foreign commit's move, named);
 `ci-mirror-a` against 379.7 s and S12's estimate (analyze A9); the eleven cannot-fire rows with the test that
 asserted each; the CI run ids (`ci-read`).
+
+### Measurements at implement (2026-12-26; evidence: the run-check logs named)
+
+- Every model value held on the first run: `host-core` passed all 120 tests in 8 suites (70 of R03-G25-01 with its
+  29 pins, 30 solver, 16 replay, 4 probe); the 26 `table` rows, the fingerprints, certificates and the 27 replay-script
+  rows needed no change.
+- Pin: `host-core` and `host-core-r2` printed `RECORD replay-digest` and `PROBE replay-digest`
+  `ac62c5579444af09016657f9b2a7a796ed54639f57704f8e334a3ac3e6090a3e`, the model's; pinned at
+  `GeodeLocksmithReplayTests.swift:235`; `host-core-r3` passed with the pin.
+- Printed digests: action-15 `39a9eed1…`, empty list `157f6a5d…` (both the model's); the witness digest `26fc2c3c…`
+  is asserted in `GeodeLocksmithReplayTests`.
+- Probe: `deep-work 211` and `worst-work 3145` (the model's); `fx-small-ms` 3 / 3 / 4, `deep-ms` 5 / 20 / 9,
+  `worst-ms` 1,404 / 1,183 / 651 in `host-core`, `-r2`, `-r3` (debug, shared machine; not asserted).
+- Suite durations ("passed after", seconds, `host-core` / `-r2` / `-r3`): `GeodeLocksmithSolverTests` 19.9 / 14.0 /
+  7.5; `GeodeLocksmithReplayTests` 8.5 / 7.1 / 4.6; `GeodeLocksmithSolverProbeTests` 4.2 / 4.2 / 2.7; no class near
+  the 30 s line.
+- `documented-decls` 131, undocumented 0 (as T-002); `type-check-scan` no warning in a new file.

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "BlockJudgementMemo",
+    "--",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift"
+  ],
+  "command": "git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-26T11:25:14+00:00",
+  "gate": "R03-G25-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-02.no-judgement-memo.log",
+  "log_sha256": "5780569c47ea83d1566cdfd57609ea3e21edad553a80715c7700b067c2422c7c",
+  "name": "no-judgement-memo",
+  "started": "2026-12-26T11:25:14+00:00",
+  "timed_out": false
+}
