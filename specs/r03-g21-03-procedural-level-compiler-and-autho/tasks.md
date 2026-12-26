@@ -684,7 +684,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 11: Platforms and CI
 
-- [ ] T-R03G2103-045 (lead) Both runtimes in parallel (`pgrep -fl xcodebuild` first; sealing-tree rule), after the
+- [X] T-R03G2103-045 (lead) Both runtimes in parallel (`pgrep -fl xcodebuild` first; sealing-tree rule), after the
   curriculum commit. Before the tick, confirm a non-zero `PhaseGardenCurriculumTests` count in each log (a filter that
   matched no test also exits 0), the pinned digest loaded (`PROBE curriculum-digest` equal to `pinnedDigest`) and the
   key over L1 run (`PhaseGardenCompilerTests` present). If either nears 540 s the run is split by suite, the recompile
@@ -694,8 +694,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   PhaseGardenCoreTests --result-name r03g2103-core-27`; `--name core-26 --timeout 540 -- python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-26.5 --action test --only-testing PhaseGardenCoreTests --result-name r03g2103-core-26`. Refs:
-  SC-R03G2103-004, SC-R03G2103-008; plan §Simulator matrix; checklist CHK038, CHK041, CHK061.
-- [ ] T-R03G2103-046 (lead) Group-c mirror alone, with the filter copied verbatim from `.github/workflows/ci.yml`
+  SC-R03G2103-004, SC-R03G2103-008; plan §Simulator matrix; checklist CHK038, CHK041, CHK061. — Verified 2026-12-26: after curriculum commit 2e2c62bfb, in parallel: core-27 exit=0 and core-26 exit=0, each "Test run with 165 tests in 14 suites" (53.8 s and 54.3 s), PhaseGardenCurriculumTests and PhaseGardenCompilerTests present, PROBE curriculum-digest 4bc24892… equal to pinnedDigest; 3 of 3 platforms (host, iOS 27.2, iOS 26.5) with one digest.
+- [X] T-R03G2103-046 (lead) Group-c mirror alone, with the filter copied verbatim from `.github/workflows/ci.yml`
   (`round03-host-tests`, group c; :316 at tasks time, 8 games with `PhaseGarden`) at run time; each new suite's
   "Suite … passed after" read and no case at 30 s; the time recorded in research §Tuning. Expected: exit 0 and below
   459 s (base 350.197 s, `R03-G20-03.ci-mirror-c`; estimate 375 … 450 s); above 432 s the evidence note records it.
@@ -709,7 +709,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`
   (the filter as read at run time); fallback `--name ci-mirror-e -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter 'PendulumTimeglass|PhaseGarden'` and `--name ci-mirror-c-r2` (group c's new
-  filter). Refs: SC-R03G2103-008; plan §CI; research D10; spec §Exit gates; checklist CHK062 … CHK065.
+  filter). Refs: SC-R03G2103-008; plan §CI; research D10; spec §Exit gates; checklist CHK062 … CHK065. — Verified 2026-12-26: ci-mirror-c exit=0 with ci.yml :316's filter read at run time, wall 397.6 s (below 432 s; base 350.197 s), Phase Garden 165 tests in 14 suites, its new suites passed after at most 25.4 s (no case at 30 s); no move needed.
 - [ ] T-R03G2103-047 (lead) After pushing the curriculum commit (and the move commit, if any), find its hosted `ci`
   run with `gh run list --workflow ci.yml --branch main --limit 5` (`gh run watch` only for a run already
   `in_progress`, never a queued one; never stop to wait; keep engineering and check between steps); when it has

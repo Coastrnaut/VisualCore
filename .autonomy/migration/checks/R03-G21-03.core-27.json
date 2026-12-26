@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhaseGardenCoreTests",
+    "--result-name",
+    "r03g2103-core-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests --result-name r03g2103-core-27",
+  "elapsed_seconds": 178.157,
+  "exit_code": 0,
+  "finished": "2026-12-26T16:40:06+00:00",
+  "gate": "R03-G21-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-03.core-27.log",
+  "log_sha256": "3b938b4c176d6d5c08b94ca59fa2f357ce87b9b779bd4e03168936b6918bbf37",
+  "name": "core-27",
+  "started": "2026-12-26T16:37:08+00:00",
+  "timed_out": false
+}
