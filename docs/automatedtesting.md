@@ -1272,8 +1272,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     exits 1 when it lists nothing, which a run-check would read as a failure.
   - The simulator log's XCTest line reads "Executed 0 tests": Swift Testing reports its own "Test run with 119 tests
     in 8 suites"; the suites are confirmed by name in each log before the tick.
-  - CI: Snowflake Foundry stays in round-three group a; the reference regression did not run (no VisualCore file
-    changed).
+  - CI: Snowflake Foundry stays in round-three group a (`ci-mirror-a` 344.1 s with Geode Locksmith's solver suites
+    in the tree); the reference regression did not run (no VisualCore file changed).
 - **A crystal solver on the shared enumeration and breadth-first step, its worst level bounded by arithmetic**
   (R03-G23-02, 2026-12-26).
   - Aurora Geode's solver, certificate, contrast and replay: the shared `ProductSearch.run` counts every solving

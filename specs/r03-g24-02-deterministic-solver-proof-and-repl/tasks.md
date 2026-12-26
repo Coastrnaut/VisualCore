@@ -644,7 +644,7 @@ no owner step either.
   `--name script-tests-a --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name
   script-tests-b --timeout 900 -- python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c
   --timeout 900 -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b and -c, each alone with --timeout 900, exit 0
-- [ ] T-R03G2402-029 (lead) Group a's mirror once, alone, on the final source tree: it runs after converge (T-033) and
+- [X] T-R03G2402-029 (lead) Group a's mirror once, alone, on the final source tree: it runs after converge (T-033) and
   before the close (T-034), though listed here (analyze A1; no other `swift` run, run-check, tick or ledger write
   meanwhile; clarify Q15; FR-014): re-read group a's filter from `.github/workflows/ci.yml` at `HEAD` at run time (at
   tasks time line 296, 8 names); the argv's `--filter` value is that committed filter, copied exactly as one argument;
@@ -661,7 +661,7 @@ no owner step either.
   by the next free `docs-rN` (argv as T-030), all before T-034.
   Check: `--name ci-mirror-a -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
-  (as re-read). Refs: FR-R03G2402-014; SC-R03G2402-010; research S12.
+  (as re-read). Refs: FR-R03G2402-014; SC-R03G2402-010; research S12. — Verified 2026-12-26: group a's filter re-read at HEAD (ci.yml:296, 8 names); git status --short Packages .github showed R03-G18-04's uncommitted WavefrontWeaver probe and its Package.swift test target (group c, compiled with the run, no group a suite); run alone (no other swift run, run-check, tick or ledger write meanwhile): ci-mirror-a exit 0, elapsed_seconds 344.1 (below S12's 385 ... 395 s estimate and the 432 s warning), Snowflake Foundry bundle 'passed after' 12.2 s, Geode Locksmith's solver suites in the measured tree (committed 3451c631e); research S12, README row (blob) and testing doc updated; docs-r5 exit 0
 - [X] T-R03G2402-030 (lead) `docs/automatedtesting.md` (the R03-G24-02 entry: the Snowflake Foundry solver commands, the
   contract compile with the test-side API, the RECORD path with the `RECORD replay-digest` helper line apart from the
   probe's `PROBE` lines (amendment A2), the default budget 2,000 against the 1,093-node bound with no worst suite,

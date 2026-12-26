@@ -227,8 +227,10 @@ Each decision is recorded as installed in the solver commit `485d89b14` (reconci
   recorded. The mirror's argv: group a's committed filter, read from `ci.yml` at run time and copied as one argument
   (8 names at `:296`). Estimate: 379.7 s + the rise of the Snowflake Foundry bundle (its new slowest suite about 5 …
   15 s against R03-G24-01's slowest) ≈ 385 … 395 s; expected outcome: no edit. Rejected (clarify Q15): a
-  `ci-mirror-a-before` run. As installed: no `ci.yml` edit; `ci-mirror-a` runs after converge (T-029) and had not run
-  at the reconcile, so the estimate is not yet checked.
+  `ci-mirror-a-before` run. As installed: no `ci.yml` edit; `ci-mirror-a` ran after converge (T-029) on the final
+  tree (R03-G25-02's Geode Locksmith solver suites included): exit 0 in 344.1 s, below the estimate and below
+  R03-G23-02's 379.7 s (the shared machine was less loaded); the Snowflake Foundry bundle passed after 12.2 s; no
+  warning (432 s) and no move (459 s).
 - **S13 Scoped VisualCore guard.** Decision: `vc-unchanged` compares only VisualCoreMath, VisualCoreParameters,
   VisualCoreSimulation and their three test targets with the specify commit `2dfe3d8ca` (FR-R03G2402-013), as at
   R03-G22-02 and R03-G23-02, so another gate's VisualCoreScenes or rendering change does not fail it. This gate's
