@@ -132,8 +132,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 ## Phase 2: Foundational (lead; blocks every story)
 
-- [ ] T-R04F04-004 (lead) W1: write `VCST/MeshCapsulePinTests.swift`, a suite `MeshCapsulePinTests` with 3 tests, one
-  per helper axis of `Mesh.orthonormalFrame`. No source has changed yet. Each test asserts the counts and the digest:
+- [X] T-R04F04-004 (lead) W1: write `VCST/MeshCapsulePinTests.swift`, a suite `MeshCapsulePinTests` with 3 tests, one
+  per helper axis of `Mesh.orthonormalFrame`. No source has changed yet. Each test asserts the counts and the digest: — Verified 2026-12-26: capsule-pins exit 0, 3 tests in 1 suite passed on the unchanged source; this commit is `<pins>`.
 
   | Capsule | Axis | Vertices / indices | Digest |
   |---|---|---|---|

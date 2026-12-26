@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshCapsulePinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter MeshCapsulePinTests",
+  "elapsed_seconds": 13.891,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:11:54+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.capsule-pins.log",
+  "log_sha256": "5d0ba14e26a325f78d0097cb4b3c4d256482c9a8b4cf5cba8b9ccafe0e29d39a",
+  "name": "capsule-pins",
+  "started": "2026-12-26T23:11:41+00:00",
+  "timed_out": false
+}
