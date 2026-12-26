@@ -46,8 +46,10 @@ Canonical overrides:
 - **The four proposed kernels (not yet built):**
   - **K1 `PolytopeContact`** (Crystal solids, 7 games: "adjacency topology match", "invalid component collisions").
     No shared code decides exactly whether two solids are apart, touch at a vertex, an edge or a face, or overlap.
-  - **K2 `PolytopePlacement`** (Crystal solids, 7 games: "rotate pieces"). `LatticeSymmetry` maps the cells of a
-    box; nothing moves an `ExactPolytope` by a lattice rotation and an integer translation.
+  - **K2 `PolytopePlacement`** (Crystal solids, 7 games: "rotate pieces"; the kernel's name, served by
+    `ExactPolytope.placed(…)` and `LatticeSymmetry.properRotations`, not by a new type; checklist F3).
+    `LatticeSymmetry` maps the cells of a box; nothing moves an `ExactPolytope` by a lattice rotation and an integer
+    translation.
   - **K3 `MaskHausdorff`** (Shadow construction, 5 games: "compare raster IoU and Hausdorff boundary").
     `MaskComparison` gives IoU only.
   - **K4 `LatticeRefraction`** (Wave optics, 2 games: "Snell n₁ sin θ₁ = n₂ sin θ₂", "reflection/refraction
@@ -363,10 +365,12 @@ never reused across games directly (experiences never depend on each other); a n
 - `Packages/VisualCore/Sources/VisualCoreMath/LatticeRefraction.swift` and
   `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeRefractionTests.swift` (K4)
 - `docs/architecture/math-audit-round4.md` (the audit)
-- `specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py` (the independent model, if the plan keeps
-  it with the spec)
-- Modified: `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`, `docs/automatedtesting.md`,
-  `README.md`, `docs/catalog/shared-feature-map.json`.
+- `specs/r04-f03-mathematical-kernels-and-bounded-nu/model/r04f03_model.py` (the independent model, kept with the
+  spec, checklist F2)
+- Modified: `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope.swift` (internal access to its planes and
+  rebuild path, `cut(by:)` split out of `clipped(by:)`, and `canonicalBytes()` for the shared hash layout; R03-F03's
+  hashes unchanged; checklist F1), `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`,
+  `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json`.
 
 ## Assumptions
 
