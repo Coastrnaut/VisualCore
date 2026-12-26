@@ -266,13 +266,12 @@ for e-mail-like strings, absolute paths and UUID-like strings before committing.
    `CheapestDialSearch.swift`, `CheapestDialSearchUnitTests.swift`, the baseline line (`check_public_api.py
    --update`) and the `Packages/VisualCore/README.md` row are copied in together, only while `pgrep -fl
    'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain or script-test run is
-   in progress. It never overlaps R03-G16-04's VisualCoreScenes window: at plan time that gate's lift
-   (`MeshPlacement+SectorRing.swift`, `MeshSectorRingTests.swift`, its baseline line) is in the working tree,
-   uncommitted, so this window opens only after R03-G16-04's lift commit (its T-007) or, if that gate stalls, never
-   while its files are uncommitted. Whichever lift lands second regenerates the baseline with both lines present:
-   here expected second, so `--update` writes 6,512 declarations (6,513 file lines) and this gate stages only its own
-   added line (`git diff -U0` cut to the own hunk, `git apply --cached --unidiff-zero`). Rows 4 … 9 run on the lift;
-   the lift commit is pushed with its baseline line, never before it.
+   in progress. It never overlaps R03-G16-04's VisualCoreScenes window: at plan time that gate's lift was in the
+   working tree, uncommitted; it was committed in `90691537f` (its T-003 … T-007; read at checklist, 2026-12-25), so
+   that window is closed and this lift lands second. `--update` therefore writes 6,512 declarations (6,513 file
+   lines) on a baseline that already holds R03-G16-04's line, and `git diff --numstat` on the baseline shows this
+   gate's 1 added line and 0 removed. Rows 4 … 9 run on the lift; the lift commit is pushed with its baseline line,
+   never before it.
 4. **Window 2, Phase Garden.** After the lift commit, under the same `pgrep` rule: the two sources and three test
    files into `PhaseGarden/Core` and `PhaseGarden/CoreTests`; rows 10 … 20 run on them; the solver commit follows
    the RECORD pair and the pin.
@@ -321,7 +320,7 @@ scripts/migration_ledger.py run-check --gate R03-G21-02 --name <name> -- <argv>`
 | 4 | `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'CheapestDialSearchUnitTests\|CheapestDialSearchTests\|BinaryBlockSearchTests'` | window 1: the new suite and both existing suites |
 | 5 | `dial-lines` | `python3 scripts/compare_line_range.py f47afd6f0 Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift 45 82` | the ring-and-line overload's documentation and body at the same lines |
 | 6 | `dial-tests-unchanged` | `git diff --exit-code --stat f47afd6f0 -- Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchTests.swift Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift` | byte-identical |
-| 7 | `api` | `python3 scripts/check_public_api.py` | after the lead's `--update`: "public declarations: 6511" (6512 with R03-G16-04's line), PASS; this gate's numstat on the baseline +1 / −0 |
+| 7 | `api` | `python3 scripts/check_public_api.py` | after the lead's `--update`: "public declarations: 6512" (R03-G16-04's line committed first in `90691537f`; 6511 before this lift), PASS; this gate's numstat on the baseline +1 / −0 |
 | 8 | `documented-api-sim` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation` | lift source |
 | 9 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming `CheapestDialSearch.swift` or `CheapestDialSearchUnitTests.swift` |
 | 10 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | window 2: the whole round-three package with the lift and the Phase Garden files |
@@ -329,9 +328,9 @@ scripts/migration_ledger.py run-check --gate R03-G21-02 --name <name> -- <argv>`
 | 12 | `host-core-r2` | same | second RECORD run; the digest is pinned only if both lines matching `^PROBE replay-digest [0-9a-f]{64}$` agree |
 | 13 | `host-core-r3` | same | after the pin: every test passes, comparing the digest |
 | 14 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSolverProbeTests` | the six `PROBE` lines of FR-R03G2102-010, each checked present |
-| 15 | `pin-set` | `grep -L 'pinnedReplayDigest: String = "RECORD"' Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift` | exit 0 and the file listed once no "RECORD" pin is left |
+| 15 | `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift` | exit 0 and the file listed once no "RECORD" pin is left (not `/usr/bin/grep -L`, which exits 1 when it lists the file) |
 | 16 | `g2101-unchanged` | `git diff --exit-code --stat 9f8ebf63c -- Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenLevel.swift Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPlay.swift Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenPuzzle.swift Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenRun.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenCounterexampleTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenLevelTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPlayTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenPuzzleTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenRunTests.swift Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenTestFixtures.swift` | R03-G21-01's 10 files byte-identical |
-| 17 | `no-judgement-memo` | `grep -L BlockJudgementMemo Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` | exit 0 and the file listed: the solver names no memo (C5) |
+| 17 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` | exit 0 and the file listed: the solver names no memo (C5) |
 | 18 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2102-pg-api.txt --update` | `public declarations: 142; undocumented: 0` (113 + 29) |
 | 19 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden` | game sources |
 | 20 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new Phase Garden file |
@@ -358,7 +357,12 @@ while one compiles it. Every run stays under 540 s; a run that nears it is split
 
 **Check names:** a rerun after a failure or a change takes the next free `-rN` of its stem; planned names never borrow
 such a suffix except the RECORD runs `host-core-r2` and `host-core-r3`. If the baseline is regenerated after row 7
-(this lift landed first and R03-G16-04 regenerates), the next free `api-rN` runs on the final tree.
+(another gate's lift lands meanwhile), the next free `api-rN` runs on the final tree.
+
+**Absence checks:** rows 15 and 17 use `git grep --no-index -L <pattern> -- <file>`, which lists the file and exits
+0 exactly when the pattern is absent, and exits 1 when it is present. `grep -L` is not used: the run-check resolves
+`/usr/bin/grep` (BSD grep 2.6.0), which exits 1 when it lists a file and 0 when it lists none (measured 2026-12-25 at
+checklist), so a correct tree would record a failing check.
 
 **Type-check scratch paths:** rows 20 and 9 keep separate scratch paths on purpose: `.build-typecheck` (the earlier
 gates' round-three path, cache warm) and `.build/typecheck-vc` (VisualCore alone); both git-ignored.
@@ -440,8 +444,8 @@ arithmetic), so R03-G21-03 must compile curricula in release or bound its levels
 
 Revert the commits in reverse order: the Phase Garden commit (adds five files; no existing file changes), then the
 lift commit together with its baseline line and README row. Every R03-G21-01 pin and every ring-and-line caller is
-unchanged at each step. If R03-G16-04's baseline line was committed after this lift, the revert of the lift keeps its
-line (the revert removes only this gate's line).
+unchanged at each step. R03-G16-04's baseline line, committed before this lift (`90691537f`), stays: the revert
+removes only this gate's line.
 
 ## Complexity Tracking
 

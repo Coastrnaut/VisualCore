@@ -101,27 +101,32 @@ Taken from the prior solver gates (R03-G17-02 … R03-G20-02) and from R03-G21-0
   `PROBE replay-digest-action5-f2 <hex>`, `PROBE replay-digest-empty <hex>`, `PROBE fx-small-ms <n>`,
   `PROBE wide-20k-ms <n>` and `PROBE wide-20k-work <n>` (FR-R03G2102-010); the record checks each line is present.
 - **Run-check argv are argument lists only.** No `bash -c`, no `python3 -c`, no pipes (R03-G20-02's
-  `timeglass-lines` in that form was refused as evidence). The pin check is `grep -L 'pinnedReplayDigest: String =
-  "RECORD"' <PhaseGardenReplayTests.swift>`, which lists the file exactly when the pin is set.
+  `timeglass-lines` in that form was refused as evidence). The pin check is `git grep --no-index -L
+  'pinnedReplayDigest: String = "RECORD"' -- <PhaseGardenReplayTests.swift>`, which lists the file and exits 0
+  exactly when the pin is set. Not `grep -L`: the run-check resolves `/usr/bin/grep` (BSD grep 2.6.0), which exits 1
+  when it lists a file and 0 when it lists none (measured 2026-12-25), so a set pin would record a failing check.
 - **Install windows.** VisualCore changes (clarify C1), so the lift is installed first, in its own commit: the
   overload and its doc text in `CheapestDialSearch.swift`, the new `CheapestDialSearchUnitTests.swift`, the one new
   line of `docs/api/visualcore-public-api.txt` and the `Packages/VisualCore/README.md` row. That commit is pushed
   with its baseline line, never before it. It is installed only while no chain compiles any package (`pgrep -fl
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing), since every round-three package builds
-  VisualCore. R03-G16-04 installs its own VisualCoreScenes lift in the same period. The two install windows never
-  overlap, and whichever lands second regenerates the baseline with both lifts present. The new Phase Garden files
-  follow in a second window, into `PhaseGarden/Core` and `PhaseGarden/CoreTests` (existing target paths;
-  `Package.swift` unchanged), and no R03-G21-01 file is edited (`isBoard` lives in an extension in the new solver
-  file; `g2101-unchanged`). The existing overload keeps its lines: the doc edits of `CheapestDialOutcome` are made in
-  place with the same line count, and the new overload is appended after the existing one, so lines 45 … 82 (the
-  existing overload's documentation and body) stay byte-identical at the same numbers (`dial-lines`).
+  VisualCore. R03-G16-04's own VisualCoreScenes lift (`Mesh.sectorRing`, +1 baseline line) was committed first, in
+  `90691537f`, so its window is closed and this lift lands second: `--update` adds only this gate's line to a
+  baseline that already holds R03-G16-04's (6,511 declarations and 6,512 file lines before, 6,512 and 6,513 after;
+  read 2026-12-25 at checklist). The new Phase Garden files follow in a second window, into `PhaseGarden/Core` and
+  `PhaseGarden/CoreTests` (existing target paths; `Package.swift` unchanged), and no R03-G21-01 file is edited
+  (`isBoard` lives in an extension in the new solver file; `g2101-unchanged`). The existing overload keeps its
+  lines: the doc edits of `CheapestDialOutcome` are made in place with the same line count, and the new overload is
+  appended after the existing one, so lines 45 … 82 (the existing overload's documentation and body) stay
+  byte-identical at the same numbers (`dial-lines`).
 - **Documented declarations, exact counts.** `check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden`
   reports `public declarations: 113; undocumented: 0` today (read 2026-12-25). The proposed public surface adds 29
   distinct baseline lines (31 declarations, of which `public var reasonCode: String` and `public static let
   maxBudget: Int` already exist as lines and collapse), so `documented-decls` expects 142 and 0 undocumented (plan
   re-reads it). Every internal declaration carries `///` with its cost too. The lift adds exactly 1 line to the
-  VisualCore API baseline (6,510 declaration lines today, 6,511 after; 6,512 when R03-G16-04's `Mesh.sectorRing`
-  line lands first; clarify C1), documented like its neighbours (`documented-api-sim`).
+  VisualCore API baseline, by landing order second after R03-G16-04's `Mesh.sectorRing` line (`90691537f`): 6,511
+  declarations (6,512 file lines) before, 6,512 declarations (6,513 file lines) after (clarify C1), documented like
+  its neighbours (`documented-api-sim`).
 - **No wall-clock assertion.** Times are printed as probes and measured locally; CI runners are slower.
 - **Measured before choosing a test budget.** A debug host build of the committed run and the shared `ProductSearch`
   (a scratch copy outside the repository, 2026-12-25, two runs) took 130 … 172 ms for fx-small's 5,033 nodes, 3.8 …
@@ -307,8 +312,8 @@ once-per-slot figures of C5 come from the same model modules.
     sites (seven round-three solvers and `BinaryBlockSearch.swift:87`), so every existing caller keeps its behaviour
     bit for bit.
   - **API baseline:** exactly 1 new line, `VisualCoreSimulation | func | public static func run(sizes: [Int], start:
-    [Int], budget: Int, keepLimit: Int,`, so the file goes from 6,511 to 6,512 lines (6,510 to 6,511 declarations;
-    one more of each when R03-G16-04's lift line lands first, plan §Install windows).
+    [Int], budget: Int, keepLimit: Int,`. R03-G16-04's lift line landed first (`90691537f`), so the file goes from
+    6,512 to 6,513 lines (6,511 to 6,512 declarations; plan §Install windows).
   - **Tests:** a new `CheapestDialSearchUnitTests.swift` in VisualCoreSimulationTests pins the synthetic table of
     §Model predictions (`lift.py`). A sweep over small shapes compares the overload with a hand composition of
     `ProductSearch` and `CheapestSolution` over 0/1 rows, as `CheapestDialSearchTests` does for rings and lines.
@@ -383,10 +388,10 @@ once-per-slot figures of C5 come from the same model modules.
   `searchBranchesOncePerLoopSlot` asserts that on 24 of 24 small levels and on wide the variable count equals the
   free-slot count (1 … 6 on the 24, with horizons 6 … 48; 8 on wide). It also asserts the work is at most the whole tree
   (equal on 14 of the 24, for example quad 781 and cx-line 341; wide at 20,000 below 488,281). The run-check
-  `no-judgement-memo` (`grep -L BlockJudgementMemo <PhaseGardenSolver.swift>`) lists the file exactly when the solver
-  does not name the memo, so the file does not name it in a comment either. Rejected: a per-tick search ((n + 1)^horizon
-  sequences, 5¹²⁰ on wide); the block memo (0 hits for its cost); a run-state memo (a second run beside the committed
-  rules, §Rejection as a duplicate).
+  `no-judgement-memo` (`git grep --no-index -L BlockJudgementMemo -- <PhaseGardenSolver.swift>`) lists the file and
+  exits 0 exactly when the solver does not name the memo, so the file does not name it in a comment either.
+  Rejected: a per-tick search ((n + 1)^horizon sequences, 5¹²⁰ on wide); the block memo (0 hits for its cost); a
+  run-state memo (a second run beside the committed rules, §Rejection as a duplicate).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -889,28 +894,33 @@ than 2 values, so the overload copies nothing).
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - Run-checks of the gate (argument lists only, each through `python3 scripts/migration_ledger.py run-check --gate
-  R03-G21-02 --name <name> -- <argv>`; plan.md §Compile and test plan gives the final argv):
+  R03-G21-02 --name <name> -- <argv>`; plan.md §Compile and test plan gives the final argv of all 33; the table
+  names every one of them):
 
 | Check | Command (argv) | Expected |
 |---|---|---|
 | `baseline` | `git diff --exit-code --stat 9f8ebf63c -- Packages/ExperiencesRound03/PhaseGarden` | before any edit: the module unchanged since its last commit |
+| `baseline-head` | `git diff --exit-code --stat 0cd2857a6 HEAD -- Packages/ExperiencesRound03/PhaseGarden Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreSimulationTests` | inputs unchanged since the clarify commit |
+| `documented-decls-before` | as `documented-decls` below, before any edit | `public declarations: 113; undocumented: 0` |
+| `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in the lift's source or test file |
 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 |
 | `host-core`, `host-core-r2`, `host-core-r3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests` | runs 1 and 2 print the RECORD digest and exit 0; the pin only if both agree; run 3 passes with it |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSolverProbeTests` | the six `PROBE` lines of FR-R03G2102-010 |
-| `pin-set` | `grep -L 'pinnedReplayDigest: String = "RECORD"' Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift` | the file is listed (no RECORD left) |
+| `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift` | exit 0 and the file listed (no RECORD left) |
 | `g2101-unchanged` | `git diff --exit-code --stat 9f8ebf63c -- <the 4 Core files and 6 CoreTests files of R03-G21-01>` | byte-identical |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2102-pg-api.txt --update` | `public declarations: 142; undocumented: 0` |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | the baseline equals the committed one with exactly 1 added line, the unit-cost overload (clarify C1) |
+| `api` | `python3 scripts/check_public_api.py` | `public declarations: 6512`, PASS: the baseline equals the committed one (with R03-G16-04's line) plus exactly 1 added line, the unit-cost overload (clarify C1) |
 | `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'CheapestDialSearchUnitTests\|CheapestDialSearchTests\|BinaryBlockSearchTests'` | the new suite and both existing suites pass |
 | `documented-api-sim` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation` | exit 0 |
 | `dial-lines` | `python3 scripts/compare_line_range.py f47afd6f0 Packages/VisualCore/Sources/VisualCoreSimulation/CheapestDialSearch.swift 45 82` | exit 0: the ring-and-line overload's documentation and body byte-identical at the same lines |
 | `dial-tests-unchanged` | `git diff --exit-code --stat f47afd6f0 -- Packages/VisualCore/Tests/VisualCoreSimulationTests/CheapestDialSearchTests.swift Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift` | byte-identical |
 | `vc-27`, `vc-26` | `python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name r03-g21-02-vc-27` (and `sim-26.5`, `r03-g21-02-vc-26`) | pass; run as a parallel pair |
-| `no-judgement-memo` | `grep -L BlockJudgementMemo Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` | the file is listed (the solver uses no judgement memo; clarify C5) |
+| `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` | exit 0 and the file listed (the solver uses no judgement memo; clarify C5) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
 | `core-27`, `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests --result-name r03-g21-02-core-27` (and `sim-26.5`, `r03-g21-02-core-26`) | pass, with the pinned replay digest; run as a parallel pair |
-| `docs`, `script-tests-a`, `script-tests-b`, `script-tests-c` | as recorded for R03-G20-02 | exit 0 |
+| `docs`, `script-tests-a`, `script-tests-b`, `script-tests-c` | as recorded for R03-G20-02 (plan rows 28 … 31) | exit 0 |
+| `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | after the pushes; never `gh run watch` on a queued run; a failure is fixed before the next gate |
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` with group c's committed filter (ci.yml:312 at implement) | within 540 s; a warning above 432 s; past 459 s the heaviest stored-curriculum game of group c moves to group d |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | pass (VisualCoreSimulation changes; chunk 1 of the seven-step ProjectM reference regression) |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | pass (chunk 2) |

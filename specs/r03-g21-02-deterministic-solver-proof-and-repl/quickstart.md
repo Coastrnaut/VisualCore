@@ -19,7 +19,7 @@ test plan (argument lists only).
    Packages/VisualCore/Tests/VisualCoreSimulationTests/BinaryBlockSearchTests.swift` (`dial-tests-unchanged`).
 3. API: `python3 scripts/check_public_api.py --update` (lead, once, with the lift sources; `git diff --numstat
    docs/api/visualcore-public-api.txt` shows this gate's 1 added line), then `python3 scripts/check_public_api.py`
-   (`api`) — "public declarations: 6511" (6512 when R03-G16-04's lift line is already committed), PASS;
+   (`api`) — "public declarations: 6512" (R03-G16-04's lift line is already committed, `90691537f`), PASS;
    `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreSimulation`.
 4. Phase Garden on the host: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    PhaseGardenCoreTests` (`host-core`, then `host-core-r2`, `host-core-r3`) — every R03-G21-01 test unchanged (26
@@ -54,10 +54,12 @@ test plan (argument lists only).
 5. Probe: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSolverProbeTests`
    (`probe`) — `PROBE replay-digest <hex>`, `PROBE replay-digest-action5-f2 <hex>`, `PROBE replay-digest-empty <hex>`,
    `PROBE fx-small-ms <n>`, `PROBE wide-20k-ms <n>`, `PROBE wide-20k-work 20000`.
-6. Guards: `grep -L 'pinnedReplayDigest: String = "RECORD"'
-   Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift` (`pin-set`, lists the file once
-   pinned); `grep -L BlockJudgementMemo Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift`
-   (`no-judgement-memo`); `g2101-unchanged` (plan row 16, the ten R03-G21-01 files at `9f8ebf63c`).
+6. Guards: `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' --
+   Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift` (`pin-set`, lists the file and
+   exits 0 once pinned); `git grep --no-index -L BlockJudgementMemo --
+   Packages/ExperiencesRound03/PhaseGarden/Core/PhaseGardenSolver.swift` (`no-judgement-memo`, exit 0 with the file
+   listed); `g2101-unchanged` (plan row 16, the ten R03-G21-01 files at `9f8ebf63c`). Not `grep -L`, which exits 1
+   when it lists a file (plan §Absence checks).
 7. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests --result-name
    r03-g21-02-core-27` (and `sim-26.5`, `r03-g21-02-core-26`); `python3 scripts/xcodebuild_package.py --package

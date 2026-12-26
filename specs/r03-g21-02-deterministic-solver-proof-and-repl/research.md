@@ -107,8 +107,10 @@ and tests use the spec's letters.
   committed together, only while `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing, and
   never while R03-G16-04's own window is open (its lift files are in the working tree at plan time). If R03-G16-04's
   lift commit lands first, `--update` here writes both lines (6,512 declarations) and this gate's commit stages only
-  its own baseline hunk; if this lift lands first, R03-G16-04 regenerates. The Phase Garden files follow in a second
-  window. Rationale: every round-three build compiles VisualCoreSimulation (R03-G20-02 lesson).
+  its own baseline hunk; if this lift lands first, R03-G16-04 regenerates. Resolved at checklist (2026-12-25):
+  R03-G16-04's lift was committed first (`90691537f`), so this lift lands second, `--update` adds only its own line
+  and the baseline goes from 6,511 to 6,512 declarations (6,512 to 6,513 file lines). The Phase Garden files follow
+  in a second window. Rationale: every round-three build compiles VisualCoreSimulation (R03-G20-02 lesson).
 - **S3 Search shape (clarify Q1, Q2, C5).** Decision: one variable per free slot (`domainSizes`), the start vector
   read from the origin loop at the free slots in order, `violated` = `PhaseGardenRun.firstViolation(level, prefix:)`
   passed straight through, no memo, no visited set, no run-state cache. Work = timeline runs = nodes. Bound: work ≤
