@@ -852,7 +852,7 @@ runtime with `SHA256SUMS`.
   amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` (argv as T-037, only
   after a source change); the next free `docs-rN` (argv as T-042). Refs: contracts/look.md (names refined at
   implement); spec §Exit gates; checklist CHK051. — Verified 2026-12-26: reconcile drafted by a read-only agent, checked and installed by the lead: 39 changes (contracts/look.md 12 as installed with file:line, 390 = 303 + 87; contracts/lamp.md 6 with the I1 setters and API 6,516; data-model.md 2; plan.md 9 with section Implementation decisions as measured, uniform vectors 41/29/28/28/16/5; research.md 5: D3, D6, D10 adoption kept, D13, D14; quickstart.md 5); no source change, so no documented-decls-rN; docs-r2 exit 0 (name docs-r1 unused). Two stale source comments found (VaultShading.swift:246, ColorVaultsShaders.swift:73-80) go to converge
-- [ ] T-R03G1605-047 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G1605-047 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing (appended tasks continue the numbering in a Phase 13: Convergence); every appended task is ticked
   only on an exit-0 run of the checks it names; an edit to `CV/SceneTests/` is followed by the next free
   `host-look-rN` and `host-look-pin-rN` (a pin is never re-pinned to pass; a look-table change resets it to "RECORD"
@@ -861,7 +861,7 @@ runtime with `SHA256SUMS`.
   `sim-26-rN` (and `stills-27-rN`, `stills-26-rN`, `stills-compare-sums-rN` if a still could change); an edit to a
   lift file by the next free `host-shader-source-rN`, `host-rendering-parity-rN`, `-26-rN` and `api-rN`. Expected: a
   final converge run that appends no task (its date in this file). Check: the checks the appended tasks name. Refs:
-  spec §Exit gates; CLAUDE.md rule 14.
+  spec §Exit gates; CLAUDE.md rule 14. — Verified 2026-12-26: converge round 1 appended T-049 and T-050 (Phase 13, two stale comments); implement completed both with build-scene-r1, host-look-r1, host-look-pin-r1, documented-decls-r1, sim-27-r1 and sim-26-r1 exit 0; converge round 2 (2026-12-26) appended no task
 - [ ] T-R03G1605-048 (lead) The close: T-044 is ticked; the last `host-look-pin` or `host-look-pin-rN`, run after the
   last edit to `CV/SceneTests/`, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal
   --gate R03-G16-05` and `record --gate R03-G16-05 --result pass`; the README row then says "R03-G16-05 pass" with the
