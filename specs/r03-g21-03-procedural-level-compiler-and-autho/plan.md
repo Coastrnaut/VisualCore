@@ -127,7 +127,7 @@ the band, level and counts by reason, never a partial catalog.
 
 | ADR | Decision | Status |
 |---|---|---|
-| A1 | Lift `IndexPermutations` first, in its own window; two adopters; the third copy stays (O1, a test oracle inside VisualCore, not a copy across games) | accepted |
+| A1 | Lift `IndexPermutations` first, own window; two adopters; third copy kept (O1, test oracle) | accepted |
 | A2 | Level-free `GardenSketch` judgement for the counter, tested equal to `physicalJudge` | accepted |
 | A3 | Walk level at horizon T_min + hold − 1, id "pg-walk" | accepted |
 | A4 | Byte-for-byte recompile in 14 slot or attempt ranges, each ≤ 10 s serial; measured before fixed | accepted |
@@ -189,12 +189,12 @@ file list (research D7, D9): the recompile suite keeps its time visible in the m
    curriculum from a saved one-hunk patch (`git apply --cached`). The sealing runs (`host-core-r3`, `pin-set`,
    `core-27`, `core-26`, `ci-mirror-c`) run on a tree whose `git status --short Packages/ExperiencesRound03
    Packages/VisualCore docs/api` lists only this gate's paths.
-4. **Measure, resource, pin.** `build`; `recompile-measure` (every `PROBE recompile` line read; a case over 10 s
-   serial is split before the table is fixed; research D7); `probe-full`; tuning; `resource-write` (writes the JSON,
-   prints `PROBE curriculum-digest` and the comparison with `4bc24892…`); `probe`; `host-core` and `host-core-r2`
-   agreeing on the digest under RECORD; `pin` (the lead writes the digest into `pinnedDigest`); `pin-set`;
-   `host-core-r3`. **Curriculum commit**: three Core sources, six test files, the resource, the `Package.swift` hunk,
-   the pin.
+4. **Measure, resource, pin.** `build`; `probe-full`; tuning; `resource-write` (writes the JSON, prints `PROBE
+   curriculum-digest`, the per-band `PROBE compile` seconds and the comparison with `4bc24892…`); `recompile-measure`
+   after it, because every recompile case compares with the stored entries (every `PROBE recompile` line read; a case
+   over 10 s serial is split before the table is fixed; research D7); `probe`; `host-core` and `host-core-r2` agreeing
+   on the digest under RECORD; `pin` (the lead writes the digest into `pinnedDigest`); `pin-set`; `host-core-r3`.
+   **Curriculum commit**: three Core sources, six test files, the resource, the `Package.swift` hunk, the pin.
 5. **Platforms, CI, docs, close.** `core-27` and `core-26` in parallel; `documented-decls`, `documented-api`,
    `type-check-scan`, `round03-curricula`, `api-baseline`; `ci-mirror-c` (fallback §CI); **evidence commit**; script
    tests a, b, c alone; README and testing doc (**docs commit**); `docs`, `autocreator`; `catalog` last; seal and
@@ -232,7 +232,7 @@ No device run in this gate. `python3 scripts/migration_ledger.py guard-device` r
 
 ## CI (research D10)
 
-Group c filter `ci.yml:318` already names `PhaseGarden`; no edit expected. Latest mirror 350.2 s
+Group c filter `ci.yml:316` already names `PhaseGarden`; no edit expected. Latest mirror 350.2 s
 (`R03-G20-03.ci-mirror-c`). Added serial CPU about 100 s (estimate); expected mirror 375 … 450 s. `ci-mirror-c`
 runs the filter copied verbatim at run time; above 432 s it is noted, above 459 s (or stopped at `timeout 540`)
 `PhaseGarden` moves to group e (`ci.yml:332-333`) with a dated comment in its own commit, then `ci-mirror-e` and
@@ -290,7 +290,7 @@ type-check-scan     timeout 540 swift build --package-path Packages/ExperiencesR
 round03-curricula   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests
 api-baseline        python3 scripts/check_public_api.py
 ci-mirror-c         timeout 540 swift test --package-path Packages/ExperiencesRound03 \
-                      --filter '<group c filter of ci.yml:318, copied verbatim at run time>'
+                      --filter '<group c filter of ci.yml:316, copied verbatim at run time>'
 ci-read             gh run view <run id> --json conclusion,headSha,status,workflowName
 script-tests-a      python3 scripts/test_scripts.py -k '__main__.[A-L]*'          (--timeout 900, alone)
 script-tests-b      python3 scripts/test_scripts.py -k '__main__.[M-Z]*'          (--timeout 900, alone)
@@ -304,9 +304,10 @@ Notes. `documented-decls-before` runs before the first Core file (142 declaratio
 `documented-decls` after them (212 in the scratch contract, +70, undocumented 0). `api-lift` expects "public
 declarations: 6525"; `api-baseline`'s diff from 72f34d60e holds the three lift lines and only lines of other gates'
 recorded lift commits, named in the evidence note. The two RECORD runs skip the pin-set suite, which fails by design
-while a pin reads "RECORD". The probe filter names the suite, so `probe` also runs `writeCurriculum`, which returns
-at once without `VC_WRITE_CURRICULUM=1`. `ci-read` finds the run with `gh run list`; `gh run watch` only on a run
-already `in_progress`.
+while a pin reads "RECORD", and check the digest through the non-failing RECORD helper (research D9), never
+`checkPin`, which records an Issue on "RECORD"; so both exit 0. The probe filter names the suite, so `probe` also runs
+`writeCurriculum`, which returns at once without `VC_WRITE_CURRICULUM=1`. `ci-read` finds the run with `gh run list`;
+`gh run watch` only on a run already `in_progress`.
 
 ## Probe lines (research D8)
 

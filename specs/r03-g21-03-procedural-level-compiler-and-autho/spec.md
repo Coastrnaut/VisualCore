@@ -22,10 +22,10 @@ Canonical overrides:
   feature touches it. No advertising, tracking or accounts of any kind.
 - **Device-only items:** none (pure logic). **Owner-only items:** none. No device work before ImplementationLock-100.
   Simulator runs use the iOS 27.2 and iOS 26.5 runtimes (`sim-27.2`, `sim-26.5`).
-- **CI group.** `PhaseGarden` is in group c of `round03-host-tests` (.github/workflows/ci.yml:318). The new tests join
-  that filter; if group c's measured mirror passes 432 s (warning) the plan re-measures, and at 459 s or more the game
-  moves to group e (.github/workflows/ci.yml:332-333, holding only `PendulumTimeglass`, mirror 143.3 s), recorded with
-  the measurement as R03-G19-04 did for group e (.github/workflows/ci.yml:329).
+- **CI group.** `PhaseGarden` is in group c of `round03-host-tests` (.github/workflows/ci.yml:316). The new tests join
+  that filter; if group c's measured mirror passes 432 s (warning) the evidence note records it, and at 459 s or more
+  the game moves to group e (.github/workflows/ci.yml:332-333, holding only `PendulumTimeglass`, mirror 143.3 s),
+  recorded with the measurement as R03-G19-04 did for group e (.github/workflows/ci.yml:329).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which it
   does because the lift L1 is accepted (§Clarifications, clarify session).
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
@@ -94,9 +94,11 @@ Canonical overrides:
   the next one after a given order), lifted in its own install window before the curriculum, with `///` docs, API
   baseline lines, its tests and the seven-step reference regression in two chunks; Wavefront Weaver's and Neon Mosaic
   Route's private copies (`WavefrontWeaverCompilerTests.swift:309`, `NeonMosaicRouteCurriculumTests.swift:206`) adopt
-  it and their test targets pass unchanged. Rejected: a third private copy in Phase Garden (rule 13 forbids it);
-  deferring the lift (a later game would copy it again). Testable: the lift's tests compare it with a brute-force
-  enumeration for n = 0 … 6 (1 + 1 + 2 + 6 + 24 + 120 + 720 orders) and the adopters' runs pass.
+  it and their test targets pass unchanged. A third copy, the brute-force oracle in `TileArrangementsTests.swift:19`
+  (VisualCoreMathTests), stays: it is a test oracle inside VisualCore, not a copy across games, and keeps that suite
+  independent of the code under test (plan A1, open point O1). Rejected: a third private copy in Phase Garden (rule 13
+  forbids it); deferring the lift (a later game would copy it again). Testable: the lift's tests compare it with a
+  brute-force enumeration for n = 0 … 6 (1 + 1 + 2 + 6 + 24 + 120 + 720 orders) and the adopters' runs pass.
 - Q: How are the plain-oracle proofs sized? → A: Each oracle case covers a slot range whose serial time by
   arithmetic from the model's state counts and a short measured rate is at most 10 s, so it stays under 30 s under
   the parallel runner (R03-G20-03's measured factor was about 3: 12.8 s serially, 32 … 39 s in parallel); bands
@@ -219,12 +221,17 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   link range, hold range, sync range, draft cap, pre-locks, most locks, walk, moves, slack, attempts, ideas), within
   the bounds of R03-G21-01; a manifest is checked before any level is built.
 - **FR-R03G2103-004**: A generated level MUST be built from a hidden loop, drawing in this order from its attempt's
-  `SeededRandom`: periods (one per flower), the link count, per link a pair index over the unused ordered pairs
-  (from, to) ascending and a nudge 1 … 3, the hold, the draft loop (one value 0 … n per slot), the sync tick among the
+  `SeededRandom`: periods (one per flower), the link count, per link a pair index over the unused ordered pairs (from,
+  to) ascending and a nudge 1 … 3, the hold, the draft loop (one value 0 … n per slot), the sync tick among the
   feasible ones of the band's range, one phase combination among the feasible ones, the pre-locked slots; then the
   hidden loop among the loops synced at T_min (odometer order), the walk length, and the walk through `PuzzleWalk`.
   The repair MUST use `CurriculumRepair` with the competitor of `CurriculumDraw.competitor`, locking the free slot
-  where the competitor differs that leaves the fewest solutions (the lowest such slot on a tie).
+  where the competitor differs that leaves the fewest solutions (the lowest such slot on a tie). Every draw is taken
+  even when its range holds one value (`SeededRandom.int` consumes one draw then; band 1's link count 0 is drawn). A
+  phase is an option of flower i at sync tick s when the flower, run alone under the draft loop up to s, blooms last
+  at s and at most the band's most stamina times before s; s is feasible when every flower has an option and some
+  combination of options (odometer order) syncs by the cap under the fast judgement (research D2, D4); the sync tick
+  is drawn among the feasible ticks ascending, the combination among that tick's syncing combinations.
 - **FR-R03G2103-005**: Every catalog level MUST be accepted only through `CurriculumAcceptance` with every check,
   after `PhaseGardenSolver.solve` returns `solved` within its budget, with the hidden loop as its target, moves in the
   band's range and at most the budget (moves + slack), a contrast, and a witness `PhaseGardenReplay.verify` accepts.
@@ -239,6 +246,10 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   or the fingerprint of their level rebuilt with id "pg-key" and budget 40.
 - **FR-R03G2103-008**: The first 2 levels of each band MUST be authored teaching levels, each with an idea tag and a
   note of at most 80 characters; no level MAY use an idea before the band that introduces it (`CurriculumIdeas`).
+  Position 0 of each band MUST use the band's first idea and MUST NOT use its second (gust without lock, trio
+  without stamina, pollen without cascade, hold without endurance, octave without swarm); position 1 MUST use the
+  second idea (§Authored levels; the model's search rule, `catalog.py:16-17`). A recipe whose level breaks either
+  rule is refused `recipe(index:reason: "idea")`.
 - **FR-R03G2103-009**: Each level slot MUST bound its attempts (at most 10,000); a band that cannot be filled MUST fail
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2103-010**: The catalog MUST have a digest over "phase-garden" and one line per level (fingerprint, move
@@ -246,7 +257,11 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   resource (proposal: `PhaseGardenCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
   recompile byte for byte; the app loads only a resource whose schema, entries and digest check.
 - **FR-R03G2103-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
-  archived world and tier.
+  archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
+  carry tiers 1 … 10, ten rows each, round3.md lines 23222 onwards). The variety names are fixed when the resource is
+  written (plan open point O4): scope "r03-g21", palettes dawn, meadow, lilac, amber, nightbloom, ranges petalGlow
+  0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (research D11). The variety record is outside the digest; a
+  later change of a name is a resource change that the byte-for-byte recompile catches.
 - **FR-R03G2103-012**: Invalid manifests and authored levels MUST be refused with a typed error (proposal:
   `PhaseGardenCurriculumError`, reason code `r3-g21.curriculum`) naming the first bad value. Band assembly MUST use
   `CurriculumBandAssembly` and `CurriculumBandFiller`; the start `PuzzleWalk.walk`; the key
@@ -269,7 +284,9 @@ flowers, "St" the most stamina, "Tries" the attempts per slot.
 
 Grounding (model probe, 1,000 attempts per band): accepted 248, 437, 123, 43, 5. Band 5 is the costly band (0.5 %
 accepted in the probe; 5,341 attempts in the catalog, at most 1,293 for one slot). Four flowers (n = 4) were tried in
-the model and gave no accepted level at loop 6, so every band has at most 3 flowers (§Clarifications, clarify session).
+the model and gave no accepted level at loop 6, so every band has at most 3 flowers (§Clarifications, clarify
+session). Band 1 uses two flowers so that the gust and the lock are taught before the trio idea; the product's three
+flowers hold from band 2 on (80 of 100 levels).
 
 ### Ideas
 
@@ -286,13 +303,32 @@ the model and gave no accepted level at loop 6, so every band has at most 3 flow
 | octave | 5 | loop ≥ 8 |
 | swarm | 5 | 3 or more links |
 
+### Authored levels
+
+The first two levels of each band (model `out.txt` §authored; search index k, moves and budget as found). Position 0
+uses the band's first idea and lacks its second (FR-R03G2103-008); position 1 uses the second. Notes are proposals
+of at most 80 characters, each true of its level; the lead may reword them at implement under the same rule.
+
+| Id | Idea | Lacks | k | Moves | Budget | Note |
+|---|---|---|---|---|---|---|
+| pg-001 | gust | lock | 34 | 1 | 5 | Change one gust so both flowers bloom on the same tick. |
+| pg-002 | lock | — | 4 | 1 | 5 | A locked slot cannot change: edit a free slot instead. |
+| pg-021 | trio | stamina | 26 | 2 | 6 | Three flowers now: bring all three into bloom on one tick. |
+| pg-022 | stamina | — | 0 | 2 | 6 | A flower may bloom alone only as often as its stamina allows. |
+| pg-041 | pollen | cascade | 11 | 3 | 6 | Pollen: a blooming flower nudges its linked flower ahead. |
+| pg-042 | cascade | — | 41 | 3 | 6 | A nudge can tip a flower into bloom in the same tick. |
+| pg-061 | hold | endurance | 72 | 4 | 7 | After the shared bloom, the garden must hold for 3 more ticks. |
+| pg-062 | endurance | — | 634 | 4 | 7 | One flower has stamina 2: it may bloom alone twice. |
+| pg-081 | octave | swarm | 166 | 5 | 7 | The loop now has eight gust slots. |
+| pg-082 | swarm | — | 921 | 5 | 7 | Three pollen links: one bloom can nudge two flowers. |
+
 ### Input schema (proposal)
 
 Manifest: `id` (slug, "phase-garden"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes. Authored
-recipe: band, position (0 or 1), idea tag, note (≤ 80 characters), and the attempt seed index k that finds it
-(search seeds derive(derive(seed, 1000 + i), k), i = 2 · band + position). Stored entry: id, band, position,
-authored flag, idea tag, note, the level (canonical form of R03-G21-01), target loop, witness edits, move count,
-variety record, world and tier.
+recipe: band, position (0 or 1; position 0 without the band's second idea), idea tag, note (≤ 80 characters), and the
+attempt seed index k that finds it (search seeds derive(derive(seed, 1000 + i), k), i = 2 · band + position). Stored
+entry: id, band, position, authored flag, idea tag, note, the level (canonical form of R03-G21-01), target loop,
+witness edits, move count, variety record, world and tier.
 
 ### Stored catalog refusals
 
@@ -301,6 +337,11 @@ than 100; a band count other than 20 in any band; an id not `pg-` + three digits
 decode (any R03-G21-01 refusal); a flagged level; a target that does not decode as a loop of the level; a witness
 whose replay does not reach the target; a move count that differs from the witness; a budget below the moves; a
 repeated key or fingerprint; a digest mismatch. Proposal: at least one tamper per refusal, 30 in all, each refused.
+
+Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness (`rangeIsUniqueAndProven`,
+`plainOraclesAndCertifyAgree`), ideas and the authored tags and notes, band move order, world, tier, variety,
+attempt, repairs and rejections (curriculum tests and `rangeRecompilesByteForByte`, which recompiles every entry
+and compares canonical bytes).
 
 ### Impossible states
 
@@ -313,8 +354,23 @@ plain count is not 1. Each is refused by the decoder or caught by a test.
 - Every host test case MUST finish within 30 s under the parallel runner; cases are sized to at most 10 s serial and
   split by level ranges (band 5 is the costly band: solver work 39,936 nodes over 20 levels in the model; at the
   measured 190 µs to 625 µs per node that is 7.6 s to 25 s serially, so the band-5 oracle runs in four ranges of 5).
-- The band-5 compile (model: 5,341 attempts, 10,397,987 counter runs, 31 s in Python) is tested per slot through
-  `CurriculumBandFiller.fillOne` from the stored earlier slots; the plan measures one slot before fixing ranges.
+  Measured at plan in Swift (research D6): every proof or oracle case at most 0.74 s serial; band 5 in all 1.20 s of
+  proofs and 2.25 s of oracles.
+- The compile (model: 13,063,985 counter runs, band 5 10,397,987, 31 s in Python for band 5; Swift estimate about
+  85 s serial, research D7) is recompiled byte for byte in the 14 `RecompileRange` cases of the plan: bands 1 … 3
+  whole, bands 4 and 5 by slot ranges through `compileSlot` (`CurriculumBandFiller.fillOne` with the band's stored
+  authored entries and stored generated entries of lower slot as the seen set) and band 5's slot 19 in two attempt
+  ranges; every case is measured (`recompile-measure`) before the table is fixed and split again above 10 s serial.
+- The one exemption from the 30 s rule is the write path `writeCurriculum` (plan open point O3): it compiles the
+  whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone in the foreground bounded by `timeout 540`,
+  returns at once without the variable, and is never part of a host, simulator or CI pass.
+- Memory, by arithmetic (plan §Technical Context): the counter's ties at most 4,096 loops of 8 Ints (256 KB), a
+  certificate at most the solver's cap of 65,536 entries (about 8 MB; the catalog's levels have at most 4,096
+  loops), `plainReach` at most 4,096 keys, at most 6 key images per level; every test case below 16 MB of live data.
+  No memory figure is asserted; device memory belongs to the device campaign.
+- Order independence: `Set` and `Dictionary` values (ideas, seen keys, rejections, variety) serve membership and
+  lookup only; every listing that reaches the resource or the digest has a defined order (odometer, slot, index,
+  sorted links) and is encoded by `CanonicalJSON` with sorted keys, so no byte depends on the process's hash seed.
 - No soak, no long replay, no wall-clock assertion on CI.
 
 ### Key Entities
@@ -386,8 +442,16 @@ loop length, hold and horizon; free slots' gusts, budget and id are not keyed.
 ## Exit gates
 
 Host: every new test passes and the R03-G21-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2 and
-iOS 26.5. CI: group c within budget, or the move to group e recorded. API baseline updated for L1 (clarify), with the
-seven-step reference regression in two chunks, and both adopters' test targets passing unchanged.
+iOS 26.5. CI: `ci-mirror-c` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or
+stopped at 540 s, the move to group e recorded with `ci-mirror-e` and `ci-mirror-c-r2`; the pushed run read with
+`ci-read`. API baseline updated for L1 (clarify), with the seven-step reference regression in two chunks, and both
+adopters' test targets passing unchanged.
+
+Evidence types: exact command exit (a `migration_ledger.py run-check` record of plan §Run-checks), independent
+replay proof (certificate re-check, plain count, plain depth, `certify`, witness replay, the lead's model), source
+hash (the commit a check ran on, the pinned digest) and simulator xcresult (iOS 27.2, iOS 26.5). Final render
+screenshots are not applicable (this feature draws nothing; they belong to the scene features of R03-G21); signed
+device samples come only after ImplementationLock-100. A ticked box is never evidence by itself.
 
 ## Proposed files (not yet built)
 

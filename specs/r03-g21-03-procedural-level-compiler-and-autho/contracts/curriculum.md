@@ -248,18 +248,21 @@ with resources); `resource-write` replaces it.
 
 ## Tests (one agent per file; `@testable import PhaseGardenCore`; plain loops, explicit types)
 
-- `PhaseGardenCompilerTests.swift` (agent E), suite `PhaseGardenCompilerTests`: the fast judge equals
-  `physicalJudge` on every loop of 6 fixture gardens; the draft draw order on the model's first drafts (bands 1 … 3
-  at position 2, attempt 0; bands 4 and 5 blocked before the draft); counter ties and T_min against a plain
-  enumeration; the repair picks the fewest-ties, lowest slot; the walk level's horizon; counterexamples 1 (fx-small:
-  68 loops, 3 locks), 2 (band 1, index 2, attempt 3: ambiguous) and 3a/3b/3c (outOfBand, invalidLevel,
-  unverified); the key equal under relabelings 102 and 210 of `pg-061`, refused `duplicate` in band 4 and
-  `untaught` in band 3; the ideas table; 6 invalid manifests or recipes.
+- `PhaseGardenCompilerTests.swift` (agent E), suite `PhaseGardenCompilerTests`: the fast judge equals `physicalJudge`
+  on every loop of 6 fixture gardens; the draft draw order on the model's first drafts (bands 1 … 3 at position 2,
+  attempt 0; bands 4 and 5 blocked before the draft); counter ties and T_min against a plain enumeration; the repair
+  picks the fewest-ties, lowest slot; the walk level's horizon; counterexamples 1 (fx-small: 68 loops, 3 locks), 2
+  (band 1, index 2, attempt 3: ambiguous) and 3a/3b/3c (outOfBand, invalidLevel, unverified); the key equal under
+  relabelings 102 and 210 of `pg-061`, refused `duplicate` in band 4 and `untaught` in band 3; the ideas table; 6
+  invalid manifests or recipes; each position-0 authored level lacks its band's second idea and each position-1 level
+  uses it (spec FR-R03G2103-008), and a recipe moved to a search index whose level breaks the rule is refused
+  `recipe(index:reason: "idea")`.
 - `PhaseGardenCurriculumTests.swift` (agent F), suite `PhaseGardenCurriculumTests`: the resource decodes and equals
-  the pinned digest (RECORD rule); 100 entries, 20 per band, ids, authored positions and notes; n ≤ 3 everywhere
-  and n = 3 in bands 2 … 5; moves non-decreasing per band, medians 1 … 5; ideas taught; keys and fingerprints
-  distinct; `rangeIsUniqueAndProven(range:)` over `ProofRange` (8 cases); 30 tampers refused in S-order; the
-  encode–decode round trip byte equal.
+  the pinned digest (RECORD rule, through the non-failing RECORD helper of research D9, never `checkPin`); 100
+  entries, 20 per band, ids, authored positions and notes; n ≤ 3 everywhere and n = 3 in bands 2 … 5; moves
+  non-decreasing per band, medians 1 … 5; ideas taught; keys and fingerprints distinct;
+  `rangeIsUniqueAndProven(range:)` over `ProofRange` (8 cases); 30 tampers refused in S-order; the encode–decode round
+  trip byte equal.
 - `PhaseGardenCurriculumPinSetTests.swift` (agent F), suite `PhaseGardenCurriculumPinSetTests`: no pin of this
   gate reads "RECORD".
 - `PhaseGardenOracleTests.swift` (agent G), suite `PhaseGardenOracleTests`: `plainOraclesAndCertifyAgree(range:)`

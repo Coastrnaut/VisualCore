@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_docs.py"
+  ],
+  "command": "python3 scripts/validate_docs.py",
+  "elapsed_seconds": 0.409,
+  "exit_code": 0,
+  "finished": "2026-12-26T15:31:38+00:00",
+  "gate": "R03-G21-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-03.docs-checklist.log",
+  "log_sha256": "665141655f63997d2d48946f3b7c7ca943e7c49e314c8e8b1b98f4bd4fa32fd5",
+  "name": "docs-checklist",
+  "started": "2026-12-26T15:31:37+00:00",
+  "timed_out": false
+}

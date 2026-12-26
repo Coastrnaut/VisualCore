@@ -148,7 +148,8 @@ The compile cost is the counter. Model counter runs per authored search and per 
   6.5 s each). A slot is recompiled through `compileSlot` with the seen set of its band's stored authored entries
   and stored generated entries of lower generation slot; an attempt range runs `candidate` directly with the seeds
   `derive(derive(S, 20·band + slot), k)`.
-- **Measure first:** at implement the lead runs the recompile suite once (`recompile-measure`) and reads every
+- **Measure first:** at implement, after `resource-write` (the cases compare with the stored entries), the lead runs
+  the recompile suite once (`recompile-measure`) and reads every
   `PROBE recompile … seconds` line before the table is fixed; any case over 10 s serial is split further by slot
   or attempt range (spec §Lessons: "the plan measures one band before it fixes any split").
 - **Alternatives:** whole-band recompiles (rejected: band 5 about 65 s serial in one case); recompiling only a
@@ -167,18 +168,21 @@ The compile cost is the counter. Model counter runs per authored search and per 
 - **Write mode (`VC_WRITE_CURRICULUM=1`):** `writeCurriculum` compiles the whole catalog once (estimate 80 … 90 s
   serial: 13,063,985 runs at 6.15 µs plus the solves), writes the resource, prints the digest and the comparison
   with the model digest. It is a tool run (alone, foreground, `--timeout 540`), returns at once without the
-  variable and is never part of a host or CI pass (open point O3).
+  variable and is never part of a host or CI pass (open point O3; normative in spec §Nonfunctional guardrails,
+  checklist F6).
 
 ## D9 — RECORD helper and pin set
 
 - **Decision:** as R03-G20-03 (spec clarify, Q9 there): the catalog digest pin starts as "RECORD" and is checked
-  through the existing `checkPin(_:_:_:)` (`PhaseGardenTestFixtures.swift:38`), which records an issue naming the
-  measured value while the pin reads "RECORD"; two RECORD runs on one tree must print the same digest before the lead
-  writes it in; `PhaseGardenCurriculumPinSetTests` fails while any pin of this gate reads "RECORD" and runs last.
+  through a non-failing RECORD helper in `PhaseGardenCurriculumTests` (prints the value, compares only when the pin is
+  not "RECORD", never records an Issue; as `TimeLockLabyrinthCurriculumTests.swift:322-331`), not through the existing
+  `checkPin(_:_:_:)` (`PhaseGardenTestFixtures.swift:38`), which records an Issue while a pin reads "RECORD" and would
+  fail both RECORD runs; two RECORD runs on one tree must exit 0 and print the same digest before the lead writes it
+  in; `PhaseGardenCurriculumPinSetTests` fails while any pin of this gate reads "RECORD" and runs last.
 
 ## D10 — CI
 
-- Group c's filter (`ci.yml:318`) already names `PhaseGarden`; no edit expected. Latest group c mirror:
+- Group c's filter (`ci.yml:316`) already names `PhaseGarden`; no edit expected. Latest group c mirror:
   350.2 s (`R03-G20-03.ci-mirror-c`, 2026-12-26, 8 games; Phase Garden then 114 tests in 8 suites, 7.8 s).
 - Added CPU, serial, estimate: recompile about 85 s (D7), proofs and oracles 4.6 s (D6), probe CI mode about 3 s
   (D8), compiler, curriculum and tamper tests under 10 s: about 100 s. Under the parallel runner the group's wall
@@ -197,10 +201,11 @@ The compile cost is the counter. Model counter runs per authored search and per 
 - **Authored:** each recipe stores its search index k (34, 4, 26, 0, 11, 41, 72, 634, 166, 921 for i = 0 … 9);
   `checkAuthored` runs `candidate` at `derive(derive(S, 1000 + i), k)` with the band's seen set and requires the
   recipe's idea among the level's ideas. The model's search also required the position-0 level to *lack* the band's
-  second idea (`catalog.py:16-17`); the Swift check keeps that rule (open point O2).
+  second idea (`catalog.py:16-17`); the Swift check keeps that rule, normative in spec FR-R03G2103-008 and §Authored
+  levels (open point O2, closed at checklist F1).
 - **Variety:** `LevelVarietyPlanner.planCurriculum` with scope "r03-g21", palettes dawn, meadow, lilac, amber,
-  nightbloom and ranges petalGlow 0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (proposal; names only feed
-  the later scene feature; open point O4).
+  nightbloom and ranges petalGlow 0.8 … 1.2, ghostTrail 0.85 … 1.15, swayPace 0.9 … 1.1 (names only feed the later
+  scene feature; fixed at `resource-write` by spec FR-R03G2103-011, open point O4 closed at checklist F9).
 
 ## Contract compile (scratch)
 

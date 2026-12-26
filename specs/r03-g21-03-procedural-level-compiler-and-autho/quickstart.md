@@ -20,11 +20,11 @@ Then `reference-1` and `reference-2` (plan §Run-checks), each alone.
 
 ```bash
 timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
-timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenRecompileTests  # read seconds
 env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter PhaseGardenProbeTests
 env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter PhaseGardenProbeTests/writeCurriculum      # PROBE curriculum-digest, model-digest equal|differ
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenRecompileTests  # read seconds
 timeout 540 swift test --package-path Packages/ExperiencesRound03 \
   --filter PhaseGardenCoreTests --skip PhaseGardenCurriculumPinSetTests   # twice under RECORD, same digest
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCurriculumPinSetTests
