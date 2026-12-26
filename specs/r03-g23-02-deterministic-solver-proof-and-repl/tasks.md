@@ -662,7 +662,7 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
 
 ## Phase 10: Platforms
 
-- [ ] T-R03G2302-029 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
+- [X] T-R03G2302-029 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
   digest pin and R03-G23-01's pins hold on both. Before the tick, confirm non-zero `AuroraGeodeSolverTests`,
   `AuroraGeodeSolverWorstTests`, `AuroraGeodeReplayTests` and `AuroraGeodeSolverProbeTests` counts in each log (a
   filter that matched nothing also exits 0). Expected: exit 0 each, 110 tests. Check: `--name core-27 -- python3
@@ -670,7 +670,7 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   --destination sim-27.2 --action test --only-testing AuroraGeodeCoreTests --result-name r03-g23-02-core-27`; `--name
   core-26 -- python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
   ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing AuroraGeodeCoreTests --result-name
-  r03-g23-02-core-26`. Refs: SC-R03G2302-006, 008.
+  r03-g23-02-core-26`. Refs: SC-R03G2302-006, 008. — Verified 2026-12-26: xcodebuild empty first; core-27 and core-26 exit 0, each 110 tests in 9 suites (20.2 s and 20.1 s), the four new suites passed in each log (AuroraGeodeSolverTests, AuroraGeodeSolverWorstTests, AuroraGeodeReplayTests, AuroraGeodeSolverProbeTests); the digest pin and R03-G23-01's pins held on both
 
 ## Phase 11: Reference regression and script tests
 

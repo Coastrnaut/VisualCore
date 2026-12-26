@@ -275,13 +275,13 @@ since analyze P1).
   build complete; the count printed; no contract signature change, or each change listed. Check: `host-shader-source`
   (T-009), `build-scene` (T-033) and `sim-27` (T-035), where the installed files compile against the same contract.
   Refs: contracts/look.md, contracts/lamp.md; plan §Parallel work and ownership; FR-R03G1605-015. — Verified 2026-12-26: scratch copy at 80b5f975d (not evidence): swift build --build-tests of VisualCore and ExperiencesRound03 exit 0 (one stub error of the copy fixed), generic-sim build and build-for-testing exit 0; no contract signature change; Color Vaults count 390 = 303 + 87 (fallbackReason comes from the shared extension), written into contracts/look.md, plan and T-037; research §0 paragraph added; LookConstant.constantsLine corrected to LookEncoding.constantsLine
-- [ ] T-R03G1605-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contracts, data-model.md,
+- [X] T-R03G1605-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contracts, data-model.md,
   research D1 … D10, the model values each agent's tests need (copied from spec §Model predictions and research, never
   re-derived by an agent), §Rules for every file, §RECORD rule (C) and the scratchpad target paths; agents A … E start
   together after T-002, tests first; B starts with the proposed constants and takes the probe's tuned values from T-017
   before hand-over. Expected: every cross-agent reference installed at T-009, T-033 and T-035 matches the list
   (mismatches fixed in place and listed in those ticks). Check: `host-shader-source` (T-009), `build-scene` (T-033),
-  `sim-27` (T-035). Refs: plan §Parallel work and ownership.
+  `sim-27` (T-035). Refs: plan §Parallel work and ownership. — Verified 2026-12-26: briefs written; agents A (lamp lift, Polar Waveglass adoption draft), B (look table, CPU twin), C (host tests), D (GLSL sources, drawing), E (parity and still tests) started together after T-002 with the frozen list as compiled, one writer per file, scratchpad targets only
 
 ## Phase 2: Foundational — the lamp lift and Polar Waveglass's CPU-twin adoption (blocks the lamp classes)
 

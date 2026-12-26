@@ -811,10 +811,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 10: Reconcile, converge and close
 
-- [ ] T-R03G1704-037 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
+- [X] T-R03G1704-037 (lead) Device record and evidence types: confirm no run-check argv of the gate names a physical
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100). Expected: 0 physical destinations in `show --gate R03-G17-04`'s argvs (read by the lead).
-  Check: source hash (the ledger record). Refs: checklist CHK058; CLAUDE.md rules 5, 9.
+  Check: source hash (the ledger record). Refs: checklist CHK058; CLAUDE.md rules 5, 9. — Verified 2026-12-26: the 35 attestations of R03-G17-04 name no physical destination (only sim-27.2, sim-26.5 or host); no tick reports a simulator figure as a device figure; guard-device not run
 - [ ] T-R03G1704-038 (lead) Reconcile the text with the installed code (agent F drafts copies of the spec documents;
   the lead installs them): contracts/scene.md (every public and internal declaration, fixture and probe line as
   installed; counts 66 / 11; the counterexample line fields of T-017), data-model.md, plan.md (file table, the
