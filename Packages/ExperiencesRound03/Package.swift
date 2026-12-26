@@ -204,6 +204,13 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "ColorVaults/CoreTests"),
+        // R03-G16-04: Color Vaults' scene tests (the scene target joins at T-R03G1604-019).
+        .testTarget(name: "ColorVaultsSceneTests",
+                    dependencies: ["ColorVaultsCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "ColorVaults/SceneTests"),
         // R03-G15-01: Interference Orchard's pure rule kernel on the shared cosine table, weighted sum and distance.
         .target(name: "InterferenceOrchardCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
