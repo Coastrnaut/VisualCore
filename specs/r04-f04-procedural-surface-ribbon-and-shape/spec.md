@@ -49,6 +49,10 @@ Canonical overrides:
   | pending round-three lift (referenced, not duplicated) | 1 | ghost snapshot stacks: `Mesh.beads(at:shapes:)` with `BeadShape`, of R03-G20-04 or R03-G21-04 |
   | portrayal (shader or render features R04-F05, R04-F06; not geometry) | 9 | faceted SDFs, facet reflection, faux dispersion, contours, deformation, caustics, particles, distance bands |
 
+  Since the draft, R03-G21-04 has landed `Mesh.beads` with `BeadShape` and `SpokeLayout.point` (commit `f622e65c3`,
+  2026-12-26). Need 24 is therefore **covered**, and the audit counts 20 covered, 17 composition, 12 gap, 0 pending and
+  9 portrayal.
+
   The need-by-need table with file and line of every declaration becomes `docs/architecture/geometry-audit-round4.md`
   (FR-R04F04-012). The audit probe and the independent model are kept with the spec (§Proposed files).
 - **The four proposed lifts (not yet built):**
@@ -67,7 +71,8 @@ Canonical overrides:
     builder joins two loops (`Mesh.surface` needs a closure that re-indexes u and averages normals across the shaft's
     corners; `Mesh.revolution` is circular). Round 4 callers: the 5 Shadow construction games (light shafts, penumbra
     bands).
-- **Pending round-three lifts that overlap (referenced; this feature does not build or duplicate them):**
+- **Round-three lifts that overlap (referenced; this feature does not build or duplicate them). The first two have
+  landed (`f622e65c3`), the others are pending:**
   - `Mesh.beads(at:shapes:)` with `BeadShape`: one merged bead per tick, lifted by whichever of R03-G20-04 and
     R03-G21-04 implements first (the lead's ruling of 2026-12-26; it replaces R03-G20-04's name `Mesh.echoStack`).
     Round 4's ghost snapshots (need 24: G06 marbles, G08 pearls, G15 vessels) adopt it. L3 is the continuous trail
@@ -78,6 +83,8 @@ Canonical overrides:
     are cubic; K2 uses `LatticeSymmetry`).
   - `LitShading.levelled` (R03-G17-05 clarify Q1) and `TickBlend` (R03-G19-05 clarify Q1): shading and tick blending,
     which belong to R04-F05 (needs 10, 21, 25); not geometry.
+  - `SphereFraming.farToNear` (R03-G17-05 or R03-G18-05, whichever implements first): a draw order for translucent
+    parts; not geometry.
 
 ## Clarifications
 
@@ -158,7 +165,7 @@ The engineer writing Hourglass Gravity splits a pearl's trail into past and futu
 for three ticks. The trail's texture v is the tick of each point divided by the horizon, so a shader comparing v with
 the shown tick draws the seam exactly where the pearl was.
 
-**Why this priority**: all 5 Temporal puzzles draw "motion trails"; ghosts are served by the pending bead lift.
+**Why this priority**: all 5 Temporal puzzles draw "motion trails"; ghosts are served by `Mesh.beads`.
 
 **Independent Test**: an 8-tick fixture with two rests gives 5 runs, departure ticks 0, 3, 4, 6, 7, texture v 0, 3/7,
 4/7, 6/7, 1, the model's texture-stream digest, 10 vertices and 24 indices, and validates.
@@ -194,7 +201,7 @@ indices, outward normals and the model digest; an open three-point band gives 8 
 ### User Story 5 - The audit tells each Round 4 game which builder to call (Priority: P2)
 
 The engineer opens one audit and finds, for each of the 58 geometry needs of the 25 games, the existing builder (file
-and line), the composition, the new lift, the pending round-three lift or the render feature that owns it; and a GL
+and line), the composition, the new lift, the round-three lift or the render feature that owns it; and a GL
 capture of each lift drawn by the real renderer.
 
 **Why this priority**: it prevents copies (owner reuse ruling 2026-12-03) but adds no runtime behaviour itself.
@@ -260,7 +267,7 @@ commit time; five stills captured from the GL renderer on the iOS 27.2 simulator
   consecutive pairs, a quad a = lower[i], b = lower[i+1], c = upper[i+1], d = upper[i] of four own vertices with flat
   normal normalize((b − a) × (d − a)), texture u the lower loop's length fraction (the last quad ends at exactly 1) and
   v 0 on the lower and 1 on the upper loop, and triangles (a, b, c), (a, c, d).
-- **FR-R04F04-009**: L4 MUST refuse loops of different count, fewer than 2 points (3 when closed), a non-finite point
+- **FR-R04F04-009**: L4 MUST refuse loops of different count, fewer than 2 points (3 when closed), a non-finite point,
   a lower loop whose length is not finite, and a quad in which either triangle has zero area (|(b − a) × (d − a)| or
   |(c − a) × (d − a)| is 0 or not finite), with `MeshError.invalidInput`, and MUST check 4·q vertices and 6·q indices
   against the budget before building (`MeshError.budget`, no partial mesh).
@@ -337,8 +344,9 @@ commit time; five stills captured from the GL renderer on the iOS 27.2 simulator
 - **SC-R04F04-006**: The API check shows only added lines (estimate +11) and 0 undocumented declarations; the committed
   pins named in FR-R04F04-011 are unchanged; the seven-step reference regression passes 7 of 7 in two chunks.
 - **SC-R04F04-007**: The audit lists 58 of 58 needs in 8 of 8 families of 25 games, and 100 % of the declarations it
-  names exist at the file and line it gives: the 44 existing ones of the draft and the 8 of the lifts. The audit script
-  checks this at commit and exits 1 on any miss.
+  names exist at the file and line it gives: 54, that is the 44 existing ones of the draft, `Mesh.beads` and
+  `BeadShape` (landed since, need 24), and the 8 of the lifts. The audit script checks this at commit and exits 1 on any
+  miss.
 - **SC-R04F04-008**: 5 of 5 stills (one per lift and one composed crystal joint) are captured from the GL renderer
   offscreen on the iOS 27.2 simulator with the fixed camera (yaw −0.6, pitch 0.35, distance 3.0 × the bounds radius).
   Each passes its coverage checks: more than 0 and fewer than all pixels lit; the lit pixels' centre within 4 pixels of
@@ -394,10 +402,10 @@ A lift is not added, and the feature is reduced to the audit and composition not
 declaration with tests already provides its contract: L1 if any public function moves a `Mesh` by a rotation; L2 if
 the polytope vertex conversion or the unique edge list is public; L3 if any ribbon codes texture v by tick; L4 if any
 builder joins two loops of points. The 2026-12-26 audit found none of the four. It also rejects, as duplicates or out
-of scope: a second ribbon, tube, surface, revolution or polytope mesher; a bead stack (`Mesh.beads`, pending round-three
-lift); a spoke layout (pending); a CPU SDF polygonizer (no Round 4 rule needs SDF geometry on the CPU; SDFs are drawn by
-`SDFShape.glslFunction`); a general `Mat4` mesh transform (mirrors and non-uniform scale break winding and normals).
-Game code is never reused across games directly; a shape of one game stays in its scene feature.
+of scope: a second ribbon, tube, surface, revolution or polytope mesher; a bead stack (`Mesh.beads` exists); a spoke
+layout (`SpokeLayout.point` exists); a CPU SDF polygonizer (no Round 4 rule needs SDF geometry on the CPU; SDFs are
+drawn by `SDFShape.glslFunction`); a general `Mat4` mesh transform (mirrors and non-uniform scale break winding and
+normals). Game code is never reused across games directly; a shape of one game stays in its scene feature.
 
 ## Exit gates
 

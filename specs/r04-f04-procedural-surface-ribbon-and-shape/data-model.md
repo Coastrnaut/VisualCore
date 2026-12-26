@@ -50,5 +50,5 @@ The last three are test helpers inside the suites, not public functions.
 
 ## State transitions
 
-None. A refusal returns no value. A trail that has not moved yet has no ribbon; the game draws a bead (the pending
-`Mesh.beads` lift).
+None. A refusal returns no value. A trail that has not moved yet has no ribbon; the game draws a bead (`Mesh.beads`,
+lifted by R03-G21-04).

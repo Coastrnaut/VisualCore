@@ -28,7 +28,8 @@ extension Mesh {
 3. a non-finite point: `.invalidInput`;
 4. 4 · q vertices or 6 · q indices above the budget: `.budget`;
 5. a lower loop whose length lengths[q] is not finite: `.invalidInput`. Finite points about 1e155 or more apart
-   overflow it, and u would be ∞ ÷ ∞;
+   overflow it, and u would be ∞ ÷ ∞. This check is mandatory in the source: nothing after it catches the case when the
+   other side is short. The compiled prototype of the plan lacks it and is not authoritative;
 6. a quad in which either triangle has no area: |(b − a) × (d − a)| or |(c − a) × (d − a)| is 0 or not finite:
    `.invalidInput` naming the quad.
 
@@ -57,5 +58,7 @@ Documented limits of the result:
 - the texture corners: u 0 at the first vertex, exactly 1 at the last quad's end, v 0 and 1;
 - an open loft of 2 points gives one quad;
 - at least 5 refusals: different counts, 1 point open, 2 points closed, a non-finite point, the apex at the upper loop;
-  also the apex at the lower loop, a repeated neighbour in either loop, an open 3-point loft with steps of 1e160 (its
-  length overflows), and the budget one vertex short.
+  also the apex at the lower loop, a repeated neighbour in either loop, and the budget one vertex short;
+- the length overflow (refusal 5): the open loft with lower (0, 0, 0), (1e160, 0, 0), (2e160, 0, 0) and upper the same
+  at y = 1e-7 throws `.invalidInput`. At height 1e-7 both area products are finite (about 1e153), so only refusal 5 can
+  throw. At height 1 the products overflow too, refusal 6 throws, and a missing refusal 5 would go unseen.

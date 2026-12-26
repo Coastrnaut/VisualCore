@@ -123,16 +123,33 @@ and nothing of it is committed. Results:
   folder declares; a test filter without a match exits 0; the `Curve*Tests` files hold free test functions, so no suite
   carries that name. The plan's rows 6, 18, 22, 33 and its tick rule changed for this.
 
-## Pending round-three lifts in the same module
+## Round-three lifts in the same module
 
 | Lift | File it adds (proposed there) | Existing files it edits | Overlap with this gate |
 |---|---|---|---|
-| `Mesh.beads(at:shapes:)`, `BeadShape` (R03-G20-04 or R03-G21-04, whichever implements first; ruled 2026-12-26 in place of `Mesh.echoStack`) | `MeshPlacement+Beads.swift` | Pendulum Timeglass's scene compiler | none in VisualCoreScenes sources; Pendulum Timeglass is also a capsule caller |
-| `SpokeLayout.point` (R03-G21-04 plan) | `SpokeLayout.swift` | none | none |
+| `Mesh.beads(at:shapes:)`, `BeadShape` (R03-G21-04, **landed** in `f622e65c3`; ruled 2026-12-26 in place of `Mesh.echoStack`) | `MeshPlacement+Beads.swift` | Pendulum Timeglass's scene compiler | none in VisualCoreScenes sources; Pendulum Timeglass is also a capsule caller |
+| `SpokeLayout.point` (R03-G21-04, **landed** in `f622e65c3`) | `SpokeLayout.swift` | none | none |
+| `SphereFraming.farToNear` (R03-G17-05 or R03-G18-05, whichever implements first; added by analyze) | `SphereFraming+DrawOrder.swift` | `LitPartDrawing.swift` in VisualCoreRendering | none |
 
-- Neither edits `MeshPlacement.swift`, `PolytopeMeshes.swift` or `CurveSampler.swift`; this gate is their only writer.
+- R03-G16-06's `ScenePickCache.swift` landed on 2026-12-26 (`cd247bff2`): 6,556 declarations, 851 scenes tests in 85
+  suites. R03-G21-04's `MeshPlacement+Beads.swift` and `SpokeLayout.swift` landed the same day (`f622e65c3`): 6,560
+  declarations, 858 tests in 87 suites. The figures 846 and 6,551 above are those of the plan's scratch check.
+- None of them edits `MeshPlacement.swift`, `PolytopeMeshes.swift` or `CurveSampler.swift`; this gate is their only
+  writer.
 - Shared by all gates: `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`,
-  `docs/automatedtesting.md` and `README.md`. The lead writes them, one gate at a time (plan § Two writers).
+  `docs/automatedtesting.md` and `README.md`. The lead writes them, one gate at a time (plan § Two writers). Gates that
+  add files to other modules of the package are listed there too.
+
+## Analyze findings (2026-12-26)
+
+A small program built from a scratch copy of the plan's prototype (outside the repository; a check, not evidence):
+
+- **G16: the height of the overflow test.** The loft of contract L4's overflow test, at height 1, throws at the area
+  check. At height 1e-7 the prototype, which lacks refusal 5, returns a mesh with four texture coordinates that are not
+  finite. The test at 1e-7 therefore finds a missing refusal 5, and the test at 1 does not.
+- **G17: the tiny capsule.** From (0, 0, 0) to (1, 2, 2) · 1e-160 with radius 0.25 and 4 segments the result has 65
+  vertices and 336 indices, not 74 and 384, because the revolution welds the two side rings. All positions are finite;
+  the worst normal length is off by 5.6e-6. `framed` with the same axis throws.
 
 ## Pre-mortem
 

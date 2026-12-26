@@ -1,6 +1,6 @@
 # Tasks: R04-F04 — Procedural surface, ribbon and shape compiler improvements (Round 4)
 
-**Input**: [spec.md](spec.md) (clarifications Q1 … Q5, amendments A1 … A9), [plan.md](plan.md) (45 run-checks),
+**Input**: [spec.md](spec.md) (clarifications Q1 … Q5, amendments A1 … A10), [plan.md](plan.md) (50 run-checks),
 [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/) L1 … L4,
 [quickstart.md](quickstart.md), [checklists/geometry.md](checklists/geometry.md) (fixes F1 … F27 are in the documents)
 
@@ -8,6 +8,7 @@
 dependency); `[USn]` names the user story of spec.md; the owner is the lead or one agent A … D.
 
 **Tests**: required (spec §Exit gates). Each lift's tests are written before its source, against the contract.
+Agents do not build, so **no failing (red) run is recorded**; the order is the hand-over order of the files.
 
 **No device and no owner tasks.** The builders are CPU geometry. Frame time, memory and thermals of drawn meshes belong
 to the device campaign after ImplementationLock-100. No argv here names a physical destination, and no simulator
@@ -21,17 +22,19 @@ figure is a device figure.
   - An argv that starts with `timeout 540` needs no option. Every other check takes `--timeout 540` before the `--`,
     except the three script-test runs (`--timeout 900`).
   - A rerun takes the next free `-rN` (`-x-rN` for an export run). The `|` in a quoted `--filter` is alternation.
-  - `<base>` is the last commit before the first source edit (T-001), `<pins>` the commit of T-004. The lead writes
-    both into the argv.
-- **Ticks:** a box is ticked only after `exit=0` was read in the run-check record. The tick names the date, the checks
-  and every count as the log prints it. An agent's report is never evidence.
+  - `<base>` is the last commit before the first source edit (T-001), `<pins>` the commit of T-004, `<first>` and
+    `<last>` the pin lines read at T-001. The lead writes them into the argv.
+- **Ticks:** a box is ticked only after `exit=0` was read in the run-check record. The tick ("— Verified <date>: …")
+  names the date, the checks and every count as the log prints it. An agent's report is never evidence.
 - **Executed test count.** A filter that matches nothing runs 0 tests and exits 0. So every `swift test` and simulator
   tick quotes the line "Test run with N tests in M suites", with N above 0. For a filter on one new suite, N equals the
   number of `@Test` functions in that file and M is 1. Every new test file holds one `@Suite struct` named as the file.
+  The two XCTest classes of row 50 print "Executed N tests, with 0 failures" instead.
 - **Models:** they print their digests and do not assert them, so the tick quotes the digest lines (rows 2 and 3).
 - **`<export>` and `<clone>`** are the relative paths of plan §Simulator route: a `git archive HEAD` export and an APFS
   clone, both outside ~/Documents, because simulator processes stall on `open()` there since 2026-12-26. `<scratch>` is
-  the lead's scratch folder. Real paths stand only in the attested argv and hold no UUID-shaped part.
+  the lead's scratch folder. Both folders carry this gate's own names; another gate's export or clone is never
+  replaced. Real paths stand only in the attested argv and hold no UUID-shaped part.
 - **Paths:** `VCS` is `Packages/VisualCore/Sources/VisualCoreScenes`, `VCST` is
   `Packages/VisualCore/Tests/VisualCoreScenesTests`, `SPEC` is `specs/r04-f04-procedural-surface-ribbon-and-shape`.
   Argvs are written in full.
@@ -53,37 +56,40 @@ figure is a device figure.
   run the models with `python3 -I`. After the install the file is the lead's.
 - `Package.swift`, `project.yml`, `.github/workflows/ci.yml`, `scripts/` and the app targets do not change. If one of
   them must change after all, the lead edits it.
-- The compiled prototype is reference only. `ProbeLegacy.swift` is never installed. Its loft lacks refusal 5 of contract
-  L4, so the contract decides, not the prototype.
+- The compiled prototype is not authoritative; the contracts are. `ProbeLegacy.swift` is never installed. The
+  prototype's loft lacks refusal 5 of contract L4, which is mandatory in the installed source.
 
 ### Lift windows (one gate at a time)
 
 One gate at a time has uncommitted changes under `Packages/VisualCore` or in `docs/api/`. Before each window the lead:
 
 1. checks that `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing;
-2. checks that `git status --short Packages docs/api` prints nothing;
+2. checks that `git status --short -- Packages docs/api ':!Packages/Experiences*'` prints nothing. Before a run that
+   compiles the games (rows 5, 19, 28 and 49) `git status --short Packages` may list this gate's own files only;
 3. re-reads the base: `git log --oneline -5 -- Packages/VisualCore docs/api`, the file to be edited at HEAD, and the
    declaration count of `check_public_api.py`. If another gate landed, its declarations and tests are added to the
-   expected counts below, and the tick says so.
+   expected counts below, and the tick says so. Every count here is relative: N + 11, never an absolute number.
 
-Nothing is edited while a run compiles the working tree. The commit closes the window.
+Nothing is edited while a run compiles the working tree. The commit closes the window. W7 opens right after W6, because
+the W6 commit is pushed only together with the W7 commit.
 
 | Window | Tasks | Holds |
 |---|---|---|
 | W1 | T-004 | capsule pins, on unchanged sources |
 | W2 | T-005 | `CurveSampler.swift` |
 | W3 … W6 | T-009, T-012, T-015, T-018 | one lift each, with its baseline lines |
-| W7 | T-019 … T-023 | both forwards, build-time tests, evidence |
+| W7 | T-019 … T-022, T-032, T-033, T-023 | both forwards, build-time tests, evidence, whole package and reference regression |
 | W8 | T-025 | the stills suite (VisualCoreRendering) |
 
 | Other open gate | What it adds | Rule here |
 |---|---|---|
-| R03-G20-04, R03-G21-04 | `Mesh.beads`, `BeadShape` (the first to implement lifts them) and Pendulum Timeglass's forward to them | W7 never opens between that edit of Pendulum Timeglass and its commit |
-| R03-G21-04, or R03-G20-04 with the beads | `SpokeLayout.point` | new file only; named in the audit |
+| R03-G21-04 | `Mesh.beads`, `BeadShape` and `SpokeLayout.point`: landed in `f622e65c3`, part of the base. Its T-011, Pendulum Timeglass's forward to them, is open | W7 never opens between that edit of Pendulum Timeglass and its commit |
+| R03-G20-04 | nothing new in VisualCore; it adopts `Mesh.beads` | none |
+| R03-G17-05 or R03-G18-05 | `SphereFraming.farToNear` (VisualCoreScenes, new file) and `LitPartDrawing.translucentClasses` (VisualCoreRendering) | new file here; its tests raise the scenes count; W8 also waits for it |
 | R03-G24-03 or R03-G25-03 | `HexSymmetry` (VisualCoreMath) | no file in common but baseline and README |
 | R03-G17-05 | `LitShading.levelled` (VisualCoreShaderSource) and its rendering tests | same; W8 also waits for it |
 | R03-G19-05 | `TickBlend` (VisualCoreParameters); Pendulum Timeglass look | same; row 23's file is re-read |
-| R03-G16-06 | `ScenePickCache` (VisualCoreScenes) | new file only; its tests raise the scenes count |
+| R03-G16-06 | `ScenePickCache` (VisualCoreScenes): landed in `cd247bff2` | part of the base |
 
 While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMeshes.swift` or `CurveSampler.swift`.
 
@@ -98,9 +104,12 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 ## Phase 1: Setup (lead)
 
 - [ ] T-R04F04-001 (lead) Baseline of the unchanged tree. Do the window checks; record `<base>`, the tree hash of
-  `Packages/VisualCore` and the declaration count of the API baseline (6,551 at tasks time) in this task's tick.
+  `Packages/VisualCore` and the declaration count of the API baseline (the N of "N + 11"; 6,560 at analyze) in this
+  task's tick. Read the gate table above again. For rows 20, 21 and 23 … 27 read the lines of the five entries of
+  `static let pinnedDigests` in each test file and write them into the tick as `<first>` and `<last>`.
   - Requirements: FR-R04F04-011. Depends on: nothing.
-  - Expected: exit 0 and "Test run with N tests in M suites"; N was 846 in 84 suites at plan time and is re-read here.
+  - Expected: exit 0 and "Test run with N tests in M suites"; N was 858 in 87 suites at analyze and is
+    re-read here.
   - Check: `baseline-scenes` (row 1): `timeout 540 swift test --package-path Packages/VisualCore --filter
     VisualCoreScenesTests`.
 - [ ] T-R04F04-002 (lead) Run both models and compare their printed lines with spec and contracts.
@@ -117,6 +126,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Expected: 14 tests, one per pinned game. The tick lists the 14 games, among them the 7 capsule callers (Color
     Vaults, Harmonic Archipelago, Pendulum Timeglass, Phase Prism, Polar Waveglass, Ripple Clockwork, Standing Wave
     Garden). If the run nears 540 s, it is split by game and the parts together name every game (ruling O5).
+    The longest single `digestsArePinned` recorded so far took 100 s, and the 14 run in parallel.
   - Check: `scene-pins-before` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     digestsArePinned`.
 
@@ -173,12 +183,14 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - the three placed cubes pass `validate(requireClosed: true)`; texture coordinates and indices equal the input;
   - at least 6 refusals, each `.invalidInput`: origin, axis, scale 0 and NaN, axis length (1 + 1e-6), skew, the mirror
     (1, 0, 0), (0, 1, 0), (0, 0, −1), and a zero direction;
-  - the tolerance: a frame off by 1e-10 is accepted, one off by 1e-8 is refused;
+  - the tolerance: the identity frame with x scaled by 1 + 1e-10 is accepted, by 1 + 1e-8 refused; with x = (1, 1e-10,
+    0) accepted, with x = (1, 1e-8, 0) refused;
   - the range: (1, 2, 2) times 1e-150 and 1e150 is accepted, times 1e-160 and 1e155 refused (research G2);
   - the frame of `Mesh.orthonormalFrame` for fixed directions that reach each helper axis, each tie and a component of
     1e-12; the empty mesh stays empty;
-  - `Mesh.capsule` from (0, 0, 0) to (1, 2, 2) · 1e-160 returns a mesh (research G3). It passes before and after T-019
-    and fails if the capsule ever calls the checked `framed`.
+  - the tiny capsule of contract L1 §Tests: `Mesh.capsule` from (0, 0, 0) to (1, 2, 2) · 1e-160, radius 0.25, 4
+    segments, returns 65 vertices and 336 indices, all finite (research G3, G17). It passes before and after T-019 and
+    fails if the capsule ever calls the checked `framed`.
   - Requirements: FR-R04F04-001, -002, -011; SC-R04F04-001, -005. Depends on: T-006. Proof: T-009.
 - [ ] T-R04F04-008 [US1] (agent A) `VCS/MeshPlacement+Frame.swift`, exactly as contract L1.
   - `mapped(origin:x:y:z:scale:)`, internal, no checks, two separate loops, in this evaluation order:
@@ -192,12 +204,13 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     overflowing position is not scanned but reported by `Mesh.validate`.
   - Requirements: FR-R04F04-001, -002, -010. Depends on: T-007. Proof: T-009.
 - [ ] T-R04F04-009 [US1] (lead) W3: install both files, read them against contract L1, run the suite, regenerate the
-  baseline with the argv of row 15 as a helper command, read its diff, commit (sources, tests, baseline), push.
-  - Requirements: FR-R04F04-001, -002, -010; SC-R04F04-001, -005. Depends on: T-007, T-008.
+  baseline with row 15, read its diff, commit (sources, tests, baseline, run-check records), push.
+  - Requirements: FR-R04F04-001, -002, -010; SC-R04F04-001, -005, -006. Depends on: T-007, T-008.
   - Expected: N equals the file's `@Test` count, 1 suite, and the seconds are quoted (under 2 s, not asserted); 2 added
     baseline lines (`framed`, `aligned`), none removed, "undocumented: 0".
   - Check: `suite-frame` (row 7): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     MeshFrameTests`.
+  - Check: `api-update` (row 15): `python3 scripts/check_public_api.py --update`.
 
 **Checkpoint**: US1 works alone; no existing file has changed for it.
 
@@ -236,13 +249,14 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     `CurveSamples`' `.invalidInput` for end points that coincide within 1e-9 × (1 + extent) per component.
   - No edges gives the empty mesh before `Mesh.merged` is called, because `merged` refuses an empty list.
   - Requirements: FR-R04F04-003, -004, -005, -010. Depends on: T-010. Proof: T-012.
-- [ ] T-R04F04-012 [US2] (lead) W4: install, read against contract L2, run the suite, regenerate and read the baseline,
-  commit, push.
-  - Requirements: FR-R04F04-003, -004, -005, -010; SC-R04F04-002, -005. Depends on: T-009 (window), T-010, T-011.
+- [ ] T-R04F04-012 [US2] (lead) W4: install, read against contract L2, run the suite, regenerate the baseline with
+  row 46, read its diff, commit, push.
+  - Requirements: FR-R04F04-003, -004, -005, -010; SC-R04F04-002, -005, -006. Depends on: T-009 (window), T-010, T-011.
   - Expected: N equals the file's `@Test` count, 1 suite, seconds quoted; 7 added baseline lines (`PolytopeEdge`, its
     initialiser and two properties, `points`, `edges`, `edgeTubes`), none removed, "undocumented: 0".
   - Check: `suite-edges` (row 8): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     PolytopeEdgesTests`.
+  - Check: `api-update-r2` (row 46): `python3 scripts/check_public_api.py --update`.
 
 **Checkpoint**: contact regions and edge subsets draw; the existing `edgeTubes` is still unedited.
 
@@ -278,13 +292,14 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Texture v of vertices 2k and 2k + 1 is `Double(run.upperBound) / Double(T - 1)`; u stays 0 and 1.
   - The `///` comment says the ribbon is open and one-sided and that a trail that never moved is refused.
   - Requirements: FR-R04F04-006, -007, -010. Depends on: T-005, T-013. Proof: T-015.
-- [ ] T-R04F04-015 [US3] (lead) W5: install, read against contract L3, run the suite, regenerate and read the baseline,
-  commit, push.
-  - Requirements: FR-R04F04-006, -007, -010; SC-R04F04-003, -005. Depends on: T-012 (window), T-013, T-014.
+- [ ] T-R04F04-015 [US3] (lead) W5: install, read against contract L3, run the suite, regenerate the baseline with
+  row 47, read its diff, commit, push.
+  - Requirements: FR-R04F04-006, -007, -010; SC-R04F04-003, -005, -006. Depends on: T-012 (window), T-013, T-014.
   - Expected: N equals the file's `@Test` count, 1 suite, seconds quoted; 1 added baseline line (`tickRibbon`), none
     removed, "undocumented: 0".
   - Check: `suite-ticks` (row 9): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     TickRibbonTests`.
+  - Check: `api-update-r3` (row 47): `python3 scripts/check_public_api.py --update`.
 
 ## Phase 6: US4 — A light shaft joins the lamp side to the shadow (P2, agent D)
 
@@ -317,15 +332,18 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - The `///` comment states the facing rule, that there are no caps, which normal a quad that is not flat carries, and
     that `Mesh.validate` is stricter than refusal 6.
   - Requirements: FR-R04F04-008, -009, -010. Depends on: T-016. Proof: T-018.
-- [ ] T-R04F04-018 [US4] (lead) W6: install, read against contract L4 (refusal 5 in particular), run the suite,
-  regenerate the baseline as evidence, commit, push.
+- [ ] T-R04F04-018 [US4] (lead) W6: install, read against contract L4 (refusal 5 in particular: without it the
+  overflow test of T-016 fails), run the suite, regenerate the baseline with row 48, read its diff, commit. The push
+  waits for T-023, so that both forwards, the whole package and the reference regression are proven first. If another
+  gate has to push before that, this commit goes with it; the tick says so.
   - Requirements: FR-R04F04-008, -009, -010; SC-R04F04-004, -005, -006. Depends on: T-015 (window), T-016, T-017.
   - Expected, row 10: N equals the file's `@Test` count, 1 suite, seconds quoted.
-  - Expected, row 15: `git diff <base> -- docs/api/visualcore-public-api.txt` then shows this gate's 11 added lines
-    (2 + 7 + 1 + 1) and no removed line. Lines of another gate that landed meanwhile are named apart.
+  - Expected, row 48: 1 added baseline line (`loft`), none removed, "undocumented: 0". Then
+    `git diff <base> -- docs/api/visualcore-public-api.txt` shows this gate's 11 added lines (2 + 7 + 1 + 1) and no
+    removed line, so the count is N + 11. Lines of another gate that landed meanwhile are named apart.
   - Check: `suite-loft` (row 10): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     MeshLoftTests`.
-  - Check: `api-update` (row 15): `python3 scripts/check_public_api.py --update`.
+  - Check: `api-update-r4` (row 48): `python3 scripts/check_public_api.py --update`.
 
 **Checkpoint**: all four lifts are additive and committed; no existing builder calls them yet.
 
@@ -361,35 +379,60 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Check: `compile-time` (row 14): `timeout 540 swift test -c release -Xswiftc -enable-testing -Xswiftc
     -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter GeometryBuildTimeTests`.
 - [ ] T-R04F04-022 (lead) The pins of the callers after the forwards, and the proof that no pin line was edited.
-  - Requirements: FR-R04F04-011; SC-R04F04-006. Depends on: T-020.
+  - Requirements: FR-R04F04-006, -011; SC-R04F04-006. Depends on: T-020.
+  - Row 49 runs first. Ripple Clockwork and Harmonic Helix build their picking tubes with `PickShape.curve`, which calls
+    `CurveSamples`; no scene digest covers picking. Expected: 24 tests in 2 suites (13 + 11 at analyze), both pinned
+    interaction digests unchanged.
   - Expected, row 19: the same games as T-003, by name (14, plus any that landed since). Row 28: N above 0 in 2 suites.
   - Expected, rows 20, 21 and 23 … 27: "lines … equal `<base>`", five digests each. Row 22: no output, exit 0.
-  - If another gate moved the lines of a file, that gate's commit replaces `<base>` in that row and the tick says so.
+  - The script compares the same line numbers in both versions. If another gate moved the block of a file, that gate's
+    commit replaces `<base>` in that row, `<first>` and `<last>` are read again, and the tick says so.
+  - Check: `curve-picking` (row 49): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    'RippleClockworkInteractionTests|HarmonicHelixInteractionTests'`.
   - Check: `scene-pins` (row 19): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     digestsArePinned`.
   - Check: `pins-color-vaults` (row 20): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`.
+    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift <first> <last>`.
   - Check: `pins-harmonic-archipelago` (row 21): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift 58 62`.
+    Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift <first> <last>`.
   - Check: `pins-core` (row 22): `git diff --exit-code <pins> --
     Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift
     Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCompatibilityTests.swift
     Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift
     Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift`.
   - Check: `pins-pendulum-levels` (row 23): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373`.
+    Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift <first> <last>`.
   - Check: `pins-phase-prism` (row 24): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneTests.swift 58 62`.
+    Packages/ExperiencesRound03/PhasePrism/SceneTests/PhasePrismSceneTests.swift <first> <last>`.
   - Check: `pins-polar-waveglass` (row 25): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSceneTests.swift 74 78`.
+    Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassSceneTests.swift <first> <last>`.
   - Check: `pins-ripple-clockwork` (row 26): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkSceneTests.swift 50 54`.
+    Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkSceneTests.swift <first> <last>`.
   - Check: `pins-standing-wave-garden` (row 27): `python3 scripts/compare_line_range.py <base>
-    Packages/ExperiencesRound03/StandingWaveGarden/SceneTests/StandingWaveGardenSceneTests.swift 72 76`.
+    Packages/ExperiencesRound03/StandingWaveGarden/SceneTests/StandingWaveGardenSceneTests.swift <first> <last>`.
   - Check: `aurora-loom` (row 28): `timeout 540 swift test --package-path Packages/ExperiencesRound02 --filter
     'AuroraLoomSceneGeometryTests|AuroraLoomRegressionGoldenTests'`.
-- [ ] T-R04F04-023 (lead) API proof, then the commit that closes W7 (both forwards and the build-time tests); push.
-  - Requirements: FR-R04F04-010; SC-R04F04-006. Depends on: T-021, T-022.
+- [ ] T-R04F04-032 (lead) The whole VisualCore package, the content of the CI job `host-tests` for this package. It runs
+  in W7, right after the forwards and before the pushes of T-018 and T-023 (moved here from Phase 9 by analyze; the
+  number is kept).
+  - Requirements: FR-R04F04-011; SC-R04F04-006; spec §Exit gates. Depends on: T-022.
+  - Expected: exit 0; every "Test run with …" line has 0 failures, and the total is quoted (3,623 tests at R04-F03).
+  - Check: `host-full` (row 35): `timeout 540 swift test --package-path Packages/VisualCore`.
+- [ ] T-R04F04-033 (lead) The seven-step ProjectM reference regression in two chunks, in W7 on the same tree as T-032.
+  `<clone>` is a fresh APFS clone of the working tree, made after chunk 1 so that it holds the built frameworks and both
+  forwards.
+  - Requirements: FR-R04F04-011; SC-R04F04-006. Depends on: T-032.
+  - Expected: "PASS: 3/3 steps passed", then "PASS: 4/4 steps passed"; `External/projectm-ios` stays unchanged. The tick
+    records the tree hash of `Packages/VisualCore` in the T-023 commit. Later commits of this gate change no VisualCore
+    source; if one does, T-032 and T-033 run again.
+  - Check: `reference-1` (row 36): `python3 scripts/release_check.py --only reference-engine-xcframework
+    reference-build-projectm-ios-sim reference-clean`.
+  - Check: `reference-2-x` (row 37): `python3 <clone>/scripts/release_check.py --only
+    reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
+    projectm-reference-ios26`.
+- [ ] T-R04F04-023 (lead) API proof, then the commit that closes W7 (both forwards and the build-time tests); push it
+  together with the commit of T-018.
+  - Requirements: FR-R04F04-010; SC-R04F04-006. Depends on: T-021, T-022, T-032, T-033.
   - Expected: rows 16 and 17 exit 0 with "undocumented: 0"; row 17's declaration count is quoted; the forwards changed
     no baseline line.
   - Check: `api` (row 16): `python3 scripts/check_public_api.py`.
@@ -400,7 +443,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 **Goal**: one audit of 58 needs, and a picture of each lift from the real renderer.
 
-**Independent test**: `audit-probe` finds 58 needs and 52 of 52 declarations; `stills-27-x` passes five stills.
+**Independent test**: `audit-probe` finds 58 needs and 54 of 54 declarations; `stills-27-x` passes five stills.
 
 - [ ] T-R04F04-024 [P] [US5] (agent D)
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4GeometryStillsTests.swift`, suite
@@ -437,46 +480,60 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Check: `scenes-26-x` (row 30): `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore
     --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f04-scenes-26-x --only-testing
     VisualCoreScenesTests`.
-- [ ] T-R04F04-027 [US5] (lead) The stills. Set `TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv, to the
-  absolute path of the export's own `docs/architecture/geometry-audit-round4/ios27`. After the run, copy the five PNGs
-  into `docs/architecture/geometry-audit-round4/ios27/`, look at each, prove the copy equal, commit.
-  - Requirements: FR-R04F04-012; SC-R04F04-008. Depends on: T-025.
+- [ ] T-R04F04-027 [US5] (lead) The stills and the two curve suites of VisualCoreRendering. Set
+  `TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv, to the absolute path of the export's own
+  `docs/architecture/geometry-audit-round4/ios27`. After the run, copy the five PNGs into
+  `docs/architecture/geometry-audit-round4/ios27/`, look at each, prove the copy equal, commit.
+  - Requirements: FR-R04F04-006, -012; SC-R04F04-008. Depends on: T-025.
   - Expected, row 31: N equals the file's `@Test` count, five `PROBE still` lines, quoted with their SHA-256.
   - Expected, row 32: "worst 0/255 limit 0/255 over 5 stills".
+  - Expected, row 50, after row 31 from the same export and with the variable unset: "Executed 6 tests, with 0 failures"
+    (1 + 5 at analyze). `CurveBatchRuntimeTests` and `FamilyBatchFrameTests` build ribbons and tubes from
+    `CurveSamples`; they check lit pixels and the centre colour, so this row shows that they still draw. That the
+    samples are bit-equal is proven by the pins of rows 12, 19 and 49. One runtime is enough for it.
   - Check: `stills-27-x` (row 31): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name
     r04f04-stills-27-x --only-testing VisualCoreRenderingTests/Round4GeometryStillsTests`.
+  - Check: `curve-frames-27-x` (row 50): `python3 <export>/scripts/xcodebuild_package.py --package
+    Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name
+    r04f04-curve-frames-27-x --only-testing VisualCoreRenderingTests/CurveBatchRuntimeTests
+    VisualCoreRenderingTests/FamilyBatchFrameTests`.
   - Check: `stills-copy-equal` (row 32): `python3 scripts/compare_stills.py --a
     docs/architecture/geometry-audit-round4/ios27 --b <export>/docs/architecture/geometry-audit-round4/ios27 --limit
     0`.
 - [ ] T-R04F04-028 [US5] (lead) `SPEC/model/audit_round4_geometry.py`: add the 8 lift declarations (`framed`, `aligned`,
   `points`, `edges`, `PolytopeEdge`, the subset `edgeTubes`, `tickRibbon`, `loft`) to `DECL` and to the needs they
-  serve; add `--audit <doc>`, which compares every `file:line` of the document; exit 1 on any miss.
+  serve; add `Mesh.beads` and `BeadShape`, which turn need 24 from pending to covered; add `--audit <doc>`, which
+  compares every `file:line` of the document; exit 1 on any miss.
   - The script exits 0 today whatever it finds. So prove that it can fail: against a copy of the audit in `<scratch>`
     with one line number changed, it exits 1 and names that row. This helper run is quoted in the tick of T-029.
   - Requirements: FR-R04F04-012; SC-R04F04-007. Depends on: T-023. Proof: T-029.
 - [ ] T-R04F04-029 [US5] (lead) `docs/architecture/geometry-audit-round4.md`: 58 needs of 25 games in 8 families, each
-  with its verdict (19 covered, 17 composition, 12 served by the four lifts, 1 pending, 9 portrayal) and its
+  with its verdict (20 covered, 17 composition, 12 served by the four lifts, 0 pending, 9 portrayal) and its
   declarations by file and line, read after W7.
   - Per lift: callers, digests, still (linked, with SHA-256), counts, cost and facing. Per need: whether the mesh is
     built once and placed, or rebuilt on a rule change; never per frame (plan §Pre-mortem).
-  - A name that is not in the baseline is written without backticks: a pending `Mesh.beads`, `BeadShape` or
-    `SpokeLayout.point`, and internal names such as `CurveSamples.runs`. A lift that has landed is cited as existing.
+  - Need 24 (ghost snapshots) is covered by `Mesh.beads` and `BeadShape`, cited by file and line. A note names
+    `SpokeLayout.point` for G09, G11 and G15. A name that is not in the baseline is written without backticks, for
+    example the internal `CurveSamples.runs`.
   - Requirements: FR-R04F04-012; SC-R04F04-007. Depends on: T-018 (baseline), T-027, T-028.
-  - Expected, row 33: 58 needs; 52 of 52 declarations found, each at the audit's file and line. Row 34: "PASS N cited
-    names found in the public API". Commit the audit and the script; push.
+  - Expected, row 33: 58 needs; 54 of 54 declarations found, each at the audit's file and line.
+    Row 34: "PASS N cited names found in the public API". Commit the audit and the script; push.
   - Check: `audit-probe` (row 33): `python3
     specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py . --audit
     docs/architecture/geometry-audit-round4.md`.
   - Check: `audit-names` (row 34): `python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md`.
 
-## Phase 9: Polish and regression (lead)
+## Phase 9: Polish (lead)
+
+The whole-package run and the reference regression (T-032, T-033) stand in Phase 7.
 
 - [ ] T-R04F04-030 (lead) `Packages/VisualCore/README.md`: section "Round 4 geometry (R04-F04)" with the four lifts,
   `PolytopeEdge`, their suites and the link to the audit; the picking text names `MeshScreenHit`.
   - Requirements: FR-R04F04-010, -012. Depends on: T-023, T-029.
   - Expected: "PASS: every VisualCore API the consumer uses is documented"; the log lists `ok PolytopeEdge` and
-    `ok MeshScreenHit` (the one undocumented name before the edit).
+    `ok MeshScreenHit` (the one undocumented name before the edit). The script also reads the contracts, so it proves
+    only `MeshScreenHit`; the section of the lifts is read, and the tick names its heading and the names it holds.
   - Check: `documented-api` (row 18): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCore/Tests/VisualCoreScenesTests`.
 - [ ] T-R04F04-031 (lead) The other documents, with counts as the logs print them:
@@ -492,22 +549,9 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Check: `render` (row 38): `python3 scripts/render_autocreator.py --check`.
   - Check: `docs` (row 39): `python3 scripts/validate_docs.py`.
   - Check: `autocreator` (row 40): `python3 scripts/validate_autocreator.py`.
-- [ ] T-R04F04-032 (lead) The whole VisualCore package, the content of the CI job `host-tests` for this package.
-  - Requirements: spec §Exit gates; SC-R04F04-006. Depends on: T-023.
-  - Expected: exit 0; every "Test run with …" line has 0 failures, and the total is quoted (3,623 tests at R04-F03).
-  - Check: `host-full` (row 35): `timeout 540 swift test --package-path Packages/VisualCore`.
-- [ ] T-R04F04-033 (lead) The seven-step ProjectM reference regression in two chunks, after the last source commit.
-  `<clone>` is a fresh APFS clone of the working tree, made after chunk 1 so that it holds the built frameworks.
-  - Requirements: FR-R04F04-011; SC-R04F04-006. Depends on: T-023, T-032.
-  - Expected: "PASS: 3/3 steps passed", then "PASS: 4/4 steps passed"; `External/projectm-ios` stays unchanged.
-  - Check: `reference-1` (row 36): `python3 scripts/release_check.py --only reference-engine-xcframework
-    reference-build-projectm-ios-sim reference-clean`.
-  - Check: `reference-2-x` (row 37): `python3 <clone>/scripts/release_check.py --only
-    reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-    projectm-reference-ios26`.
 - [ ] T-R04F04-034 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write or
   agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`; the patterns are quoted in zsh.
-  - Requirements: spec §Exit gates. Depends on: T-031, T-033.
+  - Requirements: spec §Exit gates. Depends on: T-031.
   - Expected: "OK" and "Ran N tests" with N above 0, three times.
   - Check: `script-tests-a` (row 41): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 42): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
@@ -528,8 +572,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed.
 - [ ] T-R04F04-037 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing.
-  - A task that changes `VCS` or `VCST` repeats rows 12, 16, 19, 22, 29, 30 and 33 under their next names, and rows 35
-    … 37; one that changes the stills suite repeats rows 31 and 32 from a new export.
+  - A task that changes `VCS` or `VCST` repeats rows 12, 16, 19, 22, 29, 30, 33 and 49 under their next names, and rows
+    35 … 37; one that changes the stills suite repeats rows 31 and 32 from a new export.
   - Requirements: spec §Exit gates. Depends on: T-036. Expected: the last converge round appends nothing.
 - [ ] T-R04F04-038 (lead) The close, in this order:
   1. pin check: `pins-core-r2` (the argv of row 22) prints nothing and exits 0;
@@ -548,9 +592,9 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 - Drafts run in parallel after T-006: A (T-007 → T-008), B (T-010 → T-011), C (T-013 → T-014), D (T-016 → T-017).
 - Installs run in this order, one window each: T-009 → T-012 → T-015 → T-018. The order is the lead's convenience; no
   lift needs another lift.
-- T-018 → T-019 → T-020 → T-021, T-022 → T-023.
+- T-018 → T-019 → T-020 → T-021, T-022; T-022 → T-032 → T-033; T-021, T-033 → T-023 (all in W7).
 - T-023 → T-024 → T-025 → T-026, T-027 (one simulator run at a time). T-023 → T-028. T-027, T-028 → T-029.
-- T-029 → T-030 → T-031. T-023 → T-032 → T-033. T-031, T-033 → T-034; T-031 → T-035.
+- T-029 → T-030 → T-031 → T-034, T-035.
 - T-026, T-029, T-034, T-035 → T-036 → T-037 → T-038.
 - Stories: US1 … US4 are independent of each other. US5 needs all four.
 
@@ -577,12 +621,12 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 | FR-R04F04-003 polytope points | T-010, T-011, T-012 |
 | FR-R04F04-004 polytope edges, `PolytopeEdge` | T-010, T-011, T-012 |
 | FR-R04F04-005 edge subset and forward | T-010, T-011, T-012, T-020 |
-| FR-R04F04-006 tick ribbon, one drop rule | T-005, T-013, T-014, T-015 |
+| FR-R04F04-006 tick ribbon, one drop rule | T-005, T-013, T-014, T-015, T-022, T-027 |
 | FR-R04F04-007 L3 refusals | T-013, T-014, T-015 |
 | FR-R04F04-008 loft | T-016, T-017, T-018 |
 | FR-R04F04-009 L4 refusals | T-016, T-017, T-018 |
 | FR-R04F04-010 home, purity, `///`, baseline | T-006, T-008, T-009, T-011, T-012, T-014, T-015, T-017, T-018, T-023, T-030, T-036 |
-| FR-R04F04-011 digests, pins, capsule loop, reference | T-001 … T-005, T-007, T-010, T-013, T-016, T-019, T-020, T-022, T-026, T-033 |
+| FR-R04F04-011 digests, pins, capsule loop, reference | T-001 … T-005, T-007, T-010, T-013, T-016, T-019, T-020, T-022, T-026, T-032, T-033 |
 | FR-R04F04-012 audit, stills, documents | T-024, T-025, T-027 … T-031, T-036 |
 
 | Success criterion | Tasks |
@@ -592,25 +636,25 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 | SC-R04F04-003 L3 runs, v and digests | T-002, T-013, T-015, T-026 |
 | SC-R04F04-004 L4 digests | T-002, T-016, T-018, T-026 |
 | SC-R04F04-005 at least 18 refusals (6 + 3 + 4 + 5) | T-007, T-009, T-010, T-012, T-013, T-015, T-016, T-018, T-026 |
-| SC-R04F04-006 API +11, pins, reference 7 of 7 | T-003, T-018, T-022, T-023, T-032, T-033 |
-| SC-R04F04-007 58 needs, 52 declarations | T-028, T-029, T-038 |
+| SC-R04F04-006 API +11, pins, reference 7 of 7 | T-003, T-009, T-012, T-015, T-018, T-022, T-023, T-032, T-033 |
+| SC-R04F04-007 58 needs, 54 declarations | T-028, T-029, T-038 |
 | SC-R04F04-008 five stills | T-024, T-027 |
 
 | Run-check rows of the plan | Task | | Run-check rows of the plan | Task |
 |---|---|---|---|---|
 | 1 | T-001 | | 16, 17 | T-023 |
 | 2, 3 | T-002 | | 29, 30 | T-026 |
-| 5 | T-003 | | 31, 32 | T-027 |
+| 5 | T-003 | | 31, 32, 50 | T-027 |
 | 4 | T-004 | | 33, 34 | T-029 |
 | 6 | T-005 | | 18 | T-030 |
-| 7 | T-009 | | 38, 39, 40 | T-031 |
-| 8 | T-012 | | 35 | T-032 |
-| 9 | T-015 | | 36, 37 | T-033 |
-| 10, 15 | T-018 | | 41, 42, 43 | T-034 |
+| 7, 15 | T-009 | | 38, 39, 40 | T-031 |
+| 8, 46 | T-012 | | 35 | T-032 |
+| 9, 47 | T-015 | | 36, 37 | T-033 |
+| 10, 48 | T-018 | | 41, 42, 43 | T-034 |
 | 11 | T-019 | | 44 | T-035 |
 | 12 | T-020 | | 45 | T-038 |
 | 13, 14 | T-021 | | reruns: `docs-r2` | T-036 |
-| 19 … 28 | T-022 | | reruns: `pins-core-r2`, `audit-probe-r2` | T-038 |
+| 19 … 28, 49 | T-022 | | reruns: `pins-core-r2`, `audit-probe-r2` | T-038 |
 
 Tasks without a run-check of their own: T-006 (briefs), T-007, T-008, T-010, T-011, T-013, T-014, T-016, T-017 and
 T-024 (agent drafts, proven by the lead's install task), T-025 (export), T-028 (proven by T-029), T-036, T-037.
@@ -662,3 +706,68 @@ T-024 (agent drafts, proven by the lead's install task), T-025 (export), T-028 (
   its time is unknown. The CI mirror of one group took up to 465 s with all its tests. Ruling O5 gives the split.
 - **P13 (quickstart, low).** It lists only part of the 45 commands and refers to plan §Evidence for the names. One
   sentence that the plan's table is the full list would be clearer.
+
+## Analyze amendments (2026-12-26)
+
+The analysis ran before implementation, first against `ca378e829` and again against HEAD `3e75ffb98`, because
+R03-G21-04's lift landed meanwhile. No critical finding. P1 … P13 above are settled by the entries that name them.
+ 50 planned run-checks (rows 46 … 50 are new).
+
+- **I1 (high, P1).** Contract L4 tested the length overflow without a height, and at height 1 the test cannot fail when
+  refusal 5 is missing. A scratch program showed it: at height 1 the area check throws; at 1e-7 the prototype, which
+  lacks refusal 5, returns a mesh with four texture coordinates that are not finite. The contract now states 1e-7 and
+  calls refusal 5 mandatory. Changed: contract L4, research G16, §Ownership, T-018.
+- **I2 (high, P9).** Rows 20, 21 and 23 … 27 held fixed line numbers. `compare_line_range.py` knows only one line range
+  for both versions, no named block, so the old rule (replace `<base>` alone) would also have failed after a shift. The
+  lines are read at T-001 and read again whenever `<base>` is replaced. Changed: plan §Evidence, §Conventions, T-001,
+  T-022.
+- **I3 (high, P2).** The writer list was incomplete, and one gate was missing everywhere: `SphereFraming.farToNear`
+  (R03-G17-05 or R03-G18-05) adds a file to VisualCoreScenes. The lifts of R03-G16-06 and R03-G21-04 have
+  landed, so the counts of the tasks step (6,551 declarations, 846 tests in 84 suites) were stale; HEAD has 6,560, 858
+  and 87. Every criterion is now relative (N + 11). Changed: spec §Audit summary (round-three lifts), plan §Two writers
+  and row 1, research, the gate table, T-001.
+- **I4 (medium, P3).** Each lift commit records its own baseline update: rows 15, 46, 47 and 48 (`api-update`, `-r2`,
+  `-r3`, `-r4`) with +2, +7, +1 and +1 lines. Changed: plan §Evidence and §Order of work, T-009, T-012, T-015, T-018.
+- **I5 (medium, P5).** Picking had no proof. New row 49 `curve-picking` runs both interaction suites right after the
+  forwards. New row 50 `curve-frames-27-x` runs `CurveBatchRuntimeTests` and `FamilyBatchFrameTests` once on iOS 27.2.
+  The other `CurveSamples` callers are inside VisualCoreScenes (row 12), in Harmonic Helix's scene (row 19) and in
+  Aurora Loom (row 28). Changed: plan §Evidence, quickstart, CHK032, T-022, T-027, T-037.
+- **I6 (medium, P10).** T-032 and T-033 move into W7, before the commit of T-023. The commit of T-018 is pushed together
+  with it unless another gate has to push first. The latest records took 80 s (whole package) and 56 s and 51 s
+  (reference). Changed: plan §Order of work, §Lift windows, T-018, T-023, T-032 … T-034, dependencies.
+- **I7 (medium).** The window check wanted no uncommitted file under all of `Packages`, while its own rule spoke of
+  `Packages/VisualCore`. With a game gate always in progress, no window could open. It now leaves out the experience
+  packages, except before the runs that compile them. VisualCoreRendering stays in the check, because the baseline scan
+  reads it. Changed: plan §Two writers rule 2, §Lift windows.
+- **I8 (medium).** SC-R04F04-007 and row 33 fixed 52 declarations and one pending need. R03-G21-04 landed `Mesh.beads`,
+  `BeadShape` and `SpokeLayout.point` during the analysis (`f622e65c3`). Need 24 is now covered (20 / 17 / 12 / 0 / 9)
+  and the total is 54 (46 existing, 8 lifted). Changed: spec §Audit summary, user story 3, SC-007 and §Rejection, plan
+  §Two writers rule 5 and row 33, data model, quickstart, T-028, T-029.
+- **I9 (medium, P6).** Contract L1 lists the tiny-capsule test and the range test. The scratch program gives 65 vertices
+  and 336 indices for 4 segments, not 74 and 384, because the revolution welds the two side rings. Changed: contract L1,
+  research G17, T-007.
+- **I10 (medium).** The tick rule wanted "Test run with N tests" from every simulator run; the two XCTest classes of row
+  50 print "Executed N tests". Changed: plan §Evidence, §Conventions, T-027.
+- **I11 (low, P7).** The missing comma in FR-R04F04-009 is set; the meaning is unchanged. Changed: spec, plan A10.
+- **I12 (low, P8).** The documents say plainly that no red run is recorded. Changed: plan §Constitution Check IV,
+  §Tests.
+- **I13 (low, P4).** Row 18 proves only `MeshScreenHit`; the README section of the lifts is proven by reading. Changed:
+  plan §Evidence notes, T-030.
+- **I14 (low, P13).** The quickstart says that the plan's table is the full list, and shows the two new commands.
+- **I15 (low, P12).** Ruling O5 stays: one filter, split by game near 540 s. The longest single `digestsArePinned` on
+  record took 100 s. Changed: T-003.
+- **I16 (low, P11).** The unrecorded trial build of the stills suite in an overlaid export stays (T-025). No text
+  changed.
+- **I17 (low).** "A frame off by 1e-10" did not say how. T-007 now names a scaled axis and a tilted axis. Export and
+  clone carry this gate's own folder names. Changed: T-007, §Conventions, plan §Simulator route.
+
+**Prompt items that do not apply to a shared CPU feature:** a unique mechanic and shader signature, bundle and game
+identity, texture memory and a shader version (no game, no GLSL file). Thread affinity concerns only the stills suite
+(main actor).
+
+**Assumptions to verify before execution:**
+
+- N, the scenes test count and the pin lines (T-001); which gate lifted what in the meantime (each window);
+- the total time of `digestsArePinned` over the Round 3 package (row 5, no record yet);
+- equal digests on iOS 27.2 and 26.5, the capsule and tube pins included, which use `sin` and `cos` (rows 29, 30);
+- the five still predictions and that the stills suite compiles for iOS (rows 31, 32).

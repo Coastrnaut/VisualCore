@@ -67,7 +67,12 @@ range is lengths 1e-150 … 1e150.
 - the tolerance: a frame off by 1e-10 is accepted, one off by 1e-8 is refused;
 - the frame of `Mesh.orthonormalFrame` is accepted for fixed directions that reach each helper axis, each tie and a
   component of 1e-12;
-- the empty mesh.
+- the range of `aligned`: (1, 2, 2) times 1e-150 and 1e150 is accepted, times 1e-160 and 1e155 refused;
+- the empty mesh;
+- the tiny capsule: `Mesh.capsule` from (0, 0, 0) to (1, 2, 2) · 1e-160, radius 0.25, 4 segments, returns a mesh with 65
+  vertices and 336 indices, all positions finite. The two side rings lie closer than the revolution's weld tolerance and
+  become one, so there are fewer vertices than the 74 of an ordinary 4-segment capsule. The test passes before and
+  after the forward and fails if `Mesh.capsule` ever calls the checked `framed`.
 
 `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift` (lead, committed before `Mesh.capsule`
 changes):

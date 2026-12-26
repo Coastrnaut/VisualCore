@@ -1,8 +1,8 @@
 # Quickstart: R04-F04
 
 No device is used. Every command runs through `python3 scripts/migration_ledger.py run-check --gate R04-F04 --name
-<name> -- <command>`; the names are in [plan.md](plan.md) § Evidence. `<export>` and `<clone>` are the relative paths
-of plan § Simulator route.
+<name> -- <command>`. This page shows the main commands; the table in [plan.md](plan.md) § Evidence is the full list of
+the 50 run-checks with their names. `<export>` and `<clone>` are the relative paths of plan § Simulator route.
 
 ## Models (predictions)
 
@@ -32,6 +32,11 @@ timeout 540 swift build --package-path Packages/VisualCore --build-tests --scrat
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned
 ```
 
+```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 \
+    --filter 'RippleClockworkInteractionTests|HarmonicHelixInteractionTests'
+```
+
 Expected: every digest of the contracts; the pins `b4801697…`, `c29ca9b9…` and `210582b6…` and the Round 3 scene pins
 unchanged; no type-check warning.
 
@@ -54,7 +59,14 @@ python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRend
     --only-testing VisualCoreRenderingTests/Round4GeometryStillsTests
 ```
 
-Before the last command, delete `docs/architecture/geometry-audit-round4/ios27` in the export and export its absolute
+```bash
+python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering \
+    --scheme VisualCoreRendering-Package \
+    --destination sim-27.2 --action test --result-name r04f04-curve-frames-27-x \
+    --only-testing VisualCoreRenderingTests/CurveBatchRuntimeTests VisualCoreRenderingTests/FamilyBatchFrameTests
+```
+
+Before the stills command, delete `docs/architecture/geometry-audit-round4/ios27` in the export and export its absolute
 path as `TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv. Expected: five PNGs, five `PROBE still` lines,
 0 leaked GPU objects.
 
@@ -88,9 +100,10 @@ python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geo
     --audit docs/architecture/geometry-audit-round4.md
 ```
 
-Expected: 11 added lines, none removed, 0 undocumented; 58 needs and 52 of 52 declarations.
+Expected: 11 lines added by this gate (2, 7, 1 and 1, one update per lift commit), none removed, 0 undocumented; 58
+needs and 54 of 54 declarations.
 
-## Reference regression
+## Reference regression (right after the forwards)
 
 ```bash
 python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean

@@ -101,7 +101,8 @@ correction (F1 … F27, listed under Notes).
   which no geometry change can move. Fixed (F18): that row is replaced; seven ranges of five scene digests remain.
   [Consistency, Plan §Evidence 20 … 27]
 - [x] CHK032 Are the seven capsule callers and the callers of `CurveSamples` outside VisualCore (Aurora Loom, Harmonic
-  Helix) covered by a pin run? [Coverage, Plan §Evidence 5, 19, 28]
+  Helix, and since analyze the picking of Ripple Clockwork and Harmonic Helix) covered by a pin run? [Coverage, Plan
+  §Evidence 5, 19, 28, 49]
 - [x] CHK033 Is the API change measurable (+11 lines, none removed, 0 undocumented), and is no existing declaration
   changed? [Measurability, Spec §SC-R04F04-006; Plan §Evidence 15 … 17; research G12]
 
@@ -160,9 +161,9 @@ correction (F1 … F27, listed under Notes).
 
 ## Testing, evidence and open points
 
-- [x] CHK052 Is each success criterion tied to a named run-check, 45 in all, with relative paths only? Fixed (F27): the
-  quickstart's result names and its missing iOS 26.5 command match the plan. [Measurability, Plan §Evidence;
-  quickstart.md]
+- [x] CHK052 Is each success criterion tied to a named run-check, 50 in all (45 before analyze),
+  with relative paths only? Fixed (F27): the quickstart's result names and its missing iOS 26.5 command match the plan.
+  [Measurability, Plan §Evidence; quickstart.md]
 - [x] CHK053 Is a run of 0 tests or an unread digest excluded as a pass? Fixed (F19, F20): one named suite per file, no
   filter on free test functions, and the tick quotes the test count and the model's last line. [Evidence, Plan
   §Evidence]
