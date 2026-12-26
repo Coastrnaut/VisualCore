@@ -1,10 +1,11 @@
 # Contract: Moire Observatory solver and replay (R03-G22-02)
 
-Every declaration below is a proposal (plan, 2026-12-26). It was compiled in a scratch copy at tasks (tasks.md §Compile
-trial at tasks: no signature changed, 146 declarations; scratch, not evidence); T-002 records that compile in research
-§1. Agent letters are tasks.md's: B the solver, C the solver tests and fixtures, D the replay, its tests and the probe
-(A, R03-G21-02's lift agent, is not used). Every public and internal declaration carries `///` documentation with its
-range, cost and determinism. No VisualCore declaration is added or changed: the solver calls the committed unit-cost
+Every declaration below reads as installed (T-015, 2026-12-26; solver commit `a6597104c`): `build` exit 0 with no
+signature change against the tasks-time compile trial (tasks.md §Compile trial at tasks; research §1), and
+`documented-decls` "public declarations: 146; undocumented: 0". Agent letters are tasks.md's and the file headers': B
+the solver, C the solver tests and fixtures, D the replay, its tests and the probe (A, R03-G21-02's lift agent, is not
+used). Every public and internal declaration carries `///` documentation with its range, cost and determinism. No
+VisualCore declaration is added or changed: the solver calls the committed unit-cost
 `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)` (`CheapestDialSearch.swift:106`) unchanged.
 
 ## MoireObservatoryCore (new public declarations; documented-decls 117 → 146)
@@ -115,16 +116,17 @@ extension MoireObservatoryReplay {   // members of the enum's body
   violated: { MoireObservatorySky.firstViolation(level, prefix: $0) })`; `.budget` from the shared step rethrows as
   `.budget(budget)`, any other refusal or a nil outcome → `undecided(work: 0)`. Unfinished → `undecided(work:)`; no
   best → `unsolvable(work:certificate:)`; `MoireObservatorySky.setting(level, values: best)` must exist, its
-  `physicalJudge` be `solved` and `steps` non-nil, else `undecided(work:)`; a step whose `move(level, index:, value:
-  startValues[index] + delta)` is nil → `undecided(work:)`. Witness: `changedEntries = bestChanged`, `solutionCount =
-  search.solutionCount`, `work = search.work`, `contrast = contrast(level, target:)`, `certificate =
-  search.refutation`, `contradictsFlag = level.certifiedImpossible`; `bestCost` 0 → `trivial`, else `solved`.
+  `physicalJudge` be `solved` and `steps` non-nil, else `undecided(work:)`; a step whose index lies outside 0 ..< 2F
+  or whose `move(level, index:, value: startValues[index] + delta)` is nil → `undecided(work:)`. Witness:
+  `changedEntries = bestChanged`, `solutionCount = search.solutionCount`, `work = search.work`, `contrast =
+  contrast(level, target:)`, `certificate = search.refutation`, `contradictsFlag = level.certifiedImpossible`;
+  `bestCost` 0 → `trivial`, else `solved`.
   The file names neither `BlockJudgementMemo` nor `CheapestSolution(`, not even in a comment (`no-judgement-memo`,
   `no-hand-composition`).
 - `isBoard`: `state.rotations.count == level.layerCount` and `state.offsets.count == level.layerCount`; every
   rotation 0 ..< `MoireObservatoryLevel.rotationCount`; every offset 0 ..< `level.periods[layer]`; for every locked
-  layer l (guarded 0 ≤ l < layerCount), `state.rotations[l] == level.rotations[l]` and `state.offsets[l] ==
-  level.offsets[l]`. Cost O(layers + locked).
+  layer l (guarded 0 ≤ l < layerCount and l inside `level.rotations` and `level.offsets`), `state.rotations[l] ==
+  level.rotations[l]` and `state.offsets[l] == level.offsets[l]`. Cost O(layers + locked).
 - `contrast`: `PuzzleContrast.first(MoireObservatoryPuzzle(level:), from: target, reason: { solved ? nil : judgement
   })`; at most 48 judgements; not work.
 - `digest`: `PuzzleReplay.digest(from: MoireObservatoryPlay(level:), actions:, apply: applyIgnoringResult,
@@ -207,7 +209,13 @@ enum MoireReplayScript {
 }
 ```
 
-Suites (names fixed; 28 + 16 + 4 = 48 new tests, proposed; 117 tests in 8 suites with R03-G22-01's 69 in 5):
+The replay test file also holds `private enum ReplayLevels` (`loaded(_:_:)`, `small()`, `smallAndWide()`, `rows()`
+keyed by id, and one loader per level it reads: `fxSmall()`, `cxParity()`, `cxForbidden()`, `cxStrays()`, `locked()`,
+`wide()`, `tight()`, `fxB3()`, `cxFlag()`, `sf(_:)`), the only place in that file that names `MoireSolverFixtures` and
+`MoireObservatoryFixtures` levels, each call inside a do-catch that records an issue.
+
+Suites (names fixed; 28 + 16 + 4 = 48 new tests as installed; with R03-G22-01's 69 in 5, "117 tests in 8 suites" as
+logged by `host-core`, `host-core-r2`, `host-core-r3`, `core-27` and `core-26`, 2026-12-26):
 
 - `@Suite struct MoireObservatorySolverTests` (agent C; 28 tests): `dataOnlyFixturesMatchTheModel` (four fingerprints;
   every sf level builds with its model fingerprint), `modelTableHoldsOnEveryLevel` (the 24 rows),
@@ -224,7 +232,8 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests, proposed; 117 tests in 8 suites
   353; trio 176, 177; cx-forbidden 24, 25; wide 1,344, 1,345), `worstLevelAttainsTheNodeBound` (its own test: 32,760
   `undecided(work: 32,760)`; the default budget `unsolvable`, work 32,761 = node bound, 27,496 entries with dead ends 0:
   23,400 and 2: 4,096, raw outcome non-nil, not trivial; the certificate is counted, never passed to `verifyCertificate`
-  (spec SC-R03G2202-004); the clarify fallback of plan §The worst level), `defaultsCoverTheNodeBound`
+  (spec SC-R03G2202-004); its own duration printed, 7,095 / 6,530 / 4,048 ms in the three host-core runs, so the
+  clarify fallback of plan §The worst level did not apply), `defaultsCoverTheNodeBound`
   (`MoireObservatorySolver.defaultBudget` 40,000, `MoireObservatorySolver.maxBudget` 100,000,000 (not the level's
   `maxBudget` 40), `certificateLimit` 65,536; the bound 32,761 computed in a loop from
   `MoireObservatoryLevel.maxLayers`, `maxPeriod` and `rotationCount`; fx-small without a budget equals 40,000, work
@@ -242,23 +251,27 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests, proposed; 117 tests in 8 suites
   `IndependentSky.reachable` and `shortestCount` start from the stored start only and `variant(_:start:)` refuses a
   solving start, so 0 edits is checked as target == start, minimal by definition),
   `witnessesNeverEditALockedLayerAndCountTheirChanges`.
-- `@Suite struct MoireObservatoryReplayTests` (agent D; 16 tests): `static let pinnedReplayDigest: String = "RECORD"`
-  (one line; the lead writes the digest in after the two agreeing RECORD runs) and `static let modelReplayDigest`
-  (`12dd59bc…`, printed, never asserted); `certificatesProveTheModelAndPlainCounts` (the 24), `namedCertificates`
+- `@Suite struct MoireObservatoryReplayTests` (agent D; 16 tests): `static let pinnedReplayDigest: String =
+  "12dd59bc88311f93ea731626db0b3416653ae08fe5d29d2e5d91b13cf7b490b0"` (one line; written in by the lead after
+  `host-core` and `host-core-r2` printed it identically) and `static let modelReplayDigest` (the same value, printed,
+  never asserted); `certificatesProveTheModelAndPlainCounts` (the 24), `namedCertificates`
   (fx-small 1 with 272 entries, wide 36 with 1,066, cx-parity, cx-forbidden, cx-strays 0 with 1, 16, 16),
   `tamperedFxSmallCertificatesAreRefused` (the 6 of SC-R03G2202-004: `gap(entry: 5)`, `notSolved(entry: 1)`,
   `notViolated(entry: 10)`, `notViolated(entry: 0)`, entry 0 as a solution `.size`, domain sizes 8 per variable
-  `.size`), `contrastCommitGivesTheContrastReason` (the 12 eligible levels, the set computed in a loop and its count
-  asserted 12; every other contrast's reason equals `physicalJudge`), `fxSmallContrastCommit`
+  `.size`; an empty certificate `incomplete`), `contrastCommitGivesTheContrastReason` (19 contrasts; the 12 eligible
+  levels, the set computed in a loop and its count asserted 12; every other contrast's reason equals `physicalJudge`;
+  wide's contrast l0 r0 `missing:2.3`), `fxSmallContrastCommit`
   (`failedCommit:missing:5.2`), `witnessActionsAreEditsThenCommit` (fx-small: 5 actions, all accepted, `solved`, the
   digest equal to the chain of its 6 collected fingerprints; model `e6b6ed95…` printed),
   `everyWitnessListsItsActionsAndVerifies` (n + 1 actions; `verify` true for every witness within its budget on an
-  unflagged level), `tamperedWitnessesDoNotVerify` (three fx-small copies, each `verify` false, each precondition
-  asserted: the dropped edit replays to `2/1,0/1,2/3`, the moved target judges `missing:5.2`, the changed count 5
-  differs from the 4 edits; §Behaviour `verify`), `witnessBeyondTheBudgetDoesNotVerify`
+  unflagged level: 19 witnesses, 17 verify, all but fx-b3 and cx-flag), `tamperedWitnessesDoNotVerify` (three fx-small
+  copies, each `verify` false, each precondition asserted: the dropped edit replays to `2/1,0/1,2/3`, the moved target
+  judges `missing:5.2`, the changed count 5 differs from the 4 edits; §Behaviour `verify`),
+  `witnessBeyondTheBudgetDoesNotVerify`
   (fx-b3, fourth edit `budgetExhausted`), `flaggedLevelDoesNotVerify` (cx-flag `impossible`, while
   `PuzzleReplay.replayed` still reaches the target), `actionListIsAsStated` (22 rows, all 9 refusal reasons with their
-  cues, `lockedLayer` on l0 included), `replayDigestIsPinned` (the RECORD helper),
+  cues, `lockedLayer` on l0 included), `replayDigestIsPinned` (the non-failing pin helper: prints `PROBE
+  replay-digest <hex>` and `PROBE replay-digest-model <hex>`, compares with the pin once it holds a digest),
   `digestEqualsTheChainOfCollectedFingerprints` (23 fingerprints; the empty list equals the start fingerprint's
   chain), `digestChangesWithActionSeven`,
   `certifyAgreesWithWitnesses` (fx-small, locked, sf-10, sf-11, sf-12: valid, shortest 4, 1, 4, 1, 4, explored 768,
@@ -269,12 +282,14 @@ Suites (names fixed; 28 + 16 + 4 = 48 new tests, proposed; 117 tests in 8 suites
   <n>`, `PROBE wide-ms <n>`, `PROBE wide-work <n>` (model 1,345), `PROBE worst-ms <n>`, `PROBE worst-work <n>` (model
   32,761); `static func milliseconds(_ duration: Duration) -> Int64` (whole milliseconds, truncated);
   `static func work(_ result: MoireSolverResult) -> Int` (the work of any result kind, the witness's for `solved` and
-  `trivial`); `ContinuousClock` is the only clock of the feature; a thrown error is printed as `PROBE error <text>`.
+  `trivial`); `ContinuousClock` is the only clock of the feature (read here and for the printed duration of
+  `worstLevelAttainsTheNodeBound`); a thrown error is printed as `PROBE error <text>`.
 
 Pins: R03-G22-01's suites evaluate 24 pins at 9 `checkPin` call sites, unchanged. This feature adds one pin, the
-replay digest, under the RECORD rule (plan §Compile and test plan rows 11 … 13 and 15); the action-7 digest is a `!=`
-check against the main digest plus a print; the empty-list digest is compared with the start fingerprint's chain
-computed in the test through `FingerprintChain`, plus a print.
+replay digest, under the RECORD rule (plan §Compile and test plan rows 11 … 13 and 15): pinned 2026-12-26 to
+`12dd59bc…` (equal to the model) after `host-core` and `host-core-r2` agreed, compared by `host-core-r3`; the
+action-7 digest is a `!=` check against the main digest plus a print; the empty-list digest is compared with the
+start fingerprint's chain computed in the test through `FingerprintChain`, plus a print.
 
 ## Committed signatures called (read-only, unchanged)
 
@@ -283,6 +298,8 @@ computed in the test through `FingerprintChain`, plus a print.
 CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:) throws(ProductSearchError)
     -> CheapestDialOutcome?                                        // CheapestDialSearch.swift:106
 CheapestDialSearch.run(sizes:start:wraps:budget:keepLimit:violated:)   // :68, counterexample 3 test only
+ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:) throws(ProductSearchError)
+    -> ProductSearchOutcome                     // ProductRefutation.swift:104, counterexample 2 test only
 CheapestDialOutcome            // :14; search, best, bestCost, bestChanged, steps: [(index: Int, delta: Int)]?
 ProductSearchOutcome           // work, finished, solutionCount, refutation (Equatable)
 ProductSearchError             // domain(index:), variables(Int), budget(Int), keepLimit(Int)
@@ -292,6 +309,8 @@ PuzzleContrast.first(_:from:reason:) -> (move: Rules.Move, reason: Reason)?     
 PuzzleReplay.digest(from:actions:apply:fingerprint:) -> String                   // PuzzleReplay.swift:24
 PuzzleReplay.replayed(_:moves:from:) -> Rules.State?                             // :49
 PuzzleValidator.certify(_:rules:) -> PuzzleCertificate                           // tests; PuzzleValidator.swift:26
+FairnessBudget(minLength:maxLength:)                                    // tests; PuzzleRules.swift:53
+PuzzleLevel(rulesID:start:solution:uniqueness:budget:)                  // tests; PuzzleLevel.swift:35
 FingerprintChain                                                                 // tests; FingerprintChain.swift:8
 // MoireObservatoryCore (R03-G22-01)
 MoireObservatorySky.domainSizes(_:) · setting(_:values:) · firstViolation(_:prefix:) · violates(_:prefix:constraint:)

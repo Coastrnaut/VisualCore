@@ -614,13 +614,13 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   each new suite's host duration, `fx-small-ms`, `wide-ms`, `worst-ms` and the fallback decision, the certificate
   memory by arithmetic, the group c time, the eleven cannot-fire rows with their tests, the CI run ids). Expected:
   exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-26: docs/automatedtesting.md R03-G22-02 entry and Last updated line; README R03-G22 row 'R03-G22-02 implemented, close pending (2026-12-26)' and the state date, staged as a blob (foreign hunks left unstaged); research Tuning complete except the CI run ids (T-025); docs exit 0.
-- [ ] T-R03G2202-029 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
+- [X] T-R03G2202-029 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
   declaration and every fixture name as installed, the agent labels of this file, the suites' test counts as
   logged), data-model.md, plan.md (file table and agent labels, "as installed" wording, group c figures re-checked
   against the runs), research §1 and §Tuning, quickstart; test file headers carry no stale "RECORD" or "not yet
   confirmed" wording; amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN`
   and `documented-api-rN` (argvs as T-017, only after a source change); the next free `docs-rN` (argv as T-028).
-  Refs: spec §Lessons; FR-R03G2202-013.
+  Refs: spec §Lessons; FR-R03G2202-013. — Verified 2026-12-26: contract, data model, plan, research §1 and Tuning, quickstart reconciled with the installed code (every declaration, fixture and test name matched; 37 amendments recorded below under Reconcile amendments; plan Reasons rows relabelled to agent C); test headers carry no stale RECORD wording; no source change, so no documented-decls rerun; docs-r2 exit 0.
 
 ## Phase 13: Close
 
@@ -794,3 +794,82 @@ s, `PhotonOrchardCompilerTests` 14.813 s and `MoireObservatorySkyTests` 1.366 s 
 `pinnedReplayDigest`, `BlockJudgementMemo` and `CheapestSolution` absent under `MoireObservatory/`; API baseline 6,513
 lines; every FR and SC maps to at least one task; test counts 28 (1 + 12 + 11 + 4) + 16 (8 + 2 + 6) + 4 = 48, 117 with
 R03-G22-01's 69.
+
+## Reconcile amendments (2026-12-26, T-R03G2202-029)
+
+- contracts/solver.md intro: "a proposal (plan)" changed to "reads as installed" (T-015, solver commit `a6597104c`,
+  build exit 0, no signature change, documented-decls 146/0); agent letters confirmed against the file headers (B
+  solver, C solver tests, D replay, replay tests, probe).
+- contracts/solver.md §Behaviour `solve`: the step guard now names the index check (outside 0 ..< 2F) that `searched`
+  makes before `move(level, index:, value:)`.
+- contracts/solver.md §Behaviour `isBoard`: the locked-layer guard also requires l inside `level.rotations` and
+  `level.offsets`, as the code checks.
+- contracts/solver.md §Tests: added the private `enum ReplayLevels` of the replay test file (its loaders `loaded`,
+  `small`, `smallAndWide`, `rows` and one per level), the only fixture name in the code the contract did not list.
+- contracts/solver.md §Tests: "48 new tests, proposed" changed to "as installed", with "117 tests in 8 suites" as logged
+  by host-core, -r2, -r3, core-27 and core-26.
+- contracts/solver.md §Tests: `pinnedReplayDigest` now shows the pinned value `12dd59bc…7b490b0` (was "RECORD");
+  `modelReplayDigest` is the same value.
+- contracts/solver.md §Tests: `replayDigestIsPinned` described as the non-failing pin helper (prints `PROBE replay-
+  digest` and `PROBE replay-digest-model`), no longer "the RECORD helper".
+- contracts/solver.md §Tests: `worstLevelAttainsTheNodeBound` printed 7,095 / 6,530 / 4,048 ms; the clarify fallback did
+  not apply.
+- contracts/solver.md §Tests: `tamperedFxSmallCertificatesAreRefused` also asserts an empty certificate `incomplete`;
+  `contrastCommitGivesTheContrastReason` 19 contrasts and wide's l0 r0 `missing:2.3`;
+  `everyWitnessListsItsActionsAndVerifies` 19 witnesses, 17 verify (all but fx-b3 and cx-flag).
+- contracts/solver.md §Tests: `ContinuousClock` is also read for the printed duration of `worstLevelAttainsTheNodeBound`
+  (not only in the probe).
+- contracts/solver.md Pins: the replay digest was pinned 2026-12-26 after host-core and host-core-r2 agreed, and host-
+  core-r3 compared it.
+- contracts/solver.md §Committed signatures: added
+  `ProductSearch.run(domainSizes:budget:keepLimit:violated:onSolution:)` (`ProductRefutation.swift:104`, counterexample
+  2 test), `FairnessBudget(minLength:maxLength:)` (`PuzzleRules.swift:53`) and
+  `PuzzleLevel(rulesID:start:solution:uniqueness:budget:)` (`PuzzleLevel.swift:35`) (both used by
+  `certifyAgreesWithWitnesses`).
+- data-model.md intro: "a proposal (plan)" changed to "reads as installed" (T-015, `a6597104c`).
+- data-model.md Board row: a locked index outside the level gives false, never a trap.
+- data-model.md Replay digest row: "pinned only after two agreeing host runs" changed to pinned `12dd59bc…`, equal to
+  the model, after host-core and host-core-r2, compared from host-core-r3 on.
+- data-model.md Replay script row: the replay tests load their levels through the private `ReplayLevels`.
+- plan.md header: "is a proposal" changed to "was a proposal at plan time and reads as installed (T-015, `a6597104c`)".
+- plan.md Technical Context Testing: "three new suites proposed" changed to installed, 117 tests in 8 suites as logged
+  by host-core ×3, core-27 and core-26.
+- plan.md Performance Goals: added the measured worst-level test times (7,095 / 6,530 / 4,048 ms) and the probe figures
+  (fx-small-ms 10, wide-ms 65, worst-ms 1693, worst-work 32761); no fallback.
+- plan.md Constraints: the allowed clock readings are the probe's and `worstLevelAttainsTheNodeBound`'s printed times
+  (the worst test also reads the clock).
+- plan.md Source Code heading: "all proposals" changed to "as installed in `a6597104c`"; the file table and agent labels
+  (B, D, C, D, D) match the file headers.
+- plan.md File ownership row D: "the RECORD helper" changed to the non-failing pin helper `replayDigestIsPinned`, with
+  the digest written in by the lead.
+- plan.md Reasons that cannot fire: the column header now reads "installed test; agent". Rows 1–5, 7 and 9–11 are
+  relabelled (B) → (C), because their tests are in MoireObservatorySolverTests.swift (agent C); rows 6 and 8 stay (D).
+- plan.md Compile and test plan row 16 (`api`): 6512 at plan and at the 2026-12-26 run (R03-G17-04's lift not landed).
+- plan.md Compile and test plan row 20 (`ci-mirror-c`): ran 2026-12-26 with the 13 names (`ci.yml:312`, `PhotonOrchard`
+  in it), exit 0 in 455.12 s.
+- plan.md §The worst level: measured 7,095 / 6,530 / 4,048 ms (test), `PROBE worst-ms` 4,525 and 3,741 in two host-core
+  logs and 1,693 in `probe`; the fallback does not apply.
+- plan.md CI group timing: the plan estimate (386 … 395 s) is replaced by the run: 455.12 s, 72.93 s above R03-G21-02.
+  The new suites finished by 3.669 / 2.216 / 2.108 s, and the slowest Moire suite went from 1.37 s to 3.669 s. A warning
+  is recorded above 432 s; `ci.yml` is not edited because the run is under 459 s.
+- plan.md Residual risk: the measured `PROBE worst-ms` values (1,693 in probe; 3,741 … 4,525 in host-core logs) are
+  added.
+- research.md §1: the heading now adds "installed at T-015". Two notes are added. The T-002 record: the tasks-time trial
+  was reused (A13). The as-installed result (T-015 … T-018): build exit 0, no signature change, documented-decls 146/0,
+  documented-api, type-check-scan, no-hand-composition and no-judgement-memo all exit 0.
+- research.md §Tuning: the "to be measured" intro is now past tense, and the CI run ids are deferred to T-025. The
+  pinned digest is written as one code span (it was split in two). The api line is added (6512/0 PASS, no line; vc-
+  unchanged empty). The 136-character reasons line is rewrapped.
+- quickstart.md intro: the pin "reads RECORD … until" changed to past tense; since 2026-12-26 it holds `12dd59bc…`
+  (equal to the model).
+- quickstart.md step 3: "proposed 117 tests in 8 suites" changed to 117 tests in 8 suites, logged so by all three runs.
+  In the replay bullet, "pinned only after two agreeing runs" changed to pinned after them.
+- quickstart.md step 4: the 2026-12-26 probe figures are added (fx-small-ms 10, wide-ms 65, worst-ms 1693, worst-work
+  32761) and the test's 7,095 / 6,530 / 4,048 ms; no fallback.
+- quickstart.md step 5: pinned 2026-12-26 at the solver commit `a6597104c`.
+- quickstart.md step 6: api 6512 on 2026-12-26 (R03-G17-04's lift not landed).
+- quickstart.md step 8: the group c estimate (386 … 395 s) is replaced by the run: 455.12 s with `PhotonOrchard` in the
+  filter; the warning is recorded and `ci.yml` is not edited.
+- Test file headers checked: no stale "RECORD" or "not yet confirmed" wording in MoireObservatorySolverTests.swift,
+  MoireObservatoryReplayTests.swift or MoireObservatorySolverProbeTests.swift. The pin is the digest, and the remaining
+  "placeholder word" text describes the helper's branch accurately. No source change.

@@ -2,9 +2,9 @@
 
 Every expected value below is a model prediction from spec §Model predictions (g2202 model, `VC_REPO=<repo> python3
 run_all.py` from a copy, prediction digest `f980bb4e…`); the tests that pin them are the only evidence. The one new
-pin, the replay digest, reads "RECORD" (printed and passing) until `host-core` and `host-core-r2` agree, then holds
-the agreed value and is compared on every run. All commands run from the repository root, each as a `run-check` of
-plan.md §Compile and test plan (argument lists only).
+pin, the replay digest, read "RECORD" (printed and passing) until `host-core` and `host-core-r2` agreed; since
+2026-12-26 it holds the agreed value `12dd59bc…` (equal to the model) and is compared on every run. All commands run
+from the repository root, each as a `run-check` of plan.md §Compile and test plan (argument lists only).
 
 1. Baselines before any edit: `git diff --exit-code --stat 2234da195 -- Packages/ExperiencesRound03/MoireObservatory`
    (`baseline`); `git diff --exit-code --stat 27c0aa878 HEAD -- Packages/ExperiencesRound03/MoireObservatory
@@ -21,7 +21,8 @@ plan.md §Compile and test plan (argument lists only).
    `type-check-scan`.
 3. Moire Observatory on the host: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    MoireObservatoryCoreTests` (`host-core`, then `host-core-r2`, `host-core-r3`) — every R03-G22-01 test unchanged
-   (69 tests, 24 pins); proposed 117 tests in 8 suites (solver 28, replay 16, probe 4), and:
+   (69 tests, 24 pins); 117 tests in 8 suites (solver 28, replay 16, probe 4; logged so by all three runs on
+   2026-12-26), and:
    - fx-small solved in 4 edits (l1 r0, l1 o1, l2 r2, l2 o1; target `2/1,0/1,2/1`, `solved:2`), 1 solution, work
      353 (= node bound; tree 993), 272 certificate entries (0: 264, 1: 1, 2: 6) proving 1, contrast l1 r1
      `missing:5.2`; the commit after witness and contrast `failedCommit:missing:5.2`;
@@ -52,19 +53,21 @@ plan.md §Compile and test plan (argument lists only).
      (`2/1,1/1,2/1`, `missing:5.2`), a changed count (5 against 4 edits);
    - 12 seeded levels: 3 unsolvable (sf-01, sf-07, sf-09), 3 unique (sf-10, sf-11, sf-12), 6 several;
      `PuzzleValidator` agrees on fx-small, locked, sf-10, sf-11, sf-12 (explored 768, 40, 1,280, 12, 768);
-   - replay: the 22-action list with all 9 refusal reasons; digest `12dd59bc…` (model; pinned only after two agreeing
-     runs), action 7 with rotation 4 `52409c87…`, empty list `1fb6443b…`, the fx-small witness's 5 actions
+   - replay: the 22-action list with all 9 refusal reasons; digest `12dd59bc…` (the model's, pinned after the two
+     agreeing runs), action 7 with rotation 4 `52409c87…`, empty list `1fb6443b…`, the fx-small witness's 5 actions
      `e6b6ed95…`.
 4. Probe: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySolverProbeTests`
    (`probe`) — `PROBE replay-digest <hex>`, `PROBE replay-digest-action7-r4 <hex>`, `PROBE replay-digest-empty <hex>`,
    `PROBE fx-small-ms <n>`, `PROBE wide-ms <n>`, `PROBE wide-work 1345`, `PROBE worst-ms <n>`, `PROBE worst-work
    32761`. If `worst-ms` exceeds 12,500 or `worstLevelAttainsTheNodeBound` takes more than 25 s in a host-core log,
-   the clarify fallback applies (plan §The worst level).
+   the clarify fallback applies (plan §The worst level). On 2026-12-26: `fx-small-ms 10`, `wide-ms 65`, `worst-ms
+   1693`, `worst-work 32761`; the test printed 7,095 / 6,530 / 4,048 ms; no fallback.
 5. Pin: `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' --
    Packages/ExperiencesRound03/MoireObservatory/CoreTests/MoireObservatoryReplayTests.swift` (`pin-set`, lists the file
-   and exits 0 once pinned). Not `grep -L`, which exits 1 when it lists a file (plan §Absence checks).
+   and exits 0 once pinned; pinned 2026-12-26 at the solver commit `a6597104c`). Not `grep -L`, which exits 1 when it
+   lists a file (plan §Absence checks).
 6. VisualCore untouched: `python3 scripts/check_public_api.py` (`api`, PASS; the rule is that this gate adds no line:
-   6512 today, 6513 once R03-G17-04's lift lands); `git diff --exit-code --stat 27c0aa878 --
+   6512 on 2026-12-26, R03-G17-04's lift not landed; 6513 once it lands); `git diff --exit-code --stat 27c0aa878 --
    Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters
    Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests
    Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests`
@@ -74,7 +77,7 @@ plan.md §Compile and test plan (argument lists only).
    --result-name r03-g22-02-core-27` (and `sim-26.5`, `r03-g22-02-core-26`), a parallel pair, each with non-zero
    counts of the three new suites and the pinned digest.
 8. Closing checks: the group c mirror (the rule: its `--filter` value is group c's committed filter, read from
-   `.github/workflows/ci.yml` at run time and copied as one argument; 13 games today at line 312, 12 once R03-G17-04
-   moves `PhotonOrchard` to group a; about 386 … 395 s against 382.19 s last; a warning above 432 s; `ci.yml` edited
-   only past 459 s), `reference-1` and `reference-2` (each alone), `script-tests-a`, `-b` and `-c` (alone), `docs`,
-   `ci-read`, then `catalog` last.
+   `.github/workflows/ci.yml` at run time and copied as one argument; 13 games at line 312 on 2026-12-26, 12 once
+   R03-G17-04 moves `PhotonOrchard` to group a; a warning above 432 s; `ci.yml` edited only past 459 s; run on
+   2026-12-26 with `PhotonOrchard` in it: 455.12 s against 382.19 s last, the warning recorded, no edit), `reference-1`
+   and `reference-2` (each alone), `script-tests-a`, `-b` and `-c` (alone), `docs`, `ci-read`, then `catalog` last.

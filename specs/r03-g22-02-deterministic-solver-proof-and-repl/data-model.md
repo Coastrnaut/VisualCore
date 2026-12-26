@@ -1,7 +1,7 @@
 # Data model: R03-G22-02 — Moire Observatory solver, proof and replay
 
-Every entity below is a proposal (plan, 2026-12-26); contracts/solver.md lists the declarations. No VisualCore entity
-is added or changed.
+Every entity below reads as installed (T-015, 2026-12-26; solver commit `a6597104c`); contracts/solver.md lists the
+declarations. No VisualCore entity is added or changed.
 
 ## MoireObservatoryCore
 
@@ -12,10 +12,10 @@ is added or changed.
 | `MoireWitness` | `target: MoireSetting`, `moves: [MoireDialEdit]`, `changedEntries: Int`, `solutionCount: Int`, `work: Int`, `contrast: MoireContrast?`, `certificate: ProductRefutation?`, `contradictsFlag: Bool` | public memberwise init (tests build tampered copies: contract §Behaviour `verify`); `moveCount = moves.count` (= `changedEntries`); `isUnique = solutionCount == 1`; `target` a board with `physicalJudge` `solved`; `moves` in variable order (free layer ascending, rotation before offset), no locked layer; `certificate` nil past 65,536 entries; `contradictsFlag = level.certifiedImpossible` |
 | `MoireSolverResult` | `solved(MoireWitness)`, `trivial(MoireWitness)`, `unsolvable(work:certificate:)`, `undecided(work:)` | `trivial` exactly when the kept cost is 0; no `stranded` case |
 | Search entry vector | `[Int]`, length 2F (F = free layers, 1 … 4), variable 2q in 0 … 7, variable 2q + 1 in 0 … p − 1 | variable 2q ↔ rotation of `freeLayers[q]`, 2q + 1 ↔ its offset; locked layers are not variables |
-| Board | `MoireSetting` | `isBoard`: exactly `layerCount` rotations and offsets, each rotation 0 … 7, each offset 0 … p − 1 of its layer, every locked layer at its stored rotation and offset; Π over free layers of 8 · p boards (768 for fx-small) |
+| Board | `MoireSetting` | `isBoard`: exactly `layerCount` rotations and offsets, each rotation 0 … 7, each offset 0 … p − 1 of its layer, every locked layer at its stored rotation and offset (a locked index outside the level gives false, never a trap); Π over free layers of 8 · p boards (768 for fx-small) |
 | Certificate | `ProductRefutation` (`domainSizes`, entries `deadEnd(prefix:constraint:)` / `solution(_:)`) | `domainSizes == domainSizes(level)` (8 and p per free layer); constraint 0 (a target not lit; the only one on a proper prefix), 1 (a forbidden point a star) or 2 (strays above the allowance) on a full prefix; checked from the level alone |
 | Node bound (arithmetic, tests) | free-layer periods p_1 … p_F | 1 + Σ_(k = 0 … F − 1) 8^k · 8 · (1 + p_(k+1)); 32,761 at the level limits (4 free layers of period 6); the whole tree Π-prefix sum is 6,324,921 there |
-| Replay digest | `String`, 64 lowercase hex | `FingerprintChain` over the play's `fingerprint` before the first action and after each: actions + 1 fingerprints; model `12dd59bc…` for the 22-action list, pinned only after two agreeing host runs (`pinnedReplayDigest`); action 7 with rotation 4 `52409c87…`, empty list `1fb6443b…`, the fx-small witness's 5 actions `e6b6ed95…` |
+| Replay digest | `String`, 64 lowercase hex | `FingerprintChain` over the play's `fingerprint` before the first action and after each: actions + 1 fingerprints; `12dd59bc…` for the 22-action list, equal to the model, pinned (`pinnedReplayDigest`) after `host-core` and `host-core-r2` printed it identically, compared from `host-core-r3` on; action 7 with rotation 4 `52409c87…`, empty list `1fb6443b…`, the fx-small witness's 5 actions `e6b6ed95…` |
 | R03-F07 parts | `(solution: [MoireDialEdit], shortest: Int, explored: Int)` | (moves, move count, work) |
 | Search shape (internal) | `sizes: [Int]` from `searched` | equal to `domainSizes(level)`: 2F entries, 8 then p per free layer, 2 … 8 entries |
 
@@ -30,7 +30,7 @@ is added or changed.
 | Plain count | `MoireSolverFixtures.plainCount(_:)`: the settings of `IndependentSky.allSettings` whose `IndependentSky.judgement(level, setting)` starts with `solved:` (physical, flag ignored) |
 | Plain reach | `IndependentSky.reachable(_:)` (R03-G22-01; from the stored start, keyed by `MoireSetting`): the fewest edits to every setting; the solver's edit count equals the least distance over the revealing settings. From the stored start only: a trivial start (another start that solves) cannot be a level (`startSolved`), so its 0 edits are checked as target == start, without a reach |
 | Node bound | `MoireSolverFixtures.nodeBound(_:) -> Int` (the formula above over `level.freeLayers`' periods) and `wholeTree(_:) -> Int` (1 plus the running products of `domainSizes`) |
-| Replay script | internal `enum MoireReplayScript` in `MoireObservatoryReplayTests.swift`: `static let table: [String]` (22 `;`-separated rows: kind, layer id, value, tick, expected result `ok` or the refusal reason, cue, setting line, edits, outcome text; contract §Tests), `static let actions: [MoireObservatoryAction]` (built in a loop by `build()` over `fields(_:)`), `static func actionSevenR4() -> [MoireObservatoryAction]` |
+| Replay script | internal `enum MoireReplayScript` in `MoireObservatoryReplayTests.swift`: `static let table: [String]` (22 `;`-separated rows: kind, layer id, value, tick, expected result `ok` or the refusal reason, cue, setting line, edits, outcome text; contract §Tests), `static let actions: [MoireObservatoryAction]` (built in a loop by `build()` over `fields(_:)`), `static func actionSevenR4() -> [MoireObservatoryAction]`; the replay tests load their levels through the private `enum ReplayLevels` of the same file (each in a do-catch that records an issue) |
 
 State transitions: none (pure functions). The play's transitions (R03-G22-01) are only replayed.
 

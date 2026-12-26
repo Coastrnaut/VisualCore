@@ -75,7 +75,7 @@
   under `Packages/` or `.github/` modified. R03-G17-04's plan (`414f94e80`) and checklist (`e9869d1d1`) were committed
   meanwhile; neither touches `Packages/` or `.github/` (`git diff --stat 27c0aa878 HEAD -- Packages .github` empty).
 
-## 1. Compilation of the contract (not done at plan time; trial at tasks; recorded at T-002)
+## 1. Compilation of the contract (not done at plan time; trial at tasks; recorded at T-002; installed at T-015)
 
 R03-G21-02 compiled its drafted declarations in a scratch SwiftPM copy at plan time (its research §1). This plan step
 was drafted without a build. The lead compiles the contract's declarations in a scratch copy outside the repository,
@@ -93,6 +93,16 @@ signature changed, "public declarations: 146; undocumented: 0" with the stubs an
 edits with work 353, 272 entries proving 1 and contrast l1 r1 `missing:5.2`; the worst level's two searches 1,205 ms
 and 1,180 ms (debug, unloaded). T-002 records the date, the builds, the count and these values here (or repeats the
 trial if a declaration of the contract or an input changed since).
+
+Recorded at T-002 (2026-12-26): the tasks-time trial is reused as is, not repeated. `baseline-head` exit 0, and the
+declaration lines of contracts/solver.md changed since `003274ce2` only by spelling out the two probe helpers'
+parameter types (`milliseconds(_ duration: Duration) -> Int64`, `work(_ result: MoireSolverResult) -> Int`), which the
+trial's test file already used (tasks.md Analyze amendments A13). Scratch, not evidence.
+
+As installed (T-015 … T-018, 2026-12-26; solver commit `a6597104c`): the five files of agents B, C and D built with no
+fix (`build` exit 0) and no signature change against the contract; `documented-decls` "public declarations: 146;
+undocumented: 0" (117 + 29, as `api.py` predicts); `documented-api` exit 0; `type-check-scan` exit 0 with no
+"expression took" warning; `no-hand-composition` and `no-judgement-memo` exit 0, each listing the solver file.
 
 ## Model (commands)
 
@@ -212,25 +222,26 @@ The model was not extended for this plan; no printed value changed.
 
 ## Tuning
 
-To be measured at implement (2026-12-26 or later) and written here: which model values held on the first run; the
-pinned digest against the model's `12dd59bc…`; the action-7 (`52409c87…`), empty-list (`1fb6443b…`) and witness
-(`e6b6ed95…`) digests; each new suite's printed duration; `PROBE fx-small-ms`, `wide-ms`, `wide-work` (model 1,345),
-`worst-ms`, `worst-work` (model 32,761) and the S12 fallback decision; `documented-decls` against 146; `ci-mirror-c`
-against 382.19 s; the CI run ids.
+Measured at implement (2026-12-26) and written here: which model values held on the first run; the pinned digest
+against the model's `12dd59bc…`; the action-7 (`52409c87…`), empty-list (`1fb6443b…`) and witness (`e6b6ed95…`)
+digests; each new suite's printed duration; `PROBE fx-small-ms`, `wide-ms`, `wide-work` (model 1,345), `worst-ms`,
+`worst-work` (model 32,761) and the S12 fallback decision; `documented-decls` against 146; `api`; `ci-mirror-c` against
+382.19 s. The CI run ids are written at T-025.
 
 Measured 2026-12-26 (host, debug; `R03-G22-02.host-core`, `-r2`, `-r3`):
 
 - Every model value held on the first run: 117 tests in 8 suites passed in each of the three runs (69 R03-G22-01 tests
-  with their 24 pins, 28 solver, 16 replay, 4 probe). The pinned digest is `12dd59bc88311f93ea731626db0b3416653ae0`
-  `8fe5d29d2e5d91b13cf7b490b0`, equal to the model's, printed identically by the two RECORD runs; `host-core-r3` passed
-  with the pin. Action 7 at rotation 4 `52409c87…`, the empty list `1fb6443b…` and the fx-small witness `e6b6ed95…`
-  equal the model.
+  with their 24 pins, 28 solver, 16 replay, 4 probe). The pinned digest is
+  `12dd59bc88311f93ea731626db0b3416653ae08fe5d29d2e5d91b13cf7b490b0`, equal to the model's, printed identically by the
+  two RECORD runs; `host-core-r3` passed with the pin. Action 7 at rotation 4 `52409c87…`, the empty list `1fb6443b…`
+  and the fx-small witness `e6b6ed95…` equal the model.
 - Suite durations (run 1 / 2 / 3): solver 8.430 / 7.149 / 4.556 s, replay 4.162 / 4.276 / 3.029 s, probe 4.588 /
   4.897 / 3.096 s (suites run in parallel, so each is the finishing time in the run).
 - `worstLevelAttainsTheNodeBound` printed 7,095 / 6,530 / 4,048 ms; `PROBE worst-ms` 4,525 / 3,741 with
   `worst-work 32761`; `wide-ms` 179 / 190 with `wide-work 1345`; `fx-small-ms` 44 / 18. Every figure is far below the
   25 s / 12,500 ms trigger, so the S12 fallback does not apply and the 11 boundaries stay tested.
-- `documented-decls`: 146 / 0, as predicted.
+- `documented-decls`: 146 / 0, as predicted. `api` (T-022): "public declarations: 6512; undocumented: 0", PASS, no
+  line from this gate (R03-G17-04's lift not landed); `vc-unchanged` exit 0, empty stat.
 - `probe` (T-020): exit 0, 4 tests in 1.694 s; the eight FR-010 lines once each: `replay-digest` equal to the pin,
   `replay-digest-action7-r4 52409c87…`, `replay-digest-empty 1fb6443b…`, `fx-small-ms 10`, `wide-ms 65`,
   `wide-work 1345`, `worst-ms 1693`, `worst-work 32761`. Below 12,500 ms and 25 s: no fallback. CPU per target run:
@@ -238,8 +249,8 @@ Measured 2026-12-26 (host, debug; `R03-G22-02.host-core`, `-r2`, `-r3`):
   1.7-2.4 s each alone on this Mac.
 - Reasons that cannot fire (T-021; plan §Reasons that cannot fire, arguments there), each asserted by a test that
   passed in `host-core-r3`: 1 `everySettingIsReachableSoNoStrandedResult`; 2
-  `fullVectorJudgementAgreesWithThePhysicalSky`; 3 and 5 `sharedSearchNeverRefusesBeyondTheBudget`; 4 `workNeverExceedsTheNodeBound` and
-  `worstLevelAttainsTheNodeBound`; 6 `contrastCommitGivesTheContrastReason`; 7
+  `fullVectorJudgementAgreesWithThePhysicalSky`; 3 and 5 `sharedSearchNeverRefusesBeyondTheBudget`; 4
+  `workNeverExceedsTheNodeBound` and `worstLevelAttainsTheNodeBound`; 6 `contrastCommitGivesTheContrastReason`; 7
   `witnessesNeverEditALockedLayerAndCountTheirChanges`; 8 `everyWitnessListsItsActionsAndVerifies`; 9 and 10
   `certificateEntriesStayInsideTheDomains`; 11 `levelStartsAreNeverTrivial` (worst half in
   `worstLevelAttainsTheNodeBound`). Eleven rows, ten tests, none added.
