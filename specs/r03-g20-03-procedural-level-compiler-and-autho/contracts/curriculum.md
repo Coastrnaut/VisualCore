@@ -104,8 +104,10 @@ var | public var isLocked: Bool
 
 ## Package (`Packages/ExperiencesRound03/Package.swift`, lead)
 
-The `TimeLockLabyrinthCore` target (lines 160 … 163 at 52381eece) gains
+The `TimeLockLabyrinthCore` target (lines 160 … 163 at 52381eece; 163 … 166 at 64756e575) gains
 `resources: [.copy("Resources/TimeLockLabyrinthCurriculum.json")]`, as `PendulumTimeglassCore` has. No other change.
+The line and a `{}` bootstrap resource enter the working tree before the first build (`Bundle.module` exists only
+for a target with resources); both are committed in the curriculum commit (analyze A3).
 
 ## Tests (one agent per file)
 

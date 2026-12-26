@@ -57,9 +57,10 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   tree, so another gate's uncommitted lift, such as R03-G19-04's `glyphShape`, would enter this diff); from the copy
   until the lift commit no other gate's run of `Packages/VisualCore` or `Packages/ExperiencesRound03` starts (each
   compiles VisualCoreMath). **Sealing runs** (`host-core-r3`, `pin`, `pin-set`, `core-27`, `core-26`, `ci-mirror-c`)
-  run on a tree whose `git status --short Packages/ExperiencesRound03` lists only this gate's paths (and the
-  `Package.swift` resource hunk); every `swift test` or `swift build` of the package compiles the whole package, so an
-  earlier run on a mixed tree names the foreign paths in its tick (F14). Nothing is edited in the working tree while a
+  run on a tree whose `git status --short Packages/ExperiencesRound03 Packages/VisualCore docs/api` lists only this
+  gate's paths (and the `Package.swift` resource hunk); every `swift test` or `swift build` of the package compiles
+  the whole package and the VisualCore package it depends on, so an earlier run on a mixed tree names the foreign
+  paths in its tick (F14; analyze A9). Nothing is edited in the working tree while a
   run compiles it; agents draft in scratchpad copies.
 - **Ownership** (plan §Order of work; one writer per file; at most eight agents at once, A … H; agents never build,
   run `swift test`, run a run-check, commit or push):
@@ -116,7 +117,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (measured, never asserted); the proofs by `ProofRange` (bands 0 … 3 whole, band 4 in five ranges of four slots;
   research D5: worst range about 13 s oracles, 8 s proof); counter against solver on 40 probe levels per band, band 4
   in two cases of 20 (research D6: about 5.4 s and 5.9 s); `bandEqualsFreshCompile` through `compileBand` for bands
-  0 … 3 and band 4 too if `probe` measures it under 30 s, else by the `ProofRange` slot ranges through `compileSlot`;
+  0 … 3 and band 4 too if T-035 prints band 5's seconds under 20 s, else by `ProofRange` slots through `compileSlot`;
   the stored catalog decoded once per process; the whole `compile` only in `writeCurriculum` (behind
   `VC_WRITE_CURRICULUM=1`, the one case exempt from 30 s, bounded by `timeout 540`; checklist F9); the CI probe 4
   generated slots per band (band 4 in two cases of 2); the 1,000-attempt grounding only under `VC_PROBE_FULL=1`, a
@@ -162,10 +163,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2003-001 (lead) Baselines. Re-read before any install, by shell (named in the tick, not run-checks):
   `git diff --stat 52381eece HEAD -- TL Packages/VisualCore/Sources/VisualCoreMath
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Sources/VisualCoreSimulation docs/api
-  .github/workflows/ci.yml` empty (at tasks time the last `TL/` commit is dfe88bcfc and the last `Package.swift`
-  commit 8fdb4372d); `docs/api/visualcore-public-api.txt` 6,520 lines (6,519 declarations plus the header) with no
-  `glyphShape`, `stepImage` or `starts(amplitude:` line; `TimeLockLabyrinthCore` at `Package.swift:163-166` (HEAD
-  :162-165) without resources; `Packages/VisualCore/README.md` "Two more (R03-G13-03)" paragraph at :662-666 and
+  .github/workflows/ci.yml` showing only `docs/api` +1 (R03-G19-04's `glyphShape` line, 64756e575; analyze A2)
+  (the last `TL/` commit is dfe88bcfc; `Package.swift` last changed by R03-G18-04's 340d4c9bf);
+  `docs/api/visualcore-public-api.txt` 6,521 lines (6,520 declarations plus the header) with one `glyphShape` and no
+  `stepImage` or `starts(amplitude:` line; `TimeLockLabyrinthCore` at `Package.swift:163-166` (HEAD, analyze A4)
+  without resources; `Packages/VisualCore/README.md` "Two more (R03-G13-03)" paragraph at :662-666 and
   "## Spatial controls" at :668; `ci.yml` group a :295 / :296, group c :315 / :316 (9 games with
   `TimeLockLabyrinth`), group d :327 / :328; README R03-G20 row at :131; and that none of the new type and suite
   names of the contracts (`LabyrinthCurriculumError`, `LabyrinthIdea`, `LabyrinthRole`, `LabyrinthRecipe`,
@@ -184,9 +186,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2003-002 (lead) Agent briefs: the frozen name list, the contracts, the model values each agent's tests
   need (copied from spec §Authored recipes, §Model predictions, §Counterexamples, research D1 … D8 and `out.txt`,
   never re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … H start
-  together after T-001. First the lead reruns the model from the repository root, `VC_REPO=. python3
-  .autonomy/private/lead-scripts/g2003/run_all.py`, which must print "prediction digest
-  a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf87297995" (a shell step, not a run-check; open point O5),
+  together after T-001. First the lead reruns the model from the repository root, `VC_REPO=../../../.. python3
+  .autonomy/private/lead-scripts/g2003/run_all.py` (`check.py` runs with the model directory as its working
+  directory, so `VC_REPO` is relative to it; `VC_REPO=.` raises FileNotFoundError; analyze A6), which must print
+  "prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf87297995" (a shell step, not a
+  run-check; it rewrites `out.txt` and `timing.txt` in the model directory),
   and reads `digest-lines.txt` (the catalog id, then 100 lines; first line tl-001 "0422f38c… 2 010"). Expected: every
   cross-agent reference installed at T-007 and T-031 matches the list (mismatches fixed in place and listed in those
   ticks). Check: `host-vc` (T-007), `build` (T-031). Refs: FR-R03G2003-002, FR-R03G2003-012; plan §Order of work.
@@ -217,11 +221,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   passes. Check: `host-vc`, `documented-api-vc` (T-007). Refs: FR-R03G2003-012; contract `lifts.md` §L2.
 - [ ] T-R03G2003-007 (lead) Install the lift in its own window: `pgrep -fl xcodebuild` and `pgrep -fl
   "swift-build|swift-test"` print no repository run; `git status --short Packages/VisualCore docs/api` is empty (else
-  wait for the other gate's commit; checklist F13); re-read the baseline count (6,519 declarations in 6,520 lines at
-  tasks time; one more if R03-G19-04's `glyphShape` was committed first); compare A's references with the frozen
+  wait for the other gate's commit; checklist F13); re-read the baseline count (6,520 declarations in 6,521 lines
+  since R03-G19-04's `glyphShape` commit 64756e575; analyze A2); compare A's references with the frozen
   list; scan A's four drafts for e-mail- or UUID-shaped literals, absolute paths, `catch let` and denylisted names;
   copy the four files in together. Expected: exit 0 each; `host-vc` "Test run with 6 tests in 2 suites" (3 + 3 from
-  T-003 and T-004's lists); `documented-api-vc` PASS; no `-warn-long-expression-type-checking` warning naming one of
+  T-003 and T-004's lists, the frozen list; research D1's "4 tests" was the plan-time scratch; analyze A5);
+  `documented-api-vc` PASS; no `-warn-long-expression-type-checking` warning naming one of
   the four files (read from the log). Check: `--name host-vc -- timeout 540 swift test --package-path
   Packages/VisualCore --filter 'GridSymmetryStepTests|ShuttleStepStartsTests'`; `--name documented-api-vc --timeout
   540 -- python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath`; `--name
@@ -231,14 +236,17 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [ ] T-R03G2003-008 (lead) Baseline lines, README and the lift commit: `python3 scripts/check_public_api.py
   --update`, the diff reviewed to exactly +2 / −0 lines (`VisualCoreMath | func | public func stepImage(axis: Int,
   sign: Int, under symmetry: GridSymmetry) -> (axis: Int, sign: Int)?` and `VisualCoreMath | func | public static func
-  starts(amplitude: Int, standingAt offset: Int, afterTicks ticks: Int) -> [ShuttleStep]`; the file 6,520 → 6,522
-  lines, or the re-read count + 2); `Packages/VisualCore/README.md` gains the contract's paragraph "Two more
+  starts(amplitude: Int, standingAt offset: Int, afterTicks ticks: Int) -> [ShuttleStep]`; the file 6,521 → 6,523
+  lines; analyze A2); `Packages/VisualCore/README.md` gains the contract's paragraph "Two more
   (R03-G20-03): …" after the "Two more (R03-G13-03)" paragraph and before "## Spatial controls", placed by that text
-  (it moves the later `LatticeLayout` sentence, :834-836, down by its own length; whichever of this gate and R03-G19-04
-  installs second re-reads its anchor); then the whole `VisualCoreMathTests` target; then the lift commit (§Commits)
-  and its push after `prepush_scan.py`. Expected: exit 0 each; `api-lift` "public declarations: 6521; undocumented:
-  0" (or 6522 if `glyphShape` was committed first) and PASS; `host-vc-math` the whole target passes, its count copied
-  from the log with `GridSymmetryStepTests` and `ShuttleStepStartsTests` listed in it. Check: `--name api-lift
+  (it moves R03-G19-04's `glyphShape` sentence, :834-836 since 64756e575, and the `LatticeLayout` sentence, :837-839,
+  down by its own length; the anchor :662-666 / :668 is unchanged by that commit); then the whole `VisualCoreMathTests`
+  target; then the lift commit (§Commits)
+  and its push after `prepush_scan.py`. Expected: exit 0 each; `api-lift` "public declarations: 6522; undocumented:
+  0" and PASS (6,520 + 2; analyze A2); `host-vc-math` the whole target passes, with no failure in either framework:
+  the target mixes XCTest and Swift Testing, so both summary lines ("Executed N tests, with 0 failures" and "Test run
+  with N tests in M suites passed") are copied from the log, with `GridSymmetryStepTests` and
+  `ShuttleStepStartsTests` listed as passed; no count is derived in advance (analyze A11). Check: `--name api-lift
   --timeout 540 -- python3 scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test
   --package-path Packages/VisualCore --filter VisualCoreMathTests`. Refs: FR-R03G2003-012, SC-R03G2003-008; contract
   `lifts.md` (README sentence); plan §Run-checks `api-lift`, `host-vc-math`; CLAUDE.md rule 13.
@@ -253,10 +261,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 - [ ] T-R03G2003-010 (lead) `TL/Core/Resources/TimeLockLabyrinthCurriculum.json` holds `{}` in the working tree only
   (replaced by T-035's generated file, committed only in the curriculum commit), and `Package.swift`'s
-  `TimeLockLabyrinthCore` (:163-166 at tasks time; re-read) gains `resources:
+  `TimeLockLabyrinthCore` (:163-166 at HEAD 64756e575; re-read) gains `resources:
   [.copy("Resources/TimeLockLabyrinthCurriculum.json")]` as `PendulumTimeglassCore` (:177) has; no product, target
   or test target added (contract `curriculum.md` §Package). The hunk is saved as a one-hunk patch for the
-  curriculum commit (`git apply --cached`; `git diff --cached` shows that hunk only). Expected: the package builds and
+  curriculum commit (`git apply --cached`; `git diff --cached` shows that hunk only). Both enter the working tree
+  before T-031's first build, since `load()` names `Bundle.module`, which SwiftPM generates only for a target with
+  resources (plan §Order of work 3 as amended; analyze A3). Expected: the package builds and
   `load()` reads `Bundle.module` (the bootstrap gives `resource`, the generated file the catalog). Check: `build`
   (T-031), `host-core-r3` (T-038). Refs: FR-R03G2003-010, SC-R03G2003-004; open point O1.
 
@@ -347,7 +357,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   file: `pinnedDigest` "RECORD" read through `checkDigestPin(_:pinned:model:)` (research D2; as
   PendulumTimeglassCurriculumTests.swift:814-824); the resource bytes equal `encoded()` of the decoded catalog
   (canonical JSON plus one LF); `bandEqualsFreshCompile(band:)` (bands 0 … 3 through `compileBand`; band 4 likewise if
-  `probe` measures it under 30 s, else by `ProofRange` slot ranges through `compileSlot`, the seen set the band's
+  T-035 prints band 5 under 20 s, else by `ProofRange` slot ranges through `compileSlot` (default), the seen set the
+  band's
   stored slots before each); `slotEqualsFillOne(band:)` (one generated slot per band through
   `CurriculumBandFiller.fillOne` from the stored earlier slots equals its entry); `firstBandCompilesIdenticallyTwice`;
   `otherSeedChangesFirstBand` (US2 AC2: authored equal, at least one of 18 generated differs); the stored digest
@@ -519,11 +530,10 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (foreign paths named in the tick); build; fix compile errors in place (listed). Expected: exit 0. Check: `--name
   build -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a
   fix). Refs: FR-R03G2003-012.
-- [ ] T-R03G2003-032 (lead) The CI-mode probe (T-015): each band's 4 slots equal their stored entries once the resource
-  exists (before T-035 the `{}` resource makes the comparison part fail by design: the first run reads only the
-  compile, its `PROBE band` lines and seconds; open point O2); every promised field printed. Measure here whether
-  `compileBand` of band 4 fits 30 s (T-016's choice). Expected: exit 0 after T-035 (rerun as `probe-r2` if the first
-  run is diagnostic). Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03
+- [ ] T-R03G2003-032 (lead) The CI-mode probe (T-015), run after T-035 (analyze A7: never on the `{}` bootstrap):
+  each band's 4 slots equal their stored entries; every promised field printed; compile seconds per case recorded in
+  research §Tuning. T-016's band-4 choice comes from T-035's per-band seconds. Expected: exit 0 on the first run. Check:
+  `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03
   --filter TimeLockLabyrinthProbeTests`. Refs: FR-R03G2003-003, FR-R03G2003-009, SC-R03G2003-002.
 - [ ] T-R03G2003-033 (lead) The 1,000-attempt grounding: record per band in research §Tuning the Swift attempts,
   acceptances, rejections by reason, moves, repair rounds and kinds, work sum and maximum, largest certificate and
@@ -560,7 +570,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   SC-R03G2003-004.
 - [ ] T-R03G2003-038 (lead) The whole target with the pin and the pin set; every R03-G20-01/02 suite passes with its
   pins unchanged; tick T-010 … T-038, each citing its own check(s) and `exit=0` (read before each tick); the count
-  is copied from the log (113 + the new tests, in 8 + 6 suites). Then T-039 … T-041 on the working tree, then the
+  is copied from the log (113 + the new tests, in 8 + 5 = 13 suites: Compiler, Curriculum, CurriculumPinSet, Oracle
+  and Probe; analyze A10). Then T-039 … T-041 on the working tree, then the
   curriculum commit (§Commits). Check: `--name host-core-r3 -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`. Refs: FR-R03G2003-010, FR-R03G2003-012,
   SC-R03G2003-004, SC-R03G2003-008.
@@ -601,8 +612,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   and at most 459 s. Fallback (spec rule: whichever gate's mirror first passes 459 s moves its own game): the lead
   removes `TimeLockLabyrinth` from group c's filter and appends it to group a's (:296) with a dated `ci.yml` comment
   naming the seconds (own hunk; a separate commit), then records `ci-mirror-a` (group a's new filter) and
-  `ci-mirror-c-r2` (group c's new filter), each at most 459 s; if group a would pass 459 s, R03-G19-04 research D9's
-  group-e rule applies (open point O4). Check: `--name ci-mirror-c -- timeout 540 swift test --package-path
+  `ci-mirror-c-r2` (group c's new filter), each at most 459 s; a `ci-mirror-c` stopped by `timeout 540` counts as
+  above 459 s. If `ci-mirror-a` passes 459 s, group a's move is reverted in the working tree and `TimeLockLabyrinth`
+  goes to group e instead: created by this gate with `TimeLockLabyrinth` alone if absent, else appended to the group e
+  filter R03-G19-04 committed; `ci-mirror-e` at most 459 s, else a new group f with `TimeLockLabyrinth` alone. Each
+  move is this gate's own dated hunk in its own commit after the curriculum commit; never a test shortened; group
+  c's base is now 374.927 s (`R03-G18-04.ci-mirror-c`; analyze A8). Check:
+  `--name ci-mirror-c -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`
   (the filter as read at run time); fallback `--name ci-mirror-a -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter '<group a filter after the move>'` and `--name ci-mirror-c-r2` (group c's new
@@ -669,7 +685,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 | `type-check-scan-vc` | T-007 | `type-check-scan` | T-040 |
 | `api-lift` | T-008 | `round03-curricula`, `api-baseline` | T-041 |
 | `host-vc-math` | T-008 | `core-27`, `core-26` | T-042 |
-| `reference-1`, `reference-2` | T-009 | `ci-mirror-c` (fallback `ci-mirror-a`, `ci-mirror-c-r2`) | T-043 |
+| `reference-1`, `reference-2` | T-009 | `ci-mirror-c` (fallback `ci-mirror-a`, `ci-mirror-e`, `ci-mirror-f`, `ci-mirror-c-r2`) | T-043 |
 | `build` | T-031 | `ci-read` | T-044 |
 | `probe` | T-032 | `script-tests-a`, `-b`, `-c` | T-045 |
 | `probe-full` (`probe-full-r2` after tuning) | T-033, T-034 | `docs`, `autocreator` | T-046 |
@@ -712,12 +728,13 @@ it), T-047, T-048 (reruns only).
 - Agent F: T-011 → T-019 → T-025 → T-029 (one file, one pass). Agent E: T-012 → T-018 → T-020 → T-026 → T-030 (one
   file). Agent D: T-013 → T-016 → T-021 → T-023 → T-027 (two files). Agent B: T-014 → T-017 → T-028. Agent C: T-024.
   Agent G: T-022. Agent H: T-015.
-- T-012 … T-030 → T-031 → T-032 → T-033 → T-034 → T-035 → T-036 → T-037 → T-038 (pin, ticks) → T-039 … T-041
+- T-012 … T-030 → T-031 → T-033 → T-034 → T-035 → T-032 → T-036 → T-037 → T-038 (analyze A7) (pin, ticks) → T-039 …
+  T-041
   (working tree) → the curriculum commit → T-042, T-043 → the push → T-044; T-045 alone; T-046 → T-047 → T-048 →
   T-049.
-- R03-G18-04's uncommitted experience targets (and R03-G19-04's later scene files) must be committed before the
-  sealing runs (T-037, T-038, T-042, T-043); R03-G19-04's uncommitted `glyphShape` lift, if present, blocks T-007
-  until its commit.
+- R03-G18-04's experience targets are committed (340d4c9bf) and R03-G19-04's `glyphShape` lift too (64756e575;
+  analyze A1); R03-G19-04's later uncommitted scene files, if present, must be committed before the sealing runs
+  (T-037, T-038, T-042, T-043); any other gate's uncommitted `Packages/VisualCore` or `docs/api` file blocks T-007.
 - Script tests run alone; the catalog check is the last command before seal.
 
 ## Parallel execution
@@ -781,6 +798,8 @@ checks, platforms, CI, scripts, documents, reconcile, converge and the close.
 
 ## Open points for analyze
 
+All seven are settled by §Analyze amendments (O1 A3, O2 A7, O3 A5, O4 A8, O5 A6, O6 A1, O7 A11).
+
 - **O1 (plan order 3 vs. compile).** plan §Order of work 3 adds the `Package.swift` resource line "when the first
   `resource-write` succeeds", but `load()` uses `Bundle.module`, which exists only for a target with resources, so no
   build (and no `resource-write`) compiles before the line. T-010 adds the line and a `{}` bootstrap first (R03-G19-03
@@ -798,3 +817,46 @@ checks, platforms, CI, scripts, documents, reconcile, converge and the close.
   sealing runs (T-037, T-038, T-042, T-043) wait for its commit; nothing in this gate edits those paths.
 - **O7 (`host-vc-math` count).** No earlier record of the whole `VisualCoreMathTests` filter is recent (last
   R03-G08-01); the count is copied from the log, not derived.
+
+## Analyze amendments (2026-12-26)
+
+Analyze at HEAD 64756e575 (R03-G19-04's lift), cross-checked against the committed code; report in the analyze
+notes. Task IDs are unchanged; the edits above carry the "analyze An" tag.
+
+- **A1 (O6, satisfied).** R03-G18-04's experience commit landed (340d4c9bf): `Package.swift` has no uncommitted
+  hunk, so the resource line is the only one this gate adds there; the Dependencies bullet is updated.
+- **A2 (API count).** R03-G19-04's `glyphShape` lift is committed and pushed (64756e575): `docs/api` holds 6,520
+  declarations in 6,521 lines. The lift window starts from 6,520 → 6,522 (file 6,521 → 6,523); T-001, T-007,
+  T-008, plan, contract `lifts.md` and quickstart expect 6522 only. T-001's `git diff --stat 52381eece HEAD` shows
+  that one `docs/api` line. The VisualCore README anchor (:662-666, :668) is unchanged; `glyphShape`'s sentence now
+  sits at :834-836 and `LatticeLayout`'s at :837-839, both moved down by this gate's paragraph.
+- **A3 (O1).** The resource line and the `{}` bootstrap enter the working tree at T-010, before T-031's first
+  build: `load()` names `Bundle.module`, which SwiftPM generates only for a target with resources (as R03-G19-03
+  T-002, T-003). Plan §Order of work 3 and contract `curriculum.md` §Package (lines :163-166 at HEAD) are aligned.
+- **A4 (line numbers).** `TimeLockLabyrinthCore` is at `Package.swift:163-166` at HEAD (the tasks-time ":162-165
+  at HEAD" was before 340d4c9bf); `PendulumTimeglassCore`'s resources line :177.
+- **A5 (O3).** `host-vc` expects "Test run with 6 tests in 2 suites": the frozen list (contract `lifts.md` §Tests)
+  names three tests per suite; research D1's "4 tests" was the plan-time scratch suite and is annotated as such.
+- **A6 (O5).** `VC_REPO=.` fails (`check.py` runs with the model directory as working directory: FileNotFoundError,
+  reproduced at analyze). T-002 uses `VC_REPO=../../../..`; a scratch rerun with the repository root as `VC_REPO`
+  printed prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf87297995 (48.7 s).
+- **A7 (O2).** No diagnostic failing run: the order is `build` (T-031) → `probe-full` (T-033; under
+  `VC_PROBE_FULL=1` `probeBand` counts only and never reads the stored catalog, `writeCurriculum` returns) → tuning
+  (T-034) → `resource-write` (T-035) → `probe` (T-032, compares with the stored entries, exit 0 on its first run).
+  T-016's band-4 `bandEqualsFreshCompile` choice is read from T-035's band-5 seconds (under 20 s: `compileBand`;
+  otherwise the `ProofRange` slot ranges, the default). T-015's draft follows this: no `probeBand` path in full mode
+  touches `stored`.
+- **A8 (O4, CI).** Group c's latest mirror is 374.927 s (`R03-G18-04.ci-mirror-c`), not 350.204 s; spec, plan §CI,
+  research D7 and quickstart are updated. One fallback rule: group a first (latest 344.125 s); if `ci-mirror-a`
+  passes 459 s, group e (created by this gate if absent, else appended to R03-G19-04's committed filter); if
+  `ci-mirror-e` passes 459 s, a new group f alone. A `ci-mirror-c` killed by `timeout 540` counts as above 459 s.
+  Each gate moves only its own game, in its own dated commit after the curriculum commit; filters re-read at run time.
+- **A9 (sealing tree).** The sealing-tree rule reads `git status --short Packages/ExperiencesRound03
+  Packages/VisualCore docs/api`: every build of the package compiles the VisualCore package too, so another gate's
+  uncommitted VisualCore lift would otherwise enter a sealing run unnamed.
+- **A10 (suite count).** The new test files hold 5 suites (Compiler, Curriculum, CurriculumPinSet, Oracle, Probe),
+  so `host-core-r3` reads "in 13 suites" (8 + 5), the RECORD runs 12 (the pin set skipped); T-038 said 8 + 6.
+- **A11 (O7).** `host-vc-math`: `VisualCoreMathTests` mixes XCTest and Swift Testing; both summary lines are copied
+  from the log with 0 failures and the two new suites listed; no count is derived in advance.
+- **A12 (stale plan input).** plan's Input paragraph and pre-mortem row on R03-G18-04's `Package.swift` hunk are
+  marked as satisfied; the run-check table's `api-lift` row and the pre-mortem's count read 6522.

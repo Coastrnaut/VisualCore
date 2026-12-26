@@ -21,7 +21,10 @@ certified). Every figure below is a host simulation or model figure, not device 
   Packages/VisualCore/Sources/VisualCoreMath` PASS; `check_public_api.py` reported exactly two ADDED lines,
   "public declarations: 6521; undocumented: 0" (baseline 6,519 at 52381eece). Scratch tests: commuting check over
   grids 2…5 × 2…5, every symmetry, cell, axis and sign (4,480 checks); brute force of `starts` against stepping every
-  valid start for amplitude 1 … 5, ticks 0 … 12A (1,535 checks); refusals; total 0.06 s.
+  valid start for amplitude 1 … 5, ticks 0 … 12A (1,535 checks); refusals; total 0.06 s. That scratch suite held 4
+  tests; the planned suites hold 6 (contract `lifts.md` §Tests), so `host-vc` expects 6 tests in 2 suites (analyze
+  A5). At implement the base is 6,520 declarations (R03-G19-04's `glyphShape`, 64756e575), so `api-lift` expects
+  6522 (analyze A2).
 - **Overflow finding.** A first draft wrote `(phase - back + period) % period`, which traps for amplitude
   `Int.max / 4` (signal 5 in the scratch run). The contract uses `difference < 0 ? difference + period : difference`;
   the extreme test stays in the planned suite.
@@ -86,9 +89,10 @@ case of 20. Decision: 40 per band, band 5 in two cases of 20.
 
 ## D7 — CI
 
-Group c (`ci.yml:316`) already names `TimeLockLabyrinth`; latest mirrors c 350.204 s (`R03-G23-02.ci-mirror-c`),
-a 344.125 s (`R03-G24-02.ci-mirror-a`), d 442.825 s (`R03-G16-05.ci-mirror-d`). The bundle took 20.2 s for 113 tests
-at R03-G20-02. Added: proofs about 52 s serial, compiler and probe cases measured at `probe`. Fallback group a.
+Group c (`ci.yml:316`) already names `TimeLockLabyrinth`; latest mirrors c 374.927 s (`R03-G18-04.ci-mirror-c`,
+after 350.204 s at `R03-G23-02.ci-mirror-c`), a 344.125 s (`R03-G24-02.ci-mirror-a`), d 442.825 s
+(`R03-G16-05.ci-mirror-d`). The bundle took 20.2 s for 113 tests at R03-G20-02. Added: proofs about 52 s serial,
+compiler and probe cases measured at `probe`. Fallback group a, else group e, else a new group f (analyze A8).
 
 ## D8 — Probe
 

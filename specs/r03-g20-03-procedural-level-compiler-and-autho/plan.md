@@ -9,7 +9,9 @@ time; `Packages/ExperiencesRound03/Package.swift` carries another gate's uncommi
 `WavefrontWeaverScene` product, target and `WavefrontWeaverSceneTests` test target at 81978d9a9), which this gate
 never stages (the lead adds explicit paths only; §Order of work 3). Re-read at checklist (81978d9a9): no change
 under `TimeLockLabyrinth/`, `Packages/VisualCore`, `docs/api`, `ci.yml` or the committed `Package.swift` since
-6c6bad176 (corrected at checklist, F17).
+6c6bad176 (corrected at checklist, F17). Re-read at analyze (64756e575): R03-G18-04's experience (340d4c9bf) and
+R03-G19-04's `glyphShape` lift (64756e575) are committed; `Package.swift` and `Packages/VisualCore` have no
+uncommitted change; `docs/api` 6,520 declarations in 6,521 lines (analyze A1, A2).
 
 ## Summary
 
@@ -18,10 +20,11 @@ helpers into VisualCoreMath first (spec clarify Q7, Q12):
 
 - **Lift (own install-and-commit window, before any compiler file).** L1 `CellGrid.stepImage(axis:sign:under:)` in
   `GridSymmetry+Step.swift` and L2 `ShuttleStep.starts(amplitude:standingAt:afterTicks:)` in `ShuttleStep+Starts.swift`,
-  with `GridSymmetryStepTests` and `ShuttleStepStartsTests`; exactly +2 baseline declarations (6,519 → 6,521; the file
-  6,520 → 6,522 lines, or the re-read count + 2 if R03-G19-04's `glyphShape` lands first); one VisualCore README
+  with `GridSymmetryStepTests` and `ShuttleStepStartsTests`; exactly +2 baseline declarations (6,520 → 6,522 after
+  R03-G19-04's `glyphShape` commit 64756e575; the file 6,521 → 6,523 lines; analyze A2); one VisualCore README
   paragraph; the seven-step reference regression in two chunks. Compiled and tested in a scratch copy at plan
-  (research D1): 4 tests, 2 suites, 4,480 commuting step checks and 1,535 brute-force start checks, all passing.
+  (research D1): 4 tests, 2 suites, 4,480 commuting step checks and 1,535 brute-force start checks, all passing;
+  the planned suites hold 6 tests, three per suite (contract `lifts.md` §Tests; analyze A5).
 - **`TimeLockLabyrinthCompiler`.** The draft in the normative draw order of spec clarify; the hidden timeline of the
   traveler alone; the placement filter; the exact timeline counter (Q10) that drives the probe, the competitor and the
   pre-check; the catcher-then-lock repair (shared `CurriculumRepair`); the walked start (`PuzzleWalk`); acceptance
@@ -110,30 +113,31 @@ Packages/VisualCore/README.md, README.md, docs/automatedtesting.md (lead)
 1. **Lift window (lead installs; agent A drafts the four lift files in a scratch copy).** `pgrep -fl xcodebuild` and
    `pgrep -fl "swift-build|swift-test"` print no repo run; `git status --short Packages/VisualCore docs/api` empty
    (`--update` regenerates the whole baseline from the tree, so another gate's uncommitted lift, such as
-   R03-G19-04's `glyphShape`, would enter this diff); re-read the count (6,519 declarations in 6,520 lines at
-   81978d9a9, one more if `glyphShape` was committed first); copy the four files in together; `host-vc`,
+   R03-G19-04's `glyphShape`, would enter this diff); re-read the count (6,520 declarations in 6,521 lines since
+   64756e575, R03-G19-04's `glyphShape`; analyze A2); copy the four files in together; `host-vc`,
    `documented-api-vc`, `type-check-scan-vc`; `check_public_api.py --update` reviewed to exactly +2 / −0 (contract
    `lifts.md`); `api-lift`; README paragraph after the "Two more (R03-G13-03)" paragraph
-   (`Packages/VisualCore/README.md:662-666` at 81978d9a9), before "## Spatial controls" (:668), placed by that text;
-   it moves the later `LatticeLayout` sentence (:834-836) and R03-G19-04's planned `glyphShape` sentence down by its
-   own length, so whichever gate installs second re-reads its anchor; `host-vc-math` (whole `VisualCoreMathTests`);
+   (`Packages/VisualCore/README.md:662-666`), before "## Spatial controls" (:668), placed by that text; it moves
+   R03-G19-04's `glyphShape` sentence (:834-836 since 64756e575) and the `LatticeLayout` sentence (:837-839) down by
+   its own length; `host-vc-math` (whole `VisualCoreMathTests`);
    lift commit and push after `prepush_scan.py`; then `reference-1`, `reference-2` (each alone, foreground, under
    540 s). Corrected at checklist (F13).
 2. **Curriculum types (agent B: `TimeLockLabyrinthCurriculum.swift`; agent C: `+Authored.swift` from the model's
    authored recipes; agent D: `TimeLockLabyrinthCurriculumTests.swift` and `...PinSetTests.swift`).**
 3. **Compiler (agent E: `TimeLockLabyrinthCompiler.swift`; agent F: `TimeLockLabyrinthCompilerTests.swift`; agent
-   G: `TimeLockLabyrinthOracleTests.swift`; agent H: `TimeLockLabyrinthProbeTests.swift`).** The lead adds the
-   resource line to `Package.swift` (contract `curriculum.md` §Package) when the first `resource-write` succeeds,
-   and only while `Package.swift` holds no other gate's uncommitted lines: at 81978d9a9 it holds R03-G18-04's
-   `WavefrontWeaverScene` product, target and test target (with `WavefrontWeaver/Scene/` and `SceneTests/`), so the
-   line waits for that scene commit, or is committed at once from a saved one-hunk patch (`git apply --cached`;
-   `git diff --cached` shows that hunk only). Every `swift build` or `swift test` of `Packages/ExperiencesRound03`
-   compiles the whole package, another gate's uncommitted targets included: the sealing runs (`host-core-r3`,
-   `pin-set`, `core-27`, `core-26`, `ci-mirror-c`) run on a tree whose `git status --short
-   Packages/ExperiencesRound03` lists only this gate's paths, and an earlier run on a mixed tree names the foreign
-   paths in its evidence note (corrected at checklist, F14).
-4. **Resource and pin.** `probe`, `probe-full`, `resource-write` (writes the JSON, prints `PROBE curriculum-digest`
-   and the comparison with the model digest), `host-core` and `host-core-r2` agreeing on the digest under RECORD,
+   G: `TimeLockLabyrinthOracleTests.swift`; agent H: `TimeLockLabyrinthProbeTests.swift`).** Before the first
+   build the lead adds the resource line to `Package.swift` (contract `curriculum.md` §Package) and a `{}` bootstrap
+   resource, both in the working tree only (T-010): `load()` names `Bundle.module`, which SwiftPM generates only for
+   a target with resources (as R03-G19-03 T-002, T-003; analyze A3). The line is committed in the curriculum commit
+   from a saved one-hunk patch (`git apply --cached`; `git diff --cached` shows that hunk only); `Package.swift` has
+   no other gate's hunk since 340d4c9bf. Every `swift build` or `swift test` of `Packages/ExperiencesRound03`
+   compiles the whole package and VisualCore, another gate's uncommitted files included: the sealing runs
+   (`host-core-r3`, `pin-set`, `core-27`, `core-26`, `ci-mirror-c`) run on a tree whose `git status --short
+   Packages/ExperiencesRound03 Packages/VisualCore docs/api` lists only this gate's paths, and an earlier run on a
+   mixed tree names the foreign paths in its evidence note (corrected at checklist, F14; analyze A9).
+4. **Resource and pin.** `probe-full` (counts only; never reads the stored catalog), tuning, `resource-write`
+   (writes the JSON, prints `PROBE curriculum-digest` and the comparison with the model digest), `probe` (compares
+   with the stored entries; analyze A7), `host-core` and `host-core-r2` agreeing on the digest under RECORD,
    `pin` (the lead writes the digest into `pinnedDigest`), `pin-set`, `host-core-r3`.
 5. **Platforms, CI, docs, close.** `core-27` and `core-26` in parallel; `documented-decls`, `type-check-scan`,
    `round03-curricula`, `api-baseline`; `ci-mirror-c` (fallback §CI); script tests a, b, c alone; `docs`; `catalog`
@@ -169,14 +173,17 @@ An n = 15 level costs 3.6 … 6.0 s for all five; n = 12 about 0.5 s; n = 10 abo
 
 Group c filter `ci.yml:316` already names `TimeLockLabyrinth`; no edit expected. Added host time about 52 s serial
 for the proofs, the compiler and probe cases (estimated under 15 s; measured at `probe`) and the band recompiles of
-`bandEqualsFreshCompile` (model 8.1 s for the whole catalog; Swift measured at `probe`; corrected at checklist,
-F7). Mirror: `ci-mirror-c`
-with the filter copied verbatim at run time; each new suite at most 60 s, no case at 30 s. Group c was 350.204 s
-(`R03-G23-02.ci-mirror-c`); R03-G18-04 and R03-G19-04 also add suites there (R03-G19-04 research D9 estimates
-470 … 520 s with both). **Fallback** (spec rule, "whichever gate's mirror first passes 459 s moves its own game"):
-`TimeLockLabyrinth` moves to group a (`ci.yml:296`, latest 344.125 s, `R03-G24-02.ci-mirror-a`) with a dated
-comment; `ci-mirror-a` and `ci-mirror-c-r2` recorded. If group a would pass 459 s, the group-e rule of R03-G19-04
-research D9 applies.
+`bandEqualsFreshCompile` (model 8.1 s for the whole catalog; Swift measured at `resource-write`; corrected at
+checklist, F7; analyze A7). Mirror: `ci-mirror-c` with the filter copied verbatim at run time; each new suite at most
+60 s, no case at 30 s. Group c is 374.927 s with Wavefront Weaver's scene suites (`R03-G18-04.ci-mirror-c`; before
+them 350.204 s, `R03-G23-02.ci-mirror-c`); R03-G19-04 adds Pendulum Timeglass's scene suites (its research D9:
+400 … 460 s), so this gate's mirror may pass 459 s or stop at `timeout 540`, which counts as above 459 s (analyze A8).
+**Fallback** (spec rule, "whichever gate's mirror first passes 459 s moves its own game"): `TimeLockLabyrinth` moves
+to group a (`ci.yml:296`, latest 344.125 s, `R03-G24-02.ci-mirror-a`) with a dated comment; `ci-mirror-a` and
+`ci-mirror-c-r2` recorded. If `ci-mirror-a` passes 459 s: group e instead (created by this gate with
+`TimeLockLabyrinth` alone if absent, else appended to the filter R03-G19-04 committed), `ci-mirror-e` and
+`ci-mirror-c-r2`; if group e passes 459 s, a new group f with `TimeLockLabyrinth` alone. Each move is this gate's
+own dated hunk in its own commit after the curriculum commit; never a test shortened (analyze A8).
 
 ## Run-checks (exact argvs; relative paths only; `python3 scripts/migration_ledger.py run-check --gate R03-G20-03`)
 
@@ -186,7 +193,7 @@ research D9 applies.
 | `host-vc` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'GridSymmetryStepTests\|ShuttleStepStartsTests'` |
 | `documented-api-vc` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` |
 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
-| `api-lift` | `python3 scripts/check_public_api.py` (after `--update`, "public declarations: 6521", or 6522 if R03-G19-04's `glyphShape` was committed first; the diff reviewed to the two L1/L2 lines) |
+| `api-lift` | `python3 scripts/check_public_api.py` (after `--update`, "public declarations: 6522" (6,520 since R03-G19-04's `glyphShape` commit 64756e575, + 2; analyze A2); the diff reviewed to the two L1/L2 lines) |
 | `host-vc-math` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests` |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` |
 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
@@ -239,10 +246,10 @@ seeds, counts summed); it may narrow ranges (never widen) by a spec amendment (c
 |---|---|---|
 | Swift compile of band 5 far slower than the model (G19-03 was 16×) | `probe-full` band 5 over 30 s | split `resource-write` is the only whole-catalog case; probe band 5 per slot ranges |
 | Digest differs from the model's 1923e77f… | `PROBE curriculum-model-digest differ` | find the first differing entry by index; fix the Swift draw order, never the model |
-| Group c over 459 s with G18-04 and G19-04 | `ci-mirror-c` > 459 s | move `TimeLockLabyrinth` to group a (dated comment) |
+| Group c over 459 s with G18-04 and G19-04 | `ci-mirror-c` > 459 s or stopped at 540 s | move `TimeLockLabyrinth` to group a, else e, else f (dated comment, own commit; analyze A8) |
 | A RECORD pin committed | `pin-set` fails | pin before `host-core-r3`; `pin-set` is the last test run before the close |
 | Closed level refused for a draft | counter skips a candidate | allowed (reason `closed`); research D3 found none in 2,017 |
-| API count off by another gate's lift | `api-lift` count ≠ 6521 | re-read the count; review the diff to exactly the two L1/L2 lines |
+| API count off by another gate's lift | `api-lift` count ≠ 6522 | re-read the count; review the diff to exactly the two L1/L2 lines |
 | CI type-check timeouts on test literals | `type-check-scan` warns | loops and typed literals only |
-| Uncommitted R03-G18-04 hunk in `Package.swift` swept into a commit | `git diff --cached` shows it | stage only this gate's hunk (`git apply --cached` of a saved patch), or commit after G18-04's hunk |
+| Another gate's uncommitted hunk in `Package.swift` swept into a commit (none since 340d4c9bf; analyze A1) | `git diff --cached` shows it | stage only this gate's hunk (`git apply --cached` of a saved patch) |
 | Agent swift test during a baseline | host slowdown | no agent runs `swift test` while the lead runs a host check |

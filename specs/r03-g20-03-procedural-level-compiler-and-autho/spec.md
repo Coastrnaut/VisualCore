@@ -821,8 +821,9 @@ Impossible states, each refused or never produced:
   attempt holds at most 125 timelines and 2 · 3 · 144 · 12 = 10,368 placement candidates; the catalog holds 100
   entries. No memory figure is asserted; device memory belongs to the device campaign (corrected at checklist,
   F12).
-- **CI time:** the tests stay in `round03-host-tests` group c (`ci.yml:316`; latest local mirror 350.2 s,
-  `R03-G23-02.ci-mirror-c`, 2026-12-26); each new suite at most 60 s in the mirror log (a longer one is split or its
+- **CI time:** the tests stay in `round03-host-tests` group c (`ci.yml:316`; latest local mirror 374.9 s,
+  `R03-G18-04.ci-mirror-c`, 2026-12-26; corrected at analyze, A8); each new suite at most 60 s in the mirror log (a
+  longer one is split or its
   probe trimmed, never its catalog proofs), each test case under 30 s, and the group-c mirror at most 459 s, else
   `TimeLockLabyrinth` moves to another group with a dated `ci.yml` comment and the new group's mirror recorded.
 - **No ads, privacy, licensing, paid content.** No advertising, analytics or identifiers; the app reads only the

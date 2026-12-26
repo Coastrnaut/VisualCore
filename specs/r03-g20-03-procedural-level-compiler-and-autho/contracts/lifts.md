@@ -1,7 +1,8 @@
 # Contract: lifts L1 and L2 into VisualCoreMath (R03-G20-03)
 
 Compiled and tested at plan in a scratch copy (research D1): "public declarations: 6521; undocumented: 0" after
-`check_public_api.py --update`, exactly these two added lines (no removal):
+`check_public_api.py --update`, exactly these two added lines (no removal). At implement the base is 6,520
+(R03-G19-04's `glyphShape`, 64756e575), so the count is 6522 (analyze A2):
 
 | Module | Kind | Declaration |
 |---|---|---|
