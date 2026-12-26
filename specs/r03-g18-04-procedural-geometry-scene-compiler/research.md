@@ -27,6 +27,8 @@ was not changed).
   groundThickness)`. Its callers (:723, :791, :1203; `cellCentre` at :361–378, :1053, test :1342) are unchanged.
   Scratch: `PhotonOrchardScene` builds and its scene target passes 31 tests in 3 suites (60.7 s of test time) with the
   five pins at PhotonOrchardSceneTests.swift:243–247 unchanged. Its public declaration count stays 302 (scratch).
+  Installed in `c2a675fc2` (after `g1704-recorded` exit 0): `po-unchanged` 31 tests in 3 suites (55.4 s of test
+  time) with the five pins, `po-pins` equal, `documented-decls-po` 302 / 0.
 - **Copy check.** No game holds a rigid frame placement helper besides `Mesh.capsule`'s inline map
   (MeshPlacement.swift ~171–177); none of the 17 new type names of the contract occurs in `Packages/` today (`git grep
   -lw` count 0 each). `WavefrontWeaver/` holds `Core/` and `CoreTests/` only.
@@ -42,14 +44,18 @@ was not changed).
   hold one); `WavefrontWeaverScene` gains the `VisualCoreSimulation` product dependency (plan §Package dependency
   graph). Both give the same values as the scratch draft's private copies, so no model or scratch value changes.
 - **API baseline:** +3 lines (plan §Run-checks); scratch `check_public_api.py --root <copy>`: "public declarations:
-  6519", "3 added, 0 removed".
+  6519", "3 added, 0 removed". Installed in `64eb91fc1`: `--update` gave +3 / −0 (6,517 → 6,520 file lines), `api`
+  "public declarations: 6519; undocumented: 0"; `host-shared` 5 tests in 1 suite, `host-visualcore-scenes` 831 tests
+  in 82 suites.
 
 ## D1 — Layout (spec clarification 1)
 
 Pitch 1; lift 0.70 (Photon Orchard's `layerLift`); bed margin 0.30, thickness 0.10 (its `groundMargin`,
 `groundThickness`, :70, :72). Every object shape stays inside its cell (largest reach 0.40 across, 0.46 down; model
 cell margin 0.04). Shells reach at most 0.0087 past a wall (slab half-thickness times the normal's tilt) and the
-lowest shell point is at y 0.1913, above the bed's top 0.10 (model).
+lowest shell point is at y 0.1913, above the bed's top 0.10 (model). Installed: `layoutIsTheSharedLattice` asserts
+the box on every sweep scene (lowest shell y ≥ 0.1913, wall reach ≤ 0.0087), and `probe-r2` printed `PROBE edges
+gap-hand=0.0100 gap-oscillator=0.0487 gap-crest=0.1150 wall-reach=0.0087`.
 
 ## D2 — Part meshes (spec clarification 2)
 
@@ -108,8 +114,9 @@ cube's `impossible`.
   at most 7 k ≤ 42, so every cross product is an exact integer and the hull's collinearity threshold
   1e-12 × s² (below 4e-9) decides exactly as the integer test `≤ 0` did; no three distinct points of one facet are
   collinear (a polygon edge lies in one box face and meets its boundary twice, and the normal (1, 1, 1) is parallel
-  to no box edge), so the hull keeps every distinct point; a differing count throws `.mesh(part: "shells <k>")` and
-  cannot fire. The keep decision (≥ 3 distinct points by `[Int]` equality) stays integer. The projection is
+  to no box edge), so the hull keeps every distinct point; a differing count (installed: `hullOrdered` returns nil,
+  the facet keeps its found order with `ordered` false and `shellsMesh` throws, reported as `.mesh(part: "shells
+  <k>")`) cannot fire. The keep decision (≥ 3 distinct points by `[Int]` equality) stays integer. The projection is
   injective (the plane's normal has a non-zero third component). The plan step's scratch draft ran a private copy of
   the same chain with integer cross products, so its values stand. `Mesh.extrusion` reverses a clockwise outline itself
   (MeshShapes.swift:171–174), so the octant's mirror does not need a separate orientation rule.
@@ -124,6 +131,10 @@ cube's `impossible`.
   smallest edge 0.235702; the largest shells part is 612 vertices / 312 triangles (size 4 × 4 × 4, cell (0, 0, 0),
   λ 2, φ 7); every one of the 5,431 crest cells over the 515 witness settings lies on a drawn facet; the own cell at
   φ 0 (85 readings) has none.
+- **Installed** (`8fdb4372d`): `crestShell` takes each octant's `distinctSlicePoints` and orders them with
+  `hullOrdered` (the `slicePoints` seam composes the two); `probe-r2` printed `PROBE shells max-vertices=612
+  max-triangles=312 radii=6 facets=28 crest-cells=32`, `PROBE facets points=3..6 min-area=0.024056
+  min-edge=0.235702` and `PROBE crest cells=5431 on-facet=5431 own-phase0=85`, the model's values.
 
 ## D5 — Validation order and error mapping (FR-R03G1804-012)
 
@@ -151,7 +162,11 @@ Rows (bevel, sphere, tube sides, oscillator samples, ring segments): 0: 3, 6, 10
 row (`derive.py`): rocks 6,080 at row 0 (3,392, 3,392 … 1,472); largest curriculum part per row 1,140, 636, 636, 306.
 Curriculum: 800 scenes, 3 … 10 parts, row totals 552,009 / 367,969 / 298,593 / 180,017, strictly decreasing per scene,
 0 step-downs (scratch equal). Step-down seam: ww-084 target at tier 0 with a 3,500-vertex budget steps to row 2
-(3,247); with 2,000 it is refused `.budget(tier: 0, vertices: 2,085)`.
+(3,247); with 2,000 it is refused `.budget(tier: 0, vertices: 2,085)`. Installed: `WavefrontSceneDetail.table`
+holds these rows; `rulesBoundFitsEveryTier` asserts the four rules-bound rows, the largest parts 6,080 / 3,392 /
+3,392 / 1,472 and the largest curriculum parts 1,140, 636, 636, 306; `overBudgetStepsDown` and
+`tooSmallBudgetIsRefused` pass with the values above; `probe-r2` printed the rules-bound and row-sum lines with these
+values.
 
 ## D7 — Cache (FR-R03G1804-010)
 
@@ -165,7 +180,11 @@ part is present before and after 377 times, appears or vanishes 17 times, absent
 273 times, marks records 211 times. Eviction seam `init(level:partCap:)` (cap 4 in
 `sceneCacheEvictsOldestPastItsCap`). The step check compares meshes over all 415 steps, as spec §Replay strategy
 states (analyze): one compile per witness state at tier 3 (515 compiles, 521,529 vertices; about 5.4 s at the
-scratch sweep's rate of 1,398,588 vertices in 14.5 s), printed, never asserted.
+scratch sweep's rate of 1,398,588 vertices in 14.5 s), printed, never asserted. Installed: `partCapacity` 128;
+`probe-r2` printed `PROBE cache_keys total 584` and `PROBE steps total=415 moves=285 turns=130 source-own=415
+shells-both=377 shells-flip=17 shells-none=21 nodes=273 marks=211`. The step check's compiles (`witnessCompile`,
+515 states at tier 3, one job per level in parallel) printed `scene-tests witness-compile-ms` 10,617.9 … 11,545.4 in
+the four host scene runs, where they run beside the sweep, and 1,804.0 in `probe-r2`.
 
 ## D8 — Drawing and stills (spec §GL-still acceptance)
 
@@ -189,7 +208,10 @@ group d's latest recorded mirror over its current filter is already above 432 s,
 so `ci-mirror-d` cannot stay ≤ 432 s and is not run; the tick names that record. If another gate opened group e
 first (R03-G16-05's T-039 is conditional), the new group takes the next free letter and its check that letter's
 name (`ci-mirror-f`). The move edits `ci.yml` with a dated comment in its own commit after the mirrors (the scene
-commit is already made when `ci-mirror-c` runs on it).
+commit is already made when `ci-mirror-c` runs on it). **Measured at implement:** `ci-mirror-c` alone on the
+committed scene tree `8fdb4372d` (group c's filter re-read at ci.yml:316, 9 names, unchanged) exited 0 in 374.9 s,
+below the 432 s warning, with the scene suites inside it (32 tests in 3 suites); Wavefront Weaver stays in group c,
+`ci.yml` was not edited and rows 42 … 44 did not run; `ww-in-group-c` exit 0.
 
 ## D10 — Numeric stability
 
@@ -211,7 +233,11 @@ exactly five lines matching `^PROBE scene-digest ww-0[02468]1 [0-9a-f]{64}$`), t
 builder or libm call and fixed, never pinned per platform or compared with a tolerance. Scratch values (not pins; the
 draft is not the installed code): ww-001 `682663d0…`, ww-021 `9660842a…`, ww-041 `c2c53a25…`, ww-061 `4237452e…`,
 ww-081 `3c45d375…`; they show the digests are computable on the host and give agent C a cross-check if B's installed
-compiler follows the contract exactly.
+compiler follows the contract exactly. **Pinned at implement** (T-025): `host-scene` and `host-scene-a2` (exit 0, 30
+tests in 2 suites each) printed the same five values, equal to the scratch values above (ww-001 `682663d0…`, ww-021
+`9660842a…`, ww-041 `c2c53a25…`, ww-061 `4237452e…`, ww-081 `3c45d375…`), and they were written into
+`pinnedDigests`; `host-scene-r2` (31 tests in 3 suites), `pin-set` and `pin-set-r2` exit 0; `sim-27` and `sim-26`
+printed the same five digests (5 of 5 on 3 of 3 platforms).
 
 ## D12 — Memory budget
 
@@ -221,7 +247,9 @@ largest curriculum scene (ww-084 target) 464,624 bytes; level-only parts at most
 oscillator, block hand: 1,035 vertices, 1,656 triangles) 52,992 bytes; the largest shells part 23,328 bytes; 128
 entries ≤ 6,782,976 bytes, below its 32 MiB cap. GPU copies (`MeshRenderer`: interleaved Float32 position and normal,
 24 bytes per vertex, 4 per index, MeshRenderer.swift:115–118): rules bound row 0 775,152 bytes, ww-084 target 237,144
-bytes.
+bytes. Installed: `rulesBoundFitsEveryTier` asserts the counts behind these figures at row 0 (rules bound 18,532 /
+27,532 and 1,516,432 bytes; level-only 7,304 / 11,212; largest source part 1,035 / 1,656; largest shells part 612 /
+312; T-021); they are stated, not measured on a device.
 
 ## D13 — Reasons that cannot fire on valid input (asserted; spec table)
 
@@ -242,6 +270,9 @@ bytes.
 | plan `cap`, `invalidItem` | ≤ 12 items, each a valid mesh | `everySceneFitsItsTier` |
 | cache eviction on a witness replay | 96 < 128 entries | `sceneCacheEvictsOldestPastItsCap` (cap seam 4) |
 
+Installed: each of the fourteen rows maps to a named test of the installed scene suite (agent F, 14 of 14, T-022),
+and every one passed in `host-scene`, `host-scene-a2` and `host-scene-r2`.
+
 ## D14 — Replay strategy (spec §Replay strategy)
 
 Subset at tier 3, compiled twice and compared whole: the witnesses of the five still levels (24 states) and fx-small's
@@ -249,8 +280,14 @@ Subset at tier 3, compiled twice and compared whole: the witnesses of the five s
 four rows for the five still levels and the cube fixture; the 584 keys counted over all 100 witnesses (probe). Cost
 bound for the other 491 states: 521,529 vertices at row 3 over all 515 witness settings (`derive.py`), about 4 s at
 the scratch rate; printed at implement as `PROBE replay-all-ms` (split into `probeReplayAllCost` if the probe test
-passes 30 s). The step check (D7) compiles each of the 515 states once at tier 3 for its mesh comparison; the 29-state
-subset is the one compiled twice and compared whole.
+passes 30 s). **Measured at implement:** the joined probe test took 48.4 s at agent E's draft run, so
+`probeReplayAllCost` is its own test; it compiles every one of the 515 witness states twice at tier 3 (1,030
+compiles, each through a fresh `WavefrontSceneCache`, one after another) and compares them whole: `probe-r2` printed
+`PROBE replay-all-ms 26624.6` and `replay-all states=515 equal=515 distinct=515 per-level-distinct=515`
+(`host-scene-r3` 27,156.7 ms; `ci-mirror-c` 26,724.7 ms; simulator figures `sim-27` 25,603.6 ms, `sim-26` 27,568.9
+ms). The estimate of about 4 s counted one compile per state at the scratch sweep's rate; the measured figure is
+printed, never asserted. The step check (D7) compiles each of the 515 states once at tier 3 for its mesh comparison;
+the 29-state subset is the one compiled twice and compared whole.
 
 ## Spec amendments found at plan (for analyze)
 
@@ -280,9 +317,52 @@ subset is the one compiled twice and compared whole.
 
 ## Measurements at implement
 
-(Filled at implement: elapsed times from the run-check records, the sweep and probe times, `PROBE
-scene-compile-ms ww-084`, the mirror time.)
+Elapsed times from the run-check records (`.autonomy/migration/checks/R03-G18-04.<name>.json`, every one exit 0,
+2026-12-26) and printed values from their logs (`.autonomy/logs/migration/R03-G18-04.<name>.log`). Host figures are
+the development Mac's; `sim-*` and `stills-*` figures are simulator figures, never device evidence.
+
+| Check | Elapsed | Printed |
+|---|---|---|
+| `host-shared` | 10.0 s | 5 tests in 1 suite (0.015 s) |
+| `documented-api`, `api` | 4.1 s, 0.5 s | "public declarations: 6519; undocumented: 0" |
+| `type-check-scan-vc` | 8.3 s | no warning naming a `LatticeLayout` file |
+| `host-visualcore-scenes` | 29.1 s | 831 tests in 82 suites (26.441 s) |
+| `probe` (phase 1) | 29.1 s | 1 test in 1 suite (0.482 s); the 8 phase-1 lines equal to the model |
+| `build-scene` | 11.2 s | exit 0 |
+| `host-scene` | 38.4 s | 30 tests in 2 suites (24.594 s); `sweep-ms` 18,288.9; `witness-compile-ms` 11,545.4; `PROBE scene-compile-ms ww-084 262.499` (debug) |
+| `host-scene-a2` | 32.8 s | 30 tests in 2 suites (24.430 s); 17,996.1; 11,030.1; 172.155 (debug) |
+| `host-scene-r2` | 35.3 s | 31 tests in 3 suites (24.169 s); 17,787.5; 10,911.3; 157.561 (debug) |
+| `pin-set` | 8.9 s | 1 test in 1 suite |
+| `probe-r2` | 62.9 s | 2 tests in 1 suite (47.985 s; `piecesAndRulesBound` 21.360 s, `probeReplayAllCost` 26.624 s); 341 PROBE lines, 0 `PROBE error`; `PROBE replay-all-ms 26624.6`; `sweep-ms` 11,263.3; `witness-compile-ms` 1,804.0 |
+| `no-layout-copy-ww` | 0.0 s | lists the compiler |
+| `host-scene-r3` | 61.1 s | 32 tests in 3 suites (52.323 s); 18,375.0; 10,617.9; 290.062 (debug); `PROBE replay-all-ms 27156.7` |
+| `pin-set-r2` | 8.8 s | 1 test in 1 suite |
+| `ci-mirror-c` | 374.9 s | group c, 9 games; the Wavefront Weaver scene target 32 tests in 3 suites (51.885 s); `PROBE replay-all-ms 26724.7` |
+| `build-experience` | 6.2 s | exit 0 |
+| `sim-27` | 124.7 s | 32 tests in 3 suites (64.014 s) and 3 tests in 1 suite (0.831 s); five scene digests equal to the pins; `PROBE replay-all-ms 25603.6`; `sweep-ms` 30,120.7 |
+| `sim-26` | 128.0 s | 32 tests in 3 suites (66.060 s) and 3 tests in 1 suite (0.953 s); five scene digests equal to the pins; `PROBE replay-all-ms 27568.9`; `sweep-ms` 29,351.5 |
+| `stills-27`, `stills-26` | 12.5 s, 14.0 s | 3 tests in 1 suite each; five `PROBE still` lines each, equal across runtimes |
+| `documented-decls` | 0.0 s | "public declarations: 292; undocumented: 0" |
+| `type-check-scan` | 19.9 s | no long-expression warning in a Wavefront Weaver, Photon Orchard or `LatticeLayout` file |
+| `compile-time` | 73.1 s | `PROBE scene-compile-ms ww-084 7.240` (release; under 50 ms, printed, never asserted) |
+| `reference-1`, `reference-2` | 31.0 s, 33.0 s | exit 0 |
+| `docs` | 0.7 s | exit 0 |
+| `po-unchanged` | 128.1 s | Photon Orchard 31 tests in 3 suites (55.378 s), five pins |
+| `po-pins`, `no-layout-copy-po`, `documented-decls-po`, `type-check-scan-po` | 0.0 s, 0.0 s, 0.0 s, 6.9 s | lines 243 … 247 equal; lists the compiler; 302 / 0; no warning |
+
+Stills (tier 0, 256 × 256, both runtimes equal; `PROBE still-coverage` covered pixels, drawn 1.0, stray 0.0 each):
+ww-001 10,806 `038c93f2…`, ww-021 10,022 `5d7b5a64…`, ww-041 11,188 `580287c9…`, ww-061 14,716 `b7b300db…`, ww-081
+15,558 `f4d7eff9…` (SHA-256 of the PNG; the `SHA256SUMS` files list the same values).
 
 ## CI state at implement
 
-(Filled at implement from `ci-read`.)
+Read 2026-12-26 with `gh run list` and `gh run view` (the planned `ci-read` run-check has not run; T-039 is open). The
+gate's commits `64eb91fc1` … `76395e8b6` (lift, scene, mirror, experience, polish, docs, reference) are contained in
+`05e09f506`, whose `ci` run 51985209407 ended with 9 jobs `success` (checks, simulator-build, app-build,
+round03-host-tests a, b, d and e, round02-host-tests a and b) and 3 jobs cancelled by runner capacity ("The job was
+not acquired by Runner of type hosted even after multiple attempts"): host-tests, round02-host-tests c and
+round03-host-tests c (the job of group c, which holds Wavefront Weaver). `gh run rerun --failed` was requested on
+2026-12-26; afterwards the run read `pending` with no job listed. By the owner ruling of 2026-12-26 ("dont wait on
+ci, keep working") the CI read is deferred: group c's duration on CI is not read yet, and the local mirror stands at
+374.9 s (`ci-mirror-c`). The device record commit `f8fd56483` and the forwarding commit `c2a675fc2` are not in that
+run; the `ci` run of `c2a675fc2` (52013337912) ended `cancelled` after 16 s, so the forwarding has no CI result yet.

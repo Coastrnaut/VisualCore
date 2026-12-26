@@ -848,7 +848,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   destination and no tick reports a simulator figure as a device figure; `guard-device` is not run (it refuses before
   ImplementationLock-100). Expected: 0 physical destinations in `show --gate R03-G18-04`'s argvs (read by the lead).
   Check: source hash (the ledger record). Refs: checklist CHK062; CLAUDE.md rules 5, 9. — Verified 2026-12-26: the 40 R03-G18-04 attestations name 4 destinations, all sim-27.2/sim-26.5, and no physical or generic-iOS destination (argvs read by the lead); ledger record pending with no attempts; guard-device not run; every simulator figure in the ticks is labelled as a simulator figure.
-- [ ] T-R03G1804-041 (lead) Reconcile the text with the installed code (the lead; agent F's comparisons are read-only
+- [X] T-R03G1804-041 (lead) Reconcile the text with the installed code (the lead; agent F's comparisons are read-only
   and end at T-031): contracts/scene.md (every public and internal declaration, fixture and probe line as installed;
   counts 59 / 11; `cubeTwin()` and the drawing's internal seams), data-model.md, plan.md (file table, the measured
   sweep, host, probe, mirror, simulator and compile times from the run-check records; the commits as executed),
@@ -856,7 +856,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   implement, quickstart (measured values; the exported stills folder); amendments recorded in this file. Expected:
   exit 0. Check: the next free `documented-decls-rN` (argv as T-034, only after a source change); the next free
   `docs-rN` (argv as T-036); after any edit to `WW/SceneTests/` the next free `host-scene-rN` (argv as `host-scene-r2`)
-  and then `pin-set-rN` (argv as `pin-set`). Refs: spec §Lessons; FR-R03G1804-012.
+  and then `pin-set-rN` (argv as `pin-set`). Refs: spec §Lessons; FR-R03G1804-012. — Verified 2026-12-26: reconcile R1 … R40 appended (contracts/scene.md, data-model.md, plan.md, research.md, quickstart.md amended from run-check records and installed code; R39 splits the end kernel proof after R03-G21-03's lift 4b62b10b8; R40 notes T-033's commit list); no code, test or pin changed; docs-r1 exit 0.
 - [ ] T-R03G1804-042 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names; any converge or
   implement edit to `WW/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never
@@ -869,9 +869,10 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   scene-test edit, passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate
   R03-G18-04` and `record --gate R03-G18-04 --result pass`; the README row then says "R03-G18-04 pass" with the date
   and totals, staged as a blob as in T-036; push after `prepush_scan.py` passes. Before `catalog`, after the last
-  edit: `ww-core-unchanged-r2` (row 38's argv, planned rerun) proves the rule kernel untouched at the end. Expected:
-  exit 0 each; an empty stat. Check: `--name ww-core-unchanged-r2 --timeout 540 -- git diff --exit-code --stat
-  4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests`;
+  edit: `ww-core-unchanged-r2` and `ww-coretests-unchanged` prove the rule kernel untouched at the end (split by
+  reconcile R39). Expected: exit 0 each; an empty stat. Check: `--name ww-core-unchanged-r2 --timeout 540 -- git diff
+  --exit-code --stat 4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core`; `--name ww-coretests-unchanged
+  --timeout 540 -- git diff --exit-code --stat 4b62b10b8 -- Packages/ExperiencesRound03/WavefrontWeaver/CoreTests`;
   `--name catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; plan rows 38,
   41; CLAUDE.md rules 11, 14, 16.
 
@@ -1063,3 +1064,104 @@ suites", `host-scene` "29 tests in 2 suites", `sim-27` "31 tests in 3 suites" an
   research §Analyze decisions amended.
 - A20 (I3, refusal count): research D5 said eight refusals; the tests hold nine fixtures ("cell k" outside the lattice
   and on a rock); D5 amended.
+
+## Reconcile amendments (T-R03G1804-041, 2026-12-26)
+
+Made by the end reconcile of the text with the installed code (lift `64eb91fc1`, scene `8fdb4372d`, experience
+`340d4c9bf`, forwarding `c2a675fc2`) and the run-check records `R03-G18-04.*`; no code, test or pin changed, so no
+`host-scene-rN`, `pin-set-rN` or `documented-decls-rN` is due for them; `docs-rN` runs after the install.
+
+- **R1** contracts/scene.md header: the counts as installed added: `api` "public declarations: 6519; undocumented:
+  0", `documented-decls` "public declarations: 292; undocumented: 0", `documented-decls-po` 302 / 0 (the header
+  held only the plan step's scratch counts).
+- **R2** contracts/scene.md §1: installed in `64eb91fc1` as listed; `host-shared` "Test run with 5 tests in 1 suite
+  passed after 0.015 seconds"; baseline +3 / −0 (T-006).
+- **R3** contracts/scene.md §2: the forwarding installed in `c2a675fc2` at :147–149 and :415–417 (the contract named
+  the `561d3e0fe` lines only); the docs gained a clause, not a sentence; the installed proofs added: `po-unchanged`
+  31 tests in 3 suites (55.378 s of test time) with the five pins, `po-pins`, `no-layout-copy-po`,
+  `documented-decls-po` 302 / 0, `type-check-scan-po` exit 0 (T-008, T-009).
+- **R4** contracts/scene.md §3 internal seams: the list completed with the installed members it omitted (`family`,
+  `slab`, `gridPoint`, `distinctSlicePoints`, `hullOrdered`, `bodyMesh`, `oscillatorMesh`, `handMesh`,
+  `partCapacity`, the cache's stored members, `records(_:)`, `planned`, `rowParts`, `partEntry`, `levelEntry`,
+  `WavefrontFacet.ordered`, `WavefrontCrestShell`'s fields) and full argument labels; facet-6 is "the first 6-point
+  facet", as the compiler's `pieceMeshes` doc says.
+- **R5** contracts/scene.md §3 fail-closed order: the installed path added (`compile` builds a fresh cache;
+  `snapshot` runs `validate`, the budget lookup, then `planned`; the key in `partEntry`, the level meshes in
+  `levelEntry`).
+- **R6** contracts/scene.md §4: `WavefrontPartKey` is `Hashable`, `Sendable`; `gpuParts` and `partBuilds` are
+  read-only computed properties over the shared drawing; the private members, the still suite's attributes
+  (`.serialized`, `@MainActor`), constants and `MissingWavefrontLevel` listed; `sim-27`/`sim-26` 3 tests in 1 suite,
+  drawn 1.0, stray 0.0 (T-029 … T-031).
+- **R7** contracts/scene.md §5: the probe as installed: `probe-r2` printed 341 PROBE lines (the 340 and `PROBE
+  replay-all-ms 26624.6`) and the plain `replay-all states=515 equal=515 distinct=515 per-level-distinct=515`;
+  the error forms; the scene suite's plain timing lines (`scene-tests sweep-ms`, `scene-tests witness-compile-ms`),
+  which the ownership sentence did not name; the phase-1 run (`probe`) printed its 8 lines row by row.
+- **R8** contracts/scene.md §6: the test API as installed: `cubeLevel(certifiedImpossible:)`, `witness()`,
+  `smallestFacet()`, `WavefrontSceneInspection`, the `WavefrontSweepRow` fields the contract omitted (`entryIndex`,
+  `lowest`, `highest`, `shellLowestY`, `wallReach`, `gaps`, `inspection`, `triangleCount`), `witnessCompile`, the
+  probe's `replayTier`, `counts(_:)`, `phaseOneLines()`; `probeReplayAllCost` installed (it was a commented,
+  conditional line; the joined test took 48.4 s, T-026); 32 tests in 3 suites (`host-scene-r3`).
+- **R9** data-model.md intro: the counts are reproduced by the installed code as well (`probe-r2`,
+  `host-scene-r3`).
+- **R10** data-model.md `WavefrontWeaverSceneCompiler`: internal constants and the omitted seams added (as R4).
+- **R11** data-model.md `WavefrontSceneCache`: `partCapacity`, the seam's cap of at least 1 and the internal steps
+  `snapshot(state:tier:budget:)`, `records`, `planned`, `rowParts`, `partEntry`, `levelEntry`.
+- **R12** data-model.md `WavefrontFacet`: the installed `ordered` field.
+- **R13** data-model.md drawing: `gpuParts` and `partBuilds` are computed, read only.
+- **R14** data-model.md fixtures: `cubeLevel(certifiedImpossible:)` and the synthetic `smallestFacet()` level.
+- **R15** plan.md Summary: the installed counts (api 6519, 292, 302) and 32 tests in 3 suites (`host-scene-r3`).
+- **R16** plan.md Performance Goals: `compile-time` `PROBE scene-compile-ms ww-084 7.240` (release); `scene-tests
+  sweep-ms` 17,787.5 … 18,375.0 (host scene runs) and 11,263.3 (`probe-r2`).
+- **R17** plan.md file table: the `Packages/VisualCore/README.md` sentence is at :871 (the table said "after :833");
+  the two `SHA256SUMS` files added (committed in `340d4c9bf`, T-032); installed line counts per file.
+- **R18** plan.md Fixtures: `cubeTwin()` and `smallestFacet()` named; the pins written at T-025, equal to the scratch
+  values.
+- **R19** plan.md Host commands: the measured elapsed times of the run-check records (`host-scene` 38.4 s …
+  `ci-mirror-c` 374.9 s; all below 432 s) beside the estimates.
+- **R20** plan.md shared statics: the scene suite 24.2 … 24.7 s; the probe split executed (joined 48.4 s at agent E's
+  draft run; `piecesAndRulesBound` 21.4 s, `probeReplayAllCost` 26.6 s in `probe-r2`).
+- **R21** plan.md simulators: `sim-27` 124.7 s, `sim-26` 128.0 s in parallel; `stills-27` 12.5 s, `stills-26`
+  14.0 s (simulator figures).
+- **R22** plan.md Order of work: the commits as executed (`0bf0ef0a4` … `c2a675fc2`, the forwarding last) and the
+  foreign commit `4b62b10b8` (R03-G21-03) that changed `WavefrontWeaver/CoreTests/WavefrontWeaverCompilerTests.swift`
+  (+2 / −14), so row 38's diff against `4af6bec4e` is no longer empty (see the report: `ww-core-unchanged-r2`).
+- **R23** plan.md Parallel work: `probeReplayAllCost` was split out (no longer "only by the 30 s rule").
+- **R24** research.md D0: the forwarding and the API baseline as installed (`po-unchanged`, `po-pins`,
+  `documented-decls-po`; `api` 6519, `host-shared`, `host-visualcore-scenes` 831 tests in 82 suites).
+- **R25** research.md D1: asserted by `layoutIsTheSharedLattice` (lowest shell y ≥ 0.1913, wall reach ≤ 0.0087);
+  `probe-r2` `PROBE edges … wall-reach=0.0087`.
+- **R26** research.md D4: the installed path of a hull that drops a point (`hullOrdered` nil, `ordered` false,
+  `shellsMesh` throws, `.mesh(part: "shells <k>")`); `probe-r2` shells, facets and crest lines equal to the model.
+- **R27** research.md D6: the installed table and the tests that assert the rows, the largest parts and the step-down
+  seam; `probe-r2` rules-bound and row-sum lines.
+- **R28** research.md D7: `partCapacity` 128; `probe-r2` cache-key and step lines; `scene-tests witness-compile-ms`
+  10,617.9 … 11,545.4 (host scene runs) and 1,804.0 (`probe-r2`).
+- **R29** research.md D9: `ci-mirror-c` 374.9 s on `8fdb4372d` (estimate 390 … 420 s), no move, `ci.yml` not edited,
+  rows 42 … 44 not run (T-028).
+- **R30** research.md D11: the five pins written at T-025 from `host-scene` and `host-scene-a2`, equal to the scratch
+  values; `host-scene-r2`, `pin-set`, `pin-set-r2`, `sim-27`, `sim-26` agree.
+- **R31** research.md D12: the counts behind the bounds are asserted by `rulesBoundFitsEveryTier` (T-021).
+- **R32** research.md D13: 14 of 14 rows mapped to installed tests, all passed (T-022).
+- **R33** research.md D14: the printed `PROBE replay-all-ms 26624.6` (`probe-r2`; also 27,156.7 in `host-scene-r3`,
+  26,724.7 in `ci-mirror-c`, simulator 25,603.6 and 27,568.9) against the estimate of about 4 s, with what each
+  counts (the run: 1,030 compiles through fresh caches, one after another; the estimate: one compile per state at
+  the sweep's rate).
+- **R34** research.md §Measurements at implement: filled from the run-check records and logs (one table; stills with
+  coverage and hashes).
+- **R35** research.md §CI state at implement: filled: run 51985209407 on `05e09f506` (contains `64eb91fc1` …
+  `76395e8b6`): 9 jobs success, host-tests, round02-host-tests c and round03-host-tests c cancelled by runner
+  capacity; `gh run rerun --failed` requested; CI read deferred by the owner ruling of 2026-12-26; `c2a675fc2`'s run
+  52013337912 ended `cancelled` after 16 s.
+- **R36** quickstart.md §3: the measured mirror, 374.9 s.
+- **R37** quickstart.md §4: the `SHA256SUMS` step, the exported stills folders as executed, the PNG sizes and the
+  measured simulator and stills times.
+- **R38** quickstart.md §Measured values: filled from the run-check records.
+- **R39** tasks.md T-043 and plan row 38 (lead decision, 2026-12-26): row 38's single diff from `4af6bec4e` over
+  `Core` and `CoreTests` can no longer be empty, because R03-G21-03's recorded lift `4b62b10b8` (`IndexPermutations`,
+  another gate) changed `CoreTests/WavefrontWeaverCompilerTests.swift` (+2 / −14); `git log 4af6bec4e..HEAD` over
+  both folders lists only that commit. The end proof is split: `ww-core-unchanged-r2` diffs `Core` from `4af6bec4e`
+  (the rule kernel), and `ww-coretests-unchanged` diffs `CoreTests` from `4b62b10b8` (nothing after the lift); both
+  must give an empty stat. This gate changed neither folder.
+- **R40** tasks.md T-033 (note only; the ticked line is left as written): its list of this gate's commits names
+  `53442d3ca`, which is R03-G19-04's tasks commit, not one of this gate's.
+

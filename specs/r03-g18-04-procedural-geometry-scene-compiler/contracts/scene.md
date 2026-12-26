@@ -7,7 +7,10 @@ one module count once). **Compiled at plan** (2026-12-26) in a scratch copy of t
 below built with `swift build --build-tests` (exit 0), and the counts were measured there: VisualCoreScenes +3
 (6,516 → 6,519), Wavefront Weaver 222 → 292 (Scene 59 = 62 public lines of §3, three of them repeated and counted
 once: `public let source: Int`, `public var text: String`, `public let tier: Int`; Experience 11), Photon Orchard 302
-unchanged, 0 undocumented. Internal members are listed for the tests only and are not API.
+unchanged, 0 undocumented. **As installed** (2026-12-26) the repository gives the same counts: `api` "public
+declarations: 6519; undocumented: 0", `documented-decls` "public declarations: 292; undocumented: 0" (the 62 public
+lines of §3 and the 11 of §4 as listed; agent F found no mismatch with §3 at T-023) and `documented-decls-po` "public
+declarations: 302; undocumented: 0". Internal members are listed for the tests only and are not API.
 
 ## §1 VisualCoreScenes: `LatticeLayout` (new file `LatticeLayout.swift`)
 
@@ -36,11 +39,14 @@ Tests (`LatticeLayoutTests.swift`, Swift Testing, five in one suite; scratch 5 o
 1,000 cells), `axesAreAProperRotation` (unit steps map to +x, −z, +y; their triple product is +1),
 `bedEqualsTheFlatPrism` (bit-equal positions and the same `Mesh.digest` as the direct `Mesh.flatPrism` call),
 `bedSpansTheMarginAndIsClosed` (24 / 12, extent ±(s ÷ 2 + margin), y 0 … thickness, validates closed), `refusals`
-(side 0, margin −0.1, NaN and +∞, thickness 0 throw `.invalidInput`).
+(side 0, margin −0.1, NaN and +∞, thickness 0 throw `.invalidInput`). Installed in `64eb91fc1` as listed:
+`host-shared` "Test run with 5 tests in 1 suite passed after 0.015 seconds"; `documented-api` and `type-check-scan-vc`
+exit 0; the baseline diff +3 / −0 (6,517 → 6,520 file lines).
 
 ## §2 Photon Orchard forwarding (`PhotonOrchardSceneCompiler.swift`; no API change)
 
-At `561d3e0fe` the bodies of `cellCentre(_:_:)` (:147–151) and `groundMesh(size:)` (:416–421) become:
+At `561d3e0fe` the bodies of `cellCentre(_:_:)` (:147–151) and `groundMesh(size:)` (:416–421) become (installed in
+`c2a675fc2`, now :147–149 and :415–417):
 
 ```swift
     public static func cellCentre(_ level: PhotonOrchardLevel, _ cell: GridPoint) -> Vec3 {
@@ -51,10 +57,14 @@ At `561d3e0fe` the bodies of `cellCentre(_:_:)` (:147–151) and `groundMesh(siz
     }
 ```
 
-Their docs gain one sentence each ("through the shared `LatticeLayout`"); signatures, constants (:66–72) and callers
+Their docs gain the clause "through the shared `LatticeLayout`" each; signatures, constants (:66–72) and callers
 are unchanged; the lines are re-read in the newest commit touching `PhotonOrchard/` when the window opens (R03-G17-04's
 close). Proof: `po-unchanged`, `po-pins`, `no-layout-copy-po`, `documented-decls-po` (302), `type-check-scan-po`.
-Scratch: built and 31 tests in 3 suites passed with the five pins.
+Scratch: built and 31 tests in 3 suites passed with the five pins. Installed (2026-12-26, after `g1704-recorded` exit
+0; `git log 4af6bec4e..HEAD` on `PhotonOrchard/` printed nothing, so the lines were as listed): `po-unchanged` "Test run
+with 31 tests in 3 suites passed after 55.378 seconds" with the five pinned digests, `po-pins` lines 243 … 247 equal to
+`4af6bec4e`, `no-layout-copy-po` lists the compiler, `documented-decls-po` 302 / 0, `type-check-scan-po` exit 0 with
+no long-expression warning.
 
 ## §3 WavefrontWeaverScene (59 public entries)
 
@@ -137,23 +147,34 @@ public final class WavefrontSceneCache {
 }
 ```
 
-Member initializers of the records, part, detail and snapshot structs are internal. Internal seams used by the tests
-and the probe (not API): `compile(_:state:tier:budget:)`, `WavefrontSceneCache.init(level:partCap:)`,
-`snapshot(state:tier:budget:)`, `validate`, `boardReason`, `crestShell(size:waveNumber:cell:phase:) ->
-WavefrontCrestShell`, `slicePoints(extent:reach:)` (distinct points by `[Int]` equality, ordered by the shared
-`ConvexHull2D.hull` of their (u₀, u₁) projection; research D4), `worldOffset`, `shellsMesh(_:centre:)`,
-`facetSlab(_:normal:)`,
-`sourceMesh`, `rocksMesh`, `marksMesh`, `nodesMesh`, `role(_:)`, `closedMesh`, `cacheFailure`, `pieceMeshes(row:) ->
-[(name: String, mesh: Mesh)]` (names `ground`, `rock`, `target-ring`, `forbidden-frame`, `movable-body`,
-`anchored-body`, `oscillator`, `tunable-hand`, `locked-hand`, `node-bead`, `facet-3`, `facet-6`; facet-3 is the first
-facet of size 4 × 4 × 4, cell (0, 0, 0), λ 2, φ 6; facet-6 a 6-point facet of λ 3, φ 3) and `rulesBoundParts(row:) ->
-[WavefrontScenePart]` (12 parts, records "bound"); `recordsText`; the values `WavefrontFacet`, `WavefrontCrestShell`,
-`WavefrontSceneRecords`, `WavefrontLevelMeshes`, `WavefrontSceneText` (`cell` only; the field line is the shared
-`CurriculumText.joined`, so the scene target depends on `VisualCoreSimulation`).
+Member initializers of the records, part, detail and snapshot structs are internal. Internal seams and members used
+by the tests and the probe (not API), as installed in `8fdb4372d`: on the compiler `family` (`.waveMathematics`),
+`slab` (0.03), `compile(_:state:tier:budget:)`, `validate(_:state:tier:)`, `boardReason(_:state:) -> String?`,
+`gridPoint(_:)` (a stored `[Int]` cell as a `GridPoint`), `crestShell(size:waveNumber:cell:phase:) ->
+WavefrontCrestShell`, `slicePoints(extent:reach:)` (the distinct points of `distinctSlicePoints(extent:reach:)` by
+`[Int]` equality, ordered by `hullOrdered(_:reach:) -> [[Int]]?`, the shared `ConvexHull2D.hull` of their (u₀, u₁)
+projection; research D4), `worldOffset(_:scale:)`, `shellsMesh(_:centre:)`, `facetSlab(_:normal:)`,
+`sourceMesh(centre:phase:anchored:locked:detail:)` (merging `bodyMesh(centre:anchored:detail:)`,
+`oscillatorMesh(centre:phase:detail:)` and `handMesh(centre:phase:locked:detail:)`), `rocksMesh(_:detail:)`,
+`marksMesh(targets:forbidden:detail:)`, `nodesMesh(_:detail:)`, `role(_:)`, `closedMesh(_:index:_:)`,
+`cacheFailure(_:part:)`, `pieceMeshes(row:) -> [(name: String, mesh: Mesh)]` (names `ground`, `rock`, `target-ring`,
+`forbidden-frame`, `movable-body`, `anchored-body`, `oscillator`, `tunable-hand`, `locked-hand`, `node-bead`,
+`facet-3`, `facet-6`; facet-3 is the first facet of size 4 × 4 × 4, cell (0, 0, 0), λ 2, φ 6; facet-6 the first
+6-point facet of λ 3, φ 3) and `rulesBoundParts(row:) -> [WavefrontScenePart]` (12 parts, records "bound"); on the
+cache `partCapacity` (128), the stored `level`, `fingerprint`, `size`, `partMeshes` (`MeshCache`) and
+`levelMeshes`, `init(level:partCap:)` (cap at least 1), `snapshot(state:tier:budget:)`, `records(_:) ->
+WavefrontSceneRecords`, `planned(state:tier:budget:)`, `rowParts(row:records:)`, `partEntry(kind:record:detail:shell:)`
+and `levelEntry(_:)`; on the snapshot `recordsText`; the values `WavefrontFacet` (`octant`, `signs`, `points`,
+`ordered`), `WavefrontCrestShell` (`waveNumber`, `scale`, `radii`, `facets`, `facetCounts`), `WavefrontSceneRecords`,
+`WavefrontLevelMeshes`, `WavefrontSceneText` (`cell` only; the field line is the shared `CurriculumText.joined`, so
+the scene target depends on `VisualCoreSimulation`).
 
 Fail-closed order: tier → board reasons → budget lookup (`FamilyBudget.round3(.waveMathematics, tier:)`; its error →
 `.tier`) → records → per row parts (`SceneMeshBuild.closed`, `MeshCache`) → `SceneRowPlan.firstFitting`. Cache key
-`UInt64((((row · 2 + kind) · 4 + source) · 64 + cellIndex) · 12 + phase)`, kind 0 source, 1 shells.
+`UInt64((((row · 2 + kind) · 4 + source) · 64 + cellIndex) · 12 + phase)`, kind 0 source, 1 shells. As installed:
+`compile` builds a fresh `WavefrontSceneCache`; `snapshot(state:tier:)` runs `validate`, the budget lookup, then
+`planned` (records, `SceneRowPlan.firstFitting` over `rowParts`, `MeshBounds.sphere(enclosing:)`); the key is made in
+`partEntry`, the level-only meshes in `levelEntry`.
 
 ## §4 WavefrontWeaverExperience (iOS; 11 public entries)
 
@@ -176,12 +197,22 @@ Fail-closed order: tier → board reasons → budget lookup (`FamilyBudget.round
 
 `PhotonOrchardGeometryDrawing` (PhotonOrchardGeometryDrawing.swift) with Wavefront Weaver's types; colours (linear
 RGBA): ground (0.18, 0.20, 0.26, 1), rock (0.40, 0.38, 0.36, 1), mark (0.92, 0.92, 0.86, 1), source (0.96, 0.78, 0.46,
-1), shell (0.46, 0.72, 0.96, 1), node (1.00, 0.98, 0.86, 1). Internal `WavefrontPartKey` (kind, index). Internal
-seams for the still tests, as Photon Orchard's (PhotonOrchardGeometryDrawing.swift:58–70): `var
+1), shell (0.46, 0.72, 0.96, 1), node (1.00, 0.98, 0.86, 1). Internal `WavefrontPartKey` (kind, index; `Hashable`,
+`Sendable`). Internal seams for the still tests, as Photon Orchard's (PhotonOrchardGeometryDrawing.swift:58–70): `var
 failSetupForTesting: Bool` and `var failAfterBuildsForTesting: Int?` (forwarding to `PartMeshDrawing`) under
 `#if DEBUG || VISUALCORE_AUTOMATION`, and `var partBuilds: Int` (read only, unconditional). Still tests
 (`WavefrontWeaverStillTests`, iOS only, run only on `sim-27.2` and `sim-26.5`): `stillsMatchTheCPUCoverage`,
 `releaseAndRebuild`, `failureDrawsNothingPartial` (3 tests).
+
+As installed in `340d4c9bf` (WavefrontWeaverGeometryDrawing.swift, 198 lines; Photon Orchard's has 196): `gpuParts`
+and `partBuilds` are read-only computed properties over the shared drawing (`parts.gpuParts`, `parts.partBuilds`);
+the private members are `snapshot`, `colors` (`[WavefrontPartKey: Vec4]`), `parts`
+(`PartMeshDrawing<WavefrontPartKey>`), `memoryWarnings` (`MemoryWarningObserver`), `clearScene` (`ClearColorScene`,
+black), `hand(_:)` and `fail(_:)`. The still tests are `@Suite(.serialized) @MainActor struct
+WavefrontWeaverStillTests` (WavefrontWeaverStillTests.swift, 203 lines) with `size` 256, `stillIDs` ww-001, ww-021,
+ww-041, ww-061, ww-081, `stillParts` [5, 6, 5, 6, 10], `blackThreshold` 8, `leastDrawn` 0.95, `mostStray` 0.02 and the
+error `MissingWavefrontLevel`; `sim-27` and `sim-26` each printed "Test run with 3 tests in 1 suite passed", drawn 1.0
+and stray 0.0 for all five stills, with still hashes equal across iOS 27.2 and 26.5 (simulator figures).
 
 ## §5 Probe output (`WavefrontWeaverSceneProbeTests`, prints only; `probeListsEveryPromisedField` counts the lines)
 
@@ -224,6 +255,15 @@ ownership: the probe prints only these 340 and `PROBE replay-all-ms`; the scene 
 scene-digest` and `PROBE scene-compile-ms`; the still tests only `PROBE still` and `PROBE still-coverage`; `PROBE
 error <text>` from any of them only on a failure.
 
+As installed (`probe-r2`, 2026-12-26): 341 PROBE lines, the 340 above in this order with every model value of the
+table, then `PROBE replay-all-ms 26624.6` and the plain line `replay-all states=515 equal=515 distinct=515
+per-level-distinct=515`; 0 `PROBE error`. The error forms are `PROBE error phase-1 <k> …` (a seam line that differs
+from its promised line), `PROBE error replay-all <id> state <k> <error>` and a `PROBE error` line in place of a
+promised line that threw. The scene suite also prints two plain (non-PROBE) timing lines, `scene-tests sweep-ms <ms>
+rows 800` and `scene-tests witness-compile-ms <ms> states 515`. The phase-1 run (`probe`, 2026-12-26) printed its 8
+lines row by row (`piece`, then `rules_bound`, for each row); the installed phase-2 file prints the four `piece` lines
+first, as listed above.
+
 ## §6 Test API of agent C (internal to the test target `WavefrontWeaverSceneTests`; frozen names)
 
 ```swift
@@ -238,10 +278,16 @@ enum WavefrontSceneFixtures {
     static let cubeRocks: [[Int]], cubeTargets: [[Int]], cubeForbidden: [[Int]]
     static let fxSmallSolution: WeaveState      // [[0, 0, 1], [2, 2, 0]], phases [4, 0] (fixtures :69)
     static let fxSmallWitness: [WeaveMove]      // s1 +y, s1 +y, s1 +1, s1 +1 (WavefrontWeaverReplayTests.swift:146)
+    // cube() and cubeTwin() both call cubeLevel; witness() builds fxSmallWitness
+    static func cubeLevel(certifiedImpossible: Bool) throws(WavefrontWeaverError) -> WavefrontWeaverLevel
+    static func witness() -> [WeaveMove]
+    // r03-g18-04-smallest-facet: 2 × 1 × 1, λ 2, one source (0, 0, 0) φ 11, target (1, 0, 0) (research D4)
+    static func smallestFacet() throws(WavefrontWeaverError) -> WavefrontWeaverLevel
 }
-struct WavefrontSweepRow: Sendable { /* id, label, tier, detailRow, failure, kinds, indices, vertices, triangles,
-    closure, records, recordsText, judgement, vertexCount, drawCalls, recordsDigest, digest (tier 3 only);
-    no meshes */ }
+struct WavefrontSceneInspection: Sendable { /* keys, records, shapes, sources, bounds, levelOnly: [String]; all */ }
+struct WavefrontSweepRow: Sendable { /* id, label, entryIndex, tier, detailRow, failure, kinds, indices, vertices,
+    triangles, closure, records, recordsText, judgement, vertexCount, drawCalls, recordsDigest, digest (tier 3 only),
+    lowest, highest, shellLowestY, wallReach, gaps, inspection; triangleCount; no meshes */ }
 @Suite("WavefrontWeaverScene") struct WavefrontWeaverSceneTests {   // 29 tests (plan §Parallel work)
     static let pinnedDigests: [String: String]  // keys ww-001, ww-021, ww-041, ww-061, ww-081; "RECORD" first
     static let pinnedIndices: [Int]             // [0, 20, 40, 60, 80]
@@ -249,13 +295,17 @@ struct WavefrontSweepRow: Sendable { /* id, label, tier, detailRow, failure, kin
     static let witnesses: [[WeaveState]]        // 100 walks, start included: 515 states
     static let sweep: [WavefrontSweepRow]       // 800 rows, once per process, in parallel
     static let promisedProbeLines: [String]     // the 340 lines of §5, once per process
+    static let witnessCompile: WitnessCompile   // the 515 witness states at tier 3, once per process (research D7)
     static func milliseconds(_ duration: Duration) -> Double
     static func checkDigest(_ id: String, _ digest: String)   // the RECORD rule's non-failing helper
 }
 @Suite struct WavefrontWeaverPinSetTests { @Test func noDigestIsRecord() }
 @Suite("WavefrontWeaverSceneProbeTests", .serialized) struct WavefrontWeaverSceneProbeTests {
+    static let replayTier: Int                  // 3
+    static func counts(_ mesh: Mesh) -> String  // "<vertices>/<triangles>"
+    static func phaseOneLines() -> [String]     // the 8 phase-1 lines through the compiler's seams
     @Test func piecesAndRulesBound()            // phase 1: 8 lines; phase 2: the 340 lines
-    // @Test func probeReplayAllCost()          // only if the phase-2 test passes 30 s (plan §Host)
+    @Test func probeReplayAllCost()             // split out at implement: the joined test took 48.4 s (> 30 s)
 }
 ```
 
@@ -263,3 +313,10 @@ The Core fixtures are internal to `WavefrontWeaverCoreTests`, so these are liter
 (WavefrontWeaverTestFixtures.swift:62, :69, :82, :131–148, :150), each fingerprint pinned to R03-G18-01's.
 `pinnedDigests`, `pinnedIndices` and `probeCompileTimeOfTheLargestLevel` never read `sweep` or `promisedProbeLines`.
 `WavefrontWeaverCurriculum.load()` throws `WeaveCurriculumError` (WavefrontWeaverCurriculum.swift:686).
+
+As installed in `8fdb4372d`: WavefrontWeaverSceneTests.swift (3,314 lines) holds the 29 scene tests of plan §Parallel
+work and `WavefrontWeaverPinSetTests` (1); WavefrontWeaverSceneProbeTests.swift (138 lines) holds the probe's 2 tests:
+32 tests in 3 suites (`host-scene-r3`, `ci-mirror-c`, `sim-27`, `sim-26`). The scene suite also holds typealiases,
+the model constants (`reasonCode`, `tolerance`, `detailRows`, `budgets`, `octants`, `wavelengths`, `modelCacheKeys`,
+the shape sizes) and the independent count and shape formulas of its header; `pinnedDigests` holds the five values of
+research D11.

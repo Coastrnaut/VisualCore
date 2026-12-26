@@ -81,9 +81,9 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter "$C" 
 wraps the display. The pipes are regular-expression alternation inside one quoted argument.)
 
 The filter is group c's at ci.yml:316 (`561d3e0fe`), re-read at the scene commit. Last measured group c mirror:
-350.2 s (`R03-G23-02.ci-mirror-c`); expected with the scene suites 390 … 420 s. Above 459 s the fallback of research
-D9 runs (`ci-mirror-d` only while group d's latest recorded mirror is ≤ 432 s, else `ci-mirror-e`, then
-`ci-mirror-c-r2`); the move is its own commit.
+350.2 s (`R03-G23-02.ci-mirror-c`); expected with the scene suites 390 … 420 s; measured 374.9 s on `8fdb4372d`
+(exit 0, no move). Above 459 s the fallback of research D9 runs (`ci-mirror-d` only while group d's latest recorded
+mirror is ≤ 432 s, else `ci-mirror-e`, then `ci-mirror-c-r2`); the move is its own commit.
 
 ## 4. Simulators and stills
 
@@ -111,7 +111,14 @@ unset TEST_RUNNER_VC_WRITE_STILLS
 R03-G16-05's 148.8 / 148.0 s; run them one after the other if the pair passes 432 s again); the stills runs each take
 their own exported folder; no `VC_RUN_AUDITS`. Still
 tests run only on these two runtimes. PNGs land in `docs/apps/wavefront-weaver/stills/ios27/ww-0X1.png` and
-`ios26/ww-0X1.png` (10 files; the test creates the folder).
+`ios26/ww-0X1.png` (10 files; the test creates the folder). The lead then writes `SHA256SUMS` in each folder (`shasum
+-a 256` of the five PNGs, run in the folder) and compares every hash with its `PROBE still` line.
+
+As executed (2026-12-26): `sim-27` 124.7 s and `sim-26` 128.0 s in parallel, `stills-27` 12.5 s and `stills-26`
+14.0 s one after the other (simulator figures). The exported folders were `docs/apps/wavefront-weaver/stills/ios27`
+and `docs/apps/wavefront-weaver/stills/ios26`; each holds ww-001, ww-021, ww-041, ww-061 and ww-081 (5,763, 3,950,
+4,043, 5,797 and 7,650 bytes) and `SHA256SUMS`, committed in `340d4c9bf`; every hash equals its `PROBE still` line
+and the two runtimes' files are equal.
 
 ## 5. Close
 
@@ -152,4 +159,25 @@ python3 scripts/prepush_scan.py                                # after every com
 
 ## Measured values
 
-(Filled at implement from the run-check records.)
+From the run-check records and their logs (2026-12-26, every check exit 0; research §Measurements at implement holds
+the full table). Simulator figures are not device evidence.
+
+| Value | Measured |
+|---|---|
+| Rows 0 … 3 over 800 scenes | `PROBE rows_sum` 552,009 / 367,969 / 298,593 / 180,017 (`probe-r2`); 0 step-downs (`everySceneFitsItsTier`) |
+| Largest / least | `PROBE largest` ww-084 target 5,687 / 3,895 / 3,247 / 2,085; `PROBE least` ww-019 start 949 / 603 / 457 / 243 |
+| Rules bound | `PROBE rules_bound` 18,532 / 12,436 / 10,724 / 6,604 vertices, 12 parts, largest 6,080 / 3,392 / 3,392 / 1,472 |
+| Records and counts digests | `PROBE records_digest bc5fd415…`, `PROBE counts_digest d58c69f3…` (the model's) |
+| Cache keys | `PROBE cache_keys total 584` |
+| Step check | `PROBE steps total=415 moves=285 turns=130 … shells-both=377 shells-flip=17 shells-none=21 nodes=273 marks=211` |
+| Probe lines | 341 PROBE lines in `probe-r2` (the 340 promised and `PROBE replay-all-ms 26624.6`), 0 `PROBE error` |
+| Replay of all 515 witness states | twice each at tier 3, 515 equal, 515 distinct digests; 26,624.6 ms (`probe-r2`) |
+| Sweep | `scene-tests sweep-ms` 17,787.5 … 18,375.0 in the host scene runs, 11,263.3 in `probe-r2` |
+| Compile time | `PROBE scene-compile-ms ww-084 7.240` (`compile-time`, release; under 50 ms) |
+| Host runs | `host-scene` 38.4 s and `host-scene-a2` 32.8 s (30 tests in 2 suites), `host-scene-r2` 35.3 s (31 in 3), `host-scene-r3` 61.1 s (32 in 3), `probe-r2` 62.9 s, `pin-set` 8.9 s |
+| Group c mirror | `ci-mirror-c` 374.9 s alone on `8fdb4372d` (no move) |
+| Simulators | `sim-27` 124.7 s, `sim-26` 128.0 s (32 + 3 tests each); `stills-27` 12.5 s, `stills-26` 14.0 s |
+| Scene digests | ww-001 `682663d0…`, ww-021 `9660842a…`, ww-041 `c2c53a25…`, ww-061 `4237452e…`, ww-081 `3c45d375…`; equal on the host, iOS 27.2 and 26.5 |
+| Stills | coverage drawn 1.0, stray 0.0 for all five on both runtimes; hashes equal across runtimes |
+| API | VisualCoreScenes 6,519 declarations (+3); Wavefront Weaver 292; Photon Orchard 302; 0 undocumented |
+| Photon Orchard | `po-unchanged` 31 tests in 3 suites with the five pins (128.1 s) |

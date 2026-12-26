@@ -2,7 +2,7 @@
 
 Types of the lift and the two new targets. Public members are listed in [contracts/scene.md](contracts/scene.md); this
 file states fields, invariants, relations and transitions. Every count is the model's (research) and was reproduced by
-the plan step's scratch draft.
+the plan step's scratch draft and by the installed code (`probe-r2`, `host-scene-r3`, 2026-12-26).
 
 ## VisualCoreScenes (lift)
 
@@ -79,9 +79,11 @@ validated), `records` (the part's record text, D3).
 ### `WavefrontWeaverSceneCompiler` (enum, no cases)
 
 Constants `layerLift` 0.70, `bedMargin` 0.30, `bedThickness` 0.10; `cellCentre(_:_:)`, `compile(_:state:tier:)`,
-`camera(_:)`; internal seams `compile(_:state:tier:budget:)`, `validate`, `boardReason`, `crestShell`, `slicePoints`,
-`shellsMesh`, `facetSlab`, `sourceMesh`, `rocksMesh`, `marksMesh`, `nodesMesh`, `pieceMeshes(row:)`,
-`rulesBoundParts(row:)`.
+`camera(_:)`; internal constants `family` (`.waveMathematics`) and `slab` (0.03); internal seams
+`compile(_:state:tier:budget:)`, `validate`, `boardReason`, `gridPoint`, `crestShell`, `slicePoints` (with
+`distinctSlicePoints` and `hullOrdered`), `worldOffset`, `shellsMesh`, `facetSlab`, `sourceMesh` (with `bodyMesh`,
+`oscillatorMesh` and `handMesh`), `rocksMesh`, `marksMesh`, `nodesMesh`, `role`, `closedMesh`, `cacheFailure`,
+`pieceMeshes(row:)`, `rulesBoundParts(row:)` (contract §3, as installed).
 
 ### `WavefrontSceneCache` (final class, not `Sendable`)
 
@@ -89,11 +91,17 @@ Constants `layerLift` 0.70, `bedMargin` 0.30, `bedThickness` 0.10; `cellCentre(_
 |---|---|
 | `level`, `fingerprint`, `size` | fixed at init |
 | `levelMeshes: [Int: WavefrontLevelMeshes]` | at most 4 entries (rows); `levelBuilds` counts insertions |
-| `partMeshes: MeshCache` | 128 entries (or the seam's cap), LRU; `partBuilds` = misses |
+| `partMeshes: MeshCache` | 128 entries (`partCapacity`; or the seam's cap, at least 1), LRU; `partBuilds` = misses |
+
+Internal steps (as installed): `snapshot(state:tier:budget:)` (the explicit-budget seam), `records(_:)` (one readout,
+one judgement, one crest shell per source), `planned` (the row plan and the bounds), `rowParts` (the parts of one row
+in scene order), `partEntry` (the cached source or shells part by its key) and `levelEntry` (the level-only meshes of
+a row; `levelBuilds` grows by 1 on a row's first use).
 
 ### Internal values
 
-- `WavefrontFacet` (`octant` 0 … 7, `signs` [±1, ±1, ±1], `points` 3 … 6 `GridPoint`s in units of 1 ÷ (2 k)).
+- `WavefrontFacet` (`octant` 0 … 7, `signs` [±1, ±1, ±1], `points` 3 … 6 `GridPoint`s in units of 1 ÷ (2 k), `ordered`
+  true when `ConvexHull2D.hull` kept every point: always, research D4).
 - `WavefrontCrestShell` (`waveNumber`, `scale` = 2 k, `radii`, `facets` per radius; `facetCounts`).
 - `WavefrontSceneRecords` (one state's records, read once per snapshot).
 - `WavefrontLevelMeshes` (ground, optional rocks, marks of one row).
@@ -106,9 +114,12 @@ Constants `layerLift` 0.70, `bedMargin` 0.30, `bedThickness` 0.10; `cellCentre(_
 `init(snapshot:)`, `update(_:)`, `releaseGPU()`, `color(_:)`, `setup`, `resize`, `render`, `teardown` (11 public
 entries); an internal `WavefrontPartKey` (kind, index) keys `PartMeshDrawing`. Internal seams (contract §4):
 `failSetupForTesting` and `failAfterBuildsForTesting` under `#if DEBUG || VISUALCORE_AUTOMATION`, `partBuilds`.
+As installed, `gpuParts` and `partBuilds` read the shared drawing's counts (computed, read only).
 
 Test fixtures (contract §6): `WavefrontSceneFixtures.cubeTwin()` is the cube with `certifiedImpossible: false`
-(judgement `unwoven:0,1,2,3,4,5,6,7:`, research D3).
+(judgement `unwoven:0,1,2,3,4,5,6,7:`, research D3); both cubes come from `cubeLevel(certifiedImpossible:)`.
+`WavefrontSceneFixtures.smallestFacet()` is the synthetic level `r03-g18-04-smallest-facet` (2 × 1 × 1, λ 2, one
+source at (0, 0, 0) with φ 11, target (1, 0, 0)) that holds research D4's smallest kept facet.
 
 ## Relations
 

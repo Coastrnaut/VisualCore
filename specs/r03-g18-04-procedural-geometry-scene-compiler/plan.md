@@ -42,7 +42,10 @@ step-down, the 12 pieces and the rules bound on all four rows, the four fixture 
 4 tests, 14.5 s); `LatticeLayoutTests` 5 of 5 pass; Photon Orchard's scene target with the forwarding passes 31 tests
 in 3 suites with its five pins unchanged (60.7 s); `check_public_api.py` on the copy reports exactly 3 added
 VisualCoreScenes lines (6,516 → 6,519 declarations) and Wavefront Weaver 222 → 292 declarations (Scene 59, Experience
-11), 0 undocumented. No repository file was changed by the plan step.
+11), 0 undocumented. No repository file was changed by the plan step. **As installed** (implement, 2026-12-26):
+the repository gives the same counts (`api` 6519, `documented-decls` 292, `documented-decls-po` 302, all 0
+undocumented), the scene target passes 32 tests in 3 suites (`host-scene-r3`) and the probe prints the model's values
+(`probe-r2`, research §Measurements at implement).
 
 ## Technical Context
 
@@ -67,7 +70,9 @@ VisualCoreScenes lines (6,516 → 6,519 declarations) and Wavefront Weaver 222 �
   50 ms on the host in release (printed, not asserted; Photon Orchard's 7,486-vertex po-092 took 11.5 ms,
   `R03-G17-04.compile-time`). The 800-scene sweep is computed once per test process and shared by the scene suite and,
   from phase 2, the probe. **Measured at plan (scratch draft, debug):** the 800 compiles plus records and counts texts
-  took 14.5 s in one test; bounded by the 540 s run limit.
+  took 14.5 s in one test; bounded by the 540 s run limit. **Measured at implement:** `compile-time` printed `PROBE
+  scene-compile-ms ww-084 7.240` (release, under 50 ms); the installed sweep printed `scene-tests sweep-ms` 17,787.5
+  … 18,375.0 in the four host scene runs (`host-scene`, `-a2`, `-r2`, `-r3`) and 11,263.3 in `probe-r2`.
 - **Constraints:** the "Wave mathematics" budgets of tiers 0 … 3 (BatchPlanner.swift:110–113); no GPU, time or
   randomness in the compiler; one writer per file; lines ≤ 120; LF.
 - **Scale/Scope:** at most 12 parts and draw calls and 18,532 vertices per scene at row 0 (rules bound, model); 3 … 10
@@ -117,7 +122,7 @@ specs/r03-g18-04-procedural-geometry-scene-compiler/
 Packages/VisualCore/
   Sources/VisualCoreScenes/LatticeLayout.swift                          (agent A) LatticeLayout
   Tests/VisualCoreScenesTests/LatticeLayoutTests.swift                  (agent A) host tests
-  README.md                                                             (lead) LatticeLayout sentence (after :833)
+  README.md                                                             (lead) LatticeLayout sentence (now :871)
 Packages/ExperiencesRound03/
   Package.swift                                                         (lead) 2 products, 2 targets, 2 test targets
   PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift                  (agent A drafts, lead installs) forwards
@@ -129,8 +134,16 @@ Packages/ExperiencesRound03/
   WavefrontWeaver/ExperienceTests/WavefrontWeaverStillTests.swift       (agent D) stills, release and rebuild
 docs/api/visualcore-public-api.txt                                      (lead) +3 declaration lines (D0)
 docs/apps/wavefront-weaver/stills/{ios27,ios26}/ww-0X1.png              (lead) 10 PNGs under VC_WRITE_STILLS
+docs/apps/wavefront-weaver/stills/{ios27,ios26}/SHA256SUMS              (lead) shasum -a 256 of the five PNGs
 README.md, docs/automatedtesting.md                                     (lead)
 ```
+
+Installed (2026-12-26): LatticeLayout.swift 38 lines, LatticeLayoutTests.swift 143 (`64eb91fc1`, the README
+sentence after the hueGlyph paragraph); WavefrontWeaverScene.swift 295, WavefrontWeaverSceneCompiler.swift 768,
+WavefrontWeaverSceneTests.swift 3,314, WavefrontWeaverSceneProbeTests.swift 138 (`8fdb4372d`);
+WavefrontWeaverGeometryDrawing.swift 198, WavefrontWeaverStillTests.swift 203, the 10 PNGs and two `SHA256SUMS`
+(`340d4c9bf`); the Photon Orchard forwarding, 5 insertions and 9 deletions in PhotonOrchardSceneCompiler.swift
+(`c2a675fc2`).
 
 **Structure Decision**: the per-game `Scene` / `Experience` target pair of every round-three scene gate; the shared
 lattice layout in VisualCoreScenes. Wavefront Weaver has no package manifest (`docs/apps/wavefront-weaver/` does not
@@ -284,11 +297,15 @@ mark, intensity, facet or verdict.
   `[4, 0]` (:69) and 4-step witness (WavefrontWeaverReplayTests.swift:146) as literals. Model counts (rows 0 and 3):
   fx-small start 2,619 / 3,764 and 1,019 / 976, solution 3,399 / 5,308 and 1,151 / 1,296; cx-coherence start 1,917 /
   2,948 and 585 / 620; cube start 10,792 / 16,684 and 3,040 / 3,580 (`impossible`). Reproduced by the scratch draft.
+  Installed besides: `cubeTwin()` (the cube with `certifiedImpossible: false`, research D3) and the synthetic
+  `smallestFacet()` level `r03-g18-04-smallest-facet` (2 × 1 × 1, λ 2, one source at (0, 0, 0) with φ 11; research
+  D4's smallest facet).
 - The rules bound is not a level (four sources with block bodies and block hands, 16 rocks, 8 + 8 marks, four copies
   of the largest shells part and 32 beads cannot share one 4 × 4 × 4 lattice): `rulesBoundFitsEveryTier` and the probe
   build its 12 parts from the compiler's internal part builders with synthetic placements (contract §3) and compare
   18,532 / 12,436 / 10,724 / 6,604 vertices.
-- Pinned values: the five scene digests (RECORD rule, D11); asserted model values: row sums, extremes, the still
+- Pinned values: the five scene digests (RECORD rule, D11; written at T-025 from two agreeing exit-0 runs, equal to the
+  plan step's scratch values); asserted model values: row sums, extremes, the still
   records of ww-001 and ww-081, the curriculum records digest `bc5fd415…` and counts digest `d58c69f3…` (D3), the 584
   cache keys, the step counts 377 / 17 / 21 and 273, the counterexample counts 55, 190 (1,796; 60 flat), 603 (66).
 
@@ -341,13 +358,21 @@ answer is drawn where it is hardest to see.
   29.8 s (ledger records `R03-G17-04.*`). Estimated here: the sweep 12 … 22 s (scratch draft 14.5 s for 800 compiles
   in debug; Photon Orchard's 1,695,912 summed vertices took 16.3 … 26.7 s, this curriculum sums 1,398,588); the cache
   over all 515 witness settings at tier 3 (521,529 vertices) about 4 s; `host-scene*` 40 … 120 s; `probe-r2` 30 … 90 s;
-  `po-unchanged` about 61 s (scratch run 60.7 s of test time); all below the 432 s warning.
+  `po-unchanged` about 61 s (scratch run 60.7 s of test time); all below the 432 s warning. **Measured at implement**
+  (elapsed, run-check records): `host-shared` 10.0 s, `host-visualcore-scenes` 29.1 s, `probe` 29.1 s, `build-scene`
+  11.2 s, `host-scene` 38.4 s, `host-scene-a2` 32.8 s, `host-scene-r2` 35.3 s, `pin-set` 8.9 s, `probe-r2` 62.9 s,
+  `host-scene-r3` 61.1 s, `pin-set-r2` 8.8 s, `build-experience` 6.2 s, `type-check-scan` 19.9 s, `compile-time`
+  73.1 s, `po-unchanged` 128.1 s (55.4 s of test time), `ci-mirror-c` 374.9 s (alone on `8fdb4372d`, no move),
+  `reference-1` 31.0 s, `reference-2` 33.0 s; all below 432 s.
 - Shared statics against the 30 s per-test rule: the scene suite's first reader of `sweep` takes about 15 … 22 s; the
   phase-2 probe test (sweep, promised lines and the cache run) about 20 … 30 s. A scene-suite test above 30 s whose
   time is the wait for a shared `static let` is recorded in research; if the probe test is above 30 s, the cache cost
   moves into a second probe test, `probeReplayAllCost`, in the same non-failing suite (a split, not a shortening; R03-
   G17-04 D14 did exactly this). No test is shortened. A run above 432 s is split by suite (`host-scene*` with `--skip
-  'WavefrontWeaverPinSetTests|WavefrontWeaverSceneProbeTests'`, the probe then only as `probe-r2`).
+  'WavefrontWeaverPinSetTests|WavefrontWeaverSceneProbeTests'`, the probe then only as `probe-r2`). **Measured:**
+  the scene suite passed after 24.2 … 24.7 s in the host runs (its slowest tests wait for the sweep); the phase-2
+  probe test with the cache run took 48.4 s at agent E's draft run, so `probeReplayAllCost` was split out: in
+  `probe-r2` `piecesAndRulesBound` passed after 21.4 s and `probeReplayAllCost` after 26.6 s.
 - Simulators (by runtime, never by an identifier): `sim-27.2` and `sim-26.5` through `scripts/xcodebuild_package.py
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --only-testing
   WavefrontWeaverSceneTests WavefrontWeaverExperienceTests`; the two runtimes may run in parallel (separate
@@ -357,7 +382,10 @@ answer is drawn where it is hardest to see.
   later pairs took 148.8 / 148.0 s and 139.4 / 139.3 s, so the pair stays parallel (analyze); if a parallel pair
   passes 432 s again they run one after the other (a scheduling change, no test change). Still tests run only on
   `sim-27.2` and
-  `sim-26.5` (never on the host: the experience target is empty on macOS).
+  `sim-26.5` (never on the host: the experience target is empty on macOS). **Measured** (simulator figures): `sim-27`
+  124.7 s and `sim-26` 128.0 s as a parallel pair (the scene tests 32 in 3 suites in 64.0 s and 66.1 s, the still
+  tests 3 in 1 suite on each runtime, the five scene digests equal to the pins); `stills-27` 12.5 s and `stills-26`
+  14.0 s, one after the other.
 - Device automation (prepared, disabled): no device task in this gate. The header note of tasks.md records that frame
   time and memory of ww-084's target on D1 → D2 → D3 belong to the device campaign after `python3
   scripts/migration_ledger.py guard-device` passes (ImplementationLock-100); before that the guard refuses,
@@ -500,6 +528,19 @@ numbers are re-read at the install and the reviewed diff must still be +3 / −0
 
 `python3 scripts/prepush_scan.py` runs after every commit; evidence holds relative paths only.
 
+**Commits as executed** (2026-12-26): `0bf0ef0a4` baselines (T-001); `d2ac2a4f4` the `derive.py` rerun and the briefs
+(T-002); `64eb91fc1` the lift: `LatticeLayout`, its 5 tests, the API baseline +3 (6,519) and the
+`Packages/VisualCore/README.md` sentence (T-003 … T-006); `8fdb4372d` the scene: `Package.swift`'s scene hunks, the two
+Scene sources, the scene tests with the five pins and the probe in its phase-2 form (T-010 … T-027); `704808bfa` the
+group c mirror, 374.9 s (T-028); `340d4c9bf` the experience: `Package.swift`'s experience hunks, the drawing, the
+still tests, the 10 PNGs and the two `SHA256SUMS` (T-029 … T-032); `5e50d652d` polish (T-019, T-033 … T-035);
+`b12c298c3` docs (T-036); `76395e8b6` the reference regression (T-037, with R03-G19-04's baselines); `f8fd56483` the
+device record read (T-040); `c2a675fc2` the forwarding, after `g1704-recorded` exited 0: Photon Orchard's
+`cellCentre` and `groundMesh` and the README clause (T-007 … T-009), the last of the gate's code commits. One foreign
+commit touched the gate's paths: `4b62b10b8` (R03-G21-03's `IndexPermutations` lift) changed
+`WavefrontWeaver/CoreTests/WavefrontWeaverCompilerTests.swift` (2 insertions, 14 deletions), so `git diff --stat
+4af6bec4e` over `Core` and `CoreTests` (row 38's argv) is no longer empty.
+
 ## Parallel work and ownership
 
 | Owner | Files | Work |
@@ -533,7 +574,8 @@ one `static let sweep`: `everyCurriculumLevelCompiles`, `layoutIsTheSharedLattic
 `WavefrontWeaverPinSetTests.noDigestIsRecord` (a second suite in the same file reading
 `WavefrontWeaverSceneTests.pinnedDigests`); the probe file holds `WavefrontWeaverSceneProbeTests` (`.serialized`,
 non-failing) with `piecesAndRulesBound` (8 lines in phase 1, the 340 promised lines in phase 2; a second test
-`probeReplayAllCost` only by the 30 s rule); the reasons that cannot fire are mapped to them in research D13.
+`probeReplayAllCost` by the 30 s rule, split at implement because the joined test took 48.4 s); the reasons that
+cannot fire are mapped to them in research D13.
 
 Lessons applied (R03-G17-04 as executed): the contract compiled at plan, not at implement; predicted counts from the
 committed builders; one sweep per process; no two shapes of one part share a position; no wall-clock assertion;
