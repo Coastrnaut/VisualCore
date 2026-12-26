@@ -1,0 +1,150 @@
+# Research: R03-G19-05 — Pendulum Timeglass look
+
+Read from the source at `9b52a69e3` (2026-12-26); later commits up to `a93dc28fa` changed no file cited here except
+documents. "Proposed" marks what is not built.
+
+## §0 Audit of the shared and game pieces
+
+| Piece | Where | State |
+|---|---|---|
+| `ease(_:_:_:)` | VisualCoreMath/Easing.swift:17 | exact 0 and 1 at the ends; reused by `TickBlend` |
+| `TravellingWave.gain`, `reducedBeat` | VisualCoreParameters/TravellingWave.swift:30, :59 | used twice per echo (pulse, breath) |
+| `Palette`, `RadialGradient` | Palette.swift:6; RadialGradient.swift:39, :76, :98 | five each |
+| `LitShading.base`, `specular`, `capLuminance`, `fitted`, `encode`, `lamp` | LitShading.swift:97, :113, :156, :170, :187; LitShading+Lamp.swift:24 | every class |
+| `GlassShading.tint`, `colour` | GlassShading.swift:55, :65 | bobs, fade toward the night |
+| `SurfaceShading.ghostFade` | SurfaceShading.swift:93 | throws; the standard table never triggers it (tested) |
+| `VertexCode.uncoded`, `coded` | VertexCode.swift:47, :71 | scale 16 |
+| `GlowSetting.graph(reduceFlashing:)`, `GlowLitScene`, `EffectScene.glowWrapped` | GlowSetting.swift:119; GlowLitScene.swift:25; EffectSceneGlow.swift:20 | glow and flash limit |
+| `LitPartDrawing`, `LitProgramSource.expandIncludes`, `expanded` | LitPartDrawing.swift:96, :54, :61 | `expanded` expands the fragment only |
+| `LitProgramSource.table`, `lookup` | LitProgramTable.swift:35, :55 | one vertex stage per call |
+| `LitProgramUniforms.vertex`, `setLight`, `setCamera`, `frame` | LitProgramUniforms.swift:22 | standard stage and writers |
+| `RadialBackdropFrame` | RadialBackdropFrame.swift:12 | centre, half diagonal, sources, writers |
+| `ShaderProgram.setIfPresent(_:floats:)`, `vec2Floats:`, `vec4Floats:` | ShaderProgram.swift:167, :179, :189 | no vec3 array form |
+| `LitPartRenderScene`, test seams | LitPartRenderScene.swift:81, :129, :137 | the drawing's protocol |
+| `StillProbe`, `ParityRun`, `ProjectedCoverage`, `FlashCounter` | StillProbe.swift:23; ParityRun.swift:57; ProjectedCoverage.swift:21; FlashCounter.swift:8 | evidence helpers |
+| Scene records and compiler | PendulumTimeglassScene.swift:16, :65, :90, :164, :215; PendulumTimeglassSceneCompiler.swift:24, :26, :28, :128, :135, :143, :157, :174, :676 | input, not edited |
+| Flat drawing | PendulumTimeglassGeometryDrawing.swift:53 | the fallback |
+
+There is no experience core, no `qualityTiers` and no package manifest for this game yet.
+
+## D0 — Copy check (rule 13)
+
+- **Decision**: lift `TickBlend`; nothing else. A search of `Packages/ExperiencesRound03` for easing calls and lit
+  vertex stages finds no game that eases between ticks and no custom `uniform mat4 u_mvp` stage, so there is nothing
+  to adopt.
+- **Rationale**: R03-G20 and R03-G21 share the signature text and would copy the blend first. The deforming vertex
+  stage is bound to this game's codes and geometry.
+- **Rejected**: a lifted "fade toward the night" (it is `GlassShading.tint`); a lifted presence function (one `max`).
+
+## D1 — `TickBlend` semantics (clarify Q1)
+
+- **Decision**: a failable initialiser from (start, end, frame, length) that stores the lower tick and the mirrored
+  frame. `restingTick` names the end frames.
+- **Evidence**: the contract compiled in a scratch copy; 11,400 frame pairs, 0 mirrored mismatches, 176 for the
+  direction-of-travel form, the same count as the model; 8 API lines.
+- **Rejected**: throwing (a cut is the ordinary answer for a jump, not an error); clamping bad frames (hides a
+  presenter bug); a `Double` phase input (invites a clock).
+
+## D2 — Codes, bands and states
+
+- **Decision**: runs from the scene's merge order and builder counts (data-model §Part codes); the echo tick from the
+  undeformed z.
+- **Evidence**: the model finds 0 mismatches over 407,978 vertices on row 0 and 0 of 605 band checks.
+- Dial flags are read from the dial part's records text, whose format is flags, then "l" when locked; a text of
+  another length is a coding failure of that part, not a guess.
+- An uncoded part writes count 0 and no deformation. For the dial the count is not enough, because code 0 would read as
+  sector 0: L = −1 selects the free-brass class for every vertex.
+
+## D3 — Classes
+
+- **Decision**: spec §Classes with M1 … M9, unchanged numbers. Three points the spec leaves open are fixed as A1
+  (continuous sand weight), A2 (pulse amplitude · sand) and A5 (bob film thickness by height).
+- **A1 rationale**: with a hard test, echo a has t = τ at rest and t < τ one frame later; its capped colour would jump
+  by the full difference between two tints. The weight is linear in τ and equals the hard test at every resting tick.
+- **A5 rationale**: thickness by world height needs no new attribute; the bob spans y 0.40 … 0.84 (centre 0.62, radius
+  0.22); the cube is steel and has no film. The model swept 240, 360 and 480 nm and no cap broke.
+- **Probe results (fill at implement)**: …
+
+## D4 — Vertex deformation (clarify Q2, Q4)
+
+- **Decision**: offsets in the vertex shader from CPU products. Shadow, bob and tag: x + Δ. Rail: z + slide. Pointer:
+  rotation about (x_k, 2.40) by the turn: (dx cos φ − dz sin φ, dz cos φ + dx sin φ), which maps the compiled
+  (sin θ, −cos θ) · 0.55 to θ + φ.
+- **Rod (A4)**: axis A(y) = pivot + d·w. The compiled capsule has radius r across its axis, so its horizontal half width
+  is r·√(s² + d²) ÷ s. Plain shear keeps that width; at reach d + Δ the true radius becomes r·√(s² + d²) ÷ √(s² +
+  (d + Δ)²), up to 0.0446 for 2 → 1, and snaps to 0.03 at the switch. Scaling the offset from the axis by g = √(s² +
+  (d + Δ)²) ÷ √(s² + d²) keeps the radius 0.03 throughout (arithmetic check: error below 2e-17 for d −6 … 6).
+- **Normals**: inverse transpose of the map (x′ = A′(y) + (x − A(y))·g): n = (n.x ÷ g, n.y − n.x · A″ ÷ g, n.z) with
+  A″ = ((d + Δ) − g·d) · w′ and w′ = −1 ÷ 1.22 inside the span, 0 on the caps. The shading normalises.
+- **Limits**: the end caps are ellipses during a step; they hide in the beam and the bob.
+- **Bounds**: the camera frames the scene's bounds. Bed and beam enclose the pendulums and the cursor, so the bounds
+  should not change with the tick; not measured yet, asserted by a host test (`cameraIsTheSameAtEveryTick`). If it
+  fails, the drawing keeps the lower tick's camera during a step and the finding goes to the lead.
+- **Rejected**: morph targets between two meshes (two vertex buffers per part, new attributes).
+
+## D5 — Emission and the neighbouring lifts
+
+- **Decision**: one Swift function `emission` and one GLSL function `pt_emission`. If `LitShading.levelled` and
+  `vc/level.glsl` (R03-G17-05) exist at install, both call them; otherwise both hold the same expression, c ÷ max(Y,
+  1e-5) · level. R03-G17-05's plan describes the lifted CPU form as zero for zero luminance; the smallest palette
+  luminance is 0.239, so both forms give the same values here.
+- The palette's w component carries the CPU's Y for the inline form; the lifted form takes the colour only.
+- The translucent class set of R03-G18-05 is empty by default and stays so for this drawing. A test asserts that every
+  part is drawn with the shared opaque path only if the lift exposes a query; otherwise the parity grids cover it.
+
+## D6 — Programs, uniforms, draw order
+
+- **Decision**: eight programs, plain uniforms, one table merged from two `LitProgramSource.table` calls. Backdrop first
+  with depth writes off, then the parts; every part is opaque, so order only affects overdraw.
+- The declared lists reach 19 vectors; the shared limit asserted is 32 (O4).
+- Window rails, bed and beam share the machinery program because they differ by three constants.
+
+## D7 — Safety
+
+- The flash check draws at 128 × 128: 240 frames of one beat, and 60 frames alternating between two ticks at N = 16.
+  A step pair takes 32 frames, so a region sees fewer than two luminance cycles per 60 frames; the limit is 3.
+- Reduce Motion: beat 0, `setTransition` cuts. Reduce Flashing: the shared graph halves the intensity and adds its
+  limiter. The presenter owns both settings later.
+
+## D8 — Encoding and refusal order
+
+- Encoding: spec §Canonical encoding through `LookEncoding`. Field counts per line in the model: 2, 31, 146, 146, 146,
+  142.
+- Refusal order, first failure named: tier; light; the numbers in field order through `FieldRangeCheck.firstRefusal`
+  (non-finite fails its range); "filmOrder"; "amplitudeSum"; beatPeriod; transitionFrames; palettes in order (count 5,
+  four stops each); backdrops in order (count 5, channel cap through `firstChannel(above:prefix:)`); glow, its soft
+  start last.
+
+## D9 — Simulator route and time
+
+- Recorded: `R03-G19-04.sim-27` 147.8 s with the scene suites; Color Vaults' look 148.8 s and stills 50 s. Split into
+  one build and three runs, each planned at or below 240 s.
+- The export with cloned ANGLE frameworks builds and tests ExperiencesRound03 on iOS 27.2 (R03-G17-05 plan, O1,
+  settled 2026-12-26; not repeated here).
+- `PendulumTimeglassStillTests` (R03-G19-04) reads the same write switch and the same file names: never in the
+  still-writing run.
+
+## D10 — Stills and evidence helpers
+
+- A level is measured with three draws, as Color Vaults: drawing alone, the same with pulse and rhythm 0, and the final
+  effect scene. Masks from coded sub-meshes (`Mesh.subMesh(triangles:)`) and `ProjectedCoverage`.
+- Echo masks by tick band: a triangle belongs to tick t when its three vertices do.
+- pt-058 (N 18, frame 9, both directions), pt-049 tick 8, pt-093 and pt-008 are drawn and measured, not stored.
+- Replay: each still's stored witness goes through `PendulumTimeglassReplay.actions(for:` (PendulumTimeglassReplay.swift
+  :57) on a fresh play and gives the stored target's picture digest.
+
+## D11 — CI group
+
+- Group e's committed filter is `PendulumTimeglass` (ci.yml:332), 143.3 s at R03-G19-04; +30 s of host tests predicts
+  about 175 s. R03-G20-04 adds Time-Lock Labyrinth to group e when it lands. Measured-mirror rule in plan §CI timing.
+
+## D12 — Model rerun
+
+- `run_all.py` rerun on 2026-12-26 from a copy: prediction digest `fd0873c8…cb695`, `predictions.json` byte-identical.
+- `clarify.py`: `409aae29…c694`, look digest `79133aac…c756d`; both equal the spec's.
+- The model does not cover A2's narrowed pulse, A4's gain or A5's height mapping; each stays inside ranges it swept
+  (A2, A5) or is checked by arithmetic (A4).
+
+## D13 — Quality tiers
+
+- Four looks, four detail rows, one test now; the core's declaration is a carried-forward task (plan §Quality tiers).
