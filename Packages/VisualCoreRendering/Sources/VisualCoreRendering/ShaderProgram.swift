@@ -172,6 +172,37 @@ public final class ShaderProgram {
             vcglUniform1fv(uniform.location, GLsizei(count), buffer.baseAddress)
         }
     }
+    /// Writes the first min(values.count ÷ 2, active size) elements of the `vec2` array uniform `name` from `values`
+    /// flattened as (x, y) per element (call after `use()`, inside a draw); skipped without a warning when the uniform
+    /// is absent, not a vec2 array element or `values` holds less than one element (a trailing odd float is ignored).
+    /// One `glUniform2fv` (R03-G16-05: Color Vaults' former game-local `setVectors`). Cost: O(values).
+    public func setIfPresent(_ name: String, vec2Floats values: [Float]) {
+        setVectorArrayIfPresent(name, values, components: 2, type: GL_FLOAT_VEC2) { location, count, pointer in
+            vcglUniform2fv(location, count, pointer)
+        }
+    }
+    /// Writes the first min(values.count ÷ 4, active size) elements of the `vec4` array uniform `name` from `values`
+    /// flattened as (x, y, z, w) per element (call after `use()`, inside a draw); skipped without a warning when the
+    /// uniform is absent, not a vec4 array element or `values` holds less than one element (trailing floats short of
+    /// an element are ignored). One `glUniform4fv` (R03-G16-05: Color Vaults' former game-local `setVectors`).
+    /// Cost: O(values).
+    public func setIfPresent(_ name: String, vec4Floats values: [Float]) {
+        setVectorArrayIfPresent(name, values, components: 4, type: GL_FLOAT_VEC4) { location, count, pointer in
+            vcglUniform4fv(location, count, pointer)
+        }
+    }
+
+    /// The shared body of the vector array setters: checks the active uniform's type, clamps the element count to
+    /// the active size and hands the flat buffer to `write` (one GL call). Cost: O(values).
+    private func setVectorArrayIfPresent(_ name: String, _ values: [Float], components: Int, type: Int32,
+                                         _ write: (GLint, GLsizei, UnsafePointer<Float>?) -> Void) {
+        guard let uniform = uniforms[name], uniform.type == GLenum(type) else { return }
+        let count: Int = min(values.count / components, Int(uniform.size))
+        guard count > 0 else { return }
+        values.withUnsafeBufferPointer { buffer in
+            write(uniform.location, GLsizei(count), buffer.baseAddress)
+        }
+    }
 
     private func apply(_ name: String, _ accepted: [Int32], _ write: (GLint) -> Void) {
         guard !released, let registry, registry.accept(generation: generation) else { return }

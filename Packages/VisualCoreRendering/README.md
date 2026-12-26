@@ -425,6 +425,10 @@ flash limiter measure linear light for graphs that contain it. Rules:
 side of `LitShading` in VisualCoreShaderSource with the same zero-vector guards; `LightingParityTests` holds them within
 2/255 on a 64 × 64 grid. It loads with the rest of `ShaderBundle.visualCoreIncludes`.
 
+`vc/lamp.glsl` (guard `VC_LAMP_GLSL`, R03-G16-05) gives `vc_litLamp(colour, albedo, base, spec, core)`, the GPU twin
+of `LitShading.lamp(colour:albedo:base:specular:core:)`: `colour * (albedo * base + vec3(core)) + spec`, the lit term
+of a lamp-like part with an emissive core. `LampParityTests` holds it within 2/255 on a 64 × 64 grid.
+
 ## Procedural sky (feature 218, R02-F18)
 
 `vc/sky.glsl` (`vc_sky(d, s, zenith, horizon, ground, dusk, night, sunColour, sunShape)`) computes the analytic sky colour
@@ -519,6 +523,9 @@ framebuffer pixels, origin bottom left; the frame's centre when the point is at 
 `u_halfDiagonal`, formerly private to Color Alchemy Spires and Gradient Locksmith. Its `vertexSource` is the
 backdrop's shared vertex stage (`a_position` of `Mesh.screenQuad` passed through, no varyings), and
 `ShaderProgram.setIfPresent(_:floats:)` uploads a float array uniform (`glUniform1fv`) when the program declares it.
+Its siblings `setIfPresent(_:vec2Floats:)` and `setIfPresent(_:vec4Floats:)` (R03-G16-05, formerly Color Vaults'
+game-local `setVectors`) upload `vec2` and `vec4` array uniforms with one `glUniform2fv` or `glUniform4fv`, clamped to
+the active size and skipped when absent, mistyped or shorter than one element (`ShaderProgramVectorArrayTests`).
 `setFrame(_:centre:halfDiagonal:)` and `setGradient(_:_:inner:outer:shape:)` write the backdrop's uniforms, and
 `vc/radial.glsl`'s `vc_radialBackdropQ` gives its q. The bundled `vc/glass.glsl` (`vc_glassTint`, `vc_glassColour`)
 is the lit glass of both games, equal to `GlassShading` within 2/255 (`GlassParityGPUTests`).

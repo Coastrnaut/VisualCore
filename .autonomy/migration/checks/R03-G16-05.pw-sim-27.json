@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PolarWaveglassExperienceTests/PolarWaveglassLookParityTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassLitStillTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassGoldenFrameTests",
+    "--result-name",
+    "r03g1605-pw-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassLookParityTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests PolarWaveglassExperienceTests/PolarWaveglassGoldenFrameTests --result-name r03g1605-pw-27",
+  "elapsed_seconds": 69.437,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:02:25+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.pw-sim-27.log",
+  "log_sha256": "2bc0d701c15f1096130a0bf7b9295929e61dddbed1728fc57569552bd3097933",
+  "name": "pw-sim-27",
+  "started": "2026-12-26T10:01:16+00:00",
+  "timed_out": false
+}

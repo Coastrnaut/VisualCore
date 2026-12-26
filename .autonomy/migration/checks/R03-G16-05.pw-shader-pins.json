@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "efdc13929",
+    "docs/apps/polar-waveglass/package-manifest.json",
+    "342",
+    "364"
+  ],
+  "command": "python3 scripts/compare_line_range.py efdc13929 docs/apps/polar-waveglass/package-manifest.json 342 364",
+  "elapsed_seconds": 0.038,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:01:20+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.pw-shader-pins.log",
+  "log_sha256": "1fc8a80cac1b9e891a90bea69bb960371a1472174e6014be6f02c53c6506733b",
+  "name": "pw-shader-pins",
+  "started": "2026-12-26T10:01:20+00:00",
+  "timed_out": false
+}

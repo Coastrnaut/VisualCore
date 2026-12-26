@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreShaderSource"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreShaderSource",
+  "elapsed_seconds": 0.898,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:59:51+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.documented-api.log",
+  "log_sha256": "2b37ab7da4ce5641b9e1bd6b76a48ddb7ce5464b9ae32cf9e8fb489d294ee2c3",
+  "name": "documented-api",
+  "started": "2026-12-26T09:59:50+00:00",
+  "timed_out": false
+}

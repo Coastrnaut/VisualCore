@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/LampParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests",
+    "VisualCoreRenderingTests/LitProgramSourceExpandedTests",
+    "VisualCoreRenderingTests/SaturateParityTests",
+    "VisualCoreRenderingTests/ShaderProgramVectorArrayTests",
+    "--result-name",
+    "r03g1605-lamp-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/LampParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramSourceExpandedTests VisualCoreRenderingTests/SaturateParityTests VisualCoreRenderingTests/ShaderProgramVectorArrayTests --result-name r03g1605-lamp-27",
+  "elapsed_seconds": 27.264,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:00:35+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.host-rendering-parity.log",
+  "log_sha256": "3cb29bf4668cb4b8e2b0935b57bd42689553f4c8ec924b83433aa530fc1e4abd",
+  "name": "host-rendering-parity",
+  "started": "2026-12-26T10:00:07+00:00",
+  "timed_out": false
+}

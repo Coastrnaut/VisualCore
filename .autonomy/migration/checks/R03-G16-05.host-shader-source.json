@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LitLampTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter LitLampTests",
+  "elapsed_seconds": 6.427,
+  "exit_code": 0,
+  "finished": "2026-12-26T09:59:47+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.host-shader-source.log",
+  "log_sha256": "f1d69073636187cc4fbcdafd08f520bfd54ed88ba2b341c3c4b269a4e343b465",
+  "name": "host-shader-source",
+  "started": "2026-12-26T09:59:40+00:00",
+  "timed_out": false
+}

@@ -285,34 +285,34 @@ since analyze P1).
 
 ## Phase 2: Foundational — the lamp lift and Polar Waveglass's CPU-twin adoption (blocks the lamp classes)
 
-- [ ] T-R03G1605-004 [P] (agent A) Tests first in `VCT/LitLampTests.swift` (Swift Testing, `@Suite` with 4 tests,
+- [X] T-R03G1605-004 [P] (agent A) Tests first in `VCT/LitLampTests.swift` (Swift Testing, `@Suite` with 4 tests,
   contracts/lamp.md §Tests): `matchesTheFormula` (a 16 × 16 grid of colours, albedos 0, 0.15, 0.30, bases from
   `LitShading.base` over 8 normals, speculars 0 … 0.35, cores 0 … 1.6; `==` on every channel against `colour * (albedo
   * base + SIMD3<Double>(repeating: core)) + specular` written in the test); `zeroCoreIsTheLitTerm` (within 1e-15);
   `coreAddsTheColour` (lamp(core k) − lamp(core 0) = colour · k within 1e-12); `nanPropagates` (a NaN core gives NaN
   channels). Loops, typed `Double` locals. Expected: fails to build until T-005, passes after. Check:
-  `host-shader-source` (T-009). Refs: contracts/lamp.md; research D10; checklist CHK002.
-- [ ] T-R03G1605-005 (agent A) `VCS/LitShading+Lamp.swift` exactly per contracts/lamp.md: `extension LitShading {
+  `host-shader-source` (T-009). Refs: contracts/lamp.md; research D10; checklist CHK002. — Verified 2026-12-26: VCT/LitLampTests.swift installed (agent A, 4 tests in 1 suite); host-shader-source exit 0, Test run with 4 tests in 1 suite
+- [X] T-R03G1605-005 (agent A) `VCS/LitShading+Lamp.swift` exactly per contracts/lamp.md: `extension LitShading {
   public static func lamp(colour:albedo:base:specular:core:) -> SIMD3<Double> }` with the body `colour * (albedo * base
   + SIMD3<Double>(repeating: core)) + specular` (the operation order of the inline sites), the file header naming the
   six games that wrote the term inline and the twin `vc_litLamp`, and the `///` docs of the contract (range, O(1), no
   allocation, NaN propagates, parity 2/255). The declaration's first line equals the baseline line
   `public static func lamp(colour: SIMD3<Double>, albedo: Double, base: SIMD3<Double>, specular: SIMD3<Double>,`. No
   game word in code. Expected: T-004 passes. Check: `host-shader-source`, `documented-api` (T-009), `api` (T-015).
-  Refs: spec clarify Q4, Q6, FR-R03G1605-015; research D0; contracts/lamp.md.
-- [ ] T-R03G1605-006 [P] (agent A) `VCR/GLSL/vc/lamp.glsl` exactly per contracts/lamp.md: header comment, guard
+  Refs: spec clarify Q4, Q6, FR-R03G1605-015; research D0; contracts/lamp.md. — Verified 2026-12-26: VCS/LitShading+Lamp.swift installed per contracts/lamp.md; host-shader-source, host-shader-source-all (120 tests in 5 suites), documented-api exit 0; api line present (T-015)
+- [X] T-R03G1605-006 [P] (agent A) `VCR/GLSL/vc/lamp.glsl` exactly per contracts/lamp.md: header comment, guard
   `VC_LAMP_GLSL`, `highp vec3 vc_litLamp(highp vec3 colour, highp float albedo, highp vec3 base, highp vec3 spec, highp
   float core)` returning `colour * (albedo * base + vec3(core)) + spec`; no include of its own; a new file, so no
   existing include or expanded source changes. Expected: bundled, compiles alone and twice together. Check:
-  `host-rendering-parity`, `host-rendering-parity-26` (T-010). Refs: contracts/lamp.md; checklist CHK021.
-- [ ] T-R03G1605-007 [P] (agent A) `VCRT/LampParityTests.swift` (XCTest, the shape of `SaturateParityTests`, `#if
+  `host-rendering-parity`, `host-rendering-parity-26` (T-010). Refs: contracts/lamp.md; checklist CHK021. — Verified 2026-12-26: VCR/GLSL/vc/lamp.glsl installed (guard VC_LAMP_GLSL); ShaderBundleTests bundles and compiles it alone and twice together on sim-27.2 and sim-26.5 (host-rendering-parity, -26 exit 0)
+- [X] T-R03G1605-007 [P] (agent A) `VCRT/LampParityTests.swift` (XCTest, the shape of `SaturateParityTests`, `#if
   os(iOS)`): a 64 × 64 grid, cell (x, y) with colour (x/63, 0.5 + 0.5 · y/63, 0.25), albedo 0.15 or 0.30 by x mod 2,
   base (0.03 + 0.97 · y/63) per channel, spec 0.35 · x/63, core 1.6 · (x + y)/126; GPU
   `vc_fitLuminance(vc_litLamp(...))` through the shared `ParityRun` equals `LitShading.fitted(LitShading.lamp(...))`
   within 2/255 per channel; 0 leaked GPU objects; prints `PROBE lamp-parity <maxError>`. Expected: as T-010. Check:
   `host-rendering-parity`, `host-rendering-parity-26` (T-010). Refs: contracts/lamp.md §Tests; FR-R03G1605-009,
-  FR-R03G1605-015.
-- [ ] T-R03G1605-008 (agent A) The Polar Waveglass adoption draft in a scratchpad copy of
+  FR-R03G1605-015. — Verified 2026-12-26: VCRT/LampParityTests.swift installed; PROBE lamp-parity 0 on sim-27.2 and sim-26.5 (host-rendering-parity, -26 exit 0)
+- [X] T-R03G1605-008 (agent A) The Polar Waveglass adoption draft in a scratchpad copy of
   `PW/Scene/WaveglassShading.swift` (plan §Polar Waveglass adoption path 1; research D10): the seven inline sites
   (:200, :205, :284, :289, :292, :294, :299 at tasks time: pointer and misplaced bead of the highlight path; pointer,
   rim, held bead (gold), misplaced bead and held gate of the plain path; analyze A17) become
@@ -320,8 +320,8 @@ since analyze P1).
   with `lit` as `base` and the grey `spec` vector as `specular`, the same colour, albedo and core expressions; no
   other line changes; `PW/Experience/PolarWaveglassShaders.swift` and every other Polar Waveglass file are not
   touched. Expected: bit-identical twin values; no `* (albedo * lit + SIMD3<Double>(repeating:` left. Check:
-  `pw-no-lamp-copy`, `pw-unchanged` (T-011). Refs: spec clarify Q6; research D10; checklist CHK002, CHK004, CHK008.
-- [ ] T-R03G1605-009 (lead) Open the lift window and install the lift (§Install windows): the `pgrep` prints nothing, no
+  `pw-no-lamp-copy`, `pw-unchanged` (T-011). Refs: spec clarify Q6; research D10; checklist CHK002, CHK004, CHK008. — Verified 2026-12-26: the adoption draft (7 inline sites to LitShading.lamp) installed in PW/Scene/WaveglassShading.swift, no other Polar Waveglass file touched; pw-no-lamp-copy and pw-unchanged (31 tests in 2 suites, look digest 3a74d7d8...ec40b1d) exit 0
+- [X] T-R03G1605-009 (lead) Open the lift window and install the lift (§Install windows): the `pgrep` prints nothing, no
   foreign chain, build or script-test run, no foreign uncommitted file under `Packages`; compare A's names with the
   frozen list; scan A's four files and the adoption draft for e-mail- or UUID-shaped literals, absolute paths and
   denylisted names; copy the four lift files in; `ShaderBundleTests.swift`'s `includes` gains `"vc/lamp.glsl"` after
@@ -338,8 +338,8 @@ since analyze P1).
   python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering`; `--name
   type-check-scan-vc -- timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path
   .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: plan §Run-checks rows
-  5 … 9, §Order of work 2; SC-R03G1605-009; checklist CHK001, CHK021.
-- [ ] T-R03G1605-010 (lead) The lift on both simulator runtimes, as a parallel pair (`pgrep -fl xcodebuild` empty
+  5 … 9, §Order of work 2; SC-R03G1605-009; checklist CHK001, CHK021. — Verified 2026-12-26: lift window quiet (no xcodebuild, swift build or script-test run, no foreign file under Packages); A's four files plus agent G's two shared vector-array setters in ShaderProgram.swift and ShaderProgramVectorArrayTests.swift (implement amendment) installed; ShaderBundleTests includes vc/lamp.glsl; host-shader-source (4 tests in 1 suite), host-shader-source-all (120 tests in 5 suites), documented-api, documented-api-rendering (0 undocumented) and type-check-scan-vc (no warning naming the lamp files) exit 0
+- [X] T-R03G1605-010 (lead) The lift on both simulator runtimes, as a parallel pair (`pgrep -fl xcodebuild` empty
   first). Expected: exit 0 each; `PROBE lamp-parity` ≤ 2/255; `ShaderBundleTests` lists `vc/lamp.glsl` among the
   bundled files and compiles every include alone and twice together; `LitProgramSourceExpandedTests` and
   `SaturateParityTests` unchanged and passing; 0 leaks. Check: `--name host-rendering-parity --timeout 540 -- python3
@@ -352,8 +352,8 @@ since analyze P1).
   VisualCoreRenderingTests/LampParityTests VisualCoreRenderingTests/ShaderBundleTests
   VisualCoreRenderingTests/LitProgramSourceExpandedTests VisualCoreRenderingTests/SaturateParityTests --result-name
   r03g1605-lamp-26`. Refs: plan §Run-checks rows 12, 13; FR-R03G1605-009, FR-R03G1605-015; SC-R03G1605-009;
-  checklist CHK021.
-- [ ] T-R03G1605-011 (lead) Install the Polar Waveglass twin (still in the lift window) and the first three pin-hold
+  checklist CHK021. — Verified 2026-12-26: host-rendering-parity (sim-27.2) and host-rendering-parity-26 (sim-26.5) exit 0, run as a parallel pair with ShaderProgramVectorArrayTests added; LampParity, ShaderBundle (2), LitProgramSourceExpanded (3), SaturateParity and ShaderProgramVectorArray (2) pass; PROBE lamp-parity 0; PROBE vector-arrays u_quad size 2 u_pair size 3
+- [X] T-R03G1605-011 (lead) Install the Polar Waveglass twin (still in the lift window) and the first three pin-hold
   checks. Expected: exit 0 each; `pw-no-lamp-copy` lists the file (no inline lamp left); `pw-unchanged` passes every
   `PolarWaveglassLook` suite with the pinned look digest `3a74d7d8…ec40b1d` (the logged count cited);
   `pw-glsl-untouched` an empty stat. Check: `--name pw-no-lamp-copy --timeout 540 -- git grep --no-index -L -F -e "*
@@ -365,8 +365,8 @@ since analyze P1).
   docs/apps/polar-waveglass/stills-lit docs/apps/polar-waveglass/stills-golden docs/apps/polar-waveglass/stills-guide
   docs/apps/polar-waveglass/stills-input docs/apps/polar-waveglass/stills-persistence`. A failure here goes to T-014.
   Refs: plan §Polar Waveglass adoption path 2, §Run-checks rows 14 … 16; research D10; SC-R03G1605-009; checklist
-  CHK004.
-- [ ] T-R03G1605-012 (lead) Polar Waveglass on both runtimes, as a parallel pair, each with
+  CHK004. — Verified 2026-12-26: pw-no-lamp-copy lists the file, pw-unchanged 31 tests in 2 suites with look digest 3a74d7d8...ec40b1d equal to the pin, pw-glsl-untouched empty stat; exit 0 each
+- [X] T-R03G1605-012 (lead) Polar Waveglass on both runtimes, as a parallel pair, each with
   `TEST_RUNNER_VC_WRITE_STILLS` exported in its own shell as the absolute path of
   `.autonomy/private/r03g1605-pw/ios27` (then `ios26`), folders created first; then the stored-still comparisons
   with `--ids` (the golden-frame tests write `golden-<key>.png` into the same folder; checklist F1). Expected: exit 0
@@ -383,8 +383,8 @@ since analyze P1).
   docs/apps/polar-waveglass/stills-lit/ios27 --ids pw-001 pw-021 pw-041 pw-061 pw-081 --limit 0`; `--name
   pw-stills-26 --timeout 540 -- python3 scripts/compare_stills.py --a .autonomy/private/r03g1605-pw/ios26 --b
   docs/apps/polar-waveglass/stills-lit/ios26 --ids pw-001 pw-021 pw-041 pw-061 pw-081 --limit 0`. A failure goes to
-  T-014. Refs: plan §Run-checks rows 17 … 20, §Simulator matrix; research D10; SC-R03G1605-009; checklist CHK005.
-- [ ] T-R03G1605-013 (lead) Polar Waveglass's manifest in the same commit as the twin (rule "package manifest after
+  T-014. Refs: plan §Run-checks rows 17 … 20, §Simulator matrix; research D10; SC-R03G1605-009; checklist CHK005. — Verified 2026-12-26: pw-sim-27 and pw-sim-26 exit 0 (23 tests in 3 suites each, look digest equal to the pin), pw-stills-27 and pw-stills-26 worst 0/255 over 5 stills, SHA256SUMS ok
+- [X] T-R03G1605-013 (lead) Polar Waveglass's manifest in the same commit as the twin (rule "package manifest after
   packaged edit"): write, check, then prove the schema and the 19 shader pins byte-equal. Expected: exit 0 each; the
   write refreshes only the file hash of `WaveglassShading.swift` (its `sha256` line :283, the `path` at :282, at tasks
   time; `git diff` of the manifest read: one hash line; analyze A20); `pw-shader-pins` prints lines 342 … 364
@@ -393,15 +393,15 @@ since analyze P1).
   manifest-pw --timeout 540 -- python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`; `--name
   pw-shader-pins --timeout 540 -- python3 scripts/compare_line_range.py efdc13929
   docs/apps/polar-waveglass/package-manifest.json 342 364`. A failure goes to T-014. Refs: plan §Polar Waveglass
-  adoption path 2, §Run-checks rows 21 … 23; research D10; checklist CHK003.
-- [ ] T-R03G1605-014 (lead, conditional: only if one of the ten pin-hold checks of T-011 … T-013 fails after its cause
+  adoption path 2, §Run-checks rows 21 … 23; research D10; checklist CHK003. — Verified 2026-12-26: manifest-pw-write refreshed one hash line (WaveglassShading.swift), manifest-pw and pw-shader-pins (lines 342-364 equal to the base) exit 0
+- [X] T-R03G1605-014 (lead, conditional: only if one of the ten pin-hold checks of T-011 … T-013 fails after its cause
   is traced) Withdraw the adoption: restore both Polar Waveglass paths from the base with `git checkout efdc13929 --
   Packages/ExperiencesRound03/PolarWaveglass docs/apps/polar-waveglass` (no history rewrite; the lift stays, since
   Color Vaults uses it), prove it, and record the failing check and its cause in research D10. Expected: exit 0, an
   empty stat; the lift commit then names no Polar Waveglass path. Check: `--name pw-revert --timeout 540 -- git diff
   --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/PolarWaveglass docs/apps/polar-waveglass`. Refs: plan
-  §Run-checks conditional checks; research D10; checklist CHK006 (F2).
-- [ ] T-R03G1605-015 (lead) API baseline line, lift documentation and the lift commit: `check_public_api.py --update`,
+  §Run-checks conditional checks; research D10; checklist CHK006 (F2). — Verified 2026-12-26: not needed, the conditional did not fire: all ten pin-hold checks of T-011 ... T-013 passed, so the adoption stays and pw-revert was not run
+- [X] T-R03G1605-015 (lead) API baseline line, lift documentation and the lift commit: `check_public_api.py --update`,
   then review the baseline diff to exactly +1 / −0 declaration lines (`VisualCoreShaderSource | func | public static
   func lamp(colour: SIMD3<Double>, albedo: Double, base: SIMD3<Double>, specular: SIMD3<Double>,`; the file 6,514 →
   6,515 lines, or the re-read count + 1 if another gate's lift landed first); `Packages/VisualCore/README.md`'s
@@ -413,7 +413,7 @@ since analyze P1).
   `api-update` rewrites the baseline with one added line and none removed; `api` "public declarations: 6514;
   undocumented: 0" and PASS. Check: `--name api-update --timeout 540 -- python3 scripts/check_public_api.py --update`;
   `--name api --timeout 540 -- python3 scripts/check_public_api.py`. Refs: plan §Run-checks rows 10, 11, §Order of
-  work 2, §Project Structure; contracts/lamp.md; SC-R03G1605-009; CLAUDE.md rule 13; checklist CHK001, CHK007.
+  work 2, §Project Structure; contracts/lamp.md; SC-R03G1605-009; CLAUDE.md rule 13; checklist CHK001, CHK007. — Verified 2026-12-26: api-update added three lines and removed none (the lamp line and agent G's setIfPresent(_:vec2Floats:) and setIfPresent(_:vec4Floats:), implement amendment), baseline 6,514 -> 6,517 lines; api public declarations 6516, 0 undocumented, PASS; VisualCore README VisualCoreShaderSource row and VisualCoreRendering README lamp and vector-array paragraphs, own hunks
 
 ## Phase 3: The probe (fixes run lengths and class constants before the twin)
 
@@ -1088,3 +1088,22 @@ line 8, VisualCore README row :12, VisualCoreRendering README :422 … :426; API
 `git grep --no-index -L` exits 0 exactly when the file lacks the patterns; `.build/`, `.build-typecheck/` and
 `.autonomy/private/` ignored. Coverage: 15 of 15 FR and 9 of 9 SC have tasks; every task maps to a requirement or a gate
 step; no constitution conflict.
+
+## Implement amendments (2026-12-26)
+
+- I1 (rule 13; T-009, T-015): integration agent G found Color Vaults' drawing uploading `vec4[12]` and `vec2[11]`
+  through a game-local `setVectors` that called GL directly. Two shared setters joined the lift in
+  `ShaderProgram.swift`: `setIfPresent(_:vec2Floats:)` and `setIfPresent(_:vec4Floats:)` (one private body; the type
+  check, clamp to the active size and silent skip of `setIfPresent(_:floats:)`), tested by the new XCTest
+  `ShaderProgramVectorArrayTests` (2 tests, `PROBE vector-arrays u_quad size 2 u_pair size 3`), added to the
+  `--only-testing` lists of `host-rendering-parity` and `-26`. The API baseline grows by three lines, not one (6,514 →
+  6,517; `api` 6516 public declarations). The game-local setter and its `import CVisualCoreGL` are not installed.
+- I2 (T-024, plan §Fail-closed): lights past their count draw the warn class on the GPU, as the CPU twin's
+  `partClass` already gives `.warn` (`VaultPartClass` has no "tube at core 0" class); the warn parity grid is 0/255.
+  The documents' "tube at gain 0 capped as warn" reads "the warn class".
+- I3 (T-030 … T-035, agent G): the dark-target test uses `>= 11.5 && < 12.5` from `ColorVaultsLevel.darkTarget`,
+  equal to the CPU's `rounded() == 12`; the parity test's zero grids de-duplicate by class and solved flag (12 grids,
+  `zero-floorLit-solved` added) and bind the backdrop uniforms by `ColorVaultsShaders.Uniform` names; the lit-still
+  test measures floors per chamber where no higher floor covers them, and draws cv-081's start check at 2,048 so its
+  one closed pointer has 16 px (the 4 px minimum and every cap kept).
+

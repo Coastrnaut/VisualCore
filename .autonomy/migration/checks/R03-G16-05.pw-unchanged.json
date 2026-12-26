@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PolarWaveglassLook"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PolarWaveglassLook",
+  "elapsed_seconds": 43.857,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:01:00+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.pw-unchanged.log",
+  "log_sha256": "0b2fd26d7f2ff3651af7122e9924a1196d5435b1c0e548c6d708bf1e11362e07",
+  "name": "pw-unchanged",
+  "started": "2026-12-26T10:00:16+00:00",
+  "timed_out": false
+}

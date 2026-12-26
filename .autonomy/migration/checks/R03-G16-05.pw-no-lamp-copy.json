@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "* (albedo * lit + SIMD3<Double>(repeating:",
+    "--",
+    "Packages/ExperiencesRound03/PolarWaveglass/Scene/WaveglassShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e '* (albedo * lit + SIMD3<Double>(repeating:' -- Packages/ExperiencesRound03/PolarWaveglass/Scene/WaveglassShading.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:00:12+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.pw-no-lamp-copy.log",
+  "log_sha256": "b2adb834e450219f47ad1eb6e485c3530bdff92d119947105bf2a3e1095df40e",
+  "name": "pw-no-lamp-copy",
+  "started": "2026-12-26T10:00:12+00:00",
+  "timed_out": false
+}

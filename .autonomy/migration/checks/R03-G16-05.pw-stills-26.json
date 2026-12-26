@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    ".autonomy/private/r03g1605-pw/ios26",
+    "--b",
+    "docs/apps/polar-waveglass/stills-lit/ios26",
+    "--ids",
+    "pw-001",
+    "pw-021",
+    "pw-041",
+    "pw-061",
+    "pw-081",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a .autonomy/private/r03g1605-pw/ios26 --b docs/apps/polar-waveglass/stills-lit/ios26 --ids pw-001 pw-021 pw-041 pw-061 pw-081 --limit 0",
+  "elapsed_seconds": 0.206,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:05:08+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.pw-stills-26.log",
+  "log_sha256": "8fe1b6142c71521f491366c573b12e709b40c76971ede2b53cbf593ac742feda",
+  "name": "pw-stills-26",
+  "started": "2026-12-26T10:05:07+00:00",
+  "timed_out": false
+}

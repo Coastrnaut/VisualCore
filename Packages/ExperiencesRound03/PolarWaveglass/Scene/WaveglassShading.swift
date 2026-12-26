@@ -197,12 +197,14 @@ public enum WaveglassShading {
                                                      spec: spec) + added,
                                            cap: SelectionHighlight<Int>.raisedCap(lensCap))
         case .pointer:
-            let c: SIMD3<Double> = frosted * (albedo * lit + SIMD3<Double>(repeating: look.pointerCore)) + spec
+            let c: SIMD3<Double> = LitShading.lamp(colour: frosted, albedo: albedo, base: lit, specular: spec,
+                                                    core: look.pointerCore)
             return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(lensCap))
         case .rim, .beadHeld, .gateHeld:
             return LitShading.saturatedIfWhite(base + added, role: role)
         case .beadMisplaced:
-            let c: SIMD3<Double> = amber * (albedo * lit + SIMD3<Double>(repeating: look.beadCore)) + spec
+            let c: SIMD3<Double> = LitShading.lamp(colour: amber, albedo: albedo, base: lit, specular: spec,
+                                                    core: look.beadCore)
             return LitShading.capLuminance(c + added, cap: SelectionHighlight<Int>.raisedCap(cap))
         case .beadStray, .shardCrossed:
             return LitShading.capLuminance(warnColour(look) * albedo * lit + spec + added,
@@ -281,22 +283,25 @@ public enum WaveglassShading {
                                                            edgePower: filmEdgePower)
             return LitShading.capLuminance(glass, cap: lensCap)
         case .pointer:
-            let c: SIMD3<Double> = frosted * (albedo * lit + SIMD3<Double>(repeating: look.pointerCore)) + spec
+            let c: SIMD3<Double> = LitShading.lamp(colour: frosted, albedo: albedo, base: lit, specular: spec,
+                                                    core: look.pointerCore)
             return LitShading.capLuminance(c, cap: lensCap)
         case .rim:
             let gain: Double = look.rimGain(rho: rho, solved: solved)
                 * shimmer(position: position, look: look, variety: variety, beat: beat)
-            return look.rimColour(palette) * (albedo * lit + SIMD3<Double>(repeating: gain)) + spec
+            return LitShading.lamp(colour: look.rimColour(palette), albedo: albedo, base: lit, specular: spec,
+                                   core: gain)
         case .beadHeld:
             let gain: Double = look.beadCore * shimmer(position: position, look: look, variety: variety, beat: beat)
-            return gold * (albedo * lit + SIMD3<Double>(repeating: gain)) + spec
+            return LitShading.lamp(colour: gold, albedo: albedo, base: lit, specular: spec, core: gain)
         case .beadMisplaced:
-            let c: SIMD3<Double> = amber * (albedo * lit + SIMD3<Double>(repeating: look.beadCore)) + spec
+            let c: SIMD3<Double> = LitShading.lamp(colour: amber, albedo: albedo, base: lit, specular: spec,
+                                                    core: look.beadCore)
             return LitShading.capLuminance(c, cap: cap)
         case .beadStray, .shardCrossed:
             return LitShading.capLuminance(warnColour(look) * albedo * lit + spec, cap: cap)
         case .gateHeld:
-            return cyan * (albedo * lit + SIMD3<Double>(repeating: look.gateCore)) + spec
+            return LitShading.lamp(colour: cyan, albedo: albedo, base: lit, specular: spec, core: look.gateCore)
         case .shardFrost:
             return LitShading.capLuminance(frost * albedo * lit + spec, cap: metalCap)
         case .backdrop:

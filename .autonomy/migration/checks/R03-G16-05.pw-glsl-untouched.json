@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "efdc13929",
+    "--",
+    "Packages/ExperiencesRound03/PolarWaveglass/Experience",
+    "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests",
+    "docs/apps/polar-waveglass/stills",
+    "docs/apps/polar-waveglass/stills-lit",
+    "docs/apps/polar-waveglass/stills-golden",
+    "docs/apps/polar-waveglass/stills-guide",
+    "docs/apps/polar-waveglass/stills-input",
+    "docs/apps/polar-waveglass/stills-persistence"
+  ],
+  "command": "git diff --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/PolarWaveglass/Experience Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests docs/apps/polar-waveglass/stills docs/apps/polar-waveglass/stills-lit docs/apps/polar-waveglass/stills-golden docs/apps/polar-waveglass/stills-guide docs/apps/polar-waveglass/stills-input docs/apps/polar-waveglass/stills-persistence",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-26T10:00:12+00:00",
+  "gate": "R03-G16-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-05.pw-glsl-untouched.log",
+  "log_sha256": "0e23c89e4b96e2757c77566edffc79e8b00246584d4d7e44e8d35f3476d756ca",
+  "name": "pw-glsl-untouched",
+  "started": "2026-12-26T10:00:12+00:00",
+  "timed_out": false
+}
