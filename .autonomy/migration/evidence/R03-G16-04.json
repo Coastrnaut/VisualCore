@@ -1,0 +1,360 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G16-04.build-experience.log",
+      "log_sha256": "209a8d7dbe98e7d6f4fb4a0cbbebc7262a43d88c15f44d64bee9f6f0b9844bdb",
+      "name": "build-experience",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G16-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:42:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.api.log",
+      "log_sha256": "1611b3507b6ebf1ec419168ed8ba4540bc713a246c7ec6d7239234dec4076ef8",
+      "name": "api"
+    },
+    {
+      "command": "git diff --exit-code --stat 8e14dc566 -- Packages/ExperiencesRound03/ColorVaults Packages/ExperiencesRound03/GradientLocksmith Packages/VisualCore/Sources/VisualCoreScenes Packages/VisualCore/Tests/VisualCoreScenesTests docs/apps/gradient-locksmith",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:33:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.baseline.log",
+      "log_sha256": "aa9f93aeef45ff377bbf755e2f3d715a51d0dcee9073ee2592e274ff7e986b18",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:40:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.build-experience-r2.log",
+      "log_sha256": "e342b99b28a83fc796a6b3a8cfc513e9030fa320795f9593472e9370f805872c",
+      "name": "build-experience-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:19:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.build-experience-r3.log",
+      "log_sha256": "42e635cb8917339efbaa83c898b7a6de61162f13c2e5ea6a5d4e0847bce52684",
+      "name": "build-experience-r3"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:17:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.build-scene.log",
+      "log_sha256": "77845db1c65548d514218515c1f5dbfe80a98b80fdf59ac3fbb5e31ff813d795",
+      "name": "build-scene"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T07:41:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.catalog.log",
+      "log_sha256": "5c2af554a40289b2bf7c6a7e2ac93cb1b2be3a8cf6d594b8b08cec5cbb11c61b",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|PhotonOrchard|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:57:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.ci-mirror-c.log",
+      "log_sha256": "3259edc098094c6d2f226fe15a02ce254584a454d93ad5d7ad98b9d7279b20b9",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:03:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.ci-mirror-d.log",
+      "log_sha256": "d55bcf7719cb3a1401e6fe2a53641b5e2c4892b6fe2db1fe30478c9b7db4c811",
+      "name": "ci-mirror-d"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-26T07:39:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.ci-read.log",
+      "log_sha256": "02f5f82e78a3ebf21d8657571d9c0f9e802c0ea8d006f7c1d6909a5589581d1d",
+      "name": "ci-read"
+    },
+    {
+      "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:50:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.compile-time.log",
+      "log_sha256": "73f0f17b7ceae20bdf236257add9f313eed93ed1bed1de913366faab1427de6e",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:15:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.docs-r2.log",
+      "log_sha256": "b25f2df8146da8d3609b54c1e06d0022c8575b1ae39a723798e29ad8ec48d20c",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:20:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.docs-r3.log",
+      "log_sha256": "b37939b210761fddac7ac8286c34e1bd092f9f26b9bbeb54f56d7d3a2263173a",
+      "name": "docs-r3"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:15:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.docs.log",
+      "log_sha256": "35de3c556d40572fe62f5cf73f1f3adde238f97bf54eb4135dc33bed7c14ee5a",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:42:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.documented-api.log",
+      "log_sha256": "c57e65ba6d7a6c52c59602052e849f82dacfa9a065a21c59447cc655290ebac5",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1604-cv-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:33:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.documented-decls-before.log",
+      "log_sha256": "ef875abeff960fd7623c76711636432bcb1c2bed0ca3bcc2b6330809daedf303",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1604-cv-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:15:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.documented-decls-r2.log",
+      "log_sha256": "167e71489d7e8df28282c8184be8df5e9703cd4b8e6190f3e2ab72b3acdd1bd5",
+      "name": "documented-decls-r2"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1604-cv-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:19:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.documented-decls-r3.log",
+      "log_sha256": "5777c930688192d27cab448ad97abe20055c23fbe7486331a29c0e70e09a7f3e",
+      "name": "documented-decls-r3"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1604-cv-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:46:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.documented-decls.log",
+      "log_sha256": "ab34366282625fc731bddcd0c6d56edb0b2bece3bdda6fa86647b2e1c710f23a",
+      "name": "documented-decls"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 8e14dc566 Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneTests.swift 53 57",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:41:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.gl-pins.log",
+      "log_sha256": "17ee0e6477b47537e5fbb894a009a7c8ec76afb6c9783e1a9cfc330f3cfb5789",
+      "name": "gl-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmith",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:41:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.gl-unchanged.log",
+      "log_sha256": "a5704326015ee6a291181d4401d42494515444082a79d8f747fe72496da2f460",
+      "name": "gl-unchanged"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests --skip ColorVaultsPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:20:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.host-scene-a2.log",
+      "log_sha256": "f5726d536f1927734ef6ce16c5797afb6ee86744d408c92ab25b08f952995cf6",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:23:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.host-scene-r2.log",
+      "log_sha256": "c7cfd6010e249f5336adc96c3f6fba423d35840b7475414c7d158809c3d812e7",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:13:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.host-scene-r3.log",
+      "log_sha256": "108c620f1dd31d9c8437c8906a89b3bebd0a69b10c63ea258aaf6a11c43736a2",
+      "name": "host-scene-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests --skip ColorVaultsPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:19:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.host-scene.log",
+      "log_sha256": "c1be00daa8ae77dc43e41d0ad1410eaefa9d039e172dee8822adbbc3ee77d29e",
+      "name": "host-scene"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter MeshSectorRingTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:41:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.host-shared.log",
+      "log_sha256": "6bcfaaf62b48ddafc7d811714c67dcaa828278b8f4e16753023e83efe4599e92",
+      "name": "host-shared"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:42:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.host-visualcore-scenes.log",
+      "log_sha256": "af9ed57f347c76e6529f4ae5d9791f67550286df7653f3ac24e7017c5c83a903",
+      "name": "host-visualcore-scenes"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:41:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.manifest-gl.log",
+      "log_sha256": "1632b6b46f37116d895246890d4533ea355e483ecfb4cf0271ec0b42c521f39b",
+      "name": "manifest-gl"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:13:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.pin-set-r2.log",
+      "log_sha256": "68dc003df1047b9931d51885869428b79c0b3052c7db910bd59617a256358279",
+      "name": "pin-set-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:24:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.pin-set.log",
+      "log_sha256": "f8ca14e55a75e1f1f0ad7a836dbab3011d7dc0eb59cb0318939666ded4016c2a",
+      "name": "pin-set"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:47:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.probe-r2.log",
+      "log_sha256": "b8744e164b4cecc8a0d815cfea6cfcff720f793a62532f692807301cc598e652",
+      "name": "probe-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:49:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.probe.log",
+      "log_sha256": "07d62f9bba7701454911b11d0ec96f6dfc9c0644e8b0b286d55b01daf98fb3cd",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:16:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.reference-1.log",
+      "log_sha256": "daf7119085156f72cf96ea5e33d4f8c3a6f42efa9baa734a4a1516631321c37b",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:18:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.reference-2.log",
+      "log_sha256": "0dcff845a2a9513086b7e9b06419a7ddf510691ba83929096041ebb072d962d4",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:25:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.script-tests-a.log",
+      "log_sha256": "a6f4c3891acdb62c839db662e8211f5a00ac89fc5d7d3177ee741b8491a3719a",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:25:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.script-tests-b.log",
+      "log_sha256": "7ecab76902b43f2b67544b1c7e33c843bff68cc897fe424f385b529439e2c319",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T04:31:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.script-tests-c.log",
+      "log_sha256": "1f0b4197ae78472de730e539091ff30859ab91681d784a89f683a2880998338e",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1604-sim-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:43:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.sim-26.log",
+      "log_sha256": "e29637032cfa3d791e06efdb97d026eb8104800c82a955ff4198e7ae45e84816",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1604-sim-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:43:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.sim-27.log",
+      "log_sha256": "77e31bf936c85bda7f0548f384a127ce50297fdbcc3b547e76159f63ec8b970d",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsStillTests --result-name r03g1604-stills-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:44:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.stills-26.log",
+      "log_sha256": "b5f7ac46663c8d2a3dd87ded2cdc6a58c276d2362bf55e0ddb5648ec26a44efc",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsStillTests --result-name r03g1604-stills-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:44:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.stills-27.log",
+      "log_sha256": "f27261799d906705635f1a5e949d29cdff23d8a8f8c16123aff300851f7c0172",
+      "name": "stills-27"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T02:42:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.type-check-scan-vc.log",
+      "log_sha256": "fee03b7846430ebdc0b86d9eff1ddb730c1da5635c14962518f744c95128ead7",
+      "name": "type-check-scan-vc"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T03:48:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G16-04.type-check-scan.log",
+      "log_sha256": "566f90276c3cbf96105e46978a79b5359dd1a2d33ae1498c3f751d256aaef407",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "65d21c83ac4c2587dcacbe55427cf3a0a6088d25",
+  "revision_number": 1,
+  "sealed": "2026-12-26T07:41:09+00:00"
+}

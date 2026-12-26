@@ -656,14 +656,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   T-028, only after a source change); the next free `docs-rN` (argv as T-031); after any edit to `CV/SceneTests/`
   (a header included) the next free `host-scene-rN` (argv as `host-scene-r2`) and then `pin-set-rN` (argv as
   `pin-set`). Refs: spec §Lessons; FR-R03G1604-012. — Verified 2026-12-25: contract, data model, plan, research and quickstart reconciled to the installed code from a drafting agent's copies (Reconcile amendments R1, R2); scene-test comments only: host-scene-r3 exit 0 (28 tests in 3 suites) and pin-set-r2 exit 0; documented-decls-r2 303/0; docs-r2 exit 0
-- [ ] T-R03G1604-036 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G1604-036 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names, and any converge or
   implement edit to `CV/SceneTests/` is followed by the next free `host-scene-rN` and `pin-set-rN` (a pin is never
   re-pinned to pass). Then the close: the last `pin-set` or `pin-set-rN`, run after the last scene-test edit,
   passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate R03-G16-04`
   and `record --gate R03-G16-04 --result pass`; the README row then says "R03-G16-04 pass" with the date and totals
   (own hunk); push after `prepush_scan.py` passes. Expected: exit 0 each. Check: the checks the appended tasks name;
-  `--name catalog -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; CLAUDE.md rules 14, 16.
+  `--name catalog -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; CLAUDE.md rules 14, 16. — Verified 2026-12-26: converge round 1 appended T-037 and T-038 (implemented: docs-r3, build-experience-r3, documented-decls-r3 exit 0); converge round 2 appended nothing; pin-set-r2 exit 0 after the last scene-test edit; catalog exit 0 last; sealed (42 passing); recorded pass; README row 'R03-G16-04 pass (2026-12-26)'
 
 ## Traceability
 
