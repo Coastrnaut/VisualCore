@@ -115,8 +115,9 @@ Every element carries the custom actions Undo, Redo, Restart and Check. Frames a
 ### VaultShading highlight
 
 `linear(…)` and `color(…)` gain `highlight: Double = 0`.
-- Strength s = `SelectionHighlight.strength(gain)` adds s · `highlightRole(class, hue:, look:)` before the class cap,
-  and the cap rises to `SelectionHighlight.raisedCap(_:)`.
+- Strength s = `SelectionHighlight.strength(gain)` adds s · `highlightRole(class, hue:, look:)` to the class colour
+  already held at its own cap; the sum is then held at `SelectionHighlight.raisedCap(_:)`. A solved floor holds glass
+  and role under the raised cap, then adds its uncapped pool.
 - On a white-fitted class the added colour is `LitShading.saturatedIfWhite(_:role:)` of the role.
 - s = 0 takes exactly the R03-G16-05 path (bit-equal); the look digest `5c9ae0cc…0b30` is unchanged.
 

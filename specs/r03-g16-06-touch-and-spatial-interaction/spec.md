@@ -503,7 +503,9 @@ These are fixed values, not settings:
   - keeps the selected gate and room within 15° of their role hue in the shading twin. A role below HSV saturation
     0.10 (near-grey glass or steel) has no stable hue; its added light's saturation stays ≤ 0.25 instead;
   - raises their encoded luminance by at least 0.05 over the unselected part in the still. A class already fitted to
-    white instead raises the mean saturation of its changed pixels by at least 0.05;
+    white instead raises the mean saturation of its changed pixels by at least 0.05. The held star of a dark target
+    is exempt: it is a near-white neutral mark, a hue on it would state a false target, and the selection shows on the
+    room's floor; the star only never gets darker by more than 0.02;
   - matches the GPU within 2/255 (iOS 27.2 here, iOS 26.5 at X-R03-G16);
   - leaves the five R03-G16-05 lit stills byte-identical with nothing selected (their `SHA256SUMS`);
   - keeps the R03-G16-05 caps and glow rules passing.
