@@ -1,10 +1,10 @@
 // PendulumTimeglassSolver — feature R03-G19-02 T-R03G1902-004 (agent A) (FR-R03G1902-001 … 008, 011; clarifications
 // of the specify and clarify sessions of 2026-12-25; research S1, S2, S4, S5, S6, S10; contract
-// specs/r03-g19-02-deterministic-solver-proof-and-repl/contracts/solver.md). The exact, budgeted solver of a Pendulum
-// Timeglass level: the schedule of fewest toggles from a start, the toggles that reach it, the count of synchronizing
-// schedules, a refutation certificate over the shared `ProductSearch` and one contrasting toggle with the judgement it
-// earns. Modelled on Photon Orchard's solver (R03-G17-02), over the shared, game-free `CheapestDialSearch.run`
-// unchanged: every hold bit is a two-position switch, a line (`wraps` false), not a ring.
+// specs/r03-g19-02-deterministic-solver-proof-and-repl/contracts/solver.md), moved onto the shared block lifts by
+// R03-G20-02 T-R03G2002-017 (FR-R03G2002-013; research S11). The exact, budgeted solver of a Pendulum Timeglass level:
+// the schedule of fewest toggles from a start, the toggles that reach it, the count of synchronizing schedules, a
+// refutation certificate over the shared `ProductSearch` and one contrasting toggle with the judgement it earns. Over
+// the shared, game-free `BinaryBlockSearch.run` (`CheapestDialSearch` with every hold bit a two-position line switch).
 //
 // Validation order (clarify Q4): budget (1 … 100,000,000), then start (default the level's `startSchedule`), which must
 // be a board of the level (`PendulumTimeglassPuzzle.isBoard`, "board"); the first refusal throws
@@ -20,17 +20,17 @@
 // run synchronizes physically (`certifiedImpossible` plays no part).
 //
 // Whole-loop memo (clarify Q2, research S2): the judgement of a prefix of length m equals that of its first c · loop
-// entries (c = m / loop), so the internal `TimeglassJudgementMemo` keeps one judgement per whole-loop depth
-// c = 0 … F − 1 (F free pendulums, at most 4; keys of at most 24 entries) and runs the timeline only when a node's key
-// differs from the kept one; a full vector (c = F) is judged once and not kept. The work count, the results and the
-// certificate are those of `firstViolation` at every node; only the timeline runs fall (fx-small 721 of 1,351 nodes).
+// entries (c = m / loop), so the internal `TimeglassJudgementMemo` wraps the shared `BlockJudgementMemo` (block size
+// loop, F blocks): one judgement per whole-loop depth c = 0 … F − 1 (F ≤ 4; keys of at most 24 entries), the timeline
+// run only when a node's key differs from the kept one; a full vector (c = F) is judged once and not kept. The work,
+// results and certificate are those of `firstViolation` at every node; only the runs fall (fx-small 721 of 1,351).
 //
 // Work and choice (research S1, S5): one visited node of `ProductSearch` (the root and every single assignment); when
 // the search would visit node budget + 1 the result is `undecided(work:)` with the counted nodes. The shared keeper
 // over `RingTurns.costRows(from:sizes:wraps:)` with `wraps` all false gives each entry cost 0 at its start value and 1
 // otherwise, so the cost is the toggle count; solutions arrive in odometer order, so ties keep the first vector. Steps:
-// `RingTurns.steps(from:to:sizes:wraps:)` entry by entry in index order (free pendulum ascending, slot ascending), each
-// (e, ±1) mapped to `TimeglassToggle(pendulum: freePendulums[e / loop], slot: e % loop)`; toggles commute, so the
+// `BinaryBlockSearch`'s `BlockToggle`s entry by entry in index order (free pendulum ascending, slot ascending), each
+// (block b, slot s) mapped to `TimeglassToggle(pendulum: freePendulums[b], slot: s)`; toggles commute, so the
 // puzzle accepts each one and the toggle count equals the cost. A best vector at cost 0 gives `trivial`; the whole
 // search still runs, so the count, the work and the certificate are those of the whole space. The certificate is the
 // search's refutation when it holds at most 65,536 entries, else nil. The target is judged again: its schedule must
@@ -181,7 +181,6 @@ extension PendulumTimeglassSolver {
         let loop: Int = level.loop
         let sizes: [Int] = PendulumTimeglassRun.domainSizes(level)
         let count: Int = sizes.count
-        let wraps: [Bool] = Array(repeating: false, count: count)
         // A board holds exactly `loop` slots, so every slot read below exists; the guard keeps it trap-free.
         guard loop >= 1, count == free.count * loop, origin.holds.count == loop else {
             return (.undecided(work: 0), 0)
@@ -193,10 +192,10 @@ extension PendulumTimeglassSolver {
         }
 
         var memo: TimeglassJudgementMemo = TimeglassJudgementMemo(level: level)
-        let found: CheapestDialOutcome?
+        let found: BinaryBlockOutcome?
         do {
-            found = try CheapestDialSearch.run(
-                sizes: sizes, start: startValues, wraps: wraps, budget: budget, keepLimit: certificateLimit,
+            found = try BinaryBlockSearch.run(
+                blockSize: loop, blocks: free.count, start: startValues, budget: budget, keepLimit: certificateLimit,
                 violated: { (prefix: [Int]) -> Int? in memo.judge(prefix) })
         } catch {
             // Sizes are 2, at most 32 entries, and budget and keep limit are in range, so only a budget the shared
@@ -207,34 +206,32 @@ extension PendulumTimeglassSolver {
             }
         }
         let runs: Int = memo.runs
-        // Lengths agree, sizes are 2 and every start entry is 0 or 1, so the cost rows exist; a nil (never expected)
-        // gives no verdict.
+        // The shape agrees and every start entry is 0 or 1, so the shared search runs; a nil (never expected) gives
+        // no verdict.
         guard let outcome = found else { return (.undecided(work: 0), runs) }
-        let work: Int = outcome.search.work
-        if !outcome.search.finished { return (.undecided(work: work), runs) }
-        guard let best = outcome.best else {
-            return (.unsolvable(work: work, certificate: outcome.search.refutation), runs)
+        let work: Int = outcome.dial.search.work
+        if !outcome.dial.search.finished { return (.undecided(work: work), runs) }
+        guard let best = outcome.dial.best else {
+            return (.unsolvable(work: work, certificate: outcome.dial.search.refutation), runs)
         }
         guard let target = PendulumTimeglassRun.schedule(level, values: best),
               case .synced = PendulumTimeglassRun.physicalJudge(level, target),
-              let steps = outcome.steps else {
+              let toggles = outcome.toggles else {
             return (.undecided(work: work), runs)
         }
         var moves: [TimeglassToggle] = []
-        moves.reserveCapacity(steps.count)
-        for step in steps {
-            // Steps carry deltas of +1 or −1 at indices inside the entries; anything else (never expected) gives no
-            // verdict rather than a witness the solver cannot back.
-            guard step.index >= 0, step.index < count, step.delta == 1 || step.delta == -1 else {
-                return (.undecided(work: work), runs)
-            }
-            moves.append(TimeglassToggle(pendulum: free[step.index / loop], slot: step.index % loop))
+        moves.reserveCapacity(toggles.count)
+        for toggle in toggles {
+            // Toggles name a block inside the free pendulums and a slot inside the loop; anything else (never
+            // expected) gives no verdict rather than a witness the solver cannot back.
+            guard toggle.block >= 0, toggle.block < free.count else { return (.undecided(work: work), runs) }
+            moves.append(TimeglassToggle(pendulum: free[toggle.block], slot: toggle.slot))
         }
         let witness: TimeglassWitness = TimeglassWitness(
-            target: target, moves: moves, changedEntries: outcome.bestChanged,
-            solutionCount: outcome.search.solutionCount, work: work, contrast: contrast(level, target: target),
-            certificate: outcome.search.refutation, contradictsFlag: level.certifiedImpossible)
-        return (outcome.bestCost == 0 ? .trivial(witness) : .solved(witness), runs)
+            target: target, moves: moves, changedEntries: outcome.dial.bestChanged,
+            solutionCount: outcome.dial.search.solutionCount, work: work, contrast: contrast(level, target: target),
+            certificate: outcome.dial.search.refutation, contradictsFlag: level.certifiedImpossible)
+        return (outcome.dial.bestCost == 0 ? .trivial(witness) : .solved(witness), runs)
     }
 
     // MARK: - Witness parts
@@ -259,62 +256,44 @@ extension PendulumTimeglassSolver {
     }
 }
 
-// MARK: - The whole-loop judgement memo (clarify Q2, research S2)
+// MARK: - The whole-loop judgement memo (clarify Q2, research S2; over the shared `BlockJudgementMemo`, R03-G20-02)
 
 /// The search's judgement of prefixes with one kept judgement per whole-loop depth: the run decides a free pendulum
 /// only once all `loop` of its entries are in the prefix, so a prefix of length m is judged as its first c · loop
-/// entries (c = m / loop). Depth c = 0 … F − 1 keeps one (key, judgement) pair, the key the first c · loop entries; a
-/// node whose key matches reuses the kept judgement, otherwise the timeline runs and the pair is replaced; a full
-/// vector (c = F) is judged and not kept, as no node descends from it.
+/// entries (c = m / loop). The shared ``BlockJudgementMemo`` (block size `loop`, F blocks) keeps one (key, judgement)
+/// pair per depth c = 0 … F − 1, the key the first c · loop entries; a node whose key matches reuses the kept
+/// judgement, otherwise the timeline runs and the pair is replaced; a full vector (c = F) is judged and not kept, as
+/// no node descends from it.
 ///
 /// Memory: at most F ≤ 4 kept pairs with keys of at most 24 entries; no state set. Deterministic.
 struct TimeglassJudgementMemo: Sendable {
     /// The level whose run judges the prefixes.
     let level: PendulumTimeglassLevel
-    /// The loop length, 2 … 8 for a checked level.
-    let loop: Int
-    /// The number of free pendulums F, 1 … 4 for a checked level: the depths 0 … F − 1 that keep a judgement.
-    let depths: Int
-    /// The kept key of every depth (nil before the first judgement at that depth).
-    private var keys: [[Int]?]
-    /// The kept judgement of every depth, valid where ``keys`` holds a key.
-    private var judgements: [Int?]
-    /// The timeline runs so far: one per ``PendulumTimeglassRun/firstViolation(_:prefix:)`` call.
-    private(set) var runs: Int
+    /// The shared memo: block size the loop (2 … 8 for a checked level), blocks the free pendulums F (1 … 4).
+    private var shared: BlockJudgementMemo
 
     /// A memo for `level` with nothing kept and no run. Cost O(F).
     init(level: PendulumTimeglassLevel) {
         self.level = level
-        self.loop = level.loop
-        self.depths = level.freePendulums.count
-        self.keys = Array(repeating: nil, count: level.freePendulums.count)
-        self.judgements = Array(repeating: nil, count: level.freePendulums.count)
-        self.runs = 0
+        self.shared = BlockJudgementMemo(blockSize: level.loop, blocks: level.freePendulums.count)
     }
 
-    /// The number of kept judgements, 0 … F. Cost O(F).
-    var keptCount: Int {
-        var kept: Int = 0
-        for key in keys where key != nil { kept += 1 }
-        return kept
-    }
+    /// The timeline runs so far: one per ``PendulumTimeglassRun/firstViolation(_:prefix:)`` call, 0 … the judge
+    /// calls. Cost O(1). Deterministic.
+    var runs: Int { shared.runs }
+
+    /// The number of kept judgements, 0 … F. Cost O(F). Deterministic.
+    var keptCount: Int { shared.keptCount }
 
     /// ``PendulumTimeglassRun/firstViolation(_:prefix:)`` of `prefix`, reusing the kept judgement of its whole-loop
     /// depth when the key matches. Equal to the run's judgement on every prefix of entries 0 or 1 (a pendulum whose
     /// loop is only partly in the prefix is not judged). Cost: O(prefix) for the key, plus one timeline run on a miss
-    /// or a full vector.
+    /// or a full vector. Deterministic.
     mutating func judge(_ prefix: [Int]) -> Int? {
-        let depth: Int = loop >= 1 ? prefix.count / loop : depths
-        guard depth < depths else {
-            runs += 1
-            return PendulumTimeglassRun.firstViolation(level, prefix: prefix)
-        }
-        let key: [Int] = Array(prefix.prefix(depth * loop))
-        if let kept = keys[depth], kept == key { return judgements[depth] }
-        runs += 1
-        let judgement: Int? = PendulumTimeglassRun.firstViolation(level, prefix: prefix)
-        keys[depth] = key
-        judgements[depth] = judgement
-        return judgement
+        // A local copy: the closure must not capture `self` while `shared` is mutated (exclusivity).
+        let level: PendulumTimeglassLevel = self.level
+        return shared.judge(prefix, using: { (part: [Int]) -> Int? in
+            PendulumTimeglassRun.firstViolation(level, prefix: part)
+        })
     }
 }

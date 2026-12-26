@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "cmp",
+    "-i",
+    "12365:12393",
+    "-n",
+    "439",
+    ".build/r03g2002-pt-solver-base.swift",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift"
+  ],
+  "command": "cmp -i 12365:12393 -n 439 .build/r03g2002-pt-solver-base.swift Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift",
+  "elapsed_seconds": 0.024,
+  "exit_code": 1,
+  "finished": "2026-12-26T01:24:19+00:00",
+  "gate": "R03-G20-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-02.timeglass-lines.log",
+  "log_sha256": "e8af3eadf95d8ebd5c039d2f5f17e90c29b69007eda19122959a7b63b5f98dc8",
+  "name": "timeglass-lines",
+  "started": "2026-12-26T01:24:19+00:00",
+  "timed_out": false
+}

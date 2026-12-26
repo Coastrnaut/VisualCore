@@ -406,7 +406,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 6: Pendulum Timeglass migration (clarify C3)
 
-- [ ] T-R03G2002-017 [P] (agent E) Draft the migrated `PT/Core/PendulumTimeglassSolver.swift` in the scratchpad, from
+- [X] T-R03G2002-017 [P] (agent E) Draft the migrated `PT/Core/PendulumTimeglassSolver.swift` in the scratchpad, from
   the committed file at `780f1dd91` (320 lines, unchanged since `14e10f773`), per research S11 and contract §Pendulum
   Timeglass:
   - lines 174 … 178 byte-identical (the budget guard :176 and the board guard :178); lines 1 … 178 at their line
@@ -423,8 +423,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     `self` while `shared` mutates);
   - public API unchanged (same declarations and docs); no test file touched.
   Expected (lead-checked at T-018): the model's `lift.py` pins hold (timeline runs 721 / 41 / 7,841; work 1,351 / 71 /
-  14,701). Check: T-018's checks. Refs: FR-R03G2002-013, SC-R03G2002-009.
-- [ ] T-R03G2002-018 (lead) Install the migration after the lift commit, in the install window, and make the
+  14,701). Check: T-018's checks. Refs: FR-R03G2002-013, SC-R03G2002-009. — Verified 2026-12-25: agent E's draft (header 1-43 rewritten in place, 44-178 byte-identical, searched on BinaryBlockSearch.run, TimeglassJudgementMemo forwarding to BlockJudgementMemo) installed at T-018
+- [X] T-R03G2002-018 (lead) Install the migration after the lift commit, in the install window, and make the
   migration commit: confirm `git log -1 --format=%h -- Packages/ExperiencesRound03/PendulumTimeglass` is `780f1dd91`
   (else name the later commit in the three checks below and in the tick); diff the draft against the committed file
   (only lines 1 … 43 header text and 179 … end may differ, plus listed doc lines); scan it; copy it in; runs in
@@ -441,7 +441,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   PendulumTimeglass`; `--name documented-decls-pt -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2002-pt-api.txt --update`; `--name
   documented-api-pt -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/PendulumTimeglass/Core`. Refs: FR-R03G2002-013, SC-R03G2002-009.
+  Packages/ExperiencesRound03/PendulumTimeglass/Core`. Refs: FR-R03G2002-013, SC-R03G2002-009. — Verified 2026-12-25: base d6da94db4 (R03-G19-03 implement round 2, test files only, after 780f1dd91; named in place of 780f1dd91 per T-001/H1); build-pt, timeglass-diff (against d6da94db4) exit 0; timeglass-lines exit 1 (BSD cmp ignores -n with skips; bash -c and inline scripts are refused as evidence), so the tracked scripts/compare_line_range.py (with scripts/tests/test_compare_line_range.py) was added and timeglass-lines-r2 exit 0; timeglass-unchanged exit 0 (170 tests in 10 suites, curriculum digest 1a6bfd92..., the R03-G19-02 pins asserted in the byte-identical tests); documented-decls-pt 210/0, documented-api-pt exit 0
 
 ## Phase 7: Integration — install, host runs, pin, probe
 
