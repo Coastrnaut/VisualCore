@@ -31,9 +31,9 @@ Canonical overrides:
   at 459 s or more `GeodeLocksmith` moves to group e (holding only `PendulumTimeglass`, ci.yml:332-333), or to a new
   group f alone should group e's mirror then reach 459 s, recorded with the measurement as R03-G19-04 did. Aurora
   Geode and Snowflake Foundry share group a and their curricula (R03-G23-03, R03-G24-03) are specified the same day,
-  so the plan measures group a on the tree that holds whichever of them is installed first (open point O4).
+  so the plan measures group a on the tree that holds whichever of them is installed first (clarify Q4).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which
-  it does if the lift L1 is accepted (open point O1).
+  it does if this gate implements the shared `HexSymmetry` lift first (clarify Q1).
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
   - R03-G25-01 (recorded in `1f7d07319`): `GeodeLocksmithLevel` (GeodeLocksmithLevel.swift:166; version 1; id a slug
     of at most 32 characters; R rings, 2 or 3, about an empty core; 1 … 36 crystals at distance 1 … R, row-major,
@@ -110,7 +110,7 @@ Canonical overrides:
   refused `ambiguous` (counterexample 1b); a ring whose crystals repeat under a half turn gives two turns that solve
   and is separated by locking it (counterexample 2). The committed `r03-g25-tight` fixture has two solving states and
   would be refused (counterexample 1).
-- Q5: How many open points? → A: five (§Open points for clarify), each with a recommended answer.
+- Q5: How many open points? → A: five, settled in the clarify session below.
 
 ### Lessons applied up front (from R03-G21-03, R03-G20-03 and earlier curricula)
 
@@ -124,6 +124,32 @@ Canonical overrides:
 - The level refuses a solved start (`startSolved`), so the counter and the repair probe cannot build a level at the
   hidden state; they judge on the internal level-free kernel (`keyCells`, `judgement`), as R03-G21-03 judged on a
   level-free sketch (planning finding carried over).
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation (O1 … O5); O1 is reconciled with R03-G24-03's clarify
+Q2; rejected alternatives recorded.
+
+- Q1 (O1): Is the hexagon mirror lifted into VisualCoreMath, and how? → A: yes, as part of one lift of the hexagon's
+  twelve symmetries, `HexSymmetry` in VisualCoreMath (it provides the six turns and the mirror (q, r) → (r, q)),
+  reconciled with R03-G24-03 clarify Q2: whichever of R03-G24-03 and R03-G25-03 reaches implement first lifts it with
+  `///` docs, API baseline lines, brute-force tests for all twelve images over the cells of radius 0 … 3 and the
+  seven-step reference regression in two chunks, in its own install window before the compiler; the other adopts it.
+  Rejected: a bare `HexCell.mirrored()` lifted on its own (two lifts for one group); a private mirror in the Geode
+  Locksmith compiler (rule 13).
+- Q2 (O2): Does the geometry key fold all twelve images or the six turns only? → A: all twelve; the mirror is an exact
+  symmetry of the rules (§Clarifications Q3), and a turns-only key would let a mirrored copy pass as new. Rejected: six
+  turns.
+- Q3 (O3): How is a level's start drawn? → A: `CurriculumDraw.start` (the state is a vector of rings and one line, the
+  shape the dial draw serves in nine committed compilers; its distance closure fixes the edit distance directly; the
+  model fills every slot within 9 attempts). Rejected: `PuzzleWalk.walk` (not modelled; a walk folds back).
+- Q4 (O4): Which CI host group runs the curriculum suites? → A: `GeodeLocksmith` stays in group a; the 432 s / 459 s
+  rule is applied on the tree that holds the first of the three same-day curricula installed (Aurora Geode, Snowflake
+  Foundry, Geode Locksmith), with group e, then a new group f, as the fallback. Never moved before a measurement.
+  Rejected: a new group up front.
+- Q5 (O5): Which variety names are used? → A: scope "r03-g25"; palettes amethyst, citrine, agate, quartz, obsidian;
+  ranges facetGlow 0.8 … 1.2, shellIridescence 0.85 … 1.15, sparkleRate 0.9 … 1.1 (renderer hints only, outside the
+  digest, fixed when the resource is written). Rejected: names shared with Aurora Geode's palettes.
 
 ## Product meaning
 
@@ -271,7 +297,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
 - **FR-R03G2503-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
   carry tiers 1 … 10, ten rows each, round3.md lines 27483 … 27582). The variety names are fixed when the resource is
-  written (open point O5). The variety record is outside the digest; a later change of a name is a resource change
+  written (clarify Q5). The variety record is outside the digest; a later change of a name is a resource change
   that the byte-for-byte recompile catches.
 - **FR-R03G2503-012**: Invalid manifests and authored levels MUST be refused with a typed error (proposal:
   `GeodeLocksmithCurriculumError`, reason code `r3-g25.curriculum`) naming the first bad value. Band assembly MUST use
@@ -476,7 +502,7 @@ Host: every new test passes and the R03-G25-01/02 tests are unchanged. Simulator
 iOS 26.5. CI: `ci-mirror-a` below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or
 stopped at 540 s, the move to group e recorded with `ci-mirror-e` and `ci-mirror-a-r2` (and, should `ci-mirror-e`
 reach 459 s, group f with `ci-mirror-f`); the pushed run read with `ci-read` or its read deferred as the owner ruled
-on 2026-12-26. If L1 is accepted: API baseline updated, its tests, and the seven-step reference regression in two
+on 2026-12-26. If this gate lifts L1: API baseline updated, its tests, and the seven-step reference regression in two
 chunks.
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record of the plan's run-checks), independent
@@ -497,33 +523,11 @@ device samples come only after ImplementationLock-100. A ticked box is never evi
   Package.swift:115-118).
 - Tests in `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/`: `GeodeLocksmithCompilerTests.swift`,
   `GeodeLocksmithCurriculumTests.swift`, `GeodeLocksmithOracleTests.swift`, `GeodeLocksmithProbeTests.swift`.
-- L1 (open point O1): `HexCell.mirrored()` in `Packages/VisualCore/Sources/VisualCoreMath/HexCell.swift` and its tests
-  in `Packages/VisualCore/Tests/VisualCoreMathTests/HexCellTests.swift`, with the API baseline line
-  (`docs/api/visualcore-public-api.txt`).
+- L1 (clarify Q1, only if this gate implements before R03-G24-03): `HexSymmetry` in
+  `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (the twelve images, mirror included) and its tests
+  in `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift`, with the API baseline lines
+  (`docs/api/visualcore-public-api.txt`); otherwise this gate adopts R03-G24-03's lift and changes no VisualCore file.
 - Documents at close: `docs/automatedtesting.md` entry and the README row of R03-G25.
-
-## Open points for clarify
-
-- **O1 — Lift the hexagon mirror into VisualCoreMath now?** Recommended: yes. `HexCell.mirrored()` ((q, r) → (r, q),
-  keeps `distance`, `rotated(by: k).mirrored() == mirrored().rotated(by: −k)`, twice the identity) is the one piece of
-  the twelve images the shared `HexCell` lacks; Snowflake Foundry's curriculum (R03-G24-03, specified the same day on
-  the same `HexCell`) would key its levels under the same symmetries and copy it (CLAUDE.md rule 13). One public
-  declaration, its tests against a brute-force check over the cells of radius 0 … 3, the API baseline line and the
-  seven-step reference regression in two chunks, in its own install window before the compiler. Rejected
-  alternative: a private mirror in the Geode Locksmith compiler.
-- **O2 — Key over all twelve images or the six turns only?** Recommended: twelve. The mirror is an exact symmetry of
-  the rules (§Clarifications Q3); keying turns only would let a mirrored copy pass as new.
-- **O3 — Start drawn by `CurriculumDraw.start` or walked by `PuzzleWalk`?** Recommended: `CurriculumDraw.start`. The
-  state is a vector of rings and one line, the shape the dial draw serves in nine committed compilers (Phase Prism,
-  Polar Waveglass, Standing Wave Garden, which mixes rings and lines, and six more); its distance closure fixes the
-  edit distance directly, and the model fills every slot within 9 attempts with it.
-  The walk was not modelled.
-- **O4 — CI group.** Recommended: keep `GeodeLocksmith` in group a and apply the 432 s / 459 s rule on the tree that
-  holds the first of the three same-day curricula installed (Aurora Geode, Snowflake Foundry, Geode Locksmith), with
-  group e, then a new group f, as the fallback.
-- **O5 — Variety names.** Recommended: scope "r03-g25", palettes amethyst, citrine, agate, quartz, obsidian; ranges
-  facetGlow 0.8 … 1.2, shellIridescence 0.85 … 1.15, sparkleRate 0.9 … 1.1 (renderer hints only, outside the
-  digest, fixed when the resource is written).
 
 ## Assumptions
 

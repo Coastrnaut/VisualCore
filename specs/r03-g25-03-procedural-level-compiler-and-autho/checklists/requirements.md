@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (five open points, each with a recommended answer)
+- [x] No [NEEDS CLARIFICATION] markers remain (five open points settled by `/speckit-clarify` on 2026-12-26)
 - [x] Requirements are testable and unambiguous (12 FRs, each with an oracle)
 - [x] Success criteria are measurable (8 SCs with model numbers)
 - [x] Success criteria are technology-agnostic outcomes (evidence oracles named separately)
@@ -39,4 +39,4 @@
 - The compile is cheap in the model (3.0 s for the catalog, band 5 1.7 s); the plan still measures it in Swift before
   fixing the recompile cases (R03-G20-03's Swift compile took about 2.8 times its model).
 - CI group a also holds Aurora Geode and Snowflake Foundry, whose curricula are specified the same day (open point
-  O4); the group's mirror must be measured on the tree that holds them.
+  clarify Q4); the group's mirror must be measured on the tree that holds them.
