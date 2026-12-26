@@ -169,9 +169,9 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 **Independent test**: `suite-frame`: four digests, three closed placed cubes, every refusal typed.
 
-- [ ] T-R04F04-007 [P] [US1] (agent A) `VCST/MeshFrameTests.swift`, written first, suite `MeshFrameTests`, on
+- [X] T-R04F04-007 [P] [US1] (agent A) `VCST/MeshFrameTests.swift`, written first, suite `MeshFrameTests`, on
   `Mesh.cube()`:
-  - the four digests:
+  - the four digests: — Verified 2026-12-26: 12 tests, proven by T-009.
 
     | Call | Digest |
     |---|---|
@@ -192,7 +192,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     segments, returns 65 vertices and 336 indices, all finite (research G3, G17). It passes before and after T-019 and
     fails if the capsule ever calls the checked `framed`.
   - Requirements: FR-R04F04-001, -002, -011; SC-R04F04-001, -005. Depends on: T-006. Proof: T-009.
-- [ ] T-R04F04-008 [US1] (agent A) `VCS/MeshPlacement+Frame.swift`, exactly as contract L1.
+- [X] T-R04F04-008 [US1] (agent A) `VCS/MeshPlacement+Frame.swift`, exactly as contract L1.
   - `mapped(origin:x:y:z:scale:)`, internal, no checks, two separate loops, in this evaluation order:
     `origin + x * (scale * p.x) + y * (scale * p.y) + z * (scale * p.z)` and `x * n.x + y * n.y + z * n.z`.
   - `framed` refuses "in this order, no mesh": "a non-finite `origin`"; "a non-finite axis"; "a `scale` that is not
@@ -202,15 +202,15 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     (e1, d, e2) of `Mesh.orthonormalFrame(d)`.
   - The `///` comments name the range 1e-150 … 1e150, the cost O(vertices), that no budget is taken, and that an
     overflowing position is not scanned but reported by `Mesh.validate`.
-  - Requirements: FR-R04F04-001, -002, -010. Depends on: T-007. Proof: T-009.
-- [ ] T-R04F04-009 [US1] (lead) W3: install both files, read them against contract L1, run the suite, regenerate the
+  - Requirements: FR-R04F04-001, -002, -010. Depends on: T-007. Proof: T-009. — Verified 2026-12-26: read against contract L1; proven by T-009.
+- [X] T-R04F04-009 [US1] (lead) W3: install both files, read them against contract L1, run the suite, regenerate the
   baseline with row 15, read its diff, commit (sources, tests, baseline, run-check records), push.
   - Requirements: FR-R04F04-001, -002, -010; SC-R04F04-001, -005, -006. Depends on: T-007, T-008.
   - Expected: N equals the file's `@Test` count, 1 suite, and the seconds are quoted (under 2 s, not asserted); 2 added
     baseline lines (`framed`, `aligned`), none removed, "undocumented: 0".
   - Check: `suite-frame` (row 7): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     MeshFrameTests`.
-  - Check: `api-update` (row 15): `python3 scripts/check_public_api.py --update`.
+  - Check: `api-update` (row 15): `python3 scripts/check_public_api.py --update`. — Verified 2026-12-26: suite-frame exit 0, 12 tests in 1 suite; api-update +2 / −0 lines (`framed`, `aligned`), 0 undocumented.
 
 **Checkpoint**: US1 works alone; no existing file has changed for it.
 
@@ -220,8 +220,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 **Independent test**: `suite-edges`: six hashes, the all-edges digest `c29ca9b9…`, every refusal typed.
 
-- [ ] T-R04F04-010 [P] [US2] (agent B) `VCST/PolytopeEdgesTests.swift`, written first, suite `PolytopeEdgesTests`:
-  - the points and edges hashes, in the byte layouts of data-model.md §Hashed layouts, and the counts:
+- [X] T-R04F04-010 [P] [US2] (agent B) `VCST/PolytopeEdgesTests.swift`, written first, suite `PolytopeEdgesTests`:
+  - the points and edges hashes, in the byte layouts of data-model.md §Hashed layouts, and the counts: — Verified 2026-12-26: 16 tests, proven by T-012.
 
     | Polytope | Points / edges | Points hash | Edges hash |
     |---|---|---|---|
@@ -239,7 +239,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - the empty subset gives the empty mesh; the empty, point, segment and flat polytopes (points only; a flat square has
     4 edges); the region of the octahedron and its copy at (2, 2, 0) has the points (0, 2, 0) and (2, 0, 0).
   - Requirements: FR-R04F04-003, -004, -005, -011; SC-R04F04-002, -005. Depends on: T-006. Proof: T-012.
-- [ ] T-R04F04-011 [US2] (agent B) `VCS/PolytopeMeshes+Edges.swift`, exactly as contract L2.
+- [X] T-R04F04-011 [US2] (agent B) `VCS/PolytopeMeshes+Edges.swift`, exactly as contract L2.
   - `PolytopeEdge`: `first: Int`, `second: Int`; "`first` ≤ `second` by the initialiser; membership in a polytope is
     checked by the function that uses it". The initialiser "orders the two; checks nothing else".
   - `points` is `polytope.vertices.map(converted)`; `edges` maps the internal `uniqueEdges(_:)`. Neither is copied.
@@ -248,15 +248,15 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     E · 6 · sides indices above the budget: `.budget`, before any tube is built"; and, while the tubes are built,
     `CurveSamples`' `.invalidInput` for end points that coincide within 1e-9 × (1 + extent) per component.
   - No edges gives the empty mesh before `Mesh.merged` is called, because `merged` refuses an empty list.
-  - Requirements: FR-R04F04-003, -004, -005, -010. Depends on: T-010. Proof: T-012.
-- [ ] T-R04F04-012 [US2] (lead) W4: install, read against contract L2, run the suite, regenerate the baseline with
+  - Requirements: FR-R04F04-003, -004, -005, -010. Depends on: T-010. Proof: T-012. — Verified 2026-12-26: read against contract L2; proven by T-012.
+- [X] T-R04F04-012 [US2] (lead) W4: install, read against contract L2, run the suite, regenerate the baseline with
   row 46, read its diff, commit, push.
   - Requirements: FR-R04F04-003, -004, -005, -010; SC-R04F04-002, -005, -006. Depends on: T-009 (window), T-010, T-011.
   - Expected: N equals the file's `@Test` count, 1 suite, seconds quoted; 7 added baseline lines (`PolytopeEdge`, its
     initialiser and two properties, `points`, `edges`, `edgeTubes`), none removed, "undocumented: 0".
   - Check: `suite-edges` (row 8): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     PolytopeEdgesTests`.
-  - Check: `api-update-r2` (row 46): `python3 scripts/check_public_api.py --update`.
+  - Check: `api-update-r2` (row 46): `python3 scripts/check_public_api.py --update`. — Verified 2026-12-26: suite-edges exit 0, 16 tests in 1 suite; api-update-r2 +7 / −0 lines, 0 undocumented.
 
 **Checkpoint**: contact regions and edge subsets draw; the existing `edgeTubes` is still unedited.
 
@@ -266,10 +266,10 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 **Independent test**: `suite-ticks`: runs, v values, four digests, every refusal typed.
 
-- [ ] T-R04F04-013 [P] [US3] (agent C) `VCST/TickRibbonTests.swift`, written first, suite `TickRibbonTests`. Positions
+- [X] T-R04F04-013 [P] [US3] (agent C) `VCST/TickRibbonTests.swift`, written first, suite `TickRibbonTests`. Positions
   by tick: (0, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (2, 1, 0), (3, 1, 0), (3, 1, 0), (4, 2, 1).
   - runs (0), (1–3), (4), (5–6), (7); v 0, 3/7, 4/7, 6/7, 1; 10 vertices; 24 indices; `validate()` reports no problem;
-  - the four digests:
+  - the four digests: — Verified 2026-12-26: 10 tests, proven by T-015.
 
     | Case | Digest |
     |---|---|
@@ -284,22 +284,22 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - at least 4 refusals: T = 1, never moving, width count, a non-finite position; also a zero width inside a rest and
     the budget one vertex short (`.budget`).
   - Requirements: FR-R04F04-006, -007, -011; SC-R04F04-003, -005. Depends on: T-006. Proof: T-015.
-- [ ] T-R04F04-014 [US3] (agent C) `VCS/CurveMeshes+Ticks.swift`, exactly as contract L3, on `CurveSamples.runs` of
+- [X] T-R04F04-014 [US3] (agent C) `VCS/CurveMeshes+Ticks.swift`, exactly as contract L3, on `CurveSamples.runs` of
   T-005; the rule is shared, not copied.
   - Refusals: "T < 2: `.invalidInput`"; "a non-finite position, or fewer than 2 distinct positions"; "a `.perSample`
     count other than T"; "a `.perSample` value that is not finite and positive at **any** tick, also one inside a rest
     that no vertex uses"; then what `Mesh.ribbon` refuses, with `.budget` above 2 · runs or 6 · (runs − 1).
   - Texture v of vertices 2k and 2k + 1 is `Double(run.upperBound) / Double(T - 1)`; u stays 0 and 1.
   - The `///` comment says the ribbon is open and one-sided and that a trail that never moved is refused.
-  - Requirements: FR-R04F04-006, -007, -010. Depends on: T-005, T-013. Proof: T-015.
-- [ ] T-R04F04-015 [US3] (lead) W5: install, read against contract L3, run the suite, regenerate the baseline with
+  - Requirements: FR-R04F04-006, -007, -010. Depends on: T-005, T-013. Proof: T-015. — Verified 2026-12-26: read against contract L3; proven by T-015.
+- [X] T-R04F04-015 [US3] (lead) W5: install, read against contract L3, run the suite, regenerate the baseline with
   row 47, read its diff, commit, push.
   - Requirements: FR-R04F04-006, -007, -010; SC-R04F04-003, -005, -006. Depends on: T-012 (window), T-013, T-014.
   - Expected: N equals the file's `@Test` count, 1 suite, seconds quoted; 1 added baseline line (`tickRibbon`), none
     removed, "undocumented: 0".
   - Check: `suite-ticks` (row 9): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     TickRibbonTests`.
-  - Check: `api-update-r3` (row 47): `python3 scripts/check_public_api.py --update`.
+  - Check: `api-update-r3` (row 47): `python3 scripts/check_public_api.py --update`. — Verified 2026-12-26: suite-ticks exit 0, 10 tests in 1 suite; api-update-r3 +1 / −0 line, 0 undocumented.
 
 ## Phase 6: US4 — A light shaft joins the lamp side to the shadow (P2, agent D)
 
@@ -307,8 +307,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 **Independent test**: `suite-loft`: two digests, outward normals, every refusal typed.
 
-- [ ] T-R04F04-016 [P] [US4] (agent D) `VCST/MeshLoftTests.swift`, written first, suite `MeshLoftTests`:
-  - the two digests, counts and `validate()`:
+- [X] T-R04F04-016 [P] [US4] (agent D) `VCST/MeshLoftTests.swift`, written first, suite `MeshLoftTests`:
+  - the two digests, counts and `validate()`: — Verified 2026-12-26: 8 tests, proven by T-018.
 
     | Loops | Vertices / indices | Digest |
     |---|---|---|
@@ -322,7 +322,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - the length overflow: lower (0, 0, 0), (1e160, 0, 0), (2e160, 0, 0), upper the same at y = 1e-7. The short side keeps
     both area products finite, so only refusal 5 can catch it. With y = 1 refusal 6 would hide a missing refusal 5.
   - Requirements: FR-R04F04-008, -009, -011; SC-R04F04-004, -005. Depends on: T-006. Proof: T-018.
-- [ ] T-R04F04-017 [US4] (agent D) `VCS/MeshShapes+Loft.swift`, exactly as contract L4.
+- [X] T-R04F04-017 [US4] (agent D) `VCS/MeshShapes+Loft.swift`, exactly as contract L4.
   - Refusals, in this order: "different counts"; "n < 2, or n < 3 when `closed`"; "a non-finite point"; "4 · q vertices
     or 6 · q indices above the budget: `.budget`"; "a lower loop whose length lengths[q] is not finite"; "a quad in
     which either triangle has no area: |(b − a) × (d − a)| or |(c − a) × (d − a)| is 0 or not finite: `.invalidInput`
@@ -331,8 +331,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     the last quad.
   - The `///` comment states the facing rule, that there are no caps, which normal a quad that is not flat carries, and
     that `Mesh.validate` is stricter than refusal 6.
-  - Requirements: FR-R04F04-008, -009, -010. Depends on: T-016. Proof: T-018.
-- [ ] T-R04F04-018 [US4] (lead) W6: install, read against contract L4 (refusal 5 in particular: without it the
+  - Requirements: FR-R04F04-008, -009, -010. Depends on: T-016. Proof: T-018. — Verified 2026-12-26: read against contract L4, refusal 5 included; proven by T-018.
+- [X] T-R04F04-018 [US4] (lead) W6: install, read against contract L4 (refusal 5 in particular: without it the
   overflow test of T-016 fails), run the suite, regenerate the baseline with row 48, read its diff, commit. The push
   waits for T-023, so that both forwards, the whole package and the reference regression are proven first. If another
   gate has to push before that, this commit goes with it; the tick says so.
@@ -343,7 +343,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     removed line, so the count is N + 11. Lines of another gate that landed meanwhile are named apart.
   - Check: `suite-loft` (row 10): `timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter
     MeshLoftTests`.
-  - Check: `api-update-r4` (row 48): `python3 scripts/check_public_api.py --update`.
+  - Check: `api-update-r4` (row 48): `python3 scripts/check_public_api.py --update`. — Verified 2026-12-26: suite-loft exit 0, 8 tests in 1 suite; api-update-r4 +1 / −0 line, 0 undocumented; in all +11 lines, 6,560 → 6,571.
 
 **Checkpoint**: all four lifts are additive and committed; no existing builder calls them yet.
 
