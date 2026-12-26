@@ -1,0 +1,589 @@
+# Tasks: R03-G16-04 — Color Vaults: procedural geometry scene compiler
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/scene.md](contracts/scene.md), [quickstart.md](quickstart.md), [checklists/scene.md](checklists/scene.md)
+
+**Format**: `T-R03G1604-### [P?] [US?] (owner) Description` — `[P]` runs in parallel (different files, no open
+dependency); `[USn]` names the user story of spec.md; the owner is the lead or agent A … D (§Ownership below).
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G16-04 --name <check> -- <argv>`, with an
+  argument list only (no `bash -c`, no `python3 -c`, no pipe, no inline script: run-check refuses them), relative
+  paths only (never an absolute or scratchpad path in an argv) and a new name for every run. The names and argvs of
+  the 29 planned checks are plan.md §Run-checks, written out in full in the task that runs each; the checks this file
+  adds beside them (`documented-decls-before`, `gl-pins`, `build-scene`, `build-experience`, `ci-read`) are written
+  out in their tasks. A planned name never takes a `-rN` suffix except: a rerun after a failure or a change takes the
+  next free `-rN` of its stem, and the RECORD pair is `host-scene` and `host-scene-a2` (a failed RECORD run is
+  followed by `host-scene-a3`, `-a4` …, never by `-r2`), because `host-scene-r2` is the planned run with the pins.
+  Every run stays under 540 s (`timeout 540` or the runner's `--max-seconds` default 540); a run that nears it is
+  split by whole test classes into `<check>-a` and `<check>-b`. Each task names its checks after "Check:".
+- **Ticks:** a task is ticked only on a run-check whose recorded `exit=` reads 0, read before the tick (never chained
+  after a run-check unread); an agent's report is never evidence. The tick line cites the date, the check name and
+  `exit=0`, and copies every count as the log prints it ("Test run with N tests in M suites", "public declarations:
+  N; undocumented: M", a `PROBE` line). A check that failed keeps its record and is named in the tick with the fix;
+  the cited run is the first exit-0 run after the fix. No run-check, tick or ledger write while the script tests of
+  this or another gate run.
+- **Commits:** commit after each task with explicit paths (never `git commit -a`; `tick_task` is given the task's
+  paths) and no trailers. Three code commits, in this order:
+  - **The lift commit** (T-003 … T-007): `MeshPlacement+SectorRing.swift`, `MeshSectorRingTests.swift`, the one line
+    of `docs/api/visualcore-public-api.txt`, the Gradient Locksmith adoption, its rewritten
+    `docs/apps/gradient-locksmith/package-manifest.json`, the `Packages/VisualCore/README.md` row and the ticks,
+    together (lessons "API baseline with the source push", "package manifest after a packaged edit").
+  - **The scene commit** (T-008 … T-022): `Package.swift` (scene targets), the two scene sources, the scene tests with
+    the five pins, the probe, the `ci.yml` group move and the ticks; made only after `host-scene-r2` and `pin-set`, so
+    no pushed commit holds "RECORD" (research D11).
+  - **The experience commit** (T-023 … T-026): `Package.swift` (experience targets), the drawing, the still tests,
+    the 10 PNGs and the ticks.
+  - Push in batches (every gate or about 30 minutes) after `python3 scripts/prepush_scan.py` passes and no `ci` run of
+    this branch is queued; the lift commit is pushed with its baseline line, never before it.
+  - **Shared files:** `README.md`, `docs/automatedtesting.md`, `.github/workflows/ci.yml` and
+    `Packages/VisualCore/README.md` may hold other gates' uncommitted hunks (at tasks time `README.md` is modified in
+    the working tree by another gate). Before a stage, read `git diff -- <file>` and stage only this gate's hunks
+    (`git diff -U0 -- <file>` cut to the own hunks, then `git apply --cached --unidiff-zero`); never `git add` such a
+    file whole when a foreign hunk is present. `.build/` and `.build-typecheck/` are git-ignored and never staged.
+- **Install window** (spec §Lessons; plan §Order of work 1): every build of `Packages/ExperiencesRound03` compiles
+  VisualCoreScenes, so the lift, its tests, the baseline line and the adoption are copied into the working tree
+  together, and every later install (probe, scene, experience) is made, only while `pgrep -fl
+  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and no other gate's chain or script-test run is
+  in progress; the check is repeated before each install. Nothing is edited in the working tree while a run compiles
+  it; agents draft in scratchpad copies.
+- **Ownership** (plan §Parallel work and ownership with the agent letters of this file, see notes for analyze; one
+  writer per file; at most ten agents; agents never build, run `swift test`, commit or push):
+  - Lead: `Packages/ExperiencesRound03/Package.swift`, `GL/Scene/GradientLocksmithSceneCompiler.swift` (the
+    adoption), `CV/SceneTests/ColorVaultsSceneProbeTests.swift`, `.github/workflows/ci.yml`,
+    `docs/api/visualcore-public-api.txt`, `docs/apps/gradient-locksmith/package-manifest.json`, the stills under
+    `docs/apps/color-vaults/stills/`, `README.md`, `Packages/VisualCore/README.md`, `docs/automatedtesting.md`, the
+    spec documents, the five digest pins (one dictionary of C's file, after installation), every install, run, pin,
+    tick and commit.
+  - Agent A: `VCS/MeshPlacement+SectorRing.swift`, `VCT/MeshSectorRingTests.swift`.
+  - Agent B: `CV/Scene/ColorVaultsScene.swift`, `CV/Scene/ColorVaultsSceneCompiler.swift`.
+  - Agent C: `CV/SceneTests/ColorVaultsSceneTests.swift` (suites `ColorVaultsSceneTests` and
+    `ColorVaultsPinSetTests`, the fixtures enum `VaultSceneFixtures` and the shared sweep).
+  - Agent D: `CV/Experience/ColorVaultsGeometryDrawing.swift`, `CV/ExperienceTests/ColorVaultsStillTests.swift`.
+  - An agent's ownership ends at installation; afterwards the lead edits the file.
+- **Frozen name list** (T-002; R03-G18-03 T-021 lesson): before the agents start, the lead hands each the same list,
+  each name with `static let` / `static func` / `init` / member, argument labels, `throws(…)`, optionality and return
+  type: contract §1 (`Mesh.sectorRing`), §3 (every line of `ColorVaultsScene.swift` and
+  `ColorVaultsSceneCompiler.swift`, the internal `compile(_:setting:tier:budget: FamilyBudget)` and
+  `VaultSceneCache.init(level:gateCap:)`), §4 (the 11 drawing lines and the internal seams `failSetupForTesting:
+  Bool`, `failAfterBuildsForTesting: Int?`, `partBuilds: Int`, the internal `VaultPartKey` {kind, index}); C's test
+  API used by the lead's probe and D's stills: `VaultSceneFixtures.fxSmall()`, `cxClash()`, `dozen()`,
+  `rulesMaximum()` (each `static func … throws(ColorVaultsError) -> ColorVaultsLevel`),
+  `ColorVaultsSceneTests.pinnedDigests: [String: String]` (keys `cv-001`, `cv-021`, `cv-041`, `cv-061`, `cv-081`),
+  `ColorVaultsSceneTests.pinnedIndices: [Int]` (`[0, 20, 40, 60, 80]`), `ColorVaultsSceneTests.sweep:
+  [VaultSweepRow]` (computed once per process) and `VaultSweepRow`'s fields (id, label `start` or `target`, tier,
+  detail row, part kinds and indices, per-part vertices and triangles, per-part closure result, position extremes,
+  records text, `recordsDigest`, `digest`; no meshes kept, research D12); the Core call forms used:
+  `ColorVaultsCurriculum.load() throws(VaultCurriculumError)`, `VaultCurriculumEntry.level`, `.target`, `.turns:
+  [DialTurn]`, `ColorVaultsLevel.start`, `ColorVaultsPuzzle(level:)`, `.apply(_:to:) -> VaultSetting?`,
+  `.isBoard(_:) -> Bool`, `ColorVaultsField.readout`, `hues`, `lit`, `judge`, `physicalJudge`,
+  `ColorVaultsPlay.fingerprint`. T-007, T-019 and T-025 compare every cross-agent reference with this list before
+  the first build.
+- **Fixtures (deterministic; no random source, clock or floating point in any assertion but the 1e-9 position
+  tolerance and the printed compile time):** the stored curriculum (`ColorVaultsCurriculum.load()`, digest
+  `933083ea…` pinned in R03-G16-03) at the 100 starts, targets and witness settings; the literal levels
+  `r03-g16-fx-small`, `r03-g16-cx-clash` (certified impossible) and `r03-g16-dozen`, each with its fingerprint
+  pinned to R03-G16-01's (`CV/CoreTests/ColorVaultsLevelTests.swift:33`, `:34`, `:38`); the rules maximum (parents
+  [−1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3], source 2, every shift 0, every filter width 0, gates 2 … 11 pinned, target 2
+  on every inner chamber: 21 clashing walls, 15 parts); synthetic small budgets for the step-down; the synthetic
+  lift cases of contract §1. Expected values are the g1604 model's (`.autonomy/private/lead-scripts/g1604`,
+  `python3 run_all.py`, prediction digest `1bbf98a8854b9555ad022598d1f0104384114e9b94315d4bb7753c9d84bf9a3f`, and
+  `derive.py` for the two curriculum digests). A value that differs is traced to its cause in the model or the code
+  and recorded in research (a Tuning note), never re-pinned to the Swift output.
+- **RECORD rule** (plan rows 9 … 12, research D11): the five scene digests are the only new pins. While a value of
+  `pinnedDigests` is "RECORD", `digestsArePinned` prints `PROBE scene-digest <id> <hex>` and passes through a
+  non-failing helper (model `digestIsPinned`, `WavefrontWeaver/CoreTests/WavefrontWeaverCurriculumTests.swift:874`
+  … `:886`); `ColorVaultsPinSetTests.noDigestIsRecord` fails while any value is "RECORD" and is skipped by the pair
+  (`--skip ColorVaultsPinSetTests`). The pair is the first two exit-0 host runs whose printed digests are equal, read
+  with the exact pattern `^PROBE scene-digest cv-0[02468]1 [0-9a-f]{64}$`; the lead then writes the five values and
+  `host-scene-r2` must pass with them, then `pin-set`. The gate is never sealed with "RECORD".
+- **Paths:** `CV` is `Packages/ExperiencesRound03/ColorVaults`, `GL` is `Packages/ExperiencesRound03/GradientLocksmith`,
+  `VCS` is `Packages/VisualCore/Sources/VisualCoreScenes`, `VCT` is `Packages/VisualCore/Tests/VisualCoreScenesTests`.
+- **Test time:** the 800-scene sweep is computed once per process (`static let sweep`) and shared by the scene suite
+  and the probe; each test class's time is printed, never asserted (CI runners are about 3× slower); no soak,
+  endurance or long replay run. Test runs go in their own call (`run_in_background` when long), never with a trailing
+  `&`; no two `swift test` runs of one package overlap; `sim-27` and `sim-26` may run in parallel (separate
+  DerivedData per destination); no system accessibility audit (`VC_RUN_AUDITS` unset).
+- **Rules for every file:** Swift 6 strict concurrency, `Sendable` values; `///` docs with range, cost and
+  determinism on every public and internal declaration; a plain `catch` (never `catch let … as T`) around
+  typed-throws calls; loops, not nested closure literals, for test tables; seams internal, no test kit in a library
+  target (`#if DEBUG || VISUALCORE_AUTOMATION` where a seam must exist); no e-mail- or UUID-shaped literal, absolute
+  path or denylisted ProjectM name; lines at most 120 characters; LF.
+- **Device and owner items:** none. Frame time and memory of cv-096's start on D1 → D2 → D3 belong to the device
+  campaign and wait for ImplementationLock-100 (`python3 scripts/migration_ledger.py guard-device`); no argv here names
+  a physical destination and no simulator figure is reported as a device figure. No owner-only step exists.
+- **Not touched at this gate** (plan §Structure Decision, §Technical Context XcodeGen; checklist CHK054): `project.yml`,
+  `Catalog/registrations.json`, the registrations list of
+  `Packages/VisualCore/Tests/VisualCoreExperienceTests/RealCatalogTests.swift` and the linked products of
+  `scripts/test_scripts.py`: Color Vaults is registered and linked at R03-G16-10 / X-R03-G16; Gradient Locksmith's
+  products stay linked as they are (`project.yml:362`–`366`), so no `xcodegen generate` is needed (T-027).
+
+## Lessons carried (applied up front)
+
+- **Cross-agent names before the build** (R03-G18-03 T-021): the frozen name list, compared at install.
+- **Exact argvs** (R03-G18-03 T-022, R03-G20-02 T-032): every argv is plan.md's or written out in the task; no `<…>`
+  placeholder is left at implement; argument lists only; a line-range check uses `scripts/compare_line_range.py`; a
+  "no RECORD left" check is a test suite (`ColorVaultsPinSetTests`) or `grep -L`, never `bash -c`.
+- **Predict from the committed code** (R03-G10-04's 15 % miss): the probe re-measures the model's pieces from the
+  Swift builders before the compiler exists.
+- **The probe prints what it promises** (R03-G17-03 T-044): every FR-R03G1604-010 line on every phase-2 run; the
+  probe's inline layout copy of phase 1 is replaced by `ColorVaultsSceneCompiler.layout` in phase 2 with its phase-1
+  lines unchanged (R03-G10-04 T-031).
+- **Every reason that cannot fire is asserted** (R03-G17-03 T-045): the twelve rows of research D10, each with its
+  named test (audited at T-032).
+- **compile-time** carries `-Xswiftc -DVISUALCORE_AUTOMATION` (R03-G10-04 T-022: without it a DEBUG-only kit fails in
+  release).
+- **Counts as logs:** copied from the log, never recounted.
+- **README row** says "R03-G16-04 implemented, close pending" until `record` (T-031), then "R03-G16-04 pass" (T-036).
+- **CI:** loops, not nested literals; no `catch let … as`; no wall-clock assertion; pushes batched; never `gh run
+  watch` on a queued run; never stop to wait for CI.
+
+## Phase 1: Setup
+
+- [ ] T-R03G1604-001 (lead) Baselines and the base commit. The inputs are unchanged since the clarify commit
+  `8e14dc566` (research header) in the working tree; re-read before any install: ColorVaults' public-declaration
+  count (218, 0 undocumented); `docs/api/visualcore-public-api.txt` (6,510 distinct declaration lines, 6,511 file
+  lines with its header, at `15a86aab1`); Gradient Locksmith's pins at
+  `GL/SceneTests/GradientLocksmithSceneTests.swift:53` … `:57` and `wheelMesh` at
+  `GL/Scene/GradientLocksmithSceneCompiler.swift:196` … `:239`; group c's filter at
+  `.github/workflows/ci.yml:312` (holds `ColorVaults`) and group d's at `:323` (4 games); `Package.swift` products
+  after `:76` and targets after `:206`; and that `sectorRing`, `ColorVaultsScene`, `ColorVaultsSceneCompiler`,
+  `ColorVaultsSceneError`, `VaultPartKind`, `VaultColorRole`, `VaultChamberRecord`, `VaultGateRecord`,
+  `VaultTargetRecord`, `VaultScenePart`, `VaultSceneDetail`, `VaultSceneSnapshot`, `VaultRoom`, `VaultSceneCache`,
+  `VaultPartKey`, `ColorVaultsGeometryDrawing`, `VaultSceneFixtures`, `VaultSweepRow`, `ColorVaultsPinSetTests`,
+  `ColorVaultsSceneProbeTests` and `ColorVaultsStillTests` have no whole-word match under `Packages/`. If a later
+  commit than `8e14dc566` changed a baseline path, that commit replaces it in `baseline` and the reason is noted in
+  the tick. Expected: exit 0 and an empty stat; "public declarations: 218; undocumented: 0"; no match. Check:
+  `--name baseline -- git diff --exit-code --stat 8e14dc566 -- Packages/ExperiencesRound03/ColorVaults
+  Packages/ExperiencesRound03/GradientLocksmith Packages/VisualCore/Sources/VisualCoreScenes
+  Packages/VisualCore/Tests/VisualCoreScenesTests docs/apps/gradient-locksmith`; `--name documented-decls-before --
+  python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
+  .build/r03g1604-cv-api-before.txt --update`. Refs: spec §Lessons (documented declarations); plan §Order of work 1.
+- [ ] T-R03G1604-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests
+  need (copied from spec §Model predictions, research D1 … D12 and contract §1, never re-derived by an agent), the
+  rules for every file and the scratchpad target paths; agents A … D start together after T-001. Expected: every
+  cross-agent reference installed at T-007, T-019 and T-025 matches the list (mismatches fixed in place and listed in
+  those ticks). Check: `host-shared` (T-007), `build-scene` (T-019), `build-experience` (T-025). Refs:
+  FR-R03G1604-001, plan §Parallel work and ownership.
+
+## Phase 2: Foundational — the shared sector ring and Gradient Locksmith's adoption (blocks every story)
+
+- [ ] T-R03G1604-003 [P] (agent A) Tests first in `VCT/MeshSectorRingTests.swift` (contract §1, `@Suite` with six
+  tests; fixtures: the literal cases below, no seed):
+  - `equalsTheDirectCalls`: for S in 3 … 12, firstSpoke 0 ..< S, share 0.9, 0.3 and 0.8, steps 1 … 4, bases
+    (0, 0, 0) and (1.5, 0.28, −2.25), alternating heights 0.06 / 0.18: `Mesh.digest` equals that of `Mesh.merged` of
+    the direct `MeshOutline.annularSector` + `Mesh.flatPrism` calls written in the test with Gradient Locksmith's
+    expressions (`Double.pi / 2 - 2 * Double.pi * Double(q) / Double(S)`, `share * (2 * Double.pi / Double(S)) / 2`);
+  - `countsFollowTheFormula`: 6 S (2 steps + 2) vertices, S (8 steps + 4) triangles; S 12, steps 4: 720 and 432;
+  - `validatesClosed`: share 0.8 and 0.9 rings validate with closure required, 0 boundary edges;
+  - `hueZeroPointsNorth`: sector 0 of firstSpoke 0 has its outline centroid in direction (0, ·, −1) from the base
+    within 1e-12; sectors run clockwise seen from above (sector 3 of 12 points to +x);
+  - `toothBaseIsExact`: `(0.17 - 0.06 / 2) + 0.06 / 2 == 0.17`, and a ring with base y 0.14 and heights 0.06 equals
+    the direct teeth centred at y 0.17 (digest);
+  - `refusals`: heights `[]`, a NaN base, share 0, −0.1, 1.1 and NaN, firstSpoke −1 and S each throw `.invalidInput`
+    (plain `catch`, case compared); a height 0 and inner ≥ outer throw the builders' `.invalidInput`.
+  Expected: fails to build until T-004, passes after. Check: `host-shared` (T-007). Refs: research D0;
+  checklist CHK026, CHK027, CHK045; FR-R03G1604-004.
+- [ ] T-R03G1604-004 (agent A) `VCS/MeshPlacement+SectorRing.swift`: `extension Mesh { public static func
+  sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double], share: Double, firstSpoke: Int,
+  steps: Int) throws(MeshError) -> Mesh }` exactly per contract §1 and research D0: refusals in the order no sector,
+  non-finite base, share outside (0, 1], firstSpoke outside 0 ..< S, before any build; sector j is spoke
+  q = (j + firstSpoke) mod S, the angle, half span and centre written with the contract's exact expressions; merged
+  in sector order; the outline, prism and merge errors pass through. `///` docs give range, cost (6 S (2 steps + 2)
+  vertices), determinism and that a share of 1 makes neighbours touch; the declaration fits the baseline line
+  `public static func sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double],` (the line
+  break after `heights: [Double],` as the contract writes it). No game word. Expected: T-003 passes. Check:
+  `host-shared`, `documented-api` (T-007). Refs: research D0; contract §1.
+- [ ] T-R03G1604-005 (lead) Draft the adoption in a scratchpad copy of `GL/Scene/GradientLocksmithSceneCompiler.swift`:
+  `wheelMesh` (:196 … :239) becomes the two `Mesh.sectorRing` calls of contract §2 (blocks around (0, 0, 0) with
+  `share: blockShare`, `firstSpoke: offset`, `steps: detail.arcSteps`; for `.geared` teeth around
+  `Vec3(0, toothCentre - toothDepth / 2, 0)` with `share: toothShare`, `steps: 1`), the handle sphere appended as
+  today and one `Mesh.merged(meshes)`; the locals `sectorAngle`, `blockHalf`, `toothHalf` go, `outlineAngle` stays
+  (LockPartCodes uses it). Expected: bit-identical meshes (research D0 (a) … (e)). Check: `gl-unchanged`, `gl-pins`,
+  `manifest-gl` (T-006). Refs: contract §2; checklist CHK027, CHK028; plan §Decisions (ring).
+- [ ] T-R03G1604-006 (lead) Install the lift and the adoption in the install window (the `pgrep` prints nothing; no
+  other chain or script-test run): scan A's two drafts and the adoption for e-mail- or UUID-shaped literals,
+  absolute paths and denylisted names; copy the four files in together; then prove Gradient Locksmith unchanged and
+  refresh its manifest: `python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith --write`
+  (only the compiler's hash moves; read the diff). Expected: exit 0 each; `gl-unchanged` passes every Gradient
+  Locksmith host suite with its five pinned scene digests; `gl-pins` prints lines 53 … 57 equal to `8e14dc566`'s.
+  Check: `--name gl-unchanged -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  GradientLocksmith`; `--name gl-pins -- python3 scripts/compare_line_range.py 8e14dc566
+  Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithSceneTests.swift 53 57`; `--name
+  manifest-gl -- python3 scripts/check_package_manifest.py --experience r03-g06.gradient-locksmith`. Refs: research
+  D0; checklist CHK028; spec §Exit gates.
+- [ ] T-R03G1604-007 (lead) Lift checks, baseline line and the lift commit: compare A's references with the frozen
+  list; `python3 scripts/check_public_api.py --update` and review the baseline diff to exactly +1 / −0 (the
+  `VisualCoreScenes | func | public static func sectorRing(around base: Vec3, inner: Double, outer: Double, heights:
+  [Double],` line; 6,510 → 6,511 distinct lines); `Packages/VisualCore/README.md` VisualCoreScenes row names
+  `Mesh.sectorRing` (own hunk); make the lift commit (§Commits) and push it with its baseline line after
+  `prepush_scan.py`. Expected: exit 0 each; `host-shared` "Test run with 6 tests in 1 suite"; `host-visualcore-scenes`
+  the whole target. Check: `--name host-shared -- timeout 540 swift test --package-path Packages/VisualCore --filter
+  MeshSectorRingTests`; `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  Packages/VisualCore/Sources/VisualCoreScenes`; `--name api -- python3 scripts/check_public_api.py`; `--name
+  host-visualcore-scenes -- timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`.
+  Refs: research D0; checklist CHK026, CHK029, CHK030; constitution XIII; CLAUDE.md rule 13.
+
+## Phase 3: The probe (fixes the detail rows before the compiler)
+
+- [ ] T-R03G1604-008 (lead) In the install window: `Package.swift` gains the test target `ColorVaultsSceneTests`
+  (path `ColorVaults/SceneTests`; dependencies `ColorVaultsCore`, VisualCoreScenes, VisualCoreMath,
+  VisualCoreSimulation; without `ColorVaultsScene` until T-019, since SwiftPM refuses a target without sources,
+  R03-G10-04 U1) and `CV/SceneTests/ColorVaultsSceneProbeTests.swift` (suite `ColorVaultsSceneProbeTests`,
+  non-failing: no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE error <text>`), phase 1 (shared
+  shapes only; an inline copy of the research D1 layout and a literal rules-maximum level, both marked for removal at
+  T-021): per row 0 … 3 `PROBE piece row
+  <r> tile <v> <t> gate-turn <v> <t> gate-pinned <v> <t> floor <v> <t> tube <v> <t> bar <v> <t> beacon-circle3 <v>
+  <t> star <v> <t>` and `PROBE rules-max row <r> vertices <v> parts 15`, the rules maximum's parts validated closed.
+  Expected: exit 0; row 0 `tile 60 36 gate-turn 865 696 gate-pinned 1104 1020 floor 36 20 tube 209 340 bar 74 128
+  beacon-circle3 507 836 star 48 28`, row 3 `tile 24 12 gate-turn 325 204 gate-pinned 384 252 floor 36 20 tube 45 56
+  bar 22 32 beacon-circle3 183 224 star 48 28` (rows 1, 2 as spec §Model predictions); rules maximum 21767, 15563,
+  12117, 7567. A differing value stops the scene work: the cause is traced (model or builder), research D4 is
+  corrected first. Check: `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  ColorVaultsSceneProbeTests`. Refs: research D4; FR-R03G1604-010; checklist CHK002, CHK017, CHK018.
+
+## Phase 4: User Story 1 — every vault becomes a scene (P1)
+
+Independent test: the 100 curriculum levels compile at start and target on tiers 0 … 3 with the model's part kinds,
+counts and records.
+
+- [ ] T-R03G1604-009 [P] (agent B) `CV/Scene/ColorVaultsScene.swift` exactly per contract §3: `VaultPartKind` (vault,
+  gate, lights, targets, clashes), `VaultColorRole`, `VaultChamberRecord`, `VaultGateRecord`, `VaultTargetRecord`
+  (each with `text` as data-model.md), `VaultScenePart`, `VaultSceneDetail` with `table` (research D4: rows (0, 4, 6,
+  4, 3, 10, 16), (1, 3, 5, 3, 2, 8, 12), (2, 2, 4, 3, 2, 6, 8), (3, 1, 3, 2, 1, 4, 6) as tier, arcSteps, sphere,
+  capsule, bevel, tubeSides, pathSamples), `ColorVaultsSceneError` (`reasonCode` "r3-g16.scene"; `.tier`,
+  `.setting(reason:)`, `.budget(tier:vertices:)`, `.mesh(part:reason:)`; `SceneBudgetFailure`) and
+  `VaultSceneSnapshot` with `recordsDigest` and `digest` computed on read (research D3: header "cv-scene 1", "<tier>
+  <detail row>", per part "<kind> <index> <mesh digest> <records>", "judgement <text>"). Exactly the 74 public lines
+  the contract counts; `///` on every declaration. Expected: T-010, T-012, T-014, T-016 pass. Check: `build-scene`,
+  `host-scene` (T-019, T-020). Refs: contract §3; data-model.md; FR-R03G1604-001, 011.
+- [ ] T-R03G1604-010 [P] [US1] (agent C) Tests first in `CV/SceneTests/ColorVaultsSceneTests.swift`, `@Suite
+  ("ColorVaultsScene") struct ColorVaultsSceneTests` with `static let sweep` (800 scenes: curriculum order, start and
+  target, tiers 0 … 3; built in a loop) and `enum VaultSceneFixtures` (§Fixtures):
+  - `everyCurriculumLevelCompiles`: parts in the order vault, gates 1 … n − 1, lights (L > 0), targets, clashes
+    (C > 0), 3 … 15 parts; per scene and row the model's vertices and triangles; the counts digest over the 200
+    scenes (lines "<id> <label> <kinds> <v0> <t0> … <v3> <t3>\n", kinds like `v0,g1,l0,t0,c0`) equals
+    `ea06a13f1cce4bdcb920db30d4631ad45ad54bf35e3b187a5ebeb3f27c602c9f`; row sums 1,278,942 / 940,770 / 717,742 /
+    458,790; largest cv-096 start 15,753; least cv-019 start 1,106 (3 parts) (SC-001, CHK001, CHK022, CHK032);
+  - `layoutIsTheFixedNest`: `vaultRadius` 4.0, `childShare` 0.38, `childOffset` 0.5, `floorStep` 0.14,
+    `floorThickness` 0.10; every `VaultRoom` equals research D1 within 1e-9 (radii 4.0, 1.52, 0.5776, 0.219488 by
+    depth); and the **plan box** (CHK015): over every sweep scene, the three fixtures and the rules maximum at tier 0,
+    every vertex has |x| ≤ 3.464851, |z| ≤ 4.000000 + 1e-12, y ≥ 0 with the lowest y exactly 0; the largest |x|
+    over the sweep is 2 cos(π/6) + 1.52 · 1.14 = 3.4648508… within 1e-9 (a depth-1 pointer on the east or west tile;
+    reached at cv-034, cv-082, cv-086, cv-089, cv-097); the highest y ≤ 1.218700 + 5e-7 over scenes with a lit
+    depth-1 chamber and ≤ 1.053200 + 5e-7 without a lit inner chamber (FR-002, CHK004, CHK015);
+  - `vaultHasOneFloorPerChamber`: 36 n vertices, 20 n triangles at every row; hexagon outlines keep 6 points on
+    every row (FR-003, CHK005);
+  - `gatesShowTheirFilterAndPointer`: per gate 12 tiles, height 0.18 r exactly where `HueStep(i).isOnArc(from:
+    HueStep(start), width:)` holds else 0.06 r; the pointer centre within 1e-9 of (x + 1.08 r cos φ_h, bottom + h_h +
+    0.07 r, z − 1.08 r sin φ_h) for the chamber's readout hue h; a sphere (row 0: 865 vertices per gate) when the
+    gate turns, a cube (1,104) when pinned; counterexample 1: at cv-011's target gate 1's pointer is on tile 2 (hue),
+    not tile 9 (shift), and at cv-081's target gate 2's on tile 4 (FR-004, SC-004, CHK008, CHK009, CHK044);
+  - `lightsFollowTheField`: one tube exactly per `ColorVaultsField.lit` inner chamber, in chamber order, (Q + 3)
+    (sides + 1) vertices each, each end within 1e-9 of P0 and P3 of research D2; no lights part when L = 0 (the 9
+    all-dark starts, cv-008, cv-019); counterexample 2: no tube into cv-081's chamber 3 at its target (FR-005,
+    CHK011);
+  - `targetsShowTheirGlyphs`: one beacon per targeted inner chamber; the 264 hue targets by `HueStep(t).glyph`
+    (shape raw ÷ 3, marks raw mod 3 + 1, outline points 12 / 3 / 4 / 4), the 24 dark targets as the star (48 / 28),
+    `holds` equal to `targetHolds == true` (FR-006, CHK012);
+  - `clashesFollowTheJudgement`: one bar per clashing wall of `judge` (physical for a certified level), in its
+    order, y = max(top_a, top_b) + 0.30 + 0.01 i; the 20 clash starts have a clashes part, no stored target has one;
+    counterexample 3: cv-027's target has no bar although chambers 0/3 and 2/4 share hues (FR-007, CHK022, CHK024);
+  - `recordsEqualTheField`: chamber, gate (blocked = parent lit ∧ on the arc), lights, target and clash records and
+    the judgement equal `readout`, `lit` and `judge` at every start and target; cv-001's target records digest
+    `675045207d36bced…` and start `a611647d7118de3a…`; the still records of cv-001 and cv-081 of spec §Model
+    predictions; the records digest over the 200 scenes equals
+    `aae02070dc576c04d9c994a0e43ac13d00fd311cf7b0572fcfbde2c76603d161` (US4 AC3, CHK003, CHK010, CHK013);
+  - `oneTurnChangesOnlyItsSubtree`: over every witness turn, only the gate parts of the turned gate's subtree (1 … 8
+    gates), the lights and clashes parts and the records differ; vault, targets and other gates equal (US1 AC3,
+    CHK014);
+  - `fixturesAreR03G1601s`: the three literal fixtures' fingerprints equal R03-G16-01's pinned values
+    (`ColorVaultsLevelTests.swift:33`, `:34`, `:38`) and their start counts at row 0 equal the model (fx-small
+    8,453 / 8,972, cx-clash 5,815 / 6,292, dozen 15,019 / 15,516) (CHK025).
+  Expected: fails to build until T-011, passes after. Check: `host-scene` (T-020). Refs: US1; FR-R03G1604-001 … 007;
+  SC-R03G1604-001, 004; spec §Counterexamples 1 … 3.
+- [ ] T-R03G1604-011 [US1] (agent B) `CV/Scene/ColorVaultsSceneCompiler.swift`: `ColorVaultsSceneCompiler` with the
+  five constants, `layout(_:)` (research D1, rooms in chamber order, children in chamber order), `hueAngle(_:)`, the
+  validation of research D5 (tier, then "shifts count", "shift 0", "shift <k>", "pinned <k>"; nothing built before
+  it passes) and the parts of research D2: the vault (`MeshOutline.polar` hexagon + `Mesh.flatPrism` per chamber),
+  gate k (`Mesh.sectorRing` share 0.8, firstSpoke 0, heights 0.18 r / 0.06 r by `isOnArc`, plus `Mesh.dialMark` at
+  the hue tile, one `Mesh.merged`), lights (`CubicBezierChain` → Q + 1 samples → `Mesh.tube`), targets (glyph or star
+  prism + mark spheres), clashes (`Mesh.capsule`); records from `ColorVaultsField.readout`, `lit`, `judge`,
+  `physicalJudge`. No private copy of a shared builder, regular polygon, coverage mask or part drawing. Expected:
+  T-010 passes. Check: `build-scene` (T-019), `host-scene` (T-020). Refs: research D1 … D5; FR-R03G1604-001 … 007.
+
+## Phase 5: User Story 2 — bounded geometry on every tier (P1)
+
+Independent test: every scene's batch plan fits its tier's "Chromatic logic" budget; step-down and refusal with
+synthetic budgets.
+
+- [ ] T-R03G1604-012 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount` and `drawCalls` ≤ `try
+  FamilyBudget.round3(.chromaticLogic, tier:)`; each row strictly fewer vertices than the row before with the same
+  parts, tiles, pointers, tubes, beacons, marks and bars; ≤ 15 items, so `cap` and `invalidItem` cannot fire) (SC-002,
+  CHK031, CHK034); `overBudgetStepsDown` (the internal `compile(_:setting:tier:budget:)` with a budget one vertex below
+  cv-096's tier-0 count gives `detailTier` 1 with equal parts and records); `tooSmallBudgetIsRefused` (100 vertices
+  gives `.budget`, reason code "r3-g16.scene"); `rulesMaximumFitsEveryTier` (21,767 / 15,563 / 12,117 / 7,567 at
+  rows 0 … 3, row 0 < 39,321; largest part 5,577 < 262,144, so `Mesh.merged`'s `.budget` cannot fire);
+  `budgetsExistForEveryTier` (`FamilyBudget.round3(.chromaticLogic, tier:)` exists for 0 … 3 with 196,608 / 117,964
+  / 68,812 / 39,321 vertices and 64 draws). Check: `host-scene` (T-020). Refs: US2; FR-R03G1604-008; research D4,
+  D10.
+- [ ] T-R03G1604-013 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  as: ColorVaultsSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`, `vertexCount`,
+  `drawCalls`; `unknownBudget` → `.tier`; past row 3 `.budget(tier:vertices:)`; another plan error `.mesh(part:
+  "scene", …)`. Check: `host-scene` (T-020). Refs: FR-R03G1604-008; research D5.
+
+## Phase 6: User Story 3 — well-formed meshes (P1)
+
+Independent test: every part of the 800 scenes and of the edge levels validates closed with counts equal to the
+builders' formulas.
+
+- [ ] T-R03G1604-014 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
+  edges = 3 T ÷ 2; SC-003, CHK016); `edgeLevelsAreClosed` over the three fixtures and the rules maximum at start and
+  every one-turn setting on tiers 0 … 3 (depth-3 rooms of radius 0.219488, pinned and width-0 gates, a dark target
+  that holds, the certified-impossible level with judgement `impossible`; counts equal the model's; the `polar` and
+  `annularSector` refusals cannot fire: radii ≥ 0.219488 · 1.04 > 0, inner < outer) (CHK033, CHK043, D10 row 4).
+  Check: `host-scene` (T-020). Refs: US3; FR-R03G1604-009.
+- [ ] T-R03G1604-015 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
+  "<kind> <index>" in `.mesh(part:reason:)`; no partial snapshot on a throw. Check: `host-scene` (T-020). Refs:
+  FR-R03G1604-009; plan §Swift boundary.
+
+## Phase 7: User Story 4 — the same scene everywhere, separate from the truth (P1)
+
+Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
+compile; refusals.
+
+- [ ] T-R03G1604-016 [P] [US4] (agent C) Tests:
+  - `digestsArePinned`: cv-001, cv-021, cv-041, cv-061, cv-081 at their targets, tier 0; prints `PROBE scene-digest
+    <id> <hex>`; compares only when the pin is not "RECORD" (non-failing helper, §RECORD rule); the digest recomputed
+    from research D3's definition equals `snapshot.digest` (SC-005, CHK013, CHK036);
+  - second suite in the same file: `@Suite struct ColorVaultsPinSetTests` with one test `noDigestIsRecord` reading
+    `ColorVaultsSceneTests.pinnedDigests` (five keys, none "RECORD", each 64 hex) (CHK037);
+  - `replayGivesOneDigestPerSetting`: each entry's `turns` applied from `level.start` with `ColorVaultsPuzzle(level:)
+    .apply(_:to:)` give one digest per setting, equal on a second compile (SC-005, CHK039);
+  - `cacheEqualsCompileAndCountsGateBuilds`: `VaultSceneCache` snapshots over each start and witness equal `compile`;
+    `levelBuilds` 1 per row; `gateBuilds` 1,732 per row in total (cv-081 56) (FR-010, CHK039);
+  - `gateCacheEvictsOldestPastItsCap`: `init(level:gateCap: 4)` on the rules maximum keeps ≤ 4 gate meshes, drops the
+    oldest first, snapshots still equal `compile`; a real level has ≤ 132 keys < 256 (D10 row 12, CHK047);
+  - `compilingLeavesThePlayStateUnchanged`: `ColorVaultsPlay.fingerprint` before and after compiling (SC-007,
+    CHK040);
+  - `impossibleLevelDigestsApart`: `r03-g16-cx-clash` and the same level with `certifiedImpossible: false` give equal
+    parts and records but different digests and judgements (`impossible` against physical `unmatched:3::`) (CHK023);
+  - `refusals`: tier −1 and 4, a short shifts list ("shifts count"), outer shift 1 ("shift 0"), a shift 12 ("shift
+    <k>"), a moved pinned gate ("pinned <k>") each throw with "r3-g16.scene" in research D5's order; `compile` accepts
+    exactly what `isBoard` accepts on every refusal fixture and every one-turn neighbour of the 100 starts (SC-007
+    ≥ 6, CHK007, CHK019);
+  - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms cv-096 <ms>` for cv-096's start, tier 0;
+    printed only (SC-008, CHK048).
+  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-020), `compile-time` (T-029). Refs: US4; FR-R03G1604-010 … 012.
+- [ ] T-R03G1604-017 [US4] (agent B) `VaultSceneCache` (research D6: vault and targets per row, gate meshes keyed by
+  (row, gate, hue), cap 256 per row through the internal `init(level:gateCap:)`, oldest first; lights, clashes and
+  records per snapshot; `compile` uses a fresh cache), `recordsDigest` and `digest` (D3), bounds via
+  `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. Check:
+  `host-scene` (T-020). Refs: FR-R03G1604-010, 011; research D3, D6.
+- [ ] T-R03G1604-018 (lead) Reasons that cannot fire, mapped before install: confirm each of the twelve rows of
+  research D10 is asserted by its named test in C's draft (the `Mesh.tube` and `CubicBezierChain` rows by
+  `lightsFollowTheField`, the capsule by `clashesFollowTheJudgement`, the ring and dial mark by
+  `gatesShowTheirFilterAndPointer`, …); a missing row goes back to agent C before T-019. Expected: 12 of 12 mapped.
+  Check: `host-scene` (T-020). Refs: FR-R03G1604-012; checklist CHK050, CHK051.
+- [ ] T-R03G1604-019 (lead) Install the scene in the install window: compare B's and C's cross-references with the
+  frozen list; scan the three drafts for e-mail- or UUID-shaped literals, absolute paths and denylisted names;
+  `Package.swift` gains the product `.library(name: "ColorVaultsScene", …)` under the comment "R03-G16-04: Color
+  Vaults' scene compiler and its GL drawing." and `.target(name: "ColorVaultsScene", dependencies:
+  ["ColorVaultsCore", VisualCoreScenes, VisualCoreMath], path: "ColorVaults/Scene")`, and `ColorVaultsSceneTests`
+  gains `ColorVaultsScene`; copy the three files in; fix compile errors in place (listed in the tick). Expected:
+  exit 0. Check: `--name build-scene -- timeout 540 swift build --package-path Packages/ExperiencesRound03
+  --build-tests`. Refs: plan §Package dependency graph; checklist CHK020.
+- [ ] T-R03G1604-020 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
+  each exit 0 and both printing the same five `PROBE scene-digest` values (compared from the two logs by the exact
+  pattern); write the five values into `pinnedDigests`; then `host-scene-r2` and `pin-set`. Expected: exit 0 each;
+  the sweep's class time printed (about 35 … 52 s). Check: `--name host-scene -- timeout 540 swift test
+  --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests --skip ColorVaultsPinSetTests`; `--name
+  host-scene-a2` (same argv); `--name host-scene-r2 -- timeout 540 swift test --package-path
+  Packages/ExperiencesRound03 --filter ColorVaultsSceneTests`; `--name pin-set -- timeout 540 swift test
+  --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests`. Refs: SC-R03G1604-001 … 005, 007;
+  research D11; checklist CHK036, CHK037.
+- [ ] T-R03G1604-021 (lead) Probe phase 2 through the compiler: `ColorVaultsSceneProbeTests` replaces its inline
+  layout with `ColorVaultsSceneCompiler.layout` and its rules-maximum literal with `VaultSceneFixtures.rulesMaximum()`,
+  and reads `ColorVaultsSceneTests.sweep` and `VaultSceneFixtures`
+  (no second sweep), and prints every FR-R03G1604-010 line of contract §5: `PROBE scene …` for the 200 curriculum
+  scenes and the three fixtures, `PROBE rows-sum`, `PROBE largest`, `PROBE least`, `PROBE still <id> parts …` for
+  the five stills, `PROBE counterexample 1 206 targets 103`, `… 2 44 targets 13`, `… 3 55 levels 35`, `PROBE
+  gate-builds <id> <n>` and `PROBE gate-builds-total 1732`, `PROBE records-digest-200 <hex>`, `PROBE
+  counts-digest-200 <hex>`. Expected: exit 0; the phase-1 lines equal `probe`'s; rows-sum 1278942, 940770, 717742,
+  458790; largest row 0 cv-096 start 15753; least row 0 cv-019 start 1106; still parts cv-001 4 (1,315), cv-021 7
+  (5,670), cv-041 7 (5,286), cv-061 7 (6,035), cv-081 11 (10,168); records-digest-200 `aae02070…`, counts-digest-200
+  `ea06a13f…`. Check: `--name probe-r2 -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+  ColorVaultsSceneProbeTests`. Refs: FR-R03G1604-010; checklist CHK003, CHK024, CHK032.
+- [ ] T-R03G1604-022 (lead) CI group move and the scene commit: in `.github/workflows/ci.yml` (own hunk) `ColorVaults`
+  leaves group c's filter (line 312) and ends group d's (line 323:
+  `SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults`) with a dated comment in the block
+  above line 323 ("R03-G16-04 (2026-12-25): ColorVaults moves to group d with its scene suites; clarify 4"); if
+  another gate changed either filter meanwhile, the committed filter is edited and named in the tick. Then the scene
+  commit (§Commits) and `prepush_scan.py`. Expected: quickstart step 6 holds. Check: `ci-mirror-c`, `ci-mirror-d`
+  (T-030). Refs: research D9; spec clarify 4; checklist CHK021, CHK049.
+
+## Phase 8: User Story 5 — real stills from the GL renderer (P2)
+
+Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
+
+- [ ] T-R03G1604-023 [P] [US5] (agent D) Tests first in `CV/ExperienceTests/ColorVaultsStillTests.swift` (`#if
+  os(iOS)`; shape of `StandingWaveGardenStillTests` at commit `263c01177`): `stillsMatchTheCPUCoverage` (cv-001,
+  cv-021, cv-041, cv-061, cv-081 at their targets, tier 0, 256 × 256 through `RenderHost.renderOffscreen`; reference
+  `ProjectedCoverage.mask` with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95 within 1 px, stray ≤ 0.02;
+  prints `PROBE still <id> <runtime> sha256=<hex>` and `PROBE still-coverage <id> <runtime> covered <n> drawn <r>
+  stray <r>`; PNGs only when `VC_WRITE_STILLS` is set; the play fingerprint unchanged) (SC-006, CHK040, CHK041);
+  `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`, rebuild from the CPU snapshot, equal
+  coverage); `failureDrawsNothingPartial` (`failSetupForTesting` and `failAfterBuildsForTesting`: `failureReason`
+  set, `gpuParts` 0, only the clear colour drawn) (CHK042). Check: `sim-27`, `sim-26` (T-025). Refs: US5;
+  FR-R03G1604-011; research D7.
+- [ ] T-R03G1604-024 [US5] (agent D) `CV/Experience/ColorVaultsGeometryDrawing.swift` (`#if os(iOS)`): the 11 public
+  lines of contract §4 over `PartMeshDrawing<VaultPartKey>`, one Lambert `MeshRenderer` per part with the colour
+  roles of research D7, clear black, the `SphereFraming` camera of the snapshot's bounds, `MemoryWarningObserver`
+  from `setup` to `teardown`, `update` rebuilding only parts whose mesh changed; the internal seams of the frozen
+  list. Expected: T-023 passes. Check: `sim-27`, `sim-26` (T-025). Refs: contract §4; plan §Context lifecycle;
+  FR-R03G1604-011; constitution I, III.
+- [ ] T-R03G1604-025 (lead) Install the experience in the install window: compare D's references with the frozen
+  list; scan the drafts; `Package.swift` gains `.library(name: "ColorVaultsExperience", …)`, `.target(name:
+  "ColorVaultsExperience", dependencies: ["ColorVaultsScene", "ColorVaultsCore", VisualCoreRendering (iOS only),
+  VisualCoreScenes, VisualCoreMath], path: "ColorVaults/Experience")` and `ColorVaultsExperienceTests` (path
+  `ColorVaults/ExperienceTests`, plus `ColorVaultsExperience`); copy the two files in; then both runtimes (in
+  parallel) and the stills with `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell (the absolute path of
+  `docs/apps/color-vaults/stills/ios27`, then `ios26`; never in an argv). Expected: exit 0 each; `sim-27` and `sim-26`
+  print the five pinned digests (equal to the host, 5 of 5 on 3 of 3 platforms) and the still lines; 10 PNGs written.
+  Check: `--name build-experience -- timeout 540 swift build --package-path Packages/ExperiencesRound03
+  --build-tests`; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+  --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsSceneTests
+  ColorVaultsExperienceTests --result-name r03g1604-sim-27`; `--name sim-26` (same with `--destination sim-26.5`
+  and `--result-name r03g1604-sim-26`); `--name stills-27 -- python3 scripts/xcodebuild_package.py --package
+  Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
+  --only-testing ColorVaultsExperienceTests/ColorVaultsStillTests --result-name r03g1604-stills-27`; `--name
+  stills-26` (same with `sim-26.5` and `r03g1604-stills-26`). If a simulator digest differs, the gate stops on that
+  check and the differing builder is traced and fixed in shared code (research D11). Refs: SC-R03G1604-005, 006;
+  checklist CHK038, CHK041, CHK046.
+- [ ] T-R03G1604-026 (lead) The experience commit (§Commits) with the 10 PNGs under
+  `docs/apps/color-vaults/stills/ios27/` and `ios26/` (`cv-001.png` … `cv-081.png`, their SHA-256 equal to the
+  `PROBE still` lines); `prepush_scan.py`. Expected: 10 files, scan clean. Check: the stills checks of T-025; source
+  hash (the commit). Refs: SC-R03G1604-006; checklist CHK041.
+
+## Phase 9: Polish — counts, scans, CI, reference, scripts
+
+- [ ] T-R03G1604-027 (lead) Not touched at this gate (§Not touched; checklist CHK054): `project.yml`,
+  `Catalog/registrations.json`, `RealCatalogTests.swift`'s registrations list and `scripts/test_scripts.py`'s linked
+  products are unchanged by the gate's commits, and no `xcodegen generate` ran (no app target links Color Vaults;
+  Gradient Locksmith's links unchanged). Expected: none of the four paths appears in `git show --stat` of the gate's
+  commits (listed in the tick). Check: source hash (the gate's commits). Refs: plan §Structure Decision; spec
+  §Canonical overrides (packaging).
+- [ ] T-R03G1604-028 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
+  declarations: 303; undocumented: 0" (218 + 74 Scene + 11 Experience); no `-warn-long-expression-type-checking`
+  warning in the Color Vaults or sector-ring files (read from the log). Check: `--name documented-decls -- python3
+  scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
+  .build/r03g1604-cv-api.txt --update`; `--name type-check-scan -- timeout 540 swift build --package-path
+  Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
+  -warn-long-expression-type-checking=100`. Refs: spec §Lessons; contract §3 Counts; checklist CHK058.
+- [ ] T-R03G1604-029 (lead) Compile time in release. Expected: exit 0; `PROBE scene-compile-ms cv-096 <ms>` under 50
+  (printed, never asserted; recorded in research). Check: `--name compile-time -- timeout 540 swift test -c release
+  -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter
+  ColorVaultsSceneTests.probeCompileTimeOfTheLargestLevel`. Refs: SC-R03G1604-008; checklist CHK048.
+- [ ] T-R03G1604-030 (lead) CI mirrors, alone, after T-022. Re-read both filters from `.github/workflows/ci.yml` at
+  run time (the committed filter wins over the argv below, and a change is named in the tick). Expected: exit 0
+  each within 540 s; group c about 361 … 383 s, group d about 366 … 383 s; above 432 s a warning is recorded in
+  research for the next gate of that group; past 459 s the group's heaviest game moves (own `ci.yml` hunk, dated
+  comment) and the mirrors rerun as `-r2`. Check: `ci-mirror-c` and `ci-mirror-d` as in the table below (plan rows
+  21, 22; the pipes are regular-expression alternation inside one quoted argument, not shell pipes). Refs: research
+  D9; spec §Lessons; SC-R03G1604-008; checklist CHK049.
+
+| Check | Argv after `--name <check> --` |
+|---|---|
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
+| `ci-mirror-d` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SpectrumGarden\|SurfaceSonata\|InterferenceOrchard\|PolarWaveglass\|ColorVaults'` |
+
+- [ ] T-R03G1604-031 (lead) Docs: `README.md` R03-G16 row "R03-G16-04 implemented, close pending" with the scene's
+  facts (5 part kinds, `Mesh.sectorRing`, 800 scenes, 5 pinned digests, 10 stills) and the ExperiencesRound03
+  package row, and its date; `docs/automatedtesting.md` R03-G16-04 entry (the scene commands, the RECORD path and
+  `ColorVaultsPinSetTests`, the probe lines, the group c → d move, the install window, its "Last updated" line);
+  `Packages/VisualCore/README.md` checked (T-007); shared files staged by own hunks only. Expected: exit 0. Check:
+  `--name docs -- python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates.
+- [ ] T-R03G1604-032 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
+  CLAUDE.md rule 13), alone. Expected: exit 0 each. Check: `--name reference-1 -- python3 scripts/release_check.py
+  --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`; `--name reference-2 --
+  python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
+  projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution II-a; checklist CHK030.
+- [ ] T-R03G1604-033 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+  write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a -- python3
+  scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3 scripts/test_scripts.py -k
+  '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit
+  gates.
+- [ ] T-R03G1604-034 (lead) After the pushes of the lift, scene and experience commits, read their `ci` runs (`gh
+  run list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is fixed before the
+  next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and the group c
+  and d durations in research §CI state at implement. Check: `--name ci-read -- gh run list --workflow ci.yml --branch
+  main --limit 3`. Refs: plan §Order of work 7.
+
+## Phase 10: Reconcile and close
+
+- [ ] T-R03G1604-035 (lead) Reconcile the text with the installed code: contracts/scene.md (every public and internal
+  declaration and fixture name as installed; counts 74 / 11), data-model.md, plan.md (file table and agent letters,
+  the measured sweep, mirror and compile times), research D1 (plan box), D4, D9, D10, D11 and §CI state at implement,
+  quickstart; the test file headers carry no stale "RECORD" or "not yet confirmed" wording once a run confirmed the
+  value; amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` (argv as
+  T-028, only after a source change); the next free `docs-rN` (argv as T-031). Refs: spec §Lessons; FR-R03G1604-012.
+- [ ] T-R03G1604-036 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+  appends nothing; every appended task is ticked only on an exit-0 run of the checks it names. Then the close:
+  `pin-set` passed (no "RECORD" pin); `catalog` last (after any `planning_index.py build`); `seal --gate R03-G16-04`
+  and `record --gate R03-G16-04 --result pass`; the README row then says "R03-G16-04 pass" with the date and totals
+  (own hunk); push after `prepush_scan.py` passes. Expected: exit 0 each. Check: the checks the appended tasks name;
+  `--name catalog -- python3 scripts/build_catalog.py --check`. Refs: spec §Exit gates; CLAUDE.md rules 14, 16.
+
+## Traceability
+
+- **FR-R03G1604-001** (pure compiler, snapshot): T-009 … T-011, T-016, T-017.
+- **FR-R03G1604-002 … 007** (layout and plan box, vault, gates, lights, targets, clashes): T-010, T-011; edge cases
+  T-014.
+- **FR-R03G1604-008** (tier budgets, step-down): T-008, T-012, T-013.
+- **FR-R03G1604-009** (closed parts, formula counts): T-014, T-015.
+- **FR-R03G1604-010** (cache, probe fields): T-016, T-017, T-021.
+- **FR-R03G1604-011** (digest, replay, truth untouched, GPU ownership, stills reference): T-016, T-017, T-020,
+  T-023 … T-025.
+- **FR-R03G1604-012** (refusals, reasons that cannot fire): T-016, T-018.
+- **Lift and adoption** (research D0; §Rejection as a duplicate): T-003 … T-007, T-032.
+- **SC-R03G1604-001 … 008**: T-010; T-012; T-014; T-010; T-016/T-020/T-025; T-023/T-025/T-026; T-016; T-029/T-030.
+- **Checklist CHK015** (plan box x ±3.464851): T-010 `layoutIsTheFixedNest`.
+
+## Dependencies
+
+- T-001 → T-002 → agents A … D start together (they draft against the contract and the frozen list).
+- T-003, T-004, T-005 → T-006 → T-007 (lift commit) → T-008 (the probe needs `Mesh.sectorRing`).
+- T-008 (rows confirmed) and T-009 … T-018 → T-019 → T-020 → T-021 → T-022 (scene commit).
+- B's tasks (T-009, T-011, T-013, T-015, T-017) share two files and are written in one pass; C's (T-010, T-012,
+  T-014, T-016) share one file likewise.
+- T-022 → T-025 (the experience needs the scene target and the pinned digests) → T-026.
+- Polish (T-027 … T-034) after T-026; T-030 after T-022; T-034 runs while other work continues.
+- T-035 → T-036.
+
+## Parallel execution
+
+- Agents A … D draft at the same time (disjoint files); B builds against A's signature from the frozen list, C and D
+  against B's contract lines.
+- The lead runs the adoption (T-005, T-006) while A drafts, and the probe (T-008) while B, C and D draft.
+- `sim-27` and `sim-26` run in parallel; every `swift test` of `Packages/ExperiencesRound03` runs alone.
+
+## Implementation strategy
+
+The MVP is the lift plus US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism; US5 proves
+the picture through the GL path.
+
+## Facts checked at tasks time (2026-12-25, HEAD 15a86aab1)
+
+- `git diff --stat 8e14dc566 HEAD` over the five `baseline` paths is empty; `ColorVaults/` holds `Core/` and
+  `CoreTests/` only.
+- `docs/api/visualcore-public-api.txt` has 6,511 lines (6,510 declarations plus its header).
+- `.github/workflows/ci.yml` group c (line 312) names 14 games including `ColorVaults`; group d (line 323) names 4
+  (`SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass`).
+- `Package.swift`: `ColorVaultsCore` product at line 76, its targets at 197 … 206.
+- Gradient Locksmith's pins at `GradientLocksmithSceneTests.swift:53` … `:57`; `project.yml:362` … `366` link its
+  three products; `scripts/test_scripts.py:1813` … `1814` list them as linked products.
+- `ColorVaultsLevelTests.swift:33`, `:34`, `:38` hold the fingerprints of `r03-g16-fx-small`, `r03-g16-cx-clash`,
+  `r03-g16-dozen`; `ColorVaultsPuzzle(level:)` (`:33`) with `apply(_:to:)` (`:49`) and `isBoard(_:)` (`:68`);
+  `VaultCurriculumEntry.turns` (`ColorVaultsCurriculum.swift:409`).
+- The RECORD helper model is `digestIsPinned` at `WavefrontWeaverCurriculumTests.swift:874` … `:886`;
+  `scripts/compare_line_range.py` is tracked (R03-G20-02).
+- `README.md` holds another gate's uncommitted hunk; stage own hunks only.
