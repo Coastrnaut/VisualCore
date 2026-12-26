@@ -470,7 +470,7 @@ and the fingerprint.
   - the base sources 0 … 5 contain neither `CV_HIGHLIGHT` nor `u_highlight` (their text is not pinned: R03-G17-05
     changes `cv_pool`);
   - an out-of-range selection draws the plain frame; no GPU object leaks.
-- [ ] T-R03G1606-035 (lead) Install E, F and G; read F's diff to confirm that no base shader source line
+- [X] T-R03G1606-035 (lead) Install E, F and G; read F's diff to confirm that no base shader source line
   changed (one of the three proofs of I14).
   - Expected: no slow expression; no shared GLSL function redefined. Experience commit: the five files and the ticks.
     After it, R03-G17-05 may edit the two shared files.
@@ -478,7 +478,7 @@ and the fingerprint.
     --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
     -warn-long-expression-type-checking=100`.
   - Check: `cv-no-vc-copy` (row 26): `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
-    Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`.
+    Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`. — Verified 2026-12-26: E, F and G installed; F's diff read: the removed lines are Swift structure, doc comments, `parts.update(list)` and the fixed camera; the base `main` was split into pieces, and its text is proven by parity and stills at T-036; type-check-scan exit 0, no slow expression in the log; cv-no-vc-copy exit 0, file listed.
 
 ## Phase 10: Polish and evidence
 

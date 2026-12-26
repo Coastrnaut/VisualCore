@@ -78,6 +78,25 @@
 // `u_counts` unread); the backdrop program `u_centre`, `u_halfDiagonal`, `u_inner`, `u_outer` and `u_radial` (5). All
 // within 44 of the ES 3.0 minimum of 224 fragment vectors; the simulator tests print the compiled counts.
 //
+// Highlight — feature R03-G16-06 T-R03G1606-031 (agent F) (US3; research D6; data-model.md §VaultShading highlight,
+// §Highlight coverage; contracts/interaction.md §ColorVaultsExperience (iOS)): three more program classes draw a
+// selected part: `vaultHighlightProgram` 6, `gateHighlightProgram` 7 and `targetsHighlightProgram` 8, the vault, gate
+// and targets sources with `#define CV_HIGHLIGHT` after their `CV_PROGRAM` 0, 1, 3. Only these three carry the
+// highlight text (`highlightFunction` and the gate of `partMain(highlight:)`): the includes `vc/highlight.glsl` and
+// `vc/saturate.glsl`, the uniforms `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` (`HighlightUniforms`)
+// and the overloads of `cv_shadeLinear` and `cv_shade` with a last argument `highlight`, which mirror
+// `VaultShading.linear(…, highlight:)` operation for operation: with s = min(highlight, 1) > 0 and role =
+// `VaultShading.highlightRole`,
+// - a capped class: capLuminance(capLuminance(colour, class cap) + role · s, raised cap), the raised cap
+//   `SelectionHighlight.raisedCap` (max(cap, 0.40)); the class cap comes first, so no film shows through the raise;
+// - floorLit when solved: saturatedIfWhite(capLuminance(capLuminance(glass, glassCap) + role · s, raised cap) +
+//   solvedGain · P, role);
+// - an uncapped class (tube, beaconHeld, starHeld): saturatedIfWhite(colour + role · s, role);
+// - highlight ≤ 0: the function without the argument.
+// A fragment's strength is `vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code)` with
+// code its decoded part code (÷ 16); an uncovered fragment keeps the base colour. The base sources 0 … 5 keep their
+// R03-G16-05 text byte for byte. Uniform vectors: three more than the base program (vault 44, gate 32, targets 31).
+//
 // Thread affinity: the sources are pure strings built once per process on any thread; every uniform writer touches a
 // `ShaderProgram` and is `@MainActor` (analyze A2), called inside a draw with the context current.
 #if os(iOS)
@@ -158,9 +177,50 @@ enum ColorVaultsShaders {
     /// The program class of the full-screen backdrop quad (`VaultProgram.backdrop`, 5).
     static let backdropProgram: Int = VaultProgram.backdrop.rawValue
 
+    /// Program class of the vault part with a highlighted room (R03-G16-06: `CV_PROGRAM` 0 with `CV_HIGHLIGHT`; the
+    /// room's floor by its code c).
+    static let vaultHighlightProgram: Int = 6
+    /// Program class of a highlighted gate part (`CV_PROGRAM` 1 with `CV_HIGHLIGHT`; codes 0 … 12, every tile and the
+    /// pointer).
+    static let gateHighlightProgram: Int = 7
+    /// Program class of the targets part with a highlighted beacon (`CV_PROGRAM` 3 with `CV_HIGHLIGHT`; one beacon by
+    /// its code t).
+    static let targetsHighlightProgram: Int = 8
+
+    /// The highlight variant classes 6, 7, 8 (R03-G16-06).
+    static let highlightPrograms: [Int] = [vaultHighlightProgram, gateHighlightProgram, targetsHighlightProgram]
+
     /// The draw order of the program classes (research D6): the backdrop first (depth writes off), then vault, gate
-    /// 1 … n − 1, lights, targets and clashes (every part opaque and depth tested).
-    static let programOrder: [Int] = [backdropProgram] + partPrograms
+    /// 1 … n − 1, lights, targets and clashes (every part opaque and depth tested), then the highlight variants
+    /// (R03-G16-06; a variant draws only a selected part, so with nothing selected they draw nothing).
+    static let programOrder: [Int] = [backdropProgram] + partPrograms + highlightPrograms
+
+    /// The highlight variant of program class `program` (R03-G16-06): vault 0 → 6, gate 1 → 7, targets 3 → 8; nil for
+    /// every other class, which has none. Cost: O(1). Deterministic.
+    static func highlightVariant(of program: Int) -> Int? {
+        switch program {
+        case VaultProgram.vault.rawValue: return vaultHighlightProgram
+        case VaultProgram.gate.rawValue: return gateHighlightProgram
+        case VaultProgram.targets.rawValue: return targetsHighlightProgram
+        default: return nil
+        }
+    }
+
+    /// The `CV_PROGRAM` of class `program`: a highlight variant shades as its base class (6 → 0, 7 → 1, 8 → 3), every
+    /// other class as itself. Cost: O(1). Deterministic.
+    static func baseProgram(of program: Int) -> Int {
+        switch program {
+        case vaultHighlightProgram: return VaultProgram.vault.rawValue
+        case gateHighlightProgram: return VaultProgram.gate.rawValue
+        case targetsHighlightProgram: return VaultProgram.targets.rawValue
+        default: return program
+        }
+    }
+
+    /// Whether class `program` defines `CV_HIGHLIGHT` (6, 7, 8). Cost: O(1). Deterministic.
+    static func isHighlightVariant(_ program: Int) -> Bool {
+        highlightPrograms.contains(program)
+    }
 
     /// The size of `u_rooms` and `u_roomLit`: the rules maximum of chambers, `VaultStateUniforms.maxRooms` (12).
     static let roomSlots: Int = VaultStateUniforms.maxRooms
@@ -366,10 +426,126 @@ enum ColorVaultsShaders {
 
     """
 
-    /// The `main` of each part program (after `header`, the define and `shadingFunction`): declares the per-draw
-    /// state uniforms, decodes the class for `CV_PROGRAM` (see the file header) and writes `vec4(cv_fitEncode(…), 1)`
-    /// (opaque). Cost: O(source length) to build. Deterministic.
-    static var partMain: String {
+    /// `SelectionHighlight.raisedCap` of `cap` (max(cap, 0.40)) as a GLSL float literal, the cap of a highlighted class
+    /// (R03-G16-06). Cost: O(1). Deterministic.
+    private static func raised(_ cap: Double) -> String {
+        lit(SelectionHighlight<Int>.raisedCap(cap))
+    }
+
+    /// The highlight shading of the variants 6 … 8 (R03-G16-06; after `shadingFunction`): the includes
+    /// `vc/highlight.glsl` and `vc/saturate.glsl`, the three `HighlightUniforms` declarations,
+    /// `vec3 cv_highlightRole(int cls, float hueStep)` (`VaultShading.highlightRole`), `float cv_raisedCap(int cls)`,
+    /// `vec3 cv_solvedGlass(vec3 n, vec3 v, float hueStep, float q)` (a solved lit floor's capped glass without its
+    /// pool, the glass of `cv_floor`), `vec3 cv_shadeLinear(…, float s, float highlight)` (`VaultShading.linear(…,
+    /// highlight:)`, operation for operation; highlight ≤ 0 is the function without it) and `vec3 cv_shade(…, float s,
+    /// float highlight)` (`VaultShading.color(…, highlight:)`). Cost: O(source length) to build. Deterministic.
+    static var highlightFunction: String {
+        let steel: String = lit(VaultShading.steel)
+        let frosted: String = lit(VaultShading.frosted)
+        let rim: String = "\(lit(VaultShading.rimPower)), \(lit(VaultShading.rimIntensity))"
+        return """
+        #include "vc/highlight.glsl"
+        #include "vc/saturate.glsl"
+        uniform float \(HighlightUniforms.strength);
+        uniform float \(HighlightUniforms.code);
+        uniform float \(HighlightUniforms.codeHigh);
+        // The role colour a highlight adds to class cls (`VaultShading.highlightRole`).
+        vec3 cv_highlightRole(int cls, float hueStep) {
+            if (cls == \(cls(.pointerClosed))) {
+                return \(steel);
+            }
+            if (cls == \(cls(.starHeld))) {
+                return \(frosted);
+            }
+            if (cls == \(cls(.warn))) {
+                return vc_glassTint(\(steel), \(lit(VaultShading.red)), u_glass.w);
+            }
+            return cv_hue(hueStep);
+        }
+        // The raised cap of a capped class (`SelectionHighlight.raisedCap` of its own cap).
+        float cv_raisedCap(int cls) {
+            if (cls == \(cls(.floorLit))) {
+                return \(raised(VaultShading.floorCap));
+            }
+            if (cls == \(cls(.tileOpen))) {
+                return \(raised(VaultShading.tileCap));
+            }
+            if (cls == \(cls(.floorDark)) || cls == \(cls(.tileFilter)) || cls == \(cls(.pointerClosed))) {
+                return \(raised(VaultShading.metalCap));
+            }
+            return \(raised(VaultShading.cap));
+        }
+        // The capped glass of a solved lit floor, without its pool (the glass of `cv_floor`).
+        vec3 cv_solvedGlass(vec3 n, vec3 v, float hueStep, float q) {
+            float thickness = u_film.x + (u_film.y - u_film.x) * clamp(q, 0.0, 1.0);
+            vec3 glass = vc_glassFilmFlat(vc_glassTint(\(frosted), cv_hue(hueStep), u_glass.x),
+                \(lit(VaultShading.albedo)), cv_base(n, v), cv_spec(n, v), n, v,
+                \(rim), vec2(thickness, u_film.z), u_film.w);
+            return vc_capLuminance(glass, \(lit(VaultShading.glassCap)));
+        }
+        // The linear colour of class cls with highlight strength highlight (`VaultShading.linear(…, highlight:)`).
+        vec3 cv_shadeLinear(int cls, vec3 n, vec3 v, float hueStep, float q, float s, float highlight) {
+            if (!(highlight > 0.0)) {
+                return cv_shadeLinear(cls, n, v, hueStep, q, s);
+            }
+            vec3 role = cv_highlightRole(cls, hueStep);
+            vec3 added = role * min(highlight, 1.0);
+            if (cls == \(cls(.tube)) || cls == \(cls(.beaconHeld)) || cls == \(cls(.starHeld))) {
+                return vc_saturatedIfWhite(cv_shadeLinear(cls, n, v, hueStep, q, s) + added, role);
+            }
+            if (cls == \(cls(.floorLit)) && u_solved > 0.5) {
+                vec3 capped = vc_capLuminance(cv_solvedGlass(n, v, hueStep, q) + added,
+                    \(raised(VaultShading.glassCap)));
+                return vc_saturatedIfWhite(capped + u_pool.w * cv_pool(cv_hue(hueStep), q), role);
+            }
+            return vc_capLuminance(cv_shadeLinear(cls, n, v, hueStep, q, s) + added, cv_raisedCap(cls));
+        }
+        // The sRGB-encoded colour with highlight strength highlight (`VaultShading.color(…, highlight:)`).
+        vec3 cv_shade(int cls, vec3 n, vec3 v, float hueStep, float q, float s, float highlight) {
+            return cv_fitEncode(cv_shadeLinear(cls, n, v, hueStep, q, s, highlight));
+        }
+
+        """
+    }
+
+    /// The `main` of each part program (after `header`, the defines, `shadingFunction` and, for a variant,
+    /// `highlightFunction`): declares the per-draw state uniforms, decodes the class for `CV_PROGRAM` (see the file
+    /// header) and writes `vec4(cv_fitEncode(…), 1)` (opaque). With `highlight` (the variants 6 … 8, R03-G16-06) a
+    /// covered fragment is shaded with its highlight strength before that write; without it the text is the R03-G16-05
+    /// `main` byte for byte. Cost: O(source length) to build. Deterministic.
+    static func partMain(highlight: Bool) -> String {
+        partMainDecode + (highlight ? highlightGate : "") + partMainWrite
+    }
+
+    /// The highlight gate of the variants (R03-G16-06, between decoding and write): the covered strength of the
+    /// fragment's part code and, when it is above 0, the highlighted colour of the decoded class. Cost: O(source
+    /// length) to build. Deterministic.
+    private static var highlightGate: String {
+        """
+            float covered = vc_highlightCoveredRange(\(HighlightUniforms.strength), \(HighlightUniforms.code),
+                \(HighlightUniforms.codeHigh), code);
+            if (covered > 0.0) {
+        #if CV_PROGRAM == \(VaultProgram.vault.rawValue)
+                linear = cv_shadeLinear(cls, v_normal, v_toViewer, hueStep, q, 0.0, covered);
+        #else
+                linear = cv_shadeLinear(cls, v_normal, v_toViewer, hueStep, 0.0, 0.0, covered);
+        #endif
+            }
+
+        """
+    }
+
+    /// The last piece of `partMain(highlight:)`: the opaque write and the closing brace.
+    private static let partMainWrite: String = """
+            color = vec4(cv_fitEncode(linear), 1.0);
+        }
+
+        """
+
+    /// The first piece of `partMain(highlight:)`: the state uniforms, the inputs, the output and the decoding into
+    /// `linear` (with the locals `code`, `cls` and `hueStep` of the vault, gate and targets programs and the vault's
+    /// `q`, which `highlightGate` reads). Cost: O(source length) to build. Deterministic.
+    private static var partMainDecode: String {
         let scale: Int = VaultPartCodes.scale
         let lastRoom: Int = roomSlots - 1, lastTile: Int = tileSlots - 1
         let lastTube: Int = tubeSlots - 1, lastTarget: Int = targetSlots - 1
@@ -444,16 +620,20 @@ enum ColorVaultsShaders {
         #else
             linear = cv_shadeLinear(\(cls(.warn)), v_normal, v_toViewer, 0.0, 0.0, 0.0);
         #endif
-            color = vec4(cv_fitEncode(linear), 1.0);
-        }
 
         """
     }
 
-    /// The fragment of part program class `program` (0 … 4): `header`, `#define CV_PROGRAM <program>`,
-    /// `shadingFunction` and `partMain`. Cost: O(source length). Deterministic.
+    /// The fragment of part program class `program`: for 0 … 4 `header`, `#define CV_PROGRAM <program>`,
+    /// `shadingFunction` and `partMain(highlight: false)`, the R03-G16-05 text byte for byte; for a highlight variant
+    /// 6 … 8 (R03-G16-06) `header`, `#define CV_PROGRAM <base>`, `#define CV_HIGHLIGHT`, `shadingFunction`,
+    /// `highlightFunction` and `partMain(highlight: true)`. Cost: O(source length). Deterministic.
     private static func partFragment(_ program: Int) -> String {
-        header + "#define CV_PROGRAM \(program)\n" + shadingFunction + partMain
+        guard isHighlightVariant(program) else {
+            return header + "#define CV_PROGRAM \(program)\n" + shadingFunction + partMain(highlight: false)
+        }
+        return header + "#define CV_PROGRAM \(baseProgram(of: program))\n#define CV_HIGHLIGHT\n" + shadingFunction
+            + highlightFunction + partMain(highlight: true)
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction`, `backdropFunction` and the shared
@@ -475,6 +655,14 @@ enum ColorVaultsShaders {
         "color-vaults-\(program).frag"
     }
 
+    /// The shader-library name of class `classIndex`'s fragment (diagnostics only): `fragmentName(program:)` for 0 … 5,
+    /// "color-vaults-<base>-highlight.frag" for a highlight variant 6 … 8, else `unknownFragmentName`. Cost: O(1).
+    static func fragmentName(classIndex: Int) -> String {
+        guard let program = VaultProgram(rawValue: baseProgram(of: classIndex)) else { return unknownFragmentName }
+        return isHighlightVariant(classIndex) ? "color-vaults-\(program)-highlight.frag"
+            : fragmentName(program: program)
+    }
+
     /// The shader-library name of the shared part vertex stage (diagnostics only).
     static let vertexName: String = "color-vaults-lit.vert"
     /// The shader-library name of the backdrop vertex stage (diagnostics only).
@@ -492,25 +680,24 @@ enum ColorVaultsShaders {
         try LitProgramSource.expandIncludes(source, named: name)
     }
 
-    /// The six programs (five part classes and the backdrop), expanded once by the shared `LitProgramSource.table`
-    /// (research D6). Cost: one expansion per program, once per process. Deterministic.
+    /// The nine programs (five part classes, the backdrop and, since R03-G16-06, the three highlight variants),
+    /// expanded once by the shared `LitProgramSource.table` (research D6). A program is compiled only when a part of
+    /// its class is first drawn. Cost: one expansion per program, once per process. Deterministic.
     static let table: [Int: LitProgramSource] = LitProgramSource.table(
-        programs: partPrograms, vertex: vertex, vertexName: vertexName,
+        programs: partPrograms + highlightPrograms, vertex: vertex, vertexName: vertexName,
         fragment: { (program: Int) -> String in partFragment(program) },
-        fragmentName: { (program: Int) -> String in
-            VaultProgram(rawValue: program).map { fragmentName(program: $0) } ?? unknownFragmentName
-        },
+        fragmentName: { (program: Int) -> String in fragmentName(classIndex: program) },
         backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex, vertexName: backdropVertexName,
                                      fragment: backdropFragment, fragmentName: fragmentName(program: .backdrop)))
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 4, the backdrop stages for 5. When an expansion failed the unexpanded fragment is returned, so the renderer
-    /// build throws and the drawing falls back (fail closed); an index outside 0 … 5 gives the shared `#error`
+    /// 0 … 4 and the highlight variants 6 … 8, the backdrop stages for 5. When an expansion failed the unexpanded
+    /// fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index outside
+    /// 0 … 8 gives the shared `#error`
     /// fragment naming "Color Vaults" (fail closed). Cost: O(1) after the first use. Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
-        let name: String = VaultProgram(rawValue: classIndex).map { fragmentName(program: $0) } ?? unknownFragmentName
-        return LitProgramSource.lookup(table, classIndex: classIndex, game: "Color Vaults", vertex: vertex,
-                                       vertexName: vertexName, fragmentName: name)
+        LitProgramSource.lookup(table, classIndex: classIndex, game: "Color Vaults", vertex: vertex,
+                                vertexName: vertexName, fragmentName: fragmentName(classIndex: classIndex))
     }
 
     // MARK: Uniform values (pure)

@@ -87,7 +87,7 @@ matches the bundled set and `testEveryIncludeCompilesAloneAndTogether` compiles 
   - `zeroAndBlackGiveZero`: Y(colour) = 0 (black) and a colour with negative Y (−1, 0, 0) give `.zero`;
   - `nanPropagates`: a NaN level gives NaN channels (documented behaviour).
 - `LevelledParityTests` (VisualCoreRendering, simulator, XCTest as `LampParityTests`): a 64 × 64 grid, cell (x, y)
-  with colour (0.05 + 0.95 · x/63, 0.5 + 0.5 · y/63, 0.25) (Y ≥ 0.40 > 1e-3) and level 0.5 · (x + y)/126 (0 … 0.5, so
+  with colour (0.05 + 0.95 · x/63, 0.5 + 0.5 · y/63, 0.25) (Y ≥ 0.38 > 1e-3) and level 0.5 · (x + y)/126 (0 … 0.5, so
   every result fits below 1 before the fit); GPU `vc_fitLuminance(vc_litLevelled(c, L))` equals
   `LitShading.fitted(LitShading.levelled(c, luminance: L))` within 2/255 per channel; 0 leaked GPU objects; prints
   `PROBE level-parity <maxError>` (`host-rendering-parity` on iOS 27.2 from the export, research D13; iOS 26.5 at

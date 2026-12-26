@@ -48,7 +48,7 @@ names a physical destination, and no simulator figure is a device figure.
 
 | Owner | Files | Tasks |
 |---|---|---|
-| Lead | `Packages/ExperiencesRound03/Package.swift`; `PO/SceneTests/PhotonOrchardLookProbeTests.swift`; `VCR/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (one line); the installs in `CV/Scene/VaultShading.swift`, `CV/Experience/ColorVaultsShaders.swift` and `VCR/Sources/VisualCoreRendering/LitPartDrawing.swift`; `docs/api/visualcore-public-api.txt`; `docs/apps/photon-orchard/stills-lit/ios27/`; `.github/workflows/ci.yml` (only past 459 s); `README.md`, `docs/automatedtesting.md`, `VC/README.md`, `VCR/README.md`; this spec directory; the look pin | T-001 … T-003, T-012, T-013, T-015, T-016, T-036 … T-051 |
+| Lead | `Packages/ExperiencesRound03/Package.swift`; `VC/Package.swift` (one dependency, A31); `PO/SceneTests/PhotonOrchardLookProbeTests.swift`; `VCR/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (one line); the installs in `CV/Scene/VaultShading.swift`, `CV/Experience/ColorVaultsShaders.swift` and `VCR/Sources/VisualCoreRendering/LitPartDrawing.swift`; `docs/api/visualcore-public-api.txt`; `docs/apps/photon-orchard/stills-lit/ios27/`; `.github/workflows/ci.yml` (only past 459 s); `README.md`, `docs/automatedtesting.md`, `VC/README.md`, `VCR/README.md`; this spec directory; the look pin | T-001 … T-003, T-012, T-013, T-015, T-016, T-036 … T-051 |
 | Agent A | `VC/Sources/VisualCoreShaderSource/LitShading+Levelled.swift`, `VC/Tests/VisualCoreShaderSourceTests/LitLevelledTests.swift`, `VCR/Sources/VisualCoreRendering/GLSL/vc/level.glsl`, `VCR/Tests/VisualCoreRenderingTests/LevelledParityTests.swift`; two hand-off hunks for Color Vaults | T-004 … T-007, T-014 |
 | Agent F (branch A) | `VC/Sources/VisualCoreScenes/SphereFraming+DrawOrder.swift`, `VC/Tests/VisualCoreScenesTests/FarToNearTests.swift`, `VCR/Tests/VisualCoreRenderingTests/LitPartTranslucentTests.swift`; a hand-off copy of `LitPartDrawing.swift` | T-008 … T-011 |
 | Agent B | `PO/Scene/PhotonOrchardLook.swift`, `PO/Scene/OrchardPartCodes.swift`, `PO/Scene/OrchardShading.swift` | T-018, T-022, T-026, T-033 |
@@ -797,3 +797,7 @@ prints 6,560.
 - A29 (N29): counts of checklists/requirements.md (17 scenarios, 19 edge cases), one typo and stray blank lines.
 - A30 (N30): the bare call `luminance(colour)` does not compile inside `levelled` (type-checked in isolation); the
   contract writes `LitShading.luminance(colour)`.
+- A31 (implement, 2026-12-26): `LitLevelledTests` reads `HueWheel.z12`, so `VisualCoreShaderSourceTests` in
+  `Packages/VisualCore/Package.swift` gains the dependency `VisualCoreParameters`; the lead edits it at T-012 and the
+  lift commit holds it. contracts/level.md states the parity grid's least luminance as 0.38 (0.38628, not 0.40).
+  R04-F04's lifts moved N from 6,560 to 6,571.

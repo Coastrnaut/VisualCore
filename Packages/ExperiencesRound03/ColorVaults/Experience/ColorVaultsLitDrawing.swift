@@ -5,12 +5,13 @@
 // its program class's program (`ColorVaultsShaders`, `CV_PROGRAM` 0 vault, 1 gate, 2 lights, 3 targets, 4 clashes),
 // plus one full-screen backdrop quad (program 5), into the shared drawing's owned colour and depth target cleared
 // black, opaque, depth test LESS, in the order backdrop (depth writes off), vault, gate 1 … n − 1, lights, targets,
-// clashes, then blitted to `context.framebuffer`. The camera is `ColorVaultsSceneCompiler.camera` of the drawn
-// snapshot (as the flat drawing frames it). The backdrop's centre `u_centre` is the projection of the world origin (the
-// outer vault's centre, FR-R03G1605-008) through `RadialBackdropFrame.centre`, `u_halfDiagonal` half the framebuffer
-// diagonal, its colours the palette's gradient (`VaultLook.backdrop(_:)`). `effectScene(...)` wraps the drawing in
-// the shared `EffectScene` with the tier's glow (`EffectScene.glowWrapped` with the static `GlowLitScene.glow(of:)`;
-// the glow is never scaled by a variety; nil at tier 3).
+// clashes (then a highlighted part, below), then blitted to `context.framebuffer`. The camera is the given one
+// (R03-G16-06), or `ColorVaultsSceneCompiler.camera` of the drawn snapshot (as the flat drawing always frames it).
+// The backdrop's centre `u_centre` is the projection of the world origin (the outer vault's centre, FR-R03G1605-008)
+// through `RadialBackdropFrame.centre`, `u_halfDiagonal` half the framebuffer diagonal, its colours the palette's
+// gradient (`VaultLook.backdrop(_:)`). `effectScene(...)` wraps the drawing in the shared `EffectScene` with the
+// tier's glow (`EffectScene.glowWrapped` with the static `GlowLitScene.glow(of:)`; the glow is never scaled by a
+// variety; nil at tier 3).
 //
 // Thread affinity: the class is `@MainActor`. Every GL object is made, used and released on the main actor inside the
 // `RenderScene` callbacks of `RenderHost` with the context current; the look, codes, states and twin are pure values
@@ -47,6 +48,16 @@
 // `ColorVaultsGeometryDrawing` (the R03-G16-04 flat drawing) set up on the same context in the same frame; if that
 // fails too it draws only the black clear. A new context (`setup`) drops the fallback and tries the lit path again.
 // A snapshot the cache refuses at `init` is thrown; later refusals set `sceneReason` and keep the previous picture.
+//
+// Highlight — feature R03-G16-06 T-R03G1606-032 (agent F) (US3; research D6; data-model.md §Highlight coverage;
+// contracts/interaction.md §ColorVaultsExperience (iOS)): `setHighlight(_:gain:)` stores the selection in a shared
+// `SelectionHighlight<VaultSelection>`. A selected gate k draws gate part k in the gate variant 7 over the codes 0 … 12
+// (every tile and the pointer); a selected room c draws the vault part in the vault variant 6 over code c (its floor)
+// and, when it has a target, the targets part in the targets variant 8 over its beacon's code t. Only these parts
+// change class, after the base classes in the draw order (the shared drawing rebuilds just their renderers; no mesh is
+// coded again); with nothing selected every part keeps its R03-G16-05 class, uniforms and place, so the picture is
+// unchanged. `setHighlight` makes no GL call. A gate or room the drawn snapshot does not carry, a part whose own
+// coding failed (its codes name nothing) and the flat fallback draw no highlight.
 //
 // Shared glue (CLAUDE.md rule 13): the drawing is a `LitPartRenderScene` and a `GlowLitScene`, so the forwarded
 // switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`, `programBuilds`, `retiredCount`,
@@ -87,8 +98,8 @@ struct VaultLitKey: Hashable, Sendable {
 ///
 /// Cost per frame: one draw per part plus the backdrop quad, a clear and a blit. Rebuilds are lazy and limited to
 /// changed parts; a look within the same tier, a beat or a state change sets uniforms only. Deterministic: the same
-/// level, setting, look, palette, variety, beat, size and context give the same pixels; nothing reads time or
-/// randomness.
+/// level, setting, look, palette, variety, beat, camera, highlight, size and context give the same pixels; nothing
+/// reads time or randomness.
 @MainActor
 public final class ColorVaultsLitDrawing: LitPartRenderScene {
     /// One part's coded copy and the mesh it was made from (the shared `CodedPartCache` entry).
@@ -101,6 +112,10 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
     /// Why the last `update(setting:)` or tier change kept the previous picture (the cache refused the snapshot);
     /// nil while the drawn snapshot is the requested one.
     public private(set) var sceneReason: String?
+
+    /// The camera of every frame; nil frames the drawn snapshot with `ColorVaultsSceneCompiler.camera` (the R03-G16-05
+    /// picture bit for bit). The flat fallback always uses `ColorVaultsSceneCompiler.camera`.
+    public var camera: OrbitCamera?
 
     /// The look whose uniforms and quality tier the next frame uses (internal; tests).
     private(set) var look: VaultLook
@@ -123,6 +138,17 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
     private(set) var states: VaultStateUniforms
     /// The kinds of the parts drawn uncoded (their `u_counts` entry is written 0).
     private(set) var uncodedKinds: Set<VaultPartKind> = []
+
+    /// The selected gate or room whose parts draw the highlight (internal; tests); nil for none. Set by
+    /// `setHighlight(_:gain:)`.
+    var highlighted: VaultSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    var highlightStrength: Double { selectionHighlight.strength }
+    /// The highlighted selection and its strength (R03-G16-06: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<VaultSelection> = SelectionHighlight<VaultSelection>()
+    /// The coded parts of the drawn snapshot in their base classes, the backdrop last (`publishParts` moves the
+    /// highlighted ones to their variant).
+    private var handed: [LitPart<VaultLitKey>] = []
 
     /// The shared per-key cache of coded part copies: a part is coded again only when its mesh changed.
     private var codedParts: CodedPartCache<VaultLitKey> = CodedPartCache<VaultLitKey>()
@@ -214,6 +240,21 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         reduceFlashing = on
     }
 
+    /// Highlights `selection` with strength `SelectionHighlight.strength(gain)` from the next frame on (R03-G16-06 US3;
+    /// `VaultInputSettings.highlightGain`): a gate its whole part (variant class 7), a room its floor inside the vault
+    /// part (variant class 6) and its beacon inside the targets part (variant class 8). nil, a non-finite or
+    /// non-positive gain highlights nothing (the R03-G16-05 picture bit for bit), and so does a gate or room the drawn
+    /// snapshot does not carry; a part whose own coding failed is drawn without it. No mesh is coded again; the next
+    /// frame rebuilds only the renderers of the parts whose class changed. No GL call is made here. While the drawing
+    /// falls back to the flat picture no highlight is drawn.
+    ///
+    /// Range: any selection and gain. Cost: O(parts) when the highlight changed, else O(1). Deterministic.
+    public func setHighlight(_ selection: VaultSelection?, gain: Double) {
+        let before: SelectionHighlight<VaultSelection> = selectionHighlight
+        selectionHighlight.set(selection, gain: gain)
+        if selectionHighlight != before { publishParts() }
+    }
+
     /// The beat a frame draws (internal; tests): 0 under Reduce Motion, else `beat` reduced into
     /// 0 … `look.beatPeriod` − 1. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
@@ -242,15 +283,15 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         parts.renderer(for: VaultLitKey.backdrop)
     }
 
-    /// The program class part (`kind`, `index`) is drawn in (internal; tests); nil before the part was built.
-    /// Cost: O(1).
+    /// The program class part (`kind`, `index`) is drawn in, 6 … 8 while highlighted (internal; tests); nil before the
+    /// part was built. Cost: O(1).
     func programClass(_ kind: VaultPartKind, _ index: Int) -> Int? {
         parts.programClass(for: VaultLitKey(kind: kind, index: index))
     }
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
-    /// backdrop quad included), the build counters (`programBuilds` counts the five part classes and the backdrop)
-    /// and the switches. Cost: O(1).
+    /// backdrop quad included), the build counters (`programBuilds` counts the five part classes, the backdrop and
+    /// each highlight variant in use) and the switches. Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<ColorVaultsGeometryDrawing> { life }
 
     /// What a lit frame draws (`LitPartRenderScene`): the handed snapshot. Cost: O(1).
@@ -286,6 +327,55 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
             return CodedPart(source: part.mesh, mesh: mesh, failure: nil)
         } catch {
             return CodedPart(source: part.mesh, mesh: VertexCode.uncoded(part.mesh), failure: "\(error)")
+        }
+    }
+
+    // MARK: Highlight (R03-G16-06)
+
+    /// The highlight of a part that draws none: strength 0 over the whole part (−1 … −1).
+    nonisolated static let noHighlight: (strength: Double, codes: ClosedRange<Int>) =
+        (0, HighlightUniforms.wholePart...HighlightUniforms.wholePart)
+
+    /// The highlight a draw of part (`kind`, `index`) writes (internal; tests). Cost: O(gates + targets).
+    func highlight(_ kind: VaultPartKind, _ index: Int) -> (strength: Double, codes: ClosedRange<Int>) {
+        highlight(key: VaultLitKey(kind: kind, index: index))
+    }
+
+    /// The highlight of part `key` of the drawn snapshot: `noHighlight` when that part's own coding failed (not
+    /// `uncodedKinds`, which marks the whole kind), else the static rule. Cost: O(gates + targets). Deterministic.
+    private func highlight(key: VaultLitKey) -> (strength: Double, codes: ClosedRange<Int>) {
+        guard let entry = codedParts[key], entry.failure == nil else { return Self.noHighlight }
+        return Self.highlight(selectionHighlight.key, strength: selectionHighlight.strength, key: key,
+                              snapshot: snapshot)
+    }
+
+    /// The highlight of part `key` under `selection` at `strength` over `snapshot` (data-model.md §Highlight coverage):
+    /// gate k the gate part k over the codes 0 … `VaultPartCodes.pointerCode` (12) when the snapshot has a gate k;
+    /// room c the vault part over c … c when the snapshot has a chamber c, and the targets part over t … t with t the
+    /// place of c among the snapshot's target records; `noHighlight` for every other part, the backdrop, a nil
+    /// selection and a strength of 0.
+    ///
+    /// Range: any selection, strength 0 … 1. Cost: O(gates + targets). Deterministic.
+    nonisolated static func highlight(_ selection: VaultSelection?, strength: Double, key: VaultLitKey,
+                                      snapshot: VaultSceneSnapshot)
+        -> (strength: Double, codes: ClosedRange<Int>) {
+        guard let selection, strength > 0, let kind = key.kind else { return noHighlight }
+        switch (selection, kind) {
+        case (.gate(let gate), .gate):
+            guard key.index == gate,
+                  snapshot.gates.contains(where: { (record: VaultGateRecord) -> Bool in record.gate == gate })
+            else { return noHighlight }
+            return (strength, 0...VaultPartCodes.pointerCode)
+        case (.room(let room), .vault):
+            guard room >= 0, room < snapshot.chambers.count, room < VaultPartCodes.scale else { return noHighlight }
+            return (strength, room...room)
+        case (.room(let room), .targets):
+            guard let target = snapshot.targets.firstIndex(where: { (record: VaultTargetRecord) -> Bool in
+                record.chamber == room
+            }), target < VaultPartCodes.scale else { return noHighlight }
+            return (strength, target...target)
+        default:
+            return noHighlight
         }
     }
 
@@ -342,8 +432,31 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         codeReason = pass.failureReason
         uncodedKinds = uncoded
         self.snapshot = snapshot
-        parts.update(list)
+        handed = list
+        publishParts()
         fallback?.update(snapshot)
+    }
+
+    /// Hands the coded parts to the shared drawing, each highlighted part (strength > 0) in its program's highlight
+    /// variant class (`ColorVaultsShaders.highlightVariant(of:)`: vault 0 → 6, gate 1 → 7, targets 3 → 8) and every
+    /// other in its base class (R03-G16-06); with nothing highlighted the list is the handed one unchanged. No GL call.
+    /// Cost: O(parts + targets).
+    private func publishParts() {
+        guard selectionHighlight.strength > 0 else {
+            parts.update(handed)
+            return
+        }
+        var list: [LitPart<VaultLitKey>] = []
+        list.reserveCapacity(handed.count)
+        for part in handed {
+            guard highlight(key: part.key).strength > 0,
+                  let variant = ColorVaultsShaders.highlightVariant(of: part.programClass) else {
+                list.append(part)
+                continue
+            }
+            list.append(LitPart(key: part.key, mesh: part.mesh, programClass: variant))
+        }
+        parts.update(list)
     }
 
     // MARK: Lit frame
@@ -357,14 +470,15 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// the look on every draw; the backdrop with depth writes off, the palette's gradient, its centre (the projected
     /// world origin) and half diagonal; parts with depth writes on, the camera, the beat and the state uniforms of
-    /// their kind (a gate by its chamber), an uncoded part's count written 0. Called by the shared lifecycle after it
-    /// synced the parts (`LitPartRenderScene`).
+    /// their kind (a gate by its chamber), an uncoded part's count written 0; a highlight variant (R03-G16-06) its base
+    /// class's uniforms and its highlight strength and codes. Called by the shared lifecycle after it synced the parts
+    /// (`LitPartRenderScene`).
     ///
     /// Cost: one draw per part plus the backdrop; at most O(48 + 12) uniform floats per draw. Deterministic.
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: VaultSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
-        let camera: OrbitCamera = ColorVaultsSceneCompiler.camera(snapshot)
+        let camera: OrbitCamera = self.camera ?? ColorVaultsSceneCompiler.camera(snapshot)
         let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: width, height: height)
         let centre: SIMD2<Float> = RadialBackdropFrame.centre(Vec3(0, 0, 0),
                                                               viewProjection: cameraFrame.viewProjection,
@@ -391,6 +505,11 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
             ColorVaultsShaders.setStates(program, states: state, kind: kind, gate: key.index)
             if uncoded.contains(kind) {
                 ColorVaultsShaders.setCounts(program, states: state, uncoded: kind)
+            }
+            if ColorVaultsShaders.isHighlightVariant(classIndex) {
+                // R03-G16-06: every variant draw writes all three, so none inherits the shared program's last values.
+                let lit: (strength: Double, codes: ClosedRange<Int>) = highlight(key: key)
+                HighlightUniforms.set(program, strength: lit.strength, codes: lit.codes)
             }
         }
     }
