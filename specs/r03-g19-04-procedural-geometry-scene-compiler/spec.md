@@ -86,12 +86,12 @@ Implement amendments M1–M13) and from the latest specify of R03-G18-04:
   never counted in a host run, a CI host group or a `ci-mirror`; its evidence is `stills-27` and `stills-26`.
 - **CI group time planned.** `PendulumTimeglass` is in the `round03-host-tests` group c filter of
   `.github/workflows/ci.yml` (:316; the matrix entry `- group: c` is :315), whose last local mirror took 350.2 s
-  (`R03-G23-02.ci-mirror-c`, exit 0, 2026-12-26) of 540 s. Photon Orchard's scene suites, the nearest pattern, took
-  60.4 s (`R03-G17-04.host-scene-r3`) and 52.9 s (`R03-G17-04.probe-r2`) alone, builds included, and R03-G18-04 plans
+  (`R03-G23-02.ci-mirror-c`, exit 0, 2026-12-26) of 540 s. Photon Orchard's scene suites, the nearest pattern, took 60.4
+  s (`R03-G17-04.host-scene-r3`) and 52.9 s (`R03-G17-04.probe-r2`) alone, builds included, and R03-G18-04 plans
   Wavefront Weaver's scene suites in group c too (its estimate 395 … 430 s). With both, group c could pass the 459 s
-  move line; the group is open point 3. The rule stands: the mirror is measured on the final tree before the scene
-  suites are pushed; above 432 s (80 %) the record notes a warning; past 459 s (85 %) a game moves (dated comment,
-  `-r2` mirrors), never a test shortened.
+  move line; clarify Q9 keeps group c with fallback group e. The rule stands: the mirror is measured on the final tree
+  before the scene suites are pushed; above 432 s (80 %) the record notes a warning; past 459 s (85 %) a game moves
+  (dated comment, `-r2` mirrors), never a test shortened.
 - **Run-check argument lists only.** Every run-check is `python3 scripts/migration_ledger.py run-check --gate
   R03-G19-04 --name <name> -- <argv>` with an argument list, relative paths, no `bash -c`, no pipe, no `<…>`
   placeholder left at implement; a "no copy left" check is `git grep --no-index -L`, one file per check; a "no RECORD
@@ -243,11 +243,30 @@ shared code used below:
   - Reused unchanged: `Mesh.flatPrism`, `Mesh.extrusion`, `Mesh.sectorRing`, `Mesh.dialMark`, `Mesh.sphere`,
     `Mesh.bevelledBox`, `Mesh.capsule`, `Mesh.band`, `Mesh.translated(by:)`, `Mesh.merged`, `MeshCache`,
     `SceneMeshBuild`, `SceneRowPlan`, `SphereFraming`, `ProjectedCoverage`, `PartMeshDrawing`. Not used: `Mesh.tube`
-    (the rods are straight; a capsule is its closed two-point case). Not lifted now: the motion-echo stack (open
-    point 1).
+    (the rods are straight; a capsule is its closed two-point case). Not lifted now: the motion-echo stack (clarify
+    Q7: built in Pendulum Timeglass's scene target, lifted when R03-G20-04 is specified).
 - Not applicable here: camera and gesture timing (R03-G19-06), ghost translucency, trails, reversible deformation and
   interpolation between ticks (R03-G19-05), versioned persistence (R03-G19-08), the level catalog (R03-G19-03, stored).
   D3 resource caps: the tier budgets above; device measurement waits for ImplementationLock-100.
+
+### Session 2026-12-26 (clarify; the specify draft's three open points, resolved under owner delegation)
+
+- Q7: Should the motion-echo stack be lifted into VisualCoreScenes now? → A: No. It is built inside Pendulum
+  Timeglass's scene target now and lifted (as a `Mesh` builder) when R03-G20-04, Time-Lock Labyrinth's scene, is
+  specified and gives a second contract to test the lift against (R03-G18-04 clarify Q13 precedent). Rejected: lift
+  now, adopted by one game alone (no second caller to prove the shape; a later reshape would break the baseline twice).
+  Testable: the gate adds exactly one VisualCore declaration group, `MeshOutline.glyphShape(_:circumradius:)` (Q6).
+- Q8: Is the shown tick an input to the compiler? → A: Yes, an `Int` 0 … H (the schedule's horizon); stills, sweeps
+  and records use the focus tick (the synchronizing or contact tick, else the window's first). Rejected: no tick input
+  with the pendulums fixed at the focus tick (simpler records, but R03-G19-05's interpolation and R03-G19-06's scrub
+  would each need another entry point). Testable: a tick outside 0 … H is refused before any part is built
+  (§Input schema), and the records digest is computed at the focus ticks only.
+- Q9: Which CI host group runs the scene suites? → A: Group c, where `PendulumTimeglass` already is; `ci-mirror-c` runs
+  on the final tree before the scene suites are pushed (after R03-G18-04's suites if those land first, so the mirror
+  measures both). Above 432 s the record notes a warning; past 459 s Pendulum Timeglass moves to group e, the
+  fallback group R03-G18-04 already plans (created by whichever gate needs it first, dated `ci.yml` comment,
+  `ci-mirror-c-r2` and `ci-mirror-e`). Rejected: group b now (unmeasured since 2026-12-11, when its half `b-a` took
+  460.4 s); moving before a measurement. No model value changes; the prediction digest `a99cf75d…` stands.
 
 ## Product meaning
 
@@ -724,7 +743,7 @@ batch-planning functions and the shared scene helpers (`SceneMeshBuild`, `SceneR
 rejected if `PendulumTimeglass` already holds a scene compiler (it does not: `PendulumTimeglass/` holds `Core/` and
 `CoreTests/` only, checked 2026-12-26), if it adds a private copy of the coverage mask, the part drawing, the cache, a
 glyph outline or a sector ring, reuses another game's scene types, or keeps a private helper another game would copy
-instead of lifting it to VisualCore (the glyph shape is lifted, clarification 6; the echo stack is open point 1); the
+instead of lifting it to VisualCore (the glyph shape is lifted, clarification 6; the echo stack is clarify Q7); the
 positions, holds, contacts and verdicts come from `PendulumTimeglassRun`, never a second rule.
 
 Identity: sharing the glyph shapes and the sector ring with Color Vaults shares outlines, not the picture. Color Vaults
@@ -828,19 +847,4 @@ R03-G19-05's.
 
 ## Open points for clarify
 
-1. **Lift the motion-echo stack now?** The echoes part (one `dialMark` per tick, sphere or box by a held flag, merged)
-   is what Time-Lock Labyrinth (R03-G20-04) would copy for its traveler, which waits at a closed gate or moves on the
-   same fixed-step timeline (TimeLockLabyrinthRun.swift:4–16, with `ShuttleStep` and `BodyContact`); its gate patterns
-   of loop slots would take the same `sectorRing` dials. Recommended: build the echoes inside Pendulum
-   Timeglass's scene target now and lift it as `Mesh.motionEchoes(at:still:radius:boxSize:sphereSegments:)` when
-   R03-G20-04 is specified (R03-G18-04's clarify Q13 precedent: no second contract to test a lift against yet).
-   Alternative: lift now, adopted by Pendulum Timeglass alone.
-2. **The shown tick.** The proposal takes the tick as an input (0 … H) so R03-G19-05 can interpolate between ticks and
-   R03-G19-06 can scrub; stills and sweeps use the focus tick (synchronizing or contact tick, else the window's
-   first). Recommended as proposed. Alternative: no tick input, the pendulums always at the focus tick (simpler
-   records, but every animation step would need another compiler entry point).
-3. **Which CI host group runs the scene suites?** Group c measured 350.2 s and R03-G18-04 plans its scene suites
-   there (its estimate 395 … 430 s); Pendulum Timeglass's scene suites (Photon Orchard's took about 60 s and 53 s)
-   could bring it past the 459 s move line. Recommended: keep group c and apply the mirror rule at implement
-   (`ci-mirror-c` on the final tree; past 459 s Pendulum Timeglass moves to group b, `ci-mirror-b` measured first, its
-   last mirror being from 2026-12-11). Alternative: move to group b now.
+All three were resolved at clarify (2026-12-26): Q7 (motion-echo stack), Q8 (shown tick), Q9 (CI group).

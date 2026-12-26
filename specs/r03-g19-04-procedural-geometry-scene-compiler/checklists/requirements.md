@@ -40,9 +40,9 @@
   decisions, stated as proposals. Read that way, "no implementation details" and "technology-agnostic success
   criteria" are met in the same sense as R03-G17-04's and R03-G18-04's checklists; a strict reader would mark them
   partial.
-- No [NEEDS CLARIFICATION] marker is in the spec. Three open points are listed at its end for clarify (whether the
-  motion-echo stack is lifted now or at R03-G20-04, the shown tick as an input, the CI host group), each with a
-  recommended answer; the spec is complete under the recommended answers.
+- No [NEEDS CLARIFICATION] marker is in the spec. The three open points of the specify draft (the motion-echo
+  stack, the shown tick, the CI host group) were resolved at clarify (2026-12-26) as Q7 … Q9 with the recommended
+  answers.
 - Validated on 2026-12-26 against the archived prompt: 5 user stories with acceptance scenarios, 12 functional
   requirements (FR-R03G1904-001 … 012), 8 success criteria (SC-R03G1904-001 … 008), input schema, nonfunctional
   guardrails (vertex bounds, manifold rules, GL context ownership), impossible states, replay strategy (29 schedules
