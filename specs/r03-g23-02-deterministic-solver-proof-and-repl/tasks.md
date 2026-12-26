@@ -653,13 +653,13 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   `--name ci-mirror-a -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
   (both as re-read; shown with `PhotonOrchard` in group a, A1). Refs: FR-R03G2302-014; SC-R03G2302-010; research S14. — Verified 2026-12-26: filters re-read from HEAD (group c line 316, 9 names; group a line 296, 8 names with PhotonOrchard); ci-mirror-c exit 0 in 350.2 s, ci-mirror-a exit 0 in 379.7 s, both under 432 s, no further move; new suite times in research §Tuning
-- [ ] T-R03G2302-028 (lead) After the pushes of the solver and move commits and their follow-ups, read their `ci`
+- [X] T-R03G2302-028 (lead) After the pushes of the solver and move commits and their follow-ups, read their `ci`
   runs (`gh run list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a
   failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run
   ids, outcome and the job minutes of `round03-host-tests` groups a and c of the first run after the move in research
   §Tuning. Expected: `success` for the first completed run whose head contains `bfb3a760a` (no run has it as
   head; `51926387501` was cancelled). Check: `--name ci-read -- gh run list --workflow ci.yml
-  --branch main --limit 3`. Refs: spec §Exit gates; SC-R03G2302-010.
+  --branch main --limit 3`. Refs: spec §Exit gates; SC-R03G2302-010. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 10: Platforms
 
@@ -723,14 +723,14 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   source change after the solver commit is committed with its tick. Converge first reads every new doc comment against
   FR-R03G2302-009 and every test that names an edit list against the play rule. Check: the checks the appended tasks
   name. Refs: spec §Exit gates. — Verified 2026-12-26: converge round 1 (read-only assessment of code, logs and 32 attestations) appended Phase 14 (T-036 … T-038), implemented through the implement skill and ticked on their checks; converge round 2 reassessed the three findings against the committed tree (spec row 11 wording absent, reconcile phrases absent, 879-line replay file with the 15-row dead-end table and the board copy, host-core-r5 110 tests) and appended nothing (converged)
-- [ ] T-R03G2302-035 (lead) No "RECORD" pin is left (`pin-set`, the last check before the catalog, after converge);
+- [X] T-R03G2302-035 (lead) No "RECORD" pin is left (`pin-set`, the last check before the catalog, after converge);
   then the catalog check last (after any `planning_index.py build`), `seal --gate R03-G23-02` and `record --gate
   R03-G23-02 --result pass`; the README R03-G23 row then says "R03-G23-02 pass" with the date and totals, staged as a
   blob as in §Commits; push after `prepush_scan.py` passes; the next action is `migration_ledger.py next`. Expected:
   `pin-set` exit 0 with the file listed; `catalog` exit 0. Check: `--name pin-set -- git grep --no-index -L
   'pinnedReplayDigest: String = "RECORD"' --
   Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift`; `--name catalog -- python3
-  scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+  scripts/build_catalog.py --check`. Refs: spec §Exit gates. — Verified 2026-12-26: pin-set, catalog exit=0 (catalog last); 44 passing, 0 failed attempts; record R03-G23-02 pass; README row "R03-G23-02 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Facts checked at tasks time (2026-12-26, HEAD `6c1c8d0e5`)
 
