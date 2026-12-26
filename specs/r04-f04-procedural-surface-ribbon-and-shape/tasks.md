@@ -103,7 +103,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R04F04-001 (lead) Baseline of the unchanged tree. Do the window checks; record `<base>`, the tree hash of
+- [X] T-R04F04-001 (lead) Baseline of the unchanged tree. Do the window checks; record `<base>`, the tree hash of
   `Packages/VisualCore` and the declaration count of the API baseline (the N of "N + 11"; 6,560 at analyze) in this
   task's tick. Read the gate table above again. For rows 20, 21 and 23 … 27 read the lines of the five entries of
   `static let pinnedDigests` in each test file and write them into the tick as `<first>` and `<last>`.
@@ -111,8 +111,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Expected: exit 0 and "Test run with N tests in M suites"; N was 858 in 87 suites at analyze and is
     re-read here.
   - Check: `baseline-scenes` (row 1): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    VisualCoreScenesTests`.
-- [ ] T-R04F04-002 (lead) Run both models and compare their printed lines with spec and contracts.
+    VisualCoreScenesTests`. — Verified 2026-12-26: baseline-scenes exit 0, 858 tests in 87 suites. `<base>` is afd10abe9, Packages/VisualCore tree f85f2e6f, N = 6,560. Pin lines `<first>` … `<last>` of the SceneTests files: Color Vaults 202 … 206, Harmonic Archipelago 58 … 62, Pendulum Timeglass 369 … 373, Phase Prism 58 … 62, Polar Waveglass 74 … 78, Ripple Clockwork 50 … 54, Standing Wave Garden 72 … 76.
+- [X] T-R04F04-002 (lead) Run both models and compare their printed lines with spec and contracts.
   - Requirements: FR-R04F04-011; SC-R04F04-001 … -004. Depends on: nothing.
   - Expected, row 2: last line "prediction digest
     06aa1fcd928365298f73ddac9242d5f4663eb79007c6e43053b96841c35a7702".
@@ -120,15 +120,15 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     "ribbon check digest 3b73b78df1122ca629cc168180d5c5c984a2292a181f1bd8634e7747f98f1671".
   - Check: `model` (row 2): `python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_model.py`.
   - Check: `ribbon-check` (row 3): `python3
-    specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_ribbon_check.py`.
-- [ ] T-R04F04-003 (lead) The Round 3 scene pins before any change.
+    specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_ribbon_check.py`. — Verified 2026-12-26: model and ribbon-check exit 0; digests 06aa1fcd…, 7c6b2cca… and 3b73b78d… as expected.
+- [X] T-R04F04-003 (lead) The Round 3 scene pins before any change.
   - Requirements: FR-R04F04-011; SC-R04F04-006. Depends on: T-001.
   - Expected: 14 tests, one per pinned game. The tick lists the 14 games, among them the 7 capsule callers (Color
     Vaults, Harmonic Archipelago, Pendulum Timeglass, Phase Prism, Polar Waveglass, Ripple Clockwork, Standing Wave
     Garden). If the run nears 540 s, it is split by game and the parts together name every game (ruling O5).
     The longest single `digestsArePinned` recorded so far took 100 s, and the 14 run in parallel.
   - Check: `scene-pins-before` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    digestsArePinned`.
+    digestsArePinned`. — Verified 2026-12-26: scene-pins-before exit 0, 14 tests, one per game in 14 bundles: Bessel Fountain, Color Alchemy Spires, Color Vaults, Gradient Locksmith, Harmonic Archipelago, Harmonic Helix, Pendulum Timeglass, Phase Prism, Photon Orchard, Polar Waveglass, Prism Symphony, Ripple Clockwork, Standing Wave Garden, Wavefront Weaver; the longest took 7.7 s.
 
 ## Phase 2: Foundational (lead; blocks every story)
 

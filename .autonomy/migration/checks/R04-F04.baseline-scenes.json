@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreScenesTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+  "elapsed_seconds": 35.822,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:07:37+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.baseline-scenes.log",
+  "log_sha256": "b8d617a21974f3e956827b7430a805075e5b94840fc66c8a23ed516942646ec8",
+  "name": "baseline-scenes",
+  "started": "2026-12-26T23:07:02+00:00",
+  "timed_out": false
+}

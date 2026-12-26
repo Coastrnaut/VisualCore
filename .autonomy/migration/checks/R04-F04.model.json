@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_model.py"
+  ],
+  "command": "python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_model.py",
+  "elapsed_seconds": 0.033,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:07:01+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.model.log",
+  "log_sha256": "e5ceefcefda8243f1f049f242d5f86c68bd6e0dbf249d2cd0c29f6c81517df5a",
+  "name": "model",
+  "started": "2026-12-26T23:07:01+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_ribbon_check.py"
+  ],
+  "command": "python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/r04f04_ribbon_check.py",
+  "elapsed_seconds": 0.027,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:07:02+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.ribbon-check.log",
+  "log_sha256": "efac027fbd65e68a0ca296b636d2ac3080bcd4ae3df981825d3cab6708ae354a",
+  "name": "ribbon-check",
+  "started": "2026-12-26T23:07:02+00:00",
+  "timed_out": false
+}
