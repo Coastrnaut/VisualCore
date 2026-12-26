@@ -88,9 +88,17 @@ Taken from the prior solver gates (R03-G17-02 … R03-G19-02) and from R03-G20-0
   compares a duration.
 - **CI group c.** `TimeLockLabyrinth` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (job
   limit 45 minutes); the local mirror of group c last took 357.4 s of its 540 s limit (`R03-G18-03.ci-mirror-c`,
-  2026-12-25). Its 80 % line is 432 s; past it the heaviest stored-curriculum game of group c moves to group d rather
-  than a test being shortened.
-- **API baseline with the source.** The two lifts and their baseline lines are committed together (clarify C3).
+  2026-12-25). That figure predates R03-G19-03's commit `4d8d3413e`, which added the Pendulum Timeglass Compiler,
+  Curriculum and Probe suites (about 6, 27 and 40 s locally) to the same filter, so the time is re-measured at
+  implement (`ci-mirror-c`) rather than taken from either record. Its 80 % line is 432 s; past it the heaviest
+  stored-curriculum game of group c moves to group d rather than a test being shortened.
+- **API baseline with the source.** The two lifts and their baseline lines are committed together (clarify C3). The
+  baseline is a sorted set in which duplicate lines collapse, so its growth is counted in distinct lines: exactly
+  17, none of which exists today (6,493 → 6,510; plan research S12).
+- **Install window.** Every build of `Packages/ExperiencesRound03` compiles VisualCoreSimulation, so the lift sources,
+  their tests and their baseline lines are installed together, and only while no other chain compiles that package
+  (`pgrep -fl 'swift-build|xcodebuild'` empty); the Pendulum Timeglass edit is installed after R03-G19-03's
+  curriculum commit `4d8d3413e`, under the same rule.
 
 ## Product meaning
 
@@ -487,8 +495,8 @@ fingerprints are already pinned.
   `BlockJudgementMemo` (one kept judgement per whole-block depth, the judge passed per call, equal to the judge on
   every prefix whose judgement depends only on its whole blocks) and `BinaryBlockSearch.run` (nil before any work
   for malformed blocks or start, the shared search's refusals unchanged, the kept vector's toggles by block and
-  slot). Pendulum Timeglass MUST use both, with its results, work, certificates, timeline runs and tests unchanged
-  (clarify C3).
+  slot). Neither MAY trap on any integer input: out-of-range sizes degrade as §Input schema states. Pendulum
+  Timeglass MUST use both, with its results, work, certificates, timeline runs and tests unchanged (clarify C3).
 
 ### Input schema (proposal)
 
@@ -500,8 +508,8 @@ fingerprints are already pinned.
 | `actions` (replay) | `[TimeLockLabyrinthAction]` | any list; refused actions are recorded as unchanged states |
 | `witness` (checker) | `LabyrinthWitness` | checked against the level's start patterns only |
 | `certificate` (checker) | `ProductRefutation` | checked against the level alone; domain size 2 per entry of `domainSizes` |
-| `blockSize`, `blocks` (memo, block search) | integers | the loop and the free-gate count; `blocks` ≥ 0, `blockSize` ≥ 1 |
-| `start` (block search) | `[Int]` | blocks · blockSize values, each 0 or 1; otherwise nil before any work |
+| `blockSize`, `blocks` (memo, block search) | integers | the loop and the free-gate count; any value is accepted and degrades, never traps: memo — `blockSize` < 1 keeps nothing and judges every call, `blocks` < 0 counts as 0, depths ≥ min(blocks, 64) are not kept; block search — `blockSize` < 1, `blocks` < 0 or an overflowing blocks · blockSize gives nil before any work |
+| `start` (block search) | `[Int]` | blocks · blockSize values, each 0 or 1; otherwise nil before any work, the judge never called |
 | `judge` (memo) | `([Int]) -> Int?` | passed on every call, the same for one memo; never stored (clarify C2) |
 
 ### Nonfunctional guardrails
@@ -509,7 +517,8 @@ fingerprints are already pinned.
 - Integers only; no random source, no wall clock, no floating point; the solver is a pure function of level, start and
   budget, and the same inputs give the same result and the same certificate on every platform.
 - Every public and internal declaration carries `///` documentation with its cost; the VisualCore API baseline gains
-  only the declaration lines of `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle`.
+  only the declaration lines of `BlockJudgementMemo`, `BinaryBlockSearch`, `BinaryBlockOutcome` and `BlockToggle`:
+  17 distinct lines added and none removed (§Lessons, API baseline).
 - Memory: one prefix of at most 48 entries, at most six kept judgements with keys of at most 40 entries, the kept
   solution and at most 65,536 certificate entries; no state set is stored. By arithmetic (a dead end of at most 48
   `Int`, about 450 bytes with overhead) the certificate stays under about 30 MB in the worst case; the largest
@@ -531,7 +540,9 @@ fingerprints are already pinned.
   ends by `violates` and solutions by `physicalJudge`.
 - **Judgement memo**: the shared `BlockJudgementMemo`, at most one kept judgement per whole-gate depth 0 … F − 1.
 - **Binary block search**: the shared step that searches blocks of two-position slots from a start and returns the
-  kept vector's toggles by block and slot; used by this solver and by Pendulum Timeglass's.
+  kept vector's toggles by block and slot; used by this solver and by Pendulum Timeglass's. Its outcome carries the
+  shared search's outcome unchanged and is therefore not `Equatable` (`CheapestDialOutcome` is not: its steps are
+  tuples); tests compare its fields.
 - **Replay digest**: the fingerprint chain over a play.
 
 ## Success Criteria *(mandatory)*
@@ -578,8 +589,8 @@ Each criterion is a measurable outcome; **Evidence** names the oracle or runtime
   block depth at every node; with the memo this solver's result, work and certificate equal those of the plain
   judgement at every node on fx-small, locked and trio, with timeline runs 3,281, 25 and 49; Pendulum Timeglass,
   migrated, keeps 100% of its pins (timeline runs 721, 41 and 7,841; every R03-G19-02 pin) with its tests unchanged;
-  the API baseline gains only the lifted declarations. **Evidence:** `host-vc`, `vc-27`, `vc-26`,
-  `timeglass-unchanged`, `api` and `documented-api-sim`; the model's `lift.py`.
+  the API baseline gains only the lifted declarations (17 distinct lines). **Evidence:** `host-vc`, `vc-27`, `vc-26`,
+  `timeglass-unchanged`, `timeglass-diff`, `timeglass-lines`, `api` and `documented-api-sim`; the model's `lift.py`.
 
 ## Model predictions
 
@@ -796,12 +807,17 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
   `api` (the API baseline: only the lines of the four lifted declarations added), `documented-api`,
   `documented-api-sim` (the VisualCoreSimulation sources), `host-vc` (the two new VisualCoreSimulation test classes on
   the host), `vc-27` and `vc-26` (`VisualCoreSimulationTests` on iOS 27.2 and 26.5), `timeglass-unchanged` (the
-  Pendulum Timeglass host tests after the migration), `documented-decls`, `docs`,
+  Pendulum Timeglass host tests after the migration), `timeglass-diff` (`git diff --exit-code` of
+  `PendulumTimeglass/CoreTests` against R03-G19-03's commit `4d8d3413e`: the test files byte-identical),
+  `timeglass-lines` (lines 174 … 178 of `PendulumTimeglassSolver.swift`, the guards at :176 and :178, byte-identical
+  to that commit), `documented-decls`, `docs`,
   `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`, `ci-mirror-c` (the local mirror of CI group c of
-  `round03-host-tests`, which holds `TimeLockLabyrinth` and `PendulumTimeglass`, within 540 s; past 432 s the heaviest
-  stored-curriculum game of group c moves to group d rather than a test being shortened), `reference-1` and
+  `round03-host-tests`, which holds `TimeLockLabyrinth` and `PendulumTimeglass`, re-measured at implement within
+  540 s, §Lessons; past 432 s the heaviest stored-curriculum game of group c moves to group d rather than a test being
+  shortened), `reference-1` and
   `reference-2` (the seven-step ProjectM reference regression in two chunks, since VisualCoreSimulation changes) and
-  `catalog` last.
+  `catalog` last. plan.md §Compile and test plan gives every check's argv, with the build, probe, scan and CI-read
+  checks beside these.
 - Every R03-G20-01 and R03-G19-02 pin is unchanged and Pendulum Timeglass's tests are byte-identical; the
   VisualCoreSimulation tests of `BlockJudgementMemo` and `BinaryBlockSearch` pass on the host and both simulators.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
@@ -822,9 +838,12 @@ type named `TimeLockLabyrinthSolver`, `LabyrinthSolverError`, `LabyrinthSolverRe
 - Edit: `TimeLockLabyrinthPuzzle.swift` gets `isBoard(_:)` (FR-R03G2002-007).
 - Edit: `Packages/ExperiencesRound03/PendulumTimeglass/Core/PendulumTimeglassSolver.swift`: `TimeglassJudgementMemo`
   becomes a thin wrapper over `BlockJudgementMemo` (same name, initializer and members) and `searched` calls
-  `BinaryBlockSearch.run`; lines 1 … 178 keep their line numbers, its tests are unchanged (clarify C3).
+  `BinaryBlockSearch.run`; lines 1 … 178 keep their line numbers (174 … 178 byte-identical), its tests are
+  unchanged (clarify C3; `timeglass-diff`, `timeglass-lines`).
 - Tests: `TimeLockLabyrinthSolverTests.swift` and `TimeLockLabyrinthReplayTests.swift` in
-  `TimeLockLabyrinth/CoreTests/` (the two data-only levels of clarify C4 and the 20 seeded levels as literals).
+  `TimeLockLabyrinth/CoreTests/` (the two data-only levels of clarify C4 and the 20 seeded levels as literals), and
+  the non-failing probe suite `LabyrinthSolverProbeTests` in `TimeLockLabyrinthSolverProbeTests.swift`
+  (FR-R03G2002-010).
 - `docs/api/visualcore-public-api.txt`: the lines of the four lifted declarations, in the same commit as the source.
 - `README.md` and `docs/automatedtesting.md`: the new files and tests, updated with the gate record.
 
