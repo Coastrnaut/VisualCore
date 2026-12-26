@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_PROBE_FULL=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthProbeTests"
+  ],
+  "command": "env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests",
+  "elapsed_seconds": 21.32,
+  "exit_code": 0,
+  "finished": "2026-12-26T13:37:03+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.probe-full.log",
+  "log_sha256": "fc2f342377fea1ce1150f59811a93cc82c07f090db47aaee6a67ff283a7e418f",
+  "name": "probe-full",
+  "started": "2026-12-26T13:36:41+00:00",
+  "timed_out": false
+}

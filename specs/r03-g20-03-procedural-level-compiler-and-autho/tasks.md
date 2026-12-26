@@ -183,7 +183,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   documented-decls-before --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2003-tl-api.txt --update`. Refs:
   FR-R03G2003-012, SC-R03G2003-008; plan §Run-checks `baseline`, `documented-decls-before`; checklist CHK072, CHK073. — Verified 2026-12-26: shell re-reads: git diff --stat 52381eece HEAD over TL, VisualCoreMath(+Tests), VisualCoreSimulation, docs/api, ci.yml shows only docs/api +1 (glyphShape, 64756e575); docs/api 6,521 lines, one glyphShape, no stepImage/starts(amplitude:); TimeLockLabyrinthCore Package.swift:163 without resources; VisualCore README :662 'Two more (R03-G13-03)', '## Spatial controls' :668; ci.yml group c :316; README R03-G20 row :131; no whole-word match of the 18 new names under Packages/; baseline 'Test run with 113 tests in 8 suites passed' and documented-decls-before 149/0 exit 0 (mixed tree: R03-G19-04's uncommitted PendulumTimeglassSceneTests target and probe compiled)
-- [ ] T-R03G2003-002 (lead) Agent briefs: the frozen name list, the contracts, the model values each agent's tests
+- [X] T-R03G2003-002 (lead) Agent briefs: the frozen name list, the contracts, the model values each agent's tests
   need (copied from spec §Authored recipes, §Model predictions, §Counterexamples, research D1 … D8 and `out.txt`,
   never re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … H start
   together after T-001. First the lead reruns the model from the repository root, `VC_REPO=../../../.. python3
@@ -193,7 +193,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   run-check; it rewrites `out.txt` and `timing.txt` in the model directory),
   and reads `digest-lines.txt` (the catalog id, then 100 lines; first line tl-001 "0422f38c… 2 010"). Expected: every
   cross-agent reference installed at T-007 and T-031 matches the list (mismatches fixed in place and listed in those
-  ticks). Check: `host-vc` (T-007), `build` (T-031). Refs: FR-R03G2003-002, FR-R03G2003-012; plan §Order of work.
+  ticks). Check: `host-vc` (T-007), `build` (T-031). Refs: FR-R03G2003-002, FR-R03G2003-012; plan §Order of work. — Verified 2026-12-26: model rerun with VC_REPO=../../../.. printed prediction digest a2d5719905c2c37b8bd3da907197defbb0880e2ead974f0cfe292baf87297995 (equal to spec); briefs written; agents A ... H drafted in the scratchpad, agent I integrated them in a scratch copy
 
 ## Phase 2: Foundational — the VisualCoreMath lift (its own install-and-commit window; blocks every story)
 
@@ -250,16 +250,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --timeout 540 -- python3 scripts/check_public_api.py`; `--name host-vc-math -- timeout 540 swift test
   --package-path Packages/VisualCore --filter VisualCoreMathTests`. Refs: FR-R03G2003-012, SC-R03G2003-008; contract
   `lifts.md` (README sentence); plan §Run-checks `api-lift`, `host-vc-math`; CLAUDE.md rule 13. — Verified 2026-12-26: check_public_api --update diff exactly +2/-0 (stepImage(axis:sign:under:), starts(amplitude:standingAt:afterTicks:)), file 6,521 -> 6,523 lines; README paragraph 'Two more (R03-G20-03)' (contract text plus a Suites sentence) after the R03-G13-03 paragraph; api-lift exit 0 'public declarations: 6522; undocumented: 0' PASS; host-vc-math exit 0: 'Executed 0 tests, with 0 failures' and 'Test run with 512 tests in 67 suites passed', GridSymmetryStepTests and ShuttleStepStartsTests passed
-- [ ] T-R03G2003-009 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
+- [X] T-R03G2003-009 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreMath changed;
   CLAUDE.md rule 13), each alone, in the foreground, after the lift commit. Expected: exit 0 each (3 of 3 and 4 of 4
   steps). Check: `--name reference-1 --timeout 540 -- python3 scripts/release_check.py --only
   reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`; `--name reference-2 --timeout 540 --
   python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
-  projectm-reference-ios27 projectm-reference-ios26`. Refs: SC-R03G2003-008; plan Constitution II-a.
+  projectm-reference-ios27 projectm-reference-ios26`. Refs: SC-R03G2003-008; plan Constitution II-a. — Verified 2026-12-26: after the lift commit b7ab43820, alone in the foreground: reference-1 exit 0 (3 of 3 steps), reference-2 exit 0 (4 of 4 steps)
 
 ## Phase 3: Foundational — resource bootstrap and package line (lead, working tree only; blocks every install)
 
-- [ ] T-R03G2003-010 (lead) `TL/Core/Resources/TimeLockLabyrinthCurriculum.json` holds `{}` in the working tree only
+- [X] T-R03G2003-010 (lead) `TL/Core/Resources/TimeLockLabyrinthCurriculum.json` holds `{}` in the working tree only
   (replaced by T-035's generated file, committed only in the curriculum commit), and `Package.swift`'s
   `TimeLockLabyrinthCore` (:163-166 at HEAD 64756e575; re-read) gains `resources:
   [.copy("Resources/TimeLockLabyrinthCurriculum.json")]` as `PendulumTimeglassCore` (:177) has; no product, target
@@ -268,11 +268,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   before T-031's first build, since `load()` names `Bundle.module`, which SwiftPM generates only for a target with
   resources (plan §Order of work 3 as amended; analyze A3). Expected: the package builds and
   `load()` reads `Bundle.module` (the bootstrap gives `resource`, the generated file the catalog). Check: `build`
-  (T-031), `host-core-r3` (T-038). Refs: FR-R03G2003-010, SC-R03G2003-004; open point O1.
+  (T-031), `host-core-r3` (T-038). Refs: FR-R03G2003-010, SC-R03G2003-004; open point O1. — Verified 2026-12-26: the {} bootstrap entered the working tree and Package.swift's TimeLockLabyrinthCore gained resources: [.copy("Resources/TimeLockLabyrinthCurriculum.json")] (one hunk, no other target) before the first build; build exit 0; load() reads Bundle.module (host-core-r3 exit 0)
 
 ## Phase 4: User Story 1 — a complete, ordered catalog of 100 labyrinths (P1) 🎯 MVP
 
-- [ ] T-R03G2003-011 [P] [US1] (agent F) Tests first in `TL/CoreTests/TimeLockLabyrinthCompilerTests.swift`, part 1,
+- [X] T-R03G2003-011 [P] [US1] (agent F) Tests first in `TL/CoreTests/TimeLockLabyrinthCompilerTests.swift`, part 1,
   with `enum LabyrinthCompilerFixtures` (frozen list: `advanced(seed:draws:)` a fresh generator after n `next()`
   calls; `seededDrafts(band:count:)` from `derive(0x2003 ^ b, index: k)`; `probeLevels(band:range:)` the probe levels
   of those drafts in order; `mirrored(_:)`, `transposed(_:)`, `relisted(_:)` of a recipe; `cx2Recipe` (counterexample
@@ -303,8 +303,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     traveler); same seed, same draft; `blocked` reached by seeded drafts of bands 2, 4 and 5 (each named by band and
     k); `clash` never met (guard).
   Expected: fails to build until T-012, passes after. Check: `build`, `host-core-r3`. Refs: FR-R03G2003-002,
-  FR-R03G2003-003, FR-R03G2003-004, SC-R03G2003-002.
-- [ ] T-R03G2003-012 [US1] (agent E) `TL/Core/TimeLockLabyrinthCompiler.swift`, part 1 (contract internal surface):
+  FR-R03G2003-003, FR-R03G2003-004, SC-R03G2003-002. — Verified 2026-12-26: agent F's TimeLockLabyrinthCompilerTests.swift with LabyrinthCompilerFixtures installed at T-031 (integration edits: started(...).get().start at three call sites; accept(cx-swap,"00") expects targetFails with a new precheck(cx-swap,"00") == unsolvable, spec Q2 judging the target first); build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-012 [US1] (agent E) `TL/Core/TimeLockLabyrinthCompiler.swift`, part 1 (contract internal surface):
   `workBudget` 4,000,000, `maxRepairs` 8; `HiddenTimeline`, `hiddenTimeline(_:)`, `travel(_:_:through:)`,
   `closedStart(_:)`, `closedLevel(_:)`, `build(_:start:id:budget:)`, `copy(_:adding:locked:start:)`, `recipe(of:)`,
   `freeGates(_:)`, `values(_:_:)`, `goal(_:)`, `patterns(_:values:)`, `SentinelPlacement`, `draft(_:random:)` in the
@@ -313,8 +313,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   +1 before −1, never outward at an end; `ShuttleStep.stepped()`, `TimeLockLabyrinthLevel.cell(in:pivot:axis:offset:)`
   (:450) and `BodyContact.first`), `sentinelCells(_:grid:through:)`, public `level(from:id:budget:)` and
   `generate(_:…)`. `///` docs with range, cost and determinism. Expected: T-011 passes. Check: `build`,
-  `host-core-r3`, `documented-decls`. Refs: FR-R03G2003-002, FR-R03G2003-004, FR-R03G2003-012.
-- [ ] T-R03G2003-013 [P] [US1] (agent D) Tests first in `TL/CoreTests/TimeLockLabyrinthCurriculumTests.swift`, part 1:
+  `host-core-r3`, `documented-decls`. Refs: FR-R03G2003-002, FR-R03G2003-004, FR-R03G2003-012. — Verified 2026-12-26: agent E's TimeLockLabyrinthCompiler.swift (port of the g2003 model; Accepted gains kinds and placed(slot:attempt:)) installed unchanged at T-031; build exit 0; probe-full equal to the model per band; resource-write digest 1923e77f... equal to the model; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-013 [P] [US1] (agent D) Tests first in `TL/CoreTests/TimeLockLabyrinthCurriculumTests.swift`, part 1:
   `stored` (the resource decoded once per process); the standard manifest (id "time-lock-labyrinth", seed
   0x0000_ab1b_4f9f_3fee, the five shapes equal to spec §Band shapes field by field, 10 authored recipes, 2,000
   attempts each); the catalog holds 100 entries, 20 per band in band order, ids `tl-001` … `tl-100`
@@ -324,8 +324,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (US1 AC2: the stored toggles through `TimeLockLabyrinthPlay`, then commit, give `solved` within the budget);
   moveCount = the Hamming distance from start to target; a variety record with world and tier (FR-R03G2003-011).
   Expected: fails until T-014 and T-035. Check: `pin`, `host-core-r3`. Refs: FR-R03G2003-001, FR-R03G2003-011,
-  SC-R03G2003-001.
-- [ ] T-R03G2003-014 [US1] (agent B) `TL/Core/TimeLockLabyrinthCurriculum.swift`, part 1: `LabyrinthIdea` (10 cases),
+  SC-R03G2003-001. — Verified 2026-12-26: agent D's TimeLockLabyrinthCurriculumTests.swift and TimeLockLabyrinthCurriculumPinSetTests.swift installed unchanged at T-031; pin exit 0 'Test run with 24 tests in 1 suite passed'; pin-set exit 0 '1 test in 1 suite'; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-014 [US1] (agent B) `TL/Core/TimeLockLabyrinthCurriculum.swift`, part 1: `LabyrinthIdea` (10 cases),
   `LabyrinthRole` (`free` "f", `locked` "l", `isLocked`), `LabyrinthRecipe`, `LabyrinthBandShape`,
   `LabyrinthCurriculumManifest` (statics `perBand` 20, `authoredPerBand` 2, `bandCount` 5, `maxNoteLength` 80,
   `maxIDLength` 64, `standard`; internal `keyID` "tl-key", `keyBudget` 40, bounds, `isPattern`, `standardSeed`,
@@ -333,8 +333,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `TimeLockLabyrinthCurriculum` (id, seed, entries, rejections; `schema` 1, `resourceName`
   "TimeLockLabyrinthCurriculum"; internal `idPrefix` "tl", `world(of:)`, `band(of:)`, `isAuthored(_:)`). Expected:
   T-013's manifest and shape cases pass. Check: `build`, `pin`, `documented-decls`. Refs: FR-R03G2003-001,
-  FR-R03G2003-003, FR-R03G2003-011.
-- [ ] T-R03G2003-015 (lead; agent H drafts) `TL/CoreTests/TimeLockLabyrinthProbeTests.swift` (plan §Probe lines;
+  FR-R03G2003-003, FR-R03G2003-011. — Verified 2026-12-26: agent B's TimeLockLabyrinthCurriculum.swift (5 band shapes, decoder checks D1-D17 and P1-P6) installed unchanged at T-031; build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-015 (lead; agent H drafts) `TL/CoreTests/TimeLockLabyrinthProbeTests.swift` (plan §Probe lines;
   research D8): `probeBand(band:)` parameterized (CI mode: bands 0 … 3 one case each, band 4 in two cases of 2 slots;
   each compiles its first 4 generated slots, positions 2 … 5, through `compileSlot` with the seen set of the band's
   stored slots before it, never its whole stored set, and requires each to equal its stored entry; `VC_PROBE_FULL=1`:
@@ -349,11 +349,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   entry, `PROBE resource-bytes <n>` and the per-band seconds); the full-mode accepted and rejection counts are
   printed beside the model's table (143, 38, 93, 36, 18), never asserted. Expected: passes at T-032 … T-036. Check:
   `probe`, `probe-full`, `resource-write`.
-  Refs: FR-R03G2003-003, FR-R03G2003-009, FR-R03G2003-010, SC-R03G2003-002.
+  Refs: FR-R03G2003-003, FR-R03G2003-009, FR-R03G2003-010, SC-R03G2003-002. — Verified 2026-12-26: agent H's TimeLockLabyrinthProbeTests.swift installed at T-031 (integration edit: storedCatalog reads TimeLockLabyrinthCurriculumTests.stored.get()); probe-full, resource-write and probe exit 0
 
 ## Phase 5: User Story 2 — the same catalog everywhere (P1)
 
-- [ ] T-R03G2003-016 [P] [US2] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 2, and the pin set
+- [X] T-R03G2003-016 [P] [US2] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 2, and the pin set
   file: `pinnedDigest` "RECORD" read through `checkDigestPin(_:pinned:model:)` (research D2; as
   PendulumTimeglassCurriculumTests.swift:814-824); the resource bytes equal `encoded()` of the decoded catalog
   (canonical JSON plus one LF); `bandEqualsFreshCompile(band:)` (bands 0 … 3 through `compileBand`; band 4 likewise if
@@ -367,25 +367,25 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `TL/CoreTests/TimeLockLabyrinthCurriculumPinSetTests.swift`: `@Suite struct
   TimeLockLabyrinthCurriculumPinSetTests` with `noDigestIsRecord` (fails while `pinnedDigest` reads "RECORD"; as
   `PhotonOrchardPinSetTests`). Expected: passes after T-035 … T-037. Check: `host-core`, `host-core-r2`, `pin`,
-  `pin-set`. Refs: FR-R03G2003-002, FR-R03G2003-010, SC-R03G2003-004.
-- [ ] T-R03G2003-017 [US2] (agent B) `TimeLockLabyrinthCurriculum.swift`, part 2: `digest` through
+  `pin-set`. Refs: FR-R03G2003-002, FR-R03G2003-010, SC-R03G2003-004. — Verified 2026-12-26: agent D's TimeLockLabyrinthCurriculumTests.swift and TimeLockLabyrinthCurriculumPinSetTests.swift installed unchanged at T-031; pin exit 0 'Test run with 24 tests in 1 suite passed'; pin-set exit 0 '1 test in 1 suite'; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-017 [US2] (agent B) `TimeLockLabyrinthCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest` (line "<fingerprint> <moveCount> <target line>", internal `digestLine(_:)`),
   `encoded()` through `CurriculumDocument` and `CanonicalJSON.encoder` plus one LF (keys of spec Q8; seed as 16
   lowercase hex digits; `idea` and `note` absent when nil; no certificate), `resourceBytes()`, `witness(_:)`,
   `toggle(gate:slot:level:)`, `differences(_:from:to:)`, `contrast(move:reason:target:level:)`, `load()` through
   `CurriculumText.resourceData(bundle: .module, name:)`. Expected: T-016's encoding cases pass. Check: `pin`,
-  `host-core-r3`. Refs: FR-R03G2003-010.
-- [ ] T-R03G2003-018 [US2] (agent E) Compiler part 2: public `compile(_:)`, `compileBand(_:band:…)`,
+  `host-core-r3`. Refs: FR-R03G2003-010. — Verified 2026-12-26: agent B's TimeLockLabyrinthCurriculum.swift (5 band shapes, decoder checks D1-D17 and P1-P6) installed unchanged at T-031; build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-018 [US2] (agent E) Compiler part 2: public `compile(_:)`, `compileBand(_:band:…)`,
   `compileSlot(_:band:slot:…)`; internal `compile(_:onBand:)`, `compileDetailed(_:band:)`, `placed(_:manifest:index:)`
   (level seed `derive(S, index: 20 · band + position)`, attempt seeds `derive(levelSeed, index: k)` through the shared
   `CurriculumBandFiller` (`fill`, `fillOne`) and `CurriculumBandAssembly.joinBands`; per band the 2 authored first,
   then 18 generated sorted by moves then "tl-key" fingerprint), `varieties(_:)` (`LevelVarietyPlanner.planCurriculum`,
   `varietySpec` scope "r03-g20"), `rebudgeted(_:budget:)` (budget moves + slack). Expected: T-016's compile cases
-  pass. Check: `pin`, `host-core-r3`, `resource-write`. Refs: FR-R03G2003-002, FR-R03G2003-010, FR-R03G2003-012.
+  pass. Check: `pin`, `host-core-r3`, `resource-write`. Refs: FR-R03G2003-002, FR-R03G2003-010, FR-R03G2003-012. — Verified 2026-12-26: agent E's TimeLockLabyrinthCompiler.swift (port of the g2003 model; Accepted gains kinds and placed(slot:attempt:)) installed unchanged at T-031; build exit 0; probe-full equal to the model per band; resource-write digest 1923e77f... equal to the model; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
 
 ## Phase 6: User Story 3 — each labyrinth unique, reachable, proven and fair (P1)
 
-- [ ] T-R03G2003-019 [P] [US3] (agent F) Tests in `TimeLockLabyrinthCompilerTests.swift`, part 2:
+- [X] T-R03G2003-019 [P] [US3] (agent F) Tests in `TimeLockLabyrinthCompilerTests.swift`, part 2:
   - **Counter = solver (Q10; research D6).** `timelines(level:goal:)` (`TimelineCount`, at most 125 runs) equals
     `TimeLockLabyrinthSolver.solve` (count, and the competitor equals the certificate's first other solution in
     odometer order) on the first 40 probe levels of each band (`probeLevels(band:range:)`), band 4 in two cases of 20,
@@ -415,8 +415,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     fingerprints differ; the start, free patterns, budget, slack, id, idea and note not keyed.
   - **Pins unchanged.** The R03-G20-01/02 fingerprints and pins through `LabyrinthFixtures.checkPin`.
   Expected: fails to build until T-020. Check: `host-core-r3`. Refs: FR-R03G2003-005, FR-R03G2003-006,
-  FR-R03G2003-007, SC-R03G2003-002, SC-R03G2003-003, SC-R03G2003-007, SC-R03G2003-008.
-- [ ] T-R03G2003-020 [US3] (agent E) Compiler part 3: `TimelineCount`, `timelines(_:goal:)` (each timeline judged
+  FR-R03G2003-007, SC-R03G2003-002, SC-R03G2003-003, SC-R03G2003-007, SC-R03G2003-008. — Verified 2026-12-26: agent F's TimeLockLabyrinthCompilerTests.swift with LabyrinthCompilerFixtures installed at T-031 (integration edits: started(...).get().start at three call sites; accept(cx-swap,"00") expects targetFails with a new precheck(cx-swap,"00") == unsolvable, spec Q2 judging the target first); build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-020 [US3] (agent E) Compiler part 3: `TimelineCount`, `timelines(_:goal:)` (each timeline judged
   once by `physicalJudge` on the closed level, weighted by 2^(unread slots)), `firstToggle`, `probeStart`,
   `ProbeLevel`, `probeLevel`, `probe` (spec Q2 step 9), `catcher(_:competitor:amplitudes:)` (through L2),
   `Repaired`, `repaired(_:shape:maxRounds:)` through the shared `CurriculumRepair.repaired` with
@@ -424,8 +424,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `accept(_:target:moves:slack:budget:)` and public `accept(_:target:moves:…)` through `CurriculumAcceptance.accept`,
   `KeyImage`, `keyImage(_:under:)` (L1), public `geometryKey(_:)` (`CanonicalJSON.leastFingerprint`),
   `seenKeys(of:)`. Expected: T-019 passes. Check: `host-core-r3`, `documented-decls`. Refs: FR-R03G2003-004,
-  FR-R03G2003-005, FR-R03G2003-007, FR-R03G2003-012.
-- [ ] T-R03G2003-021 [P] [US3] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 3:
+  FR-R03G2003-005, FR-R03G2003-007, FR-R03G2003-012. — Verified 2026-12-26: agent E's TimeLockLabyrinthCompiler.swift (port of the g2003 model; Accepted gains kinds and placed(slot:attempt:)) installed unchanged at T-031; build exit 0; probe-full equal to the model per band; resource-write digest 1923e77f... equal to the model; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-021 [P] [US3] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 3:
   `rangeIsUniqueAndProven(range:)` × 9 `ProofRange` cases (solve `solved`, solution count 1, a certificate that
   `verifyCertificate` re-checks to 1, target = stored target, moves = moveCount in the band's range, a contrast equal
   to the target's first listed toggle, `verify` true, and the counter equal to the solver: count and competitor);
@@ -433,19 +433,19 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   18 generated move counts never decrease; the medians rise strictly from band 1 to 5; printed beside the model's 1.5,
   2, 3, 4, 7). `ProofRange` (band, slots; `testDescription` "band b slots x…y") is declared in this file. Expected:
   each case under 30 s (research D5). Check: `pin`, `host-core-r3`. Refs: FR-R03G2003-005, FR-R03G2003-006,
-  FR-R03G2003-007, SC-R03G2003-002, SC-R03G2003-003, SC-R03G2003-006.
-- [ ] T-R03G2003-022 [P] [US3] (agent G) `TL/CoreTests/TimeLockLabyrinthOracleTests.swift`:
+  FR-R03G2003-007, SC-R03G2003-002, SC-R03G2003-003, SC-R03G2003-006. — Verified 2026-12-26: agent D's TimeLockLabyrinthCurriculumTests.swift and TimeLockLabyrinthCurriculumPinSetTests.swift installed unchanged at T-031; pin exit 0 'Test run with 24 tests in 1 suite passed'; pin-set exit 0 '1 test in 1 suite'; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-022 [P] [US3] (agent G) `TL/CoreTests/TimeLockLabyrinthOracleTests.swift`:
   `plainOraclesAndCertifyAgree(range:)` × 9 `ProofRange` cases (D's `ProofRange` and `stored`): plain count 1 at the
   stored target (`LabyrinthSolverFixtures.plainCount`), plain depth = moveCount
   (`TimeLockLabyrinthSolverTests.plainNearestDepth`), `PuzzleValidator.certify` with the `.goal` promise and depth =
   moves gives `.valid`, one solved state and shortest = moves under `FairnessBudget(minLength: 1, maxLength: moves,
   maxBranching: 48, nodeBudget: FairnessBudget.maxNodes)`; the explored-state maximum printed. Expected: each case
   under 30 s (worst 16…19 about 13 s at plan); the suite at most 60 s in the mirror log. Check: `host-core-r3`,
-  `ci-mirror-c`. Refs: FR-R03G2003-006, SC-R03G2003-002.
+  `ci-mirror-c`. Refs: FR-R03G2003-006, SC-R03G2003-002. — Verified 2026-12-26: agent G's TimeLockLabyrinthOracleTests.swift installed at T-031 with its counter-vs-solver test removed at integration (F's counterEqualsTheSolver owns it under T-019); plain-oracle ProofRange cases pass; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
 
 ## Phase 7: User Story 4 — an authored teaching sequence (P2)
 
-- [ ] T-R03G2003-023 [P] [US4] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 4: the first 2
+- [X] T-R03G2003-023 [P] [US4] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 4: the first 2
   entries of each band are the authored recipes in order with their idea tags (`wait`, `open`; `lock`, `vigil`;
   `relay`, `crossfire`; `bend`, `reach`; `trio`, `cycle`) and their notes exactly as spec §Authored recipes (after
   F15), each at most 80 characters; the authored values of the table (moves 2, 2, 2, 2, 3, 3, 4, 4, 6, 6; budgets 6,
@@ -454,13 +454,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   and c480f32bbc53a67a297d… (full values from `out.txt`) and tl-001's stored fingerprint 0422f38c7a902058e8b4…;
   every entry's ideas taught at or before its band (`ideas` ⊆ introduced; SC-R03G2003-005); idea use printed beside
   the model's counts (wait 98 … reach 10). Expected: passes after T-024, T-026. Check: `pin`, `host-core-r3`. Refs:
-  FR-R03G2003-008, SC-R03G2003-005.
-- [ ] T-R03G2003-024 [P] [US4] (agent C) `TL/Core/TimeLockLabyrinthCurriculum+Authored.swift`: the internal
+  FR-R03G2003-008, SC-R03G2003-005. — Verified 2026-12-26: agent D's TimeLockLabyrinthCurriculumTests.swift and TimeLockLabyrinthCurriculumPinSetTests.swift installed unchanged at T-031; pin exit 0 'Test run with 24 tests in 1 suite passed'; pin-set exit 0 '1 test in 1 suite'; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-024 [P] [US4] (agent C) `TL/Core/TimeLockLabyrinthCurriculum+Authored.swift`: the internal
   `standardAuthored` (10 recipes of spec §Authored recipes: grid, loop, hold, route, gates with L, sentinels, start,
   slack as budget − moves, idea, note) and `authoredRecipe(...)`, with typed array literals and one initializer call
   per recipe; hidden and horizon not stored (derived). Expected: T-023 and T-011's construction cases pass. Check:
-  `host-core-r3`. Refs: FR-R03G2003-008.
-- [ ] T-R03G2003-025 [P] [US4] (agent F) Tests in `TimeLockLabyrinthCompilerTests.swift`, part 3: `ideas(_:witness:)`
+  `host-core-r3`. Refs: FR-R03G2003-008. — Verified 2026-12-26: agent C's TimeLockLabyrinthCurriculum+Authored.swift (10 recipes checked value by value against out.txt) installed unchanged; authored model pins pass; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-025 [P] [US4] (agent F) Tests in `TimeLockLabyrinthCompilerTests.swift`, part 3: `ideas(_:witness:)`
   per spec §Ideas (`wait` a witness toggle that closes, `open` one that opens, `lock` a locked gate, `vigil` hold ≥ 2,
   `relay` ≥ 2 free gates, `crossfire` ≥ 2 sentinels, `bend` ≥ 2 rows and ≥ 2 columns, `reach` amplitude ≥ 3, `trio`
   3 sentinels, `cycle` loop ≥ 5) on the 10 authored recipes (each includes its tag) and one constructed case per idea;
@@ -468,16 +468,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `relisted` copies of authored 7 (three new fingerprints, one key, one solution each) refused `untaught` in band 3
   (index 2) and `duplicate` in band 4 (index 3; SC-R03G2003-003); a key repeated across bands fails through
   `joinBands`. Expected: fails to build until T-026. Check: `host-core-r3`. Refs: FR-R03G2003-007, FR-R03G2003-008,
-  SC-R03G2003-003, SC-R03G2003-005.
-- [ ] T-R03G2003-026 [US4] (agent E) Compiler part 4: public `ideas(_:witness:)`, internal `introduction(of:)`,
+  SC-R03G2003-003, SC-R03G2003-005. — Verified 2026-12-26: agent F's TimeLockLabyrinthCompilerTests.swift with LabyrinthCompilerFixtures installed at T-031 (integration edits: started(...).get().start at three call sites; accept(cx-swap,"00") expects targetFails with a new precheck(cx-swap,"00") == unsolvable, spec Q2 judging the target first); build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-026 [US4] (agent E) Compiler part 4: public `ideas(_:witness:)`, internal `introduction(of:)`,
   `isTaught(_:band:)`, `checkAuthored(_:index:band:seen:)` (an authored recipe passes every check with 0 repair
   rounds, probe `settled`, moves 1 … 12 with its own slack, the idea gate and the seen set, never the band shape; a
   failing one refuses the compilation as `recipe(index:reason:)`). Expected: T-025 passes. Check: `host-core-r3`,
-  `documented-decls`. Refs: FR-R03G2003-008, FR-R03G2003-012.
+  `documented-decls`. Refs: FR-R03G2003-008, FR-R03G2003-012. — Verified 2026-12-26: agent E's TimeLockLabyrinthCompiler.swift (port of the g2003 model; Accepted gains kinds and placed(slot:attempt:)) installed unchanged at T-031; build exit 0; probe-full equal to the model per band; resource-write digest 1923e77f... equal to the model; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
 
 ## Phase 8: User Story 5 — refusals and reports (P2)
 
-- [ ] T-R03G2003-027 [P] [US5] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 5:
+- [X] T-R03G2003-027 [P] [US5] (agent D) Tests in `TimeLockLabyrinthCurriculumTests.swift`, part 5:
   - **Manifest checks in order** (at least 6, each naming the first bad value; US5 AC1): `manifest("id")`,
     `manifest("shapes")` (4 bands), `manifest("authored")`; per shape in band order `shape(band:reason:)` for each of
     `name`, `patterns`, `loops`, `columns`, `rows`, `route`, `sentinels`, `mostSentinels`, `amplitudes`, `hold`,
@@ -495,16 +495,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     flagged; D13 world 2; D14 tl-100 removed; D15 tl-001 and tl-002 exchanged, band 1; D16 tl-003 authored, tl-001
     without note; D17 one digest hex digit → `digest`. Each expects its stated case.
   Expected: fails until T-028 and T-035. Check: `pin`, `host-core-r3`. Refs: FR-R03G2003-009, FR-R03G2003-010,
-  FR-R03G2003-012, SC-R03G2003-007.
-- [ ] T-R03G2003-028 [US5] (agent B) `TimeLockLabyrinthCurriculum.swift`, part 3: `LabyrinthCurriculumError`
+  FR-R03G2003-012, SC-R03G2003-007. — Verified 2026-12-26: agent D's TimeLockLabyrinthCurriculumTests.swift and TimeLockLabyrinthCurriculumPinSetTests.swift installed unchanged at T-031; pin exit 0 'Test run with 24 tests in 1 suite passed'; pin-set exit 0 '1 test in 1 suite'; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-028 [US5] (agent B) `TimeLockLabyrinthCurriculum.swift`, part 3: `LabyrinthCurriculumError`
   (`manifest`, `shape(band:reason:)`, `recipe(index:reason:)`, `exhausted(band:level:rejections:)`, `schema(Int)`,
   `digest`, `resource`; `ReasonCodedError` "r3-g20.curriculum"; `CurriculumFillFailure`, `CurriculumStoreFailure`);
   the manifest check through `CurriculumManifestCheck` (`shapeProblem`, `recipeProblem`, in spec §Input schema order);
   `decode(_:)` through `CurriculumDocument.decodeCatalog` in the order D1 … D17 with P1 … P6 (re-encoding each level
   with `CanonicalJSON` before `TimeLockLabyrinthLevel.decode`; P5 reads `TimeLockLabyrinthCompiler.maxRepairs`),
   `checkPositions(_:)`. Expected: T-027 passes. Check: `pin`, `host-core-r3`, `documented-decls`. Refs:
-  FR-R03G2003-009, FR-R03G2003-010, FR-R03G2003-012.
-- [ ] T-R03G2003-029 [P] [US5] (agent F) Tests in `TimeLockLabyrinthCompilerTests.swift`, part 4 (every reason by
+  FR-R03G2003-009, FR-R03G2003-010, FR-R03G2003-012. — Verified 2026-12-26: agent B's TimeLockLabyrinthCurriculum.swift (5 band shapes, decoder checks D1-D17 and P1-P6) installed unchanged at T-031; build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-029 [P] [US5] (agent F) Tests in `TimeLockLabyrinthCompilerTests.swift`, part 4 (every reason by
   stage; spec "Which reasons a test reaches"): reached — `blocked` (seeded drafts of bands 2, 4, 5), `ambiguous`
   (counterexample 2), `outOfBand` and `invalidLevel` (counterexample 3's walks), `unverified` (`cx-flag`),
   `targetFails` (`accept`), `untaught` and `duplicate` (T-025); guards asserted absent over the sampled drafts (40
@@ -512,15 +512,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   escaping probe start, the probe's `unsolvable` and `targetFails`, `trivial`, `undecided`, `uncertified`,
   `overBudget`, `noContrast`; `reject(_:)` maps each to its rejection key; the stored catalog's rejection totals
   printed beside the model's (ambiguous 1,869, blocked 476, outOfBand 139, invalidLevel 6, duplicate 1). Expected:
-  fails to build until T-030. Check: `host-core-r3`. Refs: FR-R03G2003-005, FR-R03G2003-009, SC-R03G2003-007.
-- [ ] T-R03G2003-030 [US5] (agent E) Compiler part 5: `Accepted`, `candidate(_:band:random:seen:)` (spec Q2 steps 1 …
+  fails to build until T-030. Check: `host-core-r3`. Refs: FR-R03G2003-005, FR-R03G2003-009, SC-R03G2003-007. — Verified 2026-12-26: agent F's TimeLockLabyrinthCompilerTests.swift with LabyrinthCompilerFixtures installed at T-031 (integration edits: started(...).get().start at three call sites; accept(cx-swap,"00") expects targetFails with a new precheck(cx-swap,"00") == unsolvable, spec Q2 judging the target first); build exit 0; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
+- [X] T-R03G2003-030 [US5] (agent E) Compiler part 5: `Accepted`, `candidate(_:band:random:seen:)` (spec Q2 steps 1 …
   11 then acceptance, `untaught`, `duplicate`, in that order), `reject(_:)`; the band's attempts bound (at most
   10,000) and `exhausted(band:level:rejections:)` through the shared filler. Expected: T-029 passes. Check:
-  `host-core-r3`, `documented-decls`. Refs: FR-R03G2003-005, FR-R03G2003-009.
+  `host-core-r3`, `documented-decls`. Refs: FR-R03G2003-005, FR-R03G2003-009. — Verified 2026-12-26: agent E's TimeLockLabyrinthCompiler.swift (port of the g2003 model; Accepted gains kinds and placed(slot:attempt:)) installed unchanged at T-031; build exit 0; probe-full equal to the model per band; resource-write digest 1923e77f... equal to the model; host-core and host-core-r2 exit 0 ('172 tests in 12 suites passed', one digest 1923e77f...), host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777'
 
 ## Phase 9: Integration — install, probe, tuning, resource and pin
 
-- [ ] T-R03G2003-031 (lead) Install the drafts of agents B … H. First compare every cross-agent reference with its
+- [X] T-R03G2003-031 (lead) Install the drafts of agents B … H. First compare every cross-agent reference with its
   declaration: every `TimeLockLabyrinthCompiler.<name>`, `LabyrinthCompilerFixtures.<name>`,
   `TimeLockLabyrinthCurriculumTests.<name>`, `LabyrinthCurriculumManifest.<name>`, `ProofRange`,
   `LabyrinthFixtures.<name>` and `LabyrinthSolverFixtures.<name>` in `TL/CoreTests` and `TL/Core` (`grep -rho` of the
@@ -529,24 +529,24 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   literals, absolute paths, `catch let` and denylisted names; read `git status --short Packages/ExperiencesRound03`
   (foreign paths named in the tick); build; fix compile errors in place (listed). Expected: exit 0. Check: `--name
   build -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` (`build-r2` … after a
-  fix). Refs: FR-R03G2003-012.
-- [ ] T-R03G2003-032 (lead) The CI-mode probe (T-015), run after T-035 (analyze A7: never on the `{}` bootstrap):
+  fix). Refs: FR-R03G2003-012. — Verified 2026-12-26: cross-agent references (grep -rho of the prefixes, sort -u: Compiler compileSlot/hiddenTimeline/level/maxRepairs, Fixtures cx/exhaustedManifest, Manifest authoredPerBand/bandCount/perBand, CurriculumTests pinnedDigest/proofRanges/sliceRanges/stored/wholeBands) match the declarations; adapter fixes as listed in T-011/T-015/T-022 (made by agent I in the scratch copy, retested here); scans clean, no line over 120; git status Packages/ExperiencesRound03 listed only this gate's paths; build exit 0
+- [X] T-R03G2003-032 (lead) The CI-mode probe (T-015), run after T-035 (analyze A7: never on the `{}` bootstrap):
   each band's 4 slots equal their stored entries; every promised field printed; compile seconds per case recorded in
   research §Tuning. T-016's band-4 choice comes from T-035's per-band seconds. Expected: exit 0 on the first run. Check:
   `--name probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03
-  --filter TimeLockLabyrinthProbeTests`. Refs: FR-R03G2003-003, FR-R03G2003-009, SC-R03G2003-002.
-- [ ] T-R03G2003-033 (lead) The 1,000-attempt grounding: record per band in research §Tuning the Swift attempts,
+  --filter TimeLockLabyrinthProbeTests`. Refs: FR-R03G2003-003, FR-R03G2003-009, SC-R03G2003-002. — Verified 2026-12-26: after T-035: probe exit 0 'Test run with 3 tests in 1 suite passed after 4.246', each band's 4 slots compared with the stored entries (bands 0-3 parts 2...5, band 4 parts 2...3 and 4...5), 0 differ
+- [X] T-R03G2003-033 (lead) The 1,000-attempt grounding: record per band in research §Tuning the Swift attempts,
   acceptances, rejections by reason, moves, repair rounds and kinds, work sum and maximum, largest certificate and
   seconds beside the model's table (accepted 143, 38, 93, 36, 18). Expected: every band accepts; no reason outside the
   named list and none of the guards. Check: `--name probe-full -- env VC_PROBE_FULL=1 timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests`. Refs: FR-R03G2003-003,
-  FR-R03G2003-009, SC-R03G2003-002.
-- [ ] T-R03G2003-034 (lead) Tuning: where a band would exhaust or a case nears 30 s, raise the attempt limit (at most
+  FR-R03G2003-009, SC-R03G2003-002. — Verified 2026-12-26: probe-full exit 0: per band equal to the model: band 0 accepted 143 ambiguous=857; band 1 38 (823/122/9/8); band 2 93 (816/7/84); band 3 36 (661/202/5/96); band 4 summed over four ranges of 250: 18 (715/214/1/52), moves 6=10 7=7 8=1, rounds 0=1 1=8 2=8 3=1; every band accepts, no guard reason
+- [X] T-R03G2003-034 (lead) Tuning: where a band would exhaust or a case nears 30 s, raise the attempt limit (at most
   10,000) or narrow the shape by a spec amendment (never widen a range), update the spec band table
   and §Tuning, and rerun the probe. Expected: no change needed (model: worst slot 211 attempts of 2,000), or each
   change recorded with its figure. Check: `--name probe-full-r2` (only after a change; argv as T-033). Refs:
-  FR-R03G2003-003, FR-R03G2003-009.
-- [ ] T-R03G2003-035 (lead) Generate the resource: `resource-write` writes `TL/Core/Resources/
+  FR-R03G2003-003, FR-R03G2003-009. — Verified 2026-12-26: no change needed: every band accepts in the 1,000-attempt grounding and no case is near 30 s (probe-full 5.8 s wall, probe 4.2 s); probe-full-r2 not run
+- [X] T-R03G2003-035 (lead) Generate the resource: `resource-write` writes `TL/Core/Resources/
   TimeLockLabyrinthCurriculum.json` and prints the digest, `equal` or `differ`, the lines, the bytes (under 1 MB;
   estimate under 100 KB) and per-band seconds; record them and the rejection totals in §Tuning. On `differ`, in the
   model directory run `grep '^PROBE curriculum-line ' <log> | cut -d' ' -f4- | diff - <(tail -n +2
@@ -554,47 +554,47 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (a planning finding; the Swift draw order is fixed, never the model, and the model digest is never pinned).
   Expected: exit 0. Check: `--name resource-write -- env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests/writeCurriculum`. Refs: FR-R03G2003-002,
-  FR-R03G2003-010.
-- [ ] T-R03G2003-036 (lead) Two host runs under RECORD on the same tree (same commit, same uncommitted files), each
+  FR-R03G2003-010. — Verified 2026-12-26: resource-write exit 0: PROBE curriculum-digest 1923e77fed8cc8b13b18881d0f712b0bb7f80a44ebbc16be9da8e65ce551d4f1, curriculum-model-digest equal; resource 75,751 bytes (under 100 KB), byte-identical to the integration copy's
+- [X] T-R03G2003-036 (lead) Two host runs under RECORD on the same tree (same commit, same uncommitted files), each
   skipping the pin set (F1): both exit 0 and print the same `PROBE curriculum-digest <value>` line (compared from the
   two logs); a failed or disagreeing run is followed by `host-core-a2` …. Expected: exit 0 each; one digest.
   Check: `--name host-core -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   TimeLockLabyrinthCoreTests --skip TimeLockLabyrinthCurriculumPinSetTests`; `--name host-core-r2` (same argv).
-  Refs: FR-R03G2003-010, SC-R03G2003-004; spec §Nonfunctional guardrails (F11).
-- [ ] T-R03G2003-037 (lead) Pin the agreed digest in `TimeLockLabyrinthCurriculumTests.swift` (`pinnedDigest`,
+  Refs: FR-R03G2003-010, SC-R03G2003-004; spec §Nonfunctional guardrails (F11). — Verified 2026-12-26: host-core and host-core-r2 exit 0, each 'Test run with 172 tests in 12 suites passed' (36.97 s / 36.57 s) and the same PROBE curriculum-digest 1923e77fed8cc8b13b18881d0f712b0bb7f80a44ebbc16be9da8e65ce551d4f1
+- [X] T-R03G2003-037 (lead) Pin the agreed digest in `TimeLockLabyrinthCurriculumTests.swift` (`pinnedDigest`,
   replacing "RECORD"); confirm `git status --short Packages/ExperiencesRound03` lists only this gate's paths (F14;
   else wait for the other gate's commit); run `pin`, then `pin-set`. Expected: exit 0 each; `pin-set` "Test run with 1
   test in 1 suite". Check: `--name pin -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   TimeLockLabyrinthCurriculumTests`; `--name pin-set -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumPinSetTests`. Refs: FR-R03G2003-010,
-  SC-R03G2003-004.
-- [ ] T-R03G2003-038 (lead) The whole target with the pin and the pin set; every R03-G20-01/02 suite passes with its
+  SC-R03G2003-004. — Verified 2026-12-26: pinnedDigest set to 1923e77fed8cc8b13b18881d0f712b0bb7f80a44ebbc16be9da8e65ce551d4f1; git status Packages/ExperiencesRound03 lists only this gate's paths; pin exit 0 (24 tests in 1 suite); pin-set exit 0 'Test run with 1 test in 1 suite passed'
+- [X] T-R03G2003-038 (lead) The whole target with the pin and the pin set; every R03-G20-01/02 suite passes with its
   pins unchanged; tick T-010 … T-038, each citing its own check(s) and `exit=0` (read before each tick); the count
   is copied from the log (113 + the new tests, in 8 + 5 = 13 suites: Compiler, Curriculum, CurriculumPinSet, Oracle
   and Probe; analyze A10). Then T-039 … T-041 on the working tree, then the
   curriculum commit (§Commits). Check: `--name host-core-r3 -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`. Refs: FR-R03G2003-010, FR-R03G2003-012,
-  SC-R03G2003-004, SC-R03G2003-008.
+  SC-R03G2003-004, SC-R03G2003-008. — Verified 2026-12-26: host-core-r3 exit 0 'Test run with 173 tests in 13 suites passed after 36.777' (113 + 60 new tests; 8 + 5 suites); R03-G20-01/02 suites pass with their pins unchanged
 
 ## Phase 10: Checks (T-039 … T-041 on the working tree before the curriculum commit)
 
-- [ ] T-R03G2003-039 (lead) Documented declarations of the game files and the name check. Expected: exit 0;
+- [X] T-R03G2003-039 (lead) Documented declarations of the game files and the name check. Expected: exit 0;
   "public declarations: 223; undocumented: 0" (149 + 74, contract `curriculum.md`; a different count explained by the
   installed surface and reconciled at T-043); `documented-api` PASS. Check: `--name documented-decls --timeout 540 --
   python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline
   .build/r03g2003-tl-api.txt --update`; `--name documented-api --timeout 540 -- python3
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth`. Refs: FR-R03G2003-012;
-  checklist F2, F3.
-- [ ] T-R03G2003-040 (lead) No expression over 100 ms of type checking in a new file. Expected: exit 0; no
+  checklist F2, F3. — Verified 2026-12-26: documented-decls exit 0 'public declarations: 223; undocumented: 0' (149 + 74, as contract curriculum.md); documented-api exit 0
+- [X] T-R03G2003-040 (lead) No expression over 100 ms of type checking in a new file. Expected: exit 0; no
   `-warn-long-expression-type-checking` warning naming a Time-Lock Labyrinth file (read from the log). Check: `--name
   type-check-scan -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path
-  .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: SC-R03G2003-008.
-- [ ] T-R03G2003-041 (lead) Every earlier curriculum digest unchanged and the new suite included (confirm
+  .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: SC-R03G2003-008. — Verified 2026-12-26: type-check-scan exit 0, 0 warnings naming a Time-Lock Labyrinth file
+- [X] T-R03G2003-041 (lead) Every earlier curriculum digest unchanged and the new suite included (confirm
   `TimeLockLabyrinthCurriculumTests` in the log); the VisualCore baseline holds only the two lift lines since
   52381eece and lines of other gates' recorded lift commits (named in the tick from `git diff 52381eece --
   docs/api/visualcore-public-api.txt`). Expected: exit 0 each. Check: `--name round03-curricula -- timeout 540 swift
   test --package-path Packages/ExperiencesRound03 --filter CurriculumTests`; `--name api-baseline --timeout 540 --
-  python3 scripts/check_public_api.py`. Refs: FR-R03G2003-012, SC-R03G2003-008.
+  python3 scripts/check_public_api.py`. Refs: FR-R03G2003-012, SC-R03G2003-008. — Verified 2026-12-26: round03-curricula exit 0 (20 curriculum suites passed, TimeLockLabyrinthCurriculumTests among them); api-baseline exit 0; git diff 52381eece -- docs/api: +3 lines, from 64756e575 (R03-G19-04 glyphShape, recorded lift) and b7ab43820 (this gate's two lift lines)
 
 ## Phase 11: Platforms and CI
 

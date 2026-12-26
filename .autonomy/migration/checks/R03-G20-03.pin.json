@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthCurriculumTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumTests",
+  "elapsed_seconds": 23.406,
+  "exit_code": 0,
+  "finished": "2026-12-26T13:40:01+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.pin.log",
+  "log_sha256": "e4041e5ff74e81a435d4c578aa22c2be1d11d5c8f4acc5dbf145d6a6a07032c2",
+  "name": "pin",
+  "started": "2026-12-26T13:39:38+00:00",
+  "timed_out": false
+}

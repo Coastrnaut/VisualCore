@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_WRITE_CURRICULUM=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthProbeTests/writeCurriculum"
+  ],
+  "command": "env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests/writeCurriculum",
+  "elapsed_seconds": 31.783,
+  "exit_code": 0,
+  "finished": "2026-12-26T13:37:34+00:00",
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-03.resource-write.log",
+  "log_sha256": "34f64354face307c7143154b126e41a5c7bba5f15b1a97513df7179cee2fe886",
+  "name": "resource-write",
+  "started": "2026-12-26T13:37:03+00:00",
+  "timed_out": false
+}
