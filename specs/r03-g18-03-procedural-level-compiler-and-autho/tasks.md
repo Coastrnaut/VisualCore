@@ -568,12 +568,12 @@
 
 ## Phase 14: Close
 
-- [ ] T-R03G1803-038 Run `/speckit-converge` and `/speckit-implement` (each through its skill) until nothing is
-  appended; every appended task is ticked only on an exit-0 run. Check: the checks the appended tasks name.
-- [ ] T-R03G1803-039 (lead) The catalog check last, then `seal --gate R03-G18-03` (never with a "RECORD" pin) and
+- [X] T-R03G1803-038 Run `/speckit-converge` and `/speckit-implement` (each through its skill) until nothing is
+  appended; every appended task is ticked only on an exit-0 run. Check: the checks the appended tasks name. — Verified 2026-12-25: converge round 1 appended T-040…T-042 (implemented, checks exit 0); converge round 2 appended nothing (converged)
+- [X] T-R03G1803-039 (lead) The catalog check last, then `seal --gate R03-G18-03` (never with a "RECORD" pin) and
   `record --gate R03-G18-03 --result pass`; the README row then says "R03-G18-03 pass" with the date, and README
   totals; push after `prepush_scan.py` passes. Check: `--name catalog -- python3 scripts/build_catalog.py --check`.
-  Refs: SC-R03G1803-008.
+  Refs: SC-R03G1803-008. — Verified 2026-12-25: catalog exit 0 (last); sealed (36 passing) and recorded pass; README row R03-G18-03 pass
 
 ## Facts checked at tasks time (2026-12-25, HEAD c9e22612e)
 

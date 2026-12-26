@@ -585,13 +585,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 - [X] T-R03G2002-033 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names. Check: the checks the
   appended tasks name. Refs: spec §Exit gates. — Verified 2026-12-25: converge round 1 appended T-035 (T-002 unticked); implement round 2 ticked both on build-r2 exit 0 and the 48 frozen names; converge round 2 appended nothing (converged, tasks.md unchanged by it)
-- [ ] T-R03G2002-034 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
+- [X] T-R03G2002-034 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
   build`), `seal --gate R03-G20-02` and `record --gate R03-G20-02 --result pass`; the README row then says "R03-G20-02
   pass" with the date and totals; push after `prepush_scan.py` passes. Expected: exit 0 each. Check: `--name pin-set
   -- git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' --
   Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift` (exit 0 and the file
   listed when no "RECORD" pin is present, 1 otherwise; run-check refuses `bash -c`; R12); `--name catalog -- python3
-  scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+  scripts/build_catalog.py --check`. Refs: spec §Exit gates. — Verified 2026-12-25: pin-set exit 0 (no RECORD pin); catalog exit 0 (last); sealed (40 passing) and recorded pass; README row R03-G20-02 pass
 
 ## Facts checked at tasks time (2026-12-25, HEAD b442b4adc)
 

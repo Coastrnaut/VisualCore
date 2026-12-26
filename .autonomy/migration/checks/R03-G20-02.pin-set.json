@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "pinnedReplayDigest: String = \"RECORD\"",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift"
+  ],
+  "command": "git grep --no-index -L 'pinnedReplayDigest: String = \"RECORD\"' -- Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests/TimeLockLabyrinthReplayTests.swift",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-26T04:57:41+00:00",
+  "gate": "R03-G20-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-02.pin-set.log",
+  "log_sha256": "63a97c6cdb139689b30dae55e0e516bf009dc7a6e7e98b350c900257f35a4097",
+  "name": "pin-set",
+  "started": "2026-12-26T04:57:41+00:00",
+  "timed_out": false
+}
