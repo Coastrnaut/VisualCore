@@ -203,8 +203,8 @@ fingerprint.
 1. **Given** a playing level and a turnable gate k, **When** the finger goes down on its ring or pointer and sweeps
    clockwise round the room seen from above past the drag threshold and half a step of travel, **Then**:
    - the pending count is +1;
-   - the preview shows `ColorVaultsField.turned(level, setting, DialTurn(control: k, direction: +1))` with its
-     rooms, pointers, tubes, beacons and clash bars;
+   - the preview shows `ColorVaultsField.turned(level, setting, turn)` for the turn (gate k, +1), with its rooms,
+     pointers, tubes, beacons and clash bars;
    - no action is sent before release.
 2. **Given** that sweep, **When** the finger lifts, **Then** exactly one action `.turn(gate: "g<k>", direction: +1,
    tick:)` is sent at the current tick, one move is spent and the preview ends.
@@ -255,8 +255,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 1. **Given** a nested room whose floor lies inside the floor of the room around it in the authored view, **When** the
    touch lands inside the nested room, **Then** the nested room is read (for example "Chamber 3, inside chamber 2,
-   hue 2 (circle, three marks), lit, target hue 2 (circle, three marks), holds"). No action is sent, and the outer
-   room is not read.
+   hue 7 (square, two marks), lit, target dark, leaks", cv-081 at its start). No action is sent, and the outer room is
+   not read.
 2. **Given** a drag from empty space, **When** it moves, **Then**:
    - yaw and pitch change at π/600 rad per point within the orbit limits;
    - a pinch changes the distance within its limits;
@@ -325,8 +325,9 @@ why, and the play state does not change.
 - **Which room.** Nested floors overlap in the picture. The nearest hit in depth names one: a nested floor lies 0.14
   higher than its parent's, and its beacon and tube stand above it.
 - **Which gate.** Each gate is its own part; its tiles and pointer name gate k. A deep room's ring may be smaller on
-  screen than the touch radius; the twist then reads screen +x (Clarifications Q1), and the screen fallback still
-  reaches the gate within the shared touch radius.
+  screen than the touch radius; the twist then reads screen +x (Clarifications Q1). The screen fallback runs only
+  where the finger meets no surface at all, so over a floor a deep gate must be hit itself: the player zooms in, or
+  uses the keyboard or VoiceOver, which reach every gate without a pick (US4).
 - **A part whose codes failed.** The vault, lights or targets part (`VaultLookError.codes`, code 0 everywhere) is
   picked only as a whole: the vault part as chamber 0, the lights part and the targets part only when the level has
   exactly one lit inner room or one target; otherwise it only blocks. Gate parts need no codes. The keyboard and
@@ -362,7 +363,8 @@ why, and the play state does not change.
   - The shared ring twist about world −y through the pointer's circle (centre the room's centre, radius 1.08 r), so
     that clockwise seen from above is +1, with the shared screen +x fallback (Clarifications Q1).
   - While twisting, the preview MUST show, at the drawing's current tier, `ColorVaultsField.turned(level, setting,
-    DialTurn(control: k, direction: c))` for a pending c = ±1, and the shown setting for c = 0.
+    turn)` for a pending c = ±1, turn being `DialTurn(control: k, direction: c)` unwrapped (the initializer is
+    failable; nil previews and sends nothing), and the shown setting for c = 0.
   - On release with c ≠ 0, exactly one `.turn(gate: "g<k>", direction: c, tick:)` MUST be sent through
     `SteppedCommit` (current the shift 0 … 11, places 12); nothing is sent otherwise.
 - **FR-R03G1606-004**: A tap MUST select and announce, sending no action and agreeing with `ColorVaultsField.readout`
@@ -379,6 +381,8 @@ why, and the play state does not change.
 - **FR-R03G1606-005**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point. A pinch MUST
   change the distance within the limits. A double tap on empty space MUST reset the view. Camera changes MUST never
   change the play state.
+  - The lit drawing MUST draw with the camera the picking uses: it gains a settable camera whose nil keeps the
+    authored view of R03-G16-05 bit for bit.
 - **FR-R03G1606-006**: Selection MUST be a single gate, a single room, or none.
   - Tapping empty space clears it and any pending turn.
   - The drawing MUST show the selection with the shared `SelectionHighlight` and highlight uniforms:
@@ -471,10 +475,14 @@ These are fixed values, not settings:
   - a sweep −1: on gate 1 (depth 1) of cv-001 and cv-021, on gate 3 (depth 2) of cv-041, and on gate 6 (depth 3) of
     cv-081, whose ring is expected below the touch radius (research D0), so the sweep falls back to screen x (plan
     open point O5, the lead's ruling).
+  A sweep starts at a point of the gate that the CPU ray test names as that gate by a surface hit (research D9), since
+  a pointer's centre can be hidden by a room in front of it.
 - **SC-R03G1606-002**: Depth picking on 3 levels (cv-001, cv-041, cv-081) at their start settings: 100 % of 64
-  fixture points per level (an 8 × 8 lattice, research D0) pick the gate, room, clash bar or nothing the CPU ray test
-  names (nearest in depth), plus one point on cv-001's start clash bar where that test names the bar, which picks
-  the bar. No touch on a room, a clash bar or empty space produces an action.
+  fixture points per level (the 8 × 8 lattice of cell centres over the screen rectangle of the projected scene box,
+  research D9) pick the gate, room, clash bar or nothing the CPU ray test names: the nearest surface hit in depth,
+  else the piece whose projected triangles come nearest within 22 points (FR-002's fallback), else nothing. One more
+  point on cv-001's start clash bar, where that test names the bar, picks the bar. No touch on a room, a clash bar or
+  empty space produces an action.
 - **SC-R03G1606-003**: Camera transcripts keep yaw, pitch and distance within the limits for every event, a reset
   returns the authored view exactly, and the play fingerprint is unchanged by any camera transcript.
 - **SC-R03G1606-004**: Parity:
@@ -634,11 +642,14 @@ It only maps inputs onto them.
 - `ColorVaults/SceneTests/ColorVaultsInteractionTests.swift` and `ColorVaults/SceneTests/Fixtures/`
   `interaction-transcripts.json`: host transcripts.
 - `ColorVaults/Experience/ColorVaultsInputView.swift`: the thin adapter over the shared input-view body.
-- `ColorVaults/ExperienceTests/ColorVaultsInputTests.swift`: simulator adapter tests, highlight parity and stills;
-  stills under `docs/apps/color-vaults/stills-input/<runtime>/`.
+- `ColorVaults/SceneTests/ColorVaultsHighlightTwinTests.swift`: the highlight term of the shading twin (host).
+- `ColorVaults/ExperienceTests/ColorVaultsInputTests.swift`: simulator adapter tests and stills; stills under
+  `docs/apps/color-vaults/stills-input/<runtime>/`.
+- `ColorVaults/ExperienceTests/ColorVaultsHighlightParityTests.swift`: the highlight parity against the twin and the
+  uniform-vector counts of the variants.
 - Edits:
-  - `VaultShading.swift`, `ColorVaultsShaders.swift` and `ColorVaultsLitDrawing.swift`: the highlight and the preview
-    setting;
+  - `VaultShading.swift`, `ColorVaultsShaders.swift` and `ColorVaultsLitDrawing.swift`: the highlight; the drawing
+    also gains the settable camera (the preview uses its existing `update(setting:)`);
   - any earlier game whose copy a lift replaces;
   - `Packages/ExperiencesRound03/Package.swift` dependencies (VisualCoreUI for the experience target);
   - the `docs/api` baseline when VisualCore changes.

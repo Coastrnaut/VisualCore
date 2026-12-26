@@ -36,7 +36,11 @@ and its one call site calls `Pickable.wholeMeshes(snapshot.parts.map(\.mesh))`.
 public enum VaultControl: Sendable, Hashable { case gate(Int), room(Int), clash(Int) }
 public enum VaultPick: Sendable, Equatable { case control(VaultControl), blocker, none }
 public enum VaultSelection: Sendable, Equatable { case gate(Int), room(Int) }
-public struct VaultPendingTurn: Sendable, Equatable { public let gate: Int; public let count: Int }
+public struct VaultPendingTurn: Sendable, Equatable {
+    public let gate: Int
+    public let count: Int                                            // −1 or +1; a count of 0 is no pending turn
+    public init(gate: Int, count: Int)
+}
 public enum VaultFeedback: Sendable, Equatable { case cue(ActionRejected.Cue), announce(String) }
 
 public struct VaultInputSettings: Sendable, Equatable {
@@ -55,6 +59,8 @@ public struct VaultInteractionOutput: Sendable, Equatable {
     public var pending: VaultPendingTurn?
     public var cameraChanged: Bool
     public var feedback: [VaultFeedback]
+    public init(actions: [ColorVaultsAction] = [], selection: VaultSelection? = nil,
+                pending: VaultPendingTurn? = nil, cameraChanged: Bool = false, feedback: [VaultFeedback] = [])
 }
 
 public enum ColorVaultsPicking {
@@ -102,6 +108,11 @@ public struct ColorVaultsInteraction: Sendable {
     /// `ColorVaultsField.turned` agree.
     public static func commitAction(gate: Int, count: Int, level: ColorVaultsLevel, setting: VaultSetting,
                                     tick: Int) -> ColorVaultsAction?
+    // The witnesses of the public protocol TwistTouchHandling, so they are public too:
+    public mutating func apply(_ result: TwistGestureOutput<VaultControl>, state: ColorVaultsPlay?,
+                               tick: Int) -> VaultInteractionOutput
+    public mutating func clearTouchSelection()
+    public func twistIdleOutput() -> VaultInteractionOutput
 }
 extension ColorVaultsInteraction: TwistTouchHandling {}
 extension VaultInteractionOutput: TwistTouchOutput {}
@@ -140,6 +151,11 @@ extension VaultShading {
 - `ColorVaultsPlay` is the play of R03-G16-01; its `level`, `setting`, `moves`, `tick`, `outcome`, `canUndo`,
   `canRedo` and `fingerprint` are what the interaction reads. Readings read `ColorVaultsField.readout(level,
   setting)` and `judge`, so they agree with the snapshot records, `VaultStateUniforms` and the judgement.
+- `DialTurn.init?(control:direction:)` is failable: preview and commit unwrap it, and nil previews and sends nothing.
+- `pickables` codes each part through `VaultPartCodes.coded(_:snapshot:level:)` and catches per part (Polar
+  Waveglass's `pieces`), because `codedParts.reason` names only the first failure. The key `VaultPickKey` (setting,
+  tier, detail tier) is an internal `Equatable, Sendable` struct.
+- `pick` passes `fallbackEligible: { $0 != blockerID }`: a blocker stops a direct hit but never wins the fallback.
 - `handle` picks only at the first `began` of a touch (one pick per touch-down) on the touch-down snapshot and camera.
 - `command` and `accessibility` may be implemented in `ColorVaultsInputMap.swift` as an extension of
   `ColorVaultsInteraction` (the Polar Waveglass layout); the file owner is then agent C.
@@ -149,17 +165,29 @@ extension VaultShading {
 
 ```swift
 @MainActor public final class ColorVaultsInputView: SceneInteractionView<ColorVaultsInteraction> {
+    public let settings: VaultInputSettings
+    public var interaction: ColorVaultsInteraction? { get }          // the base's driver
+    public private(set) var level: ColorVaultsLevel?
+    public var play: ColorVaultsPlay? { get }
     public init(settings: VaultInputSettings = .standard)
     public func update(level: ColorVaultsLevel, snapshot: VaultSceneSnapshot, play: ColorVaultsPlay, tick: Int? = nil)
+    public override func elementModel() -> [SceneElement]
+    public nonisolated static func title(_ command: VaultKeyCommand) -> String
+    @available(*, unavailable) public required init?(coder: NSCoder)
 }
 extension ColorVaultsInteraction: SceneInteractionDriving {
     // Snapshot = VaultSceneSnapshot, State = ColorVaultsPlay, Command = VaultKeyCommand,
     // Output = VaultInteractionOutput; resetViewCommand = .resetView; keyBindings = ColorVaultsInputMap.bindings;
-    // keyTitle(_:) through SceneHistoryCommandMap.title(of:) for the history commands.
+    // keyTitle(_:) through SceneHistoryCommandMap.title(of:) for the history commands;
+    // handle, command and accessibility take `state:` and forward to the controller's `play:` methods.
 }
-extension ColorVaultsLitDrawing {
+extension VaultInteractionOutput: TwistSelectionOutput {}
+extension ColorVaultsInteraction: TwistSelectionState {}
+// ColorVaultsLitDrawing (members of the class; a stored property cannot live in an extension):
+    /// The camera of every frame; nil frames the drawn snapshot with `ColorVaultsSceneCompiler.camera` (the
+    /// R03-G16-05 picture bit for bit). The flat fallback always uses `ColorVaultsSceneCompiler.camera`.
+    public var camera: OrbitCamera?
     public func setHighlight(_ selection: VaultSelection?, gain: Double)
-}
 ```
 
 - The uniforms `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh` (`HighlightUniforms.set(_:strength:codes:)`)
@@ -170,8 +198,10 @@ extension ColorVaultsLitDrawing {
   term by term.
 - A selection draws its parts in the variant with the codes of data-model.md §Highlight coverage. Every other part
   keeps its R03-G16-05 program, so the five lit stills stay byte-identical with nothing selected.
-- `setHighlight` makes no GL call; a selection the drawn snapshot does not carry highlights nothing; the flat fallback
-  draws no highlight.
+- `setHighlight` makes no GL call; a selection the drawn snapshot does not carry, or whose own part failed its coding
+  (that part, not `uncodedKinds`, which marks the whole kind), highlights nothing; the flat fallback draws no
+  highlight.
 - The caller applies delivered actions, reports refusals with `rejected(_:action:play:)`, draws
   `previewSetting(play) ?? play.setting` through `ColorVaultsLitDrawing.update(setting:)` (only when it changed),
-  sets the drawing's highlight with `settings.highlightGain` and calls `update` again.
+  sets the drawing's `camera` to the controller's `camera` and its highlight with `settings.highlightGain`, and calls
+  `update` again. Without the camera hand-over the picture would not orbit and picking would disagree with it.

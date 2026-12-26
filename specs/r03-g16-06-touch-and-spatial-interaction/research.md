@@ -18,6 +18,8 @@ next commit. Over all 100 curriculum levels at their start and target settings, 
   <the controller's framed camera>, viewport:, minimumExtent: 0)` for every gate, at 390 × 844 and 1024 × 768, with
   its sense at the authored view. The controller's camera is the one `SphereFramer` frames for the view's aspect
   (R03-G09-06 implement amendment I2: measuring with `ColorVaultsSceneCompiler.camera` alone overstated the extents).
+- **Touch reach (added at analyze, I3).** For every gate of the five fixture levels at 390 × 844: whether its
+  pointer's projected centre picks the gate, and whether any triangle centroid of the gate does.
 - **Room overlap.** On cv-041 and cv-081, how many of the 8 × 8 lattice points land on two or more floors, and on a
   beacon or tube over a floor (the depth-picking cases of SC-002).
 
@@ -25,13 +27,24 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
 - rooms have circumradius 4.0, 1.52, 0.578 and 0.219 at depths 0 … 3, so the ring radius 1.08 r is about 1.64, 0.62
   and 0.24 for gates of depth 1, 2 and 3;
 - with the outer vault framed to about 300 points across in a portrait 390-point view (about 37 points per world
-  unit) and the ring seen at the authored pitch, a depth-1 ring spans well over 22 points, a depth-2 ring is near the
-  limit and a depth-3 ring falls below it: the screen +x fallback is expected for depth 3 and possibly depth 2;
+  unit) and the ring seen at the authored pitch, a depth-1 ring's extent (`RingTwist.extent`, the largest projected
+  radius, not the width) is well over 22 points, a depth-2 ring's is near the limit and a depth-3 ring falls below it:
+  the screen +x fallback is expected for depth 3 and possibly depth 2;
 - a Python re-reading of the stored fixture levels (not evidence) gives at their start settings: cv-001 two rooms and
   one clash; cv-021 five rooms, four lit inner, two targets, no clash; cv-041 five rooms, three lit inner, two
   targets; cv-061 five rooms, four lit inner, three targets; cv-081 nine rooms, seven lit inner, four targets, 13
   walls, no clash. Picking fixtures for clash bars therefore use cv-001 at its start setting and a setting with a
   clash on cv-041 or cv-081 that the probe names.
+
+Analyze measurement (2026-12-26, a scratch copy outside the repository; a preview of the probe, not evidence):
+- at most 40 pickables on any of the 100 levels at start and target; the clashes part always divides by its bars; no
+  coding failure;
+- ring extents at 390 × 844 in the framed view: 56.9 … 71.4 points at depth 1, 20.3 … 27.9 at depth 2 and
+  7.7 … 10.0 at depth 3. Gate 3 of cv-041 measures 21.06 and gate 6 of cv-081 8.17, both below 22, so both −1 sweeps
+  of SC-001 read screen x on the phone view;
+- the pointer's centre picks another part on 9 of the 21 gates of the five fixture levels at their start settings
+  (gates 1 and 3 of cv-041 among them): a room in front hides it. Every one of the 21 gates has a triangle centroid
+  that picks it, so D9's touch-down rule always finds a point.
 
 ## D1 — The twist flow, unchanged
 
@@ -56,7 +69,7 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
 ## D2 — Picking by part and by code split
 
 - **Decision.** `ColorVaultsPicking.pickables(_ snapshot:, level:)` makes one `Pickable` per piece of the coded parts
-  (`VaultPartCodes.codedParts(snapshot, level:)`):
+  (`VaultPartCodes.coded(_:snapshot:level:)` per part):
 
   | Piece | Id | Shape | Names |
   |---|---|---|---|
@@ -69,7 +82,10 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
   `pick(at:viewport:camera:pickables:level:snapshot:touchRadius:)` runs the shared `ScenePicker.touchHit`: the nearest
   hit in depth, plus the shared mesh fallback within the touch radius for every id above (all are meshes, so gates,
   rooms and clash bars are all fallback-eligible, as FR-R03G1606-002 asks). The pick maps the id to a `VaultPick`.
-- **Code failure (Edge Cases).** A part whose coding failed (uv.x 0 everywhere, the reason in `codedParts.reason`):
+  The blocker id 900 is not fallback-eligible.
+- **Code failure (Edge Cases).** Each part is coded on its own through `VaultPartCodes.coded(_:snapshot:level:)` with a
+  catch per part, as Polar Waveglass's `pieces` does; `codedParts.reason` names only the first failure and cannot say
+  which later part failed too. A part whose coding failed:
   - the vault part: its whole mesh, id 100, names chamber 0;
   - the lights part: its whole mesh names `lights[0]` only when `snapshot.lights.count == 1`, else it is a blocker
     (id 900);
@@ -128,8 +144,8 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
 - **Decision.** A commit `(.gate(k), c)` with c = ±1 is mapped through `SteppedCommit.unitStep(current: shift_k,
   count: c, places: 12)` (current the play's shift of gate k, 0 … 11). A result of ±1 becomes `.turn(gate:
   ColorVaultsField.gateID(level, control: k)!, direction: c, tick:)`, but only when `ColorVaultsField.turned(level,
-  play.setting, DialTurn(control: k, direction: c))` is not nil. A nil `gateID`, `unitStep` or `turned` sends nothing
-  (fail closed; a test forges it).
+  play.setting, turn)` is not nil for the unwrapped `DialTurn(control: k, direction: c)`. A nil `gateID`, `unitStep`,
+  `DialTurn` or `turned` sends nothing (fail closed; a test forges it).
 - The rules may still refuse with `budgetExhausted`, `levelEnded` or `staleTick`; the interaction reports the cue and
   text (D10) and never retries.
 - **Rationale.** The shared mapping; one move per gesture; the gate id is the rules' own (`"g<k>"`).
@@ -138,8 +154,11 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
 
 ## D5 — Preview
 
-- **Decision.** `previewSetting(_ play:)` returns `ColorVaultsField.turned(level, play.setting, DialTurn(control: k,
-  direction: c))` for a pending (k, c ≠ 0) on a play of this level, and nil otherwise.
+- **Decision.** `previewSetting(_ play:)` returns `ColorVaultsField.turned(level, play.setting, turn)`, with turn the
+  unwrapped `DialTurn(control: k, direction: c)`, for a pending (k, c ≠ 0) on a play of this level, and nil otherwise.
+  - The drawing also takes the controller's camera: `ColorVaultsLitDrawing` gains `public var camera: OrbitCamera?`,
+    as Polar Waveglass's drawing has it. Until now it always drew `ColorVaultsSceneCompiler.camera`, so an orbit, a
+    pinch or the portrait framing would not have been seen. nil keeps the R03-G16-05 bytes.
   - The caller hands `previewSetting(play) ?? play.setting` to the drawing's existing `update(setting:)`. Its
     `VaultSceneCache` builds at the shown tier only the gate meshes of the turned gate's subtree at hues not cached,
     the lights and the clashes; the vault and targets keep their meshes, and `CodedPartCache` recodes only changed
@@ -254,11 +273,19 @@ Estimates before the probe (arithmetic from the layout of R03-G16-04; not eviden
   - the steps:
     - `pointer` {id, phase, x, y, t};
     - `sweep` {gate, direction, path: "ring" | "right" | "left" | "back", points}: the test expands a sweep into
-      pointer moves from the gate's projected pick point (a point of its pointer), so a framing change does not break
-      it; "ring" follows the projected ring clockwise for +1;
+      pointer moves from the gate's touch-down point, so a framing change does not break it; "ring" follows the
+      projected ring clockwise for +1;
     - `key` {command}; `accessibility` {id, action}; `time` {t}; `tick` {n}; `spread` {points} (a pinch, used to
       zoom in before a ring sweep when the probe shows the ring too small at the authored view);
   - the expected actions (gate id and direction) and the final play fingerprint.
+
+  Touch-down points (Polar Waveglass's rule): a named piece resolves to the projected centroid of one of its
+  triangles, nearest the piece's anchor first (a gate's anchor is its pointer), that the independent ray test names as
+  that piece by a surface hit. A drag on a "moved pointer" uses the same rule.
+
+  The picking lattice is the 8 × 8 cell centres over the screen rectangle of the projected scene box inside the
+  viewport; over the whole viewport 55 or 56 of the 64 points would be empty space. The expected side is the nearest
+  surface hit in depth, else the eligible piece whose projected triangles come nearest within 22 points, else nothing.
 
   The replay digest is the Core's existing `ColorVaultsReplay.digest(level, actions:)`, combined over the fixture
   transcripts in file order and pinned after two agreeing host runs (`interaction-host-1`, `-2`).

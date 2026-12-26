@@ -31,14 +31,20 @@ Since 2026-12-26 simulator runs started under ~/Documents block in `open()`. Aft
 
 ```bash
 # 1. a fresh export of HEAD in the session scratchpad (outside ~/Documents)
-rm -rf <scratchpad>/vc-export && mkdir -p <scratchpad>/vc-export
-git archive HEAD | tar -x -C <scratchpad>/vc-export
+#    (this gate's own folder; never remove another gate's export)
+rm -rf <scratchpad>/vc-export-g1606 && mkdir -p <scratchpad>/vc-export-g1606
+git archive HEAD | tar -x -C <scratchpad>/vc-export-g1606
 # 2. the ANGLE frameworks the VisualCoreRendering binary targets need (not in a git archive)
-mkdir -p <scratchpad>/vc-export/External/projectm-ios/Build
-cp -c -R External/projectm-ios/Build/ANGLEFrameworks <scratchpad>/vc-export/External/projectm-ios/Build/
-# 3. the stills switch in the shell, never in the argv
-export TEST_RUNNER_VC_WRITE_STILLS=<scratchpad>/vc-export/docs/apps/color-vaults/stills-input/ios27
-# 4. the export's own runner, by a relative path from the repository root (plan row 27)
+mkdir -p <scratchpad>/vc-export-g1606/External/projectm-ios/Build
+cp -c -R External/projectm-ios/Build/ANGLEFrameworks <scratchpad>/vc-export-g1606/External/projectm-ios/Build/
+# 3. the cold build on its own 540 s limit (plan row 45, sim-build-27-x)
+python3 <export>/scripts/xcodebuild_package.py \
+  --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 \
+  --action build-for-testing
+# 4. the stills switch in the shell, never in the argv
+mkdir -p <scratchpad>/vc-export-g1606/docs/apps/color-vaults/stills-input/ios27
+export TEST_RUNNER_VC_WRITE_STILLS=<scratchpad>/vc-export-g1606/docs/apps/color-vaults/stills-input/ios27
+# 5. the tests, on the built export, by a relative path from the repository root (plan row 27)
 python3 <export>/scripts/xcodebuild_package.py \
   --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
   --only-testing ColorVaultsSceneTests/ColorVaultsInteractionTests ColorVaultsExperienceTests/ColorVaultsInputTests \
@@ -46,8 +52,8 @@ python3 <export>/scripts/xcodebuild_package.py \
   --result-name r03g1606-sim-27-x
 ```
 
-(The attested argv is one line, as plan row 27 writes it; `<scratchpad>` is the session scratchpad. Steps 1 … 3 are
-preparation, not evidence; the tick names the exported HEAD.)
+(The attested argv is one line, as plan row 27 writes it; `<scratchpad>` is the session scratchpad. Steps 1, 2
+and 4 are preparation, not evidence; the tick names the exported HEAD.)
 
 Expected:
 - every interaction `PROBE` line equal to the host's (`interaction-host-3`), digest included (SC-001, SC-006);
@@ -64,7 +70,7 @@ Then copy the nine named stills from `<export>/docs/apps/color-vaults/stills-inp
 at X-R03-G16 (plan open point O3, ruled).
 
 If the export build still stalls (for example on the ANGLE frameworks), examine the log tail and process list first,
-then use an APFS clone of the working tree (`vc-clone`) instead, as `R04-F03.reference-2-x` did.
+then use an APFS clone of the working tree (`vc-clone-g1606`) instead, as `R04-F03.reference-2-x` did.
 
 ## Gate checks
 

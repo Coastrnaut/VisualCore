@@ -30,8 +30,8 @@ index. No clock, no GPU.
   - `.clash(Int)`: b in 0 ..< the touch-down snapshot's `clashes.count` (read only, never selected).
 - **`VaultPick`** is `.control(VaultControl)`, `.blocker` (a part whose coding failed and that has no single owner)
   or `.none`.
-- A gate is turnable when `level.pinned` does not contain k (equivalently `ColorVaultsField.turned(level, setting,
-  DialTurn(control: k, direction: 1))` is not nil).
+- A gate is turnable when `level.pinned` does not contain k (equivalently `ColorVaultsField.turned` of the unwrapped
+  `DialTurn(control: k, direction: 1)` is not nil).
 - **Control ids** are the rules' `ColorVaultsField.gateID(level, control: k)` (`"g<k>"`).
 - **Pickable ids** (research D2):
 
@@ -70,14 +70,16 @@ A clash tap never changes it. It is never persisted.
 
 ### VaultPendingTurn
 
-`(gate: Int, count: Int)`, count −1, 0 or +1 (the shared clamp). It exists only while a twist is active; a second
-pointer, a cancel or a release ends it. It is the shared session's `TwistPendingTurn<VaultControl>` on `.gate(k)`.
+`(gate: Int, count: Int)`, count −1 or +1 (the shared clamp; at 0 the session holds no pending turn, so the value is
+nil). It exists only while a twist is active; a second pointer, a cancel or a release ends it. It is the shared
+session's `TwistPendingTurn<VaultControl>` on `.gate(k)`.
 
 ### ColorVaultsInteraction (state)
 
 The shared `TwistControlSession<VaultControl>` (flow, arbiter, `BoundedOrbit`, pointers, pending turn), the
 `SphereFramer` of the first snapshot and the view's aspect, a `ScenePickCache<VaultPickKey>` (key: setting, tier,
-detail tier), the selection, the last play, tick and snapshot seen. A value type, with no clock and no GL.
+detail tier; internal, `Equatable, Sendable`), the selection, the last play, tick and snapshot seen. A value type, with
+no clock and no GL.
 
 ### VaultInteractionOutput
 
@@ -125,6 +127,14 @@ Every element carries the custom actions Undo, Redo, Restart and Check. Frames a
 | gate k | gate part k | 7 | 0 … 12 |
 | room c | vault part | 6 | c … c |
 | room c with target t | targets part | 8 | t … t |
+
+### Drawing camera
+
+`ColorVaultsLitDrawing.camera: OrbitCamera?` (new). nil is the authored camera of the drawn snapshot, bit for bit the
+R03-G16-05 picture; the caller sets it to the controller's `camera` every frame. The flat fallback ignores it. It is
+never persisted.
+
+A part's highlight is skipped when that part's own coding failed.
 
 ## State transitions
 
