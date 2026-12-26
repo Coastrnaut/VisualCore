@@ -336,7 +336,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   git-ignored; the population script is copied there from the analyze step, analyze A5). Expected: every cross-agent
   reference installed at T-005, T-009, T-022 and T-029 matches the list (mismatches fixed in place and listed in those
   ticks). Check: `host-shared` (T-005), `probe` (T-009), `build-scene` (T-022), `build-experience` (T-029). Refs:
-  FR-R03G1904-001; plan §Parallel work and ownership. — Verified 2026-12-26 (converge round 1, T-042): briefs delivered to agents A, B, C, D, E1, E and F with the frozen list, contract and model values; reruns from the repository root today: run_all.py sha256(out.txt) a99cf75d3fd26af8873994085d0d3abac64ac01bd12b84add76ab23c589c3f97, derive.py 'derived digest f1a6d69dc09f40483b13dc2a38685db659b9ad7e6079ae2dba7d8588adc81af3', refusal_population.py 'population 3428 accepted 1354 refused 2074 slots 200 slot 694 locked 1180 mismatch 0'; host-shared, probe, build-scene and build-experience exit 0
+  FR-R03G1904-001; plan §Parallel work and ownership. — Verified 2026-12-26: (converge round 1, T-042) briefs delivered to agents A, B, C, D, E1, E and F with the frozen list, contract and model values; reruns from the repository root today: run_all.py sha256(out.txt) a99cf75d3fd26af8873994085d0d3abac64ac01bd12b84add76ab23c589c3f97, derive.py 'derived digest f1a6d69dc09f40483b13dc2a38685db659b9ad7e6079ae2dba7d8588adc81af3', refusal_population.py 'population 3428 accepted 1354 refused 2074 slots 200 slot 694 locked 1180 mismatch 0'; host-shared, probe, build-scene and build-experience exit 0
 
 ## Phase 2: Foundational — the `MeshOutline.glyphShape` lift (its own install window; blocks every story)
 
