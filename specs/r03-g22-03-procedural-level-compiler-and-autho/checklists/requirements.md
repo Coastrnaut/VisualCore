@@ -13,7 +13,8 @@
 
 ## Requirement Completeness
 
-- [x] No clarification markers remain (five open points, each with a recommended option)
+- [x] No clarification markers remain (five open points settled by `/speckit-clarify` on 2026-12-26 with the
+  recommended options; §Clarifications, clarify session)
 - [x] Requirements are testable and unambiguous (12 FRs, each with an oracle)
 - [x] Success criteria are measurable (8 SCs; counts and digests, model numbers supplied at plan)
 - [x] Success criteria are technology-agnostic outcomes (evidence oracles named separately)
@@ -41,4 +42,4 @@
   sky symmetries (Q4, 5,120 layer images, none unmatched).
 - Unbuilt files, the resource, the band shapes, the ideas, the authored notes and the variety names are written as
   proposals; the three counterexamples are committed levels of R03-G22-01/02's tests.
-- No VisualCore change is proposed (open point O4), so no reference regression or API baseline change is planned.
+- No VisualCore change is proposed (clarify Q4), so no reference regression or API baseline change is planned.

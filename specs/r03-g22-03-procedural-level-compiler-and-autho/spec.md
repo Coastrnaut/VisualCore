@@ -32,7 +32,7 @@ Canonical overrides:
   `PendulumTimeglass`), recorded with the measurement as R03-G21-03 planned (its plan A7); should group e's mirror
   then reach 459 s, `MoireObservatory` moves to a new group f alone.
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes. This
-  draft proposes no VisualCore change (open point O4); an accepted lift would bring the regression, `///` docs and API
+  draft proposes no VisualCore change (clarify Q4); an accepted lift would bring the regression, `///` docs and API
   baseline lines with it.
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
   - R03-G22-01 (sealed and recorded in 329a7ab61): `MoireObservatoryLevel` (version 1; id a slug of at most 32
@@ -101,8 +101,33 @@ Canonical overrides:
   under all eight: every image of a layer's lit points is the lit set of some ring rotation and offset (checked at
   specify for 5,120 layer images on four skies, none unmatched). Layers carry no cross-references, so sorting the
   layer entries is the canonical form under relabeling; the key is the least fingerprint over at most 8 sorted images.
-- Q5: How many open points? → A: five (§Open points for clarify), each with a recommended option; no
+- Q5: How many open points? → A: five, settled in the clarify session below, each with a recommended option; no
   clarification marker remains.
+
+### Session 2026-12-26 (clarify)
+
+Resolved by the lead under the owner's standing delegation with the recommended option of each specify open point
+(O1 … O5); rejected alternatives recorded.
+
+- Q1 (O1): Does band 5 keep four layers with one pre-locked on skies 9 … 12, although specify did not probe it?
+  → A: yes. If the plan's model accepts no level in 1,000 attempts, sides narrow to 9 … 10 and periods to 3 … 5
+  before the layer count changes, and the change is recorded in research and the band table (the quartet idea needs
+  four layers). Rejected: three layers in band 5 (drops the quartet idea); widening the attempt budget (hides a
+  shape that does not fit).
+- Q2 (O2): How is a level's start drawn? → A: `CurriculumDraw.start` (one shift per domain index; the Hamming
+  distance is the game's distance, since a Moire edit sets one dial to any value). Rejected: `PuzzleWalk.walk`
+  (R03-G21-03's walk folds back and does not control the distance directly).
+- Q3 (O3): Which symmetries does the geometry key fold? → A: all eight sky symmetries, with the layer entries sorted
+  (sorting replaces the n! relabelings, so no `IndexPermutations` call is needed). Rejected: layer relabeling only (a
+  mirrored or transposed sky would count as a new puzzle).
+- Q4 (O4): Is the dial image under a grid symmetry lifted into VisualCore? → A: no; it stays in
+  `MoireObservatoryCompiler`, reusing `GridSymmetry` and `CellGrid` for the points, so this gate changes no
+  VisualCore code and needs no reference regression or API baseline change. A generic integer-vector image is lifted
+  only when a second game needs it (rule 13). Rejected: a speculative lift with one caller.
+- Q5 (O5): Do the archived per-world caps bind the curriculum? → A: the solver depth caps 14 … 50 hold by
+  construction (moves ≤ 6) and are asserted; controls per world and gesture travel belong to the scene and
+  interface features (R03-G22-04 onwards) and are recorded as deferred there, not as curriculum rules. Rejected:
+  encoding interface caps in the level compiler.
 
 ### Lessons applied up front (from R03-G20-03, R03-G21-03 and earlier curricula)
 
@@ -296,7 +321,7 @@ band-2 drafts (three free layers), 20 of 150 band-3 drafts with two free layers 
 free layers; the probe's band 3 drew periods 3 … 5 with up to 2 locks and its band 4 sides 8 … 10, slightly wider and
 smaller than the table. A first probe without the repair, the anchor and the alias rule found at most 2 % of drafts
 unique, and with unaliased rotations but no anchor 20 … 58 % of drafts showed no star at all. Band 5 was not probed
-(three free layers over up to 48 dial values each, 110,592 settings, made the probe too slow); open point O1. Every
+(three free layers over up to 48 dial values each, 110,592 settings, made the probe too slow); settled by clarify Q1. Every
 level has at most three free layers, so a solve visits at most 1 + 8 · 7 · (1 + 8 + 64) = 4,089 nodes (R03-G22-02's
 bound), and its plain count enumerates at most 48³ = 110,592 settings. Targets stay at most 4 before band 5 so that no
 earlier level uses the cluster idea; the probe allowed up to 8 targets in bands 1 and 2 and 5 or 6 in bands 3 and 4,
@@ -483,26 +508,6 @@ ImplementationLock-100. A ticked box is never evidence by itself.
   ended with).
 - `README.md` and `docs/automatedtesting.md`: the new files and tests, updated with the gate record;
   `.github/workflows/ci.yml` only for a group move.
-
-## Open points for clarify
-
-- **O1 — Band 5's shape.** Four layers with one pre-locked (three free) on skies 9 … 12 was not probed at specify.
-  Recommended: keep it; if the model accepts no level in 1,000 attempts, narrow sides to 9 … 10 and periods to 3 … 5
-  before changing layers, and record the change (the quartet idea needs four layers).
-- **O2 — Start draw.** `CurriculumDraw.start` (one shift per domain index, the Hamming distance as the game's
-  distance) or `PuzzleWalk.walk` (R03-G21-03's walk). Recommended: `CurriculumDraw.start`: a Moire edit sets one dial
-  to any value, so the distance is exactly the changed dials and a shift draw controls it directly; a walk folds back.
-- **O3 — Geometry key.** Eight sky symmetries with sorted layer entries, or layer relabeling only. Recommended: all
-  eight (§Clarifications Q4): a mirrored or transposed sky is the same puzzle, and sorting replaces the n! relabelings
-  (no `IndexPermutations` call is needed; it stays available in VisualCoreMath).
-- **O4 — Lift of the dial image.** The image of a layer's rotation and offset under a grid symmetry is Moire's ring
-  rule. Recommended: keep it in `MoireObservatoryCompiler` (no VisualCore change, no reference regression), reusing
-  `GridSymmetry` and `CellGrid` for the points; lift a generic integer-vector image into VisualCoreMath only when a
-  second game needs it (rule 13).
-- **O5 — Archived world caps.** The manifest's per-world solver depth caps 14 … 50 moves, controls per world and
-  gesture travel (round3.md lines 23495 … 23504). Recommended: the depth caps hold by construction (moves ≤ 6); the
-  controls and gesture travel belong to the scene and interface features (R03-G22-04 onwards) and are recorded as
-  deferred there, not as curriculum rules.
 
 ## Assumptions
 
