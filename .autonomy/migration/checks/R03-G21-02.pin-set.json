@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "pinnedReplayDigest: String = \"RECORD\"",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift"
+  ],
+  "command": "git grep --no-index -L 'pinnedReplayDigest: String = \"RECORD\"' -- Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift",
+  "elapsed_seconds": 0.024,
+  "exit_code": 0,
+  "finished": "2026-12-26T07:40:21+00:00",
+  "gate": "R03-G21-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-02.pin-set.log",
+  "log_sha256": "48d672b2ae5817659a656b5316dce25978a465b1356570129cffe08298110a5a",
+  "name": "pin-set",
+  "started": "2026-12-26T07:40:21+00:00",
+  "timed_out": false
+}

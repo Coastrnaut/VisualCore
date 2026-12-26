@@ -594,15 +594,15 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 13: Close
 
-- [ ] T-R03G2102-031 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
+- [X] T-R03G2102-031 (lead) Run `/speckit-converge` and `/speckit-implement`, each through its skill, until converge
   appends nothing; every appended task is ticked only on an exit-0 run of the checks it names. Check: the checks the
-  appended tasks name. Refs: spec §Exit gates.
-- [ ] T-R03G2102-032 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
+  appended tasks name. Refs: spec §Exit gates. — Verified 2026-12-26: converge round 1 appended T-033 (implemented: build-r2, documented-api-r2, host-core-r4 exit 0); converge round 2 appended nothing (verify's doc comment matches the guard order)
+- [X] T-R03G2102-032 (lead) No "RECORD" pin is left; then the catalog check last (after any `planning_index.py
   build`), `seal --gate R03-G21-02` and `record --gate R03-G21-02 --result pass`; the README row then says "R03-G21-02
   pass" with the date and totals; push after `prepush_scan.py` passes. Expected: `pin-set` exit 0 with the file
   listed; `catalog` exit 0. Check: `--name pin-set -- git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"'
   -- Packages/ExperiencesRound03/PhaseGarden/CoreTests/PhaseGardenReplayTests.swift`; `--name catalog -- python3
-  scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+  scripts/build_catalog.py --check`. Refs: spec §Exit gates. — Verified 2026-12-26: pin-set exit 0 (file listed, no RECORD pin); catalog exit 0 last; sealed (38 passing, 0 failed); recorded pass; README row 'R03-G21-02 pass (2026-12-26)'
 
 ## Facts checked at tasks time (2026-12-25, HEAD f93a3793f)
 
