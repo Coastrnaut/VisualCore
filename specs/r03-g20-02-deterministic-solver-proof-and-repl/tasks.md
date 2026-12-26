@@ -157,7 +157,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 2: Foundational — the two lifts and the board rule (block every story)
 
-- [ ] T-R03G2002-003 [P] (agent A) Write the tests first in `VCT/BlockJudgementMemoTests.swift` (contract §Tests
+- [X] T-R03G2002-003 [P] (agent A) Write the tests first in `VCT/BlockJudgementMemoTests.swift` (contract §Tests
   "memo alone"; synthetic judge of data-model.md: whole blocks only, 0 when a decided block is all 0, else 1 when two
   neighbouring decided blocks are equal, else nil), each with a closure that counts its calls (one closure per memo):
   - a prefix whose kept key at its depth is equal reuses the judgement (`runs` unchanged); a changed key judges the
@@ -169,16 +169,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     and keep nothing; `blocks` 1,000 keeps at most 64 depths (degrade, never trap);
   - `init` gives `runs` 0, `keptCount` 0; two memos fed the same history are `==`, and differ after one more miss.
   Fixtures: literal prefixes over 3 blocks of 3; no seed. Check: `host-vc` (T-007). Refs: FR-R03G2002-013,
-  SC-R03G2002-009.
-- [ ] T-R03G2002-004 (agent A) Write `VCS/BlockJudgementMemo.swift` per contracts/solver.md and research S1: `public
+  SC-R03G2002-009. — Verified 2026-12-25: BlockJudgementMemoTests (9 tests) written first by agent A; host-vc exit 0
+- [X] T-R03G2002-004 (agent A) Write `VCS/BlockJudgementMemo.swift` per contracts/solver.md and research S1: `public
   struct BlockJudgementMemo: Sendable, Equatable` with `blockSize`, `blocks` (stored as max(0, given)), `public
   private(set) var runs`, `keptCount`, `init(blockSize:blocks:)` (O(min(blocks, 64))) and `mutating func judge(_
   prefix: [Int], using judge: (_ prefix: [Int]) -> Int?) -> Int?` (depth c = prefix.count / blockSize; blockSize < 1,
   c ≥ blocks or c ≥ 64 → `runs += 1`, judge, not kept; else equal key `prefix[0 ..< c · blockSize]` → kept value; else
   judge the whole prefix and replace depth c); private kept keys and judgements; the judge never stored; the
   "same judge for one memo" precondition documented, not checked; no game word in the API. Expected: T-003 passes.
-  Check: `host-vc` (T-007). Refs: FR-R03G2002-002, FR-R03G2002-013.
-- [ ] T-R03G2002-005 [P] (agent B) Write the tests first in `VCT/BinaryBlockSearchTests.swift`, the synthetic table
+  Check: `host-vc` (T-007). Refs: FR-R03G2002-002, FR-R03G2002-013. — Verified 2026-12-25: BlockJudgementMemo installed; host-vc exit 0 (14 tests in 2 suites), documented-api-sim exit 0
+- [X] T-R03G2002-005 [P] (agent B) Write the tests first in `VCT/BinaryBlockSearchTests.swift`, the synthetic table
   of contract §Tests (`lift.py`), the expected rows built in a loop from literals, `BinaryBlockOutcome` compared by
   fields (it is not `Equatable`):
   - 3 × 3 from `000|111|010`, budget 4,000,000, keep limit 65,536, judge through a `BlockJudgementMemo`: finished,
@@ -198,8 +198,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     equal to the start entry being 0 (the "step outside the entries" guard never fires; plan §Reasons row 5 at the
     lift level).
   Fixtures: the literals above; no seed. Check: `host-vc` (T-007). Refs: FR-R03G2002-001, FR-R03G2002-013,
-  SC-R03G2002-009.
-- [ ] T-R03G2002-006 (agent B) Write `VCS/BinaryBlockSearch.swift` per contracts/solver.md and research S2, S3:
+  SC-R03G2002-009. — Verified 2026-12-25: BinaryBlockSearchTests (5 tests, lift.py values: work 701, 401 judge runs, 252 solutions) by agent B; host-vc exit 0
+- [X] T-R03G2002-006 (agent B) Write `VCS/BinaryBlockSearch.swift` per contracts/solver.md and research S2, S3:
   `public struct BlockToggle: Sendable, Hashable` (`block`, `slot`, `opens`, public init), `public struct
   BinaryBlockOutcome: Sendable` (`dial`, `toggles`, internal init) and `public enum BinaryBlockSearch` with `static
   func run(blockSize:blocks:start:budget:keepLimit:violated:) throws(ProductSearchError) -> BinaryBlockOutcome?`: nil
@@ -208,8 +208,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   budget:, keepLimit:, violated:)` with its error rethrown unchanged and its nil → nil; each step (e, d) with 0 ≤ e < n
   and d = ±1 → `BlockToggle(block: e / blockSize, slot: e % blockSize, opens: d == 1)`, any other step → `toggles`
   nil with `dial` intact. No rule of its own, no game word. Expected: T-005 passes. Check: `host-vc` (T-007). Refs:
-  FR-R03G2002-001, FR-R03G2002-013.
-- [ ] T-R03G2002-007 (lead) Install the lifts in the install window and make the lift commit:
+  FR-R03G2002-001, FR-R03G2002-013. — Verified 2026-12-25: BinaryBlockSearch, BinaryBlockOutcome, BlockToggle installed; host-vc exit 0
+- [X] T-R03G2002-007 (lead) Install the lifts in the install window and make the lift commit:
   - confirm the window (the `pgrep` above prints nothing; no other chain or script-test run); compare A's and B's
     cross-references (`BlockJudgementMemo` members used by B's tests) with the frozen list; scan the four drafts for
     e-mail- or UUID-shaped literals, absolute paths and denylisted names; copy the four files in;
@@ -229,7 +229,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
   -warn-long-expression-type-checking=100`; `--name build -- timeout 540 swift build --package-path
   Packages/ExperiencesRound03 --build-tests` (the round-three package still compiles with the lifts). Refs:
-  FR-R03G2002-013, SC-R03G2002-009.
+  FR-R03G2002-013, SC-R03G2002-009. — Verified 2026-12-25: install window empty (pgrep), cross-references match the frozen list, scans clean; baseline +17/-0 (6,493 -> 6,510); host-vc 14 tests, api, documented-api-sim, type-check-scan-vc (no warning in the four files), build exit 0
 - [ ] T-R03G2002-008 (lead) Board rule, written first in the Time-Lock Labyrinth files: add `public func isBoard(_
   state: LabyrinthPatterns) -> Bool` to `TLL/Core/TimeLockLabyrinthPuzzle.swift`, additively in an extension (research
   S4: `gates.count == gateCount`, each list exactly `loop` values of 0 or 1, every locked gate's list equal to its

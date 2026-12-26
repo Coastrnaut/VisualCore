@@ -4721,6 +4721,7 @@ VisualCoreSimulation | enum | public enum AccessibilityChoice: String, Sendable,
 VisualCoreSimulation | enum | public enum AlterationProof
 VisualCoreSimulation | enum | public enum AlterationResult: String, Sendable, Codable
 VisualCoreSimulation | enum | public enum AnnouncementKind: String, Sendable, Equatable, CaseIterable
+VisualCoreSimulation | enum | public enum BinaryBlockSearch
 VisualCoreSimulation | enum | public enum BroadPhase2D
 VisualCoreSimulation | enum | public enum CanonicalJSON
 VisualCoreSimulation | enum | public enum CertificateChecker
@@ -4929,6 +4930,7 @@ VisualCoreSimulation | func | public mutating func flush(now: Double) -> Announc
 VisualCoreSimulation | func | public mutating func index(below n: Int) -> Int
 VisualCoreSimulation | func | public mutating func insert(_ command: Command, at step: Int) throws(TimelineError)
 VisualCoreSimulation | func | public mutating func int(_ r: ClosedRange<Int>) -> Int
+VisualCoreSimulation | func | public mutating func judge(_ prefix: [Int], using judge: (_ prefix: [Int]) -> Int?) -> Int?
 VisualCoreSimulation | func | public mutating func mutate(_ body: (inout Simulation) -> Void)
 VisualCoreSimulation | func | public mutating func next() -> UInt64
 VisualCoreSimulation | func | public mutating func normal(mean: Double = 0, deviation: Double = 1) -> Double
@@ -5066,6 +5068,7 @@ VisualCoreSimulation | func | public static func replayed<Rules: PuzzleRules>(_ 
 VisualCoreSimulation | func | public static func resourceData(bundle: Bundle, name: String) -> Data?
 VisualCoreSimulation | func | public static func restored(contract: TutorialContract, events: [TutorialEvent],
 VisualCoreSimulation | func | public static func route(ladderLevel: Int, ended: GuidePlayEnd<Failure>?, movesLeft: Int,
+VisualCoreSimulation | func | public static func run(blockSize: Int, blocks: Int, start: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func run(sizes: [Int], start: [Int], wraps: [Bool], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func search<Rules: PuzzleRules>(_ rules: Rules, from start: Rules.State, budget: Int,
@@ -5103,6 +5106,8 @@ VisualCoreSimulation | init | public init(accounts: [NutrientAccount])
 VisualCoreSimulation | init | public init(added: Int64 = 0, removed: Int64 = 0, faded: Int64 = 0, eaten: Int64 = 0)
 VisualCoreSimulation | init | public init(agents: [SteeringAgent], cellSize: Double) throws(SwarmError)
 VisualCoreSimulation | init | public init(agents: [SteeringAgent], charges: [Double]? = nil, bounds: SteeringBounds, edges: SwarmEdges = .walled,
+VisualCoreSimulation | init | public init(block: Int, slot: Int, opens: Bool)
+VisualCoreSimulation | init | public init(blockSize: Int, blocks: Int)
 VisualCoreSimulation | init | public init(capacity: Int = 32, interval: Int = 64) throws(TimelineError)
 VisualCoreSimulation | init | public init(capacity: Int = ParticleSystem.defaultCapacity, seed: UInt64 = 0)
 VisualCoreSimulation | init | public init(cell: Int, channel: Int, kind: NutrientSourceKind, rate: Double) throws(NutrientError)
@@ -5209,6 +5214,9 @@ VisualCoreSimulation | let | public let bands: [LevelBand]
 VisualCoreSimulation | let | public let best: [Int]?
 VisualCoreSimulation | let | public let bestChanged: Int
 VisualCoreSimulation | let | public let bestCost: Int
+VisualCoreSimulation | let | public let block: Int
+VisualCoreSimulation | let | public let blockSize: Int
+VisualCoreSimulation | let | public let blocks: Int
 VisualCoreSimulation | let | public let bounds: SteeringBounds
 VisualCoreSimulation | let | public let budget: FairnessBudget
 VisualCoreSimulation | let | public let bytes: [UInt8]
@@ -5237,6 +5245,7 @@ VisualCoreSimulation | let | public let costs: [[Int]]
 VisualCoreSimulation | let | public let count: Int
 VisualCoreSimulation | let | public let counterexamples: [AlterationOutcome]
 VisualCoreSimulation | let | public let decay: [Double]
+VisualCoreSimulation | let | public let dial: CheapestDialOutcome
 VisualCoreSimulation | let | public let difficulty: PuzzleDifficulty
 VisualCoreSimulation | let | public let diffusion: [Double]
 VisualCoreSimulation | let | public let digest: String
@@ -5305,6 +5314,7 @@ VisualCoreSimulation | let | public let nodeBudget: Int
 VisualCoreSimulation | let | public let nodeCount: Int
 VisualCoreSimulation | let | public let nodes: [Int]
 VisualCoreSimulation | let | public let number: Int
+VisualCoreSimulation | let | public let opens: Bool
 VisualCoreSimulation | let | public let order: Int
 VisualCoreSimulation | let | public let paletteID: String
 VisualCoreSimulation | let | public let paletteIndex: Int
@@ -5341,6 +5351,7 @@ VisualCoreSimulation | let | public let shortest: Int
 VisualCoreSimulation | let | public let shortest: Int?
 VisualCoreSimulation | let | public let shortestPaths: Int
 VisualCoreSimulation | let | public let simulated: Double
+VisualCoreSimulation | let | public let slot: Int
 VisualCoreSimulation | let | public let softening: Double
 VisualCoreSimulation | let | public let solution: KeptSolution<Action>
 VisualCoreSimulation | let | public let solution: [Rules.Move]
@@ -5368,6 +5379,7 @@ VisualCoreSimulation | let | public let textKey: String
 VisualCoreSimulation | let | public let threshold: Double
 VisualCoreSimulation | let | public let time: Int
 VisualCoreSimulation | let | public let to: Int
+VisualCoreSimulation | let | public let toggles: [BlockToggle]?
 VisualCoreSimulation | let | public let tutorialStep: Int
 VisualCoreSimulation | let | public let unaided: Bool
 VisualCoreSimulation | let | public let unaided: [String]
@@ -5474,6 +5486,9 @@ VisualCoreSimulation | struct | public struct ActionTrace<Action: TraceableActio
 VisualCoreSimulation | struct | public struct AlterationOutcome: Sendable, Equatable, Codable
 VisualCoreSimulation | struct | public struct Announcement: Sendable, Equatable
 VisualCoreSimulation | struct | public struct AnnouncementPlanner: Sendable, Equatable
+VisualCoreSimulation | struct | public struct BinaryBlockOutcome: Sendable
+VisualCoreSimulation | struct | public struct BlockJudgementMemo: Sendable, Equatable
+VisualCoreSimulation | struct | public struct BlockToggle: Sendable, Hashable
 VisualCoreSimulation | struct | public struct BroadPhasePair2D: Sendable, Equatable, Hashable
 VisualCoreSimulation | struct | public struct BundledCatalogCache<Catalog: Sendable, Failure: Error>: Sendable
 VisualCoreSimulation | struct | public struct CheapestDialOutcome: Sendable
@@ -5636,6 +5651,7 @@ VisualCoreSimulation | var | public private(set) var random: SeededRandom
 VisualCoreSimulation | var | public private(set) var recorded: Int
 VisualCoreSimulation | var | public private(set) var redoList: [Snapshot]
 VisualCoreSimulation | var | public private(set) var ring: SnapshotRing<Simulation>
+VisualCoreSimulation | var | public private(set) var runs: Int
 VisualCoreSimulation | var | public private(set) var simulation: Simulation
 VisualCoreSimulation | var | public private(set) var skipped: [String]
 VisualCoreSimulation | var | public private(set) var snapshots: [Snapshot]
@@ -5724,6 +5740,7 @@ VisualCoreSimulation | var | public var isPaused
 VisualCoreSimulation | var | public var isRunning: Bool
 VisualCoreSimulation | var | public var isValid: Bool
 VisualCoreSimulation | var | public var iterations: Int
+VisualCoreSimulation | var | public var keptCount: Int
 VisualCoreSimulation | var | public var kind: AnnouncementKind
 VisualCoreSimulation | var | public var kind: HapticKind
 VisualCoreSimulation | var | public var kind: String

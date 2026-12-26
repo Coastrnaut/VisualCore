@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "BlockJudgementMemoTests|BinaryBlockSearchTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'BlockJudgementMemoTests|BinaryBlockSearchTests'",
+  "elapsed_seconds": 24.972,
+  "exit_code": 0,
+  "finished": "2026-12-26T01:19:57+00:00",
+  "gate": "R03-G20-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-02.host-vc.log",
+  "log_sha256": "0c09e8e1d87247f8da9a1fedc67acb83100b05037ba33a92a4f1d64185f7355c",
+  "name": "host-vc",
+  "started": "2026-12-26T01:19:32+00:00",
+  "timed_out": false
+}
