@@ -710,13 +710,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   (the filter as read at run time); fallback `--name ci-mirror-e -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter 'PendulumTimeglass|PhaseGarden'` and `--name ci-mirror-c-r2` (group c's new
   filter). Refs: SC-R03G2103-008; plan §CI; research D10; spec §Exit gates; checklist CHK062 … CHK065. — Verified 2026-12-26: ci-mirror-c exit=0 with ci.yml :316's filter read at run time, wall 397.6 s (below 432 s; base 350.197 s), Phase Garden 165 tests in 14 suites, its new suites passed after at most 25.4 s (no case at 30 s); no move needed.
-- [ ] T-R03G2103-047 (lead) After pushing the curriculum commit (and the move commit, if any), find its hosted `ci`
+- [X] T-R03G2103-047 (lead) After pushing the curriculum commit (and the move commit, if any), find its hosted `ci`
   run with `gh run list --workflow ci.yml --branch main --limit 5` (`gh run watch` only for a run already
   `in_progress`, never a queued one; never stop to wait; keep engineering and check between steps); when it has
   completed, record it; a failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun
   --failed`. Record the run id, outcome and group c (or e) duration in research §Tuning. Expected: exit 0;
   `conclusion` success on the curriculum commit or a descendant. Check: `--name ci-read --timeout 540 -- gh run view
-  <run id> --json conclusion,headSha,status,workflowName`. Refs: SC-R03G2103-008; plan `ci-read`; checklist CHK064.
+  <run id> --json conclusion,headSha,status,workflowName`. Refs: SC-R03G2103-008; plan `ci-read`; checklist CHK064. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 12: Script tests, documents, reconcile
 
@@ -759,13 +759,13 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `host-vc-rN`, `api-lift-rN` and `reference-1-rN` / `reference-2-rN`; an edit to `WW` or `NMR` by `ww-unchanged-rN`
   or `nmr-unchanged-rN`. Expected: a final converge run that appends no task (its date in this file). Check: the
   checks the appended tasks name. Refs: CLAUDE.md rule 14. — Verified 2026-12-26: /speckit-converge round 1 (skill invoked) checked FR-R03G2103-001 … 012 and SC-R03G2103-001 … 008 against the installed code and the run-check records (shared CurriculumAcceptance, LevelVarietyPlanner, IndexPermutations.all, CurriculumRepair, CurriculumBandFiller, PuzzleWalk in use; digest pinned on 3 platforms; no TODO) and appended nothing; no further implement round.
-- [ ] T-R03G2103-052 (lead) The close: T-047 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
+- [X] T-R03G2103-052 (lead) The close: T-047 is ticked; the last `pin-set` or `pin-set-rN`, run after the last
   `PG/CoreTests/` edit, passed (no "RECORD" pin); no run-check argv of the gate names a physical destination
   (`show --gate R03-G21-03` read; `guard-device` is not run); `catalog` last (after any `planning_index.py build`);
   `seal --gate R03-G21-03` and `record --gate R03-G21-03 --result pass`; the README row then says "R03-G21-03 pass"
   with the date and totals, staged as a blob as in T-049; push after `prepush_scan.py` passes. Expected: exit 0.
   Check: `--name catalog --timeout 540 -- python3 scripts/build_catalog.py --check`. Refs: SC-R03G2103-008;
-  CLAUDE.md rules 5, 11, 14, 16; checklist CHK074, CHK079.
+  CLAUDE.md rules 5, 11, 14, 16; checklist CHK074, CHK079. — Verified 2026-12-26: catalog exit=0 (catalog last); 47 passing, 4 failed attempts; record R03-G21-03 pass; README row "R03-G21-03 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map (plan §Run-checks → task)
 

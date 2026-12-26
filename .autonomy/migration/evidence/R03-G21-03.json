@@ -1,0 +1,425 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g21-03-procedural-level-compiler-and-autho/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-03.build.log",
+      "log_sha256": "afe6f90d52de783e00bb8ecd7668197f93928bb4b6f7f166f6720ac4740cc365",
+      "name": "build",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-specify.log",
+      "log_sha256": "ea761a6b22ee8fc305b3eb5caa85fcf88b48a4598ad4db0fd09d95014055f037",
+      "name": "docs-specify",
+      "timed_out": false
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests --skip PhaseGardenCurriculumPinSetTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-03.host-core-r2.log",
+      "log_sha256": "44becb5b87909c8b838c8eb199799cf8a156a820d3b7ef0031e37cac46338a5a",
+      "name": "host-core-r2",
+      "timed_out": false
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests --skip PhaseGardenCurriculumPinSetTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-03.host-core.log",
+      "log_sha256": "60824e22dd409587bcaf0dc8b2e500f84ca6f10478572ab4dcae86afc9ae4312",
+      "name": "host-core",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G21-03",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:36:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.api-baseline.log",
+      "log_sha256": "9ec2795db6fec727f22fe636a9ae3440024e3ab984d0edf8d5ec3b6d27113ac8",
+      "name": "api-baseline"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:14:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.api-lift.log",
+      "log_sha256": "b1f1dc92f9f69fc6bc42a2871ddd68c975a84edb3a641ef8f02c2aa97f98be35",
+      "name": "api-lift"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.autocreator.log",
+      "log_sha256": "2165a6b0c11347a2aa34b061a53cca12b6b3ec73324a274d9a2b854de9d69ef4",
+      "name": "autocreator"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:00:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.baseline.log",
+      "log_sha256": "e333b769016c4663cb89d8bb5c9403efcbe94cc6d132902d0ffebea7d7792130",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:16:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.build-r2.log",
+      "log_sha256": "bc1bfbcce8af881d15836ccbca3bffdc182f2bbdc0ecad367bd544550a366f8c",
+      "name": "build-r2"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:56:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.catalog-specify.log",
+      "log_sha256": "c66dc681477c7368dd82bf25b55c3b497789a7f5c36e5c8c9bfe85040d842c69",
+      "name": "catalog-specify"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:42:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.catalog.log",
+      "log_sha256": "38adec06d248dd50e00bb653f69b64d0fd5bffe081f73c99d87338ca9754e8c9",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:51:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.ci-mirror-c.log",
+      "log_sha256": "fd42ad2823d485f80a95ebc4c6c7e4295f5dd827fb54e3abaa32e2d9c8f7bc47",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PhaseGardenCoreTests --result-name r03g2103-core-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:40:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.core-26.log",
+      "log_sha256": "3af3a900680a123d6111b20b5bfff8da7b62aafd97d07d0c707dcefac148117c",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenCoreTests --result-name r03g2103-core-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:40:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.core-27.log",
+      "log_sha256": "3b938b4c176d6d5c08b94ca59fa2f357ce87b9b779bd4e03168936b6918bbf37",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T15:59:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-analyze-r2.log",
+      "log_sha256": "d90422843f36fd6d20c98b0c2021830b4af2a63fd134f6eba6bf923caa35a860",
+      "name": "docs-analyze-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T15:59:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-analyze.log",
+      "log_sha256": "fad2f0db6567aaa4e4bc6127307e08dd854842c1d3c177a3b5f24f6537161ff1",
+      "name": "docs-analyze"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T15:31:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-checklist.log",
+      "log_sha256": "665141655f63997d2d48946f3b7c7ca943e7c49e314c8e8b1b98f4bd4fa32fd5",
+      "name": "docs-checklist"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:57:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-clarify.log",
+      "log_sha256": "376b5015ff692ffe7664a871c0ce148bc12f124e2a0c24807019b4978fb122b9",
+      "name": "docs-clarify"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:36:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-impl.log",
+      "log_sha256": "014b4983fdbddcaa0a89c8a742c04150de31b2642ead1a573a0fa8213053c1d2",
+      "name": "docs-impl"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T15:21:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-plan.log",
+      "log_sha256": "64f952de3e135bcdb7899e0fc3cb3a8976ec147ac556761619fbabb404969ec0",
+      "name": "docs-plan"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:56:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-specify-r2.log",
+      "log_sha256": "21200a2b3abdd17e965a32eb06d65257ff512429541f49ebbd4476024cd06db7",
+      "name": "docs-specify-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T15:41:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs-tasks.log",
+      "log_sha256": "6483f8342dcb977503bd048249e773e10d06cdc664b5a8cd23f91e64f4fe462f",
+      "name": "docs-tasks"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:03:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.docs.log",
+      "log_sha256": "f4d14b36780e4724e7174449f02c9b1568ec87927c85fd8f01306e6e6fb4bb43",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:08:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.documented-api-vc.log",
+      "log_sha256": "783fc2ff069864002bc05db226e51282ec50afdd6dc365f78bebcc233a8aecd5",
+      "name": "documented-api-vc"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:30:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.documented-api.log",
+      "log_sha256": "8160635c1cf003ace276e3a05aedcdff1368e2bad7e892783e57bf5687be11c7",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2103-pg-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T15:59:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.documented-decls-before.log",
+      "log_sha256": "ad87b6e42bf39cb5c1368fdb2fa1aff350201cb617d2e9023da7039152746a69",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2103-pg-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:29:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.documented-decls.log",
+      "log_sha256": "20b501d0eb42795b123fa38d8bb755b1f1c69fb99dec5a01ac8db22c3767cb02",
+      "name": "documented-decls"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests --skip PhaseGardenCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:28:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.host-core-a2.log",
+      "log_sha256": "3c88a67186a5409428e88c8b1ce68c92bc6d89aebfe70f9feae8dc6d41d1351c",
+      "name": "host-core-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests --skip PhaseGardenCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:28:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.host-core-a3.log",
+      "log_sha256": "7442ddf866d1711a2f607a23839a483b65b62b82042535acd7077fd901b7d8f6",
+      "name": "host-core-a3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:29:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.host-core-r3.log",
+      "log_sha256": "46497e92a8453c1c58e3ceeaf8f4ffe22f525f6d91864f436c155254f74a3483",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:02:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.host-core-r4.log",
+      "log_sha256": "4df13437cf98e4814b800b9025acfecbb3eeadbbb312dad123cab9e91e54234c",
+      "name": "host-core-r4"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:14:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.host-vc-math.log",
+      "log_sha256": "1529369bfa18ee75422983b5c324addf75782cf6f59c625f9bdf517ac6d50692",
+      "name": "host-vc-math"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter IndexPermutationsTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:08:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.host-vc.log",
+      "log_sha256": "c64e8752ef1bb8142d08bd13d5bd5782afb7e4594e4867f792713388c55d477d",
+      "name": "host-vc"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter NeonMosaicRouteCurriculumTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:10:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.nmr-unchanged.log",
+      "log_sha256": "818fb731c53340f57478bf5adfcf028c3efa57103ac408a38f4bed5a22f27f71",
+      "name": "nmr-unchanged"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T17:03:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.pin-set-r2.log",
+      "log_sha256": "10b90e47c846ec307465b0d5c8652e8edb6cb3a0bdd3c69077e0e273c4ee0180",
+      "name": "pin-set-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:29:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.pin-set.log",
+      "log_sha256": "3e6f724a02a922bd9a840095a772ead2e63137dd6edf5e893aad584f811e0b69",
+      "name": "pin-set"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCurriculumTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:29:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.pin.log",
+      "log_sha256": "40a31c72367fa7439ebd5ab536e017449554acccc06ace0aca3460353f7fa685",
+      "name": "pin"
+    },
+    {
+      "command": "env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:17:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.probe-full.log",
+      "log_sha256": "d4a02021626937f13bc50283313401a980b4fda2ba09784958be39e3a1caacf9",
+      "name": "probe-full"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:25:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.probe.log",
+      "log_sha256": "ba6d90247696fe70ea615b5e327231257bf16ac45d06d16f633ab8521ea8894f",
+      "name": "probe"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter PhaseGardenRecompileTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:25:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.recompile-measure-r2.log",
+      "log_sha256": "df28b03727518441165196ed947530fffb0016d828a0e52ad1a27bbafdf88f49",
+      "name": "recompile-measure-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter PhaseGardenRecompileTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:21:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.recompile-measure.log",
+      "log_sha256": "f4da1603c6a6e1df30c98c883470eed6a27890fbc31abb5c86785528f7c0fbe1",
+      "name": "recompile-measure"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:15:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.reference-1.log",
+      "log_sha256": "d56c8235bdb8ce31225caec3e2d227985d9c25a65bc8be49cfab760002894540",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:16:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.reference-2.log",
+      "log_sha256": "591ad7a88fe0afc4aa0837bf376febba933598a7d60bee57257a20c6ed1cb6ff",
+      "name": "reference-2"
+    },
+    {
+      "command": "env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenProbeTests/writeCurriculum",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:20:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.resource-write.log",
+      "log_sha256": "7ce7443748ef794d89fe7e9f8222428d89ec1baa9aa85b23f5d1c6a8cd6a8acf",
+      "name": "resource-write"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:36:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.round03-curricula.log",
+      "log_sha256": "e443c739350f7cc859c5621c9e9500fd19d886f83ed1700bf7b54755125eb77e",
+      "name": "round03-curricula"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:52:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.script-tests-a.log",
+      "log_sha256": "d96ba8befb20841a2307ea4b636052b485c1df5fd44abab8c0582ba037ad0ddf",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:52:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.script-tests-b.log",
+      "log_sha256": "80be0724448783767ecc0c412fdae53589c1768fe8c3240a78ea491396afd687",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:58:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.script-tests-c.log",
+      "log_sha256": "bdcd4e10af01e7abf51a4b7f0ded891b8718ae41d2840c522e3f1c07619619a9",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:09:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.type-check-scan-vc.log",
+      "log_sha256": "3cf8c1f80b75b18be440afae109d02fcd0f80aa676ed6ade99c44e920a8a2ce8",
+      "name": "type-check-scan-vc"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:30:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.type-check-scan.log",
+      "log_sha256": "86c093a45435d3dab9edf8307ca3c2fb6da6fe0a94843ce9bd5ee79b634e6fce",
+      "name": "type-check-scan"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverCompilerTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T16:10:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-03.ww-unchanged.log",
+      "log_sha256": "dba8c635f3768aa94d77873617986bd2effceb115ea8e4e6432739d13364df84",
+      "name": "ww-unchanged"
+    }
+  ],
+  "revision": "bdc04cb9460ca7b22a3d215ec54219037bc969cb",
+  "revision_number": 1,
+  "sealed": "2026-12-26T21:42:27+00:00"
+}
