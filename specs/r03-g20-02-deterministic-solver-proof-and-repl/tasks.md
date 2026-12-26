@@ -515,12 +515,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
   TimeLockLabyrinthCoreTests --only-testing PendulumTimeglassCoreTests --result-name r03-g20-02-core-27`; `--name
   core-26` (`--destination sim-26.5 --result-name r03-g20-02-core-26`). Refs: SC-R03G2002-006, 008, 009. — Verified 2026-12-25: core-27 and core-26 exit 0 (parallel pair): Time-Lock Labyrinth 113 tests and Pendulum Timeglass 170 tests on each runtime; TimeLockLabyrinthSolverTests 16.0/16.9 s, TimeLockLabyrinthReplayTests 3.2/3.0 s, PendulumTimeglassSolverTests 31.7/34.3 s passed; replay digest 892356c3... and curriculum digest 1a6bfd92... printed on both
-- [ ] T-R03G2002-026 (lead) The lifts on both runtimes as a parallel pair, after T-025 (`pgrep -fl xcodebuild`
+- [X] T-R03G2002-026 (lead) The lifts on both runtimes as a parallel pair, after T-025 (`pgrep -fl xcodebuild`
   empty); confirm non-zero `BlockJudgementMemoTests` and `BinaryBlockSearchTests` counts in each log. Expected: exit 0
   each. Check: `--name vc-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme
   VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests --result-name
   r03-g20-02-vc-27`; `--name vc-26` (`--destination sim-26.5 --result-name r03-g20-02-vc-26`). Refs: FR-R03G2002-013,
-  SC-R03G2002-009.
+  SC-R03G2002-009. — Verified 2026-12-25: vc-27 and vc-26 exit 0 (711 tests in 78 suites each), BlockJudgementMemo and BinaryBlockSearch suites passed on both
 
 ## Phase 10: CI
 
