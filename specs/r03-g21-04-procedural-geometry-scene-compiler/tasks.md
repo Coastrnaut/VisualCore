@@ -264,7 +264,7 @@ destination, and no simulator figure is a device figure.
   - Check: `api` (row 6): `python3 scripts/check_public_api.py`.
   - Check: `adopt-beads` (row F4): `git grep --no-index -n -F -e 'case badge' --
     Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`. — Verified 2026-12-26: not due, the lift branch was taken (T-002).
-- [ ] T-R03G2104-013 (lead, right after T-011; lift branch) The seven-step reference regression in two chunks, each
+- [X] T-R03G2104-013 (lead, right after T-011; lift branch) The seven-step reference regression in two chunks, each
   alone; `<clone>` is refreshed from the working tree after the forwarding commit. A later VisualCore change in this
   gate repeats both as `-r2`.
   - Expected: 3 of 3 steps, then 4 of 4. The two iOS 26 steps belong to the regression and stay (plan O5).
@@ -272,18 +272,18 @@ destination, and no simulator figure is a device figure.
     reference-build-projectm-ios-sim reference-clean`.
   - Check: `reference-2-x` (row 30): `python3 <clone>/scripts/release_check.py --only
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-    projectm-reference-ios26`.
+    projectm-reference-ios26`. — Verified 2026-12-26: reference-1 (3/3 steps) and reference-2-x (4/4 steps, from the clone at 0579eafa2) exit 0; other gates compiled on the machine meanwhile.
 
 ### The probe, phase 1 (fixes pieces and rules bound before the compiler is installed)
 
-- [ ] T-R03G2104-014 [P] (agent D, after T-004) `PG/SceneTests/PhaseGardenSceneProbeTests.swift`, phase 1: the suite
+- [X] T-R03G2104-014 [P] (agent D, after T-004) `PG/SceneTests/PhaseGardenSceneProbeTests.swift`, phase 1: the suite
   `PhaseGardenSceneProbeTests` (`.serialized`) with `piecesAndRulesBound`, never failing (a thrown error prints `PROBE
   error <text>`).
   - It builds the 16 pieces of research D2 and the 13 rules-bound parts (7 of 8 slots locked) from the shared builders
     alone, validates each as closed, and prints in the formats of contract §8 `PROBE piece row=<k> …` and `PROBE
     rules_bound row=<k> vertices=<v> triangles=<t> parts=13 largest=<v>` for rows 0 … 3: 8 lines.
-  - Its helpers are `fileprivate`, carry no frozen name, and are replaced in T-030.
-- [ ] T-R03G2104-015 (lead, after T-010 or T-012, and T-014) W3: `Packages/ExperiencesRound03/Package.swift` gains only
+  - Its helpers are `fileprivate`, carry no frozen name, and are replaced in T-030. — Verified 2026-12-26: phase 1 of PhaseGardenSceneProbeTests.swift, installed in W3 and run in probe (exit 0).
+- [X] T-R03G2104-015 (lead, after T-010 or T-012, and T-014) W3: `Packages/ExperiencesRound03/Package.swift` gains only
   the test target `PhaseGardenSceneTests` (path `PhaseGarden/SceneTests`; `PhaseGardenCore`, `VisualCoreScenes`,
   `VisualCoreMath`, `VisualCoreSimulation`), after Phase Garden's core tests. The scene target cannot be declared
   before its folder exists. Install agent D's file.
@@ -292,7 +292,7 @@ destination, and no simulator figure is a device figure.
     error`. A difference is traced and corrected before T-033. No commit of its own; the file and the manifest lines
     return with T-033.
   - Check: `probe` (row 13): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    PhaseGardenSceneProbeTests`.
+    PhaseGardenSceneProbeTests`. — Verified 2026-12-26: probe exit 0; its 8 PROBE lines equal the first 8 of the model probe.txt (compared with diff), no PROBE error. File and manifest lines are committed with T-033.
 
 ## Phase 3: US1 — Every gust loop becomes a scene (P1)
 
