@@ -5,9 +5,9 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-25 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02 and R03-G21-02 solvers,
-two block-search lifts and the unit-cost dial search; R03-G16-04 scene and `Mesh.sectorRing`; Polar Waveglass and
-Color Vaults in CI group d).
+Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02 and R03-G22-02
+solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 scene and `Mesh.sectorRing`; Polar
+Waveglass and Color Vaults in CI group d; group c at 455 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1209,6 +1209,24 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `ci-mirror-d` 396 s locally).
   - Lesson: a model's closed-form vertex count can be off by the welded corners; `Mesh.bevelledBox` has
     6(2b+2)² − 4 vertices, which agent and earlier gates measured; fix the model, not the test.
+- **A second user of the unit-cost dial search, its contract compiled before drafting** (R03-G22-02, 2026-12-26).
+  - Moire Observatory's solver, certificate, contrast and replay on the shared `ProductSearch`, the unit-cost
+    `CheapestDialSearch.run`, `PuzzleContrast`, `PuzzleReplay` and `FingerprintChain`, with no VisualCore change
+    (`vc-unchanged` scoped to VisualCoreMath, Parameters and Simulation and their tests, so another gate's
+    VisualCoreScenes lift cannot fail it; `api` adds no line). 48 new tests, 117 in 8 suites (`host-core`, `-r2`,
+    `-r3`; `core-27`, `core-26`); every model value held on the first run.
+  - The contract was compiled at the tasks step in a scratch copy (declarations with near-real bodies, the model rows
+    reproduced) before three agents drafted against it; the install then built with no fix.
+  - RECORD path: the replay test's non-failing helper prints `PROBE replay-digest` while the pin is the placeholder
+    word; two agreeing exit-0 runs gave `12dd59bc…` (the model's), then the pin was written and `host-core-r3` passed.
+    The probe prints eight lines once each (three digests, fx-small, wide and worst milliseconds, wide and worst work).
+  - The hardest level runs in the suite: `worstLevelAttainsTheNodeBound` takes the whole 32,761-node search at the
+    default budget and is undecided at 32,760, 4.0–7.1 s per run; the fallback (bound by arithmetic past 25 s, or a
+    probe past 12,500 ms) was not needed. `no-hand-composition` and `no-judgement-memo` are absence checks with
+    `git grep --no-index -L` (see the R03-G21-02 lesson on BSD `grep -L`).
+  - Lesson: group c's CI mirror took 455.12 s (382.19 s at R03-G21-02), above the 432 s warning and 4 s under the
+    459 s move line; R03-G17-04 moves Photon Orchard to group a, and the next gate adding to group c reads the figure
+    first.
 - **A unit-cost dial search lift and a once-per-loop-slot solver** (R03-G21-02, 2026-12-25).
   - VisualCoreSimulation gains the unit-cost overload `CheapestDialSearch.run(sizes:start:budget:keepLimit:violated:)`
     (any change costs 1; one step per changed entry), written test-first by an agent against a synthetic table from

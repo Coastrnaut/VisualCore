@@ -595,15 +595,15 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `--name reference-2 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: spec §Exit gates;
   research S16. — Verified 2026-12-26: reference-1 exit 0 (3/3 steps passed), reference-2 exit 0 (4/4 steps passed), each alone.
-- [ ] T-R03G2202-027 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G2202-027 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate; R03-G17-04's runs and ticks wait too). Expected: exit 0 each. Check:
   `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py -k
-  'tool_tests_*'`. Refs: spec §Exit gates.
+  'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-26: script-tests-a, -b and -c each exit 0, run alone (ledger tree unchanged lines in each log).
 
 ## Phase 12: Documents and reconcile
 
-- [ ] T-R03G2202-028 (lead) `docs/automatedtesting.md` (the R03-G22-02 entry: the Moire Observatory solver commands,
+- [X] T-R03G2202-028 (lead) `docs/automatedtesting.md` (the R03-G22-02 entry: the Moire Observatory solver commands,
   the contract compile at tasks, the RECORD path and the probe's eight lines, the worst level and its fallback
   decision, `no-hand-composition` and the `git grep --no-index -L` absence checks and why not BSD `grep -L`, the
   scoped `vc-unchanged`, and its "Last updated" line, line 8 at tasks time; own hunks only); `README.md` R03-G22 row
@@ -613,7 +613,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   research §Tuning complete (model values held, the pinned digest against `12dd59bc…`, the three printed digests,
   each new suite's host duration, `fx-small-ms`, `wide-ms`, `worst-ms` and the fallback decision, the certificate
   memory by arithmetic, the group c time, the eleven cannot-fire rows with their tests, the CI run ids). Expected:
-  exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
+  exit 0. Check: `--name docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-26: docs/automatedtesting.md R03-G22-02 entry and Last updated line; README R03-G22 row 'R03-G22-02 implemented, close pending (2026-12-26)' and the state date, staged as a blob (foreign hunks left unstaged); research Tuning complete except the CI run ids (T-025); docs exit 0.
 - [ ] T-R03G2202-029 (lead) Reconcile the text with the installed code: contracts/solver.md (every public and internal
   declaration and every fixture name as installed, the agent labels of this file, the suites' test counts as
   logged), data-model.md, plan.md (file table and agent labels, "as installed" wording, group c figures re-checked
