@@ -322,3 +322,19 @@ Implement round 1 (2026-12-26):
 - Wording (agent C): at budget 89 cx-boxed is stranded with reachable equal to the rest (89 − 81 = 8); the shared
   walk returns `exhausted(8)` when exactly the budget's states fill the queue, so the invariant is reachable ≤ rest,
   which the test asserts (88 undecided, 89 stranded, default budget reachable 8 below the rest).
+- Reasons that cannot fire (plan rows 1 … 11), each asserted by a test that passed once in `host-core-r3`: rows 1
+  and 2 `sharedStepsNeverRefuseBeyondTheBudget` (24 small levels and wide; fx-small at 793), row 3
+  `everyTargetIsSolvedPhysically` (17 solved small levels), row 4 `levelStartsAreNeverTrivial`, row 5
+  `contrastCommitGivesTheContrastReason`, row 6 `witnessesNeverEditALockedSourceAndReplay`, row 7
+  `everyWitnessListsItsActionsAndVerifies` (n + 1 actions), rows 8 and 9 `certificateEntriesStayInsideTheDomains`,
+  row 10 `defaultBudgetDecidesTwoFreeSources` (worst by arithmetic, 425,745), row 11 `strandedIsNeverABudgetStop`
+  (cx-boxed at 88 and 89).
+- Ordering note: the solver commit 0135a624e was pushed before the move commit (§Commits wanted them together). CI
+  then runs the new suites in group c, which already held Aurora Geode; the local suite time (18.5 s) keeps group
+  c's mirror (343.8 s at `R03-G17-04.ci-mirror-c`) under 432 s until the move.
+- Group move (commit bfb3a760a, `ci.yml` alone; `-U0` shows three hunks, the comment and group a's filter being split
+  by the unchanged `- group: a` line): on the final tree `ci-mirror-c` (9 names, line 316) took 350.2 s and
+  `ci-mirror-a` (8 names with `PhotonOrchard`, line 296) 379.7 s, both under 432 s; the new suites in group a's log:
+  `AuroraGeodeSolverTests` 14.2 s, `AuroraGeodeSolverWorstTests` 9.7 s, `AuroraGeodeReplayTests` 8.6 s,
+  `AuroraGeodeSolverProbeTests` 8.0 s. A contract-compile agent of R03-G16-05 built in a scratch copy during part of
+  `ci-mirror-c` (load average 3 to 11), so that figure may be slightly high.

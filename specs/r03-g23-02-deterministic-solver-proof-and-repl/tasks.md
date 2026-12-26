@@ -579,13 +579,13 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   research §Tuning; then T-009, T-017 and T-023 are ticked and committed (tasks.md, research §Tuning). Check: `--name
   probe -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'AuroraGeodeSolverProbeTests|AuroraGeodeSolverWorstTests'`. Refs: FR-R03G2302-010; SC-R03G2302-003, 006. — Verified 2026-12-26: probe exit 0 (5 tests in 2 suites): replay-digest equal to the pin, replay-digest-action7-a3, replay-digest-empty, fx-small-ms 159, wide-ms 2771, wide-work 10000, worst-ms 1516, worst-work 10000, each once
-- [ ] T-R03G2302-024 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
+- [X] T-R03G2302-024 (lead) Reasons that cannot fire: each of the eleven rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: eleven rows, nine named tests (rows 1 and 2 share one,
   rows 8 and 9 share one), all passed in `host-core-r3` (each test's "passed" line found once in the log). A test
   added here runs in the next free `host-core-rN` before the tick; then the tick is committed. Check: `host-core-r3`
-  (T-022). Refs: FR-R03G2302-006, 008, 009; spec §Replay … Impossible states.
-- [ ] T-R03G2302-025 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains no
+  (T-022). Refs: FR-R03G2302-006, 008, 009; spec §Replay … Impossible states. — Verified 2026-12-26: the eleven rows matched to nine tests, each 'passed' line found once in host-core-r3; listed with arguments in research §Tuning; no test added
+- [X] T-R03G2302-025 (lead) VisualCore and the rest of the tree untouched (FR-013): the VisualCore API baseline gains no
   line from this gate and the modules this target compiles against are byte-identical since the specify commit
   (scoped, so R03-G17-04's VisualCoreScenes lift cannot fail it); no `Package.swift`, `project.yml`,
   `Catalog/registrations.json` or packaged-game path changes (`git show --stat` of the gate's commits listed in the
@@ -597,7 +597,7 @@ task is an owner item** (no signing, credential, purchase, agreement or App Stor
   vc-unchanged -- git diff --exit-code --stat 25951945f -- Packages/VisualCore/Sources/VisualCoreMath
   Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation
   Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests
-  Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2302-013; SC-R03G2302-008.
+  Packages/VisualCore/Tests/VisualCoreSimulationTests`. Refs: FR-R03G2302-013; SC-R03G2302-008. — Verified 2026-12-26: api exit 0 (public declarations: 6513, no line from this gate); vc-unchanged exit 0, empty stat; the gate's commits touch no Package.swift, project.yml, registrations.json or docs/apps path
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|
@@ -622,7 +622,7 @@ branch "before it if it has not started" of the tasks draft is closed: R03-G17-0
 c until its own move. While waiting, T-029 … T-031 go first, then the drafts of T-032; the solver commit is pushed
 only with the move commit after T-027 (§Commits), so CI never runs the new suites in group c.
 
-- [ ] T-R03G2302-026 (lead) The move commit, right after the solver commit (and its follow-up ticks): re-read
+- [X] T-R03G2302-026 (lead) The move commit, right after the solver commit (and its follow-up ticks): re-read
   `.github/workflows/ci.yml` from `HEAD` (`git show HEAD:.github/workflows/ci.yml`; at tasks time group a line 292 with
   4 names, group c line 312 with 13; after R03-G17-04's move, the expected state, group a has 5 and group c 12) and
   check that the working-tree copy equals it; remove `|AuroraGeode|SnowflakeFoundry|GeodeLocksmith` from group c's
@@ -636,8 +636,8 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   then `ci-move`. Expected: exit 0; the printed commit is the move commit and its stat names `.github/workflows/ci.yml`
   only; group c's committed filter no longer names the three games (10 names; 9 without `PhotonOrchard`) and group a's
   names all three (7 names; 8 with `PhotonOrchard`). Check: `--name ci-move -- git log -1 --stat --format=%h --
-  .github/workflows/ci.yml`. Refs: FR-R03G2302-014; SC-R03G2302-010; research S14.
-- [ ] T-R03G2302-027 (lead) Group mirrors on the final tree, each alone (no other `swift` run, run-check, tick or
+  .github/workflows/ci.yml`. Refs: FR-R03G2302-014; SC-R03G2302-010; research S14. — Verified 2026-12-26: ci.yml re-read from HEAD (group a line 293 with 5 names, group c line 313 with 12; working tree equal); three names moved, dated comment below R03-G17-04's (PhotonOrchard clause dropped, already in group a at T-004); commit bfb3a760a names ci.yml only (three -U0 hunks, comment split from the filter by the unchanged group line); ci-move exit 0
+- [X] T-R03G2302-027 (lead) Group mirrors on the final tree, each alone (no other `swift` run, run-check, tick or
   ledger write meanwhile): re-read both filters from `ci.yml` at `HEAD` at run time; each argv's `--filter` value is
   that committed filter, copied exactly as one argument; the tick names the lines, the name counts and whether
   `PhotonOrchard` is in group a or c. Expected: exit 0 each within 540 s; with `PhotonOrchard` in group a (the
@@ -652,7 +652,7 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PendulumTimeglass|TimeLockLabyrinth|PhaseGarden|MoireObservatory'`;
   `--name ci-mirror-a -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
   'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`
-  (both as re-read; shown with `PhotonOrchard` in group a, A1). Refs: FR-R03G2302-014; SC-R03G2302-010; research S14.
+  (both as re-read; shown with `PhotonOrchard` in group a, A1). Refs: FR-R03G2302-014; SC-R03G2302-010; research S14. — Verified 2026-12-26: filters re-read from HEAD (group c line 316, 9 names; group a line 296, 8 names with PhotonOrchard); ci-mirror-c exit 0 in 350.2 s, ci-mirror-a exit 0 in 379.7 s, both under 432 s, no further move; new suite times in research §Tuning
 - [ ] T-R03G2302-028 (lead) After the pushes of the solver and move commits and their follow-ups, read their `ci`
   runs (`gh run list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a
   failure is fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run

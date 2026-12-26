@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "25951945f",
+    "--",
+    "Packages/VisualCore/Sources/VisualCoreMath",
+    "Packages/VisualCore/Sources/VisualCoreParameters",
+    "Packages/VisualCore/Sources/VisualCoreSimulation",
+    "Packages/VisualCore/Tests/VisualCoreMathTests",
+    "Packages/VisualCore/Tests/VisualCoreParametersTests",
+    "Packages/VisualCore/Tests/VisualCoreSimulationTests"
+  ],
+  "command": "git diff --exit-code --stat 25951945f -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-26T08:58:12+00:00",
+  "gate": "R03-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-02.vc-unchanged.log",
+  "log_sha256": "cbb6e21e77bcd14f6c43c18210256119f5d2cd63ddc035a9d7835689158d3bcc",
+  "name": "vc-unchanged",
+  "started": "2026-12-26T08:58:12+00:00",
+  "timed_out": false
+}
