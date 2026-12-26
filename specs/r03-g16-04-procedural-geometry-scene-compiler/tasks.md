@@ -640,11 +640,11 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3 scripts/test_scripts.py -k
   '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py -k 'tool_tests_*'`. Refs: spec §Exit
   gates. — Verified 2026-12-25: script-tests-a, -b and -c exit 0, alone (no other run-check, tick or ledger write meanwhile)
-- [ ] T-R03G1604-034 (lead) After the pushes of the lift, scene and experience commits, read their `ci` runs (`gh
+- [X] T-R03G1604-034 (lead) After the pushes of the lift, scene and experience commits, read their `ci` runs (`gh
   run list`; `gh run watch` only for a run already `in_progress`; never stop to wait); a failure is fixed before the
   next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and the group c
   and d durations in research §CI state at implement. Check: `--name ci-read -- gh run list --workflow ci.yml --branch
-  main --limit 3`. Refs: plan §Order of work 7.
+  main --limit 3`. Refs: plan §Order of work 7. — Verified 2026-12-26: ci-read exit 0; run 51898274382 on dc8dd48ea (lift, scene and experience commits inside) success in every job, group c 1,927 s and group d 1,610 s job time; three queued runs cancelled for runner capacity; research §CI state at implement
 
 ## Phase 10: Reconcile and close
 

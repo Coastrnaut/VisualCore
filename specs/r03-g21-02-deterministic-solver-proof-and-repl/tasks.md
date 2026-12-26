@@ -552,12 +552,12 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 |---|---|
 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|ColorVaults\|PhotonOrchard\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` |
 
-- [ ] T-R03G2102-026 (lead) After the pushes of the lift and solver commits, read their `ci` runs (`gh run list`; `gh
+- [X] T-R03G2102-026 (lead) After the pushes of the lift and solver commits, read their `ci` runs (`gh run list`; `gh
   run watch` only for a run already `in_progress`, never a queued one; never stop to wait; the first run after the
   lift push rebuilds the round-two and round-three SwiftPM caches, expected); a failure is fixed before the next
   gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids, outcome and group c duration in
   research §Tuning. Expected: `success` for the solver commit's run. Check: `--name ci-read -- gh run list --workflow
-  ci.yml --branch main --limit 3`. Refs: spec §Exit gates.
+  ci.yml --branch main --limit 3`. Refs: spec §Exit gates. — Verified 2026-12-26: ci-read exit 0; run 51898274382 on dc8dd48ea (lift and solver commits inside) success in every job, group c 1,927 s job time; three queued runs cancelled for runner capacity; research §Tuning
 
 ## Phase 11: Reference regression and script tests
 

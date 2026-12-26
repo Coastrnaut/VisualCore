@@ -276,3 +276,8 @@ Recorded at the close (T-R03G1604-034): the next `ci` run after the push, read w
 Local mirrors after the group move (`d8af791d7`), each exit 0 within 540 s: `ci-mirror-c` 415 s (13 games,
 above the 361 … 383 s estimate, below the 432 s warning line) and `ci-mirror-d` 396 s (5 games with Color Vaults'
 scene suites, 28 tests in 3 suites in 58 s). No game moves.
+
+CI (`ci-read`, 2026-12-26): run 51898274382 on `dc8dd48ea`, which contains the lift, scene and experience commits,
+ended `success` in every job; job wall times with setup and cache: round-three group c 1,927 s and group d 1,610 s,
+both inside the 45-minute job limit. The runs on `acc2894e1`, `414f94e80` and `a6597104c` (51899847368, 51902350209,
+51907612643) were cancelled while queued for runners, not by a failure.

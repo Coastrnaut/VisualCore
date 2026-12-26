@@ -211,5 +211,8 @@ Measured at implement, 2026-12-25.
 - **Group c.** `ci-mirror-c` took 383 s with the committed filter (13 games, `ColorVaults` moved to group d in
   `d8af791d7`), exit 0, below the 432 s warning line; the measured Phase Garden bundle (8.5 s against 2.8 s before)
   had bounded it at about 390 s. R03-G16-04's own run of the same filter took 415 s minutes earlier (the first
-  after the experience install, with a warm-up build); neither passes 432 s, so no game moves. CI runs are
-  recorded at T-026.
+  after the experience install, with a warm-up build); neither passes 432 s, so no game moves.
+- **CI** (T-026, 2026-12-26). Run 51898274382 on `dc8dd48ea`, which contains the lift and solver commits, ended
+  `success` in every job; the round-three group c job took 1,927 s with setup and caches (45-minute limit). The runs on
+  `acc2894e1`, `414f94e80` and `a6597104c` (51899847368, 51902350209, 51907612643) were cancelled while queued for
+  runners, not by a failure.
