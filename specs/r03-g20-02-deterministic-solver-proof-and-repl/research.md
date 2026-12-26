@@ -178,3 +178,15 @@ Implement round 1 (2026-12-25):
   C4): 40 × 8,815 ms ≈ 353 s on this host debug build (about 3 × on a CI runner), for the model-only figure of
   4,000,000 nodes / 2,007,830 timeline runs; this is why `r03-g20-wide` is searched at 100,000 only. The probe makes
   two wide searches (the timed `solve` and an untimed `searched` for the runs), so its suite takes about twice one.
+- **Reasons that cannot fire** (T-022; all ten tests passed in `host-core-r3`): 1 `stranded` —
+  `everyBoardIsReachableSoNoStrandedResult` (every board of the nine small fixed levels is reached breadth-first, so
+  every target the search accepts is reachable); 2 re-judgement fails — `fullVectorJudgementAgreesWithThePhysicalRun`
+  (13,972 pattern sets agree); 3 nil from `BinaryBlockSearch.run` and 4 a non-`.budget` error —
+  `sharedSearchNeverRefusesOrReturnsNil` (the solver's sizes and starts are always in range: wide at 100,000 and all
+  31 answer, nothing throws); 5 `toggles` nil with a best and 7 a locked-gate toggle —
+  `witnessesNeverNameALockedGateAndAlwaysCarryTheirToggles` (toggles exist whenever a best does; locked gates are not
+  entries), with `BinaryBlockSearchTests` for the lift; 6 contrast reason `escaped` or `impossible` —
+  `contrastCommitGivesTheContrastReason` (a contrast is taken only where the commit is caught); 8 `lockedGate` in the
+  fx-small replay — `actionListIsAsStated`, with `lockedGateIsRefusedOnLocked` showing the reason on r03-g20-locked;
+  9 `gateID` nil — `everyWitnessListsItsActionsAndVerifiesWithinBudget` (n + 1 actions for every witness); 10 memo
+  `blockSize` < 1 — `memoEqualsThePlainClosure` on fx-small, locked and trio (every level's loop is at least 1).

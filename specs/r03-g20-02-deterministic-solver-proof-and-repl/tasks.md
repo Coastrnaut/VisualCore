@@ -472,11 +472,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   §Tuning; then T-016 and T-021 are ticked and committed (tasks.md, research §Tuning). Check: `--name probe --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter LabyrinthSolverProbeTests`. Refs:
   FR-R03G2002-010; SC-R03G2002-006. — Verified 2026-12-25: probe exit 0 (17.7 s): replay-digest 892356c3... equal to the pin, action5-slot2 8e59ec3c..., wide-100k-ms 8815, wide-100k-work 100000, wide-100k-runs 50183; bound 40 x 8,815 ms recorded in research Tuning
-- [ ] T-R03G2002-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is
+- [X] T-R03G2002-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: ten rows, ten named tests, all passed in `host-core-r3`.
   A test added here runs in the next free `host-core-rN` before the tick; then the tick is committed. Check:
-  `host-core-r3` (T-020). Refs: FR-R03G2002-006, 008; spec §Replay … Impossible states.
+  `host-core-r3` (T-020). Refs: FR-R03G2002-006, 008; spec §Replay … Impossible states. — Verified 2026-12-25: ten rows, ten named tests (research Tuning), all passed in host-core-r3; no test added
 
 | Row (plan §Reasons that cannot fire) | Asserting test (task) |
 |---|---|
