@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "MoireObservatoryCoreTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+  "elapsed_seconds": 20.934,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:10:38+00:00",
+  "gate": "R03-G22-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-03.baseline.log",
+  "log_sha256": "ff9bff968f12b7272f7d6c81d35564587daf3a52bf01990828367c5eaf374bed",
+  "name": "baseline",
+  "started": "2026-12-26T23:10:18+00:00",
+  "timed_out": false
+}

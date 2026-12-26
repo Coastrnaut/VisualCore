@@ -142,25 +142,25 @@ CPU per band 4 case and 10.2, 10.6, 6.7, 11.3 and 9.4 s per band 5 case; T-R03G2
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G2203-001 (Lead) Check the ground. `git status --short --branch`, `python3 scripts/migration_ledger.py next`
+- [X] T-R03G2203-001 (Lead) Check the ground. `git status --short --branch`, `python3 scripts/migration_ledger.py next`
   (R03-G22-03 ready), `git diff -- Packages/ExperiencesRound03/Package.swift .github/workflows/ci.yml` (other gates'
   hunks noted), the `pgrep` of §Conventions. Apply the rulings of the analyze step to `SPEC/` first.
   `.specify/feature.json` may name another gate: the Spec Kit prerequisite script then needs
   `SPECIFY_FEATURE_DIRECTORY=SPEC` in full. Expected: no test run active; HEAD and every foreign path written into the
-  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt.
-- [ ] T-R03G2203-002 (Lead) Host baseline. Expected: exit 0 and "Test run with 117 tests in 8 suites passed". Check:
+  tick. Check: the printed output; no run-check. After: none. Refs: archived prompt. — Verified 2026-12-26: HEAD 40e1ed8e5, no app or package test run of the lead active (agents tested in their own exports). Foreign paths: README.md; the PhaseGardenSceneTests hunk of Package.swift and PhaseGarden/SceneTests/ (R03-G21-04); three new files in ColorVaults/Scene/ (R03-G16-06). The analyze rulings are committed in 47acd7b36.
+- [X] T-R03G2203-002 (Lead) Host baseline. Expected: exit 0 and "Test run with 117 tests in 8 suites passed". Check:
   run-check `baseline` = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-  MoireObservatoryCoreTests`. After: 001. Refs: SC-R03G2203-008.
-- [ ] T-R03G2203-003 (Lead) Declaration baseline. Expected: "public declarations: 146; undocumented: 0". Check:
+  MoireObservatoryCoreTests`. After: 001. Refs: SC-R03G2203-008. — Verified 2026-12-26: baseline exit 0, "Test run with 117 tests in 8 suites passed".
+- [X] T-R03G2203-003 (Lead) Declaration baseline. Expected: "public declarations: 146; undocumented: 0". Check:
   run-check `documented-decls-before` = `python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2203-mo-api.txt --update`. After: 001. Refs:
-  FR-R03G2203-012, SC-R03G2203-008.
-- [ ] T-R03G2203-004 (Lead) Reproduce the model. Run the private `g2203` model (quickstart §1) with `python3 -I -B`,
+  FR-R03G2203-012, SC-R03G2203-008. — Verified 2026-12-26: documented-decls-before exit 0, "public declarations: 146; undocumented: 0".
+- [X] T-R03G2203-004 (Lead) Reproduce the model. Run the private `g2203` model (quickstart §1) with `python3 -I -B`,
   writing its output to `<scratch>`, never over the reference `out.txt`, and compare with `cmp`. Add the four "tasks"
   fixtures to the private model and print them. Expected: byte-equal output, catalog digest `ab7c5836…`, prediction
   digest `4953f192457d5b2cadd75387abbf6818ab862659e22cea0bd48b6f5dd705bbab`, 24 of 24 pins, the fixture table's values.
   Check: `cmp` exit 0 and the printed values, quoted in the tick. The model is private, so this is no run-check. After:
-  001. Refs: SC-R03G2203-004, SC-R03G2203-007.
+  001. Refs: SC-R03G2203-004, SC-R03G2203-007. — Verified 2026-12-26: model exit 0, `cmp` silent (byte-equal), catalog digest ab7c5836…, prediction digest 4953f192…, pins equal 24 of 24. The tasks fixtures were printed by the private fixtures.py: search 3 accepted with slide and turn, search 0 strays; attempts 1 gives slot 2 accepted and slot 3 strays; seed+1 strays, then accepted with fingerprint 86c144c1…; standard seed 5e06b152….
 - [ ] T-R03G2203-005 (Lead) Freeze the names. In `<clone>` (a copy of `Packages` outside the repository), compile stubs
   of `contracts/compiler.md` with one test file per agent, then write `<scratch>/moire-names.md` from the contract: its
   public names, its two internal blocks (type-checked at analyze) and the owners of the test types: `ProofRange` (5

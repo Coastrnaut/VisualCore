@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/MoireObservatory",
+    "--baseline",
+    ".build/r03g2203-mo-api.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2203-mo-api.txt --update",
+  "elapsed_seconds": 0.038,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:10:17+00:00",
+  "gate": "R03-G22-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-03.documented-decls-before.log",
+  "log_sha256": "55936ab2e5ca6f97dcb2595670215b5b0baf2d0603e3f2b4d4d602756be12a40",
+  "name": "documented-decls-before",
+  "started": "2026-12-26T23:10:17+00:00",
+  "timed_out": false
+}
