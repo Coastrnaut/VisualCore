@@ -1,0 +1,392 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g20-03-procedural-level-compiler-and-autho/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G20-03",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:47:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.api-baseline.log",
+      "log_sha256": "7323af34c04d7afc9126efe57d40fa5a15adceff5f0b15101c100eec46e0c80a",
+      "name": "api-baseline"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:34:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.api-lift.log",
+      "log_sha256": "e1cc3b388bd953e7196579e12dacf5d9da1823a1fe9c253674cd7283dbb94ce0",
+      "name": "api-lift"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:18:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.autocreator.log",
+      "log_sha256": "4fb4fd95fe194a3ca71979518fa1bf8140f0b85cdb5c534f6e674dcf54f818ba",
+      "name": "autocreator"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:43:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.baseline.log",
+      "log_sha256": "773c0839c9eb0237282cc2898b7f91715a52681fa4a5eb34378f3de27b13ba53",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:36:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.build.log",
+      "log_sha256": "624c8d88dfe9f9222a0032f57b83815daafe07a115571799129315e5f5ef8dd5",
+      "name": "build"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-26T21:42:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.catalog.log",
+      "log_sha256": "963daa863aa350d7c89c4f83ca2cc4088fe0d3e73e5d6c01125fae7a6a46d9f5",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|TimeLockLabyrinth|PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:58:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.ci-mirror-c.log",
+      "log_sha256": "b31c1d54cc12a5be92f4921ff3b1557b29fff486fc6f83be8eda18fbcdbbe110",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing TimeLockLabyrinthCoreTests --result-name r03g2003-core-26",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:51:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.core-26.log",
+      "log_sha256": "162493566b0e6463d336452f9da4f6cd93b8af56ddedabcab936453496b2b0a8",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthCoreTests --result-name r03g2003-core-27",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:50:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.core-27.log",
+      "log_sha256": "3891f129a93803859c5c0c9e39e934853e17f05978ed09f3ae7c7d1511cedd02",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:42:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-analyze-r2.log",
+      "log_sha256": "450a671fc8972fddde4d227a1fd3401627a61c57ccbc844677bbe609bb209a0c",
+      "name": "docs-analyze-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:42:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-analyze.log",
+      "log_sha256": "6c7b5d3fa7433177488c8d9b44cadbb347de8ee99c5de9d220e8411abed75b78",
+      "name": "docs-analyze"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:23:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-checklist.log",
+      "log_sha256": "665776578aae7d6e9814940d19c2a96faa6543a0e9297b03a3da7c0115a7a970",
+      "name": "docs-checklist"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T11:47:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-clarify.log",
+      "log_sha256": "214eb92e56b75ffac29866216d5402769e9fee18db6d5bf88fdf7fa925a33e6c",
+      "name": "docs-clarify"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:08:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-plan-r2.log",
+      "log_sha256": "cfe21dfaadcfd3f5797244759e89d142151d714fd6da950ac0ba9a91d9c48727",
+      "name": "docs-plan-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:08:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-plan.log",
+      "log_sha256": "9f7d928358874524c3221c1482ac11349ac8c7cfbd9975975a866d96e69ff69c",
+      "name": "docs-plan"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:32:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs-tasks.log",
+      "log_sha256": "6b266893d1af8366264603b072bbd20b14300ab89bb721177afeca7fe5614b02",
+      "name": "docs-tasks"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:18:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.docs.log",
+      "log_sha256": "1120c559010fa202c6e31c35e6f803f6c11643118f2d82a7d1c5fe8b02977c6d",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:33:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.documented-api-vc.log",
+      "log_sha256": "4c2a3b316b50ea8be6fa6faf96530caf8161c3540bf08bb87e5ea7342b642118",
+      "name": "documented-api-vc"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:41:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.documented-api.log",
+      "log_sha256": "41adb6024ad64742ac064d051b43b8ba8275916a24f0f755ff8e0e3942ea8a72",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2003-tl-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T12:43:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.documented-decls-before.log",
+      "log_sha256": "762809d2b89d3436ddc9224ec7b22f5fc8b796e2cca98be15dbb6823d17b2a23",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2003-tl-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:41:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.documented-decls.log",
+      "log_sha256": "5167b62a6a1c83ab202550b946581d2b3fccbb2622b7268a9abd352ad23ba3f2",
+      "name": "documented-decls"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests --skip TimeLockLabyrinthCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:39:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core-r2.log",
+      "log_sha256": "0efd2ad5d2fa58a56399eba9e9177858606966b8d89fcf87fd90a1f38c353c2c",
+      "name": "host-core-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:40:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core-r3.log",
+      "log_sha256": "ade0b68a4f07bd56c752783d9bff4d19170bda29344e16a9fd097a140d67c27f",
+      "name": "host-core-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:13:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core-r4.log",
+      "log_sha256": "93b28ae695c63ac8c13e660959a553f31ea49ec6782156d8d4688187f88519ef",
+      "name": "host-core-r4"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:15:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core-r5.log",
+      "log_sha256": "c270edc0a47025013cc1af2f87a534031e3a61d5a66d62194fb3980834566dc3",
+      "name": "host-core-r5"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:15:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core-r6.log",
+      "log_sha256": "8b9d124deeb0496a7d4554efe2614c72440f571c7307de86d6578b995f153213",
+      "name": "host-core-r6"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:17:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core-r7.log",
+      "log_sha256": "58ae072f848a019fa15cc4ffe066ab8fd9cc01023b1e5c0c48b77e372693ed18",
+      "name": "host-core-r7"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests --skip TimeLockLabyrinthCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:38:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-core.log",
+      "log_sha256": "89967f46e6c2b85073c627645732a12fb3279b47964f4df504f3cbfaf11bf090",
+      "name": "host-core"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:34:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-vc-math.log",
+      "log_sha256": "cd8e8af26e17a053b462a002871a00656fce65e792369e08adf95007a1f1d681",
+      "name": "host-vc-math"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'GridSymmetryStepTests|ShuttleStepStartsTests'",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:33:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.host-vc.log",
+      "log_sha256": "30e514a3e62e6b953c74cb85d257d8c2b666f6fe7bc81a36b006515adb911133",
+      "name": "host-vc"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'TimeLockLabyrinthOracleTests|TimeLockLabyrinthCompilerTests|TimeLockLabyrinthCurriculumTests'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:11:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.oracle-serial.log",
+      "log_sha256": "d4c196d8b7ffb1750b37680f6977b22f031f45b99ebceea00341523d87a4c0d5",
+      "name": "oracle-serial"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:14:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.pin-set-r2.log",
+      "log_sha256": "efd3efcafb3ef5a53efdadbbf0aedde887adfc938bd3ecd3b20bfe43394dd218",
+      "name": "pin-set-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:16:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.pin-set-r3.log",
+      "log_sha256": "ab1ac66c4aa91bb9bbfad21e91b767e9942907ad164a80baf211815ed7030e3e",
+      "name": "pin-set-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:17:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.pin-set-r4.log",
+      "log_sha256": "39e6607122d707517b55020e8cb8e61ef0b59da6bce6287fdeaf3c77034b9f37",
+      "name": "pin-set-r4"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumPinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:40:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.pin-set.log",
+      "log_sha256": "a9203ff14fd848b38d9c0510b703193e7ee211be11090cbbd40f30217f68f63f",
+      "name": "pin-set"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCurriculumTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:40:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.pin.log",
+      "log_sha256": "e4041e5ff74e81a435d4c578aa22c2be1d11d5c8f4acc5dbf145d6a6a07032c2",
+      "name": "pin"
+    },
+    {
+      "command": "env VC_PROBE_FULL=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:37:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.probe-full.log",
+      "log_sha256": "fc2f342377fea1ce1150f59811a93cc82c07f090db47aaee6a67ff283a7e418f",
+      "name": "probe-full"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:37:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.probe.log",
+      "log_sha256": "615a4d4268375d5f52a4e29fe90d01051e81513a5eb6aa7549dcb4323eb9d211",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:34:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.reference-1.log",
+      "log_sha256": "150380eb3d6b3f2ba2f3e5e4805f0720dbdec4f934ed00a95b311019a743f907",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:35:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.reference-2.log",
+      "log_sha256": "a777a9c1327e6dff3d0310606a912c42f650730a3f878ed200fa6843509ac92f",
+      "name": "reference-2"
+    },
+    {
+      "command": "env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthProbeTests/writeCurriculum",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:37:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.resource-write.log",
+      "log_sha256": "34f64354face307c7143154b126e41a5c7bba5f15b1a97513df7179cee2fe886",
+      "name": "resource-write"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:47:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.round03-curricula.log",
+      "log_sha256": "db464af55ed1f47c2b0a2ae82f96ba647982ad43d8269128b8401d6a0069b94b",
+      "name": "round03-curricula"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:30:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.script-tests-a.log",
+      "log_sha256": "7948287f55500d4b2f60f436db67d6d298b8a23a1385f6569c39052317da4a0d",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:30:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.script-tests-b.log",
+      "log_sha256": "c3f00204e20bcf4a99389b2d9b427fafbce0fb9cd194682c93f57c249ea1e5c0",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-26T14:36:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.script-tests-c.log",
+      "log_sha256": "d7d7393e66aa0ef9e0b06d78eb04bbdd5dd6a7d63d5a3e22d1bae7d80cb9bc83",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:33:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.type-check-scan-vc.log",
+      "log_sha256": "72bb37dbda4d2cae1f6f68d3d3ead4f4063e4842cd9ad5e3044bc5df57490631",
+      "name": "type-check-scan-vc"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T13:41:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G20-03.type-check-scan.log",
+      "log_sha256": "ca1c08e3960cbf54c0e24dbf923c725134161b95771551c2b5b2a96bd19d15d6",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "3e5732f59d4fada162572264d1117e005f962adf",
+  "revision_number": 1,
+  "sealed": "2026-12-26T21:42:48+00:00"
+}
