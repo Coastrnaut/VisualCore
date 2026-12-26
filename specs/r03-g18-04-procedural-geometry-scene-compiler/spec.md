@@ -86,11 +86,13 @@ Implement amendments M1–M13) and its predecessors:
 - **CI group time planned.** `WavefrontWeaver` is in the `round03-host-tests` group c filter of
   `.github/workflows/ci.yml` (:316; the matrix entry `- group: c` is :315), whose last local mirror took 350.2 s
   (`R03-G23-02.ci-mirror-c`, exit 0, 2026-12-26) of 540 s. Photon Orchard's scene suites, the nearest pattern, took
-  60.4 s (`R03-G17-04.host-scene-r3`) and 52.9 s (`R03-G17-04.probe-r2`) alone, builds included; with suites of that
-  size group c would reach an estimated 395 … 430 s, below the 432 s warning (80 %) but without much room. The rule:
-  `ci-mirror-c` is measured on the final tree before the scene suites are pushed; above 432 s the record notes a
-  warning; past 459 s (85 %) the group's heaviest game moves (with a dated comment and `-r2` mirrors), never a test
-  shortened. The suites stay in group c (clarify Q15).
+  60.4 s (`R03-G17-04.host-scene-r3`) and 52.9 s (`R03-G17-04.probe-r2`) alone, builds included; with the new suites
+  group c would reach an estimated 390 … 420 s (research D9), below the 432 s warning (80 %) but without much room.
+  The rule: `ci-mirror-c` is measured on the final tree before the scene suites are pushed; above 432 s the record
+  notes a warning; past 459 s (85 %) Wavefront Weaver moves with a dated comment in `ci.yml`: to group d only if
+  `ci-mirror-d` with it stays ≤ 432 s (not expected: group d's last mirror took 442.8 s, `R03-G16-05.ci-mirror-d`),
+  else to a new group e (`ci-mirror-e`), and `ci-mirror-c-r2` proves group c without it; never a test shortened. The
+  suites stay in group c (clarify Q15).
 - **Run-check argument lists only.** Every run-check is `python3 scripts/migration_ledger.py run-check --gate
   R03-G18-04 --name <name> -- <argv>` with an argument list, relative paths, no `bash -c`, no pipe, no `<…>`
   placeholder left at implement; a "no copy left" check is `git grep --no-index -L`, one file per check; a "no RECORD
@@ -101,8 +103,11 @@ Implement amendments M1–M13) and its predecessors:
   and triangle formulas, transcribed in the model; a phase-1 probe re-measures every piece and the rules bound from the
   Swift builders before the compiler exists.
 - **Pins and probes (RECORD rule).** Each pinned scene digest starts as "RECORD", which the digest test skips without
-  failing while it prints `PROBE scene-digest <id> <hex>`; the value is written in only after two agreeing exit-0 host
-  runs and must then hold on the host and both simulators bit for bit; a probe suite prints every promised field of
+  failing while it prints `PROBE scene-digest <id> <hex>`, five lines per run, read from the run's log with
+  `^PROBE scene-digest ww-0[02468]1 [0-9a-f]{64}$`; the values are written in only after two agreeing exit-0 host runs
+  on one tree (`host-scene`, `host-scene-a2`, then `-a3` … on a failure or a disagreement) and must then hold on the
+  host and both simulators bit for bit (a difference is traced to the builder or libm call that made it and fixed,
+  never pinned per platform or compared with a tolerance); a probe suite prints every promised field of
   FR-R03G1804-010 and a test counts its lines against the list; a sealed gate never holds "RECORD" (`pin-set`).
 - **No wall-clock assertion; short tests.** Compile times are printed as probes; every test stays under 30 s on the
   host; the replay test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
@@ -111,10 +116,11 @@ Implement amendments M1–M13) and its predecessors:
   `r03-g18-cube`, `r03-g18-cx-coherence`) as literals and pin their fingerprints against R03-G18-01's
   (WavefrontWeaverLevelTests.swift:34–43).
 - **API baseline with the source; install window.** The lift of clarification 6, its tests, its baseline lines and
-  Photon Orchard's adoption are committed together. At `04c3e88b2` `docs/api/visualcore-public-api.txt` holds a
-  one-line header and 6,513 declaration lines; R03-G16-05 is changing it in the working tree, so the count is re-read
-  at implement and the lift adds exactly its contract's lines. The lift is installed only while no other chain
-  compiles `Packages/VisualCore` or `Packages/ExperiencesRound03` (`pgrep -fl
+  Photon Orchard's adoption are committed together. At `04c3e88b2` `docs/api/visualcore-public-api.txt` held a
+  one-line header and 6,513 declaration lines; R03-G16-05's lift (`d03dc8474`) added three, so at `561d3e0fe` it holds
+  6,516 (6,517 file lines) and this lift makes 6,519 (plan §Run-checks); the count is re-read at implement and the
+  lift adds exactly its contract's three lines. The lift is installed only while no other chain compiles
+  `Packages/VisualCore` or `Packages/ExperiencesRound03` (`pgrep -fl
   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing), checked again before each install.
 - **Documented declarations, exact counts.** WavefrontWeaver holds 222 public declarations today, 0 undocumented
   (`python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver`, 2026-12-26: "0
@@ -468,6 +474,11 @@ helper.
   halves) and in Swift decides distinctness exactly in integers, with no tolerance (amendment A2).
 - Deterministic IEEE 754 arithmetic in the shared builders; the same inputs give bit-equal meshes and digests on the
   host and both simulator runtimes.
+- No hash-seed or scheduling dependence: no record, digest or part order depends on a `Dictionary` or `Set` iteration
+  order (Swift seeds hashing per process) or on the completion order of the sweep's parallel compiles; parts and
+  records are emitted in the fixed scene order, `MeshCache` (recency by a use counter, MeshCache.swift:15–16) and the
+  level-mesh dictionary serve lookups only, and the sweep stores each scene at its catalog index. No pseudorandom
+  generator is used (the curriculum is stored, R03-G18-03).
 - Bounded work: at most 12 parts and 18,532 vertices per scene at row 0 (rules bound); at most 6 radii and 28 facets
   per shells part; a step rebuilds at most two cached parts and the nodes part; one `MeshCache` of 128 entries holds
   every key of a witness replay on all four rows (at most 12 keys per row and 2 parts per key, 96 entries).
@@ -632,18 +643,26 @@ Kinds: g ground, r rocks, m marks, s<k> source k, w<k> shells k, n nodes.
 - **UI behaviour**: this feature has no controls; it provides the picture that R03-G18-06 makes touchable. The scene
   carries no text; the colour-free descriptions are the field's (`describe`, Field :418, :432, :446).
 - **Limits**: at most 4 sources, 16 rocks, 8 targets, 8 forbidden cells, 4 shells parts of at most 6 radii and 28
-  facets each, 32 node beads; at most 12 parts, so 12 draw calls within the family's 48; at most 18,532 vertices at
-  row 0.
+  facets each, 32 node beads; at most 12 parts, so 12 draw calls and 12 instances within the family's 48 and 819
+  (tier 3); at most 18,532 vertices at row 0.
 - **Memory**: a snapshot holds at most the rules bound, 18,532 vertices and 27,532 triangles at row 0 (at 64 bytes per
   CPU vertex and 12 per triangle about 1.5 MB; the largest curriculum scene about 0.46 MB). The level-only parts hold
   at most 7,304 vertices and 11,212 triangles at row 0 (about 0.6 MB); a cached part is at most 52,992 GPU bytes by
   `MeshCache`'s own measure (a block body, oscillator and block hand), so 128 entries hold at most about 6.8 MB, below
-  its 32 MiB byte cap. GPU copies are released on a memory warning (FR-R03G1804-011).
+  its 32 MiB byte cap. The GPU copies of a drawn scene (`MeshRenderer` uploads interleaved Float32 positions and
+  normals, 24 bytes per vertex, and 4 bytes per index, MeshRenderer.swift:115–118) take at most 775,152 bytes for the
+  rules bound at row 0 (237,144 for ww-084's target); `PartMeshDrawing` releases superseded renderers together (at
+  most `retiredLimit` 16 held). Every figure is arithmetic: nothing is measured at this gate, and device memory waits
+  for ImplementationLock-100. GPU copies are released on a memory warning (FR-R03G1804-011).
 - **Accessibility**: movable and anchored sources, tunable and locked dials, targets and forbidden cells, nodes and
   phases are told apart by shape, count and place (ball or block body, ball or block hand, round ring or square frame,
   a bead or none, the hand's and the oscillator crest's direction), never by colour alone; this feature has no
   controls or text; Reduce Motion is honoured by R03-G18-05 and R03-G18-07, since this scene has no clock.
-- **Portability**: no new GLSL; the shared mesh program already compiles on both simulator runtimes.
+- **Portability**: no new GLSL; the shared mesh program (`MeshRenderer`, MeshRenderer.swift:31–66, expanded under
+  `#version 300 es`, ShaderLibrary.swift:71) already compiles on both simulator runtimes. Its resource use stays far
+  inside the GLSL ES 3.00 minimums: 3 vertex attributes (of 16), 3 `mat4` vertex uniforms (12 of 256 vectors), 5
+  fragment uniforms (5 of 224 vectors), 3 varyings (of 15 vectors) and 32-bit indices (`GL_UNSIGNED_INT`, core in
+  ES 3.00, :175); the largest part has 6,080 vertices. This gate adds no uniform, attribute or shader stage.
 - **Originality and licensing**: every mesh comes from the level's numbers and the repository's own code.
 - **Paid content, privacy, no ads**: entitlement stays with the shared purchase controller; no network, purchase,
   tracking or advertising code.
@@ -653,8 +672,12 @@ Kinds: g ground, r rocks, m marks, s<k> source k, w<k> shells k, n nodes.
 - Stills: ww-001, ww-021, ww-041, ww-061 and ww-081 (the first level of each band) at their target states, tier 0,
   drawn off screen at 256 × 256 through `RenderHost.renderOffscreen` (RenderHost.swift:499) with the shared Lambert
   `MeshRenderer` of `PartMeshDrawing`, clear black, and `SphereFraming.authoredCamera` of the scene's bounding sphere.
-  The bed of a 3 × 3 lattice is 3.6 wide and of a 4 × 4 lattice 4.6, so the scale is about 25 … 35 px per world unit;
-  an oscillator tube (diameter 0.05) spans about 1.3 px and a hand (0.09 … 0.10) at least 2 px.
+  The authored camera (distance 2.2 r, field of view π/3; SphereFraming.swift:48, :61) draws
+  256 ÷ (2 · 2.2 r · tan(π/6)) ≈ 100.8 ÷ r px per world unit at the framing centre, r being the bounds radius
+  (`MeshBounds.sphere`: the half-diagonal of the box from a bed corner to the top; about 2.62 for ww-001's 3 × 3 × 1
+  lattice, 3.31 for ww-041's 4 × 4 × 1 and 3.44 for ww-081's 4 × 4 × 2), so the stills draw about 29 … 39 px per world
+  unit (27.8 for the tallest curriculum lattice, 4 × 4 × 3); an oscillator tube (diameter 0.05) spans about
+  1.5 … 1.9 px and a hand (0.09 … 0.10) at least 2.6 px.
 - Colour roles (linear RGBA, proposal): ground (0.18, 0.20, 0.26, 1), rocks (0.40, 0.38, 0.36, 1), marks (0.92, 0.92,
   0.86, 1), sources (0.96, 0.78, 0.46, 1), shells (0.46, 0.72, 0.96, 1), nodes (1.00, 0.98, 0.86, 1). Translucency,
   interference colour and emission are R03-G18-05's.
@@ -708,7 +731,7 @@ platforms for the same inputs.
 | `Mesh.band` refusals | 0 < inner 0.30 < outer 0.40; bottom −0.46 < top −0.42; segments ≥ 4 | `marksFollowTheReadout` |
 | `Mesh.tube` refusals (oscillator) | radius 0.025 > 0; N ≥ 8 distinct points on a circle of radius 0.30 | `sourcesShowTheirDials` |
 | shells `.mesh(part: "shells <k>")` | radii and facets come from the field's own arrival rule | `shellsFollowTheCrests` |
-| `LatticeLayout` refusals (lift) | finite size and cell of a checked level | `latticeLayoutBed` |
+| `LatticeLayout` refusals (lift) | `bed`: sides 1 … 4 of a checked level, margin 0.30 finite and ≥ 0, thickness 0.10 > 0; `cellCentre` is total | `latticeLayoutBed` |
 | `Mesh.merged` `.budget`; empty merge | largest part 6,080 (rocks, rules bound, row 0; amendment A1) < 262,144; rocks, shells and nodes built only when non-empty | `rulesBoundFitsEveryTier` |
 | `unknownBudget` (→ `.tier`) | tier checked first; table has tiers 0 … 3 | `budgetsExistForEveryTier` |
 | plan `cap`, `invalidItem` | ≤ 12 items, each a valid mesh | `everySceneFitsItsTier` |
@@ -822,7 +845,7 @@ shader; the shader signature is R03-G18-05's.
 ## Assumptions
 
 - The lattice fits the shared sphere framing of the earlier games (`SphereFraming`), sized from the scene's bounding
-  sphere; the thinnest shapes span about 1.3 px in a 256-pixel still; coverage compares the GL frame with the CPU
+  sphere; the thinnest shapes span about 1.5 px in a 256-pixel still; coverage compares the GL frame with the CPU
   projection of the same meshes, so sub-pixel shapes count on both sides alike.
 - The shared Lambert part drawing is enough to prove geometry; translucent shells, interference colour on the shells
   and the field, node emission, bloom and the shells' expansion are R03-G18-05.

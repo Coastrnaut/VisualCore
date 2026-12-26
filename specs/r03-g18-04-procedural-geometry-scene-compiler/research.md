@@ -114,7 +114,8 @@ rock), "shared k" (equal to an earlier source's cell), "phase k" (outside 0 … 
 off its start cell), "locked k" (a locked source off its start phase) → budget lookup (`FamilyBudget.round3`'s error
 → `.tier`) → records → per row parts and plan. The error is `WavefrontWeaverSceneError` with `reasonCode`
 "r3-g18.scene" for every case; `.budget(tier:vertices:)` and `.mesh(part:reason:)` come through `SceneBudgetFailure`
-and `SceneMeshBuild`. Seven refusals (SC-007): tier −1 and 4, and one state per board reason.
+and `SceneMeshBuild`. Eight refusals (SC-007 asks for at least seven, one per reason): tier −1 and 4, and one state
+for each of the six board reasons.
 
 ## D6 — Detail rows and budget (spec clarification 4)
 
@@ -133,11 +134,12 @@ Curriculum: 800 scenes, 3 … 10 parts, row totals 552,009 / 367,969 / 298,593 /
 `WavefrontSceneCache`: the level-only meshes (ground, rocks, marks) per row in a dictionary (`levelBuilds` counts
 them); source and shells parts in one `MeshCache(maxEntries: 128)` keyed `UInt64((((row · 2 + kind) · 4 + source) ·
 64 + cellIndex) · 12 + phase)` with kind 0 source, 1 shells (distinct for every row 0 … 3, kind, source 0 … 3, cell
-index 0 … 63, phase 0 … 11; largest key 12,287). `partBuilds` = `MeshCache.misses`. Model: 584 distinct (source,
-cell, phase) keys per row over the 100 witnesses (ww-099 the most, 12); at most 12 keys × 2 parts × 4 rows = 96 < 128
-entries. Each witness step changes exactly one source's key; the stepped source's shells part is present before and
-after 377 times, appears or vanishes 17 times, absent both 21 times; the nodes part changes 273 times, marks records
-211 times. Eviction seam `init(level:partCap:)` (cap 4 in `sceneCacheEvictsOldestPastItsCap`).
+index 0 … 63, phase 0 … 11; 4 · 2 · 4 · 64 · 12 = 24,576 keys, largest 24,575). `partBuilds` = `MeshCache.misses`.
+Model: 584 distinct (source, cell, phase) keys per row over the 100 witnesses (ww-099 the most, 12); at most 12 keys ×
+2 parts × 4 rows = 96 < 128 entries. Each witness step changes exactly one source's key; the stepped source's shells
+part is present before and after 377 times, appears or vanishes 17 times, absent both 21 times; the nodes part changes
+273 times, marks records 211 times. Eviction seam `init(level:partCap:)` (cap 4 in
+`sceneCacheEvictsOldestPastItsCap`).
 
 ## D8 — Drawing and stills (spec §GL-still acceptance)
 
@@ -154,8 +156,10 @@ Group c (ci.yml:315–316) keeps Wavefront Weaver. Its last local mirror took 35
 R03-G17-04's took 343.8 s. The new scene suites add the sweep (about 15 … 22 s), the probe (about 20 … 30 s) and the
 other scene tests: estimated 390 … 420 s, below the 432 s warning but close. Rule: `ci-mirror-c` above 432 s and up to
 459 s passes with a recorded warning; above 459 s Wavefront Weaver moves to group d if `ci-mirror-d` with it stays
-≤ 432 s (group d last 396.3 s, so a move there is unlikely to fit), else to a new group e (`ci-mirror-e`), and
-`ci-mirror-c-r2` proves group c without it. The move edits `ci.yml` with a dated comment in the scene commit.
+≤ 432 s, else to a new group e (`ci-mirror-e`), and `ci-mirror-c-r2` proves group c without it. Group d's last mirror
+took 442.8 s (`R03-G16-05.ci-mirror-d`, exit 0, 2026-12-26, with R03-G16-05's look suites; R03-G16-04's was 396.3 s),
+already above 432 s, so the move is expected to go to group e. The move edits `ci.yml` with a dated comment in the
+scene commit.
 
 ## D10 — Numeric stability
 
@@ -171,10 +175,13 @@ its facet plane (≤ 1e-9).
 The five scene digests (ww-001, ww-021, ww-041, ww-061, ww-081 at their targets, tier 0) start as "RECORD";
 `digestsArePinned` (scene suite) prints `PROBE scene-digest <id> <hex>` and passes while a value is "RECORD";
 `WavefrontWeaverPinSetTests.noDigestIsRecord` fails while any is "RECORD", so `host-scene` and `host-scene-a2` skip that
-suite only. The lead writes them only when two exit-0 runs on one tree print equal values, then runs `host-scene-r2` and
-`pin-set`. Scratch values (not pins; the draft is not the installed code): ww-001 `682663d0…`, ww-021 `9660842a…`,
-ww-041 `c2c53a25…`, ww-061 `4237452e…`, ww-081 `3c45d375…`; they show the digests are computable on the host and give
-agent C a cross-check if B's installed compiler follows the contract exactly.
+suite only. The lead writes them only when two exit-0 runs on one tree print equal values (each run's log holds
+exactly five lines matching `^PROBE scene-digest ww-0[02468]1 [0-9a-f]{64}$`), then runs `host-scene-r2` and
+`pin-set`. A simulator digest that differs from the pin fails `sim-27` or `sim-26`; the difference is traced to its
+builder or libm call and fixed, never pinned per platform or compared with a tolerance. Scratch values (not pins; the
+draft is not the installed code): ww-001 `682663d0…`, ww-021 `9660842a…`, ww-041 `c2c53a25…`, ww-061 `4237452e…`,
+ww-081 `3c45d375…`; they show the digests are computable on the host and give agent C a cross-check if B's installed
+compiler follows the contract exactly.
 
 ## D12 — Memory budget
 
@@ -182,7 +189,9 @@ At 64 bytes per CPU vertex and 12 per triangle (the snapshot's `Mesh` arrays): r
 largest curriculum scene (ww-084 target) 464,624 bytes; level-only parts at most 7,304 vertices and 11,212 triangles
 (602,000 bytes). `MeshCache`'s byte measure (32 bytes per vertex, 4 per index): the largest source part (block body,
 oscillator, block hand: 1,035 vertices, 1,656 triangles) 52,992 bytes; the largest shells part 23,328 bytes; 128
-entries ≤ 6,782,976 bytes, below its 32 MiB cap.
+entries ≤ 6,782,976 bytes, below its 32 MiB cap. GPU copies (`MeshRenderer`: interleaved Float32 position and normal,
+24 bytes per vertex, 4 per index, MeshRenderer.swift:115–118): rules bound row 0 775,152 bytes, ww-084 target 237,144
+bytes.
 
 ## D13 — Reasons that cannot fire on valid input (asserted; spec table)
 

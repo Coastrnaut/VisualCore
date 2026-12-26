@@ -5,9 +5,9 @@ cost, determinism and failure notes (`check_documented_api.py`, `check_public_ap
 `check_public_api.py`'s normalizer (one entry per distinct "module | kind | first line" in a module; identical lines in
 one module count once). **Compiled at plan** (2026-12-26) in a scratch copy of the three packages: every signature
 below built with `swift build --build-tests` (exit 0), and the counts were measured there: VisualCoreScenes +3
-(6,516 → 6,519), Wavefront Weaver 222 → 292 (Scene 59 = 60 public lines with `public let tier: Int` counted once,
-Experience 11), Photon Orchard 302 unchanged, 0 undocumented. Internal members are listed for the tests only and are
-not API.
+(6,516 → 6,519), Wavefront Weaver 222 → 292 (Scene 59 = 62 public lines of §3, three of them repeated and counted
+once: `public let source: Int`, `public var text: String`, `public let tier: Int`; Experience 11), Photon Orchard 302
+unchanged, 0 undocumented. Internal members are listed for the tests only and are not API.
 
 ## §1 VisualCoreScenes: `LatticeLayout` (new file `LatticeLayout.swift`)
 

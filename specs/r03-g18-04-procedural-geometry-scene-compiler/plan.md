@@ -74,7 +74,8 @@ VisualCoreScenes lines (6,516 → 6,519 declarations) and Wavefront Weaver 222 �
   parts over the curriculum.
 - **Memory budget:** research D12: a snapshot ≤ 1.52 MB of CPU vertex and index data (rules bound, row 0); the cache
   ≤ 6.8 MB by `MeshCache`'s byte measure (128 entries of at most 52,992 bytes) plus the level-only parts ≤ 0.61 MB
-  per row.
+  per row; the GPU copies of a drawn scene ≤ 0.78 MB (24 bytes per vertex, 4 per index). Arithmetic only; device
+  memory waits for ImplementationLock-100.
 - **XcodeGen:** no app target links Wavefront Weaver or Photon Orchard before their X gates (`project.yml` names
   neither), so `project.yml` is unchanged and no `xcodegen generate` runs. Photon Orchard's forwarding is bit-identical
   and adds no product.
@@ -294,7 +295,7 @@ mark, intensity, facet or verdict.
 Six months on, a weave reads as a nest of blue plates. The crest shells are the puzzle, yet this feature draws every
 facet of every source in one opaque Lambert colour: the cube fixture stacks three sources' shells (up to 28 facets
 each) inside a 4 × 4 × 4 glass box, where the front facets hide the node beads behind them; an oscillator tube (0.05
-wide) spans about 1.3 px in a 256-pixel still; a node bead (0.16 across) sits inside the shells that make it, so the
+wide) spans about 1.5 px in a 256-pixel still; a node bead (0.16 across) sits inside the shells that make it, so the
 answer is drawn where it is hardest to see.
 
 - **Mitigations here:** shape codes every state (ball or block body and hand, round ring or square frame, a bead or
@@ -398,7 +399,7 @@ argvs of rows 1 and 9 and is named in the tick. 41 planned checks (rows 1 … 41
 | 18 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverPinSetTests` | no RECORD |
 | 19 | `probe-r2` | as `probe` (phase 2, through the compiler) | FR-010 fields |
 | 20 | `no-layout-copy-ww` | `git grep --no-index -L -F -e 'size.x - 1) / 2' -e 'size.y - 1) / 2' -e 'Mesh.flatPrism' -- Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift` | no private layout or bed |
-| 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (group c's filter of ci.yml:316 at `561d3e0fe`; re-read at the scene commit) | ≤ 432 s |
+| 21 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (group c's filter of ci.yml:316 at `561d3e0fe`; re-read at the scene commit) | exit 0 within 540 s; above 432 s a recorded warning, above 459 s the fallback of research D9 |
 | 22 | `build-experience` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | experience installs |
 | 23 | `sim-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests WavefrontWeaverExperienceTests --result-name r03g1804-sim-27` | SC-005, 006 |
 | 24 | `sim-26` | as `sim-27` with `sim-26.5`, `r03g1804-sim-26` | SC-005, 006 |
@@ -419,7 +420,7 @@ argvs of rows 1 and 9 and is named in the tick. 41 planned checks (rows 1 … 41
 | 39 | `ww-in-group-c` | `git grep --no-index -n -E -e "filter: 'PhasePrism.*WavefrontWeaver" -- .github/workflows/ci.yml` | Wavefront Weaver still in group c (Q15; exits 0 at `561d3e0fe`, :316); other gates may edit `ci.yml`, so no diff against the base; if rows 42 … 44 ran it is not run and the tick names the reviewed `ci.yml` diff |
 | 40 | `manifest-none` | `git grep --no-index -L -F -e PhotonOrchard -e VisualCoreScenes -e WavefrontWeaver -- docs/apps/bessel-fountain/package-manifest.json` | (one of nine; see below) |
 | 41 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | catalog |
-| 42 | `ci-mirror-d` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group d filter of ci.yml at that commit>\|WavefrontWeaver'` written out at the move | the moved game fits group d (≤ 432 s) |
+| 42 | `ci-mirror-d` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group d filter of ci.yml at that commit>\|WavefrontWeaver'` written out at the move | the moved game fits group d (≤ 432 s; not expected: group d took 442.8 s at `R03-G16-05.ci-mirror-d`) |
 | 43 | `ci-mirror-e` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'WavefrontWeaver'` | new group e ≤ 432 s |
 | 44 | `ci-mirror-c-r2` (fallback only) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` | group c ≤ 432 s after the move |
 | 45 | `manifest-<slug>` (conditional) | `python3 scripts/check_package_manifest.py --experience <id>` with the id written out; not expected (no manifest names a path of this gate, checked at plan) | a packaged file changed after all |
@@ -439,10 +440,10 @@ when any one file is listed. Neither compiler may hold those three strings or `M
 any other purpose. After any edit to `WavefrontWeaver/SceneTests` once the pins are written, the next free
 `host-scene-rN` and `pin-set-rN` run before the seal.
 
-The argvs the spec's §Exit gates table does not list (the spec calls this table complete): `documented-decls-before`,
-`g1704-recorded`, `po-pins`, `no-layout-copy-po`, `no-layout-copy-ww`, `build-scene`, `build-experience`, `ci-read`,
-`type-check-scan-po`, `ww-core-unchanged`, `ww-in-group-c`, `manifest-none` and the rows 42 … 45 (R03-
-G17-04's tasks added their counterparts); `script-tests-a/b/c` add `--timeout 900`.
+The argvs the spec's §Exit gates table does not list (it names the core checks, spec amendment A3):
+`documented-decls-before`, `g1704-recorded`, `po-pins`, `no-layout-copy-po`, `no-layout-copy-ww`, `build-scene`,
+`build-experience`, `ci-read`, `type-check-scan-po`, `ww-core-unchanged`, `ww-in-group-c`, `manifest-none` (12) and
+the rows 42 … 45 (R03-G17-04's tasks added their counterparts); `script-tests-a/b/c` add `--timeout 900`.
 
 API baseline counts (D0): `docs/api/visualcore-public-api.txt` has 6,517 lines at `561d3e0fe`, a one-line `#` header
 plus 6,516 declaration lines (`check_public_api.py` prints "public declarations: 6516; undocumented: 0" and PASS). The
@@ -474,8 +475,8 @@ numbers are re-read at the install and the reviewed diff must still be +3 / −0
    (then `-a3`, `-a4` … if a RECORD run fails or the digests disagree), pins the five digests only when two exit-0
    runs on the same tree print equal values, runs `host-scene-r2`, `pin-set`, `probe-r2` (phase 2) and
    `no-layout-copy-ww`, then makes the scene commit: the sources, tests, pins and probe. Before that commit is pushed:
-   `ci-mirror-c` alone on the committed tree, under 432 s (research D9 for the fallback); the commit is pushed only
-   after it passes.
+   `ci-mirror-c` alone on the committed tree, exit 0 within 540 s (above 432 s a recorded warning, above 459 s the
+   fallback of research D9); the commit is pushed only after it passes.
 5. Drawing and stills: `build-experience`, `sim-27`, `sim-26` (digests equal to the host), `stills-27`, `stills-26`;
    commit the 10 PNGs with the experience targets.
 6. `documented-decls` (292), `type-check-scan`, `compile-time`, `reference-1`, `reference-2`, `ww-in-group-c`,
@@ -529,7 +530,8 @@ in a library target; experience tests in their own process and the still tests o
 API baseline with the source push; stills only through an exported environment variable; no e-mail- or UUID-shaped
 literal in a fixture; script tests alone with `--timeout 900`; elapsed times read from the run-check records; the
 RECORD pin rule (two agreeing exit-0 host runs on one tree, then `pin-set`); probe lines owned by one suite each (the
-scene suite prints `PROBE scene-digest` only; every other promised line is the probe's); every reason that cannot fire
+scene suite prints only `PROBE scene-digest` and `PROBE scene-compile-ms`, the still tests only `PROBE still` and
+`PROBE still-coverage`, the probe every promised line; contract §5); every reason that cannot fire
 mapped to a named test before install; the frozen name list compared at each install; one `no-layout-copy` check per
 file; mirrors before the push of the scene commit (R03-G17-04 pushed first, an ordering slip); README facts named as
 the code names them (`LatticeLayout.cellCentre(_:size:lift:)`, not "the cell helper").
