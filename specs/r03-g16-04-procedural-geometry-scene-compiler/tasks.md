@@ -630,11 +630,11 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `ColorVaultsPinSetTests`, the probe lines, the group c → d move, the install window, its "Last updated" line);
   `Packages/VisualCore/README.md` checked (T-007); shared files staged by own hunks only. Expected: exit 0. Check:
   `--name docs -- python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates. — Verified 2026-12-25: README R03-G16 row 'R03-G16-04 implemented, close pending' (5 part kinds, Mesh.sectorRing, 800 scenes, 5 pinned digests, 10 stills) and the ExperiencesRound03 package row, staged by own hunks; testing doc R03-G16-04 entry and Last updated line; Packages/VisualCore/README.md checked (T-007 paragraph present); docs exit 0 (611 dossiers, 0 problems)
-- [ ] T-R03G1604-032 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
+- [X] T-R03G1604-032 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), alone. Expected: exit 0 each. Check: `--name reference-1 -- python3 scripts/release_check.py
   --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`; `--name reference-2 --
   python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26
-  projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution II-a; checklist CHK030.
+  projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution II-a; checklist CHK030. — Verified 2026-12-25: reference-1 and reference-2 exit 0, each alone
 - [ ] T-R03G1604-033 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a -- python3
   scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3 scripts/test_scripts.py -k

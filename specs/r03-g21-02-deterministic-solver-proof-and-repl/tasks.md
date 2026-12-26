@@ -561,12 +561,12 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 11: Reference regression and script tests
 
-- [ ] T-R03G2102-027 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreSimulation changed;
+- [X] T-R03G2102-027 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreSimulation changed;
   CLAUDE.md rule 13), each alone. Expected: exit 0 each. Check: `--name reference-1 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
   `--name reference-2 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: spec §Exit gates;
-  plan Constitution II-a.
+  plan Constitution II-a. — Verified 2026-12-25: reference-1 and reference-2 exit 0, each alone
 - [ ] T-R03G2102-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate; R03-G16-04's runs and ticks wait too). Expected: exit 0 each. Check:
   `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3
