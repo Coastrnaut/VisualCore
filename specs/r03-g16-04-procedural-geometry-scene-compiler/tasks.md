@@ -340,7 +340,7 @@ inputs of `baseline` are unchanged since 8e14dc566; "public declarations: 218; u
 Independent test: the 100 curriculum levels compile at start and target on tiers 0 … 3 with the model's part kinds,
 counts and records.
 
-- [ ] T-R03G1604-009 [P] (agent B) `CV/Scene/ColorVaultsScene.swift` exactly per contract §3: `VaultPartKind` (vault,
+- [X] T-R03G1604-009 [P] (agent B) `CV/Scene/ColorVaultsScene.swift` exactly per contract §3: `VaultPartKind` (vault,
   gate, lights, targets, clashes), `VaultColorRole`, `VaultChamberRecord`, `VaultGateRecord`, `VaultTargetRecord`
   (each with `text` as data-model.md), `VaultScenePart`, `VaultSceneDetail` with `table` (research D4: rows (0, 4, 6,
   4, 3, 10, 16), (1, 3, 5, 3, 2, 8, 12), (2, 2, 4, 3, 2, 6, 8), (3, 1, 3, 2, 1, 4, 6) as tier, arcSteps, sphere,
@@ -349,8 +349,8 @@ counts and records.
   `VaultSceneSnapshot` with `recordsDigest` and `digest` computed on read (research D3: header "cv-scene 1", "<tier>
   <detail row>", per part "<kind> <index> <mesh digest> <records>", "judgement <text>"). Exactly the 74 public lines
   the contract counts; `///` on every declaration. Expected: T-010, T-012, T-014, T-016 pass. Check: `build-scene`,
-  `host-scene` (T-019, T-020). Refs: contract §3; data-model.md; FR-R03G1604-001, 011.
-- [ ] T-R03G1604-010 [P] [US1] (agent C) Tests first in `CV/SceneTests/ColorVaultsSceneTests.swift`, `@Suite
+  `host-scene` (T-019, T-020). Refs: contract §3; data-model.md; FR-R03G1604-001, 011. — Verified 2026-12-25: ColorVaultsScene.swift installed from agent B (74 public lines, 0 undocumented in iso); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
+- [X] T-R03G1604-010 [P] [US1] (agent C) Tests first in `CV/SceneTests/ColorVaultsSceneTests.swift`, `@Suite
   ("ColorVaultsScene") struct ColorVaultsSceneTests` with `static let sweep` (800 scenes: curriculum order, start and
   target, tiers 0 … 3; built in a loop) and `enum VaultSceneFixtures` (§Fixtures):
   - `everyCurriculumLevelCompiles`: parts in the order vault, gates 1 … n − 1, lights (L > 0), targets, clashes
@@ -399,8 +399,8 @@ counts and records.
     (`ColorVaultsLevelTests.swift:33`, `:34`, `:38`) and their start counts at row 0 equal the model (fx-small
     8,441 / 8,972, cx-clash 5,803 / 6,292, dozen 14,983 / 15,516) (CHK025).
   Expected: fails to build until T-011, passes after. Check: `host-scene` (T-020). Refs: US1; FR-R03G1604-001 … 007;
-  SC-R03G1604-001, 004; spec §Counterexamples 1 … 3.
-- [ ] T-R03G1604-011 [US1] (agent B) `CV/Scene/ColorVaultsSceneCompiler.swift`: `ColorVaultsSceneCompiler` with the
+  SC-R03G1604-001, 004; spec §Counterexamples 1 … 3. — Verified 2026-12-25: ColorVaultsSceneTests.swift installed from agent C (25 scene tests, pin-set suite, shared 800-scene sweep; corrected cube values; cut to 50-72 s per run); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
+- [X] T-R03G1604-011 [US1] (agent B) `CV/Scene/ColorVaultsSceneCompiler.swift`: `ColorVaultsSceneCompiler` with the
   five constants, `layout(_:)` (research D1, rooms in chamber order, children in chamber order), `hueAngle(_:)`, the
   validation of research D5 (tier, then "shifts count", "shift 0", "shift <k>", "pinned <k>"; nothing built before
   it passes) and the parts of research D2: the vault (`MeshOutline.polar` hexagon + `Mesh.flatPrism` per chamber),
@@ -408,14 +408,14 @@ counts and records.
   the hue tile, one `Mesh.merged`), lights (`CubicBezierChain` → Q + 1 samples → `Mesh.tube`), targets (glyph or star
   prism + mark spheres), clashes (`Mesh.capsule`); records from `ColorVaultsField.readout`, `lit`, `judge`,
   `physicalJudge`. No private copy of a shared builder, regular polygon, coverage mask or part drawing. Expected:
-  T-010 passes. Check: `build-scene` (T-019), `host-scene` (T-020). Refs: research D1 … D5; FR-R03G1604-001 … 007.
+  T-010 passes. Check: `build-scene` (T-019), `host-scene` (T-020). Refs: research D1 … D5; FR-R03G1604-001 … 007. — Verified 2026-12-25: ColorVaultsSceneCompiler.swift installed from agent B (records digest aae02070..., counts digest 8de3a573..., gate-builds 1,732, every part closed, plan box within 3.464851); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
 
 ## Phase 5: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan fits its tier's "Chromatic logic" budget; step-down and refusal with
 synthetic budgets.
 
-- [ ] T-R03G1604-012 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount` and `drawCalls` ≤ `try
+- [X] T-R03G1604-012 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount` and `drawCalls` ≤ `try
   FamilyBudget.round3(.chromaticLogic, tier:)`; each row strictly fewer vertices than the row before with the same
   parts, tiles, pointers, tubes, beacons, marks and bars; ≤ 15 items, so `cap` and `invalidItem` cannot fire) (SC-002,
   CHK031, CHK034); `overBudgetStepsDown` (the internal `compile(_:setting:tier:budget:)` with a budget one vertex below
@@ -424,33 +424,33 @@ synthetic budgets.
   rows 0 … 3, row 0 < 39,321; largest part 5,577 < 262,144, so `Mesh.merged`'s `.budget` cannot fire);
   `budgetsExistForEveryTier` (`FamilyBudget.round3(.chromaticLogic, tier:)` exists for 0 … 3 with 196,608 / 117,964
   / 68,812 / 39,321 vertices and 64 draws). Check: `host-scene` (T-020). Refs: US2; FR-R03G1604-008; research D4,
-  D10.
-- [ ] T-R03G1604-013 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  D10. — Verified 2026-12-25: ColorVaultsSceneTests.swift installed from agent C (25 scene tests, pin-set suite, shared 800-scene sweep; corrected cube values; cut to 50-72 s per run); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
+- [X] T-R03G1604-013 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
   as: ColorVaultsSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`, `vertexCount`,
   `drawCalls`; `unknownBudget` → `.tier`; past row 3 `.budget(tier:vertices:)`; another plan error `.mesh(part:
-  "scene", …)`. Check: `host-scene` (T-020). Refs: FR-R03G1604-008; research D5.
+  "scene", …)`. Check: `host-scene` (T-020). Refs: FR-R03G1604-008; research D5. — Verified 2026-12-25: ColorVaultsSceneCompiler.swift installed from agent B (records digest aae02070..., counts digest 8de3a573..., gate-builds 1,732, every part closed, plan box within 3.464851); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
 
 ## Phase 6: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the edge levels validates closed with counts equal to the
 builders' formulas.
 
-- [ ] T-R03G1604-014 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
+- [X] T-R03G1604-014 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
   edges = 3 T ÷ 2; SC-003, CHK016); `edgeLevelsAreClosed` over the three fixtures and the rules maximum at start and
   every one-turn setting on tiers 0 … 3 (depth-3 rooms of radius 0.219488, pinned and width-0 gates, a dark target
   that holds, the certified-impossible level with judgement `impossible`; counts equal the model's; the `polar` and
   `annularSector` refusals cannot fire: radii ≥ 0.219488 · 1.04 > 0, inner < outer) (CHK033, CHK043, D10 row 4).
-  Check: `host-scene` (T-020). Refs: US3; FR-R03G1604-009.
-- [ ] T-R03G1604-015 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
+  Check: `host-scene` (T-020). Refs: US3; FR-R03G1604-009. — Verified 2026-12-25: ColorVaultsSceneTests.swift installed from agent C (25 scene tests, pin-set suite, shared 800-scene sweep; corrected cube values; cut to 50-72 s per run); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
+- [X] T-R03G1604-015 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
   "<kind> <index>" in `.mesh(part:reason:)`; no partial snapshot on a throw. Check: `host-scene` (T-020). Refs:
-  FR-R03G1604-009; plan §Swift boundary.
+  FR-R03G1604-009; plan §Swift boundary. — Verified 2026-12-25: ColorVaultsSceneCompiler.swift installed from agent B (records digest aae02070..., counts digest 8de3a573..., gate-builds 1,732, every part closed, plan box within 3.464851); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
 
 ## Phase 7: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G1604-016 [P] [US4] (agent C) Tests:
+- [X] T-R03G1604-016 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: cv-001, cv-021, cv-041, cv-061, cv-081 at their targets, tier 0; prints `PROBE scene-digest
     <id> <hex>`; compares only when the pin is not "RECORD" (non-failing helper, §RECORD rule); the digest recomputed
     from research D3's definition equals `snapshot.digest` (SC-005, CHK013, CHK036);
@@ -472,26 +472,26 @@ compile; refusals.
     ≥ 6, CHK007, CHK019);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms cv-096 <ms>` for cv-096's start, tier 0;
     printed only (SC-008, CHK048).
-  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-020), `compile-time` (T-029). Refs: US4; FR-R03G1604-010 … 012.
-- [ ] T-R03G1604-017 [US4] (agent B) `VaultSceneCache` (research D6: vault and targets per row, gate meshes keyed by
+  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-020), `compile-time` (T-029). Refs: US4; FR-R03G1604-010 … 012. — Verified 2026-12-25: ColorVaultsSceneTests.swift installed from agent C (25 scene tests, pin-set suite, shared 800-scene sweep; corrected cube values; cut to 50-72 s per run); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
+- [X] T-R03G1604-017 [US4] (agent B) `VaultSceneCache` (research D6: vault and targets per row, gate meshes keyed by
   (row, gate, hue), cap 256 per row through the internal `init(level:gateCap:)`, oldest first; lights, clashes and
   records per snapshot; `compile` uses a fresh cache), `recordsDigest` and `digest` (D3), bounds via
   `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. Check:
-  `host-scene` (T-020). Refs: FR-R03G1604-010, 011; research D3, D6.
-- [ ] T-R03G1604-018 (lead) Reasons that cannot fire, mapped before install: confirm each of the twelve rows of
+  `host-scene` (T-020). Refs: FR-R03G1604-010, 011; research D3, D6. — Verified 2026-12-25: ColorVaultsSceneCompiler.swift installed from agent B (records digest aae02070..., counts digest 8de3a573..., gate-builds 1,732, every part closed, plan box within 3.464851); build-scene, host-scene and host-scene-a2 (RECORD pair, five equal digests), host-scene-r2 (27 tests in 3 suites) and pin-set exit 0
+- [X] T-R03G1604-018 (lead) Reasons that cannot fire, mapped before install: confirm each of the twelve rows of
   research D10 is asserted by its named test in C's draft (the `Mesh.tube` and `CubicBezierChain` rows by
   `lightsFollowTheField`, the capsule by `clashesFollowTheJudgement`, the ring and dial mark by
   `gatesShowTheirFilterAndPointer`, …); a missing row goes back to agent C before T-019. Expected: 12 of 12 mapped.
-  Check: `host-scene` (T-020). Refs: FR-R03G1604-012; checklist CHK050, CHK051.
-- [ ] T-R03G1604-019 (lead) Install the scene in the install window: compare B's and C's cross-references with the
+  Check: `host-scene` (T-020). Refs: FR-R03G1604-012; checklist CHK050, CHK051. — Verified 2026-12-25: 12 of 12 research D10 rows mapped to named tests in C's draft (notes list); host-scene exit 0
+- [X] T-R03G1604-019 (lead) Install the scene in the install window: compare B's and C's cross-references with the
   frozen list; scan the three drafts for e-mail- or UUID-shaped literals, absolute paths and denylisted names;
   `Package.swift` gains the product `.library(name: "ColorVaultsScene", …)` under the comment "R03-G16-04: Color
   Vaults' scene compiler and its GL drawing." and `.target(name: "ColorVaultsScene", dependencies:
   ["ColorVaultsCore", VisualCoreScenes, VisualCoreMath], path: "ColorVaults/Scene")`, and `ColorVaultsSceneTests`
   gains `ColorVaultsScene`; copy the three files in; fix compile errors in place (listed in the tick). Expected:
   exit 0. Check: `--name build-scene -- timeout 540 swift build --package-path Packages/ExperiencesRound03
-  --build-tests`. Refs: plan §Package dependency graph; checklist CHK020.
-- [ ] T-R03G1604-020 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
+  --build-tests`. Refs: plan §Package dependency graph; checklist CHK020. — Verified 2026-12-25: install window (no repo build running); scans clean; Package.swift gains the ColorVaultsScene product and target and the scene-test dependency; build-scene exit 0 with no compile error
+- [X] T-R03G1604-020 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
   each exit 0 and both printing the same five `PROBE scene-digest` values (compared from the two logs by the exact
   pattern); a RECORD run that fails or disagrees is followed by `host-scene-a3`, `-a4` … (same argv), and the pair is
   the first two exit-0 runs on the same tree with equal digests; write the five values into `pinnedDigests`; then
@@ -503,7 +503,7 @@ compile; refusals.
   host-scene-a2` (same argv); `--name host-scene-r2 -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter ColorVaultsSceneTests`; `--name pin-set -- timeout 540 swift test
   --package-path Packages/ExperiencesRound03 --filter ColorVaultsPinSetTests`. Refs: SC-R03G1604-001 … 005, 007;
-  research D11; checklist CHK036, CHK037.
+  research D11; checklist CHK036, CHK037. — Verified 2026-12-25: host-scene (60.5 s) and host-scene-a2 (72.2 s) exit 0 with the same five PROBE scene-digest values (cv-001 bbbc9c02..., cv-021 af5b9e60..., cv-041 5b223435..., cv-061 9ef3f5d4..., cv-081 7eb2e3bf...); pinned; host-scene-r2 exit 0 (27 tests in 3 suites, 107.8 s); pin-set exit 0
 - [ ] T-R03G1604-021 (lead) Probe phase 2 through the compiler: `ColorVaultsSceneProbeTests` replaces its inline
   layout with `ColorVaultsSceneCompiler.layout` and its rules-maximum literal with `VaultSceneFixtures.rulesMaximum()`,
   and reads `ColorVaultsSceneTests.sweep` and `VaultSceneFixtures`

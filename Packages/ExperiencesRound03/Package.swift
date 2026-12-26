@@ -74,6 +74,8 @@ let package = Package(
         .library(name: "InterferenceOrchardCore", targets: ["InterferenceOrchardCore"]),
         // R03-G16-01: Color Vaults' rule kernel (integrated at X-R03-G16).
         .library(name: "ColorVaultsCore", targets: ["ColorVaultsCore"]),
+        // R03-G16-04: Color Vaults' scene compiler and its GL drawing.
+        .library(name: "ColorVaultsScene", targets: ["ColorVaultsScene"]),
         // R03-G17-01: Photon Orchard's rule kernel (integrated at X-R03-G17).
         .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
         // R03-G18-01: Wavefront Weaver's rule kernel (integrated at X-R03-G18).
@@ -204,9 +206,14 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "ColorVaults/CoreTests"),
-        // R03-G16-04: Color Vaults' scene tests (the scene target joins at T-R03G1604-019).
+        // R03-G16-04: Color Vaults' scene compiler, its tests and probe.
+        .target(name: "ColorVaultsScene",
+                dependencies: ["ColorVaultsCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "ColorVaults/Scene"),
         .testTarget(name: "ColorVaultsSceneTests",
-                    dependencies: ["ColorVaultsCore",
+                    dependencies: ["ColorVaultsScene", "ColorVaultsCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
