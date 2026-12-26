@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "pinnedReplayDigest: String = \"RECORD\"",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift"
+  ],
+  "command": "git grep --no-index -L 'pinnedReplayDigest: String = \"RECORD\"' -- Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-26T21:42:52+00:00",
+  "gate": "R03-G24-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-02.pin-set.log",
+  "log_sha256": "cdec8f085d4616adef77cfbefc8c34adccd21aa9b25e4a6d7b8eae3caaef9074",
+  "name": "pin-set",
+  "started": "2026-12-26T21:42:52+00:00",
+  "timed_out": false
+}

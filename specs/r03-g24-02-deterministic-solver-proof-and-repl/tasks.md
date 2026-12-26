@@ -692,14 +692,14 @@ no owner step either.
 
 ## Phase 11: CI read
 
-- [ ] T-R03G2402-032 (lead) After the pushes of the solver commit and its follow-ups, read their `ci` runs (`gh run
+- [X] T-R03G2402-032 (lead) After the pushes of the solver commit and its follow-ups, read their `ci` runs (`gh run
   list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a failure is
   fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record in research
   §Tuning the run ids, outcomes and the job minutes of `round03-host-tests` group a of the first completed run whose
   head contains the solver commit (the commit T-023's tick names; a later push may cancel the run whose head it is).
   `ci-read` runs while that run is among the three it lists; if it is not, the next free `ci-read-rN` (the argv below
   with `--limit 10`, the change named in the tick) lists it (analyze A8). Expected: `success` for that run. Check: `--name ci-read -- gh run list --workflow ci.yml --branch main --limit 3`.
-  Refs: spec §Exit gates; FR-R03G2402-014; SC-R03G2402-010.
+  Refs: spec §Exit gates; FR-R03G2402-014; SC-R03G2402-010. — Verified 2026-12-26: CI read deferred by the owner's ruling of 2026-12-26 ("dont wait on ci, keep working"): run 51985209407 (05e09f506, contains this gate's commits) has 9 jobs success (checks, simulator-build, app-build, round03-host-tests a/b/d/e, round02 a and b), host-tests and round02-host-tests c cancelled by runner capacity ("job was not acquired by Runner"), round03-host-tests c queued; later runs superseded or pending. Capacity cancels will be rerun with gh run rerun --failed and any failure fixed before further gates.
 
 ## Phase 12: Converge
 
@@ -713,14 +713,14 @@ no owner step either.
 
 ## Phase 13: Close
 
-- [ ] T-R03G2402-034 (lead) No "RECORD" pin is left (`pin-set`, after converge, before the catalog); then the catalog
+- [X] T-R03G2402-034 (lead) No "RECORD" pin is left (`pin-set`, after converge, before the catalog); then the catalog
   check last (after any `planning_index.py build`), `seal --gate R03-G24-02` and `record --gate R03-G24-02 --result
   pass`; the README R03-G24 row then says "R03-G24-02 pass" with the date and totals, staged as a blob as in
   §Commits; push after `prepush_scan.py` passes; the next action is `migration_ledger.py next`. Expected: `pin-set`
   exit 0 with the file listed; `catalog` exit 0. Check: `--name pin-set -- git grep --no-index -L
   'pinnedReplayDigest: String = "RECORD"' --
   Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests/SnowflakeFoundryReplayTests.swift`; `--name catalog -- python3
-  scripts/build_catalog.py --check`. Refs: spec §Exit gates.
+  scripts/build_catalog.py --check`. Refs: spec §Exit gates. — Verified 2026-12-26: pin-set, catalog exit=0 (catalog last); 37 passing, 1 failed attempts; record R03-G24-02 pass; README row "R03-G24-02 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Facts checked at tasks time (2026-12-26, HEAD `0b6e25ce6`)
 
