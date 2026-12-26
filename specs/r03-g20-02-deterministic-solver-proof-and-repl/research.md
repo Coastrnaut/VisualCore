@@ -172,3 +172,9 @@ Implement round 1 (2026-12-25):
 - **Board rule.** The model's `is_board` (`base.py:116`) refuses all five non-board starts of SC-R03G2002-003
   (fx-small with 2 lists, with a 3-slot list, with a value 2, with a value −1; locked with g1 `111`), as `isBoard`
   does.
+- **Probe** (`probe`, exit 0, 2 tests in 17.7 s): `PROBE replay-digest 892356c3…` (equal to the pin), `PROBE
+  replay-digest-action5-slot2 8e59ec3c…` (equal to the model), `PROBE wide-100k-ms 8815`, `PROBE wide-100k-work
+  100000`, `PROBE wide-100k-runs 50183` (equal to the model). Default-budget bound by arithmetic, never run (clarify
+  C4): 40 × 8,815 ms ≈ 353 s on this host debug build (about 3 × on a CI runner), for the model-only figure of
+  4,000,000 nodes / 2,007,830 timeline runs; this is why `r03-g20-wide` is searched at 100,000 only. The probe makes
+  two wide searches (the timed `solve` and an untimed `searched` for the runs), so its suite takes about twice one.

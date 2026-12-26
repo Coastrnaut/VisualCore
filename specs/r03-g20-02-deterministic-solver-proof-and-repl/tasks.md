@@ -394,7 +394,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   actions:, apply: { play, action in _ = play.apply(action) }, fingerprint: { $0.fingerprint })`) and
   `pipelineParts(_:)` (`(witness.moves, witness.moveCount, witness.work)`) to `TimeLockLabyrinthReplay.swift`, `///`
   docs with costs. Expected: T-014 passes. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-010, 012. — Verified 2026-12-25: digest(_:actions:) over PuzzleReplay; host-core and host-core-r2 printed 892356c3... (equal to the model), pinned; host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
-- [ ] T-R03G2002-016 [P] [US5] (agent D) Write `TLL/CoreTests/TimeLockLabyrinthSolverProbeTests.swift`, suite
+- [X] T-R03G2002-016 [P] [US5] (agent D) Write `TLL/CoreTests/TimeLockLabyrinthSolverProbeTests.swift`, suite
   `LabyrinthSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
   error <text>`): on every run it prints exactly `PROBE replay-digest <hex>` (the 21-action list),
   `PROBE replay-digest-action5-slot2 <hex>` and `PROBE wide-100k-ms <n>` (one `solve(wide, budget: 100,000)` timed
@@ -402,7 +402,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `PROBE wide-100k-runs <n>` beside it for research §Tuning. The action list is the same literal table as T-014's,
   declared once in the replay test file as the internal `enum LabyrinthReplayScript` with `static let actions:
   [TimeLockLabyrinthAction]` (on the frozen list) and read here. Expected: the three FR-010 lines appear once each
-  in the `probe` log. Check: `probe` (T-021). Refs: FR-R03G2002-010; spec §Nonfunctional guardrails.
+  in the `probe` log. Check: `probe` (T-021). Refs: FR-R03G2002-010; spec §Nonfunctional guardrails. — Verified 2026-12-25: LabyrinthSolverProbeTests (2 tests) by agent D; probe exit 0 printing the three FR-010 lines
 
 ## Phase 6: Pendulum Timeglass migration (clarify C3)
 
@@ -466,12 +466,12 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`;
   `--name host-core-r2` and `--name host-core-r3` (same argv). Refs: all FR;
   SC-R03G2002-001 … 009 (host side). — Verified 2026-12-25: host-core and host-core-r2 exit 0 (113 tests each), both printing PROBE replay-digest 892356c3cfcb8897762c83db004baa726c68bc3fdadb3344e01d8d4b1bcd4c4b (twice per run, replay test and probe suite, read by value); pinned; host-core-r3 exit 0 with the pin; model is_board refuses all five non-board starts; research Tuning recorded
-- [ ] T-R03G2002-021 (lead) Probe. Expected: exit 0; the three FR-010 lines once each; `PROBE replay-digest` equal to
+- [X] T-R03G2002-021 (lead) Probe. Expected: exit 0; the three FR-010 lines once each; `PROBE replay-digest` equal to
   the pin; `PROBE wide-100k-work 100000` and `PROBE wide-100k-runs 50183`; the milliseconds and the arithmetic bound
   for the default budget (40 times them, model-only figure 4,000,000 nodes / 2,007,830 runs) recorded in research
   §Tuning; then T-016 and T-021 are ticked and committed (tasks.md, research §Tuning). Check: `--name probe --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter LabyrinthSolverProbeTests`. Refs:
-  FR-R03G2002-010; SC-R03G2002-006.
+  FR-R03G2002-010; SC-R03G2002-006. — Verified 2026-12-25: probe exit 0 (17.7 s): replay-digest 892356c3... equal to the pin, action5-slot2 8e59ec3c..., wide-100k-ms 8815, wide-100k-work 100000, wide-100k-runs 50183; bound 40 x 8,815 ms recorded in research Tuning
 - [ ] T-R03G2002-022 (lead) Reasons that cannot fire: each of the ten rows of plan §Reasons that cannot fire is
   matched to its installed test by name (table below) and listed with its argument in research §Tuning; any row
   without a passing test gets one before the tick. Expected: ten rows, ten named tests, all passed in `host-core-r3`.
