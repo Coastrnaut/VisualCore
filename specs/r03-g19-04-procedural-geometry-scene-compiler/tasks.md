@@ -740,7 +740,7 @@ compile; refusals; every promised probe line present.
   (`pin-set-r2` exit 0); `prepush_scan.py`; the push waits for T-026. `ci.yml` is not edited in this commit (Pendulum
   Timeglass stays in group c unless T-026's rule moves it). Expected: the commit names only this gate's paths. Check:
   `ci-mirror-c` (T-026); source hash (the commit). Refs: plan §Order of work 4; research D9, D11. — Verified 2026-12-26: scene commit with the Scene sources, the scene tests with the five pins, the phase-2 probe, Package.swift's own hunks (product, target, test-target dependency) and the ticks T-008 ... T-025; pin-set-r2 exit 0 (no pin reads RECORD); prepush_scan before the push after T-026
-- [ ] T-R03G1904-026 (lead) CI mirror alone on the committed scene tree, then the push. Re-read group c's filter from
+- [X] T-R03G1904-026 (lead) CI mirror alone on the committed scene tree, then the push. Re-read group c's filter from
   `.github/workflows/ci.yml` at run time (the committed filter wins over the argv below, and a change is named in the
   tick); `pgrep` prints nothing first. Rule (clarify Q9; research D9; checklist F12): **pass on exit 0 within 540 s**;
   above 432 s and up to 459 s a warning is recorded in research D9 (the game stays); above 459 s Pendulum Timeglass
@@ -763,7 +763,7 @@ compile; refusals; every promised probe line present.
   (group c's committed filter without `PendulumTimeglass`, written out at the move; without `WavefrontWeaver` too if
   R03-G18-04 moved it first). The pipes are regular-expression alternation inside one quoted argument, not shell
   pipes. Refs: research D9; spec §Lessons, clarify Q9; plan rows 23, 43, 44; SC-R03G1904-008; checklist CHK032,
-  CHK033, CHK067, CHK068.
+  CHK033, CHK067, CHK068. — Verified 2026-12-26: group c filter re-read at ci.yml:316; pgrep empty; ci-mirror-c exit 0 but elapsed_seconds 465.4 (above 459 s; PendulumTimeglassProbeTests 39.8 s, PinSetTests 33.5 s, CurriculumTests 27.0 s); per the rule Pendulum Timeglass moved to a new matrix entry group e (filter 'PendulumTimeglass') with a dated comment, own commit 1c6db33e2; ci-mirror-e exit 0, 143.3 s; ci-mirror-c-r2 (group c without PendulumTimeglass) exit 0, 331.6 s; pt-in-group-c (T-031) not run
 
 ## Phase 8: User Story 5 — real stills from the GL renderer (P2)
 
