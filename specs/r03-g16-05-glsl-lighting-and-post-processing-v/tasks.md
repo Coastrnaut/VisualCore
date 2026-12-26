@@ -764,7 +764,7 @@ runtime with `SHA256SUMS`.
   --package-path Packages/ExperiencesRound03 --filter
   'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'`. Refs: plan §Run-checks row 42, §CI
   group d timing plan; spec clarify Q10; research D11; SC-R03G1605-009; checklist CHK042. — Verified 2026-12-26: pgrep empty first; group d filter re-read at ci.yml:325, unchanged; ci-mirror-d exit 0 in 442.8 s, in the 432 ... 459 s warning band, recorded in research D11 (nothing moves, T-039 not triggered); Color Vaults scene run 61 tests in 6 suites passed after 61.7 s
-- [ ] T-R03G1605-039 (lead, conditional: only if `ci-mirror-d` passes 459 s) The `ci.yml` window, one writer: it opens
+- [X] T-R03G1605-039 (lead, conditional: only if `ci-mirror-d` passes 459 s) The `ci.yml` window, one writer: it opens
   only after R03-G17-04's T-024 … T-025 and R03-G23-02's T-026 … T-027 (their `ci.yml` moves and mirrors) are ticked
   and no foreign uncommitted `ci.yml` hunk exists; the filters are re-read from `git show HEAD:.github/workflows/ci.yml`
   and the working copy checked equal to it. First one run per group-d game, each alone, to find the heaviest (the
@@ -792,7 +792,7 @@ runtime with `SHA256SUMS`.
   `'SpectrumGarden|SurfaceSonata|InterferenceOrchard|ColorVaults'`; ColorVaults →
   `'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'` (a group d changed by another gate takes the
   committed filter minus the moved game, named in the tick). Refs: plan §CI group d timing plan, §Run-checks
-  conditional checks; spec clarify Q10; research D11.
+  conditional checks; spec clarify Q10; research D11. — Verified 2026-12-26: condition not met, no ci.yml window: ci-mirror-d exit 0 in 442.825 s (attestation R03-G16-05.ci-mirror-d), under the 459 s trigger; group d filter unchanged; no ci.yml edit by this gate.
 - [X] T-R03G1605-040 (lead) The seven-step ProjectM reference regression in two chunks, each alone (VisualCore and
   VisualCoreRendering changed; CLAUDE.md rule 13). Expected: exit 0 each (3 and 4 steps pass). Check: `--name
   reference-1 --timeout 540 -- python3 scripts/release_check.py --only reference-engine-xcframework
