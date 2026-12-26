@@ -19,7 +19,7 @@ documents. "Proposed" marks what is not built.
 | `LitProgramSource.table`, `lookup` | LitProgramTable.swift:35, :55 | one vertex stage per call |
 | `LitProgramUniforms.vertex`, `setLight`, `setCamera`, `frame` | LitProgramUniforms.swift:22 | standard stage and writers |
 | `RadialBackdropFrame` | RadialBackdropFrame.swift:12 | centre, half diagonal, sources, writers |
-| `ShaderProgram.setIfPresent(_:floats:)`, `vec2Floats:`, `vec4Floats:` | ShaderProgram.swift:167, :179, :189 | no vec3 array form |
+| `ShaderProgram.setIfPresent(_:floats:)`, `vec2Floats:`, `vec4Floats:` | ShaderProgram.swift:167, :179, :189 | no `setIfPresent` form for a vec3 array (`set(_:vec3Array:)` exists and does not skip a missing uniform) |
 | `LitPartRenderScene`, test seams | LitPartRenderScene.swift:81, :129, :137 | the drawing's protocol |
 | `StillProbe`, `ParityRun`, `ProjectedCoverage`, `FlashCounter` | StillProbe.swift:23; ParityRun.swift:57; ProjectedCoverage.swift:21; FlashCounter.swift:8 | evidence helpers |
 | Scene records and compiler | PendulumTimeglassScene.swift:16, :65, :90, :164, :215; PendulumTimeglassSceneCompiler.swift:24, :26, :28, :128, :135, :143, :157, :174, :676 | input, not edited |
@@ -52,8 +52,8 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 - **Evidence**: the model finds 0 mismatches over 407,978 vertices on row 0 and 0 of 605 band checks.
 - Dial flags are read from the dial part's records text, whose format is flags, then "l" when locked; a text of
   another length is a coding failure of that part, not a guess.
-- An uncoded part writes count 0 and no deformation. For the dial the count is not enough, because code 0 would read as
-  sector 0: L = −1 selects the free-brass class for every vertex.
+- An uncoded part writes count 0 in its own draw and is not deformed. For the dial the count is not enough, because code
+  0 would read as sector 0: L = −1 selects the free-brass class for every vertex.
 
 ## D3 — Classes
 
@@ -75,10 +75,12 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 - **Rod (A4)**: axis A(y) = pivot + d·w. The compiled capsule has radius r across its axis, so its horizontal half width
   is r·√(s² + d²) ÷ s. Plain shear keeps that width; at reach d + Δ the true radius becomes r·√(s² + d²) ÷ √(s² +
   (d + Δ)²), up to 0.0446 for 2 → 1, and snaps to 0.03 at the switch. Scaling the offset from the axis by g = √(s² +
-  (d + Δ)²) ÷ √(s² + d²) keeps the radius 0.03 throughout. w(y) = (1.84 − y) ÷ 1.22 is **not clamped** on the rod: the
-  capsule's rings and caps reach past y 1.84 and 0.62, and a clamp there moves ring vertices to 0.0179 … 0.0342 from
-  the axis at a step's end. Checked at checklist on a model copy over every ring vertex, d −6 … 6, the 12 reach pairs of
-  the curriculum and all frames of N = 18: 0.03 within 3e-16 without the clamp.
+  (d + Δ)²) ÷ √(s² + d²) keeps every vertex's distance from the axis: 0.03 on the side rings, 0.015 … 0.026 on the cap
+  rings, 0 at the poles. w(y) = (1.84 − y) ÷ 1.22 is **not clamped** on the rod: the capsule's rings and caps reach past
+  y 1.84 and 0.62, and a clamp there moves ring vertices to 0.0179 … 0.0342 from the axis at a step's end. Checked at
+  checklist on a model copy over every ring vertex, d −6 … 6, the 12 reach pairs of the curriculum and all frames of N =
+  18: unchanged within 3e-16 without the clamp. At analyze the Swift twin, on the real compiler's rods over 2,022 frames
+  of the 100 targets, changed no vertex's distance by more than 1.4e-15.
 - **Normals**: inverse transpose of the affine map (x′ = A′(y) + (x − A(y))·g): n = (n.x ÷ g, n.y − n.x · A″ ÷ g, n.z)
   with A″ = ((d + Δ) − g·d) · w′ and w′ = −1 ÷ 1.22 everywhere (perpendicular to the new axis within 1e-16). The
   shading normalises.
@@ -91,17 +93,19 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 
 ## D5 — Emission and the neighbouring lifts
 
-- **Decision**: one Swift function `emission` and one GLSL function `pt_emission`. If `LitShading.levelled` and
-  `vc/level.glsl` (R03-G17-05) exist at install, both call them; otherwise both hold the same expression, c ÷ max(Y,
-  1e-5) · level. R03-G17-05's plan describes the lifted CPU form as zero for zero luminance; the smallest palette
-  luminance is 0.239, so both forms give the same values here.
-- The palette's w component carries the CPU's Y for the inline form; the lifted form takes the colour only.
+- **Decision**: one Swift function `emission` and one GLSL function `pt_emission`, which call `LitShading.levelled` and
+  `vc_litLevelled`. R03-G17-05's lift lands first (its plan O6); only the scene install (T-R03G1905-031) waits for it.
+- **Fallback**: only by an amendment recorded in tasks.md, both hold c ÷ max(Y, 1e-5) · level. The smallest palette
+  luminance is 0.239, so the Swift values are bit-identical. The GLSL values are not: the inline form divides by the
+  CPU's Y, the lift by the GPU's, so they agree within 2/255. A later switch repeats rows 26 and 28 … 30.
+- The palette's w component carries the CPU's Y for that fallback; the lifted form takes the colour only.
 - The translucent class set of R03-G18-05 is empty by default and stays so for this drawing. A test asserts that every
   part is drawn with the shared opaque path only if the lift exposes a query; otherwise the parity grids cover it.
 
 ## D6 — Programs, uniforms, draw order
 
-- **Decision**: eight programs, plain uniforms, one table merged from two `LitProgramSource.table` calls. Backdrop first
+- **Decision**: eight programs, plain uniforms, one table merged from three `LitProgramSource.table`
+  calls (one vertex text each: standard, pendulum, cursor). Backdrop first
   with depth writes off, then the parts; every part is opaque, so order only affects overdraw.
 - The declared lists reach 19 vectors; the shared limit asserted is 32 (O4).
 - Window rails, bed and beam share the machinery program because they differ by three constants.
@@ -123,9 +127,9 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 - Encoding: spec §Canonical encoding through `LookEncoding`. Field counts per line in the model: 2, 31, 146, 146, 146,
   142.
 - Refusal order, first failure named: tier; light; the numbers in field order through `FieldRangeCheck.firstRefusal`
-  (non-finite fails its range); "filmOrder"; "amplitudeSum"; beatPeriod; transitionFrames; palettes in order (count 5,
-  four stops each); backdrops in order (count 5, channel cap through `firstChannel(above:prefix:)`); glow, its soft
-  start last.
+  (a non-finite value anywhere in the list is named before a value out of range); "filmOrder"; "amplitudeSum";
+  beatPeriod; transitionFrames; "palettes" (count 5), then "palette.<name>" (four stops); "backdrops" (count 5), then
+  "backdrop.<name>.…" (channel cap through `firstChannel(above:prefix:)`); glow, its soft start last.
 
 ## D9 — Simulator route and time
 

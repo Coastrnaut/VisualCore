@@ -16,7 +16,7 @@
 - [x] Written for non-technical stakeholders — each story opens in plain language; formulas are confined to the
   clarifications, input schema, classes and model sections.
 - [x] All mandatory sections completed — user scenarios with 5 stories and 17 edge cases, 12 functional
-  requirements, key entities, 8 success criteria.
+  requirements, key entities, 9 success criteria.
 
 ## Requirement Completeness
 
@@ -44,10 +44,10 @@
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria — FR-001 … 012 map to SC-001 … 008 and the story
-  scenarios (FR-001/003 → US1, SC-001/002; FR-002 → SC-001/008; FR-004 → US2, SC-003/005; FR-005 → US3, SC-003/005;
-  FR-006 → US4, SC-004/006; FR-007 → SC-003; FR-008 → SC-001; FR-009 → US4, SC-005/006; FR-010 → US5, SC-007;
-  FR-011 → SC-007/008; FR-012 → SC-008).
+- [x] All functional requirements have clear acceptance criteria — FR-001 … 012 map to SC-001 … 009 and the story
+  scenarios (FR-001/003 → US1, SC-001/002, and FR-003 → SC-009; FR-002 → SC-001/008; FR-004 → US2, SC-003/005; FR-005 →
+  US3, SC-003/005; FR-006 → US4, SC-004/006; FR-007 → SC-003; FR-008 → SC-001; FR-009 → US4, SC-005/006; FR-010 → US5,
+  SC-007; FR-011 → SC-007/008; FR-012 → SC-008).
 - [x] User scenarios cover primary flows — lit machinery, ghosts, dials, marks and verdict, reversible transitions
   with safe glow, adaptive quality with real stills.
 - [x] Feature meets measurable outcomes defined in Success Criteria — the spec carries the independent model's numbers
@@ -66,4 +66,5 @@
   home paths, session paths, UUIDs or e-mail-like strings.
 - Re-evaluated at clarify on 2026-12-26: 16 of 16 items pass. The item open at specify was the independent model; it ran
   before clarify, its six self-checks pass, and its nine corrections are applied in the spec.
+- Corrected at analyze on 2026-12-26: 9 success criteria (SC-009 came with A5 at checklist); 16 of 16 items still pass.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`.

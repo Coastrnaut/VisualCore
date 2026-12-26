@@ -14,7 +14,7 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`.
 | `TimeglassLook` | tier, light, 28 numbers, 5 palettes, 5 backdrops, glow | table below; checked in research D8's order |
 | `TimeglassLookTable` | looks (4) | tiers 0 … 3; count equals the scene's detail rows |
 | `TimeglassPartCodes` | run builders, band rule | codes 0 … 8 at scale 16; totals equal the part's vertex count |
-| `TimeglassStateUniforms` | present, shifts, rods, slide, turn, held, slots, onMark, verdict, locked | from records, level and present only |
+| `TimeglassStateUniforms` | present, horizon, loop, pendulumCount, rods, slide, turn, dialOrigin, held, slots, onMark, verdict, locked | from records, level and present only |
 | `TimeglassShadeInputs` | colour, night, weight, sand, presence, onMark, slotUse, pulse, breath, ghostGlow, filmThickness | the scalar inputs of one twin evaluation |
 | `TimeglassLitKey` (internal) | kind or nil, index | nil is the backdrop quad |
 | `PendulumTimeglassLitDrawing` (class, main actor) | cache, coded copies, states, look, beat, transition, reasons | owns every GPU object through the shared lifecycle |
@@ -37,7 +37,7 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`.
 | beatPeriod | 60 … 720 frames | 240 |
 | transitionFrames | 0 or 16 … 60 frames | 18 |
 | palettes | 5 × 4 sRGB stops | spec §Input schema |
-| backdrops | channels ≤ 0.05; same outer, radius, falloff | spec §Input schema |
+| backdrops | channels ≤ 0.05 (checked); the standard table's share outer, radius and falloff (tested) | spec §Input schema |
 | glow | shared `GlowSetting` or nil; soft start > 0.25; intensity ≤ 1.5 | (0.55, 0.5, 1.0, 8, half), (…, 0.9, 6, half), (…, 0.8, 4, quarter), nil |
 
 ## Derived values
@@ -49,13 +49,16 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`.
 | ghost weight w(t) | min(1, floor + (1 − floor) · fade(\|t − τ\|) · echoOpacity) | 0.35 … 1 |
 | presence p(t) | max(0, 1 − \|t − τ\|) | sums to 1 per stack |
 | sand(t) | clamp(τ − t, 0, 1) (A1) | 0 … 1 |
-| Δ_k | (X(x_k(a + 1)) − X(x_k(a))) · share | \|Δ\| ≤ 1; 0 when held |
-| rod gain g_k | √(1.22² + (d + Δ_k)²) ÷ √(1.22² + d²), d the reach at tick a (A4) | radius 0.03 on every frame |
+| Δ_k | (X(x_k(a + 1)) − X(x_k(a))) · share | \|Δ\| ≤ 1; 0 when held; stands in `rods[k].z` |
+| rod gain g_k | √(1.22² + (d + Δ_k)²) ÷ √(1.22² + d²), d the reach at tick a (A4) | every rod vertex keeps its distance from the axis (0.03 on the side rings) on every frame |
 | film thickness at y | filmMin + (filmMax − filmMin) · clamp((y − 0.40) ÷ 0.44, 0, 1) (A5) | 240, 360, 480 at y 0.40, 0.62, 0.84 |
 | slide, turn | −0.5 · share; 2π · share ÷ L | end at the next tick's cursor |
 | on-mark weight | m(a) · (1 − share) + m(a + 1) · share | 0 … 1 |
 | slot use of s | (1 − share) · [s = a mod L] + share · [s = (a + 1) mod L] | sums to 1 per dial |
 | verdict | 0, 1 or 2 from the record's prefix | never from positions |
+
+The film's 0.40 and 0.44 are `TimeglassShading.filmFloor` and `filmSpan`, computed from the scene compiler's `bobY` and
+`bobRadius` and not encoded.
 
 ## Part codes (detail rows 0, 1, 2, 3)
 

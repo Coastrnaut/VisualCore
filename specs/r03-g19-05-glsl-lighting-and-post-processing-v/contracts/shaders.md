@@ -2,7 +2,9 @@
 
 Internal `enum PendulumTimeglassShaders` (tests use `@testable import`). GLSL ES 3.00 bodies; no `#version` line (the
 shared `ShaderLibrary` writes it), no `vc_` definition (row `pt-no-vc-copy`), every constant interpolated from
-`TimeglassShading` through `GLSLLiteral`. **Proposed**, except the `vc_*` functions, which exist.
+`TimeglassShading` through `GLSLLiteral`. **Proposed**, except the `vc_*` functions, which exist (`vc_litLevelled` comes
+with R03-G17-05's lift). The Swift members were compiled at analyze for the iOS simulator with short GLSL texts; the
+GLSL below has not been compiled by any tool. Row 26 is its first proof.
 
 ## Programs
 
@@ -27,7 +29,7 @@ uniform-vectors`. The compiler may drop an unused one, so the printed count can 
 
 | Name | Type | Value |
 |---|---|---|
-| `u_palette` | `vec4[4]` | linear colour of pendulum k, its luminance Y in w (`setIfPresent(_:vec4Floats:)`; there is no vec3 array setter) |
+| `u_palette` | `vec4[4]` | linear colour of pendulum k, its luminance Y in w (`setIfPresent(_:vec4Floats:)`; the vec3 array setter `set(_:vec3Array:)` has no `setIfPresent` form) |
 | `u_albedo` | `vec4` | bedAlbedo, brassAlbedo, steelAlbedo, bobTint |
 | `u_cores` | `vec4` | bedCore, brassCore, steelCore, dimLevel |
 | `u_levels` | `vec4` | presentLevel · ghostGlow, markLevel, ringLevel, slotGain |
@@ -38,11 +40,11 @@ uniform-vectors`. The compiler may drop an unused one, so the printed count can 
 | `u_night` | `vec3` | the backdrop's inner colour |
 | `u_stack` | `vec4` | pendulum, τ, horizon, beat |
 | `u_onMark` | `vec4` | on-mark weight per pendulum |
-| `u_count` | `float` | number of coded badges (0 for an uncoded part) |
+| `u_count` | `float` | number of coded badges (0 in the draw of an uncoded marks part) |
 | `u_held` | `vec4[2]` | the drawn dial's 8 held flags |
 | `u_dial` | `vec4` | pendulum, loop L (−1 for an uncoded part), slot a mod L, slot (a + 1) mod L |
 | `u_share` | `float` | share of the step, 0 at rest |
-| `u_pendulum` | `vec4` | pendulum, locked 0/1, coded 0/1, Δ |
+| `u_pendulum` | `vec3` | pendulum, locked 0/1, coded 0/1 (Δ stands once, in `u_rod.z`) |
 | `u_rod` | `vec4` | pivot x, reach d, Δ, width gain g |
 | `u_cursor` | `vec4` | slide, sin(turn), cos(turn), pendulum count (0 for an uncoded part) |
 | `u_centres` | `vec2` | first dial centre's x, dial z 2.40 (the pointers' centres are x + k) |
@@ -54,17 +56,27 @@ angle, and the products Δ, slide and gain, so both sides of the parity grid use
 
 ## Deforming vertex stage `pt_vertex` (programs 4 and 5)
 
-The include is expanded with `LitProgramSource.expandIncludes(_:named:)` (LitPartDrawing.swift:54), because
-`LitProgramSource.expanded` expands only the fragment. Attributes and varyings match `LitProgramUniforms.vertex`.
+The text of program 4 defines `PT_PROGRAM` as 4, that of program 5 as 5: two vertex sources. The include is expanded
+with `LitProgramSource.expandIncludes(_:named:)`, because `LitProgramSource.expanded` expands only the fragment; if it
+throws, the text keeps its include line, the build fails and the flat fallback draws. Attributes and varyings match
+`LitProgramUniforms.vertex`.
 
 ```glsl
 precision highp float;
+#define PT_PROGRAM 4                                // 5 in the cursor's source
 #include "vc/code.glsl"
 layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec2 a_uv;
 uniform mat4 u_mvp;
 uniform vec3 u_eye;
+#if PT_PROGRAM == 4
+uniform vec3 u_pendulum;                            // pendulum, locked, coded
+uniform vec4 u_rod;                                 // pivot x, reach d, shift, gain
+#else
+uniform vec4 u_cursor;                              // slide, sin, cos, pendulum count
+uniform vec2 u_centres;                             // first dial centre x, dial z
+#endif
 out vec3 v_normal;
 out vec3 v_toViewer;
 out vec2 v_uv;
@@ -108,11 +120,12 @@ it cuts. The echo band rule reads `v_world.z` of program 3, whose vertex stage n
 
 ## Fragment functions (`pt_` prefix)
 
-Header: `precision highp float;`, `vc/lighting`, `lamp`, `glass`, `glassfilm`, `surface`, `wave`, `radial`, `code`,
-`fit`, `color` (and `level` when it exists, research D5). Shared helper names and bodies:
+Header: `precision highp float;` in both stages (a uniform declared in both needs one precision), `vc/lighting`, `lamp`,
+`glass`, `glassfilm`, `surface`, `wave`, `radial`, `code`, `fit`, `color`, `level`. Every program declares the uniforms
+of its row and no other. Shared helper names and bodies:
 
 ```glsl
-vec3 pt_emission(vec4 c, float level) { return c.rgb / max(c.w, 1e-5) * level; }   // or vc_litLevelled(c.rgb, level)
+vec3 pt_emission(vec4 c, float level) { return vc_litLevelled(c.rgb, level); }
 vec3 pt_dim(vec3 c, float core, vec3 base, vec3 spec) {
     return vc_capLuminance(vc_litLamp(c, LAMP_ALBEDO, base, spec, core), CAP);
 }
@@ -143,17 +156,25 @@ vec3 pt_echo(vec4 c, float t, vec3 base, vec3 spec) {
   loop of 8 → sectorHeld or sectorFree with gain `1 + (slotGain − 1) · use`, use = (1 − share) when code = a mod L plus
   share when code = (a + 1) mod L (with L = 1 both, so 1).
 - pendulum: `u_pendulum.z < 0.5` → brass (uncoded); 0 shadow, 1 brass capped, 2 steel when locked else bob
-  (`vc_glassFilmFlat`, thickness `mix(u_film.x, u_film.y, clamp((v_world.y - 0.40) / 0.44, 0.0, 1.0))`, A5), 3 glyph.
-- verdict: kind 2 → contact; `code < u_verdict.y` → ringSynced; else the ring's capped lamp only.
+  (`vc_glassFilmFlat`, thickness `mix(u_film.x, u_film.y, clamp((v_world.y - 0.40) / 0.44, 0.0, 1.0))`, A5, the two
+  numbers from `TimeglassShading.filmFloor` and `filmSpan`), 3 glyph.
+- verdict: kind 2 → contact; `code < u_verdict.y` → ringSynced; else (uncoded) the glyph class of pendulum 0's colour,
+  no emission.
 - backdrop: `RadialBackdropFrame.fragmentSource(prefix:colour:)` with `vc_radialGradient`.
 
 ## Swift members
 
 `partPrograms`, `backdropProgram`, `programOrder` (backdrop, machinery, dial, echoes, marks, pendulum, cursor,
 verdict), `vertex`, `deformingVertex(program:)`, `backdropVertex`, `fragment(program:)`, `fragmentName(program:)`
-("pendulum-timeglass-<program>.frag"), `table` (two calls of `LitProgramSource.table(programs:vertex:…)`,
-LitProgramTable.swift:35, one per vertex stage, merged once), `programSource(classIndex:)` (`LitProgramSource.lookup`,
-:55), and the main-actor writers `setLookUniforms`, `setStates`, `setBeat`, `setBackdrop`, `setUncoded`.
+("pendulum-timeglass-<program>.frag"), `table`, `programSource(classIndex:)`, and the main-actor writers
+`setLookUniforms`, `setStates(_:states:kind:index:coded:)`, `setBeat`, `setBackdrop`.
+
+- `table` merges **three** calls of `LitProgramSource.table(programs:vertex:…)`, because one call takes one vertex text:
+  the five programs on the standard stage with the backdrop, the pendulum, the cursor. It is built once.
+- `programSource(classIndex:)` does not throw. An unknown index gets the shared `#error` program of
+  `LitProgramSource.lookup`, so its build fails and the flat fallback draws.
+- `setStates` writes only the uniforms of the drawn part's kind; `coded: false` writes that part's fail-closed value.
+  There is no separate `setUncoded` and nothing to reset.
 
 ## Digests
 

@@ -178,7 +178,7 @@ edits no VisualCore, API or Pendulum Timeglass file.
   - Expected: both names are printed from committed files, the status prints nothing, and the forwarding commit is in
     the history. The tick names `f622e65c3` and `0579eafa2`; T-005 … T-010 and T-040 are closed with "not due, adopted
     from f622e65c3". No run-check. — Verified 2026-12-26: both names print from committed files, `git status --short Packages/VisualCore` is empty, forwarding commit 0579eafa2 is in the history; adopted from f622e65c3.
-- [ ] T-R03G2004-003 (lead) Contract compile in the export, before agents B … E draft (spec §Lessons). Replace
+- [X] T-R03G2004-003 (lead) Contract compile in the export, before agents B … E draft (spec §Lessons). Replace
   `<export>` with `git archive HEAD` and APFS-clone the ANGLE frameworks into it (`cp -c -R`).
   - Write into `<export>` only: every declaration of contracts/scene.md §3 (its internal seams too) and §4 with trivial
     bodies, the fixture API of T-004 and the three `Package.swift` steps (T-013, T-031, T-035).
@@ -187,8 +187,8 @@ edits no VisualCore, API or Pendulum Timeglass file.
   - Expected: both builds exit 0; 58 scene and 11 experience lines, or the contract and row 25's 292 are corrected
     first. Scratch, not evidence: no run-check. The trivial bodies are deleted afterwards. At analyze both blocks
     compiled against the built modules (macOS and the iOS simulator) and counted 58 and 11; the fixture API and the
-    manifest steps were not compiled there.
-- [ ] T-R03G2004-004 (lead) Agent briefs. Each agent gets its contracts, data-model.md, the research decisions it needs,
+    manifest steps were not compiled there. — Verified 2026-12-26: contract stubs compiled in agent B's export, logs read by the lead: macOS target `TimeLockLabyrinthSceneTests` exit 0, iOS simulator triple (experience test target) exit 0; 58 scene and 11 experience declarations, 0 undocumented. Not stubbed: agent C's fixture API; the whole package compiles at T-031.
+- [X] T-R03G2004-004 (lead) Agent briefs. Each agent gets its contracts, data-model.md, the research decisions it needs,
   the fixtures table, its files and one frozen list of the names that cross agents, with labels, optionality and
   `throws`. The list is the one compiled in T-003.
   - Shared: `BeadShape`, `Mesh.beads(at:shapes:)`, `SpokeLayout.point(around:radius:spoke:of:y:)`.
@@ -205,7 +205,7 @@ edits no VisualCore, API or Pendulum Timeglass file.
     `TimeLockLabyrinthPuzzle.isBoard`; `TimeLockLabyrinthPlay` and its `fingerprint`; `BodyContact.swapped`
     (VisualCoreMath).
   - Agents C and D get the format table of contracts/scene.md §5 and the model's `probe.txt`.
-  - Expected: a name missing from contracts/scene.md is added there first. No run-check.
+  - Expected: a name missing from contracts/scene.md is added there first. No run-check. — Verified 2026-12-26: both briefs name the contract's signatures as the frozen list; no name was added.
 
 ## Phase 2: Foundational — the shared builders and the phase-1 probe (blocks every story)
 

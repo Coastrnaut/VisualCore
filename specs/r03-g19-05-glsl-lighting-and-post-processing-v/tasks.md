@@ -3,7 +3,8 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
 [contracts/look.md](contracts/look.md), [contracts/shaders.md](contracts/shaders.md),
 [contracts/tick-blend.md](contracts/tick-blend.md), [quickstart.md](quickstart.md),
-[checklists/look.md](checklists/look.md) (fixes F1 … F19 and amendments A1 … A5 are in spec and plan)
+[checklists/look.md](checklists/look.md) (fixes F1 … F19 and the spec's amendments
+A1 … A5 are in spec and plan; the analyze amendments stand at the end)
 
 **Format**: `- [ ] T-R03G1905-NNN [P?] [USn?] (owner) description`. `[P]` marks a task that writes other files than
 every task running beside it and has no open dependency after T-003. `[USn]` names the user story of spec.md. The owner
@@ -52,8 +53,8 @@ destination, and no simulator figure is a device figure.
 
 - **The levelled form.** B and D draft `emission` and `pt_emission` as calls of `LitShading.levelled` and
   `vc_litLevelled`, each in one function. The inline form `c ÷ max(Y, 1e-5) · level` is used only if the lead records an
-  amendment here that R03-G17-05's lift cannot land in time. Then row 44 is "not applicable" and row 21 runs without its
-  last pattern.
+  amendment here that R03-G17-05's lift cannot land in time. Then row 44 is "not applicable" and row 21 runs without
+  `-e "1e-5"`.
 
 ### Ownership (one writer per file)
 
@@ -229,11 +230,12 @@ count"; `TimeglassLitKey` "nil is the backdrop quad".
 
 - [ ] T-R03G1905-011 [P] [US1] (C) Host tests of classes, codes, palettes and film.
   - Work: `sharedTermsAreUsed` (shading equals `LitShading` and `GlassShading` composed in the test);
-    `everyPartHasAClass` (15 classes and the backdrop); `cappedClassesStayCapped`; `filmFollowsTheHeight` ("filmMin +
-    (filmMax − filmMin) · clamp((y − 0.40) ÷ 0.44, 0, 1)"); `codesCoverEveryVertex` over 200 scenes;
-    `backdropsStayDark`; `unknownPaletteIsNocturne`.
+    `everyPartHasAClass` (15 classes and the backdrop; `coded: false` gives the non-emitting class of each kind);
+    `cappedClassesStayCapped`; `filmFollowsTheHeight` ("filmMin + (filmMax − filmMin) · clamp((y − 0.40) ÷ 0.44, 0,
+    1)"); `codesCoverEveryVertex` over 200 scenes; `backdropsStayDark`; `unknownPaletteIsNocturne`.
   - Expected: film 240, 360 and 480 nm at y 0.40, 0.62 and 0.84 within 1e-9, constant outside; 407,978 vertices with 0
-    mismatches on row 0; every backdrop channel ≤ 0.05; bed ≤ 0.07 and no machinery class at its lamp cap.
+    mismatches on row 0; every backdrop channel ≤ 0.05; bed ≤ 0.07; no class above its cap (steel and
+    brass fronts may reach 0.25).
   - Check: `host-look` (row 15), at T-031.
   - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-007, SC-R03G1905-003, SC-R03G1905-009. Depends on:
     T-003.
@@ -247,7 +249,8 @@ count"; `TimeglassLitKey` "nil is the backdrop quad".
   - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-007, FR-R03G1905-008. Depends on: T-003.
 - [ ] T-R03G1905-013 [P] [US1] (D) Draft the shader file's frame, the machinery and backdrop programs and the drawing's
   skeleton.
-  - Work: `PendulumTimeglassShaders` (`programSource(classIndex:)`, merged `LitProgramSource.table` calls, the writers),
+  - Work: `PendulumTimeglassShaders` (`programSource(classIndex:)`, which does not throw; three merged
+    `LitProgramSource.table` calls: standard stage with backdrop, pendulum, cursor; the writers),
     `pt_brass`, `pt_vertex`; the drawing with `CodedPartCache`, program order backdrop, machinery, dial, echoes, marks,
     pendulum, cursor, verdict, depth write off for the backdrop only, the shared lifecycle and the flat fallback. Data
     model: the drawing "owns every GPU object through the shared lifecycle".
@@ -305,7 +308,8 @@ shows both bobs on mark 4 and no red part.
 
 - [ ] T-R03G1905-019 [P] [US3] (C) Host tests of the states: `statesEqualTheRecords` against
   `PendulumTimeglassRun.readout`, the marks and `physicalJudge`; `ringsNeedASyncedVerdict`; `heldSectorsFollowTheDial`;
-  `ptFortyNineIsNotRed`; `brokenCodesFallBackSafely` (a wrong total makes that part non-emitting and is counted).
+  `ptFortyNineIsNotRed`; `brokenCodesFallBackSafely` (a wrong total throws `.codes(part:)` with kind and
+  index, and `coded: false` makes that part non-emitting).
   - Expected: over the 200 scenes the starts give 236 present echoes, 59 lit marks, 0 rings, 19 contacts, 81 unsynced
     and 420 of 881 held sectors; the targets 236, 236, 236, 0, 100 synced and 474 of 881.
   - Check: `host-look` (row 15), at T-031.
@@ -316,17 +320,21 @@ shows both bobs on mark 4 and no red part.
   - Expected: no state is computed twice; no rule of the play is written again.
   - Check: `host-look` (row 15), at T-031.
   - Requirements: FR-R03G1905-005, FR-R03G1905-007. Depends on: T-016.
-- [ ] T-R03G1905-021 [P] [US3] (D) Draft the dial, marks and verdict programs and `setStates`, `setUncoded`.
-  - Work: the uncoded count is written in the refused part's own draw and reset after it, so one refused dial does not
-    dim another.
+- [ ] T-R03G1905-021 [P] [US3] (D) Draft the dial, marks and verdict programs and
+  `setStates(_:states:kind:index:coded:)`.
+  - Work: each draw writes its own part's states; a part whose key failed to code writes count 0 or L = −1 in that draw,
+    so one refused dial does not dim another. An uncoded ring draws the dim glyph lamp of pendulum 0's colour.
   - Expected: 19, 15 and 14 uniform vectors; the contact frame is the only red part.
   - Check: `sim-27-look-x` (row 26), at T-035.
   - Requirements: FR-R03G1905-005, FR-R03G1905-011. Depends on: T-017.
 - [ ] T-R03G1905-022 [P] [US3] (A) Draft the drawn state checks: pt-058 (contact frame red, not glowing), pt-049 at tick
-  8 (no pixel with the contact's hue above the measured noise), pt-093, pt-008.
-  - Expected: each check compares drawn pixels with the twin's class colour, never with a stored picture.
+  8 (no pixel with the contact's hue above the measured noise), pt-093, pt-008; and
+  the reversible drawn pair of pt-058: frame 9 of N = 18 forward and backward.
+  - Expected: each check compares drawn pixels with the twin's class colour, never with a stored picture; the two
+    pictures of the pair are byte-equal.
   - Check: `stills-27-x` (row 28), at T-037.
-  - Requirements: FR-R03G1905-005, SC-R03G1905-002, SC-R03G1905-008. Depends on: T-018.
+  - Requirements: FR-R03G1905-005, FR-R03G1905-006, SC-R03G1905-002, SC-R03G1905-004, SC-R03G1905-008. Depends on:
+    T-018.
 
 **Checkpoint:** every play state is readable in one still.
 
@@ -337,10 +345,10 @@ frame i of pt-058's swap equals the mirrored backward frame byte for byte.
 
 - [ ] T-R03G1905-023 [P] [US4] (C) Host tests of motion: `transitionsAreReversible` over the 674 transitions of the 100
   targets at N 16 … 20; `deformedCentresMeetTheNextSnapshot`; `rodRadiusIsConstant`; `cameraIsTheSameAtEveryTick`;
-  `varietySweep`; `reducedMotionCuts`; `reducedFlashingStillsTheBeat`; `noShiftWhenHeld`.
+  `varietySweep`; `reducedMotionCuts`; `reducedFlashingHalvesTheGlow`; `noShiftWhenHeld`.
   - Expected: 64,030 pairs, 0 mismatches, 5,794 with the naive form (printed); centres within 1e-12; every rod vertex
     keeps its own distance from the axis (0.03 on the side rings) within 1e-12 over the 12 reach pairs and d −6 … 6;
-    beat periods 218 … 267; Δ is 0 while held.
+    beat periods 218 … 267; Δ is 0 while held; the Reduce Flashing graph has half the intensity and the limiter pass.
   - Check: `host-look` (row 15), at T-031.
   - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-004, SC-R03G1905-006. Depends on: T-019.
 - [ ] T-R03G1905-024 [P] [US4] (B) Draft `deformed`, `pulse`, `breath`, the shifts, rod gain, slide and turn.
@@ -351,19 +359,18 @@ frame i of pt-058's swap equals the mirrored backward frame byte for byte.
   - Requirements: FR-R03G1905-006, FR-R03G1905-009. Depends on: T-020.
 - [ ] T-R03G1905-025 [P] [US4] (D) Draft the deforming pendulum and cursor programs, `setTransition`, `setBeat`,
   `setReduceMotion`, `setReduceFlashing` and the glow scene with `static glow(of:)`.
-  - Work: a transition writes uniforms only and rebuilds no buffer; Reduce Motion cuts at the end of the step; Reduce
-    Flashing holds pulse and rhythm at 0.
+  - Work: a transition writes uniforms only and rebuilds no buffer; Reduce Motion cuts to the end of the step and
+    holds the beat at 0; Reduce Flashing halves the glow intensity and adds the shared limiter, and the beat runs on.
   - Expected: 16 and 10 uniform vectors; the beat comes from the caller, never from a clock.
   - Check: `sim-27-look-x`, `sim-27-safety-x` (rows 26, 27), at T-035 and T-036.
   - Requirements: FR-R03G1905-006, FR-R03G1905-009, FR-R03G1905-011. Depends on: T-021.
 - [ ] T-R03G1905-026 [P] [US4] (A) Draft the safety suite's motion part: `testBeatDoesNotFlash` (240 frames at 128 px),
-  `testStepsDoNotFlash` (60 frames, pt-033's ticks 2 and 3 at N = 16), Reduce Flashing, Reduce Motion, and the
-  reversible drawn pair of pt-058; in the parity suite, the vertex deformation against the twin.
+  `testStepsDoNotFlash` (60 frames, pt-033's ticks 2 and 3 at N = 16), Reduce Flashing and Reduce Motion; in
+  the parity suite, the vertex deformation against the twin.
   - Expected: at most 3 flashes in any 60-frame window (below 2 predicted) with a largest region change of at least 0.1
-    printed; the pair is byte-equal; drawn centres within 0.5 px.
+    printed; two frames at different beats are byte-equal under Reduce Motion; drawn centres within 0.5 px.
   - Check: `sim-27-safety-x`, `sim-27-look-x` (rows 27, 26), at T-036 and T-035.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-001, SC-R03G1905-004, SC-R03G1905-006. Depends on:
-    T-022.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-001, SC-R03G1905-006. Depends on: T-022.
 
 **Checkpoint:** all four P1 stories are drafted.
 
@@ -376,7 +383,8 @@ and iOS 27.2, and tier 3 draws without glow.
   (count equals `TimeglassSceneDetail.table`), `invalidLooksAreRefused`, `governorStepsThroughTheTable`,
   `glowBandsClearTheSoftStart`, `glowGraphsFitTheQuota`; and `PendulumTimeglassLookPinTests` with "RECORD".
   - Expected: 6 lines with 2, 31, 146, 146, 146 and 142 fields; at least 12 refusals by field name in research D8's
-    order; glowing classes 0.55 … 0.96; tier 3 has no glow. The pin comparison stands in `#if DEBUG`.
+    order, one of them with an early value out of range and a late NaN (the NaN is named); glowing classes 0.55 … 0.96;
+    tier 3 has no glow. The pin comparison stands in `#if DEBUG`.
   - Check: `host-look`, `host-look-pin` (rows 15, 17), at T-031 and T-032.
   - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-005, SC-R03G1905-007. Depends on: T-023.
 - [ ] T-R03G1905-028 [P] [US5] (B) Draft the four tiers, `lines()`, `encoded()`, `digest`, the refusals and
@@ -387,11 +395,13 @@ and iOS 27.2, and tier 3 draws without glow.
   - Requirements: FR-R03G1905-009 … FR-R03G1905-011. Depends on: T-024.
 - [ ] T-R03G1905-029 [P] [US5] (D) Complete the drawing: `setLook`, the refusal and fallback routes (`r3-g19.look`),
   `releaseGPU`, the witnesses and the snapshot seam under `#if DEBUG || VISUALCORE_AUTOMATION`.
-  - Expected: a refused look or program draws the flat scene of R03-G19-04; a context loss rebuilds from Swift values.
+  - Expected: a program that does not build draws the flat scene of R03-G19-04; a refused look never reaches the
+    drawing, because `TimeglassLook.init` throws; a context loss rebuilds from Swift values.
   - Check: `sim-27-safety-x` (row 27), at T-036.
   - Requirements: FR-R03G1905-010, FR-R03G1905-011, SC-R03G1905-007. Depends on: T-025.
-- [ ] T-R03G1905-030 [P] [US5] (A) Complete the suites: glow band and tier 3 at 512 px, broken program, bad look and
-  over-quota fallback, release and rebuild, fingerprint; the still writer for the five stills.
+- [ ] T-R03G1905-030 [P] [US5] (A) Complete the suites: glow band and tier 3 at 512 px, broken program (flat fallback),
+  over-quota glow (scene passed through), a part that cannot be coded, release and rebuild, fingerprint; the still
+  writer for the five stills.
   - Work: stills are 256 × 256 px, tier 0, beat 0, at rest, with `SHA256SUMS`; the scenario of §Fixtures runs on each.
   - Expected: glow band gain ≥ 0.02 in 5 of 5, tier 3 < 0.005; 0 GPU objects left; the play fingerprint is unchanged.
   - Check: `sim-27-safety-x`, `stills-27-x` (rows 27, 28), at T-036 and T-037.
@@ -405,8 +415,9 @@ and iOS 27.2, and tier 3 draws without glow.
 - [ ] T-R03G1905-031 (lead) Install B's three files and C's test file; retest every line of the agents' reports.
   - Work: wait for T-R03G1705-013, or record the amendment that allows the inline form; read `git diff` of
     `Packages/VisualCore` (no foreign edit); build; run the suite twice on one tree.
-  - Expected: `levelled` is found (row 44); both runs exit 0 and print the same look digest, the predicted one. A test
-    that contradicts the code is decided by contract and model, and the reason is written in the tick.
+  - Expected: both levelled functions are found, one Swift and one GLSL line (row 44); both runs exit 0 and print the
+    same look digest, the predicted one. A test that contradicts the code is decided by contract and model, and the
+    reason is written in the tick.
   - Check: `host-build-r2` (row 13), `level-lift` (row 44), `host-look`, `host-look-a2` (rows 15, 16).
   - Requirements: FR-R03G1905-001 … FR-R03G1905-010, SC-R03G1905-003 … SC-R03G1905-005, SC-R03G1905-009. Depends on:
     T-007, T-010, T-027, T-028, T-R03G1705-013.
@@ -419,8 +430,8 @@ and iOS 27.2, and tier 3 draws without glow.
 - [ ] T-R03G1905-033 (lead) `Package.swift`, second step (the experience target and its tests: the four products of
   T-009 and `VisualCoreEffects` with `.when(platforms: [.iOS])`), and install D's two and A's three files; commit.
   - Work: on macOS these files compile empty, so this commit is pushed only after row 25 has passed.
-  - Expected: every new public declaration is documented; the count is 281 plus the declarations of contracts/look.md as
-    counted at analyze; no `vc_` copy.
+  - Expected: every new public declaration is documented; the count is 430 (281 before, 149 of this gate, measured
+    at analyze; a different contract count is explained in the tick); no `vc_` copy.
   - Check: `pt-no-vc-copy`, `documented-decls` (rows 23, 32).
   - Requirements: FR-R03G1905-008, FR-R03G1905-011, FR-R03G1905-012. Depends on: T-029, T-030, T-032.
 
@@ -438,19 +449,20 @@ and iOS 27.2, and tier 3 draws without glow.
   - Check: `sim-27-look-x` (row 26).
   - Requirements: FR-R03G1905-008, FR-R03G1905-010, SC-R03G1905-001, SC-R03G1905-007. Depends on: T-034.
 - [ ] T-R03G1905-036 (lead) Run the safety suite with the flat still suite, with no write switch set.
-  - Expected: flashes, Reduce Flashing, Reduce Motion, reversible pair, fallbacks and release pass; the five flat
+  - Expected: flashes, Reduce Flashing, Reduce Motion, fallbacks and release pass; the five flat
     stills' digests equal `docs/apps/pendulum-timeglass/stills/ios27/SHA256SUMS`.
   - Check: `sim-27-safety-x` (row 27).
-  - Requirements: FR-R03G1905-006, FR-R03G1905-009, FR-R03G1905-011, SC-R03G1905-004, SC-R03G1905-006, SC-R03G1905-007.
-    Depends on: T-035.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-009, FR-R03G1905-011, SC-R03G1905-006, SC-R03G1905-007. Depends on:
+    T-035.
 - [ ] T-R03G1905-037 (lead) Draw and store the five lit stills.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is set for this one run only, to the absolute path of
     `<export>/docs/apps/pendulum-timeglass/stills-lit/ios27`; copy the five PNG files and `SHA256SUMS` to
     `docs/apps/pendulum-timeglass/stills-lit/ios27`.
-  - Expected: class order, glow band and drawn state checks pass; the copies are equal at limit 0; the log holds
-    `SHA256SUMS: ok (5 stills)`.
+  - Expected: class order, glow band, drawn state checks and the byte-equal pair of pt-058 pass; the copies are equal at
+    limit 0; the log holds `SHA256SUMS: ok (5 stills)`.
   - Check: `stills-27-x`, `stills-copied-27`, `stills-sums-27` (rows 28 … 30).
-  - Requirements: FR-R03G1905-011, SC-R03G1905-002, SC-R03G1905-005, SC-R03G1905-008. Depends on: T-036.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-011, SC-R03G1905-002, SC-R03G1905-004, SC-R03G1905-005,
+    SC-R03G1905-008. Depends on: T-036.
 - [ ] T-R03G1905-038 (lead) Look at the five stills with the table of quickstart step 7, record one sentence for each,
   show that R03-G19-04's stills did not change, and commit the stills.
   - Work: if a figure misses its bound, the measuring size is raised or the model consulted, never a threshold lowered;
@@ -511,7 +523,7 @@ and iOS 27.2, and tier 3 draws without glow.
 
 ## Run-check map
 
-43 rows of the plan and one added (44). `ER3` stands for `Packages/ExperiencesRound03` and `PT` for its folder
+The 44 rows of the plan, argument for argument. `ER3` stands for `Packages/ExperiencesRound03` and `PT` for its folder
 `PendulumTimeglass` in this table only; a real argv holds the full path.
 
 | Row | Name | Argv | Task |
@@ -559,10 +571,11 @@ and iOS 27.2, and tier 3 draws without glow.
 | 41 | `autocreator` | `python3 scripts/validate_autocreator.py` | T-042 |
 | 42 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | T-044 |
 | 43 | `catalog` | `python3 scripts/build_catalog.py --check` | T-046 |
-| 44 | `level-lift` | `git grep -n -F -e "func levelled" -- Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading.swift` | T-031 |
+| 44 | `level-lift` | `git grep -n -F -e "func levelled" -e "vec3 vc_litLevelled" -- Packages/VisualCore/Sources/VisualCoreShaderSource Packages/VisualCoreRendering/Sources` | T-031 |
 
 - In row 23 the `\|` is Markdown's escape; the argument holds a plain `|`.
 - Row 12 and rows 25 … 29 use the export or clone; every other row runs in the repository.
+- Planned repeat: `host-build-r2` (row 13, at T-031).
 - Conditional: `baseline-r2` (T-001 repeated after a neighbour's edit), `host-look-a3` … (RECORD), `probe-a2`,
   `sim-build-27-x-r2`, `ci-time-<game>`, `ci-mirror-<letter>`, `ci-mirror-e-r2`, `docs-r2` (T-043), and `-rN` reruns.
 - A simulator run that nears 540 s is split by test class into the next free names, never given more time.
@@ -601,7 +614,7 @@ The lead meanwhile installs the lift (T-006 … T-010).
 | FR-R03G1905-003 machinery classes, caps, film | T-010 … T-013, T-031, T-038 |
 | FR-R03G1905-004 echoes | T-015 … T-018, T-031, T-038 |
 | FR-R03G1905-005 dials, marks, rings, contact | T-019 … T-022, T-031, T-038 |
-| FR-R03G1905-006 transitions and deformation | T-004, T-005, T-023 … T-026, T-031, T-036 |
+| FR-R03G1905-006 transitions and deformation | T-004, T-005, T-022 … T-026, T-031, T-036, T-037 |
 | FR-R03G1905-007 states from records, codes, band | T-010 … T-012, T-015, T-016, T-019, T-020, T-031 |
 | FR-R03G1905-008 twin within 2/255 and 0.5 px | T-012 … T-014, T-017, T-031, T-033 … T-035 |
 | FR-R03G1905-009 glow, beat, variety, Reduce Flashing | T-023 … T-028, T-030, T-031, T-036, T-043 |
@@ -614,7 +627,7 @@ The lead meanwhile installs the lift (T-006 … T-010).
 | SC-R03G1905-001 20 grids, 0.5 px | T-014, T-026, T-035 |
 | SC-R03G1905-002 class order, future echoes | T-015, T-018, T-022, T-037 |
 | SC-R03G1905-003 codes, bands, states | T-002, T-010, T-011, T-015, T-019, T-031 |
-| SC-R03G1905-004 reversible blend, rod radius | T-002, T-004, T-006, T-023, T-026, T-031, T-036 |
+| SC-R03G1905-004 reversible blend, rod radius | T-002, T-004, T-006, T-022, T-023, T-031, T-037 |
 | SC-R03G1905-005 glow band, caps | T-027, T-030, T-031, T-037 |
 | SC-R03G1905-006 flashes, Reduce Flashing, Reduce Motion | T-023, T-026, T-036 |
 | SC-R03G1905-007 digest, refusals, fallback, leaks, scene digests | T-027, T-029, T-030, T-032, T-035, T-036, T-043 |
@@ -638,7 +651,7 @@ The lead meanwhile installs the lift (T-006 … T-010).
 |---|---|
 | Tier, glow intensity, beat period or transition length outside its range | T-027 `invalidLooksAreRefused` |
 | τ outside its step, or between two ticks that are not adjacent | T-004 `onlyAdjacentTicksBlend`, `badFramesAreRefused` |
-| A forward and a mirrored backward frame differ | T-004 `mirroredFramesAreEqual`, T-023, T-026 |
+| A forward and a mirrored backward frame differ | T-004 `mirroredFramesAreEqual`, T-023, T-022 (drawn) |
 | A held bob moves | T-023 `noShiftWhenHeld` |
 | An echo glows without presence, or two glow at rest | T-015 `onlyThePresentEchoGlows` |
 | A lit mark without its pendulum at the present | T-019 `statesEqualTheRecords` |
@@ -658,50 +671,52 @@ The lead meanwhile installs the lift (T-006 … T-010).
 | `TimeglassVariety` refusal of a stored entry; a transition below 16 frames after the pace | T-023 `varietySweep` |
 | Effect quota at 2,048 × 2,732 px | T-027 `glowGraphsFitTheQuota` |
 
-Counterexamples (spec): pt-058 T-015, T-018, T-022, T-026; pt-049 at tick 8 T-019, T-022; the travel form T-004, T-023.
+Counterexamples (spec): pt-058 T-015, T-018, T-022; pt-049 at tick 8 T-019, T-022; the travel form T-004, T-023.
 
-## Points for analyze
+## Analyze amendments (2026-12-26)
 
-- P1 (bases). Rows 1, 19, 20 and 31 use `0579eafa2`. Rows 1 and 20 need it: that commit changed 25 lines in and 23 out
-  of the scene compiler. For rows 19 and 31 either base passes: the scene test file and the stills are the same objects
-  at both commits, and lines 369 … 373 are the five digests. Recommend the one base everywhere; update the plan's rows.
-- P2 (levelled order). This plan says "either order"; R03-G17-05's plan O6 rules that its lift comes first. Recommend
-  that rule: only T-031 waits; inline by a recorded amendment.
-- P3 (bit identity). FR-R03G1905-012 calls the values of both levelled forms bit-identical. That holds for the Swift
-  twin. In GLSL the inline form divides by the CPU's luminance, `vc_litLevelled` by the GPU's. Recommend "Swift
-  bit-identical, GLSL within 2/255"; a switch after T-037 repeats rows 26 and 28 … 30.
-- P4 (rod radius). "Every ring vertex lies 0.03 from the axis" is false for the cap rings (0.015 … 0.026) and poles (0).
-  Recommend: every vertex keeps its undeformed distance; the side rings lie at 0.03.
-- P5 (uncoded parts). The contract gives `codedParts` one reason and no part. Recommend failure per part key (kind and
-  index), and the count uniform written in that part's own draw.
-- P6 (governor). The unit of `budget` is not stated. Recommend seconds, default 1/60.
-- P7 (`programSource`). State that it does not throw and that an unknown index gives the shared `#error` program, which
-  leads to the flat fallback.
-- P8 (documentation). contracts/look.md puts several public fields on one line without `///`. Recommend one line and
-  one comment each, then count them and write the expected figure of row 32 (281 + that count).
-- P9 (vertex shader). The snippet of contracts/shaders.md uses `u_pendulum`, `u_rod`, `u_cursor`, `u_centres` and
-  `PT_PROGRAM` without declaring them. Recommend declaring them, `highp` in both stages.
-- P10 (name). spec §Lessons says `TimeglassLookTable.standard.tiers.count`; the contract's property is `looks`.
-  Recommend `looks`.
-- P11 (API counts). 6,551, 6,552 and 6,559 are stale; the committed baseline has grown and still grows under R04-F04.
-  Recommend N and N + 8.
-- P12 (probe). spec §Exit gates lets the probe print film and class footprints, but row 14 runs before the look exists.
-  Recommend the list of T-010; footprints are printed by `lit-order` at row 28.
-- P13 (stale citations). The spec's echo text names `Mesh.dialMark`, the source now calls `Mesh.beads`; line numbers
-  after the edit moved, also those of Color Vaults in `Package.swift`. Recommend names instead of lines.
-- P14 (`Package.swift`). The plan edits it once. Recommend two steps (T-009, T-033), so no target links products before
-  its files exist.
-- P15 (`api-before`). It fails while another gate's lift is uncommitted; at tasks time it printed 2 added lines of
-  R04-F04. Recommend T-001 between two windows.
-- P16 (CI group e). R03-G20-04 joins it and up to four gates name it as a fallback. Recommend reading filter and
-  letter at T-040 only.
-- P17 (debug pins). Contract and plan do not say that the comparison is debug only. Recommend §RECORD rule's text.
-- P18 (reference regression). The plan runs it once, after the lift; keep it at T-008 and do not repeat it for a
-  neighbour's change.
-- P19 (products). The plan names only `VisualCoreEffects` for the experience targets, Color Vaults' also link the four
-  products of T-009. Recommend the same set; confirm the tests' extra products from their imports at T-033.
-- P20 (push). The iOS files are compiled for the first time at row 25. Recommend: commit at T-033, push after row 25.
-- P21 (row 44). `level-lift` is new: it proves that the levelled form exists before the scene is installed. Recommend
-  adding it to the plan; "not applicable" under the inline form, and row 21 then without `-e "1e-5"`.
-- P22 (filter). Row 18's filter also runs the look and probe suites of the same target. Harmless; expect
-  the larger count in the tick.
+P1 … P22 were the points of the tasks step, accepted as recommended. Where a text above and an amendment differ, the
+amendment wins; none is known to. A1 … A5 anywhere else in these documents are the spec's amendments of the checklist
+step; the list here is quoted as "analyze A1" and so on.
+
+- **A1** (P1): the base of rows 1, 19, 20 and 31 is `0579eafa2` in plan and tasks.
+- **A2** (P2): `LitShading.levelled` lands first; only T-031 waits. The inline form needs an amendment recorded here.
+- **A3** (P3): a later switch from inline to levelled is bit-identical in Swift and within 2/255 in GLSL; after T-037
+  it repeats rows 26 and 28 … 30.
+- **A4** (P4): every rod vertex keeps its undeformed distance from the axis: 0.03 on the side rings, 0.015 … 0.026 on
+  the cap rings, 0 at the poles. It words the spec's A4 exactly.
+- **A5** (P5): a coding failure is kept per part key and written in that part's own draw. `codedParts` left the
+  contract; the drawing uses the shared `CodedPartCache`.
+- **A6** (P6): `governor(level:budget:)` takes seconds, default 1/60.
+- **A7** (P7): `programSource(classIndex:)` does not throw; an unknown index leads to the flat fallback.
+- **A8** (P8): one public declaration per line with its own `///`; 430 declarations expected at row 32 (281 + 149).
+- **A9** (P9): the vertex snippet declares its uniforms and `PT_PROGRAM`; `highp` in both stages.
+- **A10** (P10): the property is `looks`.
+- **A11** (P11): N and N + 8 instead of absolute counts.
+- **A12** (P12): the probe prints T-010's list; class footprints come from `lit-order` at row 28.
+- **A13** (P13): `Mesh.beads`, and names instead of line numbers for moved source.
+- **A14** (P14): `Package.swift` is edited in two steps, T-009 and T-033.
+- **A15** (P15): T-001 runs between two lift windows.
+- **A16** (P16): filter and letter of the CI group are read at T-040.
+- **A17** (P17): the digest is compared in `#if DEBUG` only.
+- **A18** (P18): the reference regression runs once, at T-008.
+- **A19** (P19): the experience target and its tests get the four products of T-009 and `VisualCoreEffects`.
+- **A20** (P20): commit at T-033, push after row 25.
+- **A21** (P21): row 44 is in the plan. Its argv searches the two source folders for both functions, because `levelled`
+  lives in `LitShading+Levelled.swift`, not in `LitShading.swift`.
+- **A22** (P22): row 18 also runs the look, probe and pin suites, row 15 also the probe suite.
+- **A23**: Reduce Flashing halves the glow and adds the limiter; the beat runs on (spec US4, FR-009). T-023's test is
+  `reducedFlashingHalvesTheGlow`; T-025 is corrected.
+- **A24**: no class lies above its cap; steel's lit front reaches 0.25, so "no machinery class at its cap" could never
+  pass (T-011).
+- **A25**: pt-058's reversible pair is drawn in the still suite only (T-022, T-037, row 28), not in the safety suite.
+- **A26**: `LitProgramSource.table` takes one vertex text per call, so three calls are merged, not two.
+- **A27**: `partClass` and `deformed` take `coded: Bool = true`. An uncoded ring draws the dim glyph lamp of pendulum
+  0's colour, in twin and GLSL.
+- **A28**: `TimeglassShading.filmFloor` and `filmSpan` and `TimeglassStateUniforms.dialOrigin` are public, because the
+  GLSL writer sits in another module. They are not encoded; the digest is unchanged.
+- **A29**: `TimeglassStateUniforms.shifts` is gone: Δ_k stands in `rods[k].z`. `u_pendulum` is a `vec3`; the vector
+  counts stay.
+- **A30**: a refused look never reaches the drawing; the flat fallback belongs to programs and buffers (T-029, T-030).
+- **A31**: `FieldRangeCheck.firstRefusal` names a non-finite value before any value out of range; T-027 tests it. The
+  equal outer colour, radius and falloff of the backdrops are a table property, not a refusal.

@@ -38,12 +38,11 @@ or corrected them at clarify (§Clarifications, model corrections M1 … M9; §M
 Canonical overrides:
 
 - **Packaging (ADR-0009, Auto-Creator.md §21).** This feature adds sources to the existing `PendulumTimeglassScene`
-  and `PendulumTimeglassExperience` targets of `Packages/ExperiencesRound03` (Package.swift:189 … :216 at `c2a675fc2`;
-  experience R03-G19 only). It adds no app target, bundle identifier, XcodeGen scheme or per-game store listing, and
-  no presenter, registration or `project.yml` link: Pendulum Timeglass becomes a registered candidate at R03-G19-10
-  and is integrated at X-R03-G19. The experience is premium; entitlement comes from the shared purchase controller, and
-  nothing here touches it. The source's price, "no IAP" and per-round device text is ignored. No advertising of any
-  kind, no network, no tracking.
+  and `PendulumTimeglassExperience` targets of `Packages/ExperiencesRound03` (experience R03-G19 only). It adds no app
+  target, bundle identifier, XcodeGen scheme or per-game store listing, and no presenter, registration or `project.yml`
+  link: Pendulum Timeglass becomes a registered candidate at R03-G19-10 and is integrated at X-R03-G19. The experience
+  is premium; entitlement comes from the shared purchase controller, and nothing here touches it. The source's price,
+  "no IAP" and per-round device text is ignored. No advertising of any kind, no network, no tracking.
 - **No new renderer.** Everything is drawn through the existing OpenGL ES → ANGLE → Metal path with the shared
   adapters: the keyed lit part drawing and its lifecycle in VisualCoreRendering, the shared GLSL library under
   `GLSL/vc/`, and the shared emissive pass with its flash limit inside the shared `EffectScene`. Nothing in
@@ -70,7 +69,7 @@ Canonical overrides:
     .swift:22; `compile` :157, `focusTick` :143, `camera` :174) and `TimeglassSceneCache` (:676, `snapshot` :713) build
     a `TimeglassSceneSnapshot` (PendulumTimeglassScene.swift:215) whose parts are, in order, ground, frame, marks
     (one glyph badge per pendulum, merged in pendulum order, :253), window (one or two rails), dial k (a sector ring
-    of L sectors, tall where held, then the glyph badge; :288), echoes k (one `Mesh.dialMark` per tick 0 … H at
+    of L sectors, tall where held, then the glyph badge; :288), echoes k (one bead of `Mesh.beads` per tick 0 … H at
     (X(x_k(t)), 0.30, z_t), a sphere of radius 0.12 where the bob moved, a box of edge 0.20 where it was held; :306),
     pendulum k (shadow disc, rod capsule from the pivot at y 1.84, bob at y 0.62, glyph tag; :327), cursor (the rail
     at z_s, then one pointer sphere per dial; :349) and the verdict (synced rings per pendulum or one contact frame;
@@ -92,7 +91,7 @@ Read at HEAD `c2a675fc2`; all are used as they are:
 |---|---|---|
 | `LitLight`, `LitShading.base`, `specular`, `capLuminance`, `fitted`, `encode`; `vc/lighting.glsl`, `vc/fit.glsl` | VisualCoreShaderSource/LitShading.swift:32, :97, :113, :156, :170, :187 | key, ambient, specular, caps, fit, sRGB |
 | `LitShading.lamp`; `vc/lamp.glsl` `vc_litLamp` | LitShading+Lamp.swift:24 (R03-G16-05 lift) | every emitting and dim lamp class, and the brass (specular 0) |
-| `LitShading.levelled`; `vc/level.glsl` `vc_litLevelled` | planned by R03-G17-05 (contracts/level.md), not in the source at `a0e27aa6e` | the luminance-normalised emission c ÷ Y(c) · level, once it has landed (FR-012) |
+| `LitShading.levelled`; `vc/level.glsl` `vc_litLevelled` | R03-G17-05's lift (contracts/level.md), which lands before this look is installed | the luminance-normalised emission c ÷ Y(c) · level (FR-012) |
 | `GlassShading.tint`, `colour`; `vc/glass.glsl`, `vc/glassfilm.glsl` | GlassShading.swift:55, :65 | free bobs (glass with film), and the echoes' fade toward the night (`tint` with the backdrop as white) |
 | `SurfaceShading.ghostFade`; `vc/surface.glsl` `vc_ghostFade` | SurfaceShading.swift:93 (R03-F05; used by Starlit Cartouche) | the ghost weight of every echo by its tick distance from the present |
 | `Palette` (2 … 8 sRGB stops, `linearStops`) | VisualCoreParameters/Palette.swift:6 | the four pendulum colours of each curriculum palette |
@@ -136,14 +135,14 @@ and are not applicable here.
   and tag shift rigidly along x by Δ_k(τ) = (X(x_k(b)) − X(x_k(a))) · (τ − a), and the rod is sheared by Δ_k(τ) ·
   w(y), w(y) = (1.84 − y) ÷ 1.22 (0 at the pivot, 1 at the bob, continued linearly over the two caps), with every
   vertex's x offset from the rod's axis scaled by the gain g = √(1.22² + (d + Δ_k)²) ÷ √(1.22² + d²), d = X(x_k(a)) −
-  X(pivot) (amendment A4), so it stays fixed at the pivot, attached to the bob and 0.03 thick at both ends of the step
-  and between (a plain shear ends up to 0.0146 off and snaps at the switch); the cursor rail
-  slides by −0.5 · (τ − a) in z and each dial pointer turns about its dial centre by 2π (τ − a) ÷ L (forward through a
-  loop wrap, never backward round the dial); every other part stays as compiled. A held bob has Δ = 0. At τ = a the
-  frame is the snapshot of a undeformed; at τ = b the bob, shadow and tag centres equal the snapshot of b's within
+  X(pivot) (amendment A4), so it stays fixed at the pivot, attached to the bob and as thick as compiled (side radius
+  0.03) at both ends of the step and between (a plain shear ends up to 0.0146 off and snaps at the switch); the cursor
+  rail slides by −0.5 · (τ − a) in z and each dial pointer turns about its dial centre by 2π (τ − a) ÷ L (forward
+  through a loop wrap, never backward round the dial); every other part stays as compiled. A held bob has Δ = 0. At τ =
+  a the frame is the snapshot of a undeformed; at τ = b the bob, shadow and tag centres equal the snapshot of b's within
   1e-12 and the drawing switches to that snapshot. Rejected: rotating the pendulum about its pivot (the compiled rod
-  length differs per position, so the bob would not land on the next tick's position) and moving geometry on the CPU
-  (a rebuild per frame; the R03-G19-04 cache keeps meshes per position).
+  length differs per position, so the bob would not land on the next tick's position) and moving geometry on the CPU (a
+  rebuild per frame; the R03-G19-04 cache keeps meshes per position).
 - Q3: How does a fragment know which piece it belongs to? → A: by a coded copy through the shared `VertexCode` (scale
   16, uv.x) with runs in the R03-G19-04 merge order and the shared builders' exact vertex counts: marks badge k → code
   k (6 · outline points each); dial k sector s → code s (6 (2 · arcSteps + 2) each) and its glyph → code L (≤ 8);
@@ -191,8 +190,8 @@ and are not applicable here.
   glass side is measured on pt-058 (ticks 2 … 6 ahead) and pt-093 (tick 9 of 10, four future echoes). Rejected: start
   settings for the stored stills (no rings would show) and byte equality
   across runtimes (the blur's rounding is not guaranteed equal). The stills come from the GL renderer on the iOS 27.2
-  simulator here and on iOS 26.5 at X-R03-G19 (A3); the host has no GL drawing (the Experience target is iOS-only,
-  Package.swift:203–209) and proves the twin, codes, states, blend and digest.
+  simulator here and on iOS 26.5 at X-R03-G19 (A3); the host has no GL drawing (the Experience target is iOS-only) and
+  proves the twin, codes, states, blend and digest.
 
 ### Session 2026-12-26 (clarify)
 
@@ -423,8 +422,8 @@ per tier; the play fingerprint before and after drawing; five lit PNGs with thei
 - The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0 everywhere)
   and its count uniform set to 0 (the dial has no count: its loop is written as −1; the pendulum its coded flag as 0;
   an uncoded part is not deformed), so every vertex takes the part's non-emitting case (marks dim, sectors free brass,
-  pendulum brass, cursor rail, rings dim); code 0 never borrows badge 0's or ring 0's glow; the reason is recorded;
-  every other part still draws lit.
+  pendulum brass, cursor rail, rings the dim glyph lamp of pendulum 0's colour); code 0 never borrows badge 0's or ring
+  0's glow; the reason is recorded; every other part still draws lit.
 - A level outside the curriculum: palette nocturne and variety 1, 1, 1.
 - A curriculum entry whose variety value lies outside its range (none stored; the variety sweep test): the drawing
   uses the neutral variety and the throwing `TimeglassVariety` initialiser names the refusal (`r3-g19.look`,
@@ -467,8 +466,9 @@ per tier; the play fingerprint before and after drawing; five lit PNGs with thei
 - **FR-R03G1905-006**: Transitions MUST follow clarifications 1 and 2: τ from (a, i, N) only, backward frames
   mirrored, N = round(transitionFrames ÷ swingPace) at least 16 or 0 (cut), only between adjacent ticks; the vertex
   shader MUST deform only pendulum and cursor vertices, by uniforms, from the snapshot of the lower tick; the deformed
-  rod MUST keep its radius of 0.03 at both ends of a step (the width gain of clarification 2, A4; a host test measures
-  every ring vertex); the CPU meshes and records are never changed; Reduce Motion and N = 0 cut.
+  rod MUST keep its radius on every frame of a step: every rod vertex keeps its undeformed distance from the axis, 0.03
+  on the side rings (the width gain of clarification 2, A4; a host test measures every vertex); the CPU meshes and
+  records are never changed; Reduce Motion and N = 0 cut.
 - **FR-R03G1905-007**: Every state (τ, presence, ghost side, Δ_k, cursor slide and turn, held sectors, slot in use,
   on-mark weights, verdict kind, the palette's colours) MUST be derived from the snapshot's records, the curriculum
   entry and the presenter's frame index only, and MUST reach the shader as uniforms; the vertices MUST carry the codes
@@ -505,9 +505,9 @@ per tier; the play fingerprint before and after drawing; five lit PNGs with thei
   `///` docs, tests, an API baseline update and the reference regression (the reversible tick blend `TickBlend`, clarify
   Q1); the copy check at plan confirms it against the round-three look files and the temporal games that share this
   signature text (R03-G20 Time-Lock Labyrinth, R03-G21 Phase Garden). The luminance-normalised emission MUST call
-  `LitShading.levelled` and `vc_litLevelled` when R03-G17-05's lift is in the source at install; otherwise it lives in
-  one Swift and one GLSL function with the same operations, and whichever of the two gates is installed second replaces
-  them with the shared pair (values bit-identical, look digest unchanged).
+  `LitShading.levelled` and `vc_litLevelled`; R03-G17-05's lift of them lands before this look is installed. An inline
+  form is allowed only by an amendment recorded in tasks.md, in one Swift and one GLSL function, and is replaced by the
+  shared pair later (Swift values bit-identical, GLSL within 2/255, look digest unchanged).
 
 Amendments of the checklist step (2026-12-26, ruled by the lead at plan, written in place above and below): A1 the sand
 weight between ticks, A2 the pulse on the past side only, A3 iOS 26.5 at X-R03-G19 only, A4 the rod's width gain, A5 the
@@ -531,7 +531,8 @@ Flashing. Constants of the twin (one owner, read by the GLSL): brass (0.78, 0.56
 frosted (0.90, 0.92, 0.95), sand (0.86, 0.66, 0.38), slate (0.10, 0.11, 0.13), red (1.0, 0.20, 0.15), lamp albedo 0.30,
 cap 0.25, bed cap 0.07, shadow cap 0.02, glass rim power 2.5 and intensity 0.35, glow threshold 0.55, film edge power 0,
 pivot height 1.84, rod span 1.22, tick pitch 0.5, echo band origin 0.20. The film's height range 0.40 … 0.84 (A5) is
-the scene compiler's `bobY` ∓ `bobRadius` (0.62, 0.22), read from there and not encoded, so the digest is unchanged.
+the scene compiler's `bobY` ∓ `bobRadius` (0.62, 0.22), read from there as `TimeglassShading.filmFloor` and
+`filmSpan` and not encoded, so the digest is unchanged.
 
 Proposed values (checked by the model at clarify; any later tuning is recorded in research and re-run through it): the
 shared light of the earlier looks (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground
@@ -663,9 +664,9 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
 - **SC-R03G1905-004**: For every adjacent tick pair of the 100 curriculum target runs at every N in 16 … 20, forward
   frame i and backward frame N − i give bit-equal τ, Δ_k, slide and turn (100 %; the direction-of-travel form's
   mismatches are printed for comparison); at every transition end the deformed centres equal the next snapshot's within
-  1e-12; at both ends of every step every ring vertex of the deformed rod lies 0.03 from the deformed rod axis within
-  1e-12 (A4); the pt-058 mid-transition pair at the fixed N = 18 (frame 9, τ = 0.5) is byte-equal on iOS 27.2 (iOS 26.5
-  at X-R03-G19, A3).
+  1e-12; at both ends of every step every vertex of the deformed rod has its undeformed distance from the axis (0.03 on
+  the side rings) within 1e-12 (A4); the pt-058 mid-transition pair at the fixed N = 18 (frame 9, τ = 0.5) is byte-equal
+  on iOS 27.2 (iOS 26.5 at X-R03-G19, A3).
 - **SC-R03G1905-005**: In 5 of 5 tier-0 still scenes drawn at 512 × 512 px the glow raises the mean linear luminance of
   the 4-px band outside the present echoes', lit marks' and rings' silhouettes by at least 0.02 (estimated 0.0218 …
   0.0373, least at pt-081; at 256 × 256 px 0.0063 … 0.0168); backdrop pixels farther than 16 px from every
@@ -754,7 +755,7 @@ marked proposal:
   machinery 11, cursor 10, backdrop 5. The plan's declared lists differ (§Nonfunctional guardrails, at most 19) and are
   the ones the tests count.
 - **Checklist checks (2026-12-26, a scratch extension of the model; its digests are unchanged)**: A4, over the 12 reach
-  pairs of the 100 levels and over d −6 … 6: ring vertices 0.03 from the axis within 3e-16 on every frame with the
+  pairs of the 100 levels and over d −6 … 6: side-ring vertices 0.03 from the axis within 3e-16 on every frame with the
   gain and the unclamped w, 0.0202 … 0.0446 with the plain shear, 0.0179 … 0.0342 with the gain and a clamped w; the
   normals stay perpendicular to the axis within 1e-16. A5: 240, 360 and 480 nm at y 0.40, 0.62 and 0.84; over the bob's
   visible half the luminance is 0.1259 … 0.25 on tiers 0 and 1, from 0.0908 on tier 2 and 0.0185 on tier 3. A1 and A2: a
@@ -786,7 +787,7 @@ marked proposal:
   quota at 2,048 × 2,732 px (the drawing's quota test). Each is asserted, not assumed.
 - **Quality tiers declared with the look.** The table's four tiers equal `TimeglassSceneDetail.table`'s four rows
   now (a host test), and the experience adapter's `qualityTiers` (created by a later gate) must equal them; that gate
-  adds the `Core.qualityTiers == TimeglassLookTable.standard.tiers.count` test (the X-A07 lesson).
+  adds the `Core.qualityTiers == TimeglassLookTable.standard.looks.count` test (the X-A07 lesson).
 - **Run-check argvs are argument lists only:** no `bash -c`, `python3 -c` or pipes; environment switches
   (`TEST_RUNNER_VC_WRITE_STILLS`) live in the shell environment; every argv path is relative.
 - **Stills from the GL renderer** on the iOS 27.2 simulator (chosen by runtime, `sim-27.2`), built once; iOS 26.5
@@ -797,8 +798,8 @@ marked proposal:
   `PendulumTimeglassSceneCompiler.swift`), so its five pinned scene digests hold (`host-look-all` reruns them). Pendulum
   Timeglass has no `docs/apps/pendulum-timeglass/package-manifest.json` yet (only `stills/`); if a later gate adds one
   before this install, a packaged edit refreshes it in the same commit.
-- **API baseline with the source.** The lift, its baseline lines (today 6,551 declarations in
-  `docs/api/visualcore-public-api.txt` of 6,552 lines; re-read at plan) and its tests are committed together.
+- **API baseline with the source.** The lift, its 8 baseline lines in `docs/api/visualcore-public-api.txt` (N
+  declarations before, N + 8 after; N is read at T-R03G1905-001) and its tests are committed together.
 - **Short tests.** No soak, endurance or long replay; one beat period at 128 × 128 for flashes; durations printed,
   never asserted on CI.
 
@@ -875,15 +876,15 @@ the reference regression.
 
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.
-- Run-checks (the 43 of plan §Run-checks, exact argvs there), among them: `probe` (run lengths, bands, camera, rod
-  radius, film and class footprints), `host-look` and `host-look-a2` (two agreeing host runs before the digest is
-  pinned; they hold the rod-radius check of A4 and the film check of A5), `host-look-pin`, `host-look-all` (look and
-  scene suites together, the five scene digests unchanged), `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform
-  vectors), `sim-27-safety-x` (flashes, fallback, leaks), `stills-27-x` (stills, transition pair), `stills-copied-27`
-  and `stills-sums-27`, `ci-mirror-e` (within 459 s, a warning above 432 s), `documented-decls`, `type-check-scan`,
-  `docs`, `baseline`, `script-tests-a`, `script-tests-b`, `script-tests-c`, `catalog` last; for the lift `host-params`
-  (its tests), `api`, `documented-api`, `reference-1` and `reference-2-x`. The iOS 26.5 parity, digest, stills and
-  cross-runtime comparison (2/255) are X-R03-G19's (A3).
+- Run-checks (the 44 of plan §Run-checks, exact argvs there), among them: `probe` (run lengths, bands, camera, bob and
+  mark widths, undeformed rod radius, still counts; class footprints are printed by `lit-order` in `stills-27-x`),
+  `host-look` and `host-look-a2` (two agreeing host runs before the digest is pinned; they hold the rod-radius check of
+  A4 and the film check of A5), `host-look-pin`, `host-look-all` (look and scene suites together, the five scene digests
+  unchanged), `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform vectors), `sim-27-safety-x` (flashes, fallback,
+  leaks), `stills-27-x` (stills, transition pair), `stills-copied-27` and `stills-sums-27`, `ci-mirror-e` (within 459 s,
+  a warning above 432 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`, `script-tests-a`, `script-tests-b`,
+  `script-tests-c`, `catalog` last; for the lift `host-params` (its tests), `api`, `documented-api`, `reference-1` and
+  `reference-2-x`. The iOS 26.5 parity, digest, stills and cross-runtime comparison (2/255) are X-R03-G19's (A3).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned look digest), independent replay proof (the model's prediction digest and its values
   re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2; iOS 26.5 at X-R03-G19,
@@ -913,8 +914,9 @@ the reference regression.
   `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`. No GLSL file: the GPU receives τ as a
   uniform.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (PendulumTimeglassScene gains VisualCoreShaderSource,
-  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; its tests VisualCoreTestSupport; the
-  Experience target VisualCoreEffects, iOS only, as Color Vaults' targets); README.md and `docs/automatedtesting.md`.
+  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; its tests also VisualCoreTestSupport; the
+  Experience target and its tests the same four and VisualCoreEffects, iOS only, as Color Vaults' targets); README.md
+  and `docs/automatedtesting.md`.
 
 ## Assumptions
 
@@ -922,7 +924,8 @@ the reference regression.
 - The shared emissive pass and flash limit are sufficient; the backdrop is drawn in the scene pass before the parts,
   not as post-processing; there is no fog pass (the ghost fade toward the night plays the "depth-layer fog" of the
   round-three recipe).
-- Frame budget of the governor: 16.7 ms (60 frames per second); device thresholds are set in the device campaign.
+- Frame budget of the governor: 1/60 s (60 frames per second; the unit is seconds); device thresholds are set in the
+  device campaign.
 - The frame index, the transition request, Reduce Motion and Reduce Flashing come from the presenter (R03-G19-06/07);
   until then the tests drive them directly. A cut (Reduce Motion or a jump of more than one tick) has no transition to
   slow a fast back-and-forth, so the 3-flash limit then rests on the request rate: carried forward to R03-G19-06, whose

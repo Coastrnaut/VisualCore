@@ -14,8 +14,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
    Expect prediction digest `fd0873c85830850d8349dc8824283e15c823f2550d7db9053fbcab4e4b7cb695`.
 2. **Lift** (rows 5, 10).
    `timeout 540 swift test --package-path Packages/VisualCore --filter TickBlendTests`
-   Expect 6 tests, 11,400 mirrored pairs with 0 mismatches; `python3 scripts/check_public_api.py` reads 8 more
-   declarations than before, 0 undocumented.
+   Expect 6 tests, 11,400 mirrored pairs with 0 mismatches; `python3 scripts/check_public_api.py` reads N + 8
+   (N from row 3), 0 undocumented.
 3. **Look on the host** (rows 15 … 18).
    `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook`
    Expect `PROBE pt-look-digest 79133aac…c756d`, `PROBE codes 200 407978 0`,
@@ -41,7 +41,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 8. **Transition and future**: the still suite draws pt-058 from tick 0 to 1 at N = 18, frame 9, forward and backward:
    byte-equal, the two bobs meeting at X(4.5), the x of the red frame behind them. This draw and pt-093 at tick 9 are
    the only ones with future echoes (clear glass, no pulse); no stored still holds one.
-9. **Close**: rows 31 … 43 in order; the script tests and the CI mirror each run alone; `catalog` last.
+9. **Close**: rows 31 … 42 in order; the script tests and the CI mirror each run alone; row 43 (`catalog`) last. Row 44
+   (`level-lift`) ran before step 3: it must print a line for the Swift and one for the GLSL function.
 
 ## Failure hints
 

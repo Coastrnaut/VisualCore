@@ -2,8 +2,9 @@
 
 **Branch**: `main` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md) | **Gate**: `R03-G19-05`
 
-**Input**: the feature specification (clarified 2026-12-26), the independent model `g1905`, and the executed plan of
-R03-G16-05 as the pattern. Everything not cited with a file and line is **proposed** and not built.
+**Input**: the feature specification (clarified 2026-12-26, amended at checklist and analyze), the independent model
+`g1905`, and the executed plan of R03-G16-05 as the pattern. Everything not cited with a file and line is **proposed**
+and not built.
 
 ## Summary
 
@@ -18,7 +19,7 @@ same frames forward and back. The scene compiler of R03-G19-04 is not edited.
 - **`PendulumTimeglassExperience`** (iOS): eight GLSL programs on two vertex stages
   (`PendulumTimeglassShaders.swift`), the lit drawing with transition, glow and flat fallback
   (`PendulumTimeglassLitDrawing.swift`).
-- **Evidence**: 43 run-checks; interface evidence on iOS 27.2 only, through `<export>`; iOS 26.5 at X-R03-G19 (O3).
+- **Evidence**: 44 run-checks; interface evidence on iOS 27.2 only, through `<export>`; iOS 26.5 at X-R03-G19 (O3).
 
 ## Technical Context
 
@@ -26,7 +27,7 @@ same frames forward and back. The scene compiler of R03-G19-04 is not edited.
   `#version` line in game sources.
 - **Primary dependencies**: VisualCoreScenes, Math, Simulation (present); PendulumTimeglassScene gains
   VisualCoreShaderSource, EffectsGraph, Parameters and Diagnostics; its tests also VisualCoreTestSupport; the
-  Experience target and tests also VisualCoreEffects (iOS only), as Color Vaults (Package.swift:308–361).
+  Experience target and its tests the same four and VisualCoreEffects (iOS only), as Color Vaults.
 - **Storage**: none at run time; five PNGs and `SHA256SUMS` as evidence.
 - **Testing**: Swift Testing on macOS for the pure targets; `xcodebuild_package.py` on the iOS 27.2 simulator.
 - **Target platform**: iOS and iPadOS 26.5 and later; macOS host for the pure targets.
@@ -89,7 +90,7 @@ specs/r03-g19-05-glsl-lighting-and-post-processing-v/
 | `PT/ExperienceTests/PendulumTimeglassLitStillTests.swift` | new | A (after the lift) |
 | `PT/ExperienceTests/PendulumTimeglassLitSafetyTests.swift` | new | A (after the lift) |
 | `PT/SceneTests/PendulumTimeglassLookProbeTests.swift` | new | lead |
-| `Packages/ExperiencesRound03/Package.swift` (:189–216) | edited | lead |
+| `Packages/ExperiencesRound03/Package.swift` (two steps: scene targets with the probe, experience targets with their files) | edited | lead |
 | `docs/api/visualcore-public-api.txt`, `VC/README.md` | edited | lead |
 | `docs/apps/pendulum-timeglass/stills-lit/ios27/` (5 PNGs, `SHA256SUMS`) | new | lead |
 | `README.md`, `docs/automatedtesting.md`, spec amendments, `.github/workflows/ci.yml` (only if row 35 demands it) | edited | lead |
@@ -154,7 +155,7 @@ not link the game before its X gate.
 | 5 | Continuous sand weight clamp(τ − t, 0, 1) | a hard side test that pops at the step's start | D3, A1 |
 | 6 | Echo tick from the undeformed z band | `VertexCode` at scale 128 | spec Q3 |
 | 7 | Palette as `vec4[4]` with luminance in w | a new vec3 array setter in VisualCoreRendering | D6 |
-| 8 | Emission through `levelled` when it exists, else inline | waiting for R03-G17-05 | D5 |
+| 8 | Emission through `levelled`, whose lift (R03-G17-05) lands before the scene install | an inline copy without a recorded amendment | D5 |
 | 9 | Opaque ghosts; translucent classes unused | alpha-blended stacks | spec Q2, D5 |
 | 10 | iOS 27.2 through the export; stills in their own run | in-repository runs (they hang) | D9 |
 
@@ -166,14 +167,14 @@ texture beyond the shared glow's.
 
 | Failure | Path |
 |---|---|
-| look or variety out of range | throws `r3-g19.look`, first field named; before any GL call |
+| look or variety out of range | throws `r3-g19.look`, first field named; before any GL call, so the drawing keeps its last look |
 | unknown palette name, no entry | nocturne, neutral variety |
 | tick, schedule or tier refused by the cache | `sceneReason`; previous picture kept |
-| part codes do not add up | that part `VertexCode.uncoded`; count uniform 0 (marks, cursor, verdict), L = −1 (dial), coded flag 0 (pendulum); no emission, no deformation; `codeReason` |
+| part codes do not add up | that part `VertexCode.uncoded`; in its own draw count uniform 0 (marks, cursor, verdict), L = −1 (dial), coded flag 0 (pendulum); no emission, no deformation; `codeReason` |
 | step not adjacent, frame outside 0 … N, N = 0, Reduce Motion | cut to the end tick |
 | present does not match the snapshot, or a share at the horizon | drawn at rest |
 | program or buffer build fails, draw throws | flat fallback, `fallbackReason` |
-| unknown program class | `#error` source, so a build failure, so the fallback |
+| unknown program class, or an include that cannot be expanded | `programSource` does not throw: `#error` source or an unexpanded include, so a build failure, so the fallback |
 | glow graph over the effect quota | shared renderer passes the scene through and records the error |
 
 ## Context lifecycle
@@ -217,9 +218,9 @@ test (`PolarWaveglassGoldenTests.swift:229`). Carried forward in tasks.md so the
 
 | Lift | It lands first | This gate lands first |
 |---|---|---|
-| `LitShading.levelled`, `vc/level.glsl` (R03-G17-05) | twin and GLSL call it; no inline division; row 21 gains the pattern `1e-5` | `emission` and `pt_emission` hold `c ÷ max(Y, 1e-5) · level`; R03-G17-05 or this gate's next edit adopts it, bit-identical, digest unchanged |
+| `LitShading.levelled`, `vc/level.glsl` (R03-G17-05) | the ruled order: twin and GLSL call it; row 44 proves it before the install, row 21 forbids `1e-5` | only the scene install (T-R03G1905-031) waits. If the lead records an amendment instead, `emission` and `pt_emission` hold `c ÷ max(Y, 1e-5) · level`, row 44 is not applicable and row 21 runs without `-e "1e-5"`; the later switch is bit-identical in Swift and within 2/255 in GLSL, and repeats rows 26 and 28 … 30 |
 | translucent classes in `LitPartDrawing` (R03-G18-05) | not used; the set stays empty | nothing to do; every class here is opaque |
-| bead stack `Mesh.beads` (R03-G21-04) or the like (R03-G20-04) | re-base rows 1, 19, 20 and 31 on that commit; meshes equal bit for bit, so digests, codes and bands hold | that gate edits the scene compiler afterwards; the look suites are its regression |
+| bead stack `Mesh.beads` (R03-G21-04, landed as `0579eafa2`) or the like (R03-G20-04) | rows 1, 19, 20 and 31 stand on `0579eafa2`; meshes equal bit for bit, so digests, codes and bands hold; a later edit re-bases the four rows together | that gate edits the scene compiler afterwards; the look suites are its regression |
 
 ## Pre-mortem — visual complexity of a temporal puzzle
 
@@ -271,57 +272,60 @@ the real relative path appears only in an attestation's argv.
 
 `python3 scripts/migration_ledger.py run-check --gate R03-G19-05 --name <name> --timeout 540 -- <argv>` (script tests:
 `--timeout 900`). Argument lists only; relative paths only; `\|` in a table cell is `|` inside one argument. Absence
-checks use `git grep --no-index -L` (exit 0 when the file lacks every pattern). Times are estimates.
+checks use `git grep --no-index -L` (exit 0 when the file lacks every pattern). Times are estimates. Row 44 was added at
+analyze and runs before row 15. Repeats planned from the start: `host-build-r2` (row 13), `docs-r2` (row 37).
 
 | # | Name | argv | Expected | s |
 |---|---|---|---|---|
-| 1 | `baseline` | `git diff --exit-code --stat b0d93b04d -- Packages/ExperiencesRound03/PendulumTimeglass docs/apps/pendulum-timeglass` | exit 0 (re-based at T-R03G1905-001 when another gate edited the scene) | < 1 |
+| 1 | `baseline` | `git diff --exit-code --stat 0579eafa2 -- Packages/ExperiencesRound03/PendulumTimeglass docs/apps/pendulum-timeglass` | exit 0 (re-based at T-R03G1905-001 when another gate edited the scene) | < 1 |
 | 2 | `model` | `python3 -I .autonomy/private/lead-scripts/g1905/run_all.py .` | prediction digest `fd0873c8…cb695`, 6 of 6 self-checks | 5 |
-| 3 | `api-before` | `python3 scripts/check_public_api.py` | "undocumented: 0"; count recorded (6551 today) | 0.5 |
-| 4 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1905-pt-api-before.txt --update` | count before (gitignored file) | 0.1 |
+| 3 | `api-before` | `python3 scripts/check_public_api.py` | "undocumented: 0"; count N recorded; run between two lift windows, because another gate's uncommitted lift makes it fail | 0.5 |
+| 4 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1905-pt-api-before.txt --update` | 281 before (gitignored file) | 0.1 |
 | 5 | `host-params` | `timeout 540 swift test --package-path Packages/VisualCore --filter TickBlendTests` | 6 tests pass | 10 … 60 |
 | 6 | `host-params-all` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreParametersTests` | every parameters test passes | 20 … 60 |
 | 7 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters` | 0 undocumented | 1 |
 | 8 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files | 10 … 60 |
 | 9 | `api-update` | `python3 scripts/check_public_api.py --update` | the 8 lines of contracts/tick-blend.md added, none removed | 0.5 |
-| 10 | `api` | `python3 scripts/check_public_api.py` | count = row 3 + 8; "undocumented: 0" | 0.5 |
+| 10 | `api` | `python3 scripts/check_public_api.py` | count N + 8; "undocumented: 0" | 0.5 |
 | 11 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 steps pass | 25 … 60 |
 | 12 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 steps pass | 30 … 90 |
 | 13 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after the manifest edit | 30 … 180 |
-| 14 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLookProbeTests` | run lengths, bands, camera and rod widths printed | 40 … 150 |
-| 15 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook --skip PendulumTimeglassLookPinTests` | all pass; `PROBE pt-look-digest <hex>`, `PROBE codes 200 407978 0`, `PROBE rod-radius <min> <max>` (0.03), `PROBE film 240 360 480` | 25 … 150 |
-| 16 | `host-look-a2` | as 15 | the same digest (RECORD rule) | 25 … 150 |
-| 17 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLookPinTests` | pinned digest equal | 15 … 60 |
-| 18 | `host-look-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests` | scene, pin-set, probe and look suites pass | 110 … 200 |
-| 19 | `pt-scene-pins` | `python3 scripts/compare_line_range.py b0d93b04d Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373` | exit 0 (five scene digests) | < 1 |
-| 20 | `scene-sources-unchanged` | `git diff --exit-code --stat b0d93b04d -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassScene.swift Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassGeometryDrawing.swift` | exit 0 | < 1 |
-| 21 | `pt-no-lamp-copy` | `git grep --no-index -L -F -e "base + SIMD3<Double>(repeating:" -e "lit + SIMD3<Double>(repeating:" -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift` (once `LitShading.levelled` is in the source, one more `-e "1e-5"`) | exit 0 (file listed; with `levelled` the inline division is gone too) | < 1 |
+| 14 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLookProbeTests` | run lengths and totals per detail row, echo band, bob and mark widths at 256 and 512 px, undeformed rod radius, still counts printed; no film or class figure, the look does not exist yet | 40 … 150 |
+| 15 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook --skip PendulumTimeglassLookPinTests` | all pass, the probe suite included (same prefix); `PROBE pt-look-digest <hex>`, `PROBE codes 200 407978 0`, `PROBE rod-radius <side> <largest change>` (0.03; at most 1e-12), `PROBE film 240 360 480` | 25 … 150 |
+| 16 | `host-look-a2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook --skip PendulumTimeglassLookPinTests` | the same digest (RECORD rule) | 25 … 150 |
+| 17 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLookPinTests` | pinned digest equal (compared in debug only) | 15 … 60 |
+| 18 | `host-look-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests` | scene, pin-set, look, probe and pin suites pass; the count in the tick is theirs together | 110 … 200 |
+| 19 | `pt-scene-pins` | `python3 scripts/compare_line_range.py 0579eafa2 Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373` | exit 0 (five scene digests) | < 1 |
+| 20 | `scene-sources-unchanged` | `git diff --exit-code --stat 0579eafa2 -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassScene.swift Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassGeometryDrawing.swift` | exit 0 | < 1 |
+| 21 | `pt-no-lamp-copy` | `git grep --no-index -L -F -e "base + SIMD3<Double>(repeating:" -e "lit + SIMD3<Double>(repeating:" -e "1e-5" -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift` | exit 0 (file listed: no lamp sum and no inline division; under a recorded inline amendment without `-e "1e-5"`) | < 1 |
 | 22 | `pt-no-blend-copy` | `git grep --no-index -L -F -w -e ease -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassPartCodes.swift` | exit 0 (file listed: the easing is only in `TickBlend`; the word must not appear in a comment either) | < 1 |
 | 23 | `pt-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift` | exit 0 | < 1 |
-| 24 | `vc-glsl-untouched` | `git diff --exit-code --stat <T-001 commit> -- Packages/VisualCoreRendering/Sources` | exit 0 (no other game's shader pin can change); re-based on the lift's commit when R03-G17-05 or R03-G18-05 lands in between | < 1 |
+| 24 | `vc-glsl-untouched` | `git diff --exit-code --stat <t001> -- Packages/VisualCoreRendering/Sources` | exit 0 (no other game's shader pin can change); re-based on the lift's commit when R03-G17-05 or R03-G18-05 lands in between | < 1 |
 | 25 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
 | 26 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests/PendulumTimeglassLookTests PendulumTimeglassSceneTests/PendulumTimeglassLookPinTests PendulumTimeglassExperienceTests/PendulumTimeglassLookParityTests --result-name r03g1905-look-27-x` | 20 grids ≤ 2/255, deformation ≤ 0.5 px, digest equal to the host's, ≤ 32 vectors per program | 60 … 240 |
-| 27 | `sim-27-safety-x` | as 26 with `--only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1905-safety-27-x` (no write switch) | flashes ≤ 3 with a largest region change ≥ 0.1 printed, Reduce Motion and Flashing, fallback, lifecycle, 0 leaks; the five `PROBE still` digests of the flat drawing equal `docs/apps/pendulum-timeglass/stills/ios27/SHA256SUMS`, read line by line before the tick | 60 … 240 |
-| 28 | `stills-27-x` | as 26 with `--only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitStillTests --result-name r03g1905-stills-27-x` (write switch in the shell) | 5 PNGs at 256 px, `PROBE lit-still`; `lit-order` and `glow-band` ≥ 0.02 on 512-px draws of the five and `lit-order` with the future echoes on pt-058 and pt-093; no ordered class skipped in every scene that holds it; pt-058 pair byte-equal | 40 … 200 |
+| 27 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1905-safety-27-x` (no write switch) | flashes ≤ 3 with a largest region change ≥ 0.1 printed, Reduce Motion and Flashing, fallback, lifecycle, 0 leaks; the five `PROBE still` digests of the flat drawing equal `docs/apps/pendulum-timeglass/stills/ios27/SHA256SUMS`, read line by line before the tick | 60 … 240 |
+| 28 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitStillTests --result-name r03g1905-stills-27-x` (write switch in the shell) | 5 PNGs at 256 px, `PROBE lit-still`; `lit-order` and `glow-band` ≥ 0.02 on 512-px draws of the five and `lit-order` with the future echoes on pt-058 and pt-093; no ordered class skipped in every scene that holds it; pt-058 pair byte-equal; class footprints printed by `lit-order` | 40 … 200 |
 | 29 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/pendulum-timeglass/stills-lit/ios27 --b docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
 | 30 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/pendulum-timeglass/stills-lit/ios27 --b docs/apps/pendulum-timeglass/stills-lit/ios27 --limit 0` (after `SHA256SUMS`) | `SHA256SUMS: ok (5 stills)` | < 1 |
-| 31 | `g1904-stills-unchanged` | `git diff --exit-code --stat b0d93b04d -- docs/apps/pendulum-timeglass/stills` | exit 0 | < 1 |
-| 32 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1905-pt-api.txt --update` | count before plus the contract's; 0 undocumented | 0.1 |
+| 31 | `g1904-stills-unchanged` | `git diff --exit-code --stat 0579eafa2 -- docs/apps/pendulum-timeglass/stills` | exit 0 | < 1 |
+| 32 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1905-pt-api.txt --update` | 430 (281 + 149, contracts/look.md); 0 undocumented | 0.1 |
 | 33 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression | 10 … 120 |
 | 34 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests.probeCompileTimeOfTheLargestLevel` | scene compile time printed, and the Release build of the new files | 100 … 200 |
 | 35 | `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass` (alone; the filter committed in ci.yml for the game's group at that time, O6) | ≤ 459 s; above 432 s a warning in the record | 150 … 200 |
 | 36 | `readme-lift` | `git grep -n -F -e TickBlend -- Packages/VisualCore/README.md` | listed | < 1 |
 | 37 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
-| 38 | `script-tests-a` | `python3 scripts/test_scripts.py -k __main__.[A-L]*` (alone) | exit 0 | 45 … 260 |
-| 39 | `script-tests-b` | `python3 scripts/test_scripts.py -k __main__.[M-Z]*` (alone) | exit 0 | 20 … 40 |
-| 40 | `script-tests-c` | `python3 scripts/test_scripts.py -k tool_tests_*` (alone) | exit 0 | 320 … 380 |
+| 38 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | exit 0 | 45 … 260 |
+| 39 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | exit 0 | 20 … 40 |
+| 40 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (alone) | exit 0 | 320 … 380 |
 | 41 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
 | 42 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state recorded, or the read deferred and stated so (owner ruling 2026-12-26) | < 5 |
 | 43 | `catalog` | `python3 scripts/build_catalog.py --check` (last, after any `planning_index.py build`) | exit 0 | 1 |
+| 44 | `level-lift` | `git grep -n -F -e "func levelled" -e "vec3 vc_litLevelled" -- Packages/VisualCore/Sources/VisualCoreShaderSource Packages/VisualCoreRendering/Sources` | two lines, one Swift and one GLSL (one line alone also exits 0, so both are read); runs before the scene install; not applicable under a recorded inline amendment | < 1 |
 
 **RECORD rule.** Rows 15 and 16 print the look digest with the pin holding the text `RECORD`; the lead pins the value
 only when both exits are 0 and both digests agree, then runs row 17. The model predicts `79133aac…c756d`; any other
-value is a finding to explain (a field order or a number), never silently pinned. Lit PNG digests are printed and
+value is a finding to explain (a field order or a number), never silently pinned. The comparison is debug only (`#if
+DEBUG`): optimised code may give another last bit. Lit PNG digests are printed and
 stored in `SHA256SUMS`, not asserted. A failed check is repeated as `-r2` after the fix and both stay on record.
 
 ## CI timing
@@ -334,18 +338,23 @@ shortened. Host suites compute each sweep once per process (a static fixture), a
 
 ## Order of work
 
-1. **T-001**: rows 1 … 4; if another gate touched the scene, its tests, its flat drawing or its stills, re-base
-   `b0d93b04d` in rows 1, 19, 20 and 31 together and name the commit; write the T-001 hash into row 24; note whether
-   `LitShading.levelled` is in the source.
+1. **T-001**, in a moment between two VisualCore lift windows: rows 1 … 4; if another gate touched the scene, its
+   tests, its flat drawing or its stills, re-base `0579eafa2` in rows 1, 19, 20 and 31 together and name the commit;
+   `<t001>` in row 24 is this task's commit; note whether `LitShading.levelled` is in the source.
 2. **Lift window** (no other gate's agent builds VisualCore): install A's two files; rows 5 … 10; README paragraph;
-   one commit with source, tests, baseline and README; rows 11 and 12; push after `prepush_scan.py`.
-3. **Manifest and probe** (lead): Package.swift, row 13, the probe, row 14; probe results annotated into research D3.
+   one commit with source, tests, baseline and README; rows 11 and 12, once for this gate; push after
+   `prepush_scan.py`.
+3. **Manifest and probe** (lead): Package.swift for the two scene targets, row 13, the probe, row 14; probe results
+   annotated into research D3.
 4. **Parallel drafts** in scratch copies: B, C and D from the contracts; A writes the three simulator suites.
-5. **Scene install**: B, then C; rows 15, 16, pin, 17, 18 … 22. Commit.
-6. **Experience install**: D, then A's suites; row 23, 24; commit; export; rows 25 … 31. Commit the stills.
-7. **Quality**: rows 32 … 34, then 35 alone.
-8. **Docs**: README row R03-G19, `docs/automatedtesting.md`, contracts reconciled with the code; rows 36, 37.
-9. Script tests alone, one after the other (38 … 40); 41; 42.
+5. **Scene install**, after R03-G17-05's lift commit: row 44, B, then C; row 13 again (`host-build-r2`), rows 15, 16,
+   pin, 17, 18 … 22. Commit.
+6. **Experience install**: Package.swift for the two experience targets, D, then A's suites; rows 23, 32; commit;
+   export; row 25; push; rows 26 … 31. Commit the stills.
+7. **Quality**: rows 24, 33, 34, then 35 alone, with the filter `ci.yml` holds at that moment.
+8. **Docs**: README row R03-G19, `docs/automatedtesting.md`, contracts reconciled with the code; row 37, and again
+   (`docs-r2`) after the hand-over. Row 36 ran with the lift.
+9. Script tests alone, one after the other (38 … 40); 41; 42 (read, or stated as deferred).
 10. Converge until nothing is appended; row 43 last; seal and record; push.
 
 ## Parallel work
@@ -367,11 +376,12 @@ and keeps the working tree still while a chain runs.
 codes over 200 scenes on row 0 (407,978 vertices) and every tick of the five still levels; band rule there and on
 `r03-g19-wide`; states against `PendulumTimeglassRun.readout`, marks and `physicalJudge`; blend over the 674
 transitions of the 100 targets at N 16 … 20 (64,030 pairs, 0 mismatches, 5,794 of the other form printed); deformed
-centres equal the next snapshot's within 1e-12; **rod radius** (A4): at both ends of every step every ring vertex of
-the deformed rod lies 0.03 from the deformed axis within 1e-12, over the 12 reach pairs of the curriculum and d −6 … 6;
+centres equal the next snapshot's within 1e-12; **rod radius** (A4): at both ends of every step every vertex of the
+deformed rod keeps its undeformed distance from the axis (0.03 on the side rings) within 1e-12, over the 12 reach pairs
+of the curriculum and d −6 … 6;
 **film mapping** (A5): 240, 360 and 480 nm at y 0.40, 0.62 and 0.84 within 1e-9, clamped outside; camera equal
-over all ticks of a schedule; class order, caps and glow bands (SC-005); shared-term equality; uncoded parts take the
-non-emitting class; pt-049 at tick 8 is not red. `PendulumTimeglassLookPinTests`: `lookDigestIsPinned`.
+over all ticks of a schedule; class order, caps and glow bands (SC-005); shared-term equality; uncoded parts (`coded:
+false`) take the non-emitting class; pt-049 at tick 8 is not red. `PendulumTimeglassLookPinTests`: `lookDigestIsPinned`.
 
 ## Implementation decisions
 
@@ -379,7 +389,9 @@ non-emitting class; pt-049 at tick 8 is not red. `PendulumTimeglassLookPinTests`
 - The safety suite's 60-frame alternation uses 16-frame steps between ticks 2 and 3 of pt-033's target (research D7);
   expected below 2 flashes per window, with a largest region change of at least 0.1 printed.
 - Carried forward in tasks.md to R03-G19-06: with Reduce Motion a scrub leaves at least 10 frames between two cuts.
-- Seams sit in `#if DEBUG || VISUALCORE_AUTOMATION`; CI builds Release.
+- Seams sit in `#if DEBUG || VISUALCORE_AUTOMATION`; CI builds Release. The digest comparison stands in `#if DEBUG`.
+- Public surface (contracts/look.md): 281 declarations of the game before, 430 after, measured at analyze.
+- iOS files are committed after row 23 and pushed only after row 25, their first compile.
 - Typed throws are caught with a plain `catch`. Test literals are loops, not nested closures.
 - The registration summary, catalog text and app target stay untouched.
 

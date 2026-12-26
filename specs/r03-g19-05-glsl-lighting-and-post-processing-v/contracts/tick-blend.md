@@ -7,8 +7,8 @@ no GLSL file, no shader pin and no parity test for it. Proposed file:
 
 VisualCoreParameters already depends on VisualCoreMath, which owns `ease(_:_:_:)` (Easing.swift:17): no edit to
 `Packages/VisualCore/Package.swift`. The declaration below was compiled on 2026-12-26 in a scratch copy of
-`git archive HEAD Packages`: `swift build --target VisualCoreParameters` completes, and `check_public_api.py` on that
-copy reads 6,559 declarations, 0 undocumented (6,551 + 8).
+`git archive HEAD Packages` and again at analyze: the target builds, and `check_public_api.py` on the copy lists exactly
+the 8 lines below as added, 0 undocumented.
 
 ## Declaration
 
@@ -70,8 +70,8 @@ clock value. `restingTick` tells the caller which snapshot to draw undeformed.
 | var | `public var tau: Double` |
 | var | `public var restingTick: Int?` |
 
-The absolute count after the lift is the count of `api-before` plus 8 (6,551 today; 6,552 once `LitShading.levelled` of
-R03-G17-05 is in). The tick quotes the delta, not a fixed total.
+With N the count that `api-before` prints, the count after the lift is N + 8. The tick quotes both; no document states a
+fixed total, because other gates' lifts move N.
 
 ## Tests (`TickBlendTests`, 6)
 

@@ -161,13 +161,13 @@ CPU per band 4 case and 10.2, 10.6, 6.7, 11.3 and 9.4 s per band 5 case; T-R03G2
   digest `4953f192457d5b2cadd75387abbf6818ab862659e22cea0bd48b6f5dd705bbab`, 24 of 24 pins, the fixture table's values.
   Check: `cmp` exit 0 and the printed values, quoted in the tick. The model is private, so this is no run-check. After:
   001. Refs: SC-R03G2203-004, SC-R03G2203-007. — Verified 2026-12-26: model exit 0, `cmp` silent (byte-equal), catalog digest ab7c5836…, prediction digest 4953f192…, pins equal 24 of 24. The tasks fixtures were printed by the private fixtures.py: search 3 accepted with slide and turn, search 0 strays; attempts 1 gives slot 2 accepted and slot 3 strays; seed+1 strays, then accepted with fingerprint 86c144c1…; standard seed 5e06b152….
-- [ ] T-R03G2203-005 (Lead) Freeze the names. In `<clone>` (a copy of `Packages` outside the repository), compile stubs
+- [X] T-R03G2203-005 (Lead) Freeze the names. In `<clone>` (a copy of `Packages` outside the repository), compile stubs
   of `contracts/compiler.md` with one test file per agent, then write `<scratch>/moire-names.md` from the contract: its
   public names, its two internal blocks (type-checked at analyze) and the owners of the test types: `ProofRange` (5
   cases), `modelDigest` and `pinnedDigest` in `MoireObservatoryCurriculumTests.swift`, `OracleRange` (12) in
   `MoireObservatoryOracleTests.swift`, `RecompileRange` (5) in `MoireObservatoryRecompileTests.swift`; the probe and
   pin-set files read the digests from there. Expected: the stubs build and every shared helper accepts the closures.
-  Check: `swift build --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2203-012.
+  Check: `swift build --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2203-012. — Verified 2026-12-26: the stubs of the contract compile (`swift build --build-tests` exit 0 in the clone, log read by the lead).
 
 **Checkpoint**: baselines recorded, model equal, names frozen. Agents A … H may start together.
 

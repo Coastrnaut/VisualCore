@@ -7,9 +7,9 @@ stills, naming, licensing, privacy and the plan's open points.
 **Created**: 2026-12-26
 **Feature**: [spec.md](../spec.md)
 
-Ownership: `[x]` means the reviewer judged the requirement text adequate. The items are drafted unchecked; the lead
-evaluates them. Where a draft check failed, the text was corrected first and the item names the correction (F1 … F19,
-listed under Notes).
+Ownership: `[x]` means the reviewer judged the requirement text adequate. The items were drafted unchecked; the
+lead evaluated them at the checklist step. Where a draft check failed, the text was corrected first and the item names
+the correction (F1 … F19, listed under Notes).
 
 A checked box is never evidence of a property. Each property is proven by its command in quickstart.md and its
 run-check record; simulator results are never device evidence.
@@ -108,7 +108,8 @@ run-check record; simulator results are never device evidence.
 - [x] CHK033 Is reversibility a bit equality with its counts (64,030 pairs, 0 mismatches) and is the rejected form's
   failure recorded? [Spec §SC-004; research D1]
 - [x] CHK034 Does the rod keep its radius at both ends of a step under the formula as written? Fixed (F4): with the
-  clamped weight cap rings were at 0.0179 … 0.0342; without the clamp 0.03 within 3e-16. A host check is specified.
+  clamped weight ring vertices were at 0.0179 … 0.0342; without the clamp every vertex keeps its undeformed distance
+  (0.03 on the side rings) within 3e-16. A host check is specified.
   [Spec §Clarifications 2, §FR-006, §SC-004; contracts/shaders.md]
 - [x] CHK035 Does one form hold everywhere for the direction of a step? Fixed (F19): `TimeglassPresent` no longer
   lists a direction, as `TickBlend` keeps none. And are both ends of a step defined to use the resting snapshot of
@@ -147,9 +148,9 @@ run-check record; simulator results are never device evidence.
 
 - [x] CHK048 Is the lift limited to `TickBlend`, with its API delta (8 lines) and the copy search that found no other
   user? [Spec §Clarifications Q1; research D0]
-- [x] CHK049 Is `LitShading.levelled` (R03-G17-05) named, with a rule for either landing order and a check? Fixed
-  (F12): FR-012, the reuse table and row 21. The order itself is open. [Spec §FR-012; Plan §Behaviour with the
-  neighbouring lifts]
+- [x] CHK049 Is `LitShading.levelled` (R03-G17-05) named, with a rule for the landing order and a check? Fixed (F12)
+  and settled at analyze: that lift lands first, rows 21 and 44 check it, an inline form needs a recorded amendment.
+  [Spec §FR-012; Plan §Behaviour with the neighbouring lifts]
 - [x] CHK050 Is it stated what happens to row 24 when another gate edits the rendering sources in between? Fixed
   (F12): it is re-based on that commit. [Plan §Run-checks 24]
 
@@ -180,18 +181,18 @@ run-check record; simulator results are never device evidence.
 
 ## Notes
 
-- 58 items, all unchecked: 31 drafted as adequate as written, 27 after fixes.
+- 58 items: 31 drafted as adequate as written, 27 after fixes; all evaluated (below).
 - F1 sand weight (A1); F2 pulse side (A2); F3 iOS 26.5 at X-R03-G19 (A3), final render named; F4 rod gain without
   clamp (A4); F5 film by height (A5); F6 uniform counts (O4); F7 measuring size 512 px; F8 future echoes; F9 contact
   frame's place; F10 badges and rings; F11 brass through the shared lamp; F12 `levelled` and re-basing; F13 uncoded
   dial and pendulum; F14 pt-001's stack; F15 flash scene and cut rate; F16 fading words and encoding; F17 flat stills;
   F18 requirements.md numbers; F19 no stored direction.
-- Expected to stay open: CHK020 (GL value of pt-081), CHK049 (landing order), CHK057 (O1, O5, O6), CHK058.
+- Open results at implement: CHK020 (GL value of pt-081), CHK057 (O1, O5, O6), CHK058. CHK049's order was ruled at
+  analyze (2026-12-26).
 - Evaluated by the lead on 2026-12-26 under the owner's standing delegation: 58 of 58 items pass as requirements after
   F1 … F19. Accepted: F4 (the rod's width gain without the clamp; the ruled check of radius 0.03 decides), F7 (class
   order and glow band measured on unstored 512-pixel draws), F15 (R03-G19-06 keeps at least 10 frames between two cuts
-  under Reduce Motion). CHK020, CHK049, CHK057 and CHK058 state their open results plainly: they are settled by
-  measurement at implement, not by text.
-- Cross-gate note from R03-G21-04's tasks step: the forwarding of Pendulum Timeglass's two bead loops changes
-  `PendulumTimeglassSceneCompiler.swift`. If it lands first, `scene-sources-unchanged` takes the forwarding commit as
-  its base for that file.
+  under Reduce Motion). CHK020, CHK057 and CHK058 state their open results plainly: they are settled by measurement at
+  implement, not by text.
+- Cross-gate note: R03-G21-04 forwarded Pendulum Timeglass's two bead loops in `PendulumTimeglassSceneCompiler.swift`
+  (`0579eafa2`, five digests unchanged). Rows 1, 19, 20 and 31 take that commit as their base.
