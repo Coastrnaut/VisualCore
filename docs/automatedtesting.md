@@ -5,11 +5,12 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02
-R03-G24-02 and R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04 and
-R03-G18-04 scenes, `Mesh.sectorRing` and `MeshOutline.hueGlyph` and `LatticeLayout`; R03-G16-05's GLSL look and
-`LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and
-Geode Locksmith in group a; group c at 375 s, group a at 344 s).
+Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 and R03-G20-03 curricula, R03-G20-03 with the `CellGrid.stepImage`
+and `ShuttleStep.starts` lifts; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and R03-G25-02
+solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04 and R03-G18-04 scenes,
+`Mesh.sectorRing` and `MeshOutline.hueGlyph` and `LatticeLayout`; R03-G16-05's GLSL look and `LitShading.lamp`;
+Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith
+in group a, Pendulum Timeglass in group e; group c at 350 s, group a at 335 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1129,6 +1130,41 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **A twentieth stored curriculum on two VisualCoreMath lifts, equal to its Python model on the first full compile**
+  (R03-G20-03, 2026-12-26).
+  - Lift first, in its own install-and-commit window: `CellGrid.stepImage(axis:sign:under:)` (the axis and sign of a
+    unit step after any of the eight grid symmetries) and `ShuttleStep.starts(amplitude:standingAt:afterTicks:)`
+    (every shuttle start that stands on an offset after n steps), 6 tests in 2 suites against 4,480 commuting cell
+    maps and 1,535 brute-force starts (`host-vc`), API baseline +2 (6,522), the whole `VisualCoreMathTests` (512
+    tests, `host-vc-math`) and the reference regression in two chunks after the lift commit.
+  - Time-Lock Labyrinth's compiler, curriculum, 10 authored recipes, probe and oracle tests, drafted by eight agents
+    against the contracts and integrated by a ninth in a scratch copy: `TimeLockLabyrinthCoreTests` grows by 60 tests
+    in 5 suites to 173 tests in 13 suites, 36.8 s on the host (`host-core-r3`) and 57.9 s and 40.7 s on the iOS 27.2
+    and 26.5 simulators (`core-27`, `core-26`).
+  - No level exists at the hidden patterns (the initializer refuses an escaping start), so the compiler judges any
+    pattern set on the recipe's closed level (every free gate closed), which can never escape; 176 sampled drafts and
+    122 repaired recipes built theirs and none escaped, and the guard reason `closed` was never met.
+  - The exact counter (one judgement per timeline, at most 125) equals the R03-G20-02 solver in count and competitor
+    on 200 probe levels (40 per band, the last band in two cases of 20) and on all 100 stored levels.
+  - The probe has two modes: the CI mode compiles each band's generated positions 2 … 5 through `compileSlot` and
+    compares them with the stored entries (6 cases, 4.2 s); `VC_PROBE_FULL=1` runs the 1,000-attempt grounding
+    (`probe-full`, accepted 143, 38, 93, 36, 18, every count equal to the model; the last band in four ranges of 250).
+  - The write path (`VC_WRITE_CURRICULUM=1`) printed `equal` against the model digest (digest `1923e77f…`, 75,751
+    bytes, 22.4 s, 20.1 s of it the last band, 2.8 times the model's); two agreeing host runs skipping the pin set,
+    then the pin and `pin-set`. The last band compiles in over 20 s, so its recompilation runs as five slot ranges
+    through `compileSlot`, bands 1 … 4 whole.
+  - The decoder is proven by 30 tampered copies, each with an untampered sibling that decodes; the P1 tamper entry is
+    found from the resource (tl-021, as the model).
+  - CI: after R03-G19-04 moved Pendulum Timeglass to group e, `ci-mirror-c` took 350.2 s with the 8 remaining games,
+    so Time-Lock Labyrinth stays in group c.
+  - Lesson: two agents drafting against one reason list can still disagree on stage order; the spec's order decides.
+    `accept` judges the target before solving, so cx-swap's target "00" is `targetFails` there and `unsolvable` only in
+    the counter's pre-check; one draft expected `unsolvable` from `accept`, and integration changed the test, not the
+    compiler.
+  - Lesson: a case's own printed seconds under the parallel runner are not a serial figure, and the 30 s rule holds
+    under the parallel runner. The oracle case for the last band's slots 16 … 19 took 12.8 s serially but printed
+    32 … 39 s on the host, simulators and mirror while the whole target ended in 36.8 s; it was split into 16 … 17 and
+    18 … 19 (at most 26.3 s). Bound a case by its own line, not by the run's total.
 - **A nineteenth stored curriculum, equal to its Python model on the first full compile** (R03-G19-03, 2026-12-25).
   - Pendulum Timeglass's compiler, curriculum, 10 authored recipes and probe, drafted by three agents (A compiler, B
     curriculum, C the lead's probe) after an analyze round of 19 findings: `PendulumTimeglassCoreTests` grows to 168

@@ -2,7 +2,9 @@
 
 Compiled and tested at plan in a scratch copy (research D1): "public declarations: 6521; undocumented: 0" after
 `check_public_api.py --update`, exactly these two added lines (no removal). At implement the base is 6,520
-(R03-G19-04's `glyphShape`, 64756e575), so the count is 6522 (analyze A2):
+(R03-G19-04's `glyphShape`, 64756e575), so the count is 6522 (analyze A2). Installed and committed in b7ab43820
+(2026-12-26): `check_public_api.py --update` added exactly these two lines (the file 6,521 → 6,523 lines) and
+`api-lift` printed "public declarations: 6522; undocumented: 0":
 
 | Module | Kind | Declaration |
 |---|---|---|
@@ -14,7 +16,7 @@ Compiled and tested at plan in a scratch copy (research D1): "public declaration
 ## §L1 `Packages/VisualCore/Sources/VisualCoreMath/GridSymmetry+Step.swift`
 
 ```swift
-// GridSymmetry+Step — feature R03-G20-03 (lift L1; spec clarify Q7, Q12; contract
+// GridSymmetry+Step — feature R03-G20-03 T-R03G2003-005 (FR-R03G2003-012; lift L1; spec clarify Q7, Q12; contract
 // specs/r03-g20-03-procedural-level-compiler-and-autho/contracts/lifts.md §L1). The image of an axis-aligned unit step
 // under a ``GridSymmetry``: the axis (0 along a row, the column changes; 1 along a column, the row changes) and the
 // sign the step takes after the symmetry, for all eight symmetries, so a level compiler can key the movers of a layout
@@ -62,7 +64,7 @@ extension CellGrid {
 ## §L2 `Packages/VisualCore/Sources/VisualCoreMath/ShuttleStep+Starts.swift`
 
 ```swift
-// ShuttleStep+Starts — feature R03-G20-03 (lift L2; spec clarify Q7, Q12; contract
+// ShuttleStep+Starts — feature R03-G20-03 T-R03G2003-006 (FR-R03G2003-012; lift L2; spec clarify Q7, Q12; contract
 // specs/r03-g20-03-procedural-level-compiler-and-autho/contracts/lifts.md §L2). Every start of a ``ShuttleStep`` that
 // stands on a given offset after a given number of ``ShuttleStep/stepped()`` ticks: the inverse question a level
 // compiler asks when it times a mover to a cell. Game-free; exact integers on the phase ring of period 4 × amplitude;
@@ -113,8 +115,14 @@ extension ShuttleStep {
   stepping every valid start); `refusals` (amplitude 0, offset out of range, negative ticks, amplitude `Int.max`);
   `extremeAmplitudeDoesNotTrap` (amplitude `Int.max / 4`, ticks `Int.max`: two starts).
 - Explicit types, plain loops, no closure-heavy literals; header comment with feature and FR ids.
+- Installed (b7ab43820): `host-vc` "Test run with 6 tests in 2 suites passed" (4,480 commuting checks, 1,535
+  brute-force checks); `documented-api-vc` PASS; `type-check-scan-vc` no warning naming the four files;
+  `host-vc-math` 512 tests in 67 suites passed. The two source files above are the installed text.
 
 ## README sentence (`Packages/VisualCore/README.md`, after the "Two more (R03-G13-03)" paragraph, :662-666)
+
+Installed at :668-672 with one more sentence, "Suites `GridSymmetryStepTests` and `ShuttleStepStartsTests`.";
+"## Spatial controls" moved to :674.
 
 "Two more (R03-G20-03): `CellGrid.stepImage(axis:sign:under:)` (`GridSymmetry+Step.swift`) gives the axis and sign
 of a unit step after any of the eight grid symmetries, and `ShuttleStep.starts(amplitude:standingAt:afterTicks:)`

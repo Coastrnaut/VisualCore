@@ -24,7 +24,8 @@ helpers into VisualCoreMath first (spec clarify Q7, Q12):
   R03-G19-04's `glyphShape` commit 64756e575; the file 6,521 → 6,523 lines; analyze A2); one VisualCore README
   paragraph; the seven-step reference regression in two chunks. Compiled and tested in a scratch copy at plan
   (research D1): 4 tests, 2 suites, 4,480 commuting step checks and 1,535 brute-force start checks, all passing;
-  the planned suites hold 6 tests, three per suite (contract `lifts.md` §Tests; analyze A5).
+  the planned suites hold 6 tests, three per suite (contract `lifts.md` §Tests; analyze A5). Installed and committed
+  in b7ab43820: `host-vc` 6 tests in 2 suites, `api-lift` "public declarations: 6522; undocumented: 0".
 - **`TimeLockLabyrinthCompiler`.** The draft in the normative draw order of spec clarify; the hidden timeline of the
   traveler alone; the placement filter; the exact timeline counter (Q10) that drives the probe, the competitor and the
   pre-check; the catcher-then-lock repair (shared `CurriculumRepair`); the walked start (`PuzzleWalk`); acceptance
@@ -60,9 +61,11 @@ helper `travel` gives the route index per tick; tests require it equal to column
   (`ShuttleStep.swift:14-44`), `BodyContact`. VisualCoreSimulation: `SeededRandom`, `SeedDerivation`, `PuzzleWalk`,
   `CurriculumRepair`, `CurriculumAcceptance`, `CurriculumBandFiller`, `CurriculumManifestCheck`, `CurriculumText`,
   `LevelVarietyPlanner`, `PuzzleValidator`, `FairnessBudget`, `CanonicalJSON`.
-- **Storage:** one bundled JSON resource (model: 34,348 bytes canonical levels; estimate under 100 KB).
+- **Storage:** one bundled JSON resource (model: 34,348 bytes canonical levels; estimate under 100 KB; measured at
+  `resource-write`: 75,751 bytes, digest 1923e77fed8cc8b13b18881d0f712b0bb7f80a44ebbc16be9da8e65ce551d4f1).
 - **Testing:** Swift Testing in `TimeLockLabyrinthCoreTests` (host, `sim-27.2`, `sim-26.5`) and
-  `VisualCoreMathTests` (lift). Every case under 30 s on the host (measured, never asserted on CI).
+  `VisualCoreMathTests` (lift). Every case under 30 s on the host (measured, never asserted on CI). As installed:
+  60 new tests in 5 suites; `host-core-r3` 173 tests in 13 suites (research §Tuning).
 - **Target platform:** iOS 26.5+ through the one app; this gate adds no app or UI code.
 - **Performance goals:** see §Proof sizes and research D5, D6 (measured in Swift at plan in a scratch copy).
 - **Constraints:** no new dependency, no ads/analytics/identifiers, no clock or system random, no wall-clock assert.
@@ -146,6 +149,16 @@ Packages/VisualCore/README.md, README.md, docs/automatedtesting.md (lead)
 One writer per file. Agents never commit, push, run a run-check, or build the repository; they work in their own
 scratch copy and hand over files; the lead retests every file before a tick.
 
+**As executed (2026-12-26).** Agents A … H drafted; agent I integrated the eight drafts in a scratch copy; the lead
+installed them. Lift commit b7ab43820 (T-003 … T-008), then `reference-1` and `reference-2`; curriculum commit
+093c2787a (T-002, T-010 … T-041: three Core sources, five test files, the resource, the `Package.swift` resource
+line as its own hunk, the pin); `core-27`, `core-26` and `ci-mirror-c` evidence in 29f274b25. The resource line and
+the `{}` bootstrap entered the working tree before the first build (step 3, analyze A3) and were committed with the
+curriculum. Integration changed test files only (tasks.md T-011, T-015, T-022): `started(...).get().start` at three
+call sites; `accept(cx-swap, "00")` expects `targetFails` (the target is judged first) and a new
+`precheck(cx-swap, "00")` expects `unsolvable`; the probe reads `TimeLockLabyrinthCurriculumTests.stored.get()`; the
+oracle file's duplicate counter-against-solver test was removed (it stays in `TimeLockLabyrinthCompilerTests`).
+
 ## Proof sizes (measured at plan in Swift, scratch copy, host, serial; research D5)
 
 Band 5's 20 model levels (catalog 80 … 99) decoded from the model and run through the committed solver, replay and
@@ -160,6 +173,11 @@ An n = 15 level costs 3.6 … 6.0 s for all five; n = 12 about 0.5 s; n = 10 abo
 - Both are parameterized by `ProofRange`: bands 0 … 3 whole (one case each), band 4 (catalog band 5) in five ranges
   of four slots (0…3, 4…7, 8…11, 12…15, 16…19). Worst range 16…19 (n 12, 15, 15, 15): about 13 s for the oracle case
   and 8 s for the proof case on this host; half the 30 s limit.
+- Measured at implement (research D5, §Tuning): the oracle case 16…19 printed 32.3 … 34.7 s on its own clock in
+  the parallel host runs (34.0 s in `ci-mirror-c`; 12.8 s serially), so it was split into 16…17 and 18…19 (at most
+  26.3 s in `host-core-r6`); whole tests in `host-core-r3` `plainOraclesAndCertifyAgree(range:)`
+  34.8 s and `rangeIsUniqueAndProven(range:)` 32.6 s; the mirror's suites Oracle 34.6 s and Curriculum 32.2 s, each
+  at most 60 s.
 
 ## Counter against solver (research D6)
 
@@ -168,6 +186,8 @@ An n = 15 level costs 3.6 … 6.0 s for all five; n = 12 about 0.5 s; n = 10 abo
 - Sampled probe levels: the first 40 probe levels of each band's draft sequence (`derive(0x2003 ^ b, k)`), band 5 in
   two cases of 20. Model work sums: bands 1 … 4 at most 15,338 per 40 (band 4); band 5 283,930 (first 20) and
   308,150 (next 20), about 5.4 s and 5.9 s at the measured 19 µs per node. No model disagreement in 60 per band.
+- Measured at implement: `counterEqualsTheSolver(range:)` (6 cases of `LabyrinthCounterRange`) with 0 disagreements
+  over 200 probe levels, largest timeline count 125 (band index 4), the whole test 30.4 s in `host-core-r3`.
 
 ## CI (research D7)
 
@@ -184,6 +204,10 @@ to group a (`ci.yml:296`, latest 344.125 s, `R03-G24-02.ci-mirror-a`) with a dat
 `TimeLockLabyrinth` alone if absent, else appended to the filter R03-G19-04 committed), `ci-mirror-e` and
 `ci-mirror-c-r2`; if group e passes 459 s, a new group f with `TimeLockLabyrinth` alone. Each move is this gate's
 own dated hunk in its own commit after the curriculum commit; never a test shortened (analyze A8).
+
+**Outcome.** R03-G19-04 moved Pendulum Timeglass from group c to a new group e (1c6db33e2; its group c mirror 465.4
+s, then 331.6 s without it). This gate's `ci-mirror-c` with the filter re-read at `ci.yml:316` (8 games) took 350.2
+s, exit 0; `TimeLockLabyrinth` stays in group c, no fallback ran and `ci.yml` is unchanged by this gate.
 
 ## Run-checks (exact argvs; relative paths only; `python3 scripts/migration_ledger.py run-check --gate R03-G20-03`)
 
@@ -229,16 +253,20 @@ The filter `TimeLockLabyrinthCoreTests` selects the whole test target, so the tw
 
 ## Probe lines (research D8)
 
-`PROBE band <b> mode ci|full attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>… rounds
-<r>=<count>… kinds catcher=<c> lock=<l> work-sum <s> work-max <w> cert-max <e> seconds <t>` per band case (every
-field spec §Lessons promises; seconds printed, never asserted); `PROBE curriculum-digest <hex>`;
+`PROBE band <b> mode ci|full part <x>…<y> attempts <a> accepted <n> rejections <reason>=<count>… moves
+<m>=<count>… rounds <r>=<count>… kinds catcher=<c> lock=<l> work-sum <s> work-max <w> cert-max <e> seconds <t>` per
+band case (every field spec §Lessons promises, `part` naming the case's slot positions or attempt range; in CI mode
+the rejections are one `total=<n>`, since `compileSlot` reports no reasons; seconds printed, never asserted);
+`PROBE curriculum-digest <hex>`;
 `PROBE curriculum-model-digest equal|differ`; `PROBE curriculum-line <index> <line>` (write path);
 `PROBE curriculum-p1-entry <id>` (decoder tests); `PROBE resource-bytes <n>`. CI mode: each band compiles its
 first 4 generated slots (positions 2 … 5) through `compileSlot`, the seen set being the band's stored slots before
 each (authored and earlier generated; never the band's whole stored set, which holds the slot's own key), and each
 slot must equal its stored entry; band 5 in two cases of 2 slots. `VC_PROBE_FULL=1`: 1,000 attempts per band from
 `derive(0x2003 ^ b, k)`, no seen set, counts only, a band case nearing 30 s split into attempt ranges of 250 (same
-seeds, counts summed); it may narrow ranges (never widen) by a spec amendment (corrected at checklist, F8, F9).
+seeds, counts summed); it may narrow ranges (never widen) by a spec amendment (corrected at checklist, F8, F9). As
+installed, full mode splits band index 4 into four ranges of 250 (8 cases, 5.8 s); `writeCurriculum` also prints
+`PROBE compile band <b> seconds <t> attempts <a> rejections …` per band and `PROBE curriculum-rejections`.
 
 ## Pre-mortem
 
@@ -253,3 +281,7 @@ seeds, counts summed); it may narrow ranges (never widen) by a spec amendment (c
 | CI type-check timeouts on test literals | `type-check-scan` warns | loops and typed literals only |
 | Another gate's uncommitted hunk in `Package.swift` swept into a commit (none since 340d4c9bf; analyze A1) | `git diff --cached` shows it | stage only this gate's hunk (`git apply --cached` of a saved patch) |
 | Agent swift test during a baseline | host slowdown | no agent runs `swift test` while the lead runs a host check |
+
+Outcomes at implement: band 5's Swift compile took 20.13 s (2.8 × the model's 7.19 s) and `probe-full` band 4
+20.03 s summed over four cases; the digest equals the model's; group c 350.2 s (no move); no closed level refused;
+`api-lift` 6522; no `Package.swift` hunk of another gate staged; no RECORD pin committed.

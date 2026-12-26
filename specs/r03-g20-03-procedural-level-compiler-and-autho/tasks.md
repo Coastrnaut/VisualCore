@@ -637,7 +637,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Refs: SC-R03G2003-008.
-- [ ] T-R03G2003-046 (lead) Documents: `docs/automatedtesting.md` Time-Lock Labyrinth curriculum entry (the lift and
+- [X] T-R03G2003-046 (lead) Documents: `docs/automatedtesting.md` Time-Lock Labyrinth curriculum entry (the lift and
   its tests, the closed level, the counter against the solver, the probe's two modes and fields, the RECORD path and
   the pin set, the `ProofRange` split, the decoder tamper set, group c and its fallback, its "Last updated" line; own
   hunks only); `README.md` R03-G20 row (:131) "R03-G20-03 implemented, close pending" with the catalog's facts as the
@@ -648,15 +648,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --cacheinfo 100644,<blob>,README.md`; `git diff --cached -- README.md` shows only this gate's hunk, and the same edit
   is made in the working tree, whose foreign hunks stay unstaged; `Packages/VisualCore/README.md` checked (T-008).
   Expected: exit 0 each. Check: `--name docs --timeout 540 -- python3 scripts/validate_docs.py`; `--name autocreator
-  --timeout 540 -- python3 scripts/validate_autocreator.py`. Refs: CLAUDE.md rules 16, 17; SC-R03G2003-008.
-- [ ] T-R03G2003-047 (lead) Reconcile the text with the installed code: contracts `lifts.md` and `curriculum.md`
+  --timeout 540 -- python3 scripts/validate_autocreator.py`. Refs: CLAUDE.md rules 16, 17; SC-R03G2003-008. — Verified 2026-12-26: docs/automatedtesting.md gains the entry 'A twentieth stored curriculum on two VisualCoreMath lifts' before the R03-G19-03 entry and a new 'Last updated' paragraph (lines 8-13; the history lines after it kept); README.md R03-G20 row gains 'R03-G20-03 implemented, close pending (2026-12-26)', staged as a blob (git diff --cached shows only that hunk; foreign hunks stay unstaged); Packages/VisualCore/README.md checked at T-008; docs exit 0 (620 dossiers, 0 problems); autocreator exit 0
+- [X] T-R03G2003-047 (lead) Reconcile the text with the installed code: contracts `lifts.md` and `curriculum.md`
   (every public declaration and every internal name the tests use, `LabyrinthCompilerFixtures` and `ProofRange` as
   installed; the count of T-039), data-model.md, plan.md (file table, measured probe, proof, mirror and simulator
   times from the records, the commits as executed, the resource line's timing of O1), research D3, D5 … D8 and
   §Tuning, quickstart (measured values); the test file headers carry no stale "not yet confirmed" model wording;
   amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` and
   `documented-api-rN` (argvs as T-039, only after a source change); after any edit to `TL/CoreTests/` the next free
-  `host-core-rN` and then `pin-set-rN`; the next free `docs-rN` (argv as T-046). Refs: FR-R03G2003-012.
+  `host-core-rN` and then `pin-set-rN`; the next free `docs-rN` (argv as T-046). Refs: FR-R03G2003-012. — Verified 2026-12-26: research (D1, D3, D5 ... D8, §Tuning), plan, data-model, quickstart, contracts lifts.md and curriculum.md reconciled with the installed code and logs (drafted read-only, checked by the lead); finding R9 resolved by splitting proof range 16...19 into 16...17 and 18...19 (11c2e23bf; host-core-r6/r7 173 tests in 13 suites, at most 26.3 s per case; pin-set-r4 exit 0); no stale model wording in the test headers; amendments R1-R9 recorded in this file; docs exit 0
 
 ## Phase 13: Converge and close
 
@@ -860,3 +860,40 @@ notes. Task IDs are unchanged; the edits above carry the "analyze An" tag.
   from the log with 0 failures and the two new suites listed; no count is derived in advance.
 - **A12 (stale plan input).** plan's Input paragraph and pre-mortem row on R03-G18-04's `Package.swift` hunk are
   marked as satisfied; the run-check table's `api-lift` row and the pre-mortem's count read 6522.
+
+## Reconcile amendments (2026-12-26)
+
+T-047, from the installed code (b7ab43820, 093c2787a) and the run-check logs; task IDs and ticks unchanged.
+
+- **R1 (research §Tuning).** Filled from `resource-write`, `probe-full`, `probe`, `host-core`, `host-core-r2`,
+  `host-core-r3`, `core-27`, `core-26` and `ci-mirror-c`: per-band compile seconds 0.06, 0.28, 0.28, 1.55, 20.13
+  (model 0.02 … 7.19) with attempts and rejections equal to the model; digest 1923e77f… `equal`; 75,751 bytes; the
+  grounding table equal to the model (accepted 143, 38, 93, 36, 18); no tuning; 173 tests in 13 suites; simulators
+  57.9 s and 40.7 s; mirror 350.2 s.
+- **R2 (research D1, D3, D5, D6, D7, D8).** "At implement" notes: the lift results; 176 drafts and 122 repaired
+  recipes with closed levels, none escaping; the oracle and proof case seconds; the counter on 200 probe levels with
+  0 disagreements (timelines up to 125); Pendulum Timeglass in group e by R03-G19-04 (1c6db33e2) before this gate's
+  mirror; the installed probe line (`part`, CI `total=`).
+- **R3 (contract `curriculum.md`).** Internal surface as installed: `started` returns `Result<LabyrinthRecipe,
+  CurriculumRejection>`; `Accepted` holds `kinds` and `placed(slot:attempt:)`; `accept` judges the target first;
+  additional constants and helpers listed. Tests: `probeBand(probe:)` over `ProbeCase` (not `probeBand(band:)`),
+  `plainOraclesReadTheFlaggedFixture`, `lastBandSlotsEqualFreshCompile(range:)` for band index 4 (band 5 compiled in
+  20.13 s, not under 20 s), `counterEqualsTheSolver(range:)` over `LabyrinthCounterRange` in the compiler tests only,
+  `accept(cx-swap, "00")` = `targetFails` with `precheck(cx-swap, "00")` = `unsolvable`, 30 tampers; 60 tests in 5
+  suites (30, 24, 3, 2, 1); 223 declarations as planned.
+- **R4 (contract `lifts.md`).** The installed header line of each lift file (task and FR ids) replaces the contract's
+  first line; the rest is unchanged; installed results and the README paragraph at :668-672 with its "Suites"
+  sentence.
+- **R5 (data-model.md).** Title no longer "nothing built"; `Accepted.kinds`, `placed(slot:attempt:)`, the `ProbeLevel`
+  enum, `started`'s result type, the stored resource's size and totals, and the installed candidate order.
+- **R6 (plan.md).** Measured lift, storage and test counts; "As executed" (agents, three commits, the four
+  test-file integration edits); measured proof and counter times; CI outcome (no move); the probe line format;
+  pre-mortem outcomes.
+- **R7 (quickstart.md).** Measured values per step; step 4 expects `PROBE band 0 …` to `PROBE band 4 …` (band indices,
+  as printed), not 1 … 5.
+- **R8 (test file headers).** No stale "not yet confirmed" model wording found in the five new test files; no change.
+- **R9 (resolved at reconcile).** The oracle case "band 4 slots 16…19" printed 32.3 … 34.7 s on its own clock in the
+  parallel host runs (34.0 s in the mirror; 39.0 s and 35.5 s on the simulators) and 12.8 s serially
+  (`oracle-serial`, `--no-parallel`), above spec §Nonfunctional guardrails' 30 s per case under the parallel runner;
+  the range was split into 16…17 and 18…19 (`proofRanges`, 11c2e23bf), and `host-core-r6` printed at most 26.3 s per
+  case; `host-core-r7` 173 tests in 13 suites and `pin-set-r4` exit 0 on the rewrapped comments.
