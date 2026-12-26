@@ -243,3 +243,9 @@ Measured 2026-12-26 (host, debug; `R03-G22-02.host-core`, `-r2`, `-r3`):
   `witnessesNeverEditALockedLayerAndCountTheirChanges`; 8 `everyWitnessListsItsActionsAndVerifies`; 9 and 10
   `certificateEntriesStayInsideTheDomains`; 11 `levelStartsAreNeverTrivial` (worst half in
   `worstLevelAttainsTheNodeBound`). Eleven rows, ten tests, none added.
+- `core-27` and `core-26` (T-023, parallel pair): each 117 tests in 8 suites, TEST SUCCEEDED.
+- `ci-mirror-c` (T-024, alone, `ci.yml:312` with `PhotonOrchard` still in it): exit 0 in 455.12 s against 382.19 s
+  for `R03-G21-02.ci-mirror-c`; the Moire suites finished by 3.669 s (solver), 2.216 s (probe), 2.108 s (replay).
+  **Warning:** above 432 s (80 % of 540 s) and 4 s under the 459 s move line. R03-G17-04 moves `PhotonOrchard` to
+  group a (its fallback; spec Q1), which lowers group c; the next gate that adds to group c reads this figure first
+  and plans a move if group c stays above 432 s.

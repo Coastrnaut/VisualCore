@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "MoireObservatoryCoreTests",
+    "--result-name",
+    "r03-g22-02-core-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27",
+  "elapsed_seconds": 46.788,
+  "exit_code": 0,
+  "finished": "2026-12-26T06:14:52+00:00",
+  "gate": "R03-G22-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-02.core-27.log",
+  "log_sha256": "50f3ce111be6ac74b7745321f43a41ad5266666a93eaee03f5206381a353639f",
+  "name": "core-27",
+  "started": "2026-12-26T06:14:06+00:00",
+  "timed_out": false
+}

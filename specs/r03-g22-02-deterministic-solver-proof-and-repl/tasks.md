@@ -553,7 +553,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 9: Platforms
 
-- [ ] T-R03G2202-023 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
+- [X] T-R03G2202-023 (lead) Core tests on both runtimes as a parallel pair (`pgrep -fl xcodebuild` empty first); the
   digest pin and R03-G22-01's pins hold on both. Before the tick, confirm non-zero `MoireObservatorySolverTests`,
   `MoireObservatoryReplayTests` and `MoireObservatorySolverProbeTests` counts in each log (a filter that matched
   nothing also exits 0). Expected: exit 0 each. Check: `--name core-27 -- python3 scripts/xcodebuild_package.py
@@ -561,11 +561,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-27`; `--name core-26 -- python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
   --destination sim-26.5 --action test --only-testing MoireObservatoryCoreTests --result-name r03-g22-02-core-26`.
-  Refs: SC-R03G2202-006, 008.
+  Refs: SC-R03G2202-006, 008. — Verified 2026-12-26: core-27 and core-26 run as a parallel pair, each exit 0, 'Test run with 117 tests in 8 suites passed', TEST SUCCEEDED; MoireObservatorySolverTests, MoireObservatoryReplayTests and MoireObservatorySolverProbeTests named 30, 9 and 6 times in each log (the pins hold on both runtimes).
 
 ## Phase 10: CI
 
-- [ ] T-R03G2202-024 (lead) Group c mirror, alone. Re-read the group c filter of `round03-host-tests` from
+- [X] T-R03G2202-024 (lead) Group c mirror, alone. Re-read the group c filter of `round03-host-tests` from
   `.github/workflows/ci.yml` at run time (at tasks time line 312, 13 games: PhasePrism, StandingWaveGarden,
   SinewaveSculptor, NeonMosaicRoute, PhotonOrchard, WavefrontWeaver, PendulumTimeglass, TimeLockLabyrinth,
   PhaseGarden, MoireObservatory, AuroraGeode, SnowflakeFoundry, GeodeLocksmith, joined by `|` in this order; R03-G17-04
@@ -579,7 +579,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   coordinated with R03-G17-04's move, one writer of `ci.yml` at a time), then `--name ci-mirror-d` (group d's new
   filter) and the next free `ci-mirror-c-rN`, each exit 0 under `timeout 540`. Check: `--name ci-mirror-c --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter` followed by the committed filter as one
-  argument. Refs: spec §Exit gates, §Lessons (CI group c); SC-R03G2202-008.
+  argument. Refs: spec §Exit gates, §Lessons (CI group c); SC-R03G2202-008. — Verified 2026-12-26: ci-mirror-c exit 0 in 455.12 s (elapsed_seconds in the attestation) with the committed ci.yml:312 filter (PhotonOrchard in it), alone; every new suite under 4 s; above 432 s, so a warning is recorded in research Tuning; under 459 s, no move.
 - [ ] T-R03G2202-025 (lead) After the pushes of the solver commit and its follow-ups, read their `ci` runs (`gh run
   list`; `gh run watch` only for a run already `in_progress`, never a queued one; never stop to wait); a failure is
   fixed before the next gate; a runner-capacity cancel is rerun with `gh run rerun --failed`. Record run ids,
