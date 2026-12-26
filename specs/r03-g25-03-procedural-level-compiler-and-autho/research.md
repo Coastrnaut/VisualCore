@@ -51,7 +51,8 @@ Alternative: a level with an arbitrary other start (rejected: the free start wou
 ## D4 — Key and seen set
 
 The key takes the target state, which only the entry stores: `geometryKey(_:target:)`. The seen set holds the key and
-the "gl-key" fingerprint of every accepted level of the band; `joinBands` compares keys across bands; the decoder
+the "gl-key" fingerprint of every accepted level of the band; `joinBands` compares keys across bands, which is enough
+(equal fingerprints mean one level, a unique level has one target, so the keys are equal too); the decoder
 compares both. The key's text uses the model's field names, so a key can be compared with the model's by hand.
 
 ## D5 — RECORD pin
@@ -89,7 +90,8 @@ assert the depth, never an explored count from the model: its breadth-first sear
 - **Finding:** an attempt in bands 4 and 5 costs about 0.12 … 0.16 s (two counts when a ring is locked), so cost
   follows attempts, not slots; the dearest slot took 0.40 s.
 - **Decision:** seven cases: bands 1 … 3 whole; bands 4 and 5 each {authored 0, authored 1, slots 2 … 10} and
-  {slots 11 … 19}. Each is about half a band: 1.6 … 4.3 s serial, at most about 13 s in parallel. A whole band would
+  {slots 11 … 19}. Slots go through `compileSlot`, authored positions through `checkAuthored` and `entry`. Each case is
+  about half a band: 1.6 … 4.3 s serial, at most about 13 s in parallel. A whole band would
   have passed 10 s serial on a slightly busier machine (8.56 s measured).
 - `recompile-measure` repeats the measurement on the installed code before the table is final; a case over 10 s serial
   is split, none merged.
@@ -101,6 +103,7 @@ assert the depth, never an explored count from the model: its breadth-first sear
   reasons, no guard reason. Accepted counts are printed, not asserted.
 - **Full mode (`VC_PROBE_FULL=1`):** 1,000 attempts per band in release configuration (18.4 s measured for all five);
   debug would take about 5 minutes. It asserts its counts equal to the model's row (spec §Band shapes grounding).
+  Measured again at analyze: 0.8, 0.9, 1.1, 8.1 and 9.6 s of CPU per band, all counts equal, so no case is split.
 - **Write mode (`VC_WRITE_CURRICULUM=1`):** compiles, writes, prints the digest and the seconds per band. A tool run,
   never part of a host, simulator or CI pass; it returns at once without the variable.
 - **Compile-time probe:** `probeCompileTimeOfTheCatalog` prints the seconds of one whole compile; the `compile-time`
@@ -132,5 +135,26 @@ X-R03-G25 (plan open point O1).
 `swift build --build-tests` of the reduced package (contract types, working compiler prototype, stub codec, the
 lift): exit 0. The committed 120 tests pass beside it. Type-check scan at 100 ms: only the known `Matrix.swift:125`
 warning of VisualCoreMath, none in a new file. Declarations: Geode Locksmith 131 → 198, VisualCoreMath +9, 0
-undocumented. The codec (`encoded`, `decode`) was a stub, so its refusals, byte equality and size are not measured;
-R03-G21-03's resource was 66,233 bytes for levels of similar size.
+undocumented. The codec (`encoded`, `decode`) was a stub at plan; the analyze step replaced it (below).
+
+## Analyze compile (scratch, 2026-12-26)
+
+The full internal surface of [contracts/compiler.md](contracts/compiler.md), with real bodies, real calls to every
+shared helper and R03-G24-03's `HexSymmetry` text copied unchanged, built in debug and in release outside the
+repository. It is no evidence for a gate and is not handed over. The machine was heavily loaded, so times are CPU
+seconds.
+
+| Fact | Result |
+|---|---|
+| Catalog digest, attempts, rejections | `e18d068d…`; 50, 45, 24, 25, 20; ambiguous 55, noStart 1, untaught 18 |
+| Declarations | 131 → 198, 0 undocumented |
+| Resource | 78,021 bytes; decoded and encoded again to the same bytes |
+| Whole compile | 9.2 s debug, 0.55 s release |
+| `load()` of 100 entries | 0.17 s debug, 0.03 s release, so the fallback is not expected |
+| Recompile | 100 of 100 entries byte-equal, authored ones through `checkAuthored` and `entry` |
+| Tampers | 34 of 34 refused with the stated error; without `isProven` exactly 23, 24 and 32 pass |
+| Counter against the plain oracle | equal on 45, 45, 45, 16 and 16 drafts with the carrier of contract §Counter |
+| Drafts, repairs, CI and full probe counts, copies of gl-041, refused recipes, unfillable band | equal to tasks.md |
+
+One contract statement failed: `StoredJSONValue` holds no fraction, so it cannot read a whole stored catalog
+(contracts/catalog-resource.md §Tamper tree).

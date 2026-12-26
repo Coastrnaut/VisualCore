@@ -44,11 +44,11 @@ Entry keys (all required except `idea` and `note`, present exactly on the author
 | `moves` | array | {`kind`: "ring", "cut" or "shift"; `ring`: index, −1 for the cut; `step`: 1 or −1} |
 | `moveCount`, `solutionCount`, `work`, `repairs` | Int | witness facts; `solutionCount` 1 |
 | `contrast` | object | {`move`, `reason`: canonical judgement text} |
-| `idea`, `note` | String | authored entries only |
+| `idea`, `note` | String | authored entries only; the idea by its raw value |
 | `palette`, `variety` | String, object | the variety record (outside the digest) |
 | `world`, `tier` | Int | index / 10 + 1 |
 
-No certificate is stored: host tests recompute and re-check it.
+No certificate is stored: host tests recompute and re-check it. Size at analyze: 78,021 bytes.
 
 ## Digest
 
@@ -78,10 +78,13 @@ game's steps. Two tampers per step, 26, and the 8 of the second table: 34 in all
 | S10 | a move count other than the witness's edits | `.resource` | + 1; − 1 |
 | S11 | a budget below the moves | `.resource` | budget moves − 1 on entry 5 and on entry 80 |
 | S12 | a repeated key or fingerprint | `.resource` | a copy of entry 40's geode at another start in place of entry 41; a turned copy of gl-041 in place of gl-042 |
-| S13 | a digest other than the entries' digest | `.digest` | one digit of the digest; two entries' slack changed |
+| S13 | a digest other than the entries' digest | `.digest` | one digit of the digest; the stored budgets of entries 2 and 3 changed (the digest line holds the level fingerprint, so no earlier step sees it) |
 
 S9 tampers keep `moveCount` in step with the edits, S11 and S12 tampers keep every earlier step satisfied, so each
-tamper reaches the step it names. S3 … S5 run on the stored rows before any level is decoded.
+tamper reaches the step it names. Every tamper except 25 … 27 carries a digest recomputed from its edited rows; without
+that S13 would refuse it for the wrong reason. The two S12 tampers replace the whole entry 41: the level is
+solved again, and the entry takes its own target, moves, budget and contrast from that solve. The other start is the
+start of gl-041 with the cut shifted by one step. S3 … S5 run on the stored rows before any level is decoded.
 
 Further refusals, all `.resource`, one tamper each:
 
@@ -99,6 +102,15 @@ Further refusals, all `.resource`, one tamper each:
 The target text (S8) is read strictly: R digits 0 … 5, "/", one digit, "/", the offset; the state read must print the
 stored text again (`line`), so "+1" or "-0" is refused.
 
+Numbering: 1 … 26 are the first table row by row, 27 … 34 the second table row by row.
+
+## Tamper tree
+
+`StoredJSONValue` holds null, booleans, integers, texts, lists and objects, and throws on a number with a fraction, so
+it cannot decode the whole document: `variety` holds fractions. The tests use a small tree of their own in which a
+number is an integer or a Double (Phase Garden's tests keep the variety field apart for the same reason). The untouched
+tree, encoded again, must decode; that control runs beside the 34.
+
 Not re-checked at load: the spec's list. Which idea and which note an authored entry carries is not re-checked; only
 their presence is.
 
@@ -106,8 +118,14 @@ their presence is.
 
 No solve runs at load: the contrast is a scan of at most 10 edits, `GeodeLocksmithReplay.verify` replays the stored
 edits, and the key is 12 images. `load()` over all 100 entries takes at most 1.0 s on the host in a debug build
-(`load-measure`, printed, never asserted). Above it the contrast, `verify` and S12 move into the host tests and the
-decoder keeps S1 … S11, the structural entry checks and S13.
+(`load-measure`, printed, never asserted; 0.17 s of CPU at analyze, so the rest of this section is not expected to
+run).
+
+Above 1.0 s, `verify` and S12 move, and nothing else. Both are one internal call, `isProven(_:)`, which `decode` makes
+last before S13. The move deletes that call from `decode`, and a host test, `everyStoredEntryIsProven`, makes it over
+the stored entries. Three tampers then pass `decode` and must be refused by the test's call instead: 23 and 24
+(repeated keys) and 32 (the detour); this was run at analyze, and they are exactly these three. The contrast scan and
+tamper 31 stay in `decode`.
 
 ## Byte equality
 

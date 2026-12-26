@@ -69,13 +69,13 @@ is expected**: R03-G24-03 is ahead in the ledger and will most likely lift `HexS
 | Lead | `GL/Core/Resources/GeodeLocksmithCurriculum.json` (`{}`, then generated), `PKG/Package.swift` (one line), `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md` (Branch A), `.github/workflows/ci.yml` (only if the move rule fires), `README.md`, `docs/automatedtesting.md`, `SPEC/*`, the pin value | all others |
 
 An agent's ownership ends when its files are installed (008 for the lift, 044 for the rest); then the lead is the only
-writer. The plan's table names four agents; the grouping here replaces it (P1).
+writer. Plan §Project Structure and contract `compiler.md` name the same three owners (A1).
 
 ### Shared files and other gates
 
 One gate at a time writes a shared file. The lead reads it again before each edit, changes only this gate's lines,
-stages only this gate's hunk and leaves every other hunk alone. "Base" is the API baseline: 6,560 declarations at
-tasks time, read again at 001.
+stages only this gate's hunk and leaves every other hunk alone. "Base" is the API baseline as read at 001; it was 6,560
+declarations at tasks time and 6,571 at analyze, so no number here is a target.
 
 | Gate | `Package.swift` | `ci.yml` | API baseline | Rule here |
 |---|---|---|---|---|
@@ -171,23 +171,21 @@ printed and compared by eye, because the CI mode asserts sums and reasons only. 
   the file is absent from the working tree: **Branch A**. Present but uncommitted: wait for that commit with other
   work, then B. Read N, the declaration count, once with `python3 scripts/check_public_api.py` (a shell step); N is
   the base of every later count. Expected: HEAD, the branch, the lift's commit under B, N with "undocumented: 0" and
-  every foreign path are written into the tick; at tasks time the file is absent and N is 6,560. Check: the printed
+  every foreign path are written into the tick; at analyze the file was absent and N was 6,571. Check: the printed
   output; no run-check. After: none. Refs: SC-R03G2503-008, contract `hex-symmetry.md` §Which branch runs, plan ADR
   A1.
 - [ ] T-R03G2503-002 (Lead) Freeze the names. In a reduced scratch package (the Geode Locksmith targets and
   `Packages/VisualCore`), compile stubs of `contracts/compiler.md` with one test file per test agent, then write
-  `<scratch>/geode-names.md`: the public names and the internal surface as in the contract, with every field type of
-  `GeodeDraft`, `Repaired`, `KeyImage` and `Accepted` and the assembly helper `entry` that the contract lacks (P2);
-  the reason text of every manifest refusal (P6); the test names `ProbeRange` (band, attempts), `RecompileRange`
-  (band, authored, slots), `stored`, `modelDigest` and `pinnedDigest`; and the function names quoted below. Each brief
+  `<scratch>/geode-names.md`: the public names, the internal surface, the reason texts and the shared test names, all
+  as in the contract, which was compiled whole at analyze (A2, A6); and the function names quoted below. Each brief
   carries the contract, the fixture tables and the source rules. Expected: the stubs build and every shared
   `Curriculum*` helper accepts the closures. Check: `swift build --build-tests` exit 0 in the scratch package, read by
   the lead; no run-check. After: 001. Refs: FR-R03G2503-012, contract `compiler.md` (frozen name list).
 - [ ] T-R03G2503-003 (Lead) Reproduce the model. Expected: the last two lines are "## catalog digest e18d068d…" and
   "prediction digest e4c1ebf5276167eb4e82a7a539e225cfb8ddabc4e8237eb22be0862a35fa9fe5"; "independent re-check passed
   100 of 100"; its standard output equals the reference `out.txt` byte for byte (`cmp`, a shell step). The "tasks"
-  values of §Fixtures are printed again from a copy in `<scratch>`; the private folder is not written. About 83 s.
-  Check: run-check `model` (added by this file, P9). After: 001. Refs: SC-R03G2503-004, research D0.
+  values of §Fixtures are printed again from a copy in `<scratch>`; the private folder is not written. About 90 s
+  of CPU, more on a loaded machine. Check: run-check `model`. After: 001. Refs: SC-R03G2503-004, research D0.
 - [ ] T-R03G2503-004 (Lead) Host baseline. Expected: exit 0 and "Test run with 120 tests in 8 suites passed". Check:
   run-check `baseline`. After: 001. Refs: SC-R03G2503-008.
 - [ ] T-R03G2503-005 (Lead) Baselines of the finished code. Expected: `core-unchanged` exits 0 without output over the
@@ -236,12 +234,12 @@ enters the working tree. The data model's constraint, verbatim: "`HexSymmetry` {
   `reference-1` and `reference-2-x`; each record is scanned for forbidden paths at once. After: 011. Refs:
   SC-R03G2503-008, CLAUDE.md rule 13.
 - [ ] T-R03G2503-013 (Lead) **Branch B only (expected).** Adopt R03-G24-03's lift; write nothing under
-  `Packages/VisualCore` or `docs/api`. Put the nine contract lines into `<scratch>/hex-lines.txt`; `grep -Fxc -f
-  <scratch>/hex-lines.txt docs/api/visualcore-public-api.txt` prints 9 (a shell step). A line that differs is a
-  changed name or label: the installed text wins, agent A is told at once and only `GeodeLocksmithCompiler.swift`
-  adapts. Re-read `all`, `apply(_:)`, `formImage(a:b:)` and `mirrored` in the source. Expected: `lift-present` prints
-  one line; `host-lift` passes the lift's own suite with a non-zero count. The comparison goes into the tick, since
-  neither check proves a signature (P11). Check: run-checks `lift-present` and `host-lift`. After: 003, 004, 005.
+  `Packages/VisualCore` or `docs/api`. `lift-signatures` matches the nine contract lines in the committed API baseline.
+  Exit 1 means a missing or changed declaration: the installed text wins, the contract page is amended, agents A and B
+  are told at once, and only this gate's files adapt. Re-read `all`, `apply(_:)`, `formImage(a:b:)` and `mirrored` in
+  the source. Expected: `lift-present` prints one line; `lift-signatures` prints nine lines and exits 0; `host-lift`
+  passes the lift's own suite with a non-zero count. The typed test of 022 proves in `build` that the nine belong to
+  `HexSymmetry` (A11). Check: run-checks `lift-present`, `lift-signatures` and `host-lift`. After: 003, 004, 005.
   Refs: FR-R03G2503-007, contract `hex-symmetry.md`.
 - [ ] T-R03G2503-014 (Lead) Prepare the resource in the working tree only: first
   `GL/Core/Resources/GeodeLocksmithCurriculum.json` holding `{}`, then `resources:
@@ -282,15 +280,15 @@ the result.
   there, behind 015. Expected: the manifest builds and equals the tables. Check: `host-core`. After: 016. Refs:
   FR-R03G2503-002, FR-R03G2503-008.
 - [ ] T-R03G2503-018 [P] [US1] (agent B) Failing draft and counter tests in
-  `GL/CoreTests/GeodeLocksmithCompilerTests.swift`. The five first drafts of §Fixtures with every field and draw
-  count, compared through a second generator advanced by that many `next()` calls; every draft of probe attempts 0 …
-  44 inside its shape, crystals and target row-major, one-value ranges drawn too; an empty target gives `invalidLevel`
-  (band index 2 has one in attempts 0 … 45). `openings` equals, state by state and in odometer order, `allStates`
-  judged by `GeodeLocksmithPlain.judgeText` on the first 45 drafts with a target of band indices 0 … 2 and the first
-  16 of 3 and 4 (five cases), and on the committed fixtures `r03-g25-tight`, `solo` and `locked`. The oracle needs a
-  level, so each draft gets a carrier with turns 0, normal 0 and offset R; when the target holds every crystal, offset
-  −R (P7). Seconds are printed. Expected: fail against the stubs. Check: `host-core`. After: 002. Refs:
-  FR-R03G2503-004, contract §Draw order.
+  `GL/CoreTests/GeodeLocksmithCompilerTests.swift`. The five first drafts of §Fixtures with every field and draw count,
+  compared through a second generator advanced by that many `next()` calls; every draft of probe attempts 0 … 45 inside
+  its shape, crystals and target row-major, one-value ranges drawn too; an empty target gives `invalidLevel` (band index
+  2 has one in attempts 0 … 45). `openings` equals, state by state and in odometer order, `allStates` judged by
+  `GeodeLocksmithPlain.judgeText` on the first 45 drafts with a target of band indices 0 … 2 and the first 16 of 3 and 4
+  (five cases), and on the committed fixtures `r03-g25-tight`, `solo` and `locked`. The oracle needs a level, so each
+  draft gets a carrier with turns 0, normal 0 and offset R; when the target holds every crystal, offset −R (contract
+  §Counter; 6, 5, 1, 1 and 1 of these drafts). Seconds are printed. Expected: fail against the stubs. Check:
+  `host-core`. After: 002. Refs: FR-R03G2503-004, contract §Draw order.
 - [ ] T-R03G2503-019 [US1] (agent A) `GL/Core/GeodeLocksmithCompiler.swift`, part 1: `GeodeDraft`, `draft(_:random:)`
   in the contract's normative draw order, `openings(_:locked:)` on the committed `GeodeLocksmithGeode.keyCells` and
   `judgement`; no second judgement and no level at the hidden state. Data model, verbatim: "**Vector**: [normal,
@@ -308,7 +306,9 @@ the result.
   through `CurriculumDraw.start` and `RingTurns.costRows(from:sizes:wraps:)`, `build`. The shared loop picks the
   competitor itself. Expected: 020 passes. Check: `host-core`. After: 019, 020. Refs: FR-R03G2503-004,
   FR-R03G2503-012.
-- [ ] T-R03G2503-022 [US1] (agent B) Failing key and idea tests, same file: `normalImage` equals (n + turns) mod 6, or
+- [ ] T-R03G2503-022 [US1] (agent B) Failing key and idea tests, same file:
+  `hexSymmetryHasTheContractSignatures`, the typed references of contract `hex-symmetry.md` §Proof of the signatures
+  (both branches; a differing declaration breaks `build`); `normalImage` equals (n + turns) mod 6, or
   (2 − n + turns) mod 6 when mirrored, from a literal table; `keyImage` of gl-041 under a turn by 2 and the mirror
   equals a hand-written map; the key is invariant under all twelve images of the first-draft levels and under a
   re-based ring (stored crystals turned one way, its turns the other); one changed target cell, lock or target cut
@@ -334,7 +334,7 @@ the result.
   `compileBand`, `compileSlot`, `placed` over `CurriculumBandAssembly.assemble`, `joinBands` and
   `CurriculumBandFiller.fillOne`. Level seed `derive(S, 20 · band + position)`, attempt seed `derive(levelSeed, k)`,
   authored seed `derive(derive(S, 1000 + i), k)`. `checkAuthored` refuses with the candidate's reason or "idea" (the
-  recipe's idea missing, or at position 0 the idea of the band's position-1 recipe present, P8) and inserts key and
+  recipe's idea missing, or at position 0 the idea of the band's position-1 recipe present) and inserts key and
   fingerprint into the seen set. `compileSlot` takes slots 2 … 19 and refuses others with `shape(band:reason:
   "position")`. Variety from `LevelVarietyPlanner.planCurriculum`: scope "r03-g25"; palettes amethyst, citrine, agate,
   quartz, obsidian; facetGlow 0.8 … 1.2, shellIridescence 0.85 … 1.15, sparkleRate 0.9 … 1.1; world = index / 10 + 1,
@@ -378,7 +378,7 @@ second compile range by range.
 - [ ] T-R03G2503-031 [P] [US2] (agent C) `GL/CoreTests/GeodeLocksmithRecompileTests.swift`:
   `rangeRecompilesByteForByte(range:)` over the seven `RecompileRange` cases: band indices 0 … 2 whole; 3 and 4 each
   as {authored 0, authored 1, slots 2 … 10} and {slots 11 … 19}. A generated entry is found by its `slot` field, not
-  its place in the band. It is recompiled with `compileSlot`, an authored one with `checkAuthored` and `entry` (P3),
+  its place in the band. It is recompiled with `compileSlot`, an authored one with `checkAuthored` and `entry`,
   each with the stored seen set of the earlier positions, moved with `placed`, and compared as canonical entry bytes.
   Prints `PROBE recompile`. A second test proves that the table covers 5 × 20 slots exactly once. Expected: 100 of 100
   equal. Check: `recompile-measure`, `host-core`. After: 002. Refs: US2-AC1, FR-R03G2503-002, FR-R03G2503-010,
@@ -445,7 +445,8 @@ plain oracles.
   `host-core`. After: 037. Refs: US5-AC1, FR-R03G2503-003, FR-R03G2503-012, SC-R03G2503-007.
 - [ ] T-R03G2503-040 [US5] (agent B) Failing authored-refusal tests in `GeodeLocksmithCompilerTests.swift`: the four
   recipe rows of §Fixtures through `checkAuthored`, with the earlier recipes' keys in the seen set; a refusal leaves
-  the seen set unchanged. Expected: fail against the stubs. Check: `host-core`. After: 023. Refs: FR-R03G2503-008,
+  the seen set unchanged. `compileSlot` refuses band index 5 with "band" and slots 1 and 20 with "position", both as
+  `shape(band:reason:)`. Expected: fail against the stubs. Check: `host-core`. After: 023. Refs: FR-R03G2503-008,
   SC-R03G2503-007.
 - [ ] T-R03G2503-041 [US5] (agent B) `unfillableBandIsExhausted` in `GeodeLocksmithProbeTests.swift`: the standard
   manifest with band index 0's attempts set to 1 makes `compile` throw exactly `exhausted(band: 0, level: 2,
@@ -453,15 +454,18 @@ plain oracles.
   index 0 is the first. Check: `probe`, `host-core`. After: 028. Refs: US5-AC2, FR-R03G2503-009, SC-R03G2503-007.
 - [ ] T-R03G2503-042 [US5] (agent C) `tamperedResourceIsRefused(tamper:)` in `GeodeLocksmithCurriculumTests.swift`:
   the 34 tampers of contract `catalog-resource.md`, listed in §Coverage, one parameterized case each, so that no case
-  holds 34 decodes. Each edits the decoded `StoredJSONValue` tree and encodes it canonically again, keeps every
-  earlier step satisfied (S9 keeps `moveCount` in step) and recomputes the digest except in S13. S1 gives
+  holds 34 decodes. Each edits a decoded tree and encodes it canonically again (contract §Tamper tree: the tests' own
+  tree with integer and Double numbers, because `StoredJSONValue` refuses the fractions of `variety`), keeps every
+  earlier step satisfied (S9 keeps `moveCount` in step; 23 and 24 replace the whole entry with its own solve) and
+  recomputes the digest except in 25 … 27. S1 gives
   `schema(found)`, S13 `digest`, all others `resource`. The table has 34 rows and reaches S1 … S13 twice and the 8
   further refusals once; the untouched tree decodes. Expected: 34 of 34 refused. Check: `host-core`. After: 039. Refs:
   US5-AC3, FR-R03G2503-010, SC-R03G2503-007.
 - [ ] T-R03G2503-043 [US5] (agent A) `GeodeLocksmithCurriculum.swift`, part 3: `decode` through
   `CurriculumDocument.decodeCatalog`, steps S1 … S13 and the 8 further refusals in the contract's order; S3 … S5 on
   the stored rows before any level is decoded; the target text read strictly (the state read must print the stored
-  text again); the contrast recomputed, which also gives the entry its typed judgement; the seen keys once per entry.
+  text again); the contrast recomputed, which also gives the entry its typed judgement; `isProven(_:)` last before S13
+  (`verify` of every entry, then the seen keys once per entry), one call that 049 can move whole.
   No solve at load. Expected: 042 passes. Check: `host-core`, `load-measure`. After: 024, 032, 042. Refs: US5-AC3,
   FR-R03G2503-010, FR-R03G2503-012, SC-R03G2503-009.
 
@@ -473,23 +477,23 @@ plain oracles.
   Check: the scan output in the tick. After: 014, 036 and every task of phases 3 … 7 but 038. Refs: FR-R03G2503-012.
 - [ ] T-R03G2503-045 (Lead) Build. Expected: "Build complete!" and no new warning in `GL`. If another gate's half-done
   files stop the build, wait for its commit. Check: run-check `build`. After: 044. Refs: FR-R03G2503-012.
-- [ ] T-R03G2503-046 (Lead) Full probe, alone, in release. A cold release build of the whole package may use up the
-  540 s; the repeat then reuses its cache (P10). Expected: accepted 304, 433, 665, 608, 880 of 1,000 and every
-  rejection count equal; a non-zero test count. A difference is traced draw by draw from the first draft on. Check:
-  run-check `probe-full`. After: 045. Refs: FR-R03G2503-004, FR-R03G2503-009.
+- [ ] T-R03G2503-046 (Lead) Full probe, alone, in release. A cold release build of the whole package may use up the 540
+  s; one such stop is accepted, and `probe-full-r2` then reuses its cache. Expected: accepted 304, 433, 665, 608, 880 of
+  1,000 and every rejection count equal; a non-zero test count. A difference is traced draw by draw from the first draft
+  on. Check: run-check `probe-full`. After: 045. Refs: FR-R03G2503-004, FR-R03G2503-009.
 - [ ] T-R03G2503-047 [US1] (Lead) Write the resource, alone. Expected: 1 test executed; `PROBE curriculum-digest
-  e18d068d…`, `PROBE curriculum-model-digest equal`; attempts 50, 45, 24, 25, 20; bytes and seconds noted (estimates
-  under 100 KB, 8 … 19 s). The next build copies the file. Check: run-check `resource-write`. After: 038, 046. Refs:
-  US1-AC1, FR-R03G2503-001, FR-R03G2503-010.
+  e18d068d…`, `PROBE curriculum-model-digest equal`; attempts 50, 45, 24, 25, 20; bytes and seconds noted (at analyze
+  78,021 bytes and 9.2 s of CPU). The next build copies the file. Check: run-check `resource-write`. After: 038, 046.
+  Refs: US1-AC1, FR-R03G2503-001, FR-R03G2503-010.
 - [ ] T-R03G2503-048 [US2] (Lead) Measure `load()`, alone and serially. Expected: 1 test executed and `PROBE load
   seconds` at most 1.0 for 100 entries, read by the lead and quoted; exit 0 alone does not prove the budget. Check:
   run-check `load-measure`. After: 047. Refs: FR-R03G2503-010, SC-R03G2503-009.
-- [ ] T-R03G2503-049 [US2] (Lead) Only if 048 prints more than 1.0 s: first `sample` the run and remove waste; if
-  still above, move the re-checks named in FR-R03G2503-010 out of `decode` into a host test over all 100 stored
-  entries, and let that test refuse their tampers; the structural steps, S13 and the contrast scan that types the
-  entry stay (P4). Expected: `load-measure-r2` at most 1.0 s and 34 of 34 tampers refused by `decode` or the named
-  host test. Otherwise ticked "not needed" with the measured value. Check: run-check `load-measure-r2`, same argv.
-  After: 048. Refs: FR-R03G2503-010, SC-R03G2503-007, SC-R03G2503-009.
+- [ ] T-R03G2503-049 [US2] (Lead) Only if 048 prints more than 1.0 s: first `sample` the run and remove waste; if still
+  above, delete the `isProven(_:)` call from `decode` and make it in the host test `everyStoredEntryIsProven` over all
+  100 stored entries. Only `verify` and S12 move; every other step, S13 and the contrast scan that types the entry stay.
+  Expected: `load-measure-r2` at most 1.0 s; 31 tampers refused by `decode`, and 23, 24 and 32 by `isProven(_:)` in 042.
+  Otherwise ticked "not needed" with the measured value. Check: run-check `load-measure-r2`, same argv. After: 048.
+  Refs: FR-R03G2503-010, SC-R03G2503-007, SC-R03G2503-009.
 - [ ] T-R03G2503-050 [US2] (Lead) Measure the recompile and oracle cases serially. Expected: 100 entries equal; every
   `PROBE recompile` and every oracle case at most 10 s (research: at most 4.3 s and 3.9 s). A longer case is split by
   slots in the range table, then `recompile-measure-r2`. Check: run-check `recompile-measure`. After: 049. Refs:
@@ -537,11 +541,12 @@ plain oracles.
   to the same relative place, never a symlink. Another gate's export is never touched. Expected: `diff -r` of `GL`
   against the export is empty; HEAD is noted. Check: those outputs; no run-check. After: 058. Refs: SC-R03G2503-004,
   plan §Simulator matrix.
-- [ ] T-R03G2503-062 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 056, no
-  failure, the pinned digest loaded. If it stalls while preparing tests, `sample` the simulator's xctest process
-  before any retry; near 540 s it is split by suite, the recompile suite alone. iOS 26.5 is read at X-R03-G25. Check:
-  run-check `core-27-x`; the tick names the exported HEAD; the record is scanned for forbidden paths at once. After:
-  060, 061. Refs: US2-AC2, SC-R03G2503-004.
+- [ ] T-R03G2503-062 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 056, no failure,
+  the pinned digest loaded. If it stalls while preparing tests, `sample` the simulator's xctest process before any
+  retry; near 540 s it is split by suite, the recompile suite alone. If it stops at 540 s while still building, run
+  `sim-build-27-x`, then the pass again as `core-27-x-r2`. iOS 26.5 is read at X-R03-G25. Check: run-check `core-27-x`;
+  the tick names the exported HEAD; the record is scanned for forbidden paths at once. After: 060, 061. Refs: US2-AC2,
+  SC-R03G2503-004.
 - [ ] T-R03G2503-063 (Lead) Group mirror, alone, with the filter that names `GeodeLocksmith` copied from ci.yml at the
   run (group a, line 296 at tasks time), on the tree that holds whichever of R03-G23-03 and R03-G24-03 have landed;
   both are named in the tick. Expected: exit 0; below 432 s nothing; 432 … 459 s a note; 459 s or more, or a stop at
@@ -550,9 +555,9 @@ plain oracles.
 - [ ] T-R03G2503-064 (Lead) Only if 063 fires. Read every group's filter again, then move `GeodeLocksmith` from its
   group to group e in ci.yml with a dated comment, in **its own commit**; run `ci-mirror-e` and `ci-mirror-a-r2`. If
   group e reaches 459 s it keeps its committed filter and `GeodeLocksmith` gets the next free letter alone (g at tasks
-  time), with `ci-mirror-f`, which keeps the plan's name (P5). Expected: every group below 459 s and each round-three
-  suite in exactly one group. Otherwise ticked "not needed" with the seconds of 063. Check: run-checks `ci-mirror-e`,
-  `ci-mirror-a-r2` and, if needed, `ci-mirror-f`. After: 063. Refs: SC-R03G2503-008.
+  time), with `ci-mirror-f`, a name that does not depend on the letter. Expected: every group below 459 s and each
+  round-three suite in exactly one group. Otherwise ticked "not needed" with the seconds of 063. Check: run-checks
+  `ci-mirror-e`, `ci-mirror-a-r2` and, if needed, `ci-mirror-f`. After: 063. Refs: SC-R03G2503-008.
 - [ ] T-R03G2503-065 (Lead) **Evidence commit**: the records of 059 … 064 and the ticks; measured values replace the
   estimates of `plan.md` and `quickstart.md`, each with its check name. Expected: only this gate's paths. Check: `git
   show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push. After: 064. Refs: archived prompt (evidence).
@@ -587,8 +592,9 @@ plain oracles.
 
 ## Run-check map
 
-Names and argvs are the plan's (§Run-checks), one row each; row 0 is added here. "A" and "B" mark a branch, "cond." a
-check that runs only if the move rule fires. Branch A runs 40 unconditional checks, Branch B 35. Shell quotes stand
+Names and argvs are the plan's (§Run-checks), one row each. "A" and "B" mark a branch, "cond." a check that runs only if
+the move rule (41 … 43) or a stopped simulator build (44) asks for it. Branch A runs 40 unconditional checks, Branch B
+36. Shell quotes stand
 where zsh would expand or split an argument; `\|` is a `|` in this table.
 
 | # | Name | Branch | Task | Argv |
@@ -598,6 +604,7 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 | 2 | `core-unchanged` | A, B | 005 | `git diff --exit-code --stat 92f08f36a -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverProbeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift` |
 | 3 | `documented-decls-before` | A, B | 005 | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2503-gl-api.txt --update` |
 | 4 | `lift-present` | B | 013 | `git grep -n -e "public struct HexSymmetry" HEAD -- Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` |
+| 4a | `lift-signatures` | B | 013 | `git grep -h --all-match -e '^VisualCoreMath . struct . public struct HexSymmetry: Sendable, Hashable$' -e '^VisualCoreMath . let . public let turns: Int$' -e '^VisualCoreMath . let . public let mirrored: Bool$' -e '^VisualCoreMath . init . public init(turns: Int, mirrored: Bool)$' -e '^VisualCoreMath . let . public static let all: \[HexSymmetry\]$' -e '^VisualCoreMath . func . public func apply(_ cell: HexCell) -> HexCell$' -e '^VisualCoreMath . var . public var inverse: HexSymmetry$' -e '^VisualCoreMath . func . public func directionIndex(_ index: Int) -> Int$' -e '^VisualCoreMath . func . public func formImage(a: Int, b: Int) -> (a: Int, b: Int)$' HEAD -- docs/api/visualcore-public-api.txt` |
 | 5 | `host-lift` | A, B | 008 (A), 013 (B) | `timeout 540 swift test --package-path Packages/VisualCore --filter HexSymmetryTests` |
 | 6 | `documented-api-vc` | A | 008 | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` |
 | 7 | `type-check-scan-vc` | A | 008 | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
@@ -619,13 +626,14 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 | 22 | `documented-decls` | A, B | 057 | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2503-gl-api.txt --update` |
 | 23 | `documented-api` | A, B | 057 | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` |
 | 24 | `type-check-scan` | A, B | 057 | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
-| 25 | `no-symmetry-copy` | A, B | 057 | `git grep --no-index -L -E -e "HexCell\(q: [a-z]+\.r, r: [a-z]+\.q\)" -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift` |
+| 25 | `no-symmetry-copy` | A, B | 057 | `git grep --no-index -L -E -e "HexCell\(q: [A-Za-z.]+\.r, r: [A-Za-z.]+\.q\)" -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift` |
 | 26 | `core-unchanged-r2` | A, B | 057 | `git diff --exit-code --stat 92f08f36a -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithGeode.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithLevel.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPlay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithPuzzle.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithReplay.swift Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithSolver.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCounterexampleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithGeodeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithLevelTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPlayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithPuzzleTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithReplayTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverProbeTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithSolverTests.swift Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithTestFixtures.swift` |
 | 27 | `api-baseline` | A, B | 057 | `python3 scripts/check_public_api.py` |
 | 28 | `resource-rewrite` | A, B | 059 | `env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithProbeTests/writeCurriculum` |
 | 29 | `resource-diff` | A, B | 059 | `git diff --exit-code --stat HEAD -- Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources/GeodeLocksmithCurriculum.json` |
 | 30 | `compile-time` | A, B | 060 | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithProbeTests.probeCompileTimeOfTheCatalog` |
 | 31 | `core-27-x` | A, B | 062 | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithCoreTests --result-name r03g2503-core-27` |
+| 44 | `sim-build-27-x` | cond. | 062 | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` |
 | 32 | `ci-mirror-a` | A, B | 063 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (as committed at tasks time; re-read) |
 | 41 | `ci-mirror-e` | cond. | 064 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass\|GeodeLocksmith'` (group e as committed at tasks time, plus this game; re-read) |
 | 42 | `ci-mirror-a-r2` | cond. | 064 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry'` (group a without this game; re-read) |
@@ -671,7 +679,7 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 |---|---|
 | US1-AC1 100 levels, ids in order | 026, 047 |
 | US1-AC2 moves never decrease, medians | 026 |
-| US2-AC1 compiled twice, equal bytes | 029, 031, 059 |
+| US2-AC1 compiled twice, equal bytes: seven ranges, one slot twice, a second whole write | 029, 031, 059 |
 | US2-AC2 loaded digest equals the pin | 029, 032, 054, 062 |
 | US3-AC1 `solved`, count 1, certificate | 034 |
 | US3-AC2 plain count and depth | 035 |
@@ -705,7 +713,7 @@ where zsh would expand or split an argument; `\|` is a `|` in this table.
 | 19 `moveCount` + 1; 20 `moveCount` − 1 | S10 | `resource` |
 | 21 budget moves − 1 on entry 5 (2 moves); 22 on entry 80 (6 moves) | S11 | `resource` |
 | 23 a copy of entry 40's geode at another start in place of entry 41; 24 a turned copy of gl-041 in place of gl-042 | S12 | `resource` |
-| 25 one digit of the digest; 26 two entries' slack changed | S13 | `digest` |
+| 25 one digit of the digest; 26 the stored budgets of entries 2 and 3 changed | S13 | `digest` |
 | 27 the `{}` bootstrap file | before S1 | `resource` |
 | 28 the seed in upper case | after S1 | `resource` |
 | 29 an edit of `kind` "tilt" | S9 | `resource` |
@@ -741,52 +749,51 @@ writers.
 5. **Close**: phases 9 and 10. Commits: lift (011, Branch A), curriculum (058), CI move (064, if it fires), evidence
    (065), docs (067), close (071).
 
-## Points for the analyze step
+## Analyze amendments (2026-12-26)
 
-- P1 (owners). Plan §Project Structure and contract `compiler.md` name four agents A … D; this file groups the work
-  into three (sources; compiler and probe tests; catalog, oracle and recompile tests). Recommend: write the three
-  owners into both tables.
-- P2 (missing signature). The contract declares no way from `Accepted` to a `GeodeLocksmithCurriculumEntry`, which the
-  authored recompile needs, and lists the fields of `GeodeDraft`, `Repaired`, `KeyImage` and `Accepted` partly without
-  types. Phase Garden has `entry(_:band:index:accepted:idea:note:varieties:)` and `varieties(_:)`. Recommend: declare
-  both and the field types; compile the stub again.
-- P3 (authored recompile). Spec §Nonfunctional guardrails and research D7 recompile through `compileSlot`, which takes
-  slots 2 … 19 only. Recommend: say "`compileSlot`, and `checkAuthored` with `entry` for the authored positions".
-- P4 (load fallback). FR-R03G2503-010 moves the contrast, `verify` and the recomputed keys out of `load()`. The entry
-  stores a typed `GeodeLocksmithContrast`, and no parser for judgement text exists, so without the scan the entry
-  cannot be built; after the move tampers 23, 24, 31 and 32 would no longer be refused as `resource`, against "34 of
-  34" in SC-R03G2503-007. Recommend: keep the contrast scan in `decode` (at most 10 judgements an entry); move only
-  `verify` and S12 into one named internal check that a host test runs; say in FR-010 and SC-007 that tampers 23, 24
-  and 32 are then refused by that check.
-- P5 (check name). Row 43 is `ci-mirror-f`, but f is Color Vaults' group and plan §CI writes `ci-mirror-<letter>`.
-  Recommend: keep `ci-mirror-f` as in R03-G24-03 and say so in §CI, so the name does not depend on the letter.
-- P6 (reason texts). The contract gives no reason text for `shape` and `recipe` refusals. Recommend: the field name,
-  as in 039 and in Phase Garden.
-- P7 (counter oracle). `allStates` and `judgeText` need a level, and a level refuses a solved start, so a sampled
-  draft has no level without a start known to fail. Recommend the rule of 018. Offset R keeps every crystal, so it
-  fails unless the target is every crystal; then offset −R fails, because an inner crystal has n·c ≥ −1 > −R. Checked
-  in the model on 45, 45, 45, 45 and 20 drafts.
-- P8 ("second idea"). The contract refuses position 0 for "the band's second idea" without saying where it is read.
-  Recommend: the idea of the band's position-1 recipe, as Phase Garden's `checkAuthored` does; `introduction(of:)`
-  alone decides `untaught`.
-- P9 (model evidence). No plan row reruns the model that `pin-set` and `probe-full` compare with. This file adds row 0
-  `model`, as R03-G24-03 has. Recommend: add it to the plan, whose counts become 40 (Branch A) and 35 (Branch B).
-- P10 (release build). `probe-full` and `compile-time` build every test target of the package in release; research
-  timed only a reduced package. Recommend: accept one stopped `probe-full` as a cold build and repeat it as
-  `probe-full-r2`, or warm the cache with a shell build before it.
-- P11 (Branch B proof). `lift-present` proves the type's name and `host-lift` its behaviour; neither compares the nine
-  signatures. Recommend: the exact-line count of 013 in the contract's Branch B text.
-- P12 (`no-symmetry-copy`). The pattern matches only one-word lower-case names, so `HexCell(q: placed.cell.r, r:
-  placed.cell.q)` passes. Recommend: `[A-Za-z.]+` in both places, as R03-G24-03's row 14. The argv here is still the
-  plan's.
-- P13 (across bands). Spec §Rejection as a duplicate reads as if `joinBands` compared key and fingerprint; it compares
-  the key only. That is enough: equal "gl-key" fingerprints mean equal levels, so equal targets and keys. Recommend:
-  say so.
-- P14 (compiling twice). US2-AC1 and SC-R03G2503-004 ask for two compiles; no host test compiles the whole catalog
-  (7.8 … 19.2 s in debug, above the 10 s rule). Recommend: name the proof, which is the byte recompile in seven
-  ranges, one slot twice, and `resource-rewrite` with `resource-diff`.
-- P15 (cold simulator build). `core-27-x` builds the export cold inside its 540 s; Phase Garden's pass took 178.2 s
-  from the repository, and R03-G16-06 plans a separate build row. Recommend: keep one row; if it stops at 540 s, add
-  `sim-build-27-x` (`--action build-for-testing`) before the repeat.
-- P16 (wording). Spec §Canonical overrides "CI group" reads "or to a new the next free group";
-  checklists/requirements.md says 8 success criteria, there are 9. Recommend: correct both.
+Made by `/speckit-analyze` (findings N1 … N26 in its report); no box was ticked by them. The points P1 … P16 of the
+tasks step are all settled, each as recommended there, by A1 … A16 in order; A17 onwards are new.
+
+- A1 (P1, owners): three agents. Plan §Project Structure and contract `compiler.md` name A (three sources), B (compiler
+  and probe tests) and C (catalog, pin set, oracle and recompile tests); Branch A: A source, B test of `HexSymmetry`.
+- A2 (P2, surfaces): contract `compiler.md` §Internal surface declares `entry`, `varieties`, `compileDetailed`,
+  `isProven`, `checkPlaces`, `target(_:level:)`, the stored rows, every field type and the shared test types. All of it
+  compiled with full bodies and real calls to the shared helpers, in debug and release (002, 016, 019, 025, 032, 043).
+- A3 (P3, authored recompile): `compileSlot` for slots 2 … 19, `checkAuthored` with `entry` for positions 0 and 1; spec
+  §Nonfunctional guardrails and research D7 say so (031).
+- A4 (P4, load fallback): only `verify` and S12 move, as the one call `isProven(_:)`; the contrast scan stays. After a
+  move, tampers 23, 24 and 32 are refused by the host test, the other 31 by `decode`; run at analyze (FR-R03G2503-010,
+  SC-R03G2503-007, SC-R03G2503-009, contract `catalog-resource.md` §Load time, quickstart, CHK043, 043, 049).
+- A5 (P5, check name): `ci-mirror-f` stays the name; the group letter is the next free one at the edit (plan §CI, 064).
+- A6 (P6, reasons): the 20 field names are the reason texts (contract §Manifest checks, 039).
+- A7 (P7, oracle carrier): turns 0, normal 0, offset R, and offset −R when the target holds every crystal. The rule and
+  its argument stand in contract §Counter. The counts agree on 167 drafts in Swift (018).
+- A8 (P8, second idea): the idea of the band's position-1 recipe (FR-R03G2503-008, contract §Authored check, 025).
+- A9 (P9, model evidence): `model` is row 0 of the plan (003).
+- A10 (P10, release build): one stopped cold `probe-full` is accepted; the repeat is `probe-full-r2` (046, plan note).
+- A11 (P11, Branch B proof): new run-check `lift-signatures` (row 4a) and the typed test
+  `hexSymmetryHasTheContractSignatures`. They replace the shell comparison of 013 (013, 022, contract
+  `hex-symmetry.md` §Proof of the signatures).
+- A12 (P12, no private mirror): the pattern of row 25 is `[A-Za-z.]+` in the plan and here.
+- A13 (P13, across bands): `joinBands` compares the key only, and why that is enough (spec §Rejection as a duplicate,
+  research D4).
+- A14 (P14, compiling twice): the proof is named: seven byte ranges, one slot twice, `resource-rewrite` with
+  `resource-diff` (SC-R03G2503-004).
+- A15 (P15, cold simulator build): one row; `sim-build-27-x` (row 44) only if `core-27-x` stops while building (062).
+- A16 (P16, wording): the "CI group" sentence of the spec; nine success criteria in checklists/requirements.md.
+- A17 (new, check counts): 42 numbered checks, 40 in Branch A and 36 in Branch B, and 4 conditional (plan, map, CHK057).
+- A18 (new, tamper tree): `StoredJSONValue` throws on a fraction, and `variety` holds fractions, so the tamper test
+  needs its own small tree (contract §Tamper tree, plan §Fixture format, 042).
+- A19 (new, tamper details): 23 and 24 replace the whole entry with its own solve; 26 changes stored budgets, since no
+  slack is stored; the digest is recomputed in all but 25 … 27.
+- A20 (new, API count): no absolute declaration number is a target; it moved from 6,551 to 6,571 in one day.
+- A21 (new, refusals outside the manifest): reason texts of `compileBand`, `compileSlot`, `entry` and `placed`
+  (contract §Manifest checks).
+- A22 (new, measured values): the resource has 78,021 bytes; `load()` takes 0.17 s of CPU in debug; the whole compile
+  9.2 s in debug and 0.55 s in release; the full probe at most 9.6 s a band. They are scratch values and no evidence.
+- A23 (new, probe filter): the filter of `probe-full` also matches `probeCompileTimeOfTheCatalog` (plan note, 046).
+- A24 (new, names in the spec): `CurriculumDocument.decodeCatalog`; manifest fields `shapes` and `authored`; the pin-set
+  and recompile test files in the proposed list.
+- A25 (new, push): constitution "Git" asks for a push right after each commit; 011, 058, 065, 067 and 071 push after the
+  scan. No commit of this gate waits for CI.
+- A26 (new, untested refusals): `compileSlot` with a bad band or slot gets its cases (040, contract §Tests).

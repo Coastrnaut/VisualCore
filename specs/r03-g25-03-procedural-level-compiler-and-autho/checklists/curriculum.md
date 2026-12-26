@@ -185,7 +185,8 @@ do not apply: this feature draws nothing.
   `host-core`.
 - [x] CHK043 Is the load time a measured requirement with build, host, bound and consequence? [Spec §FR-R03G2503-010,
   §SC-R03G2503-009; Plan row 40] Gap → F3. Pass: 100 entries, host debug build, serial, at most 1.0 s, never asserted,
-  and what moves above it. Evidence: command exit `load-measure` with its printed seconds.
+  and what moves above it: `verify` and S12 only,
+  whose tampers (23, 24, 32) a host test then refuses. Evidence: command exit `load-measure` with its printed seconds.
 - [x] CHK044 Is each property the decoder does not check proven by a named test? [Spec §Stored catalog refusals "Not
   re-checked at load"] Gap → F8. Pass: uniqueness, ideas, notes, order, world, tier, variety, work, solution count,
   seed and tally map to a test. Evidence: command exit `host-core`.
@@ -202,7 +203,7 @@ do not apply: this feature draws nothing.
 
 - [x] CHK047 Do both gates describe one API for `HexSymmetry`? [contracts/hex-symmetry.md; R03-G24-03
   contracts/hex-symmetry.md] Pass: the nine baseline lines are the same set; the formulas hold for 12 symmetries, 37
-  cells, six normals and (2, −3). Evidence: command exit `host-lift`, `api-lift` (A) or `lift-present` (B).
+  cells, six normals and (2, −3). Evidence: command exit `host-lift`, `build`, `api-lift` (A) or `lift-signatures` (B).
 - [x] CHK048 Is exactly one branch run, decided by a read of the tree, with the uncommitted case covered?
   [contracts/hex-symmetry.md §Which branch runs; Plan §Order of work] Pass: A lifts with +9 / −0 and the reference
   regression in two chunks; B changes no VisualCore file. Evidence: command exit `reference-1`, `reference-2-x` (A);
@@ -242,11 +243,11 @@ do not apply: this feature draws nothing.
   assertion? [Spec §Nonfunctional guardrails; Plan row 15; research D6, D7] Gap → F15: no row measured the oracles,
   and the seven cases were not in the spec. Pass: 10 s serial read from printed lines, 30 s in parallel, a split rule,
   `writeCurriculum` exempt. Evidence: command exit `recompile-measure`.
-- [x] CHK057 Are the run-checks numbered and counted correctly per branch? [Plan §Run-checks] Gap → F3. Pass: 40 rows,
-  39 in branch A, 34 in branch B, and 3 conditional. Evidence: command exit `docs`.
+- [x] CHK057 Are the run-checks numbered and counted correctly per branch? [Plan §Run-checks] Gap → F3. Pass: 42 rows,
+  40 in branch A, 36 in branch B, and 4 conditional. Evidence: command exit `docs`.
 - [x] CHK058 Does the CI rule hold when sibling curricula or other gates have edited the groups? [Spec §Canonical
   overrides "CI group"; Plan §CI] Pass: filters read at run time; note from 432 s, move at 459 s or more, group e,
-  then f; nothing moves before a measurement. Evidence: command exit `ci-mirror-a`.
+  then the next free letter; nothing moves before a measurement. Evidence: command exit `ci-mirror-a`.
 - [x] CHK059 Is device work excluded, and every evidence type used, deferred or ruled out? [Spec §Exit gates; Plan
   §Simulator matrix "Devices"] Pass: command exit, replay proof, source hash and xcresult used; screenshots not
   applicable; device samples after ImplementationLock-100. Evidence: command exit (`guard-device` refuses).

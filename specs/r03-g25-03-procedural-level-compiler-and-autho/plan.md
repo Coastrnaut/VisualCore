@@ -116,16 +116,16 @@ numbers, stored as the encoder's shortest round-trip form. Every listing that re
 | File | State | Owner |
 |---|---|---|
 | `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` | new, branch A | agent A |
-| `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift` | new, branch A | agent C |
+| `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift` | new, branch A | agent B |
 | `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift` | new | agent A |
-| `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCurriculum.swift` | new | agent B |
-| `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCurriculum+Authored.swift` | new | agent B |
-| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCompilerTests.swift` | new | agent C |
-| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithProbeTests.swift` | new | agent C |
-| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCurriculumTests.swift` | new | agent D, pin by the lead |
-| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithOracleTests.swift` | new | agent D |
-| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithRecompileTests.swift` | new | agent D |
-| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCurriculumPinSetTests.swift` | new | agent D |
+| `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCurriculum.swift` | new | agent A |
+| `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCurriculum+Authored.swift` | new | agent A |
+| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCompilerTests.swift` | new | agent B |
+| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithProbeTests.swift` | new | agent B |
+| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCurriculumTests.swift` | new | agent C, pin by the lead |
+| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithOracleTests.swift` | new | agent C |
+| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithRecompileTests.swift` | new | agent C |
+| `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/GeodeLocksmithCurriculumPinSetTests.swift` | new | agent C |
 | `Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources/GeodeLocksmithCurriculum.json` | generated | lead |
 | `Packages/ExperiencesRound03/Package.swift` (one resources line) | edit | lead |
 | `docs/api/visualcore-public-api.txt` (+9), `Packages/VisualCore/README.md` (one paragraph) | edit, branch A | lead |
@@ -139,18 +139,18 @@ recompile and pin-set files are additions to the spec's proposed list. No R03-G2
 
 **Before any file:** freeze the names of [contracts/compiler.md](contracts/compiler.md); read the branch
 ([contracts/hex-symmetry.md](contracts/hex-symmetry.md) §Which branch runs); record `baseline`, `core-unchanged` and
-`documented-decls-before`. The four agents then draft in scratch copies at the same time, whichever branch runs:
-in branch A they compile against the lift's drafted source.
+`documented-decls-before`, and rerun the `model`. The three agents then draft in scratch copies at the same time,
+whichever branch runs: in branch A they compile against the lift's drafted source.
 
 1. **Lift window (branch A).** No other lift window open; `Packages/VisualCore` and `docs/api` clean. The lead installs
    the two files, runs `host-lift`, `documented-api-vc`, `type-check-scan-vc`, updates the baseline (+9 / −0),
    `api-lift`, adds the README paragraph, runs `host-shared`, commits and pushes the lift after `prepush_scan.py`,
    then runs `reference-1` and `reference-2-x`.
-   **Branch B:** `lift-present`, `host-lift`, nothing else.
+   **Branch B (expected):** `lift-present`, `lift-signatures`, `host-lift`, nothing else.
 2. **Install.** The bootstrap `{}` resource and the `Package.swift` line in the working tree, then the nine game files,
    then `build`. The lead compares every name with the contract and retests each agent's file.
-3. **Measure, write, pin.** `probe-full`; `resource-write`; `load-measure` (alone; above 1.0 s the re-checks of
-   FR-R03G2503-010 move and it is repeated); `recompile-measure`; `probe`; `host-core` and `host-core-r2`
+3. **Measure, write, pin.** `probe-full`; `resource-write`; `load-measure` (alone; above 1.0 s the two re-checks
+   of FR-R03G2503-010 move and it is repeated); `recompile-measure`; `probe`; `host-core` and `host-core-r2`
    with the pin at "RECORD" and equal digests; the lead writes the digest; `pin`; `pin-set`; `host-core-r3`.
 4. **Static checks, then the curriculum commit.** `documented-decls`, `documented-api`, `type-check-scan`,
    `no-symmetry-copy`, `core-unchanged-r2`, `api-baseline`. The commit holds the three sources, six test files, the
@@ -172,8 +172,9 @@ a measured row. No source edit while a chain runs.
 repository root to a `git archive HEAD` export, and to an APFS clone, both kept outside the Documents folder. The
 exact path stands only in the attested argv. Steps: commit first; replace the export; copy the ANGLE frameworks that
 the VisualCoreRendering binary targets name into it as an APFS clone; run the export's script from the repository
-root. The tick names the exported HEAD. If the run nears 540 s it is split by suite, the recompile suite alone. No
-accessibility audit. iOS 26.5 is left to X-R03-G25 (O1).
+root. The tick names the exported HEAD. If the run nears 540 s it is split by suite, the recompile suite alone. If it
+stops at 540 s while it still builds the cold export, `sim-build-27-x` (row 44) builds first and the pass is repeated
+as `core-27-x-r2`. No accessibility audit. iOS 26.5 is left to X-R03-G25 (O1).
 
 **Devices (prepared, disabled).** The same selection can run on a device after ImplementationLock-100;
 `migration_ledger.py guard-device` refuses until then, and nothing here calls it.
@@ -187,9 +188,9 @@ Foundry and Geode Locksmith are installed.
 - Below 432 s: nothing. 432 … 459 s: a note in the evidence; nothing moves.
 - 459 s or more, or stopped at 540 s: `GeodeLocksmith` moves to group e (ci.yml:332-333, today `PendulumTimeglass`,
   143.3 s) with a dated comment in its own commit, then `ci-mirror-e` and `ci-mirror-a-r2`. If `ci-mirror-e` reaches 459
-  s, `GeodeLocksmith` gets the next free group letter alone (g on 2026-12-26; f is Color Vaults'), with
-  `ci-mirror-<letter>`. Read group e's filter first: another gate may have
-  joined it. No test is shortened to fit.
+  s, `GeodeLocksmith` gets the next free group letter alone, read at the edit (g on 2026-12-26; f is Color Vaults'). Its
+  check is named `ci-mirror-f` whatever the letter is, as in R03-G24-03. Read group e's filter first: another gate may
+  have joined it. No test is shortened to fit.
 
 ## Run-checks
 
@@ -200,14 +201,16 @@ any tick.
 
 | # | Name | Argv | Expected |
 |---|---|---|---|
+| 0 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g2503/run_all.py` | catalog digest `e18d068d…`, prediction digest `e4c1ebf5…`, 100 of 100 re-checked; output equal to the reference |
 | 1 | `baseline` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` | 120 tests in 8 suites |
 | 2 | `core-unchanged` | `git diff --exit-code --stat 92f08f36a -- <the 15 files listed below>` | exit 0, no output |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2503-gl-api.txt --update` | 131 |
 | 4 | `lift-present` (B) | `git grep -n -e "public struct HexSymmetry" HEAD -- Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` | exit 0, one line |
+| 4a | `lift-signatures` (B) | `git grep -h --all-match -e '^VisualCoreMath . struct . public struct HexSymmetry: Sendable, Hashable$' -e '^VisualCoreMath . let . public let turns: Int$' -e '^VisualCoreMath . let . public let mirrored: Bool$' -e '^VisualCoreMath . init . public init(turns: Int, mirrored: Bool)$' -e '^VisualCoreMath . let . public static let all: \[HexSymmetry\]$' -e '^VisualCoreMath . func . public func apply(_ cell: HexCell) -> HexCell$' -e '^VisualCoreMath . var . public var inverse: HexSymmetry$' -e '^VisualCoreMath . func . public func directionIndex(_ index: Int) -> Int$' -e '^VisualCoreMath . func . public func formImage(a: Int, b: Int) -> (a: Int, b: Int)$' HEAD -- docs/api/visualcore-public-api.txt` | exit 0, nine lines; exit 1 if one declaration is missing or differs |
 | 5 | `host-lift` (A, B) | `timeout 540 swift test --package-path Packages/VisualCore --filter HexSymmetryTests` | all pass |
 | 6 | `documented-api-vc` (A) | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath` | PASS |
 | 7 | `type-check-scan-vc` (A) | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in the two new files |
-| 8 | `api-lift` (A) | `python3 scripts/check_public_api.py` | count at T-001 + 9 (6,560 on 2026-12-26, so 6,569 if no other lift comes first), 0 undocumented |
+| 8 | `api-lift` (A) | `python3 scripts/check_public_api.py` | N at T-001 + 9, 0 undocumented (no absolute number: other gates lift too) |
 | 9 | `host-shared` (A) | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests` | the whole target passes |
 | 10 | `reference-1` (A) | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 3 steps |
 | 11 | `reference-2-x` (A) | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 of 4 steps |
@@ -224,7 +227,7 @@ any tick.
 | 22 | `documented-decls` | as 3 | 198, 0 undocumented |
 | 23 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith` | PASS |
 | 24 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a new file |
-| 25 | `no-symmetry-copy` | `git grep --no-index -L -E -e "HexCell\(q: [a-z]+\.r, r: [a-z]+\.q\)" -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift` | exit 0, the file listed: no private mirror |
+| 25 | `no-symmetry-copy` | `git grep --no-index -L -E -e "HexCell\(q: [A-Za-z.]+\.r, r: [A-Za-z.]+\.q\)" -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift` | exit 0, the file listed: no private mirror |
 | 26 | `core-unchanged-r2` | as 2 | exit 0 |
 | 27 | `api-baseline` | `python3 scripts/check_public_api.py` | matches; the count of row 8, or HEAD's in branch B |
 | 28 | `resource-rewrite` | as 14, after the curriculum commit | the same digest and byte count |
@@ -239,7 +242,7 @@ any tick.
 | 37 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 |
 | 38 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | the pushed head's run green, or the read deferred by the owner ruling of 2026-12-26 and stated so |
 | 39 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0; the last check before seal and record |
-| 40 | `load-measure` (runs in step 3, right after row 14) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter GeodeLocksmithCurriculumTests/loadTimeIsPrinted` | `PROBE load seconds` at most 1.0 for 100 entries (host, debug, serial) |
+| 40 | `load-measure` (runs in step 3, right after row 14) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter GeodeLocksmithCurriculumTests/loadTimeIsPrinted` | `PROBE load seconds` at most 1.0 for 100 entries (host, debug, serial; 0.17 s of CPU at analyze) |
 
 Only if the CI move rule fires:
 
@@ -249,7 +252,14 @@ Only if the CI move rule fires:
 | 42 | `ci-mirror-a-r2` | as 32 without `GeodeLocksmith` | below 459 s |
 | 43 | `ci-mirror-f` | as 32 with `'GeodeLocksmith'`, only if row 41 reaches 459 s | below 459 s |
 
-Branch A runs 39 of rows 1 … 40 (not row 4); branch B runs 34 (not rows 6 … 11). Rows 41 … 43 are conditional.
+Only if row 31 stops at 540 s while it builds:
+
+| # | Name | Argv | Expected |
+|---|---|---|---|
+| 44 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export is built for testing; then row 31 again as `core-27-x-r2` |
+
+Branch A runs 40 of the 42 rows 0 … 40 and 4a (not rows 4 and 4a); branch B runs 36 (not rows 6 … 11). Rows 41 … 44
+are conditional.
 
 Notes.
 
@@ -260,7 +270,12 @@ Notes.
 - **RECORD rule.** The pin reads "RECORD" until rows 17 and 18 agree. The helper prints and never fails, so both exit
   0; the pin-set suite fails by design until the lead writes the value, so only those two rows skip it. A digest other
   than the model's is a finding to settle before the pin (quickstart §When something differs).
-- **Row 13** needs the release configuration: in debug the full probe would take about 5 minutes.
+- **Row 13** needs the release configuration: in debug the full probe would take about 5 minutes. A cold release build
+  of the whole package may use up the 540 s. One such stop is accepted; the repeat is `probe-full-r2` on the warm
+  cache. Its filter also matches `probeCompileTimeOfTheCatalog`, which adds one compile (0.5 s) and one test.
+- **Row 4a** reads the committed API baseline, where `.` stands for the bar. A baseline line does not name its type;
+  `hexSymmetryHasTheContractSignatures` binds the members to `HexSymmetry` in `build` (contract hex-symmetry.md §Proof
+  of the signatures).
 - **Row 5** in branch B tests R03-G24-03's installed lift through its own suite of the same name.
 - **Baseline update** (branch A): `python3 scripts/check_public_api.py --update` runs by shell in the lift window; its
   diff must be the nine lines of the lift contract, and row 8 then passes.
@@ -275,7 +290,7 @@ attempts <a> seconds <t>`; `PROBE oracle-seconds band <b> proof <t> oracle <t>`;
 `PROBE load seconds <t> entries <n>`.
 
 **Fixture format.** The stored catalog is the fixture: contract
-[catalog-resource.md](contracts/catalog-resource.md). Tampers edit its decoded `StoredJSONValue` tree and re-encode.
+[catalog-resource.md](contracts/catalog-resource.md). Tampers edit its decoded tree (§Tamper tree there) and re-encode.
 
 ## Pre-mortem (visual complexity of crystal solids)
 
@@ -312,6 +327,9 @@ R03-G22-03, because `load()` runs while a player waits.
 
 **Written at the checklist step (2026-12-26):** O1, O3, O4, O7 and the load budget stand in the spec (§Clarifications,
 session "checklist"); one note changed (gl-082). `load-measure` is row 40.
+
+**Written at the analyze step (2026-12-26):** three owners, rows 0, 4a and 44, the names of conditional checks and the
+two re-checks of the load fallback. tasks.md §Analyze amendments holds the list.
 
 ## Complexity Tracking
 

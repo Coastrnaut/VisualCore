@@ -17,17 +17,16 @@ Decided once, at the first implement task, by a read of the tree:
 - **Branch A (lift):** `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` does not exist at HEAD. This gate
   installs the two files, the nine baseline lines and the README paragraph, runs the lift rows and commits the lift
   before any curriculum file.
-- **Branch B (adopt):** the file exists at HEAD, committed by R03-G24-03. This gate runs `lift-present` and
-  `host-lift` only, writes nothing under `Packages/VisualCore` or `docs/api`, and skips the reference regression
-  (that gate ran it on its lift).
+- **Branch B (adopt, expected):** the file exists at HEAD, committed by R03-G24-03. This gate runs `lift-present`,
+  `lift-signatures` and `host-lift` only, writes nothing under `Packages/VisualCore` or `docs/api`, and skips the
+  reference regression (that gate ran it on its lift).
 - If the file exists uncommitted, R03-G24-03's lift window is open: this gate waits for its commit with other work
   (tests, contract review), never edits the file and never opens a second window.
 
 ## Baseline lines (branch A: exactly +9 / −0)
 
-The baseline held 6,551 declarations at plan and 6,560 on 2026-12-26 after R03-G21-04's lift. Other gates may lift
-first: re-read the count in the window, and require +9 / −0, not the
-absolute number.
+Other gates lift too, and the count changed twice between the plan and analyze (6,551, 6,560, 6,571). Read it at
+T-001 and again in the window, and require +9 / −0, never an absolute number.
 
 ```text
 VisualCoreMath | func | public func apply(_ cell: HexCell) -> HexCell
@@ -40,6 +39,36 @@ VisualCoreMath | let | public static let all: [HexSymmetry]
 VisualCoreMath | struct | public struct HexSymmetry: Sendable, Hashable
 VisualCoreMath | var | public var inverse: HexSymmetry
 ```
+
+These nine lines equal those of R03-G24-03's contract as a set (compared by script at analyze; that page lists them
+in source order, this one sorted).
+
+## Proof of the signatures
+
+`lift-present` finds the struct and `host-lift` runs R03-G24-03's own tests; neither shows that the nine declarations
+are these. Two checks do:
+
+1. **`lift-signatures` (branch B).** One `git grep --all-match` over the committed API baseline with nine anchored
+   patterns, one per line above. Exit 0 needs all nine; a missing, renamed or retyped declaration gives exit 1. At
+   analyze it passed on a baseline with the lift and failed on today's baseline, on a renamed parameter label and on
+   each of three single lines removed.
+2. **`hexSymmetryHasTheContractSignatures` (both branches, GeodeLocksmithCompilerTests).** A baseline line names its
+   module but not its type, so this test binds every member to `HexSymmetry` by a typed reference. It fails to compile
+   if one differs, and so breaks `build`:
+
+```swift
+let make: (Int, Bool) -> HexSymmetry = HexSymmetry.init(turns:mirrored:)
+let all: [HexSymmetry] = HexSymmetry.all
+let turns: KeyPath<HexSymmetry, Int> = \.turns
+let mirrored: KeyPath<HexSymmetry, Bool> = \.mirrored
+let inverse: KeyPath<HexSymmetry, HexSymmetry> = \.inverse
+let apply: (HexSymmetry) -> (HexCell) -> HexCell = HexSymmetry.apply(_:)
+let direction: (HexSymmetry) -> (Int) -> Int = HexSymmetry.directionIndex(_:)
+let form: (HexSymmetry) -> (Int, Int) -> (a: Int, b: Int) = HexSymmetry.formImage(a:b:)
+```
+
+If either fails in branch B, the installed text wins (above): the lead compares the page and the source, amends this
+page and the calls, and does not edit the VisualCore file.
 
 ## `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (proposed)
 

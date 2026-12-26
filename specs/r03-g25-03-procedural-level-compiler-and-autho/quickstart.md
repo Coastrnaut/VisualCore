@@ -23,6 +23,9 @@ python3 scripts/prepush_scan.py
 
 Then the lift commit and push, then `reference-1` and `reference-2-x`.
 
+**Branch B (expected)** runs `lift-present`, `lift-signatures` and `host-lift` (argvs in plan §Run-checks) and writes
+nothing.
+
 ## 2. Curriculum and compiler
 
 ```bash
@@ -66,4 +69,4 @@ Expected: every test passes and the bundled resource loads with the pinned diges
 | `recipe(index:reason:)` at compile | the stored search index or a draw changed; compare the first drafts with contracts/compiler.md §Draw order |
 | a recompile mismatch with an equal digest | variety names, `slot`, `attempt` or `repairs` differ: fields outside the digest |
 | `pin-set` fails | a pin still reads "RECORD", or differs from the model's digest |
-| `PROBE load seconds` above 1.0 | move the re-checks of FR-R03G2503-010 into the host tests, then `load-measure-r2` |
+| `PROBE load seconds` above 1.0 | `sample` first; then move `isProven` (`verify` and S12, nothing else) from `decode` into a host test, then `load-measure-r2` |

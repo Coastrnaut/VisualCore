@@ -41,7 +41,8 @@ All values are immutable `Sendable` structs or enums, integers only except the v
   (`GeodeLocksmithGeode.domainSizes`, :203). Its length shrinks when a ring is locked.
 - **`Repaired`** {locked, rounds}; **`Accepted`** {level "gl-key" at budget 40, slack, witness, repairs, slot, attempt};
   **`KeyImage`** {rings, locked, target, normal, offset}.
-- **Test partitions**: `RecompileRange` {band, authored, slots} (seven cases), `ProbeRange` {band, attempts}.
+- **Stored rows**: `StoredEntry`, `StoredEdit`, `StoredContrast` (contract §Internal surface).
+- **Test partitions**: `RecompileRange` {band, authored, slots} (seven cases), `ProbeRange` {band, attempts, expected}.
 
 ## Invariants
 

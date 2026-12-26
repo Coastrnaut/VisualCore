@@ -1,10 +1,11 @@
 # Contract: Geode Locksmith curriculum and compiler (R03-G25-03)
 
 Proposed files under `Packages/ExperiencesRound03/GeodeLocksmith/Core/`: `GeodeLocksmithCurriculum.swift` and
-`GeodeLocksmithCurriculum+Authored.swift` (agent B), `GeodeLocksmithCompiler.swift` (agent A). The public signatures
-below compiled at plan in a scratch copy with a working compiler prototype and a stubbed document codec: 131 → 198
-declarations by `check_public_api.py --packages`, 0 undocumented. Everything here is proposed until installed. This
-page is the frozen name list for the four agents; a changed name goes through the lead.
+`GeodeLocksmithCurriculum+Authored.swift`, `GeodeLocksmithCompiler.swift` (all agent A). Every signature below, public
+and internal, compiled at analyze in a scratch copy with full bodies and real calls to the shared helpers, in debug and
+release: 131 → 198 declarations by `check_public_api.py --packages`, 0 undocumented (research §Analyze compile).
+Everything here is proposed until installed. This page is the frozen name list for the three agents; a changed name
+goes through the lead.
 
 ## Public API (67 new declaration lines, 131 → 198)
 
@@ -85,10 +86,21 @@ each shape by `shapeProblem`; each recipe by `recipeProblem(_:index:)`.
   `halfTurn` 0 … 3; `moves` within 1 … 40; `slack` 0 … 10; `attempts` 1 … 10,000; `ideas` not empty.
 - Recipe: `band` 0 … 4 and index / 2; `position` 0 … 1 and index mod 2; `note` 1 … 80 characters; `search` 0 … 9,999.
 
+**Reason texts.** A manifest, shape or recipe refusal carries the field's name as written above and nothing else:
+"id", "shapes", "authored"; "name", "rings", "crystals", "offset", "prelocked", "mostLocked", "halfNormal",
+"halfOffset", "halfTurn", "moves", "slack", "attempts", "ideas"; "band", "position", "note", "search". They are 20.
+
+**Compile-time refusals outside the manifest.** `compileBand` and `compileSlot` with a band outside 0 … 4 throw
+`shape(band:reason: "band")`; `compileSlot` with a slot outside 2 … 19 throws `shape(band:reason: "position")`. `entry`
+throws `shape(band:reason:)` with "invalidLevel" (no level at the stored budget), "noContrast" or "position" (no
+variety record at the index). `placed` throws "position" or "invalidLevel" the same way. The standard manifest reaches
+none of them; only the first two have a test.
+
 ## Internal surface (`@testable`; used by the agents' tests)
 
 ```swift
 extension GeodeLocksmithCurriculumManifest {
+    static let standardID: String                           // "geode-locksmith"
     static let keyID: String                                // "gl-key"
     static let keyBudget: Int                               // GeodeLocksmithLevel.maxBudget, 40
     static let standardSeed: UInt64                         // 0x0000_8d2e_a7af_d36b
@@ -102,12 +114,51 @@ extension GeodeLocksmithCurriculum {
     static func digestLine(_ entry: GeodeLocksmithCurriculumEntry) -> String
     static func witness(_ entry: GeodeLocksmithCurriculumEntry) -> GeodeLocksmithWitness      // no certificate
     static func resourceBytes() throws(GeodeLocksmithCurriculumError) -> Data
+    static func checkPlaces(_ stored: [StoredEntry]) throws(GeodeLocksmithCurriculumError)    // S3 … S5
+    static func target(_ line: String, level: GeodeLocksmithLevel) -> GeodeLocksmithState?    // S8, strict text
+    static func isProven(_ entries: [GeodeLocksmithCurriculumEntry]) -> Bool   // verify of each entry, then S12
+    struct StoredEdit: Codable, Sendable, Equatable {
+        let kind: String                                    // "ring", "cut", "shift"
+        let ring, step: Int
+        init(_ edit: GeodeLocksmithEdit)
+        var edit: GeodeLocksmithEdit? { get }               // nil: no edit
+    }
+    struct StoredContrast: Codable, Sendable, Equatable { let move: StoredEdit; let reason: String }
+    struct StoredEntry: Codable, Sendable {                 // the keys of contracts/catalog-resource.md §Document
+        let index, band, world, tier, slot, attempt, moveCount, solutionCount, work, repairs: Int
+        let authored: Bool
+        let level: StoredJSONValue
+        let target, palette: String
+        let moves: [StoredEdit]
+        let contrast: StoredContrast
+        let idea, note: String?
+        let variety: [String: Double]
+        init(_ entry: GeodeLocksmithCurriculumEntry)
+        func entry() throws(GeodeLocksmithCurriculumError) -> GeodeLocksmithCurriculumEntry   // S6 … S11, contrast
+    }
 }
 extension GeodeLocksmithCompiler {
-    struct GeodeDraft { rings, crystals: [HexCell], hidden: GeodeLocksmithState, target: [HexCell], prelocked: [Int] }
-    struct Repaired { locked: [Int], rounds: Int }
-    struct KeyImage: Encodable { rings: [[[Int]]], locked: [Int], target: [[Int]], normal: Int, offset: Int }
-    struct Accepted { level, slack, witness, repairs, slot, attempt; func placed(slot:attempt:) -> Accepted }
+    struct GeodeDraft: Sendable, Equatable {
+        let rings: Int
+        let crystals: [HexCell]                             // row-major
+        let hidden: GeodeLocksmithState
+        let target: [HexCell]
+        let prelocked: [Int]
+    }
+    struct Repaired: Sendable, Equatable { let locked: [Int]; let rounds: Int }
+    struct KeyImage: Encodable, Equatable, Sendable {
+        let rings: [[[Int]]]                                // per ring the sorted [q, r] pairs
+        let locked: [Int]
+        let target: [[Int]]
+        let normal, offset: Int
+    }
+    struct Accepted: Sendable, Equatable {
+        let level: GeodeLocksmithLevel                      // "gl-key" at budget 40
+        let slack: Int
+        let witness: GeodeLocksmithWitness
+        let repairs, slot, attempt: Int
+        func placed(slot: Int, attempt: Int) -> Accepted
+    }
     static let startTries: Int                              // 16
     static let authoredSeedBase: UInt64                     // 1_000
     static let probeSeedBase: UInt64                        // 0x2503: attempt k of band b draws from
@@ -129,17 +180,52 @@ extension GeodeLocksmithCompiler {
     static func introduction(of idea: GeodeLocksmithIdea) -> Int               // 0 … 4
     static func candidate(_ shape: GeodeLocksmithBandShape, band: Int, random: inout SeededRandom,
                           seen: Set<String>) -> Result<CurriculumCandidate<Accepted>, CurriculumRejection>
+    @discardableResult
     static func checkAuthored(_ recipe: GeodeLocksmithRecipe, index: Int, manifest: GeodeLocksmithCurriculumManifest,
                               seen: inout Set<String>) throws(GeodeLocksmithCurriculumError) -> Accepted
     static func compile(_ manifest: GeodeLocksmithCurriculumManifest,
                         onBand: (_ band: Int, _ rejections: [String: Int]) -> Void)
         throws(GeodeLocksmithCurriculumError) -> GeodeLocksmithCurriculum
+    static func compileDetailed(_ manifest: GeodeLocksmithCurriculumManifest, band: Int)
+        throws(GeodeLocksmithCurriculumError) -> (entries: [GeodeLocksmithCurriculumEntry], rejections: [String: Int])
+    static func varieties(_ manifest: GeodeLocksmithCurriculumManifest) -> [LevelVariety]     // 100 records
+    static func entry(_ manifest: GeodeLocksmithCurriculumManifest, band: Int, index: Int, accepted: Accepted,
+                      idea: GeodeLocksmithIdea?, note: String?, varieties: [LevelVariety])
+        throws(GeodeLocksmithCurriculumError) -> GeodeLocksmithCurriculumEntry
     static func placed(_ entry: GeodeLocksmithCurriculumEntry, manifest: GeodeLocksmithCurriculumManifest,
                        index: Int) throws(GeodeLocksmithCurriculumError) -> GeodeLocksmithCurriculumEntry
     static func rebuilt(_ level: GeodeLocksmithLevel, id: String, budget: Int) -> GeodeLocksmithLevel?
     static let varietySpec: VarietySpec                     // scope "r03-g25", spec clarify Q5
 }
 ```
+
+The test files share these types and names:
+
+```swift
+struct ProbeRange: Sendable, Equatable, CustomTestStringConvertible {
+    let band: Int                                           // band index 0 … 4
+    let attempts: Int                                       // CI mode 100, 100, 100, 40, 40; full mode 1,000 each
+    let expected: [String: Int]?                            // "accepted" and every rejection count; nil in CI mode
+}
+struct RecompileRange: Sendable, Equatable, CustomTestStringConvertible {
+    let band: Int                                           // band index 0 … 4
+    let authored: [Int]                                     // authored positions, a subset of [0, 1]
+    let slots: ClosedRange<Int>                             // generation slots within 2 … 19
+}
+extension GeodeLocksmithCurriculumTests {
+    static let stored: Result<GeodeLocksmithCurriculum, GeodeLocksmithCurriculumError>        // decoded once
+    static let modelDigest: String                          // "e18d068d…", 64 digits
+    static let pinnedDigest: String                         // "RECORD" until the lead writes it
+    static func checkDigest(_ actual: String, pinned: String)          // prints; fails only against a written pin
+}
+```
+
+The seven recompile ranges: band indices 0, 1 and 2 with [0, 1] and slots 2 … 19; band indices 3 and 4 each with [0, 1]
+and slots 2 … 10, and with [] and slots 11 … 19.
+
+Three facts the bodies depend on. The shared repair loop returns only the recipe, so the closure of `repaired` counts
+the rounds itself and keeps the last openings. `candidate` does not know its slot or attempt: the filler does, and
+`placed(slot:attempt:)` writes them. `accept` passes `certified: certificate != nil` and largest budget `keyBudget`.
 
 ## Draw order (normative; every range is drawn, also a range of one value)
 
@@ -168,6 +254,10 @@ An empty target is refused `invalidLevel` after step 5. The first drafts of slot
 - `openings`: the odometer over [normal 6, offset 2R + 1, free rings 6 each], the last variable fastest; a state opens
   when `GeodeLocksmithGeode.keyCells(rings:crystals:state:)` (:374) judged by `judgement(key:target:)` (:386) is
   `.solved`. Vectors are domain indices (offset index = offset + R), locked rings at their hidden turns.
+  The plain oracle needs a level, and a level refuses a solved start, so its **carrier** starts at turns 0, normal 0,
+  offset R: there every crystal is on the cut's side, so the key holds all crystals and is unsolved unless the target
+  holds all of them. In that case the carrier starts at offset −R, where not every crystal is in the key. Such drafts
+  are common: 6, 5, 1, 1 and 1 of the first 45, 45, 45, 16 and 16. The start does not enter the count.
 - `repaired`: `CurriculumRepair.repaired` with `maxRounds` 3; the probe is `.settled` at one opening, else
   `.ambiguous(goal: hidden vector, solutions: openings)`. The repair returns nil when the locks reached `mostLocked`,
   fewer than two rings are free or the competitor agrees with the hidden turns on every free ring; else it locks the
@@ -201,20 +291,20 @@ mapped and sorted; the target normal by `normalImage`; the target offset. `norma
 
 `candidate` at `derive(derive(S, 1000 + index), search)` with the band's seen set. A rejection gives
 `recipe(index:reason:)` with that reason; a level without the recipe's idea, or at position 0 with the band's second
-idea, gives `recipe(index:reason: "idea")`. Cases from the model (its `authored_refusals.py`): recipe 6 at search 0
-(shell with crowd) and recipe 9 at search 0 (no hollow ring) give "idea"; recipe 2 at 0 "untaught" and at 3
-"ambiguous".
+idea (the idea of the band's position-1 recipe), gives `recipe(index:reason: "idea")`. Cases from the model (its
+`authored_refusals.py`): recipe 6 at search 0 (shell with crowd) and recipe 9 at search 0 (no hollow ring) give "idea";
+recipe 2 at 0 "untaught" and at 3 "ambiguous".
 
 ## Tests (one owner per file; plain loops, explicit types)
 
 | File (`GeodeLocksmith/CoreTests/`) | Owner | Content |
 |---|---|---|
-| `GeodeLocksmithCompilerTests.swift` | C | first drafts of all bands; drafts inside their shape; draw counts by generator equality; `openings` against `allStates` with `GeodeLocksmithPlain.judgeText` on sampled drafts and on the committed fixtures; repair choice and tie; start distance; counterexamples 1, 1b, 2, 3a, 3b, 3c, 3d; the ten reachable rejection reasons and the four excluded ones; key images against a hand-written map, key invariance under all twelve images and under a re-based ring; gl-041 turned by 2 and mirrored, through `finish` with band index 2's shape: `duplicate` at band index 2, `untaught` at band index 1; with band index 1's own shape `outOfBand` (4 moves); ideas, one constructed case each; authored refusals |
-| `GeodeLocksmithProbeTests.swift` | C | `probe(range:)` (in full mode its counts asserted equal to the model's row), `writeCurriculum`, `probeCompileTimeOfTheCatalog`, `unfillableBandIsExhausted` (band index 0 with one attempt: `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])`) |
-| `GeodeLocksmithCurriculumTests.swift` | D | counts, order, medians, shapes, witnesses, worlds, tiers, variety, manifest refusals (each of the 20 named fields: 3 manifest, 13 shape, 4 recipe), the standard recipes' ideas equal to §Ideas in order and each shape's ideas equal to `introduction(of:)` ≤ band, the ideas of all 100 levels taught, the authored tags with position 0's missing idea, and the facts the ten notes state (which ring turns, the locked inner ring, 2 crystals in the key, 3 rings, 14 crystals with 9 in the key, the half turn, the inner ring outside the target cut and inside the start cut), digest pin, round trip, 34 tampers, `loadTimeIsPrinted` (`PROBE load`, not asserted), the seed and the rejection sum, `rangeIsUniqueAndProven(band:)`, distinct keys and fingerprints |
-| `GeodeLocksmithOracleTests.swift` | D | per band: `plainCount` 1, `breadthFirst` length = moves and end state = the stored target, `certify` one solved state, shortest = moves |
-| `GeodeLocksmithRecompileTests.swift` | D | the seven `RecompileRange` cases byte for byte; the table covers every entry once |
-| `GeodeLocksmithCurriculumPinSetTests.swift` | D | no pin of this gate reads "RECORD"; the digest pin equals the model's `e18d068d…` |
+| `GeodeLocksmithCompilerTests.swift` | B | `hexSymmetryHasTheContractSignatures` (typed references to the nine members, contract hex-symmetry.md §Proof of the signatures); first drafts of all bands; drafts inside their shape; draw counts by generator equality; `openings` against `allStates` with `GeodeLocksmithPlain.judgeText` on sampled drafts and on the committed fixtures; repair choice and tie; start distance; counterexamples 1, 1b, 2, 3a, 3b, 3c, 3d; the ten reachable rejection reasons (four from drawn attempts, six constructed) and the four excluded ones; key images against a hand-written map, key invariance under all twelve images and under a re-based ring; gl-041 turned by 2 and mirrored, through `finish` with band index 2's shape: `duplicate` at band index 2, `untaught` at band index 1; with band index 1's own shape `outOfBand` (4 moves); ideas, one constructed case each; authored refusals; `compileSlot` with band 5, slot 1 and slot 20 |
+| `GeodeLocksmithProbeTests.swift` | B | `probe(range:)` (in full mode its counts asserted equal to the model's row), `writeCurriculum`, `probeCompileTimeOfTheCatalog`, `unfillableBandIsExhausted` (band index 0 with one attempt: `exhausted(band: 0, level: 2, rejections: ["ambiguous": 1])`) |
+| `GeodeLocksmithCurriculumTests.swift` | C | counts, order, medians, shapes, witnesses, worlds, tiers, variety, manifest refusals (each of the 20 named fields: 3 manifest, 13 shape, 4 recipe), the standard recipes' ideas equal to §Ideas in order and each shape's ideas equal to `introduction(of:)` ≤ band, the ideas of all 100 levels taught, the authored tags with position 0's missing idea, and the facts the ten notes state (which ring turns, the locked inner ring, 2 crystals in the key, 3 rings, 14 crystals with 9 in the key, the half turn, the inner ring outside the target cut and inside the start cut), digest pin, round trip, 34 tampers, `loadTimeIsPrinted` (`PROBE load`, not asserted), the seed and the rejection sum, `rangeIsUniqueAndProven(band:)`, distinct keys and fingerprints |
+| `GeodeLocksmithOracleTests.swift` | C | per band: `plainCount` 1, `breadthFirst` length = moves and end state = the stored target, `certify` one solved state, shortest = moves |
+| `GeodeLocksmithRecompileTests.swift` | C | the seven `RecompileRange` cases byte for byte: `compileSlot` for slots 2 … 19, `checkAuthored` and `entry` for positions 0 and 1; one slot compiled twice; the table covers every entry once |
+| `GeodeLocksmithCurriculumPinSetTests.swift` | C | no pin of this gate reads "RECORD"; the digest pin equals the model's `e18d068d…` |
 
 Reused, never copied: `GeodeLocksmithFixtures` (GeodeLocksmithTestFixtures.swift:40, `allStates`), `GeodeLocksmithPlain`
 (:244), `GeodeLocksmithSolverFixtures.plainCount` and `breadthFirst` (GeodeLocksmithSolverTests.swift:94). The digest

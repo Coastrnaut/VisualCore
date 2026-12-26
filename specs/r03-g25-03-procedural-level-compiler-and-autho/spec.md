@@ -28,9 +28,9 @@ Canonical overrides:
 - **CI group.** `GeodeLocksmith` is in group a of `round03-host-tests` (.github/workflows/ci.yml:296; moved from group
   c at R03-G23-02, :292-295); group a's local mirror took 335.4 s on R03-G25-02's final tree (commit `12823e877`).
   The new tests join that filter. If group a's measured mirror passes 432 s (warning) the evidence note records it;
-  at 459 s or more `GeodeLocksmith` moves to group e (holding only `PendulumTimeglass`, ci.yml:332-333), or to a new
-  the next free group (g on 2026-12-26) alone should group e's mirror then reach 459 s, recorded with the measurement as
-  R03-G19-04 did. Aurora
+  at 459 s or more `GeodeLocksmith` moves to group e (holding only `PendulumTimeglass`, ci.yml:332-333), or alone to
+  the next free group letter, read at the edit (g on 2026-12-26), should group e's mirror then reach 459 s, recorded
+  with the measurement as R03-G19-04 did. Aurora
   Geode and Snowflake Foundry share group a and their curricula (R03-G23-03, R03-G24-03) are specified the same day,
   so the plan measures group a on the tree that holds whichever of them is installed first (clarify Q4).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which
@@ -64,14 +64,14 @@ Canonical overrides:
     (GeodeLocksmithSolverTests.swift:203, :211; `PuzzleShortestPath.search`) and `checkPin` (the RECORD rule,
     GeodeLocksmithTestFixtures.swift:30).
 - **Shared features reused (never forked):** R03-F07 `LevelVarietyPlanner.planCurriculum` (LevelVariety.swift:215);
-  R02-F23 `PuzzleValidator.certify` (PuzzleValidator.swift:26); `CurriculumAcceptance` (`verdict` :66, `accept`
-  :109), `CurriculumBandAssembly` (`assemble` :53, `joinBands` :95), `CurriculumBandFiller` (`fill` :108, `fillOne`
-  :156), `CurriculumRepair.repaired` (:41) with `CurriculumProbe`, `CurriculumDraw.start` (:41) and `competitor`
-  (:73), `CurriculumIdeas.isTaught` (:24), `CurriculumManifestCheck.validate` (:28), `CurriculumText` (`isSlug` :18,
+  R02-F23 `PuzzleValidator.certify` (PuzzleValidator.swift:26); `CurriculumAcceptance` (`verdict` :66, `accept` :109),
+  `CurriculumBandAssembly` (`assemble` :53, `joinBands` :95), `CurriculumBandFiller` (`fill` :108, `fillOne` :156),
+  `CurriculumRepair.repaired` (:41) with `CurriculumProbe`, `CurriculumDraw.start` (:41) and `competitor` (:73),
+  `CurriculumIdeas.isTaught` (:24), `CurriculumManifestCheck.validate` (:28), `CurriculumText` (`isSlug` :18,
   `catalogDigest` :72, `levelID` :95, `resourceData` :111), `CurriculumDocument` (:24) with
-  `CurriculumStore.decodeCatalog` (:37), `CanonicalJSON.leastFingerprint` (CanonicalJSON.swift:51),
-  `RingTurns.costRows(from:sizes:wraps:)` (RingTurns.swift:173), `HexCell.rotated(by:)` and `HexCell.ring(_:)`
-  (HexCell.swift:59, :87), `SeededRandom` and `SeedDerivation.derive`.
+  `CurriculumDocument.decodeCatalog` (CurriculumStore.swift:37), `CanonicalJSON.leastFingerprint`
+  (CanonicalJSON.swift:51), `RingTurns.costRows(from:sizes:wraps:)` (RingTurns.swift:173), `HexCell.rotated(by:)` and
+  `HexCell.ring(_:)` (HexCell.swift:59, :87), `SeededRandom` and `SeedDerivation.derive`.
 - **Procedural art acceptance.** This feature produces data only. Every ring, crystal, cut and key stays code-drawn by
   the scene features of R03-G25 (R03-G25-04 onwards); their acceptance is actual screenshots captured from the GL
   renderer, never mockups, and they belong to those features, not to this one.
@@ -168,6 +168,12 @@ the checklist:
 - The decoder's load time is a measured requirement of at most 1.0 s (FR-R03G2503-010, SC-R03G2503-009).
 - Copies of `gl-041` name the shape they are judged with (SC-R03G2503-003); 34 tampers and 20 manifest refusals
   (SC-R03G2503-007); the pin must equal the model's digest (SC-R03G2503-004).
+
+### Session 2026-12-26 (analyze)
+
+Points P1 … P16 of the tasks step are ruled as recommended there. In this spec that changes the load fallback (FR-010,
+SC-007, SC-009), the "idea" refusal (FR-008), the authored recompile, the meaning of "compiling twice" (SC-004), the
+duplicate rule across bands and the CI group wording. The full list is in tasks.md §Analyze amendments.
 
 ## Product meaning
 
@@ -309,7 +315,9 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   note of at most 80 characters; no level MAY use an idea before the band that introduces it (`CurriculumIdeas`).
   Position 0 of each band MUST use the band's first idea and MUST NOT use its second (turn without shift, tilt
   without lock, pair without thin, shell without crowd, halfturn without hollow); position 1 MUST use the second
-  idea (§Authored levels). A recipe whose level breaks either rule is refused `recipe(index:reason: "idea")`.
+  idea (§Authored levels). The second idea is the idea of the band's position-1 recipe. A recipe whose level breaks
+  either rule is refused `recipe(index:reason: "idea")`; a recipe whose candidate is rejected is refused with the
+  rejection's own reason.
 - **FR-R03G2503-009**: Each level slot MUST bound its attempts (at most 10,000); a band that cannot be filled MUST fail
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2503-010**: The catalog MUST have a digest over "geode-locksmith" and one line per level (fingerprint, move
@@ -317,9 +325,10 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   a JSON resource (proposal: `GeodeLocksmithCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
   recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Because `load()` runs
   while a player waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build, measured
-  serially by the `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s the
-  re-checks that judge or rebuild a level (the contrast, `verify`, the recomputed keys) move into the host tests, the
-  decoder keeps its structural checks and the digest, and the measurement is repeated.
+  serially by the `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s two
+  re-checks, `GeodeLocksmithReplay.verify` and the repeated key or fingerprint (S12), move out of the decoder. They
+  form one named internal check (`isProven`) that a host test then runs over all 100 stored entries. The decoder keeps
+  every other step, the contrast and the digest, and the measurement is repeated.
 - **FR-R03G2503-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
   carry tiers 1 … 10, ten rows each, round3.md lines 27483 … 27582). The variety names are fixed when the resource is
@@ -392,7 +401,8 @@ checklist step. The notes and the variety names of clarify Q5 are final from tha
 
 ### Input schema (proposal)
 
-Manifest: `id` (slug, "geode-locksmith"), `seed` (UInt64), `bands` (5), each with the fields of §Band shapes.
+Manifest: `id` (slug, "geode-locksmith"), `seed` (UInt64), `shapes` (5 bands), each with the fields of §Band shapes,
+and `authored` (10 recipes).
 Authored recipe: band, position (0 or 1; position 0 without the band's second idea), idea tag, note (≤ 80
 characters), and the attempt seed index k that finds it (search seeds derive(derive(seed, 1000 + i), k), i = 2 · band
 + position). Generated slot: level seed derive(seed, 20 · band + position), attempt k seeded derive(levelSeed, k).
@@ -412,7 +422,9 @@ that differs from the witness; a budget below the moves; a repeated key or finge
 these 13 steps it refuses bytes that are no catalog document, a seed text that is not canonical, an unknown idea, a
 malformed edit row, a contrast other than the recomputed first one, a witness `GeodeLocksmithReplay.verify` refuses (a
 detour included), and an authored flag, idea or note whose presence does not match the position. Tampers: two per step
-and one for each of these 8 further refusals, 34 in all, each refused (contract catalog-resource.md).
+and one for each of these 8 further refusals, 34 in all, each refused (contract catalog-resource.md). Only if the load
+fallback of FR-R03G2503-010 fires are numbers 23, 24 and 32 (two repeated keys and the detour) refused by the host
+test's `isProven` instead of the decoder.
 
 Not re-checked at load (shipped bytes are fixed; host tests prove them): uniqueness (certificate, plain count,
 `certify`), which ideas a level uses and which tag and note an authored entry carries (their presence is checked), band
@@ -437,7 +449,8 @@ decoder or the compiler, or caught by a test.
   1,512, 60 of 1,080 or 180); the model's breadth-first search discovers at most 4,147 states per level (the model's
   count; the shared Swift search tests the goal earlier and discovers fewer, at equal depth).
 - The compile (model: 3.0 s in Python for the catalog, band 5 1.7 s) is recompiled byte for byte in seven cases: bands
-  1 … 3 whole, bands 4 and 5 each in two slot ranges through `compileSlot` (research D7). `recompile-measure` measures
+  1 … 3 whole, bands 4 and 5 each in two slot ranges (research D7): `compileSlot` for slots 2 … 19, and `checkAuthored`
+  with `entry` for the authored positions, which `compileSlot` refuses. `recompile-measure` measures
   every recompile and oracle case serially before the table is fixed; a case above 10 s is split again.
 - The CI probe makes 100 attempts in bands 1 … 3 and 40 in bands 4 and 5; `probe-full` makes 1,000 per band in release.
 - The write path `writeCurriculum` compiles the whole catalog only under `VC_WRITE_CURRICULUM=1`, as a tool run alone
@@ -474,17 +487,19 @@ decoder or the compiler, or caught by a test.
   moves each).
 - **SC-R03G2503-004**: The catalog digest matches the pinned value on the host and on iOS 27.2 (2 of 2 in this gate;
   iOS 26.5 is read at X-R03-G25), the pinned value equals the model's catalog digest, and compiling twice gives
-  identical bytes.
+  identical bytes: the byte recompile in seven ranges, one slot compiled twice, and a second whole compile
+  (`resource-rewrite`) that leaves the committed file unchanged (`resource-diff`). Only tool runs compile it whole.
 - **SC-R03G2503-005**: The first 2 levels of each band are the authored ones in order; 0 levels use an idea early.
 - **SC-R03G2503-006**: Generated moves never decrease within a band, and the medians of the generated moves rise
   strictly (model: 2, 3, 4, 5, 6; the same over all 20 levels of a band).
 - **SC-R03G2503-007**: One invalid value for each of the 20 named manifest fields (3 of the manifest, 13 of a shape, 4
-  of a recipe), 1 unfillable band, the 3 counterexamples and 34 of 34
-  tampered resources are each refused as stated.
+  of a recipe), 1 unfillable band, the 3 counterexamples and 34 of 34 tampered resources are each refused as stated:
+  all 34 by the decoder, or, only if the load fallback of FR-R03G2503-010 fired, 31 by the decoder and numbers 23, 24
+  and 32 by the host test's `isProven`.
 - **SC-R03G2503-008**: R03-G25-01/02 pins and the shared VisualCore declarations stay unchanged (an accepted lift adds
   lines only), and the new tests run on every change within the CI group's time budget.
 - **SC-R03G2503-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build
-  (`load-measure`), or the re-checks named in FR-R03G2503-010 run in the host tests and the repeated measurement is
+  (`load-measure`), or the two re-checks named in FR-R03G2503-010 run in a host test and the repeated measurement is
   at most 1.0 s.
 
 ## Model predictions (for the tests; the Swift values are the evidence)
@@ -538,23 +553,24 @@ rounds.
 
 ## Rejection as a duplicate
 
-A candidate is a duplicate when its geometry key or its "gl-key" fingerprint is in its band's seen set or, across
-bands, in another band (`joinBands`). The key covers the ring count, every ring's crystals as placed at the target
-state, the locked rings, the target cells and the target cut, under the twelve symmetries of the hexagon; the start,
-budget and id are not keyed. This feature itself is rejected as a duplicate (and not built) if a committed Geode
-Locksmith compiler or stored curriculum already exists, or if its rules could be reused unchanged by another game's
-compiler: the ring-and-cut counter, the ring-lock repair and the dihedral key are specific to the geode, while every
-shared step (draw, repair loop, acceptance, filler, assembly, store, digest) is reused, not copied.
+A candidate is a duplicate when its geometry key or its "gl-key" fingerprint is in its band's seen set, or when its key
+is another band's. Across bands `joinBands` compares the key only, which is enough: equal "gl-key" fingerprints mean
+equal levels, a unique level has one target state, and so the keys are equal too. The key covers the ring count, every
+ring's crystals as placed at the target state, the locked rings, the target cells and the target cut, under the twelve
+symmetries of the hexagon; the start, budget and id are not keyed. This feature itself is rejected as a duplicate (and
+not built) if a committed Geode Locksmith compiler or stored curriculum already exists, or if its rules could be reused
+unchanged by another game's compiler: the ring-and-cut counter, the ring-lock repair and the dihedral key are specific
+to the geode, while every shared step (draw, repair loop, acceptance, filler, assembly, store, digest) is reused, not
+copied.
 
 ## Exit gates
 
 Host: every new test passes, the R03-G25-01/02 tests are unchanged and the measured `load()` meets its budget
 (SC-R03G2503-009). Simulator: the catalog digest on iOS 27.2 (iOS 26.5 at X-R03-G25). CI: `ci-mirror-a`
 below 459 s (a value above 432 s noted in the evidence note), or, at 459 s or more or stopped at 540 s, the move to
-group e recorded with `ci-mirror-e` and `ci-mirror-a-r2` (and, should `ci-mirror-e`
-reach 459 s, the next free group with its mirror); the pushed run read with `ci-read` or its read deferred as the owner
-ruled
-on 2026-12-26. If this gate lifts L1: API baseline updated, its tests, and the seven-step reference regression in two
+group e recorded with `ci-mirror-e` and `ci-mirror-a-r2` (and, should `ci-mirror-e` reach 459 s, the next free group
+letter with its mirror, `ci-mirror-f`); the pushed run read with `ci-read` or its read deferred as the owner ruled on
+2026-12-26. If this gate lifts L1: API baseline updated, its tests, and the seven-step reference regression in two
 chunks.
 
 Evidence types: exact command exit (a `migration_ledger.py run-check` record of the plan's run-checks), independent
@@ -574,7 +590,8 @@ device samples come only after ImplementationLock-100. A ticked box is never evi
   `GeodeLocksmithCore` in `Packages/ExperiencesRound03/Package.swift` (the target has none today,
   Package.swift:115-118).
 - Tests in `Packages/ExperiencesRound03/GeodeLocksmith/CoreTests/`: `GeodeLocksmithCompilerTests.swift`,
-  `GeodeLocksmithCurriculumTests.swift`, `GeodeLocksmithOracleTests.swift`, `GeodeLocksmithProbeTests.swift`.
+  `GeodeLocksmithCurriculumTests.swift`, `GeodeLocksmithCurriculumPinSetTests.swift`,
+  `GeodeLocksmithOracleTests.swift`, `GeodeLocksmithProbeTests.swift`, `GeodeLocksmithRecompileTests.swift`.
 - L1 (clarify Q1, only if this gate implements before R03-G24-03): `HexSymmetry` in
   `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` (the twelve images, mirror included) and its tests
   in `Packages/VisualCore/Tests/VisualCoreMathTests/HexSymmetryTests.swift`, with the API baseline lines
