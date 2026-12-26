@@ -567,11 +567,11 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   `--name reference-2 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: spec §Exit gates;
   plan Constitution II-a. — Verified 2026-12-25: reference-1 and reference-2 exit 0, each alone
-- [ ] T-R03G2102-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
+- [X] T-R03G2102-028 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate; R03-G16-04's runs and ticks wait too). Expected: exit 0 each. Check:
   `--name script-tests-a -- python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b -- python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c -- python3 scripts/test_scripts.py -k
-  'tool_tests_*'`. Refs: spec §Exit gates.
+  'tool_tests_*'`. Refs: spec §Exit gates. — Verified 2026-12-25: script-tests-a, -b and -c exit 0, alone (after R03-G16-04's three, no other write meanwhile)
 
 ## Phase 12: Documents and reconcile
 
@@ -729,3 +729,10 @@ the ring-and-line overload at 45 … 82; every FR and SC maps to at least one ta
 - R2: the lift suite `CheapestDialSearchUnitTests` holds 11 tests, not 12: the ticks of T-003 and T-004 and the
   subject of `73db5de29` say 12; the testing doc and README say 11 (`host-vc` counts 24 tests in 3 suites,
   11 + 8 + 5).
+
+## Phase 14: Convergence
+
+- [X] T-R03G2102-033 Correct the doc comment of `PhaseGardenReplay.verify` (`PhaseGardenReplay.swift:75-77`): a
+  trivial witness on an unsynced start gives false at the target's judgement (its target is the start, which the
+  physical judge does not call `synced`), not at the commit, per FR-R03G2102-009 (contradicts, comment only). Check:
+  the next free `build-rN`, `documented-api-rN` and `host-core-rN`. — Verified 2026-12-25: verify's doc comment corrected (comment only); build-r2, documented-api-r2 and host-core-r4 (114 tests in 8 suites) exit 0

@@ -73,8 +73,9 @@ public enum PhaseGardenReplay {
     /// all accepted and end with the outcome `solved` and the loop equal to the target.
     ///
     /// Range: any witness; one needing more edits than the level budget (refused `budgetExhausted`), one on a level
-    /// marked `certifiedImpossible` (the commit ends `impossible`), a trivial one (the commit of an unsynced start
-    /// fails) or one naming no slot or value of the level gives false. Minimality is not judged here. Cost:
+    /// marked `certifiedImpossible` (the commit ends `impossible`), a trivial one on an unsynced start (its target is
+    /// the start, which the physical judge does not call `synced`) or one naming no slot or value of the level gives
+    /// false. Minimality is not judged here. Cost:
     /// O(edits · loop · n) for the puzzle replay plus O(edits · loop) for the play, two runs (the target's judgement
     /// and the commit) and the play's level fingerprint. Deterministic; never traps.
     public static func verify(_ level: PhaseGardenLevel, witness: BloomWitness) -> Bool {
