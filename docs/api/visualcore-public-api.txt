@@ -1962,6 +1962,7 @@ VisualCoreMath | enum | public enum AnchoredLabelLayout
 VisualCoreMath | enum | public enum BoundedStacks
 VisualCoreMath | enum | public enum ChordKind: String, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ConicKind: String, Sendable, Codable, CaseIterable
+VisualCoreMath | enum | public enum ContactClass: Int, Sendable, Equatable, CaseIterable
 VisualCoreMath | enum | public enum ContactVerdict: Sendable, Equatable
 VisualCoreMath | enum | public enum CyclicOrder
 VisualCoreMath | enum | public enum CyclicProfile
@@ -1989,13 +1990,17 @@ VisualCoreMath | enum | public enum ModularRank
 VisualCoreMath | enum | public enum NumericError: Error, Equatable, Sendable
 VisualCoreMath | enum | public enum NumericHygiene
 VisualCoreMath | enum | public enum OrbitError: Error, Equatable, Sendable
+VisualCoreMath | enum | public enum Outcome: Sendable, Equatable
 VisualCoreMath | enum | public enum Phase: String, Sendable, Equatable
+VisualCoreMath | enum | public enum PlacementError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum PointGroup: Sendable, Equatable, Hashable, Codable
 VisualCoreMath | enum | public enum PolylineCourse
 VisualCoreMath | enum | public enum PolytopeError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum PrecisionAdvisor
 VisualCoreMath | enum | public enum QuarterTurnOptics
 VisualCoreMath | enum | public enum ReachableDigest
+VisualCoreMath | enum | public enum RefractionError: Error, Sendable, Equatable
+VisualCoreMath | enum | public enum RefractionField: String, Sendable, Equatable, CaseIterable
 VisualCoreMath | enum | public enum RingTurns
 VisualCoreMath | enum | public enum ScreenProjection
 VisualCoreMath | enum | public enum SegmentDistance
@@ -2072,6 +2077,8 @@ VisualCoreMath | func | public func panned(by delta: Vec2) -> PlaneViewport
 VisualCoreMath | func | public func panned(by delta: Vec2, within bounds: OrbitViewBounds) -> OrbitCamera
 VisualCoreMath | func | public func panned(by delta: Vec2, within bounds: ViewBounds2D) -> Camera2D
 VisualCoreMath | func | public func pinched(by scale: Double, anchor: Vec2) -> PlaneViewport
+VisualCoreMath | func | public func placed(by symmetry: LatticeSymmetry, translation: GridPoint) throws(PlacementError)
+VisualCoreMath | func | public func placed(rotation index: Int, translation: GridPoint) throws(PlacementError) -> ExactPolytope
 VisualCoreMath | func | public func plane(fromScreen p: Vec2) -> Vec2
 VisualCoreMath | func | public func point(at t: Double) -> Vec2
 VisualCoreMath | func | public func pose(at distance: Double) -> RailPose
@@ -2262,6 +2269,7 @@ VisualCoreMath | init | public init(_ a: Vec2, _ b: Vec2)
 VisualCoreMath | init | public init(_ a: Vec3, _ b: Vec3) throws(SegmentError)
 VisualCoreMath | init | public init(_ c0: Vec3, _ c1: Vec3, _ c2: Vec3)
 VisualCoreMath | init | public init(_ c0: Vec4, _ c1: Vec4, _ c2: Vec4, _ c3: Vec4)
+VisualCoreMath | init | public init(_ first: ExactPolytope, _ second: ExactPolytope)
 VisualCoreMath | init | public init(_ orbit: KeplerOrbit, gravitationalParameter mu: Double) throws(OrbitError)
 VisualCoreMath | init | public init(_ re: Int, _ im: Int)
 VisualCoreMath | init | public init(_ v: Vec3, _ w: Double)
@@ -2279,6 +2287,7 @@ VisualCoreMath | init | public init(center: Vec2, span: Double)
 VisualCoreMath | init | public init(center: Vec2, unitsPerPoint: Double, size: Vec2)
 VisualCoreMath | init | public init(center: Vec3, radius: Double)
 VisualCoreMath | init | public init(centre: GridPoint, radius: Int)
+VisualCoreMath | init | public init(direction: GridPoint, normal: GridPoint, numerator: Int, denominator: Int) throws(RefractionError)
 VisualCoreMath | init | public init(distance: Double = 0, speed: Double = 0, targetSpeed: Double = 0, paused: Bool = false)
 VisualCoreMath | init | public init(first: Int, second: Int)
 VisualCoreMath | init | public init(first: Int, second: Int, swapped: Bool)
@@ -2338,6 +2347,7 @@ VisualCoreMath | let | public let center: Vec2
 VisualCoreMath | let | public let center: Vec3
 VisualCoreMath | let | public let centre: GridPoint
 VisualCoreMath | let | public let columns: Int
+VisualCoreMath | let | public let contactClass: ContactClass
 VisualCoreMath | let | public let control: Int
 VisualCoreMath | let | public let controlPoints: [Vec3]
 VisualCoreMath | let | public let coveredFraction: Double
@@ -2381,6 +2391,7 @@ VisualCoreMath | let | public let occluderAngularRadius: Double
 VisualCoreMath | let | public let offset: Int
 VisualCoreMath | let | public let origin: Vec2
 VisualCoreMath | let | public let origin: Vec3
+VisualCoreMath | let | public let outcome: Outcome
 VisualCoreMath | let | public let parents: [Int?]
 VisualCoreMath | let | public let path: [Int]
 VisualCoreMath | let | public let periapsisDistance: Double
@@ -2399,6 +2410,8 @@ VisualCoreMath | let | public let radius: Double
 VisualCoreMath | let | public let radius: Int
 VisualCoreMath | let | public let rawValue: Int
 VisualCoreMath | let | public let reduceMotion: Bool
+VisualCoreMath | let | public let reflection: GridPoint
+VisualCoreMath | let | public let region: ExactPolytope
 VisualCoreMath | let | public let reversals: [Bool]
 VisualCoreMath | let | public let right: Vec3
 VisualCoreMath | let | public let rows: Int
@@ -2450,8 +2463,10 @@ VisualCoreMath | let | public let z: [Harmonic]
 VisualCoreMath | let | public static let all: [HueStep]
 VisualCoreMath | let | public static let amplitudeRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let coefficientLimit: Int64
+VisualCoreMath | let | public static let componentLimit: Int
 VisualCoreMath | let | public static let coordinateLimit: Int
 VisualCoreMath | let | public static let count: Int
+VisualCoreMath | let | public static let directionScale: Int
 VisualCoreMath | let | public static let directions: [HexCell]
 VisualCoreMath | let | public static let distanceRange: ClosedRange<Double>
 VisualCoreMath | let | public static let frequencyRange: ClosedRange<Int32>
@@ -2482,10 +2497,13 @@ VisualCoreMath | let | public static let parabolicBand
 VisualCoreMath | let | public static let phaseRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let phaseUnits: Int64
 VisualCoreMath | let | public static let pitchLimit
+VisualCoreMath | let | public static let properRotations: [LatticeSymmetry]
+VisualCoreMath | let | public static let ratioLimit: Int
 VisualCoreMath | let | public static let rayDirectionLimit: Int
 VisualCoreMath | let | public static let rayPointLimit: Int
 VisualCoreMath | let | public static let reducedMotion
 VisualCoreMath | let | public static let ringCounts: [Int]
+VisualCoreMath | let | public static let rotationCount: Int
 VisualCoreMath | let | public static let scale: Int
 VisualCoreMath | let | public static let schema
 VisualCoreMath | let | public static let segmentCounts: [Int]
@@ -2534,6 +2552,7 @@ VisualCoreMath | struct | public struct HexCell: Sendable, Hashable, Codable, Co
 VisualCoreMath | struct | public struct HueGlyph: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct HueStep: Sendable, Hashable, Codable, Comparable
 VisualCoreMath | struct | public struct KeplerOrbit: Sendable, Equatable
+VisualCoreMath | struct | public struct LatticeRefraction: Sendable, Equatable
 VisualCoreMath | struct | public struct LatticeSymmetry: Sendable, Hashable
 VisualCoreMath | struct | public struct Mat3: Sendable, Equatable
 VisualCoreMath | struct | public struct Mat4: Sendable, Equatable
@@ -2549,6 +2568,7 @@ VisualCoreMath | struct | public struct Placement: Equatable, Sendable
 VisualCoreMath | struct | public struct Plane3: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct PlaneFraming: Sendable, Equatable, Hashable, Codable
 VisualCoreMath | struct | public struct PlaneViewport: Sendable, Equatable
+VisualCoreMath | struct | public struct PolytopeContact: Sendable, Equatable
 VisualCoreMath | struct | public struct Quat: Sendable, Equatable
 VisualCoreMath | struct | public struct RailFlight: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct RailPose: Sendable, Equatable
@@ -2579,6 +2599,7 @@ VisualCoreMath | var | public var b: Vec2
 VisualCoreMath | var | public var basis: (Vec2, Vec2)
 VisualCoreMath | var | public var c0: Vec3, c1: Vec3, c2: Vec3
 VisualCoreMath | var | public var c0: Vec4, c1: Vec4, c2: Vec4, c3: Vec4
+VisualCoreMath | var | public var canonicalBytes: [UInt8]
 VisualCoreMath | var | public var center: Vec2
 VisualCoreMath | var | public var clearance: Double
 VisualCoreMath | var | public var conjugate: Quat
@@ -2606,6 +2627,7 @@ VisualCoreMath | var | public var inverse: Mat4?
 VisualCoreMath | var | public var isEmpty: Bool
 VisualCoreMath | var | public var isFinite: Bool
 VisualCoreMath | var | public var isOrderInRange: Bool
+VisualCoreMath | var | public var isProper: Bool
 VisualCoreMath | var | public var keplerOrbit: KeplerOrbit?
 VisualCoreMath | var | public var kind: ConicKind
 VisualCoreMath | var | public var length: Double
@@ -4337,6 +4359,7 @@ VisualCoreScenes | struct | public struct HandleDrag: Sendable, Equatable
 VisualCoreScenes | struct | public struct HeightField: Sendable, Equatable
 VisualCoreScenes | struct | public struct LongPressRecognizer: GestureRecognizer
 VisualCoreScenes | struct | public struct MaskComparison: Sendable, Equatable
+VisualCoreScenes | struct | public struct MaskHausdorff: Sendable, Equatable
 VisualCoreScenes | struct | public struct Mesh: Sendable, Equatable
 VisualCoreScenes | struct | public struct MeshBudget: Sendable, Equatable
 VisualCoreScenes | struct | public struct MeshBuilder: Sendable
@@ -4462,6 +4485,7 @@ VisualCoreScenes | var | public var camera: OrbitCamera
 VisualCoreScenes | var | public var cameraChanged: Bool
 VisualCoreScenes | var | public var canRedo: Bool
 VisualCoreScenes | var | public var canUndo: Bool
+VisualCoreScenes | var | public var canonicalBytes: [UInt8]
 VisualCoreScenes | var | public var capacity: Int
 VisualCoreScenes | var | public var center: Vec3?
 VisualCoreScenes | var | public var centroid: Vec2?
@@ -4513,6 +4537,7 @@ VisualCoreScenes | var | public var maxIndices: Int
 VisualCoreScenes | var | public var maxInterval
 VisualCoreScenes | var | public var maxSeparation
 VisualCoreScenes | var | public var maxVertices: Int
+VisualCoreScenes | var | public var maximumSquared: Int?
 VisualCoreScenes | var | public var minAngle
 VisualCoreScenes | var | public var minChange
 VisualCoreScenes | var | public var minDistance

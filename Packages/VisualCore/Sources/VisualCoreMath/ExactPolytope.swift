@@ -170,7 +170,7 @@ public struct ExactPolytope: Sendable, Equatable {
     private let incidence: [[Int]]
     /// The canonical faces.
     private let faceList: [Face]
-    /// How many cuts have been applied: 0 … 64 for a cut solid, up to 134 for an R04-F03 contact region.
+    /// How many cuts have been applied: 0 … 64 for a cut solid; an R04-F03 contact region adds the other solid's.
     let cutCount: Int
 
     /// The box [minX, maxX] × [minY, maxY] × [minZ, maxZ]: 8 vertices and 6 faces.

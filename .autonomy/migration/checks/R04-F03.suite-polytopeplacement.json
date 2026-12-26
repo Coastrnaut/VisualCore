@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--no-parallel",
+    "--filter",
+    "PolytopePlacementTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter PolytopePlacementTests",
+  "elapsed_seconds": 2.361,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:59:28+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.suite-polytopeplacement.log",
+  "log_sha256": "b6108a2c89c7d736a7119a4e891ed4937b71181e358561ea0ce86c382d661374",
+  "name": "suite-polytopeplacement",
+  "started": "2026-12-26T17:59:26+00:00",
+  "timed_out": false
+}

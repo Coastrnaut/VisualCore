@@ -676,6 +676,29 @@ indices 0 ..< n in ascending lexicographic order (`all(count:)`, n ≤ 8) and st
 (`next(after:)`). Phase Garden's compiler keys its gardens over every flower relabeling with it; Wavefront Weaver's
 and Neon Mosaic Route's tests use it for their brute-force searches. Suite `IndexPermutationsTests`.
 
+## Round 4 math kernels (R04-F03)
+
+The Round 4 audit ([`docs/architecture/math-audit-round4.md`](../../docs/architecture/math-audit-round4.md)) maps 51
+math needs of the 25 Round 4 games: 35 reuse existing declarations, 2 compose them (volume through
+`PolytopeMeshes.mesh` → `ConvexSolid(mesh:)` → `volume`), 4 stay in their games, 5 are portrayal only, and 5 needed
+four new exact kernels, each with a replay hash equal to an independent model:
+
+- **K1 contact** (`ExactPolytope+Contact.swift`, VisualCoreMath): `PolytopeContact` decides exactly whether two
+  `ExactPolytope` values are apart or touch at a vertex, an edge or a face, or overlap, and returns the intersection
+  region; the result does not depend on argument order. Suite `PolytopeContactTests`.
+- **K2 placement** (`ExactPolytope+Placement.swift`): `ExactPolytope.placed(rotation:translation:)` moves a solid by
+  one of the 24 proper lattice rotations (`LatticeSymmetry.properRotations`) and an integer translation, exactly;
+  mirrors and out-of-range placements are refused with `PlacementError`. Suite `PolytopePlacementTests`.
+- **K3 outline distance** (`CoverageMask+Hausdorff.swift`, VisualCoreScenes): `MaskHausdorff` gives the exact squared
+  Hausdorff distances between the boundaries of two coverage masks in cell units, in O(width × height) (0.27 s for
+  two 2,048² masks on the host). Suite `MaskHausdorffTests`.
+- **K4 refraction** (`LatticeRefraction.swift`): `LatticeRefraction` decides total internal reflection and the
+  critical angle exactly in integers, reflects exactly, and returns the refracted direction scaled to a largest
+  component of 2¹⁵ within a stated angle bound. Suite `LatticeRefractionTests`.
+
+`ExactPolytope.canonicalBytes()` exposes the byte layout its `hash()` digests, so every kernel hashes solids the same
+way.
+
 ## Spatial controls (feature 222, R02-F22)
 
 VisualCoreMath adds `Plane3`, `Ray3.intersect(plane:)` and `ScreenProjection` (screen point to world ray and back for any

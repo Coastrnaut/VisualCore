@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_doc_names.py",
+    "docs/architecture/math-audit-round4.md"
+  ],
+  "command": "python3 scripts/check_doc_names.py docs/architecture/math-audit-round4.md",
+  "elapsed_seconds": 0.202,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:59:00+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.audit-names.log",
+  "log_sha256": "59b3380c7012686616286c57ebb8cd6433ab795f569bc43e9cac1cf02b8e5c9b",
+  "name": "audit-names",
+  "started": "2026-12-26T17:58:59+00:00",
+  "timed_out": false
+}

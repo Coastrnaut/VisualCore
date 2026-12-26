@@ -33,72 +33,72 @@ device work waits for ImplementationLock-100.
 **Independent test**: `host-math` runs `PolytopeContactTests`; the 10 fixture pairs give their classes in both
 argument orders and the fixture hash equals the model's K1 hash (`1318680e…`).
 
-- [ ] T-R04F03-003 [P] [US1] Write `Packages/VisualCore/Tests/VisualCoreMathTests/PolytopeContactTests.swift`
+- [X] T-R04F03-003 [P] [US1] Write `Packages/VisualCore/Tests/VisualCoreMathTests/PolytopeContactTests.swift`
   first: 10 fixture pairs from contracts/k1-polytope-contact.md (apart, vertex, edge, face, overlap, the cube halves
   split by x + y = 2 → face, the octahedron tip on a cube face → vertex), each in both orders with equal class and
   region; a brute-force oracle on small boxes; one region intersected again (plan O1, accepted, never refused); the
-  model's K1 hash.
-- [ ] T-R04F03-004 [US1] Write `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope+Contact.swift` (K1,
+  model's K1 hash. — Verified 2026-12-26: PolytopeContactTests (agent A, installed by the lead) in host-math-r3 exit=0 "Test run with 549 tests in 71 suites"; 10 tests incl. 10 fixture pairs in both orders, brute-force oracle, A6 empty/identical/flat and two 64-cut solids, tooManyCuts boundary, O1 region-again; K1 hash 1318680e…bf90 printed, equal to the model.
+- [X] T-R04F03-004 [US1] Write `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope+Contact.swift` (K1,
   `ContactClass`, `PolytopeContact`, up to 140 planes on the internal intersection path, `canonicalBytes()` throwing)
-  until T-003 passes in the copy; the lead installs both files and runs `host-math-r2` and `type-check-scan`.
+  until T-003 passes in the copy; the lead installs both files and runs `host-math-r2` and `type-check-scan`. — Verified 2026-12-26: ExactPolytope+Contact.swift installed; host-math-r3 exit=0 (549 tests in 71 suites); type-check-scan exit=0 with no warning in the new files; suite-polytopecontact exit=0 "10 tests in 1 suite passed after 1.127 seconds".
 
 ## Phase 4: User Story 2 — lattice placement (P1, agent B)
 
 **Independent test**: `PolytopePlacementTests`: 24 of 24 proper rotations equal the direct vertex map, the volume
 19/3 is kept, the hash equals the model's K2 hash (`d5bc8cb9…`).
 
-- [ ] T-R04F03-005 [P] [US2] Write `Packages/VisualCore/Tests/VisualCoreMathTests/PolytopePlacementTests.swift`
+- [X] T-R04F03-005 [P] [US2] Write `Packages/VisualCore/Tests/VisualCoreMathTests/PolytopePlacementTests.swift`
   first: `LatticeSymmetry.properRotations` lists the model's 24 matrices in order (determinant +1); three oracles
   (direct vertex map, face count, exact volume); the 4 refusals (mirror symmetry, index outside 0 … 23, box beyond
-  ±2¹⁵, offset beyond ±2³⁰) each with its typed `PlacementError` and no partial result; the hash.
-- [ ] T-R04F03-006 [US2] Write `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope+Placement.swift` (K2:
+  ±2¹⁵, offset beyond ±2³⁰) each with its typed `PlacementError` and no partial result; the hash. — Verified 2026-12-26: PolytopePlacementTests (agent B) in host-math-r2 exit=0 "Test run with 539 tests in 70 suites"; 12 tests: the 24 proper rotations in model order, three oracles, 4 refusals; K2 hash d5bc8cb9…f38a4 printed, equal to the model.
+- [X] T-R04F03-006 [US2] Write `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope+Placement.swift` (K2:
   `PlacementError`, `properRotations`, `isProper`, `placed(rotation:translation:)`, `placed(by:translation:)`; no
-  `PolytopePlacement` type, F3) until T-005 passes; the lead installs and runs `host-math-r3`.
+  `PolytopePlacement` type, F3) until T-005 passes; the lead installs and runs `host-math-r3`. — Verified 2026-12-26: ExactPolytope+Placement.swift installed (no PolytopePlacement type, F3); host-math-r3 exit=0; suite-polytopeplacement exit=0 "12 tests in 1 suite passed after 0.043 seconds".
 
 ## Phase 5: User Story 3 — outline distance of two shadow masks (P1, agent C)
 
 **Independent test**: `MaskHausdorffTests` in `host-scenes`: squared maxima 61, 0, 400, undefined, 0 for the five
 fixtures; the hash equals the model's K3 hash.
 
-- [ ] T-R04F03-007 [P] [US3] Write `Packages/VisualCore/Tests/VisualCoreScenesTests/MaskHausdorffTests.swift`
+- [X] T-R04F03-007 [P] [US3] Write `Packages/VisualCore/Tests/VisualCoreScenesTests/MaskHausdorffTests.swift`
   first: 5 fixtures including "rect-spike" (counterexample: equal IoU, different outline); a brute-force oracle on
   masks ≤ 32 × 32; the 2 refusals (different region, different size → the existing mismatched-masks error); one run
-  of two 2,048 × 2,048 masks whose time is printed, not asserted (plan O2); the hash; distances in cell units only.
-- [ ] T-R04F03-008 [US3] Write `Packages/VisualCore/Sources/VisualCoreScenes/CoverageMask+Hausdorff.swift` (K3,
+  of two 2,048 × 2,048 masks whose time is printed, not asserted (plan O2); the hash; distances in cell units only. — Verified 2026-12-26: MaskHausdorffTests (agent C) in host-scenes-r2 exit=0 "Test run with 846 tests in 84 suites"; 10 tests: squared maxima 61, 0, 400, undefined, 0, brute-force oracle, 2 mismatchedMasks refusals, the 2,048² run printed; K3 hash 0fc25e23… equal to the model.
+- [X] T-R04F03-008 [US3] Write `Packages/VisualCore/Sources/VisualCoreScenes/CoverageMask+Hausdorff.swift` (K3,
   exact squared Euclidean distance transform in two O(width × height) passes, one `Int32` buffer) until T-007 passes;
   the lead installs and runs `host-scenes-r2`; if the printed 2,048² time exceeds 1 s, use unsafe buffer pointers in
-  the passes (result and hash unchanged) and rerun.
+  the passes (result and hash unchanged) and rerun. — Verified 2026-12-26: CoverageMask+Hausdorff.swift installed (A8 buffers documented, A9 internal CoverageMask init, CoverageMask.swift unedited); host-scenes-r2 exit=0; suite-maskhausdorff exit=0 "10 tests in 1 suite passed after 0.760 seconds", "MaskHausdorff 2048x2048 seconds: 0.225" (under 1 s, not asserted).
 
 ## Phase 6: User Story 4 — refraction and reflection on a lattice (P2, agent D)
 
 **Independent test**: `LatticeRefractionTests`: 8 fixtures, 7 refusals, the 1,296-case verdict grid equal to a
 50-digit reference, the hash `bc34a340…4e43562a`.
 
-- [ ] T-R04F03-009 [P] [US4] Write `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeRefractionTests.swift`
+- [X] T-R04F03-009 [P] [US4] Write `Packages/VisualCore/Tests/VisualCoreMathTests/LatticeRefractionTests.swift`
   first: 8 fixtures (normal incidence straight through, the exact critical angle, total internal reflection, the
   exact mirror direction); the 7 refusals (d·n ≥ 0, zero direction, zero normal, ratio term outside 1 … 1,024 on each
   side, a component beyond ±2¹⁵) naming their `RefractionField`; the 1,296-case grid of verdicts as integer literals
-  from the model and the measured angle error within the stated bound; the hash.
-- [ ] T-R04F03-010 [US4] Write `Packages/VisualCore/Sources/VisualCoreMath/LatticeRefraction.swift` (K4,
+  from the model and the measured angle error within the stated bound; the hash. — Verified 2026-12-26: LatticeRefractionTests (agent D) in host-math-r2 exit=0; 12 tests: 8 fixtures, 7 refusals, the 1,296-case grid computed in a loop (A5) with 0 disagreements; K4 hash bc34a340…4e43562a printed, equal to the model.
+- [X] T-R04F03-010 [US4] Write `Packages/VisualCore/Sources/VisualCoreMath/LatticeRefraction.swift` (K4,
   `RefractionField`, `RefractionError`, `LatticeRefraction`; the refracted direction scaled so its largest component
   is 2¹⁵; no `Int128` in any public signature, Q5) until T-009 passes; the lead installs and runs `host-math-r4` and
-  `type-check-scan-r2`.
+  `type-check-scan-r2`. — Verified 2026-12-26: LatticeRefraction.swift installed (no Int128 in public signatures); host-math-r3 exit=0; type-check-scan exit=0; suite-latticerefraction exit=0 "12 tests in 1 suite passed after 0.004 seconds".
 
 ## Phase 7: User Story 5 — the Round 4 audit (P2, lead)
 
-- [ ] T-R04F03-011 [US5] Install `docs/architecture/math-audit-round4.md` from the plan draft
+- [X] T-R04F03-011 [US5] Install `docs/architecture/math-audit-round4.md` from the plan draft
   (`.autonomy/private/lead-scripts/r04f03/math-audit-round4.md`): 51 needs of 25 games in 8 families with their
   verdicts and file:line citations rechecked after T-002 moved `hash()` (A4), the two adapters, the four kernels with
-  their final declaration names; `audit-names` runs in T-013 after the baseline update (A1).
+  their final declaration names; `audit-names` runs in T-013 after the baseline update (A1). — Verified 2026-12-26: docs/architecture/math-audit-round4.md installed from the plan draft; citations rechecked after T-002 (A4): ExactPolytope.hash() cited at :267, canonicalBytes() :276; audit-names (run in T-013 per A1) exit=0 "PASS 80 cited names found in the public API".
 
 ## Phase 8: Platforms, API and regression (lead)
 
 - [ ] T-R04F03-012 Commit the kernels; run `math-27` and `math-26` in parallel (VisualCoreMathTests and
   VisualCoreScenesTests on iOS 27.2 and 26.5, the same hashes as the host).
-- [ ] T-R04F03-013 Run `python3 scripts/check_public_api.py --update` (expected +25 after T-002's +1, A3), then
+- [X] T-R04F03-013 Run `python3 scripts/check_public_api.py --update` (expected +25 after T-002's +1, A3), then
   `public-api` (only added lines, 0 undocumented), `documented-api` and `audit-names` (A1); record each kernel suite's
   host seconds for SC-R04F03-008 (A10); add the four kernels to `Packages/VisualCore/README.md`; commit and push after
-  `prepush_scan.py`.
+  `prepush_scan.py`. — Verified 2026-12-26: check_public_api --update +25 lines (6,551; +26 with T-002, A3); public-api exit=0 "PASS: public API documented and matches the baseline"; documented-api exit=0; audit-names exit=0 (80 names); Packages/VisualCore/README.md section "Round 4 math kernels (R04-F03)"; suite seconds run alone for SC-R04F03-008: contact 1.127, placement 0.043, refraction 0.004, Hausdorff 0.760 (K3 2,048² 0.225 s).
 - [ ] T-R04F03-014 Run `host-full`, then `reference-1` and `reference-2` after the source commit (seven steps).
 - [ ] T-R04F03-015 Read CI for the pushed source commit (`ci-read`: `gh run view <id> --json
   conclusion,headSha,status,workflowName`); rerun cancelled jobs with `gh run rerun <id> --failed`; fix a real

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreScenesTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+  "elapsed_seconds": 30.724,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:57:38+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.host-scenes-r2.log",
+  "log_sha256": "283bb05cdea15a5a8c0b325446f16bdf1343150f7cd2d70402b75df1d721c520",
+  "name": "host-scenes-r2",
+  "started": "2026-12-26T17:57:07+00:00",
+  "timed_out": false
+}

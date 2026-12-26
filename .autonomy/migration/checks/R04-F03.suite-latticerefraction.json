@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--no-parallel",
+    "--filter",
+    "LatticeRefractionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --no-parallel --filter LatticeRefractionTests",
+  "elapsed_seconds": 2.494,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:59:31+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.suite-latticerefraction.log",
+  "log_sha256": "3941e210062643a9fdcbeb808a2c2c94deb62c881fb5c580f6ce32a5db9c9ec1",
+  "name": "suite-latticerefraction",
+  "started": "2026-12-26T17:59:28+00:00",
+  "timed_out": false
+}
