@@ -248,7 +248,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1804-001 (lead) Baselines. Re-read before any install: Wavefront Weaver's public-declaration count (222, 0
+- [X] T-R03G1804-001 (lead) Baselines. Re-read before any install: Wavefront Weaver's public-declaration count (222, 0
   undocumented); `docs/api/visualcore-public-api.txt` (6,517 file lines: a one-line header plus 6,516 declaration
   lines at `4fd27f5d4`); `PO/Scene/PhotonOrchardSceneCompiler.swift` `cellCentre` at `:147` … `:151` and `groundMesh`
   at `:416` … `:421` (the three patterns of `no-layout-copy-po` at `:149`, `:150`, `:417`, `:418`, so it exits 1
@@ -274,7 +274,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline
   .build/r03g1804-ww-api-before.txt --update`; `--name ww-core-unchanged --timeout 540 -- git diff --exit-code --stat
   4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests`.
-  Refs: spec §Lessons (documented declarations); plan §Order of work 1, rows 1, 2, 38; checklist CHK058, CHK061.
+  Refs: spec §Lessons (documented declarations); plan §Order of work 1, rows 1, 2, 38; checklist CHK058, CHK061. — Verified 2026-12-26: base rule read (git log 4af6bec4e..HEAD on the four paths printed nothing, so 4af6bec4e stays); baseline and ww-core-unchanged exit 0 with empty stat; documented-decls-before 'public declarations: 222; undocumented: 0'; docs/api/visualcore-public-api.txt 6,517 lines; PhotonOrchardSceneCompiler cellCentre at :147-:151 as listed (no-layout-copy-po read by hand); R03-G17-04 pending in the ledger; git grep -lw of the 17 type and 5 suite names under Packages printed nothing
 - [ ] T-R03G1804-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never
   re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … D start together after
