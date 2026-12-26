@@ -33,7 +33,11 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   `fragmentSource(prefix:colour:)`, `halfDiagonal`, `setFrame`, `setGradient`); `StillProbe`, `ParityRun`;
   `ShaderBundle.visualCoreIncludes` (every `GLSL/vc/*.glsl`, copied as a resource folder); target VisualCoreEffects:
   `EffectScene.glowWrapped(content:glow:reduceFlashing:)`, `glowGraph`, `applyGlow` (EffectSceneGlow.swift) and
-  `GlowLitScene` (GlowLitScene.swift; `litDrawing(of:)`, `apply(_:reduceFlashing:to:)`).
+  `GlowLitScene` (GlowLitScene.swift; `litDrawing(of:)`, `apply(_:reduceFlashing:to:)`; a conformer supplies
+  `setLook(_:)`, `setReduceFlashing(_:)` and the **static** `glow(of:)`, :21 … :25), and `LitPartRenderScene`
+  (LitPartRenderScene.swift:81; a public conformer supplies the public witnesses `litLifecycle`, `litContent`,
+  `unlitDrawing()` and `drawLit(_:content:)`, as Polar Waveglass's drawing at :170, :490, :618, :632).
+  `ShaderProgram` is `@MainActor` (ShaderProgram.swift:30), so every uniform writer is `@MainActor` (analyze A2).
 - GLSL used unchanged: `vc/lighting.glsl`, `vc/fit.glsl`, `vc/color.glsl`, `vc/glass.glsl`, `vc/glassfilm.glsl`
   (`vc_glassFilmFlat`, the edge-power-0 film), `vc/hue.glsl` (`vc_hueWheel`, gamut bisection), `vc/wave.glsl`,
   `vc/radial.glsl`, `vc/code.glsl`.
@@ -231,7 +235,9 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   its grey `spec` vector as the specular colour); keep `PolarWaveglassShaders.swift` as it is.
 - Why not the GLSL: Polar Waveglass is integrated (X-R03-G09 pass) and its R03-G09-09 regression pins the SHA-256 of
   19 expanded shader sources (`PolarWaveglassGoldenFrameTests.shaderSourcesMatchTheirPins`; the manifest's
-  `shader_pins`, docs/apps/polar-waveglass/package-manifest.json lines 343 … 363). Replacing an inline lamp by
+  `shader_pins` block, docs/apps/polar-waveglass/package-manifest.json lines 343 … 363 with the 19 pins at 344 … 362,
+  unchanged at `ee11ff416`; `pw-shader-pins` compares lines 342 … 364: `"schema": 1`, the block and the closing
+  brace). Replacing an inline lamp by
   `vc_litLamp` adds the include text and changes every fragment that holds `pw_shadeLinear`, so those pins cannot
   stay unchanged; re-recording them would reset sealed evidence (rule 10). Q6's condition is therefore not met for
   the GLSL, and the spec's pin list is widened accordingly (corrected in the spec's clarify Q6 at plan).
@@ -240,8 +246,10 @@ the spec's HEAD `6c1c8d0e5` only `Packages/ExperiencesRound03/Package.swift` and
   twin's values are bit-identical (asserted in `LitLampTests` against the inline expression over a grid); the twin is
   not part of the look digest (an encoding of the table), and GPU output, parity grids, golden frames and stills come
   from the unchanged GLSL. Only the manifest's file hash of `WaveglassShading.swift` changes (`--write`, the R03-G16-04
-  precedent for Gradient Locksmith).
-- Pin-hold checks: plan §Polar Waveglass adoption path (run-checks 14 … 23). If any fails, the twin edit and the
+  precedent for Gradient Locksmith): the entry's `sha256` line :283 (its `path` at :282); the manifest lists only
+  `Packages/ExperiencesRound03` files (84), so the new VisualCore file changes nothing else in it.
+- Pin-hold checks: the ten of plan §Polar Waveglass adoption path (run-checks 14 … 23, `manifest-pw-write`
+  included, analyze P11). If any fails, the twin edit and the
   refreshed manifest are both withdrawn (`pw-revert` restores `Packages/ExperiencesRound03/PolarWaveglass` and
   `docs/apps/polar-waveglass` from `efdc13929` and proves it) and this section records the failing check; the lift
   itself stays (Color Vaults uses it).
@@ -276,10 +284,19 @@ lines `<sha256>  <file>` (the output of `shasum -a 256`), read by `compare_still
   (blob `4f70b7c983bf9b686b50e119e69b1fe8e6caa227`), both last changed by commit `6114df2c3` (`git ls-files -s`,
   2026-12-26); R03-G10-05 is still pending in the ledger. The implement baseline reruns `r1005-pieces`; a change by
   R03-G10-05 before the install is adopted at the install and named in the tick.
+- Widened at analyze (A5): R03-G10-05's unrecorded commits also hold three more pieces Color Vaults uses:
+  `RadialBackdropFrame.swift` (`fragmentSource(prefix:colour:)`, the backdrop fragment of `6114df2c3`; blob
+  `646d181ebd6affc95cf0777c279d592eacc1427b`), `UniformArrayPadding.swift` (blob
+  `5ecfbb1da1b343626054c7dc83b4778d9174dd85`) and `GlowSetting.swift` (`scaled(by:softStartAbove:)`; blob
+  `35af181dc5ba54b7ec1613ae44e6357b528902ba`), the last two from `7700e9f5b`, an ancestor of `6114df2c3`. `git diff
+  --stat 6114df2c3 HEAD` over all five is empty at `ee11ff416`, so `r1005-pieces` and the conditional
+  `r1005-pieces-r2` keep the base `6114df2c3` and name all five paths. If a commit touches one of them before T-001,
+  that commit replaces `6114df2c3` in both argvs (the base rule of T-001) and is named in the tick.
 
 ## D14 — Quality tiers declaration (carried forward)
 
 The look has four tiers. Color Vaults has no experience core yet (R03-G16-06 … 10 add it); when it is made,
 `ColorVaultsExperienceCore.qualityTiers` must equal `VaultLookTable.standard.looks.count` (4) with a package test, as
-Polar Waveglass's `PolarWaveglassGoldenTests` asserts (lesson "declare quality tiers at P05"). Recorded as an open
-point for tasks.
+Polar Waveglass's `PolarWaveglassGoldenTests` asserts (lesson "declare quality tiers at P05"). Settled at analyze
+(P10): no task of this gate adds the core; T-029 asserts the table's four looks now, and T-046 carries the
+declaration and its test to R03-G16-06 … 10.

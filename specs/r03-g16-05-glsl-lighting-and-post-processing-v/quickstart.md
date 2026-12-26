@@ -26,14 +26,17 @@ Prerequisites: `python3 scripts/verify_environment.py` passes; simulators exist 
    Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
    --only-testing ColorVaultsSceneTests ColorVaultsExperienceTests --result-name <name>` (and `sim-26.5`, in
    parallel) — 17 parity grids ≤ 2/255, look digest equal to the host, no flash, 0 leaks.
-6. Lit stills: export `TEST_RUNNER_VC_WRITE_STILLS` to `docs/apps/color-vaults/stills-lit/ios27` (then `ios26`) and
-   run only `ColorVaultsExperienceTests/ColorVaultsLitStillTests` (the flat still suite writes the same file names);
+6. Lit stills: export `TEST_RUNNER_VC_WRITE_STILLS` as the absolute path of `docs/apps/color-vaults/stills-lit/ios27`
+   (then `ios26`; the repository root joined with the folder, created first, because the simulator test process does
+   not run in the repository) in that run's shell only, never in an argv, and run only
+   `ColorVaultsExperienceTests/ColorVaultsLitStillTests` (the flat still suite writes the same file names);
    in each folder `shasum -a 256 cv-001.png cv-021.png cv-041.png cv-061.png cv-081.png > SHA256SUMS`; then
    `python3 scripts/compare_stills.py --dir docs/apps/color-vaults/stills-lit` — ≤ 2/255 and both `SHA256SUMS: ok`.
 7. CI group d locally, alone: `swift test --package-path Packages/ExperiencesRound03 --filter
    'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass|ColorVaults'` within 459 s (warning above 432 s).
 8. Reference regression in two chunks (`release_check.py --only` the three, then the four steps), docs check, script
-   tests a, b, c alone; then converge, `build_catalog.py --check` last, seal and record.
+   tests a, b, c alone (run-check `--timeout 900` each, analyze P6); then converge, `build_catalog.py --check` last,
+   seal and record.
 
 Device work (frame time per tier, thermal behaviour, memory, the look on D1 → D2 → D3) waits for
 `python3 scripts/migration_ledger.py guard-device` (ImplementationLock-100); D3 is never updated from iPadOS 26.5.

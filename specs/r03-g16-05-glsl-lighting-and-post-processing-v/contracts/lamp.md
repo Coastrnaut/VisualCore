@@ -54,9 +54,12 @@ highp vec3 vc_litLamp(highp vec3 colour, highp float albedo, highp vec3 base, hi
 #endif
 ```
 
-`ShaderBundleTests.includes` gains `"vc/lamp.glsl",   // R03-G16-05 lift (clarify Q6)` (its
-`testLibraryIsBundled` compares the bundled set with that list, and `testEveryIncludeCompilesAloneAndTogether`
-compiles every include alone and twice together).
+`ShaderBundleTests.includes` gains one entry after `"vc/glassfilm.glsl"` (ShaderBundleTests.swift:25 at
+`ee11ff416`): line 25 becomes `"vc/glassfilm.glsl", // R03-G10-05 T-R03G1005-030` (its `]` replaced by a comma) and a
+new line 26 reads `"vc/lamp.glsl"]   // R03-G16-05 lift (clarify Q6)`, aligned like its neighbours; nothing else in
+the file changes (analyze A18). Its `testLibraryIsBundled` compares the bundled set with that list, and
+`testEveryIncludeCompilesAloneAndTogether` compiles every include alone and twice together. The include has no
+`#version` line: the shared `ShaderLibrary` writes `#version 300 es` first in every expanded source.
 
 ## Tests
 

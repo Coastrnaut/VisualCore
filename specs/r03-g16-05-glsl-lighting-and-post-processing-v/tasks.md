@@ -15,8 +15,8 @@ behaviour, memory and the look on D1 → D2 → D3, and they belong to the devic
 (`python3 scripts/migration_ledger.py guard-device`); owner-only items: none. No task here installs, launches or
 tests anything on a physical device, no argv names a physical destination, no simulator figure is reported as a device
 figure, and D3 is never updated from iPadOS 26.5. No task is a signing, credential, purchase, agreement or App Store
-Connect step. This note is the gate's only device record (the R03-G17-04 practice; plan §Technical Context names one
-[device] task, see §Points for analyze P1).
+Connect step. This note is the gate's only device record (the R03-G17-04 practice; plan §Technical Context says so
+since analyze P1).
 
 ## Conventions
 
@@ -26,14 +26,16 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
   run. The 50 planned checks are plan.md §Run-checks rows 1 … 50; each is written out in full in the task that runs it.
   Conditional names (plan §Run-checks, conditional checks) run only when their trigger fires and are named in the
   tick: `host-look-a3`, `-a4` … (a RECORD run failed or disagreed), `probe-a2` … (a probe rerun after tuning),
-  `pw-revert` (a pin-hold check failed), `r1005-pieces-r2` (R03-G10-05 changed one of its two pieces), `ci-time-<game>`,
-  `ci-mirror-e` and `ci-mirror-d-r2` (group d above 459 s), and the next free `-rN` of any stem after a failure or a
+  `pw-revert` (a pin-hold check failed), `r1005-pieces-r2` (R03-G10-05 changed one of its five pieces),
+  `ci-time-<game>`, `ci-mirror-e` (or `ci-mirror-f` when another gate opened group e) and `ci-mirror-d-r2` (group d
+  above 459 s), and the next free `-rN` of any stem after a failure or a
   change (`host-look-rN` and `host-look-pin-rN` after any edit to `ColorVaults/SceneTests` once the pin is written).
   A planned name never takes a `-rN` suffix except as a rerun. Every run stays under 540 s: an argv that starts with
   `timeout 540` carries its own limit; every other check (`xcodebuild_package.py`, `release_check.py`,
-  `test_scripts.py`, `compare_stills.py`, the Python checkers, `git`, `gh`) takes run-check's `--timeout 540`, written
-  before `--` (run-check's default is 600 s; `xcodebuild_package.py` has no own limit, only xcodebuild's 180 s per
-  test). After a run that timed out, `pgrep -fl xcodebuild` is read before anything else starts. The `|` inside a
+  `compare_stills.py`, the Python checkers, `git`, `gh`) takes run-check's `--timeout 540`, written before `--`
+  (run-check's default is 600 s; `xcodebuild_package.py` has no own limit, only xcodebuild's 180 s per test). The one
+  exception: the three `test_scripts.py` runs of T-043 take `--timeout 900` (no build; the R03-G23-02 T-031 practice;
+  analyze P6). After a run that timed out, `pgrep -fl xcodebuild` is read before anything else starts. The `|` inside a
   `--filter` value or a `-E` pattern is regular-expression alternation inside one argument, not a shell pipe (plan's
   table escapes it as `\|`; the argv does not). Absence checks are `git grep --no-index -L` (exit 0 exactly when the
   file lacks every pattern, the file then listed), one file per check. Line-range checks are
@@ -52,6 +54,8 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
   count is cited, and a different count with exit 0 is explained in the tick (a test added or split), never a reason
   to edit a test.
 - **Commits** (explicit paths; never `git commit -a`; `tick_task` is given the task's paths; no trailers; LF):
+  - **The setup commit** (T-001 … T-003): `tasks.md` (the ticks) and `research.md` (§0's contract-compile record),
+    with contracts/look.md §Guarantees' measured count; no source path (analyze A27).
   - **The lift commit** (T-004 … T-015): `LitShading+Lamp.swift`, `LitLampTests.swift`, `vc/lamp.glsl`,
     `LampParityTests.swift`, the one `ShaderBundleTests.swift` line, the one line of
     `docs/api/visualcore-public-api.txt`, Polar Waveglass's `WaveglassShading.swift` and its refreshed
@@ -129,8 +133,11 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
   - contracts/look.md: every declaration of `ColorVaultsLook.swift` (`VaultLookError`, `VaultPalette`,
     `VaultVariety`, `VaultLook`, `VaultLookTable`, `VaultPartClass`, `VaultProgram`), `VaultPartCodes.swift`
     (`VaultPartCodes`, `VaultStateUniforms`), `VaultShading.swift` (`VaultShading`), the internal `ColorVaultsShaders`
-    and the public `ColorVaultsLitDrawing` with its seams `failSetupForTesting`, `failAfterBuildsForTesting`,
-    `useSnapshotForTesting(_:)`, and the internal `VaultLitKey` (kind `VaultPartKind`, index);
+    with its `@MainActor` uniform writers, and the public `ColorVaultsLitDrawing` with its four public
+    `LitPartRenderScene` witnesses (`litLifecycle`, `litContent`, `unlitDrawing()`, `drawLit(_:content:)`), the
+    **static** `glow(of:)` of `GlowLitScene`, the forwarded switches `failSetupForTesting` and
+    `failAfterBuildsForTesting`, the internal seam `useSnapshotForTesting(_:)`, and the internal `VaultLitKey` (kind
+    `VaultPartKind`, index) (analyze A1, A2);
   - C's test API read by the probe and E's tests: `ColorVaultsLookTests.pinnedLookDigest: String` (one literal,
     "RECORD" until T-034), `ColorVaultsLookTests.sweep` (the 200 curriculum scenes at row 0, computed once per
     process, `static let`) and its row type (id, label `start` or `target`, the snapshot's part kinds and vertex counts,
@@ -219,43 +226,55 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
 ## Phase 1: Setup — baselines, contract compile, briefs
 
 - [ ] T-R03G1605-001 (lead) Baselines. Re-read before any install: the baseline paths are unchanged since the plan's
-  commit; R03-G10-05's two pieces keep their blobs (`fe047d1a31f68cebedc9f14915db5b50aaa94c49`,
-  `4f70b7c983bf9b686b50e119e69b1fe8e6caa227`, research D13); the API baseline has 6,514 lines (a header plus 6,513
-  declarations); Color Vaults' documented declarations (303 after R03-G17-04's adoption); and that `LitShading+Lamp`,
-  `vc_litLamp`, `VC_LAMP_GLSL`, `LitLampTests`, `LampParityTests`, `VaultLook`, `VaultLookTable`, `VaultLookError`,
-  `VaultPalette`, `VaultVariety`, `VaultPartClass`, `VaultProgram`, `VaultPartCodes`, `VaultStateUniforms`,
-  `VaultShading`, `VaultLitKey`, `ColorVaultsShaders`, `ColorVaultsLitDrawing`, `ColorVaultsLookTests`,
-  `ColorVaultsLookPinTests`, `ColorVaultsLookProbeTests`, `ColorVaultsLookParityTests` and `ColorVaultsLitStillTests`
-  have no whole-word match under `Packages/`, and `func lamp(` none under `VCS`. Base rule: just before `baseline` the
-  lead reads `git log -1 --format=%h efdc13929..HEAD --` with its paths; if it prints a commit, that commit replaces
-  `efdc13929` in the argv (and in `pw-glsl-untouched`, `pw-shader-pins`, `cv-scene-pins`, `g1604-stills-unchanged`
-  and `pw-revert`) and is named in the tick. Expected: exit 0 and an empty stat for both diffs; "public declarations:
-  6513; undocumented: 0"; the Color Vaults count printed; no match. Check: `--name baseline --timeout 540 -- git diff
-  --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/ColorVaults Packages/ExperiencesRound03/PolarWaveglass
-  Packages/VisualCore/Sources/VisualCoreShaderSource Packages/VisualCore/Tests/VisualCoreShaderSourceTests
-  Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL
+  commit; R03-G10-05's five pieces keep their blobs (`fe047d1a31f68cebedc9f14915db5b50aaa94c49`,
+  `4f70b7c983bf9b686b50e119e69b1fe8e6caa227`, `646d181ebd6affc95cf0777c279d592eacc1427b`,
+  `5ecfbb1da1b343626054c7dc83b4778d9174dd85`, `35af181dc5ba54b7ec1613ae44e6357b528902ba`, research D13); the API
+  baseline has 6,514 lines (a header plus 6,513 declarations); Color Vaults' documented declarations (303 after
+  R03-G17-04's adoption); and that `LitShading+Lamp`, `vc_litLamp`, `VC_LAMP_GLSL`, `LitLampTests`, `LampParityTests`,
+  `VaultLook`, `VaultLookTable`, `VaultLookError`, `VaultPalette`, `VaultVariety`, `VaultPartClass`, `VaultProgram`,
+  `VaultPartCodes`, `VaultStateUniforms`, `VaultShading`, `VaultLitKey`, `ColorVaultsShaders`, `ColorVaultsLitDrawing`,
+  `ColorVaultsLookTests`, `ColorVaultsLookPinTests`, `ColorVaultsLookProbeTests`, `ColorVaultsLookParityTests` and
+  `ColorVaultsLitStillTests` have no whole-word match under `Packages/`, and `func lamp(` none under `VCS`. Base rule:
+  just before `baseline` the lead reads `git log -1 --format=%h efdc13929..HEAD --` with its paths; if it prints a
+  commit, that commit replaces `efdc13929` in the argv (and in `pw-glsl-untouched`, `pw-shader-pins`, `cv-scene-pins`,
+  `g1604-stills-unchanged` and `pw-revert`) and is named in the tick; likewise
+  `git log -1 --format=%h 6114df2c3..HEAD --` over `r1005-pieces`' five paths, whose commit replaces `6114df2c3` in
+  `r1005-pieces` and `r1005-pieces-r2` (analyze A11). Expected: exit 0 and an empty stat for both diffs; "public
+  declarations: 6513; undocumented: 0"; the Color Vaults count printed; no match. Check: `--name baseline --timeout 540
+  -- git diff --exit-code --stat efdc13929 -- Packages/ExperiencesRound03/ColorVaults
+  Packages/ExperiencesRound03/PolarWaveglass Packages/VisualCore/Sources/VisualCoreShaderSource
+  Packages/VisualCore/Tests/VisualCoreShaderSourceTests Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL
   Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift docs/apps/color-vaults
   docs/apps/polar-waveglass docs/api`; `--name r1005-pieces --timeout 540 -- git diff --exit-code --stat 6114df2c3 --
   Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift
-  Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/glassfilm.glsl`; `--name api-before --timeout 540
-  -- python3 scripts/check_public_api.py`; `--name documented-decls-before --timeout 540 -- python3
+  Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/glassfilm.glsl
+  Packages/VisualCoreRendering/Sources/VisualCoreRendering/RadialBackdropFrame.swift
+  Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift
+  Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` (five pieces, analyze A5); `--name api-before
+  --timeout 540 -- python3 scripts/check_public_api.py`; `--name documented-decls-before --timeout 540 -- python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline
   .build/r03g1605-cv-api-before.txt --update`. Refs: plan §Run-checks rows 1 … 4, §Order of work 1; spec clarify Q9;
   research D13; checklist CHK041.
 - [ ] T-R03G1605-002 (lead) Contract compile, before any agent drafts (checklist CHK012 practice of R03-G23-02 T-002):
   in a scratchpad copy outside the repository (`Packages/VisualCore`, `Packages/VisualCoreRendering` and
   `Packages/ExperiencesRound03` without their `.build`, with a link named `External` beside `Packages` to the
-  repository's `External`), add `LitShading+Lamp.swift` and `vc/lamp.glsl` exactly as contracts/lamp.md, the three
-  Color Vaults Scene files with every public and internal declaration of contracts/look.md (bodies trivial), the two
+  repository's `External`), add `LitShading+Lamp.swift` and `vc/lamp.glsl` exactly as contracts/lamp.md, the three Color
+  Vaults Scene files with every public and internal declaration of contracts/look.md (bodies trivial), the two
   Experience files' declarations (`#if os(iOS)`), test stubs holding C's test API of the frozen list and the
-  `Package.swift` dependencies of T-016; `timeout 540 swift build --build-tests` of VisualCore and of
-  ExperiencesRound03 in the copy; `check_public_api.py --packages` on the copy (a copy of the script beside it) prints
-  the planned Color Vaults count. A signature that does not compile is corrected in the contract first and named in
-  research §0 and the tick; the frozen list is the compiled one. Record the date, the build result, the count and the
-  copy's form in research §0 (scratch, not evidence; the tests are). Expected: both builds complete; no contract
-  signature change, or each change listed. Check: `host-shader-source` (T-009) and `build-scene` (T-033), where the
-  installed files compile against the same contract. Refs: contracts/look.md, contracts/lamp.md; plan §Parallel work
-  and ownership; FR-R03G1605-015.
+  `Package.swift` dependencies of T-016; `timeout 540 swift build --build-tests` of VisualCore and of ExperiencesRound03
+  in the copy (macOS: the `#if os(iOS)` Experience files are empty there); then the Experience half for the simulator, a
+  copy of `scripts/xcodebuild_package.py` in the copy's `scripts/` (its root is the script's parent's parent) with
+  `--package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination generic-sim --action build`
+  under `timeout 540` (analyze A3: the static `glow(of:)`, the four `LitPartRenderScene` witnesses and the `@MainActor`
+  writers compile only there; if the copy cannot be built that way, the tick says so and the Experience half is first
+  compiled at T-035); `check_public_api.py --packages` on the copy (a copy of the script beside it) prints the planned
+  Color Vaults count (analyze's scan of the contract text: 391 = 303 + 88; the measured figure replaces it in
+  contracts/look.md §Guarantees, analyze P8). A signature that does not compile is corrected in the contract first and
+  named in research §0 and the tick; the frozen list is the compiled one. Record the date, the build result, the count
+  and the copy's form in research §0 (scratch, not evidence; the tests are). Expected: the host builds and the simulator
+  build complete; the count printed; no contract signature change, or each change listed. Check: `host-shader-source`
+  (T-009), `build-scene` (T-033) and `sim-27` (T-035), where the installed files compile against the same contract.
+  Refs: contracts/look.md, contracts/lamp.md; plan §Parallel work and ownership; FR-R03G1605-015.
 - [ ] T-R03G1605-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contracts, data-model.md,
   research D1 … D10, the model values each agent's tests need (copied from spec §Model predictions and research, never
   re-derived by an agent), §Rules for every file, §RECORD rule (C) and the scratchpad target paths; agents A … E start
@@ -295,30 +314,31 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
   FR-R03G1605-015.
 - [ ] T-R03G1605-008 (agent A) The Polar Waveglass adoption draft in a scratchpad copy of
   `PW/Scene/WaveglassShading.swift` (plan §Polar Waveglass adoption path 1; research D10): the seven inline sites
-  (:200, :205, :284, :289, :292, :294, :299 at tasks time: pointer and held bead of the highlight path, pointer, rim,
-  gold rim, held bead and held gate of the plain path) become `LitShading.lamp(colour:albedo:base:specular:core:)`
+  (:200, :205, :284, :289, :292, :294, :299 at tasks time: pointer and misplaced bead of the highlight path; pointer,
+  rim, held bead (gold), misplaced bead and held gate of the plain path; analyze A17) become
+  `LitShading.lamp(colour:albedo:base:specular:core:)`
   with `lit` as `base` and the grey `spec` vector as `specular`, the same colour, albedo and core expressions; no
   other line changes; `PW/Experience/PolarWaveglassShaders.swift` and every other Polar Waveglass file are not
   touched. Expected: bit-identical twin values; no `* (albedo * lit + SIMD3<Double>(repeating:` left. Check:
   `pw-no-lamp-copy`, `pw-unchanged` (T-011). Refs: spec clarify Q6; research D10; checklist CHK002, CHK004, CHK008.
-- [ ] T-R03G1605-009 (lead) Open the lift window and install the lift (§Install windows): the `pgrep` prints nothing,
-  no foreign chain, build or script-test run, no foreign uncommitted file under `Packages`; compare A's names with
-  the frozen list; scan A's four files and the adoption draft for e-mail- or UUID-shaped literals, absolute paths and
-  denylisted names; copy the four lift files in; `ShaderBundleTests.swift`'s `includes` gains the line
-  `"vc/lamp.glsl",   // R03-G16-05 lift (clarify Q6)` after `"vc/glassfilm.glsl"` (:25 at tasks time; the closing
-  `]` moves to the new line), its only change. Then the host and documentation checks of the lift. Expected: exit 0
-  each; `host-shader-source` "Test run with 4 tests in 1 suite" (derived); `host-shader-source-all` every
+- [ ] T-R03G1605-009 (lead) Open the lift window and install the lift (§Install windows): the `pgrep` prints nothing, no
+  foreign chain, build or script-test run, no foreign uncommitted file under `Packages`; compare A's names with the
+  frozen list; scan A's four files and the adoption draft for e-mail- or UUID-shaped literals, absolute paths and
+  denylisted names; copy the four lift files in; `ShaderBundleTests.swift`'s `includes` gains `"vc/lamp.glsl"` after
+  `"vc/glassfilm.glsl"`: line 25 becomes `"vc/glassfilm.glsl", // R03-G10-05 T-R03G1005-030` and a new line 26 reads
+  `"vc/lamp.glsl"]   // R03-G16-05 lift (clarify Q6)` (the closing `]` moves to it), the file's only change (two lines
+  in `git diff -U0`; contracts/lamp.md; analyze A18). Then the host and documentation checks of the lift. Expected: exit
+  0 each; `host-shader-source` "Test run with 4 tests in 1 suite" (derived); `host-shader-source-all` every
   VisualCoreShaderSource test passes (the logged count cited); `documented-api` and `documented-api-rendering` 0
-  undocumented; no `-warn-long-expression-type-checking` warning naming `LitLampTests.swift` or
-  `LitShading+Lamp.swift` (read from the log). Check: `--name host-shader-source -- timeout 540 swift test
-  --package-path Packages/VisualCore --filter LitLampTests`; `--name host-shader-source-all -- timeout 540 swift test
-  --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests`; `--name documented-api --timeout 540 --
-  python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreShaderSource`; `--name
-  documented-api-rendering --timeout 540 -- python3 scripts/check_documented_api.py --sources
-  Packages/VisualCoreRendering/Sources/VisualCoreRendering`; `--name type-check-scan-vc -- timeout 540 swift build
-  --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc
-  -warn-long-expression-type-checking=100`. Refs: plan §Run-checks rows 5 … 9, §Order of work 2; SC-R03G1605-009;
-  checklist CHK001, CHK021.
+  undocumented; no `-warn-long-expression-type-checking` warning naming `LitLampTests.swift` or `LitShading+Lamp.swift`
+  (read from the log). Check: `--name host-shader-source -- timeout 540 swift test --package-path Packages/VisualCore
+  --filter LitLampTests`; `--name host-shader-source-all -- timeout 540 swift test --package-path Packages/VisualCore
+  --filter VisualCoreShaderSourceTests`; `--name documented-api --timeout 540 -- python3 scripts/check_documented_api.py
+  --sources Packages/VisualCore/Sources/VisualCoreShaderSource`; `--name documented-api-rendering --timeout 540 --
+  python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreRendering`; `--name
+  type-check-scan-vc -- timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path
+  .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: plan §Run-checks rows
+  5 … 9, §Order of work 2; SC-R03G1605-009; checklist CHK001, CHK021.
 - [ ] T-R03G1605-010 (lead) The lift on both simulator runtimes, as a parallel pair (`pgrep -fl xcodebuild` empty
   first). Expected: exit 0 each; `PROBE lamp-parity` ≤ 2/255; `ShaderBundleTests` lists `vc/lamp.glsl` among the
   bundled files and compiles every include alone and twice together; `LitProgramSourceExpandedTests` and
@@ -366,14 +386,14 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
   T-014. Refs: plan §Run-checks rows 17 … 20, §Simulator matrix; research D10; SC-R03G1605-009; checklist CHK005.
 - [ ] T-R03G1605-013 (lead) Polar Waveglass's manifest in the same commit as the twin (rule "package manifest after
   packaged edit"): write, check, then prove the schema and the 19 shader pins byte-equal. Expected: exit 0 each; the
-  write refreshes only the file hash of `WaveglassShading.swift` (manifest :282 at tasks time; `git diff` of the
-  manifest read: one hash line); `pw-shader-pins` prints lines 342 … 364 (`"schema": 1`, the 19 pins at 344 … 362,
-  the two closing braces) equal to the base. Check: `--name manifest-pw-write --timeout 540 -- python3
-  scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --write`; `--name manifest-pw --timeout 540
-  -- python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`; `--name pw-shader-pins
-  --timeout 540 -- python3 scripts/compare_line_range.py efdc13929 docs/apps/polar-waveglass/package-manifest.json
-  342 364`. A failure goes to T-014. Refs: plan §Polar Waveglass adoption path 2, §Run-checks rows 21 … 23; research
-  D10; checklist CHK003.
+  write refreshes only the file hash of `WaveglassShading.swift` (its `sha256` line :283, the `path` at :282, at tasks
+  time; `git diff` of the manifest read: one hash line; analyze A20); `pw-shader-pins` prints lines 342 … 364
+  (`"schema": 1`, the 19 pins at 344 … 362, the two closing braces) equal to the base. Check: `--name manifest-pw-write
+  --timeout 540 -- python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --write`; `--name
+  manifest-pw --timeout 540 -- python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass`; `--name
+  pw-shader-pins --timeout 540 -- python3 scripts/compare_line_range.py efdc13929
+  docs/apps/polar-waveglass/package-manifest.json 342 364`. A failure goes to T-014. Refs: plan §Polar Waveglass
+  adoption path 2, §Run-checks rows 21 … 23; research D10; checklist CHK003.
 - [ ] T-R03G1605-014 (lead, conditional: only if one of the ten pin-hold checks of T-011 … T-013 fails after its cause
   is traced) Withdraw the adoption: restore both Polar Waveglass paths from the base with `git checkout efdc13929 --
   Packages/ExperiencesRound03/PolarWaveglass docs/apps/polar-waveglass` (no history rewrite; the lift stays, since
@@ -402,7 +422,8 @@ Connect step. This note is the gate's only device record (the R03-G17-04 practic
   VisualCoreShaderSource, VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics (the tests also
   VisualCoreTestSupport; VisualCoreSimulation is there); `ColorVaultsExperience` (:254 … :260) gains VisualCoreEffects
   (VisualCoreRendering package, iOS only) and the same pure products; `ColorVaultsExperienceTests` (:261 … :267) gains
-  them plus VisualCoreTestSupport (the forms of Polar Waveglass's entries from :393); no new target, product, scheme
+  them plus VisualCoreTestSupport (the forms of Polar Waveglass's entries at :410 … :495; analyze A14); no new
+  target, product, scheme
   or bundle identifier. Then `CV/SceneTests/ColorVaultsLookProbeTests.swift` (suite `ColorVaultsLookProbeTests`,
   non-failing: no `#expect`, no `Issue.record`; a thrown error printed as `PROBE error <text>`; shared and committed
   code only, since B's and C's files are not installed yet; `fileprivate` helpers whose names are not on the frozen
@@ -469,7 +490,9 @@ Independent test: twin properties on the host; GPU parity on both simulator runt
   `u_core`, `u_dim`, `u_film`, `u_wave`, `u_beat`, `u_solved`, `u_rooms[12]`, `u_roomLit[12]`, `u_tiles[12]`,
   `u_pointer`, `u_tubes[11]`, `u_targets[11]`, `u_counts`), arrays padded by `UniformArrayPadding.padded`; constants
   and caps interpolated from `VaultShading` through `GLSLLiteral`; a code at or past its `u_counts` entry takes the
-  part's non-emitting case (checklist F11). `setLookUniforms`, `setStates`, `setBeat`. Expected: compiles on both
+  part's non-emitting case (checklist F11). `setLookUniforms`, `setStates`, `setBeat`, each `@MainActor`
+  (`ShaderProgram` is main-actor isolated; analyze A2); no `#version` line (the shared library writes
+  `#version 300 es`; analyze A22). Expected: compiles on both
   runtimes; parity within 2/255. Check: `cv-no-vc-copy`, `sim-27`, `sim-26` (T-035). Refs: FR-R03G1605-001,
   FR-R03G1605-002, FR-R03G1605-009; plan §Swift ↔ GLSL boundary; research D6; checklist CHK016, CHK019, CHK020,
   CHK022.
@@ -560,7 +583,10 @@ Independent test: glow graphs on the host; glow band, flashes, Reduce Motion and
   `codeReason` (that part drawn lit uncoded, its kind's `u_counts` entry 0), `sceneReason` (previous picture kept);
   `releaseGPU()` on teardown, memory warning and context loss; retired renderers bounded by the shared
   `LitPartDrawing.retiredLimit`; seams `failSetupForTesting`, `failAfterBuildsForTesting`,
-  `useSnapshotForTesting(_:)`. The header states the thread affinity and that a turn recodes only the turned gate's
+  `useSnapshotForTesting(_:)`; the four public `LitPartRenderScene` witnesses (`litLifecycle`, `litContent`,
+  `unlitDrawing()`, `drawLit(_:content:)`) and `GlowLitScene`'s `setLook(_:)`, `setReduceFlashing(_:)` and the
+  **static** `glow(of:)` (contracts/look.md; analyze A1, A2). The header states the thread affinity and that a turn
+  recodes only the turned gate's
   subtree, the lights and the clashes. Expected: T-028 and T-031 pass. Check: `sim-27`, `sim-26` (T-035). Refs:
   FR-R03G1605-010 … 012; plan §Context lifecycle, §Swift ↔ GLSL boundary; contracts/look.md; constitution I, III;
   checklist CHK022.
@@ -671,7 +697,8 @@ runtime with `SHA256SUMS`.
 
 - [ ] T-R03G1605-035 (lead) Install the experience in the experience window: compare D's and E's references with the
   frozen list; scan the four drafts; copy them in; R03-G10-05's pieces re-read (`git log -1 --format=%h 6114df2c3..HEAD
-  --` with the two paths; only if it prints a commit, `r1005-pieces-r2` runs with row 2's argv, its exit 1 is kept as
+  --` with row 2's five paths; only if it prints a commit, `r1005-pieces-r2` runs with row 2's argv, its exit 1 is
+  kept as
   the record of the change, and the change is read, adopted and named in the tick); then the copy check and both
   runtimes as a parallel pair, no write switch (the flat still test would write `cv-0X1.png` too). Expected: exit 0
   each; `cv-no-vc-copy` lists the file; `sim-27` and `sim-26`: 17 parity grids ≤ 2/255, `PROBE cv-look-digest`
@@ -688,7 +715,10 @@ runtime with `SHA256SUMS`.
   ColorVaultsSceneTests ColorVaultsExperienceTests --result-name r03g1605-sim-26`; conditional `--name
   r1005-pieces-r2 --timeout 540 -- git diff --exit-code --stat 6114df2c3 --
   Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable.swift
-  Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/glassfilm.glsl`. Refs: plan §Run-checks rows 32 …
+  Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/glassfilm.glsl
+  Packages/VisualCoreRendering/Sources/VisualCoreRendering/RadialBackdropFrame.swift
+  Packages/VisualCore/Sources/VisualCoreShaderSource/UniformArrayPadding.swift
+  Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift`. Refs: plan §Run-checks rows 32 …
   34, §Order of work 5; FR-R03G1605-009 … 012; SC-R03G1605-001, SC-R03G1605-005 … 007; spec clarify Q9; checklist
   CHK018, CHK020, CHK031, CHK041.
 - [ ] T-R03G1605-036 (lead) Lit stills: `stills-27` and `stills-26` as a parallel pair, each with
@@ -713,10 +743,11 @@ runtime with `SHA256SUMS`.
 
 ## Phase 11: Polish — counts, scans, CI group d, reference, docs, scripts, CI
 
-- [ ] T-R03G1605-037 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public
-  declarations: <before + new>; undocumented: 0" (before: `documented-decls-before`; new: the public lines of
-  contracts/look.md as installed, counted at T-002); no `-warn-long-expression-type-checking` warning in a Color
-  Vaults, Polar Waveglass or lamp file (read from the log); `git status --short` clean of scratch paths. Check:
+- [ ] T-R03G1605-037 (lead) Documented declarations and the slow-literal scan. Expected: exit 0; "public declarations:
+  <T-002's count>; undocumented: 0" (T-002's compiled-copy scan, recorded in contracts/look.md §Guarantees; planned 391
+  = 303 + 88 by analyze's scan; the scan counts distinct normalised lines, so a different figure is traced to an added,
+  removed or colliding line and named in the tick, analyze P8); no `-warn-long-expression-type-checking` warning in a
+  Color Vaults, Polar Waveglass or lamp file (read from the log); `git status --short` clean of scratch paths. Check:
   `--name documented-decls --timeout 540 -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1605-cv-api.txt --update`; `--name type-check-scan --
   timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
@@ -739,7 +770,10 @@ runtime with `SHA256SUMS`.
   longest elapsed time). Then: the heaviest game leaves group d's filter and a new matrix entry `- group: e` with
   `filter: '<game>'` follows group d's entry in `round03-host-tests`, with a dated comment directly above it
   ("R03-G16-05 (<date>): <game> moves from group d to a new group e; group d's local mirror took <s> s
-  (`R03-G16-05.ci-mirror-d`); clarify Q10."), never to group b or c; the move commit holds `ci.yml` alone; then the
+  (`R03-G16-05.ci-mirror-d`); clarify Q10."), never to group b or c; when R03-G23-02's T-027 (or another gate) has
+  already opened a group e, the new group is the next free letter (`- group: f`, its mirror `ci-mirror-f`, the
+  comment saying "group f"), and when it moved a game into group d, that game gets its own `ci-time-<slug>` run and
+  is a candidate too (analyze A6); the move commit holds `ci.yml` alone; then the
   receiving and the reduced mirrors, each alone, with the committed filters; push with the scene and experience
   commits. Tests are never shortened to fit. Expected: exit 0 each; `ci-mirror-e` and `ci-mirror-d-r2` each under
   432 s. Check: `--name ci-time-spectrum-garden -- timeout 540 swift test --package-path Packages/ExperiencesRound03
@@ -784,9 +818,11 @@ runtime with `SHA256SUMS`.
   --timeout 540 -- python3 scripts/validate_docs.py`. Refs: plan §Run-checks row 45, §Order of work 7; CLAUDE.md
   rules 16, 17.
 - [ ] T-R03G1605-043 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
-  write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 540 --
-  python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 540 -- python3
-  scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 540 -- python3
+  write meanwhile, in this or another gate). Each takes run-check's `--timeout 900` (the option precedes `--`; its
+  default is 600 s, `scripts/migration_ledger.py:836`; the argvs are plan rows 46 … 48 unchanged; the R03-G23-02 T-031
+  practice; analyze P6). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 -- python3
+  scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
+  scripts/test_scripts.py -k '__main__.[M-Z]*'`; `--name script-tests-c --timeout 900 -- python3
   scripts/test_scripts.py -k 'tool_tests_*'`. Then push after `prepush_scan.py`. Refs: plan §Run-checks rows 46 … 48;
   spec §Exit gates.
 - [ ] T-R03G1605-044 (lead) After the pushes of the lift, probe, scene and experience commits (and the move commit if
@@ -809,7 +845,8 @@ runtime with `SHA256SUMS`.
   documents in the scratchpad; the lead installs them; never `CV/SceneTests/`): contracts/look.md and
   contracts/lamp.md (every declaration as installed, the Color Vaults count), data-model.md, plan.md (§Implementation
   decisions: the probe's values, tuned constants, the pinned digest, measured host, simulator and mirror times, the
-  uniform vectors per program as compiled; the file table), research D3, D10 (adoption kept or withdrawn), D11
+  uniform vectors per program as compiled; the file table), research D3, D10 (adoption kept or withdrawn), D13 (the
+  five pieces as read at T-035), D11
   (measured group d), D14 (the `qualityTiers` declaration carried to R03-G16-06 … 10), quickstart (measured values);
   amendments recorded in this file. Expected: exit 0. Check: the next free `documented-decls-rN` (argv as T-037, only
   after a source change); the next free `docs-rN` (argv as T-042). Refs: contracts/look.md (names refined at
@@ -928,16 +965,21 @@ runtime with `SHA256SUMS`.
   `Packages/VisualCore/README.md` VisualCoreShaderSource row at :12.
 - `WaveglassShading.swift`: the seven inline lamp sites at :200, :205, :284, :289, :292, :294, :299, each matching
   `* (albedo * lit + SIMD3<Double>(repeating:`.
-- `docs/apps/polar-waveglass/package-manifest.json` (364 lines): `WaveglassShading.swift` entry at :282; `"schema":
-  1` at :342; `"shader_pins": {` at :343; the 19 pins at :344 … :362; the closing braces at :363 and :364.
+- `docs/apps/polar-waveglass/package-manifest.json` (364 lines): `WaveglassShading.swift` entry's `path` at :282 and
+  `sha256` at :283 (analyze A20); `"schema": 1` at :342; `"shader_pins": {` at :343; the 19 pins at :344 … :362; the
+  closing braces at :363 and :364.
 - `ColorVaultsSceneTests.swift:202` … `:206` hold R03-G16-04's five scene pins (cv-001 … cv-081).
-- `LitProgramTable.swift` and `vc/glassfilm.glsl` blobs equal research D13's (`git ls-files -s`).
+- `LitProgramTable.swift` and `vc/glassfilm.glsl` blobs equal research D13's (`git ls-files -s`); so do
+  `RadialBackdropFrame.swift`, `UniformArrayPadding.swift` and `GlowSetting.swift`, added at analyze (A5).
 - Ledger: R03-G16-05, R03-G17-04, R03-G23-02 and R03-G10-05 are `pending`; R03-G17-04's T-025 and T-034 … T-040
   and R03-G23-02's install, `ci.yml` move (T-026, T-027) and close are open.
 - `README.md` holds another gate's uncommitted hunk; the R03-G16 row is line 127; `docs/automatedtesting.md`'s "Last
   updated" line is line 8.
 
 ## Points for analyze (2026-12-26, tasks step)
+
+Settled by analyze on 2026-12-26 (§Analyze amendments: P1 A9, P2 A7, P3 A10, P4 A11, P5 A12, P6 A8, P7 A13, P8 A4,
+P9 A14, P10 A15, P11 A16); the points stay as the tasks step wrote them.
 
 - P1 Device task: plan §Technical Context and §Host SwiftPM commands name one [device] task gated by `guard-device`;
   as the brief and R03-G17-04 do, tasks has none and records the device items in the header only. Proposed: plan
@@ -970,3 +1012,78 @@ runtime with `SHA256SUMS`.
 - P11 The pin-hold checks are ten (rows 14 … 23) and include `manifest-pw-write`, which writes; if a later check
   fails, `pw-revert` (T-014) restores both paths. Confirm `manifest-pw-write` counts as a pin-hold check rather than a
   preparation step.
+
+## Analyze amendments (2026-12-26)
+
+`/speckit-analyze` cross-checked spec, plan, research, data-model, contracts/look.md and contracts/lamp.md, quickstart,
+tasks and both checklists against the committed code (VisualCoreShaderSource, VisualCoreRendering with
+`LitProgramTable`, `GLSL/vc/`, `ShaderBundle` and its tests, `Packages/ExperiencesRound03/ColorVaults`, `PolarWaveglass`
+with `docs/apps/polar-waveglass` and its manifest, `Packages/ExperiencesRound03/Package.swift`,
+`.github/workflows/ci.yml`, `scripts/release_check.py`, `scripts/xcodebuild_package.py`), the ledger, R03-G23-02's
+tasks.md, git history at HEAD `ee11ff416` and constitution 2.0.0. No critical and no high finding; 8 medium and 19 low,
+each resolved in the documents below or kept with a reason; the tasks draft's points P1 … P11 are settled as A9, A7,
+A10, A11, A12, A8, A13, A4, A14, A15 and A16. No task box is ticked by this step; no source, test, shader or GLSL file
+is touched.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | contracts/look.md declared `extension ColorVaultsLitDrawing: GlowLitScene { public func glow(of look: VaultLook) -> GlowSetting? }`, an instance method; `GlowLitScene` requires `static func glow(of look: Look) -> GlowSetting?` (GlowLitScene.swift:25), as every adopting game writes it (PolarWaveglassLitDrawing.swift:682, ColorAlchemySpiresLitDrawing.swift:568) | `public static func glow(of look: VaultLook) -> GlowSetting?` in contracts/look.md, data-model.md, the frozen list, T-027 |
+| A2 | MEDIUM | The contract omitted the four public witnesses a public `LitPartRenderScene` conformer must declare (`litLifecycle`, `litContent`, `unlitDrawing()`, `drawLit(_:content:)`; LitPartRenderScene.swift:81 … :100; Polar Waveglass :170, :490, :618, :632), and its uniform writers took the `@MainActor` `ShaderProgram` (ShaderProgram.swift:30) without isolation; it also called the forwarded public switches "internal seams" | Witnesses added to contracts/look.md (each with `///`), writers `@MainActor`, the seams sentence corrected (shared public switches, `useSnapshotForTesting(_:)` internal); research §0, data-model, frozen list, T-020, T-027 |
+| A3 | MEDIUM | T-002's contract compile ran `swift build` on macOS only, where the `#if os(iOS)` Experience files are empty, so A1 and A2 (and D's and E's frozen names) would surface first at T-035 | T-002 adds a scratch simulator build of the copy (a copy of `xcodebuild_package.py` in the copy's `scripts/`, `--destination generic-sim --action build`, `timeout 540`); if the copy cannot be built that way the tick says so and T-035 is the first compile; `sim-27` added to T-002's Check |
+| A4 | MEDIUM | P8: no planned Color Vaults count; `check_public_api.py --packages` counts distinct normalised first lines per folder (`sorted(set(surface))`), so a hand count of the contract is wrong (e.g. `public let tier: Int` already exists in ColorVaultsScene.swift) | Scan of a scratch copy of the committed folder plus the amended contract: 391 = 303 + 88 (386 as first written, + the static `glow(of:)` and the four witnesses); recorded in contracts/look.md §Guarantees and plan §Implementation decisions; T-002 re-measures it on the compiled copy and its figure is T-037's expectation; the 23 contract lines without `///` named for implement |
+| A5 | MEDIUM | Clarify Q9 and `r1005-pieces` covered two of R03-G10-05's unrecorded pieces; Color Vaults also uses `RadialBackdropFrame.fragmentSource(prefix:colour:)` (same commit `6114df2c3`), `UniformArrayPadding.padded` and `GlowSetting` (`7700e9f5b`, an ancestor), and `RadialBackdropFrame.swift` and `GlowSetting.swift` lie outside `baseline`'s paths | `r1005-pieces` (row 2) and `r1005-pieces-r2` name five paths (base `6114df2c3`; `git diff --stat 6114df2c3 HEAD` over all five empty at `ee11ff416`); research D13 records the three new blobs; T-001, T-035, T-046, plan rows and decisions, spec amendment N2 |
+| A6 | MEDIUM | R03-G23-02's T-027 may move a group-a game into group d or open a group e; T-039 hard-coded "a new group e", `ci-mirror-e` and five `ci-time-*` runs | T-039 takes the next free letter (`- group: f`, `ci-mirror-f`) and adds a `ci-time-<slug>` run for any game another gate moved into group d; plan §CI group d timing plan and §Conditional checks, conventions, spec amendment N4 |
+| A7 | MEDIUM | P2: plan §Host SwiftPM said the 200-scene sweep is "shared by the look suite and the probe", but the probe (T-016) is installed before C's file and cannot reference it | Settled: single-phase probe on committed shared code only (two tests, row 24), sound because it needs only the lift (committed at T-015), the shared builders at `VaultSceneDetail.table`'s values and the probe-time constants as `fileprivate` literals; the installed twin's bounds are asserted by C's T-018 and T-024, and `PROBE codes`, `PROBE tubes` and `PROBE classes` come from C's suite. Plan sentence corrected; no probe phase 2 (it would force `host-look-rN` and `host-look-pin-rN`) |
+| A8 | MEDIUM | P6: `script-tests-c` is estimated at 320 … 340 s against a 540 s run-check limit; R03-G23-02 T-031 gives the three script-test run-checks `--timeout 900` | Decided: `--timeout 900` for `script-tests-a`, `-b`, `-c` (T-043 argvs corrected; the argvs after `--` stay plan rows 46 … 48); the 540 s rule of §Conventions and plan §Run-checks names this one exception; quickstart step 8 |
+| A9 | LOW | P1: plan §Technical Context, Constitution V and §Host SwiftPM named one [device] task; tasks has none | Decided: no device task; the device items stay in this file's header (the R03-G17-04 practice); plan's three places say so |
+| A10 | LOW | P3: plan §Order of work 7 wrote both package READMEs with the docs, while T-015 puts them in the lift commit | Decided: lift commit (documentation travels with the API baseline line); plan steps 2, 7 and §Polar Waveglass adoption path 3 say so, step 7 only checks them |
+| A11 | LOW | P4: plan called `r1005-pieces-r2` "the implement baseline re-read", which is `r1005-pieces` (T-001) | Decided: stays conditional at T-035 (runs only when a commit touched one of the five paths since `6114df2c3`; its exit 1 records the change, then read and adopted); T-001's base rule also covers `6114df2c3`; plan §Conditional checks |
+| A12 | LOW | P5: push timing of the four commits against "push every gate step or about 30 minutes" | Confirmed: the lift and probe commits are pushed at once (the probe adds a non-failing suite of well under 1 s to group d, 396.3 s last measured); the scene and experience commits wait for `ci-mirror-d` (T-038), so CI never runs an unmeasured group d; plan §Order of work 4, 5 |
+| A13 | LOW | P7: plan named the stem `ci-time-<game>` only | Confirmed: kebab-case slugs `ci-time-spectrum-garden`, `-surface-sonata`, `-interference-orchard`, `-polar-waveglass`, `-color-vaults` (plus any added game's slug, A6); plan §Conditional checks lists them |
+| A14 | LOW | P9: `53453a4c5` (R03-G17-04) moved the `Package.swift` entries; plan cited :226–230, :231–236, :238–244, :245–251, :394–408, :429–478; spec :215–251, :238–244 (clarify Q5), :394–478; T-016 "from :393" (that is `PolarWaveglassCore`) | Re-read at `ee11ff416`: ColorVaults targets :231 … :267 (Scene :242 … :246, SceneTests :247 … :252, comment :253, Experience :254 … :260, ExperienceTests :261 … :267), `PolarWaveglassScene` :410 … :424, its Experience and tests :445 … :495, platforms :14. Plan, spec override and proposed files, T-016 corrected; clarify Q5 kept as a record (spec amendment N1). Research D10's "343 … 363" is the `shader_pins` block and stays, with the pins (344 … 362) and the `pw-shader-pins` range (342 … 364) added |
+| A15 | LOW | P10: research D14 left the `qualityTiers` declaration "an open point for tasks" | Confirmed: no task here adds the experience core; T-029 asserts four looks and T-046 carries the declaration and its test to R03-G16-06 … 10; research D14 says so |
+| A16 | LOW | P11: whether `manifest-pw-write`, a writing step, is a pin-hold check | Decided: it counts, so the pin-hold checks are ten everywhere (rows 14 … 23; plan §Polar Waveglass adoption path 2, research D10, T-011 … T-014, checklist CHK004): the manifest refresh is what keeps "package manifest with the packaged edit", so its failure withdraws the adoption through `pw-revert` like a changed pin |
+| A17 | LOW | T-008 named the seven sites "pointer and held bead of the highlight path, pointer, rim, gold rim, held bead and held gate"; the source (WaveglassShading.swift:200 … :299) has pointer and misplaced bead (highlight path) and pointer, rim, held bead (gold), misplaced bead and held gate (plain path), as plan path 1 says | T-008 corrected |
+| A18 | LOW | T-009 and contracts/lamp.md gave the new include line with a trailing comma, the `]` "moving", and "its only change", but the edit changes two lines (ShaderBundleTests.swift:25 gains the comma, a new :26 closes the list) | Both texts give the two exact lines; `git diff -U0` shows two lines |
+| A19 | LOW | CLAUDE.md rule 7 keeps iOS 26 runs and the reference regression for X gates; this phase gate runs both | Kept, the reason now in plan §Constitution Check: the lift changes VisualCore and VisualCoreRendering (rule 13, II-a) and SC-001, SC-007, SC-008 name both runtimes (the -05 standard of R03-G09-05 and R03-G10-05) |
+| A20 | LOW | T-013 cited the manifest's `WaveglassShading.swift` entry at :282, the `path` line; the hash the write refreshes is :283 | T-013 and research D10 cite both |
+| A21 | LOW | spec §Exit gates had `ci-mirror-d` "within 540 s" against SC-009's 459 s; spec §Lessons printed `PROBE pool-centre <id> <luminance>` while T-018 prints one line per hue | "within 459 s, a warning above 432 s"; `PROBE pool-centre <hue> <luminance>` |
+| A22 | LOW | No artifact said where `#version 300 es` comes from (constitution I: OpenGL ES 3.0 on ANGLE → Metal) | Plan §Technical Context, contracts/lamp.md, T-020 and spec amendment N3: the shared `ShaderLibrary` writes it (ShaderLibrary.swift:71) and refuses any other directive; no game source or include carries one |
+| A23 | LOW | quickstart step 6 exported the write switch "to `docs/apps/…`", a relative folder the simulator test process cannot resolve (checklist F5) | The absolute folder (repository root joined with it), created first, in that run's shell only |
+| A24 | LOW | data-model padded `VaultStateUniforms`' vector arrays "by `UniformArrayPadding.padded`", which takes `[Float]`; the plan's uniform list sums to 41 vectors for the vault program (`u_eye`, six light, ten look and state, 24 room) against the model's 44 | data-model: flattened first, padded to 48, 22 and 22 floats (scalar arrays to 12); the 44 bound stays the asserted limit (counting rule of spec §Nonfunctional guardrails) and the compiled counts go to plan §Implementation decisions (T-046), where a difference from the model is explained |
+| A25 | LOW | contracts/look.md states that every declaration carries `///`, yet 23 of its public lines have none (field groups of `VaultLook`, `VaultShading`, `VaultStateUniforms` …) | Named in §Guarantees: each needs its own `///` line at implement (`documented-decls` expects 0 undocumented) |
+| A26 | LOW | spec §Proposed files omitted `Packages/VisualCoreRendering/README.md` (checklist F16) | Added with the lift's paragraph |
+| A27 | LOW | §Commits named no commit for the ticks of T-001 … T-003 | A setup commit: `tasks.md` and `research.md` (§0), with contracts/look.md's measured count, no source path |
+
+Checked without finding (2026-12-26, HEAD `ee11ff416`): experience `r03-g16.color-vaults`, tier premium, code R03-G16
+(`docs/catalog/experience-catalog.json`); platforms iOS 26.0 and macOS 15.0 in all three packages; evidence on
+`sim-27.2` and `sim-26.5` only, no physical destination in any argv; all 50 planned names and argvs of tasks equal
+plan's rows (script-test timeouts aside, A8), each non-`timeout` argv with `--timeout`; GLSL ES 3.00 through the shared
+expansion; GL on the main actor with the context current (`LitPartRenderScene`, `GlowLitScene`, `ShaderProgram`
+`@MainActor`); `LitShading` (LitShading.swift:83; `base` :97, `specular` :113 returning `Double`, so callers pass
+`SIMD3(repeating:)`, `capLuminance` :156, `fitted` :170, `encode` :187), `GlassShading.tint` :55 and `colour` :65,
+`HueWheel.z12` :24, `linear(step:)` :86, `uniforms` :97, `linear(wrapping:)` :107,
+`TravellingWave.gain(…, beat:, period:)` :30 and `maxStep` :50, `RadialGradient` :39, `color(at:)` :76,
+`firstChannel(above:prefix:)` :98, `VertexCode.coded` :71, `uncoded` :47, `code(uvx:scale:)` :113, `cappedTube` :137,
+`VertexCodeRun` :25, `LookEncoding` :14, `LookConstant.constantsLine` :23, `FieldRangeCheck.firstRefusal` :30,
+`GlowSetting` :28 and `graph` :119, `GlowSetting.encodingFields(_:)` (GlowSettingEncoding.swift:18), `LitLight.refusal`
+(LitLightRefusal.swift:19), `FrameTimeGovernor.init` throws `FrameTimeGovernorError` (:61), `UniformArrayPadding.padded`
+:13, `ProjectedCoverage.glowBand` (CoverageLayers.swift:104), `Mesh.subMesh(triangles:)` (MeshSelection.swift:14),
+`FlashCounter.mostInWindow` :64, `EffectScene.glowWrapped` (EffectSceneGlow.swift:20), `LitPartDrawing.retiredLimit` 16
+(:99), `LitProgramSource.table` :35 and `lookup` :55, `RadialBackdropFrame` members; Color Vaults:
+`VaultCurriculumManifest.standard` :331, entry fields :405 … :427 (`entries` :470), `VaultSceneCache` :559,
+`init(level:)` :603, `snapshot(setting:tier:)` :626 (mutating, typed throws), `layout` :123, `camera` :188, builders
+:227, :260, :311, :348, :375, records :56, :89, :101, :124, snapshot :253, :261, :275, `VaultPartKind` :23,
+`VaultScenePart` :151, `VaultSceneDetail.table` :197 (run lengths 36, 60/48/36/24, 145/101/65/37, 380/212/212/92,
+209/135/77/45 recomputed from its rows), `ColorVaultsReplay` :35, `ColorVaultsPlay.fingerprint` :191, `VC_WRITE_STILLS`
+at ColorVaultsStillTests.swift:95, the five scene pins at ColorVaultsSceneTests.swift:202 … :206; Polar Waveglass: the
+seven sites, 19 pins, 21 golden frames, six still folders (four with `SHA256SUMS`), the manifest's 84 files all under
+`Packages/ExperiencesRound03`, test classes named in `pw-sim-*`; `ShaderBundleTests` :9 … :25; `ci.yml` group d
+:324/:325 with comment :323, group a :292/:293, group c :312/:313; README R03-G16 row 127, `docs/automatedtesting.md`
+line 8, VisualCore README row :12, VisualCoreRendering README :422 … :426; API baseline 6,514 lines,
+`check_public_api.py` 6513 and Color Vaults 303; the release-check chunk names of `reference-1`, `reference-2` and
+`package-manifest-r03-g09`; `compare_stills.py`, `compare_line_range.py`, `check_package_manifest.py`,
+`check_documented_api.py` options as used (the consumer check over ColorVaults passes today, 87 names);
+`git grep --no-index -L` exits 0 exactly when the file lacks the patterns; `.build/`, `.build-typecheck/` and
+`.autonomy/private/` ignored. Coverage: 15 of 15 FR and 9 of 9 SC have tasks; every task maps to a requirement or a gate
+step; no constitution conflict.

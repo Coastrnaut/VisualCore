@@ -33,7 +33,8 @@ below that is not a citation comes from the independent model of §Model predict
 Canonical overrides:
 
 - **Packaging (ADR-0009, Auto-Creator.md §21).** This feature adds sources to the existing `ColorVaultsScene` and
-  `ColorVaultsExperience` targets of `Packages/ExperiencesRound03` (Package.swift:215–251; experience R03-G16 only).
+  `ColorVaultsExperience` targets of `Packages/ExperiencesRound03` (Package.swift:231 … :267 at `ee11ff416`, the six
+  Color Vaults targets; experience R03-G16 only).
   It adds no app target, bundle identifier, XcodeGen scheme or per-game store listing, and no presenter,
   registration or `project.yml` link: Color Vaults becomes a registered candidate at R03-G16-10 and is integrated at
   X-R03-G16. The experience is premium; entitlement comes from the shared purchase controller, and nothing here
@@ -594,9 +595,10 @@ SHA-256 `e7353290…`, 100 entries self-checked). Values (proposal unless cited)
 
 - **Probes print every promised field.** `PROBE cv-look-digest <hex>`; per still `PROBE lit-still <id> <runtime>
   sha256=<hex>` and `PROBE lit-order <id> <class> <mean> <pixels>` (or `skipped`); `PROBE glow-band <id> <gain>`;
-  `PROBE pool-centre <id> <luminance>`; `PROBE flash <max>`; `PROBE codes <scenes> <vertices> <mismatches>`;
-  `PROBE tubes <count> <end-hue mismatches>`; `PROBE classes <setting> <class> <count>` for every class of §Model
-  predictions; the probe suite never fails, the tests assert.
+  `PROBE pool-centre <hue> <luminance>` (one line per hue 0 … 11); `PROBE flash <max>`;
+  `PROBE codes <scenes> <vertices> <mismatches>`; `PROBE tubes <count> <end-hue mismatches>`;
+  `PROBE classes <setting> <class> <count>` for every class of §Model predictions; the probe suite never fails, the
+  tests assert.
 - **Reasons that cannot fire are listed, each with its owning test:** `VaultLookError.codes` on any curriculum scene
   (totals match by the model; the codes sweep test); `VertexCode` "scale", "code" and "total" (scale 16 > code 12;
   same test); `cappedTube` "tube" (every tube has Q + 1 ≥ 7 points and 4 … 10 sides; the lights coding test);
@@ -684,13 +686,13 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
 - Run-checks (exact argvs in the plan): `probe` (the look probe: run lengths and tuned constants), `host-look` and
   `host-look-a2` (two agreeing host runs before the digest is pinned), `host-look-pin` (with the pin), `host-look-all`
   (look and scene suites together), `sim-27` and `sim-26` (parity, stills, safety, fallback and leak tests on iOS 27.2
-  and 26.5, built once), `stills-compare` and `stills-compare-sums` (`SHA256SUMS` per runtime, cross-runtime
-  2/255), `ci-mirror-d` (within 540 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`, `script-tests-a`,
-  `script-tests-b`, `script-tests-c`, `catalog` last; for the lift `host-shader-source`, `host-rendering-parity`
-  (iOS lamp parity), `api`, `documented-api`, `pw-unchanged` (Polar Waveglass's look tests with its pinned digest),
-  `pw-sim-27` and `pw-sim-26` (its parity, lit-still and golden-frame tests with the shader pins), `pw-stills-27` and
-  `pw-stills-26` (redrawn lit stills equal to the stored ones), `manifest-pw`, `pw-shader-pins`, `reference-1` and
-  `reference-2` (the full list of 50 is plan §Run-checks).
+  and 26.5, built once), `stills-compare` and `stills-compare-sums` (`SHA256SUMS` per runtime, cross-runtime 2/255),
+  `ci-mirror-d` (within 459 s, a warning above 432 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`,
+  `script-tests-a`, `script-tests-b`, `script-tests-c`, `catalog` last; for the lift `host-shader-source`,
+  `host-rendering-parity` (iOS lamp parity), `api`, `documented-api`, `pw-unchanged` (Polar Waveglass's look tests with
+  its pinned digest), `pw-sim-27` and `pw-sim-26` (its parity, lit-still and golden-frame tests with the shader pins),
+  `pw-stills-27` and `pw-stills-26` (redrawn lit stills equal to the stored ones), `manifest-pw`, `pw-shader-pins`,
+  `reference-1` and `reference-2` (the full list of 50 is plan §Run-checks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned look digest), independent replay proof (the model's prediction digest and its values
   re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2 and 26.5). Signed
@@ -721,8 +723,9 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
   and package manifest (its `PolarWaveglassShaders.swift` is not changed).
 - Edits: `Packages/ExperiencesRound03/Package.swift` (ColorVaultsScene gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; its tests VisualCoreTestSupport; the
-  Experience target VisualCoreEffects, iOS only, as Polar Waveglass's at Package.swift:394–478); README.md and
-  `docs/automatedtesting.md`.
+  Experience target VisualCoreEffects, iOS only, as Polar Waveglass's at Package.swift:410 … :495 at `ee11ff416`);
+  `Packages/VisualCoreRendering/README.md` (a paragraph naming `vc/lamp.glsl` and `vc_litLamp`, with the lift);
+  README.md and `docs/automatedtesting.md`.
 
 ## Assumptions
 
@@ -739,3 +742,18 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
 
 None. The three proposed answers were accepted at clarify (Q6 lamp lift, Q7 hue-normalised pools, Q8 tube
 sweep); Q9 and Q10 settle the R03-G10-05 dependency and CI group d's time.
+
+## Amendments 2026-12-26 (analyze)
+
+The clarify records above are kept as written; these readings apply (tasks.md §Analyze amendments):
+
+- N1 (A14): clarify Q5's `Package.swift:238–244` and the plan-time citations are the lines before R03-G17-04's
+  `53453a4c5`; at `ee11ff416` `ColorVaultsExperience` is :254 … :260 and Polar Waveglass's entries are :410 … :495.
+- N2 (A5): clarify Q9's read-only pieces of R03-G10-05 are five, not two: besides `LitProgramTable.swift` and
+  `vc/glassfilm.glsl`, Color Vaults uses `RadialBackdropFrame.swift` (`fragmentSource(prefix:colour:)`, same commit
+  `6114df2c3`), `UniformArrayPadding.swift` and `GlowSetting.swift` (`7700e9f5b`); `r1005-pieces` and
+  `r1005-pieces-r2` name all five (research D13).
+- N3 (A22): "GLSL ES 3.0 through the shared expansion" means `#version 300 es`, written by the shared
+  `ShaderLibrary` as line 1 of every expanded source; no game source or include carries a version line.
+- N4 (A6): "moves to a new group e" in clarify Q10 reads "the next free group letter": R03-G23-02's T-027 may open
+  group e first.
