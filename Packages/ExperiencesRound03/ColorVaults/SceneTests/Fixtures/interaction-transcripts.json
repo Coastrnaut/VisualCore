@@ -1,6 +1,1702 @@
 {
-  "schema" : 1,
-  "transcripts" : [
-
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "2be9e54e72bc64ed67a1a872bb419868efc4c8ca99987bd10e4cedf034d7e1c5",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "plus",
+      "level": "cv-001",
+      "name": "cv-001-plus",
+      "note": [
+        "Gate 1 swept 30 points clockwise seen from above: shift 0 to 1, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "2be9e54e72bc64ed67a1a872bb419868efc4c8ca99987bd10e4cedf034d7e1c5",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "long",
+      "level": "cv-001",
+      "name": "cv-001-long",
+      "note": [
+        "Gate 1 swept 120 points clockwise seen from above: shift 0 to 1, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 120,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "c4f187cdf43c098a089af020e3c1ef528a504fbc37ff22c10033343303407aab",
+        "moves": 0,
+        "refusals": [],
+        "spoken": []
+      },
+      "intent": {
+        "direction": 0,
+        "gate": 1
+      },
+      "kind": "returned",
+      "level": "cv-001",
+      "name": "cv-001-returned",
+      "note": [
+        "Gate 1 swept 30 points clockwise and back along the same points: count 0, nothing sent."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "direction": -1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "back",
+          "pending": "none",
+          "points": 30,
+          "t": 2.0
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "6f172ce52ddd497b9e5a80155211a5638247c7d6738294a6c7dd9c22bd37a2b7",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": -1,
+        "gate": 1
+      },
+      "kind": "minus",
+      "level": "cv-001",
+      "name": "cv-001-minus",
+      "note": [
+        "Gate 1 swept 30 points counter-clockwise: shift 0 to 11."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": -1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 -1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "d0f37f69a3662f17e7179882365a9c1f3c4dc0f04f996d77a5bda3b0131d07fc",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "plus",
+      "level": "cv-021",
+      "name": "cv-021-plus",
+      "note": [
+        "Gate 1 swept 30 points clockwise seen from above: shift 9 to 10, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "d0f37f69a3662f17e7179882365a9c1f3c4dc0f04f996d77a5bda3b0131d07fc",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "long",
+      "level": "cv-021",
+      "name": "cv-021-long",
+      "note": [
+        "Gate 1 swept 120 points clockwise seen from above: shift 9 to 10, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 120,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "2afc1dff1e66ac13f5bcf1bcbbe4cfd701d2c75caf77b8f6de003a89add7e597",
+        "moves": 0,
+        "refusals": [],
+        "spoken": []
+      },
+      "intent": {
+        "direction": 0,
+        "gate": 1
+      },
+      "kind": "returned",
+      "level": "cv-021",
+      "name": "cv-021-returned",
+      "note": [
+        "Gate 1 swept 30 points clockwise and back along the same points: count 0, nothing sent."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "direction": -1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "back",
+          "pending": "none",
+          "points": 30,
+          "t": 2.0
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "39b2c7c3e4e80f87e09e15b0cd894b1863f86ab44016d57b5b404070d02e6ccc",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": -1,
+        "gate": 1
+      },
+      "kind": "minus",
+      "level": "cv-021",
+      "name": "cv-021-minus",
+      "note": [
+        "Gate 1 swept 30 points counter-clockwise: shift 9 to 8."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": -1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 -1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "ed49cbdc99ef44265d85f93142806fa3dc040ad0ffb1830a5e02ff2cb35323e0",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "plus",
+      "level": "cv-041",
+      "name": "cv-041-plus",
+      "note": [
+        "Gate 1 swept 30 points clockwise seen from above: shift 3 to 4, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "ed49cbdc99ef44265d85f93142806fa3dc040ad0ffb1830a5e02ff2cb35323e0",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "long",
+      "level": "cv-041",
+      "name": "cv-041-long",
+      "note": [
+        "Gate 1 swept 120 points clockwise seen from above: shift 3 to 4, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 120,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "9473721648ff3be595ecadd4a6707766cbd2e4413ec01fbb5f153667031decf2",
+        "moves": 0,
+        "refusals": [],
+        "spoken": []
+      },
+      "intent": {
+        "direction": 0,
+        "gate": 1
+      },
+      "kind": "returned",
+      "level": "cv-041",
+      "name": "cv-041-returned",
+      "note": [
+        "Gate 1 swept 30 points clockwise and back along the same points: count 0, nothing sent."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "direction": -1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "back",
+          "pending": "none",
+          "points": 30,
+          "t": 2.0
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g3 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "bfb7a24abe7186d4c444221ba374685c51a4373e1e39946295520baddbfbc6e4",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": -1,
+        "gate": 3
+      },
+      "kind": "minus",
+      "level": "cv-041",
+      "name": "cv-041-minus",
+      "note": [
+        "Gate 3 swept 30 points to the left (its ring is below 22 points): shift 1 to 0."
+      ],
+      "steps": [
+        {
+          "at": "gate 3",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": -1,
+          "gate": 3,
+          "op": "sweep",
+          "path": "left",
+          "pending": "g3 -1",
+          "points": 30,
+          "selection": "gate 3",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "88b899ff995822043683af7ea8268d14729e67702e5e9262783cf05ac9ce8d93",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "plus",
+      "level": "cv-081",
+      "name": "cv-081-plus",
+      "note": [
+        "Gate 1 swept 30 points clockwise seen from above: shift 10 to 11, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "88b899ff995822043683af7ea8268d14729e67702e5e9262783cf05ac9ce8d93",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": 1,
+        "gate": 1
+      },
+      "kind": "long",
+      "level": "cv-081",
+      "name": "cv-081-long",
+      "note": [
+        "Gate 1 swept 120 points clockwise seen from above: shift 10 to 11, one turn, one move."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 120,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "625db0efdc068638448ef18047a623877e6eb8737aaccc7a0a451f5910ca58fa",
+        "moves": 0,
+        "refusals": [],
+        "spoken": []
+      },
+      "intent": {
+        "direction": 0,
+        "gate": 1
+      },
+      "kind": "returned",
+      "level": "cv-081",
+      "name": "cv-081-returned",
+      "note": [
+        "Gate 1 swept 30 points clockwise and back along the same points: count 0, nothing sent."
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "pending": "g1 +1",
+          "points": 30,
+          "selection": "gate 1",
+          "t": 1.1
+        },
+        {
+          "direction": -1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "back",
+          "pending": "none",
+          "points": 30,
+          "t": 2.0
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g6 -1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "a293f0441898dcec33836624f058ebf2e46cb22cf29bac6e602653f365097f0a",
+        "moves": 1,
+        "refusals": []
+      },
+      "intent": {
+        "direction": -1,
+        "gate": 6
+      },
+      "kind": "minus",
+      "level": "cv-081",
+      "name": "cv-081-minus",
+      "note": [
+        "Gate 6 swept 30 points to the left (its ring is below 22 points): shift 3 to 2."
+      ],
+      "steps": [
+        {
+          "at": "gate 6",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": -1,
+          "gate": 6,
+          "op": "sweep",
+          "path": "left",
+          "pending": "g6 -1",
+          "points": 30,
+          "selection": "gate 6",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "2afc1dff1e66ac13f5bcf1bcbbe4cfd701d2c75caf77b8f6de003a89add7e597",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 2 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-021",
+      "name": "cv-021-pinned-2",
+      "note": [
+        "Pinned gate 2 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 2",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 2,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "2afc1dff1e66ac13f5bcf1bcbbe4cfd701d2c75caf77b8f6de003a89add7e597",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 3 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-021",
+      "name": "cv-021-pinned-3",
+      "note": [
+        "Pinned gate 3 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 3",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 3,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "2afc1dff1e66ac13f5bcf1bcbbe4cfd701d2c75caf77b8f6de003a89add7e597",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 4 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-021",
+      "name": "cv-021-pinned-4",
+      "note": [
+        "Pinned gate 4 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 4",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 4,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "9473721648ff3be595ecadd4a6707766cbd2e4413ec01fbb5f153667031decf2",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 2 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-041",
+      "name": "cv-041-pinned-2",
+      "note": [
+        "Pinned gate 2 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 2",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 2,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "9473721648ff3be595ecadd4a6707766cbd2e4413ec01fbb5f153667031decf2",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 4 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-041",
+      "name": "cv-041-pinned-4",
+      "note": [
+        "Pinned gate 4 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 4",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 4,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "fad5423ddd164db12e71955cfb3c8fd521d2fb622f1b990caeb7f621337417b9",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 2 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-061",
+      "name": "cv-061-pinned-2",
+      "note": [
+        "Pinned gate 2 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 2",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 2,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "fad5423ddd164db12e71955cfb3c8fd521d2fb622f1b990caeb7f621337417b9",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 3 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-061",
+      "name": "cv-061-pinned-3",
+      "note": [
+        "Pinned gate 3 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 3",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 3,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "625db0efdc068638448ef18047a623877e6eb8737aaccc7a0a451f5910ca58fa",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 2 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-081",
+      "name": "cv-081-pinned-2",
+      "note": [
+        "Pinned gate 2 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 2",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 2,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "625db0efdc068638448ef18047a623877e6eb8737aaccc7a0a451f5910ca58fa",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 3 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-081",
+      "name": "cv-081-pinned-3",
+      "note": [
+        "Pinned gate 3 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 3",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 3,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "625db0efdc068638448ef18047a623877e6eb8737aaccc7a0a451f5910ca58fa",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 4 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-081",
+      "name": "cv-081-pinned-4",
+      "note": [
+        "Pinned gate 4 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 4",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 4,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "625db0efdc068638448ef18047a623877e6eb8737aaccc7a0a451f5910ca58fa",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 5 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-081",
+      "name": "cv-081-pinned-5",
+      "note": [
+        "Pinned gate 5 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 5",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 5,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "625db0efdc068638448ef18047a623877e6eb8737aaccc7a0a451f5910ca58fa",
+        "moves": 0,
+        "refusals": [],
+        "spoken": [
+          "Gate 8 is pinned"
+        ]
+      },
+      "kind": "pinned",
+      "level": "cv-081",
+      "name": "cv-081-pinned-8",
+      "note": [
+        "Pinned gate 8 dragged 40 points: lockGate and its text once, then the drag orbits."
+      ],
+      "steps": [
+        {
+          "at": "gate 8",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 8,
+          "op": "sweep",
+          "path": "right",
+          "pending": "none",
+          "points": 40,
+          "selection": "none",
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 5"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "ed2209d2471ecfe65a3d278a58ed68a1575740f2c25050770b5f928498a3d6dd",
+        "moves": 3,
+        "refusals": [
+          "levelEnded none"
+        ],
+        "spoken": [
+          "@levelEndedSolved"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-1-ended-solved",
+      "note": [
+        "Three turns to hue 6 and a check solve cv-001; then a turn."
+      ],
+      "setup": [
+        "g1 +1 1",
+        "g1 +1 2",
+        "g1 +1 3",
+        "commit 4"
+      ],
+      "steps": [
+        {
+          "action": "g1 +1 5",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g3 +1 2"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "35af0bc7d2813da5e9db2cf52bc1ddae2bd21b091b49893c48602815d170d5a0",
+        "moves": 0,
+        "refusals": [
+          "levelEnded none"
+        ],
+        "spoken": [
+          "No setting lights this vault"
+        ]
+      },
+      "kind": "refusal",
+      "level": "r03-g16-cx-clash",
+      "name": "refusal-2-ended-impossible",
+      "note": [
+        "A check ends the certified impossible level; then a turn."
+      ],
+      "setup": [
+        "commit 1"
+      ],
+      "steps": [
+        {
+          "action": "g3 +1 2",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "2be9e54e72bc64ed67a1a872bb419868efc4c8ca99987bd10e4cedf034d7e1c5",
+        "moves": 1,
+        "refusals": [
+          "staleTick none"
+        ],
+        "spoken": []
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-3-stale-tick",
+      "note": [
+        "A sweep whose release carries the last accepted tick."
+      ],
+      "setup": [
+        "g1 +1 1"
+      ],
+      "steps": [
+        {
+          "n": 1,
+          "op": "tick"
+        },
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "points": 30,
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g9 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [
+          "shakeGate"
+        ],
+        "fingerprint": "c4f187cdf43c098a089af020e3c1ef528a504fbc37ff22c10033343303407aab",
+        "moves": 0,
+        "refusals": [
+          "unknownGate shakeGate"
+        ],
+        "spoken": [
+          "@notPossible"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-4-unknown-gate",
+      "note": [
+        "A forged gate the level lacks."
+      ],
+      "steps": [
+        {
+          "action": "g9 +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +2 1"
+        ],
+        "cameraMoved": false,
+        "cues": [
+          "shakeGate"
+        ],
+        "fingerprint": "c4f187cdf43c098a089af020e3c1ef528a504fbc37ff22c10033343303407aab",
+        "moves": 0,
+        "refusals": [
+          "badDirection shakeGate"
+        ],
+        "spoken": [
+          "@notPossible"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-5-bad-direction",
+      "note": [
+        "A forged direction of 2."
+      ],
+      "steps": [
+        {
+          "action": "g1 +2 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g2 +1 1"
+        ],
+        "cameraMoved": false,
+        "cues": [
+          "lockGate"
+        ],
+        "fingerprint": "2afc1dff1e66ac13f5bcf1bcbbe4cfd701d2c75caf77b8f6de003a89add7e597",
+        "moves": 0,
+        "refusals": [
+          "pinnedGate lockGate"
+        ],
+        "spoken": [
+          "Gate 2 is pinned"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-021",
+      "name": "refusal-6-pinned-gate",
+      "note": [
+        "A forged turn of pinned gate 2."
+      ],
+      "steps": [
+        {
+          "action": "g2 +1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "g1 +1 8"
+        ],
+        "cameraMoved": false,
+        "cues": [
+          "flashBudget"
+        ],
+        "fingerprint": "0d7f1b430f6a23a5ece468ce2b04d721a892d4ecb4b283f7bb216ffa42f971aa",
+        "moves": 7,
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ],
+        "spoken": [
+          "@noMovesLeft"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-7-budget",
+      "note": [
+        "Seven turns spend the budget of 7; the eighth is a sweep."
+      ],
+      "setup": [
+        "g1 +1 1",
+        "g1 -1 2",
+        "g1 +1 3",
+        "g1 -1 4",
+        "g1 +1 5",
+        "g1 -1 6",
+        "g1 +1 7"
+      ],
+      "steps": [
+        {
+          "at": "gate 1",
+          "id": 1,
+          "op": "pointer",
+          "phase": "began",
+          "t": 1.0
+        },
+        {
+          "direction": 1,
+          "gate": 1,
+          "op": "sweep",
+          "path": "ring",
+          "points": 30,
+          "t": 1.1
+        },
+        {
+          "at": "here",
+          "id": 1,
+          "op": "pointer",
+          "phase": "ended",
+          "t": 3.0
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "c4f187cdf43c098a089af020e3c1ef528a504fbc37ff22c10033343303407aab",
+        "moves": 0,
+        "refusals": [
+          "nothingToUndo none"
+        ],
+        "spoken": [
+          "@nothingToUndo"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-8-nothing-to-undo",
+      "note": [
+        "Undo at the start."
+      ],
+      "steps": [
+        {
+          "command": "undo",
+          "op": "key"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "redo 1"
+        ],
+        "cameraMoved": false,
+        "cues": [],
+        "fingerprint": "c4f187cdf43c098a089af020e3c1ef528a504fbc37ff22c10033343303407aab",
+        "moves": 0,
+        "refusals": [
+          "nothingToRedo none"
+        ],
+        "spoken": [
+          "@nothingToRedo"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cv-001",
+      "name": "refusal-9-nothing-to-redo",
+      "note": [
+        "Redo at the start."
+      ],
+      "steps": [
+        {
+          "command": "redo",
+          "op": "key"
+        }
+      ]
+    }
+  ],
+  "viewport": [
+    390,
+    844
   ]
 }

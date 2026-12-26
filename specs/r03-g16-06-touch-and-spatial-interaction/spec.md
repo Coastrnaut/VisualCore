@@ -151,8 +151,9 @@ the rejected alternatives are kept so the choice can be tested and revisited.
   (0, −1, 0), centred on the room's centre (x_k, bottom_k, z_k) with radius 1.08 r_k (the pointer's circle). A +1
   turn raises the room's hue by one and moves the pointer one tile clockwise seen from above (`hueAngle` runs
   clockwise), so a finger moving clockwise round the room seen from above gives +1, the rule Gradient Locksmith's
-  wheels use (R03-G06-06 clarification). When `usable(at:touchRadius:)` gives nil (a deep room's ring smaller on
-  screen than the touch radius, or edge-on), screen +x travel applies: right is +1.
+  wheels use (R03-G06-06 clarification). When the ring gives no direction (a deep room's ring smaller on screen than
+  the touch radius, a ring seen edge-on, or a finger within 8 points of the ring's projected centre), screen +x
+  travel applies: right is +1.
   Rejected: screen-space vertical drags (ignore the ring the player sees); a per-gate axis through the pointer (no
   shared form exists for it); counter-clockwise +1 (contradicts the hue order drawn by R03-G16-05).
 - Q: What does a pick on a room select? → A: a room is selected by its floor (vault code c), its beacon (targets

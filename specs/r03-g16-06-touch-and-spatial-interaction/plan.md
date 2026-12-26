@@ -255,7 +255,8 @@ PolarWaveglassScene ─▶ VisualCoreScenes (existing edge; adopts L1)
   (fail closed; research D2).
 - **Twist ring.** Centre (x_k, bottom_k, z_k), axis (0, −1, 0), radius 1.08 r_k. The authored-view extent of a
   depth-1 ring is far above the 22-point minimum, a depth-3 ring far below it (research D0 estimate, measured by the
-  probe). Below the minimum, or with the touch within the touch radius of the projected centre, travel is screen +x.
+  probe). Below the minimum, or with the touch within 8 points of the projected centre (research D3), travel is screen
+  +x.
 - **Sense.** `RingTwist` counts a finger moving anticlockwise about its axis as positive. About −y, a finger moving
   clockwise seen from above (from +y) is anticlockwise about −y, so it counts +1 — the direction in which
   `hueAngle` advances (π/2 − 2π h ÷ 12 decreases with h: clockwise seen from above). Gradient Locksmith's wheels use

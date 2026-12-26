@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "struct PickCache",
+    "-e",
+    "func wholePickables",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'struct PickCache' -e 'func wholePickables' -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift",
+  "elapsed_seconds": 0.032,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:49:00+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.cv-no-pickcache-copy.log",
+  "log_sha256": "cc03a5009880b229cb88f0286fdb94e7a792c1a447ef48ea7cb346060d281485",
+  "name": "cv-no-pickcache-copy",
+  "started": "2026-12-26T23:49:00+00:00",
+  "timed_out": false
+}

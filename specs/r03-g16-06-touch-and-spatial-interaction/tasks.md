@@ -217,7 +217,10 @@ not evidence.
   - the hue stays within 15° for a role of HSV saturation ≥ 0.10; `steel` and `frosted` add light of saturation ≤ 0.25;
   - a capped class stays at or below `SelectionHighlight.raisedCap`;
   - `highlightRole` gives research D6's role per class; the look digest equals `5c9ae0cc…0b30`.
-  - Every rise is printed as a `PROBE` line. The sample normals and views are fixed values in the file. — Verified 2026-12-26: look-twin exit 0, 8 tests. The solved floor is judged by its area-weighted mean luminance (smallest rise 0.1147) and the held star by its limits (fall at most 0.0150, added saturation at most 0.0454); both criteria were set after earlier versions failed, as the file header states.
+  - Every rise is printed as a `PROBE` line. The sample normals and views are fixed values in the file. — Verified
+    2026-12-26: look-twin exit 0, 8 tests. The solved floor is judged by its area-weighted mean luminance (smallest rise
+    0.1147) and the held star by its limits (fall at most 0.0150, added saturation at most 0.0454); both criteria were
+    set after earlier versions failed, as the file header states.
 - [X] T-R03G1606-012 (lead) `CV/Scene/VaultShading.swift`: `highlight: Double = 0` on `linear` and `color`, and
   `highlightRole(_:hue:look:)`, per data-model.md §VaultShading highlight. Install H's file with it. This window must
   not overlap R03-G17-05's edit of the same file.
@@ -234,11 +237,13 @@ not evidence.
   - Check: `cv-look-pin-line` (row 19): `python3 scripts/compare_line_range.py 11c185818
     Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift 82 82`.
   - Check: `cv-scene-pins` (row 20): `python3 scripts/compare_line_range.py 11c185818
-    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`. — Verified 2026-12-26: look-twin (8 tests), look-pin (1 test, digest 5c9ae0cc… unchanged), cv-look-pin-line and cv-scene-pins exit 0; the CI part is ca378e829 (group f). The five scene digests run again in host-scene-all (T-029).
+    Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206`. — Verified 2026-12-26:
+    look-twin (8 tests), look-pin (1 test, digest 5c9ae0cc… unchanged), cv-look-pin-line and cv-scene-pins exit 0; the
+    CI part is ca378e829 (group f). The five scene digests run again in host-scene-all (T-029).
 
 ### Picking, settings and the fixture frame
 
-- [ ] T-R03G1606-013 (agent B, after T-009) `CV/Scene/ColorVaultsPicking.swift` per research D2, D3 and the contract:
+- [X] T-R03G1606-013 (agent B, after T-009) `CV/Scene/ColorVaultsPicking.swift` per research D2, D3 and the contract:
   - `pickables`: floor 100 + c, gate 200 + k, tube 300 + j, beacon 400 + t, clash bar 500 + b, from
     `VaultPartCodes.coded` per part (a catch per part, never `codedParts.reason`) with `PickShape.codedMesh` at
     scale 16; the gate part whole; bar b as the b-th equal
@@ -246,14 +251,15 @@ not evidence.
   - a part whose coding failed: the vault part names chamber 0; the lights or targets part names its only room, else
     it is the blocker 900;
   - `pick` over `ScenePicker.touchHit` with every id but 900 fallback-eligible; no tie is broken in game code;
-  - `twist`: centre (x_k, bottom_k, z_k), axis (0, −1, 0), radius 1.08 r_k, `minimumExtent` the touch radius;
+  - `twist`: centre (x_k, bottom_k, z_k), axis (0, −1, 0), radius 1.08 r_k, `minimumExtent` the smaller of 8 points and
+    the touch radius (amended 2026-12-26: the touch radius is only the size test);
   - `target`: turnable gate limit 1, pinned gate limit 0 without a twist, room and clash bar `.selectable`, blocker,
     empty; `elementPickables` with `PickShape.codedBox`.
-  - Expected: `pickablesCoverEveryPiece`, `targetsOfEveryPick` and `twistRingMatchesIndependentRing` pass at T-028.
-- [ ] T-R03G1606-014 [P] (agent C) `VaultInputSettings` and `VaultInputError` in
+  - Expected: `pickablesCoverEveryPiece`, `targetsOfEveryPick` and `twistRingMatchesIndependentRing` pass at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-014 [P] (agent C) `VaultInputSettings` and `VaultInputError` in
   `CV/Scene/ColorVaultsInputMap.swift`: the three ranges through `SceneInputRanges.firstRefusal`, defaults 24, 22,
-  0.5, reason code `r3-g16.input`. Expected: `inputSettingsRefuseOutOfRange` passes at T-028.
-- [ ] T-R03G1606-015 [P] (agent D) The frame of `CV/SceneTests/ColorVaultsInteractionTests.swift` (a struct of that
+  0.5, reason code `r3-g16.input`. Expected: `inputSettingsRefuseOutOfRange` passes at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-015 [P] (agent D) The frame of `CV/SceneTests/ColorVaultsInteractionTests.swift` (a struct of that
   name) and of the fixture file:
   - the touch-down points of research D9: the projected triangle centroid nearest the piece's anchor that the ray test
     names as the piece; a test asserts that every gate of the five fixture levels has one;
@@ -265,14 +271,14 @@ not evidence.
   - `pickablesCoverEveryPiece`: per fixture level the ids are exactly those of the snapshot's records; forged coding
     failures and a clash count that does not divide give the fail-closed lists;
   - `targetsOfEveryPick` and `twistRingMatchesIndependentRing` (the ring recomputed in the test from
-    `ColorVaultsSceneCompiler.layout`).
+    `ColorVaultsSceneCompiler.layout`). — Verified 2026-12-26: read in the installed test file; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
 ## Phase 3: US1 — Sweep a gate (P1)
 
 **Independent test:** a host transcript of pointer events gives the known action list and final fingerprint.
 
-- [ ] T-R03G1606-016 [P] [US1] (agent D) `touchTranscripts` and its 16 fixtures (SC-001). Every fixture stores its
-  expected actions, count and final fingerprint, computed from the Core alone.
+- [X] T-R03G1606-016 [P] [US1] (agent D) `touchTranscripts` and its 16 fixtures (SC-001). Every fixture stores its
+  expected actions, count and final fingerprint, computed from the Core alone. — Verified 2026-12-26: read in the installed test file; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
   | Level | +1 | long +1 (one turn) | returned to 0 | −1 |
   |---|---|---|---|---|
@@ -290,34 +296,34 @@ not evidence.
   - `secondFingerAndCancelSendNothing`; `resizeDuringASweepSendsOneAction`;
   - `commitActionSendsOneTurnOrNothing`: count ±1 gives the action; count 0, count 2, a pinned gate and chamber 0
     give nil (`DialTurn`'s initializer is failable and is unwrapped).
-- [ ] T-R03G1606-017 [US1] (agent B) `CV/Scene/ColorVaultsInteraction.swift`: the types of T-004, the controller on
+- [X] T-R03G1606-017 [US1] (agent B) `CV/Scene/ColorVaultsInteraction.swift`: the types of T-004, the controller on
   `TwistControlSession<VaultControl>` through `TwistTouchHandling`, one pick per touch-down through
   `ScenePickCache<VaultPickKey>`, `pending`, `previewSetting`, `commitAction` through `SteppedCommit.unitStep`,
   `reframe`, `time`, `cancel` and the public `TwistTouchHandling` witnesses (`apply`, `clearTouchSelection`,
   `twistIdleOutput`), per the contract and research D1, D4, D5.
   - A snapshot of another level uses `Pickable.wholeMeshes` and only blocks. Non-finite events change nothing.
-  - Expected: T-016's tests pass at T-028.
+  - Expected: T-016's tests pass at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
 ## Phase 4: US2 — Pinned gates answer instead of moving (P1)
 
 **Independent test:** drags on pinned gates give no action, the cue, the text and an unchanged fingerprint.
 
-- [ ] T-R03G1606-018 [P] [US2] (agent D) `pinnedGatesAnswerAndOrbit` with one fixture drag per pinned gate of cv-021
+- [X] T-R03G1606-018 [P] [US2] (agent D) `pinnedGatesAnswerAndOrbit` with one fixture drag per pinned gate of cv-021
   (2, 3, 4), cv-041 (2, 4), cv-061 (2, 3) and cv-081 (2, 3, 4, 5, 8); cv-001 has none.
   - Each gives `lockGate` and "Gate k is pinned" once, then orbits; no action; the fingerprint is unchanged. A tap
     selects and reads the gate.
   - `movedPinnedPointerStaysPinned` (counterexample 2): on cv-021 after an accepted `turn(gate: "g1", direction: 1)`,
     a drag on gate 2's moved pointer gives the same answer, and neither gate 1 nor gate 2 turns.
-  - `pinnedGatesByKeyAndAdjustment`: → , ← , increment and decrement give the same cue and text and send nothing.
-- [ ] T-R03G1606-019 [US2] (agent B) The `.blocked` event in `ColorVaultsInteraction.swift`: cue and
-  `ColorVaultsInputMap.blockedText` once per drag, then the shared orbit. Expected: T-018 passes at T-028.
+  - `pinnedGatesByKeyAndAdjustment`: → , ← , increment and decrement give the same cue and text and send nothing. — Verified 2026-12-26: read in the installed test file; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-019 [US2] (agent B) The `.blocked` event in `ColorVaultsInteraction.swift`: cue and
+  `ColorVaultsInputMap.blockedText` once per drag, then the shared orbit. Expected: T-018 passes at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
 **Independent test:** taps on fixture points give the expected selection and texts; camera transcripts keep the limits
 and the fingerprint.
 
-- [ ] T-R03G1606-020 [P] [US3] (agent D) Picking, reading and camera tests:
+- [X] T-R03G1606-020 [P] [US3] (agent D) Picking, reading and camera tests:
   - `pickingAgreesWithTheRayTest` (SC-002): on cv-001, cv-041 and cv-081, 64 lattice points each (cell
     centres over the projected scene box) pick what a CPU test over the coded triangles names (`SceneTestGeometry`):
     the nearest surface hit, else the nearest projected piece within 22 points, else nothing; one point on cv-001's
@@ -333,19 +339,19 @@ and the fingerprint.
     snapshot records and `VaultStateUniforms`. All three gate states occur ("no light reaches it" at cv-081's target);
   - `emptyTapClears`; `levelChangeClearsTheSelection`;
   - `cameraStaysWithinLimits` and `resetReturnsTheAuthoredView` (SC-003): drags from empty space, a room and a clash
-    bar at π/600 rad per point, a pinch, a double tap; the limits hold at every event and the fingerprint is unchanged.
-- [ ] T-R03G1606-021 [P] [US3] (agent C) The readings in `ColorVaultsInputMap.swift`: `gateLabel`, `gateValue`,
+    bar at π/600 rad per point, a pinch, a double tap; the limits hold at every event and the fingerprint is unchanged. — Verified 2026-12-26: read in the installed test file; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-021 [P] [US3] (agent C) The readings in `ColorVaultsInputMap.swift`: `gateLabel`, `gateValue`,
   `roomLabel`, `roomValue`, `clashText`, built from `readout` and `HueStep.name`, parts joined by ", ", no parent for
-  the outer vault (FR-004, research D10). Expected: T-020's reading tests pass at T-028.
-- [ ] T-R03G1606-022 [US3] (agent B) Selection, readings and camera paths in `ColorVaultsInteraction.swift`: a tap
+  the outer vault (FR-004, research D10). Expected: T-020's reading tests pass at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-022 [US3] (agent B) Selection, readings and camera paths in `ColorVaultsInteraction.swift`: a tap
   selects and announces; a twist selects without reading (`startsTwist(at:)`); a clash bar only reads; an empty tap
-  clears selection and pending; a double tap resets; a level change clears. Expected: T-020 passes at T-028.
+  clears selection and pending; a double tap resets; a level change clears. Expected: T-020 passes at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
 ## Phase 6: US4 — Play without touch (P1)
 
 **Independent test:** keyboard and accessibility transcripts give the touch transcripts' action lists and fingerprints.
 
-- [ ] T-R03G1606-023 [P] [US4] (agent D) Parity tests (SC-004):
+- [X] T-R03G1606-023 [P] [US4] (agent D) Parity tests (SC-004):
   - `keyboardAndAccessibilityMatchTouch`: for the 16 intents of T-016, identical action lists, moves and fingerprints
     (16 of 16 each, printed);
   - `keyTableAndCommands`: every binding of FR-007 and no other; ⌘Z, ⇧⌘Z, ⌘R and Space send one action at the
@@ -354,17 +360,17 @@ and the fingerprint.
     starts at the first and the Shift form at the last; arrows without a gate give "Select a gate first";
   - `accessibilityControls` on the five levels: one element per gate (id 200 + k, adjustable) and room (id 100 + c,
     static) with the stated label and value, the four custom actions on each, and "Reset view" once the camera moved;
-    frames come from `elementPickables`.
-- [ ] T-R03G1606-024 [P] [US4] (agent C) `VaultKeyCommand`, `bindings`, `history`, `controls`, `command` and
+    frames come from `elementPickables`. — Verified 2026-12-26: read in the installed test file; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-024 [P] [US4] (agent C) `VaultKeyCommand`, `bindings`, `history`, `controls`, `command` and
   `accessibility` in `ColorVaultsInputMap.swift` (research D7), with `SceneSelectionCycle` for cycling and one shared
-  path for keys and adjustments. Expected: T-023 and `pinnedGatesByKeyAndAdjustment` pass at T-028.
+  path for keys and adjustments. Expected: T-023 and `pinnedGatesByKeyAndAdjustment` pass at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
 **Independent test:** one transcript per refusal reason gives its cue and text and leaves the fingerprint unchanged.
 
-- [ ] T-R03G1606-025 [P] [US5] (agent D) `refusalsAnnounceAndKeepTheState`, 10 of 10 cases (SC-005); the action is
-  never sent twice:
+- [X] T-R03G1606-025 [P] [US5] (agent D) `refusalsAnnounceAndKeepTheState`, 10 of 10 cases (SC-005); the action is
+  never sent twice: — Verified 2026-12-26: read in the installed test file; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
   | # | Case | Set-up | Cue | Text |
   |---|---|---|---|---|
@@ -386,16 +392,16 @@ and the fingerprint.
     mark), wants hue 6 (square, one mark)"); astray and dark (the first such setting in catalog order); leaks (cv-042
     at its target after g3 +1, chamber 3); clashes (the copy of `r03-g16-cx-clash` that is not certified, after g3
     −1: chambers 0 and 3); impossible.
-- [ ] T-R03G1606-026 [US5] (agent B) `accepted(_:play:)`, `rejected(_:action:play:)` and the `.explain` event in
+- [X] T-R03G1606-026 [US5] (agent B) `accepted(_:play:)`, `rejected(_:action:play:)` and the `.explain` event in
   `ColorVaultsInteraction.swift`: cue and text only, no local state change, no retry, `staleTick` silent. Expected:
-  T-025 passes at T-028.
-- [ ] T-R03G1606-027 [P] [US5] (agent C) `refusalText`, `blockedText`, `commitText`, `endedText`, `impossibleText` and
+  T-025 passes at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
+- [X] T-R03G1606-027 [P] [US5] (agent C) `refusalText`, `blockedText`, `commitText`, `endedText`, `impossibleText` and
   `selectGateFirst` in `ColorVaultsInputMap.swift`, from `SceneAnnouncements` wherever a shared text fits. Expected:
-  T-025 passes at T-028.
+  T-025 passes at T-028. — Verified 2026-12-26: read against research and contract, installed; interaction-host-1, -2 and -3 exit 0, 39 tests in 1 suite each.
 
 ## Phase 8: Host install, replay and pin
 
-- [ ] T-R03G1606-028 (lead) Open the interaction window; compare B's, C's and D's cross references with the frozen
+- [X] T-R03G1606-028 (lead) Open the interaction window; compare B's, C's and D's cross references with the frozen
   list; install B and C, then D.
   - D's `transcriptsReplayAndDigestIsPinned` replays every transcript twice with equal outputs, and combines
     `ColorVaultsReplay.digest(level, actions:)` over the fixtures in file order. While the pin is "RECORD" it prints
@@ -403,8 +409,8 @@ and the fingerprint.
   - Expected: every test named in T-015 … T-025 passes; `PROBE` lines show picking 64/64 on three levels and parity
     16/16 twice.
   - Check: `interaction-host-1` (row 21): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    ColorVaultsInteractionTests`.
-- [ ] T-R03G1606-029 (lead) The pin (SC-006). `interaction-host-2` runs on the same tree; when both digests agree the
+    ColorVaultsInteractionTests`. — Verified 2026-12-26: names equal the frozen list; interaction-host-1 exit 0, 39 tests in 1 suite, digest 90414106…
+- [X] T-R03G1606-029 (lead) The pin (SC-006). `interaction-host-2` runs on the same tree; when both digests agree the
   lead writes the value into D's file, and `interaction-host-3` asserts it.
   - Expected: three runs, one digest; the whole scene target passes with the five scene digests and the look digest
     unchanged; Color Vaults holds no copy of L1.
@@ -414,7 +420,7 @@ and the fingerprint.
   - Check: `host-scene-all` (row 24): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaultsSceneTests`.
   - Check: `cv-no-pickcache-copy` (row 25): `git grep --no-index -L -F -e "struct PickCache" -e "func
-    wholePickables" -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift`.
+    wholePickables" -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInteraction.swift`. — Verified 2026-12-26: interaction-host-2 exit 0, the same digest 90414106f09aaaa67ce599ee1e279fa8e11045638ab6f1d949020878f70c7a29, written into the pin; interaction-host-3 exit 0 asserts it; host-scene-all exit 0, 108 tests in 8 suites, 248.4 s, look digest 5c9ae0cc… and the five scene digests unchanged; cv-no-pickcache-copy exit 0, file listed.
 
 ## Phase 9: iOS view and highlight
 

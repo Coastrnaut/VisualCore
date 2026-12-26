@@ -135,8 +135,12 @@ tile at the height of a low one, so only its pointer column was wrong):
   layout`) with axis (0, −1, 0) and radius 1.08 r_k (the pointer circle, `pointerRing`).
   - The ring is the shared `RingTwist(centre:axis:radius:camera:viewport:minimumExtent:)` with minimumExtent the touch
     radius, then `usable(at:touchRadius:)`.
-  - When the ring's projection is below the minimum extent, edge-on, or the touch lies within the touch radius of the
-    projected centre, the twist is nil and travel is screen +x (right is +1).
+  - When the ring's projection is below the touch radius, edge-on, or the touch lies within 8 points of the projected
+    centre, the twist is nil and travel is screen +x (right is +1).
+  - **Amended at implement (2026-12-26).** The dead zone round the centre was the touch radius (22 points) as well.
+    Agent D's tests showed what that does on cv-001's gate 1 (390 × 844, extent 58 points): the pointer passes 32.4
+    points from the centre after one turn and 15.8 after two, where a 30-point clockwise sweep gave nothing and −1.
+    The size test keeps the touch radius; the dead zone is `ColorVaultsPicking.centreReach` = 8 points.
 - **Rationale.**
   - `hueAngle(h) = π/2 − 2π h ÷ 12`: hue 0 north, hues clockwise seen from above. A +1 turn raises the room's hue by
     one and moves the pointer one tile clockwise seen from above.
