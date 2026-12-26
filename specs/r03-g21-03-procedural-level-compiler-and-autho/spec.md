@@ -27,7 +27,7 @@ Canonical overrides:
   moves to group e (.github/workflows/ci.yml:332-333, holding only `PendulumTimeglass`, mirror 143.3 s), recorded with
   the measurement as R03-G19-04 did for group e (.github/workflows/ci.yml:329).
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes, which it
-  does only if the lift L1 below is accepted.
+  does because the lift L1 is accepted (§Clarifications, clarify session).
 - **Prior completions** (traceability to the 2 earlier features of this game; facts read on 2026-12-26):
   - R03-G21-01 (recorded in 2ba888512): `PhaseGardenLevel` (version 1; id a slug of at most 32 characters; 2 … 4
     flowers, each a period 3 … 12, a phase below its period and a stamina 0 … 6; at most 12 links (from, to, nudge
@@ -82,6 +82,27 @@ Canonical overrides:
   answer), tight stamina, and the best-separating lock repair. The model shows that without these a Phase Garden
   level has many answers (counterexample 1: the committed fx-small level has 68 syncing loops).
 - Q5: How many open points? → A: two (§Open points for clarify), each with a recommended option.
+
+### Session 2026-12-26 (clarify; open points resolved by the lead under the owner's standing delegation)
+
+- Q: Does band 5 use four flowers? → A: No. Every band has at most 3 flowers; band 5 is three flowers with loop 8
+  (§Band shapes). Rejected: four flowers at loop 6 (the model accepted no such level in 1,000 attempts, so a band
+  could not be filled; FR-R03G2103-009 would report it exhausted). Testable: the catalog test asserts n ≤ 3 for all
+  100 levels and n = 3 in bands 2 … 5.
+- Q: Is the flower-relabeling helper lifted into VisualCore now? → A: Yes (owner reuse ruling 2026-12-03, CLAUDE.md
+  rule 13): `IndexPermutations` in VisualCoreMath (every permutation of 0 ..< n in ascending lexicographic order, and
+  the next one after a given order), lifted in its own install window before the curriculum, with `///` docs, API
+  baseline lines, its tests and the seven-step reference regression in two chunks; Wavefront Weaver's and Neon Mosaic
+  Route's private copies (`WavefrontWeaverCompilerTests.swift:309`, `NeonMosaicRouteCurriculumTests.swift:206`) adopt
+  it and their test targets pass unchanged. Rejected: a third private copy in Phase Garden (rule 13 forbids it);
+  deferring the lift (a later game would copy it again). Testable: the lift's tests compare it with a brute-force
+  enumeration for n = 0 … 6 (1 + 1 + 2 + 6 + 24 + 120 + 720 orders) and the adopters' runs pass.
+- Q: How are the plain-oracle proofs sized? → A: Each oracle case covers a slot range whose serial time by
+  arithmetic from the model's state counts and a short measured rate is at most 10 s, so it stays under 30 s under
+  the parallel runner (R03-G20-03's measured factor was about 3: 12.8 s serially, 32 … 39 s in parallel); bands
+  1 … 4 one case each, band 5 in four ranges of 5 (7.6 … 25 s serially in all, at most 6.3 s per range).
+  Rejected: one case per band (band 5 alone could pass 30 s in parallel). Testable: every printed
+  `PROBE oracle-seconds` line in the host runs is below 30 s.
 
 ### Lessons applied up front (from R03-G20-03 and earlier curricula)
 
@@ -248,7 +269,7 @@ flowers, "St" the most stamina, "Tries" the attempts per slot.
 
 Grounding (model probe, 1,000 attempts per band): accepted 248, 437, 123, 43, 5. Band 5 is the costly band (0.5 %
 accepted in the probe; 5,341 attempts in the catalog, at most 1,293 for one slot). Four flowers (n = 4) were tried in
-the model and gave no accepted level at loop 6 (open point Q1).
+the model and gave no accepted level at loop 6, so every band has at most 3 flowers (§Clarifications, clarify session).
 
 ### Ideas
 
@@ -364,9 +385,9 @@ loop length, hold and horizon; free slots' gusts, budget and id are not keyed.
 
 ## Exit gates
 
-Host: every new test passes and the R03-G21-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2
-and iOS 26.5. CI: group c within budget, or the move to group e recorded. API baseline updated if L1 is accepted, with
-the seven-step reference regression in two chunks.
+Host: every new test passes and the R03-G21-01/02 tests are unchanged. Simulators: the catalog digest on iOS 27.2 and
+iOS 26.5. CI: group c within budget, or the move to group e recorded. API baseline updated for L1 (clarify), with the
+seven-step reference regression in two chunks, and both adopters' test targets passing unchanged.
 
 ## Proposed files (not yet built)
 
@@ -377,14 +398,13 @@ the seven-step reference regression in two chunks.
   `PhaseGardenCore` in `Packages/ExperiencesRound03/Package.swift` (the target has none today, Package.swift:156-159).
 - Tests in `Packages/ExperiencesRound03/PhaseGarden/CoreTests/`: `PhaseGardenCompilerTests.swift`,
   `PhaseGardenCurriculumTests.swift`, `PhaseGardenOracleTests.swift`, `PhaseGardenProbeTests.swift`.
-- L1 (if accepted): `Packages/VisualCore/Sources/VisualCoreMath/IndexPermutations.swift` and its tests.
+- L1 (accepted at clarify): `Packages/VisualCore/Sources/VisualCoreMath/IndexPermutations.swift` and its tests
+  in `Packages/VisualCore/Tests/VisualCoreMathTests/`; the two copies adopt it
+  (`WavefrontWeaverCompilerTests.swift:309`, `NeonMosaicRouteCurriculumTests.swift:206`).
 
 ## Open points for clarify
 
-- **Q1**: Four flowers in band 5? Recommended: no; three flowers with loop 8 (the model found no four-flower level).
-- **Q2**: Lift the permutation helper (L1) into VisualCoreMath? Recommended: yes; copies already exist in
-  `WavefrontWeaver/CoreTests/WavefrontWeaverCompilerTests.swift:309` and
-  `NeonMosaicRoute/CoreTests/NeonMosaicRouteCurriculumTests.swift:206`.
+None remain: Q1 and Q2 of the specify draft were settled at clarify (§Clarifications, session "clarify").
 
 ## Assumptions
 
