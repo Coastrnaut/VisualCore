@@ -275,7 +275,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   .build/r03g1804-ww-api-before.txt --update`; `--name ww-core-unchanged --timeout 540 -- git diff --exit-code --stat
   4af6bec4e -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/CoreTests`.
   Refs: spec §Lessons (documented declarations); plan §Order of work 1, rows 1, 2, 38; checklist CHK058, CHK061. — Verified 2026-12-26: base rule read (git log 4af6bec4e..HEAD on the four paths printed nothing, so 4af6bec4e stays); baseline and ww-core-unchanged exit 0 with empty stat; documented-decls-before 'public declarations: 222; undocumented: 0'; docs/api/visualcore-public-api.txt 6,517 lines; PhotonOrchardSceneCompiler cellCentre at :147-:151 as listed (no-layout-copy-po read by hand); R03-G17-04 pending in the ledger; git grep -lw of the 17 type and 5 suite names under Packages printed nothing
-- [ ] T-R03G1804-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
+- [X] T-R03G1804-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never
   re-derived by an agent), the rules for every file and the scratchpad target paths; agents A … D start together after
   T-001 (E1 with them, E after T-025, F before each install). First the lead copies the plan step's `derive.py` to
@@ -285,7 +285,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   Expected: every cross-agent reference installed at T-005,
   T-011, T-024 and T-031 matches the list (mismatches fixed in place and listed in those ticks). Check: `host-shared`
   (T-005), `probe` (T-011), `build-scene` (T-024), `build-experience` (T-031). Refs: FR-R03G1804-001; plan §Parallel
-  work and ownership.
+  work and ownership. — Verified 2026-12-26: derive.py copied to .autonomy/private/lead-scripts/g1804 and rerun from the repository root: 'DERIVED DIGEST d3f26ce3fe2fde8d179005bdf43c5083f76dc45f99a6633da1c01aae3fb96c27' (27.3 s); briefs sent to agents A, B, C, D and E1 together after T-001 with the frozen names (contract), the model values (spec, research, derive.py output), file rules and scratchpad targets; F before each install; cross-agent references checked at T-005, T-011, T-024, T-031
 
 ## Phase 2: Foundational — the shared lattice layout (its own install window; blocks every story)
 
