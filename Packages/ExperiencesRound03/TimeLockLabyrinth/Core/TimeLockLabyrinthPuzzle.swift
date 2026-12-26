@@ -56,3 +56,25 @@ public struct TimeLockLabyrinthPuzzle: PuzzleRules {
         return false
     }
 }
+
+// R03-G20-02 T-R03G2002-008 (FR-R03G2002-007; clarify Q8; research S4): the board rule the solver checks before any
+// search.
+extension TimeLockLabyrinthPuzzle {
+    /// Whether `state` is a pattern set of this level's board: exactly one list per gate (`gateCount`), each exactly
+    /// `loop` values of 0 or 1, and every locked gate's list equal to its stored pattern. The start and every pattern
+    /// set reached by ``apply(_:to:)`` from it are boards; free gates may hold any 0/1 list. Exact; deterministic;
+    /// cost O(gates · (loop + locked)).
+    public func isBoard(_ state: LabyrinthPatterns) -> Bool {
+        let gates: [[Int]] = state.gates
+        guard gates.count == level.gateCount else { return false }
+        for pattern in gates {
+            guard pattern.count == level.loop else { return false }
+            for value in pattern where value != 0 && value != 1 { return false }
+        }
+        for gate in level.locked {
+            guard gate >= 0, gate < gates.count, gate < level.gatePatterns.count,
+                  gates[gate] == level.gatePatterns[gate] else { return false }
+        }
+        return true
+    }
+}

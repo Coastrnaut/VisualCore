@@ -230,16 +230,16 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   -warn-long-expression-type-checking=100`; `--name build -- timeout 540 swift build --package-path
   Packages/ExperiencesRound03 --build-tests` (the round-three package still compiles with the lifts). Refs:
   FR-R03G2002-013, SC-R03G2002-009. — Verified 2026-12-25: install window empty (pgrep), cross-references match the frozen list, scans clean; baseline +17/-0 (6,493 -> 6,510); host-vc 14 tests, api, documented-api-sim, type-check-scan-vc (no warning in the four files), build exit 0
-- [ ] T-R03G2002-008 (lead) Board rule, written first in the Time-Lock Labyrinth files: add `public func isBoard(_
+- [X] T-R03G2002-008 (lead) Board rule, written first in the Time-Lock Labyrinth files: add `public func isBoard(_
   state: LabyrinthPatterns) -> Bool` to `TLL/Core/TimeLockLabyrinthPuzzle.swift`, additively in an extension (research
   S4: `gates.count == gateCount`, each list exactly `loop` values of 0 or 1, every locked gate's list equal to its
   stored pattern; `///` doc with cost O(gates · (loop + locked))). The puzzle body, the run and every R03-G20-01 pin
   stay unchanged; its tests are agent C's (T-009). Expected: T-009's board cases pass. Check: tick evidence
-  `host-core-r3` (T-020). Refs: FR-R03G2002-007, SC-R03G2002-003.
+  `host-core-r3` (T-020). Refs: FR-R03G2002-007, SC-R03G2002-003. — Verified 2026-12-25: additive isBoard extension in TimeLockLabyrinthPuzzle.swift (agent C's text); board-rule tests pass; host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, sound and bounded search (P1) 🎯 MVP
 
-- [ ] T-R03G2002-009 [P] [US1] [US2] (agent C) Write the tests first in
+- [X] T-R03G2002-009 [P] [US1] [US2] (agent C) Write the tests first in
   `TLL/CoreTests/TimeLockLabyrinthSolverTests.swift`, part 1, with the file-scope `struct LabyrinthModelRow` and the
   internal `enum LabyrinthSolverFixtures` of contract §Tests (`cxFlag()`, `fxB2()`, `sf(_:)` for n 1 … 20 with id
   `r03-g20-sf-<nn>` and the literals of spec §Model predictions, any other n a `preconditionFailure`;
@@ -275,8 +275,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     skips g0 s0 (`101` still `escaped:5`) and is g0 s1 `caught:3:0`; pair g0 s1 `stranded`; locked g0 s1
     `caught:3:0`; sf-04 past its first listed toggle (FR-008).
   Fixtures: as above; no seed at run time. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-001 … 008;
-  SC-R03G2002-001, 002, 003, 005 (solver side), 008.
-- [ ] T-R03G2002-010 [P] [US1] [US2] (agent C) Tests part 2 in the same file:
+  SC-R03G2002-001, 002, 003, 005 (solver side), 008. — Verified 2026-12-25: agent C's tests part 1 and the shared LabyrinthModelRow / LabyrinthSolverFixtures (plainCount counts with the physical plainJudge, research Tuning); host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
+- [X] T-R03G2002-010 [P] [US1] [US2] (agent C) Tests part 2 in the same file:
   - budgets (SC-003, FR-005): fx-small `undecided(work: 1)` at 1, `undecided(work: 6,150)` at 6,150, `solved` with
     work 6,151 at 6,151; trio 90 / 91 (`solved`, 2 toggles, 16 solutions); locked 42 / 43; cx-hold `undecided` at 6,
     `unsolvable` at 7 with its 4-entry certificate; cx-swap `unsolvable` at 1; wide `undecided(work: 100,000)` at
@@ -305,8 +305,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     gate (locked, sf-01, sf-09, sf-20; sf-03 and sf-06 are unsolvable, so their certificates are checked instead by
     T-012); memo-vs-plain agreement above (memo `blockSize` < 1 never reached).
   Fixtures: as T-009. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-002, 005, 006, 007, 011;
-  SC-R03G2002-003, 009.
-- [ ] T-R03G2002-011 [US1] [US2] (agent C) Write `TLL/Core/TimeLockLabyrinthSolver.swift` per contracts/solver.md and
+  SC-R03G2002-003, 009. — Verified 2026-12-25: agent C's tests part 2 (model table, oracles, budgets, memo runs 3,281/25/49/50,183; cx-flag fingerprint e39f33b3... with the model bug traced in research Tuning); host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
+- [X] T-R03G2002-011 [US1] [US2] (agent C) Write `TLL/Core/TimeLockLabyrinthSolver.swift` per contracts/solver.md and
   research S5 … S7, S10:
   - public `LabyrinthSolverError` (`budget(Int)`, `start(String)`, `ReasonCodedError` with `r3-g20.solver`),
     `LabyrinthContrast`, `LabyrinthWitness` (public memberwise init, `moveCount`, `isUnique`), `LabyrinthSolverResult`
@@ -327,11 +327,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     work);
   - no breadth-first walk, no second judge, keeper, contrast loop, memo or glue (spec §Rejection as a duplicate).
   Expected: T-009 and T-010 pass; the R03-G20-01 pins hold in the same run. Check: tick evidence `host-core-r3`
-  (T-020). Refs: FR-R03G2002-001 … 008, 011; SC-R03G2002-001, 002, 003, 008, 009.
+  (T-020). Refs: FR-R03G2002-001 … 008, 011; SC-R03G2002-001, 002, 003, 008, 009. — Verified 2026-12-25: TimeLockLabyrinthSolver on BinaryBlockSearch.run and BlockJudgementMemo; build-tll exit 0; host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G2002-012 [P] [US3] [US4] (agent D) Write the tests first in
+- [X] T-R03G2002-012 [P] [US3] [US4] (agent D) Write the tests first in
   `TLL/CoreTests/TimeLockLabyrinthReplayTests.swift`, part 1, using `LabyrinthSolverFixtures` and `LabyrinthFixtures`
   (no own enumeration):
   - every certificate of the 31 levels is accepted by `verifyCertificate` and returns the model's count, equal to
@@ -355,8 +355,8 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
     cx-flag (the commit ends `impossible`), while `PuzzleReplay.replayed` still reaches cx-flag's target (US3,
     counterexample 2).
   Fixtures: as above; no seed. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-008, 009;
-  SC-R03G2002-004, 005, 008.
-- [ ] T-R03G2002-013 [US3] [US4] (agent D) Write `TLL/Core/TimeLockLabyrinthReplay.swift`, part 1, per the contract
+  SC-R03G2002-004, 005, 008. — Verified 2026-12-25: agent D's replay tests part 1; host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
+- [X] T-R03G2002-013 [US3] [US4] (agent D) Write `TLL/Core/TimeLockLabyrinthReplay.swift`, part 1, per the contract
   and research S8, S14: public `TimeLockLabyrinthReplay` with `actions(for:in:)` (a nil `gateID` → `[]`),
   `verify(_:witness:)` (board; `PuzzleReplay.replayed` from `level.startPatterns` to the target; `physicalJudge`
   `escaped`; `moveCount == changedEntries`; a fresh play accepts every action and ends `solved`) and
@@ -364,11 +364,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   `domainSizes(level)`; else `RefutationChecker.verify` with `violates(level, prefix:, constraint:)` for dead ends and,
   for solutions, a full 0/1 vector whose `patterns` exist and whose `physicalJudge` is `escaped`; never the solver,
   `judge` or `firstViolation`). Expected: T-012 passes. Check: tick evidence `host-core-r3` (T-020). Refs:
-  FR-R03G2002-009; SC-R03G2002-004, 005.
+  FR-R03G2002-009; SC-R03G2002-004, 005. — Verified 2026-12-25: TimeLockLabyrinthReplay installed; host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
 
 ## Phase 5: User Story 5 — replay digest, validator and probe (P2)
 
-- [ ] T-R03G2002-014 [US5] (agent D) Tests part 2 in `TimeLockLabyrinthReplayTests.swift`:
+- [X] T-R03G2002-014 [US5] (agent D) Tests part 2 in `TimeLockLabyrinthReplayTests.swift`:
   - the 21-action list of spec §Model predictions on fx-small (a literal table read in a loop): each action's
     acceptance or refusal reason, patterns line, edits and outcome equal the table (7 refusal reasons:
     `nothingToUndo`, `nothingToRedo`, `unknownGate`, `badSlot`, `staleTick`, `budgetExhausted`, `levelEnded`; no
@@ -389,11 +389,11 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   - `pipelineParts` of fx-small: (g0 s3, g1 s0, g2 s2), 3, 6,151 (FR-012).
   Fixtures: fx-small, locked, cx-after, `LabyrinthSolverFixtures.sf(17)` … `sf(20)`; no seed. Check: `host-core`,
   `host-core-r2` (RECORD runs, exit 0), tick evidence `host-core-r3` after the pin (T-020). Refs: FR-R03G2002-010,
-  012; SC-R03G2002-006, 007.
-- [ ] T-R03G2002-015 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: TimeLockLabyrinthPlay(level:),
+  012; SC-R03G2002-006, 007. — Verified 2026-12-25: replay tests part 2 (RECORD helper, action-5-slot-2 and empty-list digests equal the model); host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
+- [X] T-R03G2002-015 [US5] (agent D) Add `digest(_:actions:)` (`PuzzleReplay.digest(from: TimeLockLabyrinthPlay(level:),
   actions:, apply: { play, action in _ = play.apply(action) }, fingerprint: { $0.fingerprint })`) and
   `pipelineParts(_:)` (`(witness.moves, witness.moveCount, witness.work)`) to `TimeLockLabyrinthReplay.swift`, `///`
-  docs with costs. Expected: T-014 passes. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-010, 012.
+  docs with costs. Expected: T-014 passes. Check: tick evidence `host-core-r3` (T-020). Refs: FR-R03G2002-010, 012. — Verified 2026-12-25: digest(_:actions:) over PuzzleReplay; host-core and host-core-r2 printed 892356c3... (equal to the model), pinned; host-core-r3 exit 0 (113 tests in 8 suites: R03-G20-01's 65 with their pins, 29 solver, 17 replay, 2 probe; replay digest pinned 892356c3...)
 - [ ] T-R03G2002-016 [P] [US5] (agent D) Write `TLL/CoreTests/TimeLockLabyrinthSolverProbeTests.swift`, suite
   `LabyrinthSolverProbeTests`, non-failing (no `#expect`, no `Issue.record`; a thrown error is printed as `PROBE
   error <text>`): on every run it prints exactly `PROBE replay-digest <hex>` (the 21-action list),
@@ -445,15 +445,15 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 7: Integration — install, host runs, pin, probe
 
-- [ ] T-R03G2002-019 (lead) Install C's and D's drafts (after `host-vc` passed): list every `LabyrinthSolverFixtures.`,
+- [X] T-R03G2002-019 (lead) Install C's and D's drafts (after `host-vc` passed): list every `LabyrinthSolverFixtures.`,
   `LabyrinthFixtures.`, `TimeLockLabyrinthSolver.`, `TimeLockLabyrinthReplay.` and `BinaryBlockSearch.` /
   `BlockJudgementMemo.` reference in the new test files (`grep -rho` of the prefixes, `sort -u`) and compare each with
   its declaration (name, `static let` or `static func`, labels, `try`, optionality, return type); fix mismatches in
   place and list them in the tick; scan for e-mail- or UUID-shaped literals, absolute paths and denylisted names;
   read `git status --short Packages/ExperiencesRound03` (other gates' uncommitted sources there compile too); build;
   fix compile errors in place (recorded in the tick). Expected: exit 0. Check: `--name build-tll -- timeout 540 swift
-  build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G2002-013 (names), all FR.
-- [ ] T-R03G2002-020 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2` in their own calls
+  build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: FR-R03G2002-013 (names), all FR. — Verified 2026-12-25: C's and D's drafts installed; every LabyrinthSolverFixtures/LabyrinthFixtures/TimeLockLabyrinthSolver/TimeLockLabyrinthReplay/BinaryBlockSearch reference matches its declaration (no mismatch; checkPin only named in a comment); scans clean; no foreign uncommitted source in the package; build-tll exit 0 first time
+- [X] T-R03G2002-020 (lead) Host runs and the pin (RECORD rule): `host-core` and `host-core-r2` in their own calls
   are the RECORD runs (every test passes, the digest test prints and passes), each exit 0 and both printing the same
   `PROBE replay-digest` value (compared from the two logs; a failed run keeps its record and the next takes the next
   free `-rN`); write it into `pinnedReplayDigest`; `host-core-r3` passes every test with the pin, R03-G20-01's 65
@@ -465,7 +465,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   ran before this task, see Dependencies). Expected: exit 0 three times, equal digests. Check: `--name host-core --
   timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthCoreTests`;
   `--name host-core-r2` and `--name host-core-r3` (same argv). Refs: all FR;
-  SC-R03G2002-001 … 009 (host side).
+  SC-R03G2002-001 … 009 (host side). — Verified 2026-12-25: host-core and host-core-r2 exit 0 (113 tests each), both printing PROBE replay-digest 892356c3cfcb8897762c83db004baa726c68bc3fdadb3344e01d8d4b1bcd4c4b (twice per run, replay test and probe suite, read by value); pinned; host-core-r3 exit 0 with the pin; model is_board refuses all five non-board starts; research Tuning recorded
 - [ ] T-R03G2002-021 (lead) Probe. Expected: exit 0; the three FR-010 lines once each; `PROBE replay-digest` equal to
   the pin; `PROBE wide-100k-work 100000` and `PROBE wide-100k-runs 50183`; the milliseconds and the arithmetic bound
   for the default budget (40 times them, model-only figure 4,000,000 nodes / 2,007,830 runs) recorded in research
@@ -493,17 +493,17 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 8: Scans (working tree, after T-019's `build-tll` and before T-020's solver commit)
 
-- [ ] T-R03G2002-023 (lead) Documentation of every public declaration of the game files. Expected: "public
+- [X] T-R03G2002-023 (lead) Documentation of every public declaration of the game files. Expected: "public
   declarations: 149; undocumented: 0" (120 + 29; contract: 31 stubs, 29 new normalized lines; a different count is
   re-read from the installed sources and explained in the tick); `documented-api` exit 0. Check: `--name
   documented-decls -- python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth
   --baseline .build/r03g2002-tll-api.txt --update`; `--name documented-api -- python3 scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/TimeLockLabyrinth`. Refs: spec §Lessons (documented declarations).
-- [ ] T-R03G2002-024 (lead) No expression over 100 ms of type checking in a new or edited round-three file (CI
+  --sources Packages/ExperiencesRound03/TimeLockLabyrinth`. Refs: spec §Lessons (documented declarations). — Verified 2026-12-25: documented-decls 'public declarations: 149; undocumented: 0' (120 + 29); documented-api exit 0
+- [X] T-R03G2002-024 (lead) No expression over 100 ms of type checking in a new or edited round-three file (CI
   type-check lesson; the lift files were scanned at T-007). Expected: exit 0, no warning in the five new Time-Lock
   Labyrinth files, `TimeLockLabyrinthPuzzle.swift` or `PendulumTimeglassSolver.swift`. Check: `--name type-check-scan
   -- timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck
-  -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons.
+  -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. Refs: spec §Lessons. — Verified 2026-12-25: type-check-scan exit 0, no warning in the new Time-Lock Labyrinth files, TimeLockLabyrinthPuzzle.swift or PendulumTimeglassSolver.swift
 
 ## Phase 9: Platforms
 

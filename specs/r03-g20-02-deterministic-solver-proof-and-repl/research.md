@@ -147,3 +147,28 @@ All in `.autonomy/private/lead-scripts/g2002` (git-ignored):
 To be filled in at implement from `host-core` … `host-core-r3`, `probe`, `core-27`, `core-26`, `vc-27`, `vc-26` and
 `ci-mirror-c`: which model values held on the first run, the pinned digest (model `892356c3…`), suite durations, the
 wide-100k time and the arithmetic bound for the default budget (40 times it), and the group c mirror time.
+
+Implement round 1 (2026-12-25):
+
+- **Replay digest.** `host-core` and `host-core-r2` (RECORD runs, exit 0) both printed `PROBE replay-digest
+  892356c3cfcb8897762c83db004baa726c68bc3fdadb3344e01d8d4b1bcd4c4b`, equal to the model's; it is the pin, and
+  `host-core-r3` passes with it. The probe suite prints the same line, so each run shows it twice; the pair was read by
+  value.
+- **Model values on the first run.** All held: the 31-row table, the memo runs (3,281, 25, 49; wide 50,183), the 11
+  budget boundaries, both wrong judges (1 node; 273 nodes, 0 solutions), the contrasts, the lift values of `lift.py`
+  (work 701, 401 judge runs, 252 solutions, best `001|111|010`) and the action-5-slot-2 and empty-list digests. One
+  exception, traced to the model: the cx-flag fingerprint. g2001 `pins.level_json` writes `certifiedImpossible` as
+  `id in CERT` (cx-swap, cx-hold) and ignores cxlevels' flag, so `c73ff271…` is the hash of cx-flag's data with the
+  flag false. With the flag true the same encoding gives
+  `e39f33b38aca008e107a93ed0cb9415f87b3792c369c2d7c7310dcd00107fe99` (checked by the lead in Python from the model),
+  which the Swift level gives; the test asserts `e39f33…` for cx-flag and `c73ff…` for an unflagged copy. No digest
+  of this gate plays cx-flag; the replay digest (fx-small) is unaffected.
+- **`plainCount`.** The contract's wording (`plainVerdict` reads "escaped") would count 0 on cx-flag, whose
+  certificate proves 1; the fixture counts with the physical judgement `LabyrinthFixtures.plainJudge` (flag ignored),
+  so the certificate count equals it on all 31 levels. Name and signature unchanged; the contract is reconciled at
+  T-032.
+- **Values read from the model, not the spec table:** timeline runs of the unsolvable seeded rows (sf-02 1, sf-03 17,
+  sf-06 17, sf-11 17) and the fx-b2 fingerprint `1576d67c…` (`cx.py`).
+- **Board rule.** The model's `is_board` (`base.py:116`) refuses all five non-board starts of SC-R03G2002-003
+  (fx-small with 2 lists, with a 3-slot list, with a value 2, with a value −1; locked with g1 `111`), as `isBoard`
+  does.
