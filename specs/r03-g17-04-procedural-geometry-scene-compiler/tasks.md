@@ -409,7 +409,7 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
 
 ## Phase 3: The probe (fixes the detail rows before the compiler)
 
-- [ ] T-R03G1704-009 (lead) In the install window: `Package.swift` gains the test target `PhotonOrchardSceneTests`
+- [X] T-R03G1704-009 (lead) In the install window: `Package.swift` gains the test target `PhotonOrchardSceneTests`
   (path `PhotonOrchard/SceneTests`; dependencies `PhotonOrchardCore`, VisualCoreScenes, VisualCoreMath,
   VisualCoreSimulation; without `PhotonOrchardScene` until T-021, since SwiftPM refuses a target without sources,
   R03-G10-04 U1) and `PO/SceneTests/PhotonOrchardSceneProbeTests.swift` (suite `PhotonOrchardSceneProbeTests`,
@@ -429,14 +429,14 @@ BeamReadout` (:253); `MeshOutline.polar`'s refusals at MeshOutline+Polar.swift:3
   the scene work: the cause is traced (model or builder), research D6 is corrected first; a rerun of phase 1 is
   `probe-a2`, `-a3` … (§Evidence). Check: `--name probe -- timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter PhotonOrchardSceneProbeTests`. Refs: research D6; FR-R03G1704-010; checklist
-  CHK002, CHK012, CHK015, CHK029.
+  CHK002, CHK012, CHK015, CHK029. — Verified 2026-12-26: Package.swift test target PhotonOrchardSceneTests (without PhotonOrchardScene until T-021); phase-1 probe on the shared builders (fileprivate probe… helpers, marked for removal at T-023); probe exit 0: all 13 pieces on rows 0-3 and the four rules bounds equal to the model (16052/23356 largest 3548 … 5708/5812 largest 1320), no PROBE error
 
 ## Phase 4: User Story 1 — every orchard becomes a scene (P1)
 
 Independent test: the 100 curriculum levels compile at start and target on tiers 0 … 3 with the model's part kinds,
 counts and records.
 
-- [ ] T-R03G1704-010 [P] (agent B) `PO/Scene/PhotonOrchardScene.swift` exactly per contract §3: `PhotonPartKind`
+- [X] T-R03G1704-010 [P] (agent B) `PO/Scene/PhotonOrchardScene.swift` exactly per contract §3: `PhotonPartKind`
   (ground, foliage, emitters, prism, fruits, beam, flares; `String` raw, `CaseIterable`), `PhotonColorRole`,
   `PhotonBeamRecord`, `PhotonPrismRecord`, `PhotonFruitRecord` (each with `text` as data-model.md),
   `PhotonScenePart`, `PhotonSceneDetail` with `table` (research D6: rows (0, 3, 6, 10, 8, 3), (1, 2, 5, 8, 6, 2), (2,
@@ -447,8 +447,8 @@ counts and records.
   "<kind> <index> <mesh digest> <records>", "judgement <text>"). Exactly the public entries the contract counts for
   this file (with the compiler's: 66; 4 enum, 6 struct, 1 class, 5 func, 1 init, 43 distinct let, 6 distinct var);
   `///` on every declaration. Expected: T-011, T-013, T-015, T-017 pass. Check: `build-scene`, `host-scene` (T-021,
-  T-022). Refs: contract §3; data-model.md; FR-R03G1704-001, 011.
-- [ ] T-R03G1704-011 [P] [US1] (agent C) Tests first in `PO/SceneTests/PhotonOrchardSceneTests.swift`, `@Suite
+  T-022). Refs: contract §3; data-model.md; FR-R03G1704-001, 011. — Verified 2026-12-26: agent B's compiler and model types installed at T-021 (build-scene exit 0); host-scene, host-scene-a2 and host-scene-r2 exit 0 (30 tests in 3 suites with the pins)
+- [X] T-R03G1704-011 [P] [US1] (agent C) Tests first in `PO/SceneTests/PhotonOrchardSceneTests.swift`, `@Suite
   ("PhotonOrchardScene") struct PhotonOrchardSceneTests` with `static let sweep` (800 scenes: curriculum order, start
   and target, tiers 0 … 3; built in a loop) and `enum PhotonSceneFixtures` (§Fixtures):
   - `everyCurriculumLevelCompiles`: parts in the order ground, foliage (L > 0), emitters, prisms 0 … P − 1, fruits,
@@ -508,8 +508,8 @@ counts and records.
     1,032, cube 8,662 / 12,864 and 3,478 / 3,672), with their records digests (`e6d81935…`, `cc694269…`, `ab6accbe…`,
     `936dadf5…`) and judgements (CHK040).
   Expected: fails to build until T-012, passes after. Check: `host-scene` (T-022). Refs: US1; FR-R03G1704-001 … 007;
-  SC-R03G1704-001, 004; spec §Counterexamples 1 … 3.
-- [ ] T-R03G1704-012 [US1] (agent B) `PO/Scene/PhotonOrchardSceneCompiler.swift`: `PhotonOrchardSceneCompiler` with
+  SC-R03G1704-001, 004; spec §Counterexamples 1 … 3. — Verified 2026-12-26: agent C's tests installed at T-021; host-scene-r2 exit 0 (30 tests in 3 suites), every model value held on the first run
+- [X] T-R03G1704-012 [US1] (agent B) `PO/Scene/PhotonOrchardSceneCompiler.swift`: `PhotonOrchardSceneCompiler` with
   the four constants, `cellCentre(_:_:)` and `axisVector(_:)` (research D1), the validation of research D5 (tier,
   then "directions count", "direction <k>", "pinned <k>"; nothing read from the field or built before it passes),
   `drawnChain` cut from `trace`'s path (research D4: legs split at object cells, undirected leg keys, stop at the
@@ -523,14 +523,14 @@ counts and records.
   prism's part, the beams, the flares). No private copy of a shared builder, glyph outline, regular polygon, coverage
   mask, cache or part drawing; no `glyph.shape` and no `Double.pi / 4` anywhere in the file. Expected: T-011 passes.
   Check: `build-scene` (T-021), `host-scene` (T-022), `no-glyph-copy-po` (T-023). Refs: research D1 … D5;
-  FR-R03G1704-001 … 007.
+  FR-R03G1704-001 … 007. — Verified 2026-12-26: agent B's compiler and model types installed at T-021 (build-scene exit 0); host-scene, host-scene-a2 and host-scene-r2 exit 0 (30 tests in 3 suites with the pins)
 
 ## Phase 5: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan fits its tier's "Chromatic logic" budget; step-down and refusal with
 synthetic budgets.
 
-- [ ] T-R03G1704-013 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount` and `drawCalls` ≤ `try
+- [X] T-R03G1704-013 [P] [US2] (agent C) Tests: `everySceneFitsItsTier` (`vertexCount` and `drawCalls` ≤ `try
   FamilyBudget.round3(.chromaticLogic, tier:)`; each row strictly fewer vertices than the row before with the same
   parts, lanterns, badges, marks, prisms, pointers, crystals, tubes, bends and crowns; ≤ 17 items, so `cap` and
   `invalidItem` cannot fire) (SC-002, CHK025 … CHK027); `overBudgetStepsDown` (the internal
@@ -541,33 +541,33 @@ synthetic budgets.
   `Mesh.merged`'s `.budget` cannot fire; foliage and flares built only when non-empty) (CHK029, CHK038);
   `budgetsExistForEveryTier` (`FamilyBudget.round3(.chromaticLogic, tier:)` exists for 0 … 3 with 196,608 /
   117,964 / 68,812 / 39,321 vertices, 64 draws, 2,048 / 1,228 / 716 / 409 instances). Check: `host-scene` (T-022).
-  Refs: US2; FR-R03G1704-008; research D6, D13.
-- [ ] T-R03G1704-014 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
+  Refs: US2; FR-R03G1704-008; research D6, D13. — Verified 2026-12-26: agent C's tests installed at T-021; host-scene-r2 exit 0 (30 tests in 3 suites), every model value held on the first run
+- [X] T-R03G1704-014 [US2] (agent B) In the compiler: `SceneRowPlan.firstFitting(from: tier, rowCount: 4, budget:,
   as: PhotonOrchardSceneError.self, …)`, the internal `compile(_:setting:tier:budget:)`, `detailTier`,
   `vertexCount`, `drawCalls`; `unknownBudget` → `.tier`; past row 3 `.budget(tier:vertices:)`; another plan error
-  `.mesh(part: "scene", …)`. Check: `host-scene` (T-022). Refs: FR-R03G1704-008; research D5, D6.
+  `.mesh(part: "scene", …)`. Check: `host-scene` (T-022). Refs: FR-R03G1704-008; research D5, D6. — Verified 2026-12-26: agent B's compiler and model types installed at T-021 (build-scene exit 0); host-scene, host-scene-a2 and host-scene-r2 exit 0 (30 tests in 3 suites with the pins)
 
 ## Phase 6: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the edge levels validates closed with counts equal to the
 builders' formulas.
 
-- [ ] T-R03G1704-015 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
+- [X] T-R03G1704-015 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the sweep (valid report, 0 boundary edges,
   edges = 3 T ÷ 2; SC-003, CHK030); `edgeLevelsAreClosed` over the three fixtures (and `cubeTwin()`) at start, at
   fx-small's solution and every one-turn setting of each, on tiers 0 … 3 (a reversing beam, pinned prisms with cube
   pointers, every object maximum, the certified-impossible cube with judgement `impossible`; counts equal the
   model's; the `polar` and `flatPrism` refusals cannot fire: ≥ 3 positive radii, finite centres, depths 0.04 … 0.50)
-  (CHK030, research D13 row 3). Check: `host-scene` (T-022). Refs: US3; FR-R03G1704-009.
-- [ ] T-R03G1704-016 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
+  (CHK030, research D13 row 3). Check: `host-scene` (T-022). Refs: US3; FR-R03G1704-009. — Verified 2026-12-26: agent C's tests installed at T-021; host-scene-r2 exit 0 (30 tests in 3 suites), every model value held on the first run
+- [X] T-R03G1704-016 [US3] (agent B) In the compiler: every part through `SceneMeshBuild.closed` with the name
   "<kind> <index>" in `.mesh(part:reason:)`; no partial snapshot on a throw. Check: `host-scene` (T-022). Refs:
-  FR-R03G1704-009; plan §Swift boundary.
+  FR-R03G1704-009; plan §Swift boundary. — Verified 2026-12-26: agent B's compiler and model types installed at T-021 (build-scene exit 0); host-scene, host-scene-a2 and host-scene-r2 exit 0 (30 tests in 3 suites with the pins)
 
 ## Phase 7: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals; every promised probe line present.
 
-- [ ] T-R03G1704-017 [P] [US4] (agent C) Tests:
+- [X] T-R03G1704-017 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: po-001, po-021, po-041, po-061, po-081 at their targets, tier 0; prints `PROBE scene-digest
     <id> <hex>`; compares only when the pin is not "RECORD" (non-failing helper, §RECORD rule); the digest recomputed
     from research D3's definition equals `snapshot.digest` (SC-005, CHK013, CHK032);
@@ -604,28 +604,28 @@ compile; refusals; every promised probe line present.
     counterexample cx3 reversals=131 emitter=86 loop=45` (CHK034, CHK035);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms po-092 <ms>` for po-092's target, tier 0;
     printed only (SC-008, CHK050).
-  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-022), `compile-time` (T-032). Refs: US4; FR-R03G1704-010 … 012.
-- [ ] T-R03G1704-018 [US4] (agent B) `PhotonSceneCache` (research D7: the four level-only parts per row,
+  Check: `host-scene`, `host-scene-r2`, `pin-set` (T-022), `compile-time` (T-032). Refs: US4; FR-R03G1704-010 … 012. — Verified 2026-12-26: agent C's tests installed at T-021; host-scene-r2 exit 0 (30 tests in 3 suites), every model value held on the first run
+- [X] T-R03G1704-018 [US4] (agent B) `PhotonSceneCache` (research D7: the four level-only parts per row,
   `levelBuilds` +1 per row on first use; one `MeshCache(maxEntries: 192)` of prism parts keyed `UInt64(row * 48 + k *
   6 + direction)`, `prismBuilds` its `misses`, the internal `init(level:prismCap:)` seam; beams, flares and records
   per snapshot; `compile` uses a fresh cache; a non-`Sendable` final class with a `///` note on its single-actor
   ownership), `recordsDigest` and `digest` (D3), bounds via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via
   `SphereFraming.authoredCamera(centre:radius:)`. Check: `host-scene` (T-022). Refs: FR-R03G1704-010, 011; research
-  D3, D7, D12; checklist CHK041 … CHK043.
-- [ ] T-R03G1704-019 (lead) Memory bounds stated, not measured on a device: confirm C's draft asserts the counts
+  D3, D7, D12; checklist CHK041 … CHK043. — Verified 2026-12-26: agent B's compiler and model types installed at T-021 (build-scene exit 0); host-scene, host-scene-a2 and host-scene-r2 exit 0 (30 tests in 3 suites with the pins)
+- [X] T-R03G1704-019 (lead) Memory bounds stated, not measured on a device: confirm C's draft asserts the counts
   research D12's bytes derive from (the rules bound 16,052 / 23,356 at row 0; the four level-only parts of the cube ≤
   7,796 / 11,660; the largest prism part 398 / 596) so the 1.31 MB snapshot, 2.2 MB cache at row 0 and 5.5 MB over
   four rows follow by arithmetic; a missing count goes back to agent C before T-021. Expected: 3 of 3 counts asserted.
-  Check: `host-scene` (T-022). Refs: spec §Memory; research D12; checklist CHK041.
-- [ ] T-R03G1704-020 (lead) Reasons that cannot fire, mapped before install: confirm each of the fourteen rows of
+  Check: `host-scene` (T-022). Refs: spec §Memory; research D12; checklist CHK041. — Verified 2026-12-26: C's file asserts 3 of 3 counts (rules bound 16,052 / 23,356 at row 0; level-only parts ≤ 7,796 / 11,660; largest prism part 398 / 596); host-scene-r2 exit 0
+- [X] T-R03G1704-020 (lead) Reasons that cannot fire, mapped before install: confirm each of the fourteen rows of
   research D13 is asserted by its named test in C's draft (`.budget` and the merge by `rulesBoundFitsEveryTier`,
   `.mesh` by `everyCurriculumLevelCompiles` and `everyPartIsClosed`, `polar` / `flatPrism` by `edgeLevelsAreClosed`,
   sphere, dial mark and bevel clamp by `prismsShowTheirPointers`, the tube, Bézier and drawn-chain rows by
   `beamsFollowTheField`, `sectorRing` by `crownsFollowTheFruits`, `hueGlyph` by `badgesShowTheirGlyphs`,
   `unknownBudget` by `budgetsExistForEveryTier`, `cap` / `invalidItem` by `everySceneFitsItsTier`, eviction by
   `prismCacheEvictsOldestPastItsCap`); a missing row goes back to agent C before T-021. Expected: 14 of 14 mapped.
-  Check: `host-scene` (T-022). Refs: FR-R03G1704-012; spec §Reasons that cannot fire; checklist CHK037, CHK038.
-- [ ] T-R03G1704-021 (lead) Install the scene in the install window: compare B's and C's cross-references with the
+  Check: `host-scene` (T-022). Refs: FR-R03G1704-012; spec §Reasons that cannot fire; checklist CHK037, CHK038. — Verified 2026-12-26: 14 of 14 rows of research D13 asserted by their named tests in C's file; host-scene-r2 exit 0
+- [X] T-R03G1704-021 (lead) Install the scene in the install window: compare B's and C's cross-references with the
   frozen list; scan the three drafts for e-mail- or UUID-shaped literals, absolute paths and denylisted names;
   `Package.swift` (re-read; read its diff before the build) gains the product `.library(name: "PhotonOrchardScene",
   …)` under the comment "R03-G17-04: Photon Orchard's scene compiler and its GL drawing." and `.target(name:
@@ -634,8 +634,8 @@ compile; refusals; every promised probe line present.
   the product forms of the Color Vaults entries, Package.swift:210–236); copy the three files in; fix compile errors
   in place (listed in the tick). Expected: exit 0 under Swift 6 strict concurrency. Check: `--name build-scene --
   timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`. Refs: plan §Package dependency
-  graph; checklist CHK017, CHK043.
-- [ ] T-R03G1704-022 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
+  graph; checklist CHK017, CHK043. — Verified 2026-12-26: B's and C's references match the frozen list; three drafts scanned (one relative lead-scripts path in C's header, as in committed headers; no e-mail, UUID, absolute path or denylisted name); Package.swift: product PhotonOrchardScene, target PhotonOrchardScene (PhotonOrchardCore, VisualCoreScenes, VisualCoreMath), PhotonOrchardSceneTests gains PhotonOrchardScene; build-scene exit 0 with no compile fix and no warning
+- [X] T-R03G1704-022 (lead) Host runs and the pins (RECORD rule): `host-scene` and `host-scene-a2` in their own calls,
   each exit 0 and both printing the same five `PROBE scene-digest` values (compared from the two logs by the exact
   pattern); a RECORD run that fails or disagrees is followed by `host-scene-a3`, `-a4` … (same argv), and the pair is
   the first two exit-0 runs on the same tree with equal digests; write the five values into `pinnedDigests`; then
@@ -647,7 +647,7 @@ compile; refusals; every promised probe line present.
   PhotonOrchardSceneTests --skip PhotonOrchardPinSetTests`; `--name host-scene-a2` (same argv); `--name host-scene-r2
   -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests`; `--name
   pin-set -- timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPinSetTests`.
-  Refs: SC-R03G1704-001 … 005, 007; research D11; checklist CHK032.
+  Refs: SC-R03G1704-001 … 005, 007; research D11; checklist CHK032. — Verified 2026-12-26: host-scene and host-scene-a2 exit 0 (29 tests in 2 suites, 38 s and 36.853 s) with the same five PROBE scene-digest values (po-001 d184b58c…, po-021 364b930d…, po-041 e7168d44…, po-061 af44a177…, po-081 f7d5e6f0…); pinned; host-scene-r2 exit 0 (30 tests in 3 suites, 39.312 s); pin-set exit 0
 - [ ] T-R03G1704-023 (lead) Probe phase 2 through the compiler (agent E drafts it from the installed files in a
   scratchpad copy; the lead installs it in the install window): `PhotonOrchardSceneProbeTests` drops its phase-1
   helpers for `pieceMeshes(row:)` and `rulesBoundParts(row:)` (`@testable import PhotonOrchardScene`), prints

@@ -79,6 +79,8 @@ let package = Package(
         .library(name: "ColorVaultsExperience", targets: ["ColorVaultsExperience"]),
         // R03-G17-01: Photon Orchard's rule kernel (integrated at X-R03-G17).
         .library(name: "PhotonOrchardCore", targets: ["PhotonOrchardCore"]),
+        // R03-G17-04: Photon Orchard's scene compiler and its GL drawing.
+        .library(name: "PhotonOrchardScene", targets: ["PhotonOrchardScene"]),
         // R03-G18-01: Wavefront Weaver's rule kernel (integrated at X-R03-G18).
         .library(name: "WavefrontWeaverCore", targets: ["WavefrontWeaverCore"]),
         // R03-G19-01: Pendulum Timeglass's rule kernel (integrated at X-R03-G19).
@@ -196,6 +198,19 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PhotonOrchard/CoreTests"),
+        // R03-G17-04: Photon Orchard's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "PhotonOrchardScene",
+                dependencies: ["PhotonOrchardCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "PhotonOrchard/Scene"),
+        // R03-G17-04: Photon Orchard's scene tests and probe.
+        .testTarget(name: "PhotonOrchardSceneTests",
+                    dependencies: ["PhotonOrchardScene", "PhotonOrchardCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PhotonOrchard/SceneTests"),
         // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
         .target(name: "ColorVaultsCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
