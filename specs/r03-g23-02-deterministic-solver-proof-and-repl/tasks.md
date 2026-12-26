@@ -689,7 +689,7 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
 
 ## Phase 12: Documents and reconcile
 
-- [ ] T-R03G2302-032 (lead) `docs/automatedtesting.md` (the R03-G23-02 entry: the Aurora Geode solver commands, the
+- [X] T-R03G2302-032 (lead) `docs/automatedtesting.md` (the R03-G23-02 entry: the Aurora Geode solver commands, the
   contract compile with the test-side API, the RECORD path and the eight probe lines split over two suites, the worst
   level's fallback at 10,000 settled at plan with its 425,745 row by arithmetic, `no-private-search` and the `git grep
   --no-index -L` absence checks and why not BSD `grep -L`, the scoped `vc-unchanged`, the group move of three games
@@ -702,8 +702,8 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   empty and witness digests printed, each new suite's host duration, `fx-small-ms`, `wide-ms`, `worst-ms`, the 30 s
   line, the certificate and walk memory by arithmetic, `ci-mirror-a-before`, `ci-mirror-c` and `ci-mirror-a` against
   S14's estimates, the eleven cannot-fire rows with their tests, the CI run ids). Expected: exit 0. Check: `--name
-  docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17.
-- [ ] T-R03G2302-033 (lead) Reconcile the text with the installed code: contracts/solver.md ("Proposals until
+  docs -- python3 scripts/validate_docs.py`. Refs: spec §Exit gates; CLAUDE.md rules 16, 17. — Verified 2026-12-26: docs/automatedtesting.md R03-G23-02 entry and Last updated line, README R03-G23 row clause (staged as a blob, own hunk only), research §Tuning complete; docs exit 0
+- [X] T-R03G2302-033 (lead) Reconcile the text with the installed code: contracts/solver.md ("Proposals until
   installed" → as installed; every public and internal declaration and every fixture and test name as installed; the
   agent labels of this file; the suites' test counts as logged; the clock helper `milliseconds(_:)`, A3),
   data-model.md, plan.md (file table and agent labels, "as installed" wording, the `api` count 6513, group a and c
@@ -711,7 +711,7 @@ only with the move commit after T-027 (§Commits), so CI never runs the new suit
   figures); test file headers carry no stale "RECORD" or "not yet confirmed" wording; amendments recorded in this file
   under "Reconcile amendments".
   Expected: exit 0. Check: the next free `documented-decls-rN` and `documented-api-rN` (argvs as T-020, only after a
-  source change); the next free `docs-rN` (argv as T-032). Refs: spec §Lessons; FR-R03G2302-013.
+  source change); the next free `docs-rN` (argv as T-032). Refs: spec §Lessons; FR-R03G2302-013. — Verified 2026-12-26: contract, data model, plan, research §1, quickstart reconciled to the installed code (Reconcile amendments R1-R14); the replay pin's doc comment no longer describes the pre-pin state; build-r2, documented-decls-r2 (140, 0 undocumented), documented-api-r2, host-core-r4 (110 tests in 9 suites, 18.2 s) and docs exit 0
 
 ## Phase 13: Close
 
@@ -915,3 +915,74 @@ VisualCoreSimulation and `git diff --stat 25951945f HEAD` over the six `vc-uncha
 cross-checked by arithmetic (work column 14,655; 840,465; 425,745; 397,550,497; 13 boundaries; 11 refusals; 17 / 6 / 1
 verdicts; 8 contrast-commit levels; 15 verifying witnesses; 23 + 2 + 12 + 3 = 40 new tests, 110 in 9 suites); every
 FR and SC maps to at least one task. No shader is changed in this gate.
+
+## Reconcile amendments (2026-12-26)
+
+T-R03G2302-033 read contracts/solver.md, data-model.md, plan.md, research.md and quickstart.md against the installed
+code (the solver commit `0135a624e`: `AuroraGeodeSolver.swift`, `AuroraGeodeReplay.swift` and the four test files,
+unchanged since), the move commit `bfb3a760a`, the 27 check records of this gate and their logs. No source file changes
+from this step, so no `documented-decls-rN` or `documented-api-rN` runs; the declarations, labels, `throws(…)`,
+optionality and return types of the contract are the installed ones (`documented-decls` 140, undocumented 0).
+
+- R1 contracts/solver.md intro: "Proposals until installed" → as installed in `0135a624e`, with each file's line count,
+  the installed line number of every public, internal and private declaration and of every fixture, suite and test,
+  and the agents as executed (B solver; C solver tests and worst suite; D replay, replay tests and probe; C and D not
+  split; the lead edited one line, the pin). The test files import `Foundation` as well.
+- R2 contracts/solver.md §Tests: the suites' test counts as logged ("110 tests in 9 suites" in `host-core` ×3,
+  `core-27`, `core-26` and the Aurora Geode bundle of `ci-mirror-a`; `probe` "5 tests in 2 suites") and their end
+  times; every model value held on the first run.
+- R3 contracts/solver.md §AuroraGeodeReplayTests: `pinnedReplayDigest` shows the pinned
+  `daf06bf548e0a05f75d1390edb2b4f2c828ec817bf1fbb5585e1747d4c77edaa` (was "RECORD"); added the installed
+  `modelReplayDigest` (same value), `AuroraGeodeReplayScript.table`, `actionSevenAimThree()` and `fields(_:)`,
+  `verifyingIDs`, `contrastCommitIDs`, the private `enum ReplayLevels` (the file's only level loader) and the test
+  order in the file; `replayDigestIsPinned` described as installed (prints `PROBE replay-digest` and `PROBE
+  replay-digest-model`; a pin that is no digest must be a capital-letter placeholder word).
+- R4 contracts/solver.md test rows, as the installed assertions: solver 3 (the 11 refusals listed), 6 (certificate and
+  count equal to the level's own witness), 15 (the `PuzzleLevel` and `FairnessBudget` arguments, verdict, shortest,
+  solved states), 16 (73 interior points, 592 nodes per live prefix), 20 (the played fx-small and locked witnesses,
+  works 2,366 and 197), 23 (see R6); replay 1 (start, the 11 reasons once each, the cue order, the end setting), 3 and
+  4 (the printed "agrees" lines), 5 (25 fingerprints, repeats on refusal, restart, undo, redo), 8 (entry counts), 10
+  (18 contrasts judged), 11 (cx-detour's three accepted edits, cx-flag's replay and judgement), 12 (the edits and
+  work); probe (`PROBE error`, the helper `work(_:)`, the eight printed values of `probe`); worst 1 (the printed
+  `worst-ms` of every run).
+- R5 contracts/solver.md §Behaviour `isBoard`: a locked index is compared only when it is at least 0 and below both the
+  stored and the given source count, as the code checks (`AuroraGeodeSolver.swift:274 … 277`).
+- R6 cannot-fire row 11 (plan §Reasons that cannot fire, contract solver row 23): the case is a `stranded` result from
+  a budget stop; reachable ≤ the rest, equal at cx-boxed's budget 89 (walk `exhausted(explored: 8)` with rest 8), as
+  research §Tuning recorded at implement. The plan's "reachable count reaches the rest" and the contract's "reachable
+  8 < rest" at 89 did not match the code or the test; the test asserts 88 `undecided` (walk `unfinished(7)`), 89
+  `stranded` with reachable 8 ≤ 8, and 8 below the rest at the default budget.
+- R7 contracts/solver.md §Committed signatures and §Frozen names: the calls as the tests make them (`PuzzleLevel`
+  without `seed:`, `FairnessBudget(… maxBranching: 64, nodeBudget: FairnessBudget.maxNodes)`, `PuzzleCertificate`,
+  `FingerprintChain.digest(_:)`, `ProductRefutation(domainSizes:entries:)`); every frozen name installed as listed;
+  the file-local helpers beyond the list named.
+- R8 data-model.md: "Proposals until installed" → as installed; `stranded`'s reachable ≤ the walk's budget;
+  `searched`'s nil cases; measured worst and wide times; the largest kept certificate (cx-detour 1,741) and walk
+  (fx-small 1,573); the 16 fingerprints held; the four digests reproduced (one pinned, three printed with "agrees");
+  `ReplayLevels` and `AuroraGeodeReplayScript.table`.
+- R9 plan.md: the header's "is a proposal" → as installed (`0135a624e`, `bfb3a760a`); Testing "four new suites
+  proposed" → installed, counts as logged; Performance Goals and Memory budget with the printed and arithmetic
+  figures; the source tree "proposed" → as installed with line counts; agents as executed; Install step 6 as executed
+  (comment below R03-G17-04's, three `-U0` hunks, solver commit pushed before the move commit); rows 4, 9, 17, 19, 22
+  and 23 with the argv as run and the measured readings; §CI group timing measured; residual risk and rollback with
+  the commit ids. `api` 6513 stands (A2); group a 379.7 s and group c 350.2 s re-checked against the logs.
+- R10 plan.md row 19 and quickstart §The group move: "two hunks" (amendment P5) → three hunks under `git show -U0`
+  (comment `:292 … 294`, group a's filter `:296`, group c's filter `:316`): the unchanged `- group: a` line `:295`
+  splits the comment from group a's filter. `ci-move` passed as planned (`ci.yml` alone, 5 insertions, 2 deletions).
+- R11 plan.md row 4 and quickstart §Group a before the move: the argv as run carried 5 names (`PhotonOrchard`
+  included, `ci.yml:293`), 276.3 s.
+- R12 research.md §1: the installed state (build with no fix, every first line unchanged, `@Suite` on each suite,
+  `Foundation` imported). §Tuning completed with every item T-032 lists: model values held, the pin against
+  `daf06bf5…`, the three printed digests, each new suite's duration in every log, the `fx-small-ms`, `wide-ms`,
+  `worst-ms` values of every run, the 30 s line (no class above it, no split), `documented-decls`, `api`, the
+  certificate and walk memory by arithmetic, the three mirrors against S14's estimates (group a 29.7 s above its
+  estimate, the moved bundles 31.7 s, the common bundles 335.7 s against 267.8 s) and the CI run ids as read at 09:35
+  UTC (`51924954985` queued with group a `success`, `51926387501` and `51926748111` cancelled with no job,
+  `51928864961` pending; T-028 still open).
+- R13 quickstart.md: "Proposals until installed" → as executed, with each section's readings as run (baseline,
+  install and pin, probe lines, `documented-decls`, `api`, the move, both mirrors, simulators, reference regression
+  and script tests); "Using the solver (proposal)" → an illustration with the installed tests' values.
+- R14 Test file headers: no "RECORD" or "not yet confirmed" wording in any of the four new test files. One doc comment
+  (not a header) still describes the pre-pin state: `AuroraGeodeReplayTests.swift:234 … 236` ("…; until then the
+  placeholder word, under which ``replayDigestIsPinned()`` only prints the computed value"), above the pinned value
+  at `:237`; left to the lead (a source edit would need `build-rN`, `documented-api-rN` and `host-core-rN`).

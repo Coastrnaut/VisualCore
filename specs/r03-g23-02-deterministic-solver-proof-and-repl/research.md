@@ -148,6 +148,11 @@ names) and a compile-only file calling every committed fixture form of the froze
   presentational difference recorded: the compiled replay suite reads `@Suite struct AuroraGeodeReplayTests {` (the
   contract's first line omits the attribute, as for the other three suites).
 
+Installed (T-018, 2026-12-26; the solver commit `0135a624e`): the agents' six files built with no compile fix (`build`
+exit 0, 8.5 s), every cross-agent reference matched its declaration, and the installed files carry every first line of
+contracts/solver.md unchanged (`documented-decls` 140, undocumented 0). The four test files carry `@Suite` on each suite
+(the contract now shows it) and import `Foundation` besides `Testing`.
+
 ## Measurements (scratch, debug, host; the worst level and test costs)
 
 Machine: 18 cores, heavily loaded by another repository's test processes throughout (one-minute load average 23 …
@@ -297,28 +302,43 @@ solo, locked, plain, bevels, sf-03, sf-06 and sf-09 (amendment P3).
 
 ## Tuning
 
-Written at implement: which model values held on the first run; the pinned digest against the model's `daf06bf5…`;
-the variant (`07363ab5…`), empty (`8eafab8e…`) and witness (`0dfb5c23…`) digests; each new suite's printed duration;
-`PROBE fx-small-ms`, `wide-ms`, `wide-work` (10,000), `worst-ms`, `worst-work` (10,000 under the fallback); the
-worst suite's printed duration; `documented-decls` against 140; `api`; `ci-mirror-a-before`, `ci-mirror-c`
-and `ci-mirror-a` against S14's estimates. The CI run ids are written with `ci-read`.
+Written at implement and completed at T-R03G2302-032 (2026-12-26): which model values held on the first run; the
+pinned digest against the model's `daf06bf5…`; the variant (`07363ab5…`), empty (`8eafab8e…`) and witness
+(`0dfb5c23…`) digests; each new suite's printed duration; `PROBE fx-small-ms`, `wide-ms`, `wide-work` (10,000),
+`worst-ms`, `worst-work` (10,000 under the fallback); the worst suite's printed duration; `documented-decls` against
+140; `api`; the 30 s line; the certificate and walk memory by arithmetic; `ci-mirror-a-before`, `ci-mirror-c` and
+`ci-mirror-a` against S14's estimates; the eleven cannot-fire rows; the CI run ids (`ci-read` records them at T-028).
 
 Implement round 1 (2026-12-26):
 
 - Agents B, C and D drafted against the frozen list of T-002; the install built with no fix (`build` exit 0).
 - Every model value held on the first run (`host-core`): the 24 rows, the 13 budget boundaries, the 11 refusals, the
   16 fingerprints, the three counterexamples (cx-boxed 72 entries and 8 reachable settings, cx-detour 667 settings
-  within 3 edits, cx-flag certified count 0) and every replay digest.
-- Pin: `host-core` and `host-core-r2` printed the same `PROBE replay-digest daf06bf5…`, equal to the model's; pinned;
-  `host-core-r3` 110 tests in 9 suites (18.5 s). Variant `07363ab5…`, empty `8eafab8e…` and witness `0dfb5c23…`
-  equal the model's.
+  within 3 edits, cx-flag certified count 0) and every replay digest. No value was traced or re-pinned.
+- Pin: `host-core` and `host-core-r2` printed the same `PROBE replay-digest daf06bf5…`, equal to the model's
+  (`daf06bf548e0a05f75d1390edb2b4f2c828ec817bf1fbb5585e1747d4c77edaa`); pinned; `host-core-r3` 110 tests in 9 suites
+  (18.5 s) compared it, and so did `probe`, `core-27`, `core-26` and `ci-mirror-a`. Variant `07363ab5…`, empty
+  `8eafab8e…` and witness `0dfb5c23…` equal the model's: the replay suite prints each beside the model value with
+  "agrees" in all five 110-test logs (`host-core` ×3, `core-27`, `core-26`); none is pinned.
 - Suite times in `host-core-r3` (suites run in parallel, so these are end times): `AuroraGeodeSolverTests` 15.8 s,
-  `AuroraGeodeReplayTests` 8.2 s, `AuroraGeodeSolverWorstTests` and `AuroraGeodeSolverProbeTests` 7.6 s; none
-  passes 30 s.
-- `probe`: fx-small-ms 159, wide-ms 2,771 and wide-work 10,000, worst-ms 1,516 and worst-work 10,000 (the fallback
-  budget; 3,694 and 3,639 ms in the parallel `host-core` runs).
-- `documented-decls` 140, undocumented 0 (as T-002 predicted); `ci-mirror-a-before` 276.3 s (group a with
-  Photon Orchard, quiet machine).
+  `AuroraGeodeReplayTests` 8.2 s, `AuroraGeodeSolverWorstTests` and `AuroraGeodeSolverProbeTests` 7.6 s; in
+  `host-core` 15.9, 8.2, 7.9 and 7.9 s, in `host-core-r2` 15.8, 8.3, 7.9 and 11.0 s; on `sim-27.2` 17.6, 9.5, 9.2 and
+  9.2 s, on `sim-26.5` 17.7, 9.9, 9.9 and 12.9 s; in `ci-mirror-a` 14.2, 8.6, 9.7 and 8.0 s. The slowest class of the
+  target stays R03-G23-01's `AuroraGeodeCrystalTests` (18.4 … 18.8 s on the host).
+- The 30 s line: no class passed 30 s in any log, so the full-vector sweep was not split and no `host-core-rN` beyond
+  the planned three ran.
+- `probe` (the two suites alone, 5 tests in 2 suites, 2.8 s): fx-small-ms 159, wide-ms 2,771 and wide-work 10,000,
+  worst-ms 1,516 and worst-work 10,000 (the fallback budget). In the parallel 110-test runs: fx-small-ms 441, 505, 442,
+  wide-ms 7,819, 7,281, 7,628 and worst-ms 3,694, 3,639, 3,621 (`host-core`, `-r2`, `-r3`); 498 / 535, 9,183 / 9,019
+  and 4,502 / 4,853 on `sim-27.2` / `sim-26.5`; 544, 7,984 and 3,582 in `ci-mirror-a`. Plan estimated the worst
+  search at about 1.7 s unloaded and 4.7 s loaded (S12); the printed range is 1.5 … 4.9 s.
+- `documented-decls` 140, undocumented 0 (as T-002 predicted); `documented-api` exit 0; `type-check-scan` exit 0 with
+  no long-expression warning in an Aurora Geode file; `api` "public declarations: 6513", PASS, no line from this gate
+  (6513 since R03-G17-04's `c5bd6e3c7`); `vc-unchanged` and `g2301-unchanged` empty.
+- Memory by arithmetic (plan §Memory budget): the largest kept certificate in the tests is cx-detour's 1,741 entries
+  of at most 4 values (about 0.26 MB at 150 bytes an entry); the largest walk is fx-small's 1,573 discovered settings
+  (about 0.3 MB at 0.2 KB a setting); the worst and wide searches at 10,000 and wide's at 1,000 stop unfinished, keep
+  no certificate and never walk. The plain count and reach of the tests hold at most 5,760 settings of one level.
 - Wording (agent C): at budget 89 cx-boxed is stranded with reachable equal to the rest (89 − 81 = 8); the shared
   walk returns `exhausted(8)` when exactly the budget's states fill the queue, so the invariant is reachable ≤ rest,
   which the test asserts (88 undecided, 89 stranded, default budget reachable 8 below the rest).
@@ -338,3 +358,18 @@ Implement round 1 (2026-12-26):
   `AuroraGeodeSolverTests` 14.2 s, `AuroraGeodeSolverWorstTests` 9.7 s, `AuroraGeodeReplayTests` 8.6 s,
   `AuroraGeodeSolverProbeTests` 8.0 s. A contract-compile agent of R03-G16-05 built in a scratch copy during part of
   `ci-mirror-c` (load average 3 to 11), so that figure may be slightly high.
+- Against S14's estimates (after analyze A1): `ci-mirror-a-before` 276.3 s with 5 names (`PhotonOrchard` already in
+  group a; S14's 4-name estimate base was 244.41 s); `ci-mirror-c` 350.2 s inside the estimate 340 … 390 s;
+  `ci-mirror-a` 379.7 s, 29.7 s above the estimate 330 … 350 s and under the 432 s warning line. In `ci-mirror-a` the
+  three moved bundles took 19.6 s (Aurora Geode, 110 tests), 10.3 s (Snowflake Foundry, 71) and 1.8 s (Geode
+  Locksmith, 70), 31.7 s together, against S14's 26.8 s; the ten bundles present in both group-a runs took 335.7 s
+  against 267.8 s in `ci-mirror-a-before` (sums of their "Test run … passed after" lines; Photon Orchard's 31-test
+  bundle 82.7 s against 52.7 s).
+- CI runs (`gh run list --workflow ci --limit 6`, read 2026-12-26 at 09:35 UTC): `51924954985` for the solver commit
+  `0135a624e`: queued; its job `round03-host-tests (a, …)` (the 5-name filter before the move) completed `success`
+  (09:10:43 … 09:34:59 UTC), `checks` `success`, group d, `app-build` and `simulator-build` in progress, group b,
+  group c, `host-tests` and the round-two groups queued. `51926387501` for `5a18785ff` (the first push that carried
+  the move commit `bfb3a760a`; no run lists `bfb3a760a` as its head): cancelled after 3 min 17 s; `51926748111` for
+  `03a637630`: cancelled after 19 min 36 s; `gh run view --json jobs` lists no job for either. `51928864961` for
+  `8a1fcf358` (R03-G17-04 reconcile and this gate's script tests): pending. No completed run of a commit after the
+  move exists yet; T-028 (`ci-read`) records the first one and its group a and group c job minutes.

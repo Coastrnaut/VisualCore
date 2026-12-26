@@ -1,6 +1,7 @@
 # Data model: R03-G23-02 — Aurora Geode solver, proof and replay
 
-Proposals until installed (contracts/solver.md gives every first line). Committed inputs are cited by file and line.
+As installed by the solver commit `0135a624e` (reconciled 2026-12-26, T-R03G2302-033; contracts/solver.md gives every
+first line and its installed line number). Committed inputs are cited by file and line.
 
 ## Inputs (committed, R03-G23-01)
 
@@ -54,14 +55,15 @@ and refuted by constraint 0. Constraints: 0 shared point, 1 dark band (full pref
 |---|---|
 | `solved(witness)` | a witness of at least one edit |
 | `trivial(witness)` | the origin already solves (never from a level's own start) |
-| `stranded(solutionCount:reachable:work:certificate:)` | solving settings exist, none reachable from the origin |
+| `stranded(solutionCount:reachable:work:certificate:)` | solving settings exist, none reachable from the origin; reachable ≤ the walk's budget (the rest), equal to it when exactly that many settings fill the queue (cx-boxed at budget 89: 8 of 8) |
 | `unsolvable(work:certificate:)` | no solving setting; the certificate proves it when kept |
 | `undecided(work:)` | the budget ran out, or a step that cannot fire failed |
 
 ### Internal observation
 
-`searched(_:start:budget:)` → `(result, sizes, search: ProductSearchOutcome?, walk: ShortestPathOutcome<…>?,
-walkBudget: Int?)`.
+`searched(_:start:budget:)` (`AuroraGeodeSolver.swift:179`) → `(result, sizes, search: ProductSearchOutcome?, walk:
+ShortestPathOutcome<…>?, walkBudget: Int?)`; `search` nil when the enumeration refused, `walk` nil when the walk did not
+run or refused, `walkBudget` nil when the walk was not called (rest below 1, no solution, unfinished enumeration).
 
 ## Work, budgets and limits
 
@@ -73,8 +75,10 @@ walkBudget: Int?)`.
 | enumeration nodes | 1 + Σ L_q · (8 + 8n) | spec §Budget versus levels |
 | two-free-source bound | 425,745 + 414,720 = 840,465 | model `report.py` |
 | one-free-source bound | 657 + 648 = 1,305 | model |
-| `r03-g23-worst` | 425,745 nodes at the default budget (arithmetic and model); tested at 10,000 → `undecided(work: 10000)` | amendment P1 |
-| `r03-g23-wide` | 397,550,497 nodes; tested at 10,000 → `undecided(work: 10000)` | model live prefixes 1, 89, 7,764, 663,684 |
+| `r03-g23-worst` | 425,745 nodes at the default budget (arithmetic and model); tested at 10,000 → `undecided(work: 10000)` (1,516 ms in `probe`, 3.6 … 4.9 s in the parallel 110-test runs) | amendment P1 |
+| `r03-g23-wide` | 397,550,497 nodes; tested at 10,000 → `undecided(work: 10000)` (2,771 ms in `probe`, 7.3 … 9.2 s in the parallel runs); at 1,000 → `undecided(work: 1000)` | model live prefixes 1, 89, 7,764, 663,684 |
+| largest kept certificate in the tests | cx-detour, 1,741 entries | model row, asserted |
+| largest walk in the tests | fx-small, 1,573 discovered settings | model row, asserted |
 
 ## Test levels (data-only; in `AuroraGeodeSolverFixtures`)
 
@@ -90,15 +94,23 @@ index E, NE, N, NW, W, SW, S, SE (bit b = band b). Values from the model's `data
 
 The 12 seeded levels `r03-g23-sf-01` … `-12`: data and results as the spec's seeded table (§Model predictions), full
 fingerprints from the model's `report.py` (sf-01 `41b3e423…` … sf-12 `2dd5e961…`), written as literals by agent C.
+Every data-only and seeded level loaded with the model's fingerprint on the first run
+(`testLevelsLoadWithTheModelFingerprints` prints `PROBE fingerprint <id> <hex>` for the 16).
 
 ## Replay data
 
 - `AuroraGeodeReplayScript.actions()`: the 24 actions of spec §Replay on `r03-g23-locked`; `expected`: one text per
   action (accepted with the edit count and setting, or the rejection reason and cue).
-- Digests (model): list `daf06bf548e0a05f75d1390edb2b4f2c828ec817bf1fbb5585e1747d4c77edaa` (pinned only after two
-  agreeing host runs), action 7 aim 3 `07363ab5ce972efeea3adacbd59eabe8ccb40d831dda02e5dc4f9798bc383d21`, empty
+- Digests (model, each reproduced by the Swift code): list
+  `daf06bf548e0a05f75d1390edb2b4f2c828ec817bf1fbb5585e1747d4c77edaa` (pinned in `AuroraGeodeReplayTests` after
+  `host-core` and `host-core-r2` printed it, compared from `host-core-r3` on), action 7 aim 3
+  `07363ab5ce972efeea3adacbd59eabe8ccb40d831dda02e5dc4f9798bc383d21`, empty
   `8eafab8eb3d41e729f503fe146d68796039341ed1a8aa4a28d0e1ebf28639e99`, locked's witness
-  `0dfb5c23b4f199b93f788f62fbf720e66ca583464dd20a9d24e76fcddfbbf839`.
+  `0dfb5c23b4f199b93f788f62fbf720e66ca583464dd20a9d24e76fcddfbbf839` (the last three printed beside the computed values
+  with "agrees", never pinned).
+- The replay tests load their levels through the file's `private enum ReplayLevels` (the 24 small levels solved once
+  per process); `AuroraGeodeReplayScript.table` holds the 24 action rows from which `actions()` is built in a loop;
+  `expected` is its own literal list (5 fields: reason or "ok", cue, setting line, edits spent, outcome).
 
 ## State transitions
 

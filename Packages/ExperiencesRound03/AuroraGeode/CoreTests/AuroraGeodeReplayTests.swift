@@ -232,8 +232,8 @@ private enum ReplayLevels {
     typealias Setting = AuroraGeodeSetting
 
     /// The pinned digest of ``AuroraGeodeReplayScript/actions()`` on r03-g23-locked (tasks.md, the pin rule of the
-    /// replay digest): the value two agreeing exit-0 host runs print, written here by the lead; until then the
-    /// placeholder word, under which ``replayDigestIsPinned()`` only prints the computed value.
+    /// replay digest): the value two agreeing exit-0 host runs printed (`host-core`, `host-core-r2`), written here
+    /// by the lead and compared by ``replayDigestIsPinned()``; it equals the model's value.
     static let pinnedReplayDigest: String = "daf06bf548e0a05f75d1390edb2b4f2c828ec817bf1fbb5585e1747d4c77edaa"
 
     /// The model's digest of the list (spec §Model predictions), printed beside the computed one, never asserted.

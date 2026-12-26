@@ -5,10 +5,10 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02 and R03-G22-02
-solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes, `Mesh.sectorRing`
-and `MeshOutline.hueGlyph`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard in group a; group c at
-455 s).
+Last updated: 2026-12-26 (R03-G16-03, R03-G17-03 curricula; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02 and
+R03-G23-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04 and R03-G17-04 scenes,
+`Mesh.sectorRing` and `MeshOutline.hueGlyph`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora
+Geode, Snowflake Foundry and Geode Locksmith in group a; group c at 350 s, group a at 380 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1226,6 +1226,46 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `ci-mirror-d` 396 s locally).
   - Lesson: a model's closed-form vertex count can be off by the welded corners; `Mesh.bevelledBox` has
     6(2b+2)² − 4 vertices, which agent and earlier gates measured; fix the model, not the test.
+- **A crystal solver on the shared enumeration and breadth-first step, its worst level bounded by arithmetic**
+  (R03-G23-02, 2026-12-26).
+  - Aurora Geode's solver, certificate, contrast and replay: the shared `ProductSearch.run` counts every solving
+    setting and keeps a refutation certificate (at most 65,536 entries), then the shared `PuzzleShortestPath.search`
+    finds the fewest edits over the public `AuroraGeodePuzzle`, with `PuzzleContrast`, `RefutationChecker`,
+    `PuzzleReplay` and `FingerprintChain`; no VisualCore change (`vc-unchanged` scoped as at R03-G22-02; `api` reads
+    6513, no line from this gate). 40 new tests in 4 suites (23 solver, 2 worst level, 12 replay, 3 probe), 110 in 9
+    suites, 18.4–18.8 s on the host (`host-core`, `-r2`, `-r3`) and about 20 s on the iOS 27.2 and 26.5 simulators
+    (`core-27`, `core-26`); every model value held on the first run.
+  - Commands: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests` (the
+    110 tests) and `--filter 'AuroraGeodeSolverProbeTests|AuroraGeodeSolverWorstTests'` (`probe`, 5 tests in 2
+    suites, 2.8 s).
+  - The contract was compiled twice in scratch copies: the two Core files at plan, and at T-002 with the test-side API
+    (the fixture API, the suite and test names, the clock helper and a compile-only file calling every committed
+    fixture form once) before three agents drafted; one stub error in the scratch test code, no contract change. The
+    install then built with no fix (`documented-decls` 140, undocumented 0).
+  - RECORD path as at R03-G22-02: `replayDigestIsPinned` prints `PROBE replay-digest` while the pin is the placeholder
+    word; `host-core` and `host-core-r2` printed `daf06bf5…` (the model's), then the pin was written and
+    `host-core-r3` compared it. A host-core log holds two such lines (the replay suite and the probe) and three that
+    share the prefix (`-action7-a3`, `-empty`, `-model`), so the pair is read with `^PROBE replay-digest [0-9a-f]{64}$`.
+  - The eight probe lines are split over two suites: the probe prints six (three digests, `fx-small-ms` 159, `wide-ms`
+    2,771, `wide-work` 10000), the worst suite two (`worst-ms` 1,516, `worst-work` 10000), both through
+    `AuroraGeodeSolverProbeTests.milliseconds(_:)`; the `probe` row filters both suites.
+  - The worst level: its default-budget search took 114.8 s alone in a loaded debug build at plan, so the clarify
+    fallback was settled at plan: one search at 10,000 (`undecided(work: 10000)`, 1.5–4.9 s printed) and the 425,745
+    row by arithmetic in `worstLevelBoundsFollowByArithmetic` (1 + 8 + 648 + 5,184 + 419,904 nodes; 419,904 entries
+    above 65,536, so no certificate; 414,720 boards; bound 840,465 below the default budget 1,000,000). Budget 100,000
+    (29.6 s) was rejected at the 30 s line.
+  - `no-private-search` (`git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -- <the two Core files>`) and
+    `no-judgement-memo` are absence checks: exit 0 and the file listed when the text is absent. Not `grep -L`:
+    run-check resolves BSD `/usr/bin/grep`, which exits 1 when it lists the file (the R03-G21-02 lesson).
+  - CI: Aurora Geode, Snowflake Foundry and Geode Locksmith moved from round-three group c to group a in one `ci.yml`
+    commit (under `-U0` three hunks: the unchanged `- group: a` line splits the dated comment from group a's filter).
+    Local mirrors: group a 276.3 s before (5 names); after, group c 350.2 s (9 names) and group a 379.7 s (8 names),
+    both under 432 s.
+  - Lesson: the shared walk returns `exhausted` when exactly its budget's settings fill the queue, so a `stranded`
+    result's reachable count can equal the walk's budget (cx-boxed at 89: 8 of 8); the invariant is reachable ≤ rest.
+  - Lesson: group a's mirror came out 30 s above its estimate while the three moved bundles took 31.7 s; the bundles
+    in both group-a runs took 68 s longer than before the move, so read the per-bundle "Test run" lines before
+    blaming the moved games.
 - **A second user of the unit-cost dial search, its contract compiled before drafting** (R03-G22-02, 2026-12-26).
   - Moire Observatory's solver, certificate, contrast and replay on the shared `ProductSearch`, the unit-cost
     `CheapestDialSearch.run`, `PuzzleContrast`, `PuzzleReplay` and `FingerprintChain`, with no VisualCore change

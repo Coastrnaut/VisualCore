@@ -8,8 +8,10 @@
 commit `2f56ad1ab`; the specify session's decisions Q1 … Q14 and the clarify session's three answers, both binding;
 five factual amendments P1 … P5 of 2026-12-26 found by this plan, spec §Amendments 2026-12-26)
 
-Everything named below as a new file, type, member, test or check value is a proposal; the committed inputs are those
-listed in research.md §0, each with its file and line. Unlike R03-G22-02, the two proposed Core files were compiled at
+Everything named below as a new file, type, member, test or check value was a proposal at plan time and reads as
+installed (reconciled 2026-12-26, T-R03G2302-033): the six files are in the solver commit `0135a624e` and the group move
+in `bfb3a760a`, with no contract signature change; the committed inputs are those listed in research.md §0, each with
+its file and line. Unlike R03-G22-02, the two proposed Core files were compiled at
 plan time in a scratch copy (research §1: build complete, 140 declarations, the committed 70 tests green, model rows
 reproduced; scratch, not evidence); T-002 at tasks repeats the compile with the test-side fixture API. Expected values
 come from the independent g2302 model (`.autonomy/private/lead-scripts/g2302`; `VC_REPO=<repo> python3 run_all.py`
@@ -65,8 +67,9 @@ manifest change.
 **Storage**: none. Witnesses and certificates are values; R03-G23-03 stores them.
 
 **Testing**: host `swift test` (SwiftPM) for `Packages/ExperiencesRound03` (`AuroraGeodeCoreTests`: R03-G23-01's 70
-tests in 5 suites, read from the committed files: 12 + 18 + 14 + 19 + 7 `@Test`; four new suites proposed with 23, 2,
-12 and 3 tests, 110 tests in 9 suites in all); simulators through `scripts/xcodebuild_package.py`.
+tests in 5 suites, read from the committed files: 12 + 18 + 14 + 19 + 7 `@Test`; four new suites installed with 23,
+2, 12 and 3 tests, 110 tests in 9 suites in all, as logged by `host-core` ×3, `core-27` and `core-26`); simulators
+through `scripts/xcodebuild_package.py`.
 
 **Target Platform**: iOS 26+ (simulators `sim-27.2`, `sim-26.5`), macOS 15 host for `swift test`.
 
@@ -77,10 +80,14 @@ cx-collide 1,937, cx-detour 3,413 (the largest small-level work), the 24 small l
 §Model predictions' work column), `r03-g23-worst` 425,745 (the enumeration half of the bound, attained). Plan-time
 scratch measurements (research §Measurements; debug, loaded, not evidence): worst at the default budget 114.8 s, at
 100,000 29.6 s, at 10,000 4.7 s; wide at 10,000 7.9 s; fx-small 0.2 s; cx-detour 1.1 s. Measured again at implement only
-(spec §Lessons): `PROBE fx-small-ms`, `PROBE wide-ms`, `PROBE worst-ms`. Each test class under 30 s locally (printed,
-not asserted); under the fallback the class nearest the line is the solver suite, whose full-vector sweep took 12,966 ms
-for 12 levels under load (about 18.6 s for 24 under load, about 7 s unloaded; research §Measurements); the worst suite's
-one 10,000-node search is about 1.7 … 4.7 s.
+(spec §Lessons): `PROBE fx-small-ms`, `PROBE wide-ms`, `PROBE worst-ms`; as printed: 159, 2,771 and 1,516 ms in the
+`probe` run (the two suites alone), 441 … 505, 7,281 … 7,819 and 3,621 … 3,694 ms in the three parallel `host-core`
+runs, 498 / 535, 9,183 / 9,019 and 4,502 / 4,853 ms on `sim-27.2` / `sim-26.5` (research §Tuning). Each test
+class under 30 s locally (printed, not asserted); under the fallback the class nearest the line is the solver suite,
+whose full-vector sweep took 12,966 ms for 12 levels under load (about 18.6 s for 24 under load, about 7 s unloaded;
+research §Measurements); the worst suite's one 10,000-node search is about 1.7 … 4.7 s. As installed the slowest new
+suite is the solver suite, 15.8 … 15.9 s in the host-core logs, 17.6 / 17.7 s on the simulators and 14.2 s in
+`ci-mirror-a`; no class passed 30 s, so no split.
 
 **Constraints**: integers only; no clock (except the printed times of the probe and the worst suite, in tests), no
 random source, no floating point; the solver is a pure function of level, start and budget; no R03-G23-01 file or pin
@@ -98,11 +105,11 @@ lines and a comment); README and the testing doc.
   next node.
 - The certificate: at most 65,536 entries of at most 8 `Int` (about 120 … 150 bytes each), under about 10 MB; a
   finished valid two-free-source search either keeps all its entries (at most the work) or drops them above the limit
-  (`refutation` nil). Largest kept in the tests: cx-detour's 1,741 entries.
+  (`refutation` nil). Largest kept in the tests: cx-detour's 1,741 entries (about 0.26 MB at 150 bytes each).
 - The walk: the shared table of discovered settings (an array of at most 4 sources, about 0.2 KB per entry with the
   table's slots) up to the rest of the budget; at most 414,720 boards (about 83 MB) for the largest two-free-source
-  level; in the tests at most 1,573 (fx-small). The worst test (budget 10,000) never walks: its enumeration stops
-  unfinished and drops its certificate.
+  level; in the tests at most 1,573 (fx-small; about 0.3 MB). The worst test (budget 10,000) never walks: its
+  enumeration stops unfinished and drops its certificate; so do wide's searches at 10,000 and 1,000.
 - Tests: the plain count and reach (`AuroraGeodeFixtures.allSettings`, `AuroraGeodeReference.reachable`) hold at most
   5,760 settings of one level at a time; the full-vector sweep at most one vector. Under about 20 MB together.
 - Device memory waits for the device campaign after ImplementationLock-100.
@@ -247,18 +254,20 @@ specs/r03-g23-02-deterministic-solver-proof-and-repl/
 └── tasks.md             # Phase 2 output (/speckit-tasks; not created by /speckit-plan)
 ```
 
-### Source Code (repository root; proposed)
+### Source Code (repository root; as installed)
 
 ```text
-Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift                  new (agent B)
-Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift                  new (agent D)
-Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverTests.swift        new, 23 tests (agent C)
-Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverWorstTests.swift   new, 2 tests (agent C)
-Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift        new, 12 tests (agent D)
-Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.swift   new, 3 tests (agent D)
-.github/workflows/ci.yml                                                              group move (lead)
+Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift                  new, 280 lines (agent B)
+Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift                  new, 150 lines (agent D)
+Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverTests.swift        new, 984 lines, 23 tests (C)
+Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverWorstTests.swift   new, 80 lines, 2 tests (C)
+Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift        new, 841 lines, 12 tests (D)
+Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.swift   new, 108 lines, 3 tests (D)
+.github/workflows/ci.yml                                                              group move (lead, bfb3a760a)
 README.md, docs/automatedtesting.md                                                   lead
 ```
+
+The six game files were added by `0135a624e` and are unchanged since; the agent letters are the files' headers.
 
 **Structure Decision**: the solver lives in the existing `AuroraGeodeCore` module and its test target (existing target
 paths `AuroraGeode/Core` and `AuroraGeode/CoreTests`, `Package.swift:132`, `:137`; `Package.swift` unchanged by this
@@ -278,7 +287,9 @@ inside the solver test file.
 | D (replay, replay tests, probe) | `AuroraGeodeReplay.swift`, `AuroraGeodeReplayTests.swift`, `AuroraGeodeSolverProbeTests.swift` | digest, actions, witness and certificate checkers, R03-F07 parts; `AuroraGeodeReplayScript`, the non-failing pin helper `replayDigestIsPinned` and `pinnedReplayDigest` (the digest written in by the lead), tampered certificates and witnesses, contrast commits; the non-failing probe suite (six lines) |
 
 One writer per file; three of at most ten agents (the letters follow R03-G22-02's; A, a lift agent, is not used; C's
-two files may go to C1 (solver tests) and C2 (worst suite), D's three to D1 … D3, each with the same frozen list).
+two files may go to C1 (solver tests) and C2 (worst suite), D's three to D1 … D3, each with the same frozen list). As
+executed: three agents, B, C and D, each writing the files of its row; C and D were not split; the install built with
+no fix and T-018 found no cross-agent name mismatch.
 Agents draft in scratch copies and never build, run `swift test`, commit or push; C writes against B's contract, D
 against B's contract, C's fixture API (`AuroraGeodeSolverFixtures`, which D's tests and the probe read) and its own
 replay file (contracts/solver.md §Tests). The lead hands every agent the same frozen name list: every declaration with
@@ -324,7 +335,12 @@ No VisualCore change, so no lift window. One install of the six game files, then
    group a's `- group: a` line (`:291`); committed alone; `ci-move` right after. One writer of `ci.yml`. R03-G17-04's
    A7 (no other gate's group-c mirror from its scene install until its mirrors) holds since its T-021 (`c1b2ce99d`),
    and its scene suites now run in group c, so the move and both mirrors come after R03-G17-04's T-024 … T-025
-   (`PhotonOrchard` in group a); meanwhile rows 20, 21 and 24 … 28 go first (analyze A1).
+   (`PhotonOrchard` in group a); meanwhile rows 20, 21 and 24 … 28 go first (analyze A1). As executed: R03-G17-04's
+   move had landed before T-004, so the comment sits directly below R03-G17-04's comment and names
+   `ci-mirror-a-before`'s 276.3 s and R03-G22-02's 455.12 s (no R03-G17-04 seconds clause); `git show -U0` of the move
+   commit `bfb3a760a` shows three hunks (comment `:292 … 294`, group a's filter `:296`, group c's filter `:316`),
+   because the unchanged `- group: a` line `:295` splits the comment from the filter. The solver commit `0135a624e` was
+   pushed before the move commit (research §Tuning, ordering note).
 7. Rows 17 … 31 run on the final tree; `core-27` and `core-26` once as a parallel pair; `ci-mirror-c` and
    `ci-mirror-a` alone, each with the filter read from `ci.yml` at run time; row 16 (`pin-set`) after converge, just
    before row 31.
@@ -356,7 +372,7 @@ No VisualCore change, so no lift window. One install of the six game files, then
 | 8 | the no-violation branch of `violations` for a too-long or out-of-domain prefix (`:565 … 566`) | `ProductSearch` builds only prefixes of at most 8 entries inside their domains | `certificateEntriesStayInsideTheDomains` over every kept certificate (C) |
 | 9 | constraint 1 on a proper prefix | the committed form sets flag 1 only on a full prefix (`:588 … 595`) | the same test: every proper-prefix dead end carries constraint 0 or 2 (C) |
 | 10 | `undecided` at the default budget for a valid level with at most two free sources | work ≤ 840,465 < 1,000,000 (spec §Budget versus levels) | `defaultBudgetDecidesTwoFreeSources`: the bound from public constants (`compassCount`, `maxSide`); `r03-g23-worst` attains its enumeration half by arithmetic (amendment P1) (C) |
-| 11 | a `stranded` result whose reachable count reaches the rest | `exhausted` only after the queue empties within the budget; a budget stop is `unfinished` → `undecided` | `strandedIsNeverABudgetStop` (cx-boxed at 88 and 89) (C) |
+| 11 | a `stranded` result from a budget stop | `exhausted` only after the queue empties within the budget, so reachable ≤ the rest (equal when exactly the rest's settings fill the queue); a budget stop is `unfinished` → `undecided` | `strandedIsNeverABudgetStop` (cx-boxed at 88 `undecided`, walk `unfinished(7)`; at 89 `stranded`, walk `exhausted(8)`, reachable 8 = the rest 8; at the default budget 8 below the rest) (C) |
 
 ## Compile and test plan
 
@@ -369,12 +385,12 @@ scripts/migration_ledger.py run-check --gate R03-G23-02 --name <name> -- <argv>`
 | 1 | `baseline` | `git diff --exit-code --stat b6cd31861 -- Packages/ExperiencesRound03/AuroraGeode` | before any edit: the module's working tree equals its last commit (empty on 2026-12-26) |
 | 2 | `baseline-head` | `git diff --exit-code --stat 2f56ad1ab HEAD -- Packages/ExperiencesRound03/AuroraGeode Packages/VisualCore/Sources/VisualCoreSimulation` | inputs unchanged since the clarify commit `2f56ad1ab` (empty on 2026-12-26) |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update` | `public declarations: 110; undocumented: 0` (read for this plan on a scratch copy, 2026-12-26) |
-| 4 | `ci-mirror-a-before` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago'` | the rule: group a's committed filter read from `ci.yml` at run time, one argument; shown as at plan (`ci.yml:292`, 4 names; 5 with `PhotonOrchard` if R03-G17-04 moved it first; the tick names the line); before the move, alone; last group-a mirror `R03-G09-10.ci-local-a` 244.41 s |
+| 4 | `ci-mirror-a-before` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard'` | the rule: group a's committed filter read from `ci.yml` at run time, one argument; as run (`ci.yml:293`, 5 names, `PhotonOrchard` moved first by R03-G17-04; 4 names at `:292` at plan); before the move, alone; exit 0 in 276.3 s (last group-a mirror before it: `R03-G17-04.ci-mirror-a-a2` 342.8 s under more load; `R03-G09-10.ci-local-a` 244.41 s with 4 names) |
 | 5 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the install: the whole round-three package with the six Aurora Geode files |
 | 6 | `g2301-unchanged` | `git diff --exit-code --stat b6cd31861 -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeLevel.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeCrystal.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePlay.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodePuzzle.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCounterexampleTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeCrystalTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeLevelTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePlayTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodePuzzleTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeTestFixtures.swift` | R03-G23-01's 10 files byte-identical (last changed in `b6cd31861`) |
 | 7 | `no-private-search` | `git grep --no-index -L -e 'head += 1' -e 'prefix.append(0)' -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift` | exit 0 and both files listed: no own breadth-first queue or odometer (FR-R03G2302-001, -003); the texts are absent from comments too |
 | 8 | `no-judgement-memo` | `git grep --no-index -L BlockJudgementMemo -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift` | exit 0 and the file listed (Q13) |
-| 9 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update` | `public declarations: 140; undocumented: 0` (110 + 30; plan-time scratch compile printed 140) |
+| 9 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2302-ag-api.txt --update` | `public declarations: 140; undocumented: 0` (110 + 30; plan-time scratch compile printed 140; as run exit 0 with 140 and 0) |
 | 10 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode` | game sources |
 | 11 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning naming a new Aurora Geode file |
 | 12 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests` | first RECORD run: prints `PROBE replay-digest <hex>` (non-failing helper), exit 0 |
@@ -382,13 +398,13 @@ scripts/migration_ledger.py run-check --gate R03-G23-02 --name <name> -- <argv>`
 | 14 | `host-core-r3` | same | after the pin: every test passes, comparing the digest |
 | 15 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeSolverProbeTests\|AuroraGeodeSolverWorstTests'` | the eight `PROBE` lines of FR-R03G2302-010, each checked present: six from the probe, `worst-ms` and `worst-work 10000` from the worst suite (fallback, amendment P1) |
 | 16 | `pin-set` | `git grep --no-index -L 'pinnedReplayDigest: String = "RECORD"' -- Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift` | run once, at the close after converge, before `catalog` (T-R03G2302-035; the pin itself is proven by `host-core-r3`; analyze A4); exit 0 and the file listed once no "RECORD" pin is left (not `/usr/bin/grep -L`, which exits 1 when it lists the file) |
-| 17 | `api` | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6513" (6,514 baseline lines) since R03-G17-04's `MeshOutline.hueGlyph` lift `c5bd6e3c7`; 6512 at plan; the tick names any later foreign commit that moved the count (analyze A2) |
+| 17 | `api` | `python3 scripts/check_public_api.py` | PASS; the rule: this gate adds no line. "public declarations: 6513" (6,514 baseline lines) since R03-G17-04's `MeshOutline.hueGlyph` lift `c5bd6e3c7`; 6512 at plan; the tick names any later foreign commit that moved the count (analyze A2); as run exit 0, "public declarations: 6513" |
 | 18 | `vc-unchanged` | `git diff --exit-code --stat 25951945f -- Packages/VisualCore/Sources/VisualCoreMath Packages/VisualCore/Sources/VisualCoreParameters Packages/VisualCore/Sources/VisualCoreSimulation Packages/VisualCore/Tests/VisualCoreMathTests Packages/VisualCore/Tests/VisualCoreParametersTests Packages/VisualCore/Tests/VisualCoreSimulationTests` | from the specify commit `25951945f` (empty on 2026-12-26); scoped so R03-G17-04's VisualCoreScenes lift does not fail it (FR-R03G2302-013) |
-| 19 | `ci-move` | `git log -1 --stat --format=%h -- .github/workflows/ci.yml` | right after the move commit: that commit, `ci.yml` only, two hunks (filters `:292` and `:312`, comment above `:291`; amendment P5) |
+| 19 | `ci-move` | `git log -1 --stat --format=%h -- .github/workflows/ci.yml` | right after the move commit: that commit, `ci.yml` only (amendment P5); as run `bfb3a760a`, `ci.yml` alone, 5 insertions and 2 deletions; under `-U0` three hunks (comment `:292 … 294`, group a's filter `:296`, group c's filter `:316`; the plan's "two hunks" counted the comment and group a's filter as one) |
 | 20 | `core-27` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeCoreTests --result-name r03-g23-02-core-27` | parallel pair with 21; pinned digest |
 | 21 | `core-26` | `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing AuroraGeodeCoreTests --result-name r03-g23-02-core-26` | parallel pair with 20 |
-| 22 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` | the rule: group c's committed filter read from `ci.yml` at run time; shown as after this move and R03-G17-04's (9 names, the expected state when it runs; 10 if `PhotonOrchard` were still in group c; analyze A1); alone; within 540 s, warning above 432 s; expected about 340 … 390 s (R03-G17-04's group-c estimate 367 … 415 s less the three games' 26.8 s) |
-| 23 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: group a's committed filter read at run time; shown as after this move and R03-G17-04's (8 names, the expected state when it runs; 7 without `PhotonOrchard`; analyze A1); alone; within 540 s, warning above 432 s; expected about 330 … 350 s (R03-G17-04's measured `ci-mirror-a` plus 26.8 s and the Aurora Geode bundle's rise; about 271 … 276 s without Photon Orchard) |
+| 22 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PendulumTimeglass\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` | the rule: group c's committed filter read from `ci.yml` at run time; shown as after this move and R03-G17-04's (9 names, the expected state when it runs; 10 if `PhotonOrchard` were still in group c; analyze A1); alone; within 540 s, warning above 432 s; expected about 340 … 390 s (R03-G17-04's group-c estimate 367 … 415 s less the three games' 26.8 s); as run (`ci.yml:316`, 9 names) exit 0 in 350.2 s |
+| 23 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` | the rule: group a's committed filter read at run time; shown as after this move and R03-G17-04's (8 names, the expected state when it runs; 7 without `PhotonOrchard`; analyze A1); alone; within 540 s, warning above 432 s; expected about 330 … 350 s (R03-G17-04's measured `ci-mirror-a` plus 26.8 s and the Aurora Geode bundle's rise; about 271 … 276 s without Photon Orchard); as run (`ci.yml:296`, 8 names) exit 0 in 379.7 s, under 432 s and above the estimate (research §Tuning) |
 | 24 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | round-three solver-gate standard (Constitution II-a row); alone |
 | 25 | `reference-2` | `python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | chunk 2; alone |
 | 26 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | alone (no run-check, tick, ledger or agent write meanwhile, in this or another gate); run-check's own option `--timeout 900` before `--` (its default is 600 s, `scripts/migration_ledger.py:836`; the argv is unchanged; analyze A11) |
@@ -448,7 +464,10 @@ solver suite's full-vector sweep (about 7 … 19 s against 14.0 s). Above 432 s 
 `c1b2ce99d`, its scene suites run in group c until its own move (its T-024), and its A7 keeps this gate's group-c
 mirror out until its mirrors (its T-025); this gate's move and mirrors therefore follow R03-G17-04's, and the
 expectations are the ones after that move: group c about 340 … 390 s (9 names), group a about 330 … 350 s (8 names;
-analyze A1).
+analyze A1). Measured on the final tree: group c 350.2 s, group a 379.7 s, both under 432 s, so no further move and no
+conditional run-check ran. In `ci-mirror-a` the three moved bundles took 19.6 s (Aurora Geode, 110 tests), 10.3 s
+(Snowflake Foundry) and 1.8 s (Geode Locksmith); the bundles present in both group-a runs took 335.7 s against 267.8 s
+in `ci-mirror-a-before` (sums of their "Test run … passed after" lines).
 
 **Simulator matrix:** `sim-27.2` (the gate's interface evidence runtime) and `sim-26.5`, through
 `scripts/xcodebuild_package.py` (bounded by `--max-seconds`, default 540), run as a parallel pair after `pgrep -fl
@@ -512,14 +531,14 @@ fail the commit it is shown with.
 most), but a debug-build default search of the extreme level costs about 70 s of CPU (research §Measurements), and
 levels with three or four free sources (`r03-g23-wide`: 397,550,497 nodes) are not decided by any accepted budget, so
 R03-G23-03 must keep curriculum levels small (its validator sizes them by `domainSizes` and live prefixes) and compile
-curricula in release. The worst suite's one 10,000-node search takes seconds (4.7 s under load); printed, never
-asserted.
+curricula in release. The worst suite's one 10,000-node search takes seconds (4.7 s under load at plan; 1.5 … 4.9 s
+printed at implement); printed, never asserted.
 
 ## Rollback
 
-Revert the `ci.yml` move commit (one file; the three names return to group c), then the solver commit (adds six files;
-no existing file changes), then the documents commit. Every R03-G23-01 pin and file is unchanged at each step, and no
-VisualCore or shared file was touched.
+Revert the `ci.yml` move commit `bfb3a760a` (one file; the three names return to group c), then the solver commit
+`0135a624e` (adds six game files and check records; no existing source file changes), then the documents commits.
+Every R03-G23-01 pin and file is unchanged at each step, and no VisualCore or shared file was touched.
 
 ## Complexity Tracking
 
