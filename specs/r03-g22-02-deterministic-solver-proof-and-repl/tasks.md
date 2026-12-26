@@ -181,7 +181,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2202-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Moire Observatory module
+- [X] T-R03G2202-001 (lead) Baseline. Re-read the inputs before any draft is installed: the Moire Observatory module
   equals its last commit `2234da195` in the working tree; the module and VisualCoreSimulation are unchanged since the
   clarify commit `27c0aa878` at HEAD (the last commit under VisualCoreSimulation is `73db5de29`, an ancestor); the
   module has 117 public declarations; re-grep that `MoireObservatorySolver`, `MoireSolverError`, `MoireSolverResult`,
@@ -195,8 +195,8 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   -- Packages/ExperiencesRound03/MoireObservatory Packages/VisualCore/Sources/VisualCoreSimulation`; `--name
   documented-decls-before -- python3 scripts/check_public_api.py --packages
   Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2202-mo-api.txt --update`. If another gate
-  commits under these paths first, the tick names the commit and the reason. Refs: SC-R03G2202-008, SC-R03G2202-009.
-- [ ] T-R03G2202-002 (lead) Contract compile (checklist CHK012; research §1), before T-003 and before any agent drafts:
+  commits under these paths first, the tick names the commit and the reason. Refs: SC-R03G2202-008, SC-R03G2202-009. — Verified 2026-12-26: baseline exit 0 (2234da195, empty stat); baseline-head exit 0 (27c0aa878..HEAD, empty); documented-decls-before exit 0, 117 / 0; by hand: none of the 12 proposed names under Packages, no isBoard / pinnedReplayDigest / BlockJudgementMemo / CheapestSolution under MO/, CheapestDialSearch.swift 133 lines with the unit-cost signature at :106.
+- [X] T-R03G2202-002 (lead) Contract compile (checklist CHK012; research §1), before T-003 and before any agent drafts:
   in a scratchpad copy outside the repository (`Packages/ExperiencesRound03`, `Packages/VisualCore` and
   `Packages/VisualCoreRendering` without their `.build`, and a link named `External` beside `Packages` to the
   repository's `External`, so `VisualCoreRendering`'s `../../External` binary-target paths resolve unchanged), add the
@@ -211,7 +211,7 @@ any later device observation of this solver is tagged for after it (D1 → D2 �
   step changed only agent labels, comments, the written-out parameter types of the two probe helpers and the `verify`
   behaviour text; Analyze amendments A13) — it is recorded as is; otherwise it is repeated. Expected: both builds
   complete; 146; no signature change. Check: `build` (T-015), where the installed files compile against the same
-  contract. Refs: FR-R03G2202-001, 006 … 010; SC-R03G2202-009; checklist CHK012.
+  contract. Refs: FR-R03G2202-001, 006 … 010; SC-R03G2202-009; checklist CHK012. — Verified 2026-12-26: the tasks-time compile trial (scratch copy with VisualCoreRendering and External; MoireObservatoryCore and MoireObservatoryCoreTests built; 146 declarations; no signature fix) is reused: the declaration lines changed since 003274ce2 only spell out the probe helpers' parameter types, and the trial's MoireObservatorySolverTrialTests.swift:85/:90 already used milliseconds(_ duration: Duration) -> Int64 and work(_ result: MoireSolverResult) -> Int (A13). Scratch, not evidence; the build check is build at T-015.
 - [ ] T-R03G2202-003 (lead) Agent briefs: the frozen name list (as compiled at T-002), the contract, the model values
   each agent's tests need (copied from spec §Model predictions, contract §Tests and data-model.md, never re-derived
   by an agent), the rules for every file and the scratchpad target paths; agents B, C and D start together after
