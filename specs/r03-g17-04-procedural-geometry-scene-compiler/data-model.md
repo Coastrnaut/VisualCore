@@ -2,7 +2,9 @@
 
 Proposed types (none exists at `a3b068ee9`). Public signatures are fixed in [contracts/scene.md](contracts/scene.md);
 this file states fields, invariants and relations. Every value type is `Sendable` and `Equatable`; `PhotonSceneCache`
-alone is a non-`Sendable` final class.
+alone is a non-`Sendable` final class. Type prefix: `Photon`, as the Core's `PhotonSetting` and `PhotonJudgement`;
+`Orchard…` belongs to Interference Orchard (`OrchardSetting`, InterferenceOrchardLevel.swift:90; `OrchardSolverError`,
+`OrchardWitness`), so no new type is named `Orchard…`; none of the proposed names occurs in `Packages` (2026-12-26).
 
 ## VisualCoreScenes (lift)
 

@@ -384,17 +384,20 @@ equal there). 36 checks.
 
 The pipe characters inside the two filters are regular-expression alternation inside one quoted argument (the table
 escapes them); they are not shell pipes. `documented-decls*` write only the git-ignored `.build/` files. The
-`no-glyph-copy-*` checks use `git grep --no-index -L`, which lists a file that matches none of the patterns and exits
-0 only then (checked at `a3b068ee9`: on `ColorVaultsSceneCompiler.swift` it exits 1 today, :342 and :351 match, and on
+`no-glyph-copy-*` checks use `git grep --no-index -L`, which lists a file that matches none of the patterns and exits 0
+only then (checked at `a3b068ee9`: on `ColorVaultsSceneCompiler.swift` it exits 1 today, :342 and :351 match, and on
 `ColorVaultsScene.swift` it exits 0); one check per file, because with several files it exits 0 when any one file is
-listed. After any edit to `PhotonOrchard/SceneTests` once the pins are written, the next free `host-scene-rN` and
+listed. Neither compiler may hold `glyph.shape` or `Double.pi / 4` for any other purpose (Photon Orchard needs no π / 4:
+its axes are lattice-aligned and its outlines start at π / 2; Color Vaults' compiler holds the literal only at :351
+today). After any edit to `PhotonOrchard/SceneTests` once the pins are written, the next free `host-scene-rN` and
 `pin-set-rN` run before the seal.
 
 The four argvs the spec's §Exit gates table states differently: `type-check-scan-vc` uses `--scratch-path
-.build/typecheck-vc` as executed at R03-G16-04 and R03-G21-02 (ledger records; the spec table writes
-`.build-typecheck-vc`); `ci-mirror-c` is written out (group c's filter at ci.yml:312 without `PhotonOrchard`, 12
-games); `baseline` names `a3b068ee9`; `documented-decls-before`, `cv-pins`, `no-glyph-copy-*`, `build-*` and
-`ci-read` are added (R03-G16-04's tasks added their counterparts).
+.build/typecheck-vc` as executed at R03-G16-04 and R03-G21-02 (ledger records; the spec table wrote
+`.build-typecheck-vc` until the checklist corrected it; `.build/` is git-ignored, `.build-typecheck-vc` is not);
+`ci-mirror-c` is written out (group c's filter at ci.yml:312 without `PhotonOrchard`, 12 games); `baseline` names
+`a3b068ee9`; `documented-decls-before`, `cv-pins`, `no-glyph-copy-*`, `build-*` and `ci-read` are added (R03-G16-04's
+tasks added their counterparts).
 
 API baseline counts (D0): `docs/api/visualcore-public-api.txt` has 6,513 lines today, a one-line `#` header plus 6,512
 declaration lines (`check_public_api.py` prints "public declarations: 6512; undocumented: 0" and PASS at `a3b068ee9`;

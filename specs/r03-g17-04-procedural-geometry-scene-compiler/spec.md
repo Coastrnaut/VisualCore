@@ -78,9 +78,9 @@ Taken from the latest scene gate (R03-G16-04, converged) and its predecessors (R
 - **A reason that cannot fire is recorded with its argument and asserted.** `.budget` at the real tier budgets (the
   rules bound is 16,052 vertices at row 0, below tier 3's 39,321), `.mesh` on any curriculum level, every shared shape
   refusal, `Mesh.merged`'s `.budget` (largest part at most 3,548 vertices), `FamilyBudget.round3`'s `unknownBudget`,
-  the row plan's `cap` and `invalidItem`, the prism-cache eviction (at most 48 keys per row) and the lifted glyph
-  outline's refusal each name their argument in the table of §Reasons that cannot fire, and a test asserts each
-  (FR-R03G1704-012).
+  the row plan's `cap` and `invalidItem`, the prism-cache eviction (at most 48 keys per row), the drawn chain's
+  `.mesh(part: "beam <e>")` (the path is the field's own walk) and the lifted glyph outline's refusal each name their
+  argument in the table of §Reasons that cannot fire, and a test asserts each (FR-R03G1704-012).
 - **Documented declarations, exact counts.** PhotonOrchard holds 225 public declarations today, 0 undocumented
   (`python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard`, 2026-12-25: "0
   undocumented, 225 added" against the VisualCore baseline). The plan's contract lists every new public declaration so
@@ -94,7 +94,8 @@ Taken from the latest scene gate (R03-G16-04, converged) and its predecessors (R
 - **No wall-clock assertion.** Compile times are printed as probes and measured locally; no test compares a duration.
 - **Tests are short.** Every test stays under 30 s on the host; the replay test runs a named subset and the rest is
   bounded by arithmetic (§Replay strategy), as R03-G16-04's converge amendment did.
-- **CI group.** `PhotonOrchard` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (line 311);
+- **CI group.** `PhotonOrchard` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml` (ci.yml:312;
+  the matrix entry `- group: c` is :311);
   that group's last local mirrors took 414.8 s (`R03-G16-04.ci-mirror-c`) and 382.2 s (`R03-G21-02.ci-mirror-c`) of
   540 s on the same filter. In the latter's log the Photon Orchard core suites ended within 14.8 s of wall time (they
   run in parallel); Color Vaults' scene suites, the nearest pattern, ended within 58.4 s (`R03-G16-04.ci-mirror-d`).
@@ -279,16 +280,16 @@ recommended option. No answer changes a value the model predicts (prediction dig
 
 ## Product meaning
 
-The player looks into a small glass orchard: a box of up to 5 × 5 × 5 cells floating above a dark bed. Lanterns cast
-beams along the lattice; each beam is a light tube that runs straight between objects and bends in a smooth elbow
-inside every triangular glass prism it passes, the prism's pointer showing where it sends the light (a sphere pointer
-turns, a cube pointer is pinned). Crystalline fruits float in their cells with the glyph of the hue they want above
-them; a fruit reached only by its hue wears a full crown, one reached by a wrong hue a broken crown, a dark one none.
-Dark leaf tufts block light. This feature turns the game's exact truth (level and setting) into the meshes that show it
-and records with every beam its path length, end and final hue, with every prism its direction and entries, and with
-every fruit its arrivals and state, so what the player sees always matches what the judge decides. The meshes are made
-in code from the level's numbers, stay inside a fixed vertex budget on every quality tier, are closed and well formed,
-and are the same on every platform.
+The player looks into a small glass orchard: a box of at most 64 cells, each side 1 … 5, floating above a dark bed.
+Lanterns cast beams along the lattice; each beam is a light tube that runs straight between objects and bends in a
+smooth elbow inside every triangular glass prism it passes, the prism's pointer showing where it sends the light (a
+sphere pointer turns, a cube pointer is pinned). Crystalline fruits float in their cells with the glyph of the hue they
+want above them; a fruit reached only by its hue wears a full crown, one reached by a wrong hue a broken crown, a dark
+one none. Dark leaf tufts block light. This feature turns the game's exact truth (level and setting) into the meshes
+that show it and records with every beam its path length, end and final hue, with every prism its direction and entries,
+and with every fruit its arrivals and state, so what the player sees always matches what the judge decides. The meshes
+are made in code from the level's numbers, stay inside a fixed vertex budget on every quality tier, are closed and well
+formed, and are the same on every platform.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -619,8 +620,9 @@ Kinds: g ground, l foliage, e emitters, p<k> prism k, f fruits, b<e> beam e, c f
   most 17 parts, so 17 draw calls within the family's 64; at most 16,052 vertices at row 0.
 - **Memory**: a snapshot holds at most the rules bound, 16,052 vertices and 23,356 triangles at row 0 (at 64 bytes per
   CPU vertex and 12 per triangle about 1.3 MB; the largest curriculum scene about 0.6 MB). The cache holds the four
-  level-only parts per detail row and at most 48 prism parts per row (largest 398 vertices and 596 triangles, about
-  32.6 KB): at most 1.6 MB at row 0. GPU copies are released on a memory warning (FR-R03G1704-011).
+  level-only parts per detail row (at most 7,796 vertices and 11,660 triangles at row 0, about 0.64 MB) and at most 48
+  prism parts per row (largest 398 vertices and 596 triangles, about 32.6 KB; at most 1.57 MB): at most 2.2 MB at row 0
+  and 5.5 MB over the four rows (plan research D12). GPU copies are released on a memory warning (FR-R03G1704-011).
 - **Accessibility**: turnable and pinned prisms, ripe, bruised and dark fruits, lit and unlit paths and hues are told
   apart by shape, count and place (sphere or cube pointer, full or broken crown or none, tube or none, glyph shape and
   marks), never by colour alone; this feature has no controls or text; Reduce Motion is honoured by R03-G17-05 and
@@ -690,6 +692,7 @@ boundary edges; a scene digest that differs between platforms for the same input
 | `bevelledBox` clamp | bevels 0.08 < 0.22 and 0.03 < 0.065 | `prismsShowTheirPointers` |
 | `Mesh.tube` refusals | radius 0.05 > 0; ≥ 2 points, pairwise ≥ 0.053446 apart | `beamsFollowTheField` |
 | `CubicBezierChain` refusal | 4 finite control points per bend | `beamsFollowTheField` |
+| drawn-chain `.mesh(part: "beam <e>")` | the path is the field's own walk (plan research D4) | `beamsFollowTheField` |
 | `sectorRing` refusals | 6 sectors, share 0.6, firstSpoke 0, finite base, heights > 0 | `crownsFollowTheFruits` |
 | `MeshOutline.hueGlyph` refusal (lift) | circumradius 0.16 > 0 | `badgesShowTheirGlyphs` |
 | `Mesh.merged` `.budget`; empty merge | largest part 3,548 < 262,144; foliage and flares built only when non-empty | `rulesBoundFitsEveryTier` |
@@ -727,7 +730,7 @@ the shader signature is R03-G17-05's.
 | `api` | `python3 scripts/check_public_api.py` |
 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` |
 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` |
-| `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build-typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
+| `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneProbeTests` |
 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests --skip PhotonOrchardPinSetTests` |
 | `host-scene-a2` | as `host-scene` (further RECORD runs `host-scene-a3`, `-a4` …) |

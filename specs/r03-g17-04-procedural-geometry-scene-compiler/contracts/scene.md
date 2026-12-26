@@ -186,11 +186,11 @@ Phase 2 (through the compiler; 336 lines, derive.py):
 |---|---|---|
 | `PROBE piece` | 4 | as phase 1 |
 | `PROBE rules_bound` | 4 | as phase 1 |
-| `PROBE scene <id> <start\|target> kinds=<k,…> v0..v3=<…> t0..t3=<…> records=<16 hex>` | 204 | 200 curriculum + 4 fixture scenes (fx-small start and solution, cx-loop, cube) |
+| `PROBE scene <id> <start\|target> kinds=<k,…> v0..v3=<…> t0..t3=<…> records=<16 hex> judgement=<text>` | 204 | 200 curriculum + 4 fixture scenes (fx-small start and solution, cx-loop, cube) |
 | `PROBE rows_sum row=<k> vertices=<v>` | 4 | 656,410 / 445,354 / 370,506 / 223,642 |
 | `PROBE largest row=<k> <id> <label> vertices=<v>` | 4 | po-092 target |
 | `PROBE least row=<k> <id> <label> vertices=<v>` | 4 | po-018 start |
-| `PROBE still <id> parts=<n> vertices=<v> keys=<n>` | 5 | research D8 |
+| `PROBE still_scene <id> parts=<n> vertices=<v> keys=<n>` | 5 | research D8 (not the still tests' `PROBE still <id> <runtime> sha256=<hex>`) |
 | `PROBE counterexample <cx1\|cx2\|cx3> …` | 3 | spec §Counterexamples |
 | `PROBE prism_builds <id> <n>` | 101 | 100 levels + total 753 |
 | `PROBE beam_ends emitter=100 fruit=383 leaf=23 loop=45 out=407` | 1 | 518 settings |

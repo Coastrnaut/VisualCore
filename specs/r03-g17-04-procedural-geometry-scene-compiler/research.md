@@ -169,13 +169,14 @@ fire after the tier check); a shape or closure failure is `.mesh(part: "<kind> <
 | 2 | 2 | 4 | 6 | 4 | 2 | 716 / 64 / 68,812 |
 | 3 | 1 | 3 | 4 | 2 | 1 | 409 / 64 / 39,321 |
 
-Model: rules bound 16,052 / 11,100 / 9,092 / 5,708 vertices (17 parts; largest part 3,548 / 2,472 / 1,916 / 1,320,
-the emitters part); largest curriculum scene po-092 target 7,486 / 5,026 / 4,294 / 2,554 (16 parts); least po-018
-start 974 / 666 / 550 / 338 (5 parts); row sums over the 200 scenes 656,410 / 445,354 / 370,506 / 223,642; rows
-strictly decreasing on every scene. Row 0's bound is below tier 3's 39,321, so no legal scene steps down; the step-down
-is tested with a synthetic budget. Row 3's counts lie inside the shared clamps (sphere ≥ 2, bevel 1 … 16, tube sides
-≥ 3, annular steps ≥ 1); crystals keep 3 segments on every row. The probe (phase 1) re-measures every piece and the
-rules bound from the Swift builders before the compiler is written.
+Model: rules bound 16,052 / 11,100 / 9,092 / 5,708 vertices (17 parts; largest part 3,548 / 2,472 / 1,916 / 1,320: the
+emitters part on rows 0 and 2, the fruits part on rows 1 and 3, 4 × (212 + 375) = 2,348 < 6 × (37 + 375) = 2,472 and 4 ×
+(92 + 183) = 1,100 < 6 × (37 + 183) = 1,320); largest curriculum scene po-092 target 7,486 / 5,026 / 4,294 / 2,554 (16
+parts); least po-018 start 974 / 666 / 550 / 338 (5 parts); row sums over the 200 scenes 656,410 / 445,354 / 370,506 /
+223,642; rows strictly decreasing on every scene. Row 0's bound is below tier 3's 39,321, so no legal scene steps down;
+the step-down is tested with a synthetic budget. Row 3's counts lie inside the shared clamps (sphere ≥ 2, bevel 1 … 16,
+tube sides ≥ 3, annular steps ≥ 1); crystals keep 3 segments on every row. The probe (phase 1) re-measures every piece
+and the rules bound from the Swift builders before the compiler is written.
 
 ## D7 — Cache (FR-R03G1704-010)
 
@@ -251,13 +252,14 @@ builder that differs is traced and fixed in shared code.
 
 ## D12 — Memory budget
 
-CPU vertex 64 bytes (position and normal 2 × 24, uv 16) plus 12 bytes per triangle (derive.py). A snapshot holds at
-most the rules bound, 16,052 vertices and 23,356 triangles at row 0: 1,307,600 bytes ≈ 1.31 MB; the largest
-curriculum scene (po-092 target, 7,486 / 10,860) ≈ 0.61 MB. The cache per level and row holds the four level-only
-parts (at most 7,796 vertices and 11,660 triangles at row 0 for every object maximum: 638,864 bytes ≈ 0.64 MB) and at
-most 48 prism parts (largest 398 / 596 ≈ 32.6 KB: ≤ 1.57 MB): ≤ 2.2 MB at row 0 and ≤ 5.5 MB over all four rows
-(5,479,808 bytes). The spec's "at most 1.6 MB at row 0" (§Memory) counts the prism parts only. GPU: one vertex and
-index buffer per part (≤ 17), released on memory warning, teardown or context loss and rebuilt from the CPU snapshot.
+CPU vertex 64 bytes (position and normal 2 × 24, uv 16) plus 12 bytes per triangle (derive.py). A snapshot holds at most
+the rules bound, 16,052 vertices and 23,356 triangles at row 0: 1,307,600 bytes ≈ 1.31 MB; the largest curriculum scene
+(po-092 target, 7,486 / 10,860) ≈ 0.61 MB. The cache per level and row holds the four level-only parts (at most 7,796
+vertices and 11,660 triangles at row 0 for every object maximum: 638,864 bytes ≈ 0.64 MB) and at most 48 prism parts
+(largest 398 / 596 ≈ 32.6 KB: ≤ 1.57 MB): ≤ 2.2 MB at row 0 and ≤ 5.5 MB over all four rows (5,479,808 bytes). The
+spec's §Memory states the same bounds (corrected at checklist: it read "at most 1.6 MB", the prism parts only). GPU: one
+vertex and index buffer per part (≤ 17), released on memory warning, teardown or context loss and rebuilt from the CPU
+snapshot.
 
 ## D13 — Reasons that cannot fire on valid input (asserted; spec table)
 
@@ -278,8 +280,8 @@ index buffer per part (≤ 17), released on memory warning, teardown or context 
 | plan `cap`, `invalidItem` | ≤ 17 items, each a valid mesh | `everySceneFitsItsTier` |
 | prism cache eviction | ≤ 48 keys per row, 192 entries | `prismCacheEvictsOldestPastItsCap` (cap seam 4) |
 
-The drawn-chain row is added by the plan (its fail-closed path, plan §Swift boundary); the other thirteen are the
-spec's.
+The drawn-chain row was added by the plan (its fail-closed path, plan §Swift boundary) and is in the spec's table since
+the checklist; all fourteen rows are the spec's.
 
 ## D14 — Replay strategy (spec §Replay strategy; R03-G16-04's converge amendment applied up front)
 

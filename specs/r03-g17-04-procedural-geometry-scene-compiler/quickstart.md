@@ -66,6 +66,9 @@ export TEST_RUNNER_VC_WRITE_STILLS=1   # stills only; never in an argv
 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package \
     --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardStillTests \
     --result-name r03g1704-stills-27
+python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package \
+    --destination sim-26.5 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardStillTests \
+    --result-name r03g1704-stills-26
 ```
 
 Both runtimes may run in parallel; no `VC_RUN_AUDITS`. PNGs land in `docs/apps/photon-orchard/stills/{ios27,ios26}/`.
