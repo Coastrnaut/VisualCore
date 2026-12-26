@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/render_autocreator.py",
+    "--check"
+  ],
+  "command": "python3 scripts/render_autocreator.py --check",
+  "elapsed_seconds": 0.118,
+  "exit_code": 0,
+  "finished": "2026-12-26T18:07:53+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.render-check.log",
+  "log_sha256": "c03b194007d5a5759fc82c97ae3a0d249bf35f9877b5331ddb8491fbc3a168ee",
+  "name": "render-check",
+  "started": "2026-12-26T18:07:53+00:00",
+  "timed_out": false
+}

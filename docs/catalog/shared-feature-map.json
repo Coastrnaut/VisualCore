@@ -365,7 +365,7 @@
     "SeededRandom"
    ],
    "home": "VisualCoreMath",
-   "note": "Only the family-specific math that is genuinely missing, with error bounds and replay hashes. As built by R03-F03: VisualCoreMath gained HarmonicKernel/HarmonicPath (integer CORDIC, Q30, platform-independent replay hashes), SegmentDistance (3D swept-segment distances with an error bound and an uncertain verdict) and ExactPolytope (exact half-space clipping with Int128 predicates); the spectral grid and the timeline reuse integer modulo, FixedStepRunner and StableHash (docs/architecture/math-audit-round3.md)."
+   "note": "Only the family-specific math that is genuinely missing, with error bounds and replay hashes. As built by R03-F03: VisualCoreMath gained HarmonicKernel/HarmonicPath (integer CORDIC, Q30, platform-independent replay hashes), SegmentDistance (3D swept-segment distances with an error bound and an uncertain verdict) and ExactPolytope (exact half-space clipping with Int128 predicates); the spectral grid and the timeline reuse integer modulo, FixedStepRunner and StableHash (docs/architecture/math-audit-round3.md). As built by R04-F03: four exact kernels, PolytopeContact (contact class and region of two ExactPolytope values), ExactPolytope.placed (the 24 proper lattice rotations and an integer translation), MaskHausdorff in VisualCoreScenes (exact squared boundary distance of two coverage masks) and LatticeRefraction (exact total internal reflection and a 2^15 lattice direction within an angle bound), each with a replay hash equal to an independent model; the volume and sun-direction needs compose existing declarations (docs/architecture/math-audit-round4.md)."
   },
   "F04": {
    "disposition": "extend",

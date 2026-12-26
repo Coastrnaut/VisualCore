@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f03-math-26",
+    "--only-testing",
+    "VisualCoreMathTests",
+    "--only-testing",
+    "VisualCoreScenesTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f03-math-26 --only-testing VisualCoreMathTests --only-testing VisualCoreScenesTests",
+  "elapsed_seconds": 708.995,
+  "exit_code": 65,
+  "finished": "2026-12-26T18:11:59+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.math-26.log",
+  "log_sha256": "e6a9cd9925570ac2f04c11d2b47755ce4fedaf01858a1114c9cd5e395a7b8380",
+  "name": "math-26",
+  "started": "2026-12-26T18:00:10+00:00",
+  "timed_out": false
+}

@@ -107,9 +107,9 @@ fixtures; the hash equals the model's K3 hash.
 ## Phase 9: Polish and close (lead)
 
 - [ ] T-R04F03-016 Run `script-tests-a`, `-b`, `-c` alone (nothing else writing `.autonomy/migration`).
-- [ ] T-R04F03-017 Documents: `docs/automatedtesting.md` entry and Last-updated line; the README shared-features row
+- [X] T-R04F03-017 Documents: `docs/automatedtesting.md` entry and Last-updated line; the README shared-features row
   and date staged as a blob; `docs/catalog/shared-feature-map.json` F03 note "As built by R04-F03" rendered with
-  `scripts/render_autocreator.py`; run `docs` and `autocreator`.
+  `scripts/render_autocreator.py`; run `docs` and `autocreator`. — Verified 2026-12-26: docs/automatedtesting.md entry "Four shared exact kernels for Round 4" and the Last updated paragraph re-wrapped in place (history untouched); README row "Round 4 math kernels (R04-F03)" staged as a blob; shared-feature-map F03 note "As built by R04-F03" rendered (render_autocreator: 18 blocks; render-check exit=0); docs exit=0 "PASS: 622 feature dossiers checked, 0 problems"; autocreator exit=0 "PASS: steering documents, 16 checks, 0 problems".
 - [ ] T-R04F03-018 Reconcile plan, research, data model, contracts and quickstart with the installed code and the
   measured values; record "Reconcile amendments" here.
 - [ ] T-R04F03-019 Converge and implement in rounds through the skills until converge appends nothing.

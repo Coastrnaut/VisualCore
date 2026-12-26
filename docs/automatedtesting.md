@@ -5,13 +5,14 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R03-G16-03, R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the
-`CellGrid.stepImage` and `ShuttleStep.starts` lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02,
-R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and R03-G25-02 solvers, two block-search lifts and the unit-cost dial
-search; R03-G16-04, R03-G17-04, R03-G18-04 and R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`,
-`LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-05's GLSL look and `LitShading.lamp`; Polar Waveglass and Color
-Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake Foundry and Geode Locksmith in group a, Pendulum Timeglass
-in a new group e; group c at 398 s, group e at 143 s, group a at 335 s).
+Last updated: 2026-12-26 (R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
+R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
+lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
+R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
+R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-05's
+GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
+Foundry and Geode Locksmith in group a, Pendulum Timeglass in a new group e; group c at 398 s, group e at 143 s, group a
+at 335 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -1131,6 +1132,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **Four shared exact kernels for Round 4, each proven against an independent model before any game uses it**
+  (R04-F03, 2026-12-26).
+  - Audit first: the 51 math needs of the 25 Round 4 games were mapped to existing declarations by file and line; only
+    5 needs (4 kernels) were new. `check_doc_names.py` proves every cited name exists, but it does not check line
+    numbers: after an edit moves a declaration, recheck the citations (the `hash()` citation moved from :261 to :267).
+    Run `audit-names` only after the API baseline update, since the new kernel names are not in the baseline before.
+  - A stdlib Python model predicted every fixture value and replay hash before any Swift was written. It first
+    reproduced R03-F03's committed 64-cut hash, which proves the shared byte layout; then four agents, tests first,
+    matched all four hashes on the first host run (K1 `1318680e…`, K2 `d5bc8cb9…`, K3 `0fc25e23…`, K4 `bc34a340…`).
+  - A public helper added by an access edit needs its baseline line in the same commit (`canonicalBytes()`, +1);
+    the baseline stores unique normalized lines, so 32 new declarations gave +26 lines, not +32.
+  - Measure suite times alone (`--no-parallel --filter <Suite>`): the K3 suite showed 4.4 s inside the parallel
+    package run but 0.76 s alone; two 2,048² masks take 0.23 s after the agent moved the two transform passes to
+    unsafe buffer pointers (9.6 s in debug before). Times are printed, never asserted.
+  - The K4 grid of 1,296 total-internal-reflection verdicts is computed in the test with the exact integer test and
+    compared with the reference, not stored as 1,296 literals.
 - **A twenty-first stored curriculum on a VisualCoreMath permutation lift, equal to its Python model on the first full
   compile** (R03-G21-03, 2026-12-26).
   - Lift first, in its own install-and-commit window: `IndexPermutations.all(count:)` and `next(after:)` (every order
