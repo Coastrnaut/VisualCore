@@ -1107,3 +1107,18 @@ step; no constitution conflict.
   test measures floors per chamber where no higher floor covers them, and draws cv-081's start check at 2,048 so its
   one closed pointer has 16 px (the 4 px minimum and every cap kept).
 
+
+## Phase 13: Convergence
+
+Converge round 1 (2026-12-26): two stale source comments found by the reconcile (T-046); no other gap.
+
+- [ ] T-R03G1605-049 (lead) Correct the lights line of the `VaultShading` classification doc comment in
+  `Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift:246` from "(a tube at gain 0 capped as warn)" to
+  name the warn class as implement amendment I2 defines it; comment only, no behaviour change (the code at :271–272
+  already matches). Check: next free `build-scene-rN`, `host-look-rN` (pins unchanged) and `documented-decls-rN`
+  (390/0) exit 0. Refs: implement amendment I2 (contradicts).
+- [ ] T-R03G1605-050 (lead) Correct the uniform budget header of
+  `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift:73-80` to the compiled counts (gate
+  29, clashes 16, the others 41/28/28/5 as printed by PROBE uniform-vectors); comment only. Check: next free
+  `sim-27-rN` and `sim-26-rN` exit 0 with the same PROBE cv-look-digest and uniform-vectors lines (no still can
+  change, so no stills rerun). Refs: research D6 as reconciled (contradicts).
