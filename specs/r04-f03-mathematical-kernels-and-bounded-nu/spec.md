@@ -54,6 +54,27 @@ Canonical overrides:
     validation"; also used by Diamond Pulse, Prism Terrace and Prism Pathways). No shared code refracts or reflects a
     3D ray (`Ray2.reflected` is 2D).
 
+## Clarifications
+
+### Session 2026-12-26
+
+Resolved by the lead under the owner's standing delegation, recommended option first; the model and its prediction
+digest (`0f2b5cce…`) are unchanged by every answer.
+
+- Q: Should Round 4 get an exact rational volume kernel, or use the existing adapter? → A: The adapter
+  (`PolytopeMeshes.mesh` → `ConvexSolid(mesh:)` → `volume`); no new volume kernel. Rejected: an exact rational volume,
+  which would need an internal multi-word integer for one convenience value no rule decides on (FR-R04F03-010).
+- Q: What plane limit should K1's intersection accept? → A: 140 planes on an internal path; 64 stays
+  `ExactPolytope`'s own cut limit. Rejected: 64, which would refuse the intersection of two valid solids although the
+  R03-F03 overflow proof holds for any number of planes (FR-R04F03-002).
+- Q: In which units does K3 report distances? → A: Cell units only; a caller multiplies by its cell size. Rejected:
+  plane units too, which add a rounding path and a second hash for no game need (FR-R04F03-005).
+- Q: Which module holds K3? → A: VisualCoreScenes beside `MaskComparison`, where `CoverageMask` lives. Rejected:
+  VisualCoreMath, which must not depend on VisualCoreScenes (FR-R04F03-011).
+- Q: Should K4 also return the unscaled `Int128` direction? → A: No; only the 2¹⁵-scaled lattice direction and the
+  exact verdicts, and no `Int128` in any public signature. Rejected: the unscaled direction, which exposes an
+  intermediate type with no caller (FR-R04F03-007, FR-R04F03-011).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two crystal pieces touch or collide, decided exactly (Priority: P1)
@@ -176,32 +197,34 @@ in the sources at commit time.
   more with a pair of opposite face planes for face; otherwise overlap. The class and region MUST NOT depend on the
   argument order.
 - **FR-R04F03-002**: K1 MUST return the intersection as a canonical `ExactPolytope` value and MUST accept every pair of
-  solids that `ExactPolytope` itself accepts (proposal: up to 140 planes on an internal intersection path, since the
-  64-cut limit is a cost limit and the overflow proof holds for any number of planes).
+  solids that `ExactPolytope` itself accepts (up to 140 planes on an internal intersection path, clarification Q2: the
+  64-cut limit stays `ExactPolytope`'s own cost limit and the overflow proof holds for any number of planes).
 - **FR-R04F03-003**: A placement kernel (K2) MUST move an exact polytope by one of the 24 proper lattice rotations
   (signed permutation matrices of determinant +1, indexed 0 … 23 in the order of `LatticeSymmetry.symmetries(of:)` for
   a cube, improper elements removed) and an integer translation, exactly, returning the canonical solid.
 - **FR-R04F03-004**: K2 MUST refuse a mirror (improper) symmetry, an index outside 0 … 23 and a placement whose box
   leaves ±2¹⁵ or whose offsets leave ±2³⁰, each with a typed error and no partial result.
 - **FR-R04F03-005**: A boundary-distance kernel (K3) MUST return, for two coverage masks of the same region and size,
-  the exact directed squared Hausdorff distances between their boundary cells in both directions and their maximum,
-  in cell units, with the outcomes "both empty: 0" and "one empty: undefined".
+  the exact directed squared Hausdorff distances between their boundary cells in both directions and their maximum, in
+  cell units only (clarification Q3; a caller scales to plane units), with the outcomes "both empty: 0" and "one
+  empty: undefined".
 - **FR-R04F03-006**: K3 MUST refuse masks of different region or size with the existing mismatched-masks error, and
   MUST run in time proportional to width × height (no pairwise search) up to the mask limit of 2,048 × 2,048.
 - **FR-R04F03-007**: A refraction kernel (K4) MUST decide total internal reflection and the critical angle exactly in
   integer arithmetic, MUST return the exact mirror direction, and MUST return the refracted direction as a lattice
-  direction whose largest component is 2¹⁵, within the stated angle bound of the true direction.
+  direction whose largest component is 2¹⁵ (the only direction returned; no unscaled value, clarification Q5),
+  within the stated angle bound of the true direction.
 - **FR-R04F03-008**: K4 MUST refuse a direction not entering the surface (d·n ≥ 0), a zero direction or normal, a
   ratio term outside 1 … 1,024 and a component beyond ±2¹⁵, each with a typed error naming the field.
 - **FR-R04F03-009**: Every kernel MUST be deterministic and MUST have a replay hash: SHA-256 (`StableHash.sha256Hex`)
   over a stated canonical byte layout of little-endian `Int64` values, using R03-F03's polytope layout (clarification
   5, research N3) where a solid is hashed. Golden hashes MUST equal the model predictions on all three platforms.
 - **FR-R04F03-010**: Every other Round 4 need MUST be served by the existing declarations the audit names; volume
-  MUST use the adapter path (`PolytopeMeshes.mesh` → `ConvexSolid(mesh:)` → `volume`) unless clarify decides
-  otherwise; no kernel duplicating an existing declaration may be added.
+  MUST use the adapter path (`PolytopeMeshes.mesh` → `ConvexSolid(mesh:)` → `volume`), clarification Q1; no kernel duplicating an existing declaration may be added.
 - **FR-R04F03-011**: Every new public declaration MUST carry `///` documentation naming its input range, its exactness
-  or error bound and its cost bound, MUST be in the API baseline, and MUST be pure (no UIKit, GPU or time source):
-  K1, K2 and K4 in VisualCoreMath, K3 in VisualCoreScenes beside `MaskComparison`.
+  or error bound and its cost bound, MUST be in the API baseline, and MUST be pure (no UIKit, GPU or time source): K1,
+  K2 and K4 in VisualCoreMath, K3 in VisualCoreScenes beside `MaskComparison` (clarification Q4). No `Int128` appears
+  in a public signature (clarification Q5).
 - **FR-R04F03-012**: The audit document MUST map all 51 needs of the 25 Round 4 games to a verdict and to existing
   declarations by file and line, and the VisualCore README MUST list the new kernels.
 
@@ -349,8 +372,6 @@ never reused across games directly (experiences never depend on each other); a n
 - Host and simulators are enough for pure integer math; there is no device-only property.
 - The R03-F03 overflow proof covers K1's intersection for any number of planes because every vertex lies in the first
   solid's box (proposal, to be restated in the source header).
-- Games use square mask cells, so cell units are the natural unit for K3 (open point for clarify).
-- Open points for clarify: exact volume versus the adapter; K1's plane limit; K3's units and module; whether K4 also
-  returns the unscaled direction.
+- Games use square mask cells, so cell units are the natural unit for K3 (clarification Q3).
 - Source provenance: the archived R4-F03 prompt (round4.md:332), the catalog `design` fields of R04-G01 … G25,
   Auto-Creator.md section 13, the constitution (principles II, IV, VI, IX) and the prior completions above.

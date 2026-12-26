@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_docs.py"
+  ],
+  "command": "python3 scripts/validate_docs.py",
+  "elapsed_seconds": 0.719,
+  "exit_code": 0,
+  "finished": "2026-12-26T17:23:33+00:00",
+  "gate": "R04-F03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F03.docs-clarify.log",
+  "log_sha256": "b12f5c9b2bc6b21d8e480414708899e697a83fe29a44675c188a9174299e5c1e",
+  "name": "docs-clarify",
+  "started": "2026-12-26T17:23:33+00:00",
+  "timed_out": false
+}
