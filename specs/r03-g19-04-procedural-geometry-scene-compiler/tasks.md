@@ -293,7 +293,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1904-001 (lead) Baselines. Re-read before any install: Pendulum Timeglass's public-declaration count (210, 0
+- [X] T-R03G1904-001 (lead) Baselines. Re-read before any install: Pendulum Timeglass's public-declaration count (210, 0
   undocumented); `docs/api/visualcore-public-api.txt` (6,520 file lines: a one-line header plus 6,519 declaration lines
   at `d402044fc`; `glowBand` at `:3797`, `gridPoint` `:3798`, `hueGlyph` `:3800`); `VCS/MeshOutline+HueGlyph.swift` (34
   lines; `hueGlyph` doc `:12` … `:21`, body `:22` … `:33`, the four `polar` calls at `:25`, `:27`, `:29`, `:31`); the
@@ -323,7 +323,7 @@ dependency); `[USn]` names the user story of spec.md; the owner is the lead or a
   --baseline .build/r03g1904-pt-api-before.txt --update`; `--name pt-core-unchanged --timeout 540 -- git diff
   --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass/Core
   Packages/ExperiencesRound03/PendulumTimeglass/CoreTests`. Refs: spec §Lessons (documented declarations); plan §Order
-  of work 1, rows 1 … 3; checklist CHK027, CHK075.
+  of work 1, rows 1 … 3; checklist CHK027, CHK075. — Verified 2026-12-26: base rule read (git log 234d47211..HEAD on both path sets printed nothing; base stays 234d47211); baseline, documented-decls-before (210/0) and pt-core-unchanged exit 0; docs/api 6,520 lines, glowBand :3797, gridPoint :3798, hueGlyph :3800; MeshOutline+HueGlyph.swift 34 lines; no whole-word match under Packages/ for the 20 new names and 5 suites; Package.swift moved by R03-G18-04's experience commit 340d4c9bf: PendulumTimeglassCore product :91, targets :173 ... :182 (re-read at install)
 - [ ] T-R03G1904-002 (lead) Agent briefs: the frozen name list, the contract, the model values each agent's tests need
   (copied from spec §Model predictions, research D1 … D14, contract §1 and §5 and `derive.py`'s output, never re-derived
   by an agent), the rules for every file and the scratchpad target paths; agents A, B, C, D and E1 start together after

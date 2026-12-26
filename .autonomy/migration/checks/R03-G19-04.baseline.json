@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "234d47211",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass",
+    "Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift"
+  ],
+  "command": "git diff --exit-code --stat 234d47211 -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-26T12:29:05+00:00",
+  "gate": "R03-G19-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-04.baseline.log",
+  "log_sha256": "726fe31542f7d36888fced2dfb8302b6b0248c421b4f0506b60499f3b5999a62",
+  "name": "baseline",
+  "started": "2026-12-26T12:29:05+00:00",
+  "timed_out": false
+}

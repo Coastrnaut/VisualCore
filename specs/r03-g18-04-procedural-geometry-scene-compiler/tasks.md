@@ -823,12 +823,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   its fallback rule, the install windows, the stills folder and `SHA256SUMS`, its "Last updated" line), own hunks
   only; `Packages/VisualCore/README.md` checked (T-006, T-009). Expected: exit 0. Check: `--name docs --timeout 540 --
   python3 scripts/validate_docs.py`. Refs: CLAUDE.md rules 16, 17; spec §Exit gates; plan row 32; checklist CHK064. — Verified 2026-12-26: README R03-G18 row 'R03-G18-04 implemented, close pending' (six WavefrontPartKind kinds, both LatticeLayout functions, 800 scenes, 5 pinned digests, 32 host tests in 3 suites, 3 still tests on the simulators only, 10 stills, group c 374.9 s; forwarding not yet committed, so not named) and the ExperiencesRound03 package row, staged as a blob (only this gate's hunks; foreign hunks stay unstaged); docs/automatedtesting.md R03-G18-04 entry and the Last updated paragraph; Packages/VisualCore/README.md sentence checked (T-006); docs exit 0
-- [ ] T-R03G1804-037 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
+- [X] T-R03G1804-037 (lead) The seven-step ProjectM reference regression in two chunks (VisualCoreScenes changed;
   CLAUDE.md rule 13), each alone. Expected: exit 0 each. Check: `--name reference-1 --timeout 540 -- python3
   scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`;
   `--name reference-2 --timeout 540 -- python3 scripts/release_check.py --only reference-test-anglerendering-ios27
   reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. Refs: plan Constitution
-  II-a, rows 30, 31; checklist CHK055.
+  II-a, rows 30, 31; checklist CHK055. — Verified 2026-12-26: reference-1 and reference-2 each alone, exit 0 (VisualCoreScenes changed by the LatticeLayout lift)
 - [ ] T-R03G1804-038 (lead) The script tests alone in three parts (no other run-check, tick, ledger write or agent
   write meanwhile, in this or another gate). Expected: exit 0 each. Check: `--name script-tests-a --timeout 900 --
   python3 scripts/test_scripts.py -k '__main__.[A-L]*'`; `--name script-tests-b --timeout 900 -- python3
