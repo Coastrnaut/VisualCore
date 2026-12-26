@@ -186,7 +186,7 @@ Scrubbing the tick (Q8) changes only the cursor, the pendulum parts (a position 
 ```text
 VisualCoreMath ◀── VisualCoreScenes (MeshOutline.glyphShape, MeshCache, SceneRowPlan, ProjectedCoverage)
 VisualCoreMath, VisualCoreSimulation ◀── PendulumTimeglassCore (R03-G19-01 … 03, unchanged)
-PendulumTimeglassCore, VisualCoreScenes, VisualCoreMath ◀── PendulumTimeglassScene
+PendulumTimeglassCore, VisualCoreScenes, VisualCoreMath, VisualCoreSimulation ◀── PendulumTimeglassScene
 PendulumTimeglassScene, VisualCoreRendering (iOS) ◀── PendulumTimeglassExperience
 VisualCoreScenes ◀── ColorVaultsScene, PhotonOrchardScene (call hueGlyph, now forwarding to glyphShape)
 VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── PendulumTimeglassExperience
@@ -197,8 +197,9 @@ VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── Pendu
 
 - products `.library(name: "PendulumTimeglassScene", …)`, `.library(name: "PendulumTimeglassExperience", …)` under
   the comment "R03-G19-04: Pendulum Timeglass's scene compiler and its GL drawing.";
-- `.target(name: "PendulumTimeglassScene", dependencies: ["PendulumTimeglassCore", VisualCoreScenes, VisualCoreMath],
-  path: "PendulumTimeglass/Scene")` (add VisualCoreSimulation only if analyze adopts `CurriculumText.joined`);
+- `.target(name: "PendulumTimeglassScene", dependencies: ["PendulumTimeglassCore", VisualCoreScenes, VisualCoreMath,
+  VisualCoreSimulation], path: "PendulumTimeglass/Scene")` (VisualCoreSimulation for the shared
+  `CurriculumText.joined`, analyze A3);
 - `.testTarget(name: "PendulumTimeglassSceneTests", dependencies: ["PendulumTimeglassScene", "PendulumTimeglassCore",
   VisualCoreScenes, VisualCoreMath, VisualCoreSimulation], path: "PendulumTimeglass/SceneTests")`, first without
   `PendulumTimeglassScene` for the phase-1 probe (SwiftPM refuses a target without sources; R03-G10-04 U1);
@@ -358,8 +359,13 @@ verdict rings (0.21) sit at the same height as the echoes they mark.
   `host-scene*` 50 … 130 s; `probe-r2` 40 … 100 s; `cv-unchanged` about 95 s and `po-unchanged` about 60 s (scratch
   63.7 s and 53.7 s of test time); all below the 432 s warning.
 - Shared statics against the 30 s per-test rule: the scene suite's first reader of `sweep` waits about 7 … 15 s; the
-  probe's cache and step run is its own test `probeCacheAndSteps` from phase 2 (contract §5, §6). A scene-suite test
-  above 30 s whose time is the wait for a shared `static let` is recorded in research. No test is shortened. A run
+  witness cache walk runs once inside `promisedProbeLines` and the 366-step walk once inside `stepRows` (contract §6;
+  analyze A1); from phase 2 the probe's `probeCacheAndSteps` prints their lines and times a serial, single compile of
+  the 466 witness settings at tier 3 (`PROBE replay-all-ms`, about 8 … 15 s). A scene-suite test above 30 s whose time
+  is the wait for a shared `static let` is recorded in research. No test is shortened. Logged counts expected (analyze
+  A8): `host-shared` 10 tests in 2 suites, `host-visualcore-scenes` 836 in 83, `probe` 1 in 1, `host-scene` 32 in 2,
+  `host-scene-r2` 33 in 3, `pin-set` 1 in 1, `probe-r2` 2 in 1, `host-scene-r3` 34 in 3, each simulator run 34 in 3
+  and 3 in 1 (the log's count is cited). A run
   above 432 s is split by suite (`host-scene*` with `--skip
   'PendulumTimeglassPinSetTests|PendulumTimeglassSceneProbeTests'`, the probe then only as `probe-r2`).
 - Simulators (by runtime, never by an identifier): `sim-27.2` and `sim-26.5` through `scripts/xcodebuild_package.py
@@ -383,10 +389,12 @@ Every check: `python3 scripts/migration_ledger.py run-check --gate R03-G19-04 --
 <argv>`, with exactly this argv (relative paths, no shell, no pipe, no `bash -c`, no `python3 -c`, no inline script).
 A check whose argv does not start with `timeout 540` runs with run-check's `--timeout 540` (its default is 600 s),
 except `script-tests-a/b/c`, which take `--timeout 900`. Names: a rerun after a failure or a change takes the next free
-`-rN` of its stem, with two exceptions where `-r2` is a planned run: the RECORD runs are `host-scene`,
+`-rN` of its stem, with three exceptions where `-r2` is a planned run: the RECORD runs are `host-scene`,
 `host-scene-a2`, then `host-scene-a3`, `-a4` … for each RECORD run that failed or whose digests disagree
-(`host-scene-r2` is the run with the pins; its reruns are `host-scene-r3` …), and the phase-1 probe's reruns are
-`probe-a2`, `probe-a3` … (`probe-r2` is phase 2; its reruns are `probe-r3` …). `<base>` is `234d47211` (the clarify
+(`host-scene-r2` is the run with the pins; its reruns are `host-scene-r3` …); the phase-1 probe's reruns are
+`probe-a2`, `probe-a3` … (`probe-r2` is phase 2; its reruns are `probe-r3` …); and a rerun of `ci-mirror-c` after a
+failure that is not the move is `ci-mirror-c-a2` … (row 44's `ci-mirror-c-r2` is the run on the committed move;
+analyze A9). `<base>` is `234d47211` (the clarify
 commit; no later commit touches the paths of rows 1, 3, 9 and 11 at `d2ac2a4f4`, and the plan commit adds spec
 documents only). Base rule: just before each of rows 1, 3, 9 and 11 runs, `git log -1 --format=%h 234d47211..HEAD --`
 with that row's paths is read; if it prints a commit (for example R03-G17-04's close or R03-G18-04's forwarding under
@@ -481,13 +489,16 @@ it expects 836 tests in 83 suites, re-read the same way.
 ## Order of work
 
 1. `baseline`, `documented-decls-before`, `pt-core-unchanged`. The install window opens only when `pgrep -fl
-   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing, no other gate's chain or script-test run is in
-   progress, and `git status --short -- Packages/VisualCore Packages/ExperiencesRound03` prints nothing but this gate's
-   own files (`PendulumTimeglass/` and, from step 3, this gate's `Package.swift` entries): no other gate's uncommitted
-   lift, forwarding, target or test file is in the tree that the adopters' and scene runs compile (`swift test --filter`
-   builds every target of the package, so the evidence would not be the commit's). At `6c6bad176` it prints R03-G18-04's
-   phase-1 `Package.swift` entry and `WavefrontWeaver/SceneTests/`, so the lift waits for R03-G18-04's scene commit (or
-   R03-G18-04 waits for this lift's commit); it is never installed beside another gate's uncommitted files.
+   'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing, no other gate's chain, mirror or script-test run
+   is in progress, and `git status --short -- Packages/VisualCore Packages/VisualCoreRendering
+   Packages/ExperiencesRound03` prints nothing but this gate's own files (`PendulumTimeglass/` and, from step 3, this
+   gate's `Package.swift` entries): no other gate's uncommitted lift, forwarding, target or test file is in the tree
+   that the adopters', scene and simulator runs compile (`swift test --filter` builds every target of the package and
+   the simulator runs compile `VisualCoreRendering` for iOS, so the evidence would not be the commit's; analyze A6).
+   R03-G18-04's scene commit landed (`8fdb4372d`); the lift waits also for `R03-G18-04.ci-mirror-c` (and its fallback
+   mirrors if they ran), which runs on that committed tree and compiles `VisualCoreScenes` (analyze A2), and
+   R03-G20-03's VisualCoreMath lift and this lift install one after the other; it is never installed beside another
+   gate's uncommitted files.
    `Package.swift` holds one gate's uncommitted entries at a time, so each commit takes it by explicit path with only
    its own gate's lines. The window is checked again before each install. Mirror isolation: from the lift's install
    until its commit no other gate's run of `Packages/VisualCore` or `Packages/ExperiencesRound03` starts (group a names
@@ -560,8 +571,10 @@ in one `static let sweep` and the 1,548 tick scenes in `static let tickSweep`: `
 `PendulumTimeglassPinSetTests.noDigestIsRecord` (a second suite in the same file reading
 `PendulumTimeglassSceneTests.pinnedDigests`); the probe file holds `PendulumTimeglassSceneProbeTests` (`.serialized`,
 non-failing) with `piecesAndRulesBound` (8 lines in phase 1; in phase 2 the 240 promised lines that need no witness
-walk) and, from phase 2, `probeCacheAndSteps` (the 101 `cache_keys` lines, the `steps` line and `PROBE
-replay-all-ms`; contract §5); the reasons that cannot fire are mapped to them in research D13.
+walk) and, from phase 2, `probeCacheAndSteps` (the 101 `cache_keys` lines and the `steps` line of the shared statics,
+and `PROBE replay-all-ms`; contract §5, §6; analyze A1); the step walk is the shared `static let stepRows`
+(`TimeglassStepRow`, 366 rows), read by `oneToggleChangesOnlyItsPendulum` and the `steps` line; the reasons that
+cannot fire are mapped to them in research D13.
 
 Lessons applied (R03-G17-04 as executed, R03-G18-04's plan and analyze): the contract compiled at plan, not at
 implement; predicted counts from the committed builders, and a model error found by the compile corrected before

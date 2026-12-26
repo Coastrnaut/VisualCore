@@ -10,13 +10,15 @@ argv of plan §Run-checks; the plain commands below are the same argvs for readi
 ```bash
 git status --short --branch && git log --oneline -3
 pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'    # must print nothing before an install
-git status --short -- Packages/VisualCore Packages/ExperiencesRound03    # only this gate's own files (plan §Order 1)
+git status --short -- Packages/VisualCore Packages/VisualCoreRendering Packages/ExperiencesRound03   # own files only
+ls .autonomy/migration/checks/R03-G18-04.ci-mirror-c.json    # must exist before the lift's install (analyze A2)
 git log -1 --format=%h 234d47211..HEAD -- Packages/ExperiencesRound03/PendulumTimeglass \
   Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+HueGlyph.swift \
   Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineHueGlyphTests.swift \
   Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineGlyphShapeTests.swift   # empty: base stays 234d47211
 python3 .autonomy/private/lead-scripts/g1904/run_all.py    # prediction digest a99cf75d…, 26 of 26 reproduced
 python3 .autonomy/private/lead-scripts/g1904/derive.py     # derived digest f1a6d69d… (plan companion beside the model)
+python3 .autonomy/private/lead-scripts/g1904/refusal_population.py   # population 3428 … locked 1180 (analyze A5)
 ```
 
 Run-checks: `baseline`, `documented-decls-before` (210), `pt-core-unchanged`.
@@ -65,8 +67,10 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 \
 ```
 
 `ci-mirror-c` exit 0: ≤ 432 s push; 432 … 459 s push with a recorded warning; above 459 s move Pendulum Timeglass to
-group e (a dated `ci.yml` comment, the filter written out), then `ci-mirror-e` and `ci-mirror-c-r2`, both ≤ 432 s,
-before the push (research D9). No other gate's group-c mirror runs between the probe's install and this check.
+group e (a dated `ci.yml` comment, the filter written out, in its own commit after the scene commit; analyze A7),
+then `ci-mirror-e` and `ci-mirror-c-r2`, both ≤ 432 s, before the push (research D9). A `ci-mirror-c` rerun after a
+failure that is not the move is `ci-mirror-c-a2` (analyze A9). No other gate's group-c mirror runs between the
+probe's install and this check.
 
 ## 4. Simulators and stills
 

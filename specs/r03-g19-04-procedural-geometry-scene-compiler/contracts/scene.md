@@ -168,7 +168,9 @@ String?`; part builders `bedMesh(width:pendulums:horizon:)`, `beamMesh(width:det
 synthetic parts: width 24, four pendulums, H 120, L 8, pendulums 0 … 2 locked, every slot held, echoes as boxes
 where a box has more vertices than the sphere); `TimeglassSceneCache.partCapacity` 256, `init(level:partCap:)`,
 `snapshot(schedule:tick:tier:budget:)`. Values `TimeglassVerdictShape`, `TimeglassSceneRecords`,
-`TimeglassLevelMeshes`, `TimeglassSceneText`; extension `TimeglassSceneSnapshot.recordsText`.
+`TimeglassLevelMeshes`, `TimeglassSceneText` (`flags(_:)` only; every integer list of the records is joined by the
+shared `CurriculumText.joined`, so the target depends on VisualCoreSimulation; analyze A3); extension
+`TimeglassSceneSnapshot.recordsText`.
 
 The parts (research D1, D2): ground = the bed alone (flat prism of 4 points); frame = the beam (bevelled box (W +
 0.40) × 0.12 × 0.12, bevel 0.03, at (0, 1.90, 1.0)); marks = one `glyphShape(k, 0.30)` badge per pendulum at its mark
@@ -232,7 +234,7 @@ Phase 2 (through the compiler; 342 lines, `derive.py`). Kind codes in `kinds=`: 
 | `PROBE counterexample cx2 contacts=75 swaps=1 first=pt-058:contact:1:0,1s@9` | 1 | spec §Counterexamples 2 |
 | `PROBE counterexample cx3 targets=100 later-contact=1 first=pt-049:synced:7:t8` | 1 | spec §Counterexamples 3 |
 | `PROBE cache_keys <id> <n>` | 100 | per curriculum level, catalog order (pt-081 and pt-100 38) |
-| `PROBE cache_keys total 1795` | 1 | one cache per level over its 466 … witness settings at their focus ticks, row 0 |
+| `PROBE cache_keys total 1795` | 1 | one cache per level over its witness settings (466 in all) at their focus ticks, row 0 |
 | `PROBE steps total=366 dial=366 echoes=366 pendulum=343 verdict=159 other=0` | 1 | research D7 |
 | `PROBE every_tick scenes=1548 largest-row3=3032` | 1 | research D6 |
 | `PROBE verdicts parts=119 of=200` | 1 | research D6 |
@@ -249,7 +251,9 @@ field fails a test, not only the probe log. Line ownership: the probe prints onl
 replay-all-ms`; within it `piecesAndRulesBound` prints the 240 lines that need no witness walk (every kind of the
 table but `cache_keys` and `steps`, in table order) and `probeCacheAndSteps` prints the 101 `cache_keys` lines, the
 `steps` line and `PROBE replay-all-ms` (the elapsed time of compiling all 466 witness settings at tier 3 at their
-focus ticks, research D14); 240 + 101 + 1 = 342. The scene suite prints only `PROBE
+focus ticks, serially and once each, research D14); 240 + 101 + 1 = 342. The cache walk behind the `cache_keys` lines
+runs inside `promisedProbeLines` and the step walk behind `steps` inside `stepRows` (§6), once per process; the probe
+prints them and never walks again (analyze A1). The scene suite prints only `PROBE
 scene-digest` and `PROBE scene-compile-ms`; the still tests only `PROBE still` and `PROBE still-coverage`; `PROBE
 error <text>` from any of them only on a failure. `bounds` prints the radii the compiler measures (scratch: 4.853 …
 10.270 over the five stills); its `lowest-y` and `highest-y` are asserted by `layoutFollowsTheLine`.
@@ -272,6 +276,8 @@ enum TimeglassSceneFixtures {
 struct TimeglassSweepRow: Sendable { /* id, label, tick, tier, detailRow, failure, kinds, indices, vertices,
     triangles, closure, records, recordsText, judgement, verdict, vertexCount, drawCalls, recordsDigest,
     digest (tier 3 only); no meshes */ }
+struct TimeglassStepRow: Sendable { /* id, step, pendulum (the toggled one), changed (the "<kind> <index>" names of
+    the parts whose mesh differs, scene order), recordsDiffer; row 0 at the window's first tick; analyze A1 */ }
 @Suite("PendulumTimeglassScene") struct PendulumTimeglassSceneTests {   // 31 tests (plan §Parallel work)
     static let pinnedDigests: [String: String]  // keys pt-001, pt-021, pt-041, pt-061, pt-081; "RECORD" first
     static let pinnedIndices: [Int]             // [0, 20, 40, 60, 80]
@@ -279,7 +285,8 @@ struct TimeglassSweepRow: Sendable { /* id, label, tick, tier, detailRow, failur
     static let witnesses: [[TimeglassSchedule]] // 100 walks, start included: 466 settings, 366 steps
     static let sweep: [TimeglassSweepRow]       // 800 rows, once per process, in parallel
     static let tickSweep: [TimeglassSweepRow]   // 1,548 rows at row 3, once per process, in parallel
-    static let promisedProbeLines: [String]     // the 342 lines of §5, once per process
+    static let stepRows: [TimeglassStepRow]     // the 366 witness steps, once per process, in parallel per level
+    static let promisedProbeLines: [String]     // the 342 lines of §5, once per process (the cache walk inside)
     static func milliseconds(_ duration: Duration) -> Double
     static func checkDigest(_ id: String, _ digest: String)   // the RECORD rule's non-failing helper
 }
@@ -296,5 +303,6 @@ fingerprint pinned to R03-G19-01's. `pinnedDigests`, `pinnedIndices` and `probeC
 read `sweep`, `tickSweep` or `promisedProbeLines`. `PendulumTimeglassCurriculum.load()` throws
 `TimeglassCurriculumError` (PendulumTimeglassCurriculum.swift:678). The probe's second test exists from the
 start of phase 2 (in phase 1 the compiler does not exist, so the file holds `piecesAndRulesBound` alone; scratch: the
-cache and step runs took 50.1 s serially in debug, above the 30 s rule, research D14); it runs the cache over the
-settings in parallel per level (one `TimeglassSceneCache` per level, never shared).
+cache and step runs took 50.1 s serially in debug, above the 30 s rule, research D14). It prints the `cache_keys` and
+`steps` lines of `promisedProbeLines`, whose cache walk runs in parallel per level (one `TimeglassSceneCache` per
+level, never shared), and times its own serial compile of the 466 settings for `PROBE replay-all-ms` (analyze A1).

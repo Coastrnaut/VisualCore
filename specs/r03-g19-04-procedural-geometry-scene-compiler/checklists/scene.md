@@ -288,7 +288,8 @@ samples (deferred until after ImplementationLock-100).
   the reviewer read PendulumTimeglassPuzzle.swift:67–85 (slot count; per slot ascending and < n; per locked pendulum,
   its slots equal the start's). Evidence: command exit `host-scene` (`refusals`).
 - [x] CHK057 Is the number of refusals one number? [Consistency, SC-R03G1904-007; research D5] Pass: at least five,
-  one per reason; the test has seven (tier −1 and 4, tick −1 and H + 1, three board reasons). Evidence: command exit
+  one per reason; the test has eight cases (tier −1 and 4, tick −1 and H + 1, "slots", "slot 0", "slot 1", "locked
+  1"; corrected at analyze A4 from "seven") and the 3,428-schedule population (analyze A5). Evidence: command exit
   `host-scene` (`refusals`).
 - [x] CHK058 Is every cannot-fire argument numerically checkable against the right limit? [Clarity, Spec §Reasons that
   cannot fire; research D13] Corrected at checklist (F5): the `Mesh.merged` row compared with the tier-0 budget

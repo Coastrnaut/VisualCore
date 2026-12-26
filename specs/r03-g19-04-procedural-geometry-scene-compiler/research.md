@@ -29,6 +29,10 @@ a trimmed manifest; the repository was not changed).
   glyph of each shape is reachable as `HueStep(wrapping: 3 · s).glyph` (HueRing.swift:86, :123). A hue-free game that
   fakes hue steps to reach an outline would couple Pendulum Timeglass to the hue ring's numbering (shape = step ÷ 3);
   `glyphShape` names the outline by its shape. Spec amendment A2 corrects "cannot reach it".
+- **Shared joiner (analyze A3).** Every integer list of the records (ground `W,n,H`, marks, window, echo positions) is
+  joined by `CurriculumText.joined` (VisualCoreSimulation, CurriculumText.swift:60), as R03-G18-04 adopted it (its
+  analyze A15); `TimeglassSceneText` keeps `flags(_:)` only and `PendulumTimeglassScene` gains the VisualCoreSimulation
+  product. The public count is unchanged.
 - **Not lifted (clarify Q7):** the motion-echo stack (built in the game; lifted when R03-G20-04 gives a second
   contract). The verdict ring and frame are `Mesh.band` calls; the cursor is a `Mesh.capsule` and `Mesh.sphere` calls;
   nothing else a second game would copy.
@@ -140,8 +144,13 @@ not strictly ascending or an index outside 0 ..< n), then per locked pendulum k 
 tier:)`; its error → `.tier`) → records → per row parts and plan. `PendulumTimeglassSceneError` with `reasonCode`
 "r3-g19.scene" for every case. Scratch refusals: `tier(4)`, `tick(17)` (fx-small, horizon 16), `schedule(reason:
 "slots")`, `"slot 0"` ([[1, 0], …]), `"slot 1"` ([[], [3], …]), `"locked 1"` (r03-g19-locked with empty holds).
-SC-007 asks for at least five; the plan's `refusals` test has seven (tier −1 and 4, tick −1 and H + 1, and one per
-board reason).
+SC-007 asks for at least five; `refusals` has eight cases (tier −1 and 4, tick −1 and H + 1, "slots", "slot 0" not
+strictly ascending, "slot 1" naming no pendulum, "locked 1"; analyze A4), and a refused snapshot leaves a fresh cache's
+`levelBuilds` and `partBuilds` at 0. Population (analyze A5, R03-G18-04 analyze A5's shape): per curriculum start and
+slot s, slot s replaced by each ascending subset of 0 ..< n, by `[n]` and by `[0, 0]`, plus each start with one slot
+more and one fewer: 3,428 schedules, 1,354 boards and 2,074 refused ("slots" 200, "slot <s>" 694, "locked <k>" 1,180;
+57 levels have a locked pendulum), counted at analyze from the stored curriculum (`refusal_population.py` beside the
+model); `boardReason` must be nil exactly where `isBoard` holds.
 
 ## D6 — Detail rows and budget (spec clarification 4)
 
@@ -159,7 +168,8 @@ boxes (24 / 12 each). Vertices, which decide the budget, are unchanged. Spec ame
 scene's, not a triangle maximum: with sphere echoes a legal scene at rows 2 and 3 holds up to 15,496 / 13,844 triangles
 (12,089 / 10,845 vertices); no tier budget counts triangles and the memory bound (D12) is row 0's, where the sphere echo
 has the most vertices and triangles (959,648 and 860,208 CPU bytes < 2,008,096). Largest part per row (an echo stack of
-121 shapes): 4,477 / 7,260 at rows 0 … 1, 2,904 / 1,452 at rows 2 … 3.
+121 shapes), vertices / triangles: 4,477 / 7,260 at rows 0 and 1 (spheres), 2,904 / 1,452 at rows 2 and 3 (boxes); the
+probe's `largest=` prints the vertices (analyze A14).
 
 Step-down seam (scratch): pt-093 target at tier 0 with a 5,000-vertex budget steps to row 2 (4,040); with 3,000 it is
 refused `.budget(tier: 0, vertices: 3032)`.
@@ -175,7 +185,9 @@ are built per snapshot (they depend on the tick and the judgement; at most 1,025
 `partBuilds` = `MeshCache.misses`. Model and scratch: over the 466 witness settings at their focus ticks 1,795
 distinct keys per row in total, at most 38 per level (pt-081 and pt-100); 38 × 4 rows = 152 < 256 entries. Step check
 at the window's first tick over all 366 witness steps (scratch equal to the model): dial 366, echoes 366, pendulum 343,
-verdict 159, every other part 0, and only the toggled pendulum's dial, echoes and pendulum. Eviction seam
+verdict 159, every other part 0, and only the toggled pendulum's dial, echoes and pendulum; computed once per process as
+the scene tests' `stepRows` (analyze A1). A new tick adds only (pendulum, position) keys not seen before
+(`cacheEqualsCompileAndCountsPartBuilds`, analyze A11). Eviction seam
 `init(level:partCap:)` (cap 4 in `sceneCacheEvictsOldestPastItsCap`). Bytes: largest cached curriculum part 27,136
 (scratch `Mesh.byteSize`, MeshCache.swift:8: 12 + 12 + 8 bytes per vertex, 4 per index); rules bound 230,384 (an echo
 stack of 121 spheres at row 0); 256 such entries would exceed the 32 MiB cap (58,978,304 bytes), so under the rules
@@ -199,12 +211,16 @@ frame with the CPU projection of the same meshes, so sub-pixel shapes count alik
 Group c (ci.yml:315–316) keeps Pendulum Timeglass. Last local mirrors: 350.2 s (`R03-G23-02.ci-mirror-c`), 343.8 s
 (`R03-G17-04.ci-mirror-c`). Adding Photon Orchard's scene suites to group a moved its mirror from 276.3 s
 (`R03-G23-02.ci-mirror-a-before`) to 342.8 … 379.7 s; Pendulum Timeglass's suites are of the same size (sweep about 7 s
-in parallel, the tick sweep, the probe), and R03-G18-04 plans Wavefront Weaver's in group c too. Estimate: group c
-with both 470 … 520 s, above the 459 s move line; with Pendulum Timeglass alone (Wavefront Weaver not yet installed or
-moved) 410 … 440 s. Rule (Q9): `ci-mirror-c` on the final tree before the scene commit is pushed; above 432 s and up
-to 459 s a recorded warning; above 459 s Pendulum Timeglass moves to group e (created by whichever gate needs it first,
-dated `ci.yml` comment in the scene commit), proven by `ci-mirror-e` and `ci-mirror-c-r2`. The move is likely; it is
-decided by the measurement, not predicted.
+in parallel, the tick sweep, the probe), and R03-G18-04 plans Wavefront Weaver's in group c too. Estimate: group c with
+both 470 … 520 s, above the 459 s move line; with Pendulum Timeglass alone (Wavefront Weaver not yet installed or moved)
+410 … 440 s. Measured at analyze: R03-G18-04's mirror with Wavefront Weaver's scene suites took 374.9 s
+(`R03-G18-04.ci-mirror-c`, exit 0, no move; +24.7 s over 350.2 s), so the estimate with Pendulum Timeglass's suites
+added is 400 … 460 s (analyze A16). Rule (Q9): `ci-mirror-c` on the final tree before the scene commit is pushed; above
+432 s and up to 459 s a recorded warning; above 459 s Pendulum Timeglass moves to group e (created by whichever gate
+needs it first, dated `ci.yml` comment in its own commit after the scene commit, since `ci-mirror-c` runs on the
+committed scene tree; R03-G18-04 analyze A18; analyze A7), proven by `ci-mirror-e` and `ci-mirror-c-r2` before either
+commit is pushed. The move is possible; it is decided by the measurement, not predicted. R03-G20-03 plans Time-Lock
+Labyrinth's suites in group c too, with group a as its own fallback; each gate moves only its own game.
 
 ## D10 — Numeric stability
 
@@ -260,14 +276,17 @@ ImplementationLock-100.
 Subset at tier 3, compiled twice and compared whole: the witnesses of the five still levels (25 schedules) and
 fx-small's three-toggle path (4 schedules), 29; the step check over all 366 witness steps at the window's first tick,
 row 0; the cache against `compile` on all four rows for the five still levels and `r03-g19-wide`; the 1,795 keys over
-all 100 witnesses (probe). Cost bound for the other 441 schedules: 813,161 vertices at row 3 over all 466 witness
-settings (`derive.py`), printed at implement as `PROBE replay-all-ms`.
+all 100 witnesses (the shared `promisedProbeLines`, printed by the probe). Cost bound for the other 441 schedules:
+813,161 vertices at row 3 over all 466 witness settings (`derive.py`), printed at implement as `PROBE replay-all-ms`
+(466 compiles at tier 3, serially and once each; about 8 … 15 s at the scratch's 18 ms per debug compile; R03-G18-04's
+two-compile replay of 515 states took 26.6 s; analyze A1).
 
 Measured in the scratch draft (debug, host, 2026-12-26; not evidence): 800 focus scenes serially 31.7 s (above the
 30 s per-test rule), in parallel (`DispatchQueue.concurrentPerform`, 200 schedules × 4 tiers) 6.7 s; the 1,548 tick
 scenes, the 466-state cache run and the 732 step-check compiles serially 50.1 s together; pt-093 target at tier 0 best
-of five 59.2 ms (debug; `compile-time` measures release). Hence: the sweep, the tick sweep and the step check are each
-computed once per process in parallel (`static let`), the cache run lives in the probe, and no test re-runs them.
+of five 59.2 ms (debug; `compile-time` measures release). Hence: the sweep, the tick sweep and the step check
+(`stepRows`) are each computed once per process in parallel (`static let`), the cache walk runs once inside
+`promisedProbeLines` (printed by the probe's `probeCacheAndSteps`), and no test re-runs them (analyze A1).
 
 ## Spec amendments found at plan (for analyze)
 
@@ -276,6 +295,19 @@ and 3; A2 the two callers of `hueGlyph` (`po-unchanged` added) and the reachabil
 table is not the complete list (plan §Run-checks adds rows), the `baseline` argv names the two lift files instead of
 the `VisualCoreScenesTests` folder, and `script-tests-a/b/c` take `--timeout 900`; A4 the cache's byte cap under the
 rules bound; A5 a toggle rebuilds at most three cached parts (dial, echoes and pendulum), not two.
+
+## Analyze decisions (2026-12-26)
+
+- **Probe and step walk (A1):** one cache walk (inside `promisedProbeLines`) and one step walk (`stepRows`) per process;
+  `probeCacheAndSteps` prints their lines and times its own serial `replay-all`.
+- **Install order (A2):** the lift waits for `R03-G18-04.ci-mirror-c` (its scene commit `8fdb4372d` has landed);
+  R03-G20-03's VisualCoreMath lift and this lift install one after the other.
+- **Shared joiner (A3):** `CurriculumText.joined`; the scene target depends on VisualCoreSimulation.
+- **Refusals (A4, A5):** eight named cases and the 3,428-schedule population (D5).
+- **Simulator sources (A6):** the install-window status check names `Packages/VisualCoreRendering`.
+- **CI move (A7):** its own commit after the scene commit (D9).
+- **Counts (A8):** the derived test counts of tasks.md stand; plan §Host SwiftPM commands lists them.
+- **Adopters (A15):** `cv-unchanged` and `po-unchanged` stay inside the lift window, before the lift commit.
 
 ## Measurements at implement
 

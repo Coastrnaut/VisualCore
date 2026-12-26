@@ -106,8 +106,8 @@ and `rulesBoundParts(row:)` for the probe and the bound test.
 - `TimeglassVerdictShape`: text, tick, contact (sum, swapped) or nil.
 - `TimeglassSceneRecords`: echoes, pendulums, slot-flag masks, verdict, readout, judgement (one run per snapshot).
 - `TimeglassLevelMeshes`: ground, frame, marks, window meshes of one detail row.
-- `TimeglassSceneText`: `joined(_:)` (comma-joined integers) and `flags(_:)` ("1"/"0"); analyze may replace `joined`
-  with the shared `CurriculumText.joined` if it fits (VisualCoreSimulation, as R03-G18-04 did).
+- `TimeglassSceneText`: `flags(_:)` ("1"/"0") only; every comma-joined integer list uses the shared
+  `CurriculumText.joined` (VisualCoreSimulation, as R03-G18-04 did; analyze A3).
 
 ## PendulumTimeglassExperience (iOS only; empty module on macOS)
 
