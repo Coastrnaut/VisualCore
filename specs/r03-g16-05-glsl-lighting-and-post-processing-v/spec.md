@@ -33,7 +33,7 @@ below that is not a citation comes from the independent model of §Model predict
 Canonical overrides:
 
 - **Packaging (ADR-0009, Auto-Creator.md §21).** This feature adds sources to the existing `ColorVaultsScene` and
-  `ColorVaultsExperience` targets of `Packages/ExperiencesRound03` (Package.swift:211–236; experience R03-G16 only).
+  `ColorVaultsExperience` targets of `Packages/ExperiencesRound03` (Package.swift:215–251; experience R03-G16 only).
   It adds no app target, bundle identifier, XcodeGen scheme or per-game store listing, and no presenter,
   registration or `project.yml` link: Color Vaults becomes a registered candidate at R03-G16-10 and is integrated at
   X-R03-G16. The experience is premium; entitlement comes from the shared purchase controller, and nothing here
@@ -43,7 +43,7 @@ Canonical overrides:
   `GLSL/vc/`, and the shared emissive pass with its flash limit inside the shared `EffectScene`. Nothing in
   `Vendor/angle` or `External/projectm-ios` is touched.
 - **Maximal reuse (CLAUDE.md rule 13, owner ruling 2026-12-03).** Every lit piece the earlier looks lifted is used as
-  it is (§Reuse). One piece that this game would otherwise write for the eighth time across the round-three looks,
+  it is (§Reuse). One piece that this game would otherwise write as the seventh round-three look to do so,
   the lamp term, is proposed as a shared lift (clarifications 4 and 6); nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the CPU-deterministic core (R03-G16-01 … 03), serialised apart
   from render snapshots (R03-G16-04). The look reads the snapshot's records and the curriculum entry's palette and
@@ -136,11 +136,11 @@ applicable here.
   gate (the stored solutions block 50 gates at their targets on purpose) and colour-only states (states also differ
   in brightness and, for pointers on filter tiles, in height).
 - Q4: What, if anything, moves to VisualCore? → A (settled by clarify Q6): the lamp term
-  `colour · (albedo · base + core) + specular`, uncapped or capped, which Polar Waveglass writes at five sites
-  (WaveglassShading.swift: pointer, rim, held bead, held gate, misplaced bead), Color Alchemy Spires and Gradient
-  Locksmith each at their dim class (SpireShading.swift:154, LockShading.swift:234) and this game would write at eight
-  classes, becomes `LitShading.lamp(colour:albedo:base:specular:core:)` in VisualCoreShaderSource with its GLSL twin
-  `vc_litLamp` in a new `GLSL/vc/lamp.glsl` (a new file, so no existing expanded source changes), CPU operation order
+  `colour · (albedo · base + core) + specular`, uncapped or capped, which six round-three games write inline (plan
+  copy check, research D0: Bessel Fountain 7 sites, Color Alchemy Spires 2, Gradient Locksmith 6, Phase Prism 8,
+  Polar Waveglass 7, Standing Wave Garden 3) and this game would write for seven classes in six formulas, becomes
+  `LitShading.lamp(colour:albedo:base:specular:core:)` in VisualCoreShaderSource with its GLSL twin `vc_litLamp` in
+  a new `GLSL/vc/lamp.glsl` (a new file, so no existing expanded source changes), CPU operation order
   identical to the game sites. Everything else here is Color Vaults' own (pools, tile states, tube sweep, palettes).
   Rejected: lifting the pool (no second game has nested rooms) and a Color Vaults copy of any shared piece.
 - Q5: At which settings are the lit stills drawn? → A: the five curriculum levels of R03-G16-04's stills (cv-001,
@@ -151,7 +151,7 @@ applicable here.
   and cv-081 start (a failing dark target, a dark floor and a closed pointer), drawn but not stored (model §States).
   Rejected: start settings for the stored stills (the solved pools would not show) and byte equality across
   runtimes (the blur's rounding is not guaranteed equal). The stills come from the GL renderer on the two simulator
-  runtimes; the host (macOS) has no GL drawing (the Experience target is iOS-only, Package.swift:223–229) and proves
+  runtimes; the host (macOS) has no GL drawing (the Experience target is iOS-only, Package.swift:238–244) and proves
   the twin, codes, states and digest.
 
 ### Session 2026-12-26 (clarify)
@@ -161,11 +161,13 @@ model's values are unchanged (prediction digest 4e91f8f7… stands).
 
 - Q6: Is the lamp term lifted to VisualCore, and who adopts it? → A: lifted as
   `LitShading.lamp(colour:albedo:base:specular:core:)` with its GLSL twin `vc_litLamp` in a new `GLSL/vc/lamp.glsl` (API
-  baseline +1 line); Color Vaults uses it for its eight lamp classes; Polar Waveglass adopts it in its CPU twin and GLSL
-  only if its pinned look digest, parity grid and both runtimes' stored lit-still `SHA256SUMS` stay unchanged (else its
-  sources keep their own lines and the reason is recorded in research); Color Alchemy Spires and Gradient Locksmith keep
-  their sealed sources. Rejected: a Color Vaults copy of the term (rule 13: three games already write it) and forced
-  adoption by the sealed games (their recorded stills would have to be re-sealed).
+  baseline +1 line); Color Vaults uses it for its seven lamp classes; Polar Waveglass adopts it wherever its pins hold:
+  its pinned look digest, parity grids, the 19 expanded-shader pins of R03-G09-09 (manifest `shader_pins`,
+  `PolarWaveglassGoldenFrameTests`) and its six stored still folders (four with `SHA256SUMS`) must stay unchanged. Any
+  edit to its GLSL changes the expanded fragment text and so the shader pins, so it adopts the lamp in its CPU twin only
+  (bit for bit) and its GLSL keeps its own lines, the reason recorded in research (plan research D10); the other five
+  games keep their sealed sources. Rejected: a Color Vaults copy of the term (rule 13: six games already write it) and
+  forced adoption by the sealed games (their recorded stills and shader pins would have to be re-sealed).
 - Q7: Are the pools normalised by hue luminance? → A: yes: pool emission (h ÷ Y(h)) · poolLevel · poolGlow · w(q), so
   every hue's solved centre lies at 0.56 … 0.84 (+ glass ≤ 0.12) whatever the hue. Rejected: raw hue colours (their
   spread 1.72 exceeds the 1.6 that reaching 0.55 while staying below 1 allows) and a per-hue gain table (twelve tuned
@@ -478,7 +480,7 @@ filmMin, filmMax, filmIndex, filmShare, pulseLength, pulseAmplitude, rhythmAmpli
   14 MB), an owned colour and depth target (about 29 MB), at tier 0 two half-size blur targets (about 14 MB) and the
   coded copies (at most 21,727 vertices × 32 bytes = 695,264 bytes at the rules maximum); all released on a memory
   warning.
-- Test time: the new host suites spend at most 30 s of test time; CI group d (`.github/workflows/ci.yml:323–324`;
+- Test time: the new host suites spend at most 30 s of test time; CI group d (`.github/workflows/ci.yml:324–325`;
   last mirror 396.3 s, `R03-G16-04.ci-mirror-d`) is re-measured at implement: above 432 s (80 % of 540 s) the record
   notes a warning, past 459 s (85 %) the group's heaviest game moves to another group rather than a test being
   shortened. No soak or long replay run; flash and pulse checks are one beat period (240 frames) at 128 × 128.
@@ -527,7 +529,8 @@ filmMin, filmMax, filmIndex, filmShare, pulseLength, pulseAmplitude, rhythmAmpli
   frame's GPU cost is measured on devices only, never claimed from a simulator.
 - **SC-R03G1605-009**: The lift (clarify Q6): its tests pass, the API baseline grows by exactly one
   declaration line, the seven-step reference regression passes in two chunks, and every adopting game's pinned look
-  digest, parity grid and stored lit-still `SHA256SUMS` are unchanged; the CI group d mirror stays within 459 s.
+  digest, parity grids, expanded-shader pins and stored still `SHA256SUMS` are unchanged; the CI group d mirror stays
+  within 459 s.
 
 ## Model predictions
 
@@ -666,8 +669,10 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
   and 26.5, built once), `stills-compare` and `stills-compare-sums` (`SHA256SUMS` per runtime, cross-runtime
   2/255), `ci-mirror-d` (within 540 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`, `script-tests-a`,
   `script-tests-b`, `script-tests-c`, `catalog` last; for the lift `host-shader-source`, `host-rendering-parity`
-  (iOS lamp parity), `api`, `documented-api`, `pw-unchanged` (Polar Waveglass's look and still tests with its pinned
-  digest and `SHA256SUMS`), `manifest-pw`, `reference-1` and `reference-2`.
+  (iOS lamp parity), `api`, `documented-api`, `pw-unchanged` (Polar Waveglass's look tests with its pinned digest),
+  `pw-sim-27` and `pw-sim-26` (its parity, lit-still and golden-frame tests with the shader pins), `pw-stills-27` and
+  `pw-stills-26` (redrawn lit stills equal to the stored ones), `manifest-pw`, `pw-shader-pins`, `reference-1` and
+  `reference-2` (the full list of 50 is plan §Run-checks).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit
   each check ran on, the pinned look digest), independent replay proof (the model's prediction digest and its values
   re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2 and 26.5). Signed
@@ -692,11 +697,13 @@ twin where it has GLSL, `///` docs, tests, an API baseline update and the refere
   `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLampTests.swift`,
   `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/lamp.glsl`,
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LampParityTests.swift`; edits to
-  `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md` and, if adopted, Polar Waveglass's
-  `WaveglassShading.swift`, `PolarWaveglassShaders.swift` and package manifest.
+  `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`,
+  `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (its include list names every
+  `vc/*.glsl` file, so `vc/lamp.glsl` is added there) and, for the adoption, Polar Waveglass's `WaveglassShading.swift`
+  and package manifest (its `PolarWaveglassShaders.swift` is not changed).
 - Edits: `Packages/ExperiencesRound03/Package.swift` (ColorVaultsScene gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; its tests VisualCoreTestSupport; the
-  Experience target VisualCoreEffects, iOS only, as Polar Waveglass's at Package.swift:379–422); README.md and
+  Experience target VisualCoreEffects, iOS only, as Polar Waveglass's at Package.swift:394–478); README.md and
   `docs/automatedtesting.md`.
 
 ## Assumptions
