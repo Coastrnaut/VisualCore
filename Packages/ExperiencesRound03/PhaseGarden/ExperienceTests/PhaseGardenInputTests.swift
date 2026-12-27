@@ -1717,7 +1717,8 @@ import VisualCoreTestSupport
         var last: StillImage?
         for frame in 0..<90 {
             let isFlat: Bool = drawing.fallbackReason != nil
-            #expect(isFlat == (frame > 0), "frame \(frame): the flat scene draws from the first frame on")
+            // The host sets the drawing up when it is made, so the caller knows of the fallback before the first frame.
+            #expect(isFlat, "frame \(frame): the flat scene draws from the first frame on")
             let length: Int = isFlat ? 0 : look.stepLength(variety: fixture.shot.variety)
             let wanted: TickState<BloomPictureContent> = Self.state(fixture, nil, tick: fixture.focus - frame % 2)
             let picture: TickPicture<BloomPictureContent> = pacer.picture(at: frame, wanted: wanted,
