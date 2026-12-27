@@ -108,6 +108,7 @@ let package = Package(
         .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
         // R03-G23-04: Aurora Geode's scene compiler and its GL drawing.
         .library(name: "AuroraGeodeScene", targets: ["AuroraGeodeScene"]),
+        .library(name: "AuroraGeodeExperience", targets: ["AuroraGeodeExperience"]),
         // R03-G24-01: Snowflake Foundry's rule kernel (integrated at X-R03-G24).
         .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
         // R03-G25-01: Geode Locksmith's rule kernel (integrated at X-R03-G25).
@@ -167,6 +168,22 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "AuroraGeode/SceneTests"),
+        // R03-G23-04: draws a scene of Aurora Geode through the shared GL path (iOS only; empty on macOS).
+        .target(name: "AuroraGeodeExperience",
+                dependencies: ["AuroraGeodeScene", "AuroraGeodeCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "AuroraGeode/Experience"),
+        .testTarget(name: "AuroraGeodeExperienceTests",
+                    dependencies: ["AuroraGeodeExperience", "AuroraGeodeScene", "AuroraGeodeCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "AuroraGeode/ExperienceTests"),
         // R03-G22-01: Moire Observatory's pure rule kernel on the shared ring turns, puzzle contract and product search.
         .target(name: "MoireObservatoryCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

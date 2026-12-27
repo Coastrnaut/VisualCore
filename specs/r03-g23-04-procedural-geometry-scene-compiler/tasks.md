@@ -457,7 +457,7 @@ play fingerprint is unchanged.
 **Independent test:** five levels drawn off screen on iOS 27.2 meet the coverage bounds and are kept as PNGs with their
 SHA-256.
 
-- [ ] T-R03G2304-022 [US5] (agent C) The still tests, from contract §6 and §7.
+- [X] T-R03G2304-022 [US5] (agent C) The still tests, from contract §6 and §7.
   - Files: `AG/ExperienceTests/AuroraGeodeStillTests.swift` (`#if os(iOS)`, serialized, `@MainActor`; Phase Garden's
     still suite is the pattern).
   - Work:
@@ -473,8 +473,8 @@ SHA-256.
       show only the clear colour; the play fingerprint is unchanged.
   - Expected: they pass in T-030.
   - Requirements: FR-R03G2304-011, SC-R03G2304-006; US4-2, US5-1, US5-2; E11.
-  - Depends on: T-R03G2304-021.
-- [ ] T-R03G2304-023 [P] [US5] (agent D) The drawing.
+  - Depends on: T-R03G2304-021. — Verified 2026-12-26: installed; compiled for iOS in T-029, run in T-030
+- [X] T-R03G2304-023 [P] [US5] (agent D) The drawing.
   - Files: `AG/Experience/AuroraGeodeGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the 11 public lines of contract §6 over `PartMeshDrawing<AuroraGeodeScenePartKey>`, the nine colours of spec
     §GL-still acceptance, the camera at the aspect of the context, `partBuilds` and the two guarded failure seams. No
@@ -482,7 +482,7 @@ SHA-256.
     changed aurora parts, the verdict.
   - Expected: T-022's tests pass in T-030.
   - Requirements: FR-R03G2304-011, SC-R03G2304-006.
-  - Depends on: T-R03G2304-003.
+  - Depends on: T-R03G2304-003. — Verified 2026-12-26: installed; compiled for iOS in T-029, drawn in T-030
 
 ## Phase 8: Host install, pins and commits (windows W2 and W3)
 
@@ -511,7 +511,7 @@ SHA-256.
     AuroraGeodeScenePinSetTests`.
   - Requirements: FR-R03G2304-011, SC-R03G2304-005; US4-1.
   - Depends on: T-R03G2304-024. — Verified 2026-12-26: host-scene and host-scene-a2 printed the same five digests; host-scene-r2 (exit 1) was started by mistake before they were written in and failed only in the pin suite (11 issues); repeated as host-scene-r3: exit 0, 38 tests; pin-set exit 0, 1 test. VisualCore tree 41019a64bb1f
-- [ ] T-R03G2304-026 (lead) The full probe, the copy check, the kernel and the scene commit.
+- [X] T-R03G2304-026 (lead) The full probe, the copy check, the kernel and the scene commit.
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare row 10's log with `probe.txt` by the `diff` of quickstart §3. Read the scene diff for a force unwrap
     or `fatalError`, which row 12 does not look for, and for its imports: no Rendering, UIKit or clock. Commit
@@ -530,7 +530,7 @@ SHA-256.
     Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCache.swift`.
   - Check: `vc-unchanged-scene` (row 14): argv in the plan, with the scene commit's hash.
   - Requirements: FR-R03G2304-006, FR-R03G2304-010, SC-R03G2304-004, SC-R03G2304-005.
-  - Depends on: T-R03G2304-025.
+  - Depends on: T-R03G2304-025. — Verified 2026-12-26: probe-r2 exit 0, 341 lines equal by diff; host-core exit 0, 176 tests in 15 suites; no-copy names all three files; no force unwrap, fatalError, Rendering, UIKit or clock; scene commit 348b39032; vc-unchanged-scene exit 0
 - [ ] T-R03G2304-027 (lead) W3: install the experience and commit it.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `AuroraGeodeExperience`, test target
     `AuroraGeodeExperienceTests`; `VisualCoreRendering` for iOS only, `VisualCoreTestSupport` for the tests); the files
