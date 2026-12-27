@@ -467,7 +467,7 @@ record equals the rules.
   - Expected: exit 0. The target is empty on macOS, so its first real compile is row 21. Experience commit: the
     manifest, the two files, the ticks. W4 closes.
   - Check: `build-experience` (row 20): `timeout 540 swift build --package-path Packages/ExperiencesRound03
-    --build-tests`. — Verified 2026-12-26: `build-experience` exit 0 on the installed manifest; the iOS files compile for the first time in `sim-build-27`.
+    --build-tests`. — Verified 2026-12-26: `build-experience` exit 0 on the installed manifest; the iOS files compile for the first time in `build-experience-x`.
 - [ ] T-R03G2004-036 (lead) The one simulator pass. Replace `<export>` with `git archive HEAD` and APFS-clone the
   ANGLE frameworks into it (never a symbolic link into ~/Documents); `TEST_RUNNER_VC_WRITE_STILLS` and `VC_RUN_AUDITS`
   are unset. Build first (`scripts/xcodebuild_package.py` has `build-for-testing` and refuses `--only-testing` with

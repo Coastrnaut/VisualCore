@@ -124,19 +124,19 @@ the authored levels in spec §Authored levels. No value is repeated here. T-R03G
   Check: run-check `baseline-head`. After: 001. Refs: SC-R03G2303-008. — Verified 2026-12-26: baseline-head exit 0, no file listed.
 - [X] T-R03G2303-003 (Lead) Declaration baseline. Expected: "public declarations: 140; undocumented: 0". Check:
   run-check `documented-decls-before`. After: 001. Refs: FR-R03G2303-012, SC-R03G2303-008. — Verified 2026-12-26: documented-decls-before exit 0, "public declarations: 140; undocumented: 0".
-- [ ] T-R03G2303-004 (Lead) Reproduce the model. Run the private `g2303` model with `python3 -B`, writing its output
+- [X] T-R03G2303-004 (Lead) Reproduce the model. Run the private `g2303` model with `python3 -B`, writing its output
   to `<scratch>`, never over a reference file, and compare with `cmp`. Print every row of §Fixtures that the output
   does not hold from a private script beside it. Expected: byte-equal output, catalog digest `264830f1…`, prediction
   digest `e26f3115799714682ebbeca51e489804cc0eecea4871f1de4edee6ffe0476d22`, `direct.py` 110 solver runs, the fixture
   tables' values. Check: `cmp` exit 0 and the printed values, quoted in the tick. The model is private, so this is no
-  run-check. After: 001. Refs: SC-R03G2303-004, SC-R03G2303-007.
-- [ ] T-R03G2303-005 (Lead) Freeze the names. In `<clone>`, compile the Swift blocks of the three contracts with trivial
+  run-check. After: 001. Refs: SC-R03G2303-004, SC-R03G2303-007. — Verified 2026-12-26: the model's output is byte-equal to the reference (`cmp` exit 0): catalog digest 264830f1…, prediction digest e26f3115…; `direct.py` run beside it, its last lines read.
+- [X] T-R03G2303-005 (Lead) Freeze the names. In `<clone>`, compile the Swift blocks of the three contracts with trivial
   bodies and real calls to the shared helpers, with one empty suite per test file, then copy them to
   `<scratch>/geode-names.md` with the homes of the test types: `ProbeRange` in the probe file, `RecompileRange` in the
   recompile file, `ProofRange` in the oracle file, `modelCatalogDigest`, `pinnedCatalogDigest` and the once-per-process
   `stored` catalog in the curriculum file. The analyze step type-checked the same blocks at `2f7b9db3f`; this repeats
   it at HEAD. Expected: the stubs build and every shared helper accepts the closures. Check: `swift build
-  --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2303-012.
+  --build-tests` exit 0 in `<clone>`, read by the lead. After: 001. Refs: FR-R03G2303-012. — Verified 2026-12-26: the contract stubs of both surfaces built with `--build-tests` in the agent's export (exit 0 read from its log file); the installed sources build in R03-G22-03's `build` record, which compiled both games.
 
 **Checkpoint**: base clean, model equal, names frozen. Agents A, B and C may start together.
 

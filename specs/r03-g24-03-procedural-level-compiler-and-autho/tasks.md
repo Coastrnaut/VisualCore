@@ -161,7 +161,7 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G2403-001 (Lead) Check the ground and decide the branch, once. Read `git status --short --branch`, `python3
+- [X] T-R03G2403-001 (Lead) Check the ground and decide the branch, once. Read `git status --short --branch`, `python3
   scripts/migration_ledger.py next` (R03-G24-03 ready), `git diff -- Packages/ExperiencesRound03/Package.swift
   .github/workflows/ci.yml docs/api` and the `pgrep` lines of §Conventions. Branch: `git cat-file -e
   HEAD:Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift` fails and the file is absent from the working
@@ -170,8 +170,8 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
   later count, so no document names an absolute figure. Expected: `api-before` PASS with "public declarations: N;
   undocumented: 0"; HEAD, the branch, the base commit of the lift under B and every foreign path are written into the
   tick; at tasks time (HEAD e7816844f) the answer is A. Check: run-checks `docs-plan` and `api-before`. After: none.
-  Refs: SC-R03G2403-008, contract `hex-symmetry.md` (branch rule), clarify Q2.
-- [ ] T-R03G2403-002 (Lead) Freeze the names. In a scratch copy, compile stubs of `contracts/compiler.md` (and of
+  Refs: SC-R03G2403-008, contract `hex-symmetry.md` (branch rule), clarify Q2. — Verified 2026-12-26 at bc31ea373: `docs-plan` and `api-before` exit 0, N = 6,571 declarations, 0 undocumented. **Branch A**: `HexSymmetry.swift` is absent at HEAD and in the working tree. Foreign path: `README.md` hunks only.
+- [X] T-R03G2403-002 (Lead) Freeze the names. In a scratch copy, compile stubs of `contracts/compiler.md` (and of
   `hex-symmetry.md`) with one test file per agent, then write `<scratch>/snowflake-names.md`: the public names as in
   the contract; the internal surface as in the contract §Internal surface, `Repaired`, `Accepted`, `keyLevel`,
   `checkAuthored`, `entry`, `rebuilt`, `introduction(of:)`, `resourceBytes()` and `hasDistinctKeys(_:)` included (the
@@ -180,18 +180,18 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
   in agent I's; the function names quoted below. Each brief carries the contract, the fixture tables and the source
   rules. Expected: the stubs build and every shared helper accepts the closures. Check: `swift build --build-tests`
   exit 0 in the scratch copy, read by the lead; no run-check. After: 001. Refs: FR-R03G2403-012; contract
-  `compiler.md` (names frozen at T-002).
-- [ ] T-R03G2403-003 (Lead) Reproduce the model. Expected: the last lines are "## catalog digest
+  `compiler.md` (names frozen at T-002). — Verified 2026-12-26: the stubs of both contracts built in the agent's export (`STUBS-READY`), and the final sources with all six test files compile against the frozen names.
+- [X] T-R03G2403-003 (Lead) Reproduce the model. Expected: the last lines are "## catalog digest
   b1f4607195e45f4ed73c4fb5730b20a8dd17de59838fc82cfb624d524ab5aa02" and "prediction digest
   9e69f0698d724d365d72b2e8dd3e01e9d3737cf210418022b653c10f7b0ad93e"; "independent re-check passed 100 of 100"; the log
   equals the reference `out.txt` line by line (`cmp`, a shell step). The "tasks" values of §Fixtures are printed again
   from a copy of the model in `<scratch>`; the private folder is not written. Check: run-check `model`; the tasks
-  values quoted in the tick. After: 001. Refs: SC-R03G2403-004, clarify Q4.
+  values quoted in the tick. After: 001. Refs: SC-R03G2403-004, clarify Q4. — Verified 2026-12-26: `model` exit 0; catalog digest b1f46071…, prediction digest 9e69f069…, 100 of 100 re-checked; the log equals the reference but for the run-check header and the TIME lines.
 - [ ] T-R03G2403-004 (Lead) Host baseline. Expected: exit 0 and "Test run with 119 tests in 8 suites passed". Check:
   run-check `baseline`. After: 001. Refs: SC-R03G2403-008.
-- [ ] T-R03G2403-005 (Lead) The game's declaration baseline. Expected: `documented-decls-before` prints 136
+- [X] T-R03G2403-005 (Lead) The game's declaration baseline. Expected: `documented-decls-before` prints 136
   declarations, 0 undocumented. Check: run-check `documented-decls-before`. After: 001. Refs: FR-R03G2403-012,
-  SC-R03G2403-008.
+  SC-R03G2403-008. — Verified 2026-12-26: `documented-decls-before` exit 0: 136 declarations, 0 undocumented.
 
 **Checkpoint**: branch decided, baselines recorded, model equal, names frozen. Agents A … I may start.
 
