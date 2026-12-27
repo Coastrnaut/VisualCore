@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified; nothing below is built
+**Status**: Clarified, amended at plan (2026-12-27); nothing below is built
 
 **Ledger gate**: R04-F05 (migration ledger, shared round feature) · FR-R04F05-###, SC-R04F05-###, T-R04F05-###
 
@@ -92,6 +92,35 @@ Answered by the lead under the owner's standing delegation; the rejected alterna
 - Q: Is iOS 26.5 run? → A: One parity run, no stills, as R04-F04 did, because a shared feature has no X gate that could
   carry it. Rejected: iOS 27.2 only, where a driver difference would show first in a game; all suites on both. (O5)
 
+### Amended at plan, 2026-12-27
+
+A1 to A7 follow the lead's rulings; A8 only updates computed values. Each entry names the old statement and
+what stands now; the text is corrected in place.
+
+- **A1, P3 (Formulas, FR-005, User Story 4, Input schema, Edge Cases).** Old: f = max(p, s · 10⁻⁴), without an upper
+  bound. Now: f = min(max(p, s · 10⁻⁴), s ÷ 2). Without the bound the tone rises from 0.70 to 1 as the footprint grows,
+  and still 3 cannot hold its flat rim. No figure changes. Old: value "finite", spacing "> 0". Now: |value| ≤ 1e12 and
+  spacing 1e-6 … 1e6, so that no quotient overflows.
+- **A2, P1 (User Story 1, SC-001).** Old: with no defines the texts equal those of today's merge loop. Now: they equal
+  the loop's form for moving stages, `expandIncludes` run on both texts of a class. Today a still class keeps its vertex
+  text unexpanded; there the proof is one compile and one cache hit.
+- **A3, stills and files (FR-012 unchanged, stills table, Exit gates, Files).** Old: all six stills in
+  `VisualCoreRenderingTests`. Now: stills 5 and 6 are in `VisualCoreEffectsTests/Round4GlowStillsTests`, because the
+  rendering test target does not depend on VisualCoreEffects. `Packages/VisualCoreRendering/Package.swift` changes for
+  that test target only.
+- **A4, P4 (FR-006, Formulas, Input schema, Key Entities).** Old: one type `VertexMotion`, "a move or twist". Now: a
+  namespace with two types, `VertexMotion.Move` and `VertexMotion.Twist`, since their uniforms differ. The axis is
+  accepted within 1e-9 and stored normalised; otherwise the return error exceeds 1e-12. The exact inverse exists for
+  positions only; old FR-006 could be read as asking for normals too, but picking needs points.
+- **A5, P2 (FR-004, Edge Cases).** Old: a zero normal or zero ray "gives the mirror fallback on the GPU", which has no
+  defined direction. Now: a zero normal passes the ray on, a zero ray leaves along the normal, both zero give (0, 0, 1).
+- **A6, test scene (FR-012, Files).** Old: nothing. Now: the vertex-piece scene that five games copied is lifted as
+  `LitPieceScene`, compiled only with `DEBUG` or `VISUALCORE_AUTOMATION`. The five games are not edited.
+- **A7, model scripts (Exit gates, Files).** Old: in the specification's `model/` folder. Now: in
+  `.autonomy/private/lead-scripts/r04f05/`.
+- **A8, computed values (Formulas P4b).** Old: 3.8e-14 and 7.9e-9 from a draft calculation. Now: 3.3e-14 and 9.9e-10
+  from the plan's model. The limits do not change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each program class brings its own stages and switches (Priority: P1)
@@ -103,7 +132,8 @@ vertex stage and `#define` switches. One call builds the checked table for all o
 fourteen write their `#define` line by hand.
 
 **Independent Test**: a table of three classes with two different vertex stages compiles on the simulator. With no
-defines its texts equal, byte for byte, those of today's merge loop. A duplicate class and an unknown include are
+defines its texts equal, byte for byte, those of today's merge loop for moving stages (`expandIncludes` on both texts).
+A duplicate class and an unknown include are
 refused.
 
 **Acceptance Scenarios**:
@@ -122,8 +152,8 @@ reverse, and a touch on the moved shape finds the right part.
 **Why this priority**: the five Temporal games promise "reversible shader deformation". Four recorded games hold
 private turn or growth code, none with a shared inverse.
 
-**Independent Test**: on the host, inverse after forward returns the start within 1e-12 for fixed points in ±4. On the
-simulator, the drawn positions equal the CPU twin within 2/255.
+**Independent Test**: on the host, inverse after forward returns the start position within 1e-12 for fixed points in
+±4. On the simulator, the drawn positions equal the CPU twin within 2/255.
 
 **Acceptance Scenarios**:
 1. **Given** a motion at rest, **When** it is applied, **Then** position and normal come back bit for bit.
@@ -163,7 +193,8 @@ distance 0.125 and 0 half-way; at footprint 0.5 it gives 0.7 everywhere **(compu
 **Acceptance Scenarios**:
 1. **Given** a footprint of at most a quarter of the spacing, **Then** the mean over one spacing is
    (2 · half width + footprint) ÷ spacing.
-2. **Given** a footprint of at least half the spacing, **Then** the value is the same at every point (no pattern).
+2. **Given** any footprints of at least half the spacing, **Then** the value is one and the same,
+   2 · half width ÷ spacing + ½, at every point and for every such footprint (no pattern, no brightening).
 3. **Given** a field that is a sum of waves, **When** its contours are lit, **Then** the colour stays within the
    caller's cap, so no single pixel flares.
 
@@ -192,12 +223,15 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 
 - **P1:** no classes gives an empty table; 65 classes are refused because the program cache holds 64; a backdrop with
   the number of a class is a duplicate; a define with a `GL_` name or `__` is refused by `DefineSet`.
-- **P2:** a zero normal or zero ray is refused by the twin and gives the mirror fallback on the GPU; a ray along the
-  normal passes straight; a normal facing away is turned towards the viewer first.
+- **P2:** a zero normal or zero ray is refused by the twin; on the GPU a zero normal passes the ray on, a zero ray
+  leaves along the normal and both zero give (0, 0, 1); a ray along the normal passes straight; a normal facing away
+  is turned towards the viewer first.
 - **P3:** negative values repeat evenly; a value exactly half-way has one distance; half width 0 is a pure pixel line;
-  half width above a quarter of the spacing is refused (lines would merge).
+  half width above a quarter of the spacing is refused (lines would merge); the line's soft edge never exceeds half a
+  spacing.
 - **P4:** growth 0 has no inverse and is refused; a part that must vanish is moved outside the clip volume by its game,
-  as Phase Garden does; a twist of a point on the axis leaves it in place.
+  as Phase Garden does; a twist of a point on the axis leaves it in place; an axis off unit length by up to 1e-9 is
+  stored normalised.
 - **P5:** a dark blue below the threshold stays dark; a grey has equal keys, so both modes agree; a saturated blink
   changes the mean luminance only a little, so the limiter hardly acts and the game's own flash count must hold.
 - **P6:** a period below 1 gives gain 1, as `TravellingWave.gain` does.
@@ -220,13 +254,17 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
   `lookup` with its `#error` program.
 - **FR-R04F05-004 (P2, dispersion)**: `vc_dispersedRays` and its CPU twin MUST return three unit directions for one
   incident ray, one normal and three index ratios (0.5 … 2). A totally reflected channel MUST return the mirror
-  direction. The text MUST say that this is an approximation of appearance and never a rule of play.
+  direction. The twin MUST refuse a zero vector; the GLSL MUST pass the ray on for a zero normal and use the normal
+  for a zero ray, so that no direction is ever zero. The text MUST say that this is an approximation of appearance and
+  never a rule of play.
 - **FR-R04F05-005 (P3, contour)**: `vc_contour(value, spacing, halfWidth, footprint)` and its twin MUST return 0 … 1 by
-  the formula in "Formulas". The footprint MUST be an argument; screen derivatives MUST NOT be used, because the CPU
+  the formula in "Formulas". The soft edge MUST be at most half a spacing, so that every footprint from half a spacing
+  on gives one tone. The footprint MUST be an argument; screen derivatives MUST NOT be used, because the CPU
   twin could not follow them.
-- **FR-R04F05-006 (P4, motion)**: `VertexMotion` and `vc_motion…` MUST provide (a) turn, uniform growth and shift about
-  a centre, (b) twist about an axis, each for position and normal, with the exact inverse on the CPU. At rest both MUST
-  return the input bit for bit. Sine and cosine of the turn MUST be computed on the CPU and passed in.
+- **FR-R04F05-006 (P4, motion)**: `VertexMotion.Move` MUST provide (a) turn, uniform growth and shift about a centre
+  and `VertexMotion.Twist` (b) twist about an axis, each with `vc_motion…` in GLSL, for position and normal. The exact
+  inverse on the CPU MUST exist for positions; none is given for normals. The axis MUST be stored normalised. At rest
+  both MUST return the input bit for bit. Sine and cosine of the turn MUST be computed on the CPU and passed in.
 - **FR-R04F05-007 (P5, peak key)**: The `emissive` pass MUST accept `key` (0 luminance, the default; 1 largest
   channel). Key 1 MUST use its own prefilter program, built only when first used. With key 0 the three existing
   fragment texts, the program count and every frame MUST stay as they are. `EmissiveReference` MUST gain the twin.
@@ -242,20 +280,23 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
   of a recorded game MUST stay unchanged. The public API MUST only gain lines. Every declaration MUST have `///` text
   with range, cost and determinism.
 - **FR-R04F05-012 (proof and documents)**: The gate MUST show host tests, simulator parity, six GL stills, the API
-  baseline and the seven-step reference regression, and MUST update the documents listed under Files.
+  baseline and the seven-step reference regression, and MUST update the documents listed under Files. The scene that
+  draws a piece through its own vertex stage MUST be shared as `LitPieceScene`, compiled only with `DEBUG` or
+  `VISUALCORE_AUTOMATION`; the five recorded games that hold a copy MUST NOT be edited in this gate.
 
 ### Formulas (proposals; the plan fixes the evaluation order)
 
 - **P2**, per channel with ratio η, unit ray i, unit normal n with n · i ≤ 0, c = −n · i, k = 1 − η² (1 − c²):
   k ≥ 0 gives η i + (η c − √k) n, else i + 2 c n.
-- **P3** with spacing s, half width h ≤ s ÷ 4, footprint p: d = |fract(v ÷ s + ½) − ½| · s, f = max(p, s · 10⁻⁴),
-  line = 1 − smoothstep(h, h + f, d), mean = min((2h + f) ÷ s, 1),
+- **P3** with spacing s, half width h ≤ s ÷ 4, footprint p: d = |fract(v ÷ s + ½) − ½| · s, f = min(max(p, s · 10⁻⁴),
+  s ÷ 2), line = 1 − smoothstep(h, h + f, d), mean = min((2h + f) ÷ s, 1),
   result = mix(line, mean, smoothstep(¼, ½, p ÷ s)).
+- **P4** uses the axis a divided by its length. The inverses below are for positions.
 - **P4a**: p′ = c + g · R(p − c) + t, n′ = R n; inverse p = c + Rᵀ(p′ − c − t) ÷ g, with g > 0.
 - **P4b**: height a · (p − c) along the unit axis a, angle = rate · height, p′ = c + R(angle)(p − c). With
   u = rate · a × (p − c), n′ is R(angle)(n − a (u · n)), normalised. The height does not change, so the inverse is the
-  same twist with the negative rate. A check of 20,000 random cases gave a return error of 3.8e-14 and a normal error of
-  7.9e-9 against finite differences **(computed)**.
+  same twist with the negative rate. The plan's model gave, over 20,000 random cases of
+  both forms, a return error of 3.3e-14 and a normal error of 9.9e-10 against finite differences **(computed)**.
 - **P5**: the existing knee formula with L = max(r, g, b) instead of Rec. 709 luminance.
 
 ### Input schema
@@ -264,8 +305,8 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 |---|---|---|---|
 | P1 | class number; texts; names; `DefineSet` | unique; ≤ 64 classes; expanded text ≤ 64 KiB; ≤ 32 defines | `LitProgramTableError` |
 | P2 | ray, normal; ratios | finite, not zero; each 0.5 … 2 | `DispersionError` |
-| P3 | value; spacing; half width; footprint | finite; > 0; 0 … spacing ÷ 4; ≥ 0 | `ContourError` |
-| P4 | centre, axis, shift; angle or rate; growth | finite; unit axis within 1e-9; growth 1e-3 … 1e3 | `VertexMotionError` |
+| P3 | value; spacing; half width; footprint | within ±1e12; 1e-6 … 1e6; 0 … spacing ÷ 4; finite and ≥ 0 | `ContourError` |
+| P4 | centre, axis, shift; angle or rate; growth | finite; unit axis within 1e-9, stored normalised; growth 1e-3 … 1e3 | `VertexMotionError` |
 | P5 | `key`; cap | exactly 0 or 1 in the overload; cap ≥ 0 and finite | schema refusal; cap falls to 0 |
 | P6 | rhythm; beat; period | as `TravellingWave.gain` | none: gain 1 |
 
@@ -290,19 +331,22 @@ does not ask for it; a rule result read from a shader.
 - **Program stage** (`LitProgramStage`): one class with both stage texts, their names and its defines.
 - **Dispersed rays**: three unit directions, for red, green and blue.
 - **Contour**: a repeated line in value units with a pixel footprint.
-- **Vertex motion** (`VertexMotion`): a move or twist with an inverse.
+- **Vertex motion** (`VertexMotion.Move`, `VertexMotion.Twist`): a move or a twist with an inverse for positions.
+- **Piece scene** (`LitPieceScene`): test support; draws pieces through their own vertex stages.
 - **Glow key** (`GlowKey`): luminance or peak channel.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-R04F05-001**: A 3-class, 2-vertex-stage table builds with 3 of 3 programs compiled and linked; with empty
-  defines 3 of 3 pairs of texts equal the merge-loop form byte for byte; 4 of 4 refusal cases (duplicate class, 65
-  classes, unknown include in either stage) name their cause.
+  defines 3 of 3 pairs of texts equal `expandIncludes` of both texts, the merge loop's form for moving stages, byte
+  for byte; a still class built the old and the new way gives one compile and one cache hit; 4 of 4 refusal cases
+  (duplicate class, 65 classes, unknown include in either stage) name their cause.
 - **SC-R04F05-002**: P2 gives 35.264°, 34.733° and 34.219° within 0.001° at 60° incidence; at 41° from inside, 1 of 3
   channels is reflected (critical angles 41.81°, 41.14°, 40.49°); all directions have length 1 within 1e-12.
 - **SC-R04F05-003**: P3 gives 1, 0.5, 0 and 0.7 for the four values of User Story 4 within 1e-9; its mean over one
-  spacing is 0.25 at footprint 0.05 and 0.40 at 0.2 within 1e-6.
-- **SC-R04F05-004**: P4 returns fixed points in ±4 within 1e-12 for both forms; 100 % of rest cases and of mirrored
+  spacing is 0.25 at footprint 0.05 and 0.40 at 0.2 within 1e-6; at footprints 0.5, 0.8, 1, 3 and 50 it is 0.7
+  everywhere within 1e-9.
+- **SC-R04F05-004**: P4 returns fixed positions in ±4 within 1e-12 for both forms; 100 % of rest cases and of mirrored
   frames are bit-equal; normals agree with finite differences within 1e-6.
 - **SC-R04F05-005**: With threshold 0.55 and knee 0.2 the peak key gives 0.45 for 7 of 7 test colours within 1e-4; the
   luminance key still gives 0 for red, blue and magenta; 3 of 3 existing emissive texts are byte-equal.
@@ -321,14 +365,14 @@ The plan MUST confirm the computed values with an independent Python model befor
   frame give the same twin values, so a replay redraws the same picture. Undo uses the mirrored `TickBlend` frame. A
   digest of the twins' fixture values is committed and compared on the host and iOS 27.2.
 - **Response to invalid input:** a typed error naming the field; no partial table and no silent clamp on the CPU. GLSL
-  cannot throw, so it clamps to the stated range, as the existing `vc` files do. A game whose table is refused uses its
-  existing fallback scene.
+  cannot throw, so it clamps to the stated range, as the existing `vc` files do; P2 has the zero-vector rule of
+  FR-004. A game whose table is refused uses its existing fallback scene.
 - **UI behaviour:** none; no screen, control or text. **Accessibility:** P5 keeps hue-coded lights apart, but colour
   is never the only cue; the clue patterns of `vc/clue.glsl` stay required in each game.
 - **Limits:** see Input schema; at most one glow pass and one limiter per graph, as today.
-- **Acceptance by GL stills:** a simulator suite draws six pictures through the real path
-  (`RenderHost.renderOffscreen`), each checked by numbers and written with `StillImageEncoder.writePNG`. No golden
-  pixels, no mockup, no generated art.
+- **Acceptance by GL stills:** two simulator suites draw six pictures through the real path (stills 1 to 4 in
+  `Round4ShaderStillsTests`, 5 and 6 in `Round4GlowStillsTests`; `RenderHost.renderOffscreen`), each checked by
+  numbers and written with `StillImageEncoder.writePNG`. No golden pixels, no mockup, no generated art.
 
 | Still | Shows | Check |
 |---|---|---|
@@ -373,20 +417,20 @@ directory. The plan may split rows, not drop them.
 | Name | Argv | Expected |
 |---|---|---|
 | `baseline-shader` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests` | passes before any change |
-| `model` | `python3 specs/r04-f05-shader-variant-compilation-and-emis/model/r04f05_model.py` | fixture digest printed |
+| `model` | `python3 .autonomy/private/lead-scripts/r04f05/r04f05_model.py` | fixture digest printed |
 | `host-shader` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests` | P2, P3, P4, peak cap |
 | `host-effects` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreEffectsGraphTests` | P5 on the CPU |
 | `host-parameters` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreParametersTests` | P6 |
 | `host-full` | `timeout 540 swift test --package-path Packages/VisualCore` | whole package |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path <scratch> -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
-| `parity-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests` | SC-001, 006 |
+| `parity-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreEffectsTests/EmissivePeakTests` | SC-001, 006 |
 | `effects-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests` | old and new effect tests |
-| `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests` | SC-008 |
+| `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests VisualCoreEffectsTests/Round4GlowStillsTests` | SC-008 |
 | `parity-26-x` | as `parity-27-x` with `--destination sim-26.5 --result-name r04f05-parity-26-x` | SC-006 on iOS 26.5 (answer O5) |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b <export>/docs/architecture/shading-audit-round4/ios27 --limit 0` | exact copy |
 | `includes-unchanged` | `git diff --exit-code --diff-filter=MDR <base> -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL` | no old file changed |
 | `games-unchanged` | `git diff --exit-code <base> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03` | see Assumptions on parallel gates |
-| `audit-probe` | `python3 specs/r04-f05-shader-variant-compilation-and-emis/model/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md` | every declaration found |
+| `audit-probe` | `python3 .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md` | every declaration found |
 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md` | names in the baseline |
 | `api` | `python3 scripts/check_public_api.py` | baseline equal, 0 undocumented (after `--update`) |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 |
@@ -421,25 +465,27 @@ New:
 - `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable+Stages.swift` (P1)
 - `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/disperse.glsl`, `…/vc/contour.glsl`,
   `…/vc/motion.glsl`, `…/vc/peak.glsl` (P2, P3, P4, peak cap)
+- `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPieceScene.swift` (test support, debug and automation)
 - `Packages/VisualCore/Sources/VisualCoreShaderSource/DispersionShading.swift`, `ContourShading.swift`,
-  `VertexMotion.swift`, `LitShading+Peak.swift` (the CPU twins)
+  `VertexMotion.swift`, `LitShading+Peak.swift` (the CPU twins), `ShadingVector.swift` (their internal vector steps)
 - `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting+Key.swift`, `EmissiveReference+Peak.swift` (P5)
 - `Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectShaders+EmissivePeak.swift` (P5 prefilter text)
 - `Packages/VisualCore/Sources/VisualCoreParameters/TravellingWave+Breath.swift` (P6)
 - `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/DispersionShadingTests.swift`, `ContourShadingTests.swift`,
-  `VertexMotionTests.swift`, `LitPeakTests.swift`
+  `VertexMotionTests.swift`, `LitPeakTests.swift`, `ShaderTwinDigestTests.swift`
 - `Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/GlowKeyTests.swift`
 - `Packages/VisualCore/Tests/VisualCoreParametersTests/TravellingWaveBreathTests.swift`
 - `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitProgramStageTests.swift`,
-  `Round4ShaderParityTests.swift`, `Round4ShaderStillsTests.swift`
-- `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePeakTests.swift`
+  `LitPieceSceneTests.swift`, `Round4ShaderParityTests.swift`, `Round4ShaderStillsTests.swift`
+- `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePeakTests.swift`, `Round4GlowStillsTests.swift`
 - `docs/architecture/shading-audit-round4.md` and `docs/architecture/shading-audit-round4/ios27/` (6 PNGs, sums)
-- `specs/r04-f05-shader-variant-compilation-and-emis/model/r04f05_model.py`, `…/model/audit_round4_shading.py`
+- `.autonomy/private/lead-scripts/r04f05/r04f05_model.py`, `…/audit_round4_shading.py` (private folder, not committed)
 
 Modified:
 - `EG`/PassSchemas.swift (`key`) and `FX`/EffectPasses.swift (`EmissivePass` picks the prefilter)
 - `EmissiveSchemaTests.swift` (its full parameter list at :17–21 gains `key`) and `ShaderBundleTests.swift` (its include
-  list gains four names)
+  list gains four names); `EmissivePassTests.swift` (its reference helper gains the key)
+- `Packages/VisualCoreRendering/Package.swift`: the test target `VisualCoreEffectsTests` gains the products it imports
 - `docs/api/visualcore-public-api.txt`, `docs/architecture/shaders.md`, both package READMEs,
   `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json` and the `Auto-Creator.md` rendered
   from it
