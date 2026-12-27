@@ -17,8 +17,8 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — five open points, each with a recommendation and rejected alternatives,
-  stand in §Open points for clarify.
+- [x] No [NEEDS CLARIFICATION] markers remain — the five open points were ruled in the clarify session of
+  2026-12-27, with rejected alternatives.
 - [x] Requirements are testable and unambiguous — widths, sizes, caps, contrasts, shares and frame counts are numbers.
 - [x] Success criteria are measurable — counts (333 settings, 882 stars, 510 stars, 391 edits), bounds (3.0, 4.5, 0.487,
   0.25, 10 %, 2/255, 3 flashes) and view sizes are given.
@@ -45,4 +45,4 @@
 ## Notes
 
 - Validated 2026-12-27 on the draft. No build, Swift or GL run supports any figure; each is marked (S), (C) or (E).
-- The clarify step settles the five open points; the plan re-derives every (C) with the gate's own model.
+- The clarify step settled the five open points on 2026-12-27; the plan re-derives every (C) with the gate's own model.

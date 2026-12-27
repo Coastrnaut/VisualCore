@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Clarified (2026-12-27)
 
 **Ledger gate**: R03-G22-05 (migration ledger, game feature of experience R03-G22) · FR-R03G2205-###, SC-R03G2205-###,
 T-R03G2205-###
@@ -100,14 +100,14 @@ belongs to), `CrossfadeScene` (it mixes whole pictures, so the parts that do not
 - **Pixel-width line**, the rule of clarification 1 (widest of world and pixel width, fade, edge share). No other look
   has it, so it stays in the game, written with plain numbers and no game type. The next game that needs it lifts it.
 - **Increased contrast.** `SystemAccessibility` holds Reduce Motion and Dim Flashing Lights only. The flag is an input
-  here; the shared observer gains it at the gate that wires accessibility (open point 5).
+  here; the shared observer gains it at the gate that wires accessibility, R03-G22-07 (clarify session, last answer).
 
 ## Clarifications
 
 ### Session 2026-12-27 (specify; decisions recorded autonomously)
 
 Decided under the owner's standing delegation. Camera, gestures, spoken text, saves and the presenter belong to
-R03-G22-06 … 08. Five decisions are repeated as open points for the clarify step.
+R03-G22-06 … 08. The clarify session below confirms five of them.
 
 - **Q1: How wide is a bar?** → As wide as its mesh, but at least 1.25 pixels, measured on the screen across the bar.
   - With g the world units that one pixel spans across the bar, the drawn width is d = max(0.09, min(0.30, 1.25 g)).
@@ -172,6 +172,29 @@ R03-G22-06 … 08. Five decisions are repeated as open points for the clarify st
   grating (0 bar, 1 ball, 2 tag), dial (0 … 7 rotation sectors, 8 needle, 9 … 14 offset sectors, 15 glyph, 16 lock
   mark), stars (0 mast, 1 target, 2 stray, 3 forbidden, 4 … 7 the same of a star that is coming or going), tally (0 free
   pip, 1 used pip, 2 diamond). Frame and verdict carry no code.
+
+### Session 2026-12-27 (clarify)
+
+The lead ruled the five open points of the specify step under the owner's standing delegation.
+
+- Q: How large may a star's cap be drawn? → A: At least 1 ÷ 64 of the view's short side, at most 0.40 world units (Q4).
+  Rejected: the mesh size alone (2 pixels at mo-082); brighter light without size (contrast without area does not help,
+  and glow needs area); a fixed number of pixels (a star would shrink on a sharper screen).
+- Q: May the shader evaluate the fringe from the layers' phases? → A: Yes; it is a picture of the setting, caps come
+  from the records only, and a host sweep proves that both agree. Rejected: a texture of weights made on the CPU (a new
+  upload per edit and a second truth to keep in step); pools drawn from the star records alone (the bands between the
+  points, the hero art, would be missing).
+- Q: Is the tooth the right second cue for the offset? → A: Yes: shape, on the same sector, without new mesh or records.
+  Rejected: light alone (fails for low contrast vision); as many dots as the offset (about 1 point each, and none for
+  0); a second needle (it would look like the direction needle).
+- Q: Does the lattice turn, or does the picture fade, when a dial changes? → A: It turns or slides with two parallel
+  gratings, and new stars appear only after p = 0.6 (Q7). Rejected: a plain crossfade (it hides which way the lattice
+  went); turning only the old grating (its line distance is wrong at the end); stars that change at frame 0 (they would
+  shine over a lattice that does not meet there).
+- Q: Who supplies the increased-contrast setting? → A: It is an input flag here; R03-G22-07, which wires accessibility
+  for this game, extends the shared `SystemAccessibility` and its observer by this one flag, since every game can use
+  it. Rejected: reading the system setting in the drawing (untestable and against the shared observer); lifting it now
+  (no presenter would call it); leaving increased contrast out.
 
 ## Star visibility rule
 
@@ -661,27 +684,6 @@ Wavefront Weaver's shells, not Polar Waveglass's disc, not Interference Orchard'
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the scene and experience targets and their tests gain the
   VisualCore products of §Reuse); `.github/workflows/ci.yml` only by the rule of the guardrails; README.md and
   `docs/automatedtesting.md`. For the window share: its source and test in VisualCoreParameters and the API baseline.
-
-## Open points for clarify
-
-1. **How large may a star's cap be drawn?** *Recommendation:* at least 1 ÷ 64 of the short side, at most 0.40 (Q4).
-   *Rejected:* the mesh size alone (2 pixels at mo-082); brighter light without size (contrast without area does not
-   help, and glow needs area); a fixed number of pixels (a star would shrink on a sharper screen).
-2. **May the shader evaluate the fringe from the layers' phases?** *Recommendation:* yes; it is a picture of the
-   setting, caps come from the records only, and a host sweep proves that both agree. *Rejected:* a texture of weights
-   made on the CPU (a new upload per edit and a second truth to keep in step); pools drawn from the star records alone
-   (the bands between the points, the hero art, would be missing).
-3. **Is the tooth the right second cue for the offset?** *Recommendation:* yes: shape, on the same sector, without new
-   mesh or records. *Rejected:* light alone (fails for low contrast vision); as many dots as the offset (about 1 point
-   each, and none for 0); a second needle (it would look like the direction needle).
-4. **Does the lattice turn, or does the picture fade?** *Recommendation:* turn or slide with two parallel gratings, new
-   stars only after p = 0.6 (Q7). *Rejected:* a plain crossfade (it hides which way the lattice went); turning only the
-   old grating (its line distance is wrong at the end); stars that change at frame 0 (they would shine over a lattice
-   that does not meet there).
-5. **Who supplies increased contrast?** *Recommendation:* an input flag here; the gate that wires accessibility for this
-   game (R03-G22-07) extends the shared `SystemAccessibility` and its observer by this one flag, since every game can
-   use it. *Rejected:* reading the system setting in the drawing (untestable and against the shared observer); lifting
-   it now (no presenter would call it); leaving increased contrast out.
 
 ## Assumptions
 
