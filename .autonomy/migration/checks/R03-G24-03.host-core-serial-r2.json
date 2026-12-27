@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "SnowflakeFoundry(Recompile|Curriculum|Compiler|Oracle|Probe).*Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'SnowflakeFoundry(Recompile|Curriculum|Compiler|Oracle|Probe).*Tests'",
+  "elapsed_seconds": 170.792,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:11:11+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.host-core-serial-r2.log",
+  "log_sha256": "f963222f9967fb2324eb91bef5b195e7b7a1cd7ba2f2f20049d93d0eff2aeb94",
+  "name": "host-core-serial-r2",
+  "started": "2026-12-27T06:08:20+00:00",
+  "timed_out": false
+}
