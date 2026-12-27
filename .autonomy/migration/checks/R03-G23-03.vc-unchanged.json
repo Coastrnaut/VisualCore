@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "7498771c0^",
+    "7498771c0",
+    "--",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCore/Tests",
+    "Packages/VisualCore/Package.swift",
+    "Packages/VisualCoreRendering",
+    "docs/api"
+  ],
+  "command": "git diff --exit-code --stat '7498771c0^' 7498771c0 -- Packages/VisualCore/Sources Packages/VisualCore/Tests Packages/VisualCore/Package.swift Packages/VisualCoreRendering docs/api",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:27:39+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.vc-unchanged.log",
+  "log_sha256": "12a709cd5d414927c84d021fec4b8aa3a1168244e0d1ee726cfd0173b895bba1",
+  "name": "vc-unchanged",
+  "started": "2026-12-27T01:27:39+00:00",
+  "timed_out": false
+}
