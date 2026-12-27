@@ -334,6 +334,7 @@ public struct PendulumTimeglassSlotStrip: View {
 - s = `vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code)`. In class 8
   s = max(s, 0.5 · min(u_highlight, 1)), because only the selected dial is drawn in it.
 - After the class cap: `vc_capLuminance(colour + role · s, max(cap, 0.40))`, the order R03-G16-06 found necessary (D6).
-- Codes: dial k s … s; pendulum k 2 … 3 (bob and tag). An uncoded part is highlighted whole (`wholePart`).
+- Codes: dial k s … s; pendulum k 1 … 3 (rod, bob and tag; the shadow stays unlit).
+  An uncoded part is highlighted whole (`wholePart`).
 - Uniform vectors, predicted by the counting rule of `TimeglassUniformCountScene`: 22 and 19 (19 and 16 today plus three
   floats). Limit 32.

@@ -449,7 +449,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play state,
   shown tick or selection. The lit drawing gains a settable camera whose nil keeps the R03-G19-05 picture bit for bit.
 - **FR-R03G1906-008**: The drawing MUST show the selected pendulum with the shared highlight: its dial, with the chosen
-  slot, and its bob and tag.
+  slot, and its rod, bob and tag.
   - Under Increase Contrast the gain MUST rise from `highlightGain` to `contrastGain`, and the strip MUST outline held
     slots. Selection is always also given in words.
   - A frame with no selection, no camera set and the same size is bit-identical to the R03-G19-05 picture. Selection,
@@ -580,7 +580,8 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
     and, over the five cases together, at least 0.1.
 - **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2 and raises the mean encoded luminance of each selected part (chosen
-  slot, rest of the dial, badge, bob, tag; each with at least 8 visible pixels) by at least 0.05 over the unselected
+  slot, rest of the dial, badge, rod, bob, tag; each with at least 8 visible pixels)
+  by at least 0.05 over the unselected
   still, and by more under Increase Contrast. An unselected part keeps the caps and glow rules of R03-G19-05, and a
   selected part stays at or below 0.40 linear luminance, under the glow threshold 0.55 (A2: above the soft start 0.275,
   so it may glow by at most 3.6 % of its light). With nothing selected, no camera set and 256 × 256 pixels the five

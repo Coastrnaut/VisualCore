@@ -1231,7 +1231,10 @@ whose rules refuse undo and restart. Contract:
 
 **Tick scrub** (`VisualCoreScenes`, R03-G19-06, 2026-12-27): `TickScrub(start:last:)` turns the signed steps of a drag
 along a time axis into a tick between 0 and `last`. The steps stay unclamped, so a drag that went too far comes back the
-same way; `moved(_:by:last:)` is the same clamp for a key. First user: Pendulum Timeglass. Contract:
+same way; `moved(_:by:last:)` is the same clamp for a key. `TickScrubSession(tick:last:)` keeps what a controller needs
+round it: the wanted tick, the scrub in progress (`move(to:)`, `keep()`, `discard()`), `show(_:)` for a tick that a key
+or a tap names, and `endForCommand(isTouched:)`, after which the rest of the touch sends nothing until `touchBegan()`.
+First user: Pendulum Timeglass. Contract:
 [shared.md](../../specs/r03-g19-06-touch-and-spatial-interaction/contracts/shared.md).
 
 **Ring-twist camera form and the twist-control lifts** (`VisualCoreScenes`, R03-G06-06, 2026-12-05): eight bodies

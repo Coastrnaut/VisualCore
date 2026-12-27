@@ -169,9 +169,9 @@ public struct PendulumTimeglassInteraction: Sendable {
     /// The selection, or nil. Range: a pendulum and slot of the level. Cost: O(1) to read. Deterministic.
     public internal(set) var selection: TimeglassSelection?
     /// The tick the picture shall show. Range: 0 … H, always. Cost: O(1) to read. Deterministic.
-    public internal(set) var wantedTick: Int
+    public var wantedTick: Int { scrubs.wantedTick }
     /// The scrub in progress, or nil. Range: nil unless a pointer is down. Cost: O(1) to read. Deterministic.
-    public private(set) var pending: TickScrub?
+    public var pending: TickScrub? { scrubs.pending }
     /// The shared session: flow, orbit and pointers. Public for the shared `TwistTouchHandling`; other callers only
     /// read it. Range: any session. Cost: O(1) to read. Deterministic.
     public var session: TwistControlSession<TimeglassControl>
@@ -189,8 +189,8 @@ public struct PendulumTimeglassInteraction: Sendable {
     var pickCache: ScenePickCache<TimeglassPickKey> = ScenePickCache<TimeglassPickKey>()
     /// The tick nearest the point where the last touch met the time field; nil for a touch that met something else.
     private var fieldTick: Int?
-    /// Whether a command ended the touch in progress: its events are dropped until the next touch begins.
-    private var isTouchEnded: Bool = false
+    /// The wanted tick, the scrub in progress and whether a command ended the touch (the shared `TickScrubSession`).
+    private var scrubs: TickScrubSession
 
     /// A controller at the authored view of `snapshot` for the view's `aspect`: nothing selected, the wanted tick at
     /// `PendulumTimeglassSceneCompiler.focusTick` of the play's schedule.
@@ -204,7 +204,7 @@ public struct PendulumTimeglassInteraction: Sendable {
         self.levelFingerprint = level.fingerprint
         let schedule: TimeglassSchedule = PendulumTimeglassInputMap.shownSchedule(play, level: level)
         let focus: Int = PendulumTimeglassSceneCompiler.focusTick(level, schedule)
-        self.wantedTick = TickScrub.moved(focus, by: 0, last: level.horizon)
+        self.scrubs = TickScrubSession(tick: focus, last: level.horizon)
         let framer: SphereFramer = SphereFramer(centre: snapshot.boundsCentre, radius: snapshot.boundsRadius,
                                                 aspect: aspect)
         self.framer = framer
@@ -233,11 +233,11 @@ public struct PendulumTimeglassInteraction: Sendable {
                                 state: TimeglassInputState, tick: Int) -> TimeglassInteractionOutput {
         guard event.location.isFinite, event.timestamp.isFinite, viewport.isFinite else { return output() }
         let usable: Bool = snapshot.levelFingerprint == levelFingerprint && isOwn(state.play)
-        if !usable { returnScrub() }
+        if !usable { scrubs.discard() }
         let begins: Bool = event.phase == .began && session.pointers.isEmpty
         var pickables: [Pickable] = []
         if begins {
-            isTouchEnded = false
+            scrubs.touchBegan()
             fieldTick = nil
             pickables = cutPickables(snapshot, present: state.present)
         }
@@ -425,7 +425,7 @@ public struct PendulumTimeglassInteraction: Sendable {
             return selectedReading(play, otherwise: PendulumTimeglassInputMap.restartedText)
         case .commit:
             if case .failedCommit(.contact(let contact, _, _)) = play.outcome {
-                wantedTick = TickScrub.moved(contact, by: 0, last: level.horizon)
+                scrubs.show(contact)
             }
             guard let text = PendulumTimeglassInputMap.commitText(play.outcome, level: level,
                                                                   schedule: play.schedule) else { return [] }
@@ -457,7 +457,7 @@ public struct PendulumTimeglassInteraction: Sendable {
     public mutating func apply(_ result: TwistGestureOutput<TimeglassControl>, state: PendulumTimeglassPlay?,
                                tick: Int) -> TimeglassInteractionOutput {
         var feedback: [TimeglassFeedback] = []
-        let isSilent: Bool = isTouchEnded || session.suppressed
+        let isSilent: Bool = scrubs.isTouchEnded || session.suppressed
         for (index, event) in result.events.enumerated() where !isSilent {
             switch event {
             case .select(let control):
@@ -466,15 +466,15 @@ public struct PendulumTimeglassInteraction: Sendable {
             case .pending(let control, let steps):
                 guard PendulumTimeglassPicking.scrubs(control) else { continue }
                 session.pend(control, steps: steps)
-                scrub(to: steps)
+                scrubs.move(to: steps)
             case .commit(let control, let steps):
                 guard session.takeCommit(), PendulumTimeglassPicking.scrubs(control) else { continue }
-                scrub(to: steps)
-                pending = nil
+                scrubs.move(to: steps)
+                scrubs.keep()
                 feedback += tickReading(play: state)
             case .discardPending:
                 session.discardPending()
-                returnScrub()
+                scrubs.discard()
             case .clearSelection:
                 selection = nil
             case .blocked, .explain:
@@ -482,7 +482,7 @@ public struct PendulumTimeglassInteraction: Sendable {
                 continue
             }
         }
-        if session.pointers.isEmpty { pending = nil }
+        if session.pointers.isEmpty { scrubs.keep() }
         return output(cameraChanged: result.cameraChanged, feedback: feedback)
     }
 
@@ -525,24 +525,7 @@ public struct PendulumTimeglassInteraction: Sendable {
     /// Deterministic.
     private mutating func endTouch() {
         session.endForCommand()
-        returnScrub()
-        if !session.pointers.isEmpty { isTouchEnded = true }
-    }
-
-    /// Ends a scrub at the tick it began on; nothing without one. Cost: O(1). Deterministic.
-    private mutating func returnScrub() {
-        guard let scrub = pending else { return }
-        wantedTick = scrub.start
-        pending = nil
-    }
-
-    /// Moves the scrub to `steps` from its first tick; the first call starts it at the wanted tick. Cost: O(1).
-    /// Deterministic.
-    private mutating func scrub(to steps: Int) {
-        guard var scrub = pending ?? TickScrub(start: wantedTick, last: level.horizon) else { return }
-        scrub.move(to: steps)
-        pending = scrub
-        wantedTick = scrub.tick
+        scrubs.endForCommand(isTouched: !session.pointers.isEmpty)
     }
 
     /// What a tap on `control` does: select and read, or go to a tick and read it. Cost: one reading. Deterministic.
@@ -556,11 +539,11 @@ public struct PendulumTimeglassInteraction: Sendable {
             return read(pendulum, play: play)
         case .echo(let pendulum, let tick):
             select(pendulum)
-            wantedTick = tick
+            scrubs.show(tick)
             return tickReading(play: play)
         case .time:
             guard let fieldTick else { return [] }
-            wantedTick = fieldTick
+            scrubs.show(fieldTick)
             return tickReading(play: play)
         }
     }
@@ -569,7 +552,7 @@ public struct PendulumTimeglassInteraction: Sendable {
 
     /// Goes to `tick` of the level and reads it. Cost: one readout. Deterministic.
     private mutating func go(to tick: Int, play: PendulumTimeglassPlay) -> TimeglassInteractionOutput {
-        wantedTick = tick
+        scrubs.show(tick)
         return output(feedback: tickReading(play: play))
     }
 

@@ -654,5 +654,6 @@ shows the 2 to 8 slots of a loop as buttons of at least 44 by 44 points. The cel
 eight need 352 of the 366 points that `PuzzlePanelScaffold` leaves on a 390-point window; a narrower panel gets rows of
 nearly equal length, accessibility text sizes one column. A `PuzzleSlot` carries the game's texts, a filled bar when it
 is set, a triangle when it acts next, a frame (and the "selected" trait) when it is chosen, and optional decorative
-symbols. First user: Pendulum Timeglass. Contract:
+symbols. `PuzzleTimeStrip` adds a name and the buttons "Earlier" and "Later" below the slots, for loops that run along a
+time axis; it calls `moveTick` with −1 or 1. First user: Pendulum Timeglass. Contract:
 [shared.md](../../specs/r03-g19-06-touch-and-spatial-interaction/contracts/shared.md).

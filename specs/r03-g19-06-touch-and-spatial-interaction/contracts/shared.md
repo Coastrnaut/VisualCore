@@ -272,3 +272,68 @@ row earlier. At accessibility sizes the slots stand in one column.
 points for L = 2 … 8: each at least 44 × 44, no overlap; one action per press; labels, values, identifiers; one
 column at an accessibility size; `symbols` empty by default, a slot with two symbols keeps its 44 × 44 cell, and the
 symbols add no element and no word for accessibility.
+
+## 4. Scrub session (VisualCoreScenes)
+
+Second lift of this gate, 2026-12-27. The planner of R03-G20-06 found two pieces of this game that the labyrinth would
+copy; the owner's rule is that no logic is copied across games, so both are lifted here, before the gate closes. Both
+are additive.
+
+File `Packages/VisualCore/Sources/VisualCoreScenes/TickScrubSession.swift`.
+
+```swift
+/// The tick a picture shall show, moved by scrubs, and what a command leaves of the touch in progress.
+public struct TickScrubSession: Equatable, Sendable {
+    /// The last tick, ≥ 0.
+    public let last: Int
+    /// The tick the picture shall show, 0 … `last`.
+    public private(set) var wantedTick: Int
+    /// The scrub in progress, or nil.
+    public private(set) var pending: TickScrub?
+    /// Whether a command ended the touch in progress: the caller drops what the rest of it sends, but for the camera.
+    public private(set) var isTouchEnded: Bool
+    /// A session without a scrub at `tick`, clamped to 0 … `last`; a `last` below 0 is taken as 0.
+    public init(tick: Int, last: Int)
+    /// A new touch begins with no other finger down.
+    public mutating func touchBegan()
+    /// Moves the scrub to `steps` from its first tick; the first call starts it at the wanted tick.
+    public mutating func move(to steps: Int)
+    /// Ends the scrub and keeps its tick.
+    public mutating func keep()
+    /// Ends the scrub at the tick it began on.
+    public mutating func discard()
+    /// The first step of a command: `discard()`, and with a finger down the rest of the touch is dropped.
+    public mutating func endForCommand(isTouched: Bool)
+    /// Shows `tick`, clamped; a scrub in progress ends there.
+    public mutating func show(_ tick: Int)
+}
+```
+
+| Id | Property | Test (`TickScrubSessionTests`) |
+|---|---|---|
+| S1 | `wantedTick` is in 0 … `last` for every integer given | `wantedTickStaysInRange` |
+| S2 | steps count from the first tick; `discard` and `endForCommand` return to it | `movesCountFromTheFirstTick`, `discardAndCommandReturnToTheStart` |
+| S3 | `keep` changes no tick, also without a scrub | `keepChangesNoTick` |
+| S4 | only a command under a finger sets `isTouchEnded`, only `touchBegan` clears it | `onlyACommandUnderAFingerEndsTheTouch` |
+
+It holds no pointer: the caller calls `TwistControlSession.endForCommand()` itself and passes
+`!session.pointers.isEmpty`.
+
+## 5. Time strip (VisualCoreUI, SwiftUI)
+
+File `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleTimeStrip.swift`.
+
+```swift
+/// The slots of a loop, and below them a name with "Earlier" and "Later".
+public struct PuzzleTimeStrip: View {
+    /// `title` nil shows no name; without `slots` only the row below is shown.
+    public init(title: String?, slots: [PuzzleSlot], hasEarlier: Bool, hasLater: Bool, identifier: String,
+                isOutlined: Bool, toggle: @escaping (Int) -> Void, moveTick: @escaping (Int) -> Void)
+    /// The slots, then the name with the two tick buttons.
+    public var body: some View { get }
+}
+```
+
+`moveTick` gets −1 or 1. Identifiers: `identifier` for the slots, then ".title", ".earlier" and ".later". A tick button
+without a neighbour is disabled. Test: `PuzzleTimeStripTests` (VisualCoreUITests, simulator), and the strip tests of
+Pendulum Timeglass, whose texts, identifiers and sizes stay as they were.

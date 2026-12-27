@@ -1219,6 +1219,7 @@ final class PendulumTimeglassInputTests: XCTestCase {
 
         /// Walks stored values; a piece is not entered. The depth bound is far above a strip's nesting.
         private mutating func collect(_ value: Any, depth: Int) {
+            if let time = value as? PuzzleTimeStrip { collect(time.body, depth: depth + 1); return }
             if let strip = value as? PuzzleSlotStrip { strips.append(strip); return }
             if let button = value as? PuzzlePanelButton { buttons.append(button); return }
             if let text = value as? Text { texts.append(text); return }

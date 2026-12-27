@@ -197,6 +197,11 @@ no actions and the rules refuse a late toggle.
   smaller ones. Rejected: gain 0.3, at which
   the bob of pt-081 stands at the cap; full gain for the badge, which would make it compete with the chosen slot.
 
+- **The rod is lit too** (found on the first nine stills, 2026-12-27): on pt-081, with four small pendulums, the
+  brighter bob alone is not found at once. The rod is the longest part of a pendulum and its role colour, brass, was
+  there already, so the codes became 1 … 3. Rejected: a higher gain or cap (no room for Increase Contrast, more glow);
+  a frame or a marker (a new part for every pendulum).
+
 ## D12: readings name numbers
 
 US3 scenario 2 says an echo's reading "is" `PendulumTimeglassRun.describe(_:_:tick:)`; FR-003 wants pendulums named by

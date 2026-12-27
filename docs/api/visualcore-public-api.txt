@@ -3769,9 +3769,11 @@ VisualCoreScenes | func | public mutating func clear()
 VisualCoreScenes | func | public mutating func cut(by plane: ClipPlane) throws(ConvexSolidError) -> ConvexCutResult
 VisualCoreScenes | func | public mutating func decrement() -> (before: Double, after: Double)?
 VisualCoreScenes | func | public mutating func decrement() -> Bool
+VisualCoreScenes | func | public mutating func discard()
 VisualCoreScenes | func | public mutating func discardPending()
 VisualCoreScenes | func | public mutating func endCoalescing()
 VisualCoreScenes | func | public mutating func endForCommand()
+VisualCoreScenes | func | public mutating func endForCommand(isTouched: Bool)
 VisualCoreScenes | func | public mutating func fill(_ polygon: [Vec2])
 VisualCoreScenes | func | public mutating func fill(_ polygons: [[Vec2]])
 VisualCoreScenes | func | public mutating func forget()
@@ -3785,6 +3787,7 @@ VisualCoreScenes | func | public mutating func handle(_ event: PointerEvent, vie
 VisualCoreScenes | func | public mutating func handleTwistTouch(_ event: PointerEvent, viewport: Vec2, state: PlayState, tick: Int,
 VisualCoreScenes | func | public mutating func increment() -> (before: Double, after: Double)?
 VisualCoreScenes | func | public mutating func increment() -> Bool
+VisualCoreScenes | func | public mutating func keep()
 VisualCoreScenes | func | public mutating func makeInert()
 VisualCoreScenes | func | public mutating func move(to steps: Int)
 VisualCoreScenes | func | public mutating func orbit(dYaw: Double, dPitch: Double)
@@ -3804,6 +3807,7 @@ VisualCoreScenes | func | public mutating func set(_ key: Key?, gain: Double)
 VisualCoreScenes | func | public mutating func set(index: Int) throws(SceneControlError)
 VisualCoreScenes | func | public mutating func setDistance(_ distance: Double)
 VisualCoreScenes | func | public mutating func settle()
+VisualCoreScenes | func | public mutating func show(_ tick: Int)
 VisualCoreScenes | func | public mutating func takeCommit() -> Bool
 VisualCoreScenes | func | public mutating func tick(now: Double)
 VisualCoreScenes | func | public mutating func tick(now: Double) -> [GestureOutcome]
@@ -3811,6 +3815,7 @@ VisualCoreScenes | func | public mutating func time(now: Double) -> CarryGesture
 VisualCoreScenes | func | public mutating func time(now: Double) -> TwistGestureOutput<Control>
 VisualCoreScenes | func | public mutating func time(now: Double) -> TwistGestureOutput<ID>
 VisualCoreScenes | func | public mutating func timeTwistTouch(now: Double) -> Output
+VisualCoreScenes | func | public mutating func touchBegan()
 VisualCoreScenes | func | public mutating func triangle(_ a: UInt32, _ b: UInt32, _ c: UInt32) throws(MeshError)
 VisualCoreScenes | func | public mutating func undo() -> Bool
 VisualCoreScenes | func | public mutating func undo() -> Value?
@@ -4069,6 +4074,7 @@ VisualCoreScenes | init | public init(spacing: Double, maxSamplesPerUpdate: Int 
 VisualCoreScenes | init | public init(start: String, rules: [PlantRule], generations: Int, angle: Double, step: Double, radius: Double = 0.05,
 VisualCoreScenes | init | public init(step: AssistiveStep, historyDepth: Int = 100) throws(SceneControlError)
 VisualCoreScenes | init | public init(stepTravel: Double, touchRadius: Double,
+VisualCoreScenes | init | public init(tick: Int, last: Int)
 VisualCoreScenes | init | public init(toBuild: [Int], toRetire: [Int])
 VisualCoreScenes | init | public init(undescribed: [Int], orphans: [Int])
 VisualCoreScenes | init | public init(undo: Command, redo: Command, restart: Command, check: Command, resetView: Command)
@@ -4502,6 +4508,7 @@ VisualCoreScenes | struct | public struct TapRecognizer: GestureRecognizer
 VisualCoreScenes | struct | public struct TerrainPiece: Sendable, Equatable
 VisualCoreScenes | struct | public struct TerrainSettings: Sendable, Equatable
 VisualCoreScenes | struct | public struct TickScrub: Equatable, Sendable
+VisualCoreScenes | struct | public struct TickScrubSession: Equatable, Sendable
 VisualCoreScenes | struct | public struct TwistControlGesture<Control: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistControlSession<ID: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistGestureOutput<Control: Hashable & Sendable>: Sendable, Equatable
@@ -4536,11 +4543,13 @@ VisualCoreScenes | var | public private(set) var ignored
 VisualCoreScenes | var | public private(set) var ignoredPointers
 VisualCoreScenes | var | public private(set) var index: Int
 VisualCoreScenes | var | public private(set) var isHeld: Bool
+VisualCoreScenes | var | public private(set) var isTouchEnded: Bool
 VisualCoreScenes | var | public private(set) var key: Key?
 VisualCoreScenes | var | public private(set) var live: [Int]
 VisualCoreScenes | var | public private(set) var location: Vec2?
 VisualCoreScenes | var | public private(set) var misses
 VisualCoreScenes | var | public private(set) var order: [Int]
+VisualCoreScenes | var | public private(set) var pending: TickScrub?
 VisualCoreScenes | var | public private(set) var pitch: Double
 VisualCoreScenes | var | public private(set) var pointers: Set<Int>
 VisualCoreScenes | var | public private(set) var position: Vec3
@@ -4556,6 +4565,7 @@ VisualCoreScenes | var | public private(set) var suppressed: Bool
 VisualCoreScenes | var | public private(set) var translation: Vec2
 VisualCoreScenes | var | public private(set) var twisting: Bool
 VisualCoreScenes | var | public private(set) var velocity: Vec2
+VisualCoreScenes | var | public private(set) var wantedTick: Int
 VisualCoreScenes | var | public private(set) var words: [UInt64]
 VisualCoreScenes | var | public private(set) var yaw: Double
 VisualCoreScenes | var | public private(set) weak var parent: SceneNode?
@@ -6515,6 +6525,7 @@ VisualCoreUI | init | public init(slots: [PuzzleSlot], identifier: String, isOut
 VisualCoreUI | init | public init(source: @escaping @MainActor () -> SystemAccessibility = SystemAccessibilityObserver.systemValues)
 VisualCoreUI | init | public init(state: CodedState, size: CGFloat = 28)
 VisualCoreUI | init | public init(step: ControlAction, elementFound: Bool, offered: Bool?)
+VisualCoreUI | init | public init(title: String?, slots: [PuzzleSlot], hasEarlier: Bool, hasLater: Bool, identifier: String,
 VisualCoreUI | init | public init?(bundle: Bundle = .main)
 VisualCoreUI | init | public init?(folder: URL)
 VisualCoreUI | init | public required init?(coder: NSCoder)
@@ -6604,6 +6615,7 @@ VisualCoreUI | struct | public struct PuzzlePanelScaffold<Rows: View>: View
 VisualCoreUI | struct | public struct PuzzleSlot: Equatable, Sendable, Identifiable
 VisualCoreUI | struct | public struct PuzzleSlotGrid: Layout
 VisualCoreUI | struct | public struct PuzzleSlotStrip: View
+VisualCoreUI | struct | public struct PuzzleTimeStrip: View
 VisualCoreUI | struct | public struct RenderSurface: UIViewRepresentable
 VisualCoreUI | struct | public struct ScenePointerIDs
 VisualCoreUI | var | open override var canBecomeFirstResponder: Bool

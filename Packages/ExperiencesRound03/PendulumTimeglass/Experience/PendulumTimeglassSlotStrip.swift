@@ -1,7 +1,7 @@
 // PendulumTimeglassSlotStrip.swift — feature R03-G19-06, task T-R03G1906-022 (FR-R03G1906-004, 008; SC-003;
 // contracts/interaction.md §PendulumTimeglassExperience). The strip of the selected pendulum: the shared
-// `PuzzleSlotStrip` with one button per slot of the loop, and below it the pendulum's name with "Earlier" and "Later",
-// so that no tick needs a target below 44 points. Both rows stack where `PuzzlePanelRow` does.
+// `PuzzleTimeStrip` with one button per slot of the loop, and below it the pendulum's name with "Earlier" and "Later",
+// so that no tick needs a target below 44 points.
 //
 // It holds no rules: what it shows is `PendulumTimeglassInputMap.strip`, and every press is one command, which the
 // caller hands to the input view's `perform(_:)`, so strip, keys and touch share one path. A locked pendulum's slots
@@ -11,7 +11,7 @@ import PendulumTimeglassScene
 import SwiftUI
 import VisualCoreUI
 
-/// The strip of the selected pendulum over the shared `PuzzleSlotStrip`, with name, "Earlier" and "Later" below.
+/// The strip of the selected pendulum over the shared `PuzzleTimeStrip`, with name, "Earlier" and "Later" below.
 ///
 /// The identifiers are `identifier` for the slots, "<identifier>.slot-<s>" for a slot, and "<identifier>.title",
 /// "<identifier>.earlier" and "<identifier>.later". Cost: O(slots) views. Deterministic.
@@ -33,21 +33,10 @@ public struct PendulumTimeglassSlotStrip: View {
 
     /// The slots, then the name with the two tick buttons.
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            PuzzleSlotStrip(slots: strip.slots.map(Self.puzzleSlot), identifier: identifier,
-                            isOutlined: increaseContrast) { (slot: Int) in
-                perform(.toggleSlot(slot))
-            }
-            PuzzlePanelRow {
-                Text(strip.title)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(identifier + ".title")
-                PuzzlePanelButton("Earlier", identifier: identifier + ".earlier") { perform(.moveTick(-1)) }
-                    .disabled(!strip.hasEarlier)
-                PuzzlePanelButton("Later", identifier: identifier + ".later") { perform(.moveTick(1)) }
-                    .disabled(!strip.hasLater)
-            }
-        }
+        PuzzleTimeStrip(title: strip.title, slots: strip.slots.map(Self.puzzleSlot), hasEarlier: strip.hasEarlier,
+                        hasLater: strip.hasLater, identifier: identifier, isOutlined: increaseContrast,
+                        toggle: { (slot: Int) in perform(.toggleSlot(slot)) },
+                        moveTick: { (steps: Int) in perform(.moveTick(steps)) })
     }
 
     /// The button of a slot: its number, "held" or "free", and for assistive technology "Slot s" with "held, next".
