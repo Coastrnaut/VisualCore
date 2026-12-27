@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""Read-only audit probe for R04-F04: the Round 4 geometry needs, their verdicts, and a check that every existing
-declaration named exists in Packages/VisualCore/Sources (declaration line found by a regular expression).
+"""Read-only audit probe for R04-F04: the Round 4 geometry needs, their verdicts, and a check that every declaration
+named exists in Packages/VisualCore/Sources (declaration line found by a regular expression).
 
-Usage: python3 -I audit_round4_geometry.py <repository root>
-Verdicts: covered (one existing builder), composition (existing builders composed), gap (L1..L4 proposals),
-pending (a round-three lift proposal that is not built yet), portrayal (shader or render feature, not geometry).
+Usage: python3 audit_round4_geometry.py <repository root> [--audit <document>]
+
+Verdicts: covered (one existing builder), composition (existing builders composed), lift L1 ... L4 (served by one of the
+four builders this feature added), pending (a lift of another gate that is not built yet), portrayal (shader or render
+feature, not geometry).
+
+With --audit the document is compared too: every `Name` file.swift:line in it must be the place where that declaration
+stands now, and it must hold one table row per need, under the heading of its family, with the games, the declarations
+and the verdict listed here, and the verdict totals. A relative document path is read from the current folder.
+
+Exit codes: 0 when everything agrees; 1 on any miss (each is printed, table misses with their row).
 """
+import argparse
 import json
 import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-SRC = ROOT / "Packages/VisualCore/Sources"
+SOURCES = "Packages/VisualCore/Sources"
 
 # name -> (file relative to Sources, regex of the declaration)
 DECL = {
@@ -63,9 +71,23 @@ DECL = {
     "SDFShape.intersection": ("VisualCoreScenes/SDFShape.swift", r"public static func intersection\("),
     "MeshBuilder": ("VisualCoreScenes/MeshBuilder.swift", r"public struct MeshBuilder"),
     "ExactPolytope.clipped": ("VisualCoreMath/ExactPolytope.swift", r"public func clipped\(by"),
-    "ExactPolytope.placed": ("VisualCoreMath/ExactPolytope+Placement.swift", r"func placed\("),
+    "ExactPolytope.placed": ("VisualCoreMath/ExactPolytope+Placement.swift", r"public func placed\(rotation"),
     "PolytopeContact": ("VisualCoreMath/ExactPolytope+Contact.swift", r"public struct PolytopeContact"),
-    "HalfSpace.firstExits": ("VisualCoreMath/HalfSpace+Ray.swift", r"static func firstExits\("),
+    "HalfSpace.firstExits": ("VisualCoreMath/HalfSpace+Ray.swift", r"public static func firstExits\("),
+    # The four lifts of this feature (8 declarations).
+    "Mesh.framed": ("VisualCoreScenes/MeshPlacement+Frame.swift", r"public func framed\(origin:"),
+    "Mesh.aligned": ("VisualCoreScenes/MeshPlacement+Frame.swift", r"public func aligned\(along"),
+    "PolytopeEdge": ("VisualCoreScenes/PolytopeMeshes+Edges.swift", r"public struct PolytopeEdge\b"),
+    "PolytopeMeshes.points": ("VisualCoreScenes/PolytopeMeshes+Edges.swift", r"public static func points\("),
+    "PolytopeMeshes.edges": ("VisualCoreScenes/PolytopeMeshes+Edges.swift", r"public static func edges\("),
+    "PolytopeMeshes.edgeTubes(edges:)": ("VisualCoreScenes/PolytopeMeshes+Edges.swift",
+                                         r"public static func edgeTubes\(_ polytope: ExactPolytope, edges:"),
+    "Mesh.tickRibbon": ("VisualCoreScenes/CurveMeshes+Ticks.swift", r"public static func tickRibbon\("),
+    "Mesh.loft": ("VisualCoreScenes/MeshShapes+Loft.swift", r"public static func loft\("),
+    # Lifted by R03-G21-04; the audit's note names SpokeLayout.point, no need does.
+    "Mesh.beads": ("VisualCoreScenes/MeshPlacement+Beads.swift", r"public static func beads\("),
+    "BeadShape": ("VisualCoreScenes/MeshPlacement+Beads.swift", r"public enum BeadShape\b"),
+    "SpokeLayout.point": ("VisualCoreScenes/SpokeLayout.swift", r"public static func point\(around"),
 }
 
 F = {"CS": "Crystal solids", "WM": "Wave mathematics", "TP": "Temporal puzzles", "CL": "Chromatic logic",
@@ -86,19 +108,19 @@ NEEDS = [
      "covered",
      ['PolytopeMeshes.mesh']),
     (3, "CS", CS7,
-     "hero 'thin edge emissive' / G01 'glowing beveled edge networks'",
+     "visual recipe 'thin edge emissive' / G01 'glowing beveled edge networks'",
      "covered",
      ['PolytopeMeshes.edgeTubes']),
     (4, "CS", 'G01 G03 G04 G16',
      "a chosen edge or edge subset glows (G01 'reconfigure edges', G03 flash route, G04 joints, G16 "
       "'selected-edge glow')",
-     "gap L2",
-     ['PolytopeMeshes.edgeTubes']),
+     "lift L2",
+     ['PolytopeMeshes.edges', 'PolytopeEdge', 'PolytopeMeshes.edgeTubes(edges:)']),
     (5, "CS", CS7,
      "win 'adjacency topology match': the contact region drawn (a face region, or an edge or vertex region "
       'without faces)',
-     "gap L2",
-     ['PolytopeContact', 'PolytopeMeshes.mesh', 'Mesh.capsule', 'Mesh.sphere(centre:)']),
+     "lift L2",
+     ['PolytopeContact', 'PolytopeMeshes.points', 'PolytopeMeshes.mesh', 'Mesh.capsule', 'Mesh.sphere(centre:)']),
     (6, "CS", CS7,
      "win 'place, cleave or rotate pieces': placed and cleaved pieces drawn",
      "composition",
@@ -113,8 +135,8 @@ NEEDS = [
      ['SDFShape.intersection', 'SDFShape.glslFunction']),
     (9, "CS", CS7,
      "geometry 'layered facet reflection and gradient interiors': nested inner shells",
-     "gap L1",
-     ['Mesh.translated']),
+     "lift L1",
+     ['Mesh.framed', 'Mesh.translated']),
     (10, "CS", CS7,
      "geometry 'layered facet reflection', hero 'faux dispersion' (shading)",
      "portrayal",
@@ -141,8 +163,8 @@ NEEDS = [
      ['CatmullRomSpline', 'CurveSampler.sample', 'Mesh.tube(samples:)']),
     (16, "CS", 'G20',
      "'interlocking crystal loops' at arbitrary tilts",
-     "gap L1",
-     ['Mesh.band', 'Mesh.tube(path:)']),
+     "lift L1",
+     ['Mesh.aligned', 'Mesh.band', 'Mesh.tube(path:)']),
     (17, "CS", 'G25',
      "'stack rotating faceted platforms'",
      "composition",
@@ -170,12 +192,12 @@ NEEDS = [
     (23, "TP", TP5,
      "geometry 'motion trails' coded by tick (G08 past and future arcs, G21 branching past, G06 retrace, "
       'G15 stacked)',
-     "gap L3",
-     ['Mesh.ribbon', 'CurveSamples']),
+     "lift L3",
+     ['Mesh.tickRibbon', 'Mesh.ribbon', 'CurveSamples']),
     (24, "TP", TP5,
      "geometry 'ghost snapshots' (one marker per earlier tick)",
-     "pending",
-     ['Mesh.sphere(centre:)', 'Mesh.merged']),
+     "covered",
+     ['Mesh.beads', 'BeadShape']),
     (25, "TP", TP5,
      "geometry 'reversible shader deformation'",
      "portrayal",
@@ -238,16 +260,16 @@ NEEDS = [
      ['ShadowProjector.project', 'ShadowProjector.outline', 'Mesh.flatPrism']),
     (40, "SC", SC5,
      "geometry 'light shaft geometry'",
-     "gap L4",
-     ['ShadowProjector.outline', 'ProjectionPlane.point']),
+     "lift L4",
+     ['Mesh.loft', 'ShadowProjector.outline', 'ProjectionPlane.point']),
     (41, "SC", SC5,
      "hero 'soft shadow approximation' (a penumbra band around the outline)",
-     "gap L4",
-     ['ShadowProjector.outline']),
+     "lift L4",
+     ['Mesh.loft', 'ShadowProjector.outline']),
     (42, "SC", 'G11 G14',
      "'orbital rings', 'concentric iridescent edges', 'orbital shadow choreography' on tilted planes",
-     "gap L1",
-     ['Mesh.band', 'Mesh.tube(path:)']),
+     "lift L1",
+     ['Mesh.aligned', 'Mesh.band', 'Mesh.tube(path:)']),
     (43, "SC", 'G12',
      "'slowly morphing signed-distance solid'",
      "portrayal",
@@ -262,8 +284,8 @@ NEEDS = [
      ['LatticeLayout.bed', 'Mesh.bevelledBox', 'Mesh.flatPrism']),
     (46, "SP", 'G16',
      "'translucent prisms' facing arbitrary directions",
-     "gap L1",
-     ['Mesh.extrusion']),
+     "lift L1",
+     ['Mesh.framed', 'Mesh.extrusion']),
     (47, "SP", 'G16',
      "'SDF-style surfaces'",
      "portrayal",
@@ -278,8 +300,8 @@ NEEDS = [
      ['Mesh.tube(path:)']),
     (50, "WO", 'G22 G24',
      "hero 'analytic beam volumes' (widening cones along a beam)",
-     "gap L1",
-     ['Mesh.revolution']),
+     "lift L1",
+     ['Mesh.aligned', 'Mesh.revolution']),
     (51, "WO", 'G22 G24',
      "'projected caustics', 'chromatic dispersion approximations', 'SDF optics', 'gradient materials'",
      "portrayal",
@@ -290,8 +312,8 @@ NEEDS = [
      ['ExactPolytope.clipped', 'PolytopeMeshes.chamfered', 'PolytopeMeshes.mesh', 'Mesh.flatPrism']),
     (53, "WO", 'G24',
      "'shape virtual lenses' on an optical axis, 'glass furnace'",
-     "gap L1",
-     ['Mesh.revolution']),
+     "lift L1",
+     ['Mesh.aligned', 'Mesh.revolution']),
     (54, "AG", 'G23',
      "geometry 'expanding ring meshes'",
      "covered",
@@ -310,17 +332,27 @@ NEEDS = [
      ['Mesh.tube(path:)', 'Mesh.strip', 'DrawItem']),
     (58, "AG", 'G23',
      "'iridescent sheet deformations', 'tilt sound-sensitive glass'",
-     "gap L1",
-     ['Mesh.surface', 'HeightField.mesh']),
+     "lift L1",
+     ['Mesh.framed', 'Mesh.surface', 'HeightField.mesh']),
 ]
 
 
-def check():
+NEED_COUNT = 58
+VERDICTS = ("covered", "composition", "lift", "pending", "portrayal")
+
+# A citation in the document: a name in backticks, one space, then file.swift:line relative to the sources folder.
+CITATION = re.compile(r"`([^`\n]+)` ([\w/+.-]+\.swift:\d+)")
+PLACE = re.compile(r"[\w/+.-]*\.swift:\d+")
+SHORT_PLACE = re.compile(r"(?:^|[\s(`]):\d+")
+
+
+def check(root):
+    """The place of every declaration of DECL, and the names whose declaration was not found."""
     missing = []
     found = {}
     for name, (rel, rx) in DECL.items():
-        path = SRC / rel
-        text = path.read_text() if path.exists() else ""
+        path = root / SOURCES / rel
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
         line = None
         for k, l in enumerate(text.split("\n"), 1):
             if re.search(rx, l):
@@ -333,25 +365,108 @@ def check():
     return found, missing
 
 
+def check_row(line, heading, found, seen):
+    """The misses of one need row: number, family heading, games, declarations with their places, verdict."""
+    cells = [cell.strip() for cell in line.strip().strip("|").split(" | ")]
+    number = int(cells[0])
+    row = next((entry for entry in NEEDS if entry[0] == number), None)
+    if row is None:
+        return [f"row {number}: no such need"]
+    if number in seen:
+        return [f"row {number}: listed twice"]
+    seen.add(number)
+    if len(cells) != 6:
+        return [f"row {number}: {len(cells)} cells, expected 6"]
+    problems = []
+    if F[row[1]] not in heading:
+        problems.append(f"row {number}: stands under '{heading}', expected {F[row[1]]}")
+    if re.findall(r"G\d\d", cells[1]) != row[2].split():
+        problems.append(f"row {number}: games '{cells[1]}', expected {row[2]}")
+    cited = sorted(CITATION.findall(cells[3]))
+    expected = sorted((name, found.get(name, "MISSING")) for name in row[5])
+    for name, place in cited:
+        if (name, place) not in expected:
+            wanted = dict(expected).get(name, "no citation")
+            problems.append(f"row {number}: `{name}` cited at {place}, expected {wanted}")
+    for name in sorted(set(row[5]) - {name for name, _ in cited}):
+        problems.append(f"row {number}: `{name}` is not cited")
+    if len(cited) != len({name for name, _ in cited}):
+        problems.append(f"row {number}: a declaration is cited twice")
+    if cells[5] != row[4]:
+        problems.append(f"row {number}: verdict '{cells[5]}', expected '{row[4]}'")
+    return problems
+
+
+def check_document(path, found, tally):
+    """Every miss of the audit document, and the number of places it cites."""
+    try:
+        lines = path.read_text(encoding="utf-8").split("\n")
+    except (OSError, UnicodeDecodeError) as error:
+        return [f"document not readable: {error}"], 0
+    problems = []
+    seen = set()
+    totals = {}
+    heading = ""
+    count = 0
+    for k, line in enumerate(lines, 1):
+        if line.startswith("#"):
+            heading = line.lstrip("# ")
+        cited = CITATION.findall(line)
+        places = PLACE.findall(line)
+        count += len(places)
+        if len(cited) != len(places) or SHORT_PLACE.search(line):
+            problems.append(f"line {k}: a file:line without its `Name` or its file")
+        if re.match(r"\| \d+ \|", line):
+            problems += check_row(line, heading, found, seen)
+            continue
+        for name, place in cited:
+            if found.get(name) != place:
+                problems.append(f"line {k}: `{name}` cited at {place}, declared at {found.get(name, 'no known place')}")
+        total = re.match(r"\| (\w+) \| (\d+) \|", line)
+        if total and total.group(1) in VERDICTS:
+            totals[total.group(1)] = int(total.group(2))
+    for row in NEEDS:
+        if row[0] not in seen:
+            problems.append(f"row {row[0]}: missing")
+    if totals != tally:
+        problems.append(f"verdict totals {totals}, expected {tally}")
+    return problems, count
+
+
 def main():
-    found, missing = check()
+    parser = argparse.ArgumentParser(description="Check the Round 4 geometry audit against the sources.")
+    parser.add_argument("root", nargs="?", type=pathlib.Path, default=pathlib.Path("."), help="repository root")
+    parser.add_argument("--audit", type=pathlib.Path, help="audit document whose file:line entries are compared")
+    args = parser.parse_args()
+    found, missing = check(args.root)
     used = sorted({n for row in NEEDS for n in row[5]})
     unknown = [n for n in used if n not in DECL]
-    tally = {}
+    tally = {verdict: 0 for verdict in VERDICTS}
     for row in NEEDS:
-        key = row[4].split()[0]
-        tally[key] = tally.get(key, 0) + 1
+        tally[row[4].split()[0]] += 1
     lifts = {}
     for row in NEEDS:
-        if row[4].startswith("gap"):
+        if row[4].startswith("lift"):
             lifts.setdefault(row[4].split()[1], set()).update(row[2].split())
-    print(json.dumps({"needs": len(NEEDS), "tally": tally, "declarations_named": len(used),
-                      "declarations_found": len([n for n in used if n in found]), "missing": missing,
-                      "unknown": unknown, "lift_callers": {k: sorted(v) for k, v in sorted(lifts.items())}},
-                     indent=1))
+    print(json.dumps({"needs": len(NEEDS), "families": len({row[1] for row in NEEDS}),
+                      "games": len({g for row in NEEDS for g in row[2].split()}), "tally": tally,
+                      "declarations_named": len(used), "declarations_found": len([n for n in used if n in found]),
+                      "missing": missing, "unknown": unknown,
+                      "lift_callers": {k: sorted(v) for k, v in sorted(lifts.items())}}, indent=1))
     for n in used:
         print(n, found.get(n, "MISSING"))
+    problems = [f"declaration not found: {n}" for n in missing] + [f"name not in DECL: {n}" for n in unknown]
+    if [row[0] for row in NEEDS] != list(range(1, NEED_COUNT + 1)):
+        problems.append(f"the needs are not numbered 1 to {NEED_COUNT}")
+    if args.audit:
+        misses, count = check_document(args.audit, found, tally)
+        problems += misses
+        print(f"audit document: {count} file:line entries compared")
+    for problem in problems:
+        print("MISS", problem)
+    print(f"FAIL {len(problems)} misses" if problems else f"PASS {len(NEEDS)} needs, {len(used)} declarations")
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

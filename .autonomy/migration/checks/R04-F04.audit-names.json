@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_doc_names.py",
+    "docs/architecture/geometry-audit-round4.md"
+  ],
+  "command": "python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md",
+  "elapsed_seconds": 0.221,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:55:15+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.audit-names.log",
+  "log_sha256": "65dd84e2b65a13dfb9334e440884560017b263589a2ec20eb9bf26ef8c7c8491",
+  "name": "audit-names",
+  "started": "2026-12-27T00:55:15+00:00",
+  "timed_out": false
+}

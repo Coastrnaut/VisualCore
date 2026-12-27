@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-26 (R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
+Last updated: 2026-12-26 (R04-F04 Round 4 geometry audit and four mesh builders;
+R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
 R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
@@ -1133,6 +1134,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **Four shared mesh builders for Round 4; older builders forward to them only after their digests were pinned**
+  (R04-F04, 2026-12-26).
+  - Audit first: 58 geometry needs of 25 games, of which 12 needed something new. `audit-probe` compares every cited
+    file and line with the sources (150 entries), and a copy with one wrong line number makes it exit 1.
+  - `Mesh.capsule` and the edge tubes now forward to the new code. Their digests were pinned before the change
+    (`capsule-pins`), then read again after it, together with the scene digests of 15 Round 3 games (`scene-pins`).
+  - `CurveSamples` and the tick ribbon share one rule for dropping repeated points, moved into one helper by its own
+    step (`runs-helper`) with every ribbon pin equal.
+  - Rows such as `git diff --exit-code` or a filtered test run can pass without proving anything. Their commit base or
+    their test count is therefore read and quoted in each tick.
+  - Simulator through the export: `scenes-27-x` and `scenes-26-x` (911 tests in 93 suites each), `stills-27-x` (5
+    tests, stills of 64 x 64 in `docs/architecture/geometry-audit-round4/ios27`), `curve-frames-27-x` (6 tests).
+  - The still camera looks from yaw -0.6 and pitch 0.35 at three times the bounds radius. A flat facet seen almost from
+    the side covers few pixels (62 for the wedge edges), so the covered count is predicted before the run.
+  - A trimmed clone for the reference regression must hold `Harnesses/` and `Apps/`; without them two steps fail.
 - **Four shared exact kernels for Round 4, each proven against an independent model before any game uses it**
   (R04-F03, 2026-12-26).
   - Audit first: the 51 math needs of the 25 Round 4 games were mapped to existing declarations by file and line; only

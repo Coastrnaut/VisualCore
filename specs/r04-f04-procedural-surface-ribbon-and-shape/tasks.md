@@ -445,7 +445,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 **Independent test**: `audit-probe` finds 58 needs and 54 of 54 declarations; `stills-27-x` passes five stills.
 
-- [ ] T-R04F04-024 [P] [US5] (agent D)
+- [X] T-R04F04-024 [P] [US5] (agent D)
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4GeometryStillsTests.swift`, suite
   `Round4GeometryStillsTests` (`#if os(iOS)`, serialized, main actor), per plan §Stills:
   - five 64 × 64 stills through `RenderHost.renderOffscreen(width: 64, height: 64, time: 0)` with `PartMeshDrawing`:
@@ -459,8 +459,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     stray ≤ 0.02; after `destroy()`, `gpuParts == 0` and `leaked == 0`; no golden pixels;
   - output: `PROBE still <id> covered <n> offset <px> drawn <r> stray <r> sha256=<hex>`; PNGs `<id>.png` through
     `StillImageEncoder.writePNG` when `VC_WRITE_STILLS` names a folder.
-  - Requirements: FR-R04F04-012; SC-R04F04-008. Depends on: T-023. Proof: T-027.
-- [ ] T-R04F04-025 [US5] (lead) W8: install the file, commit, push, and make the export (plan §Simulator route 1 … 3).
+  - Requirements: FR-R04F04-012; SC-R04F04-008. Depends on: T-023. Proof: T-027. — Verified 2026-12-26: the installed suite has 5 tests; `stills-27-x` exit 0.
+- [X] T-R04F04-025 [US5] (lead) W8: install the file, commit, push, and make the export (plan §Simulator route 1 … 3).
   - Extract `git archive HEAD` into a fresh `<export>`; clone `External/projectm-ios/Build/ANGLEFrameworks` into the
     same relative place (`cp -c -R`, no symlink); delete `docs/architecture/geometry-audit-round4/ios27` there if it
     exists.
@@ -468,8 +468,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     of the commit. An export that another gate uses is not replaced.
   - Requirements: FR-R04F04-012. Depends on: T-024.
   - Expected: the tick records the exported HEAD and the tree hashes of `Packages/VisualCore` and
-    `Packages/VisualCoreRendering`. No run-check.
-- [ ] T-R04F04-026 (lead) The scenes tests on both runtimes from the export, one after the other. The iOS 26.5 run stays
+    `Packages/VisualCoreRendering`. No run-check. — Verified 2026-12-26: file committed as de46abd3c; the export holds 7a6141d6f (VisualCore tree 719f73e24, VisualCoreRendering tree dc874d23d). It is the shared warm export refreshed by `git archive`, not a fresh folder; before the run no `ios27` still folder of this gate existed in it. The push follows with the CI mirrors.
+- [X] T-R04F04-026 (lead) The scenes tests on both runtimes from the export, one after the other. The iOS 26.5 run stays
   in this gate, because the feature has no X gate that could carry it (ruling O2).
   - Requirements: FR-R04F04-011; SC-R04F04-001 … -005. Depends on: T-025.
   - Expected: each log shows the N of `host-scenes` (re-read if another gate landed) and 0 failures, so every pinned
@@ -479,8 +479,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     VisualCoreScenesTests`.
   - Check: `scenes-26-x` (row 30): `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore
     --scheme VisualCore-Package --destination sim-26.5 --action test --result-name r04f04-scenes-26-x --only-testing
-    VisualCoreScenesTests`.
-- [ ] T-R04F04-027 [US5] (lead) The stills and the two curve suites of VisualCoreRendering. Set
+    VisualCoreScenesTests`. — Verified 2026-12-26: `scenes-27-x` and `scenes-26-x` exit 0, each 911 tests in 93 suites, the count of `host-scenes`.
+- [X] T-R04F04-027 [US5] (lead) The stills and the two curve suites of VisualCoreRendering. Set
   `TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv, to the absolute path of the export's own
   `docs/architecture/geometry-audit-round4/ios27`. After the run, copy the five PNGs into
   `docs/architecture/geometry-audit-round4/ios27/`, look at each, prove the copy equal, commit.
@@ -500,15 +500,15 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     VisualCoreRenderingTests/FamilyBatchFrameTests`.
   - Check: `stills-copy-equal` (row 32): `python3 scripts/compare_stills.py --a
     docs/architecture/geometry-audit-round4/ios27 --b <export>/docs/architecture/geometry-audit-round4/ios27 --limit
-    0`.
-- [ ] T-R04F04-028 [US5] (lead) `SPEC/model/audit_round4_geometry.py`: add the 8 lift declarations (`framed`, `aligned`,
+    0`. — Verified 2026-12-26: `stills-27-x` exit 0, 5 tests; SHA-256 crystal-joint ee2aa7c2…, framed-cube a7a3422c…, frustum-loft 213e52f0…, tick-ribbon 01d01063…, wedge-edges e34e5630…; all drawn 1.0, stray 0.0; `stills-copy-equal` worst 0/255 over 5; `curve-frames-27-x` 6 tests, 0 failures. Each picture was looked at; the wedge facet is seen almost from the side.
+- [X] T-R04F04-028 [US5] (lead) `SPEC/model/audit_round4_geometry.py`: add the 8 lift declarations (`framed`, `aligned`,
   `points`, `edges`, `PolytopeEdge`, the subset `edgeTubes`, `tickRibbon`, `loft`) to `DECL` and to the needs they
   serve; add `Mesh.beads` and `BeadShape`, which turn need 24 from pending to covered; add `--audit <doc>`, which
   compares every `file:line` of the document; exit 1 on any miss.
   - The script exits 0 today whatever it finds. So prove that it can fail: against a copy of the audit in `<scratch>`
     with one line number changed, it exits 1 and names that row. This helper run is quoted in the tick of T-029.
-  - Requirements: FR-R04F04-012; SC-R04F04-007. Depends on: T-023. Proof: T-029.
-- [ ] T-R04F04-029 [US5] (lead) `docs/architecture/geometry-audit-round4.md`: 58 needs of 25 games in 8 families, each
+  - Requirements: FR-R04F04-012; SC-R04F04-007. Depends on: T-023. Proof: T-029. — Verified 2026-12-26: the script holds the lift, bead and `--audit` checks; proven by T-029.
+- [X] T-R04F04-029 [US5] (lead) `docs/architecture/geometry-audit-round4.md`: 58 needs of 25 games in 8 families, each
   with its verdict (20 covered, 17 composition, 12 served by the four lifts, 0 pending, 9 portrayal) and its
   declarations by file and line, read after W7.
   - Per lift: callers, digests, still (linked, with SHA-256), counts, cost and facing. Per need: whether the mesh is
@@ -522,21 +522,21 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Check: `audit-probe` (row 33): `python3
     specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py . --audit
     docs/architecture/geometry-audit-round4.md`.
-  - Check: `audit-names` (row 34): `python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md`.
+  - Check: `audit-names` (row 34): `python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md`. — Verified 2026-12-26: `audit-probe` exit 0: 58 needs, 54 declarations, 150 file:line entries; `audit-names` 58 names. A copy with one line number changed gives "MISS row 1" and exit 1.
 
 ## Phase 9: Polish (lead)
 
 The whole-package run and the reference regression (T-032, T-033) stand in Phase 7.
 
-- [ ] T-R04F04-030 (lead) `Packages/VisualCore/README.md`: section "Round 4 geometry (R04-F04)" with the four lifts,
+- [X] T-R04F04-030 (lead) `Packages/VisualCore/README.md`: section "Round 4 geometry (R04-F04)" with the four lifts,
   `PolytopeEdge`, their suites and the link to the audit; the picking text names `MeshScreenHit`.
   - Requirements: FR-R04F04-010, -012. Depends on: T-023, T-029.
   - Expected: "PASS: every VisualCore API the consumer uses is documented"; the log lists `ok PolytopeEdge` and
     `ok MeshScreenHit` (the one undocumented name before the edit). The script also reads the contracts, so it proves
     only `MeshScreenHit`; the section of the lifts is read, and the tick names its heading and the names it holds.
   - Check: `documented-api` (row 18): `python3 scripts/check_documented_api.py --sources
-    Packages/VisualCore/Tests/VisualCoreScenesTests`.
-- [ ] T-R04F04-031 (lead) The other documents, with counts as the logs print them:
+    Packages/VisualCore/Tests/VisualCoreScenesTests`. — Verified 2026-12-26: `documented-api` exit 0, with `ok PolytopeEdge` and `ok MeshScreenHit`; the section "Round 4 geometry (R04-F04)" was read and names the four lifts, their suites and the audit.
+- [X] T-R04F04-031 (lead) The other documents, with counts as the logs print them:
   - `docs/automatedtesting.md`: the R04-F04 entry (pins before a forward, the shared drop rule, rows that can pass
     without proving anything, the still camera, the export route) and "Last updated";
   - `docs/catalog/shared-feature-map.json`: the `rounds-03-12` F04 note gains "As built by R04-F04: …"; then
@@ -548,7 +548,7 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
   - Expected: exit 0 three times. Docs commit; push.
   - Check: `render` (row 38): `python3 scripts/render_autocreator.py --check`.
   - Check: `docs` (row 39): `python3 scripts/validate_docs.py`.
-  - Check: `autocreator` (row 40): `python3 scripts/validate_autocreator.py`.
+  - Check: `autocreator` (row 40): `python3 scripts/validate_autocreator.py`. — Verified 2026-12-26: `render`, `docs` and `autocreator` exit 0; the testing entry, the F04 note of the shared feature map and the README row are written.
 - [ ] T-R04F04-034 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write or
   agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`; the patterns are quoted in zsh.
   - Requirements: spec §Exit gates. Depends on: T-031.

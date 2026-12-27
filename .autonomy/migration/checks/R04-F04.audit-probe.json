@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py",
+    ".",
+    "--audit",
+    "docs/architecture/geometry-audit-round4.md"
+  ],
+  "command": "python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geometry.py . --audit docs/architecture/geometry-audit-round4.md",
+  "elapsed_seconds": 0.04,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:55:15+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.audit-probe.log",
+  "log_sha256": "94553a853cc3bdf8f3d0dbbb8396db5a6983d51905f2f82614997ff7b2f2b4c3",
+  "name": "audit-probe",
+  "started": "2026-12-27T00:55:15+00:00",
+  "timed_out": false
+}

@@ -699,6 +699,34 @@ four new exact kernels, each with a replay hash equal to an independent model:
 `ExactPolytope.canonicalBytes()` exposes the byte layout its `hash()` digests, so every kernel hashes solids the same
 way.
 
+## Round 4 geometry (R04-F04)
+
+The Round 4 geometry audit
+([`docs/architecture/geometry-audit-round4.md`](../../docs/architecture/geometry-audit-round4.md)) maps 58 geometry
+needs of the 25 Round 4 games: 20 are covered by one existing builder, 17 compose existing builders, 9 are portrayal
+only, and 12 needed four new builders in VisualCoreScenes. Each is a pure function whose digests equal an independent
+model:
+
+- **L1 frame placement** (`MeshPlacement+Frame.swift`): `Mesh.framed(origin:x:y:z:scale:)` turns, scales and moves a
+  mesh by a right-handed orthonormal frame (checked within 1e-9; mirrors are refused), and
+  `Mesh.aligned(along:at:scale:)` stands its +y axis along a direction. `Mesh.capsule` shares the loop. Suites
+  `MeshFrameTests`, `MeshCapsulePinTests`.
+- **L2 polytope points and chosen edges** (`PolytopeMeshes+Edges.swift`): `PolytopeMeshes.points(_:)` gives the
+  converted vertices, `PolytopeMeshes.edges(_:)` the unique edges as `PolytopeEdge` values, and
+  `PolytopeMeshes.edgeTubes(_:edges:radius:sides:budget:)` tubes along a chosen subset. A contact region that is an
+  edge or a vertex has no faces; its points are drawn as a capsule or a sphere. Suite `PolytopeEdgesTests`.
+- **L3 tick ribbon** (`CurveMeshes+Ticks.swift`): `Mesh.tickRibbon(_:width:initialNormal:budget:)` is a trail ribbon
+  whose texture v is the tick ÷ (ticks − 1), so a shader parts past from future at an exact tick, also at a rest.
+  Suite `TickRibbonTests`.
+- **L4 loft** (`MeshShapes+Loft.swift`): `Mesh.loft(lower:upper:closed:budget:)` is the flat side wall between two
+  loops of equal count, for light shafts and penumbra bands; a collapsed loop is refused. Suite `MeshLoftTests`.
+
+The tubes, the tick ribbon and the loft are open surfaces, and `MeshRenderer` culls their back. Contracts:
+[l1](../../specs/r04-f04-procedural-surface-ribbon-and-shape/contracts/l1-frame-placement.md),
+[l2](../../specs/r04-f04-procedural-surface-ribbon-and-shape/contracts/l2-polytope-edges.md),
+[l3](../../specs/r04-f04-procedural-surface-ribbon-and-shape/contracts/l3-tick-ribbon.md),
+[l4](../../specs/r04-f04-procedural-surface-ribbon-and-shape/contracts/l4-loft.md).
+
 ## Spatial controls (feature 222, R02-F22)
 
 VisualCoreMath adds `Plane3`, `Ray3.intersect(plane:)` and `ScreenProjection` (screen point to world ray and back for any
@@ -1092,8 +1120,8 @@ empty space resets the view. `time(now:)` advances the tap timeouts, `cancel()` 
 restores the authored camera and `makeInert()` quiets a press or twist until every pointer lifts. No clock, no
 randomness, no UIKit. Ripple Clockwork and Prism Symphony both run on it (Ripple's interaction digest unchanged).
 `ScenePicker.nearestProjectedMesh(touch:viewport:viewProjection:among:radius:eligible:)` is the screen fallback for mesh
-pickables (the projected triangle nearest a touch within the radius, ties to the lower id, with its world point); Prism
-Symphony picks its glass and rings through it. Contract:
+pickables: a `ScenePicker.MeshScreenHit` with the id, the screen distance and the world point of the projected triangle
+nearest a touch within the radius (ties to the lower id). Prism Symphony picks its glass and rings through it. Contract:
 [interaction.md](../../specs/r03-g03-06-touch-and-spatial-interaction/contracts/interaction.md).
 
 **Applied count** (`VisualCoreScenes`, R03-G04-06, 2026-12-04): `SteppedCommit.resolve(current:count:places:)` turns

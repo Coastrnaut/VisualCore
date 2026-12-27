@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f04-stills-27-x",
+    "--only-testing",
+    "VisualCoreRenderingTests/Round4GeometryStillsTests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f04-stills-27-x --only-testing VisualCoreRenderingTests/Round4GeometryStillsTests",
+  "elapsed_seconds": 18.874,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:48:03+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.stills-27-x.log",
+  "log_sha256": "bd9eebad401ae3bb013eb7623e4fc0e050461f49bafd58e377435a6b9aa8a246",
+  "name": "stills-27-x",
+  "started": "2026-12-27T00:47:44+00:00",
+  "timed_out": false
+}

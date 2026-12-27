@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Tests/VisualCoreScenesTests",
+  "elapsed_seconds": 9.356,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:55:25+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.documented-api.log",
+  "log_sha256": "7750529e41874ed8fed87f0a2679bbfa0daa9bab6d398e0892b23930df031594",
+  "name": "documented-api",
+  "started": "2026-12-27T00:55:15+00:00",
+  "timed_out": false
+}
