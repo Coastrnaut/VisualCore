@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (the regression suites of R03-G16-09; touch input of R03-G17-06 and R03-G18-06; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
+Last updated: 2026-12-27 (the regression suites of R03-G16-09; touch input of R03-G17-06, R03-G18-06, R03-G19-06 and
+R03-G21-06; the scene of R03-G25-04; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
@@ -1373,6 +1374,23 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     input, 7 parity and 3 Spires tests. Two drawn states are at least 10 frames apart, with at most 3 flashes in any 60.
   - The three selection pictures per level are looked at beside the unselected ones. A number can pass while the
     selected thing is still hard to find.
+- **A time line that is scrubbed, and a pacer for ticks and cuts** (R03-G19-06, 2026-12-27).
+  - Pendulum Timeglass: `interaction-host-1` … `-4` 43 tests each, pinned by two agreeing runs that equal the model.
+  - iOS 27.2 from the export: `sim-27-r2` repeats the 43 controller tests with the host's digest. `sim-27-pacing-r3`
+    counts at most 3 flashes in any 60 frames, with a rest of 6 frames before time turns round and 10 between cuts.
+  - The model prints swings and flashes side by side; two swings make one flash. Read the column before comparing.
+- **Lit flowers and gust slots; compare every printed line** (R03-G21-06, 2026-12-27).
+  - Host: `interaction-host-3` 47 tests, `pacing-host` 9, `host-scene-all` 128 tests in 9 suites.
+  - iOS 27.2 from the export: `sim-27-base` 10, `sim-27-lit` 19, `sim-27-pacing` 2, `sim-27-r2` 47 and 17 tests.
+  - `sim-27` failed 1 of 17: a test expected the flat fallback only after frame 0. The host sets the drawing up when it
+    is made, so the fallback is known before the first frame.
+  - Lesson: a comparison of `PROBE interaction` lines compared zero lines and passed. Compare all `PROBE` lines and
+    print how many there were.
+- **A scene compiler checked value by value** (R03-G25-04, 2026-12-27).
+  - Geode Locksmith: `host-scene-r2` 27 tests; `probe-r2` 341 printed values equal the independent model; `sim-27` 27 and
+    4 tests with the same 341 values. `stills-27` draws nine pictures that were looked at.
+  - `compile-time` 10.3 ms for the largest level in release. `type-check-scan` found one expression of 114 ms in a test;
+    a loop replaced it, and `type-check-scan-r2` is clean.
 - **Touch, keys and a highlight on a lit game; frames are drawn at display scale** (R03-G16-06, 2026-12-26).
   - Host: `ColorVaultsInteractionTests` (39 tests) prints `PROBE cv-interaction-digest`; the simulator prints the same
     digest. Ten `PROBE` lines are compared between host and simulator. Four of them print a dictionary, whose order
