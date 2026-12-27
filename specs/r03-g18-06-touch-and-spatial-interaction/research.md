@@ -162,10 +162,10 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
   "Room" is the radius of the largest circle round one touch point in which every point takes the same source (or the
   same control). It says how exact a finger must be.
 - **Marks** *(model, 1,841 pairs)*: each is visible in every state on every view; the fewest exact points are 49, 79 and
-  20. The room is under 5 points for 182, 126 and 211 pairs, down to 1.4 points. On the 1024 × 768 view 7
-  pairs (a target of ww-032 and one of ww-070) have no point inside the 44-point circle round their centre, only on
-  their outer edge. So some marks are hard to hit on a
-  phone. They are only read, never moved, and the C key and VoiceOver read them. No change is proposed.
+  20. The room is under 5 points for 182, 126 and 211 pairs, and at the least 2.0 points on the phone and 1.4 in
+  landscape. On the 1024 × 768 view 7 pairs (a target of ww-032 and one of ww-070) take no touch within 22 points of
+  their centre; their visible points lie farther out. So some marks are hard to hit. They are only read, never moved,
+  and the C key and VoiceOver read them. No change is proposed.
 - **The host proof** (`WavefrontWeaverReachTests`). For each of the 515 states at 390 × 844 the test compiles the
   snapshot at the lowest detail and asks the real `WavefrontWeaverPicking.pick` at projected triangle centres
   (`PickableSampling`), nearest to the source's centre first, until every source and each control of the 7 two-control
