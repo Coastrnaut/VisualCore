@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "log",
+    "--exit-code",
+    "--oneline",
+    "--grep",
+    "R03-G21-06",
+    "f027318ba..HEAD",
+    "--",
+    "Packages/VisualCore",
+    "Packages/VisualCoreRendering"
+  ],
+  "command": "git log --exit-code --oneline --grep R03-G21-06 f027318ba..HEAD -- Packages/VisualCore Packages/VisualCoreRendering",
+  "elapsed_seconds": 0.028,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:18:51+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.vc-untouched.log",
+  "log_sha256": "b62e7acdbd347544ea38074e3400528aa0c3d87014abea1644b500fc210a9632",
+  "name": "vc-untouched",
+  "started": "2026-12-27T12:18:51+00:00",
+  "timed_out": false
+}

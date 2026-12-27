@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "f027318ba",
+    "Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenLookTests.swift",
+    "1013",
+    "1015"
+  ],
+  "command": "python3 scripts/compare_line_range.py f027318ba Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenLookTests.swift 1013 1015",
+  "elapsed_seconds": 0.048,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:10:49+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.look-pin-line.log",
+  "log_sha256": "d77506d523378c9afe655059a284811adcdbffbc47a1337782b11f6f03e18075",
+  "name": "look-pin-line",
+  "started": "2026-12-27T12:10:49+00:00",
+  "timed_out": false
+}

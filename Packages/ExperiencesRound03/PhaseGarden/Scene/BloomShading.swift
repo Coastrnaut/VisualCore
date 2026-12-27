@@ -4,10 +4,18 @@
 // luminance cap, fit, encode), `GlassShading`, `GhostTrail`, `TravellingWave` and `RadialGradient`. The GLSL mirrors
 // it term by term (parity 2/255 per channel, moved vertices within 0.5 px) and reads its constants from here (one
 // owner per value).
+//
+// Highlight — feature R03-G21-06 T-R03G2106-018 (agent F) (FR-R03G2106-008; research D5 … D7; data-model.md §Highlight
+// per class; contract specs/r03-g21-06-touch-and-spatial-interaction/contracts/interaction.md). `linear` and `color`
+// take the strength of a selection. A lit class adds its own colour times the strength after its class cap, and the sum
+// is capped at 0.40, a sector's at 0.26 with half the strength. A petal takes light and cap before its brightness
+// share, so its phase stays readable; bloom and present light come after the highlight and are never raised by it. At
+// strength 0 the colour is the one of R03-G21-05 bit for bit. The two sector values are not in `constants`.
 import Foundation
 import PhaseGardenCore
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The shaded classes, in the order of the spec's table. The backdrop is no case: it has its own function.
@@ -112,6 +120,15 @@ public enum BloomShading {
          .scalar(lampAlbedo), .scalar(cap), .scalar(bedCap), .scalar(rimPower), .scalar(rimIntensity),
          .scalar(filmEdgePower), .scalar(glowThreshold)]
     }
+
+    // MARK: Highlight constants (R03-G21-06, not encoded)
+
+    /// The share of the highlight on the sector of a selected slot, 0.5, so its badge stays readable. Range: a
+    /// constant. Cost: O(1). Deterministic.
+    public static let sectorShare: Double = 0.5
+    /// The luminance cap of a highlighted sector, 0.26, below 0.40 ÷ 1.5. The cap of every other highlighted class is
+    /// `SelectionHighlight.cap`, 0.40. Range: a constant. Cost: O(1). Deterministic.
+    public static let sectorHighlightCap: Double = 0.26
 
     // MARK: Values of the scene compiler (by reference, not encoded)
 
@@ -296,12 +313,14 @@ public enum BloomShading {
 
     // MARK: Colour
 
-    /// The linear colour of a class before the fit (spec §Surface classes).
+    /// The linear colour of a class before the fit (spec §Surface classes), lit by a selection of strength `highlight`.
     ///
-    /// Range: channels ≥ 0; a class without emission at or below its cap. Any length of `normal` and `toViewer`. Cost:
-    /// O(1). Deterministic.
+    /// Range: channels ≥ 0; a class without emission at or below its cap, a highlighted one at or below 0.40 (a sector
+    /// 0.26). Any length of `normal` and `toViewer`. `highlight` counts as `SelectionHighlight.strength`: 0, the
+    /// default, a negative or a non-finite one is the colour without a selection bit for bit, above 1 counts as 1.
+    /// Cost: O(1). Deterministic.
     public static func linear(class surface: BloomSurface, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                              look: BloomLook, inputs: BloomShadeInputs) -> SIMD3<Double> {
+                              look: BloomLook, inputs: BloomShadeInputs, highlight: Double = 0) -> SIMD3<Double> {
         let base: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let shine: SIMD3<Double> = SIMD3<Double>(
             repeating: LitShading.specular(normal: normal, toViewer: toViewer, light: look.light))
@@ -311,23 +330,33 @@ public enum BloomShading {
             LitShading.capLuminance(LitShading.lamp(colour: colour, albedo: albedo, base: base, specular: shine,
                                                     core: core), cap: limit)
         }
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        func raised(_ colour: SIMD3<Double>, share: Double = 1, cap limit: Double = SelectionHighlight<Int>.cap)
+            -> SIMD3<Double> {
+            guard strength > 0 else { return colour }
+            return LitShading.capLuminance(colour + highlightRole(surface, look: look, inputs: inputs)
+                * (strength * share), cap: limit)
+        }
         switch surface {
         case .bed:
             return lamp(GlassShading.tint(white: slate, colour: inputs.light, share: look.mandalaShare * inputs.line),
                         look.bedCore, albedo: look.bedAlbedo, cap: bedCap)
-        case .gust: return lamp(c, look.gustCore * inputs.use * inputs.wind)
-        case .calm: return lamp(pebble, look.calmCore * inputs.use)
-        case .glyph: return lamp(c, look.dimLevel)
-        case .frosted: return lamp(frosted, look.dimLevel)
-        case .steel: return lamp(steel, look.steelCore, albedo: look.steelAlbedo)
+        case .gust:
+            return raised(lamp(c, look.gustCore * inputs.use * inputs.wind), share: sectorShare,
+                          cap: sectorHighlightCap)
+        case .calm:
+            return raised(lamp(pebble, look.calmCore * inputs.use), share: sectorShare, cap: sectorHighlightCap)
+        case .glyph: return raised(lamp(c, look.dimLevel))
+        case .frosted: return raised(lamp(frosted, look.dimLevel))
+        case .steel: return raised(lamp(steel, look.steelCore, albedo: look.steelAlbedo))
         case .arc: return lamp(GlassShading.tint(white: slate, colour: c, share: look.arcTint), look.arcCore)
         case .nudge: return lamp(inputs.light, look.nudgeCore * (1 + (look.releaseGain - 1) * inputs.released))
-        case .stem: return lamp(sap, look.stemCore)
+        case .stem: return raised(lamp(sap, look.stemCore))
         case .pip:
             return lamp(GlassShading.tint(white: frosted, colour: ash, share: inputs.spent),
                         look.dimLevel + (look.spentCore - look.dimLevel) * inputs.spent)
         case .corolla:
-            return GlassShading.tint(white: lamp(hue(look: look, inputs: inputs), look.corollaCore),
+            return GlassShading.tint(white: raised(lamp(hue(look: look, inputs: inputs), look.corollaCore)),
                                      colour: LitShading.levelled(c, luminance: inputs.level), share: inputs.bloom)
         case .petal:
             let glass: SIMD3<Double> = GlassShading.colour(
@@ -337,7 +366,7 @@ public enum BloomShading {
                 normal: normal, toViewer: toViewer, rimPower: rimPower, rimIntensity: rimIntensity,
                 thicknessNm: inputs.thickness, filmIndex: look.filmIndex,
                 filmStrength: look.filmShare * (1 - inputs.grey), edgePower: filmEdgePower)
-            return GlassShading.tint(white: LitShading.capLuminance(glass, cap: cap) * inputs.share,
+            return GlassShading.tint(white: raised(LitShading.capLuminance(glass, cap: cap)) * inputs.share,
                                      colour: LitShading.levelled(c, luminance: inputs.level), share: inputs.bloom)
         case .bead:
             let ahead: SIMD3<Double> = GlassShading.tint(white: c, colour: frosted, share: look.futureTint)
@@ -347,7 +376,7 @@ public enum BloomShading {
                 base: base, specular: shine, core: look.trailCore)
             let ghost: SIMD3<Double> = GlassShading.tint(white: inputs.night, colour: lit,
                                                          share: inputs.weight * look.trailShare * inputs.pulse)
-            return LitShading.capLuminance(ghost, cap: cap)
+            return raised(LitShading.capLuminance(ghost, cap: cap), share: 1 - inputs.presence)
                 + LitShading.levelled(c, luminance: look.presentLevel * inputs.presence * inputs.breath)
         case .sync: return lamp(inputs.light, look.syncCore * (1 + (look.syncGain - 1) * inputs.synced))
         case .hold:
@@ -357,12 +386,42 @@ public enum BloomShading {
         }
     }
 
-    /// `linear` fitted and encoded: `LitShading.encode(LitShading.fitted(…))`. Range: each channel sRGB 0 … 1. Cost:
-    /// O(1). Deterministic.
+    /// `linear` fitted and encoded: `LitShading.encode(LitShading.fitted(…))`. Range: each channel sRGB 0 … 1;
+    /// `highlight` as there. Cost: O(1). Deterministic.
     public static func color(class surface: BloomSurface, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                             look: BloomLook, inputs: BloomShadeInputs) -> SIMD3<Double> {
+                             look: BloomLook, inputs: BloomShadeInputs, highlight: Double = 0) -> SIMD3<Double> {
         LitShading.encode(LitShading.fitted(linear(class: surface, normal: normal, toViewer: toViewer, look: look,
-                                                   inputs: inputs)))
+                                                   inputs: inputs, highlight: highlight)))
+    }
+
+    /// The colour the highlight adds to a class, the colour its lamp has: a sector's, badge's and tag's wind or flower
+    /// colour, pebble for a calm sector, frosted glass or steel for a mark, sap for a stem, the flower's hue for
+    /// corolla and petal and its colour for a bead; `.zero` for a class that is never lit.
+    ///
+    /// Range: channels 0 … 1. Cost: O(1). Deterministic.
+    public static func highlightRole(_ surface: BloomSurface, look: BloomLook,
+                                     inputs: BloomShadeInputs) -> SIMD3<Double> {
+        switch surface {
+        case .gust, .glyph, .bead: return inputs.colour
+        case .calm: return pebble
+        case .frosted: return frosted
+        case .steel: return steel
+        case .stem: return sap
+        case .corolla, .petal: return hue(look: look, inputs: inputs)
+        case .bed, .arc, .nudge, .pip, .sync, .hold, .contact: return .zero
+        }
+    }
+
+    /// The slot whose centre angle is nearest to the plan place (`x`, `z`) on a dial of `loop` slots; half-way counts
+    /// for the later slot, up to the last bit of the angle. The marks of a dial carry no slot in their code, so the
+    /// highlight finds theirs with it.
+    ///
+    /// Range: 0 ..< `loop`; 0 for a loop below 1 or a place that is not finite. Cost: one arc tangent. Deterministic.
+    public static func markSlot(x: Double, z: Double, loop: Int) -> Int {
+        guard loop > 0, x.isFinite, z.isFinite else { return 0 }
+        let turns: Double = atan2(x, -z) / (2 * Double.pi)
+        let slot: Int = Int((turns * Double(loop) + 0.5).rounded(.down))
+        return (slot % loop + loop) % loop
     }
 
     /// A petal's opacity, petalAlpha + (1 − petalAlpha) · `bloom`. Range: petalAlpha … 1. Cost: O(1). Deterministic.

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenHighlightTwinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenHighlightTwinTests",
+  "elapsed_seconds": 33.217,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:08:39+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.look-twin.log",
+  "log_sha256": "471722de83620ff3d8c7aa2680f377d232f5ad9eb50b349259ba4c95041b1915",
+  "name": "look-twin",
+  "started": "2026-12-27T12:08:06+00:00",
+  "timed_out": false
+}

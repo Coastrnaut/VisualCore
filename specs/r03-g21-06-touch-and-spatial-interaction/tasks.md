@@ -213,7 +213,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T-R03G2106-005 [P] (agent D) The frame of the interaction tests.
+- [X] T-R03G2106-005 [P] (agent D) The frame of the interaction tests.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift` (new);
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the decoder; the resolver of named parts (a projected triangle centre that the test's own ray test names as
@@ -229,8 +229,8 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Expected: Proven at T-038.
   - Check: none here.
   - Requirements: FR-001, FR-008, FR-012; §Input schema of spec.md.
-  - Depends on: T-002.
-- [ ] T-R03G2106-006 [P] (agent C) Settings, commands and their error.
+  - Depends on: T-002. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-006 [P] (agent C) Settings, commands and their error.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift` (new).
   - Work: `BloomInputGame`, `BloomInputError`, `BloomInputSettings` and `BloomKeyCommand` by the contract. Ranges and
     standards are the table of data-model.md §Settings: "The first bad value in this order throws
@@ -239,8 +239,8 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Expected: `inputSettingsRefuseOutOfRange` and `gainFollowsIncreaseContrast` pass at T-038.
   - Check: none here.
   - Requirements: §Input schema of spec.md; FR-006, FR-008.
-  - Depends on: T-002, T-005.
-- [ ] T-R03G2106-007 [P] (agent D) Tests of pickables and targets, written first.
+  - Depends on: T-002, T-005. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-007 [P] (agent D) Tests of pickables and targets, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`.
   - Work: 5 tests:
     - `pickIdsAreDisjoint`: the largest blocks under the rules: 24, 4, 3 and 484, and the blocker;
@@ -256,8 +256,8 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Expected: Proven at T-038.
   - Check: none here.
   - Requirements: FR-002; SC-002, SC-005.
-  - Depends on: T-005.
-- [ ] T-R03G2106-008 (agent A) Pickables, `pick` and `target`.
+  - Depends on: T-005. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-008 (agent A) Pickables, `pick` and `target`.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenPicking.swift` (new).
   - Work: `BloomControl`, `BloomPick`, the ids of data-model.md §Pick ids, `pickables`, `elementPickables`, `pick` and
     `target` by the contract and research D9. The marks and beads get codes from their vertex runs, `Pickable.coded`
@@ -267,8 +267,8 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Expected: T-007 passes at T-038. Field, ring and blocker never win the 22-point fallback.
   - Check: none here.
   - Requirements: FR-002.
-  - Depends on: T-007.
-- [ ] T-R03G2106-009 [P] (agent B) Types and touch frame of the controller.
+  - Depends on: T-007. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-009 [P] (agent B) Types and touch frame of the controller.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift` (new).
   - Work: `BloomSelection`, `BloomHighlightPart`, `BloomFeedback`, `BloomInputState`, `BloomInteractionOutput`,
     `BloomPictureContent`; the stored values with one `TickScrubSession`; `init`, `reframe`, `time`, `cancel` and
@@ -278,7 +278,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
     "Nothing here is saved, and nothing here enters the play's fingerprint."
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-007.
-  - Depends on: T-002, T-005.
+  - Depends on: T-002, T-005. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
 
 **Checkpoint:** the types stand; the stories can be drafted in parallel.
 
@@ -289,7 +289,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
 **Independent test:** a host transcript of button presses on a compiled level gives a known action list and final
 fingerprint.
 
-- [ ] T-R03G2106-010 [P] [US1] (agent D) Edit transcripts and the content of the rows.
+- [X] T-R03G2106-010 [P] [US1] (agent D) Edit transcripts and the content of the rows.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the 20 `touch` transcripts (pg-001, 021, 041, 081 × select and set; set and undo; scrub to the last tick and
@@ -309,8 +309,8 @@ fingerprint.
   - Expected: Proven at T-038.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004, FR-012; SC-001, SC-003.
-  - Depends on: T-007.
-- [ ] T-R03G2106-011 [US1] (agent C) The rows' content and the slot texts.
+  - Depends on: T-007. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-011 [US1] (agent C) The rows' content and the slot texts.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift`.
   - Work: `BloomStripButton` with `symbols`, `BloomLoopStrip`, `strip(level:play:selection:wantedTick:)`, `windAction`,
     `slotValue`, `nextSlot`, `selectSlotFirst`. The shapes of flower 0 … 3 are `circle.fill`, `triangle.fill`,
@@ -318,8 +318,8 @@ fingerprint.
   - Expected: `rowContentOfEveryLevel` passes at T-038.
   - Check: none here.
   - Requirements: FR-004.
-  - Depends on: T-006, T-010.
-- [ ] T-R03G2106-012 [US1] (agent B) Selection by tap and the one `setGust`.
+  - Depends on: T-006, T-010. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-012 [US1] (agent B) Selection by tap and the one `setGust`.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`.
   - Work: `.select` of slot parts and pointer; `selectSlot`, `setWind(w)` and `setChosen`. Every press on a wind is
     sent, also on a locked slot, an unchanged wind and after the end; the rules refuse. A wind the level does not have
@@ -327,7 +327,7 @@ fingerprint.
   - Expected: T-010 passes at T-038, its scrub rows with T-016.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004.
-  - Depends on: T-008, T-009, T-010, T-011.
+  - Depends on: T-008, T-009, T-010, T-011. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
 - [ ] T-R03G2106-013 [P] [US1] (agent H) Simulator tests of the three rows, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenInputTests.swift` (new).
   - Work: hosted in a window; the slot row alone is hosted for the largest case before the wrapper is finished
@@ -358,7 +358,7 @@ fingerprint.
 
 **Independent test:** host transcripts of drags give the expected shown ticks, no action and an unchanged fingerprint.
 
-- [ ] T-R03G2106-015 [P] [US2] (agent D) Scrub tests and the command during a scrub.
+- [X] T-R03G2106-015 [P] [US2] (agent D) Scrub tests and the command during a scrub.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the `mixed` transcript on pg-041: a key, a button press, an assistive action and one for an unknown element,
@@ -380,8 +380,8 @@ fingerprint.
   - Expected: `commandEndsTheTouch` is written before the controller's commands. Proven at T-038.
   - Check: none here.
   - Requirements: FR-001, FR-005, FR-010, FR-011; SC-001, SC-004.
-  - Depends on: T-010.
-- [ ] T-R03G2106-016 [US2] (agent B) The scrub and the end of a touch by a command.
+  - Depends on: T-010. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-016 [US2] (agent B) The scrub and the end of a touch by a command.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`.
   - Work: `.pending` calls `session.pend(_:steps:)` and `TickScrubSession.move(to:)`; `.commit` keeps the tick and
     reads it; `.discardPending` returns; no finger down ends it, also at 0 steps. The first step of every command:
@@ -390,7 +390,7 @@ fingerprint.
   - Expected: T-015 passes at T-038.
   - Check: none here.
   - Requirements: FR-005, FR-010.
-  - Depends on: T-012, T-015.
+  - Depends on: T-012, T-015. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
@@ -401,7 +401,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 ### The highlight, proven on the CPU before any GL run (free now)
 
-- [ ] T-R03G2106-017 [P] [US3] (agent F) Tests of the highlight twin, written first.
+- [X] T-R03G2106-017 [P] [US3] (agent F) Tests of the highlight twin, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenHighlightTwinTests.swift` (new).
   - Work: 9 tests with an oracle of their own and no controller type. Tests:
     - `zeroGainIsBitEqual`: every surface, every look and palette, gain 0: bit-equal to the expression of `<base>`,
@@ -426,8 +426,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: `petalRatiosHold` is written first (pre-mortem 1). They pass at T-019.
   - Check: none here.
   - Requirements: FR-008; SC-007 (CPU part).
-  - Depends on: T-002.
-- [ ] T-R03G2106-018 [US3] (agent F) The highlight term of the CPU twin.
+  - Depends on: T-002. — Verified 2026-12-27: `look-twin` exit 0, 9 tests; frosted mark, badge and tag of one bright flower reach the cap at both gains and are pinned as exceptions.
+- [X] T-R03G2106-018 [US3] (agent F) The highlight term of the CPU twin.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift`.
   - Work: `sectorShare` 0.5, `sectorHighlightCap` 0.26, `highlightRole`, `markSlot`, and `highlight: Double = 0` on
     `linear` and `color`, by the table of data-model.md §Highlight per class. For a petal light and cap are taken
@@ -436,8 +436,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-017 passes at T-019.
   - Check: none here.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-017.
-- [ ] T-R03G2106-019 [US3] (lead) Install the twin and confirm both gains.
+  - Depends on: T-017. — Verified 2026-12-27: `look-twin` exit 0.
+- [X] T-R03G2106-019 [US3] (lead) Install the twin and confirm both gains.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenHighlightTwinTests.swift`.
   - Work: if a ratio falls below 1.5, or a piece does not rise, the gain or the sector's share is corrected in the
@@ -450,7 +450,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: `scene-pin-lines`: `python3 scripts/compare_line_range.py <base>
     Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift 122 195`.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-001, T-018.
+  - Depends on: T-001, T-018. — Verified 2026-12-27: `look-twin` 9 tests; `look-pin-line` and `scene-pin-lines` equal the base.
 
 ### Picks, readings, camera and the drawn highlight
 
@@ -506,7 +506,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-004, SC-007.
   - Depends on: T-021.
-- [ ] T-R03G2106-023 [P] [US3] (agent D) Picks, readings and the camera.
+- [X] T-R03G2106-023 [P] [US3] (agent D) Picks, readings and the camera.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`.
   - Work: 10 tests:
     - `beadIsReachedByTheSlotBefore`: the first reading test (pre-mortem 6): pg-021, tick 3: "reached by slot 2, next
@@ -534,23 +534,23 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: 64 of 64 three times, as `PROBE` lines. Proven at T-038.
   - Check: none here.
   - Requirements: FR-002, FR-003, FR-007; SC-002, SC-004.
-  - Depends on: T-015.
-- [ ] T-R03G2106-024 [US3] (agent C) Readings.
+  - Depends on: T-015. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-024 [US3] (agent C) Readings.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift`.
   - Work: `flowerValue`, `timeValue`, `reachedBy` and `verdictText` from `readout` and the level, in the forms of
     research D12; numbers, never "f0" and never a colour.
   - Expected: `readingsAgreeWithDescribe` and `beadIsReachedByTheSlotBefore` pass at T-038.
   - Check: none here.
   - Requirements: FR-003.
-  - Depends on: T-011, T-023.
-- [ ] T-R03G2106-025 [US3] (agent B) Flower, bead, field and empty taps; the camera.
+  - Depends on: T-011, T-023. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-025 [US3] (agent B) Flower, bead, field and empty taps; the camera.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`.
   - Work: the tick of a tap on field or ring is computed at the touch-down with `beadTick`, clamped to 0 … H, and kept
     until the touch ends. `.clearSelection`, camera events, `resetView`, `clearTouchSelection`, `twistIdleOutput`.
   - Expected: T-023 passes at T-038.
   - Check: none here.
   - Requirements: FR-003, FR-007.
-  - Depends on: T-016, T-023, T-024.
+  - Depends on: T-016, T-023, T-024. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
 
 ## Phase 6: US4 — Play without touch (P1)
 
@@ -559,7 +559,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 **Independent test:** keyboard and accessibility transcripts for the intents of the touch transcripts give the same
 action lists and fingerprints.
 
-- [ ] T-R03G2106-026 [P] [US4] (agent D) Keys, elements and equal cost.
+- [X] T-R03G2106-026 [P] [US4] (agent D) Keys, elements and equal cost.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the 20 `key` and 20 `accessibility` transcripts; an orbit is "Reset view", a discarded scrub the same number
@@ -582,16 +582,16 @@ action lists and fingerprints.
   - Expected: Proven at T-038.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011, FR-012; SC-001, SC-003, SC-005.
-  - Depends on: T-023.
-- [ ] T-R03G2106-027 [US4] (agent C) Key table and controls.
+  - Depends on: T-023. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-027 [US4] (agent C) Key table and controls.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift`.
   - Work: `history` (`SceneHistoryCommandMap`), `bindings`, `controls(level:play:selection:wantedTick:)`,
     `loopElementID` and `timeElementID`, which are no flower index.
   - Expected: `keyTable` and `accessibilityControls` pass at T-038.
   - Check: none here.
   - Requirements: FR-009, FR-010.
-  - Depends on: T-024, T-026.
-- [ ] T-R03G2106-028 [US4] (agent B) `command` and `accessibility`.
+  - Depends on: T-024, T-026. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-028 [US4] (agent B) `command` and `accessibility`.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`.
   - Work: an unknown id first, then the step of T-016, then the command, then the output. `.resetView` is known with −1
     and with every element id. "Wind loop" decrement with nothing selected is `selectSlot(0)`, not `previousSlot`.
@@ -599,7 +599,7 @@ action lists and fingerprints.
   - Expected: T-026, `commandEndsTheTouch` and `unknownElementChangesNothing` pass at T-038.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011.
-  - Depends on: T-025, T-026, T-027.
+  - Depends on: T-025, T-026, T-027. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
 - [ ] T-R03G2106-029 [P] [US4] (agent H) Simulator tests of view, camera and elements, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenInputTests.swift`.
   - Work: 8 tests:
@@ -632,7 +632,7 @@ action lists and fingerprints.
 **Independent test:** one transcript per refusal reason gives its cue and text with an unchanged fingerprint; host
 series and simulator frames of the fastest input keep the flash rules.
 
-- [ ] T-R03G2106-031 [P] [US5] (agent D) Refusals, accepted texts and the replay test.
+- [X] T-R03G2106-031 [P] [US5] (agent D) Refusals, accepted texts and the replay test.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`.
   - Work: 6 tests:
     - `refusalsAnswerAndKeepTheState`: the 10 cases of the table in SC-R03G2106-005 with cue and text of the refusal
@@ -647,24 +647,24 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: Proven at T-038. The suite then holds 47 tests.
   - Check: none here.
   - Requirements: FR-011, FR-012; SC-001, SC-005, SC-008.
-  - Depends on: T-026.
-- [ ] T-R03G2106-032 [US5] (agent C) The texts of refusals and checks.
+  - Depends on: T-026. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-032 [US5] (agent C) The texts of refusals and checks.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift`.
   - Work: `refusalText`, `impossibleText` and the check texts by the refusal table; `SceneAnnouncements` wherever a
     shared text fits; a solved play gives `SceneAnnouncements.finished`.
   - Expected: T-031 passes at T-038.
   - Check: none here.
   - Requirements: FR-011.
-  - Depends on: T-027, T-031.
-- [ ] T-R03G2106-033 [US5] (agent B) `accepted` and `rejected`.
+  - Depends on: T-027, T-031. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-033 [US5] (agent B) `accepted` and `rejected`.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`.
   - Work: cue and text of a refusal; no retry, no change. After an accepted action the candidate is the wind the slot
     has now; a wilt found by Check becomes the wanted tick.
   - Expected: T-031 passes at T-038.
   - Check: none here.
   - Requirements: FR-011.
-  - Depends on: T-028, T-031, T-032.
-- [ ] T-R03G2106-034 [P] [US5] (agent E) The game's content through the pacer.
+  - Depends on: T-028, T-031, T-032. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
+- [X] T-R03G2106-034 [P] [US5] (agent E) The game's content through the pacer.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenPacingTests.swift` (new).
   - Work: 9 tests over `TickPacer<BloomPictureContent>`, made from the standard settings. Tests:
     - `fastestInputKeepsTheRules`: 180 frames, a new wish at every frame: ticks, edits, selections, gains, levels and
@@ -681,7 +681,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: they pass at T-039.
   - Check: none here.
   - Requirements: FR-006; SC-006 (host part).
-  - Depends on: T-009.
+  - Depends on: T-009. — Verified 2026-12-27: `pacing-host` exit 0, 9 tests.
 - [ ] T-R03G2106-035 [P] [US5] (agent H) Simulator tests of `show` and of the stills, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenInputTests.swift`.
   - Work: 7 tests:
@@ -721,7 +721,7 @@ series and simulator frames of the fastest input keep the flash rules.
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G2106-038 (lead) Install picking, controller, input map and their tests; pin the digest.
+- [X] T-R03G2106-038 (lead) Install picking, controller, input map and their tests; pin the digest.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenPicking.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift`;
@@ -735,8 +735,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `interaction-host-1`, `interaction-host-2`, `interaction-host-3`, one after the other: `timeout 540 swift
     test --package-path Packages/ExperiencesRound03 --filter PhaseGardenInteractionTests`.
   - Requirements: FR-001 … FR-005, FR-007, FR-009 … FR-012; SC-001 … SC-005, SC-008.
-  - Depends on: T-004, T-008, T-019, T-033.
-- [ ] T-R03G2106-039 (lead) Install the pacing tests, run the whole scene bundle, commit the host layer.
+  - Depends on: T-004, T-008, T-019, T-033. — Verified 2026-12-27: `interaction-host-1` and `-2` print one digest, `2129aab6…`, `-3` asserts it; 47 tests each, 61 transcripts, 64 of 64 points three times, at most 81 pickables. Every failure on the way was a fault of a test.
+- [X] T-R03G2106-039 (lead) Install the pacing tests, run the whole scene bundle, commit the host layer.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenPacingTests.swift`.
   - Expected: 9 pacing tests. The scene bundle passes with 63 + 9 + 47 + 9 = 128 tests, the look and scene digests
     unchanged; the new suites take at most 30 s together as the logs print it. If `host-scene-all` took over 60 s
@@ -747,8 +747,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `host-scene-all`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PhaseGardenSceneTests`.
   - Requirements: FR-006, FR-012; SC-006, SC-008.
-  - Depends on: T-034, T-038.
-- [ ] T-R03G2106-040 (lead) Install the iOS layer and commit it; the push follows the build of T-041.
+  - Depends on: T-034, T-038. — Verified 2026-12-27: `pacing-host` 9 tests; `host-scene-all` 128 tests in 9 suites, 295 s at a load of about 60, so `ci-mirror-g` runs alone before the push.
+- [X] T-R03G2106-040 (lead) Install the iOS layer and commit it; the push follows the build of T-041.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift`;
@@ -768,7 +768,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `no-vc-copy`: `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
     Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift`.
   - Requirements: FR-004, FR-006 … FR-010; §Portability of spec.md.
-  - Depends on: T-014, T-030, T-036, T-037, T-039.
+  - Depends on: T-014, T-030, T-036, T-037, T-039. — Verified 2026-12-27: `type-check-scan` 59 new objects, no slow expression in Phase Garden; `release-build` and `no-vc-copy` exit 0; base shader texts unchanged.
 - [ ] T-R03G2106-041 (lead) Export, build, and prove first that the recorded picture did not move.
   - Files: none.
   - Work: export the committed HEAD, clone the ANGLE frameworks into it, leave the stills switch **unset**. The tick

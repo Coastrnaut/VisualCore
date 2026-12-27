@@ -22,6 +22,14 @@
 // clamped to its length, as in the twin; a legal code never reaches the clamp.
 //
 // Uniform vectors without `u_mvp`: 11, 17, 17, 13, 10, 18, 14, 9, 10 and 5 (programs 0 … 9); the limit is 32.
+//
+// Highlight — feature R03-G21-06 T-R03G2106-021 (agent G) (FR-R03G2106-008; research D5 … D8; contract
+// specs/r03-g21-06-touch-and-spatial-interaction/contracts/interaction.md §Shader surface). Classes 10 loop, 11 plant,
+// 12 corolla, 13 petals and 14 trail are the highlight variants of programs 1, 3, 4, 5 and 6. Each is the text of its
+// base class with `#define PG_HIGHLIGHT` and `vc/highlight.glsl` after `PG_PROGRAM`, the three uniforms of
+// `HighlightUniforms`, `pg_strength` and `pg_lit`, and the class colour wrapped in `pg_lit` where the twin wraps it.
+// The added pieces are interpolations that are empty for a base program, so the ten texts of R03-G21-05 stay byte
+// for byte. Three uniform vectors more: 20, 16, 13, 21 and 17.
 #if os(iOS)
 import PhaseGardenCore
 import PhaseGardenScene
@@ -74,20 +82,46 @@ struct PhaseGardenFrame {
 /// The GLSL sources, the program table and the uniform writer of the lit Phase Garden drawing (internal; see the file
 /// header).
 ///
-/// Range: programs 0 … 9. Cost: the table is expanded once per process. Deterministic.
+/// Range: classes 0 … 14 (programs 0 … 9, highlight variants 10 … 14). Cost: each table is expanded once per process.
+/// Deterministic.
 enum PhaseGardenShaders {
     // MARK: Programs
 
     /// The backdrop's program, 9; the part programs are the raw values of `BloomDrawKind`.
     static let backdropProgram: Int = 9
     /// The order in which a frame draws: the backdrop, the opaque parts, then the translucent petals, so stems, pips
-    /// and beads are seen through them.
+    /// and beads are seen through them. Each highlight variant follows its base class: 9, 0, 1, 10, 2, 3, 11, 4, 12, 6,
+    /// 14, 7, 8, 5, 13. A class without a part draws nothing.
     static let programOrder: [Int] = {
         let kinds: [BloomDrawKind] = [.ground, .loop, .pollen, .plant, .corolla, .trail, .cursor, .verdict, .petals]
-        return [backdropProgram] + kinds.map { $0.rawValue }
+        var order: [Int] = [backdropProgram]
+        for kind in kinds {
+            order.append(kind.rawValue)
+            if let variant = highlightClass(of: kind) { order.append(variant) }
+        }
+        return order
     }()
     /// The backdrop quad in normalised device coordinates, the shared `Mesh.screenQuad`.
     static let backdropMesh: Mesh = Mesh.screenQuad
+
+    // MARK: Highlight variants (R03-G21-06)
+
+    /// The kinds a selection lights, in class order: the variant of kind i is class 10 + i.
+    static let highlightKinds: [BloomDrawKind] = [.loop, .plant, .corolla, .petals, .trail]
+    /// The class of the first highlight variant, 10.
+    private static let firstHighlightClass: Int = 10
+
+    /// The highlight variant of `kind`: loop 10, plant 11, corolla 12, petals 13, trail 14; nil for a kind never lit.
+    /// Cost: O(1). Deterministic.
+    static func highlightClass(of kind: BloomDrawKind) -> Int? {
+        highlightKinds.firstIndex(of: kind).map { (place: Int) -> Int in firstHighlightClass + place }
+    }
+
+    /// The kind a highlight variant shades as; nil for every other class. Cost: O(1). Deterministic.
+    static func highlightBase(of classIndex: Int) -> BloomDrawKind? {
+        let place: Int = classIndex - firstHighlightClass
+        return highlightKinds.indices.contains(place) ? highlightKinds[place] : nil
+    }
 
     // MARK: Vertex stages
 
@@ -271,130 +305,200 @@ enum PhaseGardenShaders {
 
     """
 
-    /// The `pg_` functions, each compiled only where its uniforms are declared.
-    private static let functions: String = """
-    vec3 pg_dim(vec3 c, float core, vec3 base, vec3 spec) {
-        return vc_capLuminance(vc_litLamp(c, PG_LAMP, base, spec, core), PG_CAP);
-    }
-    #if PG_PROGRAM == 0
-    float pg_rosette(vec2 xz) {
-        float u = (length(xz) - PG_TICK_ORIGIN) / PG_TICK_PITCH;
-        if (u < -0.5) { return 0.0; }
-        float x = u - u_bed.w * (1.0 - cos(u_rings.x * atan(xz.x, -xz.y))) * 0.5;
-        float wave = max(0.5 + 0.5 * cos(PG_TWO_PI * x), 0.0);
-        return pow(wave, u_rings.z) * vc_ghostWeight(abs(x - u_rings.y), u_rings.w, u_fade.x, u_fade.y, 1.0);
-    }
-    #endif
-    #if PG_PROGRAM == 1
-    vec3 pg_sector(int slot, int flower, vec3 base, vec3 spec) {
-        float used = 0.0;
-        if (slot == int(u_dial.y + 0.5)) { used += 1.0 - u_dial.w; }
-        if (slot == int(u_dial.z + 0.5)) { used += u_dial.w; }
-        float use = 1.0 + (u_wave.x - 1.0) * used;
-        if (flower < 1) { return pg_dim(PG_PEBBLE, u_cores.x * use, base, spec); }
-        float wind = vc_travellingGain(1.0, u_wave.y, 1.0, 0.0, float(slot) / max(u_dial.x, 1.0), u_wave.z, u_wave.w);
-        return pg_dim(u_palette[clamp(flower - 1, 0, 3)].rgb, u_cores.y * use * wind, base, spec);
-    }
-    #endif
-    #if PG_PROGRAM == 5
-    vec3 pg_petal(int j, vec3 base, vec3 spec) {
-        float place = (float(j) + 0.5) / max(u_head.x, 1.0);
-        vec2 film = vec2(u_film.x + (u_film.y - u_film.x) * place, u_film.z);
-        vec3 glass = vc_glassFilmFlat(vc_glassTint(PG_FROSTED, u_hue, u_glass.x), PG_LAMP,
-                                      base + vec3(u_glass.y / PG_LAMP), spec, v_normal, v_toViewer, PG_RIM_POWER,
-                                      PG_RIM_INTENSITY, film, u_film.w);
-        return vc_capLuminance(glass, PG_CAP) * u_share[j / 4][j % 4];
-    }
-    #endif
-    #if PG_PROGRAM == 6
-    vec3 pg_bead(float t, vec3 base, vec3 spec) {
-        float tau = u_stack.x;
-        float past = vc_ghostPast(t, tau);
-        float w = vc_ghostWeight(abs(t - tau), u_ghost.x, u_ghost.y, u_ghost.z, u_ghost.w);
-        float pulse = vc_travellingGain(1.0, u_wave.y * past, u_wave.x, 0.0, t / max(u_stack.y, 1.0), u_wave.z,
-                                        u_wave.w);
-        vec3 ahead = vc_glassTint(u_colour, PG_FROSTED, u_bead.y);
-        vec3 behind = vc_glassTint(u_colour, u_light, u_bead.x);
-        vec3 lit = vc_litLamp(vc_glassTint(ahead, behind, past), PG_LAMP, base, spec, u_bead.w);
-        return vc_capLuminance(vc_glassTint(u_night, lit, w * u_bead.z * pulse), PG_CAP)
-            + vc_litLevelled(u_colour, u_stack.z * vc_ghostPresence(t, tau));
-    }
-    #endif
+    /// What a variant adds before `functions`: the uniforms of `HighlightUniforms`, the raised caps,
+    /// `float pg_strength(int code)` (the covered strength), `pg_lit(c, role, strength, cap)`
+    /// (at strength 0 the colour itself, in a branch) and, for the dial, the slot of a code and its role colour (twins
+    /// of `BloomShading.markSlot` and `highlightRole`). Cost: O(text). Deterministic.
+    private static var highlightFunctions: String {
+        """
+        uniform float \(HighlightUniforms.strength);
+        uniform float \(HighlightUniforms.code);
+        uniform float \(HighlightUniforms.codeHigh);
+        const float PG_LIT_CAP = \(lit(SelectionHighlight<Int>.cap));
+        const float PG_SECTOR_CAP = \(lit(BloomShading.sectorHighlightCap));
+        const float PG_SECTOR_SHARE = \(lit(BloomShading.sectorShare));
+        float pg_strength(int code) {
+            return vc_highlightCoveredRange(\(HighlightUniforms.strength), \(HighlightUniforms.code),
+                                            \(HighlightUniforms.codeHigh), code);
+        }
+        vec3 pg_lit(vec3 c, vec3 role, float strength, float cap) {
+            return strength > 0.0 ? vc_capLuminance(c + role * strength, cap) : c;
+        }
+        #if PG_PROGRAM == 1
+        int pg_slotOf(int code) {
+            if (code < 8) { return code; }
+            if (code < 16) { return code - 8; }
+            float turns = atan(v_world.x, -v_world.z) / PG_TWO_PI;
+            return int(mod(floor(turns * u_dial.x + 0.5), max(u_dial.x, 1.0)) + 0.5);
+        }
+        vec3 pg_loopRole(int code, int flower) {
+            if (code >= 16) { return code == 16 ? PG_FROSTED : PG_STEEL; }
+            return code < 8 && flower < 1 ? PG_PEBBLE : u_palette[clamp(flower - 1, 0, 3)].rgb;
+        }
+        #endif
 
-    """
+        """
+    }
+
+    /// The `pg_` functions, each compiled only where its uniforms are declared. A `variant` lights the capped glass of
+    /// a petal before its brightness share, and a bead before its present light. Cost: O(text). Deterministic.
+    private static func functions(variant: Bool) -> String {
+        let open: String = variant ? "pg_lit(" : ""
+        let petalEnd: String = variant ? ", u_hue, pg_strength(j + 8), PG_LIT_CAP)" : ""
+        let away: String = "(1.0 - vc_ghostPresence(t, tau))"
+        let beadEnd: String = variant ? ",\n            u_colour, pg_strength(0) * \(away), PG_LIT_CAP)" : ""
+        return """
+        vec3 pg_dim(vec3 c, float core, vec3 base, vec3 spec) {
+            return vc_capLuminance(vc_litLamp(c, PG_LAMP, base, spec, core), PG_CAP);
+        }
+        #if PG_PROGRAM == 0
+        float pg_rosette(vec2 xz) {
+            float u = (length(xz) - PG_TICK_ORIGIN) / PG_TICK_PITCH;
+            if (u < -0.5) { return 0.0; }
+            float x = u - u_bed.w * (1.0 - cos(u_rings.x * atan(xz.x, -xz.y))) * 0.5;
+            float wave = max(0.5 + 0.5 * cos(PG_TWO_PI * x), 0.0);
+            return pow(wave, u_rings.z) * vc_ghostWeight(abs(x - u_rings.y), u_rings.w, u_fade.x, u_fade.y, 1.0);
+        }
+        #endif
+        #if PG_PROGRAM == 1
+        vec3 pg_sector(int slot, int flower, vec3 base, vec3 spec) {
+            float used = 0.0;
+            if (slot == int(u_dial.y + 0.5)) { used += 1.0 - u_dial.w; }
+            if (slot == int(u_dial.z + 0.5)) { used += u_dial.w; }
+            float use = 1.0 + (u_wave.x - 1.0) * used;
+            if (flower < 1) { return pg_dim(PG_PEBBLE, u_cores.x * use, base, spec); }
+            float wind = vc_travellingGain(1.0, u_wave.y, 1.0, 0.0, float(slot) / max(u_dial.x, 1.0), u_wave.z, \
+        u_wave.w);
+            return pg_dim(u_palette[clamp(flower - 1, 0, 3)].rgb, u_cores.y * use * wind, base, spec);
+        }
+        #endif
+        #if PG_PROGRAM == 5
+        vec3 pg_petal(int j, vec3 base, vec3 spec) {
+            float place = (float(j) + 0.5) / max(u_head.x, 1.0);
+            vec2 film = vec2(u_film.x + (u_film.y - u_film.x) * place, u_film.z);
+            vec3 glass = vc_glassFilmFlat(vc_glassTint(PG_FROSTED, u_hue, u_glass.x), PG_LAMP,
+                                          base + vec3(u_glass.y / PG_LAMP), spec, v_normal, v_toViewer, PG_RIM_POWER,
+                                          PG_RIM_INTENSITY, film, u_film.w);
+            return \(open)vc_capLuminance(glass, PG_CAP)\(petalEnd) * u_share[j / 4][j % 4];
+        }
+        #endif
+        #if PG_PROGRAM == 6
+        vec3 pg_bead(float t, vec3 base, vec3 spec) {
+            float tau = u_stack.x;
+            float past = vc_ghostPast(t, tau);
+            float w = vc_ghostWeight(abs(t - tau), u_ghost.x, u_ghost.y, u_ghost.z, u_ghost.w);
+            float pulse = vc_travellingGain(1.0, u_wave.y * past, u_wave.x, 0.0, t / max(u_stack.y, 1.0), u_wave.z,
+                                            u_wave.w);
+            vec3 ahead = vc_glassTint(u_colour, PG_FROSTED, u_bead.y);
+            vec3 behind = vc_glassTint(u_colour, u_light, u_bead.x);
+            vec3 lit = vc_litLamp(vc_glassTint(ahead, behind, past), PG_LAMP, base, spec, u_bead.w);
+            return \(open)vc_capLuminance(vc_glassTint(u_night, lit, w * u_bead.z * pulse), PG_CAP)\(beadEnd)
+                + vc_litLevelled(u_colour, u_stack.z * vc_ghostPresence(t, tau));
+        }
+        #endif
+
+        """
+    }
+
+    /// The lines a variant of the dial or the plant adds after the class colour: the sector of the chosen slot with
+    /// half the strength and its own cap, its badge and mark with the full one; stem and tag with the full one, in
+    /// the colour of their lamp. Empty for a base program and the other variants. Cost: O(text). Deterministic.
+    private static func highlightLines(_ kind: BloomDrawKind?) -> String {
+        switch kind {
+        case .loop:
+            return """
+                float strength = pg_strength(pg_slotOf(code));
+                c = code < 8 ? pg_lit(c, pg_loopRole(code, flower), strength * PG_SECTOR_SHARE, PG_SECTOR_CAP)
+                             : pg_lit(c, pg_loopRole(code, flower), strength, PG_LIT_CAP);
+
+            """
+        case .plant:
+            return """
+                c = pg_lit(c, code == 1 ? u_colour.rgb : PG_SAP, pg_strength(code), PG_LIT_CAP);
+
+            """
+        default: return ""
+        }
+    }
 
     /// The one `main` of the part programs: base and highlight, the class of the code, the fit and the encoding.
-    private static let main: String = """
-    void main() {
-        vec3 base = vc_litBase(v_normal, v_toViewer, u_key, u_keyI, u_sky, u_ground);
-        vec3 spec = vec3(vc_litSpecular(v_normal, v_toViewer, u_key, u_specPow, u_specI));
-        vec3 c;
-        float alpha = 1.0;
-    #if PG_PROGRAM == 0
-        vec3 slate = vc_glassTint(PG_SLATE, u_light, u_bed.z * pg_rosette(v_world.xz));
-        c = vc_capLuminance(vc_litLamp(slate, u_bed.x, base, spec, u_bed.y), PG_BED_CAP);
-    #elif PG_PROGRAM == 1
-        int code = vc_vertexCode(v_uv.x, PG_SCALE);
-        int slot = clamp(code % 8, 0, 7);
-        int flower = int(u_slots[slot / 4][slot % 4] + 0.5);
-        if (u_dial.x < 0.0) {
-            c = pg_dim(PG_PEBBLE, u_cores.x, base, spec);
-        } else if (code < 8) {
-            c = pg_sector(slot, flower, base, spec);
-        } else if (code < 16) {
-            c = pg_dim(u_palette[clamp(flower - 1, 0, 3)].rgb, u_cores.z, base, spec);
-        } else if (code == 16) {
-            c = pg_dim(PG_FROSTED, u_cores.z, base, spec);
-        } else {
-            c = vc_capLuminance(vc_litLamp(PG_STEEL, u_albedo, base, spec, u_cores.w), PG_CAP);
+    /// `kind` is the lit kind of a highlight variant and nil for a base program. Cost: O(text). Deterministic.
+    private static func main(lit kind: BloomDrawKind?) -> String {
+        let open: String = kind == nil ? "" : "pg_lit("
+        let corollaEnd: String = kind == nil ? "" : ", u_hue, pg_strength(2), PG_LIT_CAP)"
+        return """
+        void main() {
+            vec3 base = vc_litBase(v_normal, v_toViewer, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(v_normal, v_toViewer, u_key, u_specPow, u_specI));
+            vec3 c;
+            float alpha = 1.0;
+        #if PG_PROGRAM == 0
+            vec3 slate = vc_glassTint(PG_SLATE, u_light, u_bed.z * pg_rosette(v_world.xz));
+            c = vc_capLuminance(vc_litLamp(slate, u_bed.x, base, spec, u_bed.y), PG_BED_CAP);
+        #elif PG_PROGRAM == 1
+            int code = vc_vertexCode(v_uv.x, PG_SCALE);
+            int slot = clamp(code % 8, 0, 7);
+            int flower = int(u_slots[slot / 4][slot % 4] + 0.5);
+            if (u_dial.x < 0.0) {
+                c = pg_dim(PG_PEBBLE, u_cores.x, base, spec);
+            } else if (code < 8) {
+                c = pg_sector(slot, flower, base, spec);
+            } else if (code < 16) {
+                c = pg_dim(u_palette[clamp(flower - 1, 0, 3)].rgb, u_cores.z, base, spec);
+            } else if (code == 16) {
+                c = pg_dim(PG_FROSTED, u_cores.z, base, spec);
+            } else {
+                c = vc_capLuminance(vc_litLamp(PG_STEEL, u_albedo, base, spec, u_cores.w), PG_CAP);
+            }
+        #elif PG_PROGRAM == 2
+            int code = vc_vertexCode(v_uv.x, PG_SCALE);
+            int link = clamp(code / 2, 0, 11);
+            int flower = clamp(int(u_source[link / 4][link % 4] + 0.5), 0, 3);
+            if (code % 2 == 0) {
+                c = pg_dim(vc_glassTint(PG_SLATE, u_palette[flower].rgb, u_pollen.x), u_pollen.y, base, spec);
+            } else {
+                c = pg_dim(u_palette[4].rgb, u_pollen.z * (1.0 + (u_pollen.w - 1.0) * u_released[flower]), base, spec);
+            }
+        #elif PG_PROGRAM == 3
+            int code = vc_vertexCode(v_uv.x, PG_SCALE);
+            if (u_colour.w > 0.5 && code == 1) {
+                c = pg_dim(u_colour.rgb, u_plant.y, base, spec);
+            } else if (u_colour.w < 0.5 || code < 24) {
+                c = pg_dim(PG_SAP, u_plant.x, base, spec);
+            } else {
+                int i = clamp(code - 24, 0, 5);
+                float spent = u_spent[i / 4][i % 4];
+                c = pg_dim(vc_glassTint(PG_FROSTED, PG_ASH, spent), u_plant.y + (u_plant.z - u_plant.y) * spent, base,
+                           spec);
+            }
+        #elif PG_PROGRAM == 4
+            c = vc_glassTint(\(open)pg_dim(u_hue, u_corolla.x, base, spec)\(corollaEnd), \
+        vc_litLevelled(u_colour, u_corolla.w), u_corolla.z);
+        #elif PG_PROGRAM == 5
+            int j = clamp(vc_vertexCode(v_uv.x, PG_SCALE) - 8, 0, 11);
+            c = vc_glassTint(pg_petal(j, base, spec), vc_litLevelled(u_colour, u_head.y), u_glass.w);
+            alpha = u_glass.z + (1.0 - u_glass.z) * u_glass.w;
+        #elif PG_PROGRAM == 6
+            c = pg_bead(vc_ghostTick(length(v_world.xz), PG_TICK_ORIGIN, PG_TICK_PITCH), base, spec);
+        #elif PG_PROGRAM == 7
+            c = pg_dim(PG_FROSTED, u_cursor.x, base, spec);
+        #else
+            bool coded = u_verdict.w > 0.5;
+            if (u_verdict.x > 1.5) {
+                c = pg_dim(vc_glassTint(PG_STEEL, PG_RED, 0.8), u_frame.w, base, spec);
+            } else if (coded && vc_vertexCode(v_uv.x, PG_SCALE) == 1) {
+                c = pg_dim(u_light, u_frame.x, base, spec) + vc_litLevelled(u_light, u_frame.z * u_verdict.z);
+            } else {
+                float reached = coded ? u_verdict.y : 0.0;
+                c = pg_dim(u_light, u_frame.x * (1.0 + (u_frame.y - 1.0) * reached), base, spec);
+            }
+        #endif
+        \(highlightLines(kind))    vec3 encoded = vc_srgbEncode(vc_fitLuminance(c));
+            color = vec4(encoded * alpha, alpha);
         }
-    #elif PG_PROGRAM == 2
-        int code = vc_vertexCode(v_uv.x, PG_SCALE);
-        int link = clamp(code / 2, 0, 11);
-        int flower = clamp(int(u_source[link / 4][link % 4] + 0.5), 0, 3);
-        if (code % 2 == 0) {
-            c = pg_dim(vc_glassTint(PG_SLATE, u_palette[flower].rgb, u_pollen.x), u_pollen.y, base, spec);
-        } else {
-            c = pg_dim(u_palette[4].rgb, u_pollen.z * (1.0 + (u_pollen.w - 1.0) * u_released[flower]), base, spec);
-        }
-    #elif PG_PROGRAM == 3
-        int code = vc_vertexCode(v_uv.x, PG_SCALE);
-        if (u_colour.w > 0.5 && code == 1) {
-            c = pg_dim(u_colour.rgb, u_plant.y, base, spec);
-        } else if (u_colour.w < 0.5 || code < 24) {
-            c = pg_dim(PG_SAP, u_plant.x, base, spec);
-        } else {
-            int i = clamp(code - 24, 0, 5);
-            float spent = u_spent[i / 4][i % 4];
-            c = pg_dim(vc_glassTint(PG_FROSTED, PG_ASH, spent), u_plant.y + (u_plant.z - u_plant.y) * spent, base,
-                       spec);
-        }
-    #elif PG_PROGRAM == 4
-        c = vc_glassTint(pg_dim(u_hue, u_corolla.x, base, spec), vc_litLevelled(u_colour, u_corolla.w), u_corolla.z);
-    #elif PG_PROGRAM == 5
-        int j = clamp(vc_vertexCode(v_uv.x, PG_SCALE) - 8, 0, 11);
-        c = vc_glassTint(pg_petal(j, base, spec), vc_litLevelled(u_colour, u_head.y), u_glass.w);
-        alpha = u_glass.z + (1.0 - u_glass.z) * u_glass.w;
-    #elif PG_PROGRAM == 6
-        c = pg_bead(vc_ghostTick(length(v_world.xz), PG_TICK_ORIGIN, PG_TICK_PITCH), base, spec);
-    #elif PG_PROGRAM == 7
-        c = pg_dim(PG_FROSTED, u_cursor.x, base, spec);
-    #else
-        bool coded = u_verdict.w > 0.5;
-        if (u_verdict.x > 1.5) {
-            c = pg_dim(vc_glassTint(PG_STEEL, PG_RED, 0.8), u_frame.w, base, spec);
-        } else if (coded && vc_vertexCode(v_uv.x, PG_SCALE) == 1) {
-            c = pg_dim(u_light, u_frame.x, base, spec) + vc_litLevelled(u_light, u_frame.z * u_verdict.z);
-        } else {
-            float reached = coded ? u_verdict.y : 0.0;
-            c = pg_dim(u_light, u_frame.x * (1.0 + (u_frame.y - 1.0) * reached), base, spec);
-        }
-    #endif
-        vec3 encoded = vc_srgbEncode(vc_fitLuminance(c));
-        color = vec4(encoded * alpha, alpha);
-    }
 
-    """
+        """
+    }
 
     /// The backdrop's uniforms and colour: the palette's radial gradient, encoded (twin
     /// `BloomShading.backdrop`).
@@ -408,18 +512,22 @@ enum PhaseGardenShaders {
 
     """
 
-    /// The fragment stage of program `program`, unexpanded: a part program 0 … 8, or for 9 the shared radial frame.
-    /// Cost: O(text). Deterministic.
-    static func fragment(program: Int) -> String {
-        let start: String = header + "#define PG_PROGRAM \(program)\n"
+    /// The fragment stage of program `program`, unexpanded: a part program 0 … 8, for 9 the shared radial frame, or the
+    /// highlight variant of `kind` when `lit` is given (`program` is then its raw value). Cost: O(text). Deterministic.
+    static func fragment(program: Int, lit kind: BloomDrawKind? = nil) -> String {
+        var start: String = header + "#define PG_PROGRAM \(program)\n"
+        if kind != nil { start += "#define PG_HIGHLIGHT\n#include \"vc/highlight.glsl\"\n" }
         guard program != backdropProgram else {
             return RadialBackdropFrame.fragmentSource(prefix: start + backdropFunction, colour: "pg_backdrop(q)")
         }
-        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions + main
+        return start + LitProgramUniforms.lightDeclarations + declarations + constants
+            + (kind == nil ? "" : highlightFunctions) + functions(variant: kind != nil) + main(lit: kind)
     }
 
-    /// The name of `fragment(program:)` in error messages, "phase-garden-<kind>.frag". Cost: O(1).
+    /// The name of class `program`'s fragment in error messages, "phase-garden-<kind>.frag", and
+    /// "phase-garden-<kind>-highlight.frag" for a variant. Cost: O(1).
     static func fragmentName(program: Int) -> String {
+        if let kind = highlightBase(of: program) { return "phase-garden-\(kind)-highlight.frag" }
         if let kind = BloomDrawKind(rawValue: program) { return "phase-garden-\(kind).frag" }
         return program == backdropProgram ? "phase-garden-backdrop.frag" : "phase-garden-unknown.frag"
     }
@@ -447,6 +555,20 @@ enum PhaseGardenShaders {
         return table
     }()
 
+    /// The five highlight variants by class, each on the vertex text of its base class, apart from the ten recorded
+    /// programs of `table`. A variant is compiled only when a part of its class is first drawn. Cost: one expansion per
+    /// variant, once per process. Deterministic.
+    static let variantTable: [Int: LitProgramSource] = {
+        var variants: [Int: LitProgramSource] = [:]
+        for kind in highlightKinds {
+            guard let classIndex = highlightClass(of: kind), let base = table[kind.rawValue] else { continue }
+            variants[classIndex] = LitProgramSource.expanded(
+                vertex: base.vertex, fragment: fragment(program: kind.rawValue, lit: kind),
+                vertexName: base.vertexName, fragmentName: fragmentName(program: classIndex))
+        }
+        return variants
+    }()
+
     /// One call of the shared table: `kinds` on one vertex text, and the backdrop when given.
     private static func rows(_ kinds: [BloomDrawKind], vertex: String, vertexName: String,
                              backdrop: LitBackdropProgram? = nil) -> [Int: LitProgramSource] {
@@ -456,11 +578,12 @@ enum PhaseGardenShaders {
                                backdrop: backdrop)
     }
 
-    /// The program of class `classIndex` for `LitPartDrawing`. Never throws: a class outside 0 … 9 gets the shared
+    /// The program of class `classIndex` for `LitPartDrawing`. Never throws: a class outside 0 … 14 gets the shared
     /// `#error` program and a failed expansion the unexpanded text, so the build fails and the flat fallback draws.
     /// Cost: O(1) after the first use. Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
-        LitProgramSource.lookup(table, classIndex: classIndex, game: "Phase Garden", vertex: vertex,
+        LitProgramSource.lookup(highlightBase(of: classIndex) == nil ? table : variantTable, classIndex: classIndex,
+                                game: "Phase Garden", vertex: vertex,
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 

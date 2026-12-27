@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenPacingTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenPacingTests",
+  "elapsed_seconds": 15.85,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:11:59+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.pacing-host.log",
+  "log_sha256": "e408db1dab838a9bcbdb1874ff596d4153ee49a24213fd353f865baecba00a2d",
+  "name": "pacing-host",
+  "started": "2026-12-27T12:11:43+00:00",
+  "timed_out": false
+}

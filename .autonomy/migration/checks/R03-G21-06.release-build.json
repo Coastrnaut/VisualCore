@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--target",
+    "PhaseGardenScene"
+  ],
+  "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PhaseGardenScene",
+  "elapsed_seconds": 66.289,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:18:51+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.release-build.log",
+  "log_sha256": "2a4e118a59dff7073a66bc435b6aef95672aed2906cc2340b92c0f119c1434d3",
+  "name": "release-build",
+  "started": "2026-12-27T12:17:45+00:00",
+  "timed_out": false
+}

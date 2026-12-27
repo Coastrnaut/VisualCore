@@ -1,10 +1,12 @@
 // PhaseGardenGeometryDrawing — feature R03-G21-04 T-R03G2104-032 (agent E) (FR-R03G2104-011; SC-R03G2104-006;
 // research D8 (drawing and stills); spec §GL-still acceptance (colour roles); contracts/scene.md §7; constitution I,
-// III). Draws one `BloomSceneSnapshot` through the shared GL path: the part table and the depth-tested draw are the
-// shared `PartMeshDrawing` of VisualCoreRendering, keyed by the scene's `BloomPartKey` (kind, index), one Lambert
-// `MeshRenderer` per part in its colour role's linear RGBA, through `PhaseGardenSceneCompiler.camera` (the
-// `SphereFraming` camera of the snapshot's bounding sphere) at the context's aspect. Clear colour black. No new GLSL.
-// The shape follows Pendulum Timeglass's drawing of R03-G19-04; nothing of the shared drawing is copied.
+// III). R03-G21-06 T-R03G2106-022 (agent G): a camera of the caller, so an orbited picture stays orbited when the lit
+// drawing falls back to this one. Draws one `BloomSceneSnapshot` through the shared GL path: the part table and the
+// depth-tested draw are the shared `PartMeshDrawing` of VisualCoreRendering, keyed by the scene's `BloomPartKey` (kind,
+// index), one Lambert `MeshRenderer` per part in its colour role's linear RGBA, through `camera` or
+// `PhaseGardenSceneCompiler.camera` (the `SphereFraming` camera of the snapshot's bounding sphere) at the context's
+// aspect. Clear colour black. No new GLSL. The shape follows Pendulum Timeglass's drawing of R03-G19-04; nothing of the
+// shared drawing is copied.
 //
 // Thread affinity: `@MainActor`, like `RenderScene`. Every GL call (the shared drawing's sync, draw and release) runs
 // on the render host's main thread with the drawing's context current; the render host's ownership of the context is
@@ -61,7 +63,11 @@ public final class PhaseGardenGeometryDrawing: RenderScene {
     /// O(1). Deterministic.
     var partBuilds: Int { parts.partBuilds }
 
-    /// The snapshot drawn; its bounds give the camera.
+    /// The camera of every frame; nil, the default, is `PhaseGardenSceneCompiler.camera` of the snapshot. Read every
+    /// frame; no GL call and no rebuild. Range: any camera. Cost: O(1). Deterministic.
+    public var camera: OrbitCamera?
+
+    /// The snapshot drawn; its bounds give the camera when `camera` is nil.
     private var snapshot: BloomSceneSnapshot
     /// The linear RGBA of every part of the snapshot.
     private var colors: [BloomPartKey: Vec4] = [:]
@@ -158,7 +164,7 @@ public final class PhaseGardenGeometryDrawing: RenderScene {
         }
         do {
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
-            let camera: OrbitCamera = PhaseGardenSceneCompiler.camera(snapshot)
+            let camera: OrbitCamera = self.camera ?? PhaseGardenSceneCompiler.camera(snapshot)
             let table: [BloomPartKey: Vec4] = colors
             let black: Vec4 = Vec4(0, 0, 0, 1)
             try parts.draw(colors: { (key: BloomPartKey) -> Vec4 in table[key] ?? black }, view: camera.view(),

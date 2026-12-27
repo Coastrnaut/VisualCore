@@ -27,6 +27,17 @@
 // render host with the context current; look, codes and states are pure values. GPU ownership is the shared
 // lifecycle's: `releaseGPU()` (also the memory warning) and a context loss leave only Swift values, from which the next
 // frame rebuilds. Time never enters: the caller gives the frame of a step and the beat.
+//
+// Camera, highlight and pacing — feature R03-G21-06 T-R03G2106-022, -036 (agent G) (FR-R03G2106-002, 006 … 008;
+// research D3 … D8, D14; contract specs/r03-g21-06-touch-and-spatial-interaction/contracts/interaction.md
+// §PhaseGardenExperience, §Shader surface). `drawnPresent`, `drawnSnapshot` and `drawnUpper` say what the picture
+// shows, so a touch is picked in that. `setHighlight(_:gain:)` stores the selection in the shared `SelectionHighlight`.
+// The dial of a chosen slot is handed over in class 10; the plant, corolla and trail of a chosen flower in 11, 12 and
+// 14, and the petals of every head in 13, so their far-to-near order stays; the other heads draw with strength 0. The
+// codes say which slot, and stem and tag of a plant. A part drawn without codes is never highlighted, nor is any part
+// of a flower that is. With nothing selected no part has a variant class, and parts, classes and uniforms are those of
+// R03-G21-05. The highlight is no GPU object: a release, a new tier, a new scene and an orbit keep it. The flat
+// fallback draws no highlight but takes the camera. `show(_:)` does what a `TickPacer` answered.
 #if os(iOS)
 import CVisualCoreGL
 import PhaseGardenCore
@@ -55,7 +66,7 @@ struct PhaseGardenDrawKey: Hashable, Sendable {
 /// the flat drawing of R03-G21-04 when a program or buffer cannot be built.
 ///
 /// Range: one level per drawing. Cost per frame: one draw per part, at most 22. Deterministic: equal inputs and size
-/// give equal pixels on one runtime.
+/// (camera and highlight included) give equal pixels on one runtime.
 @MainActor
 public final class PhaseGardenLitDrawing: LitPartRenderScene {
     /// The identity of a coded copy: a flower's copy belongs to its tick, so the end of a step reuses what the step
@@ -92,12 +103,24 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
     public private(set) var sceneReason: String?
 
     /// The camera of every lit frame; nil, the default, is `PhaseGardenSceneCompiler.camera` of the drawn snapshot. A
-    /// new camera orders the petals again and rebuilds only a petal part whose order changed. The flat fallback keeps
-    /// the authored camera. No GL call. Range: any camera. Cost: O(petals log petals), and O(vertices) per changed
+    /// new camera orders the petals again and rebuilds only a petal part whose order changed. A running flat
+    /// fallback takes it too. No GL call. Range: any camera. Cost: O(petals log petals), and O(vertices) per changed
     /// head. Deterministic.
     public var camera: OrbitCamera? {
-        didSet { reorder() }
+        didSet {
+            fallback?.camera = camera
+            reorder()
+        }
     }
+
+    /// The present the picture shows; picking reads it. Range: a tick of the level, share 0 at rest. Cost: O(1).
+    /// Deterministic.
+    public var drawnPresent: BloomPresent { present }
+    /// The drawn scene at rest, or the one before the running step. Range: a scene of this level. Cost: O(1).
+    /// Deterministic.
+    public var drawnSnapshot: BloomSceneSnapshot { lower }
+    /// The scene after the running step; nil at rest. Range: a scene of this level. Cost: O(1). Deterministic.
+    public var drawnUpper: BloomSceneSnapshot? { upper }
 
     /// The drawn look (internal; tests).
     private(set) var look: BloomLook
@@ -118,9 +141,14 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
     /// The coded copies made since creation (internal; a frame within a step adds none).
     var codings: Int { codedParts.codings }
 
+    /// The selected part (internal; tests); nil for none, whether or not the picture can highlight it.
+    var highlighted: BloomHighlightPart? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1; 0 while nothing is selected.
+    var highlightStrength: Double { selectionHighlight.strength }
+
     #if DEBUG || VISUALCORE_AUTOMATION
-    /// Test seam (internal; debug and automation builds only): the program order of the next frames; without 5 no petal
-    /// is drawn. Nil, the default, is the drawing's own order. Cost: O(1). Deterministic.
+    /// Test seam (internal; debug and automation builds only): the program order of the next frames; without 5
+    /// and 13 no petal is drawn. Nil, the default, is the drawing's own order. Cost: O(1). Deterministic.
     var drawOrderForTesting: [Int]?
     #endif
 
@@ -136,7 +164,11 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
     private var end: Int
     private var beat: Int = 0
     private var reduceMotion: Bool = false
-    /// The drawn parts without the petals.
+    /// The selected part and its strength.
+    private var selectionHighlight: SelectionHighlight<BloomHighlightPart> = SelectionHighlight<BloomHighlightPart>()
+    /// Which variant classes the parts were last handed over in: the dial's (as slot 0), a flower's, or none.
+    private var litClasses: BloomHighlightPart?
+    /// The drawn parts without the petals, in their own classes.
     private var opaque: [LitPart<PhaseGardenDrawKey>] = []
     /// The petals of every coded flower, by flower.
     private var heads: [Head] = []
@@ -171,7 +203,7 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
         }
         self.life = LitDrawingLifecycle<PhaseGardenDrawKey, PhaseGardenGeometryDrawing>(parts: self.parts)
         parts.clearColor = Vec4(0, 0, 0, 1)
-        parts.translucentClasses = [BloomDrawKind.petals.rawValue]
+        parts.translucentClasses = Set(Self.petalClasses)
         hand(first, upper: nil)
     }
 
@@ -223,8 +255,38 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
     /// drawing's own pixels do not depend on it. Range: either value. Cost: O(1). Deterministic.
     public func setReduceFlashing(_ on: Bool) { reduceFlashing = on }
 
-    /// Releases every GPU object of the drawing and its fallback; the next frame rebuilds them from CPU state.
-    /// Idempotent. Range: any state. Cost: O(parts). Deterministic.
+    /// Highlights from the next frame on a slot (sector, badge and mark) or a flower (stem, tag, corolla, petals and
+    /// beads) with the strength of `gain` (`SelectionHighlight.strength`); nil or a gain of 0 highlights nothing, and
+    /// so does a slot or flower the level does not have or that is drawn without codes. Another slot or gain changes
+    /// uniforms only; from or to a flower the parts are handed over in other classes. The flat fallback draws no
+    /// highlight. No GL call.
+    ///
+    /// Range: any part and gain. Cost: O(parts) when the classes changed, else O(1). Deterministic.
+    public func setHighlight(_ part: BloomHighlightPart?, gain: Double) {
+        selectionHighlight.set(part, gain: gain)
+        if wantedClasses != litClasses { handParts() }
+    }
+
+    /// Does what a pacer answered: nothing for `.hold`, `update` with `setHighlight` for a cut, `setStep` for a step. A
+    /// cut whose `update` is refused leaves the highlight too. A cut to another level changes nothing: this drawing has
+    /// one level. A step names no level, so the caller never passes one to the drawing of another level. No GL call.
+    ///
+    /// Range: any answer of a `TickPacer`. Cost: as `update`, `setHighlight` or `setStep`. Deterministic.
+    public func show(_ picture: TickPicture<BloomPictureContent>) {
+        switch picture {
+        case .hold: return
+        case .cut(let state):
+            guard state.content.levelID == level.id else { return }
+            update(gusts: state.content.gusts, tick: state.tick)
+            guard sceneReason == nil else { return }
+            setHighlight(state.content.part, gain: state.content.gain)
+        case .step(let from, let to, let frame, let length):
+            setStep(from: from, to: to, frame: frame, length: length)
+        }
+    }
+
+    /// Releases every GPU object of the drawing and its fallback; the next frame rebuilds them from CPU state. Camera
+    /// and highlight are kept. Idempotent. Range: any state. Cost: O(parts). Deterministic.
     public func releaseGPU() {
         parts.release()
         fallback?.releaseGPU()
@@ -239,13 +301,16 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
     /// Cost: O(1). Deterministic.
     public var litContent: BloomSceneSnapshot? { lower }
 
-    /// The flat drawing of the same snapshot, unmoved, for the lifecycle's fallback. Range: never nil. Cost: O(parts).
-    /// Deterministic.
+    /// The flat drawing of the same snapshot and camera, unmoved, for the lifecycle's fallback. Range: never nil. Cost:
+    /// O(parts). Deterministic.
     public func unlitDrawing() -> PhaseGardenGeometryDrawing? {
-        PhaseGardenGeometryDrawing(snapshot: lower)
+        let flat: PhaseGardenGeometryDrawing = PhaseGardenGeometryDrawing(snapshot: lower)
+        flat.camera = camera
+        return flat
     }
 
-    /// Draws the backdrop, the opaque parts and the petals in the program order; called by the shared lifecycle.
+    /// Draws the backdrop, the opaque parts and the petals in the program order, a part in a variant class with its
+    /// highlight; called by the shared lifecycle.
     /// Range: any size above 0. Cost: one draw per part. Deterministic.
     /// - Throws: what the shared drawing throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: BloomSceneSnapshot) throws {
@@ -259,7 +324,8 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
         let frame: PhaseGardenFrame = PhaseGardenFrame(look: look, palette: palette, variety: variety, states: states,
                                                        beat: drawnBeat())
         let uncoded: Set<PhaseGardenDrawKey> = self.uncoded
-        try parts.draw(context: context, order: drawOrder) { key, _, program in
+        let highlight: SelectionHighlight<BloomHighlightPart> = selectionHighlight
+        try parts.draw(context: context, order: drawOrder) { key, classIndex, program in
             guard let kind = key.kind else {
                 vcglDepthMask(GLboolean(GL_FALSE))
                 PhaseGardenShaders.setBackdrop(program, frame: frame, centre: centre, halfDiagonal: half)
@@ -269,6 +335,9 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
             LitProgramUniforms.setCamera(program, mvp: view.mvp, eye: view.eye)
             PhaseGardenShaders.setPart(program, frame: frame, kind: kind, index: key.index,
                                        coded: !uncoded.contains(key))
+            guard PhaseGardenShaders.highlightBase(of: classIndex) != nil else { return }
+            HighlightUniforms.set(program, strength: Self.isLit(key, by: highlight.key) ? highlight.strength : 0,
+                                  codes: Self.highlightCodes(kind, part: highlight.key))
         }
     }
 
@@ -446,6 +515,49 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
         }
     }
 
+    /// The petals' class and its variant, the two translucent ones.
+    private static let petalClasses: [Int] = [BloomDrawKind.petals.rawValue]
+        + [PhaseGardenShaders.highlightClass(of: .petals)].compactMap { $0 }
+
+    /// Whether the drawn part of `key` belongs to the selected `part`; a head beside the chosen one does not. Cost:
+    /// O(1).
+    private nonisolated static func isLit(_ key: PhaseGardenDrawKey, by part: BloomHighlightPart?) -> Bool {
+        switch part {
+        case .slot: return key.kind == .loop
+        case .flower(let flower): return key.kind != .loop && key.index == flower
+        case nil: return false
+        }
+    }
+
+    /// The codes a variant draw lights (internal; tests): the chosen slot on the dial, stem and tag (0 … 1) on a plant,
+    /// and −1 … −1, the whole part, for a corolla, petals and a trail. Cost: O(1). Deterministic.
+    nonisolated static func highlightCodes(_ kind: BloomDrawKind, part: BloomHighlightPart?) -> ClosedRange<Int> {
+        if kind == .loop, case .slot(let slot) = part { return slot...slot }
+        if kind == .plant { return 0...1 }
+        return HighlightUniforms.wholePart...HighlightUniforms.wholePart
+    }
+
+    /// The variant classes the selection asks for: the dial's as slot 0, or its flower's; nil when nothing is selected,
+    /// the level lacks the part, or the part is drawn without codes.
+    private var wantedClasses: BloomHighlightPart? {
+        switch selectionHighlight.key {
+        case .slot(let slot):
+            let dial: PhaseGardenDrawKey = PhaseGardenDrawKey(kind: .loop, index: 0)
+            return slot >= 0 && slot < level.loop && !uncoded.contains(dial) ? .slot(0) : nil
+        case .flower(let flower):
+            let plant: PhaseGardenDrawKey = PhaseGardenDrawKey(kind: .plant, index: flower)
+            return flower >= 0 && flower < level.flowerCount && !uncoded.contains(plant) ? .flower(flower) : nil
+        case nil: return nil
+        }
+    }
+
+    /// `part` in its variant class when the selection lights it, else as it is.
+    private func classed(_ part: LitPart<PhaseGardenDrawKey>) -> LitPart<PhaseGardenDrawKey> {
+        guard Self.isLit(part.key, by: litClasses), let kind = part.key.kind,
+              let variant = PhaseGardenShaders.highlightClass(of: kind) else { return part }
+        return LitPart(key: part.key, mesh: part.mesh, programClass: variant)
+    }
+
     /// Appends an opaque part of its key's program.
     private func add(_ key: PhaseGardenDrawKey, _ mesh: Mesh) {
         opaque.append(LitPart(key: key, mesh: mesh,
@@ -485,13 +597,18 @@ public final class PhaseGardenLitDrawing: LitPartRenderScene {
         if isChanged { handParts() }
     }
 
-    /// Hands the shared drawing the opaque parts, the petals far to near by their heads, and the backdrop quad.
+    /// Hands the shared drawing the opaque parts, the petals far to near by their heads, and the backdrop quad; the
+    /// selected parts in their variant classes. While a flower is selected every head's petals are in the variant
+    /// class, because the classes are drawn one after the other and a head must not be drawn over a nearer one.
     private func handParts() {
-        var list: [LitPart<PhaseGardenDrawKey>] = opaque
+        litClasses = wantedClasses
+        var list: [LitPart<PhaseGardenDrawKey>] = opaque.map(classed)
+        var petals: Int = BloomDrawKind.petals.rawValue
+        if case .flower = litClasses { petals = PhaseGardenShaders.highlightClass(of: .petals) ?? petals }
         for flower in headOrder {
             for head in heads where head.flower == flower {
                 list.append(LitPart(key: PhaseGardenDrawKey(kind: .petals, index: flower), mesh: head.petals,
-                                    programClass: BloomDrawKind.petals.rawValue))
+                                    programClass: petals))
             }
         }
         list.append(LitPart(key: .backdrop, mesh: PhaseGardenShaders.backdropMesh,
