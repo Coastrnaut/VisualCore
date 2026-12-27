@@ -11,7 +11,8 @@ R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.s
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
 R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
 R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-06's
-touch input, R03-G21-04's scene with `Mesh.beads` and R03-G22-03's curriculum; R03-G16-05's
+touch input, R03-G20-04's and R03-G21-04's scenes with `Mesh.beads`, R03-G22-03's and
+R03-G23-03's curricula; R03-G16-05's
 GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
 Foundry and Geode Locksmith in group a, Pendulum Timeglass in a new group e; group c at 398 s, group e at 143 s, group a
 at 335 s).
@@ -1326,6 +1327,19 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     only in debug.
   - Simulator from the export: `sim-27-x` (38 + 3 tests) and `stills-27-x`; five stills in
     `docs/apps/phase-garden/stills/ios27`. iOS 26.5 follows at X-R03-G21.
+- **A scene compiler that draws time as height; the scene suites move the game to CI group e** (R03-G20-04, 2026-12-26).
+  - Time-Lock Labyrinth's scene has eleven part kinds; RECORD path (`host-scene`, `host-scene-a2`, five agreeing
+    `PROBE scene-digest` values, pinned, `host-scene-r2` with 37 tests in 3 suites, `pin-set`). It uses the bead and
+    spoke builders of R03-G21-04 and lifts nothing.
+  - The 343 probe lines without times are equal on the host and iOS 27.2 (`sim-27`, 37 + 3 tests in the export). The
+    longest simulator test took 93.7 s, because it waits for a walk that several tests share.
+  - `stills-27` wrote five stills; their hashes agree in two runs and in `SHA256SUMS`. iOS 26.5 follows at X-R03-G20.
+- **An exact placement counter as the repair probe of a stored curriculum** (R03-G23-03, 2026-12-26).
+  - Path as at R03-G22-03, with two more steps: `counter-solver` first proves the counter against the solver, and
+    `proof-measure` times proofs and oracles with `--no-parallel`.
+  - `proof-measure` printed 12.9 s for one oracle case of nine levels. The case was split by places (`proof-measure-r2`,
+    longest 8.1 s). The suite asserts its own number of cases, so a split changes that number too.
+  - 100 levels load in 0.335 s; 110 solver runs agree with the counter; 176 tests in 15 suites take 52 s in parallel.
 - **A stored curriculum whose oracles are split to stay under ten seconds** (R03-G22-03, 2026-12-26).
   - Path: `build` with a `{}` resource, `probe-full` (`VC_PROBE_FULL=1`, 1,000 attempts per band equal to the model),
     `resource-write` (`VC_WRITE_CURRICULUM=1`, 2.6 s), `load-measure` (0.10 s for 100 levels), `recompile-measure`,

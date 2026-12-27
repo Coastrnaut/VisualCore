@@ -521,7 +521,7 @@ record equals the rules.
     Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`.
 - [X] T-R03G2004-040 The packaged-game manifests. Not due, adopted from f622e65c3: this gate changes no file that a
   packaged game links. — Verified 2026-12-26: not due, adopted from f622e65c3.
-- [ ] T-R03G2004-041 (lead) Docs, with counts as the logs print them:
+- [X] T-R03G2004-041 (lead) Docs, with counts as the logs print them:
   - `README.md`: the R03-G20 row "R03-G20-04 implemented, close pending" and the date, with the installed kind names
     (`ground`, `route`, `corridors`, `door`, `dial`, `path`, `sweep`, `traveler`, `sentinel`, `cursor`, `verdict`) and
     suite names; still tests named as simulator-only. The edit is made on a copy of `git show HEAD:README.md`, stored
@@ -530,7 +530,7 @@ record equals the rules.
   - `docs/automatedtesting.md`: the R03-G20-04 entry (commands, adoption, RECORD rule, probe phases, export route, CI
     group) and "Last updated";
   - Expected: exit 0. Docs commit; push.
-  - Check: `docs` (row 36): `python3 scripts/validate_docs.py`.
+  - Check: `docs` (row 36): `python3 scripts/validate_docs.py`. — Verified 2026-12-26: README row and testing entry written with the counts of the logs; `docs` is recorded with the next document commit; the group seconds are added with T-034.
 - [ ] T-R03G2004-042 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times (557,
   508 and 356 tests at R04-F03).
