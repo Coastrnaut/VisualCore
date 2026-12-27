@@ -1,0 +1,369 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g21-05-glsl-lighting-and-post-processing-v/tasks.md",
+    "specs/r03-g22-05-glsl-lighting-and-post-processing-v/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git grep -n -F -e 'public struct TickBlend' -e 'public var translucentClasses: Set<Int>' -e 'public static func farToNear(' -e 'public static func levelled(' HEAD -- docs/api/visualcore-public-api.txt",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:14:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.adopted-present.log",
+      "log_sha256": "fcd9a390a24abdd3be34ad95feebf1af8c25002be46ad08b072e7a98b627ca5b",
+      "name": "adopted-present"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.autocreator.log",
+      "log_sha256": "f0edcf7701b11ec9739ee12a07d46fc47cc9846e5568e076f407ad014dc02494",
+      "name": "autocreator"
+    },
+    {
+      "command": "git diff --exit-code --stat 10d8407c5 -- Packages/ExperiencesRound03/PhaseGarden docs/apps/phase-garden",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:41:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.baseline-r2.log",
+      "log_sha256": "9840b064fff8cc2b6cbba76ff56b4664f9e6a8347e06b2d55e1cd87688b11df4",
+      "name": "baseline-r2"
+    },
+    {
+      "command": "git diff --exit-code --stat 10d8407c5 -- Packages/ExperiencesRound03/PhaseGarden docs/apps/phase-garden",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:13:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.baseline.log",
+      "log_sha256": "8c371edeb35c3ab1320205decb3d227cdb2fbfdf93bf4fa6a1d1d215b3c7a3e1",
+      "name": "baseline"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:42:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.catalog.log",
+      "log_sha256": "bf9b2884454088ab0582b1c2d688a3718c396b686a50c7d71ca56a5eb1b36f3c",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:12:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.ci-mirror-g.log",
+      "log_sha256": "e2f78a34917c4896ba5ee033e2da88ac75c3710c0f4d144937aae5ae9b9806f6",
+      "name": "ci-mirror-g"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.ci-read.log",
+      "log_sha256": "6b54e24cbe3887680f170471f4a6106cd7cca30258c20bb433d3f83326e24373",
+      "name": "ci-read"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.docs-r2.log",
+      "log_sha256": "4c015aa664c90ea978f0ba728a2dec7864e6b4e9ca21df88aa419fcee1200b93",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.docs.log",
+      "log_sha256": "e6d19bb27b5f5f057881c9b5126959a828e226232883feff6783676bc2e1bda0",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2105-pg-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:14:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.documented-decls-before.log",
+      "log_sha256": "04a6d2da30273bceaa0822af968758e366a80215014ae60277708a6c65dd97b5",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2105-pg-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:01:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.documented-decls.log",
+      "log_sha256": "e00be59ea6354bed834c9aa1c60affcd3007c628aedc248aee3f195ee56da13b",
+      "name": "documented-decls"
+    },
+    {
+      "command": "git diff --exit-code --stat 10d8407c5 -- docs/apps/phase-garden/stills",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:00:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.g2104-stills-unchanged.log",
+      "log_sha256": "24d6df92341c2c507b9feb033f7c953ec15bb7381cf9a352ec535c005ce0928f",
+      "name": "g2104-stills-unchanged"
+    },
+    {
+      "command": "git grep -n -F -e 'public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int' -e 'float vc_ghostTick(highp float coordinate' HEAD -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:41:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.ghost-present-r2.log",
+      "log_sha256": "22c45963ac195c8aa61313903b3486b022d724694c2e86a02e4d9ce059bb36df",
+      "name": "ghost-present-r2"
+    },
+    {
+      "command": "git grep -n -F -e 'public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int' -e 'float vc_ghostTick(highp float coordinate' HEAD -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:14:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.ghost-present.log",
+      "log_sha256": "d3599b720df24772a2eed4847f3b68e1a811ab62e869d5e9749e0f113540ff11",
+      "name": "ghost-present"
+    },
+    {
+      "command": "git grep -n -F -e 'public static func windowShare(' HEAD -- Packages/VisualCore/Sources/VisualCoreParameters",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:14:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.held-caller.log",
+      "log_sha256": "64768fefd66b8c2e81f7a3449d07307f3dbba0ab442c59d137703bc190d5c096",
+      "name": "held-caller"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:28:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-build-r2.log",
+      "log_sha256": "d697d713c294d2d486d432b68d7736aa63bb9e8acf6581a286d5785e84012153",
+      "name": "host-build-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:50:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-build.log",
+      "log_sha256": "4e398cadfcefd0fb82f17128d4f1ac18b5018d59755a11e72b884ca96c8ad602",
+      "name": "host-build"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests --skip PhaseGardenLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:52:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-look-a2.log",
+      "log_sha256": "dae00d73ec23cf741885351b5f7eb032879ef92fd6226e7e512d4e6c89c90639",
+      "name": "host-look-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:33:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-look-all-c1.log",
+      "log_sha256": "e6fd02e6ac6d310f845df8a406d90ba05921ceb7423424c961bca31567996324",
+      "name": "host-look-all-c1"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-look-all.log",
+      "log_sha256": "ec00db7d94d845b21ba73c57a0e55f5da24254a55870c951ba100bd5e5242c57",
+      "name": "host-look-all"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests --skip PhaseGardenLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:37:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-look-c2.log",
+      "log_sha256": "5f51105c5fa520a42c491f050cc7fad4bdee282980b4fccca338d171a43a7910",
+      "name": "host-look-c2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:52:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-look-pin.log",
+      "log_sha256": "53d3d6bd19c94d80a20a0c7c0f97827de705fad47ae9497e628d2af5536d4b7b",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests --skip PhaseGardenLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:51:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.host-look.log",
+      "log_sha256": "a7870d11648a8bd8cfd77eb9bb119bf564223c85b058ce1b6be6fe1eb78e1519",
+      "name": "host-look"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/g2105/run_all.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:14:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.model.log",
+      "log_sha256": "6fe88e71e1eebd773c0fa2957e44f6594263520d5d38e23d57c0a05541b93eb4",
+      "name": "model"
+    },
+    {
+      "command": "git grep --no-index -L -F -w -e ease -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-blend-copy.log",
+      "log_sha256": "9209226814db480a1101f1bd902273182c2224abe35764e90516b76b00c8b89f",
+      "name": "pg-no-blend-copy"
+    },
+    {
+      "command": "git grep --no-index -L -F -e ghostFade -e '0.5).rounded(.down)' -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-ghost-copy-r2.log",
+      "log_sha256": "ae3f1716824cbc7e2b2104790c9a76053735b93d5857466ae0196ee61cdc2840",
+      "name": "pg-no-ghost-copy-r2"
+    },
+    {
+      "command": "git grep --no-index -L -F -e ghostFade -e '0.5).rounded(.down)' -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-ghost-copy.log",
+      "log_sha256": "b04f6df5d08382c24b1b07224c0624469775f2499158b94d922f29b5ec6f1fd3",
+      "name": "pg-no-ghost-copy"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'albedo * base' -e 1e-5 -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-lamp-copy.log",
+      "log_sha256": "2ad695e51d665413fcb187cf3505ca611226b0fd883a046e82524f9e7f8fafac",
+      "name": "pg-no-lamp-copy"
+    },
+    {
+      "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-own-pass.log",
+      "log_sha256": "a0b5bda29acc3e226c84bfa2d08620884b1aacc52b990a2d17f7318b628b6b60",
+      "name": "pg-no-own-pass"
+    },
+    {
+      "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(' -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-own-sort.log",
+      "log_sha256": "5fffbc28cab7febf0b44c2c8917c7bff7121bc8b0fb644198096bde1e4870711",
+      "name": "pg-no-own-sort"
+    },
+    {
+      "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-no-vc-copy.log",
+      "log_sha256": "a7f52bdff69f57b4d7cb5e0e64bf5a528e21c82a075c72ab9a5be8bea3f0a0f0",
+      "name": "pg-no-vc-copy"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 10d8407c5 Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift 122 128",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.pg-scene-pins.log",
+      "log_sha256": "9cd64afec0262afc819176a4d3632769977bdda95e4fc993ac8965d63be8e314",
+      "name": "pg-scene-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:51:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.probe.log",
+      "log_sha256": "ca0c972ccdb3ba3c6341dd74321a6cafdd65e2436d82b718c6844c4f0eb93dd7",
+      "name": "probe"
+    },
+    {
+      "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PhaseGardenScene",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:01:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.release-build.log",
+      "log_sha256": "3a9992a25f7518fa1fd609a1c760275269103a29e9337d2b682c62448977a92b",
+      "name": "release-build"
+    },
+    {
+      "command": "git diff --exit-code --stat 10d8407c5 -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.scene-sources-unchanged.log",
+      "log_sha256": "cd3e11c595bf8b210a607902400887647f6116b10fa7e121ec58b6241aa6c1f5",
+      "name": "scene-sources-unchanged"
+    },
+    {
+      "command": "git log --stat --oneline --grep=R03-G21-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.shared-untouched.log",
+      "log_sha256": "f8f3e698a2b7460bbb0e065be0575f0a5ae16164ed084bf84d2ef727d3c803c2",
+      "name": "shared-untouched"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests/PhaseGardenLookTests PhaseGardenSceneTests/PhaseGardenLookPinTests PhaseGardenExperienceTests/PhaseGardenLookParityTests --result-name r03g2105-look-27-x-c1",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:42:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.sim-27-look-x-c1.log",
+      "log_sha256": "a20ef118419e380cabf3c901e2a0525eb34f3f442f73fcd354df1762aafa93f1",
+      "name": "sim-27-look-x-c1"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests/PhaseGardenLookTests PhaseGardenSceneTests/PhaseGardenLookPinTests PhaseGardenExperienceTests/PhaseGardenLookParityTests --result-name r03g2105-look-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:57:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.sim-27-look-x.log",
+      "log_sha256": "fe97b274d2b620dc2c8f29878bfdb8aabe5b1b735e71f572da4e246e4b9868b1",
+      "name": "sim-27-look-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenLitSafetyTests PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2105-safety-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:58:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.sim-27-safety-x.log",
+      "log_sha256": "6e7d1764c448555c862232b96e5f23ad42ef442400d6a8f739ecdc7befed23da",
+      "name": "sim-27-safety-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:55:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.sim-build-27-x.log",
+      "log_sha256": "3665c49df7177106f3cb83738ddfa784118bd3fd4c5bbccf6fde75513e709c01",
+      "name": "sim-build-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenLitStillTests --result-name r03g2105-stills-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:59:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.stills-27-x.log",
+      "log_sha256": "00b91d980094447d27e3d45b22d4471773d220fdbe552c8ca76603d83a7e9cff",
+      "name": "stills-27-x"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/phase-garden/stills-lit/ios27 --b docs/apps/phase-garden/stills-lit/ios27 --ids pg-001 pg-021 pg-041 pg-061 pg-081 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:00:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.stills-copied-27.log",
+      "log_sha256": "00de50bb159168d8544211dfada9ef1c9d5f46127a605039ebf681d39f3bf09f",
+      "name": "stills-copied-27"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills-lit/ios27 --b docs/apps/phase-garden/stills-lit/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:00:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.stills-sums-27.log",
+      "log_sha256": "8eaf32129cb8659fc21c01522a26df01c98f4841eb36437aac3ce548b0500f9d",
+      "name": "stills-sums-27"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:01:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-05.type-check-scan.log",
+      "log_sha256": "3a9b9fcd58a6af85db124c8d634113334fb8e0900c85c491e48e53a1ca52e890",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "ed5d548e59c853ea2427c2329f7fa0e07b171ae7",
+  "revision_number": 1,
+  "sealed": "2026-12-27T08:42:52+00:00"
+}

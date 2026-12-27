@@ -861,15 +861,15 @@ stills at 512 px the class order holds.
   - Requirements: FR-R03G2105-009, FR-R03G2105-010, FR-R03G2105-012; SC-R03G2105-006 … SC-R03G2105-008.
   - Depends on: T-R03G2105-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
     stands at the end of this file; `docs-r2` prints 0 problems.
-- [ ] T-R03G2105-049 (lead) Converge until nothing is appended.
+- [X] T-R03G2105-049 (lead) Converge until nothing is appended.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/tasks.md` and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
     scene edit repeats rows 11 … 14 as `-rN`; an edit in a file the simulator compiles refreshes the export, builds, and
     only then is pushed; its rows run again.
   - Expected: a last round with nothing appended.
   - Requirements: FR-R03G2105-001 … FR-R03G2105-012; SC-R03G2105-001 … SC-R03G2105-008.
-  - Depends on: T-R03G2105-048.
-- [ ] T-R03G2105-050 (lead) The close.
+  - Depends on: T-R03G2105-048. — Verified 2026-12-27: round 1 appended T-051 and T-052, rounds 2 and 3 nothing here; `host-look-all-c1` 63 tests, `host-look-c2` 23, `sim-27-look-x-c1` 24 + 5 on iOS 27.2, exit 0.
+- [X] T-R03G2105-050 (lead) The close.
   - Files: `README.md` (as a blob); the ledger, through its script only.
   - Work: R03-G21-04 is recorded as pass, or this gate waits. The proofs of the adopted pieces are green (P4). Every row
     has an exit-0 record or its written ruling: row 4 through `ghost-present-r2`. `git show --stat` of every commit of
@@ -879,7 +879,7 @@ stills at 512 px the class order holds.
   - Expected: the ledger shows R03-G21-05 pass and names the next gate.
   - Check: `catalog` (row 39): `python3 scripts/build_catalog.py --check`.
   - Requirements: FR-R03G2105-001 … FR-R03G2105-012; SC-R03G2105-001 … SC-R03G2105-008.
-  - Depends on: T-R03G2105-049.
+  - Depends on: T-R03G2105-049. — Verified 2026-12-27: catalog exit=0 (catalog last); 44 passing, 0 failed attempts; record R03-G21-05 pass; README row "R03-G21-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
