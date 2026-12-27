@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "24b4b4e7f",
+    "--",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCompatibilityTests.swift",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift"
+  ],
+  "command": "git diff --exit-code 24b4b4e7f -- Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCompatibilityTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:43:51+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.pins-core-r2.log",
+  "log_sha256": "df4e07ccbc174712f93ad929448ed97f92f6609ced58aea585a229a2a5b36427",
+  "name": "pins-core-r2",
+  "started": "2026-12-27T06:43:51+00:00",
+  "timed_out": false
+}

@@ -594,18 +594,18 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
   - Check: `docs` (row 39): `python3 scripts/validate_docs.py`.
   - Check: `autocreator` (row 40): `python3 scripts/validate_autocreator.py`. — Verified 2026-12-26: `render`, `docs`
     and `autocreator` exit 0; the testing entry, the F04 note of the shared feature map and the README row are written.
-- [ ] T-R04F04-034 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write or
+- [X] T-R04F04-034 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write or
   agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`; the patterns are quoted in zsh.
   - Requirements: spec §Exit gates. Depends on: T-031.
   - Expected: "OK" and "Ran N tests" with N above 0, three times.
   - Check: `script-tests-a` (row 41): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 42): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
-  - Check: `script-tests-c` (row 43): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
-- [ ] T-R04F04-035 (lead) The CI read. Work never waits for it. When the pushed head's run is not finished, the tick
+  - Check: `script-tests-c` (row 43): `python3 scripts/test_scripts.py -k 'tool_tests_*'`. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
+- [X] T-R04F04-035 (lead) The CI read. Work never waits for it. When the pushed head's run is not finished, the tick
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A deferred
   read is not called a pass. A real failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
   - Requirements: spec §Exit gates. Depends on: T-031.
-  - Check: `ci-read` (row 44): `gh run list --workflow ci.yml --branch main --limit 3`.
+  - Check: `ci-read` (row 44): `gh run list --workflow ci.yml --branch main --limit 3`. — CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 
 ## Phase 10: Close (lead)
 
@@ -616,12 +616,12 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
   - Requirements: FR-R04F04-010, -012. Depends on: T-026, T-029, T-034, T-035.
   - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed. — Verified 2026-12-26: ten documents
     reconciled (I18 … I31) in bb6374af0; the overflow case found without a test has one (`suite-frame-r2`, 13 tests).
-- [ ] T-R04F04-037 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
+- [X] T-R04F04-037 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing.
   - A task that changes `VCS` or `VCST` repeats rows 12, 16, 19, 22, 29, 30, 33 and 49 under their next names, and rows
     35 … 37; one that changes the stills suite repeats rows 31 and 32 from a new export.
-  - Requirements: spec §Exit gates. Depends on: T-036. Expected: the last converge round appends nothing.
-- [ ] T-R04F04-038 (lead) The close, in this order:
+  - Requirements: spec §Exit gates. Depends on: T-036. Expected: the last converge round appends nothing. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
+- [X] T-R04F04-038 (lead) The close, in this order:
   1. pin check: `pins-core-r2` (the argv of row 22) prints nothing and exits 0;
   2. audit check: `audit-probe-r2` (the argv of row 33) exits 0, since another gate's commit may have moved a line;
   3. every planned row has an exit-0 record, and every tick quotes its counts;
@@ -630,7 +630,7 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
   6. the README row "pass" with its date (as a blob, T-031), commit, `prepush_scan.py`, push, then
      `python3 scripts/migration_ledger.py next`.
   - Requirements: every FR and SC. Depends on: T-037.
-  - Check: `catalog` (row 45): `python3 scripts/build_catalog.py --check`.
+  - Check: `catalog` (row 45): `python3 scripts/build_catalog.py --check`. — Verified 2026-12-27: pins-core-r2, audit-probe-r2, catalog exit=0 (catalog last); 52 passing, 1 failed attempts; record R04-F04 pass; README row "R04-F04 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
