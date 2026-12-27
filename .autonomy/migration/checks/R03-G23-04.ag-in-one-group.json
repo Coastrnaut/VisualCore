@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-n",
+    "-E",
+    "-e",
+    "filter: '.*AuroraGeode",
+    "--",
+    ".github/workflows/ci.yml"
+  ],
+  "command": "git grep --no-index -n -E -e 'filter: '\"'\"'.*AuroraGeode' -- .github/workflows/ci.yml",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:05:29+00:00",
+  "gate": "R03-G23-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-04.ag-in-one-group.log",
+  "log_sha256": "963599beffc9f23c38ac3cef1ead86a0a57c93d8af563ef87fb12676be0bf3de",
+  "name": "ag-in-one-group",
+  "started": "2026-12-27T04:05:29+00:00",
+  "timed_out": false
+}

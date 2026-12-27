@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "AuroraGeode",
+    "--",
+    "docs/apps/bessel-fountain/package-manifest.json",
+    "docs/apps/color-alchemy-spires/package-manifest.json",
+    "docs/apps/gradient-locksmith/package-manifest.json",
+    "docs/apps/harmonic-archipelago/package-manifest.json",
+    "docs/apps/harmonic-helix/package-manifest.json",
+    "docs/apps/phase-prism/package-manifest.json",
+    "docs/apps/polar-waveglass/package-manifest.json",
+    "docs/apps/prism-symphony/package-manifest.json",
+    "docs/apps/ripple-clockwork/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e AuroraGeode -- docs/apps/bessel-fountain/package-manifest.json docs/apps/color-alchemy-spires/package-manifest.json docs/apps/gradient-locksmith/package-manifest.json docs/apps/harmonic-archipelago/package-manifest.json docs/apps/harmonic-helix/package-manifest.json docs/apps/phase-prism/package-manifest.json docs/apps/polar-waveglass/package-manifest.json docs/apps/prism-symphony/package-manifest.json docs/apps/ripple-clockwork/package-manifest.json",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:05:29+00:00",
+  "gate": "R03-G23-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-04.manifest-none.log",
+  "log_sha256": "be06a72a3a19f594b2a28783b78afdef52829b750c8865c19b67112718a7bd2e",
+  "name": "manifest-none",
+  "started": "2026-12-27T04:05:29+00:00",
+  "timed_out": false
+}
