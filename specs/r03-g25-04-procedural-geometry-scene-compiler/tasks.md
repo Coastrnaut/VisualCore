@@ -185,7 +185,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
     Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2504-gl-api-before.txt --update`.
   - Requirements: none (setup).
   - Depends on: —. — Verified 2026-12-27: model ends with "all checks passed", 341 lines, SHA-256 96efc4e1…; `baseline` empty; 198 declarations, 0 undocumented.
-- [ ] T-R03G2504-002 (lead) Contract compile, before anyone drafts.
+- [X] T-R03G2504-002 (lead) Contract compile, before anyone drafts.
   - Start: free (a scratch stub stands for L5 and L6; it never enters the repository).
   - Files: scratch only.
   - Work: type-check every declaration of contracts/scene.md §1 and §2.1 and a file that uses every test-side name of
@@ -193,7 +193,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
   - Expected: no error; 51 scene and 11 experience declarations, or contract and plan are corrected first. Scratch, not
     evidence: no run-check.
   - Requirements: FR-R03G2504-001.
-  - Depends on: T-R03G2504-001.
+  - Depends on: T-R03G2504-001. — Verified 2026-12-27: every declaration of contract §1 and §2.1 and the test-side names of §7 compile in Swift 6 mode against the real modules; done by the source writer before its first file, no fault.
 - [X] T-R03G2504-003 (lead) Agent briefs.
   - Start: free.
   - Files: scratch only.
@@ -213,7 +213,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
 
 Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04's.
 
-- [ ] T-R03G2504-004 [P] (agent A) The public types.
+- [X] T-R03G2504-004 [P] (agent A) The public types.
   - Start: free.
   - Files: `GL/Scene/GeodeLocksmithSceneTypes.swift`.
   - Work: kinds, roles, part, ring pose, detail table, error, snapshot and part key of contract §1, documented; the
@@ -224,8 +224,8 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
   - Expected: `GeodeLocksmithSceneError` conforms to `ReasonCodedError` and `SceneBudgetFailure`; reason code
     `r3-g25.scene`.
   - Requirements: FR-R03G2504-001, FR-R03G2504-012.
-  - Depends on: T-R03G2504-003.
-- [ ] T-R03G2504-005 (agent A) The twelve exact solids.
+  - Depends on: T-R03G2504-003. — Verified 2026-12-27: installed; the package builds.
+- [X] T-R03G2504-005 (agent A) The twelve exact solids.
   - Start: free.
   - Files: `GL/Scene/GeodeLocksmithSceneCrystals.swift`.
   - Work: the recipes of contract §2.2 in thousandths of a step through `ExactPolytope` and `PolytopeMeshes.mesh`;
@@ -234,8 +234,8 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
     A failed solid throws `.mesh(part: "<shape>", reason:)`; `rowParts` names kind and index later (T-018).
   - Expected: `solidsKeepEveryFace` (T-007) passes in T-009, row 5b.
   - Requirements: FR-R03G2504-004, FR-R03G2504-009.
-  - Depends on: T-R03G2504-004.
-- [ ] T-R03G2504-006 [P] (agent B) Fixtures, the independent model and the shared walks.
+  - Depends on: T-R03G2504-004. — Verified 2026-12-27: `pieces` 3 tests, `probe` equal to the model.
+- [X] T-R03G2504-006 [P] (agent B) Fixtures, the independent model and the shared walks.
   - Start: free (the model has its own layout formula from C1 and calls neither the scene target nor `HexLayout`).
   - Files: `GL/SceneTests/GeodeLocksmithSceneFixtures.swift`.
   - Work: `GeodeLocksmithSceneFixtures` (ten literal levels, the dense level, the 550 settings) and
@@ -244,12 +244,12 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
     process with one Dispatch job per level, and no mesh is kept.
   - Expected: no test recomputes a walk.
   - Requirements: FR-R03G2504-006, SC-R03G2504-001, SC-R03G2504-004.
-  - Depends on: T-R03G2504-003.
-- [ ] T-R03G2504-007 (agent B) The three tests that need no placed part.
+  - Depends on: T-R03G2504-003. — Verified 2026-12-27: installed; `pieces` exit 0.
+- [X] T-R03G2504-007 (agent B) The three tests that need no placed part.
   - Start: free.
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift` (its first version).
   - Work:
-    - `fixturesMatchTheKernel`: ten fingerprints; readouts `dce7103b…`, `c28f5afb…` and `b8d0269b…` of
+    - `fixturesMatchTheKernel`: ten judgement digests; readouts `dce7103b…`, `c28f5afb…` and `b8d0269b…` of
       `r03-g25-fx-small` at `51/1/1`, `43/2/1` and `43/1/1`.
     - `modelReproducesTheCommittedFacts`: 60 levels with R = 2 and 40 with R = 3, 366 edits (195 ring turns, 86 cut
       turns, 85 shifts), 466 settings, all 100 witnesses end `solved`, 94 starts `missing` and 6 `excess`.
@@ -257,8 +257,8 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
       every half-space keeps a face; closed; at most 30 cuts.
   - Expected: they pass in T-009, row 5b.
   - Requirements: FR-R03G2504-004, FR-R03G2504-009, SC-R03G2504-003; US3-2.
-  - Depends on: T-R03G2504-006.
-- [ ] T-R03G2504-008 [P] (agent C) The probe's phase 1.
+  - Depends on: T-R03G2504-006. — Verified 2026-12-27: `pieces`: 3 tests. The ten "fingerprints" are the judgement digests of the kernel tests (D1).
+- [X] T-R03G2504-008 [P] (agent C) The probe's phase 1.
   - Start: free.
   - Files: `GL/SceneTests/GeodeLocksmithSceneProbeTests.swift`.
   - Work: the serialized suite `GeodeLocksmithSceneProbeTests` with `piecesAndRulesBound`. It builds the 18 pieces and
@@ -267,7 +267,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
     fixture name and no name of the scene target; its helpers are `fileprivate`.
   - Expected: 8 lines equal to lines 1 … 8 of `probe.txt`.
   - Requirements: FR-R03G2504-008, FR-R03G2504-009, FR-R03G2504-010.
-  - Depends on: T-R03G2504-003.
+  - Depends on: T-R03G2504-003. — Verified 2026-12-27: `probe` exit 0, 8 lines.
 - [ ] T-R03G2504-009 (lead) W1: install the pieces, compare the probe, commit.
   - Start: free.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `GeodeLocksmithScene`, test target

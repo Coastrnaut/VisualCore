@@ -116,6 +116,8 @@ let package = Package(
         .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
         // R03-G25-01: Geode Locksmith's rule kernel (integrated at X-R03-G25).
         .library(name: "GeodeLocksmithCore", targets: ["GeodeLocksmithCore"]),
+        // R03-G25-04: Geode Locksmith's scene compiler and its GL drawing.
+        .library(name: "GeodeLocksmithScene", targets: ["GeodeLocksmithScene"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
@@ -134,6 +136,20 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "GeodeLocksmith/CoreTests"),
+        // R03-G25-04: Geode Locksmith's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "GeodeLocksmithScene",
+                dependencies: ["GeodeLocksmithCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "GeodeLocksmith/Scene"),
+        // R03-G25-04: Geode Locksmith's scene tests and probe.
+        .testTarget(name: "GeodeLocksmithSceneTests",
+                    dependencies: ["GeodeLocksmithScene", "GeodeLocksmithCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "GeodeLocksmith/SceneTests"),
         // R03-G24-01: Snowflake Foundry's pure rule kernel on the shared half-space query, puzzle contract and product
         // search.
         .target(name: "SnowflakeFoundryCore",
