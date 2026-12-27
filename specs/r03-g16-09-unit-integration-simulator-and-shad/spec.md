@@ -134,6 +134,17 @@ Findings of [checklists/regression.md](checklists/regression.md):
 - F16: `SHA256SUMS` is checked for the committed folder only (plan.md, row 15).
 - F17: cv-001 has no idea card; the session starts with the tutorial text and sends no guide record (US4).
 
+### Corrected at tasks, 2026-12-27
+
+- K1, K2: `pw-27` and the reference regression run right after Polar Waveglass's adoption and before its push, so this
+  gate's VisualCore change is closed before the simulator pass.
+- K3: three builds, three rows: `sim-build-27-lift`, `sim-build-27-draft` and `sim-build-27` for the check run.
+- K4: `vc-lift-only` lists the files of this gate's own commits in VisualCore and VisualCoreRendering;
+  `game-unchanged` no longer names VisualCoreRendering; `api` looks for the lines of `api-update`.
+- K5: `<base>` follows the adoption in Color Vaults and the repair commit of R03-G17-06.
+- K6: README and testing document are edited before `docs` runs.
+- K7: `sim-build-27` has no `--result-name`; the tool uses it for test runs only.
+
 ## Coverage today
 
 The gate must not repeat the left columns. Host total before this gate: 371 tests in 28 suites, 103.7 s with the build
@@ -489,7 +500,7 @@ plan.md, section Checks, which adds order, times and the switch of each row.
 | Name | Command | Passes when |
 |---|---|---|
 | `api-before` | `python3 scripts/check_public_api.py` | exit 0; count noted |
-| `cv-before` | `timeout 540 swift test --package-path P --filter ColorVaults` | 371 tests in 28 suites today; the count at `<base>` is noted |
+| `cv-before` | `timeout 540 swift test --package-path P --filter ColorVaults` | 371 tests in 28 suites today, 372 expected with the test of R03-G17-06; the count at `<base>` is noted |
 | `vc-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreTestSupportTests` | exit 0; 6 new tests |
 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources` | exit 0 |
 | `api-update` | `python3 scripts/check_public_api.py --update` | only the lift lines added; `git diff` read |
@@ -499,7 +510,9 @@ plan.md, section Checks, which adds order, times and the switch of each row.
 | `type-scan-cv` | `timeout 540 swift build --package-path P --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a Color Vaults file; objects counted |
 | `cv-api` | `python3 scripts/check_public_api.py --packages P/ColorVaults --baseline .build/r03g1609-cv-api.txt --update` | 0 undocumented |
 | `ci-mirror-f` | `timeout 540 swift test --package-path P --filter ColorVaults` | exit 0, below 432 s (last 103.7 s) |
-| `sim-build-27` | `X --action build-for-testing --result-name r03g1609-build-27` | exit 0 |
+| `sim-build-27-lift` | `X --action build-for-testing` | exit 0 on the commit of Polar Waveglass's adoption |
+| `sim-build-27-draft` | `X --action build-for-testing` | exit 0 on the commit of the iOS suites, before its push |
+| `sim-build-27` | `X --action build-for-testing` | exit 0 on the commit with the pins |
 | `pw-27` | `X --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassSessionTests PolarWaveglassExperienceTests/PolarWaveglassMemoryTests --result-name r03g1609-pw-27` | 2 tests; pinned transcript unchanged |
 | `golden-27` | `X --action test --only-testing E/ColorVaultsGoldenFrameTests E/ColorVaultsLookParityTests --result-name r03g1609-golden-27` | 4 and 8 tests; 22 frames, 15 texts, 46 grids for 44 pairs; pin switch off, still switch on |
 | `session-27` | `X --action test --only-testing E/ColorVaultsSessionTests --result-name r03g1609-session-27` | 12 checkpoints; both write switches off |
@@ -507,16 +520,16 @@ plan.md, section Checks, which adds order, times and the switch of each row.
 | `suites-27` | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` | 0 failures; both write switches off; split by suite if it nears 540 s |
 | `golden-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-golden/ios27 --b <export>/docs/apps/color-vaults/stills-golden/ios27 --limit 0` | worst 0/255 over 22 stills |
 | `earlier-stills` | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence` | no output |
-| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources Packages/VisualCoreRendering External Vendor` | no output |
+| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources External Vendor` | no output |
 | `core-scene-unchanged` | `git diff --exit-code --stat --diff-filter=a <base> -- P/ColorVaults/Core P/ColorVaults/Scene` | no output: files were added, none was changed or removed |
-| `vc-lift-only` | `git diff --stat <base> -- Packages/VisualCore` | exactly the files of the lifts and the README |
+| `vc-lift-only` | `git log --name-only --oneline --grep=R03-G16-09 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | this gate's own commits list exactly the five files of the lifts: two sources, two test files and the README; none in VisualCoreRendering |
 | `local-command` | `python3 scripts/color_vaults_regression.py --only host` | exit 0 with one summary |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0 |
 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0 |
 | `script-tests-1` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | exit 0 |
 | `script-tests-2` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | exit 0 |
 | `script-tests-3` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | baseline unchanged since `api-update` |
+| `api` | `python3 scripts/check_public_api.py` | exit 0; the lines that `api-update` added are still there; lines of a later gate are quoted |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `steering` | `python3 scripts/validate_autocreator.py` | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | read and stated as it is; the gate does not wait for it |
@@ -576,4 +589,4 @@ Edited: `ExperienceTests/ColorVaultsLookParityTests.swift` (tiers 1 … 3), `Pac
 - cv-081's start setting shows warnings, dark floor and one closed pointer, as the start checks measured.
 - CI runs the host suites of the game in its own group already, so the workflow file needs no change.
 - The shared regression pieces stay as they are at 65e290bd5 until the plan; the plan reads them again and adds two.
-- R03-G17-06 has committed its adoption in Color Vaults before `<base>` is taken.
+- R03-G17-06 has committed its adoption in Color Vaults and its repair of Polar Waveglass before `<base>` is taken.

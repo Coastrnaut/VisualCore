@@ -7,6 +7,10 @@
 `P/PolarWaveglass`. "Model" marks figures of a read-only Python script; they are predictions. Nothing of this plan was
 built or run, except a type check of the contract sections named in contracts/regression.md.
 
+**Corrected at tasks, 2026-12-27**: the adoption is proven on iOS and the reference regression runs before the simulator
+pass, so the VisualCore window closes early (K1, K2); three builds have three names (K3); rows 20, 21 and 25 judge this
+gate's own commits (K4); `<base>` also follows the repair commit of R03-G17-06 (K5); documents come before `docs` (K6).
+
 ## Summary
 
 - **Core**: `ColorVaultsRegression` replays and re-solves the 100 vaults and names each fault by level and part.
@@ -84,7 +88,7 @@ Package graph: unchanged. ColorVaultsCore and ColorVaultsScene link VisualCoreEx
 | D7 | No new test for the picture after a memory warning: the lit still suite has it | a second test of the same rule |
 | D8 | Lift both repeated bodies | a ninth and a seventh copy |
 | D9 | An own VisualCore commit with its own baseline update and reference run | a window shared with other gates |
-| D10 | `<base>` and the write run come after R03-G17-06's adoption in Color Vaults | pins of a moving tree |
+| D10 | `<base>` and the write run come after R03-G17-06's adoption in Color Vaults and its repair commit | pins of a moving tree |
 | D12 | Shader pins are taken from a second, throwing expansion | the drawing's table, which hides a failed include |
 | D11 | Stills are drawn again in the check run | comparing a file with its copy |
 
@@ -214,30 +218,34 @@ not read them.
 ## Rulings of the lead (2026-12-27)
 
 - **Lifts (D8)**: both bodies are lifted, in this gate's own VisualCore commit with its own reference regression (D9).
-- **Order (D10)**: `<base>` is taken and the write run is made after R03-G17-06's adoption in Color Vaults is
-  committed: `ColorVaultsPicking.swift`, `ColorVaultsInputMap.swift` and the call of its lift L5. Steps 1 to 4 may be
-  drafted before.
+- **Order (D10)**: `<base>` is taken and the write run is made after two commits of R03-G17-06: the VisualCore commit
+  with the adoption in Color Vaults (`ColorVaultsPicking.swift`, `ColorVaultsInputMap.swift`, the call of its lift L5
+  and one test), and the repair commit, which edits Polar Waveglass's input map, one of its suites and its package
+  manifest. Steps 1 to 4 may be drafted before.
+- **K1 to K7** of the tasks step are accepted as proposed (2026-12-27).
 - **Contrast (D2)**: a contrast difference is named `target`; the tenth alteration proves it.
 
 ## Order of work
 
 | Step | What | Commit |
 |---|---|---|
-| 0 | See that no other gate has open edits in `CV`, `P/Package.swift`, `VC`, `Packages/VisualCoreRendering` or the API baseline; note `<base>`; the two baseline rows | – |
-| 1 | Lifts with tests, baseline, README row | yes |
-| 2 | Polar Waveglass adopts; its manifest is rewritten | yes |
+| 0 | R03-G17-06's tasks T-R03G1706-009, -010, -011 and -020 are done. No other gate has open edits in `CV`, `PW`, `P/Package.swift`, `VC`, `Packages/VisualCoreRendering` or the API baseline; note `<base>`; the two baseline rows | – |
+| 1 | Lifts with tests, baseline, README row | yes, not pushed |
+| 2 | Polar Waveglass adopts; its manifest is rewritten | yes, not pushed |
+| 2a | Export of that commit, ANGLE frameworks; `sim-build-27-lift` and `pw-27` | – |
+| 2b | Reference regression, rows 23 and 24; push after the visible scan; the VisualCore window closes | – |
 | 3 | Checker and golden list: tests first, then the source; script and its class (C, D, I in parallel) | yes |
 | 4 | iOS suites, empty fixtures, `Package.swift` (E, F, G, H in parallel; the lead joins) | yes, not pushed |
-| 5 | Export of HEAD, ANGLE frameworks, build for testing. Only when it is green may step 4 be pushed | – |
+| 5 | Export of HEAD, ANGLE frameworks, `sim-build-27-draft`. Only when it is green may step 4 be pushed | – |
 | 6 | Write run in `<export>` | – |
 | 7 | Copy back JSON, PNG and pins; `SHA256SUMS`; look at the 22 pictures | yes |
-| 8 | Fresh export of that commit; still folder removed; build; all simulator check rows with the pin switch unset; then rows 19 to 21 at once | – |
-| 9 | Reference regression, scripts, docs, steering; push after the visible scan | yes |
-| 10 | `since-export`; README, testing doc, index; `catalog` last; record | yes |
+| 8 | Fresh export of that commit; still folder removed; `sim-build-27`; rows 14 to 18 with the pin switch unset; then rows 19 to 21 at once | – |
+| 9 | README and testing document, then `docs`; script tests, steering, `api`; push after the visible scan | yes |
+| 10 | `since-export`; index; `catalog` last; record and the README row | yes |
 
-Steps 1 and 2 are this gate's own VisualCore change (research D9); no other gate has one open then. Step 3 does not
-depend on them; steps 4 G and H do. Before each
-simulator row the lead reads `<export>/.export-head` and compares it with HEAD, and runs `pgrep -fl xcodebuild`.
+Steps 1 to 2b are this gate's own VisualCore change (research D9); no other gate has one open then. Step 3 does not
+depend on them; steps 4 G and H do. Before each simulator row the lead reads `<export>/.export-head`, compares it with
+the commit that the row is meant to prove, and runs `pgrep -fl xcodebuild`.
 
 If the pushed CI job must stay green between steps 4 and 7: it does. CI runs only the host suites of this package, where
 the iOS files are empty.
@@ -253,7 +261,7 @@ in the recorded argv. A rerun takes `-r2` in the check name and in `--result-nam
 | # | Name | argv | Expected | s |
 |---|---|---|---|---|
 | 1 | `api-before` | `python3 scripts/check_public_api.py` | exit 0; count noted | 1 |
-| 2 | `cv-before` | `timeout 540 swift test --package-path P --filter ColorVaults` | 371 tests in 28 suites today; the count at `<base>` is noted | 104 |
+| 2 | `cv-before` | `timeout 540 swift test --package-path P --filter ColorVaults` | 371 tests in 28 suites today, 372 expected with the test of R03-G17-06; the count at `<base>` is noted | 104 |
 | 3 | `vc-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreTestSupportTests` | exit 0; 6 new tests | 10…70 |
 | 4 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources` | exit 0 | 13 |
 | 5 | `api-update` | `python3 scripts/check_public_api.py --update` | only the lift lines added; `git diff` read | 1 |
@@ -262,8 +270,10 @@ in the recorded argv. A rerun takes `-r2` in the check name and in `--result-nam
 | 8 | `cv-regression` | `timeout 540 swift test --package-path P --filter 'ColorVaults(Regression\|Golden)Tests'` | 19 tests in 2 suites; new part below 30 s | 15…40 |
 | 9 | `type-scan-cv` | `timeout 540 swift build --package-path P --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a Color Vaults file; its objects were compiled | 20…100 |
 | 10 | `cv-api` | `python3 scripts/check_public_api.py --packages P/ColorVaults --baseline .build/r03g1609-cv-api.txt --update` | 0 undocumented | 1 |
-| 11 | `ci-mirror-f` | `timeout 540 swift test --package-path P --filter ColorVaults` | 19 tests and 2 suites more than row 2 (390 in 30 today); below 432 s | 110…135 |
-| 12 | `sim-build-27` | `X --action build-for-testing` | exit 0 | 80…200 |
+| 11 | `ci-mirror-f` | `timeout 540 swift test --package-path P --filter ColorVaults` | 19 tests and 2 suites more than row 2 (391 in 30 expected); below 432 s | 110…135 |
+| 12a | `sim-build-27-lift` | `X --action build-for-testing` | exit 0 on the commit of step 2 | 80…200 |
+| 12b | `sim-build-27-draft` | `X --action build-for-testing` | exit 0 on the commit of step 4 | 80…200 |
+| 12 | `sim-build-27` | `X --action build-for-testing` | exit 0 on the commit of step 7 | 80…200 |
 | 13 | `pw-27` | `X --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassSessionTests PolarWaveglassExperienceTests/PolarWaveglassMemoryTests --result-name r03g1609-pw-27` | 2 tests; pinned transcript unchanged | 60 |
 | 14 | `golden-27` | `X --action test --only-testing E/ColorVaultsGoldenFrameTests E/ColorVaultsLookParityTests --result-name r03g1609-golden-27` | 4 and 8 tests; 22 frames, 15 texts, 46 grids for 44 pairs | 40…70 |
 | 15 | `golden-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-golden/ios27 --b <export>/docs/apps/color-vaults/stills-golden/ios27 --limit 0` | worst 0/255 over 22; `SHA256SUMS: ok` for the committed folder (the drawn one has no such file) | 5 |
@@ -271,13 +281,13 @@ in the recorded argv. A rerun takes `-r2` in the check name and in `--result-nam
 | 17 | `memory-27` | `X --action test --only-testing E/ColorVaultsMemoryTests --result-name r03g1609-memory-27` | 1 test; 12 readings, each at most 16 MB from cycle 1 | 35 |
 | 18 | `suites-27` | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` | 0 failures | 150…300 |
 | 19 | `earlier-stills` | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence` | no output | 1 |
-| 20 | `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources Packages/VisualCoreRendering External Vendor` | no output | 1 |
+| 20 | `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources External Vendor` | no output | 1 |
 | 20b | `core-scene-unchanged` | `git diff --exit-code --stat --diff-filter=a <base> -- P/ColorVaults/Core P/ColorVaults/Scene` | no output: files were added, none was changed or removed | 1 |
-| 21 | `vc-lift-only` | `git diff --stat <base> -- Packages/VisualCore` | exactly the files of the lifts and the README | 1 |
+| 21 | `vc-lift-only` | `git log --name-only --oneline --grep=R03-G16-09 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | this gate's own commits list exactly the five files of the lifts: two sources, two test files and the README; none in VisualCoreRendering | 1 |
 | 22 | `local-command` | `python3 scripts/color_vaults_regression.py --only host` | exit 0; one summary | 110…135 |
 | 23 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0 | 25…110 |
 | 24 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0 | 30…105 |
-| 25 | `api` | `python3 scripts/check_public_api.py` | baseline unchanged since row 5 | 1 |
+| 25 | `api` | `python3 scripts/check_public_api.py` | exit 0; the lines that row 5 added are still there; lines of a later gate are quoted | 1 |
 | 26 | `script-tests-1` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | exit 0; 7 more tests | 50…260 |
 | 27 | `script-tests-2` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | exit 0 | 25 |
 | 28 | `script-tests-3` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | exit 0 | 330…380 |
@@ -287,9 +297,13 @@ in the recorded argv. A rerun takes `-r2` in the check name and in `--result-nam
 | 31b | `since-export` | `git diff --exit-code --stat --diff-filter=a <export-head> -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources P/ColorVaults` | no output; otherwise rows 12 to 18 run again from a new export | 1 |
 | 32 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0; the last row | 1 |
 
-- **Exit 0 alone proves nothing** in rows 8, 9, 11, 14, 16, 17 and 18: a filter that matches no test also ends well. The
-  lead reads the test count. Row 15 proves something only after the still folder was removed (research D11). Row 21
+- **Exit 0 alone proves nothing** in rows 8, 9, 11, 13, 14, 16, 17 and 18: a filter that matches no test also ends well.
+  The lead reads the test count. Row 15 proves something only after the still folder was removed (research D11). Row 21
   always exits 0; its file list is read.
+- **Own commits (K4).** Every commit of this gate names R03-G16-09 in its subject, so row 21 finds it. A commit of
+  another gate that names it in its text is told apart by its subject and quoted. Rows 19, 20 and 20b stay against
+  `<base>`, because their paths are Color Vaults' own or nobody's: a foreign change there is a finding, not an
+  exception.
 - **Switches**, exported in the shell and never in an argv: row 14 `TEST_RUNNER_VC_WRITE_STILLS`; row 17
   `TEST_RUNNER_COLOR_VAULTS_MEMORY_ISOLATED=1`; `TEST_RUNNER_VC_WRITE_GOLDENS` is unset in all rows.
 - **The still switch is unset again after row 14.** Five older suites read it as well (Still, LitStill, Input, Guide,
@@ -318,7 +332,7 @@ in the recorded argv. A rerun takes `-r2` in the check name and in `--result-nam
 | FR-009; SC-005 | session | 16 |
 | FR-010; SC-006 | memory | 17 |
 | FR-011 | script class, local command, unset switch | 14, 16, 22, 26 |
-| FR-012; SC-007 | whole pass, unchanged files, lifts | 1 to 7, 10, 11, 13, 18 to 21, 23 to 25, 31b |
+| FR-012; SC-007 | whole pass, unchanged files, lifts | 1 to 7, 10, 11, 12a, 13, 18 to 21, 23 to 25, 31b |
 
 ## Pre-mortem
 

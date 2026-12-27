@@ -108,6 +108,13 @@ Other gates change VisualCore too: R03-G17-06, R03-G18-06 and R03-G24-04. The le
 - The two lifts here touch only VisualCoreTestSupport, which no app target links. The procedure is the full one all the
   same; rule 13 knows no exception.
 - *Rejected*: one shared window with one reference run for several gates. It ties gates together that can finish alone.
+- **Corrected at tasks, 2026-12-27** (K1, K2): the window opens with the lift commit and closes when the adoption passed
+  on iOS 27.2 (`sim-build-27-lift`, `pw-27`) and both chunks of the reference regression ended with exit 0. This is
+  before the first iOS suite of Color Vaults is installed. *Rejected*: the regression after the whole simulator pass,
+  which would hold up every other gate with a VisualCore change.
+- **Corrected at tasks, 2026-12-27** (K4): other gates change VisualCore and VisualCoreRendering while this gate runs
+  (R04-F05 among them). So the row `vc-lift-only` lists the files of this gate's own commits in both packages, and
+  `game-unchanged` no longer names VisualCoreRendering.
 
 ## D10. R03-G17-06 edits Color Vaults too
 
@@ -115,8 +122,11 @@ Its plan adopts lifts in `ColorVaultsPicking.swift` and `ColorVaultsInputMap.swi
 ends a sweep in Color Vaults too. The transcript depends on picking and input. So `<base>` is taken, and the write run
 made, after that adoption is committed; the transcript then pins the adopted code.
 
-- The adoption may add host tests. The counts 371 and 390 are those of today: row 2 notes the count at `<base>`, and
-  row 11 expects 19 tests and 2 suites more.
+- The adoption adds one host test, so 372 are expected at `<base>` and 391 at the end. The count 371 is that of today:
+  row 2 notes the count at `<base>`, and row 11 expects 19 tests and 2 suites more.
+- **Corrected at tasks, 2026-12-27** (K5): `<base>` also follows the repair commit of R03-G17-06 (T-R03G1706-020). It
+  edits Polar Waveglass's input map, one of its suites and its package manifest. Taken before it, `pw-manifest-write`
+  would mix the changes of two gates. The adoption is T-R03G1706-009, its commit -010, its reference regression -011.
 - After the check run another gate may still change shared code. Row `since-export` shows a changed file; then the
   simulator rows run again from a new export.
 
