@@ -13,6 +13,7 @@ import PendulumTimeglassCore
 import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreScenes
+import VisualCoreShaderSource
 
 /// The present the look is drawn at: a compiled tick and the smoothed share of the step after it.
 ///
@@ -104,8 +105,7 @@ public enum TimeglassPartCodes {
     /// Range: any finite undeformed z; a non-finite z or a result outside Int32 gives −1 (no tick). Cost: O(1).
     /// Deterministic.
     public static func echoTick(z: Double) -> Int {
-        let t: Double = ((TimeglassShading.bandOrigin - z) / TimeglassShading.tickPitch + 0.5).rounded(.down)
-        return Int(exactly: t).flatMap { Int32(exactly: $0) }.map { Int($0) } ?? -1
+        GhostTrail.tick(at: z, origin: TimeglassShading.bandOrigin, pitch: -TimeglassShading.tickPitch)
     }
 
     /// The slot flags of a dial's records text; nil for a text of another form. Cost: O(loop).
@@ -201,9 +201,9 @@ public struct TimeglassStateUniforms: Sendable, Equatable {
     }
 
     /// max(0, 1 − |t − τ|). Range: 0 … 1. Cost: O(1). Deterministic.
-    public func presence(tick: Int) -> Double { max(0, 1 - abs(Double(tick) - present.tau)) }
+    public func presence(tick: Int) -> Double { GhostTrail.presence(tick: tick, present: present.tau) }
 
     /// clamp(τ − t, 0, 1): 1 on the past side, 0 at and after the present, linear in between (A1). Cost: O(1).
     /// Deterministic.
-    public func sand(tick: Int) -> Double { min(max(present.tau - Double(tick), 0), 1) }
+    public func sand(tick: Int) -> Double { GhostTrail.past(tick: tick, present: present.tau) }
 }

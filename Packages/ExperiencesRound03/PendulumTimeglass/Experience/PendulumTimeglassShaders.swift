@@ -137,7 +137,7 @@ enum PendulumTimeglassShaders {
     #include "vc/lamp.glsl"
     #include "vc/glass.glsl"
     #include "vc/glassfilm.glsl"
-    #include "vc/surface.glsl"
+    #include "vc/ghosttrail.glsl"
     #include "vc/wave.glsl"
     #include "vc/radial.glsl"
     #include "vc/code.glsl"
@@ -253,11 +253,10 @@ enum PendulumTimeglassShaders {
     #if PT_PROGRAM == 3
     vec3 pt_echo(vec3 c, float t, vec3 base, vec3 spec) {
         float tau = u_stack.y;
-        float sand = clamp(tau - t, 0.0, 1.0);
+        float sand = vc_ghostPast(t, tau);
         float age = abs(t - tau);
-        float presence = max(0.0, 1.0 - age);
-        float fade = vc_ghostFade(age, u_ghost.x, u_ghost.y);
-        float weight = min(1.0, u_ghost.z + (1.0 - u_ghost.z) * fade * u_ghost.w);
+        float presence = vc_ghostPresence(t, tau);
+        float weight = vc_ghostWeight(age, u_ghost.x, u_ghost.y, u_ghost.z, u_ghost.w);
         float x = t / max(u_stack.z, 1.0);
         float pulse = vc_travellingGain(1.0, u_wave.y * sand, u_wave.x, 0.0, x, u_stack.w, u_wave.w);
         float breath = vc_travellingGain(1.0, 0.0, u_wave.x, u_wave.z, 0.0, u_stack.w, u_wave.w);
@@ -299,7 +298,7 @@ enum PendulumTimeglassShaders {
         #elif PT_PROGRAM == 5
             c = pt_dim(PT_FROSTED, u_cores.w, base, spec);
         #elif PT_PROGRAM == 3
-            float t = floor((PT_BAND_ORIGIN - v_world.z) / PT_TICK_PITCH + 0.5);
+            float t = vc_ghostTick(v_world.z, PT_BAND_ORIGIN, -PT_TICK_PITCH);
             c = pt_echo(pt_colour(int(u_stack.x + 0.5)), t, base, spec);
         #else
             int code = vc_vertexCode(v_uv.x, \(TimeglassPartCodes.scale));

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglassSceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests",
+  "elapsed_seconds": 142.809,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:55:14+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.pt-host.log",
+  "log_sha256": "cefbe00c8d68b004020c6fa342ee0146a58260dfacce5d643652f8ef5b8b6451",
+  "name": "pt-host",
+  "started": "2026-12-27T06:52:51+00:00",
+  "timed_out": false
+}

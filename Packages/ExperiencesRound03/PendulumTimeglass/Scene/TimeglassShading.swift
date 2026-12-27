@@ -1,9 +1,9 @@
 // TimeglassShading — feature R03-G19-05 T-R03G1905-012, 016, 020, 024 (agent B) (FR-R03G1905-001 … 006, 008; spec
 // §Classes; research D3, D4, D5; contract specs/r03-g19-05-glsl-lighting-and-post-processing-v/contracts/look.md). The
 // CPU twin of the Pendulum Timeglass programs, built on the shared terms only: `LitShading` (base, specular, lamp,
-// levelled, luminance cap, fit, encode), `GlassShading`, `SurfaceShading.ghostFade`, `TravellingWave` and
-// `RadialGradient`. The GLSL mirrors it term by term (parity 2/255 per channel, deformed vertices within 0.5 px) and
-// reads its constants from here (one owner per value).
+// levelled, luminance cap, fit, encode), `GlassShading`, `GhostTrail`, `TravellingWave` and `RadialGradient`. The
+// GLSL mirrors it term by term (parity 2/255 per channel, deformed vertices within 0.5 px) and reads its
+// constants from here (one owner per value).
 import Foundation
 import PendulumTimeglassCore
 import VisualCoreMath
@@ -63,18 +63,13 @@ public enum TimeglassShading {
         .scalar(bandOrigin),
     ]
 
-    /// min(1, ghostFloor + (1 − ghostFloor) · ghostFade(age) · echoOpacity) (M3), `age` = |t − τ|.
+    /// `GhostTrail.weight` with the look's life, curve and floor and the variety's echo opacity (M3), `age` = |t − τ|.
     ///
     /// Range: ghostFloor … 1; an age the shared fade refuses (negative or non-finite) gives ghostFloor. Cost: O(1).
     /// Deterministic.
     public static func ghostWeight(age: Double, look: TimeglassLook, variety: TimeglassVariety) -> Double {
-        let fade: Double
-        do {
-            fade = try SurfaceShading.ghostFade(age: age, life: look.ghostLife, curve: look.ghostCurve)
-        } catch {
-            fade = 0
-        }
-        return min(1, look.ghostFloor + (1 - look.ghostFloor) * fade * variety.echoOpacity)
+        GhostTrail.weight(age: age, life: look.ghostLife, curve: look.ghostCurve, ghostFloor: look.ghostFloor,
+                          opacity: variety.echoOpacity)
     }
 
     /// The sand pulse's gain: `TravellingWave.gain(core: 1, wave: pulseAmplitude · sand, length: pulseLength,

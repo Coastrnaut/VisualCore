@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "ghostFade",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift"
+  ],
+  "command": "git grep --no-index -L -F -e ghostFade -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:55:14+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.pt-no-ghost-copy.log",
+  "log_sha256": "7c40bd26d5c078b862a5110c3079479c803ff3ca97d92f54e55355e9410f90f0",
+  "name": "pt-no-ghost-copy",
+  "started": "2026-12-27T06:55:14+00:00",
+  "timed_out": false
+}

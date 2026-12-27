@@ -296,7 +296,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/VisualCoreRendering/README.md`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
   - Depends on: T-R03G2005-009. — Verified 2026-12-27: the diff is the five contract lines and `windowShare` (A21), none removed; 6,603 = N + 6, 0 undocumented; `readme-lift` lists both files; committed together.
-- [ ] T-R03G2005-011 (lead) Apply the forwarding, prove it on the host, commit it on its own.
+- [X] T-R03G2005-011 (lead) Apply the forwarding, prove it on the host, commit it on its own.
   - Files: `PT/Scene/TimeglassShading.swift`, `PT/Scene/TimeglassPartCodes.swift`,
     `PT/Experience/PendulumTimeglassShaders.swift`.
   - Expected: 75 tests in the scene bundle, the number of `R03-G19-05.host-look-all` unless that gate added some; the
@@ -307,7 +307,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift
     Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-008, T-R03G2005-010.
+  - Depends on: T-R03G2005-008, T-R03G2005-010. — Verified 2026-12-27: `pt-host` 75 tests, the pinned digests hold; `pt-no-ghost-copy` lists both files; the band rule, presence, past share and weight are `GhostTrail`'s and `vc/ghosttrail.glsl`'s now.
 - [ ] T-R03G2005-012 (lead) Prove lift and forwarding on iOS 27.2 from one export; then push both commits.
   - Files: none in the repository.
   - Work: refresh `<export>` from T-011's commit, clone the ANGLE frameworks into it with `cp -c -R`, write
