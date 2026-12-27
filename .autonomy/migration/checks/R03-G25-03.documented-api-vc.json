@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreMath"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreMath",
+  "elapsed_seconds": 2.581,
+  "exit_code": 0,
+  "finished": "2026-12-27T03:01:01+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.documented-api-vc.log",
+  "log_sha256": "a285c1dcbcf0868b71f76e0f567fec52fe84596ebbc96b784a922b7675254c19",
+  "name": "documented-api-vc",
+  "started": "2026-12-27T03:00:59+00:00",
+  "timed_out": false
+}

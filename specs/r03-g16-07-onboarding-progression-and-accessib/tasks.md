@@ -644,12 +644,12 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Check: `shared-unchanged` (row 20): `git diff --exit-code --stat <base> -- Packages/VisualCore
     Packages/VisualCoreRendering docs/api`.
   - Requirements: FR-R03G1607-011, SC-R03G1607-008. Depends on: T-036. — Verified 2026-12-26: api and shared-unchanged exit 0; no commit of this gate touches a shared package
-- [ ] T-R03G1607-038 (lead) Measure CI group f alone, with the filter that `.github/workflows/ci.yml` holds then.
+- [X] T-R03G1607-038 (lead) Measure CI group f alone, with the filter that `.github/workflows/ci.yml` holds then.
   - Expected: at most 459 s, a warning in the tick above 432 s (94 s before; 110 to 180 s predicted); core 185 tests in
     13 suites and scene 125 in 10 (161 and 109 at `<base>`). Above 459 s the group is split; no test is shortened.
   - Check: `ci-mirror-f` (row 30): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaults`.
-  - Requirements: SC-R03G1607-008. Depends on: T-031.
+  - Requirements: SC-R03G1607-008. Depends on: T-031. — Verified 2026-12-26: ci-mirror-f exit 0 in 119 s with the build, limit 459 s; core 185 tests in 13 suites, scene 125 in 10
 
 ## Phase 12: Polish (lead)
 

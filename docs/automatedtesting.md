@@ -12,7 +12,7 @@ lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, 
 R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
 R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-06's
 touch input, R03-G20-04's and R03-G21-04's scenes with `Mesh.beads`, R03-G22-03's and
-R03-G23-03's curricula; R03-G16-05's
+R03-G23-03's curricula; R03-G16-07's marks and guide; R03-G16-05's
 GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
 Foundry and Geode Locksmith in group a, Pendulum Timeglass and Time-Lock Labyrinth in group e; on 2026-12-26 group a took 353 s, d 329 s,
 e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g; then c 315 s and g 150 s).
@@ -1334,6 +1334,19 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - The 343 probe lines without times are equal on the host and iOS 27.2 (`sim-27`, 37 + 3 tests in the export). The
     longest simulator test took 93.7 s, because it waits for a walk that several tests share.
   - `stills-27` wrote five stills; their hashes agree in two runs and in `SHA256SUMS`. iOS 26.5 follows at X-R03-G20.
+- **Marks beside colour, a guide panel, and three tests that failed for their own reasons** (R03-G16-07, 2026-12-26).
+  - Host: 185 core tests in 13 suites and 125 scene tests in 10 (`ci-mirror-f`, 119 s with the build). The first-view
+    test checks that each of 200 first views keeps its margin.
+  - iOS 27.2 from the export: `guide-sim-27-r2` 11 guide and 7 progress tests, `earlier-sim-27` 35 tests. Marks agree
+    with the CPU twin within 1/255; the lowest contrast is 1.46 : 1, the limit 1.2 : 1. Six stills.
+  - `guide-sim-27` had failed in three tests, each time in the test: a contrast sample took 3 pixels of a side wall that
+    carries no mark; a list was so high that the level to scroll to was already visible; a sentence was read before any
+    check had made one. No limit was changed. Copy the corrected file into the repository before committing its record:
+    here the record was committed one commit earlier.
+- **A type-check scan proves nothing about files it does not compile** (2026-12-26). `touch` alone does not make the
+  build compile a file again: nine `type-check-scan` runs ended with exit 0 and few or no new objects. Remove the
+  game's own `*.build` folders in `.build-typecheck` first, then count the objects newer than a stamp; there must be at
+  least one for every Swift file. All nine repeats (`type-check-scan-r2`, 6 to 9 s each) had no slow expression.
 - **An exact placement counter as the repair probe of a stored curriculum** (R03-G23-03, 2026-12-26).
   - Path as at R03-G22-03, with two more steps: `counter-solver` first proves the counter against the solver, and
     `proof-measure` times proofs and oracles with `--no-parallel`.

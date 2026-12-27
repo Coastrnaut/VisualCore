@@ -495,7 +495,7 @@ oracles.
   = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests`. After:
   045. Refs: SC-R03G2203-001 … SC-R03G2203-008. — Verified 2026-12-26: `host-core-r3` exit 0, 175 tests in 14 suites; no
   file of R03-G22-01 or -02 changed.
-- [ ] T-R03G2203-047 (Lead) Static checks and neighbours, five run-checks. Expected: `documented-decls` = `python3
+- [X] T-R03G2203-047 (Lead) Static checks and neighbours, five run-checks. Expected: `documented-decls` = `python3
   scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline
   .build/r03g2203-mo-api.txt --update` prints 146 + N and undocumented 0; `documented-api` = `python3
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory` exits 0; `type-check-scan` =
@@ -504,11 +504,11 @@ oracles.
   cold stop at 540 s the rerun reuses the cache); `round03-curricula` = `timeout 540 swift test --package-path
   Packages/ExperiencesRound03 --filter CurriculumTests` passes every curriculum, Moire's among them, test count
   quoted; `api-baseline` = `python3 scripts/check_public_api.py` passes with no change of this gate in `docs/api`.
-  Check: the five exits, read one by one. After: 046. Refs: FR-R03G2203-012, SC-R03G2203-008.
-- [ ] T-R03G2203-048 (Lead) **Curriculum commit**: three Core files, six test files, the resource, the one-line
+  Check: the five exits, read one by one. After: 046. Refs: FR-R03G2203-012, SC-R03G2203-008. — Verified 2026-12-26: documented-decls 221 and 0 undocumented, documented-api and api-baseline exit 0; type-check-scan-r2 exit 0, 0 slow expressions, all 24 files compiled again (type-check-scan had reused old objects and proves nothing); round03-curricula exit 0, 25 suites, 616 tests
+- [X] T-R03G2203-048 (Lead) **Curriculum commit**: three Core files, six test files, the resource, the one-line
   `Package.swift` hunk, the check records, the ticks. Expected: `git show --stat` lists only these; the staged
   resource equals the tested one. Check: `git show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0, then push.
-  After: 047. Refs: FR-R03G2203-010.
+  After: 047. Refs: FR-R03G2203-010. — Verified 2026-12-26: committed as d8ea3ce4c; the push follows with the next passing scan
 
 **Checkpoint**: US1 … US5 proven on the host, digest pinned.
 
@@ -545,9 +545,9 @@ oracles.
   `ci-mirror-c-r2` and, if needed, `ci-mirror-new`. After: 051. Refs: SC-R03G2203-008. — Verified 2026-12-26: moved
   although the 459 s line was not reached, together with Phase Garden and to the new group g (1769e6c06), not e;
   `ci-mirror-g` exit 0 in 150 s, group c without both 315 s.
-- [ ] T-R03G2203-053 (Lead) **Evidence commit**: the records of 050 … 052, the "Measured against predicted" table of
+- [X] T-R03G2203-053 (Lead) **Evidence commit**: the records of 050 … 052, the "Measured against predicted" table of
   `plan.md` filled from the logs, the ticks. Expected: every row has a measured value with its check name. Check: `git
-  show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 050, 052. Refs: archived prompt (evidence).
+  show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 050, 052. Refs: archived prompt (evidence). — Verified 2026-12-26: committed with this tick; every row of Measured against predicted names its check
 
 ## Phase 10: Polish and close (lead)
 
@@ -556,10 +556,10 @@ oracles.
   `script-tests-a` = `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `script-tests-b` = `python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`, `script-tests-c` = `python3 scripts/test_scripts.py -k
   'tool_tests_*'`. After: 053. Refs: SC-R03G2203-008.
-- [ ] T-R03G2203-055 (Lead) **Docs commit**: the R03-G22 row and date in `README.md`; "Last updated" and an R03-G22-03
+- [X] T-R03G2203-055 (Lead) **Docs commit**: the R03-G22 row and date in `README.md`; "Last updated" and an R03-G22-03
   entry in `docs/automatedtesting.md` (test and suite counts, serial seconds, load time, group seconds, lessons).
   Every figure is copied from a log. Expected: only this gate's lines are staged. Check: `git diff --cached`;
-  `prepush_scan.py` exit 0; push. After: 053. Refs: CLAUDE.md rules 16 and 17.
+  `prepush_scan.py` exit 0; push. After: 053. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-26: README row and the R03-G22-03 entry of docs/automatedtesting.md are committed
 - [ ] T-R03G2203-056 (Lead) Document checks. Expected: both exit 0. Check: run-check `docs` = `python3
   scripts/validate_docs.py`; run-check `autocreator` = `python3 scripts/validate_autocreator.py`. After: 055. Refs:
   archived prompt (documentation).

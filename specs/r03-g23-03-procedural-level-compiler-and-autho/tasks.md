@@ -469,11 +469,11 @@ per band.
   `documented-api` exits 0. Check: the four run-checks, read one by one. After: 045. Refs: FR-R03G2303-012,
   SC-R03G2303-008. — Verified 2026-12-26: `g2301-unchanged` and `g2302-unchanged` list nothing; `documented-decls` 208,
   0 undocumented; `documented-api` exit 0.
-- [ ] T-R03G2303-047 (Lead) Compiler checks and neighbours. Expected: `type-check-scan` has no warning in this gate's
+- [X] T-R03G2303-047 (Lead) Compiler checks and neighbours. Expected: `type-check-scan` has no warning in this gate's
   files (after a cold stop at 540 s the rerun reuses the cache); `compile-time` prints release seconds per band, on
   which nothing depends; `round03-curricula` passes every curriculum, test count quoted; `api-baseline` passes with no
   change of this gate in `docs/api`. Check: the four run-checks, read one by one. After: 046. Refs: FR-R03G2303-012,
-  SC-R03G2303-008.
+  SC-R03G2303-008. — Verified 2026-12-26: type-check-scan-r2 exit 0, 0 slow expressions, all 25 files compiled again (type-check-scan, also exit 0, had reused old objects and proves nothing); compile-time exit 0, 2.4 s for all bands in release; round03-curricula exit 0, 23 suites, 560 tests; api-baseline exit 0, 6,571
 - [X] T-R03G2303-048 (Lead) **Curriculum commit**: three Core files, six test files, the resource, the one-line
   `Package.swift` hunk, the check records, the ticks. Its push waits for 053 (and 054), because a slow group a would
   turn CI red; if another gate pushes `main` in between, the commit goes with it, and 053 is then read before the next
@@ -482,15 +482,15 @@ per band.
   committed with this tick after `round03-curricula` (exit 0, 23 suites) and `api-baseline` (6,571, unchanged);
   `type-check-scan` and `compile-time` of T-047 follow in one cold run after the next installs. The staged resource is
   the file of `resource-write` (72,253 bytes).
-- [ ] T-R03G2303-049 [US2] (Lead) A second whole compile on the committed tree. Expected: `resource-write-r2` prints
+- [X] T-R03G2303-049 [US2] (Lead) A second whole compile on the committed tree. Expected: `resource-write-r2` prints
   the same digest and byte count; `resource-equal` lists nothing. Check: run-checks `resource-write-r2`, then
-  `resource-equal`. After: 048. Refs: FR-R03G2303-002, US2-AC1, SC-R03G2303-004.
-- [ ] T-R03G2303-050 (Lead) Nothing shared changed: compare the curriculum commit with its parent over the shared
+  `resource-equal`. After: 048. Refs: FR-R03G2303-002, US2-AC1, SC-R03G2303-004. — Verified 2026-12-26: resource-write-r2 exit 0, digest 264830f1… and 72,253 bytes as before; resource-equal exit 0, no file listed
+- [X] T-R03G2303-050 (Lead) Nothing shared changed: compare the curriculum commit with its parent over the shared
   paths, since other gates change VisualCore meanwhile. Expected: `vc-unchanged` lists nothing. Only if a shared file
   did change: the two reference chunks run, each alone, with `///` docs and baseline lines; otherwise the tick says
   "reference not needed". A later commit of this gate under `Packages/` repeats it as `vc-unchanged-r2`. Check:
   run-check `vc-unchanged`; if needed `reference-1` and `reference-2`. After: 048. Refs: FR-R03G2303-012,
-  SC-R03G2303-008.
+  SC-R03G2303-008. — Verified 2026-12-26: vc-unchanged exit 0; reference not needed
 
 **Checkpoint**: US1 … US5 proven on the host, digest pinned.
 
@@ -518,20 +518,20 @@ per band.
   in **its own commit** with these checks. Expected: both groups below 459 s, and each round-three suite in exactly
   one group. Otherwise ticked "not needed" with the seconds of 053. Check: run-checks `ci-mirror-<letter>` and
   `ci-mirror-a-r2`. After: 053. Refs: SC-R03G2303-008. — Verified 2026-12-26: not due; T-R03G2303-053 measured 353 s.
-- [ ] T-R03G2303-055 (Lead) **Evidence commit**: the records of 049 … 054, the measured seconds, counts and byte size
+- [X] T-R03G2303-055 (Lead) **Evidence commit**: the records of 049 … 054, the measured seconds, counts and byte size
   in `research.md`, the evidence note, the ticks; then the first push. Expected: every planned figure has a measured
   value with its check name. Check: `git show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 050, 052, 054.
-  Refs: archived prompt (evidence).
+  Refs: archived prompt (evidence). — Verified 2026-12-26: committed with this tick; every planned figure in quickstart.md names its check, those of T-056 … T-062 excepted; the push follows with the next passing scan
 
 ## Phase 10: Polish and close (lead)
 
 - [ ] T-R03G2303-056 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
   until each ends. Expected: "OK" with a non-zero count in each. Check: run-checks `script-tests-a`, `script-tests-b`,
   `script-tests-c`, each with `--timeout 900`. After: 055. Refs: SC-R03G2303-008.
-- [ ] T-R03G2303-057 (Lead) **Docs commit**: the R03-G23 row and date in `README.md` (as a blob); "Last updated" and an
+- [X] T-R03G2303-057 (Lead) **Docs commit**: the R03-G23 row and date in `README.md` (as a blob); "Last updated" and an
   R03-G23-03 entry in `docs/automatedtesting.md` (test and suite counts, serial seconds, load time, group seconds,
   lessons). Every figure is copied from a log. Expected: only this gate's lines are staged. Check: `git diff
-  --cached`; `prepush_scan.py` exit 0; push. After: 055. Refs: CLAUDE.md rules 16 and 17.
+  --cached`; `prepush_scan.py` exit 0; push. After: 055. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-26: README row and the R03-G23-03 entry of docs/automatedtesting.md are committed
 - [ ] T-R03G2303-058 (Lead) Document checks. Expected: both exit 0. Check: run-checks `docs` and `autocreator`. After:
   057. Refs: archived prompt (documentation).
 - [ ] T-R03G2303-059 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion

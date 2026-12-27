@@ -119,9 +119,9 @@ From the run-check records (2026-12-26; `elapsed_seconds` with the build, each e
 | `g2301-unchanged` / `g2302-unchanged` | no file listed |
 | `round03-curricula` | 365.8 s; 23 curriculum suites, 560 tests |
 | `api-baseline` | "public declarations: 6571; undocumented: 0" |
-| `type-check-scan` | after type-check-scan |
-| `compile-time` (release) | after compile-time |
-| `resource-write-r2` / `resource-equal` | after resource-write-r2 / after resource-equal |
+| `type-check-scan` | 0 slow expressions; 25 files compiled again after their objects were removed (`-r2`; the first run reused old objects) |
+| `compile-time` (release) | 127.7 s with the build; 0.02, 0.05, 0.18, 0.35 and 1.76 s for bands 1 … 5 |
+| `resource-write-r2` / `resource-equal` | 48.5 s; compile test 36.1 s; digest `264830f1…`, 72,253 bytes, model digest equal / no file listed |
 | `vc-unchanged` | exit 0, no change |
 | `core-27` | 65 s with the build; 176 tests in 15 suites, 52.8 s; digest `264830f1…` equal to the pin |
 | `ci-mirror-a` | 353 s |

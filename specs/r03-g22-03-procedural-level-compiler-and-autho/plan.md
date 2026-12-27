@@ -435,8 +435,8 @@ Every named check has exit code 0. "after <check>" marks a value whose check has
 | Longest recompile case, serial | at most 10 s (limit) | 1.867 s, band 5 (`recompile-measure`) |
 | Whole target, parallel | cases under 30 s (limit) | 175 tests in 14 suites in 27.3 s (`host-core-r3`); longest printed oracle case 21.8 s (`host-core-r2`) |
 | VisualCore declarations | unchanged by this gate | 6,571, equal to the committed baseline (`api-baseline`) |
-| Slow expressions | none | after type-check-scan |
-| Round-three curricula | all pass | after round03-curricula |
+| Slow expressions | none | none; 24 files compiled again after their objects were removed (`type-check-scan-r2`) |
+| Round-three curricula | all pass | 25 suites, 616 tests, 0 failures, 391 s (`round03-curricula`) |
 | iOS 27.2 | 175 tests, digest equal | 175 tests in 14 suites, 35.9 s, digest `ab7c5836…` equal to the pin (`core-27-x`) |
 
 ## Complexity Tracking

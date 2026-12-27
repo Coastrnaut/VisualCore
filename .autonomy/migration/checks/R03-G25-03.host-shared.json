@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreMathTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+  "elapsed_seconds": 9.655,
+  "exit_code": 0,
+  "finished": "2026-12-27T03:01:11+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.host-shared.log",
+  "log_sha256": "8d3b9e85b1f837d77f8d0466d8f9a092f594f411c4e151c7af34f8747fd08d9f",
+  "name": "host-shared",
+  "started": "2026-12-27T03:01:01+00:00",
+  "timed_out": false
+}

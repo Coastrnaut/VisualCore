@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 9.684,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:59:42+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.compile-time.log",
+  "log_sha256": "8c5c4eaaf35c7d21ba00a4cb415267b639edcb3d4d670419a7c95a00b98a00bc",
+  "name": "compile-time",
+  "started": "2026-12-27T02:59:33+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "env",
+    "VC_PROBE_FULL=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeodeProbeTests/compileTimeOfTheCatalog"
+  ],
+  "command": "env VC_PROBE_FULL=1 timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests/compileTimeOfTheCatalog",
+  "elapsed_seconds": 127.695,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:58:33+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.compile-time.log",
+  "log_sha256": "f96ab5a395fd1dffa2b06314bc02d426dea0356ef40c0515a6b310bd2fd71e49",
+  "name": "compile-time",
+  "started": "2026-12-27T02:56:25+00:00",
+  "timed_out": false
+}

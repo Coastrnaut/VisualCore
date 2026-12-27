@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "SnowflakeFoundryCurriculumProbeTests.loadSeconds"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter SnowflakeFoundryCurriculumProbeTests.loadSeconds",
+  "elapsed_seconds": 15.242,
+  "exit_code": 0,
+  "finished": "2026-12-27T03:00:07+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.load-measure.log",
+  "log_sha256": "03c0f241af8cb5c8333efb1ed1485f3f5fb8e8ac308aa9659e46db87421e8d94",
+  "name": "load-measure",
+  "started": "2026-12-27T02:59:52+00:00",
+  "timed_out": false
+}

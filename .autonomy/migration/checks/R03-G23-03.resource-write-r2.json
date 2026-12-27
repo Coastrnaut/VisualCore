@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_WRITE_CURRICULUM=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeodeProbeTests/writeCurriculum"
+  ],
+  "command": "env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeProbeTests/writeCurriculum",
+  "elapsed_seconds": 48.483,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:56:25+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.resource-write-r2.log",
+  "log_sha256": "3761b1d22ebe53edcc49c75dc39cf0dd2663e6875e6a13e519ab0ff92af5b474",
+  "name": "resource-write-r2",
+  "started": "2026-12-27T02:55:36+00:00",
+  "timed_out": false
+}

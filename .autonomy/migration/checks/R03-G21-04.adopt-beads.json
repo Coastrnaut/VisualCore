@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-n",
+    "-F",
+    "-e",
+    "case badge",
+    "--",
+    "Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift"
+  ],
+  "command": "git grep --no-index -n -F -e 'case badge' -- Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:59:43+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.adopt-beads.log",
+  "log_sha256": "ada1fbd37c4531b525373bbdc9d088a08c9213d38402c80cce5c98ebf452a6b3",
+  "name": "adopt-beads",
+  "started": "2026-12-27T02:59:43+00:00",
+  "timed_out": false
+}

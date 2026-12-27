@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-n",
+    "-E",
+    "-e",
+    "filter: '.*PhaseGarden",
+    "--",
+    ".github/workflows/ci.yml"
+  ],
+  "command": "git grep --no-index -n -E -e 'filter: '\"'\"'.*PhaseGarden' -- .github/workflows/ci.yml",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:59:43+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.pg-in-group.log",
+  "log_sha256": "98064001ef222d9f351b1ab83e289f2026a61f45cff44395587f3dcffa13ae8c",
+  "name": "pg-in-group",
+  "started": "2026-12-27T02:59:43+00:00",
+  "timed_out": false
+}

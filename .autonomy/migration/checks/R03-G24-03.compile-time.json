@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SnowflakeFoundryCurriculumProbeTests.compileSecondsRelease"
+  ],
+  "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumProbeTests.compileSecondsRelease",
+  "elapsed_seconds": 39.131,
+  "exit_code": 0,
+  "finished": "2026-12-27T03:00:47+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.compile-time.log",
+  "log_sha256": "a148f5d4b2f5f282e8c679677aac658026b4408347a0a75887533a99f208fb20",
+  "name": "compile-time",
+  "started": "2026-12-27T03:00:07+00:00",
+  "timed_out": false
+}
