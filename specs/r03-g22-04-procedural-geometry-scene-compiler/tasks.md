@@ -600,7 +600,7 @@ play fingerprint is unchanged.
 **Independent test:** five levels drawn off screen on iOS 27.2 meet the outline bounds, every kind changes the frame,
 and the frames are kept as PNGs with their SHA-256.
 
-- [ ] T-R03G2204-027 [US5] (agent D) The still tests, from contract §7 and §8.
+- [X] T-R03G2204-027 [US5] (agent D) The still tests, from contract §7 and §8.
   - Files: `MO/ExperienceTests/MoireObservatoryStillTests.swift` (`#if os(iOS)`, serialized, `@MainActor`; Phase
     Garden's still suite is the pattern).
   - Work:
@@ -618,15 +618,15 @@ and the frames are kept as PNGs with their SHA-256.
       show only the clear colour; the play fingerprint is unchanged.
   - Expected: they pass in T-035.
   - Requirements: FR-R03G2204-012, SC-R03G2204-006; US4-2, US5-1, US5-2, US5-3; E10, E13.
-  - Depends on: T-R03G2204-026.
-- [ ] T-R03G2204-028 [P] [US5] (agent A) The drawing.
+  - Depends on: T-R03G2204-026. — Verified 2026-12-26: installed and read by the lead; compiled for macOS as an empty file, for iOS at T-034
+- [X] T-R03G2204-028 [P] [US5] (agent A) The drawing.
   - Files: `MO/Experience/MoireObservatoryGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the 11 public lines of contract §7 over `PartMeshDrawing<MoirePartKey>`, the nine colours of spec §GL-still
     acceptance, `partBuilds` and the two guarded failure seams. No GLSL and no coverage mask. The header names the
     thread and the parts an edit rebuilds: grating k, dial k, field, stars, tally and verdict.
   - Expected: T-027's tests pass in T-035.
   - Requirements: FR-R03G2204-012, SC-R03G2204-006.
-  - Depends on: T-R03G2204-003, T-R03G2204-005.
+  - Depends on: T-R03G2204-003, T-R03G2204-005. — Verified 2026-12-26: installed and read by the lead; compiled for macOS as an empty file, for iOS at T-034
 
 ## Phase 8: Host install, pins and commits (windows W4 and W5)
 
@@ -676,7 +676,7 @@ and the frames are kept as PNGs with their SHA-256.
     MoireObservatoryCoreTests`.
   - Requirements: FR-R03G2204-001, FR-R03G2204-010, FR-R03G2204-013, SC-R03G2204-004, SC-R03G2204-005, SC-R03G2204-009.
   - Depends on: T-R03G2204-030. — Verified 2026-12-26: probe-r2 2 tests, 354 lines, empty diff, no PROBE error; no-copy prints three names; star-third-caller 1; host-core 175 tests in 14 suites; no forced unwrap; imports are the kernel, scenes, math and simulation
-- [ ] T-R03G2204-032 (lead) W5: install the experience and commit it.
+- [X] T-R03G2204-032 (lead) W5: install the experience and commit it.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `MoireObservatoryExperience`, test target
     `MoireObservatoryExperienceTests`; `VisualCoreRendering` for iOS only, `VisualCoreTestSupport` for the tests); the
     files of T-027 and T-028.
@@ -686,7 +686,7 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `build-experience` (row 28): `timeout 540 swift build --package-path Packages/ExperiencesRound03
     --build-tests`.
   - Requirements: FR-R03G2204-012.
-  - Depends on: T-R03G2204-027, T-R03G2204-028, T-R03G2204-031.
+  - Depends on: T-R03G2204-027, T-R03G2204-028, T-R03G2204-031. — Verified 2026-12-26: build-experience exit 0
 - [ ] T-R03G2204-033 (lead) The CI group, measured on the committed tree, alone (clarify Q5, plan §CI group).
   - Files: `.github/workflows/ci.yml`, only if the move is due.
   - Work: the filter of the group that holds `MoireObservatory` is re-read from `ci.yml`; a changed filter replaces the

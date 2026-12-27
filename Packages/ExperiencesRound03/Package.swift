@@ -106,6 +106,7 @@ let package = Package(
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
         // R03-G22-04: Moire Observatory's scene compiler and its GL drawing.
         .library(name: "MoireObservatoryScene", targets: ["MoireObservatoryScene"]),
+        .library(name: "MoireObservatoryExperience", targets: ["MoireObservatoryExperience"]),
         // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
         .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
         // R03-G23-04: Aurora Geode's scene compiler and its GL drawing.
@@ -211,6 +212,22 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "MoireObservatory/SceneTests"),
+        // R03-G22-04: draws a scene of Moire Observatory through the shared GL path (iOS only; empty on macOS).
+        .target(name: "MoireObservatoryExperience",
+                dependencies: ["MoireObservatoryScene", "MoireObservatoryCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "MoireObservatory/Experience"),
+        .testTarget(name: "MoireObservatoryExperienceTests",
+                    dependencies: ["MoireObservatoryExperience", "MoireObservatoryScene", "MoireObservatoryCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "MoireObservatory/ExperienceTests"),
         // R03-G21-01: Phase Garden's pure rule kernel on the shared ring turns, puzzle contract and product search.
         .target(name: "PhaseGardenCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
