@@ -508,6 +508,16 @@ struct MoireFootprint {
 }
 ```
 
+### As implemented (2026-12-27)
+
+- The pixel size of a dial mark is taken at z = 0, as in the model; every other vertex uses its own z. The model takes
+  a cap's pixel at the cap's z, so its star boxes differ from the twin by up to 0.0021 world units; the contract's rule
+  stands.
+- The look also refuses a palette list or a stop list whose count is not 5 (field "palettes") and a backdrop list whose
+  count is not 5 (field "backdrop").
+- `MoirePartState` stores a share below `leastShare` as exactly 0. Rods do not shrink with the share, so a stars or
+  verdict part with share 0 is not drawn, neither by the shader nor by the footprint.
+
 ### Classes with a share
 
 The spec's surface table holds R1 and R2 since 2026-12-27 and is used as it stands. During a change a class with a set

@@ -236,6 +236,10 @@ func refuseCodesForTesting(_ kind: MoirePartKind?)                           // 
 #endif
 ```
 
+**As implemented (2026-12-27).** A stars or verdict part whose share is below `leastShare` is moved outside the clip
+volume. `mo_fringe` raises max(product, 0), which changes no value and keeps `pow` defined. An uncoded stars part has
+cap share and line width 0. The verdict's share stands in `u_levels`, so `setLook` writes it.
+
 `MoireDrawKey`: kind or nil for the backdrop, index, side (0 single or upper, 1 lower). During a change the parts are:
 every part of the new setting's snapshot, except that stars, verdict and grating k come from the upper setting on side 0
 and from the lower one on side 1. Lower stars hold only the stars that the upper setting lacks; with `sameVerdict` there
