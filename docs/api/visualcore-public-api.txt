@@ -2780,6 +2780,7 @@ VisualCoreParameters | init | public init(shape: ClueShape, pattern: CluePattern
 VisualCoreParameters | init | public init(shape: ClueShape, pattern: CluePattern, name: String)
 VisualCoreParameters | init | public init(step: HueStep)
 VisualCoreParameters | init | public init(steps: Int = 12, lightness: Double = 0.72, chroma: Double = 0.13,
+VisualCoreParameters | init | public init?(from start: Int, to end: Int, frame: Int, length: Int)
 VisualCoreParameters | let | public let chroma: Double
 VisualCoreParameters | let | public let condition: ColorVisionCondition
 VisualCoreParameters | let | public let defaultValue: Double
@@ -2787,9 +2788,12 @@ VisualCoreParameters | let | public let definitions: [ParameterDefinition]
 VisualCoreParameters | let | public let distance: Double
 VisualCoreParameters | let | public let falloff: Double
 VisualCoreParameters | let | public let first: Int
+VisualCoreParameters | let | public let frame: Int
 VisualCoreParameters | let | public let id: String
 VisualCoreParameters | let | public let inner: SIMD3<Double>
+VisualCoreParameters | let | public let length: Int
 VisualCoreParameters | let | public let lightness: Double
+VisualCoreParameters | let | public let lower: Int
 VisualCoreParameters | let | public let maximum: Double
 VisualCoreParameters | let | public let minimum: Double
 VisualCoreParameters | let | public let name: String
@@ -2835,6 +2839,7 @@ VisualCoreParameters | struct | public struct Preset: Codable, Equatable, Sendab
 VisualCoreParameters | struct | public struct RadialGradient: Sendable, Equatable
 VisualCoreParameters | struct | public struct ResolvedParameters: Sendable, Equatable
 VisualCoreParameters | struct | public struct SurfaceClueMark: Sendable, Equatable
+VisualCoreParameters | struct | public struct TickBlend: Sendable, Equatable
 VisualCoreParameters | var | public private(set) var baseline: [String: Double]
 VisualCoreParameters | var | public private(set) var values: [String: Double]
 VisualCoreParameters | var | public var color: SIMD3<Double>
@@ -2846,11 +2851,14 @@ VisualCoreParameters | var | public var matrix: [SIMD3<Double>]
 VisualCoreParameters | var | public var modifiedNames: [String]
 VisualCoreParameters | var | public var name: String
 VisualCoreParameters | var | public var pattern: CluePattern
+VisualCoreParameters | var | public var progress: Double
 VisualCoreParameters | var | public var range: ClosedRange<Double>
 VisualCoreParameters | var | public var reasonCode: String
+VisualCoreParameters | var | public var restingTick: Int?
 VisualCoreParameters | var | public var separationIssues: [PaletteSeparationIssue]
 VisualCoreParameters | var | public var shape: ClueShape
 VisualCoreParameters | var | public var spokenName: String
+VisualCoreParameters | var | public var tau: Double
 VisualCoreParameters | var | public var uniforms: (inner: SIMD3<Float>, outer: SIMD3<Float>, shape: SIMD2<Float>)
 VisualCoreParameters | var | public var uniforms: SIMD4<Float>
 VisualCorePersistence | enum | public enum MigrationError: Error, Equatable, Sendable

@@ -1068,6 +1068,18 @@ ties by rising index and non-finite centres first: the order in which a caller h
 `LitPartDrawing`, whose `translucentClasses` (VisualCoreRendering) sorts nothing itself. Contract:
 [translucent.md](../../specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/translucent.md).
 
+## Tick blend (R03-G19-05)
+
+VisualCoreParameters' `TickBlend(from:to:frame:length:)` is the present τ between two adjacent ticks while a step plays:
+`tau` is `lower` + `progress`, and `progress` is the shared `ease(frame ÷ length, .sine, .inOut)`, exactly 0 at the
+lower tick and exactly 1 at the upper one. The initialiser stores the lower tick and mirrors a backward frame j as
+`length` − j, so a step forward and the step back build equal values and draw the same frames in reverse, bit for bit; a
+blend written from the direction of travel differs in the last bits. It returns nil for ticks that are not adjacent and
+for a frame outside 0 … `length`: the caller then cuts to the end tick. `restingTick` names the tick at either end of
+the step. O(1), no clock and no state. There is no GLSL form: a shader receives τ and the values derived from it as
+uniforms. Pendulum Timeglass moves its pendulums with it. Contract:
+[tick-blend.md](../../specs/r03-g19-05-glsl-lighting-and-post-processing-v/contracts/tick-blend.md).
+
 ## Radial gradient and flash counter (R03-G05-05)
 
 VisualCoreParameters' `RadialGradient(inner:outer:radius:falloff:)` is a validated backdrop gradient: `color(at:)` is

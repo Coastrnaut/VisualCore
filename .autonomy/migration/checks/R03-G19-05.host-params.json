@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TickBlendTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter TickBlendTests",
+  "elapsed_seconds": 9.236,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:39:33+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.host-params.log",
+  "log_sha256": "0c557d21ca72c4116942954a9d6751b5bdf744e8255fe309d593c07dd7544b84",
+  "name": "host-params",
+  "started": "2026-12-27T01:39:24+00:00",
+  "timed_out": false
+}
