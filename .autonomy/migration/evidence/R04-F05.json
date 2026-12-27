@@ -1,0 +1,448 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r04-f05-shader-variant-compilation-and-emis/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T12:46:05+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.api-before.log",
+      "log_sha256": "1df5e26b3350b26b190b6bbfb4fb765caa09c31530e8344562d72dfd652c7e18",
+      "name": "api-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:11:52+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.api-update-r2.log",
+      "log_sha256": "b79570649f49dab54839ee9043d95b09ba7822700fe666502295f2cd27f83f65",
+      "name": "api-update-r2"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:10:35+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.api-update.log",
+      "log_sha256": "3fd424c06ca1f250d18daf3e69729f772fc7fe0291ad3b2d46d5318e204a908e",
+      "name": "api-update"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:11:54+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.api.log",
+      "log_sha256": "b81a9546a3c257359e1f0d8587ad43c6a19e9688043b8ea30034867740acefe6",
+      "name": "api"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --before-build",
+      "exit_code": 0,
+      "finished": "2026-12-27T12:46:04+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.audit-before.log",
+      "log_sha256": "f2db515d405ff2ac0e938e7a1b237cca8e76151f5d639602d5f7717aec452087",
+      "name": "audit-before"
+    },
+    {
+      "command": "python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:28+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.audit-names.log",
+      "log_sha256": "9e09f39a85d7e23661fbe450a7b5e2826103a7bbb5d077f0f537beb8ff99004a",
+      "name": "audit-names"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:39:38+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.audit-probe-r2.log",
+      "log_sha256": "b25709a0e1ebae2864a6605390f3c697af93322644e7e14289a37662054883ec",
+      "name": "audit-probe-r2"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:28+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.audit-probe.log",
+      "log_sha256": "9145e73d6d043680102bb416a86462daa2a55eb8964d19b3765a9e646641f377",
+      "name": "audit-probe"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:56+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.autocreator.log",
+      "log_sha256": "ecc9bbff072c3480ea72164822c8e54735f91be38421721b589ceb8a976ceace",
+      "name": "autocreator"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T12:46:03+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.baseline-shader.log",
+      "log_sha256": "10c60d216eff4a7c220ffc36cb052d1128ffb47699638e5228d4e876c07d45dd",
+      "name": "baseline-shader"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:39:45+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.catalog.log",
+      "log_sha256": "95618adab201c7232a5cc72f8752dc8dff72ebff5156570636d7d492f9af5a37",
+      "name": "catalog"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:38:29+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.ci-read.log",
+      "log_sha256": "a6180628808e545268ebbe37b5fffd04da918c085eb3ebd4c7d2f4eb08ab4694",
+      "name": "ci-read"
+    },
+    {
+      "command": "git diff --no-index --exit-code --stat Packages/VisualCore/Sources ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/Packages/VisualCore/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:02:56+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.clone-equal-vc.log",
+      "log_sha256": "c35c2297559e045391ae70cf45338a85f100a1676ead2d1fcef5644f78b48547",
+      "name": "clone-equal-vc"
+    },
+    {
+      "command": "git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/Packages/VisualCoreRendering/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:02:56+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.clone-equal.log",
+      "log_sha256": "50fa066783a75ae3de006aff46a74dfff34e227ebfceb08893c77872e71a57c6",
+      "name": "clone-equal"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:38:45+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.docs-r2.log",
+      "log_sha256": "f51657eeef038934c07201508bc14128f51573dab0d0f18f009787f9ee288774",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:54+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.docs.log",
+      "log_sha256": "572bbf1d8349994c0761fa5db55dd191adc39111e04db59a22b3a3a708c9f029",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:12:42+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.documented-api-vcr.log",
+      "log_sha256": "99b8bc7230a13be3510d25109b6fe0c7d2f2fedd8bcce1cbec928f058d18cd83",
+      "name": "documented-api-vcr"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:12:30+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.documented-api.log",
+      "log_sha256": "3e5b471d124f706c79a81b6992fd2caaea913a092873de04b4f1d69c7c47b34b",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:14:14+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.effects-27-x.log",
+      "log_sha256": "4cce842d2aa800016484d4e437fc000e12896036760b410382c85cd7bcdb3755",
+      "name": "effects-27-x"
+    },
+    {
+      "command": "git diff --exit-code 49af9c053 -- Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectShaders.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSettingEncoding.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:12:42+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.effects-text-unchanged.log",
+      "log_sha256": "9a68b4383aafd7923371f975fd0d9e2dfd037bca60c24f9ce906b7134e20ef76",
+      "name": "effects-text-unchanged"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:22:18+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-build-27-x.log",
+      "log_sha256": "f4d0938b7155837575ccbd7e247610349fffd89037ae9847d946ae84a1edebb1",
+      "name": "games-build-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r04f05-games-input-27-x --only-testing BesselFountainExperienceTests/BesselFountainInputTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests GradientLocksmithExperienceTests/GradientLocksmithInputTests PhasePrismExperienceTests/PhasePrismInputTests PolarWaveglassExperienceTests/PolarWaveglassInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:24:09+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-input-27-x.log",
+      "log_sha256": "427557762b69b106b45477e277ab4d757244973c5b105d5d061509bd2c9c4524",
+      "name": "games-input-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r04f05-games-lit-27-x --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests ColorVaultsExperienceTests/ColorVaultsLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests GradientLocksmithExperienceTests/GradientLocksmithLitStillTests PhasePrismExperienceTests/PhasePrismLitStillTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests WavefrontWeaverExperienceTests/WavefrontWeaverLitStillTests WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:30:01+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-lit-27-x.log",
+      "log_sha256": "0ed60b7625448400d2ee176255160407d1131aaed1ccd33f9a87e8609622f0a4",
+      "name": "games-lit-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r04f05-games-marks-27-x --only-testing BesselFountainExperienceTests/BesselFountainGuideTests ColorVaultsExperienceTests/ColorVaultsGuideTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGuideTests GradientLocksmithExperienceTests/GradientLocksmithGuideTests PhasePrismExperienceTests/PhasePrismGuideTests PolarWaveglassExperienceTests/PolarWaveglassGuideTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:31:21+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-marks-27-x.log",
+      "log_sha256": "a5464a5a061c5df3c72616b30594f88b9c26bbdf30423762b2f21382ba30299a",
+      "name": "games-marks-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r04f05-games-memory-27-x --only-testing BesselFountainExperienceTests/BesselFountainPresenterMemoryTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterMemoryTests GradientLocksmithExperienceTests/GradientLocksmithPresenterMemoryTests PhasePrismExperienceTests/PhasePrismPresenterMemoryTests PolarWaveglassExperienceTests/PolarWaveglassPresenterMemoryTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:54:50+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-memory-27-x.log",
+      "log_sha256": "56478ee21f8b0c9e3a27c1682b45dbf641058df744205bd6dfd6f77d8c6d3116",
+      "name": "games-memory-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r04f05-games-seams-27-x --only-testing BesselFountainExperienceTests/BesselFountainPresenterTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests GradientLocksmithExperienceTests/GradientLocksmithPresenterTests PhasePrismExperienceTests/PhasePrismPresenterTests PolarWaveglassExperienceTests/PolarWaveglassPresenterTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:31:58+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-seams-27-x.log",
+      "log_sha256": "044be1464859cd3fb9dae8a2bac2112b4cdf17ac79ee9e540266a6769c047243",
+      "name": "games-seams-27-x"
+    },
+    {
+      "command": "git diff --exit-code 064e5ae8a 59564e164 -- Packages/ExperiencesRound02 Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:32:17+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-unchanged-w2.log",
+      "log_sha256": "2e353dc08923895df657b60086edfd5e05588c22bc2ade65b86562f84f146f7c",
+      "name": "games-unchanged-w2"
+    },
+    {
+      "command": "git diff --exit-code 5cc66ec6c 064e5ae8a -- Packages/ExperiencesRound02 Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:32:17+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.games-unchanged.log",
+      "log_sha256": "e15019b9d9b64b48af12d347be94cbbce900f20759a8171a93b243fd558cae29",
+      "name": "games-unchanged"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/polar-waveglass/stills-input/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/r04f05-highlight --ids pw-001-crest pw-001-dial pw-001-preview pw-041-crest pw-041-dial pw-041-preview pw-081-crest pw-081-dial pw-081-preview --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:24:11+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.highlight-stills-equal.log",
+      "log_sha256": "b05302a4da082e74410feb571210510d8a2ae695e788fe7bf70527c0fed55776",
+      "name": "highlight-stills-equal"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreEffectsGraphTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:03:51+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.host-effects.log",
+      "log_sha256": "da87030beb444a4eed8a5f6234cdfa7d4ebcd49a9e9e3259bb1813ee5479ca5d",
+      "name": "host-effects"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:09:42+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.host-full.log",
+      "log_sha256": "39c1c51a28387b0b7453a6a62e23804f7332967025cfba2d9ef8e866173b5368",
+      "name": "host-full"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreParametersTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:03:55+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.host-parameters.log",
+      "log_sha256": "e03e1ab07fb8b63e1f81dc611e5aeec30aee933eb8b04fdb5cd23a34a124ec88",
+      "name": "host-parameters"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:03:48+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.host-shader.log",
+      "log_sha256": "5f2124c2797a98e509558ed3e68cb24b81c147db2b0974abbef1748baa2a89fa",
+      "name": "host-shader"
+    },
+    {
+      "command": "git diff --exit-code --diff-filter=MDR 49af9c053 -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:12:42+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.includes-unchanged.log",
+      "log_sha256": "ab3796bfe6b28e2322d36436dda42fc8c35c8ffe20acc310b472f69ad2231d22",
+      "name": "includes-unchanged"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-litpart-27-x --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests VisualCoreRenderingTests/StillProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:14:04+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.litpart-27-x.log",
+      "log_sha256": "4dfa1d3e9ca12f2dbed24daf3de6d4bb77bda3cfeecda634cceb18fb2a6eb9b1",
+      "name": "litpart-27-x"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'lookDigestIsPinned|pinnedLookDigest|lookDigestIsTheEncodingDigest'",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:07:55+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.look-pins.log",
+      "log_sha256": "297c05f9e5507c80751a63a1b1ff279d9983e431c1b443f26e0a48a89bc244aa",
+      "name": "look-pins"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/r04f05/r04f05_model.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T12:46:04+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.model.log",
+      "log_sha256": "e86c24b62c8b555b9351d73ee9a5bf69f70c89994de8f9f30d7cf1a50f089bb2",
+      "name": "model"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name r04f05-parity-26-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:17:35+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.parity-26-x.log",
+      "log_sha256": "25580e94e5040514871c68890733e50f855ac2c601cca5148fe97653d3f340b2",
+      "name": "parity-26-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:13:56+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.parity-27-x.log",
+      "log_sha256": "7d2a5cd876bda59084d795fc4c73ae16f8ef1b0b92dd03cb26eb03651352e105",
+      "name": "parity-27-x"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:02:56+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.reference-1.log",
+      "log_sha256": "28f1bdc82b7d8b4dda09ed1671f6b7683c07065d8f3ecaa57ca94ab67ec078d0",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:03:54+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.reference-2-x.log",
+      "log_sha256": "17552a06570c213d082666324e52a57bac538d8ca4a7a057e28c025820a7fee8",
+      "name": "reference-2-x"
+    },
+    {
+      "command": "python3 scripts/render_autocreator.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:53+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.render.log",
+      "log_sha256": "d8e8998b1afb413bb66ef1137ece866fcf433bc4d46ded380166272a2475c69f",
+      "name": "render"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:32:00+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.script-tests-a.log",
+      "log_sha256": "96ac8d91a62c90c994979201e17b5909e29d0916f3db5ed2022c0435d2da8bf9",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:32:26+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.script-tests-b.log",
+      "log_sha256": "7ac44113ebe09e82236a6e1746b2b890034b00396d5c64f34bed1f0f97e298fd",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:38:13+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.script-tests-c.log",
+      "log_sha256": "6c8f54bd0f932f4131f2f4126060141651c7303d433218869940473853f730b4",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:17:20+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.sim-build-26-x.log",
+      "log_sha256": "39506ca55f4c866dbd8e853d6fd51e868a80db92ad34fcce9b4249d8df9e65c1",
+      "name": "sim-build-26-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:13:37+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.sim-build-27-x.log",
+      "log_sha256": "be6d29c4b5256923ae901e2a92a4c51160699174bfa6a8ef1a27fc11bc974283",
+      "name": "sim-build-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests VisualCoreEffectsTests/Round4GlowStillsTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:15:53+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.stills-27-x.log",
+      "log_sha256": "054024d41d425929d42039b05832835e752722a50abd5daa4a7424f511b86917",
+      "name": "stills-27-x"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/docs/architecture/shading-audit-round4/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:28+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.stills-copy-equal.log",
+      "log_sha256": "2002b3fb0444a16b5e86072e9de69bb89092e6c37576577c4de4c9d880c9e1e8",
+      "name": "stills-copy-equal"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b docs/architecture/shading-audit-round4/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T14:04:28+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.stills-sums.log",
+      "log_sha256": "00feeb66d1f286d9df91f2ae7438fd647532b5330944cace2518f64e043c32da",
+      "name": "stills-sums"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-table-gpu-27-x --only-testing VisualCoreRenderingTests/LitProgramTableGPUTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:18:17+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.table-gpu-27-x.log",
+      "log_sha256": "1f2c71a38f24c3257fc25e42cf4c12f1e62cafaef6f79bd2308f10d2f37c8a62",
+      "name": "table-gpu-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f05-twins-27-x --only-testing VisualCoreShaderSourceTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:15:25+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.twins-27-x.log",
+      "log_sha256": "cc609ecc7d7ba027315857738478253012f9b90b2933a8be659a594c37972858",
+      "name": "twins-27-x"
+    },
+    {
+      "command": "swift test -c release -Xswiftc -enable-testing -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter ShaderTwinDigestTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:06:55+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.twins-release.log",
+      "log_sha256": "b4da72101b444a1ce89d8d65de6666eb7f830102b017c2ef96d10fde81655a1f",
+      "name": "twins-release"
+    },
+    {
+      "command": "swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T13:10:28+00:00",
+      "log": ".autonomy/logs/migration/R04-F05.type-check-scan.log",
+      "log_sha256": "cb0488c4c1644fb49c7ee6cf830ff7da485d86c99b63a4ca091111bf6a804bbc",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "178776ccb58266ff49742fd4411694fd036e588a",
+  "revision_number": 1,
+  "sealed": "2026-12-27T14:39:45+00:00"
+}

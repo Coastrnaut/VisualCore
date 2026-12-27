@@ -818,7 +818,7 @@ change.
   - Check: `docs-r2` (row 29 again): `python3 scripts/validate_docs.py`.
   - Requirements: FR-001 … FR-013.
   - Depends on: T-048. — Verified 2026-12-27: docs-r2 exit 0; plan.md §Measured added, proposals marked as built; the hand-over names exist in the code; the gate's commits touch no project.yml, ci.yml, Vendor/angle, External, experience or app path
-- [ ] T-R04F05-050 (lead) Converge until nothing is appended.
+- [X] T-R04F05-050 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of this directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
     change under `Packages/` opens a new VisualCore change and repeats those of rows 4 … 22 and 42 … 48 that hold it,
@@ -826,8 +826,8 @@ change.
   - Expected: a last round with nothing appended.
   - Check: the rows that the appended tasks name.
   - Requirements: FR-001 … FR-013; SC-001 … SC-009.
-  - Depends on: T-049.
-- [ ] T-R04F05-051 (lead) The close.
+  - Depends on: T-049. — Verified 2026-12-27: round 1 of converge appended nothing; 13 requirements, 9 criteria and 18 scenarios read against the code; the later window of R03-G23-06 adds one file beside the gate's and changes none of them
+- [X] T-R04F05-051 (lead) The close.
   - Files: `README.md` (as a blob); the ledger, through its script only.
   - Work: `audit-probe-r2` (the argv of row 25), since another gate may have moved a line. Every row has an exit-0
     record. `planning_index.py build` first if the index is stale, then `catalog` last; `seal`, `record --result pass`,
@@ -835,7 +835,7 @@ change.
   - Expected: the ledger shows R04-F05 pass and names the next gate.
   - Check: `catalog` (row 35): `python3 scripts/build_catalog.py --check`.
   - Requirements: FR-001 … FR-013; SC-001 … SC-009.
-  - Depends on: T-050.
+  - Depends on: T-050. — Verified 2026-12-27: catalog exit=0 (catalog last); 54 passing, 0 failed attempts; record R04-F05 pass; README row "R04-F05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies and order
 

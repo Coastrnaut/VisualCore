@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/r04f05/audit_round4_shading.py",
+    ".",
+    "--audit",
+    "docs/architecture/shading-audit-round4.md"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md",
+  "elapsed_seconds": 0.031,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:39:38+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.audit-probe-r2.log",
+  "log_sha256": "b25709a0e1ebae2864a6605390f3c697af93322644e7e14289a37662054883ec",
+  "name": "audit-probe-r2",
+  "started": "2026-12-27T14:39:38+00:00",
+  "timed_out": false
+}
