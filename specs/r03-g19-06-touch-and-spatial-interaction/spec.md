@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Draft, amended at plan (2026-12-27)
 
 **Ledger gate**: R03-G19-06 (migration ledger, game feature of experience R03-G19) · FR-R03G1906-###,
 SC-R03G1906-###, T-R03G1906-###
@@ -28,10 +28,10 @@ pattern; the hand-overs of R03-G19-05 and R03-G20-05; the shared code of VisualC
 2026-12-27 between HEAD `2dbb27061` and `dc0ecec2c`.
 
 **Three kinds of figures**, marked where they appear:
-- **[M]**: computed on 2026-12-27 by an independent Python model, `<scratch>/g1906/model/input_model.py`. It imports
-  nothing from the repository and reads only the stored curriculum. Rules, layout and camera are written out again; as
-  a self-check it reproduces all 100 stored targets as synced, and 19 contact and 81 unsynced starts. The lead moves it
-  to the feature's private scripts with the plan. It predicts; the tests measure.
+- **[M]**: computed on 2026-12-27 by an independent Python model, `.autonomy/private/lead-scripts/g1906/input_model.py`.
+  It imports nothing from the repository and reads only the stored curriculum. Rules, layout and camera are written out
+  again; as a self-check it reproduces all 100 stored targets as synced, and 19 contact and 81 unsynced starts. The
+  other scripts of that folder are the plan's flash and pacer models. They predict; the tests measure.
 - **[L]**: read from a run-check log: `R03-G19-05.sim-27-safety-x-r3` (this game) or `R03-G20-05.sim-27-safety-x`
   (Time-Lock Labyrinth).
 - **To be measured**: everything else about the unbuilt feature. All behaviour below is a proposal until its test ran.
@@ -138,7 +138,8 @@ Authored camera, all 100 levels, 236 dials with 881 slots; the last row is the c
   dial are nearer than 44 points, and no dial has both sides at 44.
 - So the picture cannot carry the edit. The slot strip (FR-R03G1906-004) does, with real 44-point buttons; the longest
   loop of the curriculum needs 5 × 44 = 220 points, the rules' limit of 8 needs 352, so one row without gaps fits 390
-  points. The shared panel row's gaps of 6 points would make 394; the strip's spacing is settled at plan.
+  points. The shared panel row's gaps of 6 points would make 394, and the panel's own padding leaves 366,
+  so the strip's cells touch.
 - Edits: 1 … 9 in the stored witnesses, 366 in total; the longest is pt-100 with 9. Budgets are 5 … 11, at least 2 above
   the witness. A run of edits is therefore at most 11 long; undo must go back over all of them and over restarts (the
   shared history has no cap).
@@ -166,15 +167,39 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
     reversible motion of R03-G19-05).
 - Q4: How long does the picture rest before a step the other way? → A: 6 frames as the candidate, fixed only after this
   game's own count: a model search over all its steps, then the simulator. If any sequence shows more than 3 flashes,
-  the rest grows; the bound never does.
+  the rest grows; the bound never does. (At plan the model confirmed 6 for building: no searched case is above 3
+  flashes. The worst step is pt-013 from its start schedule, ticks 1 to 2: 4 flashes without a rest at 16 frames per
+  step [M]. The simulator still decides.)
   - Rejected: no rest, because R03-G19-05's count of 1 flash [L] covers a single 60-frame window of one step pair;
     Time-Lock Labyrinth shows 4 flashes without a rest and 3 with 6 frames [L].
 - Q5: Is the pacer one shared type or two, and who builds what? → A: Two layers in VisualCore. `DrawnStatePacer`, built
   by R03-G18-06, holds the 10 frames between two changes and the latest wanted state. `TickPacer`, built by this gate,
   holds one `DrawnStatePacer` for its cuts and adds what only games with a time axis need: steps and the rest before an
-  opposite step. R03-G20-06 and R03-G21-06 have received the same rule and adopt it.
+  opposite step. R03-G20-06 and R03-G21-06 have received the same rule and adopt it. A frame index that goes backwards
+  never draws at once in either layer.
   - Rejected: one type for both, because games without ticks would carry step lengths and rests they never use; two
     independent types, because the 10-frame rule would exist twice; a private copy here, lifted later (two migrations).
+
+### Amended at plan, 2026-12-27
+
+Rulings of the lead on the plan, and faults found in the sibling gate R03-G17-06. Each statement is corrected in place.
+
+| Where | Before | Now |
+|---|---|---|
+| Q4, FR-006, SC-006 | rest 6 as a candidate; steps of the targets only | rest 6 for building; target **and start** schedules; five named simulator cases |
+| Q5, FR-006 | silent on a frame index that goes backwards | it never draws at once; a running step ends, the count starts afresh |
+| FR-006 | pacing of tick, edit and level changes | the highlight is part of the picture, so its changes are paced too |
+| edge case "refused drawing request" | not counted by the pacer | counted, and not repeated |
+| US1, FR-004, Lift candidates | the strip over the panel row, or in the game | `PuzzleSlotStrip` in VisualCoreUI with touching cells; R03-G20-06 adopts it |
+| US3 scenario 1 | a bob in front of echoes in the authored view | no clear case in the authored view on 390 × 844 [M]; a named orbited view |
+| US3 scenario 2 | the reading *is* `describe` | it agrees with `describe` in every fact |
+| US2, FR-005, edge cases, SC-001 | silent on a command during a drag | the command ends the drag first; the rest of the touch does nothing |
+| FR-009, FR-010 | silent on announcements and on activate | a command that selects reads like a tap; activate is defined per element |
+| FR-010 | "Reset view" as an element | a container action; a hidden object has no element |
+| FR-002, SC-001, SC-002, SC-004, SC-007 | window or camera partly unnamed | named |
+| SC-005, US5 | refusal cases without levels | each names a level where it can happen |
+| FR-006, Assumptions | at most 60 frame numbers a second as a rule only | also an assumption of the 10 frames, handed to R03-G19-10 |
+| Input schema | six settings of this game | three come from the shared settings of R03-G17-06 |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -218,6 +243,9 @@ back, and the readout names the tick, the slot and where every bob stands.
 2. **Given** that drag, **When** it goes on past the end, **Then** the shown tick stays 5; to the left it stops at 0.
 3. **Given** a scrub in progress, **When** a second finger lands or the system cancels the touch, **Then** the shown
    tick returns to the one before the scrub.
+   - **When** a key, a strip button or an accessibility command arrives instead, **Then** the scrub is discarded in the
+     same way, the command runs from the tick before the scrub, and moving or lifting the finger afterwards changes no
+     tick, no selection and no play.
 4. **Given** a solved or impossible level, **When** the bed is scrubbed, **Then** the scrub works as before, so the
    player can look at the result.
 
@@ -236,10 +264,14 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** a bob that stands in front of echoes in the authored view, **When** the touch lands on the bob, **Then**
-   the pendulum is selected and read, and no echo is.
-2. **Given** an echo of pendulum k at tick t with nothing in front, **When** it is tapped, **Then** pendulum k is
-   selected, tick t is shown, and the reading is `PendulumTimeglassRun.describe(_:_:tick:)` of tick t.
+1. **Given** pt-049 at its start with tick 1 shown, a 390 × 844 window and the camera at yaw 0, pitch 0.20 and the
+   authored distance, where bob 0 stands in front of the echo of pendulum 0 at tick 1 [M], **When** the touch lands on
+   the bob's centre, **Then** pendulum 0 is selected and read, and no echo is; the wanted tick stays 1.
+   - In the authored view on that window a bob's rim at most touches an echo's centre (start schedules, all levels and
+     ticks [M]), so a clear case needs an orbit.
+2. **Given** pt-041 at its start in the authored view on 390 × 844, **When** the echo of pendulum 0 at tick 4 is tapped
+   at its centre, **Then** pendulum 0 is selected, tick 4 is shown, and the reading agrees with
+   `PendulumTimeglassRun.describe(_:_:tick:)` of tick 4 in every fact: positions, marks, held or free, contact.
 3. **Given** a drag from empty space, a dial, a pendulum or a mark, **When** it moves, **Then** yaw and pitch change at
    π/600 rad per point within the limits; the play fingerprint and the shown tick never change.
 4. **Given** any selection, **When** empty space is tapped, **Then** the selection clears and the strip closes.
@@ -282,10 +314,10 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 
 **Acceptance Scenarios**:
 
-1. **Given** a locked pendulum, **When** a slot is pressed on its strip, **Then** `lockPendulum` and "Pendulum k is
-   locked" are given once, no toggle is accepted and no edit is spent.
-2. **Given** a spent budget, **When** a slot is pressed, **Then** the rules refuse with `budgetExhausted`; `flashBudget`
-   and the shared no-moves text are given.
+1. **Given** pt-021 with its locked pendulum 1 selected, **When** a slot is pressed on its strip, **Then**
+   `lockPendulum` and "Pendulum k is locked" are given once, no toggle is accepted and no edit is spent.
+2. **Given** pt-003 (budget 5) after five accepted toggles, **When** a slot is pressed, **Then** the rules refuse with
+   `budgetExhausted`; `flashBudget` and the shared no-moves text are given.
 3. **Given** Reduce Motion and a finger that alternates between two ticks at every event, **When** 180 frames pass,
    **Then** any two changes of the picture are at least 10 frames apart and the last wanted tick is shown at rest.
 4. **Given** Reduce Motion off and the same finger, **When** a step ends and the other direction is wanted, **Then** the
@@ -308,6 +340,11 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 - **Two bobs swap places.** A contact lies between two ticks (pt-058 at its start, ticks 0 to 1). The reading of tick 1
   says "swap places"; during the step the bobs pass each other as R03-G19-05 draws them.
 - **Second finger or system cancel during a scrub.** The shown tick returns; no action was pending.
+- **A command during a touch** (key, strip button, accessibility; a second hand or a keyboard makes it possible).
+  - The command first ends what the touch holds: a scrub is discarded, a press selects nothing when it is lifted. Until
+    all fingers are up, and for a tap that is still waiting for its double tap, the touch changes no tick, selection or
+    play. Then the command runs.
+  - An orbit or pinch that has begun may go on: it only moves the camera.
 - **A press on the bed that never moves 10 points** is a tap: it reads the echo or, beside one, goes to the nearest
   tick. A drag's touch-down never jumps to the tick under it.
 - **Tap during a moving step.** The pick uses the picture as drawn: bobs, cursor and pointers at the present position of
@@ -323,8 +360,13 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 - **A part whose codes failed** is picked only as a whole: a dial gives its pendulum without a slot. Strip, keys and
   VoiceOver still reach every slot.
 - **View resize or rotation during a gesture.** The gesture continues in the new coordinates; the orbit is reframed.
+- **The frame index goes backwards** (a presenter that starts again). Nothing is drawn at once. At rest the picture
+  stays. A running step counts as finished: its end tick is shown, one jump in its own direction. From that frame the
+  next cut waits the full `cutGap`, and the next step the longer of `turnRest` and `cutGap`, whatever its direction.
+  The same index again means that no time has passed.
 - **Lit drawing fell back to unlit.** No highlight is drawn and every change is a cut. Strip and readings are unchanged.
-- **A refused drawing request** keeps the picture; the pacer does not count it as a change and does not repeat it.
+- **A refused drawing request** keeps the picture. The pacer counts it as a change and does not repeat it, so the next
+  change waits at most one gap longer than it must.
 - **Stale tick.** The action tick is the presenter's counter, not the shown tick. An action that is not above the last
   accepted one is refused (`staleTick`), never retried and not announced.
 
@@ -336,13 +378,14 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   accessibility commands, with the touch-down snapshot, into Pendulum Timeglass actions, a wanted tick, camera changes,
   selection, cues and announcements, with no screen. It is built on the shared twist-control flow.
 - **FR-R03G1906-002**: A touch-down MUST pick at most one part through the shared picker, on the picture as drawn and
-  with the camera it is drawn with. The nearest hit in depth wins.
+  with the camera and window it is drawn with. The nearest hit in depth wins.
   - Pickables: each dial split by its part codes into slots and badge; each pendulum as a whole; each echo by the ticks
     of `TimeglassPartCodes.echoTick(z:)`; each mark by its code; and one flat, undrawn time field over the bed of
     echoes, from half a tick before echo 0 to half a tick behind echo H, across the line's width.
   - Bed, beam, window rails and verdict are not pickables, so they never hide a dial's touch radius; a drag from them
     outside the time field orbits.
-  - With no surface hit, the shared fallback takes the nearest piece within 22 points.
+  - With no surface hit, the shared fallback takes the nearest piece within 22 points. The time field never wins this
+    fallback; otherwise a drag that starts beside the bed would scrub instead of orbit.
 - **FR-R03G1906-003**: A tap MUST select and announce and MUST send no action.
   - A pendulum, its badge or its mark selects pendulum k. A slot sector also chooses slot s. An echo selects pendulum k
     and makes its tick the wanted tick. The time field makes the nearest tick the wanted tick and keeps the selection.
@@ -356,18 +399,24 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     the focus frame on the chosen slot.
   - A press MUST send exactly one `.toggle(pendulum: "p<k>", slot: s, tick:)`. On a locked pendulum it MUST send nothing
     and give the cue and text of the rules' refusal.
+  - The strip is the shared `PuzzleSlotStrip` of VisualCoreUI. Its cells touch: eight need 352 of the 366 points the
+    panel leaves on a 390-point window. On a narrower window it takes a second row.
   - Beside the slots, "Earlier" and "Later" change the wanted tick by one, so no tick needs a target below 44 points.
     They stand in a second row with the pendulum's name.
 - **FR-R03G1906-005**: A drag from the time field or an echo MUST scrub: screen +x is later, `stepTravel` points per
   tick, the wanted tick clamped to 0 … H. A scrub is free, sends no action, works after the level ended, and returns to
-  its first tick when discarded.
+  its first tick when discarded. A command during a scrub discards it, then runs; the rest of that touch changes nothing
+  but, at most, the camera.
 - **FR-R03G1906-006**: Every change of the picture MUST go through one frame-indexed pacer.
-  - Wanted tick one away: a step of `transitionLength` frames (16 … 20) through `setTransition`. Farther, after an edit,
-    an undo or a level change, or under Reduce Motion: a cut. A step that has begun is finished first.
+  - The picture is level, schedule, tick, selection and highlight gain together. A change of the highlight is a cut.
+  - Wanted tick one away and nothing else changed: a step of `transitionLength` frames (16 … 20) through
+    `setTransition`. Farther, after an edit, an undo or a level change, or under Reduce Motion: a cut. A step that has
+    begun is finished first.
   - At least 10 frames lie between two cuts and between a step's last frame and a cut, whatever causes them. An opposite
     step, and any step after a cut, starts after at least `turnRest` frames.
   - The newest wanted state wins. The frame index advances at most 60 times a second and is supplied by the caller.
-  - `turnRest` MUST be fixed only after the flashes of opposite steps were counted (Q4, SC-R03G1906-006).
+  - A frame index that goes backwards never draws at once (§Edge Cases).
+  - `turnRest` is 6 for building; the simulator series of SC-R03G1906-006 decide whether it stays.
 - **FR-R03G1906-007**: Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change the
   distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play state,
   shown tick or selection. The lit drawing gains a settable camera whose nil keeps the R03-G19-05 picture bit for bit.
@@ -383,11 +432,20 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - → and ←: one tick later or earlier; Shift-→ and Shift-←: last or first tick (a cut);
   - Escape: clear; ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart; Space: check; 0: reset view.
   - ↑, ↓ or Return with nothing selected send nothing and announce "Select a pendulum first".
-- **FR-R03G1906-010**: Accessibility MUST expose one adjustable element per pendulum, one adjustable time element, the
-  strip's own buttons while it is open, and "Reset view" when the camera has moved.
+  - Tab and Shift-Tab announce the same reading as a tap on that pendulum. ↑ and ↓ announce the chosen slot as held or
+    free; a tick key announces the reading of the new tick, as a tap on an echo does.
+- **FR-R03G1906-010**: Accessibility MUST expose one adjustable element per pendulum, one adjustable time element and
+  the strip's own buttons while it is open. "Reset view" is a custom action of the scene container, offered while the
+  camera is moved; it is no element.
   - Pendulum: label "Pendulum k", value its reading and the chosen slot; adjust moves the chosen slot; actions "Hold or
     free slot s", Undo, Redo, Restart, Check. Locked pendulums have the same element; the action gives the lock text.
-  - Time: label "Time", value the reading of the shown tick; adjust moves it by one.
+    - Activate (double tap) selects the pendulum and announces its reading exactly as a tap does; it sends no action.
+      Adjusting a pendulum that is not selected selects it first, at slot 0. Focus alone selects nothing.
+  - Time: label "Time", value the reading of the shown tick; adjust moves it by one. Activate announces that reading
+    again and changes nothing.
+  - A strip button's activate is its press.
+  - An object whose projection lies outside the view has no element until the camera brings it back. Keys, the strip and
+    "Reset view" still reach everything.
   - At most 4 pendulum elements and 1 time element; frames come from the shared projection of their own vertices.
 - **FR-R03G1906-011**: Every refused action MUST surface its cue and the text of the fixed table (§Replay, invalid
   actions, UI and limits), leave the play state unchanged, and never be retried. The same intent MUST cost the same
@@ -411,6 +469,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 | `turnRest` | frames before an opposite step | 6 … 60 | 6 (after the count, Q4) |
 | `cutGap` | frames between two cuts | 10 … 60 | 10 |
 
+The first three are the shared `TwistInputSettings` that R03-G17-06 lifts; the last three belong to this game.
 Invalid values are refused with reason code `r3-g19.input`. The lower ends of the two pacing ranges are the handed-over
 rules, so no setting can go below them.
 
@@ -435,30 +494,57 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 
 - **SC-R03G1906-001**: 20 of 20 scripted touch transcripts give exactly the expected action lists, shown ticks and final
   fingerprints on the host and on iOS 27.2: four levels (pt-001, pt-021, pt-041, pt-081) × five gestures (select and
-  toggle; toggle and undo; scrub to the last tick and back; scrub discarded by a second finger; orbit then toggle). The
-  stored witnesses of the four levels, played through the strip, end solved.
-- **SC-R03G1906-002**: On three levels (pt-001, pt-049, pt-081) 100 % of 64 fixture points per level (the 8 × 8 lattice
-  of cell centres over the screen rectangle of the projected scene box, 390 × 844) pick what an independent ray test
-  names: the nearest surface, else the nearest piece within 22 points, else nothing. No tap in 192 sends an action.
+  toggle; toggle and undo; scrub to the last tick and back; scrub discarded by a second finger; orbit then toggle).
+  Window 390 × 844; each starts in the authored view at the level's start with its `focusTick` shown.
+  - The stored witnesses of the four levels, played through the strip, end solved.
+  - One more transcript on pt-041 gives a key, a strip press and an accessibility command, each during a scrub: each
+    time the tick returns first, then exactly the command's result follows, and lifting the finger adds nothing.
+- **SC-R03G1906-002**: On three levels (pt-001, pt-049, pt-081), at their start with `focusTick` shown, in the authored
+  view on a 390 × 844 window, 100 % of 64 fixture points per level (the 8 × 8 lattice
+  of cell centres over the screen rectangle of the projected scene box) pick what an independent ray test
+  names: the nearest surface, else the nearest piece but the time field within 22 points, else nothing. No tap
+  in 192 sends an action. The orbited case of US3 scenario 1 and a drag that starts 20 points beside the field are
+  tested on the same window.
 - **SC-R03G1906-003**: For every loop length 2 … 8 at 390 points width and the default text size, every slot button and
   both tick buttons are at least 44 × 44 points and do not overlap. Every slot of every level (881 in the curriculum) is
   reachable by strip and by key. No action has a target below 44 points as its only way.
-- **SC-R03G1906-004**: Camera transcripts keep yaw, pitch and distance within the limits for every event, a reset
-  returns the authored view exactly, and no camera or scrub transcript changes the fingerprint.
+- **SC-R03G1906-004**: Camera transcripts on pt-041 (390 × 844 and 844 × 390, from the authored view) keep yaw, pitch
+  and distance within the limits for every event, a reset returns the authored view exactly, and no camera or scrub
+  transcript changes the fingerprint.
 - **SC-R03G1906-005**: Keyboard and accessibility transcripts of the intents of SC-001 give identical action lists and
   edit counts (20 of 20 each, a second finger being Escape or a returned tick). A transcript of 10 cases covers all
   eight refusal reasons, `levelEnded` on a solved and on an impossible play, and the locked strip press: 10 of 10 give
   their cue and text and an unchanged fingerprint.
+
+  | Case | Level and state |
+  |---|---|
+  | `levelEnded`, solved | pt-001 after its witness and an accepted Check |
+  | `levelEnded`, impossible | the fixture `r03-g19-cx-swap` after Check |
+  | `staleTick` | pt-001, the tick of the last accepted action again |
+  | `unknownPendulum` | pt-001 (one pendulum), a raw toggle of "p1" |
+  | `badSlot` | pt-001 (loop 2), a raw toggle of slot 2 |
+  | `lockedPendulum` | pt-021 (pendulum 1 locked), a raw toggle of "p1" |
+  | locked strip press | pt-021, pendulum 1 selected |
+  | `budgetExhausted` | pt-003 (budget 5) after five toggles of slot 0 |
+  | `nothingToUndo`, `nothingToRedo` | pt-001 at its start |
+
+  "Raw" cases cannot come from the input itself. The test gives the action to the play and its refusal to the
+  controller, so that the text table is covered as well.
 - **SC-R03G1906-006**: Calm picture.
   - Host, exact: under the fastest legal input (a new wanted state at every frame, 180 frames; alternating ticks,
     alternating edits, both mixed, with and without Reduce Motion) no two cuts are less than 10 frames apart, no
     opposite step starts before `turnRest`, and the last wanted state is reached.
-  - Model, before the pace is chosen: all steps of the 100 targets to and fro, with 0, 2, 4, 6 and 8 resting frames; the
-    result is recorded in research.md.
-  - Simulator, iOS 27.2: 180 frames at 128 × 128 through the pacer, on pt-033 between ticks 2 and 3 and on the worst
-    step the model names, with and without Reduce Motion, plus alternating edits: no 8 × 8 region flashes more than 3
-    times in any 60-frame window (shared `FlashCounter`), and the largest region change is printed and at least 0.1.
-- **SC-R03G1906-007**: The highlight matches its CPU twin within 2/255 on iOS 27.2, raises the selected parts' encoded
+    A frame index that falls back, once and again and again, never draws at once and keeps the rests.
+  - Model, before the pace is chosen: all steps of the 100 targets and of the 100 start schedules to and fro, with 0, 2,
+    4, 6 and 8 resting frames; the result is recorded in research.md.
+  - Simulator, iOS 27.2: 180 frames at 128 × 128 in the authored view through the pacer, with and without Reduce Motion,
+    in five cases: pt-033 target, ticks 2 and 3; pt-013 start, ticks 1 and 2; pt-032 target, ticks 1 and 2; pt-053
+    target at tick 1 with slot 0 of pendulum 1 toggled; pt-013 target at tick 2 with slot 0 of pendulum 0 toggled. No
+    8 × 8 region flashes more than 3
+    times in any 60-frame window (shared `FlashCounter`), and the largest region change is printed
+    and, over the five cases together, at least 0.1.
+- **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
+  matches its CPU twin within 2/255 on iOS 27.2, raises the selected parts' encoded
   luminance by at least 0.05 over the unselected still, and more under Increase Contrast; the caps and glow rules of
   R03-G19-05 still hold; with nothing selected the five R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
 - **SC-R03G1906-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
@@ -560,11 +646,11 @@ shown tick would refuse a solved machine; only the rules' judgement counts.
   (R03-G20-06, whose hand-over holds the same two numbers); Phase Garden (R03-G21-06) received the 10-frame rule as a
   third. `TickBlend` stays the only blend.
 - **`TickScrub` (new, small).** The clamp of start tick plus pending steps to 0 … H, the discard and the time field's
-  nearest tick. Callers: this gate and R03-G20-06. The lead may fold it into the pacer's file; to be settled at plan by
-  the copy check.
-- **Slot strip view (new, proposed in VisualCoreUI over `PuzzlePanelRow` / `PuzzlePanelButton`).** Callers: this gate
-  and R03-G20-06 (its doors have dials of up to 8 slots too). Recommended only if R03-G20-06's specify confirms the same
-  edit; until then the layout stays generic and the texts are passed in.
+  nearest tick. Callers: this gate and R03-G20-06. It has its own file in VisualCoreScenes, because input and drawing do
+  not know each other; the nearest tick is `TimeglassPartCodes.echoTick(z:)`.
+- **`PuzzleSlotStrip` (new, in VisualCoreUI, with its own touching cells).** Callers: this gate and R03-G20-06, which
+  MUST adopt it (its doors have dials of up to 8 slots too). The layout is generic and the texts are passed in. The
+  second row uses `PuzzlePanelRow` / `PuzzlePanelButton`.
 - No earlier game's code is copied; the plan runs the copy check against Color Vaults and Polar Waveglass.
 
 ## Rejection as a duplicate
@@ -599,12 +685,14 @@ game (source search).
 - `Packages/VisualCore/Sources/VisualCoreParameters/TickPacer.swift` with
   `Packages/VisualCore/Tests/VisualCoreParametersTests/TickPacerTests.swift`: the shared pacer over `DrawnStatePacer`
   (Q5).
+- `Packages/VisualCore/Sources/VisualCoreScenes/TickScrub.swift` and
+  `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleSlotStrip.swift`, each with its tests.
 - `PendulumTimeglass/Scene/PendulumTimeglassPicking.swift`: pickables from a snapshot, split by code and tick; the
   field.
 - `PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`: the controller, selection, chosen slot, wanted tick.
 - `PendulumTimeglass/Scene/PendulumTimeglassInputMap.swift`: keys, accessibility commands, texts, settings.
 - `PendulumTimeglass/Experience/PendulumTimeglassInputView.swift`: the thin adapter over the shared input view.
-- `PendulumTimeglass/Experience/PendulumTimeglassSlotStrip.swift`: the strip (or its shared form, §Lift candidates).
+- `PendulumTimeglass/Experience/PendulumTimeglassSlotStrip.swift`: the game's wrapper of the shared strip.
 - `PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`, `PendulumTimeglassHighlightTwinTests.swift`
   and `Fixtures/interaction-transcripts.json`.
 - `PendulumTimeglass/ExperienceTests/PendulumTimeglassInputTests.swift` and
@@ -613,12 +701,15 @@ game (source search).
   settable camera); `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI, fixture resources); the `docs/api`
   baseline; `docs/automatedtesting.md` and `README.md`.
 
-Paths without a package prefix lie in `Packages/ExperiencesRound03/`. The final cut is made at plan.
+Paths without a package prefix lie in `Packages/ExperiencesRound03/`. The final cut is the file table of plan.md.
 
 ## Assumptions
 
 - The presenter (frame loop, screen and registration) arrives at later gates; this feature supplies the pieces it
   composes and is tested with a scripted frame index.
+- The frame index counts at most 60 a second. The 10 frames between two cuts, and every flash count here, are safe only
+  then: at 120 a second the same 10 frames would allow 6 flashes. The presenter of R03-G19-10 must keep this, also on
+  120 Hz displays.
 - The caller supplies action ticks that increase by at least 1 per applied action, and the settings Reduce Motion and
   Increase Contrast.
 - Pendulums and slots are named by index from 0, as `PendulumTimeglassRun.describe` does.
