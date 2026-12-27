@@ -257,6 +257,14 @@ The findings are listed in [checklists/scene.md](checklists/scene.md):
 - F13: the probe lines "least" and "counterexample" have an exact text (contracts/scene.md §7).
 - F14: C10 says that none of the four helpers is shared yet; one line number is corrected.
 
+### Corrected at tasks, 2026-12-27
+
+- The API baseline grows from N to N + 10; N is what `api-before` prints (§Exit gates).
+- The second chunk of the reference regression has the name `reference-2-x`, as in the plan (§Exit gates).
+- `documented-decls-gl` proves that Geode Locksmith's 198 public declarations are unchanged (§Exit gates).
+- Only one VisualCore change is open among all gates, until its reference rows are green (plan R4).
+- Script-test records of a sibling gate may be cited while `scripts` and `Tools` are unchanged (plan R5).
+
 ## Product meaning
 
 The player looks down into a six-sided casting mould. Raised hexagonal plinths join into one platform: the snowflake
@@ -712,18 +720,19 @@ corners are lattice points already).
 | `host-core`, `host-core-gl` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`; the same with `GeodeLocksmithCoreTests` (both unchanged after the lift) |
 | `lift-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter <the lift's suites>` |
 | `api-before`, `api-after` | `python3 scripts/check_public_api.py`, before the lift and after the baseline update |
-| `reference-1`, `reference-2` | `python3 scripts/release_check.py --only <steps>`: the seven-step ProjectM reference regression in two chunks, as in the quickstart of R03-G24-03 |
+| `reference-1`, `reference-2-x` | `python3 scripts/release_check.py --only <steps>`: the seven-step ProjectM reference regression in two chunks, as in the quickstart of R03-G24-03 |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundrySceneTests SnowflakeFoundryExperienceTests --result-name r03g2404-sim-27` |
 | `stills-27` | as `sim-27` with `--only-testing SnowflakeFoundryExperienceTests/SnowflakeFoundryStillTests --result-name r03g2404-stills-27`; the stills folder is an exported variable, never an argument |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter <the compile-time probe and the records digest test>` |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2404-sf-api.txt --update` |
+| `documented-decls-gl` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2404-gl-api-before.txt` (the file is written before the lift) |
 | `ci-mirror-a`, `ci-mirror-h` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group filter of ci.yml, re-read at the run>` |
 | `docs`, `catalog` | `python3 scripts/validate_docs.py`; `python3 scripts/build_catalog.py --check` (last) |
 
 - `<export>` is the relative path of an export of the commit outside the documents folder.
-- The lift changes VisualCore, so its API baseline (6,603 declarations at `bf8f61303`) grows by exactly the lifted
-  declarations, in the same commit, and the reference regression is due. If another gate lifted the helpers first, the
-  lift rows and the reference rows are dropped.
+- The lift changes VisualCore, so its API baseline grows from N (6,603 declarations at `bf8f61303`) to N + 10, the
+  lifted declarations, in the same commit, and the reference regression is due. If another gate lifted the helpers
+  first, the lift rows and the reference rows are dropped.
 - Evidence of this gate: host and iOS 27.2 simulator. At X-R03-G24: the scene suites and stills on iOS 26.5 and the
   comparison of both runtimes within 2/255. No device run before ImplementationLock-100. No figure here is a device
   measurement.

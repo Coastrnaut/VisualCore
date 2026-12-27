@@ -33,7 +33,7 @@ bound, never asserted.
 **Constraints**: closed parts; `FamilyBudget.round3(.crystalSolids, tier:)`; equal bits in one build configuration; no
 clock, randomness or global state; no device before ImplementationLock-100; every run under 540 s.
 **Scale/Scope**: 100 levels, 200 start and target rules, 310 witness edits, ten kernel fixtures; 65 new declarations in
-the game (205 → 270), 10 new lines in the VisualCore baseline (6,603 → 6,613).
+the game (205 → 270), 10 new lines in the VisualCore baseline (N → N + 10; N is what `api-before` prints, 6,603 today).
 
 ## Constitution Check
 
@@ -166,7 +166,7 @@ Reasons and rejected options: [research.md](research.md).
 
 | # | Decision |
 |---|---|
-| D1 | Six lifts in one own commit of this gate, before scene code; no shared window |
+| D1 | Six lifts in one own commit of this gate, before scene code; no shared window, and only one VisualCore change open among all gates (R4) |
 | D2 | `HexLayout` is a namespace with an `origin` argument, exactly as R03-G25-04 calls it |
 | D3 | `nearest` returns indices only and is test support |
 | D4 | One compile path: `compile` asks a fresh cache |
@@ -244,14 +244,15 @@ from sibling gates' records.
 
 | # | Name | Argv | What it proves | s |
 |---|---|---|---|---|
-| 1 | `api-before` | `python3 scripts/check_public_api.py` | 6,603 declarations before the lift | 2 |
+| 1 | `api-before` | `python3 scripts/check_public_api.py` | N declarations before the lift (6,603 on 2026-12-27) | 2 |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages <ER3>/SnowflakeFoundry --baseline .build/r03g2404-sf-api-before.txt --update` | 205 declarations | 1 |
 | 3 | `lift-names` | `git grep --no-index -L -F -e 'func facetIndex' -e 'func images(of' -e 'stamped:' -e 'func standsInPlace' -e 'static func locked' -e 'enum HexLayout' -e 'func nearest(_ meshes' -- <VC>/Sources/VisualCoreMath/HexSymmetry.swift <VC>/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift <VC>/Sources/VisualCoreSimulation/CurriculumStore.swift <VC>/Sources/VisualCoreSimulation/CurriculumRepair.swift <VC>/Sources/VisualCoreScenes/ProjectedCoverage.swift <VC>/Sources/VisualCoreScenes/LatticeLayout.swift` | exit 0 **and all six file names in the log**: no piece was lifted before. A missing name means that this file already holds one | 1 |
 | 4 | `lift-tests` | `timeout 540 swift test --package-path <VC> --filter 'HexSymmetryTests\|CurriculumBandAssemblyTests\|CurriculumLiftTests\|HexLayoutTests\|ProjectedCoverageTests'` | the six pieces, 22 new tests | 60 |
 | 5 | `host-core` | `timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundryCoreTests` | 182 tests in 14 suites, pins unchanged | 60 |
 | 6 | `host-core-gl` | `timeout 540 swift test --package-path <ER3> --filter GeodeLocksmithCoreTests` | 191 tests in 14 suites, pins unchanged | 60 |
 | 7 | `core-tests-unchanged` | `git diff --exit-code --stat <base> -- <ER3>/SnowflakeFoundry/CoreTests <ER3>/GeodeLocksmith/CoreTests <ER3>/SnowflakeFoundry/Core/Resources <ER3>/GeodeLocksmith/Core/Resources` | no test and no curriculum changed | 1 |
-| 8 | `api-after` | `python3 scripts/check_public_api.py` | baseline updated, all documented | 2 |
+| 8 | `api-after` | `python3 scripts/check_public_api.py` | N + 10 declarations, all documented | 2 |
+| 8b | `documented-decls-gl` | `python3 scripts/check_public_api.py --packages <ER3>/GeodeLocksmith --baseline .build/r03g2404-gl-api-before.txt` | Geode Locksmith keeps its 198 declarations, line by line, 0 undocumented | 1 |
 | 9 | `api-delta` | `git diff --numstat <base> -- docs/api/visualcore-public-api.txt` | 10 added lines, none removed | 1 |
 | 10 | `host-visualcore-scenes` | `timeout 540 swift test --package-path <VC> --filter VisualCoreScenesTests` | the rest of the module | 40 |
 | 11 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 of 7 | 30 |
@@ -289,22 +290,30 @@ from sibling gates' records.
   test added at implement changes the number here first. Row 3 needs its six printed names, row 21 its three. The two
   new files of L5 and L6 are looked for with `ls` in the same step.
 - A rerun takes a new suffix, also in `--result-name`, because `xcodebuild` refuses an existing bundle.
-- Rows 29 and 30 count only for files compiled again: `touch` this gate's files first.
+- Rows 29 and 30 count only for files compiled again. Remove the build folders of the modules concerned under the row's
+  scratch path first and count the new object files; `touch` alone made such a scan compile nothing in R03-G23-04. Row
+  30 runs before the lift commit.
+- Row 8b compares with a file that step 1 writes in the shell, by the same command with `--update` before the lift.
+- Rows 36 … 38 may be cited from a sibling gate while the trees `scripts` and `Tools` are unchanged since its record
+  (R5).
 - `<base>` is HEAD before the lift. Commits of other gates that touch a path of row 7 or 9 are named in the tick.
 - `scripts/prepush_scan.py` runs visibly before every push and is no row.
 
 ## Order of work
 
-1. **Base (lead).** HEAD, ledger, rows 1 … 3.
-2. **Lift (lead; agent T writes the tests from contracts/lift.md).** Pieces, forwards, baseline. Rows 4 … 10, one commit
-   of its own, then rows 11 … 14. No scene code before rows 5 and 6 are green.
-3. **Drafts (agents A, B, C in parallel, T afterwards).** From the contract and the model; nobody tests their own code
-   and no agent builds.
+1. **Base (lead).** HEAD, ledger, rows 1 … 3, the Geode Locksmith file for row 8b. Then the contracts' declarations are
+   compiled with the test-side names in a scratch export, for macOS and iOS 27.2, before anyone drafts.
+2. **Lift (lead; agent T writes the tests from contracts/lift.md).** Pieces, forwards, baseline. The window opens
+   by R4. Rows 4 … 7, 10 and 30, then the baseline and rows 8, 8b and 9, one commit of its own, then rows 11 … 14. No
+   scene code in the working tree before rows 5 and 6 are green. A package manifest of a forwarding game that goes stale
+   is written again in the same commit; neither game has one today.
+3. **Drafts (agents A, B, C in parallel, T after its lift tests).** From the contract and the model, in scratch copies,
+   so they may start after step 1 and run beside step 2. Nobody tests their own code and no agent builds.
 4. **Phase 1 (lead).** Test target with the piece probe only. Row 15. A difference stops the work.
 5. **Scene (lead).** Rows 16 … 21; pins only from two agreeing runs. Commit.
-6. **Experience and CI (lead).** Rows 22 … 25. Commit; no push yet.
-7. **Simulator (lead).** Export, warm-up, then scan and push. Rows 26 … 28. The lead looks at the stills.
-8. **Measure and document (lead).** Rows 29 … 35, 36 … 38 one at a time, 39.
+6. **Experience and CI (lead).** Rows 22, 24, 25, commit, row 33; no push yet.
+7. **Simulator (lead).** Export, warm-up, then scan and push. Rows 26 … 28, then 23. The lead looks at the stills.
+8. **Measure and document (lead).** Rows 29, 31, 32, 34, 35, then 36 … 38 one at a time or cited (R5), 39.
 9. **Close.** Converge until nothing is appended, row 40, seal, record.
 
 No source edit during a row. No other host test while a simulator run is active.
@@ -337,6 +346,19 @@ No source edit during a row. No other host test while a simulator run is active.
 - **Lift** `nearest` is the sixth piece; `HexLayout.point(_:origin:)` keeps the form R03-G25-04 uses; this gate makes
   its own VisualCore commit; the recorded raster copies are not edited.
 - **Arm codes** are not decided here (hand-over 1).
+
+Corrected at tasks, 2026-12-27 (K1 … K10 of the tasks step):
+
+- **R4** (K1) Only one VisualCore change is open among all gates. The window opens with the first edit in the working
+  tree and ends when the reference rows (11 … 14) are green. Order: R03-G17-06, R03-G18-06, R03-G19-06, R03-G24-04, then
+  R03-G25-04 and R04-F05. R03-G16-09 takes its small window after R03-G17-06, wherever no other one is open.
+- **R5** Attested script-test records of a sibling gate may be cited while the trees `scripts` and `Tools` are unchanged
+  since that record. The last one is R03-G20-04, `script-tests-a`, `-b`, `-c` at `3e606d687`, 1,421 tests. When either
+  tree changed, all three rows run here.
+- K2 and K3: rows 29 and 30 need removed build folders; row 30 runs before the lift commit.
+- K4 and K8: drafts in scratch are free after the contract compile; only the working tree waits for rows 5 and 6.
+- K5: the baseline counts from N to N + 10. K6: new row 8b. K7: package manifests are looked for at the lift commit.
+- K9 is corrected in contracts/scene.md §7, K10 in spec.md §Exit gates.
 
 ## Complexity tracking
 

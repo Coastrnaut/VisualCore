@@ -35,7 +35,8 @@ Mesh and scene digests are unknown until Swift runs.
 
 Six pieces in one commit of this gate, before scene code. Four have two existing callers that were read line by line;
 L5 and L6 serve this gate and R03-G25-04. Exact signatures, differences and forwards: contracts/lift.md. The lead ruled
-that each gate makes its own VisualCore commit with its own baseline update and regression.
+that each gate makes its own VisualCore commit with its own baseline update and regression. Corrected at tasks,
+2026-12-27: only one such change is open among all gates, until its reference rows are green (plan R4).
 
 - Rejected: lifting after the scene (a changed curriculum would be found late); generic callbacks for the error type in
   L3 (both callers throw one case only); one repair with a mode switch (the callers differ in counting, not in choice).

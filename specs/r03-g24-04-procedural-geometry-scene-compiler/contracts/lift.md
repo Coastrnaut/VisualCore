@@ -1,9 +1,11 @@
 # Contract: six shared pieces (R03-G24-04, spec C10 and Q5, lead ruling of 2026-12-27)
 
 Status: planned (2026-12-27). Callers read at `37037af35`. All names below are (new). The six pieces land in this gate's
-own VisualCore commit with their tests, the API baseline and both games' forwards, before any scene code, followed by
-this gate's own reference regression. No window is shared with another gate. If another gate landed a piece first, its
-part is dropped and the row `lift-names` proves the name. R03-G25-04 (its C1 and C9) builds on this commit.
+own VisualCore commit with their tests, the API baseline and both games' forwards, before any scene code enters the
+working tree, followed by this gate's own reference regression. No window is shared with another gate, and only one
+VisualCore change is open among all gates: the window ends when the reference rows are green (order: plan R4). If
+another gate landed a piece first, its part is dropped and the row `lift-names` proves the name. R03-G25-04 (its C1 and
+C9) builds on this commit. Corrected at tasks, 2026-12-27: window rule, N, the row `documented-decls-gl`.
 
 Path prefixes: `SF` = `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundry`, `GL` =
 `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmith`.
@@ -179,13 +181,14 @@ VisualCoreTestSupport cannot hold it, because that target does not depend on Vis
 | `GLCompiler.swift` | `compileDetailed` calls L1; `repaired` calls L4; `normalImage` keeps its guard and forwards; `imagePairs` maps `images` |
 | `GLCurriculum.swift` | `built` calls L3; `checkPlaces` and `storedID` go |
 
-No public line of either game changes (205 and 198 declarations) and no test file of either game changes. Unchanged
+No public line of either game changes (205 and 198 declarations; the row `documented-decls-gl` compares the 198 line by
+line, the count 270 = 205 + 65 is read at the end) and no test file of either game changes. Unchanged
 pins: catalog digests `b1f46071…` and `e18d068d…`, both curriculum files, rejection counts, fingerprints and replay
 digests (182 and 191 tests).
 
 ## API baseline and tests
 
-`check_public_api.py` gains **10** lines (6,603 → 6,613 if nothing else lands): Math 2, Simulation 2 (`standsInPlace`,
+`check_public_api.py` gains **10** lines (N → N + 10; N was 6,603 on 2026-12-27): Math 2, Simulation 2 (`standsInPlace`,
 `locked`), Scenes 6 (`HexLayout`, `rowStep`, two `point`, `direction`, `nearest`). The new `assemble` adds none, because
 the script counts equal first lines of a module once.
 

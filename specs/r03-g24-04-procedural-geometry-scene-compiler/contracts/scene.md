@@ -264,6 +264,11 @@ parts of one kind out of the hand-over to `PartMeshDrawing`; the omission test n
 - `SnowflakeFoundryScenePinSetTests.noDigestIsRecord` (1 test).
 - `SnowflakeFoundrySceneProbeTests` (3 tests, serialized): `piecesAndRulesBound`, `probeLines`,
   `probeCompileTimeOfTheLargestLevel` (prints `PROBE compile-ms <value>`, asserts nothing).
+  Corrected at tasks, 2026-12-27: it is written in two phases.
+  - Phase 1 (row `probe`): the suite holds `piecesAndRulesBound` alone, 1 test. It builds the pieces and the rules bound
+    from the shared builders and `HexLayout`, before the scene target exists, and prints lines 1 … 8 below.
+  - Phase 2 (row `probe-r2`): 3 tests. `probeLines` prints all 334 lines once; `piecesAndRulesBound` builds its shapes
+    again through the seams of section 2 and prints only a difference, as `PROBE error …`.
 - `SnowflakeFoundryStillTests` (4 tests, iOS): `stillsMatchTheCPUCoverage` (16 renderers each), `everyKindIsSeen`
   (omission: at least 100 differing pixels per kind, 10 for studs and seeds; clock and arms 60, see below),
   `releaseAndRebuild`, `failureDrawsNothingPartial`.
