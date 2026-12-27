@@ -497,7 +497,10 @@ extension WavefrontWeaverGeometryDrawing {
 - The lit drawing's `camera` setter passes each change to a running `fallback`, and `unlitDrawing()` gives the new flat
   drawing the camera of that moment. Both are needed: a fallback may start after an orbit.
 
-- `WeaveProgram` keeps its six cases and its order. `partMain` and `functions(program:)` keep their text; the variants
+- `WeaveProgram` keeps its six cases and its order. The lit drawing draws in the order of
+  `WavefrontWeaverShaders.drawOrder` instead of `WeaveProgram.drawOrder` (`WavefrontWeaverLitDrawing.swift:382`); the
+  test seam `drawOrderForTesting` still comes first. With nothing selected no part has class 6 or 7, so the order drawn
+  is the old one. (Corrected at tasks, 2026-12-27.) `partMain` and `functions(program:)` keep their text; the variants
   use a second `main` and one more function block.
 - The variant's fragment strength is `vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh,
   code)`. `code` is the vertex code for a source and `ww_cell(v_world)` for a mark.

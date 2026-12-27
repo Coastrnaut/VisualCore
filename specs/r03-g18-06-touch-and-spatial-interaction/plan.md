@@ -11,6 +11,11 @@ FR-R03G1806-###, SC-R03G1806-###, T-R03G1806-###.
 Words used here: a *prediction* is a figure of the Python model or an estimate; a *measurement* is a figure of a
 recorded run-check. Nothing of this gate has been built or run yet. All model figures below are predictions.
 
+**Corrected at tasks, 2026-12-27** (K1 … K11 of the tasks step): the manifest and the model follow the lift commit; the
+VisualCore window opens after the reference rows of R03-G17-06; the model is four rows (4a … 4d); rows 43
+(`spires-undo-red`, must fail) and 44 (`sim-27-lit-x`) are new; row 27 also runs Spires' input tests; the API count,
+the filter of row 23, the class order of the drawing and the VisualCore README are corrected.
+
 ## Summary
 
 - **Two lifts first (VisualCore; [contracts/shared.md](contracts/shared.md)).**
@@ -117,12 +122,13 @@ One writer per file. `W/` is `Packages/ExperiencesRound03/WavefrontWeaver/`, `V/
 | `S/SceneTests/ColorAlchemySpiresInteractionTests.swift` | repair commit: one test, an undo during a carry sends no drop | B |
 | `docs/apps/color-alchemy-spires/package-manifest.json` | rewritten by the tool | lead |
 | `docs/api/visualcore-public-api.txt` | rewritten by the tool | lead |
+| `V/README.md` | one paragraph each on L1 and L2 | lead |
 | `W/Scene/WavefrontWeaverPicking.swift` | new: pickables, pick, twist, chooser | C |
 | `W/Scene/WavefrontWeaverInteraction.swift` | new: controller | D |
 | `W/Scene/WavefrontWeaverInputMap.swift` | new: settings, keys, elements, texts | E |
 | `W/Scene/WeaveShading.swift` | `highlight:` and `highlightRole` | F |
 | `W/Experience/WavefrontWeaverShaders.swift` | variants 6 and 7 | F |
-| `W/Experience/WavefrontWeaverLitDrawing.swift` | `setHighlight(_:gain:)`; the camera goes to the fallback | F |
+| `W/Experience/WavefrontWeaverLitDrawing.swift` | `setHighlight(_:gain:)`; draws in the order of `WavefrontWeaverShaders.drawOrder`; the camera goes to the fallback | F |
 | `W/Experience/WavefrontWeaverGeometryDrawing.swift` | `camera`, nil draws the authored view | F |
 | `W/Experience/WavefrontWeaverFrameDriver.swift` | new: paced hand-over per frame | F |
 | `W/Experience/WavefrontWeaverInputView.swift` | new: adapter | I |
@@ -207,7 +213,7 @@ The gate failed. The nine likeliest reasons, each with its early test:
 | # | Risk (wave mathematics and visual complexity first) | Early test |
 |---|---|---|
 | P1 | Nodes blink: many nodes appear and vanish with one step, and a preview scrub flashes them | pacer tests first (row 5); rendered ww-058 scrub in the first simulator pass |
-| P2 | Beads and shells hide a small source, so touch cannot take it in a middle state | reach test over 515 states on the host before the controller is finished (row 21) |
+| P2 | Beads and shells hide a small source, so touch cannot take it in a middle state | reach test over 515 states on the host, on `pick` alone, before the controller is installed (row 21); the touches through the real controller follow in a rerun |
 | P3 | Spires behaves differently after L2 | row 9 right after the lift, before any Weaver code uses it |
 | P4 | A drag steps in the wrong direction where drawn axes meet at small angles | chooser test over all levels and three views (row 21) |
 | P5 | The unselected picture changes by a bit through the new variants | source text of classes 0 … 5 compared, then five lit stills byte for byte |
@@ -220,7 +226,10 @@ The gate failed. The nine likeliest reasons, each with its early test:
 
 1. Commit sources and tests. Export HEAD with `git archive` into this gate's own folder outside the repository's
    location, and clone the ANGLE frameworks into it (quickstart.md). Never remove another gate's export.
-2. Row 26 builds once. Row 27 runs the tests with the stills switch in the shell, never in the argv.
+2. Row 26 builds once. Row 44 runs first, **without** the stills switch: the parity and safety suites of R03-G18-05,
+   because this gate edits their shaders and their drawing. Then row 27 runs with the switch in the shell, never in the
+   argv. Its Spires suite writes its own stills (`cas-…`) into the same folder of the export; they are not copied.
+   (Corrected at tasks, 2026-12-27.)
 3. Copy the nine named stills, write `SHA256SUMS`, run rows 28 and 29.
 
 The lit stills of R03-G18-05 are not rewritten: `WavefrontWeaverInputTests` draws the five lit frames with nothing
@@ -230,18 +239,23 @@ selected and compares their digests with the committed `SHA256SUMS`.
 
 Each check is `python3 scripts/migration_ledger.py run-check --gate R03-G18-06 --name <name> -- <argv>`. `<base>` is the
 commit of R03-G23-05's record, `65e290bd5`, or the HEAD at gate start if later. The `|` in a filter is escaped here.
-Est. times are estimates.
+Est. times are estimates. Row 43 must fail: it runs the new Spires test before its repair and stays on record as a
+failed attempt. Rows 4a … 4d, 43 and 44 were added at tasks,
+2026-12-27. A trial of 4b took 286 s on a heavily loaded machine; it is no evidence.
 
 | # | Name | Argv | Proves | Est. s |
 |---|---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/ColorAlchemySpires Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/wavefront-weaver docs/apps/color-alchemy-spires docs/api` | nothing changed before the gate | < 1 |
 | 2 | `api-before` | `python3 scripts/check_public_api.py` | count before; 0 undocumented | 1 |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1806-ww-api-before.txt --update` | the game's count before | < 1 |
-| 4 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json` | the predictions of research D4 and D5 repeat (the lead's copy of the scripts) | 200 … 540 |
+| 4a | `model-phone` | `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 390 844` | the predictions of research D4 to D6 repeat for the 390 × 844 view (the lead's copy of the scripts) | 60 … 300 |
+| 4b | `model-tablet` | `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 1024 768` | the predictions of research D4 to D6 repeat for the 1024 × 768 view (the lead's copy of the scripts) | 60 … 300 |
+| 4c | `model-landscape` | `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 844 390` | the predictions of research D4 to D6 repeat for the 844 × 390 view (the lead's copy of the scripts) | 60 … 300 |
+| 4d | `model-visible` | `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_visible.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json` | the fewest and median exact points of research D6 on all three views, which rows 4a to 4c do not print (they count inside the 44-point circle) | < 10 |
 | 5 | `pacer-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter DrawnStatePacerTests` | L1; host part of SC-006 | 10 … 40 |
 | 6 | `session-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter CarrySessionTests` | L2 | 10 … 40 |
 | 7 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files | 10 … 60 |
-| 8 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest edit and adoption build | 30 … 180 |
+| 8 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the adoption builds; again as `host-build-r2` after the manifest edit | 30 … 180 |
 | 9 | `adopt-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpires` | every Spires host suite; digest `3fdf6019…341ffc` unchanged | 60 … 200 |
 | 10 | `adopt-pin-line` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresInteractionTests.swift 96 96` | the pin was not edited | < 1 |
 | 11 | `adopt-no-copy` | `git grep --no-index -L -F -e "var downSource" -e "var suppressed" -e "var pointers" -- Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInteraction.swift` | the copy is gone | < 1 |
@@ -250,17 +264,17 @@ Est. times are estimates.
 | 14 | `api-update` | `python3 scripts/check_public_api.py --update` | baseline rewritten; only L1 and L2 lines added | 1 |
 | 15 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 7 reference steps | 25 … 60 |
 | 16 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | the other 4 | 35 … 90 |
-| 17 | `api` | `python3 scripts/check_public_api.py` | 0 undocumented; count = row 2 + L1 + L2 | 1 |
+| 17 | `api` | `python3 scripts/check_public_api.py` | 0 undocumented; 18 lines more than before the lift: 8 of L1, 10 of L2 (the baseline is a set, and 9 of the 19 public declarations of L2 have the text of existing lines) | 1 |
 | 18 | `documented-api-scenes`, `documented-api-parameters` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`; second check with `.../VisualCoreParameters` as the folder | 0 undocumented | 1 |
 | 19 | `visualcore-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter "VisualCoreScenesTests\|VisualCoreParametersTests"` | nothing else changed | 60 … 200 |
 | 20 | `interaction-host-1`, `-2`, `-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverInteractionTests` | SC-001, 003, 004, 005; two equal digests, then the pin asserted | 30 … 90 each |
 | 21 | `reach-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverReachTests` | SC-002; every source touchable in 515 states; chooser on three views | 20 … 60 |
 | 22 | `twin-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverHighlightTwinTests` | bit-equal at 0; rise, hue and cap per class | 15 … 40 |
-| 23 | `look-pins` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter "WavefrontWeaverLookTests\|WavefrontWeaverSceneTests\|WavefrontWeaverPinSetTests"` | look digest `c5a4dbef…74c4` and five scene digests unchanged | 60 … 130 |
+| 23 | `look-pins` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter "WavefrontWeaverLookTests\|WavefrontWeaverSceneTests\|WavefrontWeaverPinSetTests"` | look digest `c5a4dbef…74c4` and five scene digests unchanged. `WavefrontWeaverSceneTests` is also the name of the target, so the filter runs every scene suite: 71 tests in 76.6 s at R03-G18-05, now with the new suites | 80 … 160 |
 | 24 | `ww-pins` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift 251 257` | the scene pins were not edited | < 1 |
 | 25 | `host-release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target WavefrontWeaverScene` | no debug-only name in shipped code | 20 … 90 |
 | 26 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | one build of the export | 7 … 540 |
-| 27 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverInteractionTests WavefrontWeaverExperienceTests/WavefrontWeaverInputTests WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests --result-name r03g1806-sim-27-x` | SC-001 on iOS, adapter, camera of the fallback, SC-006 rendered, SC-007, nine stills | 60 … 200 |
+| 27 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverInteractionTests WavefrontWeaverExperienceTests/WavefrontWeaverInputTests WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests --result-name r03g1806-sim-27-x` | SC-001 on iOS, adapter, camera of the fallback, SC-006 rendered, SC-007, nine stills; the Spires adoption and repair on iOS (3 tests) | 60 … 200 |
 | 28 | `stills-copied` | `python3 scripts/compare_stills.py --a <export>/docs/apps/wavefront-weaver/stills-input/ios27 --b docs/apps/wavefront-weaver/stills-input/ios27 --ids ww-001-selection ww-001-pending ww-001-mark ww-061-selection ww-061-pending ww-061-mark ww-081-selection ww-081-pending ww-081-mark --limit 0` | 9 stills, difference 0 | < 1 |
 | 29 | `stills-sums` | `python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-input/ios27 --b docs/apps/wavefront-weaver/stills-input/ios27 --limit 0` | `SHA256SUMS` matches | < 1 |
 | 30 | `old-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/wavefront-weaver/stills docs/apps/wavefront-weaver/stills-lit` | earlier stills untouched | < 1 |
@@ -276,6 +290,8 @@ Est. times are estimates.
 | 40 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents agree | 2 |
 | 41 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state, or its deferral stated | < 5 |
 | 42 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | catalog current | 2 |
+| 43 | `spires-undo-red` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter commandDuringACarrySendsNoDrop` | **must fail**: only the new Spires test exists then; it runs before the repair | 30 … 120 |
+| 44 | `sim-27-lit-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests --result-name r03g1806-sim-27-lit-x` | the look of R03-G18-05 holds on the edited shaders and drawing: 22 tests; before row 27, stills switch unset | 40 … 120 |
 
 Quotes in the argv column mark one argument; they are not part of it. If row 9 passes 432 s, it is split by suite.
 `--ids` of row 28 are the file names without `.png`.
@@ -292,20 +308,24 @@ SC-008 rows 27 to 29.
   line of 459 s. **Group c stays.**
 - If row 35 passes 432 s it is repeated once alone; past 459 s Wavefront Weaver moves to a new group with the next free
   letter (i on 2026-12-27) and both groups are measured. Tests are not cut to fit.
-- Color Alchemy Spires is in group a (396.7 s, `R03-G17-05.ci-mirror-a`). Its adoption adds no test there. The tests of
-  L1 and L2 run in the VisualCore job.
+- Color Alchemy Spires is in group a (396.7 s, `R03-G17-05.ci-mirror-a`). The adoption adds no test there; the repair
+  adds one short test. The tests of L1 and L2 run in the VisualCore job.
 
 ## Order of work
 
-1. Rows 1 to 4. `Package.swift` with a placeholder fixture.
-2. L1 and L2 in parallel (A, B). Rows 5 to 7. Spires adoption, rows 8 to 14. One commit: lifts, tests, adoption,
-   manifest, API baseline. Push after the pre-push scan. Then the repair commit of Spires
-   (contracts/shared.md) with row 9 and the manifest again. Rows 15 to 19 while nothing else builds. **R03-G17-06 and
-   R03-G19-06 can start on L1 from this commit.**
+1. Rows 1 to 3. Nothing of Wavefront Weaver is installed before the lift commit.
+2. L1 and L2 in parallel (A, B). **The VisualCore window opens after the reference rows of R03-G17-06 are green**
+   (`reference-1`, `reference-2-x` and `visualcore-tests` of that gate); drafts do not wait. Rows 5 to 7. Spires
+   adoption, rows 8 to 14, 17 and 18. One commit: lifts, tests, adoption, manifest, API baseline, VisualCore README.
+   Push after the pre-push scan. Rows 15, 16 and 19 while nothing else builds; then the window closes. **R03-G17-06 and
+   R03-G19-06 can use L1 from this commit on.**
+   Then the repair commit of Spires (contracts/shared.md): row 43 with the test alone, the repair, row 9 and the
+   manifest again. Then `Package.swift` with a placeholder fixture, row 8 again, and the model rows 4a to 4d on an idle
+   machine. (Corrected at tasks, 2026-12-27.)
 3. In parallel against [contracts/interaction.md](contracts/interaction.md): C, E, F, G, H, J; then D on C's and E's
    files; I last.
 4. Rows 20 to 25. The digest starts as RECORD, two equal runs pin it, the third asserts it.
-5. Commit, export, rows 26 to 31.
+5. Commit, export, rows 26, 44 and 27 to 31.
 6. Rows 32 to 41, converge until nothing is appended, row 42, seal, record.
 
 ## Implementation split
@@ -349,5 +369,8 @@ No violation to justify.
 - **O3, a solved play**: the shared text is used as the spec says. `WavefrontWeaverPlay.apply` refuses undo and restart
   after the end, so R03-G18-10 builds a new play for "restart"; the hand-over names it.
 - **O4, fixed sources**: a fixed source is carried without any target (research D3). The shared flow stays as it is.
-- **O5, the model scripts**: the lead keeps them under `.autonomy/private/lead-scripts/g1806/`; row 4 runs them.
-- **Window**: this gate makes its own VisualCore commit, with its own API baseline update and reference regression.
+- **O5, the model scripts**: the lead keeps them under `.autonomy/private/lead-scripts/g1806/`; rows 4a to 4d run them,
+  the three large ones with one view each, so that no run comes near its limit. (Corrected at tasks, 2026-12-27.)
+- **Window**: this gate makes its own VisualCore commit, with its own API baseline update and reference regression. Its
+  window opens after the reference rows of R03-G17-06 are green, so two VisualCore changes are never open together.
+  (Corrected at tasks, 2026-12-27.)

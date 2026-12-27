@@ -27,9 +27,11 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
 - **How `TickPacer` holds one.** `TickPacer` (R03-G19-06) keeps a `DrawnStatePacer` as a stored property over its drawn
   tick and setting.
   - A cut is `pacer.state(at: frame, wanted:)`, and is therefore spaced.
-  - A step is a `TickBlend` of `length` frames. It begins only when `isReady(at:)` says so. On each frame of the step
-    `TickPacer` calls `record(target, at: frame)`. After the last one the pacer holds the tick reached and the next
-    change is 10 frames away, which is the rule "between a step's last frame and a cut" of R03-G19-06.
+  - A step is a `TickBlend` of `length` frames. It begins by the rule of `TickPacer`; `isReady(at:)` is not asked,
+    because a step in the same direction follows at once ([contracts/shared.md](contracts/shared.md)). (Corrected at
+    tasks, 2026-12-27.) On each frame of the step `TickPacer` calls `record(target, at: frame)`. After the last one the
+    pacer holds the tick reached and the next change is 10 frames away, which is the rule "between a step's last frame
+    and a cut" of R03-G19-06.
   - `turnRest`, the step length and the choice between step and cut stay in `TickPacer`.
   - A refused drawing request: the pacer is a value, so `TickPacer` can keep the copy from before the call and put it
     back. Not repeating the request is its own rule.
@@ -180,9 +182,10 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
 - **The host proof** (`WavefrontWeaverReachTests`). For each of the 515 states at 390 × 844 the test compiles the
   snapshot at the lowest detail and asks the real `WavefrontWeaverPicking.pick` at projected triangle centres
   (`PickableSampling`), nearest to the source's centre first, until every source and each control of the 7 two-control
-  sources was returned. It then sends one touch-down there to the real controller and checks the control. Marks are
-  checked in the 100 start states. The other two views run on the three fixture levels at full detail. Expected cost
-  under 10 s (estimate). If it is over 12 s, every third level stays in the test, and the text says so.
+  sources was returned. A separate test then sends one touch-down there to the real controller and checks the control;
+  it is installed with the controller, the rest before it. (Corrected at tasks, 2026-12-27.) Marks are checked in the
+  100 start states. The other two views run on the three fixture levels at full detail. Expected cost under 10 s
+  (estimate). If it is over 12 s, every third level stays in the test, and the text says so.
 - **What it does not prove.** A finger's precision, and any state off the stored solutions.
 
 ## D7 — Highlight without changing the unselected picture

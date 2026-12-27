@@ -194,14 +194,16 @@ text, every test file, and the pinned digest `3fdf601906bcd034f621172ebd7c26224d
 (`ColorAlchemySpiresInteractionTests.swift:96`). `carryValue` becomes a computed value, so tests that read it compile as
 before. The package manifest is rewritten in the same commit.
 
-**Repair commit, after the adoption.** Today an undo, a restart or any other command during a carry in Spires does not
-stop the drop (F1). The adoption commit keeps that behaviour, so the pinned digest proves the lift. The next commit adds
-`session.forget()` as the first line of `command` and of the accessibility path, and one test in
-`ColorAlchemySpiresInteractionTests`: a carry, then undo, then the release sends the undo and no drop. The test must
-fail
-once before the repair. The pinned digest must stay; if it moves, the repair stops and is reported.
+**Repair commit, after the adoption.** (Corrected at tasks, 2026-12-27.) Today an undo, a restart or any other command
+during a carry in Spires does not stop the drop (F1). The adoption commit keeps that behaviour, so the pinned digest
+proves the lift. The next commit adds `session.forget()` as the first line of `command` and of the accessibility path,
+and one test in `ColorAlchemySpiresInteractionTests`: a carry, then undo, then the release sends the undo and no drop.
+The test is `commandDuringACarrySendsNoDrop`. It must fail once before the repair: the run-check `spires-undo-red` (row
+43) runs it alone and stays on record as a failed attempt. If it passes, the fault does not exist and the lead decides
+before the repair. The pinned digest must stay; if it moves, the repair stops and is reported.
 
 ## API baseline
 
-`docs/api/visualcore-public-api.txt` gains the declarations of L1 and L2 and loses none. The count is recorded at row
-17.
+`docs/api/visualcore-public-api.txt` gains 18 lines, 8 of L1 and 10 of L2, and loses none. The baseline is a set: the
+other 9 public declarations of L2 have the text of existing lines of VisualCoreScenes. The count is recorded at row 17.
+The window for this commit opens after the reference rows of R03-G17-06 are green. (Corrected at tasks, 2026-12-27.)

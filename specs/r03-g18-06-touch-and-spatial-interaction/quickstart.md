@@ -52,19 +52,29 @@ mkdir -p <export>/External/projectm-ios/Build
 cp -c -R External/projectm-ios/Build/ANGLEFrameworks <export>/External/projectm-ios/Build/
 python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
   --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing
+python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
+  --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing \
+  WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests \
+  WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests --result-name r03g1806-sim-27-lit-x
 mkdir -p <export>/docs/apps/wavefront-weaver/stills-input/ios27
 export TEST_RUNNER_VC_WRITE_STILLS=<export>/docs/apps/wavefront-weaver/stills-input/ios27
 python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
   --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing \
   WavefrontWeaverSceneTests/WavefrontWeaverInteractionTests \
   WavefrontWeaverExperienceTests/WavefrontWeaverInputTests \
-  WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests --result-name r03g1806-sim-27-x
+  WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests \
+  ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests --result-name r03g1806-sim-27-x
+unset TEST_RUNNER_VC_WRITE_STILLS
 ```
 
 The export lies outside the repository, because simulator tests block in `open()` when they start under the documents
-folder. The switch must be an absolute path and stays in the shell, never in an attested argv. Clear it afterwards.
+folder. The switch must be an absolute path and stays in the shell, never in an attested argv. Clear it afterwards. The
+first test run (row 44) needs it unset; the Spires suite of the second one writes its own `cas-…` stills into the same
+folder of the export, and those are not copied. (Corrected at tasks, 2026-12-27.)
 
 What must hold:
+- the parity and safety suites of R03-G18-05 pass on the edited shaders and drawing (22 tests), and Spires' three input
+  tests pass on the adopted and repaired session;
 - the interaction digest equals the host's;
 - touches, keys and elements reach the controller; beat, Reduce Motion and Reduce Flashing reach the drawing on the next
   frame, also while a state waits;
@@ -91,5 +101,5 @@ to 30.
 
 ## Carried forward
 
-- X-R03-G18: the same three classes on iOS 26.5 and the nine stills within 2/255 of iOS 27.
+- X-R03-G18: the same three Wavefront Weaver classes on iOS 26.5 and the nine stills within 2/255 of iOS 27.
 - Device campaign after ImplementationLock-100: latency, feel, VoiceOver, hardware keyboard.

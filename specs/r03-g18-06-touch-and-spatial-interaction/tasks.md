@@ -7,6 +7,9 @@ F1 … F24 are in the documents and bind here)
 
 **Date**: 2026-12-27
 
+**Corrected at tasks, 2026-12-27**: the eleven contradictions found while drafting (K1 … K11) are settled in the plan,
+the research, both contracts, the quickstart and the spec; each place carries this date.
+
 **Format**: `- [ ] T-R03G1806-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` runs beside the other owners' open tasks, because it writes other files; `[USn]` names the user story
 of spec.md; the owner is the lead or one agent A … J. `T-0NN` is short for `T-R03G1806-0NN`; FR-0NN and SC-0NN are short
@@ -28,15 +31,18 @@ a physical destination, and no simulator figure is a device figure.
   - A rerun takes the next free `-rN`, for row 27 also in `--result-name`. Pin reruns take `interaction-host-4` and up.
     A failed record stays.
   - The write switch `TEST_RUNNER_VC_WRITE_STILLS` lives in the shell environment of row 27 alone, never in an argv.
-- **Exit 0 is not enough** for rows 5, 6, 9, 19 … 23, 27 and 35: a filter or an `--only-testing` name that matches
+- **Exit 0 is not enough** for rows 5, 6, 9, 19 … 23, 27, 35 and 44: a filter or an `--only-testing` name that matches
   nothing also exits 0. The tick quotes every line `Test run with <n> tests` and `Executed <n> tests`. A smaller number
   than the one named here fails the row; a test added later changes the number here first.
-- **Ticks:** a box is ticked only after `exit=0` was read in the run-check record. The tick names the date, the checks
-  and every count as the log prints it. An agent's report is never evidence. No tick, run-check or ledger write happens
-  while script tests run.
+- **Ticks:** a box is ticked only after `exit=0` was read in the run-check record. The one row that must fail
+  (`spires-undo-red`, row 43) is ticked after its failure was read; it stays on record as a failed attempt. The tick
+  names the date, the checks and every count as the log prints it. An agent's report is never evidence. No tick,
+  run-check or ledger write happens while script tests run.
 - **No assertion on wall-clock time.** Times are read from the logs and compared by the lead.
 - **`<base>`** is `65e290bd5`, or HEAD at T-001 if a later commit touched a path of row 1. One value serves the gate.
-- **`<export>` and `<clone>`** are written as relative paths; the real path stands only in the attested argv. The
+  Only row 1 looks at VisualCore, so a later VisualCore commit of R03-G17-06 disturbs no other row.
+- **`<export>` and `<clone>`** are written as relative paths; the real path stands only in the attested argv. `<clone>`
+  is an APFS clone of the working tree (`cp -c -R`), because a `git archive` export leaves the submodule empty. The
   export is this gate's own folder (`vc-export-g1806`), outside the Documents folder. Another gate's folder is never
   removed. Every simulator run of this gate starts from `<export>` on iOS 27.2. The only exception is the reference
   regression, whose steps name their own destinations.
@@ -76,9 +82,10 @@ a physical destination, and no simulator figure is a device figure.
 - **The VisualCore window comes first.** T-008 … T-011 are the only tasks that change `Packages/VisualCore`. Nothing of
   Wavefront Weaver is installed or committed before the lift commit of T-010, because R03-G17-06 and R03-G19-06 wait
   for `DrawnStatePacer`.
-- **One VisualCore commit is open at a time.** R03-G17-06 makes its own. This window opens only when that gate has no
-  uncommitted change in `Packages/VisualCore`, `docs/api` or their README, and it closes when T-011 is recorded. The
-  same holds for R03-G19-06. Both may draft against L1, and use it in their game code, from the lift commit on.
+- **One VisualCore commit is open at a time.** R03-G17-06 makes its own. **This gate's window opens after the reference
+  rows of R03-G17-06 are green** (`reference-1`, `reference-2-x` and `visualcore-tests`, T-R03G1706-011), and it closes
+  when T-011 is recorded. The window of R03-G19-06 opens after that. Both may draft against L1, and use it in their game
+  code, from the lift commit on.
 - **The other windows:** the Spires repair (T-013), the pure pieces (T-014, T-047), the controller (T-048, T-049) and
   the iOS layer (T-050). Each is closed by its commit.
 - Before each install `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and
@@ -120,7 +127,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 ### Lessons carried (applied up front)
 
-- The write switch must be an absolute path in the shell, and row 27 must not select a suite that writes other stills.
+- The write switch must be an absolute path in the shell. A suite that writes other stills stays out of row 27; the one
+  exception is Spires' input suite, whose `cas-…` names collide with none of the nine, and row 28 names its files.
 - Frames are drawn at display scale: a simulator test reads the pixel size, it does not assume it (R03-G16-06 I28).
 - `CarryGesture` keeps its own hover. A controller that only forgets its preview still sends the step at release (F1).
 - The slow-expression scan reports only what it compiles again: this gate's build folders under `.build-typecheck` are
@@ -131,8 +139,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 - [ ] T-R03G1806-001 (lead) Baselines, before any edit.
   - Files: none.
-  - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" and 6,603 declarations (the count at tasks time; a
-    lift another gate committed meanwhile is named in the tick); row 3 prints 406 declarations, 0 undocumented.
+  - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" and 6,603 declarations (the count at tasks time;
+    6,614 when the 11 lines of R03-G17-06 are in); row 3 prints 406 declarations, 0 undocumented.
   - Check: `baseline` (row 1): `git diff --exit-code --stat <base> --
     Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/ColorAlchemySpires
     Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/wavefront-weaver
@@ -209,8 +217,11 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: none here.
   - Requirements: FR-001; §Lift candidates of spec.md.
   - Depends on: T-R03G1806-006.
-- [ ] T-R03G1806-008 (lead) Open the VisualCore window, install L1 and L2 with their tests.
+- [ ] T-R03G1806-008 (lead) Open the VisualCore window, install L1 and L2 with their tests. **The window opens after
+  the reference rows of R03-G17-06 are green.**
   - Files: the four files of T-003 … T-006.
+  - Work: read the exit-0 records `reference-1`, `reference-2-x` and `visualcore-tests` of R03-G17-06 first, and see
+    that its VisualCore commit is in HEAD.
   - Expected: 14 tests of L1 and 14 of L2 pass; the scan compiles the new files and names none of them.
   - Check: `pacer-host` (row 5): `timeout 540 swift test --package-path Packages/VisualCore --filter
     DrawnStatePacerTests`.
@@ -219,8 +230,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-001, FR-010; SC-006.
-  - Depends on: T-R03G1806-001, T-R03G1806-004, T-R03G1806-006; no open VisualCore window of R03-G17-06 or
-    R03-G19-06.
+  - Depends on: T-R03G1806-001, T-R03G1806-004, T-R03G1806-006, **T-R03G1706-011 (reference rows of R03-G17-06 green)**;
+    no open VisualCore window of R03-G19-06.
 - [ ] T-R03G1806-009 (lead) Install the Spires adoption and prove it behaviour-preserving.
   - Files: the two files of T-007; `docs/apps/color-alchemy-spires/package-manifest.json` (by the tool).
   - Expected: every Spires host suite passes with no test edited (329 test declarations at tasks time, 24 of them in
@@ -245,8 +256,9 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     `DrawnStatePacer` beside `TickBlend`, one on `CarrySession` beside `CarryGesture`).
   - Work: read `git diff -- docs/api` before the commit. One commit holds both lifts with their tests, the adoption, the
     manifest, the baseline, the README and the ticks. Scan, then push.
-  - Expected: only added lines, 8 of L1 and 10 of L2, so 6,621 when `api-before` was 6,603. The baseline is a set: the 9
-    other public declarations of `CarrySession` have the text of existing ones. No line is lost; 0 undocumented.
+  - Expected: only added lines, 8 of L1 and 10 of L2, so 6,632 with the 11 lines of R03-G17-06 on the 6,603 of tasks
+    time. The baseline is a set: the 9 other public declarations of `CarrySession` have the text of existing ones. No
+    line is lost; 0 undocumented.
   - Check: `api-update` (row 14): `python3 scripts/check_public_api.py --update`.
   - Check: `api` (row 17): `python3 scripts/check_public_api.py`.
   - Check: `documented-api-scenes` (row 18): `python3 scripts/check_documented_api.py --sources
@@ -286,12 +298,14 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 - [ ] T-R03G1806-013 (lead) See the test fail, install the repair, commit it alone.
   - Files: the two files of T-012; `docs/apps/color-alchemy-spires/package-manifest.json` (by the tool).
   - Work:
-    1. Install the test alone and run `swift test --package-path Packages/ExperiencesRound03 --filter
-       commandDuringACarrySendsNoDrop` without a ledger record. It must fail with a drop after the undo; the tick
-       quotes the line. If it passes, the test is wrong and the repair waits.
-    2. Install the repair and run the four checks. If the pinned digest moves, the repair stops and is reported.
+    1. Install the test alone and run `spires-undo-red`. It must exit non-zero with exactly this one failure, a drop
+       after the undo, and stays on record as a failed attempt. If it passes, the fault does not exist and the lead
+       decides before step 2.
+    2. Install the repair and run the other four checks. If the pinned digest moves, the repair stops and is reported.
     3. Commit the two files, the manifest and the ticks, separate from the lift commit. Scan, push.
   - Expected: 330 test declarations, 25 of them in the interaction suite; digest `3fdf6019…341ffc` unchanged.
+  - Check: `spires-undo-red` (row 43, must fail, before the repair): `timeout 540 swift test --package-path
+    Packages/ExperiencesRound03 --filter commandDuringACarrySendsNoDrop`.
   - Check: `adopt-host-r2` (row 9 again): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorAlchemySpires`.
   - Check: `adopt-pin-line-r2` (row 10 again): `python3 scripts/compare_line_range.py <base>
@@ -319,10 +333,18 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Depends on: T-R03G1806-010 (nothing of the game before the lift commit), T-R03G1806-013.
 - [ ] T-R03G1806-015 (lead) Repeat the planning model.
   - Files: none.
-  - Work: alone on the machine, because it uses every core.
-  - Expected: the figures of research D5 (10,968 of 10,968 straight and turned drags per view) and D6 (0 pairs without
-    an exact point; fewest 186, 532 and 133). They are predictions, never evidence of the Swift code.
-  - Check: `model` (row 4): `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py
+  - Work: one row per view and one for the visible points, one after the other and alone on the machine, because the
+    model uses every core. Each is to stay well below its 540 s.
+  - Expected: rows 4a … 4c print the figures of research D5 (10,968 of 10,968 straight and turned drags per view) and no
+    pair without an exact point; row 4d prints the fewest exact points of research D6 (186, 532 and 133). They are
+    predictions, never evidence of the Swift code.
+  - Check: `model-phone` (row 4a): `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py
+    Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 390 844`.
+  - Check: `model-tablet` (row 4b): `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py
+    Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 1024 768`.
+  - Check: `model-landscape` (row 4c): `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py
+    Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 844 390`.
+  - Check: `model-visible` (row 4d): `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_visible.py
     Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json`.
   - Requirements: FR-002, FR-003.
   - Depends on: T-R03G1806-010.
@@ -602,8 +624,8 @@ transcripts leave the play fingerprint unchanged.
     `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverGeometryDrawing.swift`.
   - Work:
     - the part of the selection changes its class, nothing else does; codes by data-model.md §WeaveDrawnState: source 0
-      … 2, ball 0 … 0, dial 1 … 2, mark its `cellIndex`. The frame uses the order with the variants. No GL call in a
-      setter;
+      … 2, ball 0 … 0, dial 1 … 2, mark its `cellIndex`. The frame uses `WavefrontWeaverShaders.drawOrder` instead of
+      `WeaveProgram.drawOrder`; `drawOrderForTesting` still comes first. No GL call in a setter;
     - `WavefrontWeaverGeometryDrawing.camera`, nil draws the authored view. The lit drawing gives it in
       `unlitDrawing()` and in its `camera` setter, and the comment on that setter is corrected.
   - Expected: T-035 and T-041 pass at T-051.
@@ -800,21 +822,27 @@ keeps at least 10 frames between two drawn state changes.
   - Depends on: T-R03G1806-035, T-R03G1806-037, T-R03G1806-040, T-R03G1806-045, T-R03G1806-046, T-R03G1806-049.
 - [ ] T-R03G1806-051 (lead) The one iOS 27.2 pass, from the export.
   - Files: none in the repository.
-  - Work: export the committed HEAD with `git archive`; clone the ANGLE frameworks into it with `cp -c -R`; run row 26
-    without the switch; create the export's `stills-input/ios27` and set the switch to its absolute path; run row 27;
-    clear the switch. The tick names the exported commit.
-  - Expected: 47 host-shared tests with the host's digest, 13 input and 7 parity tests, 0 failures; parity at most
-    2/255; vectors at most 32; at most 3 flashes in 60 frames; five lit digests unchanged; nine stills written. The
-    build also compiles Spires' iOS files on the adopted sources. The compile errors of a first build are mended in the
-    working tree, committed and exported again (`-r2`).
+  - Work: export the committed HEAD with `git archive`; clone the ANGLE frameworks into it with `cp -c -R`; run rows 26
+    and 44 without the switch; create the export's `stills-input/ios27` and set the switch to its absolute path; run row
+    27; clear the switch. The Spires suite writes its `cas-…` stills into the same folder of the export; they are not
+    copied. The tick names the exported commit.
+  - Expected: 47 host-shared tests with the host's digest, 13 input and 7 parity tests and 3 Spires tests, 0 failures;
+    row 44 runs 9 parity and 13 safety tests of R03-G18-05, 0 failures; parity at most 2/255; vectors at most 32; at
+    most 3 flashes in 60 frames; five lit digests unchanged; nine stills written. The compile errors of a first build
+    are mended in the working tree, committed and exported again (`-r2`).
   - Check: `sim-build-27-x` (row 26): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action
     build-for-testing`.
+  - Check: `sim-27-lit-x` (row 44, before row 27, switch unset): `python3 <export>/scripts/xcodebuild_package.py
+    --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
+    --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests
+    WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests --result-name r03g1806-sim-27-lit-x`.
   - Check: `sim-27-x` (row 27): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
     --only-testing WavefrontWeaverSceneTests/WavefrontWeaverInteractionTests
     WavefrontWeaverExperienceTests/WavefrontWeaverInputTests
-    WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests --result-name r03g1806-sim-27-x`.
+    WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests
+    ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests --result-name r03g1806-sim-27-x`.
   - Requirements: FR-001, FR-006 … FR-012; SC-001, SC-003, SC-006, SC-007, SC-008.
   - Depends on: T-R03G1806-050.
 - [ ] T-R03G1806-052 (lead) Copy the nine stills, look at each, commit them.
@@ -903,9 +931,10 @@ keeps at least 10 frames between two drawn state changes.
   - Depends on: T-R03G1806-058.
 - [ ] T-R03G1806-060 (lead) The close.
   - Files: `README.md` (as a blob); the ledger, through its script only.
-  - Work: every row has an exit-0 record; no pin is "RECORD"; the last pin run is later than the last test edit.
-    `planning_index.py build` first if a spec directory is new, then row 42 last; `seal`, `record --result pass`, the
-    README row "R03-G18-06 pass" with its date, the pre-push scan, push, and `migration_ledger.py next`.
+  - Work: every row has an exit-0 record, except row 43, whose failure is on record; no pin is "RECORD"; the last pin
+    run is later than the last test edit. `planning_index.py build` first if a spec directory is new, then row 42 last;
+    `seal`, `record --result pass`, the README row "R03-G18-06 pass" with its date, the pre-push scan, push, and
+    `migration_ledger.py next`.
   - Expected: the ledger shows R03-G18-06 pass and names the next gate.
   - Check: `catalog` (row 42): `python3 scripts/build_catalog.py --check`.
   - Requirements: FR-001 … FR-012; SC-001 … SC-008.
@@ -913,8 +942,9 @@ keeps at least 10 frames between two drawn state changes.
 
 ## Dependencies and order
 
-- **The way to L1, as short as possible:** T-001, T-002 → A: T-003 → T-004 and B: T-005 → T-006 → T-007 → T-008 → T-009
-  → **T-010 (lift commit; R03-G17-06 and R03-G19-06 may use L1)** → T-011 (the VisualCore window closes).
+- **The way to L1, as short as possible:** T-001, T-002 → A: T-003 → T-004 and B: T-005 → T-006 → T-007 →
+  **T-R03G1706-011 green** → T-008 → T-009 → **T-010 (lift commit; R03-G17-06 and R03-G19-06 may use L1)** → T-011 (the
+  VisualCore window closes).
 - **Spires repair:** T-012 → T-013, after T-010, in its own commit. It changes no VisualCore file, so it may stand
   before or after T-011, but never in the lift commit.
 - **Game installs:** T-010, T-013 → T-014 → T-047 → T-048 → T-049 → T-050 → T-051 → T-052.
@@ -926,8 +956,9 @@ keeps at least 10 frames between two drawn state changes.
   - I: T-041 → T-046 can be drafted at once; T-040 follows D's T-032 and E's T-039.
 - **Close:** T-052, T-053, T-054 → T-055 → T-056 → T-057 → T-058 → T-059 → T-060. T-015 needs an idle machine and blocks
   only the close.
-- **Other gates:** nothing here waits for a piece of another gate. T-008 only waits while R03-G17-06 or R03-G19-06 has a
-  VisualCore change open; this gate goes first.
+- **Other gates:** T-008 waits for T-R03G1706-011, the green reference rows of R03-G17-06; everything before T-008 is
+  free, and so are all drafts. No piece of another gate is used. R03-G17-06 in turn waits for L1 only in its [PACER]
+  tasks, so the two gates do not block each other.
 - **Stories:** US1 has no story before it. US2 needs US1's drag. US3 needs both for the lit piece. US4 needs US3's
   readings. US5 needs US4's commands and L1.
 
@@ -1021,11 +1052,11 @@ keeps at least 10 frames between two drawn state changes.
 | Run-check rows of the plan | Task | | Run-check rows of the plan | Task |
 |---|---|---|---|---|
 | 1, 2, 3 | T-001 | | 21 | T-047, again T-048 |
-| 4 | T-015 | | 22, 24 | T-047 |
-| 5, 6, 7 | T-008 | | 26, 27 | T-051 |
+| 4a, 4b, 4c, 4d | T-015 | | 22, 24 | T-047 |
+| 5, 6, 7 | T-008 | | 26, 44, 27 | T-051 |
 | 8 | T-009, again T-014 | | 28, 29, 30 | T-052 |
 | 9, 10, 12, 13 | T-009, again T-013 | | 31, 34 | T-050 |
-| 11 | T-009 | | 32, 33 | T-053 |
+| 11 (T-009); 43 | T-013 | | 32, 33 | T-053 |
 | 14, 17, 18 | T-010 | | 35 | T-054 |
 | 15, 16, 19 | T-011 | | 36 | T-055, again T-058 |
 | 20 | T-048, T-049 | | 37, 38, 39, 40 | T-056 |

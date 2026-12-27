@@ -675,8 +675,9 @@ This feature is rejected as a duplicate if it:
   keyboard; readings; picking fixtures; settings and refusals; the pacer; the highlight twin; unchanged digests of any
   game that adopts a lift.
 - Simulator tests on iOS 27.2, one pass: the adapter (touches, keys, elements, beat and both Reduce settings), the
-  transcripts, highlight parity, uniform-vector counts, the rendered flash count and the nine stills. The same classes
-  run on iOS 26.5 at X-R03-G18.
+  transcripts, highlight parity, uniform-vector counts, the rendered flash count and the nine stills. The parity and
+  safety suites of R03-G18-05 and the input tests of Color Alchemy Spires run in the same pass, because their code is
+  edited here. (Corrected at tasks, 2026-12-27.) The classes of Wavefront Weaver run on iOS 26.5 at X-R03-G18.
 - ci-local, the API baseline and the reference regression in two chunks when VisualCore changes, docs and script
   tests; converge until nothing is appended.
 - Evidence types: exit status of each run-check; replay proof of each fixture's action list by the Core; GL stills
@@ -704,7 +705,8 @@ they start with `Packages/` or `docs/`.
 - Edits: the shading twin, `Experience/WavefrontWeaverShaders.swift` and `Experience/WavefrontWeaverLitDrawing.swift`
   (highlight, and the camera handed to the fallback); `Experience/WavefrontWeaverGeometryDrawing.swift` (the camera);
   `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI for the experience target, fixtures);
-  Color Alchemy Spires where lift 2 replaces its copy; the `docs/api` baseline when VisualCore changes.
+  Color Alchemy Spires where lift 2 replaces its copy; the `docs/api` baseline and `Packages/VisualCore/README.md` when
+  VisualCore changes.
 
 ## Assumptions
 
