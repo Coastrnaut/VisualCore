@@ -1100,6 +1100,18 @@ interval is a limit on changes, not a proof about flashes: a game still counts t
 users: Wavefront Weaver and Photon Orchard. Contract:
 [shared.md](../../specs/r03-g18-06-touch-and-spatial-interaction/contracts/shared.md).
 
+## Tick pacer (R03-G19-06)
+
+VisualCoreParameters' `TickPacer<Content>(turnRest: 6, cutGap: 10)` paces a picture with a time axis over one
+`DrawnStatePacer`. The caller asks once per drawn frame with `picture(at:wanted:stepLength:)` for a `TickState` (content
+and tick). The next or previous tick of the same content is a played step, `.step(from:to:frame:length:)`, whose frames
+`TickBlend` turns into a blend; everything else is a `.cut` at least `cutGap` frames after the last change. Steps in one
+direction join without a pause; a step that turns back, or follows a cut, rests `turnRest` frames first. A step length
+below 16 (Reduce Motion passes 0) is a cut. Nothing is queued: the newest wanted state wins, and a falling frame number
+never draws it at once. O(1), frame numbers only, no clock; at most 60 frames a second, which the presenter keeps. The
+flashes of its own picture are still counted by each game. First user: Pendulum Timeglass. Contract:
+[shared.md](../../specs/r03-g19-06-touch-and-spatial-interaction/contracts/shared.md).
+
 ## Ghost trail (R03-G20-05)
 
 VisualCoreShaderSource's `GhostTrail` weighs a stack of echoes, one per tick, around a real-valued present:
@@ -1216,6 +1228,11 @@ ends a carry before a command or on another level: the release then gives no dro
 goes on. Color Alchemy Spires and Wavefront Weaver use it. `SceneAnnouncements.finished` is the text after a solved level
 whose rules refuse undo and restart. Contract:
 [shared.md](../../specs/r03-g18-06-touch-and-spatial-interaction/contracts/shared.md).
+
+**Tick scrub** (`VisualCoreScenes`, R03-G19-06, 2026-12-27): `TickScrub(start:last:)` turns the signed steps of a drag
+along a time axis into a tick between 0 and `last`. The steps stay unclamped, so a drag that went too far comes back the
+same way; `moved(_:by:last:)` is the same clamp for a key. First user: Pendulum Timeglass. Contract:
+[shared.md](../../specs/r03-g19-06-touch-and-spatial-interaction/contracts/shared.md).
 
 **Ring-twist camera form and the twist-control lifts** (`VisualCoreScenes`, R03-G06-06, 2026-12-05): eight bodies
 that the round-three twist-control games each repeated now live once. `RingTwist.init?(centre:axis:radius:camera:

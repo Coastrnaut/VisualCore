@@ -191,6 +191,9 @@ no actions and the rules refuse a late toggle.
 
   At 0.5 the bob stands at the cap and Increase Contrast adds nothing (on pt-081 it takes 0.002 away). At 0.2 every part
   gains at least 0.055 and still has room, and the chosen slot stands out more from the others.
+- **Badges of pendulums 1 … 3** (found at implement, 2026-12-27): they rise by 0.041 … 0.045 at 0.2 [M], because the
+  badge takes half of the gain. SC-007 asks 0.04 of a badge and 0.05 of every other part. Rejected: gain 0.3, at which
+  the bob of pt-081 stands at the cap; full gain for the badge, which would make it compete with the chosen slot.
 
 ## D12: readings name numbers
 

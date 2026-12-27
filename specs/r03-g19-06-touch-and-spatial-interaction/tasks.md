@@ -172,7 +172,7 @@ written out in the test.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1906-001 (lead) Baselines, before any edit.
+- [X] T-R03G1906-001 (lead) Baselines, before any edit.
   - Files: none.
   - Work: write HEAD down as `<base>`. Read `git log --oneline dc0ecec2c..<base>` over the paths of row `baseline` and
     `Packages/ExperiencesRound03/Package.swift`: the plan read the sources at `dc0ecec2c`. At tasks time only the
@@ -185,8 +185,8 @@ written out in the test.
   - Check: `documented-decls-before`: `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1906-pt-api-before.txt --update`.
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing.
-- [ ] T-R03G1906-002 (lead) Freeze the names that cross two agents and write the nine briefs.
+  - Depends on: nothing. — Verified 2026-12-27: `<base>` is a8a4325a3; `baseline`, `api-before` (6,633 declarations, the lift of R03-G18-06 included) and `documented-decls-before` (430) exit 0, 0 undocumented.
+- [X] T-R03G1906-002 (lead) Freeze the names that cross two agents and write the nine briefs.
   - Files: none in the repository.
   - Work: the frozen list is contracts/shared.md and contracts/interaction.md. Each brief names its files, its contract
     section, the research decisions, the fixtures table and the tests of its tasks. A change goes into the contract
@@ -194,7 +194,7 @@ written out in the test.
   - Expected: all nine agents may draft at once; their installs wait as §Windows says.
   - Check: none.
   - Requirements: FR-001 … FR-012.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: one brief for all nine letters, seven drafting agents; the contracts are the frozen name list.
 - [ ] T-R03G1906-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine, because the models use every core. The first took 401 s of its
@@ -223,7 +223,7 @@ written out in the test.
 
 ### The three shared pieces and their own VisualCore window
 
-- [ ] T-R03G1906-005 [P] (agent A) Tests of `TickScrub`, written first.
+- [X] T-R03G1906-005 [P] (agent A) Tests of `TickScrub`, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreScenesTests/TickScrubTests.swift` (new).
   - Work: 5 tests: `tickClampsAtBothEnds`, `overshootAndReturn` (start 2, last 5: +9 gives 5, back to +2 gives 4, to 0
     gives 2), `movedSaturates` (`Int.max` and `Int.min` steps), `initRefusesOutOfRange` (start −1, start above last,
@@ -231,16 +231,16 @@ written out in the test.
   - Expected: every case of contracts/shared.md §2 "Tests" has its test. Proven in T-011.
   - Check: none here.
   - Requirements: FR-005; SC-001.
-  - Depends on: T-002.
-- [ ] T-R03G1906-006 (agent A) `TickScrub`.
+  - Depends on: T-002. — Verified 2026-12-27: installed at T-011; `scrub-host` exit 0, 5 tests.
+- [X] T-R03G1906-006 (agent A) `TickScrub`.
   - Files: `Packages/VisualCore/Sources/VisualCoreScenes/TickScrub.swift` (new).
   - Work: the type exactly as contracts/shared.md §2. "The wanted tick: `start` + `steps`, clamped to 0 … `last`." The
     sum uses the overflow-reporting form. No game word.
   - Expected: T-005 passes in T-011.
   - Check: none here.
   - Requirements: FR-005.
-  - Depends on: T-005.
-- [ ] T-R03G1906-007 [P] (agent A) Tests of `TickPacer`, written first.
+  - Depends on: T-005. — Verified 2026-12-27: installed at T-011; `scrub-host` exit 0, 5 tests.
+- [X] T-R03G1906-007 [P] (agent A) Tests of `TickPacer`, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreParametersTests/TickPacerTests.swift` (new).
   - Work: 14 tests, all by frame numbers, 180-frame series: `everyTableRow` (the ten rows of the state table),
     `cutsLieTenFramesApart` (P1), `oppositeStepRests` (P2, also a step after a cut), `stepIsDrawnToItsEnd` (P3),
@@ -252,8 +252,8 @@ written out in the test.
   - Expected: P7 is among the first tests written (pre-mortem 1). Proven in T-011.
   - Check: none here.
   - Requirements: FR-006; SC-006 (host part).
-  - Depends on: T-002.
-- [ ] T-R03G1906-008 (agent A) `TickPacer`.
+  - Depends on: T-002. — Verified 2026-12-27: installed at T-011; `pacer-host` exit 0, 14 tests.
+- [X] T-R03G1906-008 (agent A) `TickPacer`.
   - Files: `Packages/VisualCore/Sources/VisualCoreParameters/TickPacer.swift` (new).
   - Work: `TickState`, `TickPicture` and `TickPacer` exactly as contracts/shared.md §1, over one `DrawnStatePacer`:
     `state(at:wanted:)` for cuts and at rest, `record(_:at:)` on every frame of a step, `isReady(at:)` never before a
@@ -262,7 +262,7 @@ written out in the test.
   - Expected: T-007 passes in T-011.
   - Check: none here.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-007.
+  - Depends on: T-007. — Verified 2026-12-27: installed at T-011; `pacer-host` exit 0, 14 tests.
 - [ ] T-R03G1906-009 [P] (agent B) Tests of the shared slot strip, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreUITests/PuzzleSlotStripTests.swift` (new, `#if os(iOS)`).
   - Work: 6 XCTests: `testColumnsForEveryCount` (2 … 8 cells at 296, 351 and 366 points and three cell sizes, also a
@@ -285,7 +285,7 @@ written out in the test.
   - Check: none here.
   - Requirements: FR-004; SC-003.
   - Depends on: T-009.
-- [ ] T-R03G1906-011 (lead) Open the VisualCore window and install the three pieces with their tests. **The window
+- [X] T-R03G1906-011 (lead) Open the VisualCore window and install the three pieces with their tests. **The window
   opens only when the reference rows of R03-G18-06 are green.**
   - Files: the six files of T-005 … T-010.
   - Work: read the exit-0 records `reference-1`, `reference-2-x` and `visualcore-tests` of R03-G18-06 first, see that
@@ -299,8 +299,8 @@ written out in the test.
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-005, FR-006, FR-012; SC-006.
   - Depends on: T-001, T-006, T-008, T-010, **T-R03G1806-011 (reference rows of R03-G18-06 green, its window
-    closed)**.
-- [ ] T-R03G1906-012 (lead) API baseline, both package READMEs and the lift commit.
+    closed)**. — Verified 2026-12-27: opened after the green reference rows of R03-G18-06 (its T-011); `scrub-host` 5 tests, `pacer-host` 14 tests, `type-check-scan-vc` exit 0 with 300 new objects and no slow line of this gate. `api-before` was already 6,633, so no `-r2` was needed.
+- [X] T-R03G1906-012 (lead) API baseline, both package READMEs and the lift commit.
   - Files: `docs/api/visualcore-public-api.txt` (by the tool), `Packages/VisualCore/README.md` (one paragraph on
     `TickPacer` beside `TickBlend`, one on `TickScrub`), `Packages/VisualCoreRendering/README.md` (one on
     `PuzzleSlotStrip`).
@@ -318,7 +318,7 @@ written out in the test.
   - Check: `documented-api-ui`: `python3 scripts/check_documented_api.py --sources
     Packages/VisualCoreRendering/Sources/VisualCoreUI`.
   - Requirements: FR-012; CLAUDE.md rule 13.
-  - Depends on: T-011.
+  - Depends on: T-011. — Verified 2026-12-27: `api-update` and `api` exit 0: 41 lines added, none lost, 6,674 declarations, 0 undocumented; the three documented-api rows exit 0; both package READMEs have their paragraphs.
 - [ ] T-R03G1906-013 (lead) Compile the strip for iOS, run the reference regression in two chunks and the VisualCore
   tests, each alone; push. Then the VisualCore window closes.
   - Files: none. `<export>` and `<clone>` are made after the lift commit.

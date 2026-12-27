@@ -2713,6 +2713,7 @@ VisualCoreParameters | enum | public enum ParametersInfo
 VisualCoreParameters | enum | public enum PerceptualColor
 VisualCoreParameters | enum | public enum RadialGradientError: Error, Sendable, Equatable
 VisualCoreParameters | enum | public enum SurfaceClue
+VisualCoreParameters | enum | public enum TickPicture<Content: Equatable & Sendable>: Equatable, Sendable
 VisualCoreParameters | enum | public enum TravellingWave
 VisualCoreParameters | func | public func angle(step: Double) -> Double
 VisualCoreParameters | func | public func clamped(_ value: Double) -> Double
@@ -2732,6 +2733,7 @@ VisualCoreParameters | func | public func resolve(_ supplied: [String: Double]) 
 VisualCoreParameters | func | public func sample(_ t: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func simulate(sRGB c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreParameters | func | public func value(normalized t: Double) -> Double
+VisualCoreParameters | func | public mutating func picture(at frame: Int, wanted: TickState<Content>, stepLength: Int) -> TickPicture<Content>
 VisualCoreParameters | func | public mutating func rebase(_ values: [String: Double]) throws(ParameterError)
 VisualCoreParameters | func | public mutating func record(_ state: State, at frame: Int)
 VisualCoreParameters | func | public mutating func reset(_ name: String)
@@ -2775,6 +2777,7 @@ VisualCoreParameters | func | public static func step(wheelStep s: Double) -> Hu
 VisualCoreParameters | func | public static func windowShare(_ share: Double, from: Double, to: Double) -> Double
 VisualCoreParameters | init | public init(_ definitions: [ParameterDefinition]) throws(ParameterError)
 VisualCoreParameters | init | public init(_ states: [CodedState]) throws(ColorAccessError)
+VisualCoreParameters | init | public init(content: Content, tick: Int)
 VisualCoreParameters | init | public init(first: Int, second: Int, condition: ColorVisionCondition, distance: Double)
 VisualCoreParameters | init | public init(from decoder: Decoder) throws
 VisualCoreParameters | init | public init(glyph: HueGlyph)
@@ -2790,8 +2793,10 @@ VisualCoreParameters | init | public init(spacing: Int = 10)
 VisualCoreParameters | init | public init(step: HueStep)
 VisualCoreParameters | init | public init(steps: Int = 12, lightness: Double = 0.72, chroma: Double = 0.13,
 VisualCoreParameters | init | public init?(from start: Int, to end: Int, frame: Int, length: Int)
+VisualCoreParameters | init | public init?(turnRest: Int = 6, cutGap: Int = 10)
 VisualCoreParameters | let | public let chroma: Double
 VisualCoreParameters | let | public let condition: ColorVisionCondition
+VisualCoreParameters | let | public let content: Content
 VisualCoreParameters | let | public let defaultValue: Double
 VisualCoreParameters | let | public let definitions: [ParameterDefinition]
 VisualCoreParameters | let | public let distance: Double
@@ -2819,8 +2824,10 @@ VisualCoreParameters | let | public let startDegrees: Double
 VisualCoreParameters | let | public let states: [CodedState]
 VisualCoreParameters | let | public let steps: Int
 VisualCoreParameters | let | public let stops: [SIMD3<Double>]
+VisualCoreParameters | let | public let tick: Int
 VisualCoreParameters | let | public let title: String
 VisualCoreParameters | let | public let transform: ParameterTransform
+VisualCoreParameters | let | public let turnRest: Int
 VisualCoreParameters | let | public let unit: String
 VisualCoreParameters | let | public let values: [String: Double]
 VisualCoreParameters | let | public let warnings: [String]
@@ -2851,14 +2858,21 @@ VisualCoreParameters | struct | public struct RadialGradient: Sendable, Equatabl
 VisualCoreParameters | struct | public struct ResolvedParameters: Sendable, Equatable
 VisualCoreParameters | struct | public struct SurfaceClueMark: Sendable, Equatable
 VisualCoreParameters | struct | public struct TickBlend: Sendable, Equatable
+VisualCoreParameters | struct | public struct TickPacer<Content: Equatable & Sendable>: Equatable, Sendable
+VisualCoreParameters | struct | public struct TickState<Content: Equatable & Sendable>: Equatable, Sendable
 VisualCoreParameters | var | public private(set) var baseline: [String: Double]
 VisualCoreParameters | var | public private(set) var countedFrom: Int?
 VisualCoreParameters | var | public private(set) var drawn: State?
 VisualCoreParameters | var | public private(set) var values: [String: Double]
+VisualCoreParameters | var | public static var shortestCutGap: Int
+VisualCoreParameters | var | public static var shortestStep: Int
+VisualCoreParameters | var | public static var shortestTurnRest: Int
 VisualCoreParameters | var | public var color: SIMD3<Double>
+VisualCoreParameters | var | public var cutGap: Int
 VisualCoreParameters | var | public var defaults: [String: Double]
 VisualCoreParameters | var | public var encodingFields: [String]
 VisualCoreParameters | var | public var id: String
+VisualCoreParameters | var | public var isStepping: Bool
 VisualCoreParameters | var | public var linearStops: [SIMD3<Double>]
 VisualCoreParameters | var | public var matrix: [SIMD3<Double>]
 VisualCoreParameters | var | public var modifiedNames: [String]
@@ -2870,6 +2884,7 @@ VisualCoreParameters | var | public var reasonCode: String
 VisualCoreParameters | var | public var restingTick: Int?
 VisualCoreParameters | var | public var separationIssues: [PaletteSeparationIssue]
 VisualCoreParameters | var | public var shape: ClueShape
+VisualCoreParameters | var | public var shown: TickState<Content>?
 VisualCoreParameters | var | public var spokenName: String
 VisualCoreParameters | var | public var tau: Double
 VisualCoreParameters | var | public var uniforms: (inner: SIMD3<Float>, outer: SIMD3<Float>, shape: SIMD2<Float>)
@@ -3771,6 +3786,7 @@ VisualCoreScenes | func | public mutating func handleTwistTouch(_ event: Pointer
 VisualCoreScenes | func | public mutating func increment() -> (before: Double, after: Double)?
 VisualCoreScenes | func | public mutating func increment() -> Bool
 VisualCoreScenes | func | public mutating func makeInert()
+VisualCoreScenes | func | public mutating func move(to steps: Int)
 VisualCoreScenes | func | public mutating func orbit(dYaw: Double, dPitch: Double)
 VisualCoreScenes | func | public mutating func pend(_ control: ID, steps: Int)
 VisualCoreScenes | func | public mutating func pickables(for key: Key, make: () -> [Pickable]) -> [Pickable]
@@ -3894,6 +3910,7 @@ VisualCoreScenes | func | public static func mergedOrFirst(_ meshes: [Mesh]) -> 
 VisualCoreScenes | func | public static func mesh(_ polytope: ExactPolytope) -> Mesh
 VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
 VisualCoreScenes | func | public static func meshed<Failure: SceneMeshFailure>(_ name: String, as failure: Failure.Type,
+VisualCoreScenes | func | public static func moved(_ tick: Int, by steps: Int, last: Int) -> Int
 VisualCoreScenes | func | public static func named(_ name: String) -> SceneHistoryCommand?
 VisualCoreScenes | func | public static func nearestProjectedMesh(touch: Vec2, viewport: Vec2, viewProjection: Mat4,
 VisualCoreScenes | func | public static func next(count: Int, current: Int?, forward: Bool) -> Int?
@@ -4066,6 +4083,7 @@ VisualCoreScenes | init | public init?(centre: Vec3, axis: Vec3, radius: Double,
 VisualCoreScenes | init | public init?(id: String, title: String, width: Int, height: Int)
 VisualCoreScenes | init | public init?(levels: [StreamingLevel], pieceLength: Double)
 VisualCoreScenes | init | public init?(seed: UInt64, octaves: Int, frequency: Double, lacunarity: Double = 2, gain: Double = 0.5)
+VisualCoreScenes | init | public init?(start: Int, last: Int)
 VisualCoreScenes | init | public init?(start: Vec3, ray: Ray3, constraint: DragConstraint, bounds: (min: Vec3, max: Vec3)? = nil)
 VisualCoreScenes | let | public let actions: [String]
 VisualCoreScenes | let | public let ahead: Int
@@ -4149,6 +4167,7 @@ VisualCoreScenes | let | public let kind: PickKind
 VisualCoreScenes | let | public let kind: PlantPart
 VisualCoreScenes | let | public let label: String
 VisualCoreScenes | let | public let lacunarity: Double
+VisualCoreScenes | let | public let last: Int
 VisualCoreScenes | let | public let ledger: VolumeLedger?
 VisualCoreScenes | let | public let left: Vec3
 VisualCoreScenes | let | public let length: Double
@@ -4237,6 +4256,7 @@ VisualCoreScenes | let | public let source: Source
 VisualCoreScenes | let | public let spacing: Double
 VisualCoreScenes | let | public let speed: Double
 VisualCoreScenes | let | public let start: Double
+VisualCoreScenes | let | public let start: Int
 VisualCoreScenes | let | public let start: String
 VisualCoreScenes | let | public let start: Vec3
 VisualCoreScenes | let | public let startedInside: Bool
@@ -4481,6 +4501,7 @@ VisualCoreScenes | struct | public struct SyntheticGestureScript: Sendable, Equa
 VisualCoreScenes | struct | public struct TapRecognizer: GestureRecognizer
 VisualCoreScenes | struct | public struct TerrainPiece: Sendable, Equatable
 VisualCoreScenes | struct | public struct TerrainSettings: Sendable, Equatable
+VisualCoreScenes | struct | public struct TickScrub: Equatable, Sendable
 VisualCoreScenes | struct | public struct TwistControlGesture<Control: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistControlSession<ID: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistGestureOutput<Control: Hashable & Sendable>: Sendable, Equatable
@@ -4529,6 +4550,7 @@ VisualCoreScenes | var | public private(set) var source: Source?
 VisualCoreScenes | var | public private(set) var start: [Int: Vec2]
 VisualCoreScenes | var | public private(set) var state: GestureState
 VisualCoreScenes | var | public private(set) var step: AssistiveStep
+VisualCoreScenes | var | public private(set) var steps: Int
 VisualCoreScenes | var | public private(set) var strength: Double
 VisualCoreScenes | var | public private(set) var suppressed: Bool
 VisualCoreScenes | var | public private(set) var translation: Vec2
@@ -4651,6 +4673,7 @@ VisualCoreScenes | var | public var summary: String
 VisualCoreScenes | var | public var sunColour
 VisualCoreScenes | var | public var sunRadius
 VisualCoreScenes | var | public var tangent: Vec3
+VisualCoreScenes | var | public var tick: Int
 VisualCoreScenes | var | public var timestamp: Double
 VisualCoreScenes | var | public var title: String
 VisualCoreScenes | var | public var tolerance: Double
@@ -6386,6 +6409,7 @@ VisualCoreUI | func | public func mountForTesting(viewport: Vec2) -> SceneOutput
 VisualCoreUI | func | public func perform(_ command: Driver.Command)
 VisualCoreUI | func | public func perform(_ effect: PuzzlePanelCommand.Effect)
 VisualCoreUI | func | public func placeForTesting(viewport: Vec2)
+VisualCoreUI | func | public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ())
 VisualCoreUI | func | public func play(_ kind: HapticKind)
 VisualCoreUI | func | public func prepare()
 VisualCoreUI | func | public func projectedElements(controls: SceneControls, framing: [Pickable]) -> [SceneElement]
@@ -6402,6 +6426,7 @@ VisualCoreUI | func | public func selectOnFocus(id: Int?)
 VisualCoreUI | func | public func send(_ event: PointerEvent)
 VisualCoreUI | func | public func setScene(snapshot: Driver.Snapshot, state: Driver.State, tick: Int)
 VisualCoreUI | func | public func show(instruction: String?, card: String?, feedback: String?)
+VisualCoreUI | func | public func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize
 VisualCoreUI | func | public func start(onFocus: @escaping (ObjectIdentifier?) -> Void, onResign: @escaping () -> Void)
 VisualCoreUI | func | public func stop()
 VisualCoreUI | func | public func text(for entry: Entry) -> String
@@ -6424,6 +6449,7 @@ VisualCoreUI | func | public static func checkCameraDrag<Driver: SceneInteractio
 VisualCoreUI | func | public static func checkOrbitDrag<Driver: SceneInteractionDriving>(
 VisualCoreUI | func | public static func chosen(instruction: String?, card: String?, feedback: String?) -> String?
 VisualCoreUI | func | public static func clearsFocusSelection(_ output: Output) -> Bool
+VisualCoreUI | func | public static func columns(count: Int, width: CGFloat, cell: CGFloat) -> Int
 VisualCoreUI | func | public static func command(of key: UIKeyCommand) -> Driver.Command?
 VisualCoreUI | func | public static func command<C>(of key: UIKeyCommand, in table: [SceneKeyBinding<C>]) -> C?
 VisualCoreUI | func | public static func containerActions(showsResetView: Bool,
@@ -6473,9 +6499,11 @@ VisualCoreUI | init | public init(_ label: String, _ name: String, _ effect: Eff
 VisualCoreUI | init | public init(_ label: String, identifier: String, title: String? = nil, action: @escaping () -> Void)
 VisualCoreUI | init | public init(_ view: UIView)
 VisualCoreUI | init | public init(accessibilityIdentifier identifier: String, selectsOnFocus: Bool = false)
+VisualCoreUI | init | public init(cell: CGFloat)
 VisualCoreUI | init | public init(checksEachEvent: Bool = false, usesResetFlag: Bool = false, elementCount: Int? = nil)
 VisualCoreUI | init | public init(editor: Binding<ParameterEditor>)
 VisualCoreUI | init | public init(host: RenderHost, accessibilityLabel: String, accessibilityHint: String? = nil)
+VisualCoreUI | init | public init(id: Int, title: String, state: String, isOn: Bool, isMarked: Bool, isFocused: Bool, label: String,
 VisualCoreUI | init | public init(identifier: String)
 VisualCoreUI | init | public init(identifierPrefix: String)
 VisualCoreUI | init | public init(inventory: LicenseInventory? = LicenseInventory(), identifierPrefix: String = "vc.acknowledgements")
@@ -6483,6 +6511,7 @@ VisualCoreUI | init | public init(list: LevelList<Rules>, progress: LevelProgres
 VisualCoreUI | init | public init(mirror: PuzzleStatusMirror, identifier: @escaping (String) -> String, hasHint: Bool,
 VisualCoreUI | init | public init(preferences: Binding<AccessibilityPreferences>, system: SystemAccessibility, identifierPrefix: String)
 VisualCoreUI | init | public init(reset: Bool, failures: [String])
+VisualCoreUI | init | public init(slots: [PuzzleSlot], identifier: String, isOutlined: Bool = false, action: @escaping (Int) -> Void)
 VisualCoreUI | init | public init(source: @escaping @MainActor () -> SystemAccessibility = SystemAccessibilityObserver.systemValues)
 VisualCoreUI | init | public init(state: CodedState, size: CGFloat = 28)
 VisualCoreUI | init | public init(step: ControlAction, elementFound: Bool, offered: Bool?)
@@ -6492,6 +6521,7 @@ VisualCoreUI | init | public required init?(coder: NSCoder)
 VisualCoreUI | let | public let accessibilityHint: String?
 VisualCoreUI | let | public let accessibilityLabel: String
 VisualCoreUI | let | public let acknowledgeButton: UIButton
+VisualCoreUI | let | public let cell: CGFloat
 VisualCoreUI | let | public let effect: Effect
 VisualCoreUI | let | public let elementFound: Bool
 VisualCoreUI | let | public let entries: [Entry]
@@ -6502,11 +6532,16 @@ VisualCoreUI | let | public let hasHint: Bool
 VisualCoreUI | let | public let headerLabel: UILabel
 VisualCoreUI | let | public let hintButton: UIButton
 VisualCoreUI | let | public let host: RenderHost
+VisualCoreUI | let | public let id: Int
 VisualCoreUI | let | public let id: String
 VisualCoreUI | let | public let identifier: (String) -> String
 VisualCoreUI | let | public let identifier: String
 VisualCoreUI | let | public let identifierPrefix: String
+VisualCoreUI | let | public let isFocused: Bool
+VisualCoreUI | let | public let isMarked: Bool
 VisualCoreUI | let | public let isModified: Bool
+VisualCoreUI | let | public let isOn: Bool
+VisualCoreUI | let | public let isOutlined: Bool
 VisualCoreUI | let | public let label: String
 VisualCoreUI | let | public let label: UILabel
 VisualCoreUI | let | public let levelCount: Int
@@ -6521,7 +6556,10 @@ VisualCoreUI | let | public let position: Double
 VisualCoreUI | let | public let reset: Bool
 VisualCoreUI | let | public let scrollView: UIScrollView
 VisualCoreUI | let | public let selectsOnFocus: Bool
+VisualCoreUI | let | public let slots: [PuzzleSlot]
+VisualCoreUI | let | public let state: String
 VisualCoreUI | let | public let step: ControlAction
+VisualCoreUI | let | public let symbols: [String]
 VisualCoreUI | let | public let tagsHostedViews: Bool
 VisualCoreUI | let | public let title: String
 VisualCoreUI | let | public let title: String?
@@ -6563,6 +6601,9 @@ VisualCoreUI | struct | public struct PuzzlePanelButton: View
 VisualCoreUI | struct | public struct PuzzlePanelCommand: Equatable, Sendable
 VisualCoreUI | struct | public struct PuzzlePanelRow<Content: View>: View
 VisualCoreUI | struct | public struct PuzzlePanelScaffold<Rows: View>: View
+VisualCoreUI | struct | public struct PuzzleSlot: Equatable, Sendable, Identifiable
+VisualCoreUI | struct | public struct PuzzleSlotGrid: Layout
+VisualCoreUI | struct | public struct PuzzleSlotStrip: View
 VisualCoreUI | struct | public struct RenderSurface: UIViewRepresentable
 VisualCoreUI | struct | public struct ScenePointerIDs
 VisualCoreUI | var | open override var canBecomeFirstResponder: Bool
