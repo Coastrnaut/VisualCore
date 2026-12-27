@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    ".autonomy/private/lead-scripts/g2206/orders_model.py",
+    "cases"
+  ],
+  "command": "python3 -B .autonomy/private/lead-scripts/g2206/orders_model.py cases",
+  "elapsed_seconds": 3.174,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:46:20+00:00",
+  "gate": "R03-G22-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-06.orders-model.log",
+  "log_sha256": "4afbf7bf538cb4f9eb3306279fe27446d827e61f49223b424a8ae491fb6882bc",
+  "name": "orders-model",
+  "started": "2026-12-27T13:46:17+00:00",
+  "timed_out": false
+}

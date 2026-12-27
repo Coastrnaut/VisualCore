@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    ".autonomy/private/lead-scripts/g2206/frames_model.py"
+  ],
+  "command": "python3 -B .autonomy/private/lead-scripts/g2206/frames_model.py",
+  "elapsed_seconds": 0.41,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:48:59+00:00",
+  "gate": "R03-G22-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-06.frames-model.log",
+  "log_sha256": "96cad37c9f2cdb4b25785edc25233d77410f1ce4f08e6f5afe7679a48adcdae0",
+  "name": "frames-model",
+  "started": "2026-12-27T13:48:59+00:00",
+  "timed_out": false
+}

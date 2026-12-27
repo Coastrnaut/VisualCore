@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/time-lock-labyrinth/stills-input/ios27",
+    "--b",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/time-lock-labyrinth/stills-input/ios27",
+    "--ids",
+    "tl-001-selection",
+    "tl-001-slot",
+    "tl-001-scrub",
+    "tl-041-selection",
+    "tl-041-slot",
+    "tl-041-scrub",
+    "tl-081-selection",
+    "tl-081-slot",
+    "tl-081-scrub",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-input/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/time-lock-labyrinth/stills-input/ios27 --ids tl-001-selection tl-001-slot tl-001-scrub tl-041-selection tl-041-slot tl-041-scrub tl-081-selection tl-081-slot tl-081-scrub --limit 0",
+  "elapsed_seconds": 0.46,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:57:11+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.stills-copy-equal.log",
+  "log_sha256": "053c7aefcc9aa24525e41fd66e909cad341ffac58013453a44ab7d1dc1e456f7",
+  "name": "stills-copy-equal",
+  "started": "2026-12-27T13:57:10+00:00",
+  "timed_out": false
+}

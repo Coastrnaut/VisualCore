@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthHighlightTwinTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthHighlightTwinTests",
+  "elapsed_seconds": 26.81,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:58:31+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.look-twin.log",
+  "log_sha256": "f2d2101128c1d175a81ff5315803ad12a4a65364771708b3aac201b2d6d14e57",
+  "name": "look-twin",
+  "started": "2026-12-27T13:58:04+00:00",
+  "timed_out": false
+}

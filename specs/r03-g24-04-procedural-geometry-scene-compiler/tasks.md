@@ -533,7 +533,7 @@ builds; the play fingerprint is unchanged.
 **Independent test:** five levels drawn off screen on iOS 27.2 meet the coverage and omission bounds and are kept as
 PNGs with their SHA-256.
 
-- [ ] T-R03G2404-031 [US5] (agent C) The still tests, from contracts/scene.md §6 and §7.
+- [X] T-R03G2404-031 [US5] (agent C) The still tests, from contracts/scene.md §6 and §7.
   - Files: `SF/ExperienceTests/SnowflakeFoundryStillTests.swift` (`#if os(iOS)`, serialized, `@MainActor`).
   - Work, 4 tests:
     - `stillsMatchTheCPUCoverage`: sf-001, sf-021, sf-041, sf-061, sf-081 at their targets, last tick, tier 0, 256 ×
@@ -548,15 +548,15 @@ PNGs with their SHA-256.
       clear colour.
   - Expected: they pass in T-039.
   - Requirements: FR-R03G2404-011; SC-R03G2404-006; US4-2, US5-1, US5-2, US5-3; E9.
-  - Depends on: T-R03G2404-030.
-- [ ] T-R03G2404-032 [P] [US5] (agent T) The drawing.
+  - Depends on: T-R03G2404-030. — Verified 2026-12-27: installed; compiles for iOS and passes in `sim-27` (4 still tests).
+- [X] T-R03G2404-032 [P] [US5] (agent T) The drawing.
   - Files: `SF/Experience/SnowflakeFoundryGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the public lines of contracts/scene.md §6 over `PartMeshDrawing<SnowflakeFoundryScenePartKey>`, the eleven
     colours of spec §GL-still acceptance, the camera at the context's aspect, `partBuilds` and the three guarded seams.
     No GLSL and no coverage mask.
   - Expected: T-031's tests pass in T-039.
   - Requirements: FR-R03G2404-011; SC-R03G2404-006.
-  - Depends on: T-R03G2404-003, T-R03G2404-005 (the same agent).
+  - Depends on: T-R03G2404-003, T-R03G2404-005 (the same agent). — Verified 2026-12-27: installed; compiles for iOS and passes in `sim-27` (4 still tests).
 
 ## Phase 9: Host install, pins, commits and the CI move (windows W3 and W4)
 
@@ -621,7 +621,7 @@ PNGs with their SHA-256.
   - Check: `release-build` (row 31).
   - Requirements: FR-R03G2404-011.
   - Depends on: T-R03G2404-037.
-- [ ] T-R03G2404-039 (lead) The one simulator pass, alone.
+- [X] T-R03G2404-039 (lead) The one simulator pass, alone.
   - Files: none.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is unset. The tick names the exported commit and the tree hashes of
     `Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`.
@@ -629,8 +629,8 @@ PNGs with their SHA-256.
     %, stray at most 2 %; the omission bounds; no PNG written.
   - Check: `sim-27` (row 26).
   - Requirements: FR-R03G2404-011; SC-R03G2404-005, SC-R03G2404-006; US4-1, US4-2, US5-1, US5-2, US5-3; E9.
-  - Depends on: T-R03G2404-038.
-- [ ] T-R03G2404-040 (lead) The five stills, looked at.
+  - Depends on: T-R03G2404-038. — Verified 2026-12-27: exported a68c22605, package trees 047785cb1 b26474696 9855a5071 ; 44 scene and 4 still tests, exit 0; five digests equal the pins, covered 1.0, stray 0.0. It ran before the CI move of T-037, which touches no source.
+- [X] T-R03G2404-040 (lead) The five stills, looked at.
   - Files: `docs/apps/snowflake-foundry/stills/ios27/` (five PNGs, `SHA256SUMS`; new).
   - Work: export the write switch for row 27 alone, then unset it. Copy the PNGs, write `SHA256SUMS`, run row 28. **Open
     and look at each picture**: hexagonal mould with north up, plinths under the spires, stars at the seeds, six dials
@@ -640,7 +640,7 @@ PNGs with their SHA-256.
     A missing or misplaced shape stops the commit. No still shows a cup or a fence, and that is no fault here.
   - Check: `stills-27` (row 27), `stills-copy-equal-27` (row 28).
   - Requirements: SC-R03G2404-006; US5-1.
-  - Depends on: T-R03G2404-039.
+  - Depends on: T-R03G2404-039. — Verified 2026-12-27: `stills-27` 4 tests, hashes of both rows and of SHA256SUMS agree, `stills-copy-equal-27` 0/255 over 5. Seen in all five: closed hexagonal mould, amber plinths under pale spires, seed stars, six dials; the high tiles are told from low ones only by a thin bright south side and the studs are faint, handed to R03-G24-05.
 
 ## Phase 11: Polish, evidence and close
 

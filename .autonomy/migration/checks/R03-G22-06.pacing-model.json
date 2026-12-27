@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-B",
+    ".autonomy/private/lead-scripts/g2206/pacing_model.py",
+    "2"
+  ],
+  "command": "python3 -B .autonomy/private/lead-scripts/g2206/pacing_model.py 2",
+  "elapsed_seconds": 158.419,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:48:59+00:00",
+  "gate": "R03-G22-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-06.pacing-model.log",
+  "log_sha256": "ef9f955fe4fd624931a163613bb7b5e87357088d9fc99693cb4c1f7c11a11922",
+  "name": "pacing-model",
+  "started": "2026-12-27T13:46:20+00:00",
+  "timed_out": false
+}

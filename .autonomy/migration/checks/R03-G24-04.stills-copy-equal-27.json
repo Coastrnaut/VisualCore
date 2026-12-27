@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/snowflake-foundry/stills/ios27",
+    "--b",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/snowflake-foundry/stills/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/snowflake-foundry/stills/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/snowflake-foundry/stills/ios27 --limit 0",
+  "elapsed_seconds": 0.207,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:57:11+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.stills-copy-equal-27.log",
+  "log_sha256": "5c6bac83e80475b98f4e0e932fc7be2ffbe989a784d3b98c20b02741de1ec18a",
+  "name": "stills-copy-equal-27",
+  "started": "2026-12-27T13:57:11+00:00",
+  "timed_out": false
+}

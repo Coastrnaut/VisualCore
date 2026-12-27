@@ -665,7 +665,7 @@ colours, the luminance key 0 for red, blue and magenta.
     VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests`.
   - Requirements: FR-010, FR-013; SC-001, SC-006, SC-009.
   - Depends on: T-039 (one simulator run at a time). — Verified 2026-12-27: `parity-26-x` 38 tests as on iOS 27.2 (see T-037 for the count), 0 failures; the same eight `PROBE` values; export 2fde850e4.
-- [ ] T-R04F05-041 (lead) The recorded games whose highlight or marks change a class (R-reuse).
+- [X] T-R04F05-041 (lead) The recorded games whose highlight or marks change a class (R-reuse).
   - Files: none in the repository.
   - Work: the write switch is set for row 44 alone, on the new folder `r04f05-highlight` in the export. The
     suites of Wavefront Weaver are in HEAD since `1c899e0c8` and stand in rows 44 and 45. A test that asks for a build
@@ -713,8 +713,8 @@ colours, the luminance key 0 for red, blue and magenta.
     GradientLocksmithExperienceTests/GradientLocksmithPresenterTests
     PhasePrismExperienceTests/PhasePrismPresenterTests PolarWaveglassExperienceTests/PolarWaveglassPresenterTests`.
   - Requirements: FR-011, FR-013; SC-007, SC-009.
-  - Depends on: T-040 (one simulator run at a time).
-- [ ] T-R04F05-042 (lead) Nothing recorded has changed.
+  - Depends on: T-040 (one simulator run at a time). — Verified 2026-12-27: `games-build-27-x` exit 0; input 49, lit 107, marks 56 tests, exit 0; `highlight-stills-equal` worst 0/255 over 9. `games-seams-27-x` ran 42 of the 47 counted, because five tests stand in `…PresenterMemoryTests` suites its filter leaves out; they ran as `games-memory-27-x` (5 tests, exit 0).
+- [X] T-R04F05-042 (lead) Nothing recorded has changed.
   - Files: none.
   - Expected: no output and exit 0, four times. A fix committed after `<w2>` gets a record of its own,
     `games-unchanged-w2-r2` and up, against its parent.
@@ -729,7 +729,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: `games-unchanged-w2` (row 19): `git diff --exit-code <w2-parent> <w2> -- Packages/ExperiencesRound02
     Packages/ExperiencesRound03`.
   - Requirements: FR-010, FR-011; SC-005, SC-007.
-  - Depends on: T-041 (the last possible source fix of the simulator rows).
+  - Depends on: T-041 (the last possible source fix of the simulator rows). — Verified 2026-12-27: all four rows exit 0 without output; <w1> 064e5ae8a against 5cc66ec6c, <w2> 59564e164 against 064e5ae8a.
 - [ ] T-R04F05-043 (lead) The reference regression, alone; the push; the VisualCore change is closed.
   - Files: none. `<clone>` is made after the last source commit.
   - Work: `reference-1` in the repository, then both comparisons, then `reference-2-x` from the clone. No other build,

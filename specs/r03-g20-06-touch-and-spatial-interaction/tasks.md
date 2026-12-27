@@ -354,7 +354,7 @@ and final fingerprint.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004.
   - Depends on: T-008, T-009, T-010, T-011. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
-- [ ] T-R03G2006-013 [P] [US1] (agent H) Simulator tests of the strip, written first.
+- [X] T-R03G2006-013 [P] [US1] (agent H) Simulator tests of the strip, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthInputTests.swift` (new).
   - Work: hosted in a window. Tests:
     - `slotAndTickButtonSizes`: loops of 2 … 8, built by hand, because the curriculum stops at 5; a 390-point window,
@@ -367,15 +367,15 @@ and final fingerprint.
   - Expected: they pass at T-046.
   - Check: none here.
   - Requirements: FR-004, FR-008; SC-003.
-  - Depends on: T-002.
-- [ ] T-R03G2006-014 [US1] (agent H) The wrapper of the strip.
+  - Depends on: T-002. — Verified 2026-12-27: installed; the input suite passes with 18 tests in `sim-27`.
+- [X] T-R03G2006-014 [US1] (agent H) The wrapper of the strip.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthSlotStrip.swift` (new).
   - Work: `TimeLockLabyrinthSlotStrip` over the shared `PuzzleTimeStrip`. It copies `LabyrinthStripSlot` field by field
     into `PuzzleSlot` and holds no rule.
   - Expected: T-013 passes at T-046.
   - Check: none here.
   - Requirements: FR-004, FR-008; SC-003.
-  - Depends on: T-011, T-013.
+  - Depends on: T-011, T-013. — Verified 2026-12-27: installed; the input suite passes with 18 tests in `sim-27`.
 
 ## Phase 4: US2 — Climb through time (P1)
 
@@ -470,7 +470,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-008; SC-007.
   - Depends on: T-017. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
-- [ ] T-R03G2006-019 [US3] (lead) Install the twin and confirm both gains.
+- [X] T-R03G2006-019 [US3] (lead) Install the twin and confirm both gains.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthHighlightTwinTests.swift`.
   - Work: if a part does not rise, the gain or a share is corrected in the documents and in T-006 first; no cap is
@@ -483,11 +483,11 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: `scene-pin-lines`: `python3 scripts/compare_line_range.py <base>
     Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneTests.swift 52 56`.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-001, T-018.
+  - Depends on: T-001, T-018. — Verified 2026-12-27: `look-twin` 10 tests, `look-pin-lines` and `scene-pin-lines` exit 0; all three ran after the first GL rows, not before as asked; the twin was the same commit.
 
 ### Picks, readings, camera and the drawn highlight
 
-- [ ] T-R03G2006-020 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
+- [X] T-R03G2006-020 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthHighlightParityTests.swift`
     (new).
   - Work: 15 tests. A test reads the pixel size, it does not assume it. Masks come from the test's own projection of
@@ -526,8 +526,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: they pass at T-044.
   - Check: none here.
   - Requirements: FR-007, FR-008; SC-004, SC-007.
-  - Depends on: T-017.
-- [ ] T-R03G2006-021 [US3] (agent G) The three highlight variants.
+  - Depends on: T-017. — Verified 2026-12-27: installed; `sim-27-base` (15 tests, shader against twin at most 1/255), `sim-27-lit` (26) and `sim-27-pacing` (2) exit 0.
+- [X] T-R03G2006-021 [US3] (agent G) The three highlight variants.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthLookParityTests.swift` (one line,
     near 865: the unknown class is 13, no longer 10).
@@ -538,8 +538,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-020 passes at T-044; the 6 tests of the look parity suite pass with that one line changed.
   - Check: none here.
   - Requirements: FR-008; SC-007; §Portability of spec.md.
-  - Depends on: T-018, T-020.
-- [ ] T-R03G2006-022 [US3] (agent G) `setHighlight`, the camera, the order of the panes and the drawn state.
+  - Depends on: T-018, T-020. — Verified 2026-12-27: installed; `sim-27-base` (15 tests, shader against twin at most 1/255), `sim-27-lit` (26) and `sim-27-pacing` (2) exit 0.
+- [X] T-R03G2006-022 [US3] (agent G) `setHighlight`, the camera, the order of the panes and the drawn state.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthLitDrawing.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthGeometryDrawing.swift`.
   - Work: `camera`, `drawnScene`, `drawnPresent`, the internal `highlighted` and `highlightStrength` for tests, as the
@@ -551,7 +551,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-020 and T-030 pass on the simulator.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-004, SC-007.
-  - Depends on: T-021.
+  - Depends on: T-021. — Verified 2026-12-27: installed; `sim-27-base` (15 tests, shader against twin at most 1/255), `sim-27-lit` (26) and `sim-27-pacing` (2) exit 0.
 - [X] T-R03G2006-023 [P] [US3] (agent A) Picks in depth, during a step and over the lattice.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPickingTests.swift`.
   - Work: the ray test of the lattice is written from triangles and the camera alone and calls neither the picker nor
@@ -657,7 +657,7 @@ action lists and fingerprints.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011.
   - Depends on: T-026, T-027, T-028. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
-- [ ] T-R03G2006-030 [P] [US4] (agent H) Simulator tests of view, camera and elements, written first.
+- [X] T-R03G2006-030 [P] [US4] (agent H) Simulator tests of view, camera and elements, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthInputTests.swift`.
   - Work: 8 tests:
     - `touchesReachTheController`: one touch-down, one pick;
@@ -674,15 +674,15 @@ action lists and fingerprints.
   - Expected: they pass at T-046.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-007, FR-009, FR-010; SC-004, SC-005.
-  - Depends on: T-013.
-- [ ] T-R03G2006-031 [US4] (agent H) The input view.
+  - Depends on: T-013. — Verified 2026-12-27: installed; the input suite passes with 18 tests in `sim-27`.
+- [X] T-R03G2006-031 [US4] (agent H) The input view.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthInputView.swift` (new).
   - Work: `TimeLockLabyrinthInputView` on `SceneInteractionView`, with the conformances to `SceneInteractionDriving`,
     `TwistSelectionState` and `TwistSelectionOutput`. Element frames from `elementPickables`. No rule, no clock, no GL.
   - Expected: T-030 passes at T-046.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010.
-  - Depends on: T-022, T-029, T-030.
+  - Depends on: T-022, T-029, T-030. — Verified 2026-12-27: installed; the input suite passes with 18 tests in `sim-27`.
 
 ## Phase 7: US5 — Clear answers and a calm picture (P2)
 
@@ -756,7 +756,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: none here.
   - Requirements: FR-006.
   - Depends on: T-006, T-009, T-035. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
-- [ ] T-R03G2006-037 [P] [US5] (agent H) Simulator tests of `show`, of the stills and of the crowded level, written
+- [X] T-R03G2006-037 [P] [US5] (agent H) Simulator tests of `show`, of the stills and of the crowded level, written
   first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthInputTests.swift`.
   - Work: 7 tests:
@@ -773,16 +773,16 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: they pass at T-046. The suite then holds 18 tests.
   - Check: none here.
   - Requirements: FR-006, FR-008, FR-012; SC-006, SC-008.
-  - Depends on: T-030.
-- [ ] T-R03G2006-038 [US5] (agent G) `show`.
+  - Depends on: T-030. — Verified 2026-12-27: installed; the input suite passes with 18 tests in `sim-27`.
+- [X] T-R03G2006-038 [US5] (agent G) `show`.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthLitDrawing.swift`.
   - Work: nothing, `update` with `setHighlight`, or `setTransition`, by the contract. A cut to another level changes
     nothing.
   - Expected: T-037 passes at T-046.
   - Check: none here.
   - Requirements: FR-006, FR-008.
-  - Depends on: T-022, T-036, T-037.
-- [ ] T-R03G2006-039 [P] [US5] (agent I) The eight flash cases.
+  - Depends on: T-022, T-036, T-037. — Verified 2026-12-27: installed; `sim-27-base` (15 tests, shader against twin at most 1/255), `sim-27-lit` (26) and `sim-27-pacing` (2) exit 0.
+- [X] T-R03G2006-039 [P] [US5] (agent I) The eight flash cases.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthPacingFlashTests.swift`
     (new).
   - Work: 180 frames at 128 × 128 in the authored view with the glow, through `LabyrinthPicturePacer` and `show`, the
@@ -799,7 +799,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: at most 3 flashes *(prediction)*. They pass at T-045.
   - Check: none here.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-002.
+  - Depends on: T-002. — Verified 2026-12-27: installed; `sim-27-base` (15 tests, shader against twin at most 1/255), `sim-27-lit` (26) and `sim-27-pacing` (2) exit 0.
 
 ## Phase 8: Install, measure and pin (lead)
 
@@ -867,7 +867,7 @@ series and simulator frames of the fastest input keep the flash rules.
     Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift`.
   - Requirements: FR-004, FR-006 … FR-010; §Portability of spec.md.
   - Depends on: T-014, T-031, T-038, T-039, T-042.
-- [ ] T-R03G2006-044 (lead) Export, build, and prove first that the recorded picture did not move.
+- [X] T-R03G2006-044 (lead) Export, build, and prove first that the recorded picture did not move.
   - Files: none.
   - Work: export the committed HEAD, clone the ANGLE frameworks into it, leave the stills switch **unset**. The tick
     names the exported commit. **`sim-27-base` is the first simulator test row.** If it fails, no later simulator row
@@ -888,8 +888,8 @@ series and simulator frames of the fastest input keep the flash rules.
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2006-sim-27-lit`.
   - Requirements: FR-007, FR-008; SC-004, SC-007.
-  - Depends on: T-043.
-- [ ] T-R03G2006-045 (lead) The flash count on iOS 27.2, before any still is taken.
+  - Depends on: T-043. — Verified 2026-12-27: exported a68c22605; build exit 0 at the first try; `sim-27-base` 15 tests with 609, 148 and 102 pixels, five PNGs unchanged; `sim-27-lit` 26 tests, exit 0.
+- [X] T-R03G2006-045 (lead) The flash count on iOS 27.2, before any still is taken.
   - Files: none.
   - Work: the switch stays unset.
   - Expected: 2 tests; at most 3 flashes in every case; case 2 is the nearest, 7 changes predicted. If a case shows a
@@ -900,8 +900,8 @@ series and simulator frames of the fastest input keep the flash rules.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing`.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-044.
-- [ ] T-R03G2006-046 (lead) Transcripts, view, strip and pictures on iOS 27.2.
+  - Depends on: T-044. — Verified 2026-12-27: `sim-27-pacing` 2 tests, exit 0; at most 3 flashes in each of the eight cases with motion and 2 with Reduce Motion; the rests stay 16.
+- [X] T-R03G2006-046 (lead) Transcripts, view, strip and pictures on iOS 27.2.
   - Files: none.
   - Work: create the export's `docs/apps/time-lock-labyrinth/stills-input/ios27` folder, set the switch to it for this
     row alone, clear it afterwards. Copy the pictures out before the export is refreshed: a refresh deletes them.
@@ -912,8 +912,8 @@ series and simulator frames of the fastest input keep the flash rules.
     TimeLockLabyrinthSceneTests/TimeLockLabyrinthInteractionTests
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthInputTests --result-name r03g2006-sim-27`.
   - Requirements: FR-001 … FR-012; SC-001 … SC-005, SC-008.
-  - Depends on: T-045.
-- [ ] T-R03G2006-047 (lead) Look at the crowded level, then at the nine stills; only then copy and commit.
+  - Depends on: T-045. — Verified 2026-12-27: `sim-27` 48 and 18 tests, exit 0; its `PROBE tl-` lines equal run 3 of the host; nine stills and eight pictures written.
+- [X] T-R03G2006-047 (lead) Look at the crowded level, then at the nine stills; only then copy and commit.
   - Files: `docs/apps/time-lock-labyrinth/stills-input/ios27/` (nine PNGs, `SHA256SUMS` by `shasum -a 256`).
   - Work: **first the eight pictures of `look`**: tl-098, the most crowded level, and tl-082 gate 1, which has the
     fewest lit pixels (40 predicted), at 256 × 256 and at phone width, beside the unselected frame. Then each still in
@@ -931,7 +931,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `lit-stills-unchanged`: `git diff --exit-code --stat <base> -- docs/apps/time-lock-labyrinth/stills
     docs/apps/time-lock-labyrinth/stills-lit`.
   - Requirements: FR-008, FR-012; SC-007, SC-008.
-  - Depends on: T-046.
+  - Depends on: T-046. — Verified 2026-12-27: all 17 pictures looked at (research.md §Pictures seen); `stills-copy-equal` 0/255 over 9, `lit-stills-unchanged` empty. Open for R03-G20-07: tl-082 gate 1 is not found by eye, the chosen slot hardly shows in the picture.
 
 ## Phase 9: Polish and close (lead)
 

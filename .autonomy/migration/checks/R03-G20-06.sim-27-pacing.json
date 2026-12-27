@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests",
+    "--result-name",
+    "r03g2006-sim-27-pacing"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing",
+  "elapsed_seconds": 64.854,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:52:19+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.sim-27-pacing.log",
+  "log_sha256": "ac7eb69d0f06889797c07d39cb46ada2b9becfc46bbf0d17de9639d4758e2237",
+  "name": "sim-27-pacing",
+  "started": "2026-12-27T13:51:15+00:00",
+  "timed_out": false
+}

@@ -381,3 +381,19 @@ above 459 s one game moves to **the next free letter at the time**.
   0.031 at least. At 0.8 each rises further, except a walked floor tile that faces the lamp: it stands at the cap at
   both gains (−0.002) [M]. So the twin asks for the second rise on top faces, where a walked tile still has 0.028.
 - **A part without codes is not lit.** Its vertices all read as code 0. A door without codes is one piece with its pane.
+
+## Pictures seen on iOS 27.2 (2026-12-27)
+
+Looked at in full size and enlarged, beside the unselected picture where there is one.
+
+- tl-001 selection, slot, scrub: frame, tile and dial of the gate are lit, the exit ring is not darker; the scrub shows
+  the traveler and the rail between two ticks.
+- tl-041 selection, slot, scrub: gate 1 is told from gate 0 at once by its bright tile and posts.
+- tl-081 selection, slot, scrub: the front gate is lit under the traveler; the two other gates keep their colours.
+- tl-098, the most crowded level: the bright tile finds the front gate at 256 pixels (401 changed pixels) and at phone
+  width (781).
+- tl-082 gate 1: 63 changed pixels, on posts and lintel only. The eye does not find the gate, as the model said. The
+  strip and the reading name it. Handed to R03-G20-07.
+- "Slot" differs from "selection" by at most 12 of 255 (526, 132 and 73 pixels): the picture hardly tells which slot is
+  chosen. The strip carries it, as FR-R03G2006-004 asks. Handed to R03-G20-07.
+- No piece of a selected gate stayed dark where it is visible.
