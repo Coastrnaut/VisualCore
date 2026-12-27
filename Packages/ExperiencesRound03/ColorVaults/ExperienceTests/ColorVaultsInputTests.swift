@@ -7,6 +7,8 @@
 //     camera changes the picture, and the inner pixels a gate highlight changes are picked as that gate.
 //   - testRepeatedSettingAndRefusedPreviewKeepThePicture: the same setting twice codes nothing more; a refused setting
 //     keeps the picture and says why.
+//   - testFallbackDrawsNoHighlight, testUncodedVaultDrawsNoRoomHighlight (T-R03G1606-047): the flat fallback and a part
+//     without codes draw no highlight; the selection is still announced and a preview still shows.
 //   - testSelectionAndPreviewStills: per level cv-001, cv-041, cv-081 at the start setting, authored camera, tier 0,
 //     three stills of the glowing presentation: `cv-<n>-gate` (gate 1 selected), `cv-<n>-room` (chamber 1 selected)
 //     and `cv-<n>-preview` (+1 pending on gate 1, nothing selected), written only when `VC_WRITE_STILLS` names a
@@ -644,6 +646,75 @@ final class ColorVaultsInputTests: XCTestCase {
         XCTAssertNil(drawing.fallbackReason, "\(drawing.fallbackReason ?? "")")
         XCTAssertNil(host.lastError, "\(String(describing: host.lastError))")
         ColorVaultsLitStillTests.finish(host, "repeated and refused settings")
+    }
+
+    // MARK: - Drawings without a highlight (edge cases, T-R03G1606-047)
+
+    func testFallbackDrawsNoHighlight() throws {
+        let fixture: Fixture = try Self.fixture("cv-041")
+        let size: Int = ColorVaultsLitStillTests.size
+        let drawing: ColorVaultsLitDrawing = try Self.startDrawing(fixture)
+        drawing.failSetupForTesting = true
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let plain: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+        XCTAssertNotNil(drawing.fallbackReason, "the forced failure draws the flat scene")
+        XCTAssertGreaterThan(StillProbe.litPixels(plain), 0, "the flat scene is not empty")
+
+        var pure: ColorVaultsInteraction = Self.makePure(fixture)
+        for (command, wanted) in [(VaultKeyCommand.nextGate, VaultSelection.gate(1)), (.nextRoom, .room(0))] {
+            let output: VaultInteractionOutput = pure.command(command, play: fixture.play, tick: fixture.tick + 1)
+            XCTAssertEqual(pure.selection, wanted, "\(command)")
+            XCTAssertFalse(output.feedback.isEmpty, "\(wanted): the selection is announced")
+            drawing.setHighlight(pure.selection, gain: Self.gain)
+            let selected: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            XCTAssertTrue(selected == plain, "\(wanted): the flat scene draws no highlight")
+        }
+        let next: VaultSetting = try XCTUnwrap(Self.turned(fixture, gate: 1, direction: 1), "gate 1 turns by +1")
+        drawing.update(setting: next)
+        let preview: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+        XCTAssertFalse(preview == plain, "the flat scene still shows a preview")
+        XCTAssertNil(host.lastError, "\(String(describing: host.lastError))")
+        ColorVaultsLitStillTests.finish(host, "fallback highlight")
+    }
+
+    func testUncodedVaultDrawsNoRoomHighlight() throws {
+        let fixture: Fixture = try Self.fixture("cv-041")
+        let size: Int = ColorVaultsLitStillTests.size
+        let base: VaultSceneSnapshot = fixture.snapshot
+        var parts: [VaultScenePart] = base.parts
+        let slot: Int = try XCTUnwrap(parts.firstIndex { $0.kind == .vault }, "a vault part")
+        let vault: VaultScenePart = parts[slot]
+        parts[slot] = VaultScenePart(kind: .vault, index: vault.index, role: vault.role,
+                                     mesh: ColorVaultsLitStillTests.withoutLastVertex(vault.mesh),
+                                     records: vault.records)
+        let doctored: VaultSceneSnapshot = VaultSceneSnapshot(
+            levelFingerprint: base.levelFingerprint, setting: base.setting, tier: base.tier,
+            detailTier: base.detailTier, parts: parts, chambers: base.chambers, gates: base.gates,
+            lights: base.lights, targets: base.targets, clashes: base.clashes, judgement: base.judgement,
+            vertexCount: base.vertexCount - 1, drawCalls: base.drawCalls, boundsCentre: base.boundsCentre,
+            boundsRadius: base.boundsRadius)
+        let drawing: ColorVaultsLitDrawing = try Self.startDrawing(fixture)
+        drawing.useSnapshotForTesting(doctored)
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let plain: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+        XCTAssertNotNil(drawing.codeReason, "the uncoded vault part is recorded")
+
+        // A room without a target is highlighted by its floor alone, which has no codes here.
+        var bare: Int?
+        for chamber in 0..<fixture.chambers where bare == nil {
+            if fixture.level.target(of: chamber) == .none { bare = chamber }
+        }
+        let room: Int = try XCTUnwrap(bare, "cv-041 has a chamber without a target")
+        drawing.setHighlight(.room(room), gain: Self.gain)
+        XCTAssertEqual(drawing.highlight(.vault, 0).strength, 0, "no highlight on an uncoded part")
+        let selected: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+        XCTAssertTrue(selected == plain, "chamber \(room): the picture stays")
+        drawing.setHighlight(.gate(1), gain: Self.gain)
+        let gate: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+        XCTAssertFalse(gate == plain, "a coded gate is still highlighted")
+        XCTAssertNil(drawing.fallbackReason, "\(drawing.fallbackReason ?? "")")
+        XCTAssertNil(host.lastError, "\(String(describing: host.lastError))")
+        ColorVaultsLitStillTests.finish(host, "uncoded vault highlight")
     }
 
     // MARK: - Stills (SC-007, SC-008)

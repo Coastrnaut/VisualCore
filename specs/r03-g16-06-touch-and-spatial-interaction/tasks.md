@@ -813,15 +813,15 @@ Waveglass files are `PolarWaveglassInteraction.swift` and `docs/apps/polar-waveg
 
 Nothing below has run. The X gate runs it on iOS 26.5:
 
-1. `ColorVaultsInteractionTests`: 39 tests, the 37 transcripts with digest
+1. `ColorVaultsInteractionTests`: 40 tests, the 37 transcripts with digest
    `90414106f09aaaa67ce599ee1e279fa8e11045638ab6f1d949020878f70c7a29`, 16 of 16 sweeps and 64 of 64 picks (SC-001,
    SC-002, SC-006), 16 of 16 by keyboard and by accessibility (SC-004).
-2. `ColorVaultsInputTests`: 9 tests; the five R03-G16-05 lit stills keep their digests with nothing selected (SC-007).
+2. `ColorVaultsInputTests`: 11 tests; the five R03-G16-05 lit stills keep their digests with nothing selected (SC-007).
 3. `ColorVaultsHighlightParityTests`: 5 tests; at most 2/255 from the twin and at most 44 uniform vectors (SC-007).
 4. The nine input stills in `docs/apps/color-vaults/stills-input/ios26/` with `SHA256SUMS`, compared with `ios27/` by
    `compare_stills.py --limit 2`: at most 2/255 per channel (SC-008).
-5. `ColorVaultsInputTests.inputStillDigests` is still empty. Once filled from `ios27/SHA256SUMS`, an iOS 27.2 rerun
-   compares the input stills instead of only printing their digests.
+5. `ColorVaultsInputTests.inputStillDigests` holds the nine digests of `ios27/SHA256SUMS`; `sim-27-x-r3` compared
+   them on iOS 27.2.
 
 ### Proof of every requirement
 
@@ -860,20 +860,20 @@ Host tests are in `ColorVaultsInteractionTests` (`interaction-host-3`, and on iO
 | Shift wrap | `commitActionSendsOneTurnOrNothing` (a shift of 11) |
 | A turn moves a subtree; parts that appear or vanish | `previewIsTurned` (cv-021 gate 1; cv-041 gate 3) |
 | Which room; which gate | `nestedRoomIsReadFirst`; `rightSweepIsPlusOneOnASmallRing`, `pickingAgreesWithTheRayTest` |
-| A part whose codes failed | `blockerStopsAHitAndNeverTheFallback`; its skipped highlight: no test |
+| A part whose codes failed | `blockerStopsAHitAndNeverTheFallback`; its skipped highlight: `testUncodedVaultDrawsNoRoomHighlight` (T-047) |
 | Backdrop and empty space | `emptyTapClears`, `cameraStaysWithinLimits` |
-| A failed commit | the texts by `commitTexts`; that play goes on by `failedCommitLeavesSettingMovesAndHistoryAndPlayOpen` (Core, R03-G16-01); no test through the controller |
+| A failed commit | the texts by `commitTexts`; that play goes on by `failedCommitLeavesSettingMovesAndHistoryAndPlayOpen` (Core, R03-G16-01); through the controller by `failedCheckLeavesThePlayOpen` (T-046) |
 | Next level lacks the part | `levelChangeClearsTheSelection` |
 | Resize during a gesture | `resizeDuringASweepSendsOneAction` |
-| Lit drawing fell back to unlit | no test |
+| Lit drawing fell back to unlit | `testFallbackDrawsNoHighlight` (T-047) |
 | Stale tick | `refusalsAnnounceAndKeepTheState` (`refusal-3-stale-tick`) |
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G1606-046 Add one host test to `ColorVaultsInteractionTests` that sends a check which does not solve through
+- [X] T-R03G1606-046 Add one host test to `ColorVaultsInteractionTests` that sends a check which does not solve through
   the controller and then a turn: the play stays open, the text is announced and the turn is accepted, per spec edge
-  case "A failed commit" (partial)
-- [ ] T-R03G1606-047 Add one iOS test to `ColorVaultsInputTests` that selects a gate and a room while the lit drawing
+  case "A failed commit" (partial) — Verified 2026-12-26: `interaction-host-4` exit 0, 40 tests, digest 90414106…7a29 unchanged; the same 40 on iOS 27.2.
+- [X] T-R03G1606-047 Add one iOS test to `ColorVaultsInputTests` that selects a gate and a room while the lit drawing
   has fallen back, and while the vault part's codes failed: the frame equals the one without a selection, and the
   selection stays readable, per spec edge cases "Lit drawing fell back to unlit" and "A part whose codes failed"
-  (partial)
+  (partial) — Verified 2026-12-26: `testFallbackDrawsNoHighlight` and `testUncodedVaultDrawsNoRoomHighlight` pass in `sim-27-x-r3` (11 + 5 XCTests and 40 host tests, exit 0) after `sim-build-27-x-r3`; no source changed.

@@ -1938,6 +1938,24 @@ struct ColorVaultsInteractionTests {
         #expect(ColorVaultsInputMap.commitText(.open, level: one, setting: one.startSetting) == nil)
     }
 
+    /// Edge case "A failed commit" (T-R03G1606-046): after a check that does not solve the play stays open, and a turn
+    /// and a second check are accepted through the same controller.
+    @Test func failedCheckLeavesThePlayOpen() throws {
+        var rig: Rig = try Rig(try Self.level("cv-001"))
+        try rig.select(gate: 1)
+        let start: VaultSetting = rig.play.setting
+        rig.feedback = []
+        try rig.key(.check)
+        #expect(rig.spoken == [Words.unmatched(rig.facts)], "\(rig.spoken)")
+        #expect(!rig.play.outcome.hasEnded && rig.play.setting == start && rig.play.moves == 0)
+        #expect(rig.selection == "gate 1", "a check keeps the selection")
+        try rig.key(.turn(direction: 1))
+        #expect(rig.play.setting != start && rig.play.moves == 1 && rig.play.outcome == .open)
+        try rig.key(.check)
+        #expect(!rig.play.outcome.hasEnded && rig.sent.count == 3, "\(rig.sent)")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty)
+    }
+
     // MARK: T-R03G1606-028, 029 — replay and the pinned digest (SC-R03G1606-006)
 
     @Test func transcriptsReplayAndDigestIsPinned() throws {
