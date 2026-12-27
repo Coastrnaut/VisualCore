@@ -29,7 +29,7 @@
 - [x] User scenarios cover primary flows
 - [x] Every success criterion except the device one has an exit gate
 - [x] Conditions for rejection as a duplicate are stated
-- [ ] Open points O1 … O5 decided (for `/speckit-clarify`; each has a recommendation)
+- [x] Open points O1 … O5 decided (for `/speckit-clarify`; each has a recommendation)
 
 ## Notes
 

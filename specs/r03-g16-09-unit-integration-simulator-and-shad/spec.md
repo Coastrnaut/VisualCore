@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R03-G16-09 (migration ledger, game feature of experience R03-G16) · FR-R03G1609-###,
 SC-R03G1609-###, T-R03G1609-###
@@ -27,7 +27,7 @@ Canonical overrides:
 - **Money.** Premium tier, unlocked by the shared one-time purchase through the shared purchase controller. The game
   never asks the store. No advertising, tracking, subscriptions, consumables or accounts.
 - **Shared pieces (owner ruling 2026-12-03).** Nine round-three games already have this regression. Their shared
-  pieces are used unchanged; Color Vaults is the tenth caller. No VisualCore change is planned (open point O3).
+  pieces are used unchanged; Color Vaults is the tenth caller. A change of VisualCore happens only under answer O3.
 - **Device-only items:** frame time and memory per quality tier on D1–D3 after ImplementationLock-100, and every
   system accessibility audit. **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
@@ -89,6 +89,26 @@ Autonomous decisions (no question to the owner):
 - D4. The session runs on cv-001, the one level that a fresh player can open and that solves in three turns.
 - D5. The pinned fixtures are written by one run inside `<export>`, copied back, and then checked by a second run
   with the write switch off (O5).
+
+### Session 2026-12-27 (clarify)
+
+Answered by the lead under the owner's standing delegation; the rejected alternatives stand with each answer.
+
+- Q: Does the golden set hold a frame of an unsolved vault? → A: Yes: `start`, cv-081, tier 0, 1,024 px. Its closed
+  pointer covers about 4 px, enough for a digest. Rejected: only solved frames, which never show a warning; 2,048 px,
+  four times the data for one pointer; the start of cv-001, already the checkpoint `fresh`. (O1)
+- Q: Which surface classes are compared with the CPU twin at tiers 1 … 3? → A: All 11, 33 new grids. Rejected: only the
+  classes whose looks differ by tier, because that trusts the claim that the test is to prove. (O2)
+- Q: Are repeated test bodies lifted into the shared packages? → A: The plan repeats the copy check on its drafted
+  calls. If Color Vaults needs the check after a stale action or the prepared core of a memory cycle, that body is
+  lifted, at most these two, in a commit of its own with the full shared-change procedure; second named caller Polar
+  Waveglass. Rejected: one more silent copy; a lift decided on a rough comparison of texts. (O3)
+- Q: What does the local command do about iOS 26.5? → A: It has the five parts of the earlier games. Here only `host`
+  runs through it, the simulator suites run from `<export>`, and 26.5 is reported NOT RUN until X-R03-G16. Rejected:
+  leaving the part out; running it now against the owner's rule. (O4)
+- Q: Where are the pins written? → A: By one write run inside `<export>`; the two JSON files and the stills are copied
+  back and committed, and the checks run from a fresh export of that commit with the switch off. Rejected: a simulator
+  run inside the documents folder, where file access has stalled since 2026-12-26; pins typed by hand. (O5)
 
 ## Coverage today
 
@@ -441,7 +461,7 @@ repository root. Long arguments are written `P` = `Packages/ExperiencesRound03`,
 | `suites-27` | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` | 0 failures; split by suite if it nears 540 s |
 | `golden-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-golden/ios27 --b <export>/docs/apps/color-vaults/stills-golden/ios27 --limit 0` | worst 0/255 over 22 stills |
 | `earlier-stills` | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence` | no output |
-| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources Packages/VisualCore Packages/VisualCoreRendering External Vendor` | no output (without a lift, O3) |
+| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources Packages/VisualCore Packages/VisualCoreRendering External Vendor` | no output (with a lift under O3: only the named shared files) |
 | `local-command` | `python3 scripts/color_vaults_regression.py --only host` | exit 0 with one summary |
 | `script-tests-1` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | exit 0 |
 | `script-tests-2` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | exit 0 |
@@ -490,26 +510,6 @@ New elsewhere:
 Edited: `ExperienceTests/ColorVaultsLookParityTests.swift` (tiers 1 … 3), `Packages/ExperiencesRound03/Package.swift`
 (the resource folder of the experience tests), `scripts/test_scripts.py` (one test class), `README.md`,
 `docs/automatedtesting.md`, and the planning index and catalog after the new spec directory.
-
-## Open points
-
-- **O1. Is there a frame of an unsolved vault?** Recommendation: yes, `start`, cv-081, tier 0, 1,024 px. Its closed
-  pointer covers about 4 px, enough for a digest. Rejected: only the 21 solved frames, which never show a warning; the
-  same frame at 2,048 px, four times the data for one pointer; cv-001's start, already the checkpoint `fresh`.
-- **O2. Which classes are compared at tiers 1 … 3?** Recommendation: all 11, 33 new grids. Rejected: only floorLit and
-  tube, whose looks differ by tier; that would trust the very claim that the test is to prove, for a gain of about 2 s.
-- **O3. Are two small test bodies lifted into the shared packages?** The check after a stale action has four equal
-  copies, the prepared core of a memory cycle five; Color Vaults would be the next caller, with Polar Waveglass as the
-  named second one. Recommendation: the plan repeats the copy check on the drafted files and lifts at most these two,
-  in a commit of their own with the full shared-change procedure; if the drafts fit the shared calls without them,
-  nothing is lifted. Rejected: a silent sixth copy; a lift decided here on a rough comparison of texts.
-- **O4. What does the local command do about iOS 26.5?** Recommendation: it has the same five parts as the earlier
-  games; here only `host` is run through it, the simulator suites run from `<export>`, and 26.5 stays NOT RUN until
-  X-R03-G16. Rejected: leaving the part out, which would need an edit at X; running it now against the owner's rule.
-- **O5. Where are the pins written?** Recommendation: one write run inside `<export>`, the two JSON files and the
-  stills copied back, a fresh export from that commit, and the checks run there with the switch off. Rejected: writing
-  from a simulator run inside the documents folder, where file access has stalled since 2026-12-26; pins typed by
-  hand.
 
 ## Assumptions
 
