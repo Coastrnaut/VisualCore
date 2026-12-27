@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, amended at checklist and corrected at tasks and at analyze on 2026-12-27
+**Status**: Implemented on 2026-12-27; amended at checklist, corrected at tasks, at analyze and at implement
 
 **Ledger gate**: R03-G17-06 (migration ledger, game feature of experience R03-G17) · FR-R03G1706-###,
 SC-R03G1706-###, T-R03G1706-###
@@ -21,8 +21,8 @@ the invocation.
   glyph is `HueStep.glyph` (spelled out by `HueStep.name`, for example "hue 7 (square, two marks)").
 - Solver basis: constraint propagation and backtracking with a uniqueness proof (R03-G17-02).
 
-**Everything this document says about R03-G17-06 is a proposal.** Nothing of it is built. A figure is either read from a
-named source, computed by the planning model (marked "(model)", see below) or marked "to be measured".
+**This document was written as a proposal and is built since 2026-12-27**; the measured values stand in `tasks.md`,
+§Measured results. A figure here is either read from a named source, computed by the planning model (marked "(model)", see below) or marked "to be measured".
 
 **Source provenance**:
 - the archived specify prompt of R03-G17-06 (`python3 scripts/planning_index.py prompt --feature R03-G17-06 --stage

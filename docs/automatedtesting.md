@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
+Last updated: 2026-12-27 (touch input of R03-G17-06 and R03-G18-06; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
@@ -1354,6 +1354,25 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `compare_stills.py` (`stills-compare-sums`, worst 0/255).
   - CI: `ci-mirror-d` took 442.8 s locally, inside the 432 … 459 s warning band, so nothing moved; the next group-d
     feature measures the group before adding suites.
+- **A command must end the sweep it interrupts; eight recorded games repaired** (R03-G17-06, 2026-12-27).
+  - Defect: a key pressed during a drag left the drag alive, so the finger went on turning. `repair-red` shows the new
+    test failing on the old code, `repair-green` passing on the shared `TwistControlSession.endForCommand()`. Eight
+    recorded games adopted it; their interaction digests are unchanged (`repair-pin-<game>`), as are their scenes
+    (`repair-scenes-1` … `-3`). A repair of recorded games lists each game, its pin and its package manifest.
+  - Photon Orchard: `PhotonOrchardInteractionTests` has 41 tests. Pin rule: two agreeing host runs that also equal an
+    independent Python model, then the pin, then a third run that asserts it (`interaction-host-1` … `-3`).
+  - iOS 27.2 from the export: `sim-27-lit` 23 tests, `sim-27-r2` 41 and 17 tests, `sim-27-pacing` 1 test: at most 3
+    flashes in any 60 frames. That test also prints the swing, 0.59, so a count over a still picture cannot pass.
+  - Lesson: `sim-27` failed one of 17 tests, because a piece cut from a merged part keeps all vertices of that part.
+    Count the vertices that the triangles of a piece use.
+- **A pacer for drawn states, and a carry over a lattice** (R03-G18-06, 2026-12-27).
+  - `DrawnStatePacer`, `CarrySession` and `SceneAnnouncements` were lifted into the shared packages in a commit of
+    their own; the reference regression passed on it before a game used them.
+  - Wavefront Weaver: `reach-host` 15, `twin-host` 7, `interaction-host-1` … `-4` 47 tests, pinned by the same rule.
+  - iOS 27.2 from the export: `sim-27-lit-x` 9 and 13 tests; `sim-27-x` 47 controller tests with the host's digest, 13
+    input, 7 parity and 3 Spires tests. Two drawn states are at least 10 frames apart, with at most 3 flashes in any 60.
+  - The three selection pictures per level are looked at beside the unselected ones. A number can pass while the
+    selected thing is still hard to find.
 - **Touch, keys and a highlight on a lit game; frames are drawn at display scale** (R03-G16-06, 2026-12-26).
   - Host: `ColorVaultsInteractionTests` (39 tests) prints `PROBE cv-interaction-digest`; the simulator prints the same
     digest. Ten `PROBE` lines are compared between host and simulator. Four of them print a dictionary, whose order

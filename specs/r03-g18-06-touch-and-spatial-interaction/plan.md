@@ -9,7 +9,8 @@ Auto-Creator.md §21), premium through the shared purchase controller, no device
 FR-R03G1806-###, SC-R03G1806-###, T-R03G1806-###.
 
 Words used here: a *prediction* is a figure of the Python model or an estimate; a *measurement* is a figure of a
-recorded run-check. Nothing of this gate has been built or run yet. All model figures below are predictions.
+recorded run-check. The plan was built and run on 2026-12-27; its model figures stay predictions, and the measured
+values stand in `tasks.md`, §Measured results.
 
 **Corrected at tasks, 2026-12-27** (K1 … K11 of the tasks step): the manifest and the model follow the lift commit; the
 VisualCore window opens after the reference rows of R03-G17-06; the model is four rows (4a … 4d); rows 43

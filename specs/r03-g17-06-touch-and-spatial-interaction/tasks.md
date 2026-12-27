@@ -1017,3 +1017,26 @@ The rows of plan.md §Run-checks with the task that runs them. `\|` in a cell is
 | Counterexamples 1 and 2 | T-030 |
 | Counterexample 3 | T-049, T-050, T-058 |
 | Impossible states | T-024, T-026, T-029, T-030, T-046, T-049 |
+
+## Measured results (2026-12-27)
+
+| Criterion | Measured | Record |
+|---|---|---|
+| SC-001, 003 … 006 | 41 controller tests; refusals 10 of 10; digest `242a4c44…09ae` on the host, in the Python model and on iOS 27.2 | `interaction-host-1` … `-3`, `sim-27-r2` |
+| SC-002 | 64 of 64 points on three levels, 16 of 16 twice | `interaction-host-1` |
+| SC-007 | parity at most 1/255 in ten classes; rises: prism 0.0939 … 0.0948, fruit 0.2647 … 0.2826; at most 22 active uniform vectors in a variant (limit 25); the older lit stills unchanged | `sim-27-r2`, `sim-27-lit`, `lit-stills-unchanged` |
+| SC-008 | at most 3 flashes in any 60 frames (limit 3); swing of the counted region 0.59 | `pacing-host`, `sim-27-pacing` |
+
+Deviations from the plan, all in the documents they concern: near-grey roles of a filmed body are judged by the final
+colour (research D5); the contract gained the three members that every input view has; an element test counts only the
+vertices that the triangles of a cut fruit use (T-044).
+
+## Hand-over
+
+- **R03-G17-07**: a clue for a prism's shift that needs no colour; onboarding.
+- **R03-G17-08**: `qualityTiers` of the core equals the four looks, with a package test.
+- **R03-G17-10**: the cues; the 44-point step buttons; one pacer kept over a level change, which swaps drawing and level
+  only when it returns the new level; the frame index at 60 per second, also on a 120 Hz display; the drawn snapshot for
+  the input view; Increase Contrast.
+- **X-R03-G17**: the same classes on iOS 26.5 and the nine stills within 2/255.
+- **Device campaign**, prepared rows behind `guard-device`: touch latency, finger reach, VoiceOver, hardware keyboards.

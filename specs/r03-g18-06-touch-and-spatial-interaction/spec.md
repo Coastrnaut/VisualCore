@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Implemented on 2026-12-27
 
 **Ledger gate**: R03-G18-06 (migration ledger, game feature of experience R03-G18) · FR-R03G1806-###,
 SC-R03G1806-###, T-R03G1806-###
@@ -32,7 +32,8 @@ script (`<scratch>/g1806/model/g1806_model.py`, 100 levels, no Swift code) from 
 `WavefrontWeaverCurriculum.json`, the published scene dimensions of R03-G18-04 and the authored camera. It is a
 drafting model, not evidence: the gate's own tests must reproduce the figures it relies on. As a cross-check, its
 bounds radii (2.615, 3.308 and 3.434 for ww-001, ww-041 and ww-081) agree with the ones that R03-G18-04 states as
-about 2.62, 3.31 and 3.44. Everything else that is not built is a proposal.
+about 2.62, 3.31 and 3.44. The feature is built since 2026-12-27; the measured values stand in `tasks.md`, §Measured
+results.
 
 Canonical overrides:
 
@@ -689,7 +690,7 @@ This feature is rejected as a duplicate if it:
 
 ## Proposed files
 
-All are proposals; the plan makes the final cut. Paths are under `Packages/ExperiencesRound03/WavefrontWeaver/` unless
+The list as proposed; plan §Files is the final cut, and it is built. Paths are under `Packages/ExperiencesRound03/WavefrontWeaver/` unless
 they start with `Packages/` or `docs/`.
 
 - `Packages/VisualCore/Sources/VisualCoreParameters/DrawnStatePacer.swift` and its tests (lift 1). It stands beside

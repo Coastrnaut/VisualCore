@@ -1070,3 +1070,29 @@ keeps at least 10 frames between two drawn state changes.
 | 15, 16, 19 | T-011 | | 36 | T-055, again T-058 |
 | 20 | T-048, T-049 | | 37, 38, 39, 40 | T-056 |
 | 23, 25 | T-049 | | 41; 42 | T-057; T-060 |
+
+## Measured results (2026-12-27)
+
+| Criterion | Measured | Record |
+|---|---|---|
+| SC-001, 003 … 005 | 47 controller tests over 41 transcripts; digest `a0dab6dc…be58b9` on the host, in the Python model and on iOS 27.2 | `interaction-host-1` … `-4`, `sim-27-x` |
+| SC-002 | 64 points on each of three levels; every source can be touched | `reach-host` (15 tests) |
+| SC-006 | drawn states at least 10 frames apart; at most 3 flashes in any 60 frames; swing 0.1456 | `sim-27-x` |
+| SC-007 | parity at most 1/255; no pixel changed outside the part; 28 and 15 active uniform vectors, as predicted | `twin-host`, `sim-27-x` |
+| SC-008 | nine stills; the older lit stills unchanged | `stills-copied`, `stills-sums`, `old-stills-unchanged` |
+
+Deviation from the plan: the contract gained the four names that every input view and settings tag has.
+
+Of 69 deliberate faults planned for the controller 42 were not run, and two survive, because a second guard in the
+controller catches the same case. Neither changes a result that a player can reach.
+
+## Hand-over
+
+- **R03-G17-06, R03-G19-06**: the API of `DrawnStatePacer`; both use it since 2026-12-27.
+- **R03-G18-07**: hints and replays ask `WavefrontWeaverFrameDriver.isReady(at:)` before each step.
+- **R03-G18-08**: `qualityTiers` equals the four looks (clarify Q5).
+- **R03-G18-10**: 44-point step buttons; cue drawing; the frame index at 60 per second, also on a 120 Hz display; the
+  landscape phone, where a step can be 15.4 points; `replace(_:at:)` for a new level and only then its snapshot and play
+  for the input view; after the end a new play for "restart" and an answer for "undo", which the rules refuse (O3).
+- **X-R03-G18**: the same three classes on iOS 26.5 and the nine stills within 2/255.
+- **Device campaign**: touch latency, the feel of the 10-frame wait, VoiceOver, hardware keys.

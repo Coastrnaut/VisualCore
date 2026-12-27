@@ -8,7 +8,8 @@ of R03-G17-06 with its canonical
 overrides: experience R03-G17 inside the single app, premium through the shared purchase, no device work before
 ImplementationLock-100, ids FR-R03G1706-###, SC-R03G1706-###, T-R03G1706-###.
 
-Figures marked "(model)" come from Python models and are predictions. Nothing in this plan was built or tested.
+Figures marked "(model)" come from Python models and are predictions. The plan was built and tested on
+2026-12-27; the measured values stand in `tasks.md`, §Measured results.
 
 **Corrected at tasks, 2026-12-27**: the repair commit of the recorded twist games is a step of its own (§Files, §Order
 of work, §Implementation split); 28 new run-checks for L5, the repair and the Color Vaults picking copy; `<base>` is
