@@ -9,7 +9,7 @@ One command per call, never while another Swift or Xcode run is active.
 
 ```bash
 swift test --package-path Packages/VisualCore \
-  --filter 'PickableSlicesTests|TwistInputSettingsTests|MeshMergedOrFirstTests'
+  --filter 'PickableSlicesTests|TwistInputSettingsTests|MeshMergedOrFirstTests|TwistControlSessionTests'
 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsInteractionTests
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardHighlightTwinTests
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInteractionTests

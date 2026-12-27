@@ -12,7 +12,7 @@ Figures marked "(model)" come from Python models and are predictions. Nothing in
 
 ## Summary
 
-- **Three lifts first**, into VisualCoreScenes: L2 `Pickable.slices(of:count:firstID:)`, L3 `TwistInputSettings<Game>`
+- **Four lifts first**, into VisualCoreScenes: L2 `Pickable.slices(of:count:firstID:)`, L3 `TwistInputSettings<Game>`
   and L4 `Pickable.coded`, `Mesh.mergedOrFirst`. Color Vaults adopts them in the same commit; its pins stay
   ([contracts/shared.md](contracts/shared.md)).
 - **Pure layer (`PhotonOrchardScene`)**, three new files: picking and ring, controller, input map. `OrchardShading`
@@ -50,7 +50,7 @@ Figures marked "(model)" come from Python models and are predictions. Nothing in
 | Principle | Result |
 |---|---|
 | I Proven renderer only | pass: variants of the existing programs on `LitPartDrawing`; no second renderer |
-| II App-neutral public API | pass: L2, L3 and L4 name no game; the tag types stay in the games |
+| II App-neutral public API | pass: L2 … L5 name no game; the tag types stay in the games |
 | II-a Preserve the reference | pass when `reference-1` and `reference-2-x` pass: VisualCoreScenes changes |
 | III GPU lifecycle and threads | pass: `camera` and `setHighlight` make no GL call; variant parts live in the drawing's lifecycle on the main actor |
 | IV Host-testable, test-first | pass: picking, controller, map, readings, refusals and the twin are pure |
@@ -101,6 +101,8 @@ specs/r03-g17-06-touch-and-spatial-interaction/
 |---|---|---|---|
 | `VCS/Pickable+Slices.swift`, `VCT/PickableSlicesTests.swift` | new | A | L2, L4 `Pickable.coded` and their tests |
 | `VCS/Mesh+MergedOrFirst.swift`, `VCT/MeshMergedOrFirstTests.swift` | new | A | L4 `Mesh.mergedOrFirst` and its tests |
+| `VCS/TwistControlSession.swift`, `VCT/TwistControlSessionTests.swift` | edit | A | L5 `endForCommand()` and its tests |
+| the input maps of six recorded twist games (contracts/shared.md, L5), one test in each interaction suite | edit | H | repair commit: undo during a sweep |
 | `VCS/TwistInputSettings.swift`, `VCT/TwistInputSettingsTests.swift` | new | A | L3 and its tests |
 | `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift` | edit | lead | adoption |
 | `PO/Scene/PhotonOrchardPicking.swift` | new | B | pickables, pick, ring, target |
@@ -201,8 +203,9 @@ the order names them, and `LitPartDrawing` draws only named classes.
 `TwistControlGesture` keeps the travel of a sweep itself. Dropping only the pending turn is therefore not enough: the
 release would still give `.commit`. `TwistControlSession` and `TwistTouchHandling` call `makeInert()` only for input of
 another level and offer no command path. The controller does it itself: `command` and `accessibility` begin with
-`session.discardPending()` and `session.gesture.makeInert()`; both are public. `makeInert()` ends a press on an object
-and a sweep and leaves a camera drag and a pinch alone. The next touch-down starts normally. No shared file changes.
+`session.endForCommand()` (lift L5), which discards the pending turn and calls `makeInert()`. `makeInert()` ends a press
+on an object
+and a sweep and leaves a camera drag and a pinch alone. The next touch-down starts normally.
 
 ## Numeric stability
 
@@ -260,7 +263,7 @@ finger sizes (device campaign, prepared but disabled).
 
 ## The VisualCore commit of this gate
 
-Ruling O4 (lead, 2026-12-27): this gate makes its own VisualCore commit with L2, L3 and L4 and does not wait for
+Ruling O4 (lead, 2026-12-27): this gate makes its own VisualCore commit with L2 … L5 and does not wait for
 R03-G18-06. The API check and the two reference chunks took under two minutes together in R03-G17-05, so a common
 window would save less than the waiting costs. The lead alone writes `docs/api/visualcore-public-api.txt` and
 `Packages/VisualCore/README.md`; two gates never have a VisualCore change open at the same time. The baseline is
@@ -291,7 +294,7 @@ of this gate.
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1706-po-api-before.txt --update` | game count before |
 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest edit builds |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInputPlanProbe` | real-mesh figures of research D0 |
-| `visualcore-lift` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'PickableSlicesTests\|TwistInputSettingsTests\|MeshMergedOrFirstTests'` | L2, L3, L4 |
+| `visualcore-lift` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'PickableSlicesTests\|TwistInputSettingsTests\|MeshMergedOrFirstTests\|TwistControlSessionTests'` | L2 … L5 |
 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression; object count read |
 | `cv-adopt-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsInteractionTests` | digest `90414106…0c7a29` unchanged |
 | `cv-pins` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsInteractionTests.swift 48 48` | the pin line itself is untouched |
@@ -352,7 +355,7 @@ The quotes only keep the shell from reading the pattern; the argument itself has
 | Step | Work | Needs the pacer |
 |---|---|---|
 | 1 | `baseline`, `api-before`, `documented-decls-before`; manifest edit, `host-build`; probe, results into research D0, probe deleted | no |
-| 2 | own commit (ruling O4): L2, L3, L4, tests, adoption, `cv-*`, API rows, reference rows, `visualcore-tests`; one commit, one push | no |
+| 2 | own commit (ruling O4): L2 … L5, tests, adoption, `cv-*`, API rows, reference rows, `visualcore-tests`; one commit, one push | no |
 | 3 | `OrchardShading` highlight, twin tests, `look-*` | no |
 | 4 | picking, controller, map, transcripts; `interaction-host-*`, `host-scene-all` | no |
 | 5 | shader variants, drawing, input view; scans, `release-build` | no |
@@ -367,7 +370,7 @@ is not in HEAD at step 7, the export is refreshed later and only `sim-27-pacing`
 
 | Agent | Files |
 |---|---|
-| A | L2, L3, L4 and their tests |
+| A | L2, L3, L4, L5 and their tests |
 | B | picking, controller |
 | C | input map |
 | D | host transcripts, fixtures, pacing test |

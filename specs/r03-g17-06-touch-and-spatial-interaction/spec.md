@@ -137,6 +137,11 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
   - Amended at checklist (plan ruling O3): L4, the coded pieces of a merged part and the blocker mesh, is lifted too;
     Color Vaults adopts it in the same commit.
 
+### Amended by the lead after the checklist, 2026-12-27
+
+- L5 `TwistControlSession.endForCommand()` is lifted; Color Vaults and Photon Orchard adopt it. Six recorded twist games
+  with the same fault get the same call and one test each in a repair commit of this gate (contracts/shared.md, L5).
+
 ### Amended at checklist, 2026-12-27
 
 The lead accepted the 20 findings of [checklists/interaction.md](checklists/interaction.md):

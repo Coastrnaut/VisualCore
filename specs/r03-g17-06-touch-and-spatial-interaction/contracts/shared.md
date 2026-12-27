@@ -1,8 +1,9 @@
 # Contract: shared lifts of R03-G17-06
 
-Plan of 2026-12-27; nothing here is built. Three lifts go into **VisualCoreScenes** (`Packages/VisualCore`): L2, equal
+Plan of 2026-12-27; nothing here is built. Four lifts go into **VisualCoreScenes** (`Packages/VisualCore`): L2, equal
 triangle slices of a merged part; L3, the three twist input settings with their check; and L4, the coded pieces of a
-merged part with the blocker mesh. They exist today as code of Color Vaults, which adopts them in the same commit.
+merged part with the blocker mesh; and L5, the end of a sweep by a command. L2 to L4 exist today as code of Color
+Vaults, which adopts all four in the same commit.
 
 L1, `DrawnStatePacer<State: Equatable & Sendable>`, is built by R03-G18-06 in VisualCoreParameters. The whole type is in
 [that gate's contract, L1](../../r03-g18-06-touch-and-spatial-interaction/contracts/shared.md). Its members:
@@ -166,6 +167,37 @@ The type of `scale` is the one that `PickShape.codedMesh` takes. The bodies are 
 Color Vaults keeps `pieces(_:count:base:)`, which calls `Pickable.coded(coded, count: min(count, block), scale:
 VaultPartCodes.scale, firstID: base)`. Its `blockerMesh` is removed and its callers use `Mesh.mergedOrFirst`.
 
+## L5: `TwistControlSession.endForCommand()` in `TwistControlSession.swift`
+
+Added by the lead on 2026-12-27, after the checklist showed that a command during a sweep only clears the preview.
+
+```swift
+    /// Ends the sweep or press in progress because a key, button or accessibility command is about to run: a pending
+    /// turn that the twist owns is discarded, and the gesture is inert until every pointer lifts, so the release sends
+    /// nothing. A pending turn set by a keyboard path (`twisting` false) is kept; a camera drag or pinch goes on.
+    ///
+    /// Range: any time; with no touch it changes nothing. Cost: O(1). Deterministic.
+    public mutating func endForCommand() {
+        if twisting { discardPending() }
+        gesture.makeInert()
+    }
+```
+
+**Rules a test must hold** (`Tests/VisualCoreScenesTests/TwistControlSessionTests.swift`, extended): after a sweep to +1
+and `endForCommand()` nothing is pending, further moves and the release give no event, and the next touch turns again; a
+press on a control gives no selection; a camera drag goes on; a pending turn set with `twisting` false stays.
+
+**Adoption.** Photon Orchard and Color Vaults call it first in `command` and `accessibility`, in the VisualCore commit.
+Six more recorded games hold the same session and the same fault (read in their sources, proven only by the new tests):
+Prism Symphony, Phase Prism, Polar Waveglass, Bessel Fountain, Harmonic Archipelago and Gradient Locksmith. Each gets
+the
+same call and one test, "undo during a sweep sends no turn on release", in one repair commit of this gate after the
+VisualCore commit. The test is run once before the repair and must fail there. Their pinned digests must stay; a pin
+that
+moves stops the repair of that game and is reported. Ripple Clockwork uses `TwistControlGesture` without the session;
+its
+command path is read in the same task and repaired with `makeInert()` when its test fails.
+
 ## Adoption by Color Vaults (same commit)
 
 `ColorVaultsPicking.swift`: `bars(_:count:)` keeps its name, its 100-piece guard and its ids, and calls L2:
@@ -203,7 +235,8 @@ public typealias VaultInputSettings = TwistInputSettings<VaultInputGame>
 | five scene digests | `ColorVaultsSceneTests.swift:202…206` | no compiler file is edited |
 | stills (`stills`, `-lit`, `-input`, `-guide`, `-persistence`) | `docs/apps/color-vaults/` | no drawing file is edited |
 
-No call site changes. `VaultInputSettings` and `VaultInputError` are named in `ColorVaultsInteraction.swift`,
+Besides the call of L5, no call site changes. `VaultInputSettings` and `VaultInputError` are named in
+`ColorVaultsInteraction.swift`,
 `ColorVaultsInputView.swift` and four test files, always as a type, as `.standard`, through the initialiser or as
 `.setting(name:value:)`. All four forms work through an alias. Color Vaults has no package manifest yet
 (`docs/apps/color-vaults/` holds none), so none goes stale.

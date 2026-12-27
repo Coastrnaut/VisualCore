@@ -284,7 +284,8 @@ extension OrchardInteractionOutput: TwistTouchOutput {}
 snapshot).
 
 **Commands during a touch.** `command` and `accessibility` begin with `session.discardPending()` and
-`session.gesture.makeInert()` (`TwistControlGesture.swift:226`), before anything else, for every command. The shared
+`session.gesture.makeInert()` (`TwistControlGesture.swift:226`), through lift L5 `session.endForCommand()`, before
+anything else, for every command. The shared
 session has no call for this from a command path; both members are public. Clearing `pending` alone is not enough,
 because the gesture restates its count on release and gives `.commit`. The phase stays inert until the last finger
 lifts.
