@@ -963,8 +963,8 @@ Until then no document states an iOS 26.5 result for this scene.
 Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in the code, the
 tests or the assertions; two low gaps in evidence and documents.
 
-- [ ] T-R03G2104-049 (lead) Refresh the lines that later runs overtook (compile time, type-check scan, rows with a
+- [X] T-R03G2104-049 (lead) Refresh the lines that later runs overtook (compile time, type-check scan, rows with a
   record, F4, the test file's line count) and say in an amendment that the pins are debug-build values, per
   T-R03G2104-046
-  (partial).
-- [ ] T-R03G2104-050 (lead) Record `docs-r2` after the last document edit, per plan §Run-checks (missing).
+  (partial). — Verified 2026-12-27: amendments A44 and A45, measured lines in plan, quickstart and research (659371582).
+- [X] T-R03G2104-050 (lead) Record `docs-r2` after the last document edit, per plan §Run-checks (missing). — Verified 2026-12-27: `docs-r2` exit 0.

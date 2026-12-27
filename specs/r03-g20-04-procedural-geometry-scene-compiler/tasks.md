@@ -849,15 +849,15 @@ analyze amendments.
 Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in shipped code;
 seven low gaps in tests, evidence and documents.
 
-- [ ] T-R03G2004-047 (lead) Pin the fingerprint of the rebuilt level `r03-g20-cx-hold`, compare its records with the
+- [X] T-R03G2004-047 (lead) Pin the fingerprint of the rebuilt level `r03-g20-cx-hold`, compare its records with the
   expected ones, and correct the comments ("five" literal levels; cell 0 is front left, row 0 is the front row), per
-  spec §Edge Cases and §Lessons (partial).
-- [ ] T-R03G2004-048 (lead) Repeat the host scene suite and record `pin-set-r2` after that edit, per the RECORD rule and
+  spec §Edge Cases and §Lessons (partial). — Verified 2026-12-27: the sixth literal level is pinned and its records are compared (32cb0603b); comments corrected.
+- [X] T-R03G2004-048 (lead) Repeat the host scene suite and record `pin-set-r2` after that edit, per the RECORD rule and
   T-R03G2004-046 (partial).
-  - Check: `host-scene-r3` (argv of `host-scene`). Check: `pin-set-r2` (argv of `pin-set`).
-- [ ] T-R03G2004-049 (lead) Repeat the scene tests on iOS 27.2 from the next export, per SC-R03G2004-005 (partial).
-  - Check: `sim-27-r2` (argv of `sim-27` with the new export and result name).
-- [ ] T-R03G2004-050 (lead) Documents: the pins and the platform equality are debug-build values (FR-011); the gap
+  - Check: `host-scene-r3` (argv of `host-scene`). Check: `pin-set-r2` (argv of `pin-set`). — Verified 2026-12-27: `host-scene-r4` exit 0, 37 tests in 3 suites (`host-scene-r3` ran twice at once by mistake and is not cited); `pin-set-r2` exit 0.
+- [X] T-R03G2004-049 (lead) Repeat the scene tests on iOS 27.2 from the next export, per SC-R03G2004-005 (partial).
+  - Check: `sim-27-r2` (argv of `sim-27` with the new export and result name). — Verified 2026-12-27: `sim-27-r2` exit 0 on iOS 27.2 from the export of 2521e66eb: 37 + 3 tests, digests as on the host.
+- [X] T-R03G2004-050 (lead) Documents: the pins and the platform equality are debug-build values (FR-011); the gap
   between exit ring and tile is nominal, with the per-row values; the lines of `research.md`, `quickstart.md`, `spec.md`
   §Status and A46 that the later runs overtook; then record `docs`, per FR-R03G2004-011 and T-R03G2004-044
-  (contradicts).
+  (contradicts). — Verified 2026-12-27: amendments A48 … A50 and the measured lines stand; `docs` and `docs-r2` exit 0.

@@ -875,10 +875,10 @@ No box, tick or source is changed by this section.
 Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in the code; three
 gaps in evidence and documents.
 
-- [ ] T-R04F04-039 (lead) Correct the counts after the overflow test: `contracts/l1-frame-placement.md` and
+- [X] T-R04F04-039 (lead) Correct the counts after the overflow test: `contracts/l1-frame-placement.md` and
   `docs/architecture/geometry-audit-round4.md` name 13 tests with `suite-frame-r2`, and an amendment corrects I25, per
-  contract L1 §Tests (partial).
-- [ ] T-R04F04-040 (lead) Run the frame suite with `overflowIsReportedByTheMeshCheck` once on iOS 27.2 from the next
+  contract L1 §Tests (partial). — Verified 2026-12-27: both documents name 13 tests with `suite-frame-r2`; amendment I32; `validate_docs.py` exit 0.
+- [X] T-R04F04-040 (lead) Run the frame suite with `overflowIsReportedByTheMeshCheck` once on iOS 27.2 from the next
   export, per spec edge case L1 overflow (partial).
-  - Check: `suite-frame-27` : the export's `scripts/xcodebuild_package.py` with `--only-testing` of `MeshFrameTests`.
-- [ ] T-R04F04-041 (lead) Record `docs-r2` (argv of row 39) after the last document edit, per T-R04F04-036 (partial).
+  - Check: `suite-frame-27` : the export's `scripts/xcodebuild_package.py` with `--only-testing` of `MeshFrameTests`. — Verified 2026-12-27: `suite-frame-27` exit 0 on iOS 27.2 from the export of 2521e66eb, 13 tests in 1 suite.
+- [X] T-R04F04-041 (lead) Record `docs-r2` (argv of row 39) after the last document edit, per T-R04F04-036 (partial). — Verified 2026-12-27: `docs-r2` exit 0 after the last document edit.
