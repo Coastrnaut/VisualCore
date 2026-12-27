@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhaseGarden",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshPlacement",
+    "-e",
+    "SpokeLayout",
+    "--",
+    "docs/apps/harmonic-helix/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/harmonic-helix/package-manifest.json",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:03:21+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-harmonic-helix.log",
+  "log_sha256": "96540ab2d011ed7728c1f2e6e121364b86996861d55f33fa5fbb3ecf77ae0c71",
+  "name": "manifest-none-harmonic-helix",
+  "started": "2026-12-27T05:03:21+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhaseGarden",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshPlacement",
+    "-e",
+    "SpokeLayout",
+    "--",
+    "docs/apps/gradient-locksmith/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/gradient-locksmith/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:03:21+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-gradient-locksmith.log",
+  "log_sha256": "e340bc1398560c5cb21ea38a832240e397ef91e9b85b2b1ec3c7c5f7b9245e7d",
+  "name": "manifest-none-gradient-locksmith",
+  "started": "2026-12-27T05:03:21+00:00",
+  "timed_out": false
+}

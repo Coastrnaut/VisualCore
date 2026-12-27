@@ -566,7 +566,7 @@ record equals the rules.
   - Check: `documented-decls` (row 25): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2004-tl-api.txt --update`. — Verified
     2026-12-26: `documented-decls` exit 0: 292 public declarations, 0 undocumented (223 + 69).
-- [ ] T-R03G2004-039 (lead) The slow-expression scan and the compile time in release (SC-008).
+- [X] T-R03G2004-039 (lead) The slow-expression scan and the compile time in release (SC-008).
   - Expected: no slow expression in a file of this gate; 1 test passes; the printed `PROBE scene-compile-ms tl-087
     <ms>` is read against 50 ms in the tick (estimate about 19 ms), and a value above it is a recorded finding, not a
     failed test.
@@ -574,7 +574,7 @@ record equals the rules.
     --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
     -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 27): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
-    Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`.
+    Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`. — Verified 2026-12-27: type-check-scan-r2 exit 0 from removed module folders, no slow expression; compile-time exit 0, 1 test, PROBE scene-compile-ms tl-087 18.652 against 50 ms
 - [X] T-R03G2004-040 The packaged-game manifests. Not due, adopted from f622e65c3: this gate changes no file that a
   packaged game links. — Verified 2026-12-26: not due, adopted from f622e65c3.
 - [X] T-R03G2004-041 (lead) Docs, with counts as the logs print them:

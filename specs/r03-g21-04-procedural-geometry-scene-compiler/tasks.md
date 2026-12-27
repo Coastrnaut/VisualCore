@@ -601,22 +601,22 @@ record equals the rules.
   - Check: `documented-decls` (row 26): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update`. — Verified 2026-12-26:
     `documented-decls` exit 0: 286 public declarations, 0 undocumented.
-- [ ] T-R03G2104-041 (lead) The slow-expression scan and the compile time in release (SC-008).
+- [X] T-R03G2104-041 (lead) The slow-expression scan and the compile time in release (SC-008).
   - Expected: no slow expression in a file of this gate; the printed `PROBE scene-compile-ms pg-096 <ms>` is read
     against 50 ms in the tick, and a value above it is a recorded finding, not a failed test.
   - Check: `type-check-scan` (row 27): `timeout 540 swift build --package-path Packages/ExperiencesRound03
     --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
     -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 28): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
-    Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel`.
-- [ ] T-R03G2104-042 (lead) Nothing else changed: `git show --stat` of the gate's commits names no path of
+    Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel`. — Verified 2026-12-27: type-check-scan-r2 exit 0 from removed module folders, no slow expression; compile-time exit 0, 1 test, PROBE scene-compile-ms pg-096 12.390 against 50 ms
+- [X] T-R03G2104-042 (lead) Nothing else changed: `git show --stat` of the gate's commits names no path of
   §Conventions "Not touched"; the group that runs `PhaseGarden` is printed; no packaged manifest names a changed path.
   - Expected: exit 0 ten times; row 36 prints exactly one line, the filter of the group measured in T-036; each manifest
     check lists its file.
   - Check: `pg-in-group` (row 36): `git grep --no-index -n -E -e "filter: '.*PhaseGarden" --
     .github/workflows/ci.yml`.
   - Checks (rows 37 … 45), each `git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e
-    MeshPlacement -e SpokeLayout -- <file>`:
+    MeshPlacement -e SpokeLayout -- <file>`: — Verified 2026-12-27: the scene commits name no path of Not touched; pg-in-group prints one line, 'PhaseGarden|MoireObservatory' (group g); nine manifest-none checks exit 0, each lists its file
 
   | Row | Name | `<file>` |
   |---|---|---|

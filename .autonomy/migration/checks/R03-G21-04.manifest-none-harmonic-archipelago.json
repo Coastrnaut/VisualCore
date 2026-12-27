@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "PhaseGarden",
+    "-e",
+    "PendulumTimeglass",
+    "-e",
+    "VisualCoreScenes",
+    "-e",
+    "MeshPlacement",
+    "-e",
+    "SpokeLayout",
+    "--",
+    "docs/apps/harmonic-archipelago/package-manifest.json"
+  ],
+  "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/harmonic-archipelago/package-manifest.json",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:03:21+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-harmonic-archipelago.log",
+  "log_sha256": "1f67796bd3734eb420b77fd56f12d872994d9616aa94916a374b4f231106091b",
+  "name": "manifest-none-harmonic-archipelago",
+  "started": "2026-12-27T05:03:21+00:00",
+  "timed_out": false
+}
