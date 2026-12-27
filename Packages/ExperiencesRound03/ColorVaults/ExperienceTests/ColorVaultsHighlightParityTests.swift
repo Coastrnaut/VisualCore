@@ -284,7 +284,10 @@ final class ColorVaultsHighlightParityTests: XCTestCase {
         }, inspect: { (item: ModeItem, frame: ParityFrame) -> Void in
             let name: String = "\(item.parityCase.name) \(item.mode)"
             if !frame.issues.isEmpty { XCTFail(ParityGrid.issuesProblem(name: name, issues: frame.issues)) }
-            XCTAssertEqual(frame.pixels.count, side * side * 4, "\(name): the frame covers the grid")
+            // The offscreen frame is drawn at the display scale, so it holds a whole number of pixels per grid cell.
+            XCTAssertTrue(frame.width >= side && frame.width % side == 0, "\(name): width \(frame.width)")
+            XCTAssertEqual(frame.height, frame.width, "\(name): the frame is square")
+            XCTAssertEqual(frame.pixels.count, frame.width * frame.height * 4, "\(name): the frame is complete")
             frames[item.parityCase.name, default: [:]][item.mode] = frame.pixels
         })
         XCTAssertEqual(leaked, 0, "highlight off: \(leaked) leaked GPU objects")
