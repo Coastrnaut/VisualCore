@@ -610,7 +610,7 @@ PNGs with their SHA-256.
 
 ## Phase 10: The iOS 27.2 pass and the stills
 
-- [ ] T-R03G2404-038 (lead) The first iOS compile, then the push.
+- [X] T-R03G2404-038 (lead) The first iOS compile, then the push.
   - Files: `<export>` only.
   - Work: replace `<export>` with `git archive HEAD`; APFS-clone `External/projectm-ios/Build/ANGLEFrameworks` to the
     same place in it; build with the first simulator command of quickstart (a shell step, `build-for-testing`). A
@@ -620,7 +620,7 @@ PNGs with their SHA-256.
     attests the same tree. Row 31: the scene target builds in release without the guarded test support.
   - Check: `release-build` (row 31).
   - Requirements: FR-R03G2404-011.
-  - Depends on: T-R03G2404-037.
+  - Depends on: T-R03G2404-037. — Verified 2026-12-27: the export's test build of the iOS files passed before the push, release-build exit 0, pre-push scan 0 findings, pushed with bda3ed007
 - [X] T-R03G2404-039 (lead) The one simulator pass, alone.
   - Files: none.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is unset. The tick names the exported commit and the tree hashes of

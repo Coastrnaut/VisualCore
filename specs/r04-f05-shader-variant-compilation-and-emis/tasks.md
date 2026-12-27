@@ -730,7 +730,7 @@ colours, the luminance key 0 for red, blue and magenta.
     Packages/ExperiencesRound03`.
   - Requirements: FR-010, FR-011; SC-005, SC-007.
   - Depends on: T-041 (the last possible source fix of the simulator rows). — Verified 2026-12-27: all four rows exit 0 without output; <w1> 064e5ae8a against 5cc66ec6c, <w2> 59564e164 against 064e5ae8a.
-- [ ] T-R04F05-043 (lead) The reference regression, alone; the push; the VisualCore change is closed.
+- [X] T-R04F05-043 (lead) The reference regression, alone; the push; the VisualCore change is closed.
   - Files: none. `<clone>` is made after the last source commit.
   - Work: `reference-1` in the repository, then both comparisons, then `reference-2-x` from the clone. No other build,
     test or simulator run of any gate beside them. Read the pre-push scan, then push `<w1>`, `<w2>` and any fix
@@ -747,14 +747,14 @@ colours, the luminance key 0 for red, blue and magenta.
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
     projectm-reference-ios26`.
   - Requirements: FR-012; SC-007; constitution II-a.
-  - Depends on: T-042.
+  - Depends on: T-042. — Verified 2026-12-27: reference-1 3 of 3, clone-equal and clone-equal-vc empty, reference-2-x 4 of 4, so 7 of 7; pre-push scan 0 findings; pushed with bda3ed007; the VisualCore window is closed
 
 **Checkpoint:** the six pieces and the renderer reuse are in HEAD and pushed. The next gate may open its VisualCore
 change.
 
 ## Phase 11: Pictures, audit, documents and close (lead)
 
-- [ ] T-R04F05-044 (lead) Copy the six stills, look at each, commit them.
+- [X] T-R04F05-044 (lead) Copy the six stills, look at each, commit them.
   - Files: `docs/architecture/shading-audit-round4/ios27/` (six PNGs, `SHA256SUMS` by `shasum -a 256`).
   - Expected: "worst 0/255 limit 0/255 over 6 stills" and "SHA256SUMS: ok (6 stills)". By eye: three cubes, two of them
     moved; colour fringes on the solid; lines that end in an even rim; the third slab is twisted; black between the
@@ -764,8 +764,8 @@ change.
   - Check: `stills-sums` (row 24): `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27
     --b docs/architecture/shading-audit-round4/ios27 --limit 0`.
   - Requirements: FR-012; SC-008.
-  - Depends on: T-039, T-043.
-- [ ] T-R04F05-045 (lead) The shading audit.
+  - Depends on: T-039, T-043. — Verified 2026-12-27: stills-copy-equal worst 0/255 over 6 stills, stills-sums ok (6 stills); each looked at, one line per picture in §5 of the audit
+- [X] T-R04F05-045 (lead) The shading audit.
   - Files: `docs/architecture/shading-audit-round4.md` (new); the private audit script only when P6 was dropped.
   - Work: the six sections of plan.md §Audit: 37 needs of 25 games in 8 families, the nine portrayal needs among them,
     each with its verdict (11 covered, 9 composition, 13 gap, 3 lift, 1 for R04-F06) and its declarations by file and
@@ -779,8 +779,8 @@ change.
     --audit docs/architecture/shading-audit-round4.md`.
   - Check: `audit-names` (row 26): `python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md`.
   - Requirements: FR-001; SC-007.
-  - Depends on: T-043, T-044.
-- [ ] T-R04F05-046 (lead) The other documents.
+  - Depends on: T-043, T-044. — Verified 2026-12-27: audit-probe 37 needs, 37 declarations, 74 file:line entries; audit-names 20 names public; a copy with one line number changed by 3 gives "FAIL 1 misses", exit 1
+- [X] T-R04F05-046 (lead) The other documents.
   - Files: `docs/architecture/shaders.md` (stage table and renderer reuse under variants, the key and its duties under
     the emissive pass, the four includes), `docs/automatedtesting.md` (suites, counts, digest rule, still measure with
     controls, "Last updated"), `docs/catalog/shared-feature-map.json` (the F05 note of rounds 3 to 12 gains "As built
@@ -791,7 +791,7 @@ change.
   - Check: `docs` (row 29): `python3 scripts/validate_docs.py`.
   - Check: `autocreator` (row 30): `python3 scripts/validate_autocreator.py`.
   - Requirements: FR-012; CLAUDE.md rules 15 … 17.
-  - Depends on: T-045.
+  - Depends on: T-045. — Verified 2026-12-27: render, docs and autocreator exit 0; shaders.md, automatedtesting.md, the F05 note of the feature map and the README row name R04-F05
 - [ ] T-R04F05-047 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no build, run-check, tick or ledger write of any gate runs beside them.
