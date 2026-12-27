@@ -1,0 +1,134 @@
+# Research: R03-G16-09
+
+Date: 2026-12-27. Read at commit 37037af35. "Model" is a read-only Python script over the committed catalog; its figures
+are predictions until a test reproduces them. `VC` = `Packages/VisualCore/Sources`, `CV` =
+`Packages/ExperiencesRound03/ColorVaults`, `PW` = `Packages/ExperiencesRound03/PolarWaveglass`.
+
+## D1. The checker follows Polar Waveglass, without a copied helper
+
+- **Decision**: one enum `ColorVaultsRegression` on the shared `RegressionCheck`, shaped as `PolarRegression`
+  (`PW/Core/PolarWaveglassRegression.swift`).
+- **Why**: the shared pieces hold the order, the uniqueness and the replay. What is left is the reading of this game's
+  entry.
+- **Difference**: Polar Waveglass builds a `storedWitness`; Color Vaults has `ColorVaultsCurriculum.witness(_:)`
+  (`CV/Core/ColorVaultsCurriculum.swift:518`), so no second one is written.
+- **Rejected**: calling `ColorVaultsReplay.verify`, which answers yes or no and names no part.
+
+## D2. A contrast difference is named `target`
+
+- **Decision**: a stored contrast other than the solver's fails the part `target`; a tenth alteration proves it.
+- **Why**: FR-001 demands that the contrast is reproduced; FR-002 fixes seven parts and has none for it. The contrast is
+  computed from the level and the target, so it says something about the target.
+- **Rejected**: an eighth part `contrast`, which breaks FR-002; leaving it out, which breaks FR-001.
+- **Effect on the nine alterations** (model): only the second-setting row has a contrast difference, and that row names
+  `target` anyway.
+
+## D3. The nine alterations are chosen from the model
+
+- The exact table is in [data-model.md](data-model.md) section 3.
+- **The second setting** needs a search, because the spec names no level. The first removal of one target, in catalog
+  order, that admits a second setting is cv-029, chamber 2. It gives four parts. The test pins the level and the parts
+  and does not search.
+- **`unique` alone does not exist** among one-target removals, one-target darkenings and one-filter narrowings (model,
+  all 100 levels). With more settings the solver finds a shorter one, or takes another first. Moving or widening a
+  filter and edits of two fields were not searched.
+- **The digest row** flips the expected digest with the shared body. Changing a route leaves the digest equal, so a
+  route edit cannot serve there.
+- **Rejected**: altering the resource file; a search at test time, which is slower and hides a change of the answer.
+
+## D4. The 22nd frame stands beside the shared set
+
+- `GoldenFrameSet.problems` (`VC/VisualCoreExperience/GoldenFrameSet.swift:86`) requires one size and the hero last.
+  With `start` appended it would report "count 22, expected 21", "frame 21 start: extra" and "hero: not last".
+- **Decision**: `solvedFrames` (21) go through the shared check; `startFrame` and the joined order are plain
+  expectations. The manifest calls take any list of keys, so they get all 22.
+- **Rejected**: a new parameter on the shared check for one frame of one game.
+
+## D5. New iOS suites use Swift Testing and avoid the XCTest helpers
+
+- Five of the seven existing iOS suites of the game are XCTest (Guide, HighlightParity, Input, LitStill, LookParity);
+  Still and PersistenceStill use Swift Testing. The shared session script records through closures and fits both.
+- **Finding**: `ColorVaultsLitStillTests.finish` (line 259) and `.coded` (line 217) assert with `XCTAssert…`. Called
+  from a Swift Testing test, a failed XCTest assertion is not recorded as a failure of that test. Leaks would pass
+  unseen.
+- **Decision**: golden, session and memory suites are Swift Testing as in Polar Waveglass, and use `#expect` with
+  `destroyCountingLeaks()`. The parity suite stays XCTest, because it is edited in place.
+- **Early proof**: the first run of the session suite is made with one deliberate wrong expectation in the leak line, in
+  the export only; it must fail.
+
+## D6. Four tiers in the memory cycles without a shared change
+
+- `PuzzleMemoryCycles.run` passes its constant tier 0 to `prepare` and never reads the tier back. The suite's closure
+  picks `(cycle − 1) % 4`.
+- **Rejected**: a `tiers` parameter in VisualCoreRendering: a shared change for one line.
+
+## D7. The picture after a memory warning
+
+- US5 scenario 2 asks for the same picture. `RenderMemoryCycle.run` checks that parts exist again, not the pixels.
+- **Decision**: one more test: one host, cv-081 lit at 128 × 128, digest, warning, digest; both must be equal.
+
+## D8. Copy check for O3: both bodies are lifted
+
+Literal comparison of the bodies, whitespace at line starts removed, SHA-1 of the text:
+
+| Game | `staleProblems` in the session test | `prepare(cycle:tier:)` in the memory test |
+|---|---|---|
+| Gradient Locksmith | 7 lines, equal to the three below after the game name is replaced | 5 lines, equal after the name is replaced |
+| Bessel Fountain | equal | equal |
+| Phase Prism | equal | equal |
+| Polar Waveglass | equal | equal |
+| Color Alchemy Spires | 6 lines, the cue is a parameter; otherwise the same checks | equal |
+| Harmonic Archipelago | the same checks inline | equal; the level id is a literal |
+| Ripple Clockwork, Prism Symphony | the same checks inline | first four lines equal, then scenes are compiled |
+| Harmonic Helix | none | first four lines equal, then scenes are compiled |
+
+- Color Vaults needs both, so it would be the ninth copy of the first and the seventh whole copy of the second.
+- **Decision**: lift both, as O3 allows ("at most these two"). Signatures: contracts/regression.md section 7. The cue
+  is a parameter, so all eight copies can adopt it.
+- **Callers now**: Color Vaults and Polar Waveglass. The other games keep their bodies; adoption is a later clean-up and
+  is not claimed here.
+- **Not lifted**: `reportRefusal(of:)` of the session hosts, which nine games repeat. It names the game's play type and
+  interaction, and O3 limits the lift to two bodies.
+- **Cost**: two declarations and one extension member with `///`, host tests, the API baseline, the documented-API
+  check, one README row, Polar Waveglass's two iOS suites and its package manifest, and the reference regression in
+  two chunks (last times: 25 to 107 s and 32 to 105 s).
+
+## D9. This gate makes its own VisualCore change
+
+Other gates change VisualCore too: R03-G17-06, R03-G18-06 and R03-G24-04. The lead ruled on 2026-12-27:
+
+- Each gate makes its own commit with its own lines in `docs/api/visualcore-public-api.txt` and runs its own reference
+  regression. Two gates never have a VisualCore change open at the same time.
+- The regression's second chunk runs from `<clone>`, a clone outside the documents folder, because a simulator test
+  process stalls when it opens files below that folder.
+- The two lifts here touch only VisualCoreTestSupport, which no app target links. The procedure is the full one all the
+  same; rule 13 knows no exception.
+- *Rejected*: one shared window with one reference run for several gates. It ties gates together that can finish alone.
+
+## D10. R03-G17-06 edits Color Vaults too
+
+Its plan adopts lifts in `ColorVaultsPicking.swift`. That file is outside this gate's row `game-unchanged`, but the
+transcript and the frames depend on picking. So `<base>` is taken, and the write run made, after that adoption is
+committed, or before it is started. The transcript then pins the adopted code.
+
+## D11. The write run and the check run need different trees
+
+- Since 2026-12-26 a simulator test process stalls when it opens files below the documents folder. All simulator runs
+  use an export made with `git archive` outside it.
+- The write run changes the export's sources through `#filePath`; the lead copies two JSON files, 22 PNG files and 15
+  pin values back.
+- **Trap**: a fresh export already holds the committed stills. If the check run does not draw them again,
+  `golden-copy-equal-27` compares a file with its own copy. So the still folder of the export is removed first and
+  `TEST_RUNNER_VC_WRITE_STILLS` is set for `golden-27`. That switch writes PNG files only; it never writes a pin.
+
+## D12. Times
+
+| Run | Last measured | Expected here |
+|---|---|---|
+| Color Vaults host suites with build | 103.7 s | 110 to 135 s |
+| 33 parity grids | – | 2 to 3 s (30 grids run in a few seconds today) |
+| sim build | 76.5 and 98.1 s; 154.3 s after shared changes | 80 to 200 s |
+| golden, session, memory of Polar Waveglass | 42.6, 32.2 and 30.9 s | the same order |
+| all suites of Polar Waveglass, one runtime | 288.2 s | 150 to 300 s |
+
+"Expected" is an estimate, not a measurement.
