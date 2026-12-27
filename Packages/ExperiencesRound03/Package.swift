@@ -287,14 +287,31 @@ let package = Package(
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G19-05: the shared emissive glow (iOS only).
+                               .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G19-05: the shared lighting, glass, wave, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "PendulumTimeglass/Experience"),
         .testTarget(name: "PendulumTimeglassExperienceTests",
                     dependencies: ["PendulumTimeglassExperience", "PendulumTimeglassScene", "PendulumTimeglassCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
-                                   .product(name: "VisualCoreMath", package: visualCore)],
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   // R03-G19-05: the shared emissive glow (iOS only).
+                                   .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G19-05: the shared lighting, wave, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "PendulumTimeglass/ExperienceTests"),
         // R03-G18-01: Wavefront Weaver's pure rule kernel on the shared lattice, cosine table and travel index.
         .target(name: "WavefrontWeaverCore",
