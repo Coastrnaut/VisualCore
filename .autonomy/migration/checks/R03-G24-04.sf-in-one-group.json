@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-E",
+    "-e",
+    "filter: '.*SnowflakeFoundry",
+    "--",
+    ".github/workflows/ci.yml"
+  ],
+  "command": "git grep -n -E -e 'filter: '\"'\"'.*SnowflakeFoundry' -- .github/workflows/ci.yml",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:14:46+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.sf-in-one-group.log",
+  "log_sha256": "b95ecaa251e113bfb938420b45cb4cf33aa4dd9526004d07e42ca9901e8e2c14",
+  "name": "sf-in-one-group",
+  "started": "2026-12-27T14:14:46+00:00",
+  "timed_out": false
+}

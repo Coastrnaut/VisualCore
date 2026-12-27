@@ -595,7 +595,7 @@ PNGs with their SHA-256.
   - Check: `build-experience` (row 22).
   - Requirements: FR-R03G2404-011.
   - Depends on: T-R03G2404-031, T-R03G2404-032, T-R03G2404-035. — Verified 2026-12-27: `build-experience` exit 0 with the four new targets; installed, not pushed until the first iOS build.
-- [ ] T-R03G2404-037 (lead) Snowflake Foundry moves from CI group a to group h, measured on the committed tree.
+- [X] T-R03G2404-037 (lead) Snowflake Foundry moves from CI group a to group h, measured on the committed tree.
   - Files: `.github/workflows/ci.yml`.
   - Work: re-read both filters; a filter that another gate changed replaces the plan's and is named in the tick. Run
     rows 24 and 25, each alone. Then two edits in job `round03-host-tests`: group a loses `SnowflakeFoundry|`, group h
@@ -606,7 +606,7 @@ PNGs with their SHA-256.
     letter, measured again before the push.
   - Check: `ci-mirror-h` (row 24), `ci-mirror-a` (row 25), `sf-in-one-group` (row 33).
   - Requirements: spec C11.
-  - Depends on: T-R03G2404-036.
+  - Depends on: T-R03G2404-036. — Verified 2026-12-27: ci-mirror-h 476 tests in 249 s, ci-mirror-a in 355 s, both under 432 s; sf-in-one-group prints one line, group h; the filters still name 25 games
 
 ## Phase 10: The iOS 27.2 pass and the stills
 

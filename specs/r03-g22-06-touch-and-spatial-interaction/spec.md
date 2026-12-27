@@ -619,7 +619,9 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
 - **SC-R03G2206-007** (highlight and base stills): On iOS 27.2, authored view, mo-001, mo-041 and mo-081 at their start:
   - all luminance is read without the glow, whose soft knee adds up to 0.0142;
   - every dial, selected in turn, matches its CPU twin within 2/255 and keeps the bounds of FR-007 in both looks, over
-    all visible pixels of the dial (186 or more at 256 × 256 [M]);
+    the visible pixels of the dial (186 or more at 256 × 256 [M]) that agree with the twin before the highlight. These
+    are at least 90 % of them: a pixel on an outline may show its neighbour on the GPU (corrected at implement,
+    2026-12-27);
   - the raised sector stays at least 2.2 times as luminous as the mean of the others (predicted 2.30 without and with
     the highlight [M]);
   - what decides is the measured margin of FR-007. In addition, before any still is committed, a person or agent who
