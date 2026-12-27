@@ -298,14 +298,25 @@ let package = Package(
                 dependencies: ["PhaseGardenCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G21-05: the shared lighting, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "PhaseGarden/Scene"),
         // R03-G21-04: Phase Garden's scene tests and probe.
         .testTarget(name: "PhaseGardenSceneTests",
                     dependencies: ["PhaseGardenScene", "PhaseGardenCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G21-05: the shared lighting, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "PhaseGarden/SceneTests"),
         // R03-G21-04: draws a Phase Garden scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "PhaseGardenExperience",

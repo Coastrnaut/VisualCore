@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "10d8407c5",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Core",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift"
+  ],
+  "command": "git diff --exit-code --stat 10d8407c5 -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:55:14+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.scene-sources-unchanged.log",
+  "log_sha256": "cd3e11c595bf8b210a607902400887647f6116b10fa7e121ec58b6241aa6c1f5",
+  "name": "scene-sources-unchanged",
+  "started": "2026-12-27T07:55:14+00:00",
+  "timed_out": false
+}

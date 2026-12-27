@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "ghostFade",
+    "-e",
+    "0.5).rounded(.down)",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift"
+  ],
+  "command": "git grep --no-index -L -F -e ghostFade -e '0.5).rounded(.down)' -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:55:14+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.pg-no-ghost-copy.log",
+  "log_sha256": "b04f6df5d08382c24b1b07224c0624469775f2499158b94d922f29b5ec6f1fd3",
+  "name": "pg-no-ghost-copy",
+  "started": "2026-12-27T07:55:14+00:00",
+  "timed_out": false
+}
