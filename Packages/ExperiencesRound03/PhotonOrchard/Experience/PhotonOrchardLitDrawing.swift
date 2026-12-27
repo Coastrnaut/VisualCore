@@ -53,6 +53,18 @@
 // switches and counters, the `RenderScene` methods, `litDrawing(of:)` and `apply(_:reduceFlashing:to:)` come from those
 // protocols' extensions; this file declares the four public witnesses (`litLifecycle`, `litContent`, `unlitDrawing()`,
 // `drawLit(_:content:)`) and the static `glow(of:)`. It holds no blend, cull or sort of its own.
+//
+// Camera and highlight — feature R03-G17-06 T-R03G1706-037 (US3; research D3, D4; plan §Where the drawing changes;
+// contract specs/r03-g17-06-touch-and-spatial-interaction/contracts/interaction.md §Drawing). `camera` replaces the
+// authored view in the matrices, the eye, the backdrop centre and the far-to-near order of the bodies; a new order is
+// handed over again and rebuilds nothing. The flat fallback gets the same camera when it is made, with every handed
+// snapshot and with every change. `setHighlight(_:gain:)` stores the selection in the shared `SelectionHighlight`. The
+// first highlight of a kind adds a second copy of all its parts (`OrchardLitKey.variant`) in the variant classes of
+// `PhotonOrchardShaders`, and the class order names the variant instead of the base while an object of the kind is
+// highlighted: the bodies stay in one class, so the selected one keeps its place in the blending order. Later
+// selections write uniforms only. With no camera and no highlight the handed parts, the class order, the programs and
+// the uniforms are those of R03-G17-05. Neither setter makes a GL call. `releaseGPU()` drops the copies; a highlight
+// that is still on adds them again in the next lit frame.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -76,6 +88,8 @@ struct OrchardLitKey: Hashable, Sendable {
     let index: Int
     /// True for the pointer split off a prism part; false for its body and every other part.
     let pointer: Bool
+    /// True for the copy drawn in a highlight variant class (R03-G17-06); false for the part itself.
+    var variant: Bool = false
 
     /// The key of the full-screen backdrop quad.
     static let backdrop: OrchardLitKey = OrchardLitKey(kind: nil, index: 0, pointer: false)
@@ -87,9 +101,9 @@ struct OrchardLitKey: Hashable, Sendable {
 /// when a program cannot be built.
 ///
 /// Cost per frame: one draw per part (a prism two) plus the backdrop quad, a clear and a blit. Rebuilds are lazy and
-/// limited to changed parts; a look within the same tier, a beat or a state change sets uniforms only. Deterministic:
-/// the same level, setting, look, palette, variety, beat, size and context give the same pixels; nothing reads time or
-/// randomness.
+/// limited to changed parts; a look within the same tier, a beat, a camera, a state change or a further highlight of a
+/// kind sets uniforms only. Deterministic: the same level, setting, look, palette, variety, beat, camera, highlight,
+/// size and context give the same pixels; nothing reads time or randomness.
 @MainActor
 public final class PhotonOrchardLitDrawing: LitPartRenderScene {
     /// One part's drawn copy and the mesh it was made from (the shared `CodedPartCache` entry).
@@ -102,6 +116,23 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
     /// Why the last `update(setting:)` or tier change kept the previous picture (the cache refused the snapshot, or it
     /// belongs to another level); nil while the drawn snapshot is the requested one.
     public private(set) var sceneReason: String?
+
+    /// The camera to draw with; nil draws the authored view of the snapshot, bit for bit as R03-G17-05. A change that
+    /// alters the prisms' far-to-near order hands the bodies over again in the new order and rebuilds nothing. The flat
+    /// fallback gets the same camera. No GL call.
+    ///
+    /// Range: a camera of the shared orbit; one whose eye is not finite counts as nil. Cost: O(prisms · log prisms).
+    /// Deterministic.
+    public var camera: OrbitCamera? {
+        didSet {
+            guard camera != oldValue else { return }
+            fallback?.camera = camera
+            let order: [Int] = drawnBodyOrder()
+            guard order != bodyIndices else { return }
+            bodyIndices = order
+            publishParts()
+        }
+    }
 
     /// The look whose uniforms and quality tier the next frame uses (internal; tests).
     private(set) var look: OrchardLook
@@ -128,6 +159,20 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
     private(set) var uncodedKeys: Set<OrchardLitKey> = []
     /// The prism indices of the handed bodies in drawing order, far to near (internal; tests).
     private(set) var bodyIndices: [Int] = []
+
+    /// The selected object whose parts draw the highlight (internal; tests); nil for none.
+    var highlighted: OrchardSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1; 0 while nothing is highlighted.
+    var highlightStrength: Double { selectionHighlight.strength }
+    /// The kinds whose variant copies are in the handed list (internal; tests): grows with the first highlight of a
+    /// kind, emptied by `releaseGPU()`.
+    private(set) var variantKinds: Set<PhotonPartKind> = []
+    /// The highlighted object and its strength (the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<OrchardSelection> = SelectionHighlight<OrchardSelection>()
+    /// The handed parts of the drawn snapshot but the bodies and the backdrop, in scene order.
+    private var opaqueParts: [LitPart<OrchardLitKey>] = []
+    /// The handed prism bodies of the drawn snapshot by prism index (drawn in the order of `bodyIndices`).
+    private var bodyParts: [Int: LitPart<OrchardLitKey>] = [:]
 
     /// The shared per-key cache of drawn copies: a part is coded again only when its mesh changed.
     private var codedParts: CodedPartCache<OrchardLitKey> = CodedPartCache<OrchardLitKey>()
@@ -182,7 +227,7 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
         }
         self.life = LitDrawingLifecycle<OrchardLitKey, PhotonOrchardGeometryDrawing>(parts: self.parts)
         parts.clearColor = Vec4(0, 0, 0, 1)
-        parts.translucentClasses = OrchardProgram.translucent
+        parts.translucentClasses = OrchardProgram.translucent.union([PhotonOrchardShaders.prismHighlightProgram])
         hand(first)
     }
 
@@ -232,6 +277,19 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
         reduceFlashing = on
     }
 
+    /// Highlights a prism, fruit or lantern from the next frame on; nil or a gain of 0 draws the R03-G17-05 picture.
+    /// The first highlight of a kind adds that kind's variant copies, built by the next frame; later ones write
+    /// uniforms only. No GL call. While the drawing falls back to the flat picture no highlight is drawn.
+    ///
+    /// Range: any selection and gain (`SelectionHighlight.strength`); an object the snapshot lacks or a merged part
+    /// whose codes failed draws none. Cost: O(parts) when the highlight changed. Deterministic.
+    public func setHighlight(_ selection: OrchardSelection?, gain: Double) {
+        let before: SelectionHighlight<OrchardSelection> = selectionHighlight
+        selectionHighlight.set(selection, gain: gain)
+        guard selectionHighlight != before, adoptHighlightedKind() else { return }
+        publishParts()
+    }
+
     /// The beat a frame draws (internal; tests): 0 under Reduce Motion, else `beat` reduced into
     /// 0 … `look.beatPeriod` − 1. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
@@ -241,12 +299,16 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
     /// Releases every GPU object the drawing holds (part, backdrop and retired renderers with their programs, the
     /// owned target, and the fallback's objects); the next frame rebuilds them from the CPU state. Objects of an ended
     /// context generation are only forgotten. Also run on the system's memory warning between `setup` and `teardown`
-    /// and on a context loss. Idempotent.
+    /// and on a context loss. The highlight's variant copies leave the handed list (`variantKinds` is empty); the next
+    /// lit frame with a highlight adds its kind again. Idempotent.
     ///
     /// Cost: O(parts). Deterministic.
     public func releaseGPU() {
         parts.release()
         fallback?.releaseGPU()
+        guard !variantKinds.isEmpty else { return }
+        variantKinds = []
+        publishParts()
     }
 
     /// The renderer currently built for part (`kind`, `index`), or for a prism's split pointer with `pointer`; nil when
@@ -311,6 +373,51 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
         return codes.contains(text) ? codes : codes + "; knots: \(text)"
     }
 
+    // MARK: Highlight (R03-G17-06)
+
+    /// The part codes the highlight covers in part (`kind`, `index`) of the drawn snapshot (internal; tests): the whole
+    /// part (−1 … −1) for the selected prism's body and pointer, 2i … 2i + 1 for a selected fruit in the fruits part,
+    /// 2e … 2e + 1 for a selected lantern in the emitters part; nil: the part draws none (nothing selected, another
+    /// object, an object or part the snapshot lacks, or a merged part whose codes failed).
+    ///
+    /// Range: any kind and index. Cost: O(1). Deterministic.
+    func highlightCodes(of kind: PhotonPartKind, index: Int) -> ClosedRange<Int>? {
+        guard highlightStrength > 0, let selection = highlighted,
+              let entry = codedParts[OrchardLitKey(kind: kind, index: index, pointer: false)] else { return nil }
+        switch selection {
+        case .prism(let prism):
+            guard kind == .prism, index == prism else { return nil }
+            return HighlightUniforms.wholePart...HighlightUniforms.wholePart
+        case .fruit(let fruit):
+            guard kind == .fruits, entry.failure == nil, snapshot.fruits.indices.contains(fruit) else { return nil }
+            return (2 * fruit)...(2 * fruit + 1)
+        case .lantern(let lantern):
+            guard kind == .emitters, entry.failure == nil, level.emitterHues.indices.contains(lantern) else {
+                return nil
+            }
+            return (2 * lantern)...(2 * lantern + 1)
+        }
+    }
+
+    /// The part kind that draws the highlight now; nil when no part does. Cost: O(1). Deterministic.
+    private func highlightedKind() -> PhotonPartKind? {
+        guard let selection = highlighted else { return nil }
+        let part: (kind: PhotonPartKind, index: Int)
+        switch selection {
+        case .prism(let prism): part = (.prism, prism)
+        case .fruit: part = (.fruits, 0)
+        case .lantern: part = (.emitters, 0)
+        }
+        return highlightCodes(of: part.kind, index: part.index) == nil ? nil : part.kind
+    }
+
+    /// Adds the highlighted kind to `variantKinds`; true when it was not there, so the caller hands the parts again.
+    /// No GL call. Cost: O(1). Deterministic.
+    private func adoptHighlightedKind() -> Bool {
+        guard let kind = highlightedKind() else { return false }
+        return variantKinds.insert(kind).inserted
+    }
+
     // MARK: Snapshots
 
     /// Brings the handed snapshot to the requested setting and the look's tier; a refusal sets `sceneReason` and keeps
@@ -359,7 +466,7 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
                 Self.code(part, snapshot: snapshot, level: level)
             })
         var list: [LitPart<OrchardLitKey>] = []
-        list.reserveCapacity(2 * snapshot.parts.count + 1)
+        list.reserveCapacity(2 * snapshot.parts.count)
         var bodies: [Int: LitPart<OrchardLitKey>] = [:]
         var uncoded: Set<OrchardLitKey> = []
         for (part, entry) in zip(snapshot.parts, pass.entries) {
@@ -377,48 +484,92 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
                                     programClass: OrchardProgram.pointers.rawValue))
             }
         }
-        let eye: Vec3 = PhotonOrchardSceneCompiler.camera(snapshot).eye
-        bodyIndices = OrchardPartCodes.bodyOrder(snapshot: snapshot, level: level, eye: eye)
-            .filter { bodies[$0] != nil }
-        for index in bodyIndices {
-            if let body = bodies[index] { list.append(body) }
-        }
-        list.append(LitPart(key: OrchardLitKey.backdrop, mesh: PhotonOrchardShaders.backdropMesh,
-                            programClass: PhotonOrchardShaders.backdropProgram))
         codeReason = Self.reason(codes: pass.failureReason, knots: states.knotReason)
         uncodedKeys = uncoded
         self.snapshot = snapshot
-        parts.update(list)
+        opaqueParts = list
+        bodyParts = bodies
+        bodyIndices = drawnBodyOrder()
+        _ = adoptHighlightedKind()
+        publishParts()
+        fallback?.camera = camera
         fallback?.update(snapshot)
     }
 
-    /// The class order of the next frame: the test seam's, else `OrchardProgram.drawOrder`. Cost: O(1).
+    /// The indices of the handed bodies far to near from the eye of the drawn camera (`OrchardPartCodes.bodyOrder`).
+    /// Cost: O(prisms · log prisms). Deterministic.
+    private func drawnBodyOrder() -> [Int] {
+        let eye: Vec3 = PhotonOrchardGeometryDrawing.drawnCamera(camera, snapshot: snapshot).eye
+        return OrchardPartCodes.bodyOrder(snapshot: snapshot, level: level, eye: eye)
+            .filter { bodyParts[$0] != nil }
+    }
+
+    /// Hands the parts to the shared drawing: the opaque parts in scene order, the bodies in the order of
+    /// `bodyIndices`, the backdrop quad and then, for each kind in `variantKinds`, the same parts once more in the same
+    /// order with their variant key and class. A renderer is built only for a new key or a changed mesh. No GL call.
+    /// Cost: O(parts). Deterministic.
+    private func publishParts() {
+        var list: [LitPart<OrchardLitKey>] = opaqueParts
+        for index in bodyIndices {
+            if let body = bodyParts[index] { list.append(body) }
+        }
+        list.append(LitPart(key: OrchardLitKey.backdrop, mesh: PhotonOrchardShaders.backdropMesh,
+                            programClass: PhotonOrchardShaders.backdropProgram))
+        if !variantKinds.isEmpty {
+            var copies: [LitPart<OrchardLitKey>] = []
+            for part in list {
+                guard let kind = part.key.kind, variantKinds.contains(kind),
+                      let variant = PhotonOrchardShaders.highlightVariant(of: part.programClass) else { continue }
+                var key: OrchardLitKey = part.key
+                key.variant = true
+                copies.append(LitPart(key: key, mesh: part.mesh, programClass: variant))
+            }
+            list += copies
+        }
+        parts.update(list)
+    }
+
+    /// The class order of the next frame: the test seam's, else `OrchardProgram.drawOrder`; while an object is
+    /// highlighted each class of its kind (a prism: bodies and pointers) is replaced, at its place, by its variant.
+    /// Cost: O(classes). Deterministic.
     private func classOrder() -> [Int] {
+        var order: [Int] = OrchardProgram.drawOrder
         #if DEBUG || VISUALCORE_AUTOMATION
-        if let drawOrderForTesting { return drawOrderForTesting }
+        if let drawOrderForTesting { order = drawOrderForTesting }
         #endif
-        return OrchardProgram.drawOrder
+        guard let kind = highlightedKind(), variantKinds.contains(kind) else { return order }
+        var switched: Set<Int> = [OrchardProgram(kind: kind).rawValue]
+        if kind == .prism { switched.insert(OrchardProgram.pointers.rawValue) }
+        return order.map { (program: Int) -> Int in
+            guard switched.contains(program) else { return program }
+            return PhotonOrchardShaders.highlightVariant(of: program) ?? program
+        }
     }
 
     // MARK: Lit frame
 
     /// The flat drawing of the handed snapshot that the shared lifecycle sets up when the lit path fails
-    /// (`LitPartRenderScene`). Cost: O(parts). Deterministic.
+    /// (`LitPartRenderScene`), with this drawing's camera. Cost: O(parts). Deterministic.
     public func unlitDrawing() -> PhotonOrchardGeometryDrawing? {
-        PhotonOrchardGeometryDrawing(snapshot: snapshot)
+        let flat: PhotonOrchardGeometryDrawing = PhotonOrchardGeometryDrawing(snapshot: snapshot)
+        flat.camera = camera
+        return flat
     }
 
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// the backdrop with depth writes off, the palette's gradient, its centre (the projected bounds centre) and half
     /// diagonal; each part with the look, the camera, the beat and its own state (a prism by its index, a beam by its
-    /// knots), an uncoded part's count written 0; the prism bodies last, translucent, in the handed order. Called by
-    /// the shared lifecycle after it synced the parts (`LitPartRenderScene`).
+    /// knots), an uncoded part's count written 0, and in a variant class (R03-G17-06) the highlight's strength and
+    /// codes, strength 0 for every part but the selected object's; the prism bodies last, translucent, in the handed
+    /// order. Called by the shared lifecycle after it synced the parts (`LitPartRenderScene`). A highlight whose copies
+    /// `releaseGPU()` dropped hands them again first, and the shared draw's own sync builds them.
     ///
     /// Cost: one draw per part plus the backdrop; at most O(32) uniform array floats per draw. Deterministic.
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: PhotonSceneSnapshot) throws {
+        if adoptHighlightedKind() { publishParts() }
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
-        let camera: OrbitCamera = PhotonOrchardSceneCompiler.camera(snapshot)
+        let camera: OrbitCamera = PhotonOrchardGeometryDrawing.drawnCamera(self.camera, snapshot: snapshot)
         let cameraFrame: LitCameraFrame = LitProgramUniforms.frame(camera, width: width, height: height)
         let centre: SIMD2<Float> = RadialBackdropFrame.centre(snapshot.boundsCentre,
                                                               viewProjection: cameraFrame.viewProjection,
@@ -445,6 +596,13 @@ public final class PhotonOrchardLitDrawing: LitPartRenderScene {
             let part: OrchardLitKey = OrchardLitKey(kind: kind, index: key.index, pointer: false)
             PhotonOrchardShaders.setStates(program, uploads: arrays, kind: kind, index: key.index,
                                            uncoded: uncoded.contains(part))
+            guard key.variant else { return }
+            // Every draw of a variant writes its strength, so none inherits the shared program's last value.
+            if let codes = highlightCodes(of: kind, index: key.index) {
+                HighlightUniforms.set(program, strength: highlightStrength, codes: codes)
+            } else {
+                HighlightUniforms.set(program, strength: 0)
+            }
         }
     }
 }

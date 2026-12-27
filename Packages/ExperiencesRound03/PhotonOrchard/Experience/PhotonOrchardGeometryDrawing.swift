@@ -22,6 +22,11 @@
 // Fail closed: a forced setup failure, a renderer that cannot be built or a draw that throws sets `failureReason`,
 // releases every GPU object and from then on draws only the black clear colour (nothing partial); `render` does not
 // throw, so the host keeps presenting frames. A new context (`setup`) clears the reason and tries again.
+//
+// Camera — feature R03-G17-06 T-R03G1706-037 (research D3; contract
+// specs/r03-g17-06-touch-and-spatial-interaction/contracts/interaction.md §Drawing): `camera` replaces the authored
+// view; nil, or a camera whose eye is not finite, draws the authored view as before. The lit drawing passes its own
+// camera on, so a fallback after an orbit shows the same view. The setter makes no GL call.
 #if os(iOS)
 import Foundation
 import PhotonOrchardCore
@@ -50,6 +55,12 @@ public final class PhotonOrchardGeometryDrawing: RenderScene {
     /// Why the drawing shows only the clear colour; nil while it draws the scene. Set by a failed setup, renderer
     /// build or draw; cleared by the next `setup` (a new context).
     public private(set) var failureReason: String?
+
+    /// The camera to draw with; nil draws the authored view of the snapshot, bit for bit as R03-G17-04. Read every
+    /// frame; setting it rebuilds nothing and makes no GL call.
+    ///
+    /// Range: a camera of the shared orbit; one whose eye is not finite counts as nil. Cost: O(1). Deterministic.
+    public var camera: OrbitCamera?
 
     /// The number of part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
     /// `teardown` or a failure and before the first frame. Cost: O(1).
@@ -121,6 +132,15 @@ public final class PhotonOrchardGeometryDrawing: RenderScene {
         }
     }
 
+    /// The camera a frame of `snapshot` uses (internal; the lit drawing shares the rule): `camera`, or the authored
+    /// `PhotonOrchardSceneCompiler.camera` when it is nil or its eye is not finite.
+    ///
+    /// Range: any camera. Cost: O(1). Deterministic.
+    nonisolated static func drawnCamera(_ camera: OrbitCamera?, snapshot: PhotonSceneSnapshot) -> OrbitCamera {
+        guard let camera, camera.eye.isFinite else { return PhotonOrchardSceneCompiler.camera(snapshot) }
+        return camera
+    }
+
     // MARK: RenderScene
 
     /// Clears an earlier failure (a new context is a new attempt) and observes the memory warning. The renderers are
@@ -151,7 +171,7 @@ public final class PhotonOrchardGeometryDrawing: RenderScene {
         }
         do {
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
-            let camera: OrbitCamera = PhotonOrchardSceneCompiler.camera(snapshot)
+            let camera: OrbitCamera = Self.drawnCamera(self.camera, snapshot: snapshot)
             let table: [PhotonPartKey: Vec4] = colors
             let black: Vec4 = Vec4(0, 0, 0, 1)
             try parts.draw(colors: { key in table[key] ?? black }, view: camera.view(),

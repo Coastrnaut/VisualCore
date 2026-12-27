@@ -52,6 +52,16 @@
 // `u_crowns[6]` (22); the backdrop program `u_centre`, `u_halfDiagonal`, `u_inner`, `u_outer`, `u_radial` (5). The
 // compiler drops what a branch does not read, so a compiled count may be lower. All within the budget of 32.
 //
+// Highlight — feature R03-G17-06 T-R03G1706-036 (US3; research D4, D5; contract
+// specs/r03-g17-06-touch-and-spatial-interaction/contracts/interaction.md §Shader variants): four more program classes
+// draw a kind that holds the selected object: 10 emitters, 11 prism bodies (translucent), 12 fruits, 13 pointers. Each
+// is the source of its base class 2, 3, 4 or 8 with `#define PO_HIGHLIGHT` after `PO_PROGRAM`, the includes
+// `vc/highlight.glsl` and `vc/saturate.glsl`, the three `HighlightUniforms` declarations, `po_highlightRole` and
+// `po_highlighted` (twins `OrchardShading.highlightRole`, `.highlighted`) and one step between shading and fit. A
+// fragment outside the covered codes has strength 0 and keeps its plain colour. The texts of classes 0 … 8 are those of
+// R03-G17-05 byte for byte, class 9 stays unknown and `OrchardProgram` has no case for a variant. The three scalars
+// raise the declared vectors of the bases (20, 17, 22, 17) to 23, 20, 25 and 20.
+//
 // Thread affinity: the sources are pure strings built once per process on any thread; every uniform writer touches a
 // `ShaderProgram` and is `@MainActor`, called inside a draw with the context current.
 #if os(iOS)
@@ -127,6 +137,47 @@ enum PhotonOrchardShaders {
 
     /// The program class of the full-screen backdrop quad (`OrchardProgram.backdrop`, 7).
     static let backdropProgram: Int = OrchardProgram.backdrop.rawValue
+
+    // MARK: Highlight variants (R03-G17-06)
+
+    /// Program class of the emitters part with a selected lantern (`PO_PROGRAM` 2 with `PO_HIGHLIGHT`).
+    static let emittersHighlightProgram: Int = 10
+    /// Program class of the prism bodies with a selected prism (`PO_PROGRAM` 3 with `PO_HIGHLIGHT`); translucent.
+    static let prismHighlightProgram: Int = 11
+    /// Program class of the fruits part with a selected fruit (`PO_PROGRAM` 4 with `PO_HIGHLIGHT`).
+    static let fruitsHighlightProgram: Int = 12
+    /// Program class of the prism pointers with a selected prism (`PO_PROGRAM` 8 with `PO_HIGHLIGHT`).
+    static let pointersHighlightProgram: Int = 13
+    /// The highlight variant classes 10 … 13 (9 stays unknown).
+    static let highlightPrograms: [Int] = [emittersHighlightProgram, prismHighlightProgram, fruitsHighlightProgram,
+                                           pointersHighlightProgram]
+
+    /// The highlight variant of a program class: 2 → 10, 3 → 11, 4 → 12, 8 → 13; nil for every other class.
+    ///
+    /// Range: any integer. Cost: O(1). Deterministic.
+    static func highlightVariant(of program: Int) -> Int? {
+        switch program {
+        case OrchardProgram.emitters.rawValue: return emittersHighlightProgram
+        case OrchardProgram.prism.rawValue: return prismHighlightProgram
+        case OrchardProgram.fruits.rawValue: return fruitsHighlightProgram
+        case OrchardProgram.pointers.rawValue: return pointersHighlightProgram
+        default: return nil
+        }
+    }
+
+    /// The class a variant shades as (10 → 2, 11 → 3, 12 → 4, 13 → 8); the class itself for 0 … 8 and for any other
+    /// integer.
+    ///
+    /// Range: any integer. Cost: O(1). Deterministic.
+    static func baseProgram(of program: Int) -> Int {
+        switch program {
+        case emittersHighlightProgram: return OrchardProgram.emitters.rawValue
+        case prismHighlightProgram: return OrchardProgram.prism.rawValue
+        case fruitsHighlightProgram: return OrchardProgram.fruits.rawValue
+        case pointersHighlightProgram: return OrchardProgram.pointers.rawValue
+        default: return program
+        }
+    }
 
     /// The size of `u_emitters`: the rules maximum of emitters, `PhotonOrchardLevel.maxEmitters` (4).
     static let emitterSlots: Int = PhotonOrchardLevel.maxEmitters
@@ -333,10 +384,64 @@ enum PhotonOrchardShaders {
         """
     }()
 
+    /// The highlight shading of the variants 10 … 13 (R03-G17-06; after `shadingFunction`): the includes
+    /// `vc/highlight.glsl` and `vc/saturate.glsl`, the three `HighlightUniforms` declarations,
+    /// `vec3 po_highlightRole(int cls, float hueStep)` (`OrchardShading.highlightRole`) and
+    /// `vec3 po_highlighted(vec3 plain, int cls, float hueStep, float k)` (`OrchardShading.highlighted`, step for
+    /// step). Cost: O(source length) to build. Deterministic.
+    static let highlightFunction: String = {
+        let frosted: String = lit(OrchardShading.frosted)
+        let steel: String = lit(OrchardShading.steel)
+        let raisedCap: String = lit(SelectionHighlight<Int>.raisedCap(OrchardShading.cap))
+        return """
+        #include "vc/highlight.glsl"
+        #include "vc/saturate.glsl"
+        uniform float \(HighlightUniforms.strength);
+        uniform float \(HighlightUniforms.code);
+        uniform float \(HighlightUniforms.codeHigh);
+        // The colour a highlight adds to class cls (`OrchardShading.highlightRole`).
+        vec3 po_highlightRole(int cls, float hueStep) {
+            if (cls == \(cls(.prismLit)) || cls == \(cls(.prismDark)) || cls == \(cls(.pointerTurn))) {
+                return \(frosted);
+            }
+            if (cls == \(cls(.pointerPinned))) {
+                return \(steel);
+            }
+            if (cls == \(cls(.lantern)) || cls == \(cls(.badge)) || cls == \(cls(.crystalRipe))
+                || cls == \(cls(.crystalDark))) {
+                return vc_hueWheel(hueStep, u_wheel.x, u_wheel.y, u_wheel.z, u_wheel.w);
+            }
+            if (cls == \(cls(.warn))) {
+                return vc_glassTint(\(steel), \(lit(OrchardShading.red)), u_glass.z);
+            }
+            return vec3(0.0);
+        }
+        // The colour plain of class cls with a highlight of strength k (`OrchardShading.highlighted`).
+        vec3 po_highlighted(vec3 plain, int cls, float hueStep, float k) {
+            vec3 role = po_highlightRole(cls, hueStep);
+            if (!(k > 0.0) || role == vec3(0.0)) {
+                return plain;
+            }
+            vec3 raised = plain + role * min(k, 1.0);
+            if (cls == \(cls(.crystalRipe))) {
+                return vc_saturatedIfWhite(raised, role);
+            }
+            return vc_capLuminance(raised, \(raisedCap));
+        }
+
+        """
+    }()
+
     /// The per-draw state uniforms and the `main` of the part programs: decodes the class for `PO_PROGRAM` (see the
     /// file header), shades it, and writes the fitted, encoded colour times its opacity and the opacity (1 for every
-    /// class but the prism bodies). Cost: O(source length) to build. Deterministic.
-    static let partMain: String = {
+    /// class but the prism bodies). `partDecode` then `partWrite`, the R03-G17-05 text byte for byte. Cost: O(source
+    /// length) to build. Deterministic.
+    static let partMain: String = partDecode + partWrite
+
+    /// The first piece of `partMain`: the state uniforms, the inputs, the output and `main` up to the linear colour
+    /// (locals `cls`, `hueStep`, `opacity`, `linear` and, in the emitters and fruits programs, `code`). Cost:
+    /// O(source length) to build. Deterministic.
+    private static let partDecode: String = {
         let scale: Int = OrchardPartCodes.scale
         let lastEmitter: Int = emitterSlots - 1
         let lastFruit: Int = fruitSlots - 1
@@ -410,15 +515,47 @@ enum PhotonOrchardShaders {
             int cls = u_prism.y > 0.5 ? \(cls(.pointerPinned)) : \(cls(.pointerTurn));
         #endif
             vec3 linear = po_shadeLinear(cls, v_normal, v_toViewer, hueStep, height, s);
-            color = vec4(vc_srgbEncode(vc_fitLuminance(linear)) * opacity, opacity);
-        }
 
         """
     }()
 
+    /// The highlight step of the variants (R03-G17-06; between `partDecode` and `partWrite`): the covered strength of
+    /// the fragment's part code (a prism body or pointer has none and is covered as a whole), then the highlighted
+    /// colour of the decoded class. Cost: O(source length) to build. Deterministic.
+    private static let highlightStep: String = """
+    #if PO_PROGRAM == \(OrchardProgram.prism.rawValue) || PO_PROGRAM == \(OrchardProgram.pointers.rawValue)
+        int code = 0;
+    #endif
+        float covered = vc_highlightCoveredRange(\(HighlightUniforms.strength), \(HighlightUniforms.code),
+            \(HighlightUniforms.codeHigh), code);
+        linear = po_highlighted(linear, cls, hueStep, covered);
+
+    """
+
+    /// The last piece of `partMain`: the write and the closing brace.
+    private static let partWrite: String = """
+        color = vec4(vc_srgbEncode(vc_fitLuminance(linear)) * opacity, opacity);
+    }
+
+    """
+
     /// The fragment body of the eight part programs (after the `PO_PROGRAM` define): `header`, `shadingFunction` and
     /// `partMain`. Cost: O(source length) to build. Deterministic.
     static let fragmentBody: String = header + shadingFunction + partMain
+
+    /// The fragment body of the four highlight variants (R03-G17-06; after the defines `PO_PROGRAM` and
+    /// `PO_HIGHLIGHT`): `fragmentBody` with `highlightFunction` before `main` and the highlight step before the write.
+    /// Cost: O(source length) to build. Deterministic.
+    static let highlightFragmentBody: String = header + shadingFunction + highlightFunction + partDecode
+        + highlightStep + partWrite
+
+    /// The unexpanded fragment of part class `program`: for a variant 10 … 13 its base's `#define PO_PROGRAM`, then
+    /// `#define PO_HIGHLIGHT` and `highlightFragmentBody`; for every other class the R03-G17-05 text. Cost: O(source
+    /// length). Deterministic.
+    private static func partFragment(_ program: Int) -> String {
+        guard highlightPrograms.contains(program) else { return define(program) + fragmentBody }
+        return define(baseProgram(of: program)) + "#define PO_HIGHLIGHT\n" + highlightFragmentBody
+    }
 
     /// The `#define PO_PROGRAM` line, `header` and `shadingFunction` of `program` without a `main`: the tests' own
     /// parity fragments start with it. Cost: O(source length). Deterministic.
@@ -463,6 +600,15 @@ enum PhotonOrchardShaders {
         "photon-orchard-\(program).frag"
     }
 
+    /// The shader-library name of class `classIndex`'s fragment (diagnostics only): for a variant 10 … 13
+    /// "photon-orchard-<base>-highlight.frag", for 0 … 8 `fragmentName(program:)`, else `unknownFragmentName`.
+    /// Cost: O(1).
+    private static func fragmentName(classIndex: Int) -> String {
+        guard let program = OrchardProgram(rawValue: baseProgram(of: classIndex)) else { return unknownFragmentName }
+        return highlightPrograms.contains(classIndex) ? "photon-orchard-\(program)-highlight.frag"
+            : fragmentName(program: program)
+    }
+
     /// The shader-library name of the shared part vertex stage (diagnostics only).
     static let vertexName: String = "photon-orchard-lit.vert"
     /// The shader-library name of the backdrop vertex stage (diagnostics only).
@@ -480,25 +626,24 @@ enum PhotonOrchardShaders {
         try LitProgramSource.expandIncludes(source, named: name)
     }
 
-    /// The nine programs (eight part classes and the backdrop), expanded once by the shared `LitProgramSource.table`
-    /// (research D6). Cost: one expansion per program, once per process. Deterministic.
+    /// The thirteen programs (eight part classes, the backdrop and, since R03-G17-06, the four highlight variants),
+    /// expanded once by the shared `LitProgramSource.table` (research D6). A text only: a variant's GL program is
+    /// compiled when its first renderer is built. Cost: one expansion per program, once per process. Deterministic.
     static let table: [Int: LitProgramSource] = LitProgramSource.table(
-        programs: partPrograms, vertex: vertex, vertexName: vertexName,
-        fragment: { (program: Int) -> String in define(program) + fragmentBody },
-        fragmentName: { (program: Int) -> String in
-            OrchardProgram(rawValue: program).map { fragmentName(program: $0) } ?? unknownFragmentName
-        },
+        programs: partPrograms + highlightPrograms, vertex: vertex, vertexName: vertexName,
+        fragment: { (program: Int) -> String in partFragment(program) },
+        fragmentName: { (program: Int) -> String in fragmentName(classIndex: program) },
         backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex, vertexName: backdropVertexName,
                                      fragment: backdropFragment, fragmentName: fragmentName(program: .backdrop)))
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 6 and 8, the backdrop stages for 7. When an expansion failed the unexpanded fragment is returned, so the
-    /// renderer build throws and the drawing falls back (fail closed); any other index gives the shared `#error`
-    /// fragment naming "Photon Orchard" (fail closed). Never throws. Cost: O(1) after the first use. Deterministic.
+    /// 0 … 6, 8 and the variants 10 … 13, the backdrop stages for 7. When an expansion failed the unexpanded fragment
+    /// is returned, so the renderer build throws and the drawing falls back (fail closed); any other index gives the
+    /// shared `#error` fragment naming "Photon Orchard" (fail closed). Never throws. Cost: O(1) after the first use.
+    /// Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
-        let name: String = OrchardProgram(rawValue: classIndex).map { fragmentName(program: $0) } ?? unknownFragmentName
-        return LitProgramSource.lookup(table, classIndex: classIndex, game: "Photon Orchard", vertex: vertex,
-                                       vertexName: vertexName, fragmentName: name)
+        LitProgramSource.lookup(table, classIndex: classIndex, game: "Photon Orchard", vertex: vertex,
+                                vertexName: vertexName, fragmentName: fragmentName(classIndex: classIndex))
     }
 
     // MARK: Uniform values (pure)
