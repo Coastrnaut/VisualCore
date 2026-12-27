@@ -364,7 +364,8 @@ final class ColorVaultsGuideTests: XCTestCase {
         XCTAssertEqual(progress.last, "cv-037")
         let later: ColorVaultsLevelListView = ColorVaultsLevelListView(list: VaultLevelList(progress: progress),
                                                                        progress: progress)
-        later.frame = window.bounds
+        // Lower than the window: at 480 points the row of cv-037 is on screen before any scroll.
+        later.frame = CGRect(x: 0, y: 0, width: 390, height: 240)
         window.addSubview(later)
         later.layoutIfNeeded()
         XCTAssertEqual(later.cell(id: "cv-001")?.symbol, .filledRing(unaided: false), "solved with a hint")
@@ -425,7 +426,12 @@ final class ColorVaultsGuideTests: XCTestCase {
         }
         var longest: String = ""
         for entry in entries {
-            let sentence: String = VaultGuideFeedback.sentence(for: ColorVaultsPlay(level: entry.level)) ?? ""
+            var play: ColorVaultsPlay = ColorVaultsPlay(level: entry.level)
+            XCTAssertNil(VaultGuideFeedback.sentence(for: play), "\(entry.level.id): no sentence before a check")
+            if case .failure(let rejected) = play.apply(.commit(tick: 1)) {
+                XCTFail("\(entry.level.id): the check is refused: \(rejected.reason)")
+            }
+            let sentence: String = VaultGuideFeedback.sentence(for: play) ?? ""
             if sentence.count > longest.count { longest = sentence }
         }
         XCTAssertFalse(longest.isEmpty)
@@ -1006,9 +1012,17 @@ final class ColorVaultsGuideTests: XCTestCase {
         return setting
     }
 
-    /// Per lit depth-1 floor of `still` the lowest ratio (L_off + 0.05) ÷ (L_on + 0.05) over the pixels nothing hides
-    /// and whose centre the floor's mark covers fully (the twin's coverage is 1, P9), and their count. A stripe is
-    /// fully covered only along its middle line, so a pixel is judged at its centre, where the fragment is shaded.
+    /// The least y of the three vertices of triangle `triangle` of `mesh`.
+    static func lowest(_ mesh: Mesh, triangle: Int) -> Double {
+        var y: Double = Double.infinity
+        for corner in 0..<3 { y = min(y, mesh.positions[Int(mesh.indices[triangle * 3 + corner])].y) }
+        return y
+    }
+
+    /// Per lit depth-1 floor of `still` the lowest ratio (L_off + 0.05) ÷ (L_on + 0.05) over the pixels of its top face
+    /// that nothing hides and whose centre the floor's mark covers fully (the twin's coverage is 1, P9), and their
+    /// count. A stripe is fully covered only along its middle line, so a pixel is judged at its centre, where the
+    /// fragment is shaded.
     static func contrast(_ still: Still, camera: OrbitCamera, off: StillImage,
                          on: StillImage) throws -> [(room: Int, ratio: Double, pixels: Int)] {
         let level: ColorVaultsLevel = still.entry.level
@@ -1018,20 +1032,29 @@ final class ColorVaultsGuideTests: XCTestCase {
         let readout: VaultReadout = ColorVaultsField.readout(level, still.setting)
         var others: [Mesh] = []
         var floors: [Int: Mesh] = [:]
+        var tops: [Int: Mesh] = [:]
         for part in Lit.coded(snapshot, level: level) {
             guard part.kind == .vault else {
                 others.append(part.mesh)
                 continue
             }
             let triangles: [Int: [Int]] = Lit.codeTriangles(part.mesh, scale: VaultPartCodes.scale)
-            for room in triangles.keys.sorted() { floors[room] = part.mesh.subMesh(triangles: triangles[room] ?? []) }
+            for room in triangles.keys.sorted() {
+                let all: [Int] = triangles[room] ?? []
+                floors[room] = part.mesh.subMesh(triangles: all)
+                // The mark lies on the top face; the side wall of the same floor shows no mark and is not judged.
+                guard let top = rooms.first(where: { $0.chamber == room })?.top else { continue }
+                var flat: [Int] = []
+                for t in all where lowest(part.mesh, triangle: t) > top - Lit.floorGap { flat.append(t) }
+                tops[room] = part.mesh.subMesh(triangles: flat)
+            }
         }
         let size: Int = still.width
         let hiding: ProjectedCoverage = ProjectedCoverage.mask(others, viewProjection: matrix, size: size)
         let up: SIMD3<Double> = SIMD3<Double>(0, 1, 0)
         var out: [(room: Int, ratio: Double, pixels: Int)] = []
         for room in rooms where room.depth == 1 && readout.chambers[room.chamber].isLit {
-            guard let floor = floors[room.chamber] else { continue }
+            guard let floor = tops[room.chamber] else { continue }
             var higher: [Mesh] = []
             for other in rooms where other.top > room.top + Lit.floorGap {
                 if let mesh = floors[other.chamber] { higher.append(mesh) }
