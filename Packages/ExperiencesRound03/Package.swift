@@ -104,6 +104,8 @@ let package = Package(
         .library(name: "PhaseGardenExperience", targets: ["PhaseGardenExperience"]),
         // R03-G22-01: Moire Observatory's rule kernel (integrated at X-R03-G22).
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
+        // R03-G22-04: Moire Observatory's scene compiler and its GL drawing.
+        .library(name: "MoireObservatoryScene", targets: ["MoireObservatoryScene"]),
         // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
         .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
         // R03-G23-04: Aurora Geode's scene compiler and its GL drawing.
@@ -195,6 +197,20 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "MoireObservatory/CoreTests"),
+        // R03-G22-04: Moire Observatory's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "MoireObservatoryScene",
+                dependencies: ["MoireObservatoryCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "MoireObservatory/Scene"),
+        // R03-G22-04: Moire Observatory's scene tests and probe.
+        .testTarget(name: "MoireObservatorySceneTests",
+                    dependencies: ["MoireObservatoryScene", "MoireObservatoryCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "MoireObservatory/SceneTests"),
         // R03-G21-01: Phase Garden's pure rule kernel on the shared ring turns, puzzle contract and product search.
         .target(name: "PhaseGardenCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

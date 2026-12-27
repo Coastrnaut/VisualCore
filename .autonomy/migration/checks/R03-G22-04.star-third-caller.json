@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-F",
+    "try MeshOutline.star(",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:39:17+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.star-third-caller.log",
+  "log_sha256": "ef7948779214e96d5cdcd60f443057fb09a505fa10091fae42b3e10efb1798aa",
+  "name": "star-third-caller",
+  "started": "2026-12-27T04:39:17+00:00",
+  "timed_out": false
+}

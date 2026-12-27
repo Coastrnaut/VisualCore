@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "MoireObservatoryScenePinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryScenePinSetTests",
+  "elapsed_seconds": 11.362,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:37:53+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.pin-set.log",
+  "log_sha256": "9c6e282c349784af3afefdf7435e6988e3c87792e18fb80c91e98ea92eebd93c",
+  "name": "pin-set",
+  "started": "2026-12-27T04:37:42+00:00",
+  "timed_out": false
+}
