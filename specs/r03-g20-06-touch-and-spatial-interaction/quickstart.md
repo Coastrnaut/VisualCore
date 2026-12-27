@@ -1,0 +1,103 @@
+# Quickstart: R03-G20-06
+
+How to check this gate. All rows with their exact calls stand in [plan.md](plan.md) §Run-checks. `<export>` is a
+`git archive` copy outside the Documents folder, `<scratch>` a temporary folder, `<base>` the commit before this gate's
+first change.
+
+## Before the start
+
+```bash
+python3 scripts/migration_ledger.py next
+git grep -n -E -e "public struct (TickPacer|TickScrub(Session)?|DrawnStatePacer|Puzzle(Slot|Time)Strip)[<: ]" \
+  -e "static let finished" -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources
+```
+
+Seven lines are expected; they were there on 2026-12-27.
+
+## Model
+
+From the repository root. Each call stays under 290 s when it has the machine to itself.
+
+```bash
+M=.autonomy/private/lead-scripts/g2006
+python3 -I -B $M/quarter_turn.py
+python3 -I -B $M/gain_model.py
+python3 -I -B $M/find_model.py
+python3 -I -B $M/pane_order.py
+python3 -I -B $M/memory_model.py
+```
+
+The mixed series needs its frames first, in parts:
+
+```bash
+mkdir -p <scratch>/frames
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 0 20 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 20 50 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 50 64 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 64 74 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 74 82 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 82 88 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 88 94 14
+python3 -I -B $M/mixed_series.py frames <scratch>/frames 94 100 14
+python3 -I -B $M/mixed_series.py series <scratch>/frames 12
+python3 -I -B $M/mixed_series.py ordered <scratch>/frames 0 100 1 12
+python3 -I -B $M/mixed_series.py ordered <scratch>/frames 0 100 2 12
+mkdir -p <scratch>/toggles
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 79,32 14
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 6,38,72,44,50 14
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 75,91 14
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 95,68 14
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 4,5,13,19,15,47,59 14
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 64,67,78,80 14
+python3 -I -B $M/mixed_series.py toggles <scratch>/toggles 100 14
+python3 -I -B $M/mixed_series.py ordered <scratch>/toggles 0 100 1 12
+```
+
+Expected with the rests of 16 and 16: no series above 6 swings. `PACE=6,10` before a call gives the spec's rests, and
+9 swings in the last one.
+
+## Host
+
+```bash
+swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthHighlightTwinTests
+swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPickingTests
+swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPacingTests
+swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthInteractionTests
+swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests
+```
+
+Read the number of tests in each log. A filter that matches nothing also ends with exit 0.
+
+## Simulator, iOS 27.2
+
+One pass from `<export>`, in this order: build, base, lit, pacing, input. If `sim-27-base` fails, stop there.
+
+| Look at | Expected |
+|---|---|
+| `tl-001-selection`, `tl-041-selection`, `tl-081-selection` | the selected gate is found at once: frame, floor tile and dial are brighter; an open lintel is not darker |
+| `…-slot` | the chosen slot is the brightest of its dial |
+| `…-scrub` | traveler, sentinels, doors and rail stand between two ticks |
+
+## By hand, on the simulator
+
+1. Tap a door. The strip names the gate and shows its slots.
+2. Press a slot button. The slot's word changes at once, the picture follows, one edit is spent.
+3. Drag up from an echo. Time goes forward; down goes back. Sideways changes nothing.
+4. During the drag put a second finger down. The tick returns, the pinch moves the camera.
+5. Tap the empty board. The strip goes; "Earlier" and "Later" stay.
+6. Orbit to the other side. No pane covers a nearer one.
+
+## Values to be measured
+
+Nothing below is known yet; each is filled from a run-check log.
+
+| Value | Prediction | Measured |
+|---|---|---|
+| flashes, the simulator cases | at most 3 [M] | RECORD |
+| rise at gain 0.16, parts of 8 pixels or more, SC-008 levels | 0.056 [M] | RECORD |
+| room between 0.16 and 0.8 | 0.018 (tile), 0.026 (chosen slot) [M] | RECORD |
+| vectors of classes 10, 11 and 12 | 23, 18, 19 | RECORD |
+| pickables, most in the curriculum | 41 [M] | RECORD |
+| new host tests together | 30 s or less | RECORD |
+| CI group of this game | 384 … 444 s (estimate) | RECORD |
+| transcript digest | — | RECORD |
