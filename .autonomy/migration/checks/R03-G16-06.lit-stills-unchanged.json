@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "11c185818",
+    "--",
+    "docs/apps/color-vaults/stills",
+    "docs/apps/color-vaults/stills-lit"
+  ],
+  "command": "git diff --exit-code --stat 11c185818 -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit",
+  "elapsed_seconds": 0.032,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:25:33+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.lit-stills-unchanged.log",
+  "log_sha256": "67d350839c296f407f3af5f56bb31c0e8bfa1d79195173e8e9b1143f49217f64",
+  "name": "lit-stills-unchanged",
+  "started": "2026-12-27T00:25:33+00:00",
+  "timed_out": false
+}

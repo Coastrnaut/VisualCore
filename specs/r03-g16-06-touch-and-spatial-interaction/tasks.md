@@ -424,22 +424,22 @@ and the fingerprint.
 
 ## Phase 9: iOS view and highlight
 
-- [ ] T-R03G1606-030 [P] [US4] (agent E, after T-028) `CV/Experience/ColorVaultsInputView.swift` (`#if os(iOS)`): the
+- [X] T-R03G1606-030 [P] [US4] (agent E, after T-028) `CV/Experience/ColorVaultsInputView.swift` (`#if os(iOS)`): the
   view on `SceneInteractionView<ColorVaultsInteraction>` with `update(level:snapshot:play:tick:)`.
   - The driver conformance has `State = ColorVaultsPlay`. The protocol's methods take `state:` where the controller
     takes `play:`, so it forwards. It also supplies the key bindings, `keyTitle` through the history map,
     `resetViewCommand`, and the `TwistSelectionOutput` and `TwistSelectionState` conformances.
   - Element frames come from `elementPickables` through `projectedElements(controls:framing:)`. No GL object.
-  - Expected: T-033 passes at T-036.
-- [ ] T-R03G1606-031 [P] [US3] (agent F, after T-012) `CV/Experience/ColorVaultsShaders.swift`: variant classes 6
+  - Expected: T-033 passes at T-036. — Verified 2026-12-26: `sim-27-x-r2` exit 0; `ColorVaultsInputTests` 9 of 9 on iOS 27.2 (cv-081: 17 elements, 12 keys, 31 commands).
+- [X] T-R03G1606-031 [P] [US3] (agent F, after T-012) `CV/Experience/ColorVaultsShaders.swift`: variant classes 6
   (vault), 7 (gate) and 8 (targets) under `#define CV_HIGHLIGHT`, with `u_highlight`, `u_highlightCode`,
   `u_highlightCodeHigh` and `vc_highlightCoveredRange`; the added term mirrors `VaultShading.linear(…, highlight:)`
   line by line.
   - The highlight text enters only the variant sources: base classes 0 … 5 keep their text byte for byte.
     `VaultProgram` keeps six cases. No new uniform beyond the three (the vault variant reaches exactly 44 vectors).
   - R03-G17-05 later edits `cv_pool` in this file; F touches neither that function nor the include list's order.
-  - Expected: T-034 passes at T-036.
-- [ ] T-R03G1606-032 [US3] (agent F) `CV/Experience/ColorVaultsLitDrawing.swift`: `camera` and `setHighlight(_:gain:)`.
+  - Expected: T-034 passes at T-036. — Verified 2026-12-26: `sim-27-x-r2` exit 0; parity at most 1/255 in 11 grids, uniform vectors 44, 32 and 31 for the classes 6, 7 and 8.
+- [X] T-R03G1606-032 [US3] (agent F) `CV/Experience/ColorVaultsLitDrawing.swift`: `camera` and `setHighlight(_:gain:)`.
   - `public var camera: OrbitCamera?` replaces the fixed camera of the lit pass
     (`self.camera ?? ColorVaultsSceneCompiler.camera(snapshot)`, as Polar Waveglass's drawing); the flat fallback
     keeps the authored camera.
@@ -447,8 +447,8 @@ and the fingerprint.
     gate k part k, codes 0 … 12; room c the vault part, codes c … c, and its beacon's code t … t when it has a target.
   - It makes no GL call; a selection the snapshot lacks, a part whose own coding failed (not `uncodedKinds`, which
     marks the whole kind) and the flat fallback draw no highlight; variant programs are built on first use.
-  - Expected: T-033 and T-034 pass at T-036.
-- [ ] T-R03G1606-033 [P] [US4] (agent G) `CV/ExperienceTests/ColorVaultsInputTests.swift`:
+  - Expected: T-033 and T-034 pass at T-036. — Verified 2026-12-26: `sim-27-x-r2` exit 0; the picture follows the camera (cv-001 2,004 and cv-041 2,307 pixels changed, 0 of 67 and 0 of 65 picks wrong); all 11 highlight-off grids equal the base program.
+- [X] T-R03G1606-033 [P] [US4] (agent G) `CV/ExperienceTests/ColorVaultsInputTests.swift`:
   - touch bridging, every key command, and one element per gate and room on cv-081;
   - the drawing's camera: the authored camera set explicitly gives the bytes of nil; an orbited camera changes the
     picture, and a pixel that shows a highlighted gate is picked as that gate through the same camera;
@@ -462,14 +462,14 @@ and the fingerprint.
     a white-fitted class (`PROBE input-highlight <level> …`);
   - the five R03-G16-05 lit stills re-rendered with nothing selected, each PNG digest equal to its line in the
     committed `docs/apps/color-vaults/stills-lit/ios27/SHA256SUMS` (literals; `PROBE input-lit-unchanged <id>
-    sha256=<hex>`), never written.
-- [ ] T-R03G1606-034 [P] [US3] (agent G) `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift`:
+    sha256=<hex>`), never written. — Verified 2026-12-26: `sim-27-x-r2` exit 0, 9 tests; luminance rise of the gates 0.171 … 0.240 and of the rooms 0.130 … 0.141 (limit 0.05); nine stills written, five lit digests unchanged.
+- [X] T-R03G1606-034 [P] [US3] (agent G) `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift`:
   - highlighted gate tiles and pointer, lit and dark floor, and each beacon class within 2/255 of the twin on 64 × 64
     grids; at strength 0 and for a code outside the covered range the variant equals the base program;
   - at most 44 uniform vectors for each of the classes 6 … 8 (`PROBE uniform-vectors <class> <count>`);
   - the base sources 0 … 5 contain neither `CV_HIGHLIGHT` nor `u_highlight` (their text is not pinned: R03-G17-05
     changes `cv_pool`);
-  - an out-of-range selection draws the plain frame; no GPU object leaks.
+  - an out-of-range selection draws the plain frame; no GPU object leaks. — Verified 2026-12-26: `sim-27-x-r2` exit 0, 5 tests. The first run `sim-27-x` (exit 65) failed in one test only: it expected 64 × 64 pixels where frames are drawn at display scale 3; the test was corrected in ab2e448f1, no source changed.
 - [X] T-R03G1606-035 (lead) Install E, F and G; read F's diff to confirm that no base shader source line
   changed (one of the three proofs of I14).
   - Expected: no slow expression; no shared GLSL function redefined. Experience commit: the five files and the ticks.
@@ -482,7 +482,7 @@ and the fingerprint.
 
 ## Phase 10: Polish and evidence
 
-- [ ] T-R03G1606-036 (lead) The one iOS 27.2 pass from the export (plan §Simulator route).
+- [X] T-R03G1606-036 (lead) The one iOS 27.2 pass from the export (plan §Simulator route).
   1. Export the committed HEAD into `<export>` (`vc-export-g1606`) and clone the ANGLE frameworks into it with
      `cp -c -R`.
   2. Run row 45, alone: the cold build on its own 540 s limit, without the stills switch.
@@ -500,8 +500,8 @@ and the fingerprint.
   - Check: `sim-27-x` (row 27): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
     --only-testing ColorVaultsSceneTests/ColorVaultsInteractionTests ColorVaultsExperienceTests/ColorVaultsInputTests
-    ColorVaultsExperienceTests/ColorVaultsHighlightParityTests --result-name r03g1606-sim-27-x`.
-- [ ] T-R03G1606-037 (lead) The stills (SC-008). Copy the nine PNGs into `docs/apps/color-vaults/stills-input/ios27/`,
+    ColorVaultsExperienceTests/ColorVaultsHighlightParityTests --result-name r03g1606-sim-27-x`. — Verified 2026-12-26: `sim-build-27-x` and `sim-27-x-r2` exit 0 from the export of 0db53a4a6 (trees 262409880 and a2f163715): 39 host-shared tests in 1 suite, 9 input and 5 parity tests, 0 failures. Digest 90414106… equals the host's, and all 10 `PROBE` lines of `interaction-host-3` are equal once dictionary entries are sorted (four lines print a dictionary in random order).
+- [X] T-R03G1606-037 (lead) The stills (SC-008). Copy the nine PNGs into `docs/apps/color-vaults/stills-input/ios27/`,
   write `SHA256SUMS` over exactly those names, and look at each picture.
   - Expected: nine stills at 0/255 and the sums ok; the older stills untouched. Stills commit: the PNGs, the sums, the
     ticks. iOS 26.5 is left to X-R03-G16.
@@ -510,7 +510,7 @@ and the fingerprint.
     cv-001-gate cv-001-room cv-001-preview cv-041-gate cv-041-room cv-041-preview cv-081-gate cv-081-room
     cv-081-preview --limit 0`.
   - Check: `lit-stills-unchanged` (row 29): `git diff --exit-code --stat 11c185818 -- docs/apps/color-vaults/stills
-    docs/apps/color-vaults/stills-lit`.
+    docs/apps/color-vaults/stills-lit`. — Verified 2026-12-26: `stills-copy-equal` (worst 0/255 over 9 stills, sums ok) and `lit-stills-unchanged` exit 0. All nine pictures were looked at: the selected gate ring or chamber floor is clearly brighter than its surroundings on cv-001, cv-041 and cv-081, and each preview shows gate 1 turned without a highlight.
 - [ ] T-R03G1606-038 (lead) The CI group mirrors (the `ci.yml` edit was committed at T-012).
   - Both mirrors, each alone. Expected: each exit 0 in ≤ 459 s; no game is lost from the union of the groups.
     Above 459 s for group d, the `ci-time-<game>` checks of the plan follow. Tests are never shortened to fit.
