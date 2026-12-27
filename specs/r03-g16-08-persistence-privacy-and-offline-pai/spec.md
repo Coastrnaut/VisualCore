@@ -54,16 +54,16 @@ Resolved by the lead under the owner's standing delegation.
   `guide.step`, in the shared session. Color Vaults declares them; the nine integrated games keep their control lists,
   bytes and digests in this gate. Rejected: all nine adopting it here (their pinned control lists and presenters change,
   which is a repair of its own); leaving it to R03-G16-10 (the save would hold fields that nothing fills). The nine
-  games
-  do lose both facts on relaunch today; that fault is handed to R03-G16-10, whose presenter is the first to send the
-  records, and it must be repaired in all nine before X-R03-G16.
+  games do lose both facts on relaunch today; that fault is handed to R03-G16-10, whose presenter is the first to send
+  the records, and it must be repaired in all nine before X-R03-G16. Harmonic Helix has its own core and needs its own
+  edit.
 - Q: Is the optional last tick lifted? → A: Yes. The check and the JSON reading and writing become shared pieces, and
   Polar Waveglass adopts them with unchanged bytes and digests. Rejected: writing them again in Color Vaults, the
   second copy that the reuse rule forbids.
 - Q: What happens in the app when a kept solution no longer replays? → A: The engine's rule stays: it refuses the save
-  as
-  `snapshot.state-mismatch`. The drop is promised for the core alone; one test proves the core's drop and one the
-  engine's refusal. The case needs a changed bundled catalog. Rejected: a reconciled restore in the engine (it changes
+  as `snapshot.state-mismatch`. The drop is promised for the core alone; one test proves the core's drop and one the
+  engine's refusal. In the app the case needs a changed bundled catalog; the test builds the bad session directly.
+  Rejected: a reconciled restore in the engine (it changes
   every experience; it needs a gate of its own before any shipped catalog changes); kept solutions outside the digest
   (it changes the pins of nine games).
 - Q: How is a stored outcome read? → A: By an exact parser of the canonical text. Unknown text is `invalidPlay`; a
@@ -198,9 +198,11 @@ witnesses and all 100 stored contrast judgements without a difference.
   1 … n. At most 18 turns and a commit in this catalog; the level format's budget of 60 also stays inside the shared
   limit of 64 actions.
 - **Save size.** The shared limit of 65,536 bytes is kept. Drafting figures: the kept solutions of all 100 levels, each
-  spending its full budget on its highest turnable gate, take 57,038 bytes; the whole save about 59,200 bytes. This is
-  about 6 KB below the limit.
-- **Controls.** One game control, `vault.turn [gate 1 … 11, direction −1 … 1]`, then the shared 11. The play itself
+  spending its full budget on its highest turnable gate, take 57,038 bytes; the whole save 59,234 bytes. This is an
+  upper
+  bound, 6,302 bytes below the limit; the largest save that honest play can reach is 57,042 bytes (planning model).
+- **Controls.** One game control, `vault.turn [gate 1 … 11, direction −1 … 1]`, then the shared 11 and the two guide
+  records, 14 in all. The play itself
   refuses a gate the level lacks, a pinned gate and direction 0.
 - **Codes and digest.** Code prefix `r03-g16`; digest domain `r03-g16.color-vaults.v2`. The older core codes keep their
   form `r3-g16.…`, as in Polar Waveglass.
@@ -375,9 +377,8 @@ The save holds game facts only, and is never sent anywhere.
 - **FR-R03G1608-005**: A solve in normal play MUST keep the winning turns and the commit when they spend fewer moves
   than the kept solution; a tie keeps the old one. On restore each kept solution MUST be replayed on a fresh play of
   its level (at most 64 actions, all accepted, ending solved with the stated moves). The core MUST drop and count one
-  that
-  fails; the level stays solved. The app's engine then refuses the save as `snapshot.state-mismatch`, because the digest
-  covers the kept solutions; its rule is not changed.
+  that fails; the level stays solved. The app's engine then refuses the save as `snapshot.state-mismatch`, because the
+  digest covers the kept solutions; its rule is not changed.
 - **FR-R03G1608-006**: The game MUST be able to record in the progress, and so in the save, that the open level's idea
   card was seen and which tutorial step was reached. The step only grows. A request with nothing to record, or a card
   while the tutorial setting is off, changes nothing. Both are refused while watching. The earlier games' controls,
