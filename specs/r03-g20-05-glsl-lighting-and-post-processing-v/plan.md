@@ -328,7 +328,7 @@ relative path to a scratch folder. `<lift commit>` is the commit of the lift.
 | 35 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --ids tl-001 tl-021 tl-041 tl-061 tl-081 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
 | 36 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 37 | `vc-glsl-untouched` | `git diff --exit-code --stat <lift commit> -- Packages/VisualCoreRendering/Sources` | exit 0; re-based and named when another gate's lift lands in between | < 1 |
-| 38 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api.txt --update` | 522 (292 and 230, predicted; P5, A7); 0 undocumented | 0.1 |
+| 38 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api.txt --update` | at most 517 (292 and 230, predicted; P5, A7); 0 undocumented | 0.1 |
 | 39 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files nor in the three forwarded files of Pendulum Timeglass; both games' build folders are removed first (P10) | 10 … 120 |
 | 40 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel` | compile time printed, and the Release build of the new files | 100 … 200 |
 | 41 | `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass\|TimeLockLabyrinth` (alone) | ≤ 432 s; to 459 s a warning in the record | 300 … 400 |
@@ -485,7 +485,8 @@ test.
 Points to settle later, not rulings:
 
 - **O1 — install order.** R03-G19-05's record is open. Drafts, manifest and probe may start; the lift may not.
-- **O2 — documented declarations.** 292 today, 522 predicted from the type-checked contract (P5, A7).
+- **O2 — documented declarations.** 292 today and 230 new; the tool counts equal lines once, so at most 517
+  are predicted (P5, A7).
 - **O3 — the same rest rule for Pendulum Timeglass.** Its opposite steps may show the same effect; not examined here.
 
 ## Complexity Tracking

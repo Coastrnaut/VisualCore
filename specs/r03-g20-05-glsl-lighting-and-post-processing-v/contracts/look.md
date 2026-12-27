@@ -8,7 +8,7 @@ comments belong to the contract; only bodies are left out.
 - **Declarations**: `check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth` prints 292 today
   (`R03-G20-04.documented-decls`). One public declaration stands on each line with its own `///` (P5). The blocks below,
   the 51 variables of `LabyrinthLookValues` and the four protocol members of the drawing give 230, so row 38 is
-  predicted to print 522 (O2; counted by the repository's own rule over these blocks, class line included).
+  predicted to print at most 517 (O2; counted by the repository's own rule over these blocks, class line included).
 - **Internal members** named here (no `public`) are part of the contract too: the test targets reach them through
   `@testable import`.
 - **Digest**: the model encodes the standard table to

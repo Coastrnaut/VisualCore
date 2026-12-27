@@ -689,7 +689,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Work: `TimeLockLabyrinthExperience` and its tests gain the four products of T-004 and `VisualCoreEffects` with
     `condition: .when(platforms: [.iOS])`. Read every reference of D and A against the installed scene API, because
     macOS compiles these files empty.
-  - Expected: row 30 lists the file; row 38 prints 522 public declarations (292 and 230, A7), 0 undocumented; another
+  - Expected: row 30 lists the file; row 38 prints at most 517 public declarations (292 and 230, less the lines
+    that the tool counts once, A7), 0 undocumented; another
     count is explained in the tick by name. `git grep -n ForTesting -- Packages/ExperiencesRound03/TimeLockLabyrinth` is
     read: every seam stands inside `#if DEBUG || VISUALCORE_AUTOMATION`, because only CI builds these files in Release.
   - Check: `tl-no-vc-copy` (row 30): `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int|mat2) vc_[A-Za-z]+\(" --
@@ -1075,7 +1076,9 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
   supplies only a pane that the lower one lacks.
 - **A5** (contracts/shaders.md): the vertex body declares `p`, `n` and `code`; the text before `main` is listed.
 - **A6** (contracts/shaders.md): `vc_litSpecular` is a float; the lamp and glass functions get `vec3(shine)`.
-- **A7** (contracts/look.md, plan row 38, T-037): 522 public declarations, 292 and 230, in place of 516.
+- **A7** (contracts/look.md, plan row 38, T-037): 292 and 230 public declarations. The tool counts equal lines once, and
+  at
+  least five of the new lines exist in the scene already, so it prints at most 517 (measured on the drafts 2026-12-27).
 - **A8** (contracts/look.md, T-030, T-031): the "light.", "glow." and "backdrop.<name>." refusals come from three
   internal helpers; `init(values:)` cannot raise them.
 - **A9** (plan, T-029): `oneBeatDoesNotFlash` also asks for a change above 0; a drawing that ignored the beat passed.
