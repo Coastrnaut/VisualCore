@@ -10,6 +10,9 @@ leaves (at most 8, 6, 4 and 16).
 - **`TwistInputSettings<Game>`** (L3): three finite numbers, `stepTravel` 8 … 64 (24), `touchRadius` 22 … 44 (22) and
   `highlightGain` 0 … 1 (0.5). It can only be made valid. `Game` is a tag and is not stored.
 - **`Pickable.coded`, `Mesh.mergedOrFirst`** (L4): pure functions, no state.
+- **`TwistControlSession.endForCommand()`** (L5): a method of the shared session, no new state. It discards the pending
+  turn that a sweep owns and makes a sweep or a press on an object inert until the last finger lifts (corrected at
+  analyze, 2026-12-27).
 - **`DrawnStatePacer<OrchardDrawnState>`** (R03-G18-06, contract L1): `drawn`, `countedFrom`, `spacing` 10. The wanted
   state is an argument of every call. One pacer lives as long as the experience is shown; a level change keeps it.
 - **`OrchardDrawnState`**: level fingerprint, setting, selection.

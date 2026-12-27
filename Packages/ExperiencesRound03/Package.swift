@@ -589,7 +589,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "PhotonOrchard/SceneTests"),
+                    path: "PhotonOrchard/SceneTests",
+                    // R03-G17-06: the touch transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G17-04: draws a Photon Orchard scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "PhotonOrchardExperience",
                 dependencies: ["PhotonOrchardScene", "PhotonOrchardCore",
@@ -604,7 +606,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G17-06: the shared input view (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "PhotonOrchard/Experience"),
         .testTarget(name: "PhotonOrchardExperienceTests",
                     dependencies: ["PhotonOrchardExperience", "PhotonOrchardScene", "PhotonOrchardCore",
@@ -620,7 +625,10 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G17-06: the shared input view (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "PhotonOrchard/ExperienceTests"),
         // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
         .target(name: "ColorVaultsCore",

@@ -174,7 +174,9 @@ Added by the lead on 2026-12-27, after the checklist showed that a command durin
 ```swift
     /// Ends the sweep or press in progress because a key, button or accessibility command is about to run: a pending
     /// turn that the twist owns is discarded, and the gesture is inert until every pointer lifts, so the release sends
-    /// nothing. A pending turn set by a keyboard path (`twisting` false) is kept; a camera drag or pinch goes on.
+    /// nothing. A pending turn set by a keyboard path (`twisting` false) is kept; a camera drag or pinch goes on. A
+    /// press on empty space or on a blocker is not ended: the lift of a tap on empty space still clears the selection
+    /// and any pending turn, and that of a tap on a blocker changes nothing.
     ///
     /// Range: any time; with no touch it changes nothing. Cost: O(1). Deterministic.
     public mutating func endForCommand() {
@@ -185,9 +187,11 @@ Added by the lead on 2026-12-27, after the checklist showed that a command durin
 
 **Rules a test must hold** (`Tests/VisualCoreScenesTests/TwistControlSessionTests.swift`, extended): after a sweep to +1
 and `endForCommand()` nothing is pending, further moves and the release give no event, and the next touch turns again; a
-press on a control gives no selection; a camera drag goes on; a pending turn set with `twisting` false stays.
+press on a control gives no selection; a press on empty space is not ended, and its tap still clears the selection and
+any pending turn; a camera drag goes on; a pending turn set with `twisting` false stays.
 
-**Adoption.** Photon Orchard and Color Vaults call it first in `command` and `accessibility`, in the VisualCore commit.
+**Adoption** (corrected at analyze, 2026-12-27). Color Vaults calls it first in `command` and `accessibility` in the
+VisualCore commit; Photon Orchard does so in its interaction commit, where these functions are new.
 Six more recorded games hold the same session and the same fault (read in their sources, proven only by the new tests):
 Prism Symphony, Phase Prism, Polar Waveglass, Bessel Fountain, Harmonic Archipelago and Gradient Locksmith. Each gets
 the same call and one test, "undo during a sweep sends no turn on release", in one repair commit of this gate after the
@@ -209,7 +213,14 @@ a sweep from one set by key. Ruling of the lead (corrected at tasks, 2026-12-27)
 - the finger's release sends nothing.
 
 One test holds the rule, with one assertion each: Reset view during a sweep, then the release sends nothing, then Return
-sends one turn.
+sends one turn. It is proven by `repair-scenes-1`; the keyboard tests are regression guards and are not expected to fail
+before the repair. Only the undo test must fail first.
+
+**Harmonic Helix** (corrected at analyze, 2026-12-27) has the same fault and neither the session nor the shared gesture:
+the release of a dial drag computes the pending turn again from its own phase. Its `handle(_:state:tick:)`
+(`HarmonicHelixInputMap.swift:164`) is repaired, when its test fails, by a first statement that turns the phases
+`.spiralPress` and `.dialDrag` into `.inert`. It sets and applies turns by key too, so the ruling and the three tests of
+Ripple Clockwork apply unchanged. With it the repair commit covers eight games.
 
 ## Adoption by Color Vaults (same commit)
 
@@ -248,8 +259,8 @@ public typealias VaultInputSettings = TwistInputSettings<VaultInputGame>
 | five scene digests | `ColorVaultsSceneTests.swift:202…206` | no compiler file is edited |
 | stills (`stills`, `-lit`, `-input`, `-guide`, `-persistence`) | `docs/apps/color-vaults/` | no drawing file is edited |
 
-Besides the call of L5, no call site changes. `VaultInputSettings` and `VaultInputError` are named in
-`ColorVaultsInteraction.swift`,
+Besides the call of L5 and the one caller of `blockerMesh` (:162), no call site changes. `VaultInputSettings` and
+`VaultInputError` are named in `ColorVaultsInteraction.swift`,
 `ColorVaultsInputView.swift` and four test files, always as a type, as `.standard`, through the initialiser or as
 `.setting(name:value:)`. All four forms work through an alias. Color Vaults has no package manifest yet
 (`docs/apps/color-vaults/` holds none), so none goes stale.
@@ -262,6 +273,7 @@ Photon Orchard. The other nine stay as recorded.
 
 ## API baseline
 
-`docs/api/visualcore-public-api.txt` grows by exactly the public declarations of the blocks above, in the commit
-that adds them, and loses none. R03-G18-06 adds its own lines in its own
-commit; see plan.md §The VisualCore commit of this gate.
+`docs/api/visualcore-public-api.txt` grows by 11 lines in the commit that adds the blocks above, and
+loses none. They declare 13 counted names, but `stepTravel` and `reasonCode` of L3 have the text of existing lines of
+VisualCoreScenes, and equal text in one folder counts once (corrected at analyze, 2026-12-27). R03-G18-06 adds its own
+lines in its own commit; see plan.md §The VisualCore commit of this gate.

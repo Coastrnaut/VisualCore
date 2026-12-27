@@ -5,6 +5,9 @@
 **Corrected at tasks, 2026-12-27**: the ten contradictions found while drafting (K1 … K10) are settled in the
 documents; T-003, T-012, T-016, T-019 and §Run-check rows follow them.
 
+**Corrected at analyze, 2026-12-27**: 15 findings (A1 … A15). Harmonic Helix joins the repair as T-067, so eight
+recorded games are repaired and the file holds 67 tasks. Between T-013 and T-020 every range includes T-067.
+
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
 [contracts/interaction.md](contracts/interaction.md), [contracts/shared.md](contracts/shared.md) (lifts L1 … L5),
 [quickstart.md](quickstart.md), [checklists/interaction.md](checklists/interaction.md) (40 of 40; F1 … F20 are in the
@@ -54,7 +57,9 @@ argv here names a physical destination, and no simulator figure is a device figu
 - **Install windows:** before each install `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing
   and `git status --short Packages .github` shows no foreign file. Nothing is edited while a run compiles the tree.
 - **Commits:** by the lead, explicit paths, no trailers. Every push follows a pre-push scan whose result was read. No
-  commit holds a pin literal "RECORD".
+  commit holds a pin literal "RECORD". Two commits are not pushed at once: T-010's waits for the reference regression
+  (T-011) and T-053's for the first simulator build (T-055), because a broken shared or iOS commit must not reach
+  `main`. A push takes every earlier commit along, so nothing is pushed in between, by any gate.
 - **Script tests run alone:** no build, run-check, tick, ledger write or agent write of any gate runs beside them.
 - **Rules for every file:** Swift 6 strict concurrency; `///` docs with range, cost and determinism; plain `catch` round
   typed throws; loops instead of nested literals in tests; no clock, random source, absolute path, e-mail- or
@@ -65,7 +70,7 @@ argv here names a physical destination, and no simulator figure is a device figu
 
 | Owner | Files | Tasks |
 |---|---|---|
-| Lead | `R3/Package.swift`; `PO/SceneTests/PhotonOrchardInputPlanProbe.swift` (temporary); `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift`, `CV/SceneTests/ColorVaultsInteractionTests.swift`; `PO/Scene/OrchardShading.swift`; `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`; the seven `docs/apps/<game>/package-manifest.json`; `docs/apps/photon-orchard/stills-input/ios27/`; `README.md`, `docs/automatedtesting.md`; `.github/workflows/ci.yml` only by plan §CI groups; the pin; this spec directory | T-001 … T-004, T-008 … T-012, T-020, T-035, T-051, T-052, T-053, T-054, T-055 … T-066 |
+| Lead | `R3/Package.swift`; `PO/SceneTests/PhotonOrchardInputPlanProbe.swift` (temporary); `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift`, `CV/SceneTests/ColorVaultsInteractionTests.swift`; `PO/Scene/OrchardShading.swift`; `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md`; the eight `docs/apps/<game>/package-manifest.json`; `docs/apps/photon-orchard/stills-input/ios27/`; `README.md`, `docs/automatedtesting.md`; `.github/workflows/ci.yml` only by plan §CI groups; the pin; this spec directory | T-001 … T-004, T-008 … T-012, T-020, T-035, T-051, T-052, T-053, T-054, T-055 … T-066 |
 | Agent A | `VCS/Pickable+Slices.swift`, `VCS/Mesh+MergedOrFirst.swift`, `VCS/TwistInputSettings.swift`, `VCS/TwistControlSession.swift` and `VCT/PickableSlicesTests.swift`, `VCT/MeshMergedOrFirstTests.swift`, `VCT/TwistInputSettingsTests.swift`, `VCT/TwistControlSessionTests.swift` | T-005 … T-007 |
 | Agent B | `PO/Scene/PhotonOrchardPicking.swift`, `PO/Scene/PhotonOrchardInteraction.swift` | T-023, T-025, T-028, T-033, T-047 |
 | Agent C | `PO/Scene/PhotonOrchardInputMap.swift` | T-022, T-032, T-042, T-048 |
@@ -73,12 +78,12 @@ argv here names a physical destination, and no simulator figure is a device figu
 | Agent E | `PO/SceneTests/PhotonOrchardHighlightTwinTests.swift` | T-034 |
 | Agent F | `PO/Experience/PhotonOrchardShaders.swift`, `PO/Experience/PhotonOrchardLitDrawing.swift`, `PO/Experience/PhotonOrchardGeometryDrawing.swift` | T-036, T-037 |
 | Agent G | `PO/Experience/PhotonOrchardInputView.swift` | T-043 |
-| Agent H | for each of seven recorded games its input map and its interaction suite (T-013 … T-019 name them); `PO/ExperienceTests/PhotonOrchardInputTests.swift`, `PO/ExperienceTests/PhotonOrchardHighlightParityTests.swift`, `PO/ExperienceTests/PhotonOrchardPacingFlashTests.swift` | T-013 … T-019, T-038, T-039, T-040, T-044, T-045, T-050 |
+| Agent H | for each of eight recorded games its input map and its interaction suite (T-013 … T-019, T-067 name them); `PO/ExperienceTests/PhotonOrchardInputTests.swift`, `PO/ExperienceTests/PhotonOrchardHighlightParityTests.swift`, `PO/ExperienceTests/PhotonOrchardPacingFlashTests.swift` | T-013 … T-019, T-067, T-038, T-039, T-040, T-044, T-045, T-050 |
 
 - Agents write in scratch copies, hand each file over separately and never build, run tests, tick, commit or push. After
   the install a file is the lead's.
 - **Other gates.** R03-G16-09 writes Color Vaults files and R03-G18-06 has its own VisualCore commit: two gates never
-  have a VisualCore change open at the same time, and `<base>` is compared again before T-009 installs.
+  have a VisualCore change open at the same time, and `<base>` is compared again (`baseline-2`) before T-008 installs.
 
 ### RECORD rule
 
@@ -127,29 +132,28 @@ tests, not evidence.
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G1706-001 (lead) Baselines, before any edit.
+- [X] T-R03G1706-001 (lead) Baselines, before any edit.
   - Files: none in the repository; `.build/r03g1706-po-api-before.txt` (not committed).
   - Work: read the ledger state of R03-G18-06 and R03-G16-09 and `git log --oneline <base>..HEAD` over the paths of row
     `baseline`. If another gate moved one of them, compare every line number of plan §Where the drawing changes and
     §Copy check with HEAD first.
-  - Expected: `baseline` prints nothing. `api-before`: 0 undocumented, the count noted (6,603 at R03-G20-05's lift).
-    `documented-decls-before`: 0 undocumented, the count noted.
+  - Expected: `baseline` prints nothing, for the eight games of the repair too. `api-before`: 0 undocumented, the count
+    noted (6,603 at R03-G20-05's lift). `documented-decls-before`: 0 undocumented, the count noted.
   - Check: `baseline`, `api-before`, `documented-decls-before`.
-  - Proves: the starting point of FR-012 and SC-006. Depends on: none.
-- [ ] T-R03G1706-002 (lead) Manifest edit with a starter fixture file.
+  - Proves: the starting point of FR-012 and SC-006. Depends on: none. — Verified 2026-12-27: `baseline` exit 0 with nothing printed, `api-before` 6,603 declarations and 0 undocumented, `documented-decls-before` 424 and 0.
+- [X] T-R03G1706-002 (lead) Manifest edit with a starter fixture file.
   - Files: `R3/Package.swift`; `PO/SceneTests/Fixtures/interaction-transcripts.json` (schema 1, no transcripts; agent D
     owns it afterwards).
   - Work: `PhotonOrchardExperience` and `PhotonOrchardExperienceTests` gain `VisualCoreUI` (package
     `VisualCoreRendering`, `condition: .when(platforms: [.iOS])`), as Color Vaults' targets have it.
     `PhotonOrchardSceneTests` gains `resources: [.copy("Fixtures")]`.
   - Expected: `git diff` shows these three targets only; the package builds with its tests.
-  - Check: `host-build`. Proves: plan §Package graph. Depends on: T-001.
+  - Check: `host-build`. Proves: plan §Package graph. Depends on: T-001. — Verified 2026-12-27: `host-build` exit 0; three targets changed in the manifest, starter fixture without transcripts.
 - [ ] T-R03G1706-003 (lead) The planning probe of research D0; never committed.
   - Files: `PO/SceneTests/PhotonOrchardInputPlanProbe.swift` (temporary); `research.md` D0, and `spec.md` where a
     "(model)" figure is contradicted.
-  - Work: print the six items of D0 from the real meshes. Also print the ring extent, the sense and a visible point at
-    least 9 points from the centre for prism 0 of po-001 after an orbit by π, because the opposite transcript needs it.
-    Judge the start of `r03-g17-cx-loop`, rebuilt in the probe, with the Swift core.
+  - Work: print the eight items of D0, from the real meshes and the Swift core. Item 7 (prism 0 of po-001 after an orbit
+    by π) serves the opposite transcript; item 8 judges the start of `r03-g17-cx-loop`, rebuilt in the probe.
   - Expected: every least extent is at least 8 points; each of the six fixture prisms has a point of both kinds; at most
     34 pickables without the ground; every foliage part divides by its leaf count and leaf cell l picks leaf l; the
     index bytes stay under 1 MB. Then the figures go into D0 with the date and the file is deleted. "If a real-mesh
@@ -199,16 +203,20 @@ R03-G18-06.
     the file header names the command path).
   - Work, tests first: `commandEndsASweepUntilThePointerLifts` (after a sweep to +1 and the call nothing is pending,
     further moves and the release give no event, the next touch turns again); `commandEndsAPressOnAControl` (no
-    selection on release); `commandLeavesACameraDragRunning`; `commandKeepsAPendingTurnNoTwistOwns` (a turn set with
-    `twisting` false stays, with no touch and with a finger resting on a control).
+    selection on release; one assertion more: a press on empty space is not ended, and the lift of its tap still clears
+    the selection and any pending turn); `commandLeavesACameraDragRunning`; `commandKeepsAPendingTurnNoTwistOwns` (a
+    turn set with `twisting` false stays, with no touch and with a finger resting on a control).
   - Expected: 14 tests in the suite; the ten recorded ones are not edited. The body is exactly §L5's.
   - Check: `visualcore-lift` at T-008. Proves: FR-007, FR-012, edge case "A command during a sweep". Depends on: T-004.
 - [ ] T-R03G1706-008 (lead) Open the VisualCore window and install agent A's eight files.
   - Files: those of T-005 … T-007.
+  - Work: run `baseline-2` before the install. When it fails, another gate moved one of these files: read the change
+    against the contracts and the line numbers used here, write down the commit that was compared, and repeat the row
+    as `-r2` with that commit in place of `<base>`.
   - Expected: `visualcore-lift` prints 23 tests (4, 2, 3 and 14); no slow expression in the new files; the scan's object
     count is read, because a scan that compiled nothing proves nothing.
-  - Check: `visualcore-lift`, `type-check-scan-vc`. Proves: FR-012. Depends on: T-005, T-006, T-007; no VisualCore
-    change of another gate is open.
+  - Check: `baseline-2`, `visualcore-lift`, `type-check-scan-vc`. Proves: FR-012. Depends on: T-005, T-006, T-007; no
+    VisualCore change of another gate is open.
 - [ ] T-R03G1706-009 (lead) Color Vaults adopts L2 … L5.
   - Files: `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift`,
     `CV/SceneTests/ColorVaultsInteractionTests.swift` (one test, appended below the pin of line 48).
@@ -230,8 +238,11 @@ R03-G18-06.
   - Files: `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md` (rows of L2 … L5).
   - Work: update the baseline only now, with T-008 and T-009 green on this tree. One commit: agent A's files, the
     adoption, the baseline, the README, the ticks.
-  - Expected: `git diff -- docs/api` shows only added lines, 13 of them (slices, coded, mergedOrFirst, endForCommand and
-    nine of L3; the tool counts neither the enum case nor the protocol requirement), none lost, 0 undocumented.
+  - Expected: `git diff -- docs/api` shows only added lines, 11 of them (slices, coded, mergedOrFirst, endForCommand and
+    seven of L3), none lost, 0 undocumented. L3 declares nine, but `stepTravel` and `reasonCode` have the text of
+    existing lines of VisualCoreScenes, and equal text in one folder counts once. The enum case and the protocol
+    requirement are not counted.
+  - The commit is not pushed here but after T-011: a broken shared commit must not reach `main`.
   - Check: `api-update`, `api`, `documented-api-scenes`, `documented-api-cv-scene`. Proves: FR-012. Depends on: T-009.
 - [ ] T-R03G1706-011 (lead) Reference regression in two chunks and the scenes tests, each alone; then the push.
   - Files: none. `<clone>` is made from the committed tree; chunk 2 needs its submodule and its build products,
@@ -244,12 +255,14 @@ R03-G18-06.
 
 **Checkpoint:** the lifts are usable by every game; this commit can stand alone.
 
-## Phase 3: Repair of seven recorded twist games (one commit; waits for nothing but the VisualCore commit)
+## Phase 3: Repair of eight recorded twist games (one commit; waits for nothing but the VisualCore commit)
 
 Six games hold the shared session and clear only the preview when a command arrives during a sweep; Ripple Clockwork
-drives `TwistControlGesture` itself. T-012 … T-019 are drafted once L5's contract is read and installed after T-010.
+drives `TwistControlGesture` itself, and Harmonic Helix has a touch flow of its own. T-012 … T-019, T-067 are drafted
+once
+L5's contract is read and installed after T-010.
 
-- [ ] T-R03G1706-012 (lead) The rule every repair follows; read before T-013 … T-019 start.
+- [ ] T-R03G1706-012 (lead) The rule every repair follows; read before T-013 … T-019, T-067 start.
   - Files: none in the repository (one page of the briefs).
   - Work: write down for agent H:
     - **Test**, the same name in each suite, `undoDuringASweepSendsNoTurnOnRelease`, appended at the end of the suite so
@@ -259,8 +272,12 @@ drives `TwistControlGesture` itself. T-012 … T-019 are drafted once L5's contr
       the last state is read into a selection, because `accessibility` may select first. The second call of an
       accessibility action changes nothing.
     - **Keyboard-set turns.** `endForCommand()` keeps a pending turn that no twist owns. Prism Symphony, Harmonic
-      Archipelago and Ripple Clockwork set one by key and apply it by Return; the other four send a step at once and
-      have no such turn. Ripple Clockwork has no session, so T-019 has its own rule for the count of a sweep.
+      Archipelago, Ripple Clockwork and Harmonic Helix set one by key and apply it by Return; the other four send a step
+      at once and have no such turn. Ripple Clockwork and Harmonic Helix have no session, so T-019 and T-067 have
+      their own rule for the count of a sweep.
+    - **What must fail first.** Only the undo test. `keyboardPendingSurvivesACommandAndApplies` is a regression guard
+      and is not expected to fail before the repair; `resetViewEndsTheSweepAndKeepsItsCount` is proven by
+      `repair-scenes-1`.
     - **Pins.** No recorded test, fixture or pin is edited. A pin that moves stops the repair of that game; its files
       are taken back and the finding is reported.
   - Expected: H confirms the rule; no list of files overlaps another gate's open edit.
@@ -322,25 +339,39 @@ drives `TwistControlGesture` itself. T-012 … T-019 are drafted once L5's contr
       sends nothing; Return then sends exactly one turn with that count. The element's value reads "pending +1" between.
   - Expected: 16 tests (13 and 3). Check: `repair-red`, `repair-green`, `repair-scenes-1` at T-020. Proves: FR-012,
     SC-006. Depends on: T-012.
+- [ ] T-R03G1706-067 [P] (agent H) Harmonic Helix: test, and repair only if the test fails.
+  - Files: `R3/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift` (pin :40, `8e33f2c0…1d7ead`), and
+    `R3/HarmonicHelix/Scene/HarmonicHelixInputMap.swift` (`handle(_ command:state:tick:)` :164) when `repair-red` shows
+    the fault.
+  - Work: the game uses neither the shared session nor the shared gesture; its phase is an enum of its own
+    (`HarmonicHelixInteraction.Phase`). The release of a dial drag computes the pending turn again, so a command that
+    clears only `pending` still costs a move. When the test fails, the first statement of `handle(_:state:tick:)` turns
+    the phases `.spiralPress` and `.dialDrag` into `.inert`, as `handle(_:viewport:…)` does for a snapshot of another
+    level; every other phase stays, and nothing else changes. The ruling and the three tests of T-019 apply, with dial
+    turns: `undoDuringASweepSendsNoTurnOnRelease`, `keyboardPendingSurvivesACommandAndApplies` (`pendingUp`,
+    `pendingDown`, `apply`) and `resetViewEndsTheSweepAndKeepsItsCount`. The doc comment of `handle` says so.
+  - Expected: 14 tests (11 and 3). Check: `repair-red`, `repair-green`, `repair-scenes-1` at T-020. Proves: FR-012,
+    SC-006. Depends on: T-012.
 - [ ] T-R03G1706-020 (lead) Install the repair in two steps, renew the manifests, commit.
-  - Files: those of T-013 … T-019; `docs/apps/prism-symphony/package-manifest.json`, and the same file under
-    `phase-prism`, `polar-waveglass`, `bessel-fountain`, `harmonic-archipelago`, `gradient-locksmith` and
-    `ripple-clockwork`.
+  - Files: those of T-013 … T-019, T-067; `docs/apps/prism-symphony/package-manifest.json`, and the same file under
+    `phase-prism`, `polar-waveglass`, `bessel-fountain`, `harmonic-archipelago`, `gradient-locksmith`,
+    `ripple-clockwork` and `harmonic-helix`.
   - Work, in this order:
-    1. install the seven test files only and run `repair-red`;
-    2. install the input maps (Ripple Clockwork's only if its test failed) and run `repair-green`, `repair-scenes-1`,
-       `-2`, `-3`, one after the other, then the seven `repair-pin-…` rows;
-    3. write and check the seven manifests. All seven list their test files, so Ripple Clockwork's goes stale even
-       without a repair;
-    4. one repair commit: test files, input maps, manifests, ticks. Then the scan and the push.
-  - Expected: `repair-red` runs 8 tests of that name (Color Vaults' passes); each of the six session games **must fail**
-    in the line about the release, and Ripple Clockwork's result decides T-019. A game whose test passes is not repaired
-    and is reported. `repair-green`: 8 of 8. The scenes rows pass with every recorded pin unchanged; their counts are
-    the recorded ones plus the new tests. Each `--write` changes one or two file hashes and nothing else; each check
-    prints `PASS`. A scenes row that reaches 540 s is split by game as `-rN`. No simulator run: no iOS file is edited.
+    1. install the eight test files only and run `repair-red`;
+    2. install the input maps (those of Ripple Clockwork and Harmonic Helix only if their test failed) and run
+       `repair-green`, `repair-scenes-1`, `-2`, `-3`, one after the other, then the eight `repair-pin-…` rows;
+    3. write and check the eight manifests. All eight list their test files, so each goes stale even without a repair;
+    4. one repair commit: test files, input maps, manifests, ticks. Then the scan and the push,
+       which waits for T-011 because it takes the VisualCore commit along.
+  - Expected: `repair-red` runs 9 tests of that name (Color Vaults' passes); each of the six session games **must fail**
+    in the line about the release, and the results of Ripple Clockwork and Harmonic Helix decide T-019 and T-067. A
+    game whose test passes is not repaired and is reported. `repair-green`: 9 of 9. The scenes rows pass with every
+    recorded pin unchanged; their counts are the recorded ones plus the new tests. Each `--write` changes one or two
+    file hashes and nothing else; each check prints `PASS`. A scenes row that reaches 540 s is split by game as `-rN`.
+    No simulator run: no iOS file is edited.
   - Check: `repair-red`, `repair-green`, `repair-scenes-1`, `repair-scenes-2`, `repair-scenes-3`, `repair-pin-<game>`
-    (7), `repair-manifest-write-<game>` (7), `repair-manifest-<game>` (7). Proves: FR-012, SC-006. Depends on: T-010,
-    T-013 … T-019.
+    (8), `repair-manifest-write-<game>` (8), `repair-manifest-<game>` (8). Proves: FR-012, SC-006. Depends on: T-010,
+    T-013 … T-019, T-067; the push: T-011.
 
 **Checkpoint:** a command during a sweep never costs a move in any recorded twist game. Nothing below waits for this
 commit, and it waits for nothing below.
@@ -670,8 +701,8 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   - Work: compare every cross reference with the frozen list first. A test that contradicts the code is decided by spec
     and contract, and the tick says why.
   - Expected: 41 tests in one suite; `PROBE` lines show 64/64 on three levels, 16/16 twice and one digest.
-  - Check: `interaction-host-1`. Proves: SC-001 … SC-006 on the host. Depends on: T-011, T-021 … T-033, T-041, T-042,
-    T-046 … T-048.
+  - Check: `interaction-host-1`. Proves: SC-001 … SC-006 on the host. Depends on: T-011, T-021 … T-033, T-035, T-041,
+    T-042, T-046 … T-048.
 - [ ] T-R03G1706-052 (lead) Pin the digest, run the scene bundle, commit.
   - Files: `PO/SceneTests/PhotonOrchardInteractionTests.swift` (the literal); `contracts/interaction.md` and
     `data-model.md` where an implemented name differs.
@@ -688,8 +719,10 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   - Work: read F's diff: no program text of classes 0 … 8 changes. Read that every test seam stands inside its `#if`,
     because only CI builds these files in Release. Before the scan remove the game's build folders in
     `.build-typecheck`.
-  - Expected: no slow expression in a file of this gate, with the number of new objects read; the scene target builds in
-    Release; `no-vc-copy` lists its file.
+  - Expected: no slow expression in a host-compiled file of this gate, with the number of new objects read. The
+    scan and `release-build` compile for the Mac, so everything inside `#if os(iOS)` is first compiled by `sim-build-27`
+    (T-055); the scene target builds in Release; `no-vc-copy` lists its file.
+  - The commit is not pushed here but after the first exit 0 of T-055: a broken iOS commit must not reach `main`.
   - Check: `type-check-scan`, `release-build`, `no-vc-copy`. Proves: FR-006, §Portability. Depends on: T-036 … T-040,
     T-043, T-044, T-045, T-052.
 - [ ] T-R03G1706-054 **[PACER]** (lead) Install the two pacing files and run the host part.
@@ -733,8 +766,8 @@ One pass on the iOS 27.2 phone from `<export>` (plan §Simulator route). iOS 26.
 
 - [ ] T-R03G1706-059 (lead) Declarations and their documentation.
   - Files: `contracts/interaction.md` (the count).
-  - Expected: 0 undocumented; the count of T-001 plus the contract's public declarations, and every new name stands in a
-    contract.
+  - Expected: 0 undocumented. The difference to the count of T-001 is listed line by line, and every new name stands in
+    a contract. Equal text in one folder counts once, so the number can be smaller than the contract's declarations.
   - Check: `documented-decls`, `documented-api-po-scene`, `documented-api-po-experience`. Proves: FR-012. Depends on:
     T-053.
 - [ ] T-R03G1706-060 (lead) CI group mirrors, each alone, on the final tree.
@@ -797,11 +830,12 @@ The rows of plan.md §Run-checks with the task that runs them. `\|` in a cell is
 
 | Name | Task | Argv |
 |---|---|---|
-| `baseline` | T-001 | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources docs/api` |
+| `baseline` | T-001 | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/ExperiencesRound03/Package.swift Packages/ExperiencesRound03/PrismSymphony Packages/ExperiencesRound03/PhasePrism Packages/ExperiencesRound03/PolarWaveglass Packages/ExperiencesRound03/BesselFountain Packages/ExperiencesRound03/HarmonicArchipelago Packages/ExperiencesRound03/GradientLocksmith Packages/ExperiencesRound03/RippleClockwork Packages/ExperiencesRound03/HarmonicHelix Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/api` |
 | `api-before` | T-001 | `python3 scripts/check_public_api.py` |
 | `documented-decls-before` | T-001 | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1706-po-api-before.txt --update` |
 | `host-build` | T-002 | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` |
 | `probe` | T-003 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInputPlanProbe` |
+| `baseline-2` | T-008 | `git diff --exit-code --stat <base> HEAD -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources Packages/VisualCore/Tests/VisualCoreScenesTests docs/api ':(exclude)Packages/ExperiencesRound03/PhotonOrchard/SceneTests/Fixtures'` |
 | `visualcore-lift` | T-008 | `timeout 540 swift test --package-path Packages/VisualCore --filter 'PickableSlicesTests\|TwistInputSettingsTests\|MeshMergedOrFirstTests\|TwistControlSessionTests'` |
 | `type-check-scan-vc` | T-008 | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `cv-undo-red` (must fail) | T-009 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` |
@@ -818,7 +852,7 @@ The rows of plan.md §Run-checks with the task that runs them. `\|` in a cell is
 | `visualcore-tests` | T-011 | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` |
 | `repair-red` (must fail) | T-020 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` |
 | `repair-green` | T-020 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` |
-| `repair-scenes-1` | T-020 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphonySceneTests\|RippleClockworkSceneTests'` |
+| `repair-scenes-1` | T-020 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixSceneTests\|PrismSymphonySceneTests\|RippleClockworkSceneTests'` |
 | `repair-scenes-2` | T-020 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrismSceneTests\|PolarWaveglassSceneTests'` |
 | `repair-scenes-3` | T-020 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountainSceneTests\|HarmonicArchipelagoSceneTests\|GradientLocksmithSceneTests'` |
 | `repair-pin-prism-symphony` | T-020 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyInteractionTests.swift 51 51` |
@@ -828,8 +862,9 @@ The rows of plan.md §Run-checks with the task that runs them. `\|` in a cell is
 | `repair-pin-harmonic-archipelago` | T-020 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoInteractionTests.swift 105 105` |
 | `repair-pin-gradient-locksmith` | T-020 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift 109 109` |
 | `repair-pin-ripple-clockwork` | T-020 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkInteractionTests.swift 50 50` |
-| `repair-manifest-write-<game>` (7) | T-020 | `python3 scripts/check_package_manifest.py --experience <id> --write`, `<id>` in turn `r03-g03.prism-symphony`, `r03-g08.phase-prism`, `r03-g09.polar-waveglass`, `r03-g07.bessel-fountain`, `r03-g04.harmonic-archipelago`, `r03-g06.gradient-locksmith`, `r03-g02.ripple-clockwork` |
-| `repair-manifest-<game>` (7) | T-020 | `python3 scripts/check_package_manifest.py --experience <id>`, the same seven ids |
+| `repair-pin-harmonic-helix` | T-020 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift 40 40` |
+| `repair-manifest-write-<game>` (8) | T-020 | `python3 scripts/check_package_manifest.py --experience <id> --write`, `<id>` in turn `r03-g03.prism-symphony`, `r03-g08.phase-prism`, `r03-g09.polar-waveglass`, `r03-g07.bessel-fountain`, `r03-g04.harmonic-archipelago`, `r03-g06.gradient-locksmith`, `r03-g02.ripple-clockwork`, `r03-g01.harmonic-helix` |
+| `repair-manifest-<game>` (8) | T-020 | `python3 scripts/check_package_manifest.py --experience <id>`, the same eight ids |
 | `look-twin` | T-035 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardHighlightTwinTests` |
 | `look-pin` | T-035 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardLookPinTests` |
 | `scene-pin-lines` | T-035 | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 243 247` |
@@ -863,8 +898,9 @@ The rows of plan.md §Run-checks with the task that runs them. `\|` in a cell is
 
 - T-001 → T-002 → T-003. T-001 → T-004 → every agent. T-003 → `commitTexts` of T-046 (the lost-only level).
 - **VisualCore commit:** T-005, T-006, T-007 → T-008 → T-009 → T-010 → T-011.
-- **Repair commit:** T-004 → T-012 → T-013 … T-019 (drafts) → T-020, which also needs T-010. Only T-060 and T-066 wait
-  for it.
+- **Repair commit:** T-004 → T-012 → T-013 … T-019, T-067 (drafts) → T-020, which also needs T-010, and T-011 for its
+  push.
+  Only T-060 and T-066 wait for it.
 - **Host chains:** B: T-023 → T-025 → T-028 → T-033 → T-047. C: T-022 → T-032 → T-042 → T-048. D: T-021 → T-024 → T-026
   → T-027 → T-029 → T-030 → T-031 → T-041 → T-046 → T-049. `[P]` means parallel to other agents, never to the same
   agent's tasks.
@@ -879,12 +915,13 @@ The rows of plan.md §Run-checks with the task that runs them. `\|` in a cell is
 
 | Group | When | Agents and first tasks |
 |---|---|---|
-| 1 | after T-004, one message | A T-005 … T-007; B T-023; C T-022; D T-021; E T-034; F T-036; G T-043; H T-012's rule, then T-013 … T-019 |
+| 1 | after T-004, one message | A T-005 … T-007; B T-023; C T-022; D T-021; E T-034; F T-036; G T-043; H T-012's rule, then T-013 … T-019, T-067 |
 | 2 | their chains go on without waiting | B T-025, T-028, T-033, T-047; C T-032, T-042, T-048; D the rest of its chain; F T-037; H T-038, T-039, T-040, T-044, T-045, T-050 |
 | 3 | while agents draft | the lead: T-002, T-003, then the VisualCore window T-008 … T-011 |
 | 4 | after T-010 | the lead: T-020 and T-035, one after the other |
 
-- The seven repair drafts touch fourteen different files. If H is the bottleneck, the lead may give T-013 … T-019 to two
+- The eight repair drafts touch sixteen different files. If H is the bottleneck, the lead may give T-013 … T-019, T-067
+  to two
   agents; one writer per file still holds, and at most ten agents run at once.
 - Always alone: every `swift build` and `swift test`, each mirror, each reference chunk, every simulator run and every
   script-test run.

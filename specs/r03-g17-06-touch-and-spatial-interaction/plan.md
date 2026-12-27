@@ -14,12 +14,16 @@ Figures marked "(model)" come from Python models and are predictions. Nothing in
 of work, §Implementation split); 28 new run-checks for L5, the repair and the Color Vaults picking copy; `<base>` is
 `a530b478a`; `<clone>` is an APFS clone; the fixture folder starts at setup.
 
+**Corrected at analyze, 2026-12-27**: Harmonic Helix joins the repair (eight games); five more run-checks (`baseline-2`,
+`docs-r2`, `repair-pin-harmonic-helix` and the two manifest rows of that game); `baseline` covers more folders; the
+type-check scan is named as what it is, a scan of host-compiled files; two commits have a stated push time.
+
 ## Summary
 
 - **Four lifts first**, into VisualCoreScenes: L2 `Pickable.slices(of:count:firstID:)`, L3 `TwistInputSettings<Game>`,
   L4 `Pickable.coded`, `Mesh.mergedOrFirst` and L5 `TwistControlSession.endForCommand()`. Color Vaults adopts them in
   the same commit; its pins stay ([contracts/shared.md](contracts/shared.md)).
-- **One repair commit after it**: seven recorded twist games end a sweep before a command, each with its own test.
+- **One repair commit after it**: eight recorded twist games end a sweep before a command, each with its own test.
 - **Pure layer (`PhotonOrchardScene`)**, three new files: picking and ring, controller, input map. `OrchardShading`
   gains the highlight as a second step after `colour(…)`.
 - **iOS layer (`PhotonOrchardExperience`)**: the input view on `SceneInteractionView`; four highlight variants of the
@@ -32,7 +36,7 @@ of work, §Implementation split); 28 new run-checks for L5, the repair and the C
 
 - **Language**: Swift 6, strict concurrency; GLSL ES 3.00 without extensions, no `#version` in the sources.
 - **Used unchanged** (names read in the source on 2026-12-27):
-  - VisualCoreScenes: `TwistControlSession`, `TwistTouchHandling`, `TwistTouchOutput`, `TwistTarget`,
+  - VisualCoreScenes: `TwistControlSession` (plus L5), `TwistTouchHandling`, `TwistTouchOutput`, `TwistTarget`,
     `TwistGestureOutput`, `RingTwist`, `SteppedCommit.unitStep`, `ScenePicker.touchHit`, `ScenePickCache`,
     `Pickable.wholeMeshes`, `PickShape.codedMesh`, `Mesh.subMesh(triangles:)`, `SphereFramer`, `BoundedOrbit`,
     `SceneSelectionCycle`, `SceneInputRanges`, `SceneKeyBinding`, `SceneHistoryCommandMap`, `ObjectControl`,
@@ -107,8 +111,8 @@ specs/r03-g17-06-touch-and-spatial-interaction/
 | `VCS/Pickable+Slices.swift`, `VCT/PickableSlicesTests.swift` | new | A | L2, L4 `Pickable.coded` and their tests |
 | `VCS/Mesh+MergedOrFirst.swift`, `VCT/MeshMergedOrFirstTests.swift` | new | A | L4 `Mesh.mergedOrFirst` and its tests |
 | `VCS/TwistControlSession.swift`, `VCT/TwistControlSessionTests.swift` | edit | A | L5 `endForCommand()` and its tests |
-| `<G>/Scene/<G>InputMap.swift` and `<G>/SceneTests/<G>InteractionTests.swift` under `Packages/ExperiencesRound03/`, `<G>` = PrismSymphony, PhasePrism, PolarWaveglass, BesselFountain, HarmonicArchipelago, GradientLocksmith, RippleClockwork (contracts/shared.md, L5) | edit | H | repair commit: undo during a sweep. Ripple Clockwork's input map only when its test fails |
-| `docs/apps/<game>/package-manifest.json` of the same seven games | rewrite by its script | lead | repair commit: each manifest lists the test file too, so it goes stale by the test alone |
+| `<G>/Scene/<G>InputMap.swift` and `<G>/SceneTests/<G>InteractionTests.swift` under `Packages/ExperiencesRound03/`, `<G>` = PrismSymphony, PhasePrism, PolarWaveglass, BesselFountain, HarmonicArchipelago, GradientLocksmith, RippleClockwork, HarmonicHelix (contracts/shared.md, L5) | edit | H | repair commit: undo during a sweep. The input maps of Ripple Clockwork and Harmonic Helix only when their test fails |
+| `docs/apps/<game>/package-manifest.json` of the same eight games | rewrite by its script | lead | repair commit: each manifest lists the test file too, so it goes stale by the test alone |
 | `VCS/TwistInputSettings.swift`, `VCT/TwistInputSettingsTests.swift` | new | A | L3 and its tests |
 | `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift`, one test in `CV/SceneTests/ColorVaultsInteractionTests.swift` | edit | lead | adoption |
 | `PO/Scene/PhotonOrchardPicking.swift` | new | B | pickables, pick, ring, target |
@@ -274,6 +278,10 @@ window would save less than the waiting costs. The lead alone writes `docs/api/v
 `Packages/VisualCore/README.md`; two gates never have a VisualCore change open at the same time. The baseline is
 written only after the lift tests and `ColorVaultsInteractionTests` are green on that tree.
 
+**Push time.** The VisualCore commit is pushed after the two reference chunks, and the commit of the iOS layer after the
+first exit 0 of `sim-build-27`: a broken shared or iOS commit must not reach `main`. A push takes every earlier commit
+along, so nothing is pushed in between, by any gate.
+
 ## Simulator route
 
 1. Commit. `git archive HEAD` into `<export>`, outside the Documents folder.
@@ -296,11 +304,12 @@ repair and stay on record as failed attempts.
 
 | Name | Argv | Proves |
 |---|---|---|
-| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources docs/api` | nothing moved since the plan was installed |
+| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/ExperiencesRound03/Package.swift Packages/ExperiencesRound03/PrismSymphony Packages/ExperiencesRound03/PhasePrism Packages/ExperiencesRound03/PolarWaveglass Packages/ExperiencesRound03/BesselFountain Packages/ExperiencesRound03/HarmonicArchipelago Packages/ExperiencesRound03/GradientLocksmith Packages/ExperiencesRound03/RippleClockwork Packages/ExperiencesRound03/HarmonicHelix Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/api` | nothing moved since the plan was installed |
 | `api-before` | `python3 scripts/check_public_api.py` | baseline matches; count noted |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1706-po-api-before.txt --update` | game count before |
 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest edit builds |
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInputPlanProbe` | real-mesh figures of research D0 |
+| `baseline-2` | `git diff --exit-code --stat <base> HEAD -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources Packages/VisualCore/Tests/VisualCoreScenesTests docs/api ':(exclude)Packages/ExperiencesRound03/PhotonOrchard/SceneTests/Fixtures'` | no commit since `<base>` moved a file that the lifts or the adoption rest on; this gate's own starter fixture is left out |
 | `visualcore-lift` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'PickableSlicesTests\|TwistInputSettingsTests\|MeshMergedOrFirstTests\|TwistControlSessionTests'` | L2 … L5 |
 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression; object count read |
 | `cv-undo-red` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` | **must fail**: only the new Color Vaults test exists then |
@@ -314,9 +323,9 @@ repair and stay on record as failed attempts.
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 |
 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | steps 4 … 7 |
 | `visualcore-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | no scene test regressed |
-| `repair-red` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` | **must fail** in six games; decides Ripple Clockwork; Color Vaults passes |
-| `repair-green` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` | 8 of 8 |
-| `repair-scenes-1` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphonySceneTests\|RippleClockworkSceneTests'` | CI group b; pins unchanged |
+| `repair-red` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` | **must fail** in six games; decides Ripple Clockwork and Harmonic Helix; Color Vaults passes; 9 tests |
+| `repair-green` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease` | 9 of 9 |
+| `repair-scenes-1` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixSceneTests\|PrismSymphonySceneTests\|RippleClockworkSceneTests'` | CI group b; pins unchanged |
 | `repair-scenes-2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrismSceneTests\|PolarWaveglassSceneTests'` | CI groups c and d; pins unchanged |
 | `repair-scenes-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountainSceneTests\|HarmonicArchipelagoSceneTests\|GradientLocksmithSceneTests'` | CI group a; pins unchanged |
 | `repair-pin-prism-symphony` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyInteractionTests.swift 51 51` | the pin line is untouched |
@@ -326,18 +335,19 @@ repair and stay on record as failed attempts.
 | `repair-pin-harmonic-archipelago` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoInteractionTests.swift 105 105` | the pin line is untouched |
 | `repair-pin-gradient-locksmith` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift 109 109` | the pin line is untouched |
 | `repair-pin-ripple-clockwork` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkInteractionTests.swift 50 50` | the pin line is untouched |
-| `repair-manifest-write-<game>` | `python3 scripts/check_package_manifest.py --experience <id> --write`, `<id>` in turn `r03-g03.prism-symphony`, `r03-g08.phase-prism`, `r03-g09.polar-waveglass`, `r03-g07.bessel-fountain`, `r03-g04.harmonic-archipelago`, `r03-g06.gradient-locksmith`, `r03-g02.ripple-clockwork` | seven rows; only the edited files' hashes change |
-| `repair-manifest-<game>` | `python3 scripts/check_package_manifest.py --experience <id>`, the same seven ids | seven rows; `PASS` |
+| `repair-pin-harmonic-helix` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift 40 40` | the pin line is untouched |
+| `repair-manifest-write-<game>` | `python3 scripts/check_package_manifest.py --experience <id> --write`, `<id>` in turn `r03-g03.prism-symphony`, `r03-g08.phase-prism`, `r03-g09.polar-waveglass`, `r03-g07.bessel-fountain`, `r03-g04.harmonic-archipelago`, `r03-g06.gradient-locksmith`, `r03-g02.ripple-clockwork`, `r03-g01.harmonic-helix` | eight rows; only the edited files' hashes change |
+| `repair-manifest-<game>` | `python3 scripts/check_package_manifest.py --experience <id>`, the same eight ids | eight rows; `PASS` |
 | `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardHighlightTwinTests` | SC-007 on the CPU |
 | `look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardLookPinTests` | look digest `a0113e2c…1b044b` unchanged |
 | `scene-pin-lines` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 243 247` | five scene digests untouched |
 | `interaction-host-1`, `-2`, `-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInteractionTests` | SC-001 … SC-006; runs 1 and 2 agree on the digest, run 3 asserts the pin |
 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests` | the whole scene bundle |
 | `pacing-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPacingTests` | SC-008 on the host (after the pacer) |
-| `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression; object count read |
+| `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in host-compiled files; object count read. iOS files are first compiled by `sim-build-27` |
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PhotonOrchardScene` | release compiles |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift` | no shared GLSL function is redefined |
-| `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | cold build of the export |
+| `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | cold build of the export; the first compile of the iOS files |
 | `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardLitStillTests PhotonOrchardExperienceTests/PhotonOrchardLookParityTests --result-name r03g1706-sim-27-lit` | the R03-G17-05 picture and parity are unchanged |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardSceneTests/PhotonOrchardInteractionTests PhotonOrchardExperienceTests/PhotonOrchardInputTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests --result-name r03g1706-sim-27` | transcripts, view, order after an orbit, the camera of a fallback made after an orbit, parity, uniform counts, stills |
 | `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardPacingFlashTests --result-name r03g1706-sim-27-pacing` | at most 3 flashes (after the pacer; joins `sim-27` when it is there in time) |
@@ -350,6 +360,7 @@ repair and stay on record as failed attempts.
 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|SnowflakeFoundry\|GeodeLocksmith'` | time of group a, alone; filter re-read from ci.yml |
 | `ci-mirror-f` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaults` | every Color Vaults host suite after the adoption |
 | `docs` | `python3 scripts/validate_docs.py` | links and tables |
+| `docs-r2` | `python3 scripts/validate_docs.py` | the same after the reconciled documents and the hand-over |
 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents agree |
 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | scripts, alone |
 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | scripts, alone |
@@ -367,7 +378,7 @@ The quotes only keep the shell from reading the pattern; the argument itself has
 | a (holds Photon Orchard) | 336 s idle, 397 s on a loaded machine (2026-12-27) | + the new host suites, target 30 s: about 370 s idle (estimate) |
 | f (Color Vaults) | 104 s | unchanged number of tests |
 
-- The repair adds one to three short host tests to each of seven games (groups a, b, c and d); no group is measured
+- The repair adds one to three short host tests to each of eight games (groups a, b, c and d); no group is measured
   again for them except a, which its mirror covers.
 - Photon Orchard **stays in group a**. The mirror runs alone on the final tree.
 - Above 432 s: it is measured once more on an idle machine and the value is written into `docs/automatedtesting.md`.
@@ -381,7 +392,7 @@ The quotes only keep the shell from reading the pattern; the argument itself has
 |---|---|---|
 | 1 | `baseline`, `api-before`, `documented-decls-before`; manifest edit with the empty fixture file, `host-build`; probe, results into research D0, probe deleted | no |
 | 2 | own commit (ruling O4): L2 … L5, tests, adoption, `cv-*`, API rows, reference rows, `visualcore-tests`; one commit, one push | no |
-| 2b | own repair commit after the VisualCore commit: seven recorded twist games; `repair-red`, the input maps, `repair-green`, `repair-scenes-*`, `repair-pin-*`, `repair-manifest-*`; it waits for nothing else, and only the mirrors and the record of step 8 wait for it | no |
+| 2b | own repair commit after the VisualCore commit: eight recorded twist games; `repair-red`, the input maps, `repair-green`, `repair-scenes-*`, `repair-pin-*`, `repair-manifest-*`; it waits for nothing else (its push follows step 2's), and only the mirrors and the record of step 8 wait for it | no |
 | 3 | `OrchardShading` highlight, twin tests, `look-*` | no |
 | 4 | picking, controller, map, transcripts; `interaction-host-*`, `host-scene-all` | no |
 | 5 | shader variants, drawing, input view; scans, `release-build` | no |
@@ -403,7 +414,7 @@ is not in HEAD at step 7, the export is refreshed later and only `sim-27-pacing`
 | E | twin tests |
 | F | shaders, both drawings |
 | G | input view |
-| H | the three simulator test files; the input map and the interaction suite of the seven repaired games |
+| H | the three simulator test files; the input map and the interaction suite of the eight repaired games |
 
 Eight agents, one writer per file, no commits, pushes or heavy builds by agents.
 

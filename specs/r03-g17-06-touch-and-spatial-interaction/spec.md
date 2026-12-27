@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, amended at checklist and corrected at tasks on 2026-12-27
+**Status**: Draft, amended at checklist and corrected at tasks and at analyze on 2026-12-27
 
 **Ledger gate**: R03-G17-06 (migration ledger, game feature of experience R03-G17) · FR-R03G1706-###,
 SC-R03G1706-###, T-R03G1706-###
@@ -53,14 +53,15 @@ Canonical overrides:
   - The experience is premium. Entitlement comes from the shared purchase controller, and nothing here touches it. No
     advertising of any kind, no network, no account, no tracking.
 - **No new input stack.** Touches, gestures, picking, the camera and assistive controls use the shared pieces already
-  in VisualCore, unchanged (source read 2026-12-27):
+  in VisualCore, unchanged but for one additive method (L5; source read 2026-12-27):
   - the bounded orbit camera: `BoundedOrbit`, `OrbitCamera`, `SphereFramer`, `CameraGestureMap.standard`,
     `GestureDeclaration.sceneDefaults`, `ScreenProjection`;
   - the scene picker: `ScenePicker` (`touchHit`, minimum touch radius 22 points), `Pickable`, `PickShape.codedMesh`,
     `PickShape.codedBox`, `Mesh.subMesh(triangles:)`, `ScenePickCache`;
   - the twist-control flow: `TwistControlGesture`, `TwistTarget`, `TwistControlSession`, `TwistTouchHandling`,
     `RingTwist`, `SteppedCommit.unitStep`. A Photon Orchard move is one direction step of one prism
-    (`PhotonOrchardAction.turn(prism:direction:tick:)`, direction ±1), exactly the stepped twist this flow carries;
+    (`PhotonOrchardAction.turn(prism:direction:tick:)`, direction ±1), exactly the stepped twist this flow carries.
+    `TwistControlSession` gains `endForCommand()` (L5), and nothing that exists in it changes;
   - `SceneInputRanges`, `SceneSelectionCycle`, `SelectionHighlight`, `SceneKeyInput`, `SceneKeyBinding`,
     `SceneHistoryCommandMap`, `SceneAnnouncements`, `SceneElement.grown`, `SceneTestGeometry`;
   - in VisualCoreRendering, `HighlightUniforms` with `GLSL/vc/highlight.glsl`, `CodedPartCache` and
@@ -68,7 +69,9 @@ Canonical overrides:
 
   Not used: the handle kit (`SpatialHandle`, `HandleDrag`, `ControlHistory`), which serves continuous handles, and the
   carry flow (`CarryGesture`), since no object of this game changes its cell. Undo and redo are the play's own
-  (`SnapshotHistory`). A shared piece is changed only after a failing test and an ADR.
+  (`SnapshotHistory`). Additive lifts are
+  approved by constitution II (owner instruction of 2026-11-10); L5 also has a failing test first (`cv-undo-red`). A
+  change of existing shared behaviour still needs a failing test and an ADR.
 - **Reuse first (CLAUDE.md rule 13).** What this game would otherwise copy from an earlier one is lifted first (§Lift
   candidates). Earlier games that adopt a lift keep their pinned digests.
 - **Device-only items:** touch latency, feel, VoiceOver and hardware keyboards on D1 → D2 → D3, after
@@ -144,12 +147,19 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
 
 ### Corrected at tasks, 2026-12-27
 
-- L5 and the repair commit are named in §Lift candidates, §Exit gates and §Proposed files. The repair reads seven games:
-  the six above and Ripple Clockwork, which uses the shared gesture without the session.
+- L5 and the repair commit are named in §Lift candidates, §Exit gates and §Proposed files. The repair reads eight games:
+  the six above, Ripple Clockwork, which uses the shared gesture without the session, and since analyze Harmonic Helix.
 - Ruling of the lead: in Ripple Clockwork a command ends the sweep, and the count stays a visible, spoken pending turn
   like one set by key (contracts/shared.md, L5).
 - The transcript after an orbit by π is not a view from the opposite octant (§Edge Cases, "View from another side").
 - The text of a lost beam is tested on `r03-g17-cx-loop`, rebuilt in the scene tests (§Assumptions).
+
+### Corrected at analyze, 2026-12-27
+
+- Harmonic Helix has the same fault in a touch flow of its own and joins the repair: eight recorded games.
+- Ripple Clockwork's ruling holds for Harmonic Helix too: the count of a sweep that a command ends stays a pending turn.
+- L5 is an additive method of a shared piece; the rule for changes of shared pieces is stated exactly ("No new
+  input stack" above).
 
 ### Amended at checklist, 2026-12-27
 
@@ -723,8 +733,8 @@ This feature is rejected as a duplicate if it:
 - Host tests: every lifted piece; controller, keyboard, command and accessibility transcripts; readings; picking
   fixtures; input refusals; the drawn-change spacing; unchanged pinned digests of adopting games.
 - The repair commit of the recorded twist games: the test "undo during a sweep sends no turn on release" fails before
-  and passes after the repair in each repaired game; Ripple Clockwork is repaired when its test fails. Every recorded
-  pin stays, and the seven package manifests are renewed in the same commit.
+  and passes after the repair in each repaired game; Ripple Clockwork and Harmonic Helix are repaired when their test
+  fails. Every recorded pin stays, and the eight package manifests are renewed in the same commit.
 - Simulator tests on iOS 27.2 (one pass): the input view (touches, key commands, elements), the transcripts, the
   highlight's parity and uniform counts, prism order after an orbit, the flash count, and the nine stills. The same
   classes run on iOS 26.5 at X-R03-G17, with a still comparison of at most 2/255 per channel.
@@ -748,7 +758,7 @@ This feature is rejected as a duplicate if it:
   `PhotonOrchard/SceneTests/PhotonOrchardHighlightTwinTests.swift`.
 - `PhotonOrchard/ExperienceTests/PhotonOrchardInputTests.swift` and `PhotonOrchardHighlightParityTests.swift`.
 - `docs/apps/photon-orchard/stills-input/ios27/`: nine PNGs and `SHA256SUMS`.
-- Repair commit (L5): the input map and the interaction suite of the seven recorded twist games, and their
+- Repair commit (L5): the input map and the interaction suite of the eight recorded twist games, and their
   `docs/apps/<game>/package-manifest.json`.
 - Edits: `OrchardShading.swift`, `PhotonOrchardShaders.swift` and `PhotonOrchardLitDrawing.swift` (highlight, settable
   camera, prism order from its eye); `ColorVaultsPicking.swift` and `ColorVaultsInputMap.swift` where a lift replaces
