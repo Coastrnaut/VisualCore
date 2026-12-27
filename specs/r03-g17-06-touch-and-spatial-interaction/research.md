@@ -20,7 +20,8 @@ If a real-mesh figure contradicts the spec's "(model)" figure, the probe wins an
 ## D1 — Twist ring about (1, 1, 1)
 
 **Decision.** `RingTwist(centre: cell centre, axis: (1, 1, 1), radius: 0.40 · √(2/3), camera:, viewport:,
-minimumExtent: 8)`, then `usable(at: touch, touchRadius: 8)`; nil gives screen +x.
+minimumExtent: 8)`, then `usable(at: touch, touchRadius: 8)`; nil gives screen +x for the whole gesture. During a
+ring sweep, `RingTwist.travel` gives 0 for a move that ends within 8 points of the centre.
 
 **Why +1 is counter-clockwise.** The rule's direction order is +x, +y, +z, −x, −y, −z, one step being +1. In world
 coordinates these are (1, 0, 0), (0, 0, −1), (0, 1, 0), (−1, 0, 0), (0, 0, 1), (0, −1, 0). Seen along (1, 1, 1) they
@@ -53,8 +54,11 @@ Vaults (it moves only four of the six directions); a screen-only circle (the sen
 **Decision.** One call of `ScenePicker.touchHit` over the list of data-model.md. The reach is limited to ids
 100 … 399.
 
+**Which snapshot.** The drawn one. A drawn change can wait up to 9 frames, so the play's snapshot may show a pointer the
+player does not see yet. The caller passes the drawing's `litContent`. The plan of R03-G18-06 has the same rule.
+
 **The ground.** `touchHit` returns a surface hit at once and looks for the nearest object only when nothing was hit
-(`ScenePicker+TouchPick.swift:57`). The spec's count of "35 pickables" includes the ground, but its edge case demands
+(`ScenePicker+TouchPick.swift:57`). The spec's count of 35 pickables includes the ground, but its edge case demands
 that the reach still works over it. Both hold when the ground is in the list only while the eye is below the slab's
 top. Then it hides what is above, as seen, and reads as empty space. The pick cache keeps the list without the ground,
 because the snapshot does not change when the eye moves.
@@ -62,9 +66,12 @@ because the snapshot does not change when the eye moves.
 **Leaves.** The foliage part is a merge of equal tufts, so L2 cuts it. A part that does not divide joins the blocker.
 
 **Uncoded parts.** `OrchardPartCodes.coded` returns a mesh and a reason. With a reason, a merged part is named only when
-the level has one such object.
+the level has one such object. A blocker therefore replaces at least two pieces, and 34 pickables without the ground
+stay
+the bound.
 
-**Expected answers on the 8 × 8 lattice** (model; surface / reach / nothing): po-001 26 / 38 / 0, po-061 18 / 29 / 17,
+**Expected answers on the 8 × 8 lattice** (390 × 844, authored view, reach 22; model; surface / reach / nothing): po-001
+26 / 38 / 0, po-061 18 / 29 / 17,
 po-081 15 / 26 / 23. A picker without the reach fails 38 points on po-001 alone.
 
 **Rejected.** Depth from the GPU (not host-testable); nearest projected centre (656 of 29,102 points wrong; model).
@@ -81,10 +88,12 @@ camera again (line 421). `LitPartDrawing` keeps the handed order inside a class 
   next sync, which compares keys, classes and meshes; the same ones build nothing.
 - `hand` and `drawLit` use `camera ?? authored`. A camera whose eye is not finite counts as nil.
 - The backdrop's centre uses the same matrices, so the backdrop follows the orbit.
+- The flat drawing gets the camera in three places: when `unlitDrawing()` makes it, when a snapshot is handed over and
+  when the camera is set.
 
 **Test.** After an orbit to the opposite side the internal `bodyIndices` equals the far-to-near order of an independent
 sort in the test, and `partBuilds` is unchanged. The unselected frame with `camera = authored` equals the frame with
-nil.
+nil. A fallback forced after an orbit draws with the orbit's camera.
 
 **Rejected.** Sorting per frame in `drawLit`; per-triangle sorting (bodies are convex and do not cross).
 
@@ -148,10 +157,11 @@ copies exist.
    | 1.0 | 65, hues 3 and 4 | 1,208, hues 3, 4 and 5 |
    | 1.2 | 303, hue 3 | 303, hue 3 |
 
-   For these hues the pure role is almost the colour the crystal has already. 37 of 100 levels hold a fruit of hue 3, 4
-   or 5; 7 of 163 fruits are ripe at the start (model). The badge above the crystal always rises (0.105 or more) and
+   For these hues the pure role is almost the colour the crystal has already. 47 of 100 levels hold a fruit of hue
+   2 … 6, 37 of them one of hue 3, 4 or 5; their fruit glow runs from 0.80 to 1.18 (stored curriculum). 7 of 163 fruits
+   are ripe at the start (model). The badge above the crystal always rises (0.105 or more) and
    the reading is announced, so the selection is never invisible. It is weak exactly with Increase Contrast. Ruling O1
-   of the plan accepts this.
+   of the plan accepts this for hues 2 … 6; the twin test pins the exceptions by hue, gain and fruit glow.
    The nine stills do not meet this case: the fruits of po-001, po-041 and po-081 are dark at the start.
 
 **Glow.** The raised cap 0.40 lies above the glow's soft start 0.275 (0.55 · 0.5) and below its threshold 0.55, so a
@@ -163,12 +173,26 @@ on the lit target before the glow, as R03-G17-05 does.
 ## D6 — Drawn-state spacing
 
 **Decision.** The controller offers `drawnState(play)`; the caller owns a `DrawnStatePacer<OrchardDrawnState>`. The
-state is the setting and the selection together, so a new selection and a new preview in the same frame are one change.
+state is the level's fingerprint, the setting and the selection together, so a new selection and a new preview in the
+same frame are one change. The fingerprint is needed because two levels can have equal directions and no selection.
+
+**The shared type** is contract L1 of R03-G18-06. This gate uses `init(spacing:)` with its default 10,
+`state(at:wanted:)`
+once per frame and `isReady(at:)` for replays and hints; `record(_:at:)` serves blends and is not used. The same frame
+index means no time has passed. A lower one keeps the drawn state and counts the 10 frames afresh from it.
+
+**A new level** needs a new drawing. The caller keeps the pacer and swaps the drawing, and with it the level, snapshot
+and
+play of the input view, only when the pacer returns the new level's state.
+
+**Frame rate.** Six changes in 60 frames are three flashes a second only at 60 frames per second. The caller's index
+counts at that rate; a faster display scales it.
 
 **Tests that wait for R03-G18-06**
 - host, `PhotonOrchardPacingTests`: 120 frames, the wanted state alternating between (dark, prism 0) and (solved,
   prism 0) of po-001. Changes at least 10 frames apart, at most ⌊59 ÷ 10⌋ + 1 = 6 in any 60 frames, last state reached
-  within 10 frames;
+  within 10 frames. A second script changes between two test levels with equal directions and no selection: the change
+  waits its 10 frames;
 - iOS 27.2, `PhotonOrchardPacingFlashTests`: the same 120 frames drawn at 128 × 128 and counted with `FlashCounter`: at
   most 3 flashes per region in 60 frames. The beat runs, because it adds to the swing.
 
@@ -192,10 +216,13 @@ state is the setting and the selection together, so a new selection and a new pr
 
 `interaction-transcripts.json`, schema 1, sorted keys, no coordinates, no seed (nothing is random):
 - header: `schema`, `viewport` [390, 844], `stepTravel` 24;
-- transcript: `name`, `kind` (plus, long, returned, minus, screen, pinned, refusal), `level`, `note`, optional `setup`
+- transcript: `name`, `kind` (plus, long, returned, minus, screen, opposite, interrupted, pinned, refusal, camera),
+  `level`, `note`, optional `setup`
   (actions the Core plays first), `intent` {prism, direction}, `steps`, `expect`;
 - step `op`: `pointer` {id, phase, at, t} with `at` "prism k", "prism k centre" or "here"; `sweep` {prism, direction,
-  path: ring, right, left or back, points, t, optional `pending` and `selection`}; `command` {name}; `tick` {n};
+  path: ring, right, left or back, points, t, optional `pending` and `selection`}; `drag` {by, t} and `pinch` {factor,
+  t},
+  both from empty space; `doubleTap` {t} on empty space; `cancel`; `command` {name}; `tick` {n};
 - `expect`: `actions` ("p0 +1 1"), `moves`, `fingerprint`, `cues`, `texts`, `cameraMoved`.
 
 | Kind | Levels and prisms | Number |
@@ -203,14 +230,22 @@ state is the setting and the selection together, so a new selection and a new pr
 | plus, long, returned | po-001 0, po-021 0, po-041 0, po-081 1 | 12 |
 | minus | po-001 0, po-021 0, po-041 1, po-081 3 | 4 |
 | screen | po-001 0, right and left, from within 8 points of the centre | 2 |
+| opposite | po-001 0: +1 after an orbit by π (two drags of 300 points) | 1 |
+| interrupted | po-001 0, each after a sweep to +1: second finger; system cancel; undo, with one accepted turn as `setup` | 3 |
 | pinned | po-081 0 | 1 |
-| refusal | the reasons of SC-005 on po-001 and on the impossible fixture of the Core tests, rebuilt | 9 |
+| refusal | po-001 for seven reasons (levelEnded after a solving commit); po-081 0 for pinnedPrism, as a raw rule action; `r03-g17-cx-twin` of the Core tests, rebuilt, for levelEnded on an impossible play | 9 |
+| camera | po-001 and po-081: orbit past both pitch limits, pinch past both distance limits, double tap | 6 |
 
-A named point resolves to a surface point of the prism that the test's own ray test calls visible. "prism k" lies at
+Together 38 transcripts. The undo transcript expects the undo as its only action; the camera transcripts expect none.
+Taps are not transcripts: they are tested with the picking points of SC-002.
+
+A named point resolves to a surface point of the prism that the test's own ray test calls visible, "empty space" to a
+point that hits nothing. "prism k" lies at
 least 9 points from the ring's centre, "prism k centre" within 8. The test expands a sweep into moves along the
 projected ring, so a change of framing does not break the file.
 
-The digest combines `PhotonOrchardReplay.digest` of the transcripts in file order. It starts as "RECORD" and is pinned
+The digest combines `PhotonOrchardReplay.digest` of all 38 transcripts in file order. It starts as "RECORD" and is
+pinned
 after two agreeing host runs. No mesh digest enters it, so debug and release agree.
 
 **Independent sides**: the expected action lists, moves and judgements come from a Python re-reading of the rules (for
@@ -222,7 +257,11 @@ far-to-near sort are written again in the tests.
 ## D9 — Commands, texts and accessibility
 
 - The three selection cycles use `SceneSelectionCycle.next(count:current:forward:)`.
-- An adjustment on an element selects its prism first, then runs `turn`. A pinned prism answers with cue and text.
+- A selecting command and VoiceOver's activate select and announce the reading.
+- An adjustment on an element selects its prism first, then runs `turn`. A pinned prism answers with cue and text, also
+  on
+  an ended level: the pinned check comes before the ended check, as in the shared touch flow.
+- Every command first ends a running sweep (plan §Commands during a touch).
 - Failed-check texts follow the judgement: the first dark fruit, else the first bruised fruit, else the first lost beam.
 - `highlightGain(_:increaseContrast:)` keeps the rule in tested code; the caller reads the system setting.
 

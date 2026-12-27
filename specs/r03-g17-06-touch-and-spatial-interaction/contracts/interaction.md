@@ -3,7 +3,8 @@
 Plan of 2026-12-27; nothing here is built. The pure blocks (types, picking, controller, input map, shading) were
 type-checked against the built modules of `PhotonOrchardCore`, `PhotonOrchardScene` and VisualCore on 2026-12-27
 (Swift 6 mode, macOS, bodies stubbed, together with [shared.md](shared.md)). The iOS blocks were compared with the
-source by reading only. Bodies are left out; a `private` or internal helper is named only where a test needs it.
+source by reading only. `OrchardDrawnState` gained its fingerprint at checklist, after that check. Bodies are left out;
+a `private` or internal helper is named only where a test needs it.
 
 Paths are under `Packages/ExperiencesRound03/PhotonOrchard/`.
 
@@ -95,17 +96,19 @@ public struct OrchardInteractionOutput: Sendable, Equatable {
                 feedback: [OrchardFeedback] = [])
 }
 
-/// The state whose drawn changes are spaced (FR-R03G1706-011): the shown setting and the selection.
+/// The state whose drawn changes are spaced (FR-R03G1706-011): the level, the shown setting and the selection.
 ///
 /// Range: a board setting of the level and an object of it. Cost: O(prisms) to compare.
 public struct OrchardDrawnState: Sendable, Equatable {
+    /// The level's fingerprint: a new level is a change even with equal directions.
+    public let levelFingerprint: String
     /// The preview's setting while a turn is pending, else the play's.
     public let setting: PhotonSetting
     /// The highlighted object.
     public let selection: OrchardSelection?
 
     /// A drawn state with these values. Cost: O(1).
-    public init(setting: PhotonSetting, selection: OrchardSelection?)
+    public init(levelFingerprint: String, setting: PhotonSetting, selection: OrchardSelection? = nil)
 }
 ```
 
@@ -140,7 +143,7 @@ public enum PhotonOrchardPicking {
     /// The pickables of a snapshot without the ground: prisms whole, fruits and lanterns cut by their part codes,
     /// leaves as equal slices, uncut parts merged under ``blockerID``. Beams and crowns give none.
     ///
-    /// Range: at most 8 + 6 + 4 + 16 + 1. Cost: O(vertices). Deterministic.
+    /// Range: at most 34 (8 + 6 + 4 + 16; a blocker replaces at least two pieces). Cost: O(vertices). Deterministic.
     public static func pickables(_ snapshot: PhotonSceneSnapshot, level: PhotonOrchardLevel) -> [Pickable]
 
     /// The pickables that frame the accessibility elements: ``pickables(_:level:)`` of prisms, fruits and lanterns.
@@ -152,7 +155,7 @@ public enum PhotonOrchardPicking {
     /// The object under a touch: the nearest surface, else the nearest prism, fruit or lantern within `touchRadius`
     /// points. The ground joins the list only when the eye is below the slab's top, and then reads as nothing.
     ///
-    /// Range: any finite touch. Cost: one pick over at most 36 pickables. Deterministic.
+    /// Range: any finite touch. Cost: one pick over at most 35 pickables. Deterministic.
     public static func pick(at touch: Vec2, viewport: Vec2, camera: OrbitCamera, pickables: [Pickable],
                             level: PhotonOrchardLevel, snapshot: PhotonSceneSnapshot,
                             touchRadius: Double) -> OrchardPick
@@ -179,7 +182,8 @@ Rules:
   `PhotonOrchardSceneCompiler.groundThickness` (0.10); a hit on 901 reads as `.none`.
 - `twist` is `RingTwist(centre: PhotonOrchardSceneCompiler.cellCentre(cell, level), axis: twistAxis, radius:
   twistRadius, camera:, viewport:, minimumExtent: centreReach)`. The controller then asks
-  `usable(at: touch, touchRadius: centreReach)`; nil means screen +x travel.
+  `usable(at: touch, touchRadius: centreReach)` once, at the touch-down; nil means screen +x travel for the whole
+  gesture. Later moves that end within the 8 points travel 0.
 - `target` never gives a ring. The controller adds it, so a pick can be tested without a camera.
 
 ## Controller (`Scene/PhotonOrchardInteraction.swift`)
@@ -216,11 +220,13 @@ public struct PhotonOrchardInteraction: Sendable {
     /// The previewed setting while a turn is pending, else nil. Cost: O(prisms). Deterministic.
     public func previewSetting(_ play: PhotonOrchardPlay) -> PhotonSetting?
 
-    /// The state the picture should show: the previewed or played setting with the selection. The presenter gives it to
-    /// the drawn-state pacer; the controller itself never waits. Cost: O(prisms). Deterministic.
+    /// The state the picture should show: this level's fingerprint, the previewed or played setting and the selection.
+    /// The presenter gives it to the drawn-state pacer; the controller itself never waits. Cost: O(prisms).
+    /// Deterministic.
     public func drawnState(_ play: PhotonOrchardPlay) -> OrchardDrawnState
 
-    /// Handles one pointer event. Range: non-finite input is ignored. Cost: one pick at the first touch-down.
+    /// Handles one pointer event; `snapshot` is the one drawn now, `play` the current play, which may be newer.
+    /// Range: non-finite input is ignored. Cost: one pick at the first touch-down.
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: PhotonSceneSnapshot,
                                 play: PhotonOrchardPlay, tick: Int) -> OrchardInteractionOutput
 
@@ -255,11 +261,15 @@ public struct PhotonOrchardInteraction: Sendable {
     /// The output of an input that changed nothing (`TwistTouchHandling`). Cost: O(1).
     public func twistIdleOutput() -> OrchardInteractionOutput
 
-    /// Runs one key or button command. Cost: O(prisms) or one readout. Deterministic.
+    /// Runs one key or button command. A running sweep or a press on an object ends first (see below). A selecting
+    /// command announces the reading; a turn of a pinned prism answers with its cue and text, also on an ended level.
+    /// Cost: O(prisms) or one readout. Deterministic.
     public mutating func command(_ command: OrchardKeyCommand, play: PhotonOrchardPlay,
                                  tick: Int) -> OrchardInteractionOutput
 
-    /// Runs one accessibility action on element `id`. Cost: as ``command(_:play:tick:)``. Deterministic.
+    /// Runs one accessibility action on element `id`: activate selects and reads, an adjustment selects its prism and
+    /// turns it, a named action runs its command. A running sweep ends first. Cost: as ``command(_:play:tick:)``.
+    /// Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, play: PhotonOrchardPlay,
                                        tick: Int) -> OrchardInteractionOutput
 }
@@ -272,6 +282,12 @@ extension OrchardInteractionOutput: TwistTouchOutput {}
 `pending` has an internal setter over the shared session, as in Color Vaults. Internal, for tests: `pickCache`
 (`ScenePickCache<OrchardPickKey>`, `OrchardPickKey` (new) = level fingerprint, setting, tier and detail tier of the
 snapshot).
+
+**Commands during a touch.** `command` and `accessibility` begin with `session.discardPending()` and
+`session.gesture.makeInert()` (`TwistControlGesture.swift:226`), before anything else, for every command. The shared
+session has no call for this from a command path; both members are public. Clearing `pending` alone is not enough,
+because the gesture restates its count on release and gives `.commit`. The phase stays inert until the last finger
+lifts.
 
 ## Commands, elements, readings and settings (`Scene/PhotonOrchardInputMap.swift`, new)
 
@@ -438,7 +454,8 @@ Internal, for tests: `highlighted: OrchardSelection?`, `highlightStrength: Doubl
 `variantKinds`.
 
 `Experience/PhotonOrchardGeometryDrawing.swift` gains the same `public var camera: OrbitCamera?` (nil: the authored
-view); the lit drawing passes its own on when it falls back.
+view). The lit drawing passes its own on in three places: in `unlitDrawing()`, which makes the flat drawing when the lit
+path fails, with every handed snapshot, and in its `camera` setter.
 
 ## Shader variants (`Experience/PhotonOrchardShaders.swift`, edited; iOS, internal)
 
@@ -479,7 +496,7 @@ public final class PhotonOrchardInputView: SceneInteractionView<PhotonOrchardInt
     public var play: PhotonOrchardPlay? { get }
     /// A view with these settings and the accessibility identifier "photon-orchard-input".
     public init(settings: OrchardInputSettings = .standard)
-    /// Shows a level, snapshot and play; a new level starts a new controller. Cost: O(level).
+    /// Shows a level, the snapshot that is drawn and the play; a new level starts a new controller. Cost: O(level).
     public func update(level: PhotonOrchardLevel, snapshot: PhotonSceneSnapshot, play: PhotonOrchardPlay,
                        tick: Int? = nil)
     /// The elements of `PhotonOrchardInputMap.controls`, framed by the objects' own vertices.
@@ -495,8 +512,13 @@ It conforms `PhotonOrchardInteraction` to `SceneInteractionDriving` and `TwistSe
 ## What the caller (R03-G17-10) does
 
 1. applies the actions of an output to its play and calls `accepted` or `rejected`;
-2. each frame gives `interaction.drawnState(play)` and the frame index to `DrawnStatePacer<OrchardDrawnState>`
-   (R03-G18-06) and draws the answer: `update(setting:)` and `setHighlight(_:gain:)` from the paced state;
+2. each frame calls `state(at: frame, wanted: interaction.drawnState(play))` on its one
+   `DrawnStatePacer<OrchardDrawnState>` (`init(spacing: 10)`; contract L1 of R03-G18-06) and draws the answer:
+   `update(setting:)` and `setHighlight(_:gain:)` from the paced state. The frame index counts at 60 per second;
 3. sets `drawing.camera = interaction.camera` every frame; the camera is never paced;
-4. passes `highlightGain(_:increaseContrast:)` with the system setting;
-5. offers `previousPrism`, `nextPrism`, `turn(direction: -1)` and `turn(direction: 1)` as 44-point buttons.
+4. passes the drawn snapshot (`drawing.litContent`) with the current play to the input view's `update`;
+5. keeps the pacer over a level change: it wants `OrchardDrawnState(levelFingerprint:setting:selection:)` of the new
+   level, and swaps the drawing and the input view's level in the frame in which the pacer returns that state;
+6. asks `isReady(at:)` before a replay or a hint gives its next step;
+7. passes `highlightGain(_:increaseContrast:)` with the system setting;
+8. offers `previousPrism`, `nextPrism`, `turn(direction: -1)` and `turn(direction: 1)` as 44-point buttons.

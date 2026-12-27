@@ -9,7 +9,10 @@ leaves (at most 8, 6, 4 and 16).
 - **`Pickable.slices`** (L2): a pure function, no state.
 - **`TwistInputSettings<Game>`** (L3): three finite numbers, `stepTravel` 8 … 64 (24), `touchRadius` 22 … 44 (22) and
   `highlightGain` 0 … 1 (0.5). It can only be made valid. `Game` is a tag and is not stored.
-- **`DrawnStatePacer<OrchardDrawnState>`** (R03-G18-06): last drawn state, its frame, latest wanted state; spacing 10.
+- **`Pickable.coded`, `Mesh.mergedOrFirst`** (L4): pure functions, no state.
+- **`DrawnStatePacer<OrchardDrawnState>`** (R03-G18-06, contract L1): `drawn`, `countedFrom`, `spacing` 10. The wanted
+  state is an argument of every call. One pacer lives as long as the experience is shown; a level change keeps it.
+- **`OrchardDrawnState`**: level fingerprint, setting, selection.
 
 ## Controls, picks and ids
 
@@ -34,9 +37,9 @@ leaves (at most 8, 6, 4 and 16).
 |---|---|---|
 | `level`, `settings` | fixed for the value's life | a new controller |
 | `session` | arbiter, orbit, pointers, pending count | `cancel`, the end of a gesture |
-| `touchSnapshot` | the snapshot of the touch-down, for leaf readings | the next first touch |
+| `touchSnapshot` | the snapshot drawn at the touch-down, for leaf readings | the next first touch |
 | `selection` | prism, fruit, lantern or nil | tap on empty space, Escape, another level |
-| `pending` | (prism, ±1) or nil; derived from the session | release, second finger, cancel, another selection |
+| `pending` | (prism, ±1) or nil; derived from the session | release, second finger, cancel, any command, another selection |
 | `lastState`, `lastTick` | the caller's last play and tick | every call |
 | `pickCache` | the list of the last snapshot, without the ground | another snapshot key |
 
@@ -55,13 +58,16 @@ press(empty, ground)  ── tap ──▶ selection = nil;   double tap ──�
 twisting ── release, pending ≠ 0 ──▶ one .turn action, idle
 twisting ── release, pending = 0 ──▶ idle
 twisting ── second finger ──▶ pending = nil, pinching;   ── cancel ──▶ pending = nil, idle
+twisting ── any command ──▶ pending = nil, inert until the finger lifts; then the command runs
+press(object) ── any command ──▶ inert until the finger lifts; then the command runs
 press(turnable prism), level ended ── drag ──▶ the level-ended text once, inert
+press(pinned prism), level ended ── drag ──▶ as on an open level: lockPrism + text once, then orbiting
 ```
 
 ## Output
 
 At most one action. `feedback` keeps its order: cue, then text. `drawnState(play)` is derived, not part of the output:
-(`previewSetting(play) ?? play.setting`, `selection`).
+(the level's fingerprint, `previewSetting(play) ?? play.setting`, `selection`).
 
 ## Elements
 
@@ -70,7 +76,10 @@ At most one action. `feedback` keeps its order: cue, then text. `drawnState(play
 | 1 | "Prism k", k = 0 … P − 1 | adjustable | reading without the label |
 | 2 | "Fruit i" | static | the same |
 | 3 | "Lantern e" | static | the same |
-| 4 | "Reset view" (shared, when the orbit moved) | button | none |
+
+The container, not an element, carries the shared action "Reset view" while the orbit is moved. An object outside the
+view
+has no element. Activate selects and reads.
 
 Each of the first three carries Undo, Redo, Restart and Check. Frames come from the object's own vertices and grow to
 44 × 44 points (`SceneElement.grown`). At most 18; the curriculum has at most 14 (model).
@@ -84,7 +93,7 @@ The words of spec §Readings, built from one `PhotonOrchardField.readout`:
 | position | the level's cell, "(x, y, z)" |
 | direction | `LatticeAxis.name` |
 | hue | `HueStep.name` (number, glyph and marks) |
-| fruit state and arrivals | `FruitReadout.state`, `.arrivals` |
+| fruit state and arrivals | `FruitReadout.state`, `.arrivals`; several hues joined by " and " |
 | beam end | `BeamReadout.end`, `.finalHue` |
 | "light enters" | whether any `BeamReadout.path` holds the prism's cell |
 | "turnable" or "pinned" | `level.pinned` |
@@ -106,7 +115,7 @@ The words of spec §Readings, built from one `PhotonOrchardField.readout`:
 
 | Field | Meaning |
 |---|---|
-| `camera` | nil or the controller's camera |
+| `camera` | nil or the controller's camera; the flat fallback gets the same one |
 | `variantKinds` | kinds whose variant copies are in the handed list; grows with the first highlight, emptied by `releaseGPU()` |
 | `bodyIndices` | the far-to-near order last handed over (recorded field) |
 | highlight | the shared `SelectionHighlight<OrchardSelection>` |

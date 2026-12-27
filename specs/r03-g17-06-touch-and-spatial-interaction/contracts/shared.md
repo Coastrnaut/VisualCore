@@ -2,11 +2,22 @@
 
 Plan of 2026-12-27; nothing here is built. Three lifts go into **VisualCoreScenes** (`Packages/VisualCore`): L2, equal
 triangle slices of a merged part; L3, the three twist input settings with their check; and L4, the coded pieces of a
-merged part with the blocker mesh. They exist today as code of Color Vaults, which adopts them in the same commit. L1,
-`DrawnStatePacer`, is built by R03-G18-06 in
-VisualCoreParameters; its signatures are in that gate's contract and are not repeated here.
+merged part with the blocker mesh. They exist today as code of Color Vaults, which adopts them in the same commit.
 
-The Swift blocks of this file were type-checked together against the package's built modules on 2026-12-27 (Swift 6
+L1, `DrawnStatePacer<State: Equatable & Sendable>`, is built by R03-G18-06 in VisualCoreParameters. The whole type is in
+[that gate's contract, L1](../../r03-g18-06-touch-and-spatial-interaction/contracts/shared.md). Its members:
+
+| Member | Used here |
+|---|---|
+| `init(spacing: Int = 10)` | yes, with 10 |
+| `mutating func state(at frame: Int, wanted: State) -> State` | once per drawn frame |
+| `func isReady(at frame: Int) -> Bool` | before the next step of a replay or a hint |
+| `mutating func record(_ state: State, at frame: Int)` | no; for the blends of R03-G19-06 |
+
+Two rules this gate relies on: the same frame index means that no time has passed; a lower one keeps the drawn state and
+counts the 10 frames afresh from the lower number.
+
+The Swift blocks of L2 and L3 were type-checked together against the package's built modules on 2026-12-27 (Swift 6
 mode, macOS, `swiftc -typecheck`), including the forms in which Color Vaults' recorded code and tests use L3. L3 was
 also compiled and run alone, unoptimised and optimised, with a stand-in for `SceneInputRanges`: the 12 refusal cases of
 Color Vaults' own test gave the right name and code. No package was built and no package test was run.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Draft, amended at checklist on 2026-12-27
 
 **Ledger gate**: R03-G17-06 (migration ledger, game feature of experience R03-G17) · FR-R03G1706-###,
 SC-R03G1706-###, T-R03G1706-###
@@ -134,6 +134,33 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
   R03-G18-06. The other games keep their input settings until they are touched.
   - Rejected: no lift (rule 13); adoption of L3 by all eight games now (public types of recorded games would change for
     no behaviour).
+  - Amended at checklist (plan ruling O3): L4, the coded pieces of a merged part and the blocker mesh, is lifted too;
+    Color Vaults adopts it in the same commit.
+
+### Amended at checklist, 2026-12-27
+
+The lead accepted the 20 findings of [checklists/interaction.md](checklists/interaction.md):
+
+- F1: a command during a sweep ends the sweep; the release then sends nothing (§Edge Cases, FR-007).
+- F2: a new level is a spaced change; the drawn state holds the level's fingerprint (§Edge Cases, FR-011).
+- F3: the frame index counts at 60 per second (§Drawn-change spacing, §Assumptions).
+- F4: a ripe crystal of hue 2 … 6 is the known exception of SC-007.
+- F5: a touch-down picks on the snapshot that is drawn, not on one that waits (FR-002).
+- F6: lift L4 is named (Q5, §Lift candidates, §Proposed files).
+- F7: a pinned prism answers "pinned" on an ended level too (US5, FR-009).
+- F8: a selecting command and VoiceOver's activate announce the reading (FR-007, FR-008).
+- F9: `pinnedPrism` is refused on po-081; the impossible fixture is `r03-g17-cx-twin` (SC-005).
+- F10: camera, interrupted and opposite-view transcripts have a number (SC-001, SC-003, SC-006).
+- F11: SC-002 names its window, view and touch radius.
+- F12: the flat fallback draws with the same camera, whenever it is made (FR-005).
+- F13: "Reset view" is an action of the container, not an element (FR-008).
+- F14: an object outside the view has no element until it is back in view (FR-008).
+- F15: at most 34 pickables, 35 with the ground, in every document.
+- F16: the quickstart runs the tests of L4.
+- F17: several arriving hues are joined by " and " (§Readings).
+- F18: the 8 points round the ring's centre are judged at touch-down (FR-003).
+- F19: the camera limits are given as numbers (FR-005).
+- F20: bit-identity holds for the authored camera (FR-006).
 
 ## Product meaning
 
@@ -288,8 +315,10 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
    `budgetExhausted`; `flashBudget` and the shared no-moves text are given.
 2. **Given** an empty undo list, **When** undo is sent, **Then** the shared nothing-to-undo text is announced.
 3. **Given** a refusal, **When** it is reported, **Then** the interaction never retries the action.
-4. **Given** a level that ended, **When** a prism is swept, **Then** nothing is pending and the level-ended text is
-   announced once per gesture.
+4. **Given** a level that ended, **When** a turnable prism is swept, **Then** nothing is pending and the level-ended
+text
+   is announced once per gesture. A pinned prism answers as in User Story 2 also on an ended level, for a drag, a key
+   and an adjustment.
 5. **Given** a finger that trembles across the half-step mark of prism 0 in po-001, **When** the preview alternates
    between the dark and the solved orchard, **Then** the drawn picture changes at most once in 10 frames and ends on the
    last wanted state.
@@ -300,6 +329,10 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 
 - **Second finger during a sweep.** The pending turn is discarded (no action), and the pinch takes over the camera.
 - **Touch cancelled by the system.** The preview ends and no action is sent.
+- **A command during a sweep.** A key, button or accessibility command ends the sweep first: the pending turn is
+  discarded, and the rest of that touch sends nothing, selects nothing and does not orbit. Then the command runs. This
+  holds for every command, Reset view included, and also for a finger that rests on an object before a drag. A camera
+  drag or pinch that is already running goes on.
 - **Direction wrap.** −z turned +1 is +x and +x turned −1 is −z; the preview shows it.
 - **Long sweep.** Once round a prism passes six steps. Six actions would exceed po-001's budget of 5 (stored
   curriculum) and end on the starting direction; the clamp ±1 sends one.
@@ -308,8 +341,8 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 - **View from another side.** The six directions run round the screen in turning order only while the eye looks from the
   octant of the authored view or from the opposite one, a quarter of the yaw and pitch range (model). From elsewhere
   a step may jump across the ring. The preview shows the result before release (Q1).
-- **Finger down within 8 points of the prism's centre.** The ring gives no direction; screen +x travel applies: right
-  is +1.
+- **Finger down within 8 points of the prism's centre.** The ring gives no direction; screen +x travel applies for the
+  whole gesture: right is +1.
 - **Ground.** Seen from above it lies behind everything and is not a target: a tap there is a tap on empty space, and
   the 22-point reach of nearby objects still works. When the eye is below the slab's top (possible in all 100 levels at
   the lowest pitch; model), the slab hides what is above it: it stops the pick and behaves as empty space.
@@ -320,7 +353,11 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   and VoiceOver still reach everything.
 - **A leaf part that cannot be cut into equal leaves.** No leaf is named; the part blocks as a whole.
 - **A failed commit.** Play stays open; turns and checks stay allowed.
-- **Next level.** The selection, the pending turn and the drawn-change spacing start afresh.
+- **Next level.** The selection and the pending turn start afresh. The spacing goes on: the first picture of the new
+  level is a drawn change like any other, and the caller keeps its pacer.
+- **A frame index that does not rise.** The same index again means that no time has passed. A lower index keeps the
+  drawn
+  state and counts the 10 frames afresh from the lower number.
 - **View resize or rotation during a gesture.** The gesture continues in the new coordinates; no action is lost or
   doubled.
 - **The lit drawing fell back to unlit.** No highlight is drawn; the preview, the readings and play go on.
@@ -333,8 +370,10 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 - **FR-R03G1706-001**: A pure, host-testable gesture controller MUST turn pointer events and the touch-down scene
   snapshot into Photon Orchard actions, camera changes, selection, a pending turn, a preview and feedback, with no
   screen. Inputs are down, move, up and cancel with 1–2 pointers. It is built on the shared twist-control flow.
-- **FR-R03G1706-002**: A touch-down MUST pick at most one object through the shared scene picker on the touch-down
-  snapshot and camera; the nearest solid object in depth wins.
+- **FR-R03G1706-002**: A touch-down MUST pick at most one object through the shared scene picker on the snapshot and
+  camera that are drawn at that moment; the nearest solid object in depth wins.
+  - While a drawn change waits (FR-R03G1706-011), the finger meets what the player sees. Actions, readings and texts use
+    the play.
   - Prism k is its whole part. Fruits and lanterns are cut from their merged parts by the R03-G17-05 codes (2i … 2i + 1
     and 2e … 2e + 1). Leaf l is the l-th equal triangle slice of the foliage part.
   - Beams and crowns are not targets: a touch on them reaches the object behind (Q2).
@@ -343,8 +382,9 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 - **FR-R03G1706-003**: A drag from a turnable prism MUST twist it, clamped to ±1.
   - The shared ring twist about world (1, 1, 1), centred on the prism's cell centre, with radius 0.40 · √(2/3) ≈ 0.327
     (the circle the six pointer places lie over). Counter-clockwise seen from the authored view is +1 (Q1).
-  - The ring is used whenever its extent on screen is at least 8 points; within 8 points of its centre, or when it is
-    smaller, screen +x travel applies.
+  - The ring is used when its extent on screen is at least 8 points and the finger goes down at least 8 points from its
+    centre; otherwise screen +x travel applies for the whole gesture. During a ring sweep, a move that ends within 8
+    points of the centre adds nothing.
   - While twisting, the preview MUST show `PhotonOrchardField.turned(level, setting, turn)` for a pending ±1 and the
     play's setting for 0.
   - On release with a pending count, exactly one `.turn(prism: "p<k>", direction:, tick:)` MUST be sent through
@@ -352,10 +392,12 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 - **FR-R03G1706-004**: A tap MUST select and announce, sending no action and agreeing with `PhotonOrchardField.readout`
   at the play's setting. The texts are in §Readings. No reading depends on colour.
 - **FR-R03G1706-005**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point; a pinch MUST
-  change the distance within the limits; a double tap on empty space MUST reset the view. Camera changes MUST never
-  change the play state.
+  change the distance; a double tap on empty space MUST reset the view. Camera changes MUST never change the play state.
+  - The limits are those of `SphereFraming`: yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r with r the bounding
+    radius. In a portrait view the far limit is max(4 r, d · 4 ÷ 2.2), d being the authored distance of that view.
   - The lit drawing MUST draw with the camera the picking uses. It gains a settable camera whose nil keeps the
-    R03-G17-05 picture bit for bit.
+    R03-G17-05 picture bit for bit. The flat fallback MUST draw with the same camera, also when it is made after an
+    orbit.
   - When that camera's eye moves, the translucent prism bodies MUST be ordered far to near again from the new eye.
     Today the order is derived only when a snapshot is handed over, from the authored eye.
 - **FR-R03G1706-006**: Selection MUST be one prism, one fruit, one lantern or none.
@@ -363,7 +405,8 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   - The drawing MUST show it with the shared `SelectionHighlight` and highlight uniforms: a prism's body and pointer; a
     fruit's crystal, badge and marks; a lantern with its badge and marks.
   - With the system setting Increase Contrast the highlight gain MUST be 1.0 instead of the default.
-  - A frame with no selection and nothing pending is bit-identical to the R03-G17-05 picture.
+  - A frame with no selection, nothing pending and the authored camera (or none set) is bit-identical to the R03-G17-05
+    picture.
   - Selection, the pending turn and the camera are never persisted.
 - **FR-R03G1706-007**: A keyboard map MUST provide these keys, giving the same actions as touch for the same intent:
   - Tab and Shift-Tab: the next or previous prism 0 … P − 1, pinned included (wrapping);
@@ -372,27 +415,37 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   - Escape: clear the selection; ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart; Space: check (commit); 0: reset view.
   - With nothing selected, a forward key selects the first of its kind and the Shift form the last. Arrows with no prism
     selected send nothing and announce "Select a prism first".
-- **FR-R03G1706-008**: Accessibility MUST expose one element per prism, fruit and lantern, plus the shared "Reset view"
-  when the camera has moved: at most 8 + 6 + 4 = 18 by the rules.
+  - A command that selects announces the reading of the selected object, as a tap does.
+  - Any command during a sweep ends the sweep first (§Edge Cases).
+- **FR-R03G1706-008**: Accessibility MUST expose one element per prism, fruit and lantern in view: at most 8 + 6 + 4 =
+  18
+  by the rules. The container carries the shared action "Reset view" when the camera has moved.
   - Labels "Prism k", "Fruit i", "Lantern e"; the value is the reading without the label.
   - Turnable prisms are adjustable (increment +1, decrement −1); on a pinned prism an adjustment gives the cue and text
     of User Story 2. Fruits and lanterns are static.
+  - Activate selects the object and announces its reading. An adjustment selects its prism first.
   - Every element carries the custom actions Undo, Redo, Restart and Check.
   - Frames come from the shared projection of the object's own vertices and are grown to at least 44 × 44 points
-    (`SceneElement.grown`).
+    (`SceneElement.grown`). An object outside the view has no element until the camera brings it back; the keyboard
+    commands still reach it, and "Reset view" shows it again.
   - The commands of FR-R03G1706-007 MUST be callable without a keyboard, so that the presenter can offer them as
     44-point buttons (§Hit targets).
 - **FR-R03G1706-009**: Every refused action MUST surface its `ActionRejected.Cue` and the text of the refusal table, and
   MUST leave the play state unchanged. The interaction MUST never retry. `staleTick` is a caller timing fault: cue
-  `none`, no text. A blocked drag or adjustment on a pinned prism gives the same cue and text without sending an action.
+  `none`, no text. A blocked drag, key or adjustment on a pinned prism gives the cue and text of `pinnedPrism` without
+  sending an action, also on an ended level.
 - **FR-R03G1706-010**: The same intent MUST cost the same moves whatever the input method, and transcripts MUST replay
   deterministically: the same transcript on the same level gives the same action list, final fingerprint and
   `PhotonOrchardReplay.digest`, on the host and the iOS 27.2 simulator (iOS 26.5 at X-R03-G17). Selection, readings,
   preview, camera, a blocked drag and a cancelled sweep cost nothing.
 - **FR-R03G1706-011**: Two drawn changes of the orchard's state MUST be at least 10 frames apart, whatever causes them:
-  preview, turn, undo, redo, restart, held keys, a replay or a hint.
-  - The drawn state is the shown setting together with the selection. The first change after a pause is drawn at once.
-    A change wanted too early waits; only the latest wanted state is drawn.
+  preview, turn, undo, redo, restart, held keys, a new level, a replay or a hint.
+  - The drawn state is the level (by its fingerprint), the shown setting and the selection together; one pacer spaces
+    all
+    three. The first change after a pause is drawn at once. A change wanted too early waits; only the latest wanted
+    state
+    is drawn.
+  - Frames are counted at 60 per second (§Assumptions).
   - The rules, the texts and the cues never wait. Camera changes and the beam's pulse are not state changes.
 - **FR-R03G1706-012**: Every piece this interaction would copy from an earlier game MUST live in VisualCore, with `///`
   docs, an API baseline update and host tests; adopters keep their pinned digests, and the reference regression MUST
@@ -423,13 +476,14 @@ interval (0.3 s).
 
 - **Orchard control**: what a touch can name: a prism, a fruit, a lantern or a leaf (read only).
 - **Orchard pick**: a control, a blocker or nothing.
-- **Orchard interaction state**: the shared session, the touch-down snapshot, the selection (prism, fruit or lantern)
+- **Orchard interaction state**: the shared session, the snapshot drawn at touch-down, the selection (prism, fruit or
+  lantern)
   and the pending turn (prism and count).
 - **Orchard interaction output**: at most one action, the selection, the pending turn, whether the camera moved, cues
   and announcements.
 - **Orchard key commands**: the closed set of non-touch commands, used by keys, buttons and assistive technology.
-- **Drawn-state pacer** (R03-G18-06's shared piece): the last drawn state, the frame it was drawn on and the latest
-  wanted state.
+- **Drawn-state pacer** (R03-G18-06's shared piece): the last drawn state and the frame its 10 frames are counted from.
+  The caller gives the wanted state on every frame.
 
 ## Success Criteria *(mandatory)*
 
@@ -443,37 +497,48 @@ interval (0.3 s).
   - A sweep −1 on prism 0 of po-001 and po-021, prism 1 of po-041 and prism 3 of po-081.
   - All use the ring (extents 13.3 … 23.1 points there; model, to be measured). Two more transcripts cover screen x: a
     drag right and a drag left that start within 8 points of the centre.
-- **SC-R03G1706-002**: Depth picking on po-001, po-061 and po-081 at their starts: for 64 of 64 fixture points per level
-  (the cell centres of an 8 × 8 lattice over the projected box of the objects), the pick equals what an independent CPU
-  ray test names: the nearest surface, else the object nearest within 22 points, else nothing. Three more points must
-  also agree: prism 1 before lantern 1 (po-061), prism 3 behind a beam (po-084) and leaf 0 before prism 4 (po-067). No
+  - Four more, on po-001: a sweep +1 after an orbit by π, which sends +1; and three interrupted sweeps (second finger,
+    system cancel, undo pressed during the sweep), which send no turn. All six are run and pinned like the 16.
+- **SC-R03G1706-002**: Depth picking on po-001, po-061 and po-081 at their starts, in the authored view on a 390 × 844
+  view with the default touch radius: for 64 of 64 fixture points per level (the cell centres of an 8 × 8 lattice over
+  the projected box of the objects), the pick equals what an independent CPU ray test names: the nearest surface, else
+  the object nearest within 22 points, else nothing. Three more points must also agree: prism 1 before lantern 1
+  (po-061), prism 3 behind a beam (po-084) and leaf 0 before prism 4 (po-067). No
   tap produces an action.
-- **SC-R03G1706-003**: Camera transcripts keep yaw, pitch and distance within the limits for every event; a reset
+- **SC-R03G1706-003**: Six of six camera transcripts on po-001 and po-081 (orbit past both pitch limits, pinch past both
+  distance limits, double tap on empty space) keep yaw, pitch and distance within the limits for every event; a reset
   returns the authored view exactly; the play fingerprint is unchanged by every one; and after every camera change the
   prism bodies are drawn in the far-to-near order of the new eye.
 - **SC-R03G1706-004**: Parity: keyboard and accessibility transcripts for the 16 intents of SC-001 give identical action
   lists and move counts (16 of 16 each). On po-001, po-021, po-041, po-061 and po-081, every prism, fruit and lantern
-  has one element with the stated label, value and actions and a frame of at least 44 × 44 points, and every reading's
+  has, in the authored view, one element with the stated label, value and actions and a frame of at least 44 × 44
+  points, and every reading's
   state words equal `readout` and the judgement.
 - **SC-R03G1706-005**: 10 of 10 refusal cases give their cue and text (none for `staleTick`) and leave the fingerprint
   unchanged: each of the 8 reasons, with levelEnded on a solved and on an impossible play, plus the blocked drag on
-  po-081's prism 0.
+  po-081's prism 0. `pinnedPrism` is sent as a raw rule action on po-081's prism 0, the impossible play is
+  `r03-g17-cx-twin`, and the other reasons use po-001.
 - **SC-R03G1706-006**: Each transcript replayed twice, and on the host and the iOS 27.2 simulator, gives the same action
-  list, fingerprint and replay digest; the digest over all transcripts is pinned. Pinned digests of games that adopt a
+  list, fingerprint and replay digest; the digest over all 38 transcripts of the fixture file is
+  pinned. Pinned digests of games that adopt a
   lift are unchanged.
 - **SC-R03G1706-007**: The highlight, for stills of a prism selection, a fruit selection and a pending-turn preview on
   po-001, po-041 and po-081 (nine PNGs with SHA-256 under `docs/apps/photon-orchard/stills-input/ios27/`):
-  - raises the mean encoded luminance of the selected object by at least 0.05; an object already near white (a ripe
-    crystal) instead changes its mean saturation by at least 0.05;
+  - raises the mean encoded luminance of the selected object by at least 0.05; a ripe crystal near white is judged by
+    its
+    mean saturation instead (at least 0.05). Known exception (plan ruling O1): a ripe crystal of hue 2 … 6 may stay
+    below
+    both. For it the badge above the crystal rises by at least 0.05, and its reading is announced;
   - adds light within 15° of the role hue in the CPU twin at the default gain 0.5 (measured on highlighted minus plain,
     linear, as Color Vaults does; the final colour of a lantern holds film and white light and is not judged); a role
     colour of saturation below 0.10 keeps its added light at saturation 0.25 or less;
   - matches the twin within 2/255 on the GPU, seen through prism glass as well;
-  - leaves the five lit stills of R03-G17-05 byte-identical with nothing selected.
+  - leaves the five lit stills of R03-G17-05 byte-identical with nothing selected and the authored camera.
 - **SC-R03G1706-008**: With a wanted state that alternates every frame for 120 frames (po-001, prism 0, dark and
   solved): drawn changes are at least 10 frames apart, at most 6 fall in any 60-frame window (arithmetic:
   ⌊59 ÷ 10⌋ + 1), the last wanted state is reached within 10 frames, and the shared flash counter finds
-  at most 3 flashes per 8 × 8 region in any 60 frames at 128 × 128 pixels on iOS 27.2.
+  at most 3 flashes per 8 × 8 region in any 60 frames at 128 × 128 pixels on iOS 27.2. A change of level between two
+  levels with equal directions and no selection also counts as a change and waits.
 
 ## Hit targets (planning model)
 
@@ -505,7 +570,9 @@ Two grown accessibility frames may overlap; assistive technology still reaches e
 R03-G17-05 measured flash safety for the beam's pulse only and handed no spacing rule over. Its sibling R03-G18-05
 (Wavefront Weaver, same family and state-driven glow) did: "at least 10 frames between two drawn state changes, also in
 replays and hints". The rule applies here too: one turn can light or darken a fruit and, when it solves, every crown.
-Six changes in 60 frames are at most three flashes, the limit of the shared flash counter.
+Six changes in 60 frames are at most three flashes, the limit of the shared flash counter. The limit is meant per
+second,
+so the frame index counts at 60 per second: a display that draws faster scales it.
 
 A change waits at most 9 frames, 0.15 s at 60 frames per second (arithmetic). The longest stored solution is 9 turns
 (po-097 … po-100), so a replay needs at least 80 frames from its first to its last change.
@@ -525,7 +592,7 @@ Parts are joined by ", ". They use the words of `PhotonOrchardField.describe`; i
 | Object | Reading |
 |---|---|
 | prism k | "Prism k at (x, y, z), pointing <direction>, shift s", then "light enters" or "no light enters", then "turnable" or "pinned" |
-| fruit i | "Fruit i at (x, y, z), target <hue name>", then "ripe", "dark" or "bruised", then "no light arrives" or "arriving <hue names>" |
+| fruit i | "Fruit i at (x, y, z), target <hue name>", then "ripe", "dark" or "bruised", then "no light arrives" or "arriving <hue names, joined by " and ">" in lantern order |
 | lantern e | "Lantern e at (x, y, z), sends <hue name> toward <direction>", then "arrives at fruit i", "lost out of the orchard", "lost at a leaf", "lost at an emitter" or "lost in a loop", then "final <hue name>" |
 | leaf l (read, never selected) | "Leaf at (x, y, z), blocks light" |
 
@@ -603,20 +670,23 @@ at its start: "Prism 0 at (1, 0, 0), pointing +z, shift 0, light enters, turnabl
 - Two actions from one gesture, key press, button or adjustment.
 - A turn action for a pinned prism sent by the interaction.
 - A reading that sends an action or disagrees with the readout or the judgement.
-- A camera change that alters the fingerprint, or a pick made with another camera than the drawn one.
+- A turn sent by the release of a sweep that a command ended.
+- A camera change that alters the fingerprint, or a pick made with another camera or another snapshot than the drawn
+  ones.
 - A preview of a setting the rules could not reach (every preview is `turned` of the play's setting).
-- Two drawn state changes fewer than 10 frames apart on one level.
+- Two drawn state changes fewer than 10 frames apart, a change of level included.
 - An accessibility element for an object the level does not have.
 
 ## Lift candidates
 
-Found by reading the sources; the plan's copy check decides (Q5). None is built.
+Found by reading the sources; the plan's copy check decided (Q5) and added L4. None is built.
 
 | Candidate | What would be copied | Callers |
 |---|---|---|
 | L1 drawn-state pacer, a pure value (state type generic, 10 frames); built by R03-G18-06, adopted here (Q4) | nothing exists before that gate; the second game to need it would copy it | Photon Orchard; Wavefront Weaver at R03-G18-06 (hand-over of R03-G18-05). R03-G19-05 … R03-G22-05 hand similar rules to their -06 gates |
 | L2 equal triangle slices of a merged part as pickables | `ColorVaultsPicking.bars(_:count:)` | Color Vaults' clash bars; Photon Orchard's leaves |
 | L3 the three input settings (step travel, touch radius, highlight gain) with their check | the body of `VaultInputSettings`; eight recorded games hold these three fields | Color Vaults; Photon Orchard |
+| L4 coded pieces of a merged part as pickables; one mesh of several that only block (plan ruling O3) | `ColorVaultsPicking.pieces(_:count:base:)` and `blockerMesh(_:)` | Color Vaults; Photon Orchard |
 
 Not a candidate: the six-direction ring (axis (1, 1, 1)). Wavefront Weaver, the only other user of `LatticeAxis` today,
 moves sources along the axes and turns no direction, so there is no second caller. It stays in the game.
@@ -647,8 +717,8 @@ This feature is rejected as a duplicate if it:
 ## Proposed files (none built)
 
 - `Packages/VisualCore/Sources/VisualCoreScenes/`: one new file per accepted lift, with tests (final names at plan):
-  `Pickable+Slices.swift` (L2), `TwistInputSettings.swift` (L3). L1 is `DrawnStatePacer.swift` of R03-G18-06
-  (in `VisualCoreParameters`).
+  `Pickable+Slices.swift` (L2, L4), `Mesh+MergedOrFirst.swift` (L4), `TwistInputSettings.swift` (L3). L1 is
+  `DrawnStatePacer.swift` of R03-G18-06 (in `VisualCoreParameters`).
 - `PhotonOrchard/Scene/PhotonOrchardPicking.swift`: the pickables of a snapshot, the prism's ring, the pick's target.
 - `PhotonOrchard/Scene/PhotonOrchardInteraction.swift`: the controller, selection and pending turn.
 - `PhotonOrchard/Scene/PhotonOrchardInputMap.swift`: keys and commands, elements, readings, refusal texts, settings.
@@ -680,17 +750,18 @@ Paths beginning with `PhotonOrchard/` are under `Packages/ExperiencesRound03/`.
 | FR-R03G1706-012 | all | SC-006, SC-007 |
 
 **Handed on**: R03-G17-07 — the colour-free clue of a prism's shift, onboarding. R03-G17-08 — `qualityTiers` 4.
-R03-G17-10 — the presenter: the cues, the 44-point buttons, the drawn-state pacer, Increase Contrast. X-R03-G17 — the
-iOS 26.5 runs.
+R03-G17-10 — the presenter: the cues, the 44-point buttons, the drawn-state pacer kept over a level change, the frame
+index at 60 per second, the drawn snapshot for the input view, Increase Contrast. X-R03-G17 — the iOS 26.5 runs.
 
 ## Assumptions
 
 - The presenter (frame loop, HUD, registration) arrives later; this feature supplies the pieces it composes.
-- The caller supplies ticks that rise by at least 1 per applied action, and a frame index that rises by 1 per drawn
-  frame.
+- The caller supplies ticks that rise by at least 1 per applied action, and a frame index that counts frames at 60 per
+  second. At 60 or fewer drawn frames per second it rises by 1 per drawn frame; a faster display scales it. That belongs
+  to the presenter of R03-G17-10.
 - The authored view of `SphereFraming` stays yaw 0.6 and pitch 0.35; another view would change the model's figures and
   the reason for the ring axis.
 - The figures marked "(model)" use simplified shapes; if the plan's probe on real meshes contradicts one, the probe wins
   and this text is corrected.
-- The impossible-play cases use an impossible fixture of the R03-G17-01 tests, rebuilt in the scene tests; the stored
+- The impossible-play cases use `r03-g17-cx-twin` of the R03-G17-01 tests, rebuilt in the scene tests; the stored
   curriculum holds no impossible level.

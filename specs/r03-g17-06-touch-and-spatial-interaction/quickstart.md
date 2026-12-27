@@ -8,7 +8,8 @@ result is listed yet: nothing was built when this was written (2026-12-27).
 One command per call, never while another Swift or Xcode run is active.
 
 ```bash
-swift test --package-path Packages/VisualCore --filter 'PickableSlicesTests|TwistInputSettingsTests'
+swift test --package-path Packages/VisualCore \
+  --filter 'PickableSlicesTests|TwistInputSettingsTests|MeshMergedOrFirstTests'
 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsInteractionTests
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardHighlightTwinTests
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInteractionTests
@@ -19,13 +20,13 @@ The last one needs `DrawnStatePacer` from R03-G18-06.
 
 | Expect | Criterion |
 |---|---|
-| 16 sweeps, 2 screen drags, 1 pinned drag and 9 refusals match the fixture file | SC-001, SC-005 |
+| 16 sweeps, 2 screen drags, 1 sweep from the opposite side, 3 interrupted sweeps, 1 pinned drag and 9 refusals match the fixture file | SC-001, SC-005 |
 | 64 of 64 lattice points on po-001, po-061 and po-081, and the three stacked points | SC-002 |
-| camera transcripts keep the limits; reset is exact; the fingerprint never changes | SC-003 |
+| 6 camera transcripts keep the limits; reset is exact; the fingerprint never changes | SC-003 |
 | keyboard and accessibility give the actions of the 16 sweeps; elements on five levels | SC-004 |
-| the interaction digest is the same twice, then pinned | SC-006 |
-| highlight rises, hue of the added light, strength 0 bit-equal | SC-007 (CPU part) |
-| at most 6 drawn changes in any 60 frames | SC-008 (host part) |
+| the interaction digest over all 38 transcripts is the same twice, then pinned | SC-006 |
+| highlight rises, the ripe crystals of hue 2 … 6 pinned as exceptions, hue of the added light, strength 0 bit-equal | SC-007 (CPU part) |
+| at most 6 drawn changes in any 60 frames; a change of level waits too | SC-008 (host part) |
 | Color Vaults' digest `90414106…0c7a29` and Photon Orchard's look digest `a0113e2c…1b044b` unchanged | SC-006 |
 
 ## Simulator (iOS 27.2)
@@ -74,7 +75,9 @@ selected object must be found at once without reading colour, and `po-001-previe
 | a selected prism is painted over a nearer one | was only one body moved to class 11? |
 | the turn goes the wrong way after an orbit | is the drawing given the controller's camera? |
 | a still differs with nothing selected | did a program text of classes 0 … 8 change? |
-| a sweep near the centre turns by left and right | intended within 8 points |
+| a sweep near the centre turns by left and right | intended when the finger goes down within 8 points |
+| a prism turns on release after a key was pressed | does the command call `makeInert()` on the session's gesture? |
+| a tap answers for a pointer that is not where it is drawn | does the input view get the drawn snapshot? |
 
 ## Later gates
 

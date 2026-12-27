@@ -3,7 +3,8 @@
 **Branch**: `r03-g17-06-touch-and-spatial-interaction` (spec directory only; work on `main`) | **Date**: 2026-12-27 |
 **Spec**: [spec.md](spec.md)
 
-**Input**: the clarified spec (five answers) and the archived `/speckit-plan` prompt of R03-G17-06 with its canonical
+**Input**: the clarified spec (five answers, amended at checklist on 2026-12-27) and the archived `/speckit-plan` prompt
+of R03-G17-06 with its canonical
 overrides: experience R03-G17 inside the single app, premium through the shared purchase, no device work before
 ImplementationLock-100, ids FR-R03G1706-###, SC-R03G1706-###, T-R03G1706-###.
 
@@ -38,9 +39,11 @@ Figures marked "(model)" come from Python models and are predictions. Nothing in
     `PhotonOrchardPlay`, `ActionRejected`, `PhotonOrchardReplay.digest`, `PhotonOrchardPuzzle.isBoard`,
     `PhotonOrchardSceneCompiler` (`cellCentre`, `pointerReach`, `groundThickness`, `camera`), `OrchardPartCodes`
     (`coded`, `bodyOrder`, `scale` 16).
-- **From R03-G18-06**: `DrawnStatePacer<State>` in VisualCoreParameters, which `PhotonOrchardScene` already links.
+- **From R03-G18-06**: `DrawnStatePacer<State>` in VisualCoreParameters, which `PhotonOrchardScene` already links:
+  `init(spacing:)`, `state(at:wanted:)`, `isReady(at:)` and `record(_:at:)`, the last not used here
+  ([its contract, L1](../r03-g18-06-touch-and-spatial-interaction/contracts/shared.md)).
 - **Storage**: none. **Platforms**: host macOS for the pure layer, iOS 27.2 simulator; iOS 26.5 at X-R03-G17.
-- **Scale**: at most 36 pickables, 18 elements, 13 programs, 2 pointers, one action per gesture.
+- **Scale**: at most 35 pickables (34 and the ground), 18 elements, 13 programs, 2 pointers, one action per gesture.
 
 ## Constitution Check
 
@@ -104,7 +107,7 @@ specs/r03-g17-06-touch-and-spatial-interaction/
 | `PO/Scene/PhotonOrchardInteraction.swift` | new | B | controller, outputs, drawn state |
 | `PO/Scene/PhotonOrchardInputMap.swift` | new | C | keys, elements, readings, texts, settings aliases, `command`, `accessibility` |
 | `PO/Scene/OrchardShading.swift` | edit | lead | `highlightRole`, `highlighted` |
-| `PO/SceneTests/PhotonOrchardInteractionTests.swift`, `PO/SceneTests/Fixtures/interaction-transcripts.json` | new | D | transcripts, picking, readings, parity, refusals, digest |
+| `PO/SceneTests/PhotonOrchardInteractionTests.swift`, `PO/SceneTests/Fixtures/interaction-transcripts.json` | new | D | 38 transcripts, picking, readings, parity, refusals, digest |
 | `PO/SceneTests/PhotonOrchardHighlightTwinTests.swift` | new | E | twin rules |
 | `PO/SceneTests/PhotonOrchardPacingTests.swift` | new | D | SC-008 on the host; waits for the pacer |
 | `PO/SceneTests/PhotonOrchardInputPlanProbe.swift` | temporary | lead | probe of research D0; never committed |
@@ -120,7 +123,7 @@ specs/r03-g17-06-touch-and-spatial-interaction/
 | `.github/workflows/ci.yml` | edit only by §CI groups | lead | group of Photon Orchard |
 | `README.md`, `docs/automatedtesting.md` | edit | lead | row, date, test entry |
 
-The probe, the two pacing files, `PhotonOrchardGeometryDrawing.swift` and the two VisualCore test files are not in the
+The probe, the two pacing files, `PhotonOrchardGeometryDrawing.swift` and the three VisualCore test files are not in the
 spec's list of proposed files. Agents write in scratch copies and hand files over; only the lead installs, builds,
 ticks and commits.
 
@@ -142,9 +145,10 @@ TwistControlSession (shared): arbiter, orbit, ring travel, count clamped to ±1
         ▼
 pending(k, c) ─▶ previewSetting = PhotonOrchardField.turned
 commit(k, c)  ─▶ SteppedCommit.unitStep ─▶ .turn(prism: "p<k>", direction: c, tick:) ─▶ PhotonOrchardPlay.apply
-        ▼
+        ▼                 a command first ends a running sweep (discardPending, makeInert)
 drawnState(play) ─▶ DrawnStatePacer (caller) ─▶ drawing.update(setting:), drawing.setHighlight(_:gain:)
 camera ─────────── every frame, never paced ─▶ drawing.camera ─▶ order of the prism bodies
+drawing.litContent (the drawn snapshot) ─▶ PhotonOrchardInputView.update ─▶ picking and element frames
 ```
 
 **Package graph** (new edges only): `PhotonOrchardExperience` → VisualCoreUI (iOS), and the same for its tests. Every
@@ -173,6 +177,7 @@ other dependency exists. VisualCoreScenes gains no import.
 | 361 … 389 | the list is built and handed once | the list is kept; variant copies are added for the kinds in `variantKinds` |
 | 380 | `eye` from the authored camera | `(camera ?? authored).eye` |
 | 392 | `fallback?.update(snapshot)` | also passes the camera |
+| 407 | `unlitDrawing()` makes the flat drawing from the snapshot | it also gets the camera; the `camera` setter passes every change on to `fallback` |
 | 396 | `classOrder()` returns `OrchardProgram.drawOrder` | each class with a highlighted object is replaced by its variant |
 | 421 | `drawLit` takes the authored camera | `camera ?? authored`, for the matrices, the eye and the backdrop centre |
 | 433 | per-part uniforms | a variant class also gets `HighlightUniforms.set` |
@@ -190,6 +195,14 @@ the order names them, and `LitPartDrawing` draws only named classes.
 - A selection change retires no renderer, so `retiredLimit` (16) is never approached by selecting. The first highlight
   of a kind compiles one program (a prism: two) and builds that kind's copies; this can cost one slow frame.
 - Every event, tick and frame index comes from the caller. No timer, no task, no stored closure.
+
+## Commands during a touch
+
+`TwistControlGesture` keeps the travel of a sweep itself. Dropping only the pending turn is therefore not enough: the
+release would still give `.commit`. `TwistControlSession` and `TwistTouchHandling` call `makeInert()` only for input of
+another level and offer no command path. The controller does it itself: `command` and `accessibility` begin with
+`session.discardPending()` and `session.gesture.makeInert()`; both are public. `makeInert()` ends a press on an object
+and a sweep and leaves a camera drag and a pinch alone. The next touch-down starts normally. No shared file changes.
 
 ## Numeric stability
 
@@ -215,11 +228,12 @@ the order names them, and `LitPartDrawing` draws only named classes.
 | setting refused | typed error `r3-g17.input`; the caller uses `.standard` |
 | camera not finite | the drawing uses the authored camera |
 | lit path fell back | flat picture with the same camera; no highlight; play goes on |
-| pacer given a smaller frame index | it starts afresh (contract of R03-G18-06) |
+| pacer given a lower frame index | the drawn state stays; the 10 frames count afresh from the lower number (contract of R03-G18-06, L1) |
+| pacer given the same frame index | no time has passed; the drawn state stays |
 
 ## Memory budget
 
-One snapshot reference, one session, one orbit, one pick list and one drawn state. The pick list holds at most 36
+One snapshot reference, one session, one orbit, one pick list and one drawn state. The pick list holds at most 35
 meshes, but `Mesh.subMesh(triangles:)` replaces only the index list, so the pieces of a part share its vertex arrays
 (copy on write) and together hold its indices once. The probe prints the index bytes against the spec's 1 MB. On the
 GPU, the variant copies add at most one more copy of the emitters, fruits, bodies and pointers; `gpuParts` reports it.
@@ -230,15 +244,18 @@ GPU, the variant copies add at most one more copy of the emitters, fruits, bodie
 |---|---|---|
 | 1 | a selected prism blended in the wrong order behind another body | parity test on po-081: the frame with prism k at strength 1e-9 differs by at most 1/255 from the unselected one |
 | 2 | the unselected picture changed by one byte after the shader edit | the five lit stills against `stills-lit/ios27/SHA256SUMS`, run first in the simulator pass |
-| 3 | a selected ripe crystal of hue 3, 4 or 5 looks unselected (model: 65 of 5,664 samples at gain 0.5, 1,208 at gain 1.0) | twin test per hue at both gains; ruling O1 |
+| 3 | a selected ripe crystal of hue 2 … 6 looks unselected (model, fruit glow 1.0: 65 of 5,664 samples at gain 0.5, 1,208 at gain 1.0; at glow 0.8 and gain 1.0 hues 2 … 6) | twin test per hue at both gains and fruit glow 0.8, 1.0 and 1.2; ruling O1 |
 | 4 | the capped highlight (0.40) passes the glow's soft start (0.275) and the object gets a halo | twin parity is measured without glow; a still per kind is looked at |
 | 5 | the 22-point reach never answers because a surface behind takes the touch | the 64-point lattice of SC-002 on po-001: 38 of 64 points must be answered by the reach (model) |
-| 6 | a turn after an orbit goes the "wrong" way | transcript from the opposite side: +1 follows the pointer's own path |
+| 6 | a turn after an orbit goes the "wrong" way | the `opposite` transcript: +1 follows the pointer's own path |
 | 7 | the pacer lands late or with another meaning | its two test files are separate; everything else closes without them |
 | 8 | Color Vaults is edited by R03-G16-09 at the same time | the adoption is one short commit; `<base>` is compared before the install |
+| 9 | undo during a sweep ends the preview, and the release still turns the prism | the `interrupted` transcript with undo: no turn is sent |
+| 10 | a touch meets a picture that still waits for its 10 frames | host test: a touch-down with the drawn snapshot and a newer play picks by the drawn one and reads by the play |
 
 **Risks handed on**: the shift clue without colour (R03-G17-07); `qualityTiers` 4 (R03-G17-08); drawing the cues, the
-buttons, the pacer in the frame loop and Increase Contrast (R03-G17-10); iOS 26.5 (X-R03-G17); touch latency and real
+buttons, the pacer in the frame loop and over a level change, the frame index at 60 per second and Increase Contrast
+(R03-G17-10); iOS 26.5 (X-R03-G17); touch latency and real
 finger sizes (device campaign, prepared but disabled).
 
 ## The VisualCore commit of this gate
@@ -296,7 +313,7 @@ of this gate.
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift` | no shared GLSL function is redefined |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | cold build of the export |
 | `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardLitStillTests PhotonOrchardExperienceTests/PhotonOrchardLookParityTests --result-name r03g1706-sim-27-lit` | the R03-G17-05 picture and parity are unchanged |
-| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardSceneTests/PhotonOrchardInteractionTests PhotonOrchardExperienceTests/PhotonOrchardInputTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests --result-name r03g1706-sim-27` | transcripts, view, order after an orbit, parity, uniform counts, stills |
+| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardSceneTests/PhotonOrchardInteractionTests PhotonOrchardExperienceTests/PhotonOrchardInputTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests --result-name r03g1706-sim-27` | transcripts, view, order after an orbit, the camera of a fallback made after an orbit, parity, uniform counts, stills |
 | `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardPacingFlashTests --result-name r03g1706-sim-27-pacing` | at most 3 flashes (after the pacer; joins `sim-27` when it is there in time) |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/photon-orchard/stills-input/ios27 --b <export>/docs/apps/photon-orchard/stills-input/ios27 --ids po-001-prism po-001-fruit po-001-preview po-041-prism po-041-fruit po-041-preview po-081-prism po-081-fruit po-081-preview --limit 0` | the committed PNGs are the rendered ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/photon-orchard/stills docs/apps/photon-orchard/stills-lit` | recorded stills untouched |
@@ -371,8 +388,9 @@ Eight agents, one writer per file, no commits, pushes or heavy builds by agents.
 
 ## Rulings of the lead (2026-12-27)
 
-- **O1, ripe crystal**: the shared rule stays. Samples are judged as Color Vaults does and the exceptions are pinned by
-  hue (3, 4 and 5). The badge above the crystal always rises and the reading is announced, so the selection is never
+- **O1, ripe crystal**: the shared rule stays. Samples are judged as Color Vaults does. The exceptions are pinned by
+  hue, gain (0.5 and 1.0) and fruit glow (0.8, 1.0 and 1.2): hues 2 … 6. The badge above the crystal always rises and
+  the reading is announced, so the selection is never
   carried by the crystal alone. Rejected: dimming the ripe crystal, which would make a selected one look less ripe.
 - **O2, fallback camera**: `PhotonOrchardGeometryDrawing.swift` gets the camera too; otherwise a fallback after an orbit
   shows another view than the picker uses.
