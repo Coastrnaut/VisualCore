@@ -560,9 +560,9 @@ oracles.
   entry in `docs/automatedtesting.md` (test and suite counts, serial seconds, load time, group seconds, lessons).
   Every figure is copied from a log. Expected: only this gate's lines are staged. Check: `git diff --cached`;
   `prepush_scan.py` exit 0; push. After: 053. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-26: README row and the R03-G22-03 entry of docs/automatedtesting.md are committed
-- [ ] T-R03G2203-056 (Lead) Document checks. Expected: both exit 0. Check: run-check `docs` = `python3
+- [X] T-R03G2203-056 (Lead) Document checks. Expected: both exit 0. Check: run-check `docs` = `python3
   scripts/validate_docs.py`; run-check `autocreator` = `python3 scripts/validate_autocreator.py`. After: 055. Refs:
-  archived prompt (documentation).
+  archived prompt (documentation). — Verified 2026-12-26: docs and autocreator exit 0
 - [ ] T-R03G2203-057 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion
   success for a stated headSha. Work never waits for a queued run: if it has not completed, the read is deferred, the
   gate record says "CI read deferred" with the run id and no claim of success, and the read is done later. A failure

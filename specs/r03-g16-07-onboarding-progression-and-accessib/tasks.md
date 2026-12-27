@@ -653,13 +653,13 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
 
 ## Phase 12: Polish (lead)
 
-- [ ] T-R03G1607-039 (lead) Documents: `README.md` (the R03-G16 row and the date) and `docs/automatedtesting.md`
+- [X] T-R03G1607-039 (lead) Documents: `README.md` (the R03-G16 row and the date) and `docs/automatedtesting.md`
   (suites, counts, times, lessons, "Last updated").
   - Work: `README.md` is staged as a blob built from HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git
     hash-object -w`, `git update-index --cacheinfo`); the same edit goes into the working tree.
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only. Commit and push.
   - Check: `docs` (row 31): `python3 scripts/validate_docs.py`.
-  - Requirements: SC-R03G1607-008. Depends on: T-037, T-038.
+  - Requirements: SC-R03G1607-008. Depends on: T-037, T-038. — Verified 2026-12-26: docs exit 0; README row (staged as a blob, this gate's sentence only) and two entries in docs/automatedtesting.md committed; the push follows with the next passing scan
 - [ ] T-R03G1607-040 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
   tick or ledger write beside them, in this or another gate; then the steering check.
   - Expected: OK three times, each with `--timeout 900`; `autocreator` exits 0.

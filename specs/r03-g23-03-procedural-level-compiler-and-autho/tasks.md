@@ -532,8 +532,8 @@ per band.
   R03-G23-03 entry in `docs/automatedtesting.md` (test and suite counts, serial seconds, load time, group seconds,
   lessons). Every figure is copied from a log. Expected: only this gate's lines are staged. Check: `git diff
   --cached`; `prepush_scan.py` exit 0; push. After: 055. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-26: README row and the R03-G23-03 entry of docs/automatedtesting.md are committed
-- [ ] T-R03G2303-058 (Lead) Document checks. Expected: both exit 0. Check: run-checks `docs` and `autocreator`. After:
-  057. Refs: archived prompt (documentation).
+- [X] T-R03G2303-058 (Lead) Document checks. Expected: both exit 0. Check: run-checks `docs` and `autocreator`. After:
+  057. Refs: archived prompt (documentation). — Verified 2026-12-26: docs and autocreator exit 0
 - [ ] T-R03G2303-059 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion
   success for a stated headSha. Work never waits for a queued run: by the owner's ruling of 2026-12-26 the read may be
   deferred; the gate record then says "CI read deferred" with the run id and no claim of success, and the read is done
