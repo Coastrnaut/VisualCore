@@ -867,3 +867,13 @@ Host tests are in `ColorVaultsInteractionTests` (`interaction-host-3`, and on iO
 | Resize during a gesture | `resizeDuringASweepSendsOneAction` |
 | Lit drawing fell back to unlit | no test |
 | Stale tick | `refusalsAnnounceAndKeepTheState` (`refusal-3-stale-tick`) |
+
+## Phase 11: Convergence
+
+- [ ] T-R03G1606-046 Add one host test to `ColorVaultsInteractionTests` that sends a check which does not solve through
+  the controller and then a turn: the play stays open, the text is announced and the turn is accepted, per spec edge
+  case "A failed commit" (partial)
+- [ ] T-R03G1606-047 Add one iOS test to `ColorVaultsInputTests` that selects a gate and a room while the lit drawing
+  has fallen back, and while the vault part's codes failed: the frame equals the one without a selection, and the
+  selection stays readable, per spec edge cases "Lit drawing fell back to unlit" and "A part whose codes failed"
+  (partial)
