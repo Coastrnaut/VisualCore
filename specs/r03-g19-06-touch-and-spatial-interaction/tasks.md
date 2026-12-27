@@ -10,6 +10,9 @@ F1 … F20 are in the documents and bind here)
 **Corrected at tasks, 2026-12-27**: the eleven faults found while drafting (K1 … K11) are settled in the plan, both
 contracts, the data model, the quickstart and the spec. The list stands at the end of plan.md.
 
+**Corrected at analyze, 2026-12-27**: five faults (A1 … A5) and ruling R7 (`symbols` of `PuzzleSlot`). The list stands
+at the end of plan.md. The number of tasks stays 60.
+
 **Format**: `- [ ] T-R03G1906-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` runs beside the other owners' open tasks, because it writes other files; `[USn]` names the user story
 of spec.md; the owner is the lead or one agent A … I. `T-0NN` is short for `T-R03G1906-0NN`; FR-0NN and SC-0NN are short
@@ -24,7 +27,7 @@ a physical destination, and no simulator figure is a device figure.
 - The lifts L2 … L5 of R03-G17-06 are in HEAD since `40a437737`: `Pickable.coded`, `TwistInputSettings`,
   `endForCommand()` and `Mesh.mergedOrFirst`. Its reference rows are green.
 - The public API baseline holds 6,614 declarations. R03-G18-06 will add 19 (L1 `DrawnStatePacer`, L2 `CarrySession`, L3
-  `SceneAnnouncements.finished`), so 6,633 are expected when this gate's window opens, and 6,673 after it.
+  `SceneAnnouncements.finished`), so 6,633 are expected when this gate's window opens, and 6,674 after it.
 - `VisualCoreScenesTests` holds 934 tests and `VisualCoreParametersTests` 100; R03-G18-06 plans 14 more in each.
 - `PendulumTimeglassSceneTests` holds 75 tests. The game has 430 public declarations, 0 undocumented.
 
@@ -262,10 +265,12 @@ written out in the test.
   - Depends on: T-007.
 - [ ] T-R03G1906-009 [P] (agent B) Tests of the shared slot strip, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreUITests/PuzzleSlotStripTests.swift` (new, `#if os(iOS)`).
-  - Work: 5 XCTests: `testColumnsForEveryCount` (2 … 8 cells at 296, 351 and 366 points and three cell sizes, also a
+  - Work: 6 XCTests: `testColumnsForEveryCount` (2 … 8 cells at 296, 351 and 366 points and three cell sizes, also a
     tiny and an infinite width), `testButtonsAreLargeAndDoNotOverlap` (hosted at 366 points for L 2 … 8: each at least
     44 × 44; L 8 is one row of 352), `testOneActionPerPress`, `testLabelsValuesAndIdentifiers`,
-    `testOneColumnAtAnAccessibilitySize`.
+    `testOneColumnAtAnAccessibilitySize`, `testSymbolsKeepTheCell` (R7: `symbols` is empty by default; a slot with two
+    symbols, and one with an unknown name, keeps its 44 × 44 cell at L 8 in one row of 352; the symbols add no
+    accessibility element, and label and value stay the caller's words).
   - Expected: they compile in T-013 and pass in T-051.
   - Check: none here.
   - Requirements: FR-004; SC-003.
@@ -274,7 +279,8 @@ written out in the test.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleSlotStrip.swift` (new).
   - Work: `PuzzleSlot`, `PuzzleSlotGrid` and `PuzzleSlotStrip` as contracts/shared.md §3: touching cells, the visible
     shape inset by 2 points, `contentShape(Rectangle())`, a tall filled bar for a set slot, a triangle for the marked
-    one, a frame for the chosen one. All texts are the caller's.
+    one, a frame for the chosen one, `symbols` beside the number and hidden from accessibility (R7). All texts are the
+    caller's.
   - Expected: T-009 passes in T-051.
   - Check: none here.
   - Requirements: FR-004; SC-003.
@@ -300,8 +306,8 @@ written out in the test.
     `PuzzleSlotStrip`).
   - Work: read `git diff -- docs/api` before the commit. One commit holds the pieces with their tests, the baseline, the
     READMEs and the ticks. It is not pushed here but after T-013.
-  - Expected: only added lines, 40 of them: 15 of `TickPacer.swift`, 8 of `TickScrub.swift` and 17 of
-    `PuzzleSlotStrip.swift`, so 6,673 after 6,633. The strip declares 22, but five have the text of existing lines of
+  - Expected: only added lines, 41 of them: 15 of `TickPacer.swift`, 8 of `TickScrub.swift` and 18 of
+    `PuzzleSlotStrip.swift`, so 6,674 after 6,633. The strip declares 23, but five have the text of existing lines of
     VisualCoreUI. No line is lost; 0 undocumented.
   - Check: `api-update`: `python3 scripts/check_public_api.py --update`.
   - Check: `api`: `python3 scripts/check_public_api.py`.
@@ -526,7 +532,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
       pt-081 at their start; area-weighted mean encoded luminance over the triangles that face the authored camera, at
       0, 0.2, 0.5 and 0.8, each as a `PROBE` line; at 0.2 at least 0.05 above 0, at 0.8 above 0.2;
     - `dialShareAndChosenSlot`: 0.5 on the rest of the dial, the full strength on the chosen slot;
-    - `highlightedLuminanceStaysUnderTheCap`: at most 0.40, below the glow threshold 0.55;
+    - `highlightedLuminanceStaysUnderTheCap`: linear luminance at most 0.40, below the glow threshold 0.55 (A2: not the
+      encoded value, which is 0.67 there);
     - `rolePerClass`: sand, brass, steel or the pendulum's own colour;
     - `lookDigestIsUnchanged`.
   - Expected: least gain about 0.055 at 0.2, and at 0.5 bob and tag at the cap *(prediction, research D11)*. They pass
@@ -576,8 +583,9 @@ transcripts keep the limits and leave the fingerprint unchanged.
     - `emptyTapClears`; a double tap on empty space and "Reset view" return the authored view exactly;
     - `cameraStaysWithinLimits`: pt-041 at 390 × 844 and 844 × 390: π/600 rad per point, yaw, pitch and distance within
       the limits at every event, fingerprint, tick and selection unchanged, a resize reframes when no finger is down;
-    - `anotherLevelClears`: selection and scrub cleared, the wanted tick that level's `focusTick`, a snapshot of another
-      level only blocks.
+    - `anotherLevelClears`: a new controller for another level has no selection, no scrub and that play's `focusTick`; a
+      snapshot or play of another level in the old one clears its selection, puts a scrub back to its start, sends no
+      action and only blocks (A4).
   - Expected: 64 of 64 three times, as `PROBE` lines. They pass at T-045.
   - Check: none here.
   - Requirements: FR-002, FR-003, FR-007; SC-002, SC-004.
@@ -609,10 +617,12 @@ transcripts keep the limits and leave the fingerprint unchanged.
     - `testStrengthZeroAndUncoveredCodesEqualTheBaseProgram`;
     - `testVariantUniformVectors`: 22 and 19 predicted, at most 32, as `PROBE` lines;
     - `testBaseSourcesHoldNoHighlight`: classes 0 … 7;
-    - `testVariantsStandInTheDrawOrder`: 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; a selected dial and pendulum are still drawn;
+    - `testVariantsStandInTheDrawOrder`: `drawOrder` is 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; a selected dial and pendulum are
+      still drawn;
     - `testEverySelectedPartRises`: pt-001, 041 and 081, chosen slot, rest of the dial, badge, bob and tag: at least
       0.05 at `highlightGain`, more at `contrastGain`;
-    - `testHighlightDoesNotGlow`: no lit pixel reaches the glow threshold.
+    - `testHighlightDoesNotGlow`: at both gains no lit pixel, decoded to linear light, lies above 0.40 by more than one
+      8-bit step, so none reaches the glow threshold 0.55; the largest value is a `PROBE` line (A2).
   - Expected: they pass at T-048.
   - Check: none here.
   - Requirements: FR-008; SC-007.
@@ -620,9 +630,13 @@ transcripts keep the limits and leave the fingerprint unchanged.
 - [ ] T-R03G1906-032 [US3] (agent G) The two highlight variants.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Work: `dialHighlightProgram` 8 and `pendulumHighlightProgram` 9 by contracts/interaction.md §Shader surface; class
-    9 takes the deforming vertex text of class 4; `programOrder` gains both. The texts of classes 0 … 7 stay byte for
+    9 takes the deforming vertex text of class 4; the new `drawOrder` holds both and the new
+    `variantTable` their sources. `programOrder`, `partPrograms` and `table` are not edited, because
+    `testShaderDigestsArePrinted` (R03-G19-05, in `sim-27-lit`) asserts exactly the eight recorded programs (A1). The
+    texts of classes 0 … 7 stay byte for
     byte: the added lines are Swift interpolations that are empty for them.
-  - Expected: T-031 passes at T-048; no `vc_` function is redefined.
+  - Expected: T-031 passes at T-048, and the 6 tests of `PendulumTimeglassLookParityTests` pass unedited; no `vc_`
+    function is redefined.
   - Check: none here.
   - Requirements: FR-008; SC-007; §Portability of spec.md.
   - Depends on: T-026, T-031.
@@ -632,8 +646,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Work: `camera` (nil draws `PendulumTimeglassSceneCompiler.camera` of the drawn snapshot), `drawnPresent`,
     `drawnSnapshot` and `setHighlight(_:gain:)`: the selected dial and pendulum change their class and codes (dial
     s … s, pendulum 2 … 3), nothing is coded again; an uncoded part is lit whole. The flat drawing gains the same
-    `camera`, handed over in `unlitDrawing()` and in the setter. No GL call in a setter; `releaseGPU` and a tier change
-    keep camera and highlight.
+    `camera`, handed over in `unlitDrawing()` and in the setter. `drawLit` passes `drawOrder` (A1). No GL call in a
+    setter; `releaseGPU` and a tier change keep camera and highlight.
   - Expected: T-031 and T-037 pass on the simulator.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-007.
@@ -658,7 +672,8 @@ action lists and fingerprints.
     - `nothingSelectedAnnounces`: ↑, ↓ and Return send nothing and say "Select a pendulum first";
     - `everySlotByKey`: 881 slots chosen by Tab and ↓;
     - `accessibilityControls`: over 100 starts at most 4 pendulum elements and one time element; label, value,
-      adjustment, the five named actions; "Reset view" is no element;
+      adjustment, the five named actions; "Reset view" is no element; the ids are `pendulumBase` + k and `timeID`, the
+      same set as `elementPickables` gives (A3);
     - `accessibilitySelectsFirst`: activate reads as a tap and sends nothing; an adjustment of another pendulum
       selects it at slot 0 first; the time element's activate reads again; focus alone selects nothing.
   - Expected: they pass at T-045.
@@ -780,8 +795,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 - [ ] T-R03G1906-043 [US5] (agent G) `show`.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassLitDrawing.swift`.
   - Work: `show(_ picture: TickPicture<TimeglassPictureContent>)`: nothing, `update` with `setHighlight`, or
-    `setTransition`. "A cut whose `update` is refused leaves the highlight too. A picture of another level changes
-    nothing: this drawing has one level."
+    `setTransition`. "A cut whose `update` is refused leaves the highlight too. A cut to another level changes nothing:
+    this drawing has one level. A step names no level" (A5).
   - Expected: `testShowFollowsThePacer` and its two neighbours pass at T-050.
   - Check: none here.
   - Requirements: FR-006, FR-008.
@@ -882,7 +897,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Depends on: T-049.
 - [ ] T-R03G1906-051 (lead) The shared strip on iOS 27.2.
   - Files: none. The switch is unset.
-  - Expected: 9 XCTests (5 and the 4 of `PuzzlePanelControlsTests`), 0 failures. A fault in the strip opens a new
+  - Expected: 10 XCTests (6 and the 4 of `PuzzlePanelControlsTests`), 0 failures. A fault in the strip opens a new
     VisualCore window.
   - Check: `sim-27-strip`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering
     --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing

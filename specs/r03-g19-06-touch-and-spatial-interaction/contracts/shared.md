@@ -6,10 +6,10 @@ type-checked alone (Swift 6, macOS), the pacer with `DrawnStatePacer` exactly as
 `contracts/shared.md`, L1. That pacer was also run and compared with the Python model: 360,000 frames of 2,000 seeded
 series, some with falling frame numbers, 0 differences. No repository target was built.
 
-**Added at tasks, 2026-12-27** (K7): the public API baseline grows by 40 lines, 15 of `TickPacer.swift`, 8 of
-`TickScrub.swift` and 17 of `PuzzleSlotStrip.swift`. The strip declares 22, but `title`, `label`, `value`, `identifier`
-and `body` have the text of existing lines of VisualCoreUI, and equal text in one module counts once. So 6,633 (after
-R03-G18-06) becomes 6,673. All three are installed in one VisualCore window (K1).
+**Added at tasks, 2026-12-27** (K7; one line more by ruling R7): the public API baseline grows by 41 lines, 15 of
+`TickPacer.swift`, 8 of `TickScrub.swift` and 18 of `PuzzleSlotStrip.swift`. The strip declares 23, but `title`,
+`label`, `value`, `identifier` and `body` have the text of existing lines of VisualCoreUI, and equal text in one module
+counts once. So 6,633 (after R03-G18-06) becomes 6,674. All three are installed in one VisualCore window (K1).
 
 ## 1. `TickPacer` (VisualCoreParameters, pure)
 
@@ -204,9 +204,12 @@ public struct PuzzleSlot: Equatable, Sendable, Identifiable {
     public let label: String
     /// The accessibility value, "held, next".
     public let value: String
+    /// Names of system symbols drawn beside the number, in order; empty for none. An unknown name draws nothing. They
+    /// are decorative: `label` and `value` carry the words.
+    public let symbols: [String]
     /// A slot with the given texts and marks.
     public init(id: Int, title: String, state: String, isOn: Bool, isMarked: Bool, isFocused: Bool, label: String,
-                value: String)
+                value: String, symbols: [String] = [])
 }
 
 /// Equal square cells side by side without gaps, in as few rows as the width allows.
@@ -245,6 +248,10 @@ public struct PuzzleSlotStrip: View {
 - `PuzzlePanelButton` puts the bordered style's own padding round its 44-point label, so a button is wider still.
 - Without gaps eight cells need **352**, 14 points less than the panel offers. A gap of 2 would need exactly 366.
 
+**Symbols** (ruling R7 of the lead, 2026-12-27): R03-G21-06 needs a glyph and a lock on a slot button. The symbols are
+drawn beside the number inside the same cell, scaled down when they do not fit, and are hidden from accessibility.
+Pendulum Timeglass passes none.
+
 So the cells touch and the space between buttons is drawn inside them: the visible shape is inset by 2 points, the
 touch area is the whole cell (`contentShape(Rectangle())`, `.buttonStyle(.plain)`). The second row (name, "Earlier",
 "Later") uses `PuzzlePanelRow` and `PuzzlePanelButton` as they are, and `PuzzlePanelRow.stacks(at:)` decides the
@@ -263,4 +270,5 @@ row earlier. At accessibility sizes the slots stand in one column.
 
 `columns` for 2 … 8 cells at 296, 351 and 366 points and three cell sizes; the frames of all buttons hosted at 366
 points for L = 2 … 8: each at least 44 × 44, no overlap; one action per press; labels, values, identifiers; one
-column at an accessibility size.
+column at an accessibility size; `symbols` empty by default, a slot with two symbols keeps its 44 × 44 cell, and the
+symbols add no element and no word for accessibility.

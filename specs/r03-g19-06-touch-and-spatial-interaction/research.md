@@ -173,7 +173,9 @@ no actions and the rules refuse a late toggle.
   without a selection cannot change.
 - The dial shows two things: "this one" (every code at half strength) and "this slot" (full strength), with no uniform
   more than the shared three. Vectors 22 and 19 [prediction], limit 32.
-- The cap is raised to 0.40 for the highlighted parts, below the glow threshold 0.55, so a selection never glows.
+- The cap is raised to 0.40 for the highlighted parts, below the glow threshold 0.55. Both are linear values. (A2,
+  2026-12-27: "a selection never glows" was wrong. With knee 0.5 the glow starts softly at 0.275, so a part at 0.40
+  gives 3.6 % of its light to the glow at intensity 1. Color Vaults has the same cap, threshold and knee.)
 - `contrastGain` 0.8 is to be measured: SC-007 needs a higher luminance than at 0.5. Near the cap both could be equal.
   If so, the plan's answer is a lower `highlightGain`, not a higher cap.
 - **They are equal, so `highlightGain` is 0.2** (corrected at checklist, 2026-12-27). Mean encoded luminance of pendulum

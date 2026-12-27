@@ -45,6 +45,8 @@ are bad values. Integers are reported as doubles.
 | time field | `timeID` | 1 |
 | blocker (a snapshot of another level, a part without a name) | `blockerID` | 1 |
 
+The accessibility elements use `pendulumBase` + k and `timeID`, in `controls` and in `elementPickables` (A3).
+
 At most 77 in the curriculum and 529 under the rules [M]; the picker takes 4,096. The bases are constants of the file
 and a test proves that the blocks are disjoint.
 
@@ -68,7 +70,8 @@ and a test proves that the blocks are disjoint.
 | `moveTick(±1)`, `firstTick`, `lastTick` | — | clamped | none |
 | undo, redo, restart, check | — | — | one |
 | accepted Check with a contact | — | tick of the contact | — |
-| another level | cleared | `focusTick` | none |
+| another level: the new controller | none | `focusTick` of the new play | none |
+| a snapshot or play of another level in this controller | cleared | a scrub's start, else — | none |
 | any command while a pointer is down | as the command | back to the scrub's start, then as the command | as the command |
 | the rest of that touch | — | — | none; camera at most |
 | activate on a pendulum element | as tap on badge k | — | none |
@@ -79,7 +82,8 @@ and a test proves that the blocks are disjoint.
 ## Life of one frame
 
 1. The caller applies the actions of the last inputs to the play.
-2. It forms `TickState(content: TimeglassPictureContent(…), tick: wantedTick)`.
+2. It forms `TickState(content: TimeglassPictureContent(…), tick: wantedTick)`; before the cut to a new level from the
+   new play: its schedule, no selection, its `focusTick` (A4).
 3. `pacer.picture(at: frame, wanted:, stepLength:)`.
 4. `drawing.show(answer)`; the drawing publishes `drawnSnapshot` and `drawnPresent`.
 5. The input view gets both with `update(…)`; the next touch-down picks on them.

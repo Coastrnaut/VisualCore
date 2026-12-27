@@ -8,6 +8,7 @@ the documentation comments, the iOS surface and the shader surface were not. No 
 **Corrected at checklist, 2026-12-27**: F1 and F2 (a command uses the shared `endForCommand()`), F3 (end of a scrub), F6
 (another level in the drawing), F7 (locked pendulum after the end), F17 (refused cut, tick of a field tap), F20 (gain
 0.2). Each statement is corrected in place. **At tasks, 2026-12-27**: K1 and K2 (§Needed), K3 (draw order).
+**At analyze, 2026-12-27**: A1 (tables and draw order), A3 (element ids), A4 (another level), A5 (`show`).
 
 ## PendulumTimeglassScene (pure)
 
@@ -88,7 +89,8 @@ public enum PendulumTimeglassPicking {
     /// The pickables in id order, pendulums at `present`.
     public static func pickables(_ snapshot: TimeglassSceneSnapshot, level: PendulumTimeglassLevel,
                                  present: TimeglassPresent) -> [Pickable]
-    /// The accessibility frames: one per pendulum and the time field.
+    /// The accessibility frames: the box of each pendulum at `present`, id `pendulumBase` + k, and the time field, id
+    /// `timeID`; the same ids as `PendulumTimeglassInputMap.controls` (A3).
     public static func elementPickables(_ snapshot: TimeglassSceneSnapshot, level: PendulumTimeglassLevel,
                                         present: TimeglassPresent) -> [Pickable]
     /// The part under a touch; field and blocker never win the 22-point fallback.
@@ -157,6 +159,7 @@ public enum PendulumTimeglassInputMap {
     public static let bindings: [SceneKeyBinding<TimeglassKeyCommand>]
     /// "Select a pendulum first" and "No schedule synchronizes this machine".
     public static let selectPendulumFirst: String, impossibleText: String
+    /// One control per pendulum, id `pendulumBase` + k, then the time control, id `timeID` (A3).
     public static func controls(level: PendulumTimeglassLevel, play: PendulumTimeglassPlay,
                                 selection: TimeglassSelection?, wantedTick: Int) -> [ObjectControl]
     /// The strip; nil with nothing selected.
@@ -200,8 +203,8 @@ extension TimeglassShading {
 - R03-G17-06, in HEAD since `40a437737` (K2): `TwistInputSettings`, `TwistInputError`, `TwistInputGame` (L3),
   `Pickable.coded(_:count:scale:firstID:)` (L4) and `TwistControlSession.endForCommand()` (L5). `Pickable.coded` cuts
   dials and marks by code; echoes are cut by `TimeglassPartCodes.echoTick(z:)` in this game's own file.
-- R03-G18-06, not in HEAD on 2026-12-27 (K1): `DrawnStatePacer` (L1) under `TickPacer`, and
-  `SceneAnnouncements.finished` (L3) for the texts of a solved play.
+- R03-G18-06, in HEAD since `ba0c2c24f`; its reference rows must still be green before this window opens (K1):
+  `DrawnStatePacer` (L1) under `TickPacer`, and `SceneAnnouncements.finished` (L3) for the texts of a solved play.
 - This gate's own VisualCore window: `TickScrub` in the controller and its output, `TickPacer` in `show`,
   `PuzzleSlotStrip` in the wrapper.
 
@@ -233,7 +236,9 @@ extension TimeglassShading {
   An orbit or a pinch that has begun may go on (`makeInert()` leaves both); it moves only the camera.
 - **Announcements.** Every command that selects (`nextPendulum`, `previousPendulum`, activate) gives the same
   `.announce` as a tap on that pendulum. `moveSlot` announces the slot, a tick command the reading of the tick.
-- **Accessibility actions**, by element id:
+- **Accessibility actions**, by element id: pendulum k is `pendulumBase` + k, the time element `timeID`. `controls` and
+  `elementPickables` use the same ids; a control without a frame of its id would be hidden. Any other id changes
+  nothing (A3).
 
   | Action | Pendulum k | Time |
   |---|---|---|
@@ -251,7 +256,10 @@ extension TimeglassShading {
   they send nothing and announce `selectPendulumFirst`; `moveSlot` does the same.
 - After the end of the play a toggle is still sent, for a locked pendulum too; the rules check the end first and refuse
   it (`levelEnded`), so the text has one source.
-- A snapshot or play of another level clears selection and scrub, and every part only blocks.
+- **Another level** (A4). `level` never changes in a controller. The input view makes a new one for another level:
+  nothing selected, no scrub, the tick at `focusTick` of the new play. If a snapshot or play of another level reaches a
+  controller all the same, its selection is cleared, a scrub goes back to its start and ends, the tick stays a tick of
+  its own level, no action is sent, and every part only blocks.
 
 ## PendulumTimeglassExperience (iOS)
 
@@ -289,14 +297,17 @@ public struct PendulumTimeglassSlotStrip: View {
     /// Highlights the dial of a pendulum, its chosen slot, its bob and its tag; nil or a gain of 0 highlights nothing.
     public func setHighlight(_ selection: TimeglassSelection?, gain: Double)
     /// Does what a pacer answered: nothing, `update` with `setHighlight`, or `setTransition`. A cut whose `update` is
-    /// refused leaves the highlight too. A picture of another level changes nothing: this drawing has one level.
+    /// refused leaves the highlight too. A cut to another level changes nothing: this drawing has one level. A step
+    /// names no level, so the caller never passes one to the drawing of another level (A5).
     public func show(_ picture: TickPicture<TimeglassPictureContent>)
 ```
 
 - `perform` of the strip goes to `SceneInteractionView.perform(_:)` (exists), so strip, keys and touch share one path.
 - The caller makes the wanted state from the play's schedule, the controller's `wantedTick` and `selection` and the
   gain, asks the pacer once per frame, and passes the answer to `show`. The step length is
-  `look.transitionLength(variety:)`, or 0 under Reduce Motion.
+  `look.transitionLength(variety:)`, or 0 under Reduce Motion. While the pacer has not yet answered the cut to a new
+  level, the wanted state is made from the new play: its level id and schedule, no selection, its `focusTick`. The old
+  controller knows none of these (A4).
 - **Another level.** `PendulumTimeglassLitDrawing` holds one level and draws in its `init`. So the caller makes the new
   drawing on the frame on which the pacer answers the cut to that level, not earlier, and in the same frame gives level,
   snapshot, present and play to the input view. Until then the old drawing and the old values stay in use. The pacer
@@ -310,10 +321,13 @@ public struct PendulumTimeglassSlotStrip: View {
 - Two more program classes, internal constants of `PendulumTimeglassShaders`: `dialHighlightProgram` 8 (`PT_PROGRAM` 2)
   and `pendulumHighlightProgram` 9 (`PT_PROGRAM` 4), both with `#define PT_HIGHLIGHT` after `PT_PROGRAM`. The public
   `TimeglassProgram` keeps its eight cases. Class 9 uses the deforming vertex text of class 4.
-- **Draw order** (K3, 2026-12-27): `programOrder` becomes 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; each variant follows its base
-  class. `LitPartDrawing.draw` does not draw a class that is missing in the order, so without this line the selected
-  dial and pendulum would vanish. Every part is opaque and depth tested, and with nothing selected no part has class 8
-  or 9, so the recorded picture cannot change.
+- **Draw order** (K3, corrected by A1, 2026-12-27): a new constant `drawOrder` is 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; each
+  variant follows its base class, and `drawLit` passes `drawOrder`. **`programOrder`, `partPrograms` and `table` stay
+  as they are**: `testShaderDigestsArePrinted` of R03-G19-05 asserts that they hold exactly the eight recorded
+  programs. The two variants stand in a table of their own, `variantTable`, and `programSource(classIndex:)` looks in
+  both; every other class keeps the `#error` program. `LitPartDrawing.draw` does not draw a class that is missing in the
+  order, so without this line the selected dial and pendulum would vanish. Every part is opaque and depth tested, and
+  with nothing selected no part has class 8 or 9, so the recorded picture cannot change.
 - Only their texts hold `#include "vc/highlight.glsl"`, `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh`
   (`HighlightUniforms`, exists). The texts of classes 0 … 7 stay byte-identical: the added lines are Swift
   interpolations that are empty for them, not `#ifdef` blocks inside the shared text.

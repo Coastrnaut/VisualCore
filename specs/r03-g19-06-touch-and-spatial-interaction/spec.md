@@ -581,7 +581,9 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 - **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2 and raises the mean encoded luminance of each selected part (chosen
   slot, rest of the dial, badge, bob, tag) by at least 0.05 over the unselected still, and by more under Increase
-  Contrast; the caps and glow rules of R03-G19-05 still hold. With nothing selected, no camera set and 256 × 256 pixels
+  Contrast; an unselected part keeps the caps and glow rules of R03-G19-05, and a selected part stays at or below 0.40
+  linear luminance, under the glow threshold 0.55 (A2: above the soft start 0.275, so it may glow by at most 3.6 % of
+  its light). With nothing selected, no camera set and 256 × 256 pixels
   the five R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
   - Predicted for the three levels [M]: at 0.2 every part gains 0.055 … 0.18, at `contrastGain` 0.8 it gains more; at
     0.5 bob and tag stand at the 0.40 cap and 0.8 adds nothing.

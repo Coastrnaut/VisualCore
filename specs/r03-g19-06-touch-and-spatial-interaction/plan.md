@@ -4,7 +4,8 @@
 
 **Input**: the spec with its clarifications Q1 … Q5 and its amendments at plan, the archived plan prompt, and the
 sources read on 2026-12-27. Figures marked [M] come from a Python model and are predictions. Nothing of this gate was
-built or tested. Corrected at checklist and at tasks (K1 … K11), 2026-12-27; both lists are at the end.
+built or tested. Corrected at checklist, at tasks (K1 … K11) and at analyze (A1 … A5),
+2026-12-27; the lists are at the end.
 
 ## Summary
 
@@ -111,7 +112,7 @@ VC = `Packages/VisualCore`, VR = `Packages/VisualCoreRendering`, PT = `Packages/
 | `PT/ExperienceTests/PendulumTimeglassHighlightParityTests.swift` | new | I | parity, uniform counts, base stills |
 | `PT/ExperienceTests/PendulumTimeglassPacingFlashTests.swift` | new | I | the five flash cases |
 | `Packages/ExperiencesRound03/Package.swift` | edit | lead | links, fixtures |
-| `docs/api/visualcore-public-api.txt` | edit | lead | baseline, 6,633 to 6,673 declarations |
+| `docs/api/visualcore-public-api.txt` | edit | lead | baseline, 6,633 to 6,674 declarations |
 | `Packages/VisualCore/README.md`, `Packages/VisualCoreRendering/README.md` | edit | lead | the three new pieces (K7) |
 | `docs/apps/pendulum-timeglass/stills-input/ios27/` | new | lead | nine stills, `SHA256SUMS` |
 | `docs/automatedtesting.md`, `README.md` | edit | lead | times, state |
@@ -338,6 +339,9 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 
 - **R03-G19-07**: marks and rings that cannot be read at 256 pixels; drawing the cues.
 - **R03-G19-08**: `qualityTiers` equal to the four rows of the look table, with its test.
+- **R03-G19-10**: a selection by key changes the class of up to four parts, and `LitPartDrawing` frees every renderer
+  and program once more than 16 are retired. So about every fifth change rebuilds all of them in one frame. Its time is
+  a device item.
 - **R03-G19-10**: the frame loop. It must advance the frame index at most 60 times a second, also on 120 Hz displays:
   the 10 frames are safe only then. It must keep **one** pacer over level changes; a pacer per level would drop the
   10-frame rule between levels. It makes the drawing of a new level on the frame of the pacer's cut, not before, and
@@ -367,6 +371,9 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 - **R4, refused request**: the pacer counts it, and it is not repeated.
 - **R5, slot strip**: `PuzzleSlotStrip` goes into VisualCoreUI, and R03-G20-06 must adopt it.
 - **R6, US3 scenario 2**: the reading agrees with `describe`.
+- **R7, `symbols` on a slot** (at analyze): `PuzzleSlot` gains `symbols: [String]`, empty by default, because R03-G21-06
+  needs a glyph and a lock on a slot button. The strip gets a sixth test, the API baseline grows by 41 lines instead of
+  40. Pendulum Timeglass passes none.
 
 ## Corrected at checklist, 2026-12-27
 
@@ -392,12 +399,26 @@ that model.
 |---|---|---|---|
 | K1 | §Summary, §Order of work, R2; contracts/interaction.md §Needed; quickstart.md | `TickScrub`, the strip and the controller could be installed before R03-G18-06 | one VisualCore window after R03-G18-06's green reference rows; the controller needs `TickScrub` and `SceneAnnouncements.finished` |
 | K2 | §Copy check; contracts/interaction.md §Needed | L3, L4 and L5 "not in the committed sources" | in HEAD at `40a437737`; nine games still hold settings of their own |
-| K3 | contracts/interaction.md §Shader surface | no draw order for classes 8 and 9 | 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; a class missing in the order is not drawn |
+| K3 | contracts/interaction.md §Shader surface | no draw order for classes 8 and 9 | 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; a class missing in the order is not drawn (in `drawOrder` since A1) |
 | K4 | quickstart.md, §Simulator route | the stills switch was set before every simulator row | set for `sim-27` alone; the lit suite writes stills too |
 | K5 | §Simulator route against §Pre-mortem 2 | flash cases after the stills | before them |
 | K6 | §Run-checks | no row compiled `PuzzleSlotStrip` before the shared commit is pushed | new row `sim-build-27-ui` |
-| K7 | §Files, contracts/shared.md | package READMEs and the API growth missing | both READMEs; 40 new lines, 6,633 to 6,673 |
+| K7 | §Files, contracts/shared.md | package READMEs and the API growth missing | both READMEs; 40 new lines, 6,633 to 6,673 (41 and 6,674 since ruling R7) |
 | K8 | §Fail-closed paths | "`standard`" of the pacer | the pacer has none; `init?` with checked values |
 | K9 | data-model.md §Fixture | three transcripts with one id and nothing to tell them apart | a field `method`; 61 transcripts |
 | K10 | spec.md §Lift candidates, §Rejection | R03-G20-06 and R03-G21-06 without spec directories | both have one and adopt the three pieces |
 | K11 | §Run-checks, `baseline` | "nothing moved since the plan" | it only proves a clean tree, because `<base>` is HEAD at the first task |
+
+## Corrected at analyze, 2026-12-27
+
+| Fault | Severity | Where | Before | Now |
+|---|---|---|---|---|
+| A1 | high | contracts/interaction.md §Shader surface; T-031, T-032, T-033; K3 | `programOrder` and the program table gain classes 8 and 9; `testShaderDigestsArePrinted` of R03-G19-05 asserts exactly 0 … 7 in both, so `sim-27-lit` would fail, and no task owns that file | both stay; new `drawOrder` and `variantTable`; `programSource` looks in both |
+| A2 | medium | research D11, SC-007, T-025, T-031 | "a selection never glows"; the scale of the test was not named | the threshold 0.55 is linear and 0.40 lies below it, but above the soft start 0.275: at most 3.6 % of the light glows; the tests read linear light |
+| A3 | medium | contracts/interaction.md, data-model.md, T-034 | the ids of the accessibility elements were not written down, while two agents write the two sides | `pendulumBase` + k and `timeID` on both sides, tested as equal sets |
+| A4 | medium | contracts/interaction.md, data-model.md, T-028 | the wanted state of a new level came from the old controller; `anotherLevelClears` asked a controller with a fixed level for another level's `focusTick` | made from the new play until the cut; the new controller starts at `focusTick`, the old one only clears |
+| A5 | low | contracts/interaction.md, T-043 | "a picture of another level changes nothing" also for a step, which names no level | only a cut can be recognised; a step is the caller's duty |
+
+R7 above is a ruling, not a fault. Checked and found right: the 43 + 6 + 6 new and 75 old scene tests, 28 lit XCTests,
+the API lines by the repository's own tool, the level table against the stored curriculum, 236 pendulums and 881 slots,
+and the pins at lines 60 and 369 … 373.
