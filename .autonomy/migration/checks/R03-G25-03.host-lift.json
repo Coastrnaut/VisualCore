@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HexSymmetryTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter HexSymmetryTests",
+  "elapsed_seconds": 3.807,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:46:11+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.host-lift.log",
+  "log_sha256": "f65e0f740d126ecc0a6b47bf042775d291a0115a0604e7417e7c4d19bde20660",
+  "name": "host-lift",
+  "started": "2026-12-27T01:46:07+00:00",
+  "timed_out": false
+}

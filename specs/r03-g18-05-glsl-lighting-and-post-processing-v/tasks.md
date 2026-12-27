@@ -149,15 +149,15 @@ the expected side of the tests, not evidence.
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G1805-001 (lead) Record the start state: the game's files are those of `1769e6c06`.
+- [X] T-R03G1805-001 (lead) Record the start state: the game's files are those of `1769e6c06`.
   - Work: read `git log --oneline -5`, `git status --short` and the four Wavefront Weaver hunks of
     `Packages/ExperiencesRound03/Package.swift` (:298, :305, :312, :319). If row 1 exits 1, read the diff, explain it
     and re-base with `baseline-r2`.
   - Expected: row 1 prints nothing.
   - Check: `baseline` (row 1): `git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver
     docs/apps/wavefront-weaver`.
-  - Requirements: FR-R03G1805-010, SC-R03G1805-008. Depends on: none.
-- [ ] T-R03G1805-002 (lead) Reproduce the model and store the game's documented declarations before any edit.
+  - Requirements: FR-R03G1805-010, SC-R03G1805-008. Depends on: none. — Verified 2026-12-26: `baseline` exit 0, no difference to `1769e6c06`.
+- [X] T-R03G1805-002 (lead) Reproduce the model and store the game's documented declarations before any edit.
   - Expected: two "reproduced yes" lines, no "NO", `self-checks failed 0` and `prediction digest
     c050673b85915a053e010f1f05406dcf278ee3922335f1d7b30c444508397ba5`; any other digest stops the gate. Row 3 prints 292
     public declarations, 0 undocumented.
@@ -165,8 +165,8 @@ the expected side of the tests, not evidence.
   - Note: the model exits 0 even with a failed self-check; the printed lines decide.
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api-before.txt --update`.
-  - Requirements: SC-R03G1805-003, SC-R03G1805-004, SC-R03G1805-007. Depends on: T-001.
-- [ ] T-R03G1805-003 (lead) **The install gate:** prove that R03-G17-05's lift is committed. No file of this gate enters
+  - Requirements: SC-R03G1805-003, SC-R03G1805-004, SC-R03G1805-007. Depends on: T-001. — Verified 2026-12-26: `model` exit 0: two "reproduced yes" lines, self-checks failed 0, prediction digest c050673b…97ba5; `documented-decls-before` 292 declarations, 0 undocumented.
+- [X] T-R03G1805-003 (lead) **The install gate:** prove that R03-G17-05's lift is committed. No file of this gate enters
   `Packages/` before this box is ticked; T-004 and every draft go ahead without it.
   - Work: read T-R03G1705-013's tick and its commit `023c1a8fc`; compare both signatures with `contracts/translucent.md`
     of R03-G17-05. Row 35 runs while `git status --short -- docs/api Packages/VisualCore Packages/VisualCoreRendering`
@@ -177,7 +177,7 @@ the expected side of the tests, not evidence.
   - Check: `translucent-present` (row 4): `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static
     func farToNear(" HEAD -- docs/api/visualcore-public-api.txt`.
   - Check: `api-before` (row 35): `python3 scripts/check_public_api.py`.
-  - Requirements: FR-R03G1805-002, SC-R03G1805-008. Depends on: T-001, T-R03G1705-013 (R03-G17-05).
+  - Requirements: FR-R03G1805-002, SC-R03G1805-008. Depends on: T-001, T-R03G1705-013 (R03-G17-05). — Verified 2026-12-26: `translucent-present` exit 0 with two HEAD lines (translucentClasses, farToNear), both signatures as in the contract; `api-before` N = 6,591, 0 undocumented.
 - [ ] T-R03G1805-004 (lead) Write the four agent briefs: files, contracts, data-model rows, research sections, the
   fixtures table, §Rules for every file, the texts the grep checks read, the frozen list of names that cross agents
   (contracts/look.md with labels, optionality, isolation and `throws`), and the analyze amendments A1 … A36.

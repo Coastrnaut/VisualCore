@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "1769e6c06",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver",
+    "docs/apps/wavefront-weaver"
+  ],
+  "command": "git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver docs/apps/wavefront-weaver",
+  "elapsed_seconds": 0.017,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:45:47+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.baseline.log",
+  "log_sha256": "92711ab6255028ef526e10972cb313686046a86d82814633f32664c91d92cc9e",
+  "name": "baseline",
+  "started": "2026-12-27T01:45:47+00:00",
+  "timed_out": false
+}
