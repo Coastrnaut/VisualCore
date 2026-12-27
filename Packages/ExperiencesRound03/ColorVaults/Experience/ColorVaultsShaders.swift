@@ -252,7 +252,7 @@ enum ColorVaultsShaders {
 
     /// The fragment header: the float precision and the shared includes (`vc/lighting.glsl`, `vc/glass.glsl`,
     /// `vc/glassfilm.glsl`, `vc/hue.glsl`, `vc/wave.glsl`, `vc/radial.glsl`, `vc/code.glsl`, `vc/lamp.glsl`,
-    /// `vc/fit.glsl`, `vc/color.glsl`). No version directive (the shared library writes it).
+    /// `vc/level.glsl`, `vc/fit.glsl`, `vc/color.glsl`). No version directive (the shared library writes it).
     static let header: String = """
     precision highp float;
     #include "vc/lighting.glsl"
@@ -263,6 +263,7 @@ enum ColorVaultsShaders {
     #include "vc/radial.glsl"
     #include "vc/code.glsl"
     #include "vc/lamp.glsl"
+    #include "vc/level.glsl"
     #include "vc/fit.glsl"
     #include "vc/color.glsl"
 
@@ -313,7 +314,7 @@ enum ColorVaultsShaders {
         }
         // The hue-normalised pool (h ÷ Y(h)) · poolLevel · poolGlow · w(q) (`VaultShading.pool`).
         vec3 cv_pool(vec3 h, float q) {
-            return h / max(vc_litLuminance(h), 1e-5) * u_pool.x * cv_poolWeight(q);
+            return vc_litLevelled(h, u_pool.x) * cv_poolWeight(q);
         }
         // The tube core tubeCore · g(s) at the drawn beat (`VaultShading.tubeGain(s:look:variety:beat:)`).
         float cv_tubeGain(float s) {

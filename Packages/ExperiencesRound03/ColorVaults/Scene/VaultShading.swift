@@ -103,9 +103,7 @@ public enum VaultShading {
     /// Deterministic.
     public static func pool(hue: Int, q: Double, look: VaultLook, variety: VaultVariety) -> SIMD3<Double> {
         let h: SIMD3<Double> = HueWheel.z12.linear(wrapping: hue)
-        let y: Double = LitShading.luminance(h)
-        guard y > 0 else { return .zero }
-        return h / y * (look.poolLevel(variety: variety) * poolWeight(q: q, look: look))
+        return LitShading.levelled(h, luminance: look.poolLevel(variety: variety) * poolWeight(q: q, look: look))
     }
 
     /// filmMin + (filmMax − filmMin) · clamp(q, 0, 1) nanometres (FR-R03G1605-003).

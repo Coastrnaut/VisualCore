@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "h / y *",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'h / y *' -- Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:53:25+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.cv-no-level-copy.log",
+  "log_sha256": "a2d8afb9d2fc93a4ef53b1814e1c3b661763d19cf95d2711e59d2b5b07045ca7",
+  "name": "cv-no-level-copy",
+  "started": "2026-12-27T01:53:25+00:00",
+  "timed_out": false
+}

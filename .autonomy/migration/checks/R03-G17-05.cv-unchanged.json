@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsLook|ColorVaultsHighlightTwinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaultsLook|ColorVaultsHighlightTwinTests'",
+  "elapsed_seconds": 23.216,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:53:48+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.cv-unchanged.log",
+  "log_sha256": "89eb3b76808877ae6ad1fe7aeb172b27595c7a62738c9c2652b52741f20b4f44",
+  "name": "cv-unchanged",
+  "started": "2026-12-27T01:53:25+00:00",
+  "timed_out": false
+}
