@@ -591,16 +591,16 @@ record equals the rules.
   - Check: `docs` (row 36): `python3 scripts/validate_docs.py`. — Verified 2026-12-26: README row and testing entry
     written with the counts of the logs; `docs` is recorded with the next document commit; the group seconds are added
     with T-034.
-- [ ] T-R03G2004-042 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
+- [X] T-R03G2004-042 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times (557,
   508 and 356 tests at R04-F03).
   - Check: `script-tests-a` (row 37): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 38): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
-  - Check: `script-tests-c` (row 39): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
-- [ ] T-R03G2004-043 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
+  - Check: `script-tests-c` (row 39): `python3 scripts/test_scripts.py -k 'tool_tests_*'`. — Verified 2026-12-27: `script-tests-a`, `-b` and `-c` exit 0 at 3e606d687 with nothing beside them: 557, 508 and 356 tests, OK.
+- [X] T-R03G2004-043 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
-  - Check: `ci-read` (row 40): `gh run list --workflow ci.yml --branch main --limit 3`.
+  - Check: `ci-read` (row 40): `gh run list --workflow ci.yml --branch main --limit 3`. — CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G2004-044 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contracts and quickstart name what was built; the measured values of research
     §Measurements are filled from the records; deviations are dated amendments below; "proposed" is dropped where a
@@ -611,19 +611,19 @@ record equals the rules.
   - Expected: `docs-r2` (the argv of row 36) exits 0 when a document changed. — Verified 2026-12-26: eight documents
     reconciled (A30 … A47) in bb6374af0; the cx-hold scene and the debug-only pins found there follow in the next
     commit.
-- [ ] T-R03G2004-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
+- [X] T-R03G2004-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `TL/Scene` or `TL/SceneTests` repeats `host-scene-rN` and
   `pin-set-rN`; one that changes a file compiled by row 22 repeats the export run (`sim-27-rN`), and the stills if the
   drawing changed; one that changes a VisualCore file makes T-010 due: the host suite of
-  the file, the API baseline and the seven reference steps in two chunks.
-- [ ] T-R03G2004-046 (lead) The close: no pin is "RECORD" (the last `pin-set` record is newer than the last scene edit);
+  the file, the API baseline and the seven reference steps in two chunks. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
+- [X] T-R03G2004-046 (lead) The close: no pin is "RECORD" (the last `pin-set` record is newer than the last scene edit);
   every planned row has an exit-0 record; the seven tasks not due are closed with their words; no argv names a physical
   destination. Row 35 runs after the last edit; `catalog` runs last, after any `planning_index.py build`. Then `seal`,
   `record --result pass`, the README row "R03-G20-04 pass" with its date (as a blob, T-041), push, and
   `migration_ledger.py next`.
   - Check: `tl-core-unchanged-r2` (row 35): `git diff --exit-code --stat f622e65c3 --
     Packages/ExperiencesRound03/TimeLockLabyrinth/Core Packages/ExperiencesRound03/TimeLockLabyrinth/CoreTests`.
-  - Check: `catalog` (row 42): `python3 scripts/build_catalog.py --check`.
+  - Check: `catalog` (row 42): `python3 scripts/build_catalog.py --check`. — Verified 2026-12-27: tl-core-unchanged-r2, catalog exit=0 (catalog last); 38 passing, 1 failed attempts; record R03-G20-04 pass; README row "R03-G20-04 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
