@@ -1003,6 +1003,42 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Requirements: FR-001 … FR-012; SC-001 … SC-008.
   - Depends on: T-003, T-059.
 
+## Phase 10: Second lift and the lit rod
+
+Added at implement, 2026-12-27.
+
+Reason: the plan of R03-G20-06 would have copied two pieces of this game (CLAUDE.md rule 13), and the first stills showed
+that a lit bob alone is not found among four pendulums. This phase runs before T-053.
+
+- [ ] T-R03G1906-061 (lead) `TickScrubSession`, its tests and its adoption.
+  - Files: `Packages/VisualCore/Sources/VisualCoreScenes/TickScrubSession.swift`,
+    `Packages/VisualCore/Tests/VisualCoreScenesTests/TickScrubSessionTests.swift`,
+    `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
+  - Expected: S1 … S4 of contracts/shared.md §4 pass; the interaction digest does not move.
+  - Check: `scrub-host-r2`, `interaction-host-4`, `documented-api-scenes-r2`, `type-check-scan-vc-r2`.
+  - Requirements: FR-R03G1906-004; CLAUDE.md rule 13. Depends on: T-R03G1906-042.
+- [ ] T-R03G1906-062 (lead) `PuzzleTimeStrip`, its tests and its adoption.
+  - Files: `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleTimeStrip.swift`,
+    `Packages/VisualCoreRendering/Tests/VisualCoreUITests/PuzzleTimeStripTests.swift`,
+    `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassSlotStrip.swift`,
+    `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassInputTests.swift`.
+  - Expected: contracts/shared.md §5; the strip tests of the game pass with unchanged texts, identifiers and sizes.
+  - Check: `sim-build-27-ui-r2`, `sim-27-strip-r2`, `documented-api-ui-r2`.
+  - Requirements: FR-R03G1906-004; SC-R03G1906-003. Depends on: T-R03G1906-061.
+- [ ] T-R03G1906-063 (lead) API baseline and the reference regression of the second VisualCore window.
+  - Files: `docs/api/visualcore-public-api.txt`, both package READMEs.
+  - Expected: 6,686 public declarations, 12 added and none removed; 7 of 7 reference steps; `visualcore-tests-r2`
+    without a failure. No other gate has a VisualCore change open until then.
+  - Check: `api-update-r2`, `api-r2`, `reference-1-r2`, `reference-2-x-r2`, `visualcore-tests-r2`.
+  - Requirements: CLAUDE.md rule 13; constitution II-a. Depends on: T-R03G1906-062.
+- [ ] T-R03G1906-064 (lead) The selected pendulum's rod is lit (codes 1 … 3).
+  - Files: `PendulumTimeglassLitDrawing.swift`, `PendulumTimeglassHighlightParityTests.swift`,
+    `PendulumTimeglassHighlightTwinTests.swift` of Pendulum Timeglass.
+  - Expected: eleven lit grids, the shadow alone unlit; the rod rises by at least 0.05 wherever it has 8 visible
+    pixels; the five recorded stills are unchanged; nine new stills, looked at beside the unselected ones.
+  - Check: `look-twin-r2`, `sim-27-base-r2`, `sim-27-lit-r2`, `sim-27-r2`.
+  - Requirements: FR-R03G1906-007; SC-R03G1906-007. Depends on: T-R03G1906-046.
+
 ## Dependencies and order
 
 - **Free now:** T-001, T-002 → T-003, T-004; F: T-025 → T-026 → T-027 (gain confirmed); every
