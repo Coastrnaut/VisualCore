@@ -544,13 +544,17 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G16-07: the shared guide, progression and comfort types.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G16-08: the shared save store.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "ColorVaults/Scene"),
         .testTarget(name: "ColorVaultsSceneTests",
                     dependencies: ["ColorVaultsScene", "ColorVaultsCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G16-08: the shared save store.
+                                   .product(name: "VisualCorePersistence", package: visualCore),
                                    // R03-G16-05: the shared lighting, glass, wave, glow and governor types.
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),

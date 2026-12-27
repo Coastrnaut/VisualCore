@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaults(Save|ExperienceCore)Tests",
+    "--skip",
+    "DigestPinsAreWellFormed"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Save|ExperienceCore)Tests' --skip DigestPinsAreWellFormed",
+  "elapsed_seconds": 15.083,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:18:51+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.cv-save-1.log",
+  "log_sha256": "865d40e3fce311f8d470a41868ad40a3fe94b4c32cd791179c834a0a2e1b8d55",
+  "name": "cv-save-1",
+  "started": "2026-12-27T05:18:36+00:00",
+  "timed_out": false
+}

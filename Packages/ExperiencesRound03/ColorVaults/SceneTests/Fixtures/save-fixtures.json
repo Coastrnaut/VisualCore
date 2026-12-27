@@ -1,0 +1,1939 @@
+{
+ "schema": 1,
+ "format": "saves: the 14 saved states of R03-G16-08 (extra false) and four bases of the malformed saves (extra true), each built by driving ColorVaultsExperienceCore with its own controls: run n (first step; the witnesses of levels 1 to n, each opened, turned and committed), open n (level.open), witness n with count m (the first m witness turns, all without count), or control with values. facts are what the built state is compared with; the builder never reads them. The digests are pinned in the test sources. migrations: the six schema 1 progresses of CoreTests/Fixtures/progress-fixtures.json (R03-G16-07), copied as text with their SHA-256. malformed: saves that the strict decode refuses: raw bytes, or the save of base, edited (set or remove at path; an array index is a decimal string) and written again with sorted keys, or filled with trailing spaces to pad bytes; refusal is the refusal case and value its level id (empty for none).",
+ "saves": [
+  {
+   "name": "fresh",
+   "description": "prepare: cv-001 at its start, no action yet",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    }
+   ],
+   "facts": {
+    "level": "cv-001",
+    "shifts": [
+     0,
+     0
+    ],
+    "moves": 0,
+    "lastTick": null,
+    "outcome": "open",
+    "aided": false,
+    "solved": 0,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "back-at-start",
+   "description": "one turn, then a restart: the start again, with a last tick",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    },
+    {
+     "control": "play.restart",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-001",
+    "shifts": [
+     0,
+     0
+    ],
+    "moves": 0,
+    "lastTick": 2,
+    "outcome": "open",
+    "aided": false,
+    "solved": 0,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "wrapped-shift",
+   "description": "cv-002, gate 1 turned from 11 to 0",
+   "extra": false,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    }
+   ],
+   "facts": {
+    "level": "cv-002",
+    "shifts": [
+     0,
+     0
+    ],
+    "moves": 1,
+    "lastTick": 7,
+    "outcome": "open",
+    "aided": false,
+    "solved": 1,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "mid-cv-081",
+   "description": "cv-081 after the first 3 turns of its witness",
+   "extra": false,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    },
+    {
+     "witness": 81,
+     "count": 3
+    }
+   ],
+   "facts": {
+    "level": "cv-081",
+    "shifts": [
+     0,
+     1,
+     9,
+     9,
+     11,
+     11,
+     3,
+     5,
+     8
+    ],
+    "moves": 3,
+    "lastTick": 663,
+    "outcome": "open",
+    "aided": false,
+    "solved": 80,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "largest-cv-096",
+   "description": "cv-096 (12 chambers) after the first 9 turns of its witness",
+   "extra": false,
+   "steps": [
+    {
+     "run": 95
+    },
+    {
+     "open": 96
+    },
+    {
+     "witness": 96,
+     "count": 9
+    }
+   ],
+   "facts": {
+    "level": "cv-096",
+    "shifts": [
+     0,
+     10,
+     6,
+     9,
+     7,
+     2,
+     6,
+     6,
+     3,
+     4,
+     10,
+     11
+    ],
+    "moves": 9,
+    "lastTick": 876,
+    "outcome": "open",
+    "aided": false,
+    "solved": 95,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "out-of-moves",
+   "description": "cv-001 with all 7 moves spent, open and not solving",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      -1
+     ]
+    }
+   ],
+   "facts": {
+    "level": "cv-001",
+    "shifts": [
+     0,
+     5
+    ],
+    "moves": 7,
+    "lastTick": 7,
+    "outcome": "open",
+    "aided": false,
+    "solved": 0,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "failed-hue",
+   "description": "cv-001's answer turned one step too far and checked: one room astray",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "witness": 1
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    },
+    {
+     "control": "play.commit",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-001",
+    "shifts": [
+     0,
+     4
+    ],
+    "moves": 4,
+    "lastTick": 5,
+    "outcome": "failedCommit:unmatched:1::",
+    "aided": false,
+    "solved": 0,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "failed-leak",
+   "description": "cv-042, two turns and a check: one star lit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 41
+    },
+    {
+     "open": 42
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    },
+    {
+     "control": "play.commit",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-042",
+    "shifts": [
+     0,
+     4,
+     8,
+     1
+    ],
+    "moves": 2,
+    "lastTick": 246,
+    "outcome": "failedCommit:unmatched::3:",
+    "aided": false,
+    "solved": 41,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "failed-hue-and-leak",
+   "description": "cv-062's answer, one turn and a check: a room astray and a star lit",
+   "extra": false,
+   "steps": [
+    {
+     "run": 61
+    },
+    {
+     "open": 62
+    },
+    {
+     "witness": 62
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    },
+    {
+     "control": "play.commit",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-062",
+    "shifts": [
+     0,
+     6,
+     1,
+     6,
+     11,
+     10
+    ],
+    "moves": 9,
+    "lastTick": 448,
+    "outcome": "failedCommit:unmatched:4:5:",
+    "aided": false,
+    "solved": 61,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "failed-hue-and-clash",
+   "description": "cv-061's answer, one turn and a check: two rooms astray and one wall of one hue",
+   "extra": false,
+   "steps": [
+    {
+     "run": 60
+    },
+    {
+     "open": 61
+    },
+    {
+     "witness": 61
+    },
+    {
+     "control": "vault.turn",
+     "values": [
+      1,
+      1
+     ]
+    },
+    {
+     "control": "play.commit",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-061",
+    "shifts": [
+     0,
+     11,
+     11,
+     9,
+     3
+    ],
+    "moves": 12,
+    "lastTick": 438,
+    "outcome": "failedCommit:unmatched:1,4::1-2",
+    "aided": false,
+    "solved": 60,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "solved",
+   "description": "cv-021 solved by its witness",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "witness": 21
+    },
+    {
+     "control": "play.commit",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-021",
+    "shifts": [
+     0,
+     4,
+     6,
+     7,
+     2
+    ],
+    "moves": 5,
+    "lastTick": 113,
+    "outcome": "solved",
+    "aided": false,
+    "solved": 21,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "all-100",
+   "description": "every witness played in order",
+   "extra": false,
+   "steps": [
+    {
+     "run": 100
+    }
+   ],
+   "facts": {
+    "level": "cv-100",
+    "shifts": [
+     0,
+     5,
+     7,
+     4,
+     1,
+     11,
+     9,
+     6
+    ],
+    "moves": 16,
+    "lastTick": 951,
+    "outcome": "solved",
+    "aided": false,
+    "solved": 100,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "aided",
+   "description": "the third hint level shown in cv-001",
+   "extra": false,
+   "steps": [
+    {
+     "run": 0
+    },
+    {
+     "control": "hint.next",
+     "values": []
+    },
+    {
+     "control": "hint.next",
+     "values": []
+    },
+    {
+     "control": "hint.next",
+     "values": []
+    }
+   ],
+   "facts": {
+    "level": "cv-001",
+    "shifts": [
+     0,
+     0
+    ],
+    "moves": 0,
+    "lastTick": null,
+    "outcome": "open",
+    "aided": true,
+    "solved": 0,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "guide-facts",
+   "description": "cv-021 with its card seen, tutorial step 3, the tutorial off and the marks on",
+   "extra": false,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    },
+    {
+     "control": "guide.card",
+     "values": []
+    },
+    {
+     "control": "guide.step",
+     "values": [
+      3
+     ]
+    },
+    {
+     "control": "settings.tutorial",
+     "values": [
+      0
+     ]
+    },
+    {
+     "control": "settings.clues",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "facts": {
+    "level": "cv-021",
+    "shifts": [
+     0,
+     9,
+     6,
+     7,
+     2
+    ],
+    "moves": 0,
+    "lastTick": null,
+    "outcome": "open",
+    "aided": false,
+    "solved": 20,
+    "cards": [
+     "cv-021"
+    ],
+    "tutorialStep": 3,
+    "tutorial": false,
+    "clues": "on"
+   }
+  },
+  {
+   "name": "cv-001-solved",
+   "description": "base: cv-001 solved and still open",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    }
+   ],
+   "facts": {
+    "level": "cv-001",
+    "shifts": [
+     0,
+     3
+    ],
+    "moves": 3,
+    "lastTick": 5,
+    "outcome": "solved",
+    "aided": false,
+    "solved": 1,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "cv-002-start",
+   "description": "base: cv-002 at its start",
+   "extra": true,
+   "steps": [
+    {
+     "run": 1
+    },
+    {
+     "open": 2
+    }
+   ],
+   "facts": {
+    "level": "cv-002",
+    "shifts": [
+     0,
+     11
+    ],
+    "moves": 0,
+    "lastTick": null,
+    "outcome": "open",
+    "aided": false,
+    "solved": 1,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "cv-021-start",
+   "description": "base: cv-021 at its start",
+   "extra": true,
+   "steps": [
+    {
+     "run": 20
+    },
+    {
+     "open": 21
+    }
+   ],
+   "facts": {
+    "level": "cv-021",
+    "shifts": [
+     0,
+     9,
+     6,
+     7,
+     2
+    ],
+    "moves": 0,
+    "lastTick": null,
+    "outcome": "open",
+    "aided": false,
+    "solved": 20,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  },
+  {
+   "name": "cv-081-start",
+   "description": "base: cv-081 at its start",
+   "extra": true,
+   "steps": [
+    {
+     "run": 80
+    },
+    {
+     "open": 81
+    }
+   ],
+   "facts": {
+    "level": "cv-081",
+    "shifts": [
+     0,
+     10,
+     9,
+     9,
+     11,
+     11,
+     3,
+     5,
+     8
+    ],
+    "moves": 0,
+    "lastTick": null,
+    "outcome": "open",
+    "aided": false,
+    "solved": 80,
+    "cards": [],
+    "tutorialStep": 0,
+    "tutorial": true,
+    "clues": "system"
+   }
+  }
+ ],
+ "migrations": [
+  {
+   "name": "fresh",
+   "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+   "sha256": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455"
+  },
+  {
+   "name": "first-solve",
+   "canonical": "{\"cards\":[],\"last\":\"cv-001\",\"schema\":1,\"solved\":[\"cv-001\"],\"tutorialStep\":2,\"unaided\":[\"cv-001\"]}",
+   "sha256": "6a2720508c6ef5fcf526acba0c0217b5bbd6cfcd503905a0b14ebef98ed0adef"
+  },
+  {
+   "name": "chain-1-5",
+   "canonical": "{\"cards\":[],\"last\":\"cv-006\",\"schema\":1,\"solved\":[\"cv-001\",\"cv-002\",\"cv-003\",\"cv-004\",\"cv-005\"],\"tutorialStep\":4,\"unaided\":[\"cv-002\",\"cv-004\"]}",
+   "sha256": "9e6b43b4857e6ae969cb2f26bd7335516974c0f6f6570571c595bfd2b5207bc5"
+  },
+  {
+   "name": "band1-skip-card",
+   "canonical": "{\"cards\":[\"cv-021\"],\"last\":\"cv-021\",\"schema\":1,\"solved\":[\"cv-001\",\"cv-002\",\"cv-003\",\"cv-004\",\"cv-005\",\"cv-006\",\"cv-007\",\"cv-008\",\"cv-009\",\"cv-010\",\"cv-021\"],\"tutorialStep\":4,\"unaided\":[\"cv-021\"]}",
+   "sha256": "119a422a2346a2f552d2484d861cc623608de8060f3fb1427a3d9dac07ad12cf"
+  },
+  {
+   "name": "band4-skip",
+   "canonical": "{\"cards\":[\"cv-021\",\"cv-041\",\"cv-061\",\"cv-081\"],\"last\":\"cv-081\",\"schema\":1,\"solved\":[\"cv-001\",\"cv-002\",\"cv-003\",\"cv-004\",\"cv-005\",\"cv-006\",\"cv-007\",\"cv-008\",\"cv-009\",\"cv-010\",\"cv-021\",\"cv-022\",\"cv-023\",\"cv-024\",\"cv-025\",\"cv-026\",\"cv-027\",\"cv-028\",\"cv-029\",\"cv-030\",\"cv-041\",\"cv-042\",\"cv-043\",\"cv-044\",\"cv-045\",\"cv-046\",\"cv-047\",\"cv-048\",\"cv-049\",\"cv-050\",\"cv-061\",\"cv-062\",\"cv-063\",\"cv-064\",\"cv-065\",\"cv-066\",\"cv-067\",\"cv-068\",\"cv-069\",\"cv-070\"],\"tutorialStep\":4,\"unaided\":[]}",
+   "sha256": "16dbec441c626b096a91864e28eab99865f61778faa9a9589c9430fc21405b60"
+  },
+  {
+   "name": "all-100",
+   "canonical": "{\"cards\":[\"cv-021\",\"cv-022\",\"cv-041\",\"cv-042\",\"cv-061\",\"cv-062\",\"cv-081\",\"cv-082\"],\"last\":\"cv-100\",\"schema\":1,\"solved\":[\"cv-001\",\"cv-002\",\"cv-003\",\"cv-004\",\"cv-005\",\"cv-006\",\"cv-007\",\"cv-008\",\"cv-009\",\"cv-010\",\"cv-011\",\"cv-012\",\"cv-013\",\"cv-014\",\"cv-015\",\"cv-016\",\"cv-017\",\"cv-018\",\"cv-019\",\"cv-020\",\"cv-021\",\"cv-022\",\"cv-023\",\"cv-024\",\"cv-025\",\"cv-026\",\"cv-027\",\"cv-028\",\"cv-029\",\"cv-030\",\"cv-031\",\"cv-032\",\"cv-033\",\"cv-034\",\"cv-035\",\"cv-036\",\"cv-037\",\"cv-038\",\"cv-039\",\"cv-040\",\"cv-041\",\"cv-042\",\"cv-043\",\"cv-044\",\"cv-045\",\"cv-046\",\"cv-047\",\"cv-048\",\"cv-049\",\"cv-050\",\"cv-051\",\"cv-052\",\"cv-053\",\"cv-054\",\"cv-055\",\"cv-056\",\"cv-057\",\"cv-058\",\"cv-059\",\"cv-060\",\"cv-061\",\"cv-062\",\"cv-063\",\"cv-064\",\"cv-065\",\"cv-066\",\"cv-067\",\"cv-068\",\"cv-069\",\"cv-070\",\"cv-071\",\"cv-072\",\"cv-073\",\"cv-074\",\"cv-075\",\"cv-076\",\"cv-077\",\"cv-078\",\"cv-079\",\"cv-080\",\"cv-081\",\"cv-082\",\"cv-083\",\"cv-084\",\"cv-085\",\"cv-086\",\"cv-087\",\"cv-088\",\"cv-089\",\"cv-090\",\"cv-091\",\"cv-092\",\"cv-093\",\"cv-094\",\"cv-095\",\"cv-096\",\"cv-097\",\"cv-098\",\"cv-099\",\"cv-100\"],\"tutorialStep\":4,\"unaided\":[\"cv-001\",\"cv-002\",\"cv-003\",\"cv-004\",\"cv-005\",\"cv-006\",\"cv-007\",\"cv-008\",\"cv-009\",\"cv-010\",\"cv-011\",\"cv-012\",\"cv-013\",\"cv-014\",\"cv-015\",\"cv-016\",\"cv-017\",\"cv-018\",\"cv-019\",\"cv-020\",\"cv-021\",\"cv-022\",\"cv-023\",\"cv-024\",\"cv-025\",\"cv-026\",\"cv-027\",\"cv-028\",\"cv-029\",\"cv-030\",\"cv-031\",\"cv-032\",\"cv-033\",\"cv-034\",\"cv-035\",\"cv-036\",\"cv-037\",\"cv-038\",\"cv-039\",\"cv-040\",\"cv-041\",\"cv-042\",\"cv-043\",\"cv-044\",\"cv-045\",\"cv-046\",\"cv-047\",\"cv-048\",\"cv-049\",\"cv-050\",\"cv-051\",\"cv-052\",\"cv-053\",\"cv-054\",\"cv-055\",\"cv-056\",\"cv-057\",\"cv-058\",\"cv-059\",\"cv-060\",\"cv-061\",\"cv-062\",\"cv-063\",\"cv-064\",\"cv-065\",\"cv-066\",\"cv-067\",\"cv-068\",\"cv-069\",\"cv-070\",\"cv-071\",\"cv-072\",\"cv-073\",\"cv-074\",\"cv-075\",\"cv-076\",\"cv-077\",\"cv-078\",\"cv-079\",\"cv-080\",\"cv-081\",\"cv-082\",\"cv-083\",\"cv-084\",\"cv-085\",\"cv-086\",\"cv-087\",\"cv-088\",\"cv-089\",\"cv-090\",\"cv-091\",\"cv-092\",\"cv-093\",\"cv-094\",\"cv-095\",\"cv-096\",\"cv-097\",\"cv-098\",\"cv-099\",\"cv-100\"]}",
+   "sha256": "e10aac5bc1701b56f85e39a5e87b9e3d47f631cd00822e21db447e9342cf4ed3"
+  }
+ ],
+ "malformed": [
+  {
+   "name": "not-json",
+   "raw": "not a save",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "top-level-array",
+   "raw": "[1,2,3]",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "empty-object",
+   "raw": "{}",
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "extra"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "missing-settings",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "settings"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-missing-last-tick",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "remove",
+     "path": [
+      "play",
+      "lastTick"
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "play-extra-key",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "hue"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "aided-not-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "aided"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "shifts-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": 0
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "shifts-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      0.5
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "shifts-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      true
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "moves-string",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-string",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": "0"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-boolean",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": true
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "tick-fraction",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 0.5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "outcome-not-string",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "progress-not-object",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "progress"
+     ],
+     "value": "none"
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-not-array",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": {}
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "kept-unknown-action",
+   "base": "cv-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "jump": {
+        "tick": 1
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "damaged",
+   "value": ""
+  },
+  {
+   "name": "too-large-65537",
+   "base": "fresh",
+   "pad": 65537,
+   "refusal": "tooLarge",
+   "value": ""
+  },
+  {
+   "name": "unknown-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "cv-101"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "cv-101"
+  },
+  {
+   "name": "foreign-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "pw-001"
+    }
+   ],
+   "refusal": "unknownLevel",
+   "value": "pw-001"
+  },
+  {
+   "name": "locked-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "level"
+     ],
+     "value": "cv-003"
+    }
+   ],
+   "refusal": "lockedLevel",
+   "value": "cv-003"
+  },
+  {
+   "name": "outcome-unknown",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "won"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-leading-zero",
+   "base": "failed-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:01::"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-reversed-clash",
+   "base": "failed-hue-and-clash",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:1,4::2-1"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-unsorted-rooms",
+   "base": "failed-hue-and-clash",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:4,1::1-2"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-missing-colon",
+   "base": "failed-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:1:"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outcome-empty-lists",
+   "base": "failed-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:::"
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "shift-count",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "shift-12",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      12
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "shift-minus-one",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      -1
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "outer-vault-moved",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      1,
+      0
+     ]
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "pinned-gate-moved",
+   "base": "cv-021-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts",
+      "2"
+     ],
+     "value": 7
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-over-budget",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 8
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "moves-negative",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "too-near",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      3
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 2
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-2-parity",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      3
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 4
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "cv-081-goal-10-moves",
+   "base": "cv-081-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      4,
+      9,
+      9,
+      11,
+      11,
+      4,
+      10,
+      8
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 10
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "cv-081-goal-13-moves",
+   "base": "cv-081-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      4,
+      9,
+      9,
+      11,
+      11,
+      4,
+      10,
+      8
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 13
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 13
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-null-with-moves",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "shifts"
+     ],
+     "value": [
+      0,
+      1
+     ]
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "moves"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-null-failed-check",
+   "base": "failed-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": null
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-negative",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": -1
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-low-open",
+   "base": "out-of-moves",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "tick-low-failed-check",
+   "base": "failed-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 3
+    }
+   ],
+   "refusal": "invalidPlay",
+   "value": ""
+  },
+  {
+   "name": "counterexample-1-leak",
+   "base": "failed-leak",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "solved"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "solved-at-the-start",
+   "base": "cv-002-start",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "solved"
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "impossible-not-certified",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "impossible"
+    },
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "lastTick"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "wrong-room",
+   "base": "failed-hue",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:0::"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "failed-check-at-the-answer",
+   "base": "solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "play",
+      "outcome"
+     ],
+     "value": "failedCommit:unmatched:1::"
+    }
+   ],
+   "refusal": "statusMismatch",
+   "value": ""
+  },
+  {
+   "name": "counterexample-3-foreign-witness",
+   "base": "cv-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0"
+     ],
+     "value": {
+      "actions": [
+       {
+        "turn": {
+         "direction": 1,
+         "gate": "g1",
+         "tick": 1
+        }
+       },
+       {
+        "turn": {
+         "direction": 1,
+         "gate": "g1",
+         "tick": 2
+        }
+       },
+       {
+        "turn": {
+         "direction": 1,
+         "gate": "g1",
+         "tick": 3
+        }
+       },
+       {
+        "turn": {
+         "direction": 1,
+         "gate": "g1",
+         "tick": 4
+        }
+       },
+       {
+        "commit": {
+         "tick": 5
+        }
+       }
+      ],
+      "level": "cv-001",
+      "moves": 4
+     }
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cv-001"
+  },
+  {
+   "name": "kept-unsolved-level",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 1
+         }
+        },
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 2
+         }
+        },
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 3
+         }
+        },
+        {
+         "commit": {
+          "tick": 4
+         }
+        }
+       ],
+       "level": "cv-001",
+       "moves": 3
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cv-001"
+  },
+  {
+   "name": "kept-wrong-moves",
+   "base": "cv-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "moves"
+     ],
+     "value": 5
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cv-001"
+  },
+  {
+   "name": "kept-without-commit",
+   "base": "cv-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept",
+      "0",
+      "actions"
+     ],
+     "value": [
+      {
+       "turn": {
+        "direction": 1,
+        "gate": "g1",
+        "tick": 1
+       }
+      },
+      {
+       "turn": {
+        "direction": 1,
+        "gate": "g1",
+        "tick": 2
+       }
+      },
+      {
+       "turn": {
+        "direction": 1,
+        "gate": "g1",
+        "tick": 3
+       }
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cv-001"
+  },
+  {
+   "name": "kept-twice",
+   "base": "cv-001-solved",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "kept"
+     ],
+     "value": [
+      {
+       "actions": [
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 1
+         }
+        },
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 2
+         }
+        },
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 3
+         }
+        },
+        {
+         "commit": {
+          "tick": 4
+         }
+        }
+       ],
+       "level": "cv-001",
+       "moves": 3
+      },
+      {
+       "actions": [
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 1
+         }
+        },
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 2
+         }
+        },
+        {
+         "turn": {
+          "direction": 1,
+          "gate": "g1",
+          "tick": 3
+         }
+        },
+        {
+         "commit": {
+          "tick": 4
+         }
+        }
+       ],
+       "level": "cv-001",
+       "moves": 3
+      }
+     ]
+    }
+   ],
+   "refusal": "badSolution",
+   "value": "cv-001"
+  },
+  {
+   "name": "settings-clues",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "clues"
+     ],
+     "value": "loud"
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  },
+  {
+   "name": "settings-tutorial",
+   "base": "fresh",
+   "edits": [
+    {
+     "op": "set",
+     "path": [
+      "settings",
+      "tutorial"
+     ],
+     "value": 1
+    }
+   ],
+   "refusal": "badSettings",
+   "value": ""
+  }
+ ]
+}
