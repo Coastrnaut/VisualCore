@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "afd10abe9",
+    "Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkSceneTests.swift",
+    "50",
+    "54"
+  ],
+  "command": "python3 scripts/compare_line_range.py afd10abe9 Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkSceneTests.swift 50 54",
+  "elapsed_seconds": 0.101,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:59:06+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.pins-ripple-clockwork.log",
+  "log_sha256": "f5f90a95308b238ed3ef6932331412916d1cde6c0105a204d65792d28ba2c3b1",
+  "name": "pins-ripple-clockwork",
+  "started": "2026-12-26T23:59:06+00:00",
+  "timed_out": false
+}

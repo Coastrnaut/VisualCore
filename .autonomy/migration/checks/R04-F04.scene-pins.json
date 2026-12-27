@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "digestsArePinned"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned",
+  "elapsed_seconds": 62.428,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:59:05+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.scene-pins.log",
+  "log_sha256": "bb32380b08eac2f6eefbf000befa3ff7e22c567af30898803fbc4306a3709905",
+  "name": "scene-pins",
+  "started": "2026-12-26T23:58:03+00:00",
+  "timed_out": false
+}

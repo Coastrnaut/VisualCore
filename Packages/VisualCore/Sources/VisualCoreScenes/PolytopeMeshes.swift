@@ -3,6 +3,8 @@
 // meshes, exact chamfers and open edge tubes. Exact rational vertices are converted to `Double` once, as
 // `Double(x) / Double(w)`; everything drawn is built from those converted points, so a vertex shared by several faces
 // has bit-identical coordinates in every face. The chamfer stays in exact integers from start to end.
+// `edgeTubes(_:radius:sides:budget:)` forwards to the subset form of PolytopeMeshes+Edges.swift with every edge
+// (R04-F04 T-R04F04-020, FR-R04F04-005); its digest and refusals are unchanged.
 import VisualCoreMath
 
 /// Why a polytope chamfer was refused.
@@ -139,23 +141,7 @@ public enum PolytopeMeshes {
     /// - Complexity: O(Σ k + E · sides).
     public static func edgeTubes(_ polytope: ExactPolytope, radius: Double, sides: Int,
                                  budget: MeshBudget = .default) throws(MeshError) -> Mesh {
-        guard radius.isFinite, radius > 0 else { throw .invalidInput("edge tube radius must be finite and positive") }
-        guard sideRange.contains(sides) else { throw .invalidInput("edge tube sides must lie in 3…32") }
-        let edges: [(Int, Int)] = uniqueEdges(polytope)
-        if edges.isEmpty { return Mesh(positions: [], normals: [], uvs: [], indices: []) }
-        let vertexTotal: Int = edges.count * 2 * (sides + 1)
-        let indexTotal: Int = edges.count * 6 * sides
-        if vertexTotal > budget.maxVertices || indexTotal > budget.maxIndices {
-            throw .budget(vertices: vertexTotal, indices: indexTotal, budget: budget)
-        }
-        let points: [Vec3] = polytope.vertices.map(converted)
-        var tubes: [Mesh] = []
-        tubes.reserveCapacity(edges.count)
-        for edge in edges {
-            let samples: CurveSamples = try CurveSamples(positions: [points[edge.0], points[edge.1]], closed: false)
-            tubes.append(try Mesh.tube(samples: samples, radius: radius, sides: sides, caps: false, budget: budget))
-        }
-        return try Mesh.merged(tubes, budget: budget)
+        try edgeTubes(polytope, edges: edges(polytope), radius: radius, sides: sides, budget: budget)
     }
 
     // MARK: - Helpers

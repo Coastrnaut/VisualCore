@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockworkInteractionTests|HarmonicHelixInteractionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockworkInteractionTests|HarmonicHelixInteractionTests'",
+  "elapsed_seconds": 126.719,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:58:03+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.curve-picking.log",
+  "log_sha256": "4adf21b96a25e8a26ca85e181cef2661b8c4c4238eb77d0fa11067f34160df0a",
+  "name": "curve-picking",
+  "started": "2026-12-26T23:55:56+00:00",
+  "timed_out": false
+}

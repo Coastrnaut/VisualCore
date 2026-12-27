@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-enable-testing",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GeometryBuildTimeTests"
+  ],
+  "command": "timeout 540 swift test -c release -Xswiftc -enable-testing -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter GeometryBuildTimeTests",
+  "elapsed_seconds": 196.153,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:55:56+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.compile-time.log",
+  "log_sha256": "2db40995c766794799a3e41433e87cfe8df9c5fe35ae7d1c5a35d1114f26f4d8",
+  "name": "compile-time",
+  "started": "2026-12-26T23:52:40+00:00",
+  "timed_out": false
+}

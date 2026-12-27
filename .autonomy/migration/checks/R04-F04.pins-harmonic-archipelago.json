@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "afd10abe9",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift",
+    "58",
+    "62"
+  ],
+  "command": "python3 scripts/compare_line_range.py afd10abe9 Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift 58 62",
+  "elapsed_seconds": 0.069,
+  "exit_code": 0,
+  "finished": "2026-12-26T23:59:05+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.pins-harmonic-archipelago.log",
+  "log_sha256": "6bf0fa5b1010ceb0f68e288e3efa97071323dfd7b2fc771ff274c43bdcf7ee37",
+  "name": "pins-harmonic-archipelago",
+  "started": "2026-12-26T23:59:05+00:00",
+  "timed_out": false
+}

@@ -349,7 +349,7 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
 
 ## Phase 7: Forwards and pins (lead, window W7)
 
-- [ ] T-R04F04-019 [US1] (lead) `VCS/MeshPlacement.swift`: the closing loop of `Mesh.capsule` becomes
+- [X] T-R04F04-019 [US1] (lead) `VCS/MeshPlacement.swift`: the closing loop of `Mesh.capsule` becomes
   `mesh.mapped(origin: midpoint, x: frame.e1, y: direction, z: frame.e2, scale: 1)`.
   - It calls the internal unchecked loop, never `framed`. Its own checks, its profile and its short-segment sphere stay.
   - Before the edit: window checks, and `git log -3 -- Packages/ExperiencesRound03/PendulumTimeglass` shows whether the
@@ -357,8 +357,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Requirements: FR-R04F04-011. Depends on: T-018.
   - Expected: 3 tests in 1 suite pass with the pin file unedited.
   - Check: `capsule-pins-r2` (row 11): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    MeshCapsulePinTests`.
-- [ ] T-R04F04-020 [US2] (lead) `VCS/PolytopeMeshes.swift`: the body of `edgeTubes(_:radius:sides:budget:)` becomes
+    MeshCapsulePinTests`. — Verified 2026-12-26: `capsule-pins-r2` exit 0, 3 tests in 1 suite, pin file unedited.
+- [X] T-R04F04-020 [US2] (lead) `VCS/PolytopeMeshes.swift`: the body of `edgeTubes(_:radius:sides:budget:)` becomes
   `try edgeTubes(polytope, edges: edges(polytope), radius: radius, sides: sides, budget: budget)`; its `///` comment
   stays true. Add `VCST/GeometryBuildTimeTests.swift` (suite `GeometryBuildTimeTests`).
   - The build-time tests print one line per lift with size and milliseconds: L1 on 66,049 vertices, L2 on all edges of
@@ -368,8 +368,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Expected: N equals the count of row 6 plus the `@Test` counts of the four lift suites and of the build-time suite;
     the pins `b4801697…`, `c29ca9b9…` and `210582b6…` pass unedited.
   - Check: `host-scenes` (row 12): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    VisualCoreScenesTests`.
-- [ ] T-R04F04-021 (lead) Compile-time and build-time evidence.
+    VisualCoreScenesTests`. — Verified 2026-12-26: `host-scenes` exit 0, 911 tests in 93 suites in 43.1 s (861 of row 6 + 12 + 16 + 10 + 8 lift tests + 4 build-time tests), polytope pins unedited.
+- [X] T-R04F04-021 (lead) Compile-time and build-time evidence.
   - Requirements: spec §Nonfunctional guardrails. Depends on: T-020.
   - Expected, row 13: exit 0, and the log is read: no warning names a file of this gate.
   - Expected, row 14: N equals the file's `@Test` count and the printed milliseconds of L1 … L4 are quoted. Without the
@@ -377,8 +377,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Check: `type-check-scan` (row 13): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 14): `timeout 540 swift test -c release -Xswiftc -enable-testing -Xswiftc
-    -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter GeometryBuildTimeTests`.
-- [ ] T-R04F04-022 (lead) The pins of the callers after the forwards, and the proof that no pin line was edited.
+    -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter GeometryBuildTimeTests`. — Verified 2026-12-26: `type-check-scan` exit 0, no warning names a file of this gate; `compile-time` exit 0, 4 tests, release build times L1 0.364 ms, L2 0.353 ms, L3 5.968 ms, L4 1.117 ms.
+- [X] T-R04F04-022 (lead) The pins of the callers after the forwards, and the proof that no pin line was edited.
   - Requirements: FR-R04F04-006, -011; SC-R04F04-006. Depends on: T-020.
   - Row 49 runs first. Ripple Clockwork and Harmonic Helix build their picking tubes with `PickShape.curve`, which calls
     `CurveSamples`; no scene digest covers picking. Expected: 24 tests in 2 suites (13 + 11 at analyze), both pinned
@@ -411,14 +411,14 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
   - Check: `pins-standing-wave-garden` (row 27): `python3 scripts/compare_line_range.py <base>
     Packages/ExperiencesRound03/StandingWaveGarden/SceneTests/StandingWaveGardenSceneTests.swift <first> <last>`.
   - Check: `aurora-loom` (row 28): `timeout 540 swift test --package-path Packages/ExperiencesRound02 --filter
-    'AuroraLoomSceneGeometryTests|AuroraLoomRegressionGoldenTests'`.
-- [ ] T-R04F04-032 (lead) The whole VisualCore package, the content of the CI job `host-tests` for this package. It runs
+    'AuroraLoomSceneGeometryTests|AuroraLoomRegressionGoldenTests'`. — Verified 2026-12-26: `curve-picking` 13 + 11 tests, both interaction digests unchanged; `scene-pins` 15 games (14 and Phase Garden); seven pin blocks equal afd10abe9; `pins-core` no diff; `aurora-loom` 22 tests in 2 suites.
+- [X] T-R04F04-032 (lead) The whole VisualCore package, the content of the CI job `host-tests` for this package. It runs
   in W7, right after the forwards and before the pushes of T-018 and T-023 (moved here from Phase 9 by analyze; the
   number is kept).
   - Requirements: FR-R04F04-011; SC-R04F04-006; spec §Exit gates. Depends on: T-022.
   - Expected: exit 0; every "Test run with …" line has 0 failures, and the total is quoted (3,623 tests at R04-F03).
-  - Check: `host-full` (row 35): `timeout 540 swift test --package-path Packages/VisualCore`.
-- [ ] T-R04F04-033 (lead) The seven-step ProjectM reference regression in two chunks, in W7 on the same tree as T-032.
+  - Check: `host-full` (row 35): `timeout 540 swift test --package-path Packages/VisualCore`. — Verified 2026-12-26: `host-full` exit 0, 3,687 tests in 369 suites over 11 bundle lines, 0 failures.
+- [X] T-R04F04-033 (lead) The seven-step ProjectM reference regression in two chunks, in W7 on the same tree as T-032.
   `<clone>` is a fresh APFS clone of the working tree, made after chunk 1 so that it holds the built frameworks and both
   forwards.
   - Requirements: FR-R04F04-011; SC-R04F04-006. Depends on: T-032.
@@ -429,15 +429,15 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     reference-build-projectm-ios-sim reference-clean`.
   - Check: `reference-2-x` (row 37): `python3 <clone>/scripts/release_check.py --only
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-    projectm-reference-ios26`.
-- [ ] T-R04F04-023 (lead) API proof, then the commit that closes W7 (both forwards and the build-time tests); push it
+    projectm-reference-ios26`. — Verified 2026-12-26: `reference-1` 3/3 and `reference-2-x-r2` 4/4 steps passed on a clone of the tree with both forwards. The first `reference-2-x` (exit 1) had been given a clone without `Harnesses/`: its two rendering steps passed, the two harness steps found no project; the rerun is the same clone with the folder added.
+- [X] T-R04F04-023 (lead) API proof, then the commit that closes W7 (both forwards and the build-time tests); push it
   together with the commit of T-018.
   - Requirements: FR-R04F04-010; SC-R04F04-006. Depends on: T-021, T-022, T-032, T-033.
   - Expected: rows 16 and 17 exit 0 with "undocumented: 0"; row 17's declaration count is quoted; the forwards changed
     no baseline line.
   - Check: `api` (row 16): `python3 scripts/check_public_api.py`.
   - Check: `documented-decls` (row 17): `python3 scripts/check_public_api.py --packages Packages/VisualCore --baseline
-    .build/r04f04-vc-api.txt --update`.
+    .build/r04f04-vc-api.txt --update`. — Verified 2026-12-26: `api` 6,571 declarations and `documented-decls` 4,934, undocumented 0 in both; no baseline line changed. Committed with this tick.
 
 ## Phase 8: US5 — Stills, simulators and the audit (P2)
 

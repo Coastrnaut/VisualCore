@@ -12,6 +12,9 @@
 // `band(inner:outer:bottom:top:segments:budget:)`: feature R03-G07-04 T-R03G0704-003 (research D2), lifted on its
 // first use by Bessel Fountain (rim, crown sleeves, lid slabs, plinths, columns, discs); any round scene would copy it.
 //
+// `capsule`'s closing loop is `Mesh.mapped` of MeshPlacement+Frame.swift since R04-F04 T-R04F04-019 (clarify Q2), bit
+// for bit; it stays off the checked `framed`, which refuses the axis of a capsule about 1e-160 long.
+//
 // Every function is pure and deterministic (IEEE 754 arithmetic, no fused multiply-add assumed); the meshes validate
 // closed with the shared `validate(requireClosed:)` because the revolution poles sit on the axis.
 
@@ -166,14 +169,8 @@ extension Mesh {
             profile.append(Vec2(radius * cos(angle), half + radius * sin(angle)))
         }
         profile.append(Vec2(0, half + radius))
-        var mesh: Mesh = try Mesh.revolution(profile: profile, segments: 2 * segments, budget: budget)
+        let mesh: Mesh = try Mesh.revolution(profile: profile, segments: 2 * segments, budget: budget)
         let frame: (e1: Vec3, e2: Vec3) = orthonormalFrame(direction)
-        for i in 0..<mesh.positions.count {
-            let p: Vec3 = mesh.positions[i]
-            mesh.positions[i] = midpoint + frame.e1 * p.x + direction * p.y + frame.e2 * p.z
-            let n: Vec3 = mesh.normals[i]
-            mesh.normals[i] = frame.e1 * n.x + direction * n.y + frame.e2 * n.z
-        }
-        return mesh
+        return mesh.mapped(origin: midpoint, x: frame.e1, y: direction, z: frame.e2, scale: 1)
     }
 }
