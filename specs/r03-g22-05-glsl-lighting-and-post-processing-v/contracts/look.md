@@ -1,6 +1,7 @@
 # Contract: R03-G22-05 — Moire Observatory look, line rule, codes, change and twin
 
-Files, agent A: `MoireObservatoryLook.swift`, `MoireLineRule.swift`, `MoirePartCodes.swift`, `MoireShading.swift`.
+Agent B: `MoireFootprint.swift` (§Footprint). Files, agent A: `MoireObservatoryLook.swift`, `MoireLineRule.swift`,
+`MoirePartCodes.swift`, `MoireShading.swift`.
 
 Everything here is **proposed**; nothing has been compiled. Values and formulas are those of [spec.md](../spec.md)
 §Input schema and §Surface classes with the rulings of [plan.md](../plan.md) §Rulings. GLSL: [shaders.md](shaders.md).
@@ -128,6 +129,64 @@ public struct MoireLookTable: Sendable, Equatable {
 }
 ```
 
+**Block B1** (members and initialisers of `MoireLevels`, `MoireLook` and `MoireLookTable`; type-checked at the analyze
+step, 2026-12-27; every public line gets its own `///`):
+
+```swift
+// MoireLevels
+    public let boardCap: Double
+    public let frameCap: Double
+    public let postCap: Double
+    public let mastCap: Double
+    public let skyCap: Double
+    public let consoleCap: Double
+    public let sectorLow: Double
+    public let barLevel: Double
+    public let ballLevel: Double
+    public let fringeLevel: Double
+    public let starLevel: Double
+    public let strayLevel: Double
+    public let faultCap: Double
+    public let rodLevel: Double
+public init(boardCap: Double, frameCap: Double, postCap: Double, mastCap: Double, skyCap: Double, consoleCap: Double,
+            sectorLow: Double, barLevel: Double, ballLevel: Double, fringeLevel: Double, starLevel: Double,
+            strayLevel: Double, faultCap: Double, rodLevel: Double)
+// MoireLook
+    public let tier: Int
+    public let light: LitLight
+    public let levels: MoireLevels
+    public let highLevels: MoireLevels
+    public let boardAlbedo: Double
+    public let barAlpha: Double
+    public let linePixels: Double
+    public let lineLimit: Double
+    public let fadeFloor: Double
+    public let capShare: Double
+    public let capLimit: Double
+    public let toothInner: Double
+    public let fringeVeil: Double
+    public let fringePower: Int
+    public let windowInner: Double
+    public let windowOuter: Double
+    public let shimmerAmplitude: Double
+    public let rhythmAmplitude: Double
+    public let beatPeriod: Int
+    public let changeFrames: Int
+    public let starOut: Double
+    public let starIn: Double
+    public let palettes: [Palette]
+    public let backdrops: [RadialGradient]
+    public let glow: GlowSetting?
+public init(tier: Int, light: LitLight, levels: MoireLevels, highLevels: MoireLevels, boardAlbedo: Double,
+            barAlpha: Double, linePixels: Double, lineLimit: Double, fadeFloor: Double, capShare: Double,
+            capLimit: Double, toothInner: Double, fringeVeil: Double, fringePower: Int, windowInner: Double,
+            windowOuter: Double, shimmerAmplitude: Double, rhythmAmplitude: Double, beatPeriod: Int,
+            changeFrames: Int, starOut: Double, starIn: Double, palettes: [Palette], backdrops: [RadialGradient],
+            glow: GlowSetting?) throws(MoireLookError)
+// MoireLookTable, internal
+init(looks: [MoireLook])
+```
+
 `MoireObservatoryCurriculumEntry` is the committed entry type (MoireObservatoryCurriculum.swift:329, S).
 
 ### The line rule (plain numbers, no game type: FR-012)
@@ -175,6 +234,19 @@ public enum MoirePartCodes {
 }
 ```
 
+**Block B3** (in `MoirePartCodes`, after `coded`; type-checked at the analyze step, 2026-12-27; every public line gets
+its own `///`):
+
+```swift
+/// The runs of a part in the merge order of the scene compiler; nil for frame and verdict. Internal: tests read it.
+static func runs(_ part: MoireScenePart, snapshot: MoireSceneSnapshot, level: MoireObservatoryLevel,
+                 kept: Set<MoirePoint>) -> [VertexCodeRun]?
+/// The stars that both settings light. Equal settings: every star.
+public static func kept(level: MoireObservatoryLevel, lower: MoireSetting, upper: MoireSetting) -> Set<MoirePoint>
+/// The triangles of a coded stars mesh with the codes 4 … 7: what the lower side of a change draws.
+public static func changingStars(_ coded: Mesh) -> Mesh
+```
+
 | Part | Codes | Uncoded (value of the uniform `coded` 0) |
 |---|---|---|
 | board | 0 sky, 1 console, 2 foot | all console: no fringe |
@@ -212,6 +284,48 @@ public struct MoireChangeFrame: Sendable, Equatable {
     public let lowerStars: Double                // 1 − windowShare(q, 0, starOut): stars and verdict only lower has
     public let upperStars: Double                // windowShare(q, starIn, 1): stars and verdict only upper has
 }
+```
+
+**Block B4** (after `MoireChangeFrame`; type-checked at the analyze step, 2026-12-27; every public line gets its own
+`///`):
+
+```swift
+/// Which of the two settings of a change a part belongs to; `single` at rest and for what is drawn once.
+public enum MoireSide: Int, Sendable { case single = 0, upper = 1, lower = 2 }
+/// Everything one part's draw needs beside look, palette, view and beat; made on the CPU from records only.
+public struct MoirePartState: Sendable, Equatable {
+    public let kind: MoirePartKind
+    public let index: Int                        // the layer of a grating or dial, else 0
+    public let coded: Bool
+    public let layerCount: Int
+    public let halfSize: SIMD2<Double>           // (W − 1) ÷ 2, (H − 1) ÷ 2
+    public let longerSide: Double                // max(W, H)
+    public let lowerPhases: [SIMD4<Double>]      // 4 rows a, b, o, p; the drawn setting's at rest
+    public let upperPhases: [SIMD4<Double>]
+    public let mix: Double                       // q, 1 at rest
+    public let normal: SIMD2<Double>             // (a, b) of the layer, (1, 0) for other parts
+    public let turn: Double                      // radians
+    public let slide: Double                     // world units
+    public let weight: Double                    // of the grating, 1 at rest
+    public let tagWeight: Double                 // 0 on the lower side, else 1
+    public let share: Double                     // of the codes 4 … 7 or of the verdict, 1 at rest
+    public let rotationCentre: SIMD2<Double>
+    public let offsetCentre: SIMD2<Double>
+    public let pitch: Double                     // P
+    public let raisedRotation: Int               // code 0 … 7
+    public let raisedOffset: Int                 // code 9 … 14
+    public let locked: Bool
+    public let verdict: MoireVerdictKind
+    public let verdictCentre: Vec3
+    public init(part: MoireScenePart, snapshot: MoireSceneSnapshot, level: MoireObservatoryLevel,
+                side: MoireSide = .single, change: MoireChange? = nil, frame: MoireChangeFrame? = nil,
+                coded: Bool = true)
+}
+public enum MoireVerdictKind: Int, Sendable { case none = 0, rods, roundHoop, squareHoop }
+public struct MoireGratingSlot: Sendable, Equatable { public let layer: Int; public let side: MoireSide }
+// in MoirePartCodes:
+/// The gratings far to near for an eye; the changing layer gives its lower and then its upper slot.
+public static func gratingOrder(level: MoireObservatoryLevel, eye: Vec3, change: MoireChange?) -> [MoireGratingSlot]
 ```
 
 - `turn`: the difference of the two normals' angles, reduced to −90° … 90°; exactly 90° stays +90°.
@@ -260,10 +374,110 @@ public enum MoireShading {
 }
 ```
 
+**Block B2** (more of `MoireShading`, and the two value types; type-checked at the analyze step, 2026-12-27; every
+public line gets its own `///`):
+
+```swift
+// in MoireShading
+    public static let frosted: SIMD3<Double>
+    public static let steel: SIMD3<Double>
+    public static let slate: SIMD3<Double>
+    public static let red: SIMD3<Double>
+    public static let brass: SIMD3<Double>
+    public static let lampAlbedo: Double
+    public static let lockAlbedo: Double
+    public static let ringCore: Double
+    public static let redCore: Double
+    public static let glyphCore: Double
+    public static let raisedCore: Double
+    public static let raisedTint: Double
+    public static let lockBallCore: Double
+    public static let lockCubeCore: Double
+    public static let mastCore: Double
+    public static let strayTint: Double
+    public static let faultCore: Double
+    public static let freeCore: Double
+    public static let usedCore: Double
+    public static let hoopCore: Double
+    public static let ringLimit: Double
+    public static let ballLimit: Double
+    public static let ballPixels: Double
+    public static let capSmall: Double
+    public static let shimmerLength: Double
+    public static let leastShare: Double
+    public static let glowThreshold: Double
+    public static let starOuter: Double = MoireObservatorySceneCompiler.starOuter
+    public static let ballCapRadius: Double = MoireObservatorySceneCompiler.capRadius
+    public static let dialInner: Double = MoireObservatorySceneCompiler.dialInner
+    public static let dialOuter: Double = MoireObservatorySceneCompiler.dialOuter
+    public static let markInner: Double = MoireObservatorySceneCompiler.markInner
+    public static let ringOuter: Double = MoireObservatorySceneCompiler.ringOuter
+    public static let squareOuter: Double = MoireObservatorySceneCompiler.squareOuter
+    public static let barWidth: Double = MoireObservatorySceneCompiler.barWidth
+    public static let barDepth: Double = MoireObservatorySceneCompiler.barDepth
+    public static let ballRadius: Double = MoireObservatorySceneCompiler.ballRadius
+    public static let mastRadius: Double = MoireObservatorySceneCompiler.mastRadius
+    public static let planeBase: Double = MoireObservatorySceneCompiler.planeBase
+    public static let planeStep: Double = MoireObservatorySceneCompiler.planeStep
+    public static let ringEdge: Double = (markInner + ringOuter) / 2
+    public static let squareEdge: Double = 1.02 * markInner
+    public static let toothEdge: Double = (dialInner + dialOuter) / 2
+    public static let ballInset: Double = 0.84
+    public static let halfCell: Double = 0.5
+
+/// The view of one frame as the vertex stage sees it. A size or focal length below 1 or not finite counts as 1.
+public struct MoireView: Sendable, Equatable {
+    public let camera: OrbitCamera
+    public let width: Int
+    public let height: Int
+    public init(camera: OrbitCamera, width: Int, height: Int)
+    public init(snapshot: MoireSceneSnapshot, width: Int, height: Int)       // the authored camera for the aspect
+    public var focal: Double { get }                                         // height ÷ 2 ÷ tan(fovY ÷ 2), pixels
+    public var shortSide: Double { get }
+    public func pixel(at position: Vec3) -> Double                           // clip w ÷ focal, world units
+    public func unitsPerPixel(at position: Vec3, nx: Double, ny: Double) -> Double       // MoireLineRule's
+}
+/// The scalars of one shaded point; every field has the neutral default named here.
+public struct MoireShadeInputs: Sendable, Equatable {
+    public var base: SIMD3<Double>                                           // LitShading.base; 0
+    public var specular: SIMD3<Double>                                       // LitShading.specular on every channel; 0
+    public var colour: SIMD3<Double>                                         // the layer's; 1
+    public var firstColour: SIMD3<Double>                                    // layer 0's, for the stray; 1
+    public var starLight: SIMD3<Double>                                      // 1
+    public var fringe: Double                                                // weight · level · fringeGlow; 0
+    public var postShare: Double                                             // c ÷ n; 0
+    public var shine: Double                                                 // 1
+    public var breath: Double                                                // 1
+    public var share: Double                                                 // 1
+    public init()
+    public init(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight)       // fills base and specular
+}
+```
+
+**Block B5** (more functions of `MoireShading`; type-checked at the analyze step, 2026-12-27; every public line gets its
+own `///`):
+
+```swift
+/// Per layer a, b, o, p; four rows, (0, 0, 0, 1) past the layer count.
+public static func phases(level: MoireObservatoryLevel, setting: MoireSetting) -> [SIMD4<Double>]
+/// The class of a vertex; an uncoded part has the class of the contract's last column.
+public static func surface(code: Int, state: MoirePartState) -> MoireSurface
+/// The compiled vertex as `mo_vertex` places it (shaders.md §Vertex rules).
+public static func moved(_ position: Vec3, code: Int, state: MoirePartState, view: MoireView, look: MoireLook) -> Vec3
+/// The twin of `v_line`: signed offset or (x, y) from the middle, units per pixel, place along the bar.
+public static func lineValues(_ position: Vec3, code: Int, state: MoirePartState, view: MoireView,
+                              look: MoireLook) -> SIMD4<Double>
+/// The opacity of a bar, ball or tag at `line`.
+public static func gratingOpacity(code: Int, line: SIMD4<Double>, state: MoirePartState, look: MoireLook) -> Double
+/// The backdrop at `q`, the distance from its centre in half diagonals.
+public static func backdropColour(q: Double, look: MoireLook, palette: MoirePalette,
+                                  increasedContrast: Bool) -> SIMD3<Double>
+```
+
 `MoireShadeInputs` holds the light terms, the layer colour, the star light, the fringe weight, the post's share c ÷ n,
 the shine, the breath and the star share; every field has a neutral default. The compiler's `starOuter`, `capRadius`,
 `dialInner`, `ringOuter`, `squareOuter`, `markInner`, `barWidth` and `ballRadius` are read by reference in the same
-module and never written a second time.
+module and never written a second time; `MoireShading` gives them out for the GLSL writer, whose module cannot see them.
 
 **Camera.** The view of all figures is `SphereFraming.authoredCamera(centre: boundsCentre, radius: boundsRadius, aspect:
 width ÷ height)`. `MoireObservatorySceneCompiler.camera(_:)` leaves the aspect out; it gives the same camera for a view
@@ -273,6 +487,26 @@ at least as wide as high, and a closer one for 390 × 844. No new camera functio
 the constants line: the compiler's sizes above, half a cell (0.5) for the fringe, the edge radii of the vertex rules and
 `ballInset` 0.84. The outline of a flattened ball reaches only 0.8436 of its radius on detail rows 0 and 1 and 0.9239 on
 rows 2 and 3 (M, extra run), so its vertices are placed 1 ÷ 0.84 farther out and the soft edge lies inside the mesh.
+
+### Footprint
+
+**Block B6** (file `MoireFootprint.swift`, internal, under `#if DEBUG || VISUALCORE_AUTOMATION`; type-checked at the
+analyze step, 2026-12-27; every public line gets its own `///`):
+
+```swift
+/// The front opaque shape of every pixel centre, with a depth test. Rows top down. Gratings: only the tags.
+struct MoireFootprint {
+    struct Shape { let state: MoirePartState; let code: Int; let number: Int; let surface: MoireSurface }
+    struct Sample { let shape: Int; let position: Vec3; let normal: Vec3 }       // shape −1: the backdrop
+    let width: Int
+    let height: Int
+    let shapes: [Shape]                          // `number` counts the runs of a part: a star is its own shape
+    let samples: [Sample]                        // width · height; outside the boxes shape −2
+    init(snapshot: MoireSceneSnapshot, level: MoireObservatoryLevel, look: MoireLook, view: MoireView,
+         boxes: [(x: ClosedRange<Int>, y: ClosedRange<Int>)]? = nil) throws
+    func mask(_ surfaces: Set<MoireSurface>) -> ProjectedCoverage                // width == height only
+}
+```
 
 ### Classes with a share
 
@@ -310,7 +544,7 @@ weight 0. The tag of both settings is the same mesh in the same place.
 | 15 | `forbiddenStarsStandClearOfTheConsole` | the 8 levels of research D3, one lit setting each, at least 1.4 |
 | 16 | `toothMarksTheOffset` | SC-004 by geometry; 2.4 times on the front face (R3) |
 | 17 | `lightFollowsMeaning` | class order of data-model.md; used pip at least 2.4 times a free one (R2) |
-| 18 | `codesCoverEveryPart` | runs add up for 200 scenes on 4 rows and for the rules bound; a wrong run is refused |
+| 18 | `codesCoverEveryPart` | runs add up for 200 scenes and the fixture `full` (72 stars, 34,026 vertices on row 0) on 4 rows; a wrong run is refused |
 | 19 | `editsAreMirrored` | 391 edits, N 22 … 27: 59,823 frames bit-equal; kinds 204 and 187; nil for a length of 17 or 61 |
 | 20 | `starsWaitForTheLattice` | 674 come, 420 go, 80 stay; none before 0.6 or after 0.4; the verdict stays in 256 edits |
 | 21 | `onlyOneLayerMoves` | nil for two layers, equal settings, another level; amounts within 90° and half a period |

@@ -731,6 +731,7 @@ Wavefront Weaver's shells, not Polar Waveglass's disc, not Interference Orchard'
 - `MO/Scene/MoireLineRule.swift`: width, fade and edge opacity, free of game types.
 - `MO/Scene/MoirePartCodes.swift`: codes, states, the change between two settings.
 - `MO/Scene/MoireShading.swift`: the CPU twin of colours, fringe and vertex rules.
+- `MO/Scene/MoireFootprint.swift`: a depth-tested CPU footprint for the tests only.
 - `MO/SceneTests/MoireObservatoryLookTests.swift` and `MoireObservatoryLookProbeTests.swift`.
 - `MO/Experience/MoireObservatoryShaders.swift` and `MoireObservatoryLitDrawing.swift`.
 - `MO/ExperienceTests/MoireObservatoryLookParityTests.swift`, `MoireObservatoryLitStillTests.swift` and

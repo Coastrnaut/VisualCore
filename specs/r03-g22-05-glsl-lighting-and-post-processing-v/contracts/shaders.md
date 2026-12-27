@@ -67,6 +67,29 @@ lower, never higher.
 
 Arrays are padded with `UniformArrayPadding`. The focal length is height ÷ 2 ÷ tan(fov ÷ 2) of the drawn camera.
 
+**Block B7** (internal members of `MoireObservatoryShaders`; type-checked at the analyze step, 2026-12-27; every public
+line gets its own `///`):
+
+```swift
+static let programOrder: [Int]                   // [9, 0, 1, 2, 3, 4, 5, 6, 7, 8]
+static let backdropProgram: Int                  // 9
+static let backdropMesh: Mesh                    // Mesh.screenQuad
+static func programSource(classIndex: Int) -> LitProgramSource
+// setBeat: u_wave and the stars' u_levels. setState: u_view, u_grid of board and grating, u_mix, u_lower, u_upper,
+// u_centres, u_chosen, u_shares, u_normal, u_motion, u_centre. setLook: the light and every other uniform.
+@MainActor
+static func setLook(_ program: ShaderProgram, look: MoireLook, levels: MoireLevels, palette: MoirePalette,
+                    variety: MoireVariety, state: MoirePartState)
+@MainActor
+static func setState(_ program: ShaderProgram, state: MoirePartState, view: MoireView)
+@MainActor
+static func setBeat(_ program: ShaderProgram, look: MoireLook, levels: MoireLevels, variety: MoireVariety,
+                    state: MoirePartState, beat: Int)
+@MainActor
+static func setBackdrop(_ program: ShaderProgram, look: MoireLook, palette: MoirePalette, increasedContrast: Bool,
+                        centre: SIMD2<Float>, halfDiagonal: Float)
+```
+
 ## Pixel size in the vertex stage
 
 ```glsl
@@ -118,7 +141,9 @@ vertices are 0.045 from theirs, so `round` in step 1 always finds the vertex's o
 ## Fragment functions (`mo_` prefix)
 
 Header: `precision highp float;` in both stages, then `vc/lighting`, `lamp`, `glass`, `level`, `wave`, `radial`, `code`,
-`fit`, `color`. A function that reads a uniform stands inside an `#if` over the programs that declare it.
+`fit`, `color`. `mo_vertex` gets its own `#define MO_PROGRAM` and `vc/code`, and is expanded with
+`LitProgramSource.expandIncludes`, because `LitProgramSource.table` expands fragments only. A function that reads a
+uniform stands inside an `#if` over the programs that declare it.
 
 ```glsl
 #if MO_PROGRAM == 0
@@ -176,7 +201,40 @@ row of the spec's surface table with R1 and R2, and writes `vec4(vc_srgbEncode(v
 | `codeReason`, `sceneReason`, `fallbackReason` | why a part is uncoded, a picture was kept, the flat drawing is on |
 | `effectScene(…)`, `glow(of:)` | the wrapped scene for `EffectScene.glowWrapped`, the tier's `GlowSetting` |
 | `useSettledPartsForTesting(_:)` | tests only (`#if DEBUG \|\| VISUALCORE_AUTOMATION`): dials, field and tally from a given setting (R4) |
+| `refuseCodesForTesting(_:)`, `codings` | tests only, same flag: the next hand-over codes no such part; internal: coded copies made so far |
 | `unlitDrawing()` | the flat drawing of the `to` snapshot, with its own camera (no aspect): a view narrower than high is framed closer and may be cut at the sides |
+
+**Block B8** (signatures of the lit drawing; type-checked at the analyze step, 2026-12-27; every public line gets its
+own `///`):
+
+```swift
+public init(level: MoireObservatoryLevel, setting: MoireSetting, look: MoireLook, palette: MoirePalette,
+            variety: MoireVariety, reduceFlashing: Bool = false) throws(MoireObservatorySceneError)
+public var camera: OrbitCamera?
+public func update(_ setting: MoireSetting)
+public func setChange(from: MoireSetting, to: MoireSetting, frame: Int, length: Int? = nil)
+public func setLook(_ look: MoireLook)
+public func setBeat(_ frameIndex: Int)
+public func setReduceMotion(_ on: Bool)
+public func setReduceFlashing(_ on: Bool)
+public func setIncreasedContrast(_ on: Bool)
+public func releaseGPU()
+public private(set) var codeReason: String?
+public private(set) var sceneReason: String?                                 // fallbackReason is the protocol's
+public var litLifecycle: any LitLifecycleControl<MoireObservatoryGeometryDrawing> { get }
+public var litContent: MoireSceneSnapshot? { get }                           // the `to` snapshot
+public func unlitDrawing() -> MoireObservatoryGeometryDrawing?
+public func drawLit(_ context: RenderContext, content: MoireSceneSnapshot) throws
+public static func effectScene(level: MoireObservatoryLevel, setting: MoireSetting, look: MoireLook,
+                               palette: MoirePalette, variety: MoireVariety,
+                               reduceFlashing: Bool) throws(MoireObservatorySceneError) -> EffectScene
+public static func glow(of look: MoireLook) -> GlowSetting?                  // in `extension …: GlowLitScene`
+var codings: Int { get }                                                     // internal: coded copies made so far
+#if DEBUG || VISUALCORE_AUTOMATION
+func useSettledPartsForTesting(_ setting: MoireSetting?)                     // nil: the real ones again
+func refuseCodesForTesting(_ kind: MoirePartKind?)                           // the next hand-over codes no such part
+#endif
+```
 
 `MoireDrawKey`: kind or nil for the backdrop, index, side (0 single or upper, 1 lower). During a change the parts are:
 every part of the new setting's snapshot, except that stars, verdict and grating k come from the upper setting on side 0
@@ -184,7 +242,8 @@ and from the lower one on side 1. Lower stars hold only the stars that the upper
 is no lower verdict part and the upper one has share 1. At p = 1 the drawing hands over the new snapshot alone, with
 every uniform neutral. Draw calls: at most 16 at rest, 19 in a change.
 
-`parts.translucentClasses = MoireProgram.translucent`; the drawing sets no blend, cull or depth state itself.
+`parts.translucentClasses = MoireProgram.translucent`; the drawing sets no blend and no cull state itself, and of the
+depth state only the mask: off for the backdrop, on for every part (as `PendulumTimeglassLitDrawing`).
 
 An edit retires at most nine renderers (grating twice, dial, field, stars twice, tally, verdict twice; E); the shared
 limit is 16. So about every second edit rebuilds all parts once. R03-G22-06 measures that cost.
@@ -221,7 +280,8 @@ px. The soft start 0.275 lets a star give 28.1 % of its light to the blur, a str
 4. `compositeMatchesTheTwin`: mo-041's target through the drawing's own route, gratings blended, within 2/255.
 5. `lineStaysCalm`: a grating at 0.55 px, 16 shifts of 1/16 px, summed encoded light within 12 % (SC-003).
 
-`MoireObservatoryLitSafetyTests` (9): `editsDoNotFlash` (mo-001, N = 22, 180 frames built from the 23 distinct ones,
+`MoireObservatoryLitSafetyTests` (9): `editsDoNotFlash` (mo-001 with a given N of 22, its own pace gives 23; 180 frames
+built from the 23 distinct ones,
 every 60-frame window; prints the largest change, at least 0.1), `beatDoesNotFlash` (mo-061, every 6th frame of one
 period, windows of 10 samples), `cutsTenFramesApart` (at most 3), `reduceFlashingHalves` (0.3 … 0.7),
 `reduceMotionHolds` (two frames byte-equal; a change cuts to its `to`, also for a tier step), `changesAreMirrored` (one

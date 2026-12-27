@@ -14,7 +14,7 @@ predictions until a run confirms them.
 1. **Model** (row 2). `python3 -I -B .autonomy/private/lead-scripts/g2205/run_all.py .`
    Expect "60 of 60 checks passed", the look digest `4943cfa0…af4427` and prediction digest `1c8d0923…db34dc1d4`, in
    about 130 s. `--quick` leaves out the forbidden points and then prints another prediction digest.
-2. **Window share** (rows 4 and 5). One line: adopt `TickBlend.windowShare` (the plan, R9). None: R03-G20-05 has not
+2. **Window share** (row 4). One line: adopt `TickBlend.windowShare` (the plan, R9). None: R03-G20-05 has not
    installed it yet; wait, or plan §Window share branches.
 3. **Look on the host** (rows 9, 11, 12). `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    MoireObservatoryLook --skip MoireObservatoryLookPinTests`, twice; then the pin suite (row 13). Expect the eight lines

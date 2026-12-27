@@ -18,7 +18,8 @@ that nothing outshines, a hand on every offset dial, and a lattice that visibly 
 - **Model**: every pin of R03-G22-01 … 04 reproduced; 26 figures of the clarified spec compared, 1 differs (759 bars are
   761, R11); 60 of 60 checks; predicted look digest `4943cfa0…af4427`. Seven findings beyond the figures are rulings R1
   … R7. The checklist step added four with the same modules (research D0) and changed no encoded value.
-- **Evidence**: 40 run-checks; interface evidence on iOS 27.2 only, through `<export>`; iOS 26.5 belongs to X-R03-G22.
+- **Evidence**: 40 rows, of which 5 and 10 fall away (P7, P2), and `docs-r2`; interface evidence on iOS 27.2 only,
+  through `<export>`; iOS 26.5 belongs to X-R03-G22.
 
 ## Technical Context
 
@@ -44,7 +45,7 @@ that nothing outshines, a hand on every offset dial, and a lattice that visibly 
 
 | Principle | Before | After design |
 |---|---|---|
-| I Proven renderer only | pass: `LitPartDrawing` and `EffectScene` on GL ES → ANGLE → Metal | pass: no own blend, cull or depth state (row 19) |
+| I Proven renderer only | pass: `LitPartDrawing` and `EffectScene` on GL ES → ANGLE → Metal | pass: no own blend or cull state (row 19); the depth mask is off for the backdrop only |
 | II App-neutral public API | pass: game types stay in the game's targets | pass: the one shared candidate takes plain numbers |
 | II-a Preserve the reference | pass: no shared source changes in branches A and C | pass: branch B carries the reference regression in two chunks |
 | III GPU lifecycle and threads | pass: main actor, shared lifecycle | pass: loss, resize and memory warning tested with 0 leaks |
@@ -84,6 +85,7 @@ specs/r03-g22-05-glsl-lighting-and-post-processing-v/
 | `MO/Scene/MoireShading.swift` | new | A |
 | `MO/SceneTests/MoireObservatoryLookTests.swift` (with `MoireObservatoryLookPinTests`) | new | B |
 | `MO/SceneTests/MoireObservatoryLookProbeTests.swift` | new | lead |
+| `MO/Scene/MoireFootprint.swift` (tests only, under the test flag) | new | B |
 | `MO/Experience/MoireObservatoryShaders.swift` | new | C |
 | `MO/Experience/MoireObservatoryLitDrawing.swift` | new | C |
 | `MO/ExperienceTests/MoireObservatoryLookParityTests.swift` | new | D |
@@ -240,11 +242,11 @@ R03-G22-10.
 
 ## Window share branches
 
-Read once, before manifest step 1 (rows 4 and 5).
+Read once, right before manifest step 1 (row 4; row 5 only if the lead gives up branch A).
 
 | Branch | State | This gate |
 |---|---|---|
-| A | row 4 prints one line: `windowShare` is in HEAD | calls it; row 22 expects no output |
+| A | row 4 prints one line: `windowShare` is in HEAD | calls it; row 22 shows no commit of this gate |
 | B | row 4 prints nothing, row 5 prints a committed form of another gate | installs [contracts/window-share.md](contracts/window-share.md) in a lift window, then goes on as A; row 22 expects exactly that commit |
 | C | both print nothing | one internal function with the same words in `MoirePartCodes.swift`; the lift is handed on |
 
@@ -271,11 +273,11 @@ Rows of branch B, in this order, each argv under the usual `run-check` prefix:
 
 | Wave | Work | Writer |
 |---|---|---|
-| 0 | preconditions; rows 1 … 7; rulings; the branch; `<base>` fixed | lead |
+| 0 | preconditions; rows 1 … 3, 6 and 7; rulings; `<base>` fixed | lead |
 | 1 (parallel, scratch copies) | A look, line rule, codes, change, twin; B host tests; C shaders and drawing; D simulator suites | A, B, C, D |
-| 2 | branch B's lift window, if due; manifest step 1 (scene target and its tests), A's files, row 8; probe, row 9; B's file, row 10 | lead |
-| 3 | rows 11 … 16, pin between 12 and 13; commit and push | lead |
-| 4 | manifest step 2 (experience), C's and D's files, rows 17 … 21; commit, not pushed; row 22; export; row 23; push; rows 24 … 29 | lead |
+| 2 | row 4; manifest step 1 (scene target and its tests) with A's files, B's two files and the probe; rows 8 and 9 | lead |
+| 3 | rows 11 … 16 and 18, pin between 12 and 13; one commit without "RECORD"; push | lead |
+| 4 | manifest step 2 (experience), C's and D's files, rows 17 and 19 … 21; commit, not pushed; row 22; export; row 23; push; rows 24 … 29 | lead |
 | 5 | rows 30 … 40; README and testing document; converge until nothing is appended; seal and record; push | lead |
 
 A manifest step never names a product before the file that uses it exists. Agents do not build heavily, commit, push or
@@ -332,7 +334,7 @@ argv, never in a document. `<scratch>` holds logs and pictures that are looked a
   existing result bundle stops the run.
 - **The export is shared.** `.export-head` is read before each of rows 23 … 27; another hash than this gate's commit
   stops the row until the export is this gate's again.
-- **Script tests** are cited from the closing batch of the day when `git diff --stat <batch commit> -- scripts` is
+- **Script tests** are cited from the closing batch of the day when `git diff --stat <batch commit> -- scripts Tools` is
   empty; then rows 35 … 37 name that record instead of a run.
 
 | # | Name | argv | Expected | s |
@@ -340,13 +342,13 @@ argv, never in a document. `<scratch>` holds logs and pictures that are looked a
 | 1 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/MoireObservatory docs/apps/moire-observatory` | exit 0 | < 1 |
 | 2 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g2205/run_all.py .` | 60 of 60 checks; look digest `4943cfa0…af4427`; prediction digest `1c8d0923…4dc1d4` | 130 (S) |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2205-mo-api-before.txt --update` | 289, 0 undocumented (S) | < 1 |
-| 4 | `window-present` | `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift` | one line: branch A; exit 1 and nothing: row 5 decides; a failed attempt is kept as the record | < 1 |
-| 5 | `window-callers` | `git grep -n -F -e "func doorShare(" -e "func opening(hold:" -e "func growth(hold:" -e "static func window(_" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/PhaseGarden/Scene Packages/ExperiencesRound03/AuroraGeode/Scene` | read only when row 4 printed nothing: lines are branch B, exit 1 is branch C | < 1 |
+| 4 | `window-present` | `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift` | one line. Run right before the install; exit 1 and nothing: the lift is not in HEAD and nothing is installed | < 1 |
+| 5 | `window-callers` | `git grep -n -F -e "func doorShare(" -e "func opening(hold:" -e "func growth(hold:" -e "static func window(_" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/PhaseGarden/Scene Packages/ExperiencesRound03/AuroraGeode/Scene` | falls away in branch A (P7); lines are branch B, exit 1 is branch C | < 1 |
 | 6 | `adopted-present` | `git grep -n -F -e "public struct TickBlend" -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" -e "public static func levelled(" HEAD -- docs/api/visualcore-public-api.txt` | four lines, read | < 1 |
 | 7 | `line-rule-callers` | `git grep -l -E -e "fwidth\|dFdx\|dFdy\|[pP]ixelsPerUnit\|[uU]nitsPerPixel\|minPixel\|linePixels" HEAD -- Packages/ExperiencesCreative Packages/ExperiencesRound02 Packages/ExperiencesRound03 Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources` | two files, `GLSLTokenizer.swift` and `GridScene.swift` (read at `e430f3136`); a look among them reopens FR-012 | < 1 |
 | 8 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after manifest step 1 | 10 … 180 |
 | 9 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLookProbeTests` | 1 test; the eight lines of contracts/look.md §Expected probe lines, compared by reading | 10 … 90 |
-| 10 | `host-build-r2` | same argv as 8 | builds with the look tests | 10 … 60 |
+| 10 | `host-build-r2` | same argv as 8 | falls away: row 8 builds them (P2) | 10 … 60 |
 | 11 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLook --skip MoireObservatoryLookPinTests` | 25 tests (24 and the probe); the digest printed | 20 … 90 |
 | 12 | `host-look-a2` | same argv as 11 | 25 tests; the same digest | 20 … 90 |
 | 13 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLookPinTests` | 1 test; pinned digest equal | 15 |
@@ -358,7 +360,7 @@ argv, never in a document. `<scratch>` holds logs and pictures that are looked a
 | 19 | `mo-no-own-pass` | `git grep --no-index -L -E -e "vcglBlendFunc\|GL_BLEND\|GL_CULL_FACE\|premultipliedAlpha" -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift` | the file is listed | < 1 |
 | 20 | `mo-no-own-sort-or-ease` | `git grep --no-index -L -E -e "\.sorted\|\.sort\(\|[^l]ease\(" -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePartCodes.swift Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift` | both files listed, read | < 1 |
 | 21 | `mo-no-derivatives` | `git grep --no-index -L -E -e "fwidth\|dFdx\|dFdy" -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift` | the file is listed | < 1 |
-| 22 | `shared-untouched` | `git log --stat --oneline --grep=R03-G22-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | branches A and C: empty, read; branch B: the lift's commit only | < 1 |
+| 22 | `shared-untouched` | `git log --stat --oneline --grep=R03-G22-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | run after the iOS commit: no commit of this gate; a foreign one whose message names this gate is quoted; branch B: the lift's commit | < 1 |
 | 23 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 12 … 540 |
 | 24 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryLookTests MoireObservatorySceneTests/MoireObservatoryLookPinTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests --result-name r03g2205-look-27-x` | 25 tests in the scene bundle and 5 in the experience bundle; 31 grids within 2/255, vertices within 0.5 px, digest, vectors at most 32 | 60 … 200 |
 | 25 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitSafetyTests MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2205-safety-27-x` (no write switch) | 13 tests (9 and the 4 flat ones); at most 3 flashes in every 60 of 180 frames, largest change at least 0.1 (0.1281, M), fallback, 0 leaks | 30 … 200 |
@@ -367,7 +369,7 @@ argv, never in a document. `<scratch>` holds logs and pictures that are looked a
 | 28 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 29 | `g2204-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/moire-observatory/stills` | exit 0 | < 1 |
 | 30 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2205-mo-api.txt --update` | 0 undocumented; the count goes into the contract | < 1 |
-| 31 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning that names a new file, read. The scratch folder is shared and incremental: this game's module folders in it are removed first, so that every file is compiled; iOS files are not compiled here | 10 … 180 |
+| 31 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning that names a new file, read. The scratch folder is shared and incremental: the folders `MoireObservatory*.build` and `ExperiencesRound03_MoireObservatory*.build` under its `out/Intermediates.noindex/ExperiencesRound03.build/Debug` are removed first, so that every file is compiled; iOS files are not compiled here | 10 … 180 |
 | 32 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target MoireObservatoryScene` | builds without test seams | 30 … 180 |
 | 33 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (alone) | every test of both games; at most 459 s, read from the record; above 432 s a warning | 280 … 360 |
 | 34 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 1 |
@@ -378,7 +380,7 @@ argv, never in a document. `<scratch>` holds logs and pictures that are looked a
 | 39 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state recorded, or the read deferred and stated so | < 5 |
 | 40 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | exit 0 | < 1 |
 
-**Rows whose exit code proves nothing alone**: 4 … 7, 9, 11 … 14, 20, 22, 24 … 26, 31, 33 and 39. Their output is read
+**Rows whose exit code proves nothing alone**: 4, 6, 7, 9, 11 … 14, 20, 22, 24 … 26, 31, 33 and 39. Their output is read
 and quoted in the tick. For the filtered test rows the reason is that a filter or an `--only-testing` name that matches
 nothing also exits 0: the tick quotes the line `Test run with <n> tests` of every bundle, and a number below the table's
 fails the row. A test added later changes the number here first.
@@ -395,7 +397,7 @@ Host tests: contracts/look.md §Host tests (24, pin 1, probe 1). Simulator tests
 `aHardLineComesAndGoes`. Rules of the test code:
 
 - Class masks need depth. `ProjectedCoverage` has no depth test, so masks come from a CPU footprint with a depth test,
-  in the shape of `TimeglassFootprint` (R03-G19-05).
+  in the shape of `TimeglassFootprint` (R03-G19-05). It stands once, in `MO/Scene/MoireFootprint.swift` (P4).
 - `everyStarIsFound` draws only boxes around the caps, once per setting, and shades them for both contrast modes.
 - The band of `glowBand` is the ring of 4 pixels around target caps (`ProjectedCoverage.glowBand`, a square of 9 × 9),
   without the pixels of stars and verdict.
@@ -415,6 +417,10 @@ Requirements that no test name shows:
 | a refused setting keeps the picture (edge case) | `badInputKeepsThePicture` |
 | increased contrast: no fringe, black backdrop (FR-004) | `tiersKeepEveryClue` |
 | replay (spec §Replay) | `editsAreMirrored`, `fiveStills` |
+| draw order of the gratings from both sides, a 90° turn, half a period | `onlyOneLayerMoves` |
+| a new edit from the end of a running one | `changesAreMirrored` |
+| a part without codes, a refused look | `badInputKeepsThePicture` |
+| a zero-length normal | `everyClassHasItsLight`, `surfacesMatchTheTwin` |
 
 ## Pre-mortem — wave mathematics visual complexity
 

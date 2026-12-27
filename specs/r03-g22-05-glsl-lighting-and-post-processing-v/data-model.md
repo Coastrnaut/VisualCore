@@ -19,6 +19,10 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`. (M)
 | `MoireChangeFrame` | progress, two motions, two weights, two star shares | the same bits for a frame and its mirror |
 | `MoireSurface` | sky … redHoop | 24 classes; the backdrop is a function of its own |
 | `MoireShadeInputs` | the scalars of one shaded point | unchecked; a class reads only its own |
+| `MoireView` | camera, width, height | a size or focal length below 1 or not finite counts as 1 |
+| `MoirePartState`, `MoireSide`, `MoireVerdictKind` | what one part's draw needs beside look, palette, view and beat | from records only; neutral at rest |
+| `MoireGratingSlot` | layer, side | far to near; the changing layer gives lower, then upper |
+| `MoireFootprint` (internal, test flag) | width, height, shapes, samples | shape −1 the backdrop, −2 outside the boxes |
 | `MoireDrawKey` (internal) | kind or nil, index, side | nil kind is the backdrop; side 1 is the lower setting |
 | `MoireObservatoryLitDrawing` (class, main actor) | scene cache, coded copies, look, beat, change, camera, reasons | owns every GPU object through the shared lifecycle |
 
