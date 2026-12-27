@@ -247,7 +247,7 @@ from sibling gates' records.
 
 | # | Name | Argv | What it proves | s |
 |---|---|---|---|---|
-| 1 | `api-before` | `python3 scripts/check_public_api.py` | N declarations before the lift (6,674 at `23e16e274`) | 2 |
+| 1 | `api-before` | `python3 scripts/check_public_api.py` | N declarations before the lift (6,686 on 2026-12-27) | 2 |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages <ER3>/SnowflakeFoundry --baseline .build/r03g2404-sf-api-before.txt --update` | 205 declarations | 1 |
 | 3 | `lift-names` | `git grep --no-index -L -F -e 'func facetIndex' -e 'func images(of' -e 'stamped:' -e 'func standsInPlace' -e 'static func locked' -e 'enum HexLayout' -e 'func nearest(_ meshes' -- <VC>/Sources/VisualCoreMath/HexSymmetry.swift <VC>/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift <VC>/Sources/VisualCoreSimulation/CurriculumStore.swift <VC>/Sources/VisualCoreSimulation/CurriculumRepair.swift <VC>/Sources/VisualCoreScenes/ProjectedCoverage.swift <VC>/Sources/VisualCoreScenes/LatticeLayout.swift` | exit 0 **and all six file names in the log**: no piece was lifted before. A missing name means that this file already holds one | 1 |
 | 4 | `lift-tests` | `timeout 540 swift test --package-path <VC> --filter 'HexSymmetryTests\|CurriculumBandAssemblyTests\|CurriculumLiftTests\|HexLayoutTests\|ProjectedCoverageTests'` | the six pieces, 22 new tests | 60 |

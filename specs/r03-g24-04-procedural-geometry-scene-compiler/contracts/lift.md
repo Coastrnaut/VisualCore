@@ -189,7 +189,7 @@ digests (182 and 191 tests).
 
 ## API baseline and tests
 
-`check_public_api.py` gains **10** lines (N → N + 10; N is 6,674 at `23e16e274`): Math 2, Simulation 2
+`check_public_api.py` gains **10** lines (N → N + 10; N is 6,686, read on 2026-12-27): Math 2, Simulation 2
 (`standsInPlace`, `locked`), Scenes 6 (`HexLayout`, `rowStep`, two `point`, `direction`, `nearest`). The new
 `assemble` adds none, because
 the script counts equal first lines of a module once.

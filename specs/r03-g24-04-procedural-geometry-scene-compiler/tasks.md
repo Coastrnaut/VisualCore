@@ -142,19 +142,19 @@ this game is X-R03-G24's.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2404-001 (lead) Baselines, before any edit.
+- [X] T-R03G2404-001 (lead) Baselines, before any edit.
   - Files: none.
   - Work: read `git status`, HEAD, the ledger and which gate has a VisualCore change open. Run the model again in a
     scratch copy (a shell step). `ls VC/Sources/VisualCoreScenes` shows neither `HexLayout.swift` nor
     `ProjectedCoverage+Nearest.swift`. Write the file that row 8b compares with, in the shell: row 8b's command with
     `--update`.
-  - Expected: row 1 prints N public declarations, 0 undocumented (N = 6,674 at `23e16e274`); row 2 prints 205, 0
+  - Expected: row 1 prints N public declarations, 0 undocumented (N = 6,686, read on 2026-12-27); row 2 prints 205, 0
     undocumented; row 3 prints **all six file names**; the Geode Locksmith file holds 198 lines. A missing name means
     that a piece exists already: its part of the lift is dropped after a line-by-line comparison with contracts/lift.md.
     `probe.txt` has 334 lines and `bb1f7ecf…`.
   - Check: `api-before` (row 1), `documented-decls-before` (row 2), `lift-names` (row 3).
   - Requirements: none (setup).
-  - Depends on: —.
+  - Depends on: —. — Verified 2026-12-27: `api-before` 6,686 declarations, `documented-decls-before` 205, `lift-names` all six file names, the Geode Locksmith file 198 lines; the model repeated: 334 lines, digest `bb1f7ecf…`; no other gate has a VisualCore change open.
 - [ ] T-R03G2404-002 (lead) Contract compile in scratch, before anyone drafts.
   - Files: a scratch export only; nothing in the repository.
   - Work: write every declaration of contracts/lift.md L1 … L6 and contracts/scene.md §1, §2 and §6 with trivial bodies,
@@ -266,7 +266,7 @@ this game is X-R03-G24's.
     `EXPERIENCES` in `scripts/check_package_manifest.py`): one that went stale is written again with `--write` and goes
     **into the same commit**. At tasks time neither game has one, so nothing is due; the tick says what was found. One
     commit: six VisualCore sources, five test files, four forwards, baseline, README paragraph, records, ticks.
-  - Expected: row 8 prints N + 10 (6,684 if nothing else landed), 0 undocumented; row 8b prints 198, 0 undocumented and
+  - Expected: row 8 prints N + 10 (6,696 if nothing else lands), 0 undocumented; row 8b prints 198, 0 undocumented and
     PASS, so no declaration of Geode Locksmith changed; row 9 prints 10 added and 0 removed; `git show --stat HEAD`
     lists only the files named here.
   - Check: `api-after` (row 8), `documented-decls-gl` (row 8b), `api-delta` (row 9).
