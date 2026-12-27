@@ -33,7 +33,8 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Auror
 ```
 
 The first command prints five `PROBE scene-digest ag-0?1 <hex>` lines. Run it twice; write the pins only when both runs
-exit 0 and agree. Then `probe-r2`, and compare its log with the model (nothing is printed when all 341 lines agree):
+exit 0 and agree. Read the number of tests in each log (37, 38 and 176; a filter that matches nothing also exits 0).
+Then `probe-r2`, and compare its log with the model (nothing is printed when all 341 lines agree):
 
 ```bash
 grep -a '^PROBE ' .autonomy/logs/migration/R03-G23-04.probe-r2.log | grep -v '^PROBE replay-ms ' \
@@ -48,8 +49,8 @@ git diff --exit-code --stat '<scene commit>^' '<scene commit>' -- \
 python3 scripts/check_public_api.py
 ```
 
-The same `git diff` for the experience commit. A diff over a range of commits is not used: other gates change these
-folders at the same time.
+The same `git diff` for the experience commit and for every later code commit of this gate. A diff over a range of
+commits is not used: other gates change these folders at the same time.
 
 ## 5. CI mirror
 
@@ -69,7 +70,9 @@ python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills/ios27 \
 ```
 
 The five sums equal the `PROBE still` hashes of `sim-27` and `stills-27`. Look at the five pictures: a ring on the bed,
-a curtain at every lit band, a corner bead at every spill. Badges behind northern curtains are hidden (plan R1).
+a curtain at every lit band, a corner bead at every spill. Do not look for every badge: 13 of 47 are more than half
+hidden behind lit curtains, at least one in each still, and that is no fault of this gate (plan R1, R03-G23-05). No
+still shows the dark frame or the stray diamond, since all five scenes are solved.
 
 ## 7. Close
 
@@ -89,5 +92,5 @@ Rows 21 … 26, script tests one at a time, `ci-read`, converge until nothing is
 | `sim-27`, `stills-27`; still hashes and coverage | after `sim-27`, after `stills-27` |
 | `documented-decls` (expected 271) | after `documented-decls` |
 | Slow expressions | after `type-check-scan` |
-| Compile time of ag-077's target on tier 0 (release) | after `compile-time` |
+| Compile time of ag-077's target on tier 0, records digest (release) | after `compile-time` |
 | iOS 26.5 digests and stills, runtime comparison | after X-R03-G23 |

@@ -23,9 +23,11 @@ It reproduces 26 committed facts first and stops on a mismatch:
   (AuroraGeodeCrystalTests.swift); `wide` has none, since it passes the digest limit of 8,192 settings;
 - the ids in order; every witness legal, ending on its stored and solved target; 99 dark starts and one stray (ag-082).
 
-### Figures that differ from the spec
+### Figures that differed from the spec's draft
 
-| Figure | Spec | Model or code | Effect |
+The spec was corrected on 2026-12-26 (plan R7), so its column shows the draft's figures.
+
+| Figure | Spec draft | Model or code | Effect |
 |---|---|---|---|
 | Shortest rod | 0.42 | 0.427 (0.7071 − 0.28), so 0.43 | text only |
 | Lane span on a facet | ±0.41 | ±0.41 for curtains, ±0.42 for badges and curtain glyphs, ±0.54 for the dark frame | all fit: the frame stands 0.70 outward, where nothing else is |
@@ -129,7 +131,7 @@ because its records are long strings; here the key is short and exact, so there 
 - Witness replay: at most 35 keys per row and level, 140 on four rows, so nothing is evicted; at most 994,896 bytes on
   row 0 at the cache's 32 bytes per vertex and 4 per index.
 - Free play on a 10 × 10 level with four sources can reach 11,888 keys. The cache then evicts the oldest; a later use
-  builds again and gives the same mesh. `sceneCacheEvictsOldestPastItsCap` tests this with a small cap.
+  builds again and gives an equal mesh. `sceneCacheEvictsOldestPastItsCap` tests this with a small cap.
 - `partBuilds` after the witness of a level equals its key count (`PROBE cache_keys`).
 
 ## D8 — Camera, drawing, stills
@@ -170,6 +172,10 @@ affected by its own curtain, since it has none. Variants tried:
 | curtain top 0.42 | 0 | 0 |
 | badge 1.00 outward | 175 | 139 |
 | badge 1.10 outward | 153 | 139 |
+
+In the five opaque stills 13 of 47 badges are more than half hidden, at least one in each still (on N, W and other
+facets; checklist measurement on the model's row-3 meshes at 1,024 px, without the slab). At least 0.40 of every
+curtain, 0.82 of every corner bead and the whole of every curtain mark stay in sight.
 
 This is ruling R1. The stray diamond covers about 54 % of the circle below it.
 

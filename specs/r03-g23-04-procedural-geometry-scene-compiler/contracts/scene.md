@@ -66,6 +66,7 @@ public enum AuroraGeodeSceneCompiler {
     public static let cameraYaw: Double     // 0
     public static let cameraPitch: Double   // 1.0
     /// The world centre of lattice point (x, y) at light height: a source mark or a step target (R03-G23-06).
+    /// Total: any integers are placed by the same formula; the caller asks `AuroraGeodeCrystal.isInterior` first.
     public static func lightPoint(_ level: AuroraGeodeLevel, x: Int, y: Int) -> Vec3
     public static func compile(_ level: AuroraGeodeLevel, setting: AuroraGeodeSetting, tier: Int)
         throws(AuroraGeodeSceneError) -> AuroraGeodeSceneSnapshot
@@ -203,12 +204,15 @@ Internal: `partBuilds: Int`, and under `#if DEBUG || VISUALCORE_AUTOMATION` the 
   `replayGivesOneScenePerSetting` (26 settings, tier 3, twice), `compilingLeavesThePlayStateUnchanged`,
   `varietyIsNotRead`, `cameraIsSteepAndShared`, `lightPointsAreTheMarks`, `boundsAndGaps`,
   `fixturesAreR03G2301s` (fingerprints), `counterexamples` (three), `digestsArePinned` (debug only),
-  `probeCompileTimeOfTheLargestLevel` (prints, asserts no time). 34 tests.
+  `probeCompileTimeOfTheLargestLevel` (prints, asserts no time). 34 tests. The last one and
+  `recordsDigestOfTheCurriculum` also run in the release row `compile-time`.
 - `AuroraGeodeScenePinSetTests.noDigestIsRecord`.
-- `AuroraGeodeSceneProbeTests`: `piecesAndRulesBound` (phase 1: prints the first 8 promised lines), `probeLines` (phase
-  2: prints all 341 once, in order, and asserts the number of lines per kind), `probeReplayCost` (prints
-  `PROBE replay-ms <ms>`, outside the 341).
-- `AuroraGeodeStillTests` (iOS): `stillsMatchTheCPUCoverage`, `releaseAndRebuild`, `failureDrawsNothingPartial`.
+- `AuroraGeodeSceneProbeTests` (serialized): `piecesAndRulesBound` (phase 1: prints the first 8 promised lines from the
+  shared builders; phase 2: builds them again through the seams of §2 and prints only a difference, as `PROBE error …`,
+  so that no line appears twice), `probeLines` (phase 2: prints all 341 once, in order, and asserts the number of lines
+  per kind), `probeReplayCost` (phase 2: prints `PROBE replay-ms <ms>`, outside the 341). 3 tests.
+- `AuroraGeodeStillTests` (iOS): `stillsMatchTheCPUCoverage` (also: `gpuParts` equals the part count, 9, 14, 16, 20 and
+  18), `releaseAndRebuild`, `failureDrawsNothingPartial`. 3 tests.
 - Test-side names shared by the fixture, test and probe writers: `AuroraGeodeSceneFixtures` (ten kernel levels with
   fingerprints, fx-small's solution and four-edit path; statics `loaded`, `witnesses`, `sweep`, `stepRows`, `cacheWalk`,
   `pinnedIndices`), `AuroraGeodeSceneModel` (layout, shapes and records again from the spec),

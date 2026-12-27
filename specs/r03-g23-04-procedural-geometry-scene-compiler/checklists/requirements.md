@@ -35,8 +35,7 @@
   "technology-agnostic success criteria". The spec names shared builders, because the duplicate rule and the reuse rule
   need them, and test filters, because the exit gates must be exact. A strict reader would mark them partial.
 - No marker is in the spec. The five open points (view into the crystal, camera, verdict part, CI group, moving fan)
-  were
-  clarified on 2026-12-26 as recommended.
+  were clarified on 2026-12-26 as recommended.
 - Counted against the archived prompt: 5 user stories, 12 functional requirements, 8 success criteria, input schema,
   guardrails, impossible states, replay strategy, response to invalid action, UI behaviour, limits, 3 counterexamples,
   GL-still acceptance, provenance, exit gates, traceability, files and duplicate rejection are present.

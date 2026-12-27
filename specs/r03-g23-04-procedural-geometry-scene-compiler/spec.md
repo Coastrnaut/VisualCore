@@ -43,8 +43,9 @@ Canonical overrides:
 - **No new renderer, no shader, no GL object in the compiler.** The compiler is pure CPU code. Its meshes are drawn
   through the existing OpenGL ES → ANGLE → Metal path with the shared Lambert part drawing, only to prove the geometry.
   Caustics, dispersion, translucent shells, glow and motion are R03-G23-05's. It must draw the lit curtains
-  translucent: at pitch 1.0 an opaque curtain hides more than half of 190 of 816 matched badges, all 139 on the north
-  side (plan R1). Its readability check covers ag-061 and ag-081; touch is R03-G23-06's.
+  translucent: at pitch 1.0 an opaque curtain hides more than half of 190 of 816 matched badges, among them all 139 on
+  facet N (plan R1). Its readability check covers ag-021, ag-061 and ag-081 and
+  the starts of ag-001 (dark) and ag-082 (stray); touch is R03-G23-06's.
 - **Exact, not "epsilon-scaled".** The kernel compares exits as exact fractions, so no scene decision uses a tolerance.
 - **Device-only items:** none in this gate; frame time and memory on D1 … D3 wait for ImplementationLock-100.
   **Owner-only items:** none.
@@ -114,17 +115,19 @@ from above, and world up.
 - **C3: How are bands told apart without colour?** → By shape and by place. Band 0 is the circle, band 1 the triangle,
   band 2 the square (`glyphShape(b)`), on the rod, on the target and on the curtain. Lane b of a facet lies (b − 1) ·
   0.30 along the edge from its middle, so the lanes run in the order of the fan. The lanes span ±0.41 for curtains and
-  ±0.42 for badges, and fit the shortest edge (1.0). A badge without a curtain is missing light, a curtain without a
-  badge is a stray, both together
-  match. Sources are told apart by 1 … 4 pips, locked from free by cube and sphere.
+  ±0.42 for badges, and fit the shortest edge (1.0). The dark frame spans up to ±0.54; it may pass the end of that edge,
+  since it stands 0.70 outward, where the next facet's shapes have turned away. A badge without a curtain is missing
+  light, a curtain without a badge is a stray, both together match. Sources are told apart by 1 … 4 pips, locked from
+  free by cube and sphere.
 - **C4: Who decides what is lit?** → Only `AuroraGeodeCrystal.readout`. The scene reads facets, exits, aurora and
   judgement from it. The exit point is source + direction · slack ÷ (normal · direction) on the plane of the first exit
   facet the readout names; this places the rod and decides nothing.
   - Rejected: a second exit comparison in the scene; a new public kernel function for one caller.
 - **C5: How is the crystal solid built?** → The box 16 W × 16 H × 4 (sixteenths of a step), clipped by each bevel's own
   half-space with its offset times 16, every edge chamfered by depth 1, then scaled by 1/16 and laid down by one
-  `Mesh.framed` call. For n facets the solid has 24 n vertices and 16 n − 4 triangles. The model confirmed this with
-  exact fractions on 74 crystals (all curriculum crystals and four extreme ones); 28 cuts at most of the 64 allowed.
+  `Mesh.framed` call. For n facets the solid has 24 n vertices and 16 n − 4 triangles. The plan's model confirmed this
+  with exact fractions on 79 crystals (69 of the curriculum, the fixtures and four extreme ones); 28 cuts at most of the
+  64 allowed.
 - **C6: What detail does each tier use?** → Rows of (bevel, source sphere, rod, small sphere) segments: tier 0: 3, 6, 3,
   3; tier 1: 2, 5, 3, 3; tier 2: 2, 4, 2, 2; tier 3: 1, 3, 2, 2. "Small sphere" is pips and spill beads. The bed, the
   crystal, the pins (2 segments), the badges, the ring and the frame are never reduced.
@@ -250,7 +253,8 @@ builds; the play fingerprint is unchanged after compiling and drawing.
 **Acceptance Scenarios**:
 
 1. **Given** the same inputs, **When** compiled twice or on another platform in a debug build, **Then** the scene digest
-   is equal; **When** compiled in a release build, **Then** the records digest is equal.
+   is equal; **When** compiled in a release build, **Then** the records digest of SC-R03G2304-004 is equal (host, check
+   `compile-time`).
 2. **Given** a play state, **When** its scene is compiled and drawn, **Then** the state fingerprint is unchanged.
 3. **Given** a witness, **When** its edits are replayed, **Then** each setting gives one scene and the last one shows
    `solved`.
@@ -304,21 +308,24 @@ with its SHA-256 and compare it with the CPU projection.
   exactly where a band leaves through two facets.
 - **FR-R03G2304-005**: Facet k MUST have an aurora part exactly when its aurora mask is not 0, with one curtain per set
   bit in that band's lane. The verdict MUST follow `physicalJudge`: the ring for `solved`, the hollow frame on the named
-  target for `dark`, the solid diamond on the named curtain for `stray`. No state may be told by colour alone.
+  target for `dark`, the solid diamond on the named curtain for `stray`. No state may be told by colour alone. This is a
+  rule about shapes and places in the scene. Whether each badge can be seen behind a lit curtain is not required here:
+  the opaque curtains of C2 make that impossible, and R03-G23-05 must solve it (plan R1).
 - **FR-R03G2304-006**: The records MUST state every value of C7 and MUST equal the kernel's readout and judgement.
 - **FR-R03G2304-007**: The feature MUST provide the authored camera (clarify Q2) and, for R03-G23-06, the world centre
-  of every
-  source and interior point (§Hit targets). It adds no gesture.
+  of every source and interior point (§Hit targets). It adds no gesture.
 - **FR-R03G2304-008**: Each tier MUST have the detail row of C6, and the scene MUST fit the tier's "Crystal solids"
   budget as planned by the shared batch planner. If it does not, the compiler MUST step down one row at a time, record
   the row, and refuse with `budget` when the last row does not fit. Parts and shapes are never dropped.
 - **FR-R03G2304-009**: Every part MUST pass the shared validation with closure required, and its vertex and triangle
-  counts MUST equal the formulas of §Model predictions. Shapes merged into one part MUST NOT share a position.
+  counts MUST equal the formulas of §Model predictions. Shapes merged into one part MUST NOT share a position. They
+  may run into each other only where a rod ends inside its own corner bead; every other pair of one part keeps a gap.
 - **FR-R03G2304-010**: Level-only parts MUST be built once per detail row. Source, fan and aurora parts MUST be built
-  once per key (C2, last column) through the shared `MeshCache`, so an edit rebuilds only parts whose key is new. A
-  cached snapshot MUST equal a fresh one. A probe suite MUST print every promised value: pieces and rules bound per row,
-  parts, counts, records digest and judgement of the 200 start and target scenes, the cache keys, the step counts and
-  one compile time.
+  once per key (C2, last column) through the shared `MeshCache`, so an edit rebuilds only parts whose key it does not
+  hold. A part evicted past 256 entries is built again and MUST be equal. A cached snapshot MUST equal a fresh one. A
+  probe suite MUST print every promised line of contracts/scene.md §7 once: pieces and rules bound per row, parts,
+  counts, records digest and judgement of the 200 start and target scenes and of five fixture scenes, the cache keys and
+  the step counts. The compile time is printed by the release test of SC-R03G2304-008, not by this suite.
 - **FR-R03G2304-011**: Equal inputs MUST give bit-equal scenes in one build configuration; pins are compared in debug
   builds only. A replay MUST give one scene per setting. A picture between two settings MUST follow C8. Compiling or
   drawing MUST NOT change the play state. GPU copies MUST belong to the GL context that made them, MUST be released on a
@@ -375,7 +382,8 @@ Aurora and Aurora Loom.
 - **SC-R03G2304-007**: Each of the 6 refusal reasons is shown by at least one input, with 0 changes to the play
   fingerprint, and the 3 counterexamples are caught.
 - **SC-R03G2304-008**: Compiling the largest curriculum scene on tier 0 is printed as `PROBE compile-ms <value>` by a
-  release-build probe; the value is read against 50 ms and never asserted. Device timing waits for the device campaign.
+  release-build probe; the value is read against 50 ms, a higher one is noted as a finding in the task, and no test
+  asserts it. Device timing waits for the device campaign.
 
 ## Model predictions (drafting figures)
 
@@ -464,7 +472,7 @@ control that R03-G23-06 designs. Panes, badges, curtains and the verdict are for
 Distance between neighbouring lattice points at light height on a view of 390 × 844 points (drafting figures, least
 value over each crystal):
 
-| Crystal | Steep view (clarify Q2 B) | Shared view (clarify Q2 A) |
+| Crystal | Steep view (chosen, clarify Q2) | Shared view (rejected, clarify Q2) |
 |---|---|---|
 | ag-001, 5 × 4 | 32 pt | 19 pt |
 | ag-041, 7 × 5 | 25 pt | 14 pt |
@@ -502,6 +510,13 @@ first and then a direction, or zoom. This feature supplies the world centres and
 - Colour roles (linear RGBA, for these stills only): ground (0.10, 0.12, 0.16, 1), crystal (0.45, 0.55, 0.70, 1), panes
   (0.60, 0.75, 0.85, 1), lattice (0.80, 0.82, 0.88, 1), target (0.90, 0.75, 0.40, 1), source (1.00, 0.95, 0.80, 1), fan
   (0.95, 0.85, 0.55, 1), aurora (0.45, 0.95, 0.75, 1), verdict (1.00, 1.00, 1.00, 1).
+- **What the stills must show**: the five solved scenes, each with one renderer per part (9, 14, 16, 20 and 18 parts, in
+  the order above) and the coverage bounds of US5. The coverage compares outlines only: most of a picture is the bed,
+  so a missing curtain in front of it would not lower the figure. The renderer count and the look at the pictures cover
+  that.
+- **What they are not asked to show**: a badge behind a lit curtain (plan R1), and the frame and the diamond, since all
+  five scenes are solved. Those two shapes are proved by the closed-part, record and place tests on the 100 starts (99
+  `dark`, one `stray`).
 - Evidence: `PROBE still <id> <runtime> sha256=<hex>` per frame and the PNGs with `SHA256SUMS` under
   `docs/apps/aurora-geode/stills/ios27/`. They are real frames of the GL renderer on a simulator, never mockups and
   never device evidence.
@@ -580,7 +595,7 @@ Not reused by decision: `Mesh.sectorRing`, `SpokeLayout`, `Mesh.loft`, `Mesh.tic
 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests` (R03-G23-01 … 03 unchanged) |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27` |
 | `stills-27` | as `sim-27` with `--only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests --result-name r03g2304-stills-27`; the stills folder is an exported variable, never an argument |
-| `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests.probeCompileTimeOfTheLargestLevel` |
+| `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'AuroraGeodeSceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` (the `\|` is a plain `|`) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2304-ag-api.txt --update` (208 declarations, 0 undocumented before this gate) |
 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a filter of ci.yml, re-read at the run>` |
 | `docs`, `catalog` | `python3 scripts/validate_docs.py`; `python3 scripts/build_catalog.py --check` (last) |
@@ -606,8 +621,7 @@ Not reused by decision: `Mesh.sectorRing`, `SpokeLayout`, `Mesh.loft`, `Mesh.tic
 - `docs/apps/aurora-geode/stills/ios27/`: five PNGs and `SHA256SUMS`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (targets and products `AuroraGeodeScene`,
   `AuroraGeodeExperience` and their tests); `.github/workflows/ci.yml` only after the measurement of clarify Q4;
-  `README.md`;
-  `docs/automatedtesting.md`.
+  `README.md`; `docs/automatedtesting.md`.
 
 ## Assumptions
 

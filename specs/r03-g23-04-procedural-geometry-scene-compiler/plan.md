@@ -26,8 +26,9 @@ fingerprints, nine judgement digests and the resource hash. Predictions: 800 cur
 
 **Language/Version**: Swift 6 (strict concurrency), Swift Testing; the Xcode toolchain of the 2026-12-26 runs.
 **Primary Dependencies**: `AuroraGeodeCore` (R03-G23-01 … 03, read only), `VisualCoreScenes` (shared builders, cache,
-validation, framing), `VisualCoreMath` (`Vec3`, `HalfSpace`, `ExactPolytope`, `StableHash`), `VisualCoreSimulation`
-(`FamilyBudget`, `CurriculumText`), `VisualCoreRendering` (iOS only: `PartMeshDrawing`, `MeshRenderer`).
+validation, framing, `FamilyBudget`), `VisualCoreMath` (`Vec3`, `HalfSpace`, `ExactPolytope`, `StableHash`,
+`OrbitCamera`), `VisualCoreSimulation` (`CurriculumText`, `ReasonCodedError`), `VisualCoreRendering` (iOS only:
+`PartMeshDrawing`, `MeshRenderer`).
 **Storage**: none at run time; five PNG stills and `SHA256SUMS` under `docs/apps/aurora-geode/stills/ios27` (new
 folder; `ios26` at X-R03-G23).
 **Testing**: host `swift test` of `Packages/ExperiencesRound03` with a filter per row; one iOS 27.2 simulator pass
@@ -75,7 +76,7 @@ specs/r03-g23-04-procedural-geometry-scene-compiler/
 ├── spec.md, checklists/requirements.md                  (specify, clarify)
 ├── plan.md, research.md, data-model.md, quickstart.md   (this step)
 ├── contracts/scene.md                                   (this step)
-└── tasks.md                                             (/speckit-tasks)
+└── checklists/scene.md, tasks.md                        (/speckit-checklist, /speckit-tasks)
 ```
 
 ### Source Code (repository root): one writer per file
@@ -159,8 +160,11 @@ uses the products before R03-G23-10.
 `snapshot` and `compile` are `throws(AuroraGeodeSceneError)`. Nothing is built before all checks pass; a refused call
 leaves both build counters unchanged. A builder's error becomes `.mesh(part: "<kind> <index>", reason:)`; no row fits:
 `.budget(tier:vertices:)`; no family budget: `.tier`. The Scene target has no `try!`, no force unwrap and no
-`fatalError` (`no-copy`). There is no GLSL boundary: the drawing uses the shared Lambert program. A failed program,
-buffer or draw sets `failureReason`, frees every GPU object and shows only the clear colour.
+`fatalError` (`no-copy` checks `try!`; the lead reads the diff for the other two). `MeshCache.mesh(for:build:)` is
+`rethrows`, so it loses the error type: the cache uses a plain `catch`, passes an `AuroraGeodeSceneError` on unchanged
+and turns anything else into `.mesh(part:reason:)`, as Phase Garden's cache does. There is no GLSL boundary: the drawing
+uses the shared Lambert program. A failed program, buffer or draw sets `failureReason`, frees every GPU object and shows
+only the clear colour.
 
 ## Context lifecycle and CPU / renderer isolation
 
@@ -190,7 +194,7 @@ are one pixel wide, and a second light's ball sits on a rod's mark.
 
 | Cause | Sign | What this plan does |
 |---|---|---|
-| A curtain 0.90 high hides 0.58 of bed behind it at pitch 1.0; the badge stands only 0.34 behind | model: 139 of 139 matched N badges hidden, 190 of 816 overall | R1: R03-G23-05 must draw curtains translucent; written into its hand-over; the still test checks coverage, not readability |
+| A curtain 0.90 high hides 0.58 of bed behind it at pitch 1.0; the badge stands only 0.34 behind | model: 139 of 139 matched N badges hidden, 190 of 816 overall | R1: R03-G23-05 must draw curtains translucent; written into its hand-over; the still test checks outlines and one renderer per part, and is not asked to show these badges (spec §GL-still acceptance) |
 | Eight facets, three lights, nine rods on a small screen | rods 1.0 … 1.4 px at 256 px; ag-081 … ag-100 first | counts and widths are printed (`still_scene`); the lead looks at ag-061 and ag-081 before the commit |
 | Rod marks cross other lights | model: 98 of 3,003 marks touch another light's mark, none is hidden inside one, 40 overlap a mark of another fan | the same mark also stands on the curtain; R03-G23-05 may slide marks |
 | The stray diamond covers the curtain's own mark | about 54 % of the circle at pitch 1.0 | R1 covers it: the look gate decides the diamond's height or outline |
@@ -202,7 +206,7 @@ Early warnings: the five stills of `stills-27`, read by eye before their commit;
 ## Simulator route
 
 `<export>` stands for the relative path from the repository root to a `git archive HEAD` export kept outside
-`~/Documents`; `<scratch>` for the lead's scratch area beside it. Neither path is written into a document.
+`~/Documents`. The real path is not written into a document.
 
 1. Commit sources and tests first; the export is of HEAD.
 2. Replace the old export by `git archive HEAD` (whole tree).
@@ -265,12 +269,12 @@ estimates from the sibling gates' records on this Mac; the measured value replac
 | 15 | `vc-unchanged-experience` | `git diff --exit-code --stat <experience commit>^ <experience commit> -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | exit 0, no output | 1 |
 | 16 | `api-baseline` | `python3 scripts/check_public_api.py` | exit 0 against the committed baseline (6,591 declarations at `8470fde07`) | 2 |
 | 17 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (re-read from `ci.yml`) | exit 0 and at most 432 s, or the move | 445 … 540 |
-| 18 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27` | exit 0; five digests equal to the pins; stills drawn, none written | 160 |
+| 18 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27` | exit 0; five digests equal to the pins; stills drawn with 9, 14, 16, 20 and 18 renderers, none written | 160 |
 | 19 | `stills-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests --result-name r03g2304-stills-27` | exit 0; five PNGs with the hashes that `sim-27` printed | 22 |
 | 20 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills/ios27 --b <export>/docs/apps/aurora-geode/stills/ios27 --limit 0` | worst 0/255 over 5 stills | 2 |
 | 21 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2304-ag-api.txt --update` | 271 declarations, 0 undocumented | 1 |
-| 22 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | exit 0; no warning in an Aurora Geode file | 120 |
-| 23 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests.probeCompileTimeOfTheLargestLevel` | exit 0; `PROBE compile-ms <value>`, read against 50 | 200 |
+| 22 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | exit 0; no warning in an Aurora Geode file (exit 0 alone does not show that; the iOS-only drawing is not compiled on macOS and stays outside this row) | 120 |
+| 23 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'AuroraGeodeSceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` | exit 0 with 2 tests; the records digest `d94f22a1…` also holds in release (US4); `PROBE compile-ms <value>`, read against 50 | 200 |
 | 24 | `ag-in-one-group` | `git grep --no-index -n -E -e "filter: '.*AuroraGeode" -- .github/workflows/ci.yml` | exactly one line is printed: group a, or h after the move | 1 |
 | 25 | `manifest-none` | `git grep --no-index -L -F -e AuroraGeode -- docs/apps/bessel-fountain/package-manifest.json docs/apps/color-alchemy-spires/package-manifest.json docs/apps/gradient-locksmith/package-manifest.json docs/apps/harmonic-archipelago/package-manifest.json docs/apps/harmonic-helix/package-manifest.json docs/apps/phase-prism/package-manifest.json docs/apps/polar-waveglass/package-manifest.json docs/apps/prism-symphony/package-manifest.json docs/apps/ripple-clockwork/package-manifest.json` | all nine names are printed: no packaged manifest goes stale | 1 |
 | 26 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 5 |
@@ -284,7 +288,16 @@ estimates from the sibling gates' records on this Mac; the measured value replac
 | F2 | `ci-mirror-a-r2` | row 17 without `AuroraGeode\|` | only with F1: exit 0, at most 432 s | 330 … 430 |
 
 Thirty-two rows and two conditional ones. `scripts/prepush_scan.py` runs before every push and is no row. A rerun after
-a source edit takes a new suffix (`-r3`); `docs-r2` follows any later document edit. No reference regression row exists:
+a source edit takes a new suffix (`-r3`); `docs-r2` follows any later document edit.
+
+**Exit 0 is not enough for a filtered row**, because a filter that matches nothing runs 0 tests and exits 0. The log
+must show the number of tests: `probe` 1 in phase 1, `probe-r2` 3; `host-scene` and `host-scene-a2` 37 (34 scene tests
+and the 3 probe tests, since the filter also matches the target's name); `host-scene-r2` 38; `pin-set` 1; `host-core`
+176 in 15 suites, as in `R03-G23-03.host-core-r3`; `compile-time` 2; `sim-27` 38 and 3; `stills-27` 3. A test added at
+implement changes these numbers here first.
+
+Rows 14 and 15 see one commit each. A later code commit of this gate, for example from converge, takes the same row
+again as `vc-unchanged-<n>`. No reference regression row exists:
 if a VisualCore file had to change after all, the gate stops here and the plan is amended first. A mirror that times out
 keeps its failed attestation; `seal` lists it.
 
