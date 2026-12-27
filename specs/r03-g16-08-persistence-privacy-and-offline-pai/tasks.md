@@ -104,7 +104,7 @@ are X-R03-G16's; the two iOS 26 steps of row 21 belong to the shared reference r
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1608-001 (lead) Baselines, before any install.
+- [X] T-R03G1608-001 (lead) Baselines, before any install.
   - Files: none.
   - Work: read `git status`, the open gates that touch `Packages/VisualCore`, and the group that holds `ColorVaults` in
     `.github/workflows/ci.yml`. Run the planning model again from a scratch copy (a shell step, no evidence).
@@ -116,8 +116,8 @@ are X-R03-G16's; the two iOS 26 steps of row 21 belong to the shared reference r
     ColorVaultsCoreTests`.
   - Check: `api-before` (row 3): `python3 scripts/check_public_api.py`.
   - Requirements: none (setup).
-  - Depends on: —.
-- [ ] T-R03G1608-002 (lead) Agent briefs and the frozen names.
+  - Depends on: —. — Verified 2026-12-26: baseline-shared prints nothing; baseline-cv 185 tests in 13 suites; api-before 6,592 declarations, 0 undocumented; the model from a scratch copy: 131 lines, checks-failed=0; ColorVaults stands in CI group 'ColorVaults'
+- [X] T-R03G1608-002 (lead) Agent briefs and the frozen names.
   - Files: contracts/lifts.md, contracts/persistence.md (only a name that is missing there).
   - Work: each agent gets both contracts, data-model.md, its files, its test names and one list of the names that cross
     agents.
@@ -131,7 +131,7 @@ are X-R03-G16's; the two iOS 26 steps of row 21 belong to the shared reference r
       brief.
   - Expected: every cross-agent name has one owner, one label form and one `throws` form. No run-check.
   - Requirements: none (setup).
-  - Depends on: T-R03G1608-001.
+  - Depends on: T-R03G1608-001. — Verified 2026-12-26: one brief for writers A to D with the frozen names, owners and limits; no name was missing in the contracts
 
 ## Phase 2: Foundational — the two lifts, Polar Waveglass and the action roles (windows W1 and W2)
 

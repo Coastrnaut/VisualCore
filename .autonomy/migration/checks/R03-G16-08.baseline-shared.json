@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "def7a1188",
+    "--",
+    "Packages/VisualCore",
+    "Packages/VisualCoreRendering",
+    "docs/api",
+    "Packages/ExperiencesRound03/PolarWaveglass"
+  ],
+  "command": "git diff --exit-code --stat def7a1188 -- Packages/VisualCore Packages/VisualCoreRendering docs/api Packages/ExperiencesRound03/PolarWaveglass",
+  "elapsed_seconds": 0.023,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:01:27+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.baseline-shared.log",
+  "log_sha256": "aab6aa387930bed0146ca5e8dd23cfbb7920ab1395d53c1d08ce6fedd234dff0",
+  "name": "baseline-shared",
+  "started": "2026-12-27T05:01:27+00:00",
+  "timed_out": false
+}
