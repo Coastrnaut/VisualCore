@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrismSceneTests|PolarWaveglassSceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrismSceneTests|PolarWaveglassSceneTests'",
+  "elapsed_seconds": 219.574,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:50:49+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.repair-scenes-2.log",
+  "log_sha256": "344d611a7f20a0c28bfe25c11de43a27493c3e26e2d6e94a6384192119accbb1",
+  "name": "repair-scenes-2",
+  "started": "2026-12-27T09:47:09+00:00",
+  "timed_out": false
+}

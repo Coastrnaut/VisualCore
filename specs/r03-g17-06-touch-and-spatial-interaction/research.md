@@ -21,6 +21,24 @@ Items 7 and 8 were added at tasks. (Corrected at tasks, 2026-12-27.)
 
 If a real-mesh figure contradicts the spec's "(model)" figure, the probe wins and the spec is corrected.
 
+**Measured 2026-12-27** (check `probe`, real meshes of all 100 levels at their starts; the file was then deleted):
+1. least and median extent 12.37 and 16.02 on 390 × 844, 9.89 and 14.71 on 844 × 390, 19.47 and 28.98 on 1024 × 768,
+   180 rings each: all above 8, within 0.08 of the model; every sense is +1;
+2. visible points at least 9 points from the centre and nearer than 8: po-001 prism 0 284 and 45; po-021 0 115 and 46;
+   po-041 0 70 and 45; po-041 1 90 and 45; po-081 1 63 and 45; po-081 3 51 and 45;
+3. at most 16 pickables (po-085; the bound was 34), no whole-part blocker in place of a failed cut, and all 120 leaves
+lie
+   in their own cell;
+4. at most 109,728 index bytes (po-092);
+5. all three exist: prism 1 before lantern 1 at (158, 370), 8 points; leaf 0 before prism 4 at (158, 406), 7 points;
+   prism 3 behind a beam at (170, 414), 13 points of a 4-point grid;
+6. least mean rise at gain 0.5: 0.092 for a lit body, at least 0.12 for every other class but the ripe crystal, which
+   has its own rule (`PhotonOrchardHighlightTwinTests`);
+7. po-001 prism 0 after the orbit: extent 19.81, sense −1, 185 points of the first kind;
+8. `r03-g17-cx-loop` starts as `unripe`, no dark and no bruised fruit, beam 0 lost, as expected.
+
+No figure of the spec is contradicted.
+
 ## D1 — Twist ring about (1, 1, 1)
 
 **Decision.** `RingTwist(centre: cell centre, axis: (1, 1, 1), radius: 0.40 · √(2/3), camera:, viewport:,
@@ -152,7 +170,14 @@ copies exist.
    light** (highlighted − plain, linear). This plan does the same: at most 1.2° for all classes at gain 0.5 (model).
    At gain 1.0 a lantern reaches 25.1° where the raised cap also scales the plain colour down. The 15° rule is
    therefore asserted at the default gain, and the figure at 1.0 is printed.
-3. *Near-grey roles* (frosted, steel): the added light has saturation at most 0.087 (model; limit 0.25).
+3. *Near-grey roles* (frosted, steel): the added light has saturation at most 0.087 (model; limit 0.25). That figure
+   covers the pointers only. (Corrected at implement, 2026-12-27.) On a prism body with a film the sum passes 0.40, the
+   cap scales the film down with everything else, and highlighted minus plain then has the film's complementary colour:
+   up to 0.721 at gain 0.5 in the twin, although nothing coloured was added. Ruling: such a body is judged by its final
+   colour. Its saturation, 1 − least ÷ greatest channel, is at most the larger of the plain colour's and the role's:
+   the ratio least ÷ greatest of a sum is never below the smaller ratio of its parts, and the cap scales all channels
+   alike. Without a film (tier 3) a body adds light of saturation at most 0.062 and keeps the 0.25 limit. *Rejected:*
+   a wider limit, which would let a real tint through; a cap on the added light alone, which breaks the shared rule.
 4. *The ripe crystal* is judged per sample: luma, or saturation where the white rule applied.
 
    | `fruitGlow` | Gain 0.5: samples below 0.05, hues | Gain 1.0 |

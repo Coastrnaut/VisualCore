@@ -171,8 +171,8 @@ public struct HarmonicHelixInteraction: Sendable {
         case pinch
         /// A spiral drag while the level is not playing: the level-ended text was announced; nothing turns.
         case explaining
-        /// A finished or cancelled dial drag, or a spiral press whose snapshot was replaced by another level's: nothing
-        /// more turns or orbits until every pointer lifts.
+        /// A finished or cancelled dial drag, or a spiral press or dial drag ended by a command or by another level's
+        /// snapshot: nothing more turns or orbits until every pointer lifts.
         case inert
     }
 

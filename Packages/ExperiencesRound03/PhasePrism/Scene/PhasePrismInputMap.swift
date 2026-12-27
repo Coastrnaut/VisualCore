@@ -566,10 +566,14 @@ extension PhasePrismInteraction {
     /// other than ±1). Undo, redo, restart and check clear the pending step and send their action. Reset view returns
     /// the orbit to the authored view of the framed aspect (camera changed when it had moved, lift M2).
     ///
+    /// Every command first ends a sweep or press in progress (`TwistControlSession.endForCommand()`): its pending
+    /// count is discarded and the finger's release sends nothing; a camera drag or pinch goes on.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(|allowed| + chambers + packets) plus a reading (one readout
     /// per packet involved). Deterministic.
     public mutating func command(_ command: PrismKeyCommand, state: PrismPlayState,
                                  tick: Int) -> PrismInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: a command ends the sweep; its release sends nothing
         lastState = state
         lastTick = tick
         let shown: PrismSetting = shownSetting(state)
@@ -645,9 +649,12 @@ extension PhasePrismInteraction {
     /// as `.step(direction: +1)` and `−1`, so a locked dial answers with its cue and text. Any other action or id
     /// changes nothing.
     ///
+    /// The action first ends a sweep or press in progress, as every command does.
+    ///
     /// Range: any action and id. Cost: as ``command(_:state:tick:)``. Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, state: PrismPlayState,
                                        tick: Int) -> PrismInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: before anything is selected; again in `command`: no effect
         lastState = state
         lastTick = tick
         if let next = PhasePrismInputMap.history.command(for: action) {

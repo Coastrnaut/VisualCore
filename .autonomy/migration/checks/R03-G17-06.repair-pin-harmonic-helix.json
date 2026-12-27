@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "a530b478a",
+    "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift",
+    "40",
+    "40"
+  ],
+  "command": "python3 scripts/compare_line_range.py a530b478a Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift 40 40",
+  "elapsed_seconds": 0.046,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:53:45+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.repair-pin-harmonic-helix.log",
+  "log_sha256": "ab6717e27e9544d4438f91f9baeb01463585e4252de8d1de4fd8a63c1b15dd6c",
+  "name": "repair-pin-harmonic-helix",
+  "started": "2026-12-27T09:53:45+00:00",
+  "timed_out": false
+}

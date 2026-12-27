@@ -1963,4 +1963,109 @@ import RippleClockworkCore
             #expect(hex == Self.pinnedInteractionDigest, "pinned interaction digest")
         }
     }
+
+    // MARK: R03-G17-06 T-R03G1706-019 — a command ends a sweep
+
+    /// Twists gear 0's ring by 30 points of arc (one step at 24 points per step) without a lift and returns the
+    /// finger's release. No visible ring point, an action before the release or a count other than +1 throws, so no
+    /// caller passes by accident.
+    static func holdTwist(_ rig: inout Rig, viewport: Vec2, clock: inout Clock) throws -> PointerEvent {
+        guard let twist = twistStart(rig, gear: 0, camera: rig.interaction.camera, viewport: viewport, arcs: [30],
+                                     substeps: 8, offscreen: false) else {
+            throw FixtureError.missing("\(rig.level.id): no visible sample of gear 0's ring")
+        }
+        let path: [Vec2] = twistPath(start: twist.start, centre: twist.centre, sense: twist.sense, arcs: [30],
+                                     substeps: 8)
+        var outputs: [Output] = []
+        outputs.append(try rig.pointer(event(1, .began, twist.start, &clock, gap: 1.0), viewport: viewport))
+        for point in path { outputs.append(try rig.pointer(event(1, .moved, point, &clock), viewport: viewport)) }
+        for output in outputs where !output.actions.isEmpty {
+            throw FixtureError.missing("\(rig.level.id): an action before the release")
+        }
+        guard rig.interaction.pending == ClockPendingTurn(dial: 0, steps: 1) else {
+            throw FixtureError.missing("held at \(String(describing: rig.interaction.pending)), not at +1")
+        }
+        return event(1, .ended, twist.end, &clock)
+    }
+
+    /// Undo while a finger holds a twist at +1: the undo is the only action, nothing stays pending, the release costs
+    /// no move and the next twist acts again.
+    @Test func undoDuringASweepSendsNoTurnOnRelease() throws {
+        let viewport: Vec2 = Self.vec(try Self.fixture.get().viewport)
+        var rig: Rig = try Rig(level: try Self.entry("rc-001").level)
+        var clock: Clock = Clock()
+        // One accepted turn, so the undo has something to take back.
+        let first: PointerEvent = try Self.holdTwist(&rig, viewport: viewport, clock: &clock)
+        _ = try rig.pointer(first, viewport: viewport)
+        try #require(Self.describe(rig.sent) == ["turn 0 1 1"], "one turn sent: \(Self.describe(rig.sent))")
+        try #require(rig.refusals.isEmpty, "the first turn was accepted")
+        // A second twist, held at +1.
+        let release: PointerEvent = try Self.holdTwist(&rig, viewport: viewport, clock: &clock)
+        let undo: Output = try rig.key(.undo)
+        #expect(Self.describe(undo.actions) == ["undo 2"], "the undo is the only action")
+        #expect(rig.interaction.pending == nil, "nothing is pending after the undo")
+        try #require(rig.refusals.isEmpty, "the undo was accepted")
+        let after: String = rig.play.state.fingerprint
+        let lifted: Output = try rig.pointer(release, viewport: viewport)
+        #expect(lifted.actions.isEmpty, "the release after an undo sends no turn: \(Self.describe(lifted.actions))")
+        #expect(rig.play.state.fingerprint == after, "the release changes nothing in the play")
+        #expect(rig.interaction.pending == nil, "nothing is pending after the release")
+        // The next touch turns again.
+        let again: PointerEvent = try Self.holdTwist(&rig, viewport: viewport, clock: &clock)
+        _ = try rig.pointer(again, viewport: viewport)
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1", "undo 2", "turn 0 1 3"],
+                "the next twist acts: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
+
+    /// A turn set by key stays while a finger rests on another gear, Return sends it exactly once and the finger's
+    /// release sends nothing.
+    @Test func keyboardPendingSurvivesACommandAndApplies() throws {
+        let viewport: Vec2 = Self.vec(try Self.fixture.get().viewport)
+        var rig: Rig = try Rig(level: try Self.entry("rc-021").level)
+        var clock: Clock = Clock()
+        _ = try rig.focus(0)
+        _ = try rig.key(.pendingUp)
+        _ = try rig.key(.pendingUp)
+        _ = try rig.key(.pendingDown)
+        let set: ClockPendingTurn = ClockPendingTurn(dial: 0, steps: 1)
+        try #require(rig.interaction.pending == set, "→ → ← set +1 on dial 0")
+        let rest: TwistGeometry? = Self.twistStart(rig, gear: 1, camera: rig.interaction.camera, viewport: viewport,
+                                                   arcs: [30], substeps: 8, offscreen: false)
+        let point: Vec2 = try #require(rest?.start, "a visible point of gear 1's ring")
+        _ = try rig.pointer(Self.event(1, .began, point, &clock), viewport: viewport)
+        #expect(rig.interaction.pending == set, "a resting finger keeps the turn")
+        let sent: Output = try rig.key(.apply)
+        #expect(Self.describe(sent.actions) == ["turn 0 1 1"], "Return sends the turn set by key")
+        #expect(rig.interaction.pending == nil, "nothing is pending after Return")
+        let lifted: Output = try rig.pointer(Self.event(1, .ended, point, &clock, gap: 0.05),
+                                    viewport: viewport)
+        #expect(lifted.actions.isEmpty, "the finger's release sends nothing")
+        let empty: Output = try rig.key(.apply)
+        #expect(empty.actions.isEmpty, "a second Return has nothing to send")
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1"], "exactly one turn: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
+
+    /// Reset view while a finger holds a twist at +1 ends the twist and keeps its count as a visible, spoken pending
+    /// turn, like one set by key: the release sends nothing and Return then sends exactly one turn with that count.
+    @Test func resetViewEndsTheSweepAndKeepsItsCount() throws {
+        let viewport: Vec2 = Self.vec(try Self.fixture.get().viewport)
+        var rig: Rig = try Rig(level: try Self.entry("rc-001").level)
+        var clock: Clock = Clock()
+        let release: PointerEvent = try Self.holdTwist(&rig, viewport: viewport, clock: &clock)
+        let reset: Output = try rig.key(.resetView)
+        #expect(reset.actions.isEmpty, "Reset view sends no action")
+        let lifted: Output = try rig.pointer(release, viewport: viewport)
+        #expect(lifted.actions.isEmpty, "the release sends nothing: \(Self.describe(lifted.actions))")
+        #expect(rig.interaction.pending == ClockPendingTurn(dial: 0, steps: 1), "the count stays pending")
+        let value: String = rig.interaction.controls(state: rig.play.state).controls.first?.value ?? ""
+        #expect(value.hasSuffix(", pending +1"), "the element reads the pending turn: \(value)")
+        let sent: Output = try rig.key(.apply)
+        #expect(Self.describe(sent.actions) == ["turn 0 1 1"], "Return sends the count: \(Self.describe(sent.actions))")
+        let empty: Output = try rig.key(.apply)
+        #expect(empty.actions.isEmpty, "a second Return has nothing to send")
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1"], "exactly one turn: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
 }

@@ -1444,4 +1444,111 @@ import HarmonicHelixCore
             #expect(hex == Self.pinnedInteractionDigest, "pinned interaction digest")
         }
     }
+
+    // MARK: R03-G17-06 T-R03G1706-019b — a command ends a sweep
+
+    /// Drags spiral 0 by 30 points along its drag direction (one step at 24 points per step) without a lift and
+    /// returns the finger's release. No visible sample, an action before the release or a count other than +1 throws,
+    /// so no caller passes by accident.
+    static func holdDrag(_ rig: inout Rig, viewport: Vec2, clock: inout Clock) throws -> PointerEvent {
+        guard let start = spiralStart(rig, spiral: 0, sample: 10, along: 30, across: 0, viewport: viewport) else {
+            throw FixtureError.missing("\(rig.level.id): no visible sample of spiral 0")
+        }
+        let tick: Int = rig.play.state.lastTick + 1
+        var outputs: [HelixInteractionOutput] = []
+        outputs.append(try rig.pointer(event(1, .began, start.point, &clock, gap: 1.0), viewport: viewport, tick: tick))
+        var last: Vec2 = start.point
+        for i in 1...4 {
+            last = start.point + start.direction * (30 * Double(i) / 4)
+            outputs.append(try rig.pointer(event(1, .moved, last, &clock), viewport: viewport, tick: tick))
+        }
+        for output in outputs where !output.actions.isEmpty {
+            throw FixtureError.missing("\(rig.level.id): an action before the release")
+        }
+        guard rig.interaction.pending == HelixPendingTurn(dial: 0, steps: 1) else {
+            throw FixtureError.missing("held at \(String(describing: rig.interaction.pending)), not at +1")
+        }
+        return event(1, .ended, last, &clock)
+    }
+
+    /// Undo while a finger holds a drag at +1: the undo is the only action, nothing stays pending, the release costs
+    /// no move and the next drag acts again.
+    @Test func undoDuringASweepSendsNoTurnOnRelease() throws {
+        let viewport: Vec2 = Self.vec(try Self.fixture.get().viewport)
+        var rig: Rig = try Rig(level: try Self.entry("hh-001").level)
+        var clock: Clock = Clock()
+        // One accepted turn, so the undo has something to take back.
+        let first: PointerEvent = try Self.holdDrag(&rig, viewport: viewport, clock: &clock)
+        _ = try rig.pointer(first, viewport: viewport, tick: 1)
+        try #require(Self.describe(rig.sent) == ["turn 0 1 1"], "one turn sent: \(Self.describe(rig.sent))")
+        try #require(rig.refusals.isEmpty, "the first turn was accepted")
+        // A second drag, held at +1.
+        let release: PointerEvent = try Self.holdDrag(&rig, viewport: viewport, clock: &clock)
+        let undo: HelixInteractionOutput = try rig.key(.undo, tick: 2)
+        #expect(Self.describe(undo.actions) == ["undo 2"], "the undo is the only action")
+        #expect(rig.interaction.pending == nil, "nothing is pending after the undo")
+        try #require(rig.refusals.isEmpty, "the undo was accepted")
+        let after: String = rig.play.state.fingerprint
+        let lifted: HelixInteractionOutput = try rig.pointer(release, viewport: viewport, tick: 3)
+        #expect(lifted.actions.isEmpty, "the release after an undo sends no turn: \(Self.describe(lifted.actions))")
+        #expect(rig.play.state.fingerprint == after, "the release changes nothing in the play")
+        #expect(rig.interaction.pending == nil, "nothing is pending after the release")
+        // The next touch turns again.
+        let again: PointerEvent = try Self.holdDrag(&rig, viewport: viewport, clock: &clock)
+        _ = try rig.pointer(again, viewport: viewport, tick: 3)
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1", "undo 2", "turn 0 1 3"],
+                "the next drag acts: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
+
+    /// A turn set by key stays while a finger rests on another spiral, Return sends it exactly once and the finger's
+    /// release sends nothing.
+    @Test func keyboardPendingSurvivesACommandAndApplies() throws {
+        let viewport: Vec2 = Self.vec(try Self.fixture.get().viewport)
+        var rig: Rig = try Rig(level: try Self.entry("hh-061").level)
+        var clock: Clock = Clock()
+        _ = try rig.focus(0)
+        _ = try rig.key(.pendingUp, tick: 1)
+        _ = try rig.key(.pendingUp, tick: 1)
+        _ = try rig.key(.pendingDown, tick: 1)
+        let set: HelixPendingTurn = HelixPendingTurn(dial: 0, steps: 1)
+        try #require(rig.interaction.pending == set, "→ → ← set +1 on dial 0")
+        let rest: (point: Vec2, direction: Vec2)? = Self.spiralStart(rig, spiral: 1, sample: 14, along: 30, across: 0,
+                                                                     viewport: viewport)
+        let point: Vec2 = try #require(rest?.point, "a visible point of spiral 1")
+        _ = try rig.pointer(Self.event(1, .began, point, &clock), viewport: viewport, tick: 1)
+        #expect(rig.interaction.pending == set, "a resting finger keeps the turn")
+        let sent: HelixInteractionOutput = try rig.key(.apply, tick: 1)
+        #expect(Self.describe(sent.actions) == ["turn 0 1 1"], "Return sends the turn set by key")
+        #expect(rig.interaction.pending == nil, "nothing is pending after Return")
+        let lifted: HelixInteractionOutput = try rig.pointer(Self.event(1, .ended, point, &clock, gap: 0.05),
+                                                    viewport: viewport, tick: 2)
+        #expect(lifted.actions.isEmpty, "the finger's release sends nothing")
+        let empty: HelixInteractionOutput = try rig.key(.apply, tick: 2)
+        #expect(empty.actions.isEmpty, "a second Return has nothing to send")
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1"], "exactly one turn: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
+
+    /// Reset view while a finger holds a drag at +1 ends the drag and keeps its count as a visible, spoken pending
+    /// turn, like one set by key: the release sends nothing and Return then sends exactly one turn with that count.
+    @Test func resetViewEndsTheSweepAndKeepsItsCount() throws {
+        let viewport: Vec2 = Self.vec(try Self.fixture.get().viewport)
+        var rig: Rig = try Rig(level: try Self.entry("hh-001").level)
+        var clock: Clock = Clock()
+        let release: PointerEvent = try Self.holdDrag(&rig, viewport: viewport, clock: &clock)
+        let reset: HelixInteractionOutput = try rig.key(.resetView, tick: 1)
+        #expect(reset.actions.isEmpty, "Reset view sends no action")
+        let lifted: HelixInteractionOutput = try rig.pointer(release, viewport: viewport, tick: 1)
+        #expect(lifted.actions.isEmpty, "the release sends nothing: \(Self.describe(lifted.actions))")
+        #expect(rig.interaction.pending == HelixPendingTurn(dial: 0, steps: 1), "the count stays pending")
+        let value: String = rig.interaction.controls(state: rig.play.state).controls.first?.value ?? ""
+        #expect(value.hasSuffix(", pending +1"), "the element reads the pending turn: \(value)")
+        let sent: HelixInteractionOutput = try rig.key(.apply, tick: 1)
+        #expect(Self.describe(sent.actions) == ["turn 0 1 1"], "Return sends the count: \(Self.describe(sent.actions))")
+        let empty: HelixInteractionOutput = try rig.key(.apply, tick: 2)
+        #expect(empty.actions.isEmpty, "a second Return has nothing to send")
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1"], "exactly one turn: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
 }

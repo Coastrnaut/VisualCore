@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "a530b478a",
+    "Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassInteractionTests.swift",
+    "86",
+    "86"
+  ],
+  "command": "python3 scripts/compare_line_range.py a530b478a Packages/ExperiencesRound03/PolarWaveglass/SceneTests/PolarWaveglassInteractionTests.swift 86 86",
+  "elapsed_seconds": 0.045,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:53:44+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.repair-pin-polar-waveglass.log",
+  "log_sha256": "88bbb7633129551a6bc03ab2e0a0072bc283b88778cf178b8348b4d53e69c008",
+  "name": "repair-pin-polar-waveglass",
+  "started": "2026-12-27T09:53:44+00:00",
+  "timed_out": false
+}

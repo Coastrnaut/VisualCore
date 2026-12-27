@@ -557,7 +557,10 @@ interval (0.3 s).
     both. For it the badge above the crystal rises by at least 0.05, and its reading is announced;
   - adds light within 15° of the role hue in the CPU twin at the default gain 0.5 (measured on highlighted minus plain,
     linear, as Color Vaults does; the final colour of a lantern holds film and white light and is not judged); a role
-    colour of saturation below 0.10 keeps its added light at saturation 0.25 or less;
+    colour of saturation below 0.10 keeps its added light at saturation 0.25 or less. A prism body with a film (tiers
+    with `filmShare` above 0) is judged by its final colour instead: never more saturated than the larger of its plain
+    colour and the role (corrected at implement, 2026-12-27: the cap also scales the coloured film, so the difference
+    there shows the film and no tint);
   - matches the twin within 2/255 on the GPU, seen through prism glass as well;
   - leaves the five lit stills of R03-G17-05 byte-identical with nothing selected and the authored camera.
 - **SC-R03G1706-008**: With a wanted state that alternates every frame for 120 frames (po-001, prism 0, dark and

@@ -224,11 +224,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixInputMap.swift",
-      "sha256": "e685253b6e531cdfa4d800d9933ac3caa11ad7500fefae4003a7b4e982fdb21e"
+      "sha256": "53e61c02982553ea6493563c9abd06dda11464736c53b9833a3cb4e7246b3307"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixInteraction.swift",
-      "sha256": "4cf6966d0a626e4b9a436c0d76d7fce65427afac89ef7c2703e28783fd4298d2"
+      "sha256": "6ebbf8058d08ce149ec87297a6ef5694401bdfefceb066241d2b85621c892a46"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixLook.swift",
@@ -292,7 +292,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift",
-      "sha256": "5a8a04099833ef1c24ebbfd8449272a2fafdbe11d7e771561c880fdafbb82217"
+      "sha256": "5aff0e7ef47f2bc7d8d153d68ad768dde96f204cb8aece7caeef15929f71b635"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixLookTests.swift",

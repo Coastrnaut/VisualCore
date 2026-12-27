@@ -404,10 +404,16 @@ extension HarmonicArchipelagoInteraction {
     /// nothing pending sends nothing. Undo, redo, restart and check clear the pending count first. Bridge selection
     /// announces the bridge's reading.
     ///
+    /// Every command first ends a sweep or press in progress (`TwistControlSession.endForCommand()`): its pending
+    /// count is discarded and the finger's release sends nothing; a camera drag or pinch goes on. A count set by key
+    /// stays until a command applies or clears it, so Return sends it even while a finger rests on another part, and
+    /// Return during a sweep sends nothing.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(islands) plus one membrane-state pass and one judgement
     /// for a bridge. Deterministic.
     public mutating func command(_ command: ArchipelagoKeyCommand, state: HarmonicArchipelagoState,
                                  tick: Int) -> ArchipelagoInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: a command ends the sweep; its release sends nothing
         lastState = state
         lastTick = tick
         let usable: Bool = consistent(state)
@@ -536,9 +542,12 @@ extension HarmonicArchipelagoInteraction {
     /// ``HarmonicArchipelagoInputMap/fixedText(_:level:settings:)``; activating a bridge selects it and announces its
     /// reading.
     ///
+    /// The action first ends a sweep or press in progress, as every command does.
+    ///
     /// Range: any action and id. Cost: as ``command(_:state:tick:)``. Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, state: HarmonicArchipelagoState,
                                        tick: Int) -> ArchipelagoInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: before anything is selected; again in `command`: no effect
         lastState = state
         let bridgeBase: Int = HarmonicArchipelagoPicking.bridgeBase
         if action == .activate, consistent(state) {

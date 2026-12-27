@@ -3214,4 +3214,62 @@ struct PhasePrismInteractionTests {
         }
         #expect(hex == Self.pinnedInteractionDigest, "pinned interaction digest (computed \(hex))")
     }
+
+    // MARK: R03-G17-06 T-R03G1706-014 — a command ends a sweep
+
+    /// Plays every step of fixture transcript `name` but its last on `rig` and returns that last step, the finger's
+    /// release. An unknown name, another last step or an action before the release throws, so no caller passes by
+    /// accident.
+    static func holdSweep(_ name: String, rig: inout Rig, driver: inout Driver, fixture: Fixture) throws -> Step {
+        var found: Spec? = nil
+        for spec in fixture.transcripts where spec.name == name { found = spec }
+        guard let spec = found, let release = spec.steps.last, release.op == "pointer", release.phase == "ended" else {
+            throw FixtureError.missing("\(name): a transcript that ends with a release")
+        }
+        for index in 0..<(spec.steps.count - 1) {
+            for output in try perform(spec.steps[index], rig: &rig, driver: &driver) {
+                guard API.actions(output).isEmpty else {
+                    throw FixtureError.missing("\(name): step \(index) sent an action before the release")
+                }
+            }
+        }
+        return release
+    }
+
+    /// Undo while a finger holds a sweep at +1: the undo is the only action, nothing stays pending, the release costs
+    /// no move and the next sweep acts again.
+    @Test func undoDuringASweepSendsNoTurnOnRelease() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        let viewport: Vec2 = Self.vec(fixture.viewport)
+        var rig: Rig = try Rig(level: try Self.level("pp-001"), viewport: viewport)
+        var driver: Driver = Driver(viewport: viewport)
+        // One accepted turn, so the undo has something to take back.
+        let first: Step = try Self.holdSweep("pp-001-minus", rig: &rig, driver: &driver, fixture: fixture)
+        _ = try Self.perform(first, rig: &rig, driver: &driver)
+        try #require(Self.describe(rig.sent) == ["chamber.0 -1 1"], "one turn sent: \(Self.describe(rig.sent))")
+        try #require(rig.refusals.isEmpty, "the first turn was accepted")
+        // A second sweep, held at +1.
+        let release: Step = try Self.holdSweep("pp-001-plus", rig: &rig, driver: &driver, fixture: fixture)
+        try #require(rig.pending == "chamber 0 1", "the sweep is held at +1: \(rig.pending)")
+        let undo: Output = try rig.key(API.undo)
+        #expect(Self.describe(API.actions(undo)) == ["undo 2"], "the undo is the only action")
+        #expect(rig.pending == "none", "nothing is pending after the undo: \(rig.pending)")
+        try #require(rig.refusals.isEmpty, "the undo was accepted")
+        let after: String = rig.play.state.fingerprint
+        var late: [String] = []
+        for output in try Self.perform(release, rig: &rig, driver: &driver) {
+            late += Self.describe(API.actions(output))
+        }
+        #expect(late.isEmpty, "the release after an undo sends no turn: \(late)")
+        #expect(rig.play.state.fingerprint == after, "the release changes nothing in the play")
+        #expect(rig.pending == "none", "nothing is pending after the release: \(rig.pending)")
+        // The next touch turns again.
+        let again: Step = try Self.holdSweep("pp-001-plus", rig: &rig, driver: &driver, fixture: fixture)
+        #expect(rig.pending == "chamber 0 1", "the next sweep is pending: \(rig.pending)")
+        _ = try Self.perform(again, rig: &rig, driver: &driver)
+        #expect(Self.describe(rig.sent) == ["chamber.0 -1 1", "undo 2", "chamber.0 +1 3"],
+                "the next sweep acts: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+        #expect(driver.failures.isEmpty, "\(driver.failures)")
+    }
 }

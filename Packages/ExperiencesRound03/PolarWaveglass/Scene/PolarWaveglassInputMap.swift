@@ -537,10 +537,14 @@ extension PolarWaveglassInteraction {
     /// check discard the pending step and send their action. Reset view returns the orbit to the authored view of the
     /// framed aspect (camera changed when it had moved).
     ///
+    /// Every command first ends a sweep or press in progress (`TwistControlSession.endForCommand()`): its pending
+    /// count is discarded and the finger's release sends nothing; a camera drag or pinch goes on.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(lenses · |allowed|) for the board checks plus one reading.
     /// Deterministic.
     public mutating func command(_ command: PolarKeyCommand, play: PolarWaveglassPlay, snapshot: PolarSceneSnapshot,
                                  tick: Int) -> PolarInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: a command ends the sweep; its release sends nothing
         lastState = play
         lastTick = tick
         let shown: PolarSetting = shownSetting(play)
@@ -618,10 +622,13 @@ extension PolarWaveglassInteraction {
     /// ``command(_:play:snapshot:tick:)`` as `.step(direction: +1)` and `−1`, so a fixed dial answers with its cue and
     /// text. Any other action or id (the tube included) changes nothing.
     ///
+    /// The action first ends a sweep or press in progress, as every command does.
+    ///
     /// Range: any action and id. Cost: as ``command(_:play:snapshot:tick:)``, plus O(lenses) to name a dial.
     /// Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, play: PolarWaveglassPlay,
                                        snapshot: PolarSceneSnapshot, tick: Int) -> PolarInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: before anything is selected; again in `command`: no effect
         lastState = play
         lastTick = tick
         if let next = PolarWaveglassInputMap.history.command(for: action) {

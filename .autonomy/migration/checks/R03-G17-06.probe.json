@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhotonOrchardInputPlanProbe"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInputPlanProbe",
+  "elapsed_seconds": 146.493,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:41:47+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.probe.log",
+  "log_sha256": "1af272bfcf02f65dffd03793c23295e8445c59f8ae7ade38bcc90cfd9156e7d1",
+  "name": "probe",
+  "started": "2026-12-27T09:39:20+00:00",
+  "timed_out": false
+}

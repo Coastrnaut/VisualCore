@@ -132,9 +132,14 @@ extension RippleClockworkInteraction {
     /// selected dial gear, and ↑ and ↓ without a selected selector gear, do nothing. Return with no pending turn sends
     /// nothing.
     ///
+    /// Every command first ends a twist or press in progress: the finger's release sends nothing, while a camera
+    /// drag or pinch goes on. The count of the twist stays a visible, spoken pending turn like one set by key: Return
+    /// sends it exactly once; Escape, undo, redo, restart and check clear it.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(gears). Deterministic.
     public mutating func handle(_ command: ClockKeyCommand, state: RippleClockworkState,
                                 tick: Int) -> ClockInteractionOutput {
+        flow.makeInert() // R03-G17-06: a command ends the twist; its release sends nothing, its count stays
         lastStatus = state.status
         switch command {
         case .nextGear, .previousGear:

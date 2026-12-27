@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "a530b478a",
+    "Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift",
+    "109",
+    "109"
+  ],
+  "command": "python3 scripts/compare_line_range.py a530b478a Packages/ExperiencesRound03/GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift 109 109",
+  "elapsed_seconds": 0.044,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:53:45+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.repair-pin-gradient-locksmith.log",
+  "log_sha256": "0c8b39c70b257c08dca4ead299f15d6b4fb06c47ba3441b0df1db2d9a333ccc8",
+  "name": "repair-pin-gradient-locksmith",
+  "started": "2026-12-27T09:53:45+00:00",
+  "timed_out": false
+}

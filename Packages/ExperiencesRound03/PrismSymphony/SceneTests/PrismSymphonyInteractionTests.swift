@@ -2187,4 +2187,100 @@ import PrismSymphonyCore
             #expect(hex == Self.pinnedInteractionDigest, "pinned interaction digest")
         }
     }
+
+    // MARK: R03-G17-06 T-R03G1706-013 — a command ends a sweep
+
+    /// Plays the +1 twist of fixture transcript `name` on `rig` up to its last move and returns the finger's release.
+    /// An unknown name, an action before the release or a count other than +1 throws, so no caller passes by accident.
+    static func holdTwist(_ name: String, rig: inout Rig, fixture: Fixture, clock: inout Clock) throws -> Step {
+        var found: Spec? = nil
+        for spec in fixture.transcripts where spec.name == name { found = spec }
+        guard let spec = found, let prism = spec.prism else {
+            throw FixtureError.missing("\(name): a twist transcript")
+        }
+        var plan: Plan = Plan()
+        _ = clock.next(1.0)
+        try makeTwist(spec, rig: rig, fixture: fixture, plan: &plan, clock: &clock)
+        guard let release = plan.steps.popLast(), case .pointer(let event, _) = release, event.phase == .ended else {
+            throw FixtureError.missing("\(name): a twist that ends with a release")
+        }
+        for step in plan.steps {
+            let output: Output = try rig.perform(step)
+            guard output.actions.isEmpty else {
+                throw FixtureError.missing("\(name): an action before the release")
+            }
+        }
+        guard rig.interaction.pending == PrismPendingStep(prism: prism, steps: 1) else {
+            throw FixtureError.missing("\(name): held at \(String(describing: rig.interaction.pending)), not at +1")
+        }
+        return release
+    }
+
+    /// Undo while a finger holds a twist at +1: the undo is the only action, nothing stays pending, the release costs
+    /// no move and the next twist acts again.
+    @Test func undoDuringASweepSendsNoTurnOnRelease() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        var rig: Rig = try Rig(level: try Self.entry("ps-001").level)
+        var clock: Clock = Clock()
+        // One accepted turn, so the undo has something to take back.
+        let first: Step = try Self.holdTwist("ps-001-twist-forward", rig: &rig, fixture: fixture, clock: &clock)
+        _ = try rig.perform(first)
+        try #require(Self.describe(rig.sent) == ["turn 0 1 1"], "one turn sent: \(Self.describe(rig.sent))")
+        try #require(rig.refusals.isEmpty, "the first turn was accepted")
+        // A second twist, held at +1.
+        let release: Step = try Self.holdTwist("ps-001-twist-forward", rig: &rig, fixture: fixture, clock: &clock)
+        let undo: Output = try rig.key(.undo)
+        #expect(Self.describe(undo.actions) == ["undo 2"], "the undo is the only action")
+        #expect(rig.interaction.pending == nil, "nothing is pending after the undo")
+        try #require(rig.refusals.isEmpty, "the undo was accepted")
+        let after: String = rig.play.state.fingerprint
+        let lifted: Output = try rig.perform(release)
+        #expect(lifted.actions.isEmpty, "the release after an undo sends no turn: \(Self.describe(lifted.actions))")
+        #expect(rig.play.state.fingerprint == after, "the release changes nothing in the play")
+        #expect(rig.interaction.pending == nil, "nothing is pending after the release")
+        // The next touch turns again.
+        let again: Step = try Self.holdTwist("ps-001-twist-forward", rig: &rig, fixture: fixture, clock: &clock)
+        _ = try rig.perform(again)
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1", "undo 2", "turn 0 1 3"],
+                "the next twist acts: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
+
+    /// A count set by key belongs to no twist: it stays while a finger rests on another prism, Return sends it exactly
+    /// once and the finger's release sends nothing. Return during a twist sends nothing, because the twist's own count
+    /// is discarded first.
+    @Test func keyboardPendingSurvivesACommandAndApplies() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        let viewport: Vec2 = Self.vec(fixture.viewport)
+        var rig: Rig = try Rig(level: try Self.entry("ps-001").level)
+        var clock: Clock = Clock()
+        _ = try rig.focus(0)
+        _ = try rig.key(.pendingUp)
+        let set: PrismPendingStep = PrismPendingStep(prism: 0, steps: 1)
+        try #require(rig.interaction.pending == set, "→ sets +1 on prism 0")
+        let camera: OrbitCamera = rig.interaction.camera
+        var rest: TwistGeometry? = Self.ringStart(rig, prism: 1, occurrence: 0, camera: camera, viewport: viewport)
+        if rest == nil {
+            rest = Self.lineStart(rig, prism: 1, occurrence: 0, camera: camera, viewport: viewport)
+        }
+        let point: Vec2 = try #require(rest?.start, "a visible point of prism 1")
+        _ = try rig.pointer(Self.event(1, .began, point, &clock), viewport: viewport)
+        #expect(rig.interaction.pending == set, "a resting finger keeps the count")
+        let sent: Output = try rig.key(.apply)
+        #expect(Self.describe(sent.actions) == ["turn 0 1 1"], "Return sends the count set by key")
+        #expect(rig.interaction.pending == nil, "nothing is pending after Return")
+        let lifted: Output = try rig.pointer(Self.event(1, .ended, point, &clock, gap: 0.05), viewport: viewport)
+        #expect(lifted.actions.isEmpty, "the finger's release sends nothing")
+        let empty: Output = try rig.key(.apply)
+        #expect(empty.actions.isEmpty, "a second Return has nothing to send")
+        #expect(Self.describe(rig.sent) == ["turn 0 1 1"], "exactly one turn: \(Self.describe(rig.sent))")
+        // Return during a twist: neither the key nor the release sends the twist's count.
+        let release: Step = try Self.holdTwist("ps-001-twist-forward", rig: &rig, fixture: fixture, clock: &clock)
+        let during: Output = try rig.key(.apply)
+        #expect(during.actions.isEmpty, "Return during a twist sends nothing: \(Self.describe(during.actions))")
+        #expect(rig.interaction.pending == nil, "the twist's count is discarded")
+        let end: Output = try rig.perform(release)
+        #expect(end.actions.isEmpty, "the release after Return sends nothing: \(Self.describe(end.actions))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
 }

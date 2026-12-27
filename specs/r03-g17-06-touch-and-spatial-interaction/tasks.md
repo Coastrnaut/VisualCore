@@ -140,7 +140,8 @@ tests, not evidence.
   - Expected: `baseline` prints nothing, for the eight games of the repair too. `api-before`: 0 undocumented, the count
     noted (6,603 at R03-G20-05's lift). `documented-decls-before`: 0 undocumented, the count noted.
   - Check: `baseline`, `api-before`, `documented-decls-before`.
-  - Proves: the starting point of FR-012 and SC-006. Depends on: none. — Verified 2026-12-27: `baseline` exit 0 with nothing printed, `api-before` 6,603 declarations and 0 undocumented, `documented-decls-before` 424 and 0.
+  - Proves: the starting point of FR-012 and SC-006. Depends on: none. — Verified 2026-12-27: `baseline` exit 0 with
+    nothing printed, `api-before` 6,603 declarations and 0 undocumented, `documented-decls-before` 424 and 0.
 - [X] T-R03G1706-002 (lead) Manifest edit with a starter fixture file.
   - Files: `R3/Package.swift`; `PO/SceneTests/Fixtures/interaction-transcripts.json` (schema 1, no transcripts; agent D
     owns it afterwards).
@@ -148,8 +149,9 @@ tests, not evidence.
     `VisualCoreRendering`, `condition: .when(platforms: [.iOS])`), as Color Vaults' targets have it.
     `PhotonOrchardSceneTests` gains `resources: [.copy("Fixtures")]`.
   - Expected: `git diff` shows these three targets only; the package builds with its tests.
-  - Check: `host-build`. Proves: plan §Package graph. Depends on: T-001. — Verified 2026-12-27: `host-build` exit 0; three targets changed in the manifest, starter fixture without transcripts.
-- [ ] T-R03G1706-003 (lead) The planning probe of research D0; never committed.
+  - Check: `host-build`. Proves: plan §Package graph. Depends on: T-001. — Verified 2026-12-27: `host-build` exit 0;
+    three targets changed in the manifest, starter fixture without transcripts.
+- [X] T-R03G1706-003 (lead) The planning probe of research D0; never committed.
   - Files: `PO/SceneTests/PhotonOrchardInputPlanProbe.swift` (temporary); `research.md` D0, and `spec.md` where a
     "(model)" figure is contradicted.
   - Work: print the eight items of D0, from the real meshes and the Swift core. Item 7 (prism 0 of po-001 after an orbit
@@ -163,8 +165,8 @@ tests, not evidence.
     Core test `PO/CoreTests/PhotonOrchardPlayTests.swift:803` pins that state as `failedCommit:unripe:::0`. The choice
     is written into D8.
   - Setup commit: manifest, starter fixture, changed documents, ticks.
-  - Check: `probe`. Proves: the premises of SC-001, SC-002, SC-007 and of the 1 MB bound. Depends on: T-002.
-- [ ] T-R03G1706-004 (lead) Agent briefs and the frozen name list.
+  - Check: `probe`. Proves: the premises of SC-001, SC-002, SC-007 and of the 1 MB bound. Depends on: T-002. — Verified 2026-12-27: check `probe` exit 0 (1 test, 109 s): least extent 9.89 points, both kinds of points on all six fixture prisms, at most 16 pickables, 120 leaves in their cells, 109,728 index bytes, `r03-g17-cx-loop` starts as `unripe` with beam 0 lost. The figures stand in research D0; the file was deleted.
+- [X] T-R03G1706-004 (lead) Agent briefs and the frozen name list.
   - Files: none in the repository (`<scratch>`).
   - Work: per agent its files, contracts, research sections, the fixtures table, the rules for every file and the test
     names of its tasks. The frozen list is contracts/interaction.md and contracts/shared.md; a change goes into the
@@ -172,7 +174,7 @@ tests, not evidence.
     `OrchardKeyCommand`, `PhotonOrchardInputMap` and the `command` and `accessibility` extension.
   - Expected: no file stands in two briefs; every name that two agents use has one declaration in a contract.
   - Check: none. Proves: plan §Implementation split. Depends on: T-001. The figures of T-003 follow when they exist; A,
-    C, E, F, G and H start without them.
+    C, E, F, G and H start without them. — Verified 2026-12-27: briefs with one writer per file; every draft came back in its own files.
 
 ## Phase 2: Foundational — the VisualCore commit (blocks every story)
 
@@ -189,7 +191,8 @@ R03-G18-06.
     `codedPiecesTakeTheirCodes` ("codes 0, 1 and 3 with count 4 give the ids `firstID`, + 1 and + 3; count 0 gives
     none"); `mergedOrFirstTakesNoneOneAndMore`; `aRefusedMergeGivesTheFirst`.
   - Expected: 4 and 2 tests; bodies as contracts/shared.md §L2 and §L4, no game word.
-  - Check: `visualcore-lift` at T-008. Proves: FR-012. Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit 0; `PickableSlicesTests` 4 and `MeshMergedOrFirstTests` 2 passed.
+  - Check: `visualcore-lift` at T-008. Proves: FR-012. Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit
+    0; `PickableSlicesTests` 4 and `MeshMergedOrFirstTests` 2 passed.
 - [X] T-R03G1706-006 [P] (agent A) L3: the three input settings.
   - Files: `VCT/TwistInputSettingsTests.swift`, then `VCS/TwistInputSettings.swift`.
   - Work, tests first: `standardAndRangeEnds` (24, 22, 0.5; both ends of "`stepTravel` 8 … 64 (24), `touchRadius` 22 …
@@ -197,7 +200,8 @@ R03-G18-06.
     infinity: name and value; with two bad fields the first of stepTravel, touchRadius, highlightGain);
     `twoTagsGiveTheirOwnReasonCodes`. The source is contracts/shared.md §L3. "It can only be made valid. `Game` is a tag
     and is not stored."
-  - Expected: 3 tests. Check: `visualcore-lift` at T-008. Proves: FR-012, the input schema. Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit 0; `TwistInputSettingsTests` 3 passed.
+  - Expected: 3 tests. Check: `visualcore-lift` at T-008. Proves: FR-012, the input schema. Depends on: T-004. —
+    Verified 2026-12-27: `visualcore-lift` exit 0; `TwistInputSettingsTests` 3 passed.
 - [X] T-R03G1706-007 [P] (agent A) L5: `TwistControlSession.endForCommand()`.
   - Files: `VCT/TwistControlSessionTests.swift` (4 tests added to 10), then `VCS/TwistControlSession.swift` (one method;
     the file header names the command path).
@@ -207,7 +211,9 @@ R03-G18-06.
     the selection and any pending turn); `commandLeavesACameraDragRunning`; `commandKeepsAPendingTurnNoTwistOwns` (a
     turn set with `twisting` false stays, with no touch and with a finger resting on a control).
   - Expected: 14 tests in the suite; the ten recorded ones are not edited. The body is exactly §L5's.
-  - Check: `visualcore-lift` at T-008. Proves: FR-007, FR-012, edge case "A command during a sweep". Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit 0; `TwistControlSessionTests` 14 passed, the ten recorded ones not edited.
+  - Check: `visualcore-lift` at T-008. Proves: FR-007, FR-012, edge case "A command during a sweep". Depends on: T-004.
+    — Verified 2026-12-27: `visualcore-lift` exit 0; `TwistControlSessionTests` 14 passed, the ten recorded ones not
+    edited.
 - [X] T-R03G1706-008 (lead) Open the VisualCore window and install agent A's eight files.
   - Files: those of T-005 … T-007.
   - Work: run `baseline-2` before the install. When it fails, another gate moved one of these files: read the change
@@ -216,7 +222,9 @@ R03-G18-06.
   - Expected: `visualcore-lift` prints 23 tests (4, 2, 3 and 14); no slow expression in the new files; the scan's object
     count is read, because a scan that compiled nothing proves nothing.
   - Check: `baseline-2`, `visualcore-lift`, `type-check-scan-vc`. Proves: FR-012. Depends on: T-005, T-006, T-007; no
-    VisualCore change of another gate is open. — Verified 2026-12-27: `baseline-2` exit 0 with nothing printed; `visualcore-lift` 23 tests; `type-check-scan-vc` exit 0 with 1,030 objects, 9 of them of the new or changed files, and only the older `Matrix.swift:125` above 100 ms.
+    VisualCore change of another gate is open. — Verified 2026-12-27: `baseline-2` exit 0 with nothing printed;
+    `visualcore-lift` 23 tests; `type-check-scan-vc` exit 0 with 1,030 objects, 9 of them of the new or changed files,
+    and only the older `Matrix.swift:125` above 100 ms.
 - [X] T-R03G1706-009 (lead) Color Vaults adopts L2 … L5.
   - Files: `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift`,
     `CV/SceneTests/ColorVaultsInteractionTests.swift` (one test, appended below the pin of line 48).
@@ -233,7 +241,9 @@ R03-G18-06.
     passes, the fault does not exist and the lead decides before step 3. `cv-adopt-host`: 41 tests (40 and this one),
     digest `90414106…0c7a29`. No other test is edited. "a pin that moves stops the repair".
   - Check: `cv-undo-red`, `cv-adopt-host`, `cv-pins`, `cv-no-copy`, `cv-no-copy-picking`. Proves: FR-012, SC-006.
-    Depends on: T-008. — Verified 2026-12-27: `cv-undo-red` exit 1 with this test alone failing (the release sent a turn); after the adoption `cv-adopt-host` 41 tests, digest `90414106…0c7a29`; `cv-pins`, `cv-no-copy` and `cv-no-copy-picking` exit 0.
+    Depends on: T-008. — Verified 2026-12-27: `cv-undo-red` exit 1 with this test alone failing (the release sent a
+    turn); after the adoption `cv-adopt-host` 41 tests, digest `90414106…0c7a29`; `cv-pins`, `cv-no-copy` and
+    `cv-no-copy-picking` exit 0.
 - [X] T-R03G1706-010 (lead) API baseline, package README and the VisualCore commit.
   - Files: `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md` (rows of L2 … L5).
   - Work: update the baseline only now, with T-008 and T-009 green on this tree. One commit: agent A's files, the
@@ -243,7 +253,9 @@ R03-G18-06.
     existing lines of VisualCoreScenes, and equal text in one folder counts once. The enum case and the protocol
     requirement are not counted.
   - The commit is not pushed here but after T-011: a broken shared commit must not reach `main`.
-  - Check: `api-update`, `api`, `documented-api-scenes`, `documented-api-cv-scene`. Proves: FR-012. Depends on: T-009. — Verified 2026-12-27: `api-update` 6,614 declarations, 11 lines added and none removed; `api`, `documented-api-scenes` and `documented-api-cv-scene` exit 0.
+  - Check: `api-update`, `api`, `documented-api-scenes`, `documented-api-cv-scene`. Proves: FR-012. Depends on: T-009. —
+    Verified 2026-12-27: `api-update` 6,614 declarations, 11 lines added and none removed; `api`,
+    `documented-api-scenes` and `documented-api-cv-scene` exit 0.
 - [X] T-R03G1706-011 (lead) Reference regression in two chunks and the scenes tests, each alone; then the push.
   - Files: none. `<clone>` is made from the committed tree; chunk 2 needs its submodule and its build products,
     which a `git archive` export does not hold.
@@ -251,7 +263,10 @@ R03-G18-06.
     steps are the reference regression's own; nothing else of this gate runs on iOS 26. After a failure nothing is
     pushed. A later VisualCore change of this gate repeats all three as `-r2`.
   - Check: `reference-1`, `reference-2-x`, `visualcore-tests`. Proves: FR-012, SC-006, constitution II-a. Depends on:
-    T-010. — Verified 2026-12-27: `reference-1` 3 of 3. `reference-2-x` failed once (3 of 4): the pinned submodule's own test `testPrewarmWaitsForTheDelayAndANewerRequestWins` has a wall-clock budget of about 3 seconds, and it ran on a cold iOS 26 simulator, as on 2026-12-24; its package imports nothing of VisualCore. The repeat `reference-2-x-r2` on the same sources passed 4 of 4. `visualcore-tests` 934 tests without a failure.
+    T-010. — Verified 2026-12-27: `reference-1` 3 of 3. `reference-2-x` failed once (3 of 4): the pinned submodule's own
+    test `testPrewarmWaitsForTheDelayAndANewerRequestWins` has a wall-clock budget of about 3 seconds, and it ran on a
+    cold iOS 26 simulator, as on 2026-12-24; its package imports nothing of VisualCore. The repeat `reference-2-x-r2` on
+    the same sources passed 4 of 4. `visualcore-tests` 934 tests without a failure.
 
 **Checkpoint:** the lifts are usable by every game; this commit can stand alone.
 
@@ -262,7 +277,7 @@ drives `TwistControlGesture` itself, and Harmonic Helix has a touch flow of its 
 once
 L5's contract is read and installed after T-010.
 
-- [ ] T-R03G1706-012 (lead) The rule every repair follows; read before T-013 … T-019, T-067 start.
+- [X] T-R03G1706-012 (lead) The rule every repair follows; read before T-013 … T-019, T-067 start.
   - Files: none in the repository (one page of the briefs).
   - Work: write down for agent H:
     - **Test**, the same name in each suite, `undoDuringASweepSendsNoTurnOnRelease`, appended at the end of the suite so
@@ -281,8 +296,8 @@ L5's contract is read and installed after T-010.
     - **Pins.** No recorded test, fixture or pin is edited. A pin that moves stops the repair of that game; its files
       are taken back and the finding is reported.
   - Expected: H confirms the rule; no list of files overlaps another gate's open edit.
-  - Check: none. Proves: contracts/shared.md §L5 "Adoption". Depends on: T-004.
-- [ ] T-R03G1706-013 [P] (agent H) Prism Symphony.
+  - Check: none. Proves: contracts/shared.md §L5 "Adoption". Depends on: T-004. — Verified 2026-12-27: the rule was handed over and confirmed; no pin, fixture or recorded test was edited.
+- [X] T-R03G1706-013 [P] (agent H) Prism Symphony.
   - Files: `R3/PrismSymphony/Scene/PrismSymphonyInputMap.swift` (`command` :375, `accessibility` :468),
     `R3/PrismSymphony/SceneTests/PrismSymphonyInteractionTests.swift` (pin :51, `7c525741…1344d`).
   - Work: the rule of T-012. **Its Return key must stay correct**: `pendingUp`, `pendingDown` and `place` set a count by
@@ -290,27 +305,27 @@ L5's contract is read and installed after T-010.
     another part, Return sends exactly that turn, the finger's release sends nothing. Return during a sweep sends
     nothing, because the sweep's count is discarded first; the doc comment says so.
   - Expected: 17 tests in the suite (15 and 2). Check: `repair-red`, `repair-green`, `repair-scenes-1` at T-020. Proves:
-    FR-012, SC-006. Depends on: T-012.
-- [ ] T-R03G1706-014 [P] (agent H) Phase Prism.
+    FR-012, SC-006. Depends on: T-012. — Verified 2026-12-27: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-1` exit 0; 17 tests in the suite; pin line unchanged.
+- [X] T-R03G1706-014 [P] (agent H) Phase Prism.
   - Files: `R3/PhasePrism/Scene/PhasePrismInputMap.swift` (`command` :571, `accessibility` :649),
     `R3/PhasePrism/SceneTests/PhasePrismInteractionTests.swift` (pin :88, `84f45f7d…38de0e`).
   - Work: the rule of T-012. A step key sends its action at once; no keyboard-set turn exists.
   - Expected: 30 tests (29 and 1). Check: `repair-red`, `repair-green`, `repair-scenes-2` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-015 [P] (agent H) Polar Waveglass.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-2` exit 0; 30 tests; pin line unchanged.
+- [X] T-R03G1706-015 [P] (agent H) Polar Waveglass.
   - Files: `R3/PolarWaveglass/Scene/PolarWaveglassInputMap.swift` (`command` :542, `accessibility` :623),
     `R3/PolarWaveglass/SceneTests/PolarWaveglassInteractionTests.swift` (pin :86, `7205d0a3…ddac53`).
   - Work: the rule of T-012. `command` takes a snapshot; the call stands before the snapshot is read.
   - Expected: 32 tests (31 and 1). Check: `repair-red`, `repair-green`, `repair-scenes-2` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-016 [P] (agent H) Bessel Fountain.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-2` exit 0; 32 tests; pin line unchanged.
+- [X] T-R03G1706-016 [P] (agent H) Bessel Fountain.
   - Files: `R3/BesselFountain/Scene/BesselFountainInputMap.swift` (`command` :537, `accessibility` :621),
     `R3/BesselFountain/SceneTests/BesselFountainInteractionTests.swift` (pin :85, `f7e94ab2…468ce1`).
   - Work: the rule of T-012. `.step(dial:direction:)` clears the pending step and sends its action at once; no
     keyboard-set turn and no apply key exist.
   - Expected: 29 tests (28 and 1). Check: `repair-red`, `repair-green`, `repair-scenes-3` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-017 [P] (agent H) Harmonic Archipelago.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-3` exit 0; 29 tests; pin line unchanged.
+- [X] T-R03G1706-017 [P] (agent H) Harmonic Archipelago.
   - Files: `R3/HarmonicArchipelago/Scene/HarmonicArchipelagoInputMap.swift` (`command` :409, `accessibility` :540),
     `R3/HarmonicArchipelago/SceneTests/HarmonicArchipelagoInteractionTests.swift` (pin :105, `6c8c95e1…926d89`).
   - Work: the rule of T-012. **Its Return key must stay correct**: `phaseUp`, `phaseDown`, `modeUp`, `modeDown` and
@@ -318,14 +333,14 @@ L5's contract is read and installed after T-010.
     by key and once by VoiceOver's activate on the element of the pending control: `accessibility` compares
     `pending?.control` after the call, so a keyboard-set count must still be there.
   - Expected: 19 tests (17 and 2). Check: `repair-red`, `repair-green`, `repair-scenes-3` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-018 [P] (agent H) Gradient Locksmith.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-3` exit 0; 19 tests; pin line unchanged.
+- [X] T-R03G1706-018 [P] (agent H) Gradient Locksmith.
   - Files: `R3/GradientLocksmith/Scene/GradientLocksmithInputMap.swift` (`command` :377, `accessibility` :449),
     `R3/GradientLocksmith/SceneTests/GradientLocksmithInteractionTests.swift` (pin :109, `2601989d…9ea6`).
   - Work: the rule of T-012. A turn key sends its action at once; no keyboard-set turn exists.
   - Expected: 31 tests (30 and 1). Check: `repair-red`, `repair-green`, `repair-scenes-3` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-019 [P] (agent H) Ripple Clockwork: read, test, and repair only if the test fails.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-3` exit 0; 31 tests; pin line unchanged.
+- [X] T-R03G1706-019 [P] (agent H) Ripple Clockwork: read, test, and repair only if the test fails.
   - Files: `R3/RippleClockwork/SceneTests/RippleClockworkInteractionTests.swift` (pin :50, `354cec8a…34b06b`), and
     `R3/RippleClockwork/Scene/RippleClockworkInputMap.swift` (`handle(_ command:…)` :136) when `repair-red` shows the
     fault.
@@ -338,8 +353,8 @@ L5's contract is read and installed after T-010.
     - `resetViewEndsTheSweepAndKeepsItsCount`: Reset view during a sweep to +1, then one assertion each: the release
       sends nothing; Return then sends exactly one turn with that count. The element's value reads "pending +1" between.
   - Expected: 16 tests (13 and 3). Check: `repair-red`, `repair-green`, `repair-scenes-1` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-067 [P] (agent H) Harmonic Helix: test, and repair only if the test fails.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: the fault existed: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-1` exit 0; 16 tests; pin line unchanged.
+- [X] T-R03G1706-067 [P] (agent H) Harmonic Helix: test, and repair only if the test fails.
   - Files: `R3/HarmonicHelix/SceneTests/HarmonicHelixInteractionTests.swift` (pin :40, `8e33f2c0…1d7ead`), and
     `R3/HarmonicHelix/Scene/HarmonicHelixInputMap.swift` (`handle(_ command:state:tick:)` :164) when `repair-red` shows
     the fault.
@@ -351,8 +366,8 @@ L5's contract is read and installed after T-010.
     turns: `undoDuringASweepSendsNoTurnOnRelease`, `keyboardPendingSurvivesACommandAndApplies` (`pendingUp`,
     `pendingDown`, `apply`) and `resetViewEndsTheSweepAndKeepsItsCount`. The doc comment of `handle` says so.
   - Expected: 14 tests (11 and 3). Check: `repair-red`, `repair-green`, `repair-scenes-1` at T-020. Proves: FR-012,
-    SC-006. Depends on: T-012.
-- [ ] T-R03G1706-020 (lead) Install the repair in two steps, renew the manifests, commit.
+    SC-006. Depends on: T-012. — Verified 2026-12-27: the fault existed: `repair-red` exit 1 as required (the release sent a turn after the undo), `repair-green` 9 of 9, `repair-scenes-1` exit 0; 14 tests; pin line unchanged. The doc comment of `Phase.inert` in `HarmonicHelixInteraction.swift` was corrected too.
+- [X] T-R03G1706-020 (lead) Install the repair in two steps, renew the manifests, commit.
   - Files: those of T-013 … T-019, T-067; `docs/apps/prism-symphony/package-manifest.json`, and the same file under
     `phase-prism`, `polar-waveglass`, `bessel-fountain`, `harmonic-archipelago`, `gradient-locksmith`,
     `ripple-clockwork` and `harmonic-helix`.
@@ -371,7 +386,7 @@ L5's contract is read and installed after T-010.
     No simulator run: no iOS file is edited.
   - Check: `repair-red`, `repair-green`, `repair-scenes-1`, `repair-scenes-2`, `repair-scenes-3`, `repair-pin-<game>`
     (8), `repair-manifest-write-<game>` (8), `repair-manifest-<game>` (8). Proves: FR-012, SC-006. Depends on: T-010,
-    T-013 … T-019, T-067; the push: T-011.
+    T-013 … T-019, T-067; the push: T-011. — Verified 2026-12-27: `repair-red` exit 1: 8 games failed at the release, Color Vaults passed. `repair-green` 9 of 9; `repair-scenes-1` 320 tests, `-2` 321, `-3` 415, exit 0; eight `repair-pin-*`, eight manifest writes and eight manifest checks exit 0. One or two hashes changed per manifest was expected; each changed two but Harmonic Helix three, the third being the doc comment of T-067.
 
 **Checkpoint:** a command during a sweep never costs a move in any recorded twist game. Nothing below waits for this
 commit, and it waits for nothing below.
@@ -518,7 +533,9 @@ and leave the fingerprint unchanged.
     - `badgeAlwaysRises`: at least 0.05 in every case of the test above;
     - `addedLightKeepsTheRoleHue`: within 15° at gain 0.5, on highlighted minus plain, linear; the figure at 1.0 is
       printed;
-    - `greyRolesStayGrey`: a role of saturation below 0.10 adds light of saturation at most 0.25;
+    - `greyRolesStayGrey`: a role of saturation below 0.10 adds light of saturation at most 0.25; a prism body with a
+      film is judged by its final colour, never more saturated than the larger of plain colour and role (ruling in D5,
+      2026-12-27);
     - `cappedClassesStayAtTheRaisedCap`: at most 0.40.
   - Expected: 8 tests; every least rise is printed as a `PROBE` line. Check: `look-twin` at T-035. Proves: FR-006,
     SC-007 (CPU). Depends on: T-004.

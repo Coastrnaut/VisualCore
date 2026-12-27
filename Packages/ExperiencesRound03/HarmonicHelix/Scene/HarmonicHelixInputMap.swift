@@ -160,9 +160,17 @@ extension HarmonicHelixInteraction {
     /// failed, → and ← announce the level-ended text instead of starting a pending turn; undo, redo and restart still
     /// pass. → and ← with no selection do nothing. Return with no pending turn sends nothing.
     ///
+    /// Every command first ends a dial drag or press in progress: the finger's release sends nothing, while a camera
+    /// drag or pinch goes on. The count of the drag stays a visible, spoken pending turn like one set by key: Return
+    /// sends it exactly once; Escape, undo, redo, restart and check clear it.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(1). Deterministic.
     public mutating func handle(_ command: HelixKeyCommand, state: HarmonicHelixState,
                                 tick: Int) -> HelixInteractionOutput {
+        switch phase { // R03-G17-06: a command ends the drag; its release sends nothing, its count stays
+        case .spiralPress, .dialDrag: phase = .inert
+        default: break
+        }
         lastStatus = state.status
         let dials: Int = level.dials.count
         switch command {

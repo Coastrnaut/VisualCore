@@ -2808,4 +2808,107 @@ import HarmonicArchipelagoCore
             #expect(hex == Self.pinnedInteractionDigest, "pinned interaction digest")
         }
     }
+
+    // MARK: R03-G17-06 T-R03G1706-017 — a command ends a sweep
+
+    /// Plays the +1 twist of fixture transcript `name` on `rig` up to its last move and returns the finger's release.
+    /// An unknown name, an action before the release or a count other than +1 throws, so no caller passes by accident.
+    static func holdTwist(_ name: String, rig: inout Rig, fixture: Fixture, clock: inout Clock) throws -> Step {
+        var found: Spec? = nil
+        for spec in fixture.transcripts where spec.name == name { found = spec }
+        guard let spec = found, let island = spec.island else {
+            throw FixtureError.missing("\(name): a twist transcript")
+        }
+        var plan: Plan = Plan()
+        _ = clock.next(1.0)
+        try makeGesture(spec, rig: rig, fixture: fixture, plan: &plan, clock: &clock)
+        guard let release = plan.steps.popLast(), case .pointer(let event, _) = release, event.phase == .ended else {
+            throw FixtureError.missing("\(name): a twist that ends with a release")
+        }
+        for step in plan.steps {
+            let output: Output = try rig.perform(step)
+            guard output.actions.isEmpty else {
+                throw FixtureError.missing("\(name): an action before the release")
+            }
+        }
+        guard rig.pending == Pending(island: island, phase: true, steps: 1) else {
+            throw FixtureError.missing("\(name): held at \(String(describing: rig.pending)), not at +1")
+        }
+        return release
+    }
+
+    /// Undo while a finger holds a twist at +1: the undo is the only action, nothing stays pending, the release costs
+    /// no move and the next twist acts again.
+    @Test func undoDuringASweepSendsNoTurnOnRelease() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        var rig: Rig = try Rig(level: try Self.entry("ha-001").level)
+        var clock: Clock = Clock()
+        // One accepted turn, so the undo has something to take back.
+        let first: Step = try Self.holdTwist("ha-001-twist-one", rig: &rig, fixture: fixture, clock: &clock)
+        _ = try rig.perform(first)
+        try #require(Self.describe(rig.sent) == ["tunePhase 0 1 1"], "one turn sent: \(Self.describe(rig.sent))")
+        try #require(rig.refusals.isEmpty, "the first turn was accepted")
+        // A second twist, held at +1.
+        let release: Step = try Self.holdTwist("ha-001-twist-one", rig: &rig, fixture: fixture, clock: &clock)
+        let undo: Output = try rig.key(.undo)
+        #expect(Self.describe(undo.actions) == ["undo 2"], "the undo is the only action")
+        #expect(rig.pending == nil, "nothing is pending after the undo")
+        try #require(rig.refusals.isEmpty, "the undo was accepted")
+        let after: String = rig.play.state.fingerprint
+        let lifted: Output = try rig.perform(release)
+        #expect(lifted.actions.isEmpty, "the release after an undo sends no turn: \(Self.describe(lifted.actions))")
+        #expect(rig.play.state.fingerprint == after, "the release changes nothing in the play")
+        #expect(rig.pending == nil, "nothing is pending after the release")
+        // The next touch turns again.
+        let again: Step = try Self.holdTwist("ha-001-twist-one", rig: &rig, fixture: fixture, clock: &clock)
+        _ = try rig.perform(again)
+        #expect(Self.describe(rig.sent) == ["tunePhase 0 1 1", "undo 2", "tunePhase 0 1 3"],
+                "the next twist acts: \(Self.describe(rig.sent))")
+        #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "no refusal, one action per output: \(rig.problems)")
+    }
+
+    /// A count set by key belongs to no twist: it stays while a finger rests on another island, Return and VoiceOver's
+    /// activate on the control's own element each send it exactly once, and the finger's release sends nothing. Return
+    /// during a twist sends nothing, because the twist's own count is discarded first.
+    @Test func keyboardPendingSurvivesACommandAndApplies() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        let viewport: Vec2 = Self.vec(fixture.viewport)
+        let level: Level = try Self.entry("ha-021").level
+        let set: Pending = Pending(island: 0, phase: true, steps: 1)
+        for spoken in [false, true] {
+            let label: String = spoken ? "activate" : "Return"
+            var rig: Rig = try Rig(level: level)
+            var clock: Clock = Clock()
+            try rig.tabTo(0)
+            _ = try rig.key(API.phaseUp)
+            try #require(rig.pending == set, "\(label): → sets +1 on island 0's phase")
+            var rest: GestureGeometry? = Self.ringStart(rig, island: 1, camera: rig.camera, viewport: viewport)
+            if rest == nil {
+                rest = Self.lineStart(rig, island: 1, near: Self.crownCentre(level, 1),
+                                      wanted: Self.islandTarget(level, island: 1, crown: true), camera: rig.camera,
+                                      viewport: viewport)
+            }
+            let point: Vec2 = try #require(rest?.start, "a visible point of island 1's crown")
+            _ = try rig.pointer(Self.event(1, .began, point, &clock), viewport: viewport)
+            #expect(rig.pending == set, "\(label): a resting finger keeps the count")
+            let sent: Output = spoken ? try rig.access(.activate, label: "Island 1 phase") : try rig.key(API.apply)
+            #expect(Self.describe(API.actions(sent)) == ["tunePhase 0 1 1"], "\(label) sends the count set by key")
+            #expect(rig.pending == nil, "\(label): nothing is pending afterwards")
+            let lifted: Output = try rig.pointer(Self.event(1, .ended, point, &clock, gap: 0.05), viewport: viewport)
+            #expect(API.actions(lifted).isEmpty, "\(label): the finger's release sends nothing")
+            let empty: Output = try rig.key(API.apply)
+            #expect(API.actions(empty).isEmpty, "\(label): a second Return has nothing to send")
+            #expect(Self.describe(rig.sent) == ["tunePhase 0 1 1"], "\(label): exactly one: \(Self.describe(rig.sent))")
+            #expect(rig.refusals.isEmpty && rig.problems.isEmpty, "\(label): no refusal: \(rig.problems)")
+        }
+        // Return during a twist: neither the key nor the release sends the twist's count.
+        var rig: Rig = try Rig(level: try Self.entry("ha-001").level)
+        var clock: Clock = Clock()
+        let release: Step = try Self.holdTwist("ha-001-twist-one", rig: &rig, fixture: fixture, clock: &clock)
+        let during: Output = try rig.key(API.apply)
+        #expect(API.actions(during).isEmpty, "Return during a twist sends nothing: \(Self.describe(rig.sent))")
+        #expect(rig.pending == nil, "the twist's count is discarded")
+        let end: Output = try rig.perform(release)
+        #expect(API.actions(end).isEmpty, "the release after Return sends nothing: \(Self.describe(rig.sent))")
+    }
 }

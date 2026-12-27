@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountainSceneTests|HarmonicArchipelagoSceneTests|GradientLocksmithSceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountainSceneTests|HarmonicArchipelagoSceneTests|GradientLocksmithSceneTests'",
+  "elapsed_seconds": 167.497,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:53:36+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.repair-scenes-3.log",
+  "log_sha256": "ac0c45c8c1bf67afbb7ea5c253d21e9a6cbdb1bf0c8cd10437b9aaeeb4f01467",
+  "name": "repair-scenes-3",
+  "started": "2026-12-27T09:50:49+00:00",
+  "timed_out": false
+}

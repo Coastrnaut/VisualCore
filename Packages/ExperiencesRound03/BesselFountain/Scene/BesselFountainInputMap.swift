@@ -532,10 +532,14 @@ extension BesselFountainInteraction {
     /// Undo, redo, restart and check clear the pending step and send their action. Reset view returns the orbit to
     /// the authored view of the framed aspect.
     ///
+    /// Every command first ends a sweep or press in progress (`TwistControlSession.endForCommand()`): its pending
+    /// count is discarded and the finger's release sends nothing; a camera drag or pinch goes on.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(slots + modes) plus a reading (one judgement for a crown
     /// or slab). Deterministic.
     public mutating func command(_ command: FountainKeyCommand, state: BesselFountainState,
                                  tick: Int) -> FountainInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: a command ends the sweep; its release sends nothing
         lastState = state
         lastTick = tick
         let shown: FountainSetting = shownSetting(state)
@@ -617,9 +621,12 @@ extension BesselFountainInteraction {
     /// a named action ("Undo", "Redo", "Restart", "Check") and the container's reset view go through
     /// ``command(_:state:tick:)``. Any other action or id changes nothing.
     ///
+    /// The action first ends a sweep or press in progress, as every command does.
+    ///
     /// Range: any action and id. Cost: as ``command(_:state:tick:)``. Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, state: BesselFountainState,
                                        tick: Int) -> FountainInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: before anything is selected; again in `command`: no effect
         lastState = state
         lastTick = tick
         switch action {

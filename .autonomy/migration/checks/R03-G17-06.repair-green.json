@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "undoDuringASweepSendsNoTurnOnRelease"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease",
+  "elapsed_seconds": 19.8,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:43:11+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.repair-green.log",
+  "log_sha256": "ac94a50849ac2bac03a9bf1511ec1f15edda7b41b78898eff66bcfd5deb2261c",
+  "name": "repair-green",
+  "started": "2026-12-27T09:42:51+00:00",
+  "timed_out": false
+}

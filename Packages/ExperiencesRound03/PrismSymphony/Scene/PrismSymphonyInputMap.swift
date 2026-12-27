@@ -371,9 +371,15 @@ extension PrismSymphonyInteraction {
     /// pending count. Return with nothing pending sends nothing. Undo, redo, restart and check clear the pending count
     /// first. Ring selection announces the ring's reading.
     ///
+    /// Every command first ends a sweep or press in progress (`TwistControlSession.endForCommand()`): its pending
+    /// count is discarded and the finger's release sends nothing; a camera drag or pinch goes on. A count set by key
+    /// stays until a command applies or clears it, so Return sends it even while a finger rests on another part, and
+    /// Return during a sweep sends nothing.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(prisms) plus one judgement for a ring. Deterministic.
     public mutating func command(_ command: PrismKeyCommand, state: PrismSymphonyState,
                                  tick: Int) -> PrismInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: a command ends the sweep; its release sends nothing
         lastState = state
         lastTick = tick
         let usable: Bool = consistent(state)
@@ -464,9 +470,12 @@ extension PrismSymphonyInteraction {
     /// ``accessibilityCommand(_:control:)`` goes through ``command(_:state:tick:)``; activating a fixed prism
     /// announces ``PrismSymphonyInputMap/fixedText(_:level:)``; activating a ring selects it and announces its reading.
     ///
+    /// The action first ends a sweep or press in progress, as every command does.
+    ///
     /// Range: any action and id. Cost: as ``command(_:state:tick:)``. Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, state: PrismSymphonyState,
                                        tick: Int) -> PrismInteractionOutput {
+        session.endForCommand() // R03-G17-06 lift L5: before anything is selected; again in `command`: no effect
         lastState = state
         let ringBase: Int = PrismSymphonyPicking.ringBase
         if action == .activate, consistent(state) {
