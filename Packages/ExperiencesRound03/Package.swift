@@ -451,13 +451,18 @@ let package = Package(
         // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
         .target(name: "ColorVaultsCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G16-07: the shared guide, progression and comfort types.
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "ColorVaults/Core",
                 resources: [.copy("Resources/ColorVaultsCurriculum.json")]),
         .testTarget(name: "ColorVaultsCoreTests",
                     dependencies: ["ColorVaultsCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G16-07: the shared guide, progression and comfort types.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "ColorVaults/CoreTests"),
         // R03-G16-04: Color Vaults' scene compiler, its tests and probe.
         .target(name: "ColorVaultsScene",
@@ -468,7 +473,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G16-07: the shared guide, progression and comfort types.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "ColorVaults/Scene"),
         .testTarget(name: "ColorVaultsSceneTests",
                     dependencies: ["ColorVaultsScene", "ColorVaultsCore",
@@ -480,7 +488,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G16-07: the shared guide, progression and comfort types.
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "ColorVaults/SceneTests",
                     // R03-G16-06: the touch transcripts.
                     resources: [.copy("Fixtures")]),
@@ -501,7 +511,10 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G16-06: the shared input view (iOS only).
                                .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                        condition: .when(platforms: [.iOS]))],
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G16-07: the shared guide, progression and comfort types.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "ColorVaults/Experience"),
         .testTarget(name: "ColorVaultsExperienceTests",
                     dependencies: ["ColorVaultsExperience", "ColorVaultsScene", "ColorVaultsCore",
@@ -520,7 +533,10 @@ let package = Package(
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G16-06: the shared input view (iOS only).
                                    .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                            condition: .when(platforms: [.iOS]))],
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G16-07: the shared guide, progression and comfort types.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "ColorVaults/ExperienceTests"),
         // R03-G15-01: Interference Orchard's pure rule kernel on the shared cosine table, weighted sum and distance.
         .target(name: "InterferenceOrchardCore",
