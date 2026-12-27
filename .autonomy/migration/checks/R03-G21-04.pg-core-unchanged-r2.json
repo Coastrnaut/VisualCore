@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "543f5c25d",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Core",
+    "Packages/ExperiencesRound03/PhaseGarden/CoreTests"
+  ],
+  "command": "git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:43:50+00:00",
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-04.pg-core-unchanged-r2.log",
+  "log_sha256": "8d390bbcc6f31d546795fd8f281c57474c7ca4c43c205aa623b3808515435b68",
+  "name": "pg-core-unchanged-r2",
+  "started": "2026-12-27T06:43:50+00:00",
+  "timed_out": false
+}

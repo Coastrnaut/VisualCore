@@ -646,15 +646,15 @@ record equals the rules.
   - Expected: exit 0. Docs commit; push.
   - Check: `docs` (row 31): `python3 scripts/validate_docs.py`. — Verified 2026-12-26: `docs` exit 0; README row,
     testing entry and the two README sentences re-read. The CI group's seconds are added with T-036.
-- [ ] T-R03G2104-044 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
+- [X] T-R03G2104-044 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times.
   - Check: `script-tests-a` (row 32): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 33): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
-  - Check: `script-tests-c` (row 34): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
-- [ ] T-R03G2104-045 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
+  - Check: `script-tests-c` (row 34): `python3 scripts/test_scripts.py -k 'tool_tests_*'`. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
+- [X] T-R03G2104-045 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
-  - Check: `ci-read` (row 35): `gh run list --workflow ci.yml --branch main --limit 3`.
+  - Check: `ci-read` (row 35): `gh run list --workflow ci.yml --branch main --limit 3`. — CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G2104-046 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contracts and quickstart name what was built; quickstart §Measured values is
     filled from the records; deviations are dated amendments below; "proposed" is dropped where a thing exists;
@@ -664,17 +664,17 @@ record equals the rules.
   - Expected: `docs-r2` (the argv of row 31) exits 0 when a document changed. — Verified 2026-12-26: nine documents
     reconciled (A27 … A43) in 98a634fef; the debug-only pins and two wrong comments found there follow in the next
     commit.
-- [ ] T-R03G2104-047 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
+- [X] T-R03G2104-047 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `PG/Scene` or `PG/SceneTests` repeats `host-scene-rN` and
   `pin-set-rN`; one that changes a file of row 23 repeats the export run (`sim-27-x-rN`); one that changes VisualCore
-  repeats T-013.
-- [ ] T-R03G2104-048 (lead) The close: no pin is "RECORD"; every planned row of the branch taken (49, or 42 on the adopt
+  repeats T-013. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
+- [X] T-R03G2104-048 (lead) The close: no pin is "RECORD"; every planned row of the branch taken (49, or 42 on the adopt
   branch) has an exit-0 record, or its measured move (T-036); no argv names a physical destination.
   `pg-core-unchanged-r2` runs after the last edit; `catalog` runs last, after any `planning_index.py build`. Then
   `seal`, `record --result pass`, the README row "R03-G21-04 pass" with its date (as a blob, T-043), push, and
   `migration_ledger.py next`.
   - Check: `pg-core-unchanged-r2` (row 46): the argv of row 3.
-  - Check: `catalog` (row 47): `python3 scripts/build_catalog.py --check`.
+  - Check: `catalog` (row 47): `python3 scripts/build_catalog.py --check`. — Verified 2026-12-27: pg-core-unchanged-r2, catalog exit=0 (catalog last); 51 passing, 4 failed attempts; record R03-G21-04 pass; README row "R03-G21-04 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 

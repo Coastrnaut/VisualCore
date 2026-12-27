@@ -1,0 +1,458 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g21-04-procedural-geometry-scene-compiler/tasks.md",
+    "specs/r04-f04-procedural-surface-ribbon-and-shape/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-04.build-scene-b.log",
+      "log_sha256": "d64166fe6222e6892e9b45a4f2aa36c89ecddbb9a2b0ffa1f86a5c2676b8a1e4",
+      "name": "build-scene-b",
+      "timed_out": false
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-04.build-scene.log",
+      "log_sha256": "1f985608d521921f8299d68ae0705389f1209caf163b0426265a147cca678d09",
+      "name": "build-scene",
+      "timed_out": false
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-04.host-scene-a2.log",
+      "log_sha256": "8ed1d20c52d536b66dd0388da77eb7e2fb6cc1c74fea7ebb91c3dbb3f3de4724",
+      "name": "host-scene-a2",
+      "timed_out": false
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G21-04.host-scene.log",
+      "log_sha256": "6adfbe4009a914686fa8c705f3a43cc4d119600479dd4d128f4d3fc8bfa0d011",
+      "name": "host-scene",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G21-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git grep --no-index -n -F -e 'case badge' -- Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:59:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.adopt-beads.log",
+      "log_sha256": "ada1fbd37c4531b525373bbdc9d088a08c9213d38402c80cce5c98ebf452a6b3",
+      "name": "adopt-beads"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:00:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.api.log",
+      "log_sha256": "80911860212285e043f2993e67a7e079513fda7fac60fc9d3e8df6708c41b7e7",
+      "name": "api"
+    },
+    {
+      "command": "git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden Packages/ExperiencesRound03/PendulumTimeglass",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:57:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.baseline.log",
+      "log_sha256": "5fc00d76d9c42af6d7b514132b3d524efe5a7d3ee6bcba22b9c48c7c880533ab",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:49:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.build-experience.log",
+      "log_sha256": "129fd9e1293d5b63f2749832637515e32aa77a26a8e82d0677d04496ad15707b",
+      "name": "build-experience"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:28:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.build-scene-c.log",
+      "log_sha256": "5a14fe17feb4a1be9eb5eb3ad1dec35a7347cf7e489db33416af4ea51de2930b",
+      "name": "build-scene-c"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:43:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.catalog.log",
+      "log_sha256": "8898b8a5e50d0ae46469d3ef7fac42efb7c12c1688d6010ccdf75742537cea9d",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:59:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.compile-time.log",
+      "log_sha256": "8c5c4eaaf35c7d21ba00a4cb415267b639edcb3d4d670419a7c95a00b98a00bc",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:30:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.docs-r2.log",
+      "log_sha256": "64254bc138a03f5c68e72822ecd7b2057900deab15ee3782dd930a4ff497b7b7",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:35:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.docs-r3.log",
+      "log_sha256": "f9cffa60f4b9cb49df86ab45959d2f7fe15ca1d163977278d99c051a327e8171",
+      "name": "docs-r3"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T00:42:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.docs.log",
+      "log_sha256": "fdf8cd629e8158ea4d34bacb87df206759d12ddf0066833f7dde5680ce29ec41",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:00:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.documented-api.log",
+      "log_sha256": "a96f0485b6ce7c4bf7b52d49ba36e4756bb2e4e5d3ddefef8f129704d43529de",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:57:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.documented-decls-before.log",
+      "log_sha256": "836f22c789970d9642c7221876ae7013c05c58e60897d331fe071dbc65f32c31",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2104-pt-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:04:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.documented-decls-pt.log",
+      "log_sha256": "cd0707f9af02e9e269aae2a0dcf8a16da96f3f69a07fe7db9a9b6ecd0cfceb21",
+      "name": "documented-decls-pt"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T00:40:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.documented-decls.log",
+      "log_sha256": "0797ab528f32bd7aa05857915e3ff899ea83dc1b760c2cf419e2d04a524af40e",
+      "name": "documented-decls"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:41:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-core.log",
+      "log_sha256": "f28e071b5be1d7cbf4fcb3158cdddbeb863ae2dfaa2f300d68002fe46f124a53",
+      "name": "host-core"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:32:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-scene-a2-b.log",
+      "log_sha256": "7e8bbbc8dceec61908291186143d7ef99dbc4e79caa8b9d8549f33e4f4ea8e4f",
+      "name": "host-scene-a2-b"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:30:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-scene-b.log",
+      "log_sha256": "df23d1a04f4392945b99c2fd8ee62eae72557e606771e043c3db0038059a0030",
+      "name": "host-scene-b"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T01:28:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-scene-gaps.log",
+      "log_sha256": "55e69b800f6b95cb968a87794b777b156f25cf9d971f42149f538a4165db0612",
+      "name": "host-scene-gaps"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:38:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-scene-r2.log",
+      "log_sha256": "59a6bc489bd0af401e6922e7d0dcbc3ac49151995cc19c04625adaba1dd02186",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:58:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-shared-r2.log",
+      "log_sha256": "b2fd52f1eb783462c9deae052a26a4e18e7a217a075bbc7a3a171b1ece96ff66",
+      "name": "host-shared-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:58:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-shared.log",
+      "log_sha256": "db33888e26bc6d6876d811ae469d71d727c84650e23100d84057c1824a5eb2b7",
+      "name": "host-shared"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:59:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.host-visualcore-scenes.log",
+      "log_sha256": "663ef6ad114ea58809b4935f3ae77a24528ba3fb7aaddda37446110669648325",
+      "name": "host-visualcore-scenes"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/bessel-fountain/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-bessel-fountain.log",
+      "log_sha256": "3f4ad3deca8a82b5ec8d616dec040d9c86c100e16462dc2876d61c7af72243cb",
+      "name": "manifest-none-bessel-fountain"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/color-alchemy-spires/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-color-alchemy-spires.log",
+      "log_sha256": "998264837afb691c6d231143a01263b59863fb5219a3ff14d38c9ca28926ccb2",
+      "name": "manifest-none-color-alchemy-spires"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/gradient-locksmith/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-gradient-locksmith.log",
+      "log_sha256": "e340bc1398560c5cb21ea38a832240e397ef91e9b85b2b1ec3c7c5f7b9245e7d",
+      "name": "manifest-none-gradient-locksmith"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/harmonic-archipelago/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-harmonic-archipelago.log",
+      "log_sha256": "1f67796bd3734eb420b77fd56f12d872994d9616aa94916a374b4f231106091b",
+      "name": "manifest-none-harmonic-archipelago"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/harmonic-helix/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-harmonic-helix.log",
+      "log_sha256": "96540ab2d011ed7728c1f2e6e121364b86996861d55f33fa5fbb3ecf77ae0c71",
+      "name": "manifest-none-harmonic-helix"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/phase-prism/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-phase-prism.log",
+      "log_sha256": "700759a416c7a16416390236dcec49a43b7e1867c59251c1b37011b55febc6dd",
+      "name": "manifest-none-phase-prism"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/polar-waveglass/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-polar-waveglass.log",
+      "log_sha256": "0f4685a25236096a8d39872a47cd842ae2dd4ffd6efa783898b39dd70997fa8c",
+      "name": "manifest-none-polar-waveglass"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/prism-symphony/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-prism-symphony.log",
+      "log_sha256": "98b0b8905826445253087469179a1e7b099ed8c94c4a17dea615789523224b36",
+      "name": "manifest-none-prism-symphony"
+    },
+    {
+      "command": "git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e MeshPlacement -e SpokeLayout -- docs/apps/ripple-clockwork/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.manifest-none-ripple-clockwork.log",
+      "log_sha256": "eb2c077ec4642c0a9997fd462a55cd6493876ad2bccc3327209b0e97ab34c914",
+      "name": "manifest-none-ripple-clockwork"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'polar(' -e 'Double.pi / 4' -e 'sin(' -e 'cos(' -e 'try!' -- Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:40:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.no-copy-pg.log",
+      "log_sha256": "201d9e1bef79589b9cc5a4ac891887f88d40c9dbbc67453ce2a01e76eba7649d",
+      "name": "no-copy-pg"
+    },
+    {
+      "command": "git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:43:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pg-core-unchanged-r2.log",
+      "log_sha256": "8d390bbcc6f31d546795fd8f281c57474c7ca4c43c205aa623b3808515435b68",
+      "name": "pg-core-unchanged-r2"
+    },
+    {
+      "command": "git diff --exit-code --stat 543f5c25d -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:57:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pg-core-unchanged.log",
+      "log_sha256": "5eb19d13079a2afb43968bc52ab5c4cf4d2a09216942e542f18f8533c02dd315",
+      "name": "pg-core-unchanged"
+    },
+    {
+      "command": "git grep --no-index -n -E -e 'filter: '\"'\"'.*PhaseGarden' -- .github/workflows/ci.yml",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:59:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pg-in-group.log",
+      "log_sha256": "98064001ef222d9f351b1ab83e289f2026a61f45cff44395587f3dcffa13ae8c",
+      "name": "pg-in-group"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:38:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pin-set.log",
+      "log_sha256": "09f8c2f2b6084a2d3d0738d8389660f4ea90099c4bbcfefb81083b522c9314c0",
+      "name": "pin-set"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:40:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.probe-r2.log",
+      "log_sha256": "51fe9b37ab0ee626f63aa0de1cb857d00a4aad1cc2c74060ba48a0e72f62b5b5",
+      "name": "probe-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:05:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.probe.log",
+      "log_sha256": "019d2ccaffafad1d855b0f0e621d3a85cbd3dc178c1200ae71daa8c55d50d396",
+      "name": "probe"
+    },
+    {
+      "command": "git grep --no-index -c -F 'try Mesh.beads(' -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:04:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pt-forwards.log",
+      "log_sha256": "50dff7377f4d65243ed30a1a129fc9a01369879f14afb498584f9bbc644d8445",
+      "name": "pt-forwards"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'sin(' -e 'cos(' -e Double.pi -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:04:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pt-no-spoke-copy.log",
+      "log_sha256": "e8e1cab746ee2962fdcc3141c6f3c9dc200ad7c7f56c01113739d5ffb29eed0f",
+      "name": "pt-no-spoke-copy"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 543f5c25d Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 368 373",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:04:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pt-pins.log",
+      "log_sha256": "1fa0f93e232f3dca65afd5f7d0bee758e53b5c5a830bb1b271237a4e71f2bfaf",
+      "name": "pt-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:04:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.pt-unchanged.log",
+      "log_sha256": "690c3142fd51408a2448e8c660eb791bd0d64286185461462c5e09a28cfeea95",
+      "name": "pt-unchanged"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:05:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.reference-1.log",
+      "log_sha256": "b3a09d4a13e76779e4276a617b4c7bc83838af7d80391fe76edeade1b9e8ae95",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:06:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.reference-2-x.log",
+      "log_sha256": "7f032d54257ac3f0bab4696b8407c67b411ff932d960572e8e1aa9dfd5d7b807",
+      "name": "reference-2-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27-x-r2",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:16:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.sim-27-x-r2.log",
+      "log_sha256": "fc216a7bd89c85f999e4acbc26ad6abaab09a2631aa0d4765fb8907b9a6cfd07",
+      "name": "sim-27-x-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests PhaseGardenExperienceTests --result-name r03g2104-sim-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:58:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.sim-27-x.log",
+      "log_sha256": "c519a8c89a7990ecb5507dd1ed781721a9fae66d47e4e0c6376ff2516dce6522",
+      "name": "sim-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:58:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.stills-27-x.log",
+      "log_sha256": "e85f4c98c44e32d2873b2ac9d76cba0a985e9261c5f59255c7a1ca702924f1be",
+      "name": "stills-27-x"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/docs/apps/phase-garden/stills/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-26T23:59:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.stills-copy-equal-27.log",
+      "log_sha256": "d1cf73d6420c500d2ab1d905560653b362603c42d7cc06a6520b91d9946c9ad1",
+      "name": "stills-copy-equal-27"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:05:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.type-check-scan-r2.log",
+      "log_sha256": "73f5d50dc2e77854271f127ea874c9f73c9d66482c1d7df0362781e2e586c678",
+      "name": "type-check-scan-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-26T22:59:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.type-check-scan-vc.log",
+      "log_sha256": "03194a15c27ee34db3f4fb1ed6b6357c95aa27c164d47112998006474b67d0e4",
+      "name": "type-check-scan-vc"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:49:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G21-04.type-check-scan.log",
+      "log_sha256": "ddebd3b0806678be2102b758452556c147a27e8d11a6af2a4651eb9f6618bd9a",
+      "name": "type-check-scan"
+    }
+  ],
+  "revision": "ca0526fcd5fe69b00710c4ddffd317be22e97860",
+  "revision_number": 1,
+  "sealed": "2026-12-27T06:43:51+00:00"
+}
