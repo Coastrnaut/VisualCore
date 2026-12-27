@@ -4,8 +4,8 @@
 // with its kind's program (`TimeLockLabyrinthShaders`) and the backdrop quad, in the order backdrop (depth writes off),
 // board, route, doors, dials, echoes, bodies, cursor, verdict, panes. The panes are the one translucent class; they are
 // handed over far to near by their gate cells, and the blend, cull and depth states are the shared drawing's.
-// The camera is `TimeLockLabyrinthSceneCompiler.camera` of the drawn snapshot; the bed's corner is its farthest point
-// at every tick, so it does not move during a step (research D5).
+// The authored camera is `TimeLockLabyrinthSceneCompiler.camera` of the drawn snapshot; the bed's corner is its
+// farthest point at every tick, so it does not move during a step (research D5).
 //
 // Snapshots and steps: the drawing owns R03-G20-04's `LabyrinthSceneCache`. A step from tick a to a + 1 draws the
 // snapshot of a and moves it by uniforms only (`LabyrinthStateUniforms` at the `LabyrinthPresent` of the shared
@@ -28,6 +28,13 @@
 // render host with the context current; look, codes and states are pure values. GPU ownership is the shared
 // lifecycle's: `releaseGPU()` (also the memory warning) and a context loss leave only Swift values, from which the next
 // frame rebuilds. Time never enters: the caller gives the frame of a step and the beat.
+//
+// Camera, highlight and pictures — feature R03-G20-06 T-R03G2006-022, -038 (FR-R03G2006-004, 006, 008; research D4, D5;
+// contract specs/r03-g20-06-touch-and-spatial-interaction/contracts/interaction.md §TimeLockLabyrinthLitDrawing).
+// `camera` replaces the authored camera of both drawings; the panes are then ordered from its eye, and handed over
+// again only when their order changed. `setHighlight` gives the dial, the door frame and the route the highlight
+// variant of their program while a gate is selected: a part whose codes were refused stays in its base class and is
+// never lit. Nothing is coded and no mesh changes for either. `show` does what the pacer answered.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -59,7 +66,7 @@ struct LabyrinthLitKey: Hashable, Sendable {
 /// back to the flat drawing of R03-G20-04 when a program or buffer cannot be built.
 ///
 /// Range: one level per drawing. Cost per frame: one draw per part and pane plus the backdrop. Deterministic: equal
-/// inputs and size give equal pixels on one runtime.
+/// inputs (camera and highlight included) and size give equal pixels on one runtime.
 @MainActor
 public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     /// A coded copy of a part's mesh, or the uncoded copy and its failure.
@@ -83,6 +90,24 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     /// Why the last request was refused and the previous picture kept, or nil. Cost: O(1).
     public private(set) var sceneReason: String?
 
+    /// The camera of every frame; nil is `TimeLockLabyrinthSceneCompiler.camera` of the drawn snapshot. A running flat
+    /// fallback gets it too, and `unlitDrawing()` gives a new one the camera of that moment. The panes are handed over
+    /// again when their order from this eye differs from the last one; nothing is coded. No GL call.
+    ///
+    /// Range: any camera of the shared orbit, or nil. Cost: O(gates log gates); O(parts) when the order changed.
+    /// Deterministic.
+    public var camera: OrbitCamera? {
+        didSet {
+            fallback?.camera = camera
+            if panesFarToNear() != paneOrder { publish() }
+        }
+    }
+    /// The snapshots being drawn: the resting tick's, or both of the running step (picking reads them). Cost: O(1).
+    /// Deterministic.
+    public var drawnScene: LabyrinthDrawnScene { LabyrinthDrawnScene(lower: lower, upper: upper) }
+    /// The present the last accepted request asked for (picking reads it). Cost: O(1). Deterministic.
+    public var drawnPresent: LabyrinthPresent { present }
+
     /// The drawn look (internal; tests).
     private(set) var look: LabyrinthLook
     /// The level's palette, fixed at `init` (internal; tests).
@@ -99,6 +124,10 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     private(set) var paneOrder: [Int] = []
     /// The wrapping effect scene's Reduce Flashing as last recorded (internal; tests).
     private(set) var reduceFlashing: Bool
+    /// The highlighted selection (internal; tests); nil for none, whether or not the level has its gate and slot.
+    var highlighted: LabyrinthSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1; 0 while nothing is highlighted.
+    var highlightStrength: Double { selectionHighlight.strength }
     /// The coded copies of the drawn snapshots by part key (internal; tests).
     var coded: [LabyrinthLitKey: CodedPart] { codedParts.entries }
     /// The coded copies made since creation (internal; a frame within a step adds none).
@@ -116,6 +145,14 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     private var end: Int
     private var beat: Int = 0
     private var reduceMotion: Bool = false
+    /// The selection and its strength (the shared rule: no key exactly when the strength is 0).
+    private var selectionHighlight: SelectionHighlight<LabyrinthSelection> = SelectionHighlight<LabyrinthSelection>()
+    /// The opaque parts of the drawn snapshot in their own classes, without a highlight.
+    private var plainParts: [LitPart<LabyrinthLitKey>] = []
+    /// The panes of the drawn snapshots by gate.
+    private var paneParts: [Int: LitPart<LabyrinthLitKey>] = [:]
+    /// The gate whose parts were last handed over in their variant classes; nil for none.
+    private var litGate: Int?
     private let cache: LabyrinthSceneCache
     private var codedParts: CodedPartCache<LabyrinthLitKey> = CodedPartCache<LabyrinthLitKey>()
     private let parts: LitPartDrawing<LabyrinthLitKey>
@@ -201,8 +238,40 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     /// drawing's own pixels do not depend on it. Range: either value. Cost: O(1). Deterministic.
     public func setReduceFlashing(_ on: Bool) { reduceFlashing = on }
 
-    /// Releases every GPU object of the drawing and its fallback; the next frame rebuilds them from CPU state.
-    /// Idempotent. Cost: O(parts). Deterministic.
+    /// Highlights the door frame, the floor tile, the dial and the chosen slot of a gate from the next frame on, with
+    /// the strength of `gain` (`SelectionHighlight.strength`); nil or a gain of 0 highlights nothing, and so does a
+    /// gate or slot the level does not have. A part drawn without codes is never highlighted. Another gate hands the
+    /// parts over in other classes, another slot or gain changes uniforms only. The flat fallback draws no highlight.
+    /// No GL call.
+    ///
+    /// Range: any selection and gain. Cost: O(parts) when the gate changed, else O(1). Deterministic.
+    public func setHighlight(_ selection: LabyrinthSelection?, gain: Double) {
+        selectionHighlight.set(selection, gain: gain)
+        if highlightedGate() != litGate { publish() }
+    }
+
+    /// Does what a pacer answered: nothing for `.hold`; `update` with `setHighlight` for a cut; `setTransition` for a
+    /// step. A cut whose `update` is refused leaves the highlight too. A cut to another level changes nothing: this
+    /// drawing has one level. A step names no level, so the caller never passes one to the drawing of another level. No
+    /// GL call.
+    ///
+    /// Range: any answer of a `LabyrinthPicturePacer`. Cost: as `update`, `setHighlight` or `setTransition`.
+    /// Deterministic.
+    public func show(_ picture: TickPicture<LabyrinthPictureContent>) {
+        switch picture {
+        case .hold: return
+        case .cut(let state):
+            guard state.content.levelID == level.id else { return }
+            update(patterns: state.content.patterns, tick: state.tick)
+            guard sceneReason == nil else { return }
+            setHighlight(state.content.selection, gain: state.content.gain)
+        case .step(let from, let to, let frame, let length):
+            setTransition(from: from, to: to, frame: frame, length: length)
+        }
+    }
+
+    /// Releases every GPU object of the drawing and its fallback; the next frame rebuilds them from CPU state. Camera
+    /// and highlight are kept. Idempotent. Cost: O(parts). Deterministic.
     public func releaseGPU() {
         parts.release()
         fallback?.releaseGPU()
@@ -216,18 +285,21 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     /// What a lit frame draws (`LitPartRenderScene`): the snapshot of the resting or lower tick. Cost: O(1).
     public var litContent: LabyrinthSceneSnapshot? { lower }
 
-    /// The flat drawing of the same snapshot, unmoved, for the lifecycle's fallback. Cost: O(parts). Deterministic.
+    /// The flat drawing of the same snapshot, unmoved, with this drawing's camera, for the lifecycle's fallback. Cost:
+    /// O(parts). Deterministic.
     public func unlitDrawing() -> TimeLockLabyrinthGeometryDrawing? {
-        TimeLockLabyrinthGeometryDrawing(snapshot: lower)
+        let flat: TimeLockLabyrinthGeometryDrawing = TimeLockLabyrinthGeometryDrawing(snapshot: lower)
+        flat.camera = camera
+        return flat
     }
 
-    /// Draws the backdrop, every part and the panes in the program order; called by the shared lifecycle. Cost: one
-    /// draw per part and pane plus the backdrop. Deterministic.
+    /// Draws the backdrop, every part and the panes in the program order, a part in a variant class with its highlight;
+    /// called by the shared lifecycle. Cost: one draw per part and pane plus the backdrop. Deterministic.
     /// - Throws: what the shared drawing throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: LabyrinthSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
-        let frame: LitCameraFrame = LitProgramUniforms.frame(TimeLockLabyrinthSceneCompiler.camera(snapshot),
-                                                             width: width, height: height)
+        let view: OrbitCamera = camera ?? TimeLockLabyrinthSceneCompiler.camera(snapshot)
+        let frame: LitCameraFrame = LitProgramUniforms.frame(view, width: width, height: height)
         let centre: SIMD2<Float> = RadialBackdropFrame.centre(snapshot.boundsCentre,
                                                               viewProjection: frame.viewProjection, width: width,
                                                               height: height)
@@ -235,7 +307,9 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
         let look: LabyrinthLook = self.look, palette: LabyrinthPalette = self.palette
         let variety: LabyrinthVariety = self.variety, states: LabyrinthStateUniforms = self.states
         let uncoded: Set<LabyrinthLitKey> = self.uncoded, drawn: Int = drawnBeat()
-        try parts.draw(context: context, order: TimeLockLabyrinthShaders.programOrder) { key, _, program in
+        let highlight: SelectionHighlight<LabyrinthSelection> = selectionHighlight
+        let gateIndices: [Int] = level.gateIndices
+        try parts.draw(context: context, order: TimeLockLabyrinthShaders.programOrder) { key, classIndex, program in
             guard let kind = key.kind else {
                 vcglDepthMask(GLboolean(GL_FALSE))
                 TimeLockLabyrinthShaders.setBackdrop(program, look: look, palette: palette, centre: centre,
@@ -254,6 +328,9 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
             }
             TimeLockLabyrinthShaders.setBeat(program, states: states, look: look, variety: variety, kind: kind,
                                              index: key.index, coded: isCoded, beat: drawn)
+            guard TimeLockLabyrinthShaders.highlightBase(of: classIndex) != nil, let selection = highlight.key,
+                  let codes = Self.highlightCodes(kind, selection: selection, gateIndices: gateIndices) else { return }
+            HighlightUniforms.set(program, strength: highlight.strength, codes: codes)
         }
     }
 
@@ -274,6 +351,23 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
     /// variety's beat period. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
         reduceMotion ? 0 : TravellingWave.reducedBeat(beat, period: look.beatPeriod(variety: variety))
+    }
+
+    /// The codes a variant draw lights with the whole gain (internal; tests): the chosen slot of a dial, both posts and
+    /// the lintel (0 … 2) of a door frame, on the route the tile of the gate; nil for every other kind and for a gate
+    /// without a tile. Cost: O(1). Deterministic.
+    nonisolated static func highlightCodes(_ kind: LabyrinthPartKind, selection: LabyrinthSelection,
+                                           gateIndices: [Int]) -> ClosedRange<Int>? {
+        switch kind {
+        case .dial: return selection.slot...selection.slot
+        case .door: return 0...2
+        case .route:
+            guard gateIndices.indices.contains(selection.gate) else { return nil }
+            let tile: Int = gateIndices[selection.gate]
+            return tile...tile
+        case .ground, .corridors, .path, .sweep, .traveler, .sentinel, .cursor, .verdict:
+            return nil
+        }
     }
 
     /// The renderer built for part (`kind`, `index`), or for a door's pane with `piece` 1; nil when none is built
@@ -367,6 +461,43 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
             && a.detailTier == b.detailTier && a.tick + 1 == b.tick
     }
 
+    /// The gate that is highlighted now; nil when nothing is selected or the level lacks the gate or the slot. Cost:
+    /// O(1). Deterministic.
+    private func highlightedGate() -> Int? {
+        guard let selection = selectionHighlight.key, selection.gate >= 0, selection.gate < level.gateCount,
+              selection.slot >= 0, selection.slot < level.loop else { return nil }
+        return selection.gate
+    }
+
+    /// The gates with a pane, far to near from the camera of the next frame. Cost: O(gates log gates). Deterministic.
+    private func panesFarToNear() -> [Int] { farToNear(lower).filter { paneParts[$0] != nil } }
+
+    /// `part` in the variant class of its program when it is the dial, the door frame or the route of the highlighted
+    /// gate `lit` and has its codes; else `part` itself. Cost: O(1). Deterministic.
+    private func classed(_ part: LitPart<LabyrinthLitKey>, lit: Int) -> LitPart<LabyrinthLitKey> {
+        guard part.key.kind == .route || part.key.index == lit, !uncoded.contains(part.key),
+              let variant = TimeLockLabyrinthShaders.highlightVariant(of: part.programClass) else { return part }
+        return LitPart(key: part.key, mesh: part.mesh, programClass: variant)
+    }
+
+    /// Gives the shared drawing the opaque parts, those of the highlighted gate in their variant classes, the panes far
+    /// to near and the backdrop quad. No GL call. Cost: O(parts). Deterministic.
+    private func publish() {
+        litGate = highlightedGate()
+        paneOrder = panesFarToNear()
+        var list: [LitPart<LabyrinthLitKey>] = []
+        list.reserveCapacity(plainParts.count + paneOrder.count + 1)
+        for part in plainParts {
+            if let lit = litGate { list.append(classed(part, lit: lit)) } else { list.append(part) }
+        }
+        for gate in paneOrder {
+            if let pane = paneParts[gate] { list.append(pane) }
+        }
+        list.append(LitPart(key: .backdrop, mesh: TimeLockLabyrinthShaders.backdropMesh,
+                            programClass: TimeLockLabyrinthShaders.backdropProgram))
+        parts.update(list)
+    }
+
     /// Takes the snapshots over: their states at `present`, the coded copies of the parts whose mesh changed, the
     /// refused keys and their reason, the parts, the panes far to near and the backdrop quad for the shared drawing,
     /// and the running fallback.
@@ -379,7 +510,7 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
             label: { (source: PartSource) in source.label },
             coding: { (source: PartSource) in Self.code(source.part, snapshot: source.snapshot, level: level) })
         var list: [LitPart<LabyrinthLitKey>] = []
-        list.reserveCapacity(sources.count + TimeLockLabyrinthLevel.maxGates + 1)
+        list.reserveCapacity(sources.count)
         var panes: [Int: Mesh] = [:]
         uncoded = []
         for (source, entry) in zip(sources, pass.entries) {
@@ -399,18 +530,16 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
         }
         // A door drawn whole and unmoved takes no pane from the next tick.
         for key in uncoded where key.kind == .door && key.piece == 0 { panes[key.index] = nil }
-        paneOrder = farToNear(lower).filter { panes[$0] != nil }
-        for gate in paneOrder {
-            guard let mesh = panes[gate] else { continue }
-            list.append(LitPart(key: LabyrinthLitKey(kind: .door, index: gate, piece: 1), mesh: mesh,
-                                programClass: LabyrinthProgram.pane.rawValue))
+        paneParts = [:]
+        for (gate, mesh) in panes {
+            paneParts[gate] = LitPart(key: LabyrinthLitKey(kind: .door, index: gate, piece: 1), mesh: mesh,
+                                      programClass: LabyrinthProgram.pane.rawValue)
         }
-        list.append(LitPart(key: .backdrop, mesh: TimeLockLabyrinthShaders.backdropMesh,
-                            programClass: TimeLockLabyrinthShaders.backdropProgram))
+        plainParts = list
         codeReason = pass.failureReason
         self.lower = lower
         self.upper = upper
-        parts.update(list)
+        publish()
         fallback?.update(lower)
     }
 
@@ -428,12 +557,13 @@ public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene {
         return sources
     }
 
-    /// The gates far to near by their cells' distance from the authored eye, ties by gate index
-    /// (`SphereFraming.farToNear`). Cost: O(gates log gates). Deterministic.
+    /// The gates far to near by their cells' distance from the eye of `camera`, else the authored one; ties by gate
+    /// index (`SphereFraming.farToNear`). Cost: O(gates log gates). Deterministic.
     private func farToNear(_ snapshot: LabyrinthSceneSnapshot) -> [Int] {
         var cells: [Vec3] = []
         for cell in states.centres.prefix(level.gateCount) { cells.append(Vec3(cell.x, 0, cell.y)) }
-        return SphereFraming.farToNear(cells, eye: TimeLockLabyrinthSceneCompiler.camera(snapshot).eye)
+        let view: OrbitCamera = camera ?? TimeLockLabyrinthSceneCompiler.camera(snapshot)
+        return SphereFraming.farToNear(cells, eye: view.eye)
     }
 }
 

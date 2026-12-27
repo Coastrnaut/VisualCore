@@ -862,7 +862,7 @@ final class LabyrinthMotionScene: RenderScene {
             digests.insert(digest)
         }
         #expect(digests.count == 10, "every program has its own text")
-        let unknown: LitProgramSource = TimeLockLabyrinthShaders.programSource(classIndex: 10)
+        let unknown: LitProgramSource = TimeLockLabyrinthShaders.programSource(classIndex: 13)
         #expect(unknown.fragment.contains("#error"), "an unknown class cannot be built")
     }
 

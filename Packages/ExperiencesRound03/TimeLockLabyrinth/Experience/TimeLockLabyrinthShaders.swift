@@ -24,6 +24,15 @@
 // The pane is the one translucent class: it writes its encoded colour times the opacity, and the opacity.
 //
 // Uniform vectors without `u_mvp`: 17, 16, 15, 17, 20, 17, 17, 12, 14 and 5 (programs 0 … 9); the limit is 32.
+//
+// Highlight — feature R03-G20-06 T-R03G2006-021 (FR-R03G2006-008; research D5; contract
+// specs/r03-g20-06-touch-and-spatial-interaction/contracts/interaction.md §Shader surface). Classes 10, 11 and 12 are
+// the dial, the door frame and the route of the selected gate: the text of the base class with `#define TL_HIGHLIGHT`
+// and `vc/highlight.glsl` after `TL_PROGRAM`, the three uniforms of `HighlightUniforms`, `tl_highlighted` (twin of the
+// highlight of `LabyrinthShading.linear`), on the dial `tl_dialRole`, and a few lines in `main`. The dial has at least
+// `TL_DIAL_SHARE` of the gain; the tile of the gate has twice the gain, at most 1; an open lintel is lit before its
+// light is blended over it, so the light stays. The base texts 0 … 9 are byte for byte those of R03-G20-05: only the
+// variants know the highlight. 23, 18 and 19 vectors (predicted; classes 10, 11, 12).
 #if os(iOS)
 import Foundation
 import TimeLockLabyrinthCore
@@ -37,7 +46,8 @@ import VisualCoreShaderSource
 /// The GLSL sources, the program table and the uniform writers of the lit Time-Lock Labyrinth drawing (internal; see
 /// the file header).
 ///
-/// Range: programs 0 … 9. Cost: the table is expanded once per process. Deterministic.
+/// Range: classes 0 … 12 (programs 0 … 9, highlight variants 10 … 12). Cost: each table is expanded once per process.
+/// Deterministic.
 enum TimeLockLabyrinthShaders {
     // MARK: Programs
 
@@ -46,12 +56,53 @@ enum TimeLockLabyrinthShaders {
                                       .verdict].map { $0.rawValue }
     /// The backdrop's program, 9.
     static let backdropProgram: Int = LabyrinthProgram.backdrop.rawValue
-    /// The order in which a frame draws: the backdrop, the opaque parts, then the translucent panes, so every glowing
-    /// part behind a pane is seen through it.
-    static let programOrder: [Int] = [LabyrinthProgram.backdrop, .board, .route, .door, .dial, .echoes, .bodies,
-                                      .cursor, .verdict, .pane].map { $0.rawValue }
+    /// The order in which a frame draws: the backdrop, the opaque parts, each highlight variant right after its base
+    /// class, then the translucent panes, so every glowing part behind a pane is seen through it.
+    static let programOrder: [Int] = {
+        let opaque: [LabyrinthProgram] = [.board, .route, .door, .dial, .echoes, .bodies, .cursor, .verdict]
+        var order: [Int] = [backdropProgram]
+        for program in opaque {
+            order.append(program.rawValue)
+            if let variant = highlightVariant(of: program.rawValue) { order.append(variant) }
+        }
+        order.append(LabyrinthProgram.pane.rawValue)
+        return order
+    }()
     /// The backdrop quad in normalised device coordinates, the shared `Mesh.screenQuad`.
     static let backdropMesh: Mesh = Mesh.screenQuad
+
+    // MARK: Highlight variants (R03-G20-06)
+
+    /// The dial program with `TL_HIGHLIGHT`: the dial of the selected gate.
+    static let dialHighlightProgram: Int = 10
+    /// The door program with `TL_HIGHLIGHT`: the door frame of the selected gate.
+    static let doorHighlightProgram: Int = 11
+    /// The route program with `TL_HIGHLIGHT`: the route, of which the tile of the selected gate is lit.
+    static let routeHighlightProgram: Int = 12
+    /// The highlight variant classes 10, 11 and 12.
+    static let highlightPrograms: [Int] = [dialHighlightProgram, doorHighlightProgram, routeHighlightProgram]
+
+    /// The highlight variant of `classIndex`: dial 4 → 10, door 2 → 11, route 1 → 12; nil when it has none (the
+    /// variants included). Cost: O(1). Deterministic.
+    static func highlightVariant(of classIndex: Int) -> Int? {
+        switch classIndex {
+        case LabyrinthProgram.dial.rawValue: return dialHighlightProgram
+        case LabyrinthProgram.door.rawValue: return doorHighlightProgram
+        case LabyrinthProgram.route.rawValue: return routeHighlightProgram
+        default: return nil
+        }
+    }
+
+    /// The program a highlight variant shades as: 10 → dial, 11 → door, 12 → route; nil for every other class.
+    /// Cost: O(1). Deterministic.
+    static func highlightBase(of classIndex: Int) -> LabyrinthProgram? {
+        switch classIndex {
+        case dialHighlightProgram: return .dial
+        case doorHighlightProgram: return .door
+        case routeHighlightProgram: return .route
+        default: return nil
+        }
+    }
 
     // MARK: Vertex stages
 
@@ -287,92 +338,180 @@ enum TimeLockLabyrinthShaders {
     """
 
     /// The one `main` of the part programs: base and highlight, the class of the code, the fit and the encoding.
-    private static let main: String = """
-    void main() {
-        vec3 base = vc_litBase(v_normal, v_toViewer, u_key, u_keyI, u_sky, u_ground);
-        float shine = vc_litSpecular(v_normal, v_toViewer, u_key, u_specPow, u_specI);
-        vec3 spec = vec3(shine);
-        vec3 c;
-        float alpha = 1.0;
-    #if TL_PROGRAM == 0
-        int code = vc_vertexCode(v_uv.x, TL_SCALE);
-        bool coded = code < int(u_board.y + 0.5);
-        vec3 hue = tl_stop(coded ? 2 + code / 2 : 2);
-        if (u_board.x < 0.5) {
-            c = vc_capLuminance(vc_litLamp(TL_SLATE, u_albedo.x, base, spec, u_cores.x), TL_BED_CAP);
-        } else if (coded && code % 2 == 1) {
-            c = tl_dim(hue, TL_LAMP_ALBEDO, u_metal.w, base, spec);
-        } else {
-            c = tl_dim(vc_glassTint(TL_SLATE, hue, u_tints.x), TL_LAMP_ALBEDO, u_cores.w, base, spec);
-        }
-    #elif TL_PROGRAM == 1
-        int code = vc_vertexCode(v_uv.x, TL_ROUTE_SCALE);
-        vec3 light = u_palette[0].rgb;
-        if (u_walk.w >= 0.0 && code == int(u_walk.w + 0.5)) {
-            c = tl_dim(light, TL_LAMP_ALBEDO, u_cores.z, base, spec) + vc_litLevelled(light, u_walk.z);
-        } else {
-            float walked = 0.0;
-            if (u_walk.w >= 0.0 && code < int(u_walk.w + 0.5)) {
-                if (code <= int(u_steps.x + 0.5)) {
-                    walked = 1.0;
-                } else if (code <= int(u_steps.y + 0.5)) {
-                    walked = u_steps.z;
-                }
+    /// `selection` holds the lines of a highlight variant; empty, the default, gives the text of R03-G20-05. Cost:
+    /// O(text). Deterministic.
+    private static func main(selection: SelectionLines = SelectionLines()) -> String {
+        """
+        void main() {
+            vec3 base = vc_litBase(v_normal, v_toViewer, u_key, u_keyI, u_sky, u_ground);
+            float shine = vc_litSpecular(v_normal, v_toViewer, u_key, u_specPow, u_specI);
+            vec3 spec = vec3(shine);
+            vec3 c;
+            float alpha = 1.0;
+        #if TL_PROGRAM == 0
+            int code = vc_vertexCode(v_uv.x, TL_SCALE);
+            bool coded = code < int(u_board.y + 0.5);
+            vec3 hue = tl_stop(coded ? 2 + code / 2 : 2);
+            if (u_board.x < 0.5) {
+                c = vc_capLuminance(vc_litLamp(TL_SLATE, u_albedo.x, base, spec, u_cores.x), TL_BED_CAP);
+            } else if (coded && code % 2 == 1) {
+                c = tl_dim(hue, TL_LAMP_ALBEDO, u_metal.w, base, spec);
+            } else {
+                c = tl_dim(vc_glassTint(TL_SLATE, hue, u_tints.x), TL_LAMP_ALBEDO, u_cores.w, base, spec);
             }
-            c = tl_dim(vc_glassTint(TL_STONE, light, u_walk.x * walked), u_albedo.y,
-                       u_cores.y * (1.0 + (u_walk.y - 1.0) * walked), base, spec);
-        }
-    #elif TL_PROGRAM == 2
-        int code = vc_vertexCode(v_uv.x, TL_SCALE);
-        c = vc_capLuminance(tl_metal(base, shine), TL_CAP);
-        if (u_door.z > 0.5 && code == 2) {
-            c = vc_glassTint(c, vc_litLevelled(u_palette[1].rgb, u_door.y), u_door.x);
-        }
-    #elif TL_PROGRAM == 3
-        c = tl_pane(base, spec);
-        alpha = u_pane.w;
-    #elif TL_PROGRAM == 4
-        int code = vc_vertexCode(v_uv.x, TL_SCALE);
-        if (u_dial.x < 0.0) {
-            c = vc_capLuminance(tl_metal(base, shine) * u_tints.w, TL_CAP * u_tints.w);
-        } else if (code == int(u_dial.x + 0.5)) {
-            c = u_dial.w > 0.5 ? tl_dim(TL_STEEL, u_albedo.w, u_metal.y, base, spec)
-                               : tl_dim(TL_FROSTED, TL_LAMP_ALBEDO, u_metal.w, base, spec);
-        } else if (code < int(u_dial.x + 0.5) && tl_isOpen(code)) {
-            float pulse = vc_travellingGain(1.0, u_phase.z, 1.0, 0.0, float(code) / max(u_dial.x, 1.0), u_phase.w,
-                                            u_period);
-            c = tl_dim(u_palette[1].rgb, TL_LAMP_ALBEDO, u_phase.y * tl_slotGain(code) * pulse, base, spec);
-        } else {
-            c = vc_capLuminance(tl_metal(base, shine) * (u_tints.w * tl_slotGain(code)), TL_CAP * u_tints.w);
-        }
-    #elif TL_PROGRAM == 5
-        float t = vc_ghostTick(v_world.y, TL_BAND_ORIGIN, TL_TICK_PITCH);
-        c = tl_echo(tl_stop(int(u_stack.x + 0.5)), t, base, spec);
-    #elif TL_PROGRAM == 6
-        int code = vc_vertexCode(v_uv.x, TL_SCALE);
-        vec3 hue = tl_stop(int(u_body.x + 0.5));
-        if (u_body.x < 0.5) {
-            c = tl_dim(hue, TL_LAMP_ALBEDO, u_glow.x, base, spec) + vc_litLevelled(hue, u_glow.y);
-        } else if (u_body.w > 0.5 && code == 1) {
-            c = tl_dim(hue, TL_LAMP_ALBEDO, u_metal.w, base, spec);
-        } else {
-            c = tl_dim(vc_glassTint(TL_STEEL, hue, u_tints.y), u_albedo.w, u_metal.z, base, spec);
-        }
-    #elif TL_PROGRAM == 7
-        c = tl_dim(TL_FROSTED, TL_LAMP_ALBEDO, u_metal.w, base, spec);
-    #else
-        if (u_verdict.x > 1.5) {
-            c = tl_dim(vc_glassTint(TL_STEEL, TL_RED, 0.8), TL_LAMP_ALBEDO, u_metal.w, base, spec);
-        } else {
+        #elif TL_PROGRAM == 1
+            int code = vc_vertexCode(v_uv.x, TL_ROUTE_SCALE);
             vec3 light = u_palette[0].rgb;
-            c = tl_dim(light, TL_LAMP_ALBEDO, 0.0, base, spec) + vc_litLevelled(light, u_verdict.y);
+            if (u_walk.w >= 0.0 && code == int(u_walk.w + 0.5)) {
+                c = tl_dim(light, TL_LAMP_ALBEDO, u_cores.z, base, spec) + vc_litLevelled(light, u_walk.z);
+            } else {
+                float walked = 0.0;
+                if (u_walk.w >= 0.0 && code < int(u_walk.w + 0.5)) {
+                    if (code <= int(u_steps.x + 0.5)) {
+                        walked = 1.0;
+                    } else if (code <= int(u_steps.y + 0.5)) {
+                        walked = u_steps.z;
+                    }
+                }
+                c = tl_dim(vc_glassTint(TL_STONE, light, u_walk.x * walked), u_albedo.y,
+                           u_cores.y * (1.0 + (u_walk.y - 1.0) * walked), base, spec);
+        \(selection.tile)    }
+        #elif TL_PROGRAM == 2
+            int code = vc_vertexCode(v_uv.x, TL_SCALE);
+            c = vc_capLuminance(tl_metal(base, shine), TL_CAP);
+        \(selection.frame)    if (u_door.z > 0.5 && code == 2) {
+                c = vc_glassTint(c, vc_litLevelled(u_palette[1].rgb, u_door.y), u_door.x);
+            }
+        #elif TL_PROGRAM == 3
+            c = tl_pane(base, spec);
+            alpha = u_pane.w;
+        #elif TL_PROGRAM == 4
+            int code = vc_vertexCode(v_uv.x, TL_SCALE);
+            if (u_dial.x < 0.0) {
+                c = vc_capLuminance(tl_metal(base, shine) * u_tints.w, TL_CAP * u_tints.w);
+            } else if (code == int(u_dial.x + 0.5)) {
+                c = u_dial.w > 0.5 ? tl_dim(TL_STEEL, u_albedo.w, u_metal.y, base, spec)
+                                   : tl_dim(TL_FROSTED, TL_LAMP_ALBEDO, u_metal.w, base, spec);
+            } else if (code < int(u_dial.x + 0.5) && tl_isOpen(code)) {
+                float pulse = vc_travellingGain(1.0, u_phase.z, 1.0, 0.0, float(code) / max(u_dial.x, 1.0), u_phase.w,
+                                                u_period);
+                c = tl_dim(u_palette[1].rgb, TL_LAMP_ALBEDO, u_phase.y * tl_slotGain(code) * pulse, base, spec);
+            } else {
+                c = vc_capLuminance(tl_metal(base, shine) * (u_tints.w * tl_slotGain(code)), TL_CAP * u_tints.w);
+            }
+        \(selection.dial)#elif TL_PROGRAM == 5
+            float t = vc_ghostTick(v_world.y, TL_BAND_ORIGIN, TL_TICK_PITCH);
+            c = tl_echo(tl_stop(int(u_stack.x + 0.5)), t, base, spec);
+        #elif TL_PROGRAM == 6
+            int code = vc_vertexCode(v_uv.x, TL_SCALE);
+            vec3 hue = tl_stop(int(u_body.x + 0.5));
+            if (u_body.x < 0.5) {
+                c = tl_dim(hue, TL_LAMP_ALBEDO, u_glow.x, base, spec) + vc_litLevelled(hue, u_glow.y);
+            } else if (u_body.w > 0.5 && code == 1) {
+                c = tl_dim(hue, TL_LAMP_ALBEDO, u_metal.w, base, spec);
+            } else {
+                c = tl_dim(vc_glassTint(TL_STEEL, hue, u_tints.y), u_albedo.w, u_metal.z, base, spec);
+            }
+        #elif TL_PROGRAM == 7
+            c = tl_dim(TL_FROSTED, TL_LAMP_ALBEDO, u_metal.w, base, spec);
+        #else
+            if (u_verdict.x > 1.5) {
+                c = tl_dim(vc_glassTint(TL_STEEL, TL_RED, 0.8), TL_LAMP_ALBEDO, u_metal.w, base, spec);
+            } else {
+                vec3 light = u_palette[0].rgb;
+                c = tl_dim(light, TL_LAMP_ALBEDO, 0.0, base, spec) + vc_litLevelled(light, u_verdict.y);
+            }
+        #endif
+            vec3 encoded = vc_srgbEncode(vc_fitLuminance(c));
+            color = vec4(encoded * alpha, alpha);
         }
-    #endif
-        vec3 encoded = vc_srgbEncode(vc_fitLuminance(c));
-        color = vec4(encoded * alpha, alpha);
+
+        """
     }
 
-    """
+    // MARK: Highlight sources (R03-G20-06)
+
+    /// The lines a highlight variant adds to `main`, each ending in the line break and the indent the text before it
+    /// took, so an empty string leaves no trace.
+    ///
+    /// Range: at most one of the three is filled, that of the program. Value type.
+    private struct SelectionLines {
+        /// In the tile branch of the route, after the tile's cap.
+        var tile: String = ""
+        /// On the door frame, between the metal's cap and the lintel's light.
+        var frame: String = ""
+        /// After the class of the dial's code.
+        var dial: String = ""
+    }
+
+    /// The strength of the fragment's `code` as GLSL: `vc_highlightCoveredRange` on the three uniforms. Cost: O(1).
+    private static let coveredStrength: String =
+        "vc_highlightCoveredRange(\(HighlightUniforms.strength), \(HighlightUniforms.code), "
+        + "\(HighlightUniforms.codeHigh), code)"
+
+    /// The declarations and functions of the highlight variant of `program`: the uniforms of `HighlightUniforms`, the
+    /// raised cap, `vec3 tl_highlighted(vec3 c, vec3 role, float strength)` (twin of the highlight of
+    /// `LabyrinthShading.linear`) and, on the dial, its share and `vec3 tl_dialRole(int code)` (twin of
+    /// `LabyrinthShading.highlightRole` by the code's class). Cost: O(text). Deterministic.
+    private static func highlightFunctions(program: LabyrinthProgram) -> String {
+        let common: String = """
+        uniform float \(HighlightUniforms.strength);
+        uniform float \(HighlightUniforms.code);
+        uniform float \(HighlightUniforms.codeHigh);
+        const float TL_HIGHLIGHT_CAP = \(lit(SelectionHighlight<Int>.raisedCap(LabyrinthShading.cap)));
+        const float TL_DIAL_SHARE = \(lit(LabyrinthShading.dialShare));
+        const float TL_TILE_SHARE = \(lit(LabyrinthShading.tileShare));
+        vec3 tl_highlighted(vec3 c, vec3 role, float strength) {
+            return strength > 0.0 ? vc_capLuminance(c + role * strength, TL_HIGHLIGHT_CAP) : c;
+        }
+
+        """
+        guard program == .dial else { return common }
+        return common + """
+        vec3 tl_dialRole(int code) {
+            if (code == int(u_dial.x + 0.5)) { return u_dial.w > 0.5 ? TL_STEEL : TL_FROSTED; }
+            return code < int(u_dial.x + 0.5) && tl_isOpen(code) ? u_palette[1].rgb : TL_BRASS;
+        }
+
+        """
+    }
+
+    /// The lines that light the fragment in `main` of the highlight variant of `program`; empty for a program without
+    /// a variant. Cost: O(text). Deterministic.
+    private static func selectionLines(program: LabyrinthProgram) -> SelectionLines {
+        var lines: SelectionLines = SelectionLines()
+        switch program {
+        case .route:
+            lines.tile = """
+                    c = tl_highlighted(c, TL_BRASS, min(TL_TILE_SHARE * \(coveredStrength), 1.0));
+
+            """
+        case .door:
+            lines.frame = """
+                c = tl_highlighted(c, TL_BRASS, \(coveredStrength));
+
+            """
+        case .dial:
+            lines.dial = """
+                float strength = max(\(coveredStrength), TL_DIAL_SHARE * min(\(HighlightUniforms.strength), 1.0));
+                c = tl_highlighted(c, tl_dialRole(code), strength);
+
+            """
+        default:
+            break
+        }
+        return lines
+    }
+
+    /// The fragment stage of a highlight variant, unexpanded: the text of its base with the highlight; empty for any
+    /// class but 10, 11 and 12. Cost: O(text). Deterministic.
+    static func highlightFragment(classIndex: Int) -> String {
+        guard let base = highlightBase(of: classIndex) else { return "" }
+        let start: String = header + "#define TL_PROGRAM \(base.rawValue)\n#define TL_HIGHLIGHT\n"
+            + "#include \"vc/highlight.glsl\"\n"
+        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions
+            + highlightFunctions(program: base) + main(selection: selectionLines(program: base))
+    }
 
     /// The backdrop's uniforms and colour: the palette's radial gradient, sRGB-encoded (twin
     /// `LabyrinthShading.backdrop`; its channels are at most 0.05, so no fit is needed).
@@ -393,7 +532,7 @@ enum TimeLockLabyrinthShaders {
         guard program != .backdrop else {
             return RadialBackdropFrame.fragmentSource(prefix: start + backdropFunction, colour: "tl_backdrop(q)")
         }
-        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions + main
+        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions + main()
     }
 
     /// The name of `fragment(program:)` in error messages, "time-lock-labyrinth-<program>.frag". Cost: O(1).
@@ -422,6 +561,14 @@ enum TimeLockLabyrinthShaders {
         return table
     }()
 
+    /// The three highlight variants by class, 10 … 12, all on the shared vertex text, apart from `table`: they are
+    /// expanded at the first selection, not with the first frame. Cost: one expansion per variant, once per process.
+    /// Deterministic.
+    static let variantTable: [Int: LitProgramSource] = LitProgramSource.table(
+        programs: highlightPrograms, vertex: vertex, vertexName: vertexName,
+        fragment: { (index: Int) -> String in highlightFragment(classIndex: index) },
+        fragmentName: { (index: Int) -> String in name(classIndex: index) }, backdrop: nil)
+
     /// One call of the shared table: `programs` on one vertex text, and the backdrop when given.
     private static func rows(_ programs: [LabyrinthProgram], vertex: String, vertexName: String,
                              backdrop: LitBackdropProgram? = nil) -> [Int: LitProgramSource] {
@@ -433,17 +580,20 @@ enum TimeLockLabyrinthShaders {
             fragmentName: { (index: Int) -> String in name(classIndex: index) }, backdrop: backdrop)
     }
 
-    /// The fragment name of class `index`, or the unknown class's.
+    /// The fragment name of class `index`, "time-lock-labyrinth-<base>-highlight.frag" for a variant, or the unknown
+    /// class's.
     private static func name(classIndex index: Int) -> String {
-        LabyrinthProgram(rawValue: index).map { fragmentName(program: $0) } ?? "time-lock-labyrinth-unknown.frag"
+        if let base = highlightBase(of: index) { return "time-lock-labyrinth-\(base)-highlight.frag" }
+        return LabyrinthProgram(rawValue: index).map { fragmentName(program: $0) } ?? "time-lock-labyrinth-unknown.frag"
     }
 
-    /// The program of class `classIndex` for `LitPartDrawing`. Never throws: a class outside 0 … 9 gets the shared
+    /// The program of class `classIndex` for `LitPartDrawing`. Never throws: a class outside 0 … 12 gets the shared
     /// `#error` program and a failed expansion the unexpanded text, so the build fails and the flat fallback draws.
     /// Cost: O(1) after the first use. Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
-        LitProgramSource.lookup(table, classIndex: classIndex, game: "Time-Lock Labyrinth", vertex: vertex,
-                                vertexName: vertexName, fragmentName: name(classIndex: classIndex))
+        LitProgramSource.lookup(highlightBase(of: classIndex) == nil ? table : variantTable, classIndex: classIndex,
+                                game: "Time-Lock Labyrinth", vertex: vertex, vertexName: vertexName,
+                                fragmentName: name(classIndex: classIndex))
     }
 
     // MARK: Uniform writers

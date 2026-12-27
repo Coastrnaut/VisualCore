@@ -26,6 +26,8 @@
 // releases every GPU object and from then on draws only the black clear colour (nothing partial); `render` does not
 // throw for it, so the host keeps presenting frames. A new context (`setup`) clears the reason and tries again. The
 // drawing never touches the play state: it only reads snapshots.
+//
+// R03-G20-06 T-R03G2006-022 adds `camera`: the lit drawing gives its fallback the camera of the player.
 #if os(iOS)
 import TimeLockLabyrinthScene
 import VisualCoreMath
@@ -53,6 +55,12 @@ public final class TimeLockLabyrinthGeometryDrawing: RenderScene {
     /// build or draw; cleared by the next `setup` (a new context). Cost: O(1). Deterministic.
     public private(set) var failureReason: String?
 
+    /// The camera of every frame; nil is `TimeLockLabyrinthSceneCompiler.camera` of the drawn snapshot (R03-G20-06). No
+    /// GL call.
+    ///
+    /// Range: any camera of the shared orbit, or nil. Cost: O(1). Deterministic.
+    public var camera: OrbitCamera?
+
     /// The number of part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
     /// `teardown` or a failure and before the first frame. Cost: O(1). Deterministic.
     public var gpuParts: Int { parts.gpuParts }
@@ -72,7 +80,7 @@ public final class TimeLockLabyrinthGeometryDrawing: RenderScene {
     /// O(1). Deterministic.
     var partBuilds: Int { parts.partBuilds }
 
-    /// The snapshot drawn; its bounds give the camera.
+    /// The snapshot drawn; its bounds give the authored camera.
     private var snapshot: LabyrinthSceneSnapshot
     /// The linear RGBA of every part of the snapshot.
     private var colors: [LabyrinthPartKey: Vec4] = [:]
@@ -179,7 +187,7 @@ public final class TimeLockLabyrinthGeometryDrawing: RenderScene {
         }
         do {
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
-            let camera: OrbitCamera = TimeLockLabyrinthSceneCompiler.camera(snapshot)
+            let camera: OrbitCamera = self.camera ?? TimeLockLabyrinthSceneCompiler.camera(snapshot)
             let table: [LabyrinthPartKey: Vec4] = colors
             let black: Vec4 = Vec4(0, 0, 0, 1)
             try parts.draw(colors: { (key: LabyrinthPartKey) -> Vec4 in table[key] ?? black }, view: camera.view(),
