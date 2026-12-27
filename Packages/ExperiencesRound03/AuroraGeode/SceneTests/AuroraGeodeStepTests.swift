@@ -805,7 +805,8 @@ enum AuroraGeodeStepStudy {
     }
 
     /// While a light is under way its rods are stubs of 0.45 and stay inside the crystal: an interior point is at least
-    /// 0.7071 from every facet, and so is every point between two of them.
+    /// 0.7071 from every facet, and so is every point between two of them. A rod that draws in or grows never reaches
+    /// farther from its light than the whole rod with its cap (US4, scenario 2).
     @Test func stubStaysInside() {
         let walks: [AuroraGeodeStepStudy.Walk] = Study.walks
         let found: [[Double]] = Study.each(walks.count) { (index: Int) -> [Double] in
@@ -821,22 +822,41 @@ enum AuroraGeodeStepStudy {
                 for n in normals { least = min(least, n.d - n.x * x - n.z * z) }
                 return least
             }
-            var least: [Double] = [1_000, 1_000, 1_000, 0]
+            var least: [Double] = [1_000, 1_000, 1_000, 0, -1_000]
+            /// The coded fan of light `i` in scene `scene`, coded once.
+            var fans: [Int: Mesh] = [:]
+            func fan(_ scene: Int, _ i: Int) -> Mesh? {
+                if let known = fans[scene * 8 + i] { return known }
+                guard let part = Study.part(walk.scenes[scene], .fan, i),
+                      let mesh = try? AuroraGeodePartCodes.coded(part, detailTier: 3) else { return nil }
+                fans[scene * 8 + i] = mesh
+                return mesh
+            }
             for point in Truth.interior(walk.level) {
                 let place: Vec3 = Model.world(walk.level, Double(point.x), Double(point.y), 0)
                 least[0] = min(least[0], room(place.x, place.z))
             }
             for edit in 1..<walk.scenes.count {
+                let old: States = Study.states(walk.level, walk.scenes[edit - 1], walk.scenes[edit], 0, 24)
+                let new: States = Study.states(walk.level, walk.scenes[edit - 1], walk.scenes[edit], 24, 24)
                 for frame in 0...24 {
                     let states: States = Study.states(walk.level, walk.scenes[edit - 1], walk.scenes[edit], frame, 24)
                     for (i, pose) in states.poses.enumerated() {
                         least[1] = min(least[1], room(pose.x, pose.z))
-                        guard pose.growth == 0 else { continue }
-                        let shown: AuroraGeodeSceneSnapshot = walk.scenes[pose.newer ? edit : edit - 1]
-                        guard let fan = Study.part(shown, .fan, i),
-                              let mesh = try? AuroraGeodePartCodes.coded(fan, detailTier: 3) else {
+                        guard pose.growth < 1 else { continue }
+                        guard let mesh = fan(pose.newer ? edit : edit - 1, i) else {
                             least[2] = -1
                             continue
+                        }
+                        let rest: (x: Double, z: Double) = pose.newer ? (new.poses[i].x, new.poses[i].z)
+                            : (old.poses[i].x, old.poses[i].z)
+                        var whole: [Double] = [0, 0, 0]
+                        for vertex in mesh.positions.indices {
+                            let code: Int = Study.code(mesh, vertex)
+                            guard code < 3 else { continue }
+                            let dx: Double = mesh.positions[vertex].x - rest.x
+                            let dz: Double = mesh.positions[vertex].z - rest.z
+                            whole[code] = max(whole[code], (dx * dx + dz * dz).squareRoot())
                         }
                         for vertex in mesh.positions.indices {
                             let code: Int = Study.code(mesh, vertex)
@@ -844,23 +864,28 @@ enum AuroraGeodeStepStudy {
                             let at: Vec3 = Study.moved(mesh.positions[vertex], .fan, i, code, states)
                             let dx: Double = at.x - pose.x
                             let dz: Double = at.z - pose.z
+                            let reach: Double = (dx * dx + dz * dz).squareRoot()
+                            least[4] = max(least[4], reach - whole[code])
+                            guard pose.growth == 0 else { continue }
                             least[2] = min(least[2], room(at.x, at.z))
-                            least[3] = max(least[3], (dx * dx + dz * dz).squareRoot())
+                            least[3] = max(least[3], reach)
                         }
                     }
                 }
             }
             return least
         }
-        var least: [Double] = [1_000, 1_000, 1_000, 0]
+        var least: [Double] = [1_000, 1_000, 1_000, 0, -1_000]
         for row in found {
             for i in 0..<3 { least[i] = min(least[i], row[i]) }
             least[3] = max(least[3], row[3])
+            least[4] = max(least[4], row[4])
         }
         #expect(abs(least[0] - 0.7071) <= 1e-4, "interior points: \(least[0])")
         #expect(least[1] >= least[0] - 1e-9, "drawn places: \(least[1])")
         #expect(least[2] > 0.2, "stub vertices: \(least[2])")
         #expect(least[3] > 0.45 && least[3] < 0.49, "the stub with its cap: \(least[3])")
+        #expect(least[4] > -1_000 && least[4] <= 1e-9, "a rod reaches \(least[4]) beyond its exit")
     }
 
     /// The largest distance between the moved vertices of `scene`'s sources, fans, marks and verdict under `a` and `b`.

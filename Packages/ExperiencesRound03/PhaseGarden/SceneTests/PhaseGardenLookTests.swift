@@ -70,6 +70,8 @@ struct BloomLookRun: Sendable {
 struct BloomLookWalk: Sendable {
     /// Codes of coded vertices (`codesDecodeToTheirPiece`).
     var codes: BloomLookTally = BloomLookTally()
+    /// Codes of coded vertices at every tick of the five still levels on row 3.
+    var stillCodes: BloomLookTally = BloomLookTally()
     /// Ticks of bead vertices (`beadsDecodeToTheirTick`).
     var beads: BloomLookTally = BloomLookTally()
     /// Moved vertices at the end of a step (`stepEndsOnTheUpperMesh`).
@@ -78,6 +80,7 @@ struct BloomLookWalk: Sendable {
     /// Adds another walk.
     mutating func merge(_ other: BloomLookWalk) {
         codes.merge(other.codes)
+        stillCodes.merge(other.stillCodes)
         beads.merge(other.beads)
         steps.merge(other.steps)
     }
@@ -454,9 +457,10 @@ enum BloomLookModel {
                  boundsCentre: s.boundsCentre, boundsRadius: s.boundsRadius)
     }
 
-    /// The run of `gusts` with the records of every tick; `judged` also walks the meshes (the steps of a target only).
+    /// The run of `gusts` with the records of every tick; `judged` also walks the meshes (the steps of a target only),
+    /// `still` the codes of every tick.
     static func run(_ level: Level, _ gusts: GustLoop, label: String, entry: PhaseGardenCurriculumEntry? = nil,
-                    judged: Bool = false, steps: Bool = false) -> BloomLookRun {
+                    judged: Bool = false, steps: Bool = false, still: Bool = false) -> BloomLookRun {
         let cache: BloomSceneCache = BloomSceneCache(level: level)
         let truth: BloomSceneTruth = Model.truth(level, gusts)
         let look: BloomLook? = steps ? try? BloomLookTable.standard.look(tier: 0) : nil
@@ -469,6 +473,7 @@ enum BloomLookModel {
             guard judged else { continue }
             walkBeads(scene, level, truth, label, &walk.beads)
             if tick == truth.focus { walkCodes(scene, level, truth, label, &walk.codes) }
+            if still { walkCodes(scene, level, truth, label, &walk.stillCodes) }
             if let look, let last { walkStep(last, scene, level, label, look, &walk.steps) }
             last = scene
         }
@@ -484,7 +489,7 @@ enum BloomLookModel {
             let start: Bool = index % 2 == 0
             return run(entry.level, start ? entry.level.startGusts : entry.target,
                        label: entry.level.id + (start ? " start" : " target"), entry: entry, judged: true,
-                       steps: !start)
+                       steps: !start, still: BloomSceneFixtures.pinnedIndices.contains(index / 2))
         }
     }()
 
@@ -1569,6 +1574,14 @@ enum BloomLookModel {
         let tally: Tally = Look.walked.codes
         #expect(tally.wrong == 0, "\(tally.wrong) wrong: \(tally.problems)")
         #expect(tally["scenes"] == 800 && tally["row 0"] == 1_003_192, "\(tally.counts)")
+        // The five still levels at every tick, start and target (SC-R03G2105-003).
+        let still: Tally = Look.walked.stillCodes
+        var ticks: Int = 0
+        for index in Fixtures.pinnedIndices { ticks += 2 * (Fixtures.entries[index].level.horizon + 1) }
+        var checked: Int = 0
+        for row in 0...3 { checked += still["row \(row)"] }
+        print("PROBE codes-every-tick \(still["scenes"]) \(checked) \(still.wrong)")
+        #expect(still.wrong == 0 && still["scenes"] == ticks && checked > 0, "\(still.wrong): \(still.problems)")
         #expect(tally["largest 25"] > 0 && tally["largest 26"] == 0, "the curriculum reaches 25: \(tally.counts)")
         #expect(Fixtures.entries.contains { $0.level.linkCount == 0 }, "a level without links")
         #expect(Fixtures.entries.contains { $0.level.stamina.contains(0) }, "a flower without pips")

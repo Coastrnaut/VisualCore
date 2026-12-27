@@ -1109,7 +1109,11 @@ import VisualCoreShaderSource
                 for tick in 0...level.horizon {
                     let snapshot: Snapshot = try cache.snapshot(patterns: list[job].patterns, tick: tick,
                                                                 tier: list[job].tier)
-                    row.scenes += 1
+                    if list[job].tier == 0 {
+                        try Self.readCodes(snapshot, level, truth, into: &row)
+                    } else {
+                        row.scenes += 1
+                    }
                     Self.readEchoes(snapshot, level, truth, into: &row)
                 }
             } catch {
@@ -1121,6 +1125,9 @@ import VisualCoreShaderSource
         for row in rows { every.merge(row) }
         #expect(every.scenes == 2 * (7 + 10 + 13 + 18 + 27) + 121, "\(every.scenes) scenes")
         #expect(every.echoMismatches == 0 && every.problems.count == 0, "\(every.problems.first)")
+        // The codes of the five stills at every tick, too (SC-R03G2005-003).
+        print("PROBE codes-every-tick \(every.scenes - 121) \(every.vertices) \(every.mismatches)")
+        #expect(every.mismatches == 0 && every.vertices > 0 && every.vertices == every.expected)
         // Every tick 0 … 120 at the farthest an echo reaches from its centre.
         for tick in 0...120 {
             let height: Double = 1.60 + 0.25 * Double(tick)
