@@ -586,7 +586,7 @@ PNGs with their SHA-256.
   - Check: `probe-r2` (row 20), `no-copy` (row 21).
   - Requirements: FR-R03G2404-006, FR-R03G2404-010; SC-R03G2404-004.
   - Depends on: T-R03G2404-034. — Verified 2026-12-27: `probe-r2` equals probe.txt over 334 lines (empty diff), `no-copy` prints all three files; no force unwrap, fatalError, clock, UIKit or Rendering import in the scene.
-- [ ] T-R03G2404-036 (lead) W4: install the experience and commit it.
+- [X] T-R03G2404-036 (lead) W4: install the experience and commit it.
   - Files: `ER3/Package.swift` (product and target `SnowflakeFoundryExperience`, test target
     `SnowflakeFoundryExperienceTests`); the files of T-031 and T-032.
   - Work: compare C's and T's names with each other and with the installed scene, install, row 22, commit. Do not push:
@@ -594,7 +594,7 @@ PNGs with their SHA-256.
   - Expected: the package builds with all four new targets.
   - Check: `build-experience` (row 22).
   - Requirements: FR-R03G2404-011.
-  - Depends on: T-R03G2404-031, T-R03G2404-032, T-R03G2404-035.
+  - Depends on: T-R03G2404-031, T-R03G2404-032, T-R03G2404-035. — Verified 2026-12-27: `build-experience` exit 0 with the four new targets; installed, not pushed until the first iOS build.
 - [ ] T-R03G2404-037 (lead) Snowflake Foundry moves from CI group a to group h, measured on the committed tree.
   - Files: `.github/workflows/ci.yml`.
   - Work: re-read both filters; a filter that another gate changed replaces the plan's and is named in the tick. Run

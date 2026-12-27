@@ -116,6 +116,7 @@ let package = Package(
         .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
         // R03-G24-04: Snowflake Foundry's scene compiler and its GL drawing.
         .library(name: "SnowflakeFoundryScene", targets: ["SnowflakeFoundryScene"]),
+        .library(name: "SnowflakeFoundryExperience", targets: ["SnowflakeFoundryExperience"]),
         // R03-G25-01: Geode Locksmith's rule kernel (integrated at X-R03-G25).
         .library(name: "GeodeLocksmithCore", targets: ["GeodeLocksmithCore"]),
         // R03-G25-04: Geode Locksmith's scene compiler and its GL drawing.
@@ -194,6 +195,21 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "SnowflakeFoundry/SceneTests"),
+        .target(name: "SnowflakeFoundryExperience",
+                dependencies: ["SnowflakeFoundryScene", "SnowflakeFoundryCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "SnowflakeFoundry/Experience"),
+        .testTarget(name: "SnowflakeFoundryExperienceTests",
+                    dependencies: ["SnowflakeFoundryExperience", "SnowflakeFoundryScene", "SnowflakeFoundryCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "SnowflakeFoundry/ExperienceTests"),
         // R03-G23-01: Aurora Geode's pure rule kernel on the shared half-space ray query, puzzle contract and product search.
         .target(name: "AuroraGeodeCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
