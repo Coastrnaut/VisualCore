@@ -302,59 +302,59 @@ the game compile its programs again.
 
 ### Functional Requirements
 
-- **FR-R04F05-001 (audit)**: The feature MUST deliver `docs/architecture/shading-audit-round4.md`. It lists for each
+- **FR-R04F05-001** (audit): The feature MUST deliver `docs/architecture/shading-audit-round4.md`. It lists for each
   family and all 25 games the shading demands of round4.md section 3.2 and the nine portrayal needs of the geometry
   audit (docs/architecture/geometry-audit-round4.md:61, :63, :86, :98, :120, :136, :151, :162, :174), each as covered,
   composition, gap, lift or R04-F06, with file and line. A script MUST check every named declaration and MUST exit
   non-zero while one is missing.
-- **FR-R04F05-002 (P1, stage table)**: `LitProgramSource.table(stages:backdrop:)` MUST build the table from
+- **FR-R04F05-002** (P1, stage table): `LitProgramSource.table(stages:backdrop:)` MUST build the table from
   `LitProgramStage` values (class, vertex text and name, fragment text and name, `DefineSet`). It MUST expand both
   stages
   with the shared library and MUST throw a typed error for a duplicate class, more than 64 classes and an expansion
   failure. Today's `table(programs:…)` MUST stay unchanged.
-- **FR-R04F05-003 (P1, variants)**: A `VariantCombination` MUST be usable as it is through its `defines`. The feature
+- **FR-R04F05-003** (P1, variants): A `VariantCombination` MUST be usable as it is through its `defines`. The feature
   MUST NOT add a second variant type, cache, warm-up or preprocessor. Unknown classes MUST still go through the existing
   `lookup` with its `#error` program.
-- **FR-R04F05-004 (P2, dispersion)**: `vc_dispersedRays` and its CPU twin MUST return three unit directions for one
+- **FR-R04F05-004** (P2, dispersion): `vc_dispersedRays` and its CPU twin MUST return three unit directions for one
   incident ray, one normal and three index ratios (0.5 … 2). A totally reflected channel MUST return the mirror
   direction. The twin MUST refuse a zero vector; the GLSL MUST pass the ray on for a zero normal and use the normal
   for a zero ray, so that no direction is ever zero. The text MUST say that this is an approximation of appearance and
   never a rule of play.
-- **FR-R04F05-005 (P3, contour)**: `vc_contour(value, spacing, halfWidth, footprint)` and its twin MUST return 0 … 1 by
+- **FR-R04F05-005** (P3, contour): `vc_contour(value, spacing, halfWidth, footprint)` and its twin MUST return 0 … 1 by
   the formula in "Formulas". The soft edge MUST be at most half a spacing, so that every footprint from half a spacing
   on gives one tone. The footprint MUST be an argument; screen derivatives MUST NOT be used, because the CPU
   twin could not follow them.
-- **FR-R04F05-006 (P4, motion)**: `VertexMotion.Move` MUST provide (a) turn, uniform growth and shift about a centre
+- **FR-R04F05-006** (P4, motion): `VertexMotion.Move` MUST provide (a) turn, uniform growth and shift about a centre
   and `VertexMotion.Twist` (b) twist about an axis, each with `vc_motion…` in GLSL, for position and normal. The exact
   inverse on the CPU MUST exist for positions; none is given for normals. The axis MUST be stored normalised. At rest
   both MUST return the input bit for bit, and twin and shader MUST test rest by the same condition. Inputs MUST be
   bounded as in the input schema, so that an accepted motion never gives a value that is not finite. Sine and cosine
   of the turn MUST be computed on the CPU and passed in.
-- **FR-R04F05-007 (P5, peak key)**: The `emissive` pass MUST accept `key` (0 luminance, the default; 1 largest
+- **FR-R04F05-007** (P5, peak key): The `emissive` pass MUST accept `key` (0 luminance, the default; 1 largest
   channel). Key 1 MUST use its own prefilter program, built only when first used. With key 0 the three existing
   fragment texts, the program count and every frame MUST stay as they are. A graph stored without `key` MUST be read
   as key 0. If the peak program cannot be built, the pass MUST hand its input through, and a test MUST show it.
   `EmissiveReference` MUST gain the twin.
-- **FR-R04F05-008 (P5, glow and cap)**: `GlowSetting.graph(reduceFlashing:key:)` MUST be an added overload, and
+- **FR-R04F05-008** (P5, glow and cap): `GlowSetting.graph(reduceFlashing:key:)` MUST be an added overload, and
   `GlowSetting` MUST keep its stored fields and `encodingFields`. `LitShading.capPeak` with its GLSL twin MUST scale a
   colour so its largest channel does not exceed a cap, keeping the hue. The text of the overload MUST say that with the
   peak key the `softStartAbove` of the setting has to be that peak cap, and that a game which uses the peak key adds
   the key to its own look encoding, because `encodingFields` does not hold it.
-- **FR-R04F05-009 (P6, breath)**: `TravellingWave.breath(rhythm:beat:period:)` MUST equal `gain` with core 1, wave 0,
+- **FR-R04F05-009** (P6, breath): `TravellingWave.breath(rhythm:beat:period:)` MUST equal `gain` with core 1, wave 0,
   length 1 and position 0 bit for bit. The five recorded games MUST NOT be edited in this gate.
-- **FR-R04F05-010 (library rules)**: New GLSL MUST be in new include files with guards, `highp` and no texture, no
+- **FR-R04F05-010** (library rules): New GLSL MUST be in new include files with guards, `highp` and no texture, no
   uniform block and no loop. Each MUST compile alone and together with all others. No existing file under `vc` and no
   existing effect text MUST change. Each twin MUST match its GPU form within 2/255 per 8-bit channel inside the
   GPU range of the input schema.
-- **FR-R04F05-011 (compatibility)**: Every stored digest, still, golden value, shader source pin and package manifest
+- **FR-R04F05-011** (compatibility): Every stored digest, still, golden value, shader source pin and package manifest
   of a recorded game MUST stay unchanged. The public API MUST only gain lines. Every declaration MUST have `///` text
   with range, cost and determinism.
-- **FR-R04F05-012 (proof and documents)**: The gate MUST show host tests, simulator parity, six GL stills, the API
+- **FR-R04F05-012** (proof and documents): The gate MUST show host tests, simulator parity, six GL stills, the API
   baseline and the seven-step reference regression, and MUST update the documents listed under Files. The scene that
   draws a piece through its own vertex stage MUST be shared as `LitPieceScene`, compiled only with `DEBUG` or
   `VISUALCORE_AUTOMATION`; the five recorded games that hold a copy MUST NOT be edited in this gate.
 
-- **FR-R04F05-013 (renderer reuse, ruling R-reuse)**: When a part of `LitPartDrawing` changes its program class and
+- **FR-R04F05-013** (renderer reuse, ruling R-reuse): When a part of `LitPartDrawing` changes its program class and
   keeps its mesh, the drawing MUST keep the replaced renderer and MUST use it again when the class returns, without a
   build, a program request or a release. At most one renderer per class and key MAY be kept. A changed mesh, a vanished
   key, `release()` and a lost context MUST end the reuse, the last without a GL call. No public name MUST be added,
