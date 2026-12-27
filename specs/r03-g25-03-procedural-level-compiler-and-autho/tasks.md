@@ -536,17 +536,17 @@ plain oracles.
 - [ ] T-R03G2503-060 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-time seconds`
   printed (0.47 s in scratch), not asserted. Check: run-check `compile-time`. After: 059. Refs: spec §Nonfunctional
   guardrails.
-- [ ] T-R03G2503-061 [US2] (Lead) Make the export outside the Documents folder: `git archive HEAD` (whole tree)
+- [X] T-R03G2503-061 [US2] (Lead) Make the export outside the Documents folder: `git archive HEAD` (whole tree)
   unpacked into this gate's own emptied `<export>`, then `cp -c -R` of `External/projectm-ios/Build/ANGLEFrameworks`
   to the same relative place, never a symlink. Another gate's export is never touched. Expected: `diff -r` of `GL`
   against the export is empty; HEAD is noted. Check: those outputs; no run-check. After: 058. Refs: SC-R03G2503-004,
-  plan §Simulator matrix.
-- [ ] T-R03G2503-062 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 056, no failure,
+  plan §Simulator matrix. — Verified 2026-12-26: export of 17f3b54c9, shared by the open gates and made from HEAD in one step (it was not this gate's own folder); `diff -r` of this gate's folder is empty; the ANGLE frameworks are APFS copies.
+- [X] T-R03G2503-062 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 056, no failure,
   the pinned digest loaded. If it stalls while preparing tests, `sample` the simulator's xctest process before any
   retry; near 540 s it is split by suite, the recompile suite alone. If it stops at 540 s while still building, run
   `sim-build-27-x`, then the pass again as `core-27-x-r2`. iOS 26.5 is read at X-R03-G25. Check: run-check `core-27-x`;
   the tick names the exported HEAD; the record is scanned for forbidden paths at once. After: 060, 061. Refs: US2-AC2,
-  SC-R03G2503-004.
+  SC-R03G2503-004. — Verified 2026-12-26: `core-27-x` from the export of 17f3b54c9: 190 tests in 14 suites as on the host, digest e18d068d…f7c4 equal to the pin, 0 failures.
 - [ ] T-R03G2503-063 (Lead) Group mirror, alone, with the filter that names `GeodeLocksmith` copied from ci.yml at the
   run (group a, line 296 at tasks time), on the tree that holds whichever of R03-G23-03 and R03-G24-03 have landed;
   both are named in the tick. Expected: exit 0; below 432 s nothing; 432 … 459 s a note; 459 s or more, or a stop at

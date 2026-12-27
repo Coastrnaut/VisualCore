@@ -514,20 +514,20 @@ oracles.
 
 ## Phase 9: iOS 27.2 and the CI group (lead)
 
-- [ ] T-R03G2203-049 [US2] (Lead) Make the export from HEAD after 048, outside ~/Documents: `git archive HEAD Packages
+- [X] T-R03G2203-049 [US2] (Lead) Make the export from HEAD after 048, outside ~/Documents: `git archive HEAD Packages
   docs scripts | tar -x -C <export>`, then the two ANGLE xcframeworks with `cp -cR
   External/projectm-ios/Build/ANGLEFrameworks <export>/External/projectm-ios/Build/`. The folder must not exist before
   (`rm -rf` it if it is this gate's own). The check record stores its relative form, so its name holds no session id.
   Expected: HEAD and the tree hash of `Packages/ExperiencesRound03` noted. Check: `diff -r
   Packages/ExperiencesRound03/MoireObservatory <export>/Packages/ExperiencesRound03/MoireObservatory` is empty. After:
-  048. Refs: SC-R03G2203-004.
-- [ ] T-R03G2203-050 [US2] (Lead) iOS 27.2. Expected: the test count of 046, the pinned digest equal, no failure. "timed
+  048. Refs: SC-R03G2203-004. — Verified 2026-12-26: export of 17f3b54c9 (trees 6d2d1d8d6fec and 41019a64bb1f); `diff -r` of this gate's folder is empty; the ANGLE frameworks are APFS copies.
+- [X] T-R03G2203-050 [US2] (Lead) iOS 27.2. Expected: the test count of 046, the pinned digest equal, no failure. "timed
   out while preparing to run tests": `sample` the simulator's xctest process before any retry. If the export cannot
   build for a missing binary, the same run from the repository is recorded as `core-27` with the reason. Check:
   run-check `core-27-x` = `python3 <export>/scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
   MoireObservatoryCoreTests --result-name r03g2203-core-27-x`; scan the record at once for forbidden paths. After: 049.
-  Refs: US2-AC2, SC-R03G2203-004.
+  Refs: US2-AC2, SC-R03G2203-004. — Verified 2026-12-26: `core-27-x`: 175 tests in 14 suites as on the host, digest ab7c5836…d26b equal to the pin, 0 failures.
 - [X] T-R03G2203-051 (Lead) Group c mirror, alone. Copy the filter that names `MoireObservatory` from ci.yml verbatim
   at run time (group c, line 316 at tasks time). Expected: exit 0, each test-run line quoted, the elapsed seconds
   judged: up to 432 s nothing; above 432 s noted; 459 s or more, or a stop at 540 s, starts 052. Base 397.6 s,

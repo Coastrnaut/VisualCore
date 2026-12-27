@@ -530,17 +530,17 @@ oracles.
 
 ## Phase 9: iOS 27.2 and the CI group (lead)
 
-- [ ] T-R03G2403-059 [US2] (Lead) Make the export from HEAD after 058, outside ~/Documents: `git archive HEAD` (whole
+- [X] T-R03G2403-059 [US2] (Lead) Make the export from HEAD after 058, outside ~/Documents: `git archive HEAD` (whole
   tree) unpacked into an emptied `<export>`, then `cp -c -R` of `External/projectm-ios/Build/ANGLEFrameworks` to the
   same relative place, never a symlink. The check record stores the relative path, so the folder name is neutral,
   without a session id. Expected: `export-head` exits 0 and its log has no line of this gate's paths; a line of
   another gate is named in the tick, and the export still holds HEAD; HEAD and the tree hashes of
   `Packages/ExperiencesRound03` and `Packages/VisualCore` are noted. Check: run-check `export-head`; `diff -r` of `SF`
-  against the export is empty. After: 058. Refs: SC-R03G2403-004.
-- [ ] T-R03G2403-060 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 055, no
+  against the export is empty. After: 058. Refs: SC-R03G2403-004. — Verified 2026-12-26: `export-head` exit 0, no line; export of 17f3b54c9 (trees 6d2d1d8d6fec and 41019a64bb1f); `diff -r` of this gate's folder is empty; the ANGLE frameworks are APFS copies.
+- [X] T-R03G2403-060 [US2] (Lead) The gate's one simulator pass, iOS 27.2. Expected: the test count of 055, no
   failure, the pinned digest loaded. If the run times out while preparing tests, `sample` the simulator's xctest
   process before any retry. iOS 26.5 is not run here; its digest is read at X-R03-G24. Check: run-check `sim-27-x`;
-  the record is scanned for forbidden paths at once. After: 059. Refs: US2-AC2, SC-R03G2403-004.
+  the record is scanned for forbidden paths at once. After: 059. Refs: US2-AC2, SC-R03G2403-004. — Verified 2026-12-26: `sim-27-x`: 180 tests in 14 suites as on the host, digest b1f46071…aa02 equal to the pin, 0 failures.
 - [ ] T-R03G2403-061 (Lead) Group a mirror, alone, with the filter that names `SnowflakeFoundry` copied verbatim from
   ci.yml at run time (line 296 at tasks time), on the tree that holds whichever of R03-G23-03 and R03-G25-03 have
   landed; both are named in the tick. Expected: exit 0; up to 432 s nothing; above 432 s noted; 459 s or more, or a

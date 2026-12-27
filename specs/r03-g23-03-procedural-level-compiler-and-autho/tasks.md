@@ -496,17 +496,17 @@ per band.
 
 ## Phase 9: iOS 27.2 and the CI group (lead)
 
-- [ ] T-R03G2303-051 [US2] (Lead) Make the export from HEAD after 048, outside ~/Documents: `git archive HEAD` (whole
+- [X] T-R03G2303-051 [US2] (Lead) Make the export from HEAD after 048, outside ~/Documents: `git archive HEAD` (whole
   tree) unpacked into an emptied `<export>`, then `cp -c -R` of `External/projectm-ios/Build/ANGLEFrameworks` to the
   same relative place. Only this gate's own folder is ever removed. The check record stores its relative form, so its
   name holds no session id. Expected: HEAD and the tree hashes of `Packages/ExperiencesRound03` and
   `Packages/VisualCore` noted. Check: `diff -r Packages/ExperiencesRound03/AuroraGeode
-  <export>/Packages/ExperiencesRound03/AuroraGeode` is empty. After: 049. Refs: SC-R03G2303-004.
-- [ ] T-R03G2303-052 [US2] (Lead) iOS 27.2, the gate's one simulator pass. Expected: the test count of 045, the pinned
+  <export>/Packages/ExperiencesRound03/AuroraGeode` is empty. After: 049. Refs: SC-R03G2303-004. — Verified 2026-12-26: export of 17f3b54c9 (trees 6d2d1d8d6fec and 41019a64bb1f); `diff -r` of this gate's folder is empty; the ANGLE frameworks are APFS copies.
+- [X] T-R03G2303-052 [US2] (Lead) iOS 27.2, the gate's one simulator pass. Expected: the test count of 045, the pinned
   digest equal, no failure. A cold build stopped at the limit is continued as `core-27-r2`, whose derived data in the
   export are reused; "timed out while preparing to run tests": `sample` the simulator's xctest process before any
   retry. Check: run-check `core-27`; scan the record at once for forbidden paths. After: 051. Refs: US2-AC2,
-  SC-R03G2303-004.
+  SC-R03G2303-004. — Verified 2026-12-26: `core-27`: 176 tests in 15 suites as on the host, digest 264830f1…0455 equal to the pin, 0 failures.
 - [X] T-R03G2303-053 (Lead) Group a mirror, alone. Copy the filter that names `AuroraGeode` from ci.yml verbatim at run
   time (group a, line 296 at tasks time). Expected: exit 0, each test-run line quoted, the elapsed seconds judged: up
   to 432 s nothing; above 432 s noted in the evidence note; 459 s or more, or a stop at 540 s, starts 054. Base
