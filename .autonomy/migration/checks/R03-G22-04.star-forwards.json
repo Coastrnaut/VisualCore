@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-F",
+    "try MeshOutline.star(",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:12:04+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.star-forwards.log",
+  "log_sha256": "716b3b643bd839f161287c383eec524d90f7d2d656d28265da5f8fb63bfb5b07",
+  "name": "star-forwards",
+  "started": "2026-12-27T04:12:04+00:00",
+  "timed_out": false
+}

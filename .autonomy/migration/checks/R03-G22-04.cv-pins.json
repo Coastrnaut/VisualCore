@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "c74441056",
+    "Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift",
+    "201",
+    "207"
+  ],
+  "command": "python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 201 207",
+  "elapsed_seconds": 0.031,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:12:04+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.cv-pins.log",
+  "log_sha256": "48857f7caa396bd0a4160b8a4fc2281fad851f7862d36349e86d2e14c995707b",
+  "name": "cv-pins",
+  "started": "2026-12-27T04:12:04+00:00",
+  "timed_out": false
+}

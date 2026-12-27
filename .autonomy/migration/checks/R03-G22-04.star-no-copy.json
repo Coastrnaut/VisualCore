@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "radii.append(",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -F 'radii.append(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:12:04+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.star-no-copy.log",
+  "log_sha256": "242bed2a02ae46dbebaede9e1ea4b6d8df32c5273fae8b038fa19b2619fc1d63",
+  "name": "star-no-copy",
+  "started": "2026-12-27T04:12:04+00:00",
+  "timed_out": false
+}

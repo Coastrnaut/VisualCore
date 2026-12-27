@@ -416,18 +416,12 @@ public enum PhotonOrchardSceneCompiler {
         try LatticeLayout.bed(size: size, margin: groundMargin, thickness: groundThickness)
     }
 
-    /// One leaf tuft on `centre`: the 10-point star `polar(radii: [0.40, 0.18] × 5, samples: 1, from: π/2)`, depth
-    /// 0.30. Not validated here.
+    /// One leaf tuft on `centre`: the shared star outline of 5 tips, radii 0.40 and 0.18, depth 0.30. Not validated
+    /// here.
     ///
     /// Range: a finite centre. Cost: O(10). Deterministic. - Throws: `MeshError`.
     static func leafMesh(centre: Vec3) throws(MeshError) -> Mesh {
-        var radii: [Double] = []
-        radii.reserveCapacity(2 * leafLobes)
-        for _ in 0..<leafLobes {
-            radii.append(leafOuter)
-            radii.append(leafInner)
-        }
-        let outline: [Vec2] = try MeshOutline.polar(radii: radii, samples: 1, from: Double.pi / 2)
+        let outline: [Vec2] = try MeshOutline.star(points: leafLobes, outer: leafOuter, inner: leafInner)
         return try Mesh.flatPrism(outline: outline, depth: leafDepth, centre: centre)
     }
 

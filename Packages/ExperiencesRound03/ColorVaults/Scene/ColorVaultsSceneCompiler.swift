@@ -322,19 +322,14 @@ public enum ColorVaultsSceneCompiler {
 
     /// The beacon outline of stored target `target` at circumradius `radius`: the dark star for 12, else the glyph
     /// shape of `HueStep(wrapping: target).glyph` (circle 12-gon from π/2, triangle from π/2, square from π/4,
-    /// diamond from π/2), with its mark count (0 for the star). The hue outline is the shared `MeshOutline.hueGlyph`.
+    /// diamond from π/2), with its mark count (0 for the star). The star is the shared `MeshOutline.star`, the hue
+    /// outline the shared `MeshOutline.hueGlyph`.
     ///
-    /// Range: a stored target 0 … 12 and a positive radius. Cost: O(12). Deterministic. - Throws: `polar`'s
+    /// Range: a stored target 0 … 12 and a positive radius. Cost: O(12). Deterministic. - Throws: the outline's
     /// `MeshError` (cannot fire: positive radii).
     static func beaconOutline(target: Int, radius: Double) throws(MeshError) -> (outline: [Vec2], marks: Int) {
         if target == ColorVaultsLevel.darkTarget {
-            var radii: [Double] = []
-            radii.reserveCapacity(8)
-            for _ in 0..<4 {
-                radii.append(glyphRadius * radius)
-                radii.append(starInner * radius)
-            }
-            return (try MeshOutline.polar(radii: radii, samples: 1, from: Double.pi / 2), 0)
+            return (try MeshOutline.star(points: 4, outer: glyphRadius * radius, inner: starInner * radius), 0)
         }
         let glyph: HueGlyph = HueStep(wrapping: target).glyph
         return (try MeshOutline.hueGlyph(glyph, circumradius: glyphRadius * radius), glyph.marks)
