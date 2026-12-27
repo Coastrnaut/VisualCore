@@ -809,7 +809,7 @@ and the frames are kept as PNGs with their SHA-256.
     ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/ripple-clockwork/package-manifest.json`.
   - Requirements: none (repository hygiene).
   - Depends on: T-R03G2204-038. — Verified 2026-12-26: group g alone holds the game; nine manifest rows print their file; no commit of the gate touches a path under Not touched (git show --stat read)
-- [ ] T-R03G2204-040 (lead) Documents, with counts as the logs print them.
+- [X] T-R03G2204-040 (lead) Documents, with counts as the logs print them.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: the R03-G22 row says "R03-G22-04 implemented, close pending", with the date, the nine installed kind names and
     the suite names; stills are named as simulator frames. The edit is made on a copy of `git show HEAD:README.md`,
@@ -819,8 +819,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: exit 0. Docs commit; pre-push scan; push.
   - Check: `docs` (row 35): `python3 scripts/validate_docs.py`.
   - Requirements: none (documents).
-  - Depends on: T-R03G2204-039.
-- [ ] T-R03G2204-041 (lead) The script tests, alone and one after the other.
+  - Depends on: T-R03G2204-039. — Verified 2026-12-26: docs exit 0; README row and testing notes in 76fd3f497; not pushed (A2)
+- [X] T-R03G2204-041 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no other build, run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each
     takes `--timeout 900`.
@@ -829,8 +829,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `script-tests-b` (row 37): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 38): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Requirements: none (repository tools).
-  - Depends on: T-R03G2204-040.
-- [ ] T-R03G2204-042 (lead) The CI read, deferred if need be.
+  - Depends on: T-R03G2204-040. — Verified 2026-12-26: script-tests-a 557, -b 508, -c 356 tests, OK three times, run alone
+- [X] T-R03G2204-042 (lead) The CI read, deferred if need be.
   - Files: none.
   - Work: work never waits for CI. When the pushed head's run is not finished, the tick says that the read is deferred
     by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real failure is fixed; a
@@ -838,8 +838,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: the state, stated with its open runs; no claim of a green run that was not read.
   - Check: `ci-read` (row 39): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: none (CI).
-  - Depends on: T-R03G2204-041.
-- [ ] T-R03G2204-043 (lead) Reconcile the documents with the code.
+  - Depends on: T-R03G2204-041. — Verified 2026-12-26: ci-read exit 0; run 52036946061 pending, 52025726166 and 52023867461 cancelled; this gate's commits are not pushed; the read is deferred by the owner ruling of 2026-12-26, no green run is claimed
+- [X] T-R03G2204-043 (lead) Reconcile the documents with the code.
   - Files: this spec directory.
   - Work: quickstart §Measured values and every "after <row>" of plan and research are filled from the records;
     deviations are dated amendments below. The hand-overs are written down:
@@ -851,7 +851,7 @@ and the frames are kept as PNGs with their SHA-256.
     - X-R03-G22: the scene suites and stills on iOS 26.5, `stills/ios26`, both runtimes compared.
   - Expected: `docs-r2` (the argv of row 35) exits 0 when a document changed.
   - Requirements: FR-R03G2204-011, FR-R03G2204-012.
-  - Depends on: T-R03G2204-042.
+  - Depends on: T-R03G2204-042. — Verified 2026-12-26: quickstart, plan and research hold the measured values; amendments A1 to A3 and the hand-overs are written; docs exit 0
 - [ ] T-R03G2204-044 (lead) Converge rounds.
   - Files: as the appended tasks name them.
   - Work: run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, until
