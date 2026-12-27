@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "VisualCoreStore",
+    "--",
+    "Packages/ExperiencesRound03/Package.swift"
+  ],
+  "command": "git grep --no-index -L -F -e VisualCoreStore -- Packages/ExperiencesRound03/Package.swift",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:22:53+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.cv-no-store-link.log",
+  "log_sha256": "7e941c1ba5b39b8cac64c3cbf030ff88fce45b4e319b46fa2fa8445de8b46965",
+  "name": "cv-no-store-link",
+  "started": "2026-12-27T05:22:53+00:00",
+  "timed_out": false
+}

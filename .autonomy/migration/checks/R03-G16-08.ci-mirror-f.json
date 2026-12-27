@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaults"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaults",
+  "elapsed_seconds": 104.319,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:24:38+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.ci-mirror-f.log",
+  "log_sha256": "260c9281c34755a1fbc69a8c0f277dd1c7b14367cb9692ab9a1acfc923b1b837",
+  "name": "ci-mirror-f",
+  "started": "2026-12-27T05:22:53+00:00",
+  "timed_out": false
+}
