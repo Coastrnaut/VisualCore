@@ -25,8 +25,8 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Phase
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenPacingTests
 ```
 
-The first needs nothing new. The second needs `TickScrub` (R03-G19-06) and `SceneAnnouncements.finished` (R03-G18-06),
-the third `TickPacer` (R03-G19-06).
+The first needs nothing new. The second needs `TickScrub` and `SceneAnnouncements.finished`, the third `TickPacer`; all
+three are committed, and so are `TickScrubSession` and `PuzzleTimeStrip` (second lift of R03-G19-06).
 
 A filter that matches nothing ends with exit 0. A run counts only when its log shows more than 0 tests.
 
@@ -61,7 +61,7 @@ looked at in this gate.
 | flashes, pg-001 ↔ pg-002 targets at tick 3 | at most 3 | RECORD |
 | largest region change of the set | 0.47 | RECORD |
 | uniform vectors of programs 10 … 14 | 20, 16, 13, 21, 17 | RECORD |
-| luminance gain at 0.2, least of the six selection stills | 0.063 | RECORD |
+| luminance gain at 0.2, mean of the whole selection, least of the six selection stills | 0.063 | RECORD |
 | luminance gain at 0.8, least of the same | 0.134 | RECORD |
 | least badge : sector, top faces, at 0.2 and 0.8 | 1.64, 1.54 | RECORD |
 | least mean raised : mean low petal, at 0.2 and 0.8 | 2.33, 2.34 | RECORD |

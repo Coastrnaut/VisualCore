@@ -2,8 +2,8 @@
 
 Decisions D0 … D14. **[M]** marks a figure of a Python model of 2026-12-27: a prediction, not a measurement of the
 app. **[L]** marks a figure from a record of an earlier gate. "Arithmetic" is worked out by hand. Nothing of this gate
-was built or tested. The models share no code with the app and read only the stored curriculum. They lie in `<scratch>`
-and move to `.autonomy/private/lead-scripts/g2106/` with the plan.
+was built or tested. The models share no code with the app and read only the stored curriculum. They lie in
+`.autonomy/private/lead-scripts/g2106/`.
 
 ## D0: the models
 
@@ -73,7 +73,13 @@ reaches, and highlight changes stay below one swing. The largest region change o
 
 - The candidate wind is left out. ↑ and ↓ change no pixel; as content they would each count as a cut and would hold the
   next real change back by 10 frames.
-- The step length comes with each call: `look.stepLength(variety:)` of the level, 0 under Reduce Motion.
+- The step length comes with each call: `look.stepLength(variety:)` of the level, 0 under Reduce Motion and while the
+  flat fallback draws (D14).
+- **How long it takes.** A wanted state that no longer changes is at rest after at most max(N + 10, N + 6 + N) frames
+  with the standard rests, 46 at N = 20 (the pacer's own bound, shared contract of R03-G19-06).
+- **Reduce Motion switched during a step.** The drawing jumps to the end tick; the pacer goes on answering the step and
+  counts its rests from the planned end. The jump may lie nearer than 10 frames to the cut before the step. It happens
+  once per switch of the setting, so it cannot add up to a flash series by play.
 - An orbit and "Reset view" are not paced: they answer the finger directly.
 
 ## D5: the petal highlight follows the petal's share (FR-008, SC-007)
@@ -118,7 +124,8 @@ pebble for a calm sector, frosted or steel for the mark. So a calm sector stays 
 | calm sector | 0.033 | 0.059 | 0.100 | 0.140 |
 
 - The ratio is stated for top faces, as R03-G21-05 stated it. On faces that look into the lamp both parts already stand
-  at the cap 0.25 without a highlight (ratio 1.00 [M]), and the rule raises that to 1.28 at 0.2 and 1.54 at 0.8.
+  at the cap 0.25 without a highlight (ratio 1.00 [M]), and the rule raises that to 1.28 at 0.2 and 1.54 at 0.8. So
+  FR-008 asks for 1.5 on top faces and between pixel means, and elsewhere only that the ratio does not fall.
 - Pixel means of the chosen slot over the test levels: at least 1.70 at 0.2 and 1.54 at 0.8 [M].
 - Rejected: a dark outline round the badge (new geometry, moves the pins of R03-G21-04); no light on the sector (the
   badge is 1 … 7 pixels at 256 [M], too small to show a selection alone).
@@ -140,6 +147,10 @@ Mean encoded luminance added to the chosen part, start pictures at the first tic
   is 0.051 (pg-041 slot 0, 18 pixels), the next 0.063; 0.8 adds at least 0.041 on top. At 0.5 a flower stands at its
   cap and Increase Contrast adds only 0.000 … 0.022. 0.15 leaves no room above the 0.05. 0.2 is also the value of
   Pendulum Timeglass.
+- **What 0.05 is measured on.** The whole selection of the six rows above, over all its visible pixels. Single pieces
+  rise less: low petals by 0.036 … 0.051, the sector of pg-041 slot 0 by 0.047 [M]. For them, and for every other slot
+  and flower, the test asks only for a rise. Fewer than 8 visible pixels give no useful mean, and none is not
+  tested.
 - `contrastGain` stays 0.8. Both are measured at implement.
 - **Glow.** The threshold is 0.55, but the soft knee starts at 0.275 (`GlowSetting.softStart`). A part at 0.40 gives at
   most (0.40 − 0.275)² ÷ (4 · 0.275) = 0.0142 of luminance to the glow (arithmetic). The sector at 0.26 gives none. A
@@ -175,9 +186,14 @@ Mean encoded luminance added to the chosen part, start pictures at the first tic
 - Flowers and pointer are meshes at the drawn present, moved with `BloomShading.moved`. In a step the corolla can come
   from the upper snapshot, so the drawing hands over both. A closed corolla (height 0) is not pickable.
 - The pointer stands for the slot nearest to its drawn angle, `BloomShading.markSlot`. Half-way counts for the later
-  slot.
-- The trail field is one flat ring (`Mesh.band`) at the bed's top from radius 2.20 to 0.20 beyond the last tick. It is
-  excluded from the 22-point fallback, so a drag that starts 20 points beside it orbits.
+  slot. No test touches it exactly half-way, where the last bit of an angle decides. In pg-001 the step from tick 2 to 3
+  has 19 frames; at frame 10 the pointer stands for slot 0 and is visible, up to frame 8 petals hide it (ray test [M]).
+- The trail field is one flat ring (`Mesh.band`) at the bed's top from radius 2.20 to 0.20 beyond the last tick. Field
+  and cursor ring are excluded from the 22-point fallback, so a drag that starts beside them orbits, unless a bead is
+  near: on every level some place 20 points outside the field has a bead within 22 points, at 150 degrees clockwise
+  from the far side none has (390 × 844, authored view, start loops [M]).
+- **Hidden pieces.** At the starts, at `focusTick`, another part covers the centre of 107 of 392 badges and of 228 of
+  540 marks (390 × 844, ray test [M]). So no test demands that every piece can be tapped.
 - Pickables are cached per snapshot pair and present (`ScenePickCache`) and built on touch-down only.
 
 **Sizes** [M], median in points; the full table with least and largest is in the spec.
@@ -202,10 +218,15 @@ neighbour costs nothing and is announced.
 | ticks, always | `PuzzlePanelRow` with `PuzzlePanelButton` | 2 | — | "Earlier", "Later" |
 
 - The wind id is the value of `GustLoop`, so a press needs no table.
-- Widths: 8 · 44 = 352 of 366 points at 390; 351 and 296 usable points at 375 and 320 give two rows of four (planned
-  contract of R03-G19-06). The wind row needs at most 220 and never wraps at the default text size (arithmetic).
+- Widths: 8 · 44 = 352 of 366 points at 390; 351 and 296 usable points at 375 and 320 give two rows of four (contract
+  of R03-G19-06). The wind row needs at most 220 and never wraps at the default text size (arithmetic).
 - Identifiers "phase-garden.slots" and "phase-garden.winds" keep the button ids apart.
-- The planned `PuzzleSlot` has no field for a glyph or a lock (OR1).
+- `PuzzleSlot.symbols` (OR1, committed in `23e16e274`) carries the flower's shape and the lock: `circle.fill`,
+  `triangle.fill`, `square.fill` and `diamond.fill` for flowers 0 … 3, as on the badges, and `lock.fill`. Symbols are
+  hidden from assistive technology, so `state`, `label` and `value` say the same in words.
+- `PuzzleTimeStrip` (second lift of R03-G19-06) holds one strip with "Earlier" and "Later" below it. Without a title it
+  takes the wind row and the tick row; the slot row stands above. It takes an empty list, so the tick row stays when no
+  slot is chosen.
 
 ## D11: scrub, end of a level, commands
 
@@ -216,6 +237,10 @@ neighbour costs nothing and is announced.
   silently at 0 steps.
 - A command first ends the touch through the shared call, then runs from the restored tick. The shared call leaves a
   press on empty space alone; one private flag of the controller covers that.
+- **An unknown accessibility id is refused before that step.** The id is looked up first; an unknown one returns the
+  unchanged output and the touch goes on. The output of a known command is made after the command, so it holds the new
+  selection and tick.
+- Wanted tick, scrub and that flag are what `TickScrubSession` holds; the controller keeps one.
 - A tap acts when it is lifted. **No tap waits for its double tap**, so the spec's edge case needs no state.
 - The four levels of SC-001 can all scrub to the last tick and move: first ticks 3, 3, 5, 6 against horizons 4, 5, 7, 11
   [M]. The discarded scrub of the transcripts goes 48 points to the left: 2 ticks on all four.
@@ -235,13 +260,19 @@ flower".
 `PhaseGardenLitDrawing` holds one level and compiles its first scene in `init`. **Decision:** the caller makes the new
 drawing on the frame on which the pacer answers the cut to that level. In the same frame it gives level, snapshots,
 present and play to the input view. Until then the old drawing and the old values stay, and the pacer lives on. `show`
-ignores a picture of another level. This is a duty of R03-G21-10. Here `PhaseGardenPacingTests` proves the pacer's half,
-and flash case 5 does it with two drawings.
+ignores a cut to another level. A step names no level, so `show` cannot refuse one: the caller must not pass a step of
+one level to the drawing of another. Until the cut is answered the wanted state is made from the new play: its level id
+and loop, no selection, its `focusTick`. This is a duty of R03-G21-10. Here `PhaseGardenPacingTests` proves the pacer's
+half, and flash case 5 does it with two drawings.
 
 ## D14: the flat fallback takes the camera
 
 `PhaseGardenGeometryDrawing` always uses the authored camera. After an orbit it would show another view than the picker
 uses. It gains a `camera`, nil for the authored one, and the lit drawing passes its own on. No highlight, no step there.
+
+During a step the fallback shows the lower tick and jumps at the last frame. If the pacer went on with steps, a step up
+and the step back would jump at frame N and at frame N + 7, nearer than the 10 frames between cuts (arithmetic from the
+code). **Decision:** the caller passes step length 0 as soon as `fallbackReason` is set, so the pacer answers cuts.
 
 ## Open until built
 

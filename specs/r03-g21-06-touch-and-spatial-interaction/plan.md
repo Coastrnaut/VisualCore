@@ -2,8 +2,8 @@
 
 **Gate**: R03-G21-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: planned, rulings at the end
 
-**Input**: the clarified spec (O1 … O5), the archived plan prompt, the planned and committed contracts of R03-G17-06,
-R03-G18-06 and R03-G19-06, and the sources read on 2026-12-27. [M] marks a figure of a Python model, a prediction; [L] a
+**Input**: the clarified spec (O1 … O5), the archived plan prompt, the committed contracts of R03-G17-06, R03-G18-06
+and R03-G19-06, and the sources read on 2026-12-27. [M] marks a figure of a Python model, a prediction; [L] a
 figure from an earlier gate's record; "arithmetic" a figure worked out by hand. Nothing of this gate was built or
 tested.
 
@@ -14,12 +14,15 @@ tested.
 - **No new shared code.** The gate adopts `Pickable.coded`, `TwistInputSettings` and `endForCommand()` (R03-G17-06),
   `DrawnStatePacer` and `SceneAnnouncements.finished` (R03-G18-06), `TickPacer`, `TickScrub` and `PuzzleSlotStrip`
   (R03-G19-06). So there is no `contracts/shared.md`, no change in `Packages/VisualCore` or
-  `Packages/VisualCoreRendering`, no VisualCore window and no reference regression. One wish to the strip's contract is
-  ruling OR1.
+  `Packages/VisualCoreRendering`, no VisualCore window and no reference regression. The one wish to the strip, ruling
+  OR1, is built: `PuzzleSlot.symbols`.
+- **Adopted too**: `TickScrubSession` and `PuzzleTimeStrip`, the second lift of R03-G19-06 (`7ba6db2d7`). They hold what
+  the controller and the strip wrapper would otherwise copy from Pendulum Timeglass.
 - **In the game**: picking, controller, input map, highlight in the CPU twin and in five program variants, a camera for
   the flat fallback, input view and strip wrapper.
 - **The highlight is not the plain shared one.** Petals take light and cap times their own brightness share, and the
-  sector of a chosen slot stops at 0.26 so that its badge keeps 1.5 times its luminance (research D5, D6).
+  sector of a chosen slot stops at 0.26 so that its badge keeps 1.5 times its luminance on top faces and in the pixel
+  mean (research D5, D6).
 - **`highlightGain` is 0.2, not 0.5**: at 0.5 nearly every part stands at the cap and Increase Contrast adds next to
   nothing (research D7).
 - **The rest before an opposite step stays 6 frames.** Walks of five steps give at most 2 flashes, mixed play with
@@ -63,9 +66,11 @@ Searches of 2026-12-27 over the Swift and GLSL sources (`git grep -n -E '<patter
 | Piece | Pattern | Found | Decision |
 |---|---|---|---|
 | input, picking or strip of this game | `(struct\|enum\|class) (Bloom(Control\|Pick\|Selection\|Input\|Strip)\|PhaseGarden(Pick\|Inter\|Input\|Loop))` | nothing | new, this game |
-| tick pacer, state pacer | `TickPacer\|DrawnStatePacer` | nothing | adopt from R03-G18-06 and R03-G19-06; no own copy |
-| scrub clamp | `TickScrub` | nothing | adopt from R03-G19-06 |
-| slot strip | `SlotStrip\|PuzzleSlot` | nothing | adopt from R03-G19-06 |
+| tick pacer, state pacer | `TickPacer\|DrawnStatePacer` | VisualCoreParameters, committed | reuse |
+| scrub clamp | `struct TickScrub` | VisualCoreScenes, committed | reuse |
+| scrub with wanted tick and ended touch | `struct TickScrubSession` | VisualCoreScenes, committed | reuse |
+| slot strip | `struct PuzzleSlotStrip\|struct PuzzleSlot` | VisualCoreUI, committed | reuse |
+| strip with "Earlier" and "Later" | `struct PuzzleTimeStrip` | VisualCoreUI, committed | reuse |
 | settings with check | `struct TwistInputSettings` | VisualCoreScenes, committed | reuse |
 | pieces by code | `static func coded` | `Pickable+Slices.swift`, committed | reuse |
 | codes by vertex run | `enum VertexCode` | VisualCoreScenes | reuse: names marks and beads for `Pickable.coded` |
@@ -165,15 +170,17 @@ VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCor
 | A1 | the pacer's content names the highlighted part, not the candidate wind | only what changes pixels may cost a cut | D4 |
 | A2 | `turnRest` 6, `cutGap` 10 | walks and mixed series | D1 … D3 |
 | A3 | petals: light and cap times brightness share | the phase stays countable | D5 |
-| A4 | sector: half light, cap 0.26; badge: full light, cap 0.40 | ratio at least 1.54 in every palette | D6 |
+| A4 | sector: half light, cap 0.26; badge: full light, cap 0.40 | ratio at least 1.54 in every palette on top faces and in the pixel mean | D6 |
 | A5 | `highlightGain` 0.2, `contrastGain` 0.8 | headroom below the cap | D7 |
 | A6 | five variant programs; all petal parts change class together | base texts stay byte-identical; far-to-near order | D8 |
 | A7 | marks and beads get pick codes from their vertex runs, then `Pickable.coded` | no own mesh cutter | D9 |
-| A8 | two shared strips, slot ids 0 … 7 and wind ids 0 … 4 | no second button grid | D10 |
+| A8 | two shared strips, slot ids 0 … 7 and wind ids 0 … 4; shapes and lock as `symbols` | no second button grid | D10 |
 | A9 | `ended: false` always | the scrub works after the end | D11 |
 | A10 | a command ends the touch, then runs | a later release must not move tick or selection | D11 |
 | A11 | texts from the readout, checked against `describe` | numbers instead of ids; two of three blooms | D12 |
 | A12 | a new level is a new drawing on the frame of the pacer's cut | one drawing holds one level | D13 |
+| A13 | step length 0 under Reduce Motion **and** while the flat fallback draws | the flat picture cannot show a step; its jumps would lie 7 frames apart | D14 |
+| A14 | an accessibility id is looked up before the touch is ended | an unknown id changes nothing | D11 |
 
 ## Numeric stability
 
@@ -190,7 +197,9 @@ VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCor
 | Failure | What happens |
 |---|---|
 | setting out of range or not finite | `TwistInputError.setting`, reason code `r3-g21.input`, no object |
-| snapshot or play of another level | selection and scrub cleared, every part only blocks |
+| snapshot or play of another level | selection cleared, the scrub back at its start, every part only blocks; level and tick stay the controller's own |
+| accessibility action with an unknown id | nothing changes, a running touch goes on |
+| the lit drawing falls back to the flat one | the caller passes step length 0; every change is a cut |
 | codes of the dial failed (`uncoded`) | the dial only blocks; no highlight there; the button row still works |
 | codes of a flower failed | the flower is picked whole at rest and draws no highlight |
 | rules refuse | cue and text, nothing changes, no retry |
@@ -198,9 +207,9 @@ VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCor
 | drawing refuses the request | picture and highlight kept, `sceneReason`; not repeated |
 | a variant program fails to compile | `fallbackReason`, flat scene, as for every other program |
 | pacer rest or gap below the floor | `init?` gives nil; the standard settings cannot fail |
-| frame index goes backwards | nothing new drawn; a running step shows its end; the count starts afresh |
+| frame index goes backwards | the wanted state is not drawn at once; a running step shows its end; the next change waits max(`turnRest`, `cutGap`) |
 | command during a touch | the touch ends without effect, then the command runs |
-| a picture of another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G21-10) |
+| a cut to another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G21-10). A step names no level, so the caller never passes one to another level's drawing |
 | wind row index the level does not have | the wrapper builds no such button; a raw command gives no action and the not-possible text |
 
 ## Pre-mortem: Temporal puzzles visual complexity
@@ -213,7 +222,7 @@ VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCor
 | 4 | the variants change an unselected frame | `sim-27-base`, the byte comparison of the five stills, right after the shader edit |
 | 5 | the simulator shows a fourth flash that the model does not | flash cases run as soon as the drawing has `show`, before the stills |
 | 6 | the player acts on the wrong slot: "next" and "reached by" are confused | counterexample 2 (pg-021, tick 3) as the first reading test |
-| 7 | the player cannot find the chosen slot in the picture: slot 1 of pg-081 is hidden by petals [M] | the row marks it; the reading names it; the test of luminance uses slots with 8 or more visible pixels |
+| 7 | the player cannot find the chosen slot in the picture: slot 1 of pg-081 is hidden by petals [M] | the row marks it; the reading names it; no test demands a tap on it; the bound 0.05 is asked only of the six selection stills, a part without a visible pixel is not tested |
 | 8 | three button rows leave no picture on a small phone | hosted heights at 320 and 390 points, L 8 with three winds, before the wrapper is finished |
 
 ## Simulator route
@@ -282,8 +291,6 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
   The sizes of this game's three rows are measured in `PhaseGardenInputTests`.
 - `git log --exit-code` ends with 1 when it prints a commit. The row relies on the gate's name in each commit subject.
 - If `sim-27-base` fails, no later simulator row is run.
-- If OR1 makes this gate change the strip, the rows `api`, `documented-api-ui`, `sim-27-strip`, `reference-1` and
-  `reference-2-x` of R03-G19-06 come back and `vc-untouched` goes.
 - New host tests stay at 30 s or below together; none asserts a wall-clock time.
 - The model rows took 57 … 115 s with 12 to 14 processes on a loaded machine; with 10 they stay under the limit
   (estimate).
@@ -306,14 +313,15 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | 1 | `baseline`, `documented-decls-before`; model scripts moved, model rows | — |
 | 2 | highlight in the CPU twin and its tests; `look-*` | — |
 | 3 | shader variants, `setHighlight`, drawn state, fallback camera | 2 |
-| 4 | manifest; picking, map, controller; transcripts, `interaction-host-*` | `TickScrub` (R03-G19-06), `finished` (R03-G18-06) |
-| 5 | `show`, pacing and flash tests; `pacing-host` | `TickPacer` (R03-G19-06) |
-| 6 | input view, strip wrapper, simulator tests; scans, `release-build` | 3, 4; `PuzzleSlotStrip` (R03-G19-06) |
+| 4 | manifest; picking, map, controller; transcripts, `interaction-host-*` | `TickScrub`, `TickScrubSession`, `finished` (committed) |
+| 5 | `show`, pacing and flash tests; `pacing-host` | `TickPacer` (committed) |
+| 6 | input view, strip wrapper, simulator tests; scans, `release-build` | 3, 4; `PuzzleSlotStrip`, `PuzzleTimeStrip` (committed) |
 | 7 | export and the simulator rows, stills | 5, 6 |
 | 8 | CI mirror, docs, script tests, `ci-read`, converge, `catalog`, record | all |
 
-The lifts of R03-G17-06 are committed (`40a437737`). Steps 1 to 3 need nothing else and can start before R03-G18-06 and
-R03-G19-06 are recorded. From step 4 on both must be recorded; no private copy bridges the wait.
+The lifts are committed: R03-G17-06 in `40a437737`, R03-G18-06 in `ba0c2c24f`, R03-G19-06 in `23e16e274` and
+`7ba6db2d7`. Their gates are still pending in the ledger. Steps 1 to 3 need nothing else and can start before R03-G18-06
+and R03-G19-06 are recorded. From step 4 on both must be recorded; no private copy bridges the wait.
 
 ## Implementation split
 
@@ -341,7 +349,9 @@ push or run heavy builds; the lead retests every result.
   - It advances the frame index at most 60 times a second, also on 120 Hz displays: the 10 frames are safe only then.
   - It keeps **one** pacer over level changes; a pacer per level would drop the 10-frame rule between levels.
   - It makes the drawing of a new level on the frame of the pacer's cut, not before, and hands level, snapshots, present
-    and play to the input view in that frame.
+    and play to the input view in that frame. Until then it forms the wanted state from the new play (its level id,
+    loop and `focusTick`, nothing selected) and passes only `hold` and steps of the old level to the old drawing.
+  - It passes step length 0 to the pacer under Reduce Motion and as soon as `fallbackReason` is set.
   - It uses `SceneAnnouncements.finished` for the solved end.
 - **R03-G22-06**: shares CI group g; the second game with program variants of a translucent class should read research
   D8.
@@ -368,16 +378,23 @@ push or run heavy builds; the lead retests every result.
 | the mark of a slot is found by its place | by its vertex run for picking, by its angle in the shader | uses the shared code cutter (D9) |
 | pickables at most 65 and 499 | at most 81 and 515 | sector, badge and mark are three pickables of one slot (arithmetic) |
 | none of the R03-G17-06 pieces existed | they are committed | the HEAD moved |
+| FR-008: badge at least 1.5 times its sector | on top faces with the sector in use at the crest, and between pixel means | on faces toward the lamp the ratio is 1.00 without a highlight and 1.28 at 0.2 [M] (D6) |
+| SC-007: 0.05 for each selected part | the mean of the whole selection, on the six selection stills; every other visible part only has to rise | low petals rise by 0.036, the sector of pg-041 slot 0 by 0.047 [M] (D7) |
 
 ## Rulings of the lead, 2026-12-27
 
 - **OR1, glyph and lock in the strip: accepted.** `PuzzleSlot` of R03-G19-06 gains `symbols: [String] = []`, the names
   of system symbols drawn beside the number, before that gate builds it. Phase Garden passes the flower's shape and
-  `lock.fill`; Pendulum Timeglass passes nothing. *Rejected*: text glyphs in `state`, which VoiceOver could read twice
-  and which do not scale with the symbol weight.
+  `lock.fill`; Pendulum Timeglass passes nothing. Built in `23e16e274`. *Rejected*: text glyphs in `state`, which
+  VoiceOver could read twice and which do not scale with the symbol weight.
 - **OR2, petal ratios: accepted.** FR-008 compares the means of raised and low petals, and single petals of the same
   film. The spec says so now. *Rejected*: 1.5 for any two petals, which the recorded picture without a highlight does
   not reach.
 - **OR3, glow: accepted.** SC-007 means the threshold 0.55. The soft knee adds at most 0.0142. *Rejected*: a cap below
   the soft start 0.275, which would leave no visible highlight.
+- **Checklist, F3: accepted.** The badge ratio of 1.5 holds on top faces and between pixel means.
+- **Checklist, F4: accepted.** The rise of 0.05 is the mean over the whole selection of the six stills; single pieces
+  only have to rise.
+- **Checklist, F6: accepted.** The step length is 0 while the flat drawing is in use.
+- **Checklist, F19: accepted.** `TickScrubSession` and `PuzzleTimeStrip` are adopted as they are.
 - The deviations of the table above are written into spec.md.

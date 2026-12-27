@@ -60,7 +60,7 @@ public struct BloomInputSettings: Sendable, Equatable {
     public func gain(increaseContrast: Bool) -> Double
 }
 
-/// What one input produced; at most one action.
+/// What one input produced; at most one action. Selection, scrub and tick are those after the input.
 public struct BloomInteractionOutput: Sendable, Equatable {
     public var actions: [PhaseGardenAction]
     public var selection: BloomSelection?
@@ -92,7 +92,8 @@ public enum PhaseGardenPicking {
     /// The pickables in id order, flowers and cursor at the state's present.
     public static func pickables(_ snapshot: BloomSceneSnapshot, level: PhaseGardenLevel,
                                  state: BloomInputState) -> [Pickable]
-    /// The accessibility frames: one per flower, the dial and the trail field.
+    /// The accessibility frames: one per flower, the dial and the trail field, under the element ids of
+    /// `PhaseGardenInputMap.controls` (flower k, `loopElementID`, `timeElementID`), not under pick ids.
     public static func elementPickables(_ snapshot: BloomSceneSnapshot, level: PhaseGardenLevel,
                                         state: BloomInputState) -> [Pickable]
     /// The part under a touch; field, ring and blocker never win the 22-point fallback. `state` turns the pointer into
@@ -108,9 +109,10 @@ public struct PhaseGardenInteraction: Sendable {
     public let level: PhaseGardenLevel
     public let settings: BloomInputSettings
     public internal(set) var selection: BloomSelection? { get }
-    public internal(set) var wantedTick: Int { get }
+    /// Read from the controller's `TickScrubSession`, as `pending` is.
+    public var wantedTick: Int { get }
     /// The scrub in progress, or nil.
-    public private(set) var pending: TickScrub? { get }
+    public var pending: TickScrub? { get }
     public var session: TwistControlSession<BloomControl>
     public var lastState: PhaseGardenPlay?
     public var lastTick: Int
@@ -146,6 +148,8 @@ extension PhaseGardenInteraction: TwistTouchHandling {}
 public struct BloomStripButton: Sendable, Equatable {
     public let id: Int
     public let title: String, state: String
+    /// System symbols beside the number, decoration only: a flower's shape and the lock.
+    public let symbols: [String]
     public let isOn: Bool, isMarked: Bool, isFocused: Bool
     public let label: String, value: String
 }
@@ -214,9 +218,13 @@ extension BloomShading {
 
 - **R03-G17-06**, committed as `40a437737`: `TwistInputGame`, `TwistInputError`, `TwistInputSettings`,
   `Pickable.coded(_:count:scale:firstID:)`, `Mesh.mergedOrFirst(_:)` and `TwistControlSession.endForCommand()`.
-- **R03-G18-06**, planned: `DrawnStatePacer` under `TickPacer`, and `SceneAnnouncements.finished`.
-- **R03-G19-06**, planned: `TickScrub`, `TickState`, `TickPicture`, `TickPacer`, `PuzzleSlot` and `PuzzleSlotStrip`.
-  The last two live in VisualCoreUI, so only the wrapper sees them; host tests check the `BloomStripButton` values.
+- **R03-G18-06**, committed as `ba0c2c24f`: `DrawnStatePacer` under `TickPacer`, and `SceneAnnouncements.finished`.
+- **R03-G19-06**, committed as `23e16e274`: `TickScrub`, `TickState`, `TickPicture`, `TickPacer`, `PuzzleSlot` with
+  `symbols`, and `PuzzleSlotStrip`. The last two live in VisualCoreUI, so only the wrapper sees them; host tests check
+  the `BloomStripButton` values.
+- **R03-G19-06, second lift**, committed as `7ba6db2d7`: `TickScrubSession` holds `wantedTick`, `pending` and the flag
+  of an ended touch; `PuzzleTimeStrip` holds a strip with "Earlier" and "Later". `wantedTick` and `pending` of the
+  controller only read the session.
 
 ### Rules of the controller
 
@@ -231,15 +239,21 @@ extension BloomShading {
 - **A tap** acts at its lift; none waits for a double tap. Slot parts and pointer select the slot with the wind it has
   as candidate; a flower is selected; a bead selects its flower and its tick. The field and the ring set the tick
   `BloomPartCodes.beadTick(x:z:)` of the hit point, clamped to 0 … H. `.select(.time)` carries no point, so that tick is
-  computed at the touch-down and kept until the touch ends. A press held longer than 0.3 s on the field does nothing.
-- **A command ends the touch first.** `command` and `accessibility` begin with one private step:
+  computed at the touch-down and kept until the touch ends. A press held longer than 0.3 s does nothing, on any part. A
+  double tap on empty space clears the selection with its first tap and resets the view with its second.
+- **An unknown id first.** `accessibility` looks up the id before anything else. An id that names no element
+  returns the unchanged output: no touch is ended, no tick and no selection changes.
+- **A command ends the touch first.** `command`, and `accessibility` with a known id, then begin with one private step:
   1. `session.endForCommand()`;
   2. a `pending` scrub sets the wanted tick back to its start and becomes nil;
   3. when a pointer is down a private flag is set. While it is set, `apply` drops every event of the flow. The next
      `began` with no pointer down clears it.
 
   Then the command runs. The flag is needed because the shared call leaves a press on empty space alone by design, and
-  its late tap would clear a selection the command just made. An orbit or pinch that has begun may go on.
+  its late tap would clear a selection the command just made. An orbit or pinch that has begun may go on. These three
+  steps are `endForCommand()` and `TickScrubSession.endForCommand(isTouched:)`.
+- **The output is made last.** The selection, tick and scrub in it are read after the command ran. An output made in the
+  same expression as the change would still carry the old ones.
 - **One text per object.** `selectSlot`, `nextSlot`, `nextFlower` and their like announce what a tap on that object
   announces. `moveWind` announces the candidate, a tick command the reading of the tick.
 - **Every press on a wind is sent**: on a locked slot, on the wind the slot already has, and after the end. The rules
@@ -259,7 +273,8 @@ extension BloomShading {
   Focus alone selects nothing (`selectsOnFocus` stays false). "Reset view" is the container's custom action
   (`SceneAccessibility.resetViewID`), offered while the orbit is moved, never an element. An object outside the view
   gives no element (`SceneElement.isHidden`). The rows' buttons are ordinary buttons beside the scene.
-- A snapshot or play of another level clears selection and scrub, and every part only blocks.
+- A snapshot or play of another level clears the selection and puts the scrub back to its start; every part only blocks.
+  The tick stays one of the controller's own level. A new level gets a new controller, which starts at `focusTick`.
 
 ### Key table
 
@@ -277,13 +292,15 @@ extension BloomShading {
 
 ### Content of the rows
 
-The wrapper copies each `BloomStripButton` field by field into a `PuzzleSlot` (planned contract of R03-G19-06):
+The wrapper copies each `BloomStripButton` field by field into a `PuzzleSlot` (contract of R03-G19-06). The shape of
+flower 0 … 3 is `circle.fill`, `triangle.fill`, `square.fill`, `diamond.fill`, as on the badges:
 
 | Field | Slot row | Wind row |
 |---|---|---|
 | `id` | slot s | wind w: 0 calm, k + 1 flower k |
-| `title` | "0" … "7" | glyph and "f k", or "calm" |
-| `state` | glyph and short wind; "lock" on a locked slot (OR1) | "set" on the wind the slot has, else empty |
+| `title` | "0" … "7" | "f k", or "calm" |
+| `symbols` | the shape of the flower the wind blows on, none for calm; then `lock.fill` on a locked slot | the flower's shape; none for calm |
+| `state` | "f k" or "calm" | "set" on the wind the slot has, else empty |
 | `isOn` | a wind blows | the slot has this wind |
 | `isMarked` | acts next at the wanted tick | false |
 | `isFocused` | selected | the candidate |
@@ -308,7 +325,8 @@ extension PhaseGardenInteraction: SceneInteractionDriving { /* Snapshot, State =
 extension PhaseGardenInteraction: TwistSelectionState {}
 extension BloomInteractionOutput: TwistSelectionOutput {}
 
-/// Slot row, wind row and "Earlier" and "Later" over two shared `PuzzleSlotStrip`s; stacked at accessibility sizes.
+/// The slot row, a `PuzzleSlotStrip`, over the wind row with "Earlier" and "Later", a `PuzzleTimeStrip` without title.
+/// With no slot selected the wind row is empty and the tick buttons stay. Stacked at accessibility sizes.
 public struct PhaseGardenLoopStrip: View {
     public init(strip: BloomLoopStrip, identifier: String, increaseContrast: Bool,
                 perform: @escaping (BloomKeyCommand) -> Void)
@@ -324,7 +342,8 @@ public struct PhaseGardenLoopStrip: View {
     /// highlights nothing.
     public func setHighlight(_ part: BloomHighlightPart?, gain: Double)
     /// Does what a pacer answered: nothing, `update` with `setHighlight`, or `setStep`. A cut whose `update` is
-    /// refused leaves the highlight too. A picture of another level changes nothing: this drawing has one level.
+    /// refused leaves the highlight too. A cut to another level changes nothing: this drawing has one level. A step
+    /// names no level, so the caller never passes one to the drawing of another level.
     public func show(_ picture: TickPicture<BloomPictureContent>)
 
 // Member of PhaseGardenGeometryDrawing:
@@ -336,9 +355,10 @@ public struct PhaseGardenLoopStrip: View {
   Slot row: `selectSlot(id)`. Wind row: `setWind(id)`.
 - The caller makes the wanted state from the play's loop, the controller's `wantedTick`, `selection?.part` and the gain,
   asks the pacer once per frame, and passes the answer to `show`. The step length is `look.stepLength(variety:)`, or 0
-  under Reduce Motion.
+  under Reduce Motion and as soon as `fallbackReason` is set (research D14).
 - **Another level**: research D13. The drawing of the new level is made on the frame of the pacer's cut, and all values
-  are handed over in that frame. This is a duty of R03-G21-10.
+  are handed over in that frame. Until then the wanted state is made from the new play (its level id and loop, no
+  selection, its `focusTick`), and no step is passed to a drawing of another level. This is a duty of R03-G21-10.
 
 ### Shader surface
 

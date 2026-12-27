@@ -5,6 +5,7 @@
 **Created**: 2026-12-27
 
 **Status**: Clarified 2026-12-27, amended at plan 2026-12-27 (gain, petal ratio, brightness bounds, pickables)
+and at checklist 2026-12-27 (findings F1 … F22 of checklists/interaction.md)
 
 **Ledger gate**: R03-G21-06 (migration ledger, game feature of experience R03-G21) · FR-R03G2106-###,
 SC-R03G2106-###, T-R03G2106-###
@@ -51,9 +52,12 @@ Canonical overrides:
     `SceneAnnouncements`, `SceneElement`, `SceneInteractionView`, `PuzzlePanelRow` / `PuzzlePanelButton`, and the
     highlight uniforms with `GLSL/vc/highlight.glsl`.
   - Not used: `RingTwist`, `SteppedCommit`, `CarryGesture` / `CarrySession` (nothing is turned on a ring or carried).
-- **Reuse first (CLAUDE.md rule 13).** Four pieces are planned by sibling gates and are adopted here, not copied:
-  `DrawnStatePacer` (R03-G18-06), `TickPacer`, `TickScrub` and `PuzzleSlotStrip` (R03-G19-06). So are the shared input
-  settings and `TwistControlSession.endForCommand()` (R03-G17-06). None of them existed in the packages at that HEAD.
+- **Reuse first (CLAUDE.md rule 13).** Pieces lifted by sibling gates are adopted here, not copied: `DrawnStatePacer`
+  (R03-G18-06, `ba0c2c24f`), `TickPacer`, `TickScrub` and `PuzzleSlotStrip` (R03-G19-06, `23e16e274`), the shared input
+  settings and `TwistControlSession.endForCommand()` (R03-G17-06, `40a437737`). They are committed; the three gates
+  themselves are still pending in the ledger.
+  - The second lift of R03-G19-06 (`7ba6db2d7`) is adopted too: `TickScrubSession` (wanted tick, scrub and the flag of
+    an ended touch) and `PuzzleTimeStrip` (a strip with "Earlier" and "Later").
 - **Device-only items:** touch latency, feel, VoiceOver and hardware keyboards on D1 → D2 → D3, only after
   ImplementationLock-100 (`guard-device`); D3 is never updated from iPadOS 26.5. All system accessibility audits wait
   for that campaign. No simulator figure is a device measurement. **Owner-only items:** none.
@@ -248,6 +252,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
    rad per point within the limits; fingerprint and shown tick never change.
 4. **Given** any selection, **When** empty space is tapped, **Then** the selection clears and the wind row closes; the
    slot row stays.
+   - A double tap on empty space does both: its first tap clears the selection, its second resets the view.
 
 ---
 
@@ -290,8 +295,9 @@ series and simulator frames of the fastest input keep the flash rules.
    `lockSlot` and "Slot 0 is locked" are given once and no edit is spent.
 2. **Given** pg-001 after five accepted edits of slot 0, **When** a sixth is tried, **Then** the rules refuse with
    `budgetExhausted`; `flashBudget` and the shared no-moves text are given.
-3. **Given** a finger or key that asks for another tick, loop or level at every frame, **When** 180 frames pass,
-   **Then** any two cuts are at least 10 frames apart and the last wanted state is shown at rest.
+3. **Given** a finger or key that asks for another tick, loop, selection or level at every frame, **When** 180 frames
+   pass, **Then** any two cuts are at least 10 frames apart, and the last wanted state is shown at rest at most 46
+   frames after it last changed.
 4. **Given** Reduce Motion off, **When** a step ends and the other direction is wanted, **Then** the opposite step
    starts only after `turnRest` frames.
 5. **Given** a selected flower, normal or with Increase Contrast, **When** it is drawn, **Then** its raised and its low
@@ -302,7 +308,8 @@ series and simulator frames of the fastest input keep the flash rules.
 ### Edge Cases
 
 - **Tick and slot.** The step into tick t uses slot (t − 1) mod L. The slot marked "next" at tick t is t mod L and
-  changes tick t + 1. At the last tick no slot acts next and the strip marks none.
+  changes tick t + 1. At the last tick no slot acts next and the strip marks none. Strip and words follow the wanted
+  tick at once; the pointer in the picture follows the drawn one.
 - **A wind that is already set.** The press is sent, and the rules refuse it as `unchanged`: no edit, no cue, and the
   text says what the slot already does.
 - **A locked slot** can be selected and read. A wind press is sent and refused by the rules, so the order of reasons (a
@@ -312,26 +319,43 @@ series and simulator frames of the fastest input keep the flash rules.
 - **A sync too late for the hold** and **no common bloom** are both `unsynced`. The text names neither as the cause.
 - **A command during a touch** (key, strip press, accessibility). It first ends what the touch holds: a scrub is
   discarded, a press selects nothing when lifted. Until all fingers are up the touch changes no
-  tick, selection or play. (A tap acts when it is lifted, so none waits for a double tap.) An orbit or pinch that has begun may go on.
-- **A press on the trail field that never moves 10 points** is a tap: it reads the bead or goes to the nearest tick. The
-  touch-down of a drag never jumps to the tick under it.
+  tick, selection or play. (A tap acts when it is lifted, so none waits for a double tap.) An orbit or pinch that has
+  begun may go on.
+- **An accessibility action for an unknown element** changes nothing at all, not even a running touch. The element is
+  looked up before the touch is ended.
+- **A press that never moves 10 points** is a tap when it is lifted within 0.3 s: on the trail field it reads the bead
+  or goes to the nearest tick. Held longer it does nothing, on every part. The touch-down of a drag never jumps to the
+  tick under it.
+- **A scrub let go at 0 steps** ends with its tick unchanged and is not announced.
 - **Tap during a moving step.** The pick uses the picture as drawn: pips, petals, corollas, ring and pointer at the
   present position of the step.
 - **Several slots within 22 points** (every dial on the phone). A surface hit wins; without one, the nearest piece on
   the screen. The choice is shown and read, no edit is at risk, and the strip reaches the neighbour.
 - **An edit during a step.** The step is finished in the old loop and the new loop follows by a cut; two loops are never
   blended.
+- **Reduce Motion switched during a step.** Switched on: the drawing shows the step's end tick at once, and the pacer
+  counts its rests from the planned end of the step. This one change comes from the setting, not from play, and may lie
+  nearer than `cutGap` to the last cut. Switched off: the next change by one tick is a step again after `turnRest`.
 - **Edits faster than the picture.** Each accepted edit changes the play at once. The picture shows the newest state at
   the next allowed frame; states in between may never be drawn.
 - **A new level.** The selection clears, the wanted tick is that level's `focusTick`, and the change of the picture is a
-  cut that keeps its distance like any other.
+  cut that keeps its distance like any other. Each level has its own controller and its own drawing; the pacer lives on.
+  Until the cut is drawn the old picture stays, and nothing of the new level is handed to the old drawing.
+- **Input with a picture or play of another level** clears the selection, puts a running scrub back to its start and
+  picks nothing. The controller keeps its own level and a tick of that level.
+- **A part that cannot be seen** (slot 1 of pg-081 lies behind petals at its start; a badge can lie behind its own
+  flower) need not be reachable by a tap in the picture. Row, keys and element reach every slot.
 - **An object outside the view** after an orbit has no accessibility element until it returns. Strip, keys and "Reset
   view" still reach everything.
-- **View resize or rotation during a gesture.** The gesture continues in the new coordinates; the orbit is reframed.
-- **The frame index goes backwards** (a presenter starts again). Nothing is drawn at once; a running step counts as
-  finished and the rests start afresh. The same index again means that no time has passed.
+- **View resize or rotation during a gesture.** The gesture continues in the new coordinates; the orbit is
+  reframed once no finger is down, never during the gesture.
+- **The frame index goes backwards** (a presenter starts again). A new wanted state is never drawn at once; a running
+  step shows its end and counts as finished, and the next change waits for the longer of `turnRest` and `cutGap`. The
+  same index again means that no time has passed.
 - **The lit drawing fell back to the flat one.** The same camera is used, no highlight is drawn and every change is a
-  cut.
+  cut: the caller passes step length 0 to the pacer from then on. Otherwise the pacer would answer steps that the flat
+  picture shows as jumps only 7 frames apart (arithmetic: rest 6, then frame 1 of the step back). A step that was
+  running when it fell back shows its end at its last frame.
 - **Stale tick.** The action tick is the presenter's counter, not the shown tick. A stale action is refused, never
   retried and not announced.
 
@@ -339,80 +363,93 @@ series and simulator frames of the fastest input keep the flash rules.
 
 ### Functional Requirements
 
-- **FR-R03G2106-001**: A pure, host-testable controller MUST turn pointer events, strip presses, key commands and
-  accessibility commands, with the touch-down snapshot, into Phase Garden actions, a wanted tick, camera changes,
-  selection, cues and announcements, with no screen. It is built on the shared twist-control flow.
-- **FR-R03G2106-002**: A touch-down MUST pick at most one part through the shared picker, on the picture as drawn and
-  with the camera and window it is drawn with. The nearest hit in depth wins.
+- **FR-R03G2106-001** (pure controller): A pure, host-testable controller MUST turn pointer events, strip presses, key
+  commands and accessibility commands, with the touch-down snapshot, into Phase Garden actions, a wanted tick, camera
+  changes, selection, cues and announcements, with no screen. It is built on the shared twist-control flow.
+  - Every output MUST carry the selection, wanted tick and scrub as they are **after** the input, also for a command
+    that changes them.
+- **FR-R03G2106-002** (depth pick): A touch-down MUST pick at most one part through the shared picker, on the picture as
+  drawn and with the camera and window it is drawn with. The nearest hit in depth wins.
   - Pickables: each slot (sector, badge and mark), each flower (stem, pips, petals, corolla and tag), each bead, the
     pointer, the cursor ring, and one flat, undrawn trail field from radius 2.20 to 0.20 beyond the last tick. The mark
     of a slot is found by its place, because its part code names only free or locked.
-  - The pointer stands for the slot nearest to it as drawn; the ring belongs to the trail field.
+  - The pointer stands for the slot nearest to it as drawn; exactly half-way it stands for the later one. The ring
+    belongs to the trail field.
   - Links, nudge beads, verdict and bed are no pickables; a link is read with its flowers.
-  - With no surface hit, the shared fallback takes the nearest piece within `touchRadius`. The trail field never wins
-    this fallback, so a drag that starts beside it orbits.
-- **FR-R03G2106-003**: A tap MUST select and announce and MUST send no action.
+  - With no surface hit, the shared fallback takes the nearest piece within `touchRadius`. The trail field and the
+    cursor ring never win this fallback, so a drag that starts beside them orbits. The beads do win it, so near the end
+    of a trail a drag beside the field still scrubs.
+- **FR-R03G2106-003** (tap reads): A tap MUST select and announce and MUST send no action.
   - A slot part or the pointer selects that slot, its candidate wind being the one it has. A flower selects it. A bead
     selects its flower and makes its tick the wanted tick. The trail field makes the nearest tick the wanted tick and
     keeps the selection. Empty space clears the selection.
   - Readings MUST agree with `PhaseGardenRun` in every fact, name slots, flowers and ticks by number, and never depend
     on colour. A double tap on empty space resets the view.
-- **FR-R03G2106-004**: A slot row MUST always show one button per slot, and while a slot is selected a wind row MUST
-  show "calm" and one button per flower. Every button is at least 44 by 44 points.
-  - A slot button shows number, wind (glyph and word), a lock, a "next" mark on the slot that acts next, and the focus
-    frame. A press selects the slot, announces it and sends nothing.
+- **FR-R03G2106-004** (button rows): A slot row MUST always show one button per slot, and while a slot is selected a
+  wind row MUST show "calm" and one button per flower. Every button is at least 44 by 44 points.
+  - A slot button shows number, wind (the flower's shape as a symbol, and a word), a lock symbol, a "next" mark on the
+    slot that acts next at the wanted tick, and the focus frame. A press selects the slot, announces it and sends
+    nothing. Symbols are decoration: the words carry the same facts for assistive technology.
   - A press on a wind MUST send exactly one `setGust` for the selected slot, whatever the slot already has.
   - Both rows are the shared `PuzzleSlotStrip`. Eight touching cells need 352 of the 366 points the panel leaves on a
     390-point window; five need 220. On a narrower window a row wraps.
   - "Earlier" and "Later" change the wanted tick by one, so no tick has a smaller target as its only way.
-- **FR-R03G2106-005**: A drag from the trail field, the cursor ring or a bead MUST scrub: screen +x is later,
-  `stepTravel` points per tick, clamped to 0 … H. A scrub is free, sends no action, works after the level ended, and
-  returns to its first tick when discarded. A command during a scrub discards it, then runs; the rest of that touch
-  changes nothing but, at most, the camera.
-- **FR-R03G2106-006**: Every change of the picture MUST go through one frame-indexed `TickPacer`.
-  - The picture is level, loop, tick, selection and highlight gain together. A change of any but the tick is a cut.
-  - Wanted tick one away and nothing else changed: a step of 16 … 20 frames. Farther, or under Reduce Motion: a cut. A
-    step that has begun is finished first. The newest wanted state wins.
+- **FR-R03G2106-005** (time scrub): A drag from the trail field, the cursor ring or a bead MUST scrub: screen +x is
+  later, `stepTravel` points per tick, rounded half away from zero (12 of 24 points are one tick), clamped to 0 … H. A
+  scrub is free, sends no action, works after the level ended, and returns to its first tick when discarded. A command
+  during a scrub discards it, then runs; the rest of that touch changes nothing but, at most, the camera.
+- **FR-R03G2106-006** (calm pacing): Every change of the picture MUST go through one frame-indexed `TickPacer`.
+  - The picture is level, loop, tick, selection and highlight gain together. A change of any but the tick is a cut. The
+    first picture is drawn at once. The camera is not paced: it follows the finger directly.
+  - Wanted tick one away and nothing else changed: a step of 16 … 20 frames. Farther, under Reduce Motion, or while the
+    flat fallback draws: a cut. A step that has begun is finished first. The newest wanted state wins.
+  - A wanted state that no longer changes MUST be at rest on the screen after at most 46 frames with the standard
+    settings (a step of 20, a rest of 6, a step of 20).
   - At least `cutGap` frames lie between two cuts and between a step's last frame and a cut, level changes included. An
     opposite step, and any step after a cut, starts after at least `turnRest` frames.
   - The frame index is supplied by the caller and advances at most 60 times a second.
-- **FR-R03G2106-007**: Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change the
-  distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play, shown
-  tick or selection. The lit drawing and its flat fallback MUST use the same camera; with none set, both keep the
+- **FR-R03G2106-007** (camera): Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change
+  the distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play,
+  shown tick or selection. The lit drawing and its flat fallback MUST use the same camera; with none set, both keep the
   R03-G21-05 picture bit for bit.
-- **FR-R03G2106-008**: The drawing MUST show the selection with the shared highlight: a slot by its sector, badge and
-  mark, a flower by its stem, tag, corolla, petals and beads.
+- **FR-R03G2106-008** (highlight): The drawing MUST show the selection with the shared highlight: a slot by its sector,
+  badge and mark, a flower by its stem, tag, corolla, petals and beads.
   - Petals keep their order: at gain 0.2 and 0.8 the mean luminance of a flower's raised petals stays at least 1.5
     times that of its low ones, and so does each raised petal against a low one of the same film. (Single petals of
-    different films stand at 1.31 without any highlight; the highlight never lowers a ratio. Research D5.) The badge
-    keeps a ratio of at least 1.5 to its sector. Alpha and far-to-near order do not change.
+    different films stand at 1.31 without any highlight; the highlight never lowers a ratio. Research D5.) Alpha and
+    far-to-near order do not change.
+  - The badge keeps a ratio of at least 1.5 to its sector at gain 0.2 and 0.8, on the top faces with the sector in use
+    at the wind crest, and between the means of their visible pixels. On side faces that look into the lamp the ratio is
+    1.00 without a highlight and 1.28 at 0.2 [M]; there the highlight only MUST NOT lower it.
   - Under Increase Contrast the gain MUST rise from `highlightGain` to `contrastGain`. Selection is always also given in
-    words. No highlight reaches the glow threshold 0.55: its luminance stops at 0.40, that of a sector at 0.26.
-  - With nothing selected the picture is bit-identical to R03-G21-05. Selection, candidate, shown tick and camera are
-    never persisted.
-- **FR-R03G2106-009**: A keyboard map MUST give the same actions as touch for the same intent:
+    words. No highlight reaches the glow threshold 0.55: its luminance stops at 0.40, that of a sector at 0.26. Bloom
+    light and present light come on top as before; the highlight adds nothing to them.
+  - With nothing selected, no camera set and the same size the picture is bit-identical to R03-G21-05. Selection,
+    candidate, shown tick and camera are never persisted.
+- **FR-R03G2106-009** (keyboard): A keyboard map MUST give the same actions as touch for the same intent:
   - Tab and Shift-Tab: next or previous slot, locked ones included (wrapping); F and Shift-F: next or previous flower;
     ↑ and ↓: previous or next candidate wind (free, wrapping); Return: set it;
   - → and ←: one tick later or earlier; Shift-→ and Shift-←: last or first tick (a cut);
   - Escape: clear; ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart; Space: check; 0: reset view.
   - Every selecting or tick command announces what a tap on that object announces; ↑ and ↓ announce the candidate. ↑, ↓
     or Return with no slot selected send nothing and announce "Select a slot first".
-- **FR-R03G2106-010**: Accessibility MUST expose one element per flower, one adjustable "Wind loop" element, one
-  adjustable "Time" element (at most 6) and the strip's own buttons.
+- **FR-R03G2106-010** (assistive elements): Accessibility MUST expose one element per flower, one adjustable "Wind loop"
+  element, one adjustable "Time" element (at most 6) and the strip's own buttons.
   - Flower: label "Flower k", value its reading; activate selects it and announces the reading as a tap does.
   - Wind loop: value the selected slot, its wind and whether it is locked or next. Adjust moves the selected slot; with
     none selected it selects slot 0. Activate announces the value. Actions: "Calm" and "Blow on flower k", then Undo,
     Redo, Restart, Check. A wind action with no slot selected announces "Select a slot first".
   - Time: value the reading of the wanted tick; adjust moves it by one; activate announces it again.
   - A strip button's activate is its press. Focus alone selects nothing and sends nothing.
+  - An action for an unknown element id MUST change nothing: no selection, no tick, and a running touch goes on.
   - Frames come from the shared projection of the object's own vertices as drawn and are grown to at least 44 × 44
     points. An object outside the view has no element. "Reset view" is a container action while the camera is moved.
-- **FR-R03G2106-011**: Every refused action MUST surface its cue and the text of the fixed table (§Replay, invalid
-  actions, UI and limits), leave the play unchanged, and never be retried. The same intent MUST cost the same whatever
-  the input method: one edit per accepted `setGust`, nothing for anything else.
-- **FR-R03G2106-012**: Pointer, strip, keyboard and accessibility transcripts MUST replay deterministically to the same
-  action list, fingerprint, shown tick and `PhaseGardenReplay` digest, on the host and on the iOS 27.2 simulator (iOS
-  26.5 at X-R03-G21).
+- **FR-R03G2106-011** (refusals and costs): Every refused action MUST surface its cue and the text of the fixed table
+  (§Replay, invalid actions, UI and limits), leave the play unchanged, and never be retried. The same intent MUST cost
+  the same whatever the input method: one edit per accepted `setGust`, nothing for anything else.
+- **FR-R03G2106-012** (replay and evidence): Pointer, strip, keyboard and accessibility transcripts MUST replay
+  deterministically to the same action list, fingerprint, shown tick and `PhaseGardenReplay` digest, on the host and on
+  the iOS 27.2 simulator (iOS 26.5 at X-R03-G21).
   - Every piece another game would copy MUST live in VisualCore with `///` docs, an API baseline update and host tests;
     the reference regression MUST pass when VisualCore changes.
   - Real GL stills of a selected slot, a selected flower and a scrubbed tick MUST be captured offscreen for three levels
@@ -444,37 +481,48 @@ the strip's 44 points; the direction +x = later.
 - **Wanted tick and shown tick**: the tick the input asks for, and the tick or step the picture is at. Neither is part
   of the play, its fingerprint or its action ticks.
 - **Tick pacer** (shared): gives per frame "hold", "cut to" or "frame j of the step from a to b".
-- **Interaction output**: actions to apply, wanted tick, camera, selection, cues and announcements.
+- **Interaction output**: actions to apply, wanted tick, camera, selection, cues and announcements, all as they are
+  after the input.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-R03G2106-001**: 20 of 20 scripted touch transcripts give exactly the expected action lists, shown ticks and final
-  fingerprints on the host and on iOS 27.2: four levels (pg-001, pg-021, pg-041, pg-081) × five gestures (select and
-  set; set and undo; scrub to the last tick and back; scrub discarded by a second finger; orbit then set). Window
-  390 × 844, authored view, touch radius 22, the level's start with its `focusTick` shown.
+- **SC-R03G2106-001** (touch transcripts): 20 of 20 scripted touch transcripts give exactly the expected action lists,
+  shown ticks and final fingerprints on the host and on iOS 27.2: four levels (pg-001, pg-021, pg-041, pg-081) × five
+  gestures (select and set; set and undo; scrub to the last tick and back; scrub discarded by a second finger; orbit
+  then set). Window 390 × 844, authored view, touch radius 22, the level's start with its `focusTick` shown.
   - The stored witnesses of the four levels, played through the strip, end solved.
   - One more transcript on pg-041 gives a key, a strip press and an accessibility command, each during a scrub: the tick
-    returns first, then exactly the command's result follows, and lifting the finger adds nothing.
-- **SC-R03G2106-002**: On three levels (pg-001, pg-041, pg-081) at their start with `focusTick` shown, 390 × 844,
-  authored view, touch radius 22, 100 % of 64 points per level (the 8 × 8 lattice of cell centres over the screen
+    returns first, then exactly the command's result follows, and lifting the finger adds nothing. A fourth step gives
+    an accessibility action with an unknown id during a scrub: nothing changes and the scrub goes on.
+  - For every selecting or tick command the output already holds the new selection and tick.
+- **SC-R03G2106-002** (picking): On three levels (pg-001, pg-041, pg-081) at their start with `focusTick` shown, 390 ×
+  844, authored view, touch radius 22, 100 % of 64 points per level (the 8 × 8 lattice of cell centres over the screen
   rectangle of the projected scene box) pick what an independent ray test names: the nearest surface, else the nearest
   piece but the trail field within 22 points, else nothing. No tap in 192 sends an action.
-  - On the same window and radius: the orbited case of US3 scenario 1; a drag that starts 20 points beside the trail
-    field orbits; and, in pg-001 half-way through the step from tick 2 to 3, touches on the drawn pointer, ring and a
-    moving petal pick them as drawn, not where they rest.
-- **SC-R03G2106-003**: For every loop length 2 … 8 and 2 … 4 flowers, at 390, 375 and 320 points width and the default
-  text size, every slot, wind and tick button is at least 44 × 44 points and none overlap. All 540 slots of the
-  curriculum and each of their winds are reachable by strip and by key. No action has a smaller target as its only way.
-- **SC-R03G2106-004**: Camera transcripts on pg-041 (390 × 844 and 844 × 390, from the authored view) keep yaw, pitch
-  and distance within the limits for every event; a reset returns the authored view exactly; lit and flat drawing use
-  the same camera after each event; and no camera or scrub transcript changes the fingerprint.
-- **SC-R03G2106-005**: Keyboard and accessibility transcripts of the intents of SC-001 give identical action lists and
-  edit counts (20 of 20 each, a second finger being Escape or a returned tick). In the authored view on 390 × 844 every
-  element of the 100 levels is at least 44 × 44 points and there are at most 6. A transcript of 10 cases covers all nine
-  refusal reasons, `levelEnded` on a solved and on an impossible play: 10 of 10 give their cue and text and an unchanged
-  fingerprint.
+  - On the same window and radius: the orbited case of US3 scenario 1; and a drag that starts 20 points outside the
+    trail field, in the direction 150 degrees clockwise from the far side, orbits. (No bead lies within 22 points there
+    on any level; near the ends of the trails one does [M].)
+  - In pg-001 at frame 10 of the 19 of the step from tick 2 to 3 (progress 0.54), three touches name the pickable they
+    are drawn on [M]: the pointer, which stands for slot 0 there and for slot 2 at rest; the ring at 150 degrees, by its
+    own id, where at both rest ticks only the field lies; and the tip of flower 0's opening petal 6, where at both rest
+    ticks the bed lies. Before about frame 9 petals hide the pointer.
+  - A part that the ray test does not find at any point is not demanded of a tap; the selection of all slots is proven
+    through row, keys and element.
+- **SC-R03G2106-003** (button sizes): For every loop length 2 … 8 and 2 … 4 flowers, at 390, 375 and 320 points width
+  and the default text size, every slot, wind and tick button is at least 44 × 44 points and none overlap. All 540 slots
+  of the curriculum and each of their winds are reachable by strip and by key. No action has a smaller target as its
+  only way.
+- **SC-R03G2106-004** (camera limits): Camera transcripts on pg-041 (390 × 844 and 844 × 390, from the authored view)
+  keep yaw, pitch and distance within the limits for every event; a reset returns the authored view exactly; lit and
+  flat drawing use the same camera after each event; and no camera or scrub transcript changes the fingerprint.
+- **SC-R03G2106-005** (parity and refusals): Keyboard and accessibility transcripts of the intents of SC-001 give
+  identical action lists and edit counts (20 of 20 each). The partner of the orbit, which no key has, is "Reset view";
+  the partner of a scrub discarded by a second finger is the same number of ticks moved there and back. In the authored
+  view on 390 × 844 every element of the 100 levels is at least 44 × 44 points and there are at most 6. A transcript of
+  10 cases covers all nine refusal reasons, `levelEnded` on a solved and on an impossible play: 10 of 10 give their cue
+  and text and an unchanged fingerprint.
 
   | Case | Level and state |
   |---|---|
@@ -490,29 +538,38 @@ the strip's 44 points; the direction +x = later.
 
   "Raw" cases cannot come from the input itself. The test gives the action to the play and its refusal to the
   controller, so that the text table is covered as well.
-- **SC-R03G2106-006**: Calm picture.
+- **SC-R03G2106-006** (calm picture): Calm picture.
   - Host, exact: under the fastest input (a new wanted state at every frame, 180 frames; alternating ticks, alternating
-    edits, alternating levels, all mixed, with and without Reduce Motion) no two cuts are less than 10 frames apart, no
-    opposite step starts before `turnRest`, and the last wanted state is reached. A frame index that falls back never
-    draws at once.
+    edits, alternating selections and gains, alternating levels, all mixed, with and without Reduce Motion) no two cuts
+    are less than 10 frames apart, no opposite step starts before `turnRest`, and the last wanted state is at rest at
+    most 46 frames after it last changed. A frame index that falls back never draws the wanted state at once. Reduce
+    Motion switched on and off during a step gives what the edge case says.
   - Model, at plan: the counts of the clarification on the rest, repeated with level changes and highlight changes in
-    the random
-    series; the result is recorded in research.md.
+    the random series; the result is recorded in research.md D2.
   - Simulator, iOS 27.2: 180 frames at 128 × 128, authored view, through the pacer, with and without Reduce Motion, in
     five cases: pg-019 target, ticks 2 and 3; pg-002 target, ticks 3 and 4; pg-002 start, ticks 3 and 4; pg-001 at tick
     3 with slot 0 changing between calm and flower 1; pg-001 target at tick 3 changing with pg-002 target at tick 3. No
-    8 × 8 region flashes more than 3 times in any 60-frame window (shared `FlashCounter`). The largest region change is
-    printed and, over all cases together, is at least 0.1, so the count is not empty.
-- **SC-R03G2106-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, on iOS 27.2:
-  the highlight matches its CPU twin within 2/255 and raises the selected parts' encoded luminance by at least 0.05 on
-  average, more under Increase Contrast. The average leaves out pixels lit by glow or present light and slots with fewer
-  than 8 visible pixels. For every palette and flower the ratios of FR-008 hold at both gains; no highlighted pixel
-  reaches the glow threshold (the soft knee adds at most 0.0142); with nothing selected the five R03-G21-05 stills are
-  byte-identical to their
-  `SHA256SUMS`.
-- **SC-R03G2106-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
-  and replay digest; the digest of the fixture transcripts is pinned. Nine stills (pg-001, pg-041, pg-081 × selected
-  slot, selected flower, scrubbed tick) are stored with their SHA-256 under
+    8 × 8 region flashes more than 3 times in any 60-frame window (shared `FlashCounter`). The beat runs with the frame
+    index and nothing is selected. The largest region change is printed and, over all cases together, is at least 0.1.
+    Each case also compares the frames on which the picture changed with the list the pacing rule gives, so that a pacer
+    that never answers cannot pass.
+- **SC-R03G2106-007** (highlight and base stills): In the authored view at the size of the recorded stills, on the
+  levels of SC-008, on iOS 27.2:
+  - The highlight matches its CPU twin within 2/255.
+  - For the six selection stills of SC-008 (slot 1, 3, 4 and flower 1 on pg-001, 041, 081) the mean encoded luminance
+    over **all visible pixels of the whole selection** rises by at least 0.05 at gain 0.2 (predicted least 0.063 [M])
+    and by more at 0.8. Pixels lit by bloom or present light are left out.
+  - For every other slot and flower, and for each single piece (sector, badge, mark, stem, tag, corolla, raised petals,
+    low petals, bead), the mean only has to rise, with the same pixels left out. A bound of 0.05 is not demanded there:
+    the model gives 0.036 for low petals, and with fewer than 8 visible pixels a mean says little. A part without a
+    visible pixel is not tested.
+  - For every palette and flower the ratios of FR-008 hold at both gains. No highlighted pixel that is free of bloom and
+    present light reaches the glow threshold (the soft knee adds at most 0.0142).
+  - With nothing selected, no camera set and 256 × 256 the five R03-G21-05 stills are byte-identical to their
+    `SHA256SUMS`.
+- **SC-R03G2106-008** (replay and stills): A transcript replayed twice, and on host and iOS 27.2, gives the same action
+  list, fingerprint and replay digest; the digest of the fixture transcripts is pinned. Nine stills (pg-001, pg-041,
+  pg-081 × selected slot, selected flower, scrubbed tick) are stored with their SHA-256 under
   `docs/apps/phase-garden/stills-input/ios27/`; iOS 26.5 and the comparison (at most 2/255) follow at X-R03-G21.
 
 ## Non-functional guardrails
@@ -543,7 +600,8 @@ the strip's 44 points; the direction +x = later.
   events or shown ticks. Pointer transcripts are fixtures that prove the mapping.
 - **Invalid actions.** The rules refuse; the interaction reports the cue and announces the reason. It never changes
   state locally. This gate delivers cue names; the later screen draws them.
-- **Refusal table** (shared `SceneAnnouncements` wherever one fits):
+- **Refusal table** (shared `SceneAnnouncements` wherever one fits). The cue `none` is reported like the others; it
+  means that no picture is drawn for it:
 
 | Reason | Cue | Text |
 |---|---|---|
@@ -602,13 +660,13 @@ no longer be counted. The added light and the cap of a petal must therefore foll
 ## Lift candidates
 
 - **Adopted, built by siblings:** `DrawnStatePacer`, `TickPacer`, `TickScrub`, `PuzzleSlotStrip`, the shared input
-  settings and `TwistControlSession.endForCommand()`. Phase Garden needs no change to them as they are planned: the wind
-  row is a second strip, and the level is part of the pacer's content. If one is not recorded when this gate is planned,
-  the order of the gates is settled first; no private copy is made.
+  settings and `TwistControlSession.endForCommand()`, `TickScrubSession` and `PuzzleTimeStrip`, all committed. Phase
+  Garden needs no change to them: the wind row is a second strip, and the level is part of the pacer's content. No
+  private copy is made.
 - **Highlight by brightness share:** the rule "added light and cap follow the part's own brightness share" is a shared
   highlight option only if a second game needs it; until then it is one line of this game's shading and its twin.
-- **Cutting a merged part by place** (a slot's mark) uses `PickShape.codedMesh` where codes exist and an own cut for the
-  marks. If the plan finds the piece-cutting lift of R03-G17-06 recorded, it is adopted.
+- **Cutting a merged part by place** (a slot's mark): the marks get pick codes from their vertex runs, then the shared
+  `Pickable.coded` of R03-G17-06 cuts them. There is no own cut.
 - **No other new shared code is needed** by this draft.
 
 ## Contradictions found (the source wins)

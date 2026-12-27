@@ -13,10 +13,11 @@ R03-G17-06, R03-G18-06 and R03-G19-06. Nothing here is saved, and nothing here e
 | `BloomHighlightPart` | slot s, flower k | the selection without its candidate; what the picture shows |
 | wanted tick | integer | 0 … H always; starts at `focusTick`; kept after an edit |
 | `TickScrub` (shared) | start, last, steps | only during a scrub; discarded → start; ends when no pointer is down |
+| `TickScrubSession` (shared) | wanted tick, scrub, flag of an ended touch | one per controller; the flag falls at the next first finger |
 | `BloomInputState` | play, drawn present, drawn upper snapshot | handed over with each input |
 | `BloomPictureContent` | level id, gusts, highlighted part, gain | everything of the picture but the tick |
 | `TickPacer` (shared) | drawn state, running step, last direction | nothing is queued |
-| `BloomInteractionOutput` | actions (0 or 1), selection, pending, wanted tick, camera changed, feedback | from every entry point |
+| `BloomInteractionOutput` | actions (0 or 1), selection, pending, wanted tick, camera changed, feedback | from every entry point; values as they are after the input |
 | `BloomLoopStrip` | slot buttons, wind buttons or none, earlier, later | made from play, selection and wanted tick |
 
 ## Settings
@@ -43,8 +44,11 @@ are bad values. Integers are reported as doubles.
 | beads | `beadBase` + 128 k + t | 484 |
 | blocker (a dial without codes) | `blockerID` | in place of the dial |
 
-At most 81 in the curriculum (pg-096) and 515 under the rules (arithmetic); the picker takes 4,096. The spec counts a
-slot's three pieces as one. A test proves that the blocks are disjoint.
+At most 81 in the curriculum (pg-096) and 515 under the rules (arithmetic); the picker takes 4,096. A slot counts as
+three pieces. A test proves that the blocks are disjoint.
+
+These ids are for touches only. The element pickables carry the element ids of the input map: flower k has the id k,
+loop and time have `loopElementID` and `timeElementID`. The shared input view matches frames to controls by these ids.
 
 A snapshot of another level is not cut at all: the controller hands `.blocker` to the flow.
 
@@ -58,8 +62,10 @@ A snapshot of another level is not cut at all: the controller hands `.blocker` t
 | tap trail field, cursor ring | — | nearest tick | none |
 | tap empty | cleared | — | none |
 | tap link, bed, verdict | as what lies behind it, or empty | — | none |
-| double tap empty, `resetView` | — | — | none; authored view |
-| scrub by n steps | — | clamp(start + n, 0, H) | none |
+| `resetView` | — | — | none; authored view |
+| double tap empty | cleared by its first tap | — | none; authored view |
+| press held longer than 0.3 s | — | — | none |
+| scrub by n steps (half a step rounds away from zero) | — | clamp(start + n, 0, H) | none |
 | scrub discarded | — | start | none |
 | scrub let go at 0 steps | — | — | none; nothing announced |
 | drag elsewhere, pinch | — | — | none; camera |
@@ -71,7 +77,9 @@ A snapshot of another level is not cut at all: the controller hands `.blocker` t
 | undo, redo, restart, check | — | — | one |
 | accepted edit, undo, redo, restart | candidate = the slot's wind now | — | — |
 | accepted Check with a wilt | — | the wilt's tick | — |
-| another level | cleared | `focusTick` | none |
+| a new controller for a new level | none | that level's `focusTick` | none |
+| input with a picture or play of another level | cleared | the scrub's start, else unchanged | none |
+| accessibility action with an unknown id | — | — | none; a running touch goes on |
 | any command while a pointer is down | as the command | back to the scrub's start, then as the command | as the command |
 | the rest of that touch | — | — | none; camera at most |
 
@@ -96,12 +104,14 @@ s is the strength, 0 … 1; colours are linear. A class that is not listed draws
 
 1. The caller applies the actions of the last inputs to the play.
 2. It forms `TickState(content: BloomPictureContent(…), tick: wantedTick)`.
-3. `pacer.picture(at: frame, wanted:, stepLength:)`.
+3. `pacer.picture(at: frame, wanted:, stepLength:)`; the length is 0 under Reduce Motion and while the flat fallback
+   draws.
 4. `drawing.show(answer)`; the drawing publishes `drawnSnapshot`, `drawnUpper` and `drawnPresent`.
 5. The input view gets them with `update(…)`; the next touch-down picks on them.
 
 At a change of level step 4 differs: when the answer is the cut to the new level, the caller makes that level's drawing
-and hands everything over in the same frame. While the answer is `hold` or a step, the old drawing and values stay.
+and hands everything over in the same frame. While the answer is `hold` or a step, the old drawing and values stay, and
+the wanted state in step 2 is already that of the new play: its level id and loop, no selection, its `focusTick`.
 A camera change goes to the drawing at once and is not paced. The first state is drawn at once.
 
 ## Fixture `interaction-transcripts.json`
