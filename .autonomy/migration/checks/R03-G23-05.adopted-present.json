@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "public struct TickBlend",
+    "-e",
+    "public var translucentClasses: Set<Int>",
+    "-e",
+    "public static func farToNear(",
+    "-e",
+    "public static func levelled(",
+    "HEAD",
+    "--",
+    "docs/api/visualcore-public-api.txt"
+  ],
+  "command": "git grep -n -F -e 'public struct TickBlend' -e 'public var translucentClasses: Set<Int>' -e 'public static func farToNear(' -e 'public static func levelled(' HEAD -- docs/api/visualcore-public-api.txt",
+  "elapsed_seconds": 0.017,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:06:49+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.adopted-present.log",
+  "log_sha256": "09396a4590e497897f0f30096111da933a490f6834e6d61ca17822d146f36e23",
+  "name": "adopted-present",
+  "started": "2026-12-27T07:06:49+00:00",
+  "timed_out": false
+}

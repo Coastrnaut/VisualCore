@@ -140,7 +140,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G2305-001 (lead) Baselines, before any edit.
+- [X] T-R03G2305-001 (lead) Baselines, before any edit.
   - Files: none in the repository; `.build/r03g2305-ag-api-before.txt` (not committed).
   - Work: read `git log --format=%h -1 -- Packages/ExperiencesRound03/AuroraGeode docs/apps/aurora-geode` and fix
     `<base>`; read `git status` and the ledger state of R03-G17-05, R03-G19-05, R03-G20-05 and R03-G21-05.
@@ -149,8 +149,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     272 lines with its heading). Row 4: four lines.
   - Check: `baseline` (row 1), `model` (row 2), `documented-decls-before` (row 3), `adopted-present` (row 4).
   - Requirements: FR-R03G2305-011, FR-R03G2305-012; SC-R03G2305-007, SC-R03G2305-008.
-  - Depends on: none.
-- [ ] T-R03G2305-002 (lead) Make the copy check and freeze every name that crosses two agents.
+  - Depends on: none. — Verified 2026-12-27: `<base>` is 31456159d; `baseline` prints nothing; `model` 99 checks, 0 missed; `documented-decls-before` 271, 0 undocumented; `adopted-present` four lines.
+- [X] T-R03G2305-002 (lead) Make the copy check and freeze every name that crosses two agents.
   - Files: `research.md`, `contracts/look.md`, `contracts/shaders.md` of the spec directory.
   - Work: compare the drafted twin, codes and shader functions with the committed looks of round three (P3) and write
     the result into research.md as D14. The analyze step has put the declarations of P1 and the seams of P5 into the
@@ -160,8 +160,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     for every type, member and seam that a second agent uses. No look value changes.
   - Check: none of its own; `docs` (row 33) reads the documents at T-049.
   - Requirements: FR-R03G2305-008, FR-R03G2305-009, FR-R03G2305-012.
-  - Depends on: T-R03G2305-001.
-- [ ] T-R03G2305-003 (lead) Write the four agent briefs.
+  - Depends on: T-R03G2305-001. — Verified 2026-12-27: research.md D14: three lift candidates named with their callers, none lifted here; no name and no look value changed.
+- [X] T-R03G2305-003 (lead) Write the four agent briefs.
   - Files: none in the repository (`<scratch>`).
   - Work: per agent its files, contracts, data-model rows, research sections, fixtures, §Rules for every file, the grep
     texts, the model's output and the hand-over folder.
@@ -169,7 +169,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     for another agent's file.
   - Check: none; the briefs are read against §Ownership.
   - Requirements: FR-R03G2305-001 … FR-R03G2305-012.
-  - Depends on: T-R03G2305-002.
+  - Depends on: T-R03G2305-002. — Verified 2026-12-27: one common brief and four assignments; no file stood in two of them.
 
 ## Phase 2: Foundational (drafts that every story uses)
 

@@ -127,3 +127,10 @@ on iOS 27.2, and test times.
 **Decision**: the three windows of a step call `TickBlend.windowShare(_:from:to:)`, which R03-G20-05 lifts once for four
 looks. **Rejected**: a local form until a second caller is committed. The comparison of this look with every round-three
 look (FR-R03G2305-012) is made at T-002 and written here.
+
+**Comparison (T-002, 2026-12-27)**, against the round-three looks at `bdb883507` and the Moire draft: the codes map this
+game's own part kinds onto the shared `VertexCode.coded`; ring, stray, plate and curtain rules have no sibling; every
+light, glass, level, blend and backdrop term is a call of a shared function. Three lift candidates, none lifted here
+because each has one caller or one line: the red-flash count of the safety tests; `piece(of:start:count:)`, a vertex
+range of a mesh as a mesh of its own; `breath`, one line around `TravellingWave.gain`, which Pendulum Timeglass,
+Time-Lock Labyrinth and Moire Observatory have too and which the next gate that changes VisualCore should lift.
