@@ -580,14 +580,15 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
     and, over the five cases together, at least 0.1.
 - **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2 and raises the mean encoded luminance of each selected part (chosen
-  slot, rest of the dial, badge, bob, tag) by at least 0.05 over the unselected still (a badge by at least 0.04), and by
-  more under Increase Contrast; an unselected part keeps the caps and glow rules of R03-G19-05, and a selected part stays at or below 0.40
-  linear luminance, under the glow threshold 0.55 (A2: above the soft start 0.275, so it may glow by at most 3.6 % of
-  its light). With nothing selected, no camera set and 256 × 256 pixels
-  the five R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
-  - Predicted for the three levels [M]: at 0.2 every part of pendulum 0 gains 0.055 … 0.18, the badges of the
-    others 0.041 … 0.045 (corrected at implement, 2026-12-27; a higher gain would leave Increase Contrast no
-    room). At `contrastGain` 0.8 each gains more; at 0.5 bob and tag stand at the 0.40 cap and 0.8 adds nothing.
+  slot, rest of the dial, badge, bob, tag; each with at least 8 visible pixels) by at least 0.05 over the unselected
+  still, and by more under Increase Contrast. An unselected part keeps the caps and glow rules of R03-G19-05, and a
+  selected part stays at or below 0.40 linear luminance, under the glow threshold 0.55 (A2: above the soft start 0.275,
+  so it may glow by at most 3.6 % of its light). With nothing selected, no camera set and 256 × 256 pixels the five
+  R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
+  - Predicted for the three levels [M]: at 0.2 every part of pendulum 0 gains 0.055 … 0.18. The
+    badges of the other pendulums gain 0.041 … 0.045, but at still size they show at most 3 pixels, so they only have
+    to rise (corrected at implement, 2026-12-27). At `contrastGain` 0.8 each gains more; at 0.5 bob and tag stand at the
+    0.40 cap and 0.8 adds nothing.
 - **SC-R03G1906-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
   and replay digest; the digest of the fixture transcripts is pinned. Nine stills (three levels pt-001, pt-041, pt-081 ×
   selection, chosen slot, scrubbed tick) are stored with their SHA-256 under

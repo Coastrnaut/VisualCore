@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "a8a4325a3",
+    "Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassLookTests.swift",
+    "60",
+    "60"
+  ],
+  "command": "python3 scripts/compare_line_range.py a8a4325a3 Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassLookTests.swift 60 60",
+  "elapsed_seconds": 0.046,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:44:10+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.look-pin-line.log",
+  "log_sha256": "1c7db0823568f654de8716ed1e45bd767a07ef705d52c07fbcf9a465e6fa022c",
+  "name": "look-pin-line",
+  "started": "2026-12-27T10:44:10+00:00",
+  "timed_out": false
+}

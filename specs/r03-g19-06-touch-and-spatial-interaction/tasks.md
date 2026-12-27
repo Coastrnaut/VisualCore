@@ -185,7 +185,8 @@ written out in the test.
   - Check: `documented-decls-before`: `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1906-pt-api-before.txt --update`.
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing. — Verified 2026-12-27: `<base>` is a8a4325a3; `baseline`, `api-before` (6,633 declarations, the lift of R03-G18-06 included) and `documented-decls-before` (430) exit 0, 0 undocumented.
+  - Depends on: nothing. — Verified 2026-12-27: `<base>` is a8a4325a3; `baseline`, `api-before` (6,633 declarations, the
+    lift of R03-G18-06 included) and `documented-decls-before` (430) exit 0, 0 undocumented.
 - [X] T-R03G1906-002 (lead) Freeze the names that cross two agents and write the nine briefs.
   - Files: none in the repository.
   - Work: the frozen list is contracts/shared.md and contracts/interaction.md. Each brief names its files, its contract
@@ -194,7 +195,8 @@ written out in the test.
   - Expected: all nine agents may draft at once; their installs wait as §Windows says.
   - Check: none.
   - Requirements: FR-001 … FR-012.
-  - Depends on: nothing. — Verified 2026-12-27: one brief for all nine letters, seven drafting agents; the contracts are the frozen name list.
+  - Depends on: nothing. — Verified 2026-12-27: one brief for all nine letters, seven drafting agents; the contracts are
+    the frozen name list.
 - [ ] T-R03G1906-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine, because the models use every core. The first took 401 s of its
@@ -207,7 +209,7 @@ written out in the test.
   - Check: `reset-model`: `python3 -I -B .autonomy/private/lead-scripts/g1906/pacer_reset.py 10`.
   - Requirements: FR-006; SC-006 (model part).
   - Depends on: nothing; an idle machine.
-- [ ] T-R03G1906-004 (lead) Package manifest and the starter fixture.
+- [X] T-R03G1906-004 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/Fixtures/interaction-transcripts.json` (version 1, no
     transcripts; agent E owns it afterwards).
@@ -217,7 +219,7 @@ written out in the test.
   - Expected: the package builds with its tests; the diff changes these three targets only.
   - Check: `host-build`: `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Requirements: plan §Technical Context.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: `host-build` exit 0; three targets changed. The transcripts of agent E replaced the starter before the first commit of the folder.
 
 ## Phase 2: Foundational (blocks every story)
 
@@ -299,7 +301,9 @@ written out in the test.
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-005, FR-006, FR-012; SC-006.
   - Depends on: T-001, T-006, T-008, T-010, **T-R03G1806-011 (reference rows of R03-G18-06 green, its window
-    closed)**. — Verified 2026-12-27: opened after the green reference rows of R03-G18-06 (its T-011); `scrub-host` 5 tests, `pacer-host` 14 tests, `type-check-scan-vc` exit 0 with 300 new objects and no slow line of this gate. `api-before` was already 6,633, so no `-r2` was needed.
+    closed)**. — Verified 2026-12-27: opened after the green reference rows of R03-G18-06 (its T-011); `scrub-host` 5
+    tests, `pacer-host` 14 tests, `type-check-scan-vc` exit 0 with 300 new objects and no slow line of this gate.
+    `api-before` was already 6,633, so no `-r2` was needed.
 - [X] T-R03G1906-012 (lead) API baseline, both package READMEs and the lift commit.
   - Files: `docs/api/visualcore-public-api.txt` (by the tool), `Packages/VisualCore/README.md` (one paragraph on
     `TickPacer` beside `TickBlend`, one on `TickScrub`), `Packages/VisualCoreRendering/README.md` (one on
@@ -318,8 +322,9 @@ written out in the test.
   - Check: `documented-api-ui`: `python3 scripts/check_documented_api.py --sources
     Packages/VisualCoreRendering/Sources/VisualCoreUI`.
   - Requirements: FR-012; CLAUDE.md rule 13.
-  - Depends on: T-011. — Verified 2026-12-27: `api-update` and `api` exit 0: 41 lines added, none lost, 6,674 declarations, 0 undocumented; the three documented-api rows exit 0; both package READMEs have their paragraphs.
-- [ ] T-R03G1906-013 (lead) Compile the strip for iOS, run the reference regression in two chunks and the VisualCore
+  - Depends on: T-011. — Verified 2026-12-27: `api-update` and `api` exit 0: 41 lines added, none lost, 6,674
+    declarations, 0 undocumented; the three documented-api rows exit 0; both package READMEs have their paragraphs.
+- [X] T-R03G1906-013 (lead) Compile the strip for iOS, run the reference regression in two chunks and the VisualCore
   tests, each alone; push. Then the VisualCore window closes.
   - Files: none. `<export>` and `<clone>` are made after the lift commit.
   - Expected: the build succeeds; 3 of 3 and 4 of 4 steps; every test of the two bundles passes (at least 948 + 5 and
@@ -336,13 +341,13 @@ written out in the test.
   - Check: `visualcore-tests`: `timeout 540 swift test --package-path Packages/VisualCore --filter
     'VisualCoreParametersTests|VisualCoreScenesTests'`.
   - Requirements: FR-012; constitution II-a; exit gates of spec.md.
-  - Depends on: T-012.
+  - Depends on: T-012. — Verified 2026-12-27: `sim-build-27-ui` exit 0 from the export of 23e16e274; `reference-1` 3/3, `reference-2-x` 4/4, `visualcore-tests` 953 and 128 tests. The window is closed.
 
 **Checkpoint:** the three pieces are in HEAD. R03-G24-04 may open its window; R03-G20-06 and R03-G21-06 may adopt them.
 
 ### The frame of the pure layer
 
-- [ ] T-R03G1906-014 [P] (agent E) The frame of the interaction tests.
+- [X] T-R03G1906-014 [P] (agent E) The frame of the interaction tests.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift` (new),
     `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the decoder, the resolver of named parts (a projected triangle centre that the test's own ray test names as
@@ -358,11 +363,11 @@ written out in the test.
     T-045.
   - Check: none here.
   - Requirements: FR-001, FR-008, FR-012; §Input schema of spec.md.
-  - Depends on: T-002.
-- [ ] T-R03G1906-015 [P] (agent D) Settings and their error.
+  - Depends on: T-002. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-015 [P] (agent D) Settings and their error.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInputMap.swift` (new).
   - Work: `TimeglassInputGame`, `TimeglassInputError`, `TimeglassInputSettings` and `TimeglassKeyCommand` by
-    contracts/interaction.md. Ranges and standards, verbatim from data-model.md §Settings:
+    contracts/interaction.md. Ranges and standards, verbatim from data-model.md §Settings: — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 
     | Setting | Range | Standard | Checked by |
     |---|---|---|---|
@@ -380,7 +385,7 @@ written out in the test.
   - Check: none here.
   - Requirements: §Input schema of spec.md; FR-006, FR-008.
   - Depends on: T-002.
-- [ ] T-R03G1906-016 [P] (agent E) Tests of pickables and targets, written first.
+- [X] T-R03G1906-016 [P] (agent E) Tests of pickables and targets, written first.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`.
   - Work: `pickIdsAreDisjoint` (the largest blocks under the rules: 32, 4, 4, 4, 484, 1 and 1);
     `pickablesCoverEveryPiece` (100 starts: exactly the slots, badges, pendulums, marks, echoes and the field of the
@@ -390,13 +395,13 @@ written out in the test.
   - Expected: they pass at T-045.
   - Check: none here.
   - Requirements: FR-002; SC-002.
-  - Depends on: T-014.
-- [ ] T-R03G1906-017 (agent C) Pickables, `pick` and `target`.
+  - Depends on: T-014. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-017 (agent C) Pickables, `pick` and `target`.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassPicking.swift` (new).
   - Work: `TimeglassControl`, `TimeglassPick`, the ids, `pickables`, `elementPickables`, `pick` and `target` by
     contracts/interaction.md and research D10. `Pickable.coded` cuts dials and marks, `TimeglassPartCodes.echoTick(z:)`
     the echoes; pendulums are deformed with `TimeglassShading.deformed` at the present. Bounds, verbatim: "k < n, s < L,
-    0 ≤ t ≤ H"; "one per touch-down". Ids, verbatim from data-model.md §Pick ids:
+    0 ≤ t ≤ H"; "one per touch-down". Ids, verbatim from data-model.md §Pick ids: — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 
     | Block | Id | Largest under the rules |
     |---|---|---|
@@ -411,7 +416,7 @@ written out in the test.
   - Check: none here.
   - Requirements: FR-002.
   - Depends on: T-016.
-- [ ] T-R03G1906-018 [P] (agent C) Types and touch frame of the controller.
+- [X] T-R03G1906-018 [P] (agent C) Types and touch frame of the controller.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift` (new).
   - Work: `TimeglassSelection`, `TimeglassFeedback`, `TimeglassInputState`, `TimeglassInteractionOutput`,
     `TimeglassPictureContent`, the stored values and `init` of `PendulumTimeglassInteraction`, `reframe`, `time`,
@@ -423,7 +428,7 @@ written out in the test.
   - Expected: proven by the story tests at T-045. The controller reads no clock, random source or device state.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-007.
-  - Depends on: T-002.
+  - Depends on: T-002. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 
 ## Phase 3: US1 — Hold or free a slot (P1) — MVP
 
@@ -432,7 +437,7 @@ written out in the test.
 **Independent test:** a host transcript of a scene tap and a strip press on a compiled level gives a known action list
 and final fingerprint.
 
-- [ ] T-R03G1906-019 [P] [US1] (agent E) Toggle transcripts and the strip's content.
+- [X] T-R03G1906-019 [P] [US1] (agent E) Toggle transcripts and the strip's content.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the 20 `touch` transcripts (pt-001, 021, 041, 081 × select and toggle; toggle and undo; scrub to tick 0 and
@@ -450,16 +455,16 @@ and final fingerprint.
   - Expected: they pass at T-045.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004, FR-012; SC-001, SC-003.
-  - Depends on: T-016.
-- [ ] T-R03G1906-020 [P] [US1] (agent D) The strip's content and the slot texts.
+  - Depends on: T-016. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-020 [P] [US1] (agent D) The strip's content and the slot texts.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInputMap.swift`.
   - Work: `TimeglassStripSlot`, `TimeglassStrip`, `strip(level:play:selection:wantedTick:)`, `slotText`, `toggleAction`,
     `pendulumLabel`, `lockedText`, `selectPendulumFirst`.
   - Expected: `stripContentOfEveryLevel` passes at T-045.
   - Check: none here.
   - Requirements: FR-004.
-  - Depends on: T-015.
-- [ ] T-R03G1906-021 [US1] (agent C) Selection by tap and the one toggle.
+  - Depends on: T-015. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-021 [US1] (agent C) Selection by tap and the one toggle.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
   - Work: `.select` of slot, badge and pendulum; `toggleSlot(s)` and `toggleChosen` send exactly one
     `.toggle(pendulum: "p<k>", slot:, tick:)`. On a locked pendulum they send nothing and give `.cue(.lockPendulum)` and
@@ -467,7 +472,7 @@ and final fingerprint.
   - Expected: T-019 passes at T-045, the scrub rows with T-024.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004.
-  - Depends on: T-017, T-018, T-020, T-019.
+  - Depends on: T-017, T-018, T-020, T-019. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 - [ ] T-R03G1906-022 [P] [US1] (agent B) The game's slot strip.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassSlotStrip.swift` (new).
   - Work: `PendulumTimeglassSlotStrip` over `PuzzleSlotStrip`, with name, "Earlier" and "Later" in a second row of
@@ -484,7 +489,7 @@ and final fingerprint.
 
 **Independent test:** host transcripts of drags give the expected shown ticks, no action and an unchanged fingerprint.
 
-- [ ] T-R03G1906-023 [P] [US2] (agent E) Scrub tests and the command during a scrub.
+- [X] T-R03G1906-023 [P] [US2] (agent E) Scrub tests and the command during a scrub.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the `mixed` transcript on pt-041: a key, a strip press and an accessibility command, each during a scrub.
@@ -503,8 +508,8 @@ and final fingerprint.
   - Expected: `commandEndsTheTouch` is written before the input view (pre-mortem 4). They pass at T-045.
   - Check: none here.
   - Requirements: FR-005, FR-011; SC-001, SC-004.
-  - Depends on: T-019.
-- [ ] T-R03G1906-024 [US2] (agent C) The scrub and the end of a touch by a command.
+  - Depends on: T-019. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-024 [US2] (agent C) The scrub and the end of a touch by a command.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
   - Work: the rules of contracts/interaction.md: `.pending` calls `session.pend(_:steps:)` and moves the `TickScrub`;
     `.commit` keeps the tick and reads it; `.discardPending` returns. The scrub "exists only during a scrub; discarded →
@@ -513,7 +518,7 @@ and final fingerprint.
   - Expected: T-023 passes at T-045.
   - Check: none here.
   - Requirements: FR-005.
-  - Depends on: T-021, T-006, T-023.
+  - Depends on: T-021, T-006, T-023. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
@@ -524,7 +529,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 ### The gain, proven on the CPU before any GL run (free before the VisualCore window)
 
-- [ ] T-R03G1906-025 [P] [US3] (agent F) Tests of the highlight twin, written first.
+- [X] T-R03G1906-025 [P] [US3] (agent F) Tests of the highlight twin, written first.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassHighlightTwinTests.swift` (new).
   - Work: 6 tests with an oracle of their own, no controller type:
     - `zeroGainIsBitEqual`: every `TimeglassPartClass`, the four looks, gain 0;
@@ -540,16 +545,16 @@ transcripts keep the limits and leave the fingerprint unchanged.
     at T-027.
   - Check: none here.
   - Requirements: FR-008; SC-007 (CPU part).
-  - Depends on: T-002.
-- [ ] T-R03G1906-026 [US3] (agent F) The highlight term of the CPU twin.
+  - Depends on: T-002. — Verified 2026-12-27: installed at T-027, 6 tests.
+- [X] T-R03G1906-026 [US3] (agent F) The highlight term of the CPU twin.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift`.
   - Work: `dialShare`, `highlightRole(_:colour:)` and `highlight: Double = 0` on `linear` and `color`: after the class
     cap, colour + role · s capped at max(cap, 0.40). `TimeglassShading.constants` does not change.
   - Expected: T-025 passes at T-027.
   - Check: none here.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-025.
-- [ ] T-R03G1906-027 [US3] (lead) Install the twin and confirm the gain 0.2.
+  - Depends on: T-025. — Verified 2026-12-27: installed at T-027, 6 tests.
+- [X] T-R03G1906-027 [US3] (lead) Install the twin and confirm the gain 0.2.
   - Files: those of T-025 and T-026; spec.md, data-model.md and both contracts only if the gain changes.
   - Expected: 6 tests; look digest line and scene digest lines untouched. **No GL run of this gate comes before this
     exit 0.** If a part gains less than 0.05 at 0.2, or nothing at 0.8, the gain is corrected in the documents and in
@@ -561,11 +566,11 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: `scene-pin-lines`: `python3 scripts/compare_line_range.py <base>
     Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373`.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-001, T-026.
+  - Depends on: T-001, T-026. — Verified 2026-12-27: `look-twin` 6 tests, least rise 0.0549 at 0.2 and 0.0065 more at 0.8; `look-pin-line` and `scene-pin-lines` exit 0. The badges of the other pendulums rise by 0.041 … 0.045 but show at most 3 pixels at still size: SC-007 and research D11 say so.
 
 ### Picks, readings, camera and the drawn highlight
 
-- [ ] T-R03G1906-028 [P] [US3] (agent E) Picks, readings and the camera.
+- [X] T-R03G1906-028 [P] [US3] (agent E) Picks, readings and the camera.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`.
   - Work:
     - `echoIsReachedByTheSlotBefore`, the first reading test (pre-mortem 5): pt-033, tick 3: "reached by slot 2, next
@@ -589,16 +594,16 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: 64 of 64 three times, as `PROBE` lines. They pass at T-045.
   - Check: none here.
   - Requirements: FR-002, FR-003, FR-007; SC-002, SC-004.
-  - Depends on: T-023.
-- [ ] T-R03G1906-029 [P] [US3] (agent D) Readings.
+  - Depends on: T-023. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-029 [P] [US3] (agent D) Readings.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInputMap.swift`.
   - Work: `pendulumValue` and `timeValue` from `readout` and the level, in the forms of research D12; numbers, never
     "p0" and never a colour. The next slot is t mod L for t < H, the slot that led to t is (t − 1) mod L for t > 0.
   - Expected: `readingsAgreeWithDescribe` and `echoIsReachedByTheSlotBefore` pass at T-045.
   - Check: none here.
   - Requirements: FR-003.
-  - Depends on: T-020.
-- [ ] T-R03G1906-030 [US3] (agent C) Echo, field, mark and empty taps; the camera.
+  - Depends on: T-020. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-030 [US3] (agent C) Echo, field, mark and empty taps; the camera.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
   - Work: the tick of a tap on the field is computed at the touch-down, from the pick after the reframe, and kept until
     the touch ends. `.clearSelection`, camera events, `resetView`, `clearTouchSelection`, `twistIdleOutput`. A pendulum
@@ -606,7 +611,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-028 passes at T-045.
   - Check: none here.
   - Requirements: FR-003, FR-007.
-  - Depends on: T-024, T-029, T-028.
+  - Depends on: T-024, T-029, T-028. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 - [ ] T-R03G1906-031 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassHighlightParityTests.swift`
     (new).
@@ -660,7 +665,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 **Independent test:** keyboard and accessibility transcripts for the same intents as the touch transcripts give the same
 action lists and fingerprints.
 
-- [ ] T-R03G1906-034 [P] [US4] (agent E) Keys, elements and equal cost.
+- [X] T-R03G1906-034 [P] [US4] (agent E) Keys, elements and equal cost.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the 20 `key` and 20 `accessibility` transcripts; an orbit is "Reset view", a discarded scrub the same number
@@ -679,22 +684,22 @@ action lists and fingerprints.
   - Expected: they pass at T-045.
   - Check: none here.
   - Requirements: FR-009, FR-010, FR-011, FR-012; SC-003, SC-005.
-  - Depends on: T-028.
-- [ ] T-R03G1906-035 [US4] (agent D) Key table and controls.
+  - Depends on: T-028. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-035 [US4] (agent D) Key table and controls.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInputMap.swift`.
   - Work: `history` (`SceneHistoryCommandMap`), `bindings`, `controls(level:play:selection:wantedTick:)`.
   - Expected: `keyTable` and `accessibilityControls` pass at T-045.
   - Check: none here.
   - Requirements: FR-009, FR-010.
-  - Depends on: T-029, T-034.
-- [ ] T-R03G1906-036 [US4] (agent C) `command` and `accessibility`.
+  - Depends on: T-029, T-034. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-036 [US4] (agent C) `command` and `accessibility`.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
   - Work: both begin with the private step of T-024, before any selection. Cycling through `SceneSelectionCycle`, tick
     moves through `TickScrub.moved`. The table of accessibility actions in contracts/interaction.md, row by row.
   - Expected: T-034 and `commandEndsTheTouch` pass at T-045.
   - Check: none here.
   - Requirements: FR-009, FR-010, FR-011.
-  - Depends on: T-030, T-035.
+  - Depends on: T-030, T-035. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 - [ ] T-R03G1906-037 [P] [US4] (agent H) Simulator tests of view, strip, camera, drawing and stills, written first.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassInputTests.swift` (new).
   - Work: 14 XCTests:
@@ -734,9 +739,9 @@ action lists and fingerprints.
 **Independent test:** one transcript per refusal reason surfaces its cue and text with an unchanged fingerprint; host
 schedules and simulator frames of the fastest input sequences keep the flash rules.
 
-- [ ] T-R03G1906-039 [P] [US5] (agent E) Refusals, accepted texts and the replay test.
+- [X] T-R03G1906-039 [P] [US5] (agent E) Refusals, accepted texts and the replay test.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassInteractionTests.swift`.
-  - Work: `refusalsAnswerAndKeepTheState`, 10 cases (SC-005):
+  - Work: `refusalsAnswerAndKeepTheState`, 10 cases (SC-005): — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
 
     | # | Case | Set-up | Cue | Text |
     |---|---|---|---|---|
@@ -760,7 +765,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: none here.
   - Requirements: FR-011, FR-012; SC-001, SC-005, SC-008.
   - Depends on: T-034.
-- [ ] T-R03G1906-040 [P] [US5] (agent D) The texts of refusals and checks.
+- [X] T-R03G1906-040 [P] [US5] (agent D) The texts of refusals and checks.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInputMap.swift`.
   - Work: `refusalText`, `commitText`, `impossibleText` by the refusal table of spec.md; `SceneAnnouncements` wherever a
     shared text fits; a solved play gives `SceneAnnouncements.finished`, never `solved`, which offers an undo that the
@@ -768,16 +773,16 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Expected: T-039 passes at T-045.
   - Check: none here.
   - Requirements: FR-011.
-  - Depends on: T-035.
-- [ ] T-R03G1906-041 [US5] (agent C) `accepted` and `rejected`.
+  - Depends on: T-035. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-041 [US5] (agent C) `accepted` and `rejected`.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`.
   - Work: the cue and the text of a refusal; no retry, no change. After an accepted Check with a contact the contact's
     tick becomes the wanted tick.
   - Expected: T-039 passes at T-045.
   - Check: none here.
   - Requirements: FR-011.
-  - Depends on: T-036, T-040, T-039.
-- [ ] T-R03G1906-042 [P] [US5] (agent E) The game's content through the pacer.
+  - Depends on: T-036, T-040, T-039. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
+- [X] T-R03G1906-042 [P] [US5] (agent E) The game's content through the pacer.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassPacingTests.swift` (new).
   - Work: 6 tests over `TickPacer<TimeglassPictureContent>`, made from the standard settings:
     - `fastestInputKeepsTheRules`: 180 frames, a new wanted state at every frame: alternating ticks, alternating edits,
@@ -791,7 +796,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Expected: they pass at T-046.
   - Check: none here.
   - Requirements: FR-006; SC-006 (host part).
-  - Depends on: T-007.
+  - Depends on: T-007. — Verified 2026-12-27: passed at T-046, 6 tests.
 - [ ] T-R03G1906-043 [US5] (agent G) `show`.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassLitDrawing.swift`.
   - Work: `show(_ picture: TickPicture<TimeglassPictureContent>)`: nothing, `update` with `setHighlight`, or
@@ -817,7 +822,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G1906-045 (lead) Install the controller, the picking, the input map and their tests; pin the digest.
+- [X] T-R03G1906-045 (lead) Install the controller, the picking, the input map and their tests; pin the digest.
   - Files: those of agents C, D and E without the pacing tests; the pin literal and the fixture's recorded fields.
   - Work: compare every cross reference with the frozen list first. A test that contradicts the code is decided by spec
     and contract, and the tick says why. Run 1 and run 2 on one tree; equal digests are written; run 3 asserts them.
@@ -827,8 +832,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: `interaction-host-1`, `interaction-host-2`, `interaction-host-3`, one after the other: `timeout 540 swift
     test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassInteractionTests`.
   - Requirements: FR-001 … FR-005, FR-007, FR-009 … FR-012; SC-001 … SC-005, SC-008.
-  - Depends on: T-004, T-027, T-013, T-041.
-- [ ] T-R03G1906-046 (lead) Install the pacing tests, run the whole scene bundle, commit the host layer.
+  - Depends on: T-004, T-027, T-013, T-041. — Verified 2026-12-27: `interaction-host-1` and `-2` print one digest, `d00feb3e…`, `-3` asserts it; 43 tests each, 61 transcripts, 64 of 64 points three times, 881 slots, at most 77 pickables. The test draft found a fault before the first run: Tab and activate gave the old selection; mended in the controller.
+- [X] T-R03G1906-046 (lead) Install the pacing tests, run the whole scene bundle, commit the host layer.
   - Files: that of T-042; contracts and data model when a name changed.
   - Expected: 6 pacing tests; the scene bundle passes with at least 75 + 43 + 6 + 6 = 130 tests, the look digest and the
     five scene digests unchanged; the new suites take at most 30 s together as the logs print it. Commit, scan, push.
@@ -837,7 +842,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: `host-scene-all`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PendulumTimeglassSceneTests`.
   - Requirements: FR-006, FR-012; SC-006, SC-008.
-  - Depends on: T-045, T-042.
+  - Depends on: T-045, T-042. — Verified 2026-12-27: `pacing-host` 6 tests in 0.9 s, `host-scene-all` 130 tests; the new suites take 23 s. Look and scene digests unchanged.
 - [ ] T-R03G1906-047 (lead) Install the iOS layer and commit it; the push follows the build of T-048.
   - Files: those of T-022, T-031, T-032, T-033, T-037, T-038, T-043 and T-044.
   - Work: read agent G's shader diff and confirm that no text of classes 0 … 7 changed and that every test seam stands

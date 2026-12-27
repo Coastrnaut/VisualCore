@@ -4,10 +4,18 @@
 // levelled, luminance cap, fit, encode), `GlassShading`, `GhostTrail`, `TravellingWave` and `RadialGradient`. The
 // GLSL mirrors it term by term (parity 2/255 per channel, deformed vertices within 0.5 px) and reads its
 // constants from here (one owner per value).
+//
+// Highlight — feature R03-G19-06 T-R03G1906-026 (agent F) (FR-R03G1906-008; research D11; contract
+// specs/r03-g19-06-touch-and-spatial-interaction/contracts/interaction.md §PendulumTimeglassScene, §Shader surface).
+// With s the strength of the gain (`SelectionHighlight.strength`) above 0, a class of the dial and pendulum programs
+// gets its role colour (`highlightRole`) times s after its cap and is capped again at `SelectionHighlight.raisedCap`
+// (0.40). A strength of 0, or a class without a role, returns the colour of R03-G19-05 bit for bit. `dialShare` is the
+// share of the gain on the selected dial outside the chosen slot. `constants` and the look digest stay as they were.
 import Foundation
 import PendulumTimeglassCore
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the Pendulum Timeglass GLSL (research D3, D4), term by term, in Double; the one owner of the look's
@@ -55,6 +63,8 @@ public enum TimeglassShading {
     public static let filmFloor: Double = PendulumTimeglassSceneCompiler.bobY - PendulumTimeglassSceneCompiler.bobRadius
     /// The height of a bob, 0.44 (2 · `bobRadius`); not encoded.
     public static let filmSpan: Double = 2 * PendulumTimeglassSceneCompiler.bobRadius
+    /// The share of the highlight on the selected dial outside the chosen slot, 0.5 (R03-G19-06); not encoded.
+    public static let dialShare: Double = 0.5
     /// The 18 constants of spec §Canonical encoding in order, for `LookEncoding.constantsLine` (31 fields).
     public static let constants: [LookConstant] = [
         .color(brass), .color(steel), .color(frosted), .color(sand), .color(slate), .color(red), .scalar(lampAlbedo),
@@ -107,11 +117,47 @@ public enum TimeglassShading {
     }
 
     /// The linear colour of a class before the fit (spec §Classes). Inputs a class does not use are ignored;
-    /// `.backdrop` gives `inputs.night`.
+    /// `.backdrop` gives `inputs.night`. A `highlight` above 0 adds `highlightRole` times its strength after the
+    /// class's cap and caps the sum at 0.40 (file header); 0, the default, is the R03-G19-05 colour bit for bit.
+    ///
+    /// Range: channels ≥ 0; a capped class at or below its cap, a highlighted one at or below 0.40; any `highlight`
+    /// (non-finite or ≤ 0 counts as 0, above 1 as 1). Cost: O(1). Deterministic. GLSL twin `pt_highlighted`.
+    public static func linear(class partClass: TimeglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: TimeglassLook, inputs: TimeglassShadeInputs,
+                              highlight: Double = 0) -> SIMD3<Double> {
+        let plain: SIMD3<Double> = plainLinear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                               inputs: inputs)
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else { return plain }
+        let role: SIMD3<Double> = highlightRole(partClass, colour: inputs.colour)
+        guard role != .zero else { return plain }
+        // Every class with a role has the class cap 0.25.
+        return LitShading.capLuminance(plain + role * strength, cap: SelectionHighlight<Int>.raisedCap(cap))
+    }
+
+    /// The colour the highlight adds to a class: sand for a held sector, brass for a free sector and for the metal of
+    /// an uncoded pendulum, steel for a locked bob, the pendulum's own `colour` for a free bob and for the glyphs
+    /// (badge and tag). Zero for the classes that the dial and pendulum programs never light: the shadow and every
+    /// class of another program.
+    ///
+    /// Range: any class; channels of `colour` ≥ 0. Cost: O(1). Deterministic. GLSL twin `pt_highlightRole`.
+    public static func highlightRole(_ partClass: TimeglassPartClass, colour: SIMD3<Double>) -> SIMD3<Double> {
+        switch partClass {
+        case .sectorHeld: return sand
+        case .sectorFree, .brass: return brass
+        case .steel: return steel
+        case .bob, .glyph: return colour
+        case .bed, .shadow, .markLit, .rail, .echoPast, .echoPresent, .echoFuture, .ringSynced, .contact, .backdrop:
+            return .zero
+        }
+    }
+
+    /// The colour of a class without a highlight: the R03-G19-05 formulas (spec §Classes).
     ///
     /// Range: channels ≥ 0; a capped class at or below its cap. Cost: O(1). Deterministic.
-    public static func linear(class partClass: TimeglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                              look: TimeglassLook, inputs: TimeglassShadeInputs) -> SIMD3<Double> {
+    private static func plainLinear(class partClass: TimeglassPartClass, normal: SIMD3<Double>,
+                                    toViewer: SIMD3<Double>, look: TimeglassLook,
+                                    inputs: TimeglassShadeInputs) -> SIMD3<Double> {
         let base: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let shine: Double = LitShading.specular(normal: normal, toViewer: toViewer, light: look.light)
         let spec: SIMD3<Double> = SIMD3<Double>(repeating: shine)
@@ -160,12 +206,13 @@ public enum TimeglassShading {
         }
     }
 
-    /// `LitShading.encode(LitShading.fitted(linear(...)))`. Range: each channel sRGB 0 … 1. Cost: O(1).
-    /// Deterministic.
+    /// `LitShading.encode(LitShading.fitted(linear(...)))`, `highlight` as there. Range: each channel sRGB 0 … 1. Cost:
+    /// O(1). Deterministic.
     public static func color(class partClass: TimeglassPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                             look: TimeglassLook, inputs: TimeglassShadeInputs) -> SIMD3<Double> {
+                             look: TimeglassLook, inputs: TimeglassShadeInputs,
+                             highlight: Double = 0) -> SIMD3<Double> {
         LitShading.encode(LitShading.fitted(linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
-                                                   inputs: inputs)))
+                                                   inputs: inputs, highlight: highlight)))
     }
 
     /// The palette's linear backdrop at q: `RadialGradient.color(at:)`. Range: channels ≤ 0.05; any q. Cost: O(1).

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "a8a4325a3",
+    "Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift",
+    "369",
+    "373"
+  ],
+  "command": "python3 scripts/compare_line_range.py a8a4325a3 Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassSceneTests.swift 369 373",
+  "elapsed_seconds": 0.045,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:44:10+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.scene-pin-lines.log",
+  "log_sha256": "dcd4ba646c6ba199937edeac58d274af8b1f6091361e2d9ac65eadedb36f3fc9",
+  "name": "scene-pin-lines",
+  "started": "2026-12-27T10:44:10+00:00",
+  "timed_out": false
+}

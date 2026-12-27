@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglassPacingTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassPacingTests",
+  "elapsed_seconds": 15.389,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:46:42+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.pacing-host.log",
+  "log_sha256": "3d3ce944343f486381e780ec6ef3be7e04eb63dfea2e95e4dd58957e73f63a7a",
+  "name": "pacing-host",
+  "started": "2026-12-27T10:46:26+00:00",
+  "timed_out": false
+}

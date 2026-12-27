@@ -454,11 +454,16 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "PendulumTimeglass/SceneTests"),
+                    path: "PendulumTimeglass/SceneTests",
+                    // R03-G19-06: the interaction transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G19-04: draws a Pendulum Timeglass scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "PendulumTimeglassExperience",
                 dependencies: ["PendulumTimeglassScene", "PendulumTimeglassCore",
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G19-06: the shared input view and slot strip (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
@@ -474,6 +479,9 @@ let package = Package(
         .testTarget(name: "PendulumTimeglassExperienceTests",
                     dependencies: ["PendulumTimeglassExperience", "PendulumTimeglassScene", "PendulumTimeglassCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G19-06: the shared input view and slot strip (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
