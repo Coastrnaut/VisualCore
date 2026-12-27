@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Clarified 2026-12-27
 
 **Ledger gate**: R03-G21-06 (migration ledger, game feature of experience R03-G21) · FR-R03G2106-###,
 SC-R03G2106-###, T-R03G2106-###
@@ -139,37 +139,39 @@ points.
 
 ## Clarifications
 
-### Open points for the clarify step
+### Session 2026-12-27
 
-- **O1: Where is a gust edited?** Recommendation: only on two rows of 44-point buttons (slot, then wind), by key or by
-  assistive action. A tap in the picture selects and reads.
-  - Alternative A: a tap on a slot cycles calm → flower 0 → flower 1 → … A tap costs an edit, so the stored solutions
-    would cost 609 edits instead of 311 and exceed the budget in 42 of 100 levels [M].
-  - Alternative B: select in the picture, then tap a flower to blow on it. Flower heads are a median 25 points wide on
-    the phone [M], and the same tap would mean "read" or "spend an edit" depending on the selection.
-- **O2: Along which direction does the scrub run?** Recommendation: screen +x is later, 24 points per tick, whatever the
-  camera shows, as in the sibling. The longest scrub is then 384 points (horizon 16 [M]).
-  - Alternative: outward along the touched trail. A tick is only 4 … 14 points long there, the direction differs from
+The lead decided these five under the owner's standing delegation. [M] marks a figure of the planning model.
+
+- Q: Where does the player change the wind of a slot? → A: only on the two rows of 44-point buttons (slot, then wind),
+  by key or by assistive action; a tap in the picture selects and reads (O1).
+  - Rejected: a tap on a slot that cycles through the winds. Every step would cost an edit: the stored solutions would
+    cost 609 edits instead of 311 and exceed the budget in 42 of 100 levels [M].
+  - Rejected: select in the picture, then tap a flower to blow on it. Flower heads are a median 25 points wide on the
+    phone [M], and one tap would mean "read" or "spend an edit" depending on the selection.
+- Q: Along which direction does a time scrub run? → A: screen +x is later, 24 points per tick, whatever the camera
+  shows, as in Pendulum Timeglass; the longest scrub of the curriculum is 384 points (O2).
+  - Rejected: outward along the touched trail. A tick is only 4 … 14 points long there [M], the direction differs from
     flower to flower, and the shared flow would need a third travel form.
-- **O3: How long does the picture rest before a step the other way?** Recommendation: 6 frames for building, fixed only
-  by the simulator count of SC-R03G2106-006. If any series shows more than 3 flashes the rest grows, never the bound.
-  - Count of all 748 steps of the start loops and all 748 of the target loops, to and fro [M]: 12 start steps and 161
-    target steps change a region by at least 0.1 (largest 0.474, pg-019 target, ticks 2 to 3). None shows more than 2
-    flashes, even without a rest. With 6 frames at the shortest step 80 target steps still show 2; with 8 all show 1.
-  - Paced random play (60 series of 240 frames in each of 99 levels: scrubs, jumps and edits, with and without Reduce
-    Motion) reaches 3 flashes and never more, for every rest from 0 to 8 [M]. So the 10 frames between cuts, not the
-    rest, set the worst case, and there is no margin. The search is not exhaustive and holds no level or highlight
-    change.
-- **O4: How is the slot pointer made legible?** It is 1.8 … 3.8 points wide on the phone, and its centre lies 1.0 … 3.6
-  points from the mark beside it [M]. Recommendation: leave the mesh and the recorded stills alone. The strip marks the
-  slot that acts next by a shape and the word "next", the reading names it, and the drawing already brightens the sector
-  in use.
-  - Alternative: a larger pointer. That changes the pins and stills of R03-G21-04 and 05, and a zoomed-out player would
-    still not read it.
-- **O5: Which words end a level?** The shared solved text says "undo or restart to keep playing", but this game refuses
-  both after the end. Recommendation: own texts in the game's fixed table (§Replay, invalid actions, UI and limits), and
-  a shared "solved, level over" text only if a second game needs it.
-  - Alternative: change the rules so that undo reopens a solved play. That would alter a recorded gate.
+- Q: How long does the picture rest before a step the other way? → A: 6 frames, confirmed by the simulator count of
+  SC-R03G2106-006; if a series there shows more than 3 flashes the rest grows, never the bound (O3).
+  - All 748 steps of the start loops and all 748 of the target loops, to and fro [M]: 12 start steps and 161 target
+    steps change a region by at least 0.1 (largest 0.474, pg-019 target, ticks 2 to 3), and none shows more than 2
+    flashes.
+  - Paced random play (60 series of 240 frames in each of 99 levels, with and without Reduce Motion) reaches 3 flashes
+    and never more for every rest from 0 to 8 [M]. So the 10 frames between cuts set the worst case, without a margin.
+    The search is not exhaustive and holds no level or highlight change; SC-R03G2106-006 has the plan repeat it with
+    both.
+  - Rejected: 8 frames. Single steps to and fro then show 1 flash instead of 2 [M], but the worst case stays the same
+    and every reversal gets slower than in the sibling games.
+- Q: How does the player see which slot acts next, when the slot pointer is only 1.8 … 3.8 points wide on the phone? →
+  A: the button row marks that slot by a shape and the word "next", the reading names it, and the drawing already
+  brightens its sector; the mesh and the recorded stills stay as they are (O4).
+  - Rejected: a larger pointer. It changes the pins and stills of R03-G21-04 and R03-G21-05, and a zoomed-out player
+    would still not read it.
+- Q: Which words end a level? → A: the game's own two texts of the fixed table, because the shared solved text offers
+  undo and restart, which this game refuses after the end; the text becomes shared when a second game needs it (O5).
+  - Rejected: rules that let undo reopen a solved play. That would alter a recorded gate.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -291,7 +293,7 @@ series and simulator frames of the fastest input keep the flash rules.
 3. **Given** a finger or key that asks for another tick, loop or level at every frame, **When** 180 frames pass,
    **Then** any two cuts are at least 10 frames apart and the last wanted state is shown at rest.
 4. **Given** Reduce Motion off, **When** a step ends and the other direction is wanted, **Then** the opposite step
-   starts only after the chosen rest (O3).
+   starts only after `turnRest` frames.
 5. **Given** a selected flower, normal or with Increase Contrast, **When** it is drawn, **Then** its raised and its low
    petals can still be told apart, so its phase can still be counted.
 
@@ -422,7 +424,7 @@ series and simulator frames of the fastest input keep the flash rules.
 | `touchRadius` | points (shared picker minimum) | 22 … 44 (`SceneInputRanges.touchRadius`) | 22 |
 | `highlightGain` | emission added to the selection, factor of its role colour | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.5 |
 | `contrastGain` | the same under Increase Contrast | `highlightGain` … 1.0 | 0.8 (to be measured) |
-| `turnRest` | frames before an opposite step | 6 … 60 | 6 (O3) |
+| `turnRest` | frames before an opposite step | 6 … 60 | 6 |
 | `cutGap` | frames between two cuts | 10 … 60 | 10 |
 
 The first three are the shared input settings that R03-G17-06 lifts. Invalid or non-finite values are refused with
@@ -491,7 +493,8 @@ the strip's 44 points; the direction +x = later.
     edits, alternating levels, all mixed, with and without Reduce Motion) no two cuts are less than 10 frames apart, no
     opposite step starts before `turnRest`, and the last wanted state is reached. A frame index that falls back never
     draws at once.
-  - Model, before the pace is fixed: the counts of O3, repeated with level changes and highlight changes in the random
+  - Model, at plan: the counts of the clarification on the rest, repeated with level changes and highlight changes in
+    the random
     series; the result is recorded in research.md.
   - Simulator, iOS 27.2: 180 frames at 128 × 128, authored view, through the pacer, with and without Reduce Motion, in
     five cases: pg-019 target, ticks 2 and 3; pg-002 target, ticks 3 and 4; pg-002 start, ticks 3 and 4; pg-001 at tick
