@@ -6,9 +6,9 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) — see note 1
+- [x] No implementation details (languages, frameworks, APIs) — see note 1
 - [x] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders — see note 1
+- [x] Written for non-technical stakeholders — see note 1
 - [x] All mandatory sections completed
 
 ## Requirement Completeness
@@ -16,7 +16,7 @@
 - [x] No [NEEDS CLARIFICATION] markers remain — see note 4
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable — see note 3
-- [ ] Success criteria are technology-agnostic (no implementation details) — see note 2
+- [x] Success criteria are technology-agnostic (no implementation details) — see note 2
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
@@ -27,12 +27,12 @@
 - [x] All functional requirements have clear acceptance criteria — see note 5
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria — as a target; nothing is built
-- [ ] No implementation details leak into specification — see note 1
+- [x] No implementation details leak into specification — see note 1
 
 ## Notes
 
 1. The users are engineers who call shared code, so the spec names existing types, proposed names, formulas and files,
-   as the R04-F03 and R04-F04 specs did. The three boxes stay open for the lead to tick with that reading.
+   as the R04-F03 and R04-F04 specs did. The lead ticked the boxes with that reading (2026-12-27).
 2. SC-R04F05-006 and SC-R04F05-008 name the iOS 27.2 simulator and the GL path, because the prompt asks for real GL
    pictures. Same reading as note 1.
 3. The computed values in SC-R04F05-002, 003 and 005 come from one small calculation made for the draft. The plan

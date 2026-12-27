@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft (specify); nothing below is built
+**Status**: Clarified; nothing below is built
 
 **Ledger gate**: R04-F05 (migration ledger, shared round feature) · FR-R04F05-###, SC-R04F05-###, T-R04F05-###
 
@@ -73,6 +73,24 @@ and `SS` gave no hit **(read)**.
 | P4 | G06, G07, G08, G15, G21 (5 Temporal) | a movement or twist in the vertex stage whose exact inverse exists on the CPU for picking (R04-F06) |
 | P5 | G03, G09, G13, G16, G18, G22, G24 = 7 | a saturated red, blue or violet emitter that glows in its own hue |
 | P6 | G05, G23 and the 5 Temporal games = 7 (estimated from "beat", "pulse") | nothing new; it ends five copies |
+
+## Clarifications
+
+### Session 2026-12-27
+
+Answered by the lead under the owner's standing delegation; the rejected alternatives stand with each answer.
+
+- Q: Is the peak key of the glow (P5) built in this gate? → A: Yes, as one parameter with default 0. Rejected: leaving
+  it to seven games, which would pale their colours or copy the pass; a second render target for emission, whose gain
+  is measurable only on devices; a glow mask in alpha, because alpha reaches the window. (O1)
+- Q: Do recorded games adopt P1 … P6 now? → A: No; each adopts a piece when it is next changed. Their pins are sealed
+  and players would see nothing new. Rejected: moving the five merge loops now, five gates to prove again. (O2)
+- Q: Does the small `breath` lift (P6) belong here? → A: Yes, unless a gate that changes VisualCore earlier has already
+  brought it; then P6 is dropped and only the audit names it. Rejected: a gate of its own; a sixth copy. (O3)
+- Q: What does the vertex motion (P4) contain? → A: Move and twist, both with an exact inverse. Rejected: move only,
+  which a model matrix gives already; bend and waves, without a closed inverse or a named second caller. (O4)
+- Q: Is iOS 26.5 run? → A: One parity run, no stills, as R04-F04 did, because a shared feature has no X gate that could
+  carry it. Rejected: iOS 27.2 only, where a driver difference would show first in a game; all suites on both. (O5)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -364,7 +382,7 @@ directory. The plan may split rows, not drop them.
 | `parity-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests` | SC-001, 006 |
 | `effects-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests` | old and new effect tests |
 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests` | SC-008 |
-| `parity-26-x` | as `parity-27-x` with `--destination sim-26.5 --result-name r04f05-parity-26-x` | open point O5 |
+| `parity-26-x` | as `parity-27-x` with `--destination sim-26.5 --result-name r04f05-parity-26-x` | SC-006 on iOS 26.5 (answer O5) |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b <export>/docs/architecture/shading-audit-round4/ios27 --limit 0` | exact copy |
 | `includes-unchanged` | `git diff --exit-code --diff-filter=MDR <base> -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL` | no old file changed |
 | `games-unchanged` | `git diff --exit-code <base> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03` | see Assumptions on parallel gates |
@@ -439,20 +457,3 @@ Modified:
   of R04-G01 … G25; Auto-Creator.md:3006; the constitution; docs/architecture/shaders.md:23–29 (variants);
   docs/architecture/shading-audit-round3.md:69; docs/architecture/batching-picking-audit-round3.md:124; and the
   file:line references above, all read on 2026-12-27.
-
-## Open points for clarify
-
-- **O1 — Is the peak key (P5) built in this gate?** Recommendation: yes, as one parameter with default 0. Rejected:
-  leaving it to the games (seven would pale their colours or copy the pass); a second render target for emission (still
-  deferred, its gain is measurable only on devices); a glow mask in alpha (alpha reaches the window).
-- **O2 — Do recorded games adopt P1 … P6 now?** Recommendation: no; their pins are sealed and players would see nothing
-  new. Rejected: moving the five merge loops now (five gates to prove again); never (each adopts when it is next
-  changed).
-- **O3 — Does the small `breath` lift (P6) belong here?** Recommendation: yes; two gates named the next VisualCore
-  change for it and it is one line with one test. Rejected: a gate of its own; leaving five copies for a sixth.
-- **O4 — What does P4 contain?** Recommendation: move and twist, both with an exact inverse. Rejected: move only (a
-  model
-  matrix gives that for a whole part, so "deformation" would stay open); bend and waves (no closed inverse or no named
-  second caller).
-- **O5 — Is iOS 26.5 run?** Recommendation: one parity run, no stills, as R04-F04 did, because a shared feature has no
-  X gate to carry it. Rejected: 27.2 only (a driver difference would show first in a game); all suites on both.
