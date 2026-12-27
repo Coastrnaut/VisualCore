@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "AuroraGeodeSceneTests/AuroraGeodeLookTests",
+    "AuroraGeodeSceneTests/AuroraGeodeLookPinTests",
+    "AuroraGeodeExperienceTests/AuroraGeodeLookParityTests",
+    "--result-name",
+    "r03g2305-look-27-x-c1"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests/AuroraGeodeLookTests AuroraGeodeSceneTests/AuroraGeodeLookPinTests AuroraGeodeExperienceTests/AuroraGeodeLookParityTests --result-name r03g2305-look-27-x-c1",
+  "elapsed_seconds": 58.116,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:43:25+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.sim-27-look-x-c1.log",
+  "log_sha256": "d37fbd26a15fe3fb16988beb7e1948641bbf26ea4fc59dc40bcf4261df6baec8",
+  "name": "sim-27-look-x-c1",
+  "started": "2026-12-27T08:42:27+00:00",
+  "timed_out": false
+}

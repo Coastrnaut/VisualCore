@@ -807,7 +807,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     SC-R03G2305-008.
   - Depends on: T-R03G2305-051. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
     stands at the end of this file; `docs-r2` prints 0 problems.
-- [ ] T-R03G2305-053 (lead) Converge until nothing is appended.
+- [X] T-R03G2305-053 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of the spec directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
     scene edit repeats rows 10 … 15 and 19 as `-rN`; an edit in a file the simulator compiles refreshes the export,
@@ -815,8 +815,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: a last round with nothing appended.
   - Check: the rows that the appended tasks name.
   - Requirements: FR-R03G2305-001 … FR-R03G2305-012; SC-R03G2305-001 … SC-R03G2305-008.
-  - Depends on: T-R03G2305-052.
-- [ ] T-R03G2305-054 (lead) The close.
+  - Depends on: T-R03G2305-052. — Verified 2026-12-27: round 1 appended T-055 and T-056, rounds 2 and 3 nothing here; `host-scene-c1` 74 tests, `host-look-c2` 34, `sim-27-look-x-c1` 13 + 5 on iOS 27.2, exit 0.
+- [X] T-R03G2305-054 (lead) The close.
   - Files: `README.md` (as a blob); the ledger, through its script only.
   - Work: every row has an exit-0 record or its written ruling (rows 34 … 36 by P9). No pin is "RECORD".
     `git show --stat` of every commit of this gate names no shared path outside `Package.swift`, `README.md` and
@@ -825,7 +825,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: the ledger shows R03-G23-05 pass and names the next gate.
   - Check: `catalog` (row 39).
   - Requirements: FR-R03G2305-001 … FR-R03G2305-012; SC-R03G2305-001 … SC-R03G2305-008.
-  - Depends on: T-R03G2305-053, **R03-G17-05 and R03-G19-05 recorded** (spec §Exit gates).
+  - Depends on: T-R03G2305-053, **R03-G17-05 and R03-G19-05 recorded** (spec §Exit gates). — Verified 2026-12-27: catalog exit=0 (catalog last); 50 passing, 3 failed attempts; record R03-G23-05 pass; README row "R03-G23-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies and order
 
