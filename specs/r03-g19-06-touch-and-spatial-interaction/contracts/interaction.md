@@ -113,6 +113,8 @@ public struct PendulumTimeglassInteraction: Sendable {
     public var lastTick: Int
     public var orbit: BoundedOrbit { get }
     public var camera: OrbitCamera { get }
+    /// False while the camera is nearer than the first view of the window: the caller then asks for cuts only.
+    public var allowsSteps: Bool { get }
     /// Nothing selected, the wanted tick at `focusTick` of the play's schedule, the authored view.
     public init(level: PendulumTimeglassLevel, snapshot: TimeglassSceneSnapshot, play: PendulumTimeglassPlay,
                 settings: TimeglassInputSettings = .standard, aspect: Double = 1)
@@ -308,7 +310,8 @@ It also answers what every `SceneInteractionView` asks of its game: `keyBindings
 - `perform` of the strip goes to `SceneInteractionView.perform(_:)` (exists), so strip, keys and touch share one path.
 - The caller makes the wanted state from the play's schedule, the controller's `wantedTick` and `selection` and the
   gain, asks the pacer once per frame, and passes the answer to `show`. The step length is
-  `look.transitionLength(variety:)`, or 0 under Reduce Motion. While the pacer has not yet answered the cut to a new
+  `look.transitionLength(variety:)`, or 0 under Reduce Motion, as soon as `fallbackReason` is set, and while
+  `allowsSteps` is false (corrected at implement, 2026-12-27). While the pacer has not yet answered the cut to a new
   level, the wanted state is made from the new play: its level id and schedule, no selection, its `focusTick`. The old
   controller knows none of these (A4).
 - **Another level.** `PendulumTimeglassLitDrawing` holds one level and draws in its `init`. So the caller makes the new

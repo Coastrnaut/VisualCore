@@ -92,7 +92,8 @@ are bad values. Integers are reported as doubles. `stepLength` is no setting: it
 
 1. The caller applies the actions of the last inputs to the play.
 2. It forms `TickState(content: LabyrinthPictureContent(…), tick: wantedTick)`.
-3. `pacer.picture(at: frame, wanted:, reduceMotion:)`, with true under Reduce Motion and while the drawing is flat.
+3. `pacer.picture(at: frame, wanted:, reduceMotion:)`, with true under Reduce Motion, while the drawing is flat and
+   while `interaction.allowsSteps` is false (corrected at implement, 2026-12-27).
 4. `drawing.camera = interaction.camera`; `drawing.show(answer)`. The camera is not paced.
 5. The drawing publishes `drawnScene` and `drawnPresent`; the input view gets both with `update(…)`. The next touch-down
    picks on them.

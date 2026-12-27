@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (the Round 4 shader pieces of R04-F05; the regression suites of R03-G16-09; touch input of R03-G17-06, R03-G18-06, R03-G19-06 and
+Last updated: 2026-12-27 (touch input of R03-G20-06 and the scene of R03-G24-04; the Round 4 shader pieces of R04-F05; the regression suites of R03-G16-09; touch input of R03-G17-06, R03-G18-06, R03-G19-06 and
 R03-G21-06; the scene of R03-G25-04; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
@@ -1398,6 +1398,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     is made, so the fallback is known before the first frame.
   - Lesson: a comparison of `PROBE interaction` lines compared zero lines and passed. Compare all `PROBE` lines and
     print how many there were.
+- **A time machine with doors, and a rule that changes with the zoom** (R03-G20-06, 2026-12-27).
+  - Time-Lock Labyrinth, host: `interaction-host-3` 48 tests, `host-scene-all` 144 tests in 10 suites (138 s).
+  - iOS 27.2 from the export: `sim-27-base` 15, `sim-27-lit` 26, `sim-27-pacing` 2, `sim-27` 48 and 18 tests; its `PROBE`
+    lines equal the third host run. Nine stills with a chosen slot and a lit gate.
+  - Lesson: flash series were counted at the first view only. A model at nearer cameras found 5 flashes in Pendulum
+    Timeglass and 4 here for steps that give 3 at the first view. A flash bound names its camera range.
+- **Six dials round a mould** (R03-G24-04, 2026-12-27).
+  - Snowflake Foundry: `sim-27` 44 scene and 4 picture tests on iOS 27.2 with the five digests of the host; all of the
+    picture covered, 0 % stray. Five stills in `docs/apps/snowflake-foundry/stills/ios27`.
+  - CI group h (`AuroraGeode|SnowflakeFoundry`): `ci-mirror-h` 476 tests in 249 s.
 - **A scene compiler checked value by value** (R03-G25-04, 2026-12-27).
   - Geode Locksmith: `host-scene-r2` 27 tests; `probe-r2` 341 printed values equal the independent model; `sim-27` 27 and
     4 tests with the same 341 values. `stills-27` draws nine pictures that were looked at.

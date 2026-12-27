@@ -104,8 +104,8 @@ s is the strength, 0 … 1; colours are linear. A class that is not listed draws
 
 1. The caller applies the actions of the last inputs to the play.
 2. It forms `TickState(content: BloomPictureContent(…), tick: wantedTick)`.
-3. `pacer.picture(at: frame, wanted:, stepLength:)`; the length is 0 under Reduce Motion and while the flat fallback
-   draws.
+3. `pacer.picture(at: frame, wanted:, stepLength:)`; the length is 0 under Reduce Motion, while the flat fallback
+   draws and while `interaction.allowsSteps` is false (corrected at implement, 2026-12-27).
 4. `drawing.show(answer)`; the drawing publishes `drawnSnapshot`, `drawnUpper` and `drawnPresent`.
 5. The input view gets them with `update(…)`; the next touch-down picks on them.
 

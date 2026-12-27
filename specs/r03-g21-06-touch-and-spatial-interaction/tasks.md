@@ -920,6 +920,34 @@ series and simulator frames of the fastest input keep the flash rules.
   - Requirements: FR-001 … FR-012; SC-001 … SC-008.
   - Depends on: T-003, T-052.
 
+## Phase 10: Nearer than the first view
+
+Added at implement, 2026-12-27.
+
+Reason: a planning model finds steps with the camera nearer than the first view within one change of a fourth flash.
+There every change becomes a cut, as in the sibling games. `BoundedOrbit.isNearerThanAuthored` comes from
+T-R03G2306-012. This phase runs before the last run of T-052.
+
+- [ ] T-R03G2106-054 (lead) `allowsSteps`, its host test and the near flash case.
+  - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`,
+    `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenPacingTests.swift`,
+    `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenPacingFlashTests.swift`.
+  - Work: `allowsSteps` is false while the orbit is nearer than its authored distance. `nearCameraAllowsNoSteps` plays
+    the caller: steps at first, turned, reset and farther; cuts 10 frames apart nearer. `nearCameraStaysCalm` draws the
+    case of SC-R03G2106-006 near and with the camera coming nearer inside a step; a third series with forced steps is
+    printed and not judged.
+  - Expected: 10 host tests; 3 tests in `sim-27-near`, at most 3 flashes *(prediction)*. If the transition shows a
+    fourth, the rule needs a longer rest after a step that ended near; the bound never grows.
+  - Check: `near-host`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    PhaseGardenPacingTests`.
+  - Check: `sim-build-27-near`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
+  - Check: `sim-27-near`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
+    PhaseGardenExperienceTests/PhaseGardenPacingFlashTests --result-name r03g2106-sim-27-near`.
+  - Requirements: FR-006, FR-007; SC-006.
+  - Depends on: T-042, T-R03G2306-012.
+
 ## Dependencies and order
 
 - **Free now:** T-001, T-002, T-003 (idle machine), T-001 → T-004; F: T-017 → T-018 → T-019; every draft.
@@ -1050,6 +1078,7 @@ series and simulator frames of the fastest input keep the flash rules.
 | `docs` | T-047 |
 | `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` | T-048 |
 | `vc-untouched` | T-049 |
+| `near-host`, `sim-build-27-near`, `sim-27-near` | T-054 |
 | `ci-read` | T-050 |
 | `catalog` | T-053 |
 

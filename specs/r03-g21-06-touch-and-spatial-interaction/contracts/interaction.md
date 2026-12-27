@@ -118,6 +118,8 @@ public struct PhaseGardenInteraction: Sendable {
     public var lastTick: Int
     public var orbit: BoundedOrbit { get }
     public var camera: OrbitCamera { get }
+    /// False while the camera is nearer than the first view of the window: the caller then asks for cuts only.
+    public var allowsSteps: Bool { get }
     /// Nothing selected, the wanted tick at `focusTick` of the play's loop, the authored view.
     public init(level: PhaseGardenLevel, snapshot: BloomSceneSnapshot, play: PhaseGardenPlay,
                 settings: BloomInputSettings = .standard, aspect: Double = 1)
@@ -366,7 +368,8 @@ public struct PhaseGardenLoopStrip: View {
   shared pieces add ".slot-<id>" for a button, and ".earlier" and ".later" behind the name of the wind row.
 - The caller makes the wanted state from the play's loop, the controller's `wantedTick`, `selection?.part` and the gain,
   asks the pacer once per frame, and passes the answer to `show`. The step length is `look.stepLength(variety:)`, or 0
-  under Reduce Motion and as soon as `fallbackReason` is set (research D14).
+  under Reduce Motion, as soon as `fallbackReason` is set (research D14), and while `allowsSteps` is false (corrected at
+  implement, 2026-12-27).
 - **Another level**: research D13. The drawing of the new level is made on the frame of the pacer's cut, and all values
   are handed over in that frame. Until then the wanted state is made from the new play (its level id and loop, no
   selection, its `focusTick`), and no step is passed to a drawing of another level. This is a duty of R03-G21-10.

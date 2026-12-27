@@ -389,6 +389,10 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   stays. A running step counts as finished: its end tick is shown, one jump in its own direction. From that frame the
   next cut waits the full `cutGap`, and the next step the longer of `turnRest` and `cutGap`, whatever its direction.
   The same index again means that no time has passed.
+- **The camera nearer than the first view** (corrected at implement, 2026-12-27). A step seen from there is not safe, so
+  every change is a cut until the camera is back at that distance or farther, or "Reset view" is used. Turning alone
+  changes nothing. A step that runs when the camera comes nearer is played to its end. A turned view keeps its distance
+  when the window goes upright; it is then nearer than that window's first view, and only cuts follow until the reset.
 - **Lit drawing fell back to unlit.** No highlight is drawn and every change is a cut. Strip and readings are unchanged.
 - **A refused drawing request** keeps the picture. The pacer counts it as a change and does not repeat it, so the next
   change waits at most one gap longer than it must.
@@ -438,8 +442,11 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - The first state is drawn at once and starts the count. Orbit, pinch and "Reset view" are not paced and are no cuts;
     they answer the finger directly.
   - Wanted tick one away and nothing else changed: a step of `transitionLength` frames (16 … 20) through
-    `setTransition`. Farther, after an edit, an undo or a level change, or under Reduce Motion: a cut. A step that has
-    begun is finished first.
+    `setTransition`. Farther, after an edit, an undo or a level change, under Reduce Motion, or while the camera is
+    nearer than the first view of the window: a cut. A step that has begun is finished first.
+  - The camera counts because steps seen from nearer flash too often: up to 5 flashes at 1.2 radii [M]. With cuts only,
+    10 frames apart, 60 frames hold at most 6 changes of state, 3 flashes, at any angle (corrected at implement,
+    2026-12-27).
   - At least 10 frames lie between two cuts and between a step's last frame and a cut, whatever causes them. An opposite
     step, and any step after a cut, starts after at least `turnRest` frames.
   - The newest wanted state wins. The frame index advances at most 60 times a second and is supplied by the caller.
@@ -579,6 +586,9 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
     times in any 60-frame window (shared `FlashCounter`), and the largest region change is printed
     and, over the five cases together, at least 0.1.
     Three more cases, the worst orders of wishes after a toggle found by the model (research D15), keep the same bound.
+    So do two cases nearer than the first view (corrected at implement, 2026-12-27): pt-011 start, ticks 2, 1, 0, 1,
+    2 at 1.2 radii, and pt-032 target with slot 0 of pendulum 0 selected, ticks 2, 1, 2, 3 at 1.53. Each is drawn near
+    from the first frame, where only cuts come, and once with the camera coming nearer inside a running step.
 - **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2 and raises the mean encoded luminance of each selected part (chosen
   slot, rest of the dial, badge, rod, bob, tag; each with at least 8 visible pixels)

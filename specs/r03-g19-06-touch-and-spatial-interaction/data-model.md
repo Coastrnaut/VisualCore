@@ -84,7 +84,8 @@ and a test proves that the blocks are disjoint.
 1. The caller applies the actions of the last inputs to the play.
 2. It forms `TickState(content: TimeglassPictureContent(…), tick: wantedTick)`; before the cut to a new level from the
    new play: its schedule, no selection, its `focusTick` (A4).
-3. `pacer.picture(at: frame, wanted:, stepLength:)`.
+3. `pacer.picture(at: frame, wanted:, stepLength:)`; the length is 0 under Reduce Motion, while the flat fallback draws
+   and while `interaction.allowsSteps` is false (corrected at implement, 2026-12-27).
 4. `drawing.show(answer)`; the drawing publishes `drawnSnapshot` and `drawnPresent`.
 5. The input view gets both with `update(…)`; the next touch-down picks on them.
 

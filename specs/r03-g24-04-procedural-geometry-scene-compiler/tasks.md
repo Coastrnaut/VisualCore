@@ -644,12 +644,12 @@ PNGs with their SHA-256.
 
 ## Phase 11: Polish, evidence and close
 
-- [ ] T-R03G2404-041 (lead) Documented declarations.
+- [X] T-R03G2404-041 (lead) Documented declarations.
   - Files: `contracts/scene.md` of the spec directory, if a name differs.
   - Expected: 270 public declarations (205 + 54 + 11), 0 undocumented.
   - Check: `documented-decls` (row 23).
   - Requirements: FR-R03G2404-001.
-  - Depends on: T-R03G2404-040.
+  - Depends on: T-R03G2404-040. — Verified 2026-12-27: documented-decls exit 0, 270 public declarations, 0 undocumented; no name differs from the contract
 - [ ] T-R03G2404-042 (lead) Slow expressions and the compile time.
   - Files: none.
   - Work: before row 29 remove this game's module build folders under `.build-typecheck`, since only a newly compiled

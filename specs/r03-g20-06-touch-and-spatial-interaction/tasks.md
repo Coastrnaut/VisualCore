@@ -1027,6 +1027,36 @@ series and simulator frames of the fastest input keep the flash rules.
   - Requirements: FR-001 … FR-012; SC-001 … SC-008.
   - Depends on: T-003, T-055.
 
+## Phase 10: Nearer than the first view
+
+Added at implement, 2026-12-27.
+
+Reason: a planning model finds 4 flashes a second when steps are played with the camera nearer than the first view.
+There every change becomes a cut. `BoundedOrbit.isNearerThanAuthored` comes from T-R03G2306-012. This phase runs before
+the last run of T-055.
+
+- [ ] T-R03G2006-057 (lead) `allowsSteps`, its host test and the near flash cases.
+  - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift`,
+    `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthPacing.swift` (doc text),
+    `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPacingTests.swift`,
+    `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthPacingFlashTests.swift`.
+  - Work: `allowsSteps` is false while the orbit is nearer than its authored distance; the caller then passes true to
+    `picture(at:wanted:reduceMotion:)`, whose signature stays. `nearCameraAllowsNoSteps` plays the caller: steps at
+    first, turned, reset and farther; cuts 16 frames apart nearer. `nearCameraStaysCalm` draws the two cases of
+    SC-R03G2006-006 near and with the camera coming nearer inside a step; a third series with forced steps is printed
+    and not judged.
+  - Expected: one host test more than in `pacing-host`; 3 tests in `sim-27-near`, at most 3 flashes *(prediction)*. If a
+    transition shows a fourth, the rule needs a longer rest after a step that ended near; the bound never grows.
+  - Check: `near-host`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    TimeLockLabyrinthPacingTests`.
+  - Check: `sim-build-27-near`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
+  - Check: `sim-27-near`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
+    TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-near`.
+  - Requirements: FR-006, FR-007; SC-006.
+  - Depends on: T-045, T-R03G2306-012.
+
 ## Dependencies and order
 
 - **Free now:** T-001, T-002, T-003 (idle machine), T-001 → T-004; F: T-017 → T-018 → T-019; every draft.
@@ -1170,6 +1200,7 @@ series and simulator frames of the fastest input keep the flash rules.
 | `docs` | T-050 |
 | `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` | T-051 |
 | `shared-untouched` | T-052 |
+| `near-host`, `sim-build-27-near`, `sim-27-near` | T-057 |
 | `ci-read` | T-053 |
 | `catalog` | T-056 |
 

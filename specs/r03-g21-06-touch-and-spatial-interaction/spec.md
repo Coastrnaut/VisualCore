@@ -353,6 +353,11 @@ series and simulator frames of the fastest input keep the flash rules.
 - **The frame index goes backwards** (a presenter starts again). A new wanted state is never drawn at once; a running
   step shows its end and counts as finished, and the next change waits for the longer of `turnRest` and `cutGap`. The
   same index again means that no time has passed.
+- **The camera nearer than the first view** (corrected at implement, 2026-12-27). A step seen from there leaves no
+  margin, so every change is a cut until the camera is back at that distance or farther, or "Reset view" is used.
+  Turning alone changes nothing. A step that runs when the camera comes nearer is played to its end. A turned view keeps
+  its distance when the window goes upright; it is then nearer than that window's first view, and only cuts follow until
+  the reset.
 - **The lit drawing fell back to the flat one.** The same camera is used, no highlight is drawn and every change is a
   cut: the caller passes step length 0 to the pacer from then on. Otherwise the pacer would answer steps that the flat
   picture shows as jumps only 7 frames apart (arithmetic: rest 6, then frame 1 of the step back). A step that was
@@ -402,8 +407,12 @@ series and simulator frames of the fastest input keep the flash rules.
 - **FR-R03G2106-006** (calm pacing): Every change of the picture MUST go through one frame-indexed `TickPacer`.
   - The picture is level, loop, tick, selection and highlight gain together. A change of any but the tick is a cut. The
     first picture is drawn at once. The camera is not paced: it follows the finger directly.
-  - Wanted tick one away and nothing else changed: a step of 16 … 20 frames. Farther, under Reduce Motion, or while the
-    flat fallback draws: a cut. A step that has begun is finished first. The newest wanted state wins.
+  - Wanted tick one away and nothing else changed: a step of 16 … 20 frames. Farther, under Reduce Motion, while the
+    flat fallback draws, or while the camera is nearer than the first view of the window: a cut. A step that has begun
+    is finished first. The newest wanted state wins.
+  - The camera counts because steps seen from 1.2 radii come within one change of a fourth flash [M], and few levels
+    were searched. Cuts 10 frames apart are at most 6 changes in 60 frames, 3 flashes, at any angle (corrected at
+    implement, 2026-12-27).
   - A wanted state that no longer changes MUST be at rest on the screen after at most 46 frames with the standard
     settings (a step of 20, a rest of 6, a step of 20).
   - At least `cutGap` frames lie between two cuts and between a step's last frame and a cut, level changes included. An
@@ -556,6 +565,10 @@ the strip's 44 points; the direction +x = later.
     index and nothing is selected. The largest region change is printed and, over all cases together, is at least 0.1.
     Each case also compares the frames on which the picture changed with the list the pacing rule gives, so that a pacer
     that never answers cannot pass.
+    One more case stands nearer than the first view (corrected at implement, 2026-12-27): pg-019 at 1.2 radii, cuts at
+    tick 3 between the target with flower 1 selected and the start, then the target with nothing selected and tick 2. It
+    is drawn near from the first frame, where only cuts come, and once with the camera coming nearer inside the step to
+    tick 2; at most 3 flashes.
 - **SC-R03G2106-007** (highlight and base stills): In the authored view at the size of the recorded stills, on the
   levels of SC-008, on iOS 27.2:
   - The highlight matches its CPU twin within 2/255.

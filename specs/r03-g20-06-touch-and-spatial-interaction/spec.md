@@ -406,6 +406,10 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   the next first touch-down (corrected at plan, 2026-12-27).
 - **The frame index goes backwards.** The wanted state is not drawn at once. A step that runs shows its end, and the
   next change waits the longer of the two rests, 16 frames.
+- **The camera nearer than the first view** (corrected at implement, 2026-12-27). A step seen from there is not safe, so
+  every change is a cut until the camera is back at that distance or farther, or "Reset view" is used. Turning alone
+  changes nothing. A step that runs when the camera comes nearer is played to its end. A turned view keeps its distance
+  when the window goes upright; it is then nearer than that window's first view, and only cuts follow until the reset.
 - **Lit drawing fell back to flat.** It uses the same camera. No highlight is drawn and every change is a cut: the
   caller asks the pacer as under Reduce Motion as soon as the drawing reports the fallback. Strip and readings are
   unchanged.
@@ -458,8 +462,10 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - The first picture is drawn at once. The camera is not paced.
   - The picture is level, schedule, tick, selection, chosen slot and highlight gain together; without a selection the
     gain counts as 0, so that switching Increase Contrast then changes nothing. Wanted tick one away and nothing else
-    changed: a step of the level's own `transitionLength`. Anything else, Reduce Motion, or the flat fallback: a cut. A
-    step that has begun is finished first. The newest wanted state wins and is at rest at most 56 frames after it was
+    changed: a step of the level's own `transitionLength`. Anything else, Reduce Motion, the flat fallback, or a camera
+    nearer than the first view of the window: a cut. The camera counts because one step to and fro shows 4 flashes at
+    1.53 radii [M]; cuts 16 frames apart are at most 4 changes in 60 frames, 2 flashes, at any angle (corrected at
+    implement, 2026-12-27). A step that has begun is finished first. The newest wanted state wins and is at rest at most 56 frames after it was
     asked for (a step of 20, a rest of 16, a step of 20).
   - At least `cutGap` frames, 16, lie between two cuts and between a step's last frame and a cut, whatever causes them
     (corrected at plan, 2026-12-27). An opposite step, and any step after a cut, starts after at least `turnRest`
@@ -628,7 +634,10 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
     pacer that never answers fails; and on every frame what the drawing holds (scene, present, highlight) equals what
     was answered. Neither pixels nor the drawn state alone give that list: the beat moves the picture on every frame,
     the first frame of a step still has the old place, and a cut of the selection changes no place (corrected at
-    analyze, 2026-12-27).
+    analyze, 2026-12-27). Two more cases stand nearer than the first view (corrected at implement, 2026-12-27): tl-071
+    start, one step on and back from tick 9 at 1.53 radii, and tl-015 start, two on and two back from tick 3 at 1.2.
+    Each is drawn near from the first frame, where only cuts come, and once with the camera coming nearer inside a
+    running step; at most 3 flashes.
 - **SC-R03G2006-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2, raises the mean encoded luminance over all visible pixels of the whole
   selection by at least 0.05 over the unselected still (predicted least 0.094 [M]), and of each visible part by more

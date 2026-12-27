@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-E",
+    "-e",
+    "TickPacer[<(]",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Experience"
+  ],
+  "command": "git grep --no-index -c -E -e 'TickPacer[<(]' -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/TimeLockLabyrinth/Experience",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:08:44+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.one-pacer-door.log",
+  "log_sha256": "1e133b75d5f1c90b98d1ca9a692e7c4f083152fa21e85450949b781f86da5e78",
+  "name": "one-pacer-door",
+  "started": "2026-12-27T14:08:44+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth/Scene",
+  "elapsed_seconds": 1.95,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:08:46+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.documented-api-tl-scene.log",
+  "log_sha256": "18f7e32f21fe7cd0182ca21b2bf7eb99488d4329914dddeddc5fee5fd7afeae5",
+  "name": "documented-api-tl-scene",
+  "started": "2026-12-27T14:08:44+00:00",
+  "timed_out": false
+}

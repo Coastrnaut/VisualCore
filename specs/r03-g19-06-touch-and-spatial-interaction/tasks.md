@@ -1043,6 +1043,34 @@ that a lit bob alone is not found among four pendulums. This phase runs before T
   - Check: `look-twin-r2`, `sim-27-base-r2`, `sim-27-lit-r2`, `sim-27-r2`.
   - Requirements: FR-R03G1906-007; SC-R03G1906-007. Depends on: T-R03G1906-046. — Verified 2026-12-27: `look-twin-r2` 6 tests, `sim-27-base-r2` 8, `sim-27-lit-r2` 28, `sim-27-r2` 43 and 22; rod rises 0.1141 … 0.1394 at gain 0.2 where it has 8 pixels or more; five recorded stills byte-equal.
 
+## Phase 11: Nearer than the first view
+
+Added at implement, 2026-12-27.
+
+Reason: a planning model finds up to 5 flashes a second when steps are played with the camera nearer than the first
+view. There every change becomes a cut. `BoundedOrbit.isNearerThanAuthored` comes with the VisualCore change of
+R03-G23-06 (T-R03G2306-012).
+
+- [ ] T-R03G1906-065 (lead) `allowsSteps`, its host test and the near flash cases.
+  - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`,
+    `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/PendulumTimeglassPacingTests.swift`,
+    `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassPacingFlashTests.swift`.
+  - Work: `allowsSteps` is false while the orbit is nearer than its authored distance. `nearCameraAllowsNoSteps` plays
+    the caller: steps at first, turned, reset and farther; cuts 10 frames apart nearer. `testNearCameraStaysCalm` draws
+    the two cases of SC-R03G1906-006 near and with the camera coming nearer inside a step; a third series with forced
+    steps is printed and not judged.
+  - Expected: 7 host tests; 5 XCTests, at most 3 flashes *(prediction)*. If a transition shows a fourth, the rule needs
+    a longer rest after a step that ended near; the bound never grows.
+  - Check: `near-host`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    PendulumTimeglassPacingTests`.
+  - Check: `sim-build-27-near`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
+  - Check: `sim-27-near`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
+    PendulumTimeglassExperienceTests/PendulumTimeglassPacingFlashTests --result-name r03g1906-sim-27-near`.
+  - Requirements: FR-R03G1906-006, FR-R03G1906-007; SC-R03G1906-006.
+  - Depends on: T-R03G1906-063, T-R03G2306-012.
+
 ## Dependencies and order
 
 - **Free now:** T-001, T-002 → T-003, T-004; F: T-025 → T-026 → T-027 (gain confirmed); every
@@ -1170,6 +1198,7 @@ that a lit bob alone is not found among four pendulums. This phase runs before T
 | `ci-mirror-e` | T-054 |
 | `docs` | T-055 |
 | `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` | T-056 |
+| `near-host`, `sim-build-27-near`, `sim-27-near` | T-065 |
 | `ci-read` | T-057 |
 | `catalog` | T-060 |
 

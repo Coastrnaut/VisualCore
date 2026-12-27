@@ -109,7 +109,8 @@ public struct LabyrinthPicturePacer: Sendable, Equatable {
     /// A pacer with the rest and the gap of `settings`.
     public init(settings: LabyrinthInputSettings = .standard)
     /// The picture of frame `frame`. With `reduceMotion` every change is a cut (step length 0). The caller passes true
-    /// under Reduce Motion and as soon as the drawing reports a `fallbackReason`.
+    /// under Reduce Motion, as soon as the drawing reports a `fallbackReason`, and while the controller's `allowsSteps`
+    /// is false (the camera is nearer than the first view).
     public mutating func picture(at frame: Int, wanted: TickState<LabyrinthPictureContent>,
                                  reduceMotion: Bool) -> TickPicture<LabyrinthPictureContent>
 }
@@ -186,6 +187,8 @@ public struct TimeLockLabyrinthInteraction: Sendable {
     public var lastTick: Int
     public var orbit: BoundedOrbit { get }
     public var camera: OrbitCamera { get }
+    /// False while the camera is nearer than the first view of the window: the caller then asks for cuts only.
+    public var allowsSteps: Bool { get }
     /// Nothing selected, the wanted tick at `focusTick` of the play's patterns, the authored view.
     public init(level: TimeLockLabyrinthLevel, snapshot: LabyrinthSceneSnapshot, play: TimeLockLabyrinthPlay,
                 settings: LabyrinthInputSettings = .standard, aspect: Double = 1)
@@ -398,7 +401,9 @@ extension TimeLockLabyrinthLitDrawing {
 - The caller makes the wanted state from the play's patterns, the controller's `wantedTick` and `selection`, the gain
   and the level's `LabyrinthStepLength`, asks the pacer once per frame, and passes the answer to `show`. `reduceMotion`
   is true under Reduce Motion and also when `fallbackReason` is set: the flat drawing shows the lower tick during a
-  step, so a step up would jump at its last frame and a step down at its first, nearer than 16 frames to each other.
+  step, so a step up would jump at its last frame and a step down at its first, nearer than 16 frames to each other. It
+  is also true while `allowsSteps` is false, because steps seen from nearer than the first view flash too often
+  (corrected at implement, 2026-12-27).
 - **Reduce Motion switched during a step.** The drawing shows the step's end at once; the pacer counts from the planned
   end. Nothing more is done.
 - **How a level change reaches the drawing.** `TimeLockLabyrinthLitDrawing` holds one level and draws in its `init`. The
