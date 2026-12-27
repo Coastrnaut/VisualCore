@@ -239,3 +239,25 @@ public enum PuzzleSessionScript {
                                            loadFailure: tail.loadFailure, pinned: pinned, record: record, log: log)
     }
 }
+
+extension PuzzleSessionScript {
+    /// The problems right after a stale action (R03-G16-09, lifted from Polar Waveglass's session): its cue was
+    /// delivered exactly once and the status line still shows what it showed before, because `staleTick` has no
+    /// spoken text. The body of the `afterStale` closure of
+    /// ``staleAndLocked(host:name:lockedNumber:staleReason:stale:afterStale:record:)``.
+    ///
+    /// Range: `cues` are the names of every cue delivered so far, `cuesBefore` their number before the action (0 or
+    /// more), `cue` the wanted name; `wantedText` is nil when the status line was empty. The problems, in this order:
+    /// "<name>: the refusal's cue was not delivered: <cues>" when `cues` did not grow by exactly one or its last is
+    /// not `cue`, and "<name>: the stale tick shows no text" when `shownText` is not `wantedText`; empty when both
+    /// hold. Cost: O(length of the texts). Deterministic.
+    public static func staleProblems(name: String, cues: [String], cuesBefore: Int, cue: String,
+                                     shownText: String?, wantedText: String?) -> [String] {
+        var problems: [String] = []
+        if !(cues.count == cuesBefore + 1 && cues.last == cue) {
+            problems.append("\(name): the refusal's cue was not delivered: \(cues)")
+        }
+        if shownText != wantedText { problems.append("\(name): the stale tick shows no text") }
+        return problems
+    }
+}

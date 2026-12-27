@@ -6039,6 +6039,7 @@ VisualCoreTestSupport | enum | public enum MutatingRejection: SampleFault
 VisualCoreTestSupport | enum | public enum NoFault: SampleFault
 VisualCoreTestSupport | enum | public enum ParityGrid
 VisualCoreTestSupport | enum | public enum PixelStatistics
+VisualCoreTestSupport | enum | public enum PuzzleMemoryCore
 VisualCoreTestSupport | enum | public enum PuzzleSaveAlteration
 VisualCoreTestSupport | enum | public enum PuzzleSessionScript
 VisualCoreTestSupport | enum | public enum RegressionExpect
@@ -6171,6 +6172,7 @@ VisualCoreTestSupport | func | public static func namingProblems(wanted: Set<Str
 VisualCoreTestSupport | func | public static func normal(_ x: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func normalized(_ v: SIMD3<Double>, zeroBelow: Double? = nil) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func notIsolatedLine(name: String) -> String
+VisualCoreTestSupport | func | public static func open<Core: PuzzleExperienceCore>(
 VisualCoreTestSupport | func | public static func openFailureRows(_ manifest: ScenarioManifest, condition: String = "Failure",
 VisualCoreTestSupport | func | public static func pair(slot: Int, tier: Int, tierCount: Int) -> Int
 VisualCoreTestSupport | func | public static func pair<Catalog: RegressionCurriculum>(_ altered: Catalog.Entry, _ untouched: Catalog.Entry,
@@ -6213,6 +6215,7 @@ VisualCoreTestSupport | func | public static func snapshotV1(seed: UInt64) -> Da
 VisualCoreTestSupport | func | public static func sourceURL(testFile: String, folder: String, name: String) -> URL
 VisualCoreTestSupport | func | public static func sourceURL(testFile: String, name: String, folder: String = fixturesFolder) -> URL
 VisualCoreTestSupport | func | public static func staleAndLocked<Host: PuzzleSessionHosting>(
+VisualCoreTestSupport | func | public static func staleProblems(name: String, cues: [String], cuesBefore: Int, cue: String,
 VisualCoreTestSupport | func | public static func stillsFolderSetting(in environment: [String: String]) -> String?
 VisualCoreTestSupport | func | public static func text(_ digests: [String: String]) -> String
 VisualCoreTestSupport | func | public static func texts(_ failures: [RegressionFailure]) -> [String]

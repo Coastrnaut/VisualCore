@@ -128,7 +128,7 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
 
 **Purpose**: O3 and research D8, D9. It blocks the install of the session and memory suites, not their drafts.
 
-- [ ] T-R03G1609-003 [P] (A) Tests of the check after a stale action, before the source. **Free.**
+- [X] T-R03G1609-003 [P] (A) Tests of the check after a stale action, before the source. **Free.**
   - Files: `VCT/PuzzleSessionStaleTests.swift` (new, 3 tests).
   - Work: (1) the cue delivered once and the text unchanged give `[]`; (2) no cue, two cues or another cue give exactly
     "`<name>`: the refusal's cue was not delivered: `<cues>`"; (3) another text gives exactly "`<name>`: the stale tick
@@ -136,16 +136,16 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
   - Expected: byte-equal texts, literal inputs; the file does not compile without T-004.
   - Check: `vc-host` (row 3, at T-007).
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-001.
-- [ ] T-R03G1609-004 [P] (A) `PuzzleSessionScript.staleProblems`. **Free.**
+  - Depends on: T-001. — Verified 2026-12-27: 3 tests; without the source they do not compile.
+- [X] T-R03G1609-004 [P] (A) `PuzzleSessionScript.staleProblems`. **Free.**
   - Files: `VC/VisualCoreTestSupport/PuzzleSessionScript.swift` (an extension member; nothing else changes).
   - Work: signature of contracts/regression.md §7; the cue is a parameter; body of
     `PolarWaveglassSessionTests.swift:413`.
   - Expected: T-003 passes.
   - Check: `vc-host` (row 3), `documented-api` (row 4), at T-007.
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-003.
-- [ ] T-R03G1609-005 [P] (A) Tests of the prepared core, before the source. **Free.**
+  - Depends on: T-003. — Verified 2026-12-27: installed; `vc-host` 242 tests in 29 suites.
+- [X] T-R03G1609-005 [P] (A) Tests of the prepared core, before the source. **Free.**
   - Files: `VCT/PuzzleMemoryCoreTests.swift` (new, 3 tests on `TallyCore` of `VCT/TallyPuzzle.swift` and on a
     `TieredTallyCore` over `TallyGame` declared in this file, with four tiers and a stored tier).
   - Work: (1) the right level at tier 2 of `TieredTallyCore` records nothing and gives a core at tier 2 (`TallyCore` has
@@ -155,15 +155,15 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
   - Expected: the records are compared as whole lists.
   - Check: `vc-host` (row 3, at T-007).
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-001.
-- [ ] T-R03G1609-006 [P] (A) `PuzzleMemoryCore.open`. **Free.**
+  - Depends on: T-001. — Verified 2026-12-27: 3 tests; an `open` without `setQualityTier` fails all three (draft run).
+- [X] T-R03G1609-006 [P] (A) `PuzzleMemoryCore.open`. **Free.**
   - Files: `VC/VisualCoreTestSupport/PuzzleMemoryCore.swift` (new).
   - Work: signature of contracts/regression.md §7: `prepare(seed:)`, `setQualityTier`, the two checks through `record`.
   - Expected: T-005 passes.
   - Check: `vc-host` (row 3), `documented-api` (row 4), at T-007.
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-005.
-- [ ] T-R03G1609-007 (lead) Install the lifts; baseline and README row; own commit. **Waits** for the VisualCore
+  - Depends on: T-005. — Verified 2026-12-27: installed; `vc-host` exit 0.
+- [X] T-R03G1609-007 (lead) Install the lifts; baseline and README row; own commit. **Waits** for the VisualCore
   window: no other gate has a VisualCore change open (on 2026-12-27 R03-G24-04 has its window W1 open). The
   lead claims it here.
   - Files: the four of A; `docs/api/visualcore-public-api.txt`; `Packages/VisualCore/README.md` (one row, both callers).
@@ -173,7 +173,7 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
     The commit holds these six files and nothing of a game. Not pushed yet.
   - Check: `vc-host` (row 3), `documented-api` (row 4), `api-update` (row 5).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
-  - Depends on: T-002, T-004, T-006.
+  - Depends on: T-002, T-004, T-006. — Verified 2026-12-27: claimed the VisualCore window; `vc-host` 242 tests in 29 suites, 6 new; `documented-api` exit 0; `api-update` 6,699 lines, exactly the three new declarations added.
 - [ ] T-R03G1609-008 [P] (B) Polar Waveglass's session calls the first lift. **Free** to draft.
   - Files: `PW/ExperienceTests/PolarWaveglassSessionTests.swift`.
   - Work: the body of `staleProblems` (line 413) becomes one call of `PuzzleSessionScript.staleProblems` with the name
