@@ -36,7 +36,9 @@ quality tier. d is the sum over turnable gates of the shorter way round the ring
 | open or failed check | turn, undo, redo, restart | open |
 | open or failed check | commit | solved, or a failed check |
 | solved | any play action | refused `levelEnded` |
-| play | `watch.start` on a kept level | watching a copy; play, guide and hint requests refused |
+| play | `watch.start` on a kept level | watching a copy; play, hint, guide and level-open requests refused |
+| watching | `watch.start` on a kept level | watching a fresh copy of that level; the earlier watching ends |
+| watching | `settings.tutorial`, `settings.clues` | accepted; the watching goes on |
 | watching | `watch.stop` | the play that was left, unchanged |
 | any | save, restore | same digest; undo list, trace, ladder and watching empty |
 | schema 1 | migrate | schema 2: same progress, level `last` or cv-001 at its start, defaults, nothing kept |
@@ -131,6 +133,7 @@ moves; first turn at tick 0.
 | all 100 witnesses | 43,331 |
 | largest honest save | 57,042 (kept list 54,846, 1,031 turns, last tick `Int.max`) |
 | the same with last tick 1,000,000 | 57,030 |
+| the test's built save: witnesses preceded by −1, +1 pairs on the highest gate | 56,642 (kept list 54,446) |
 | upper bound: every turn as long as the longest | 59,234 |
 | limit | 65,536 |
 

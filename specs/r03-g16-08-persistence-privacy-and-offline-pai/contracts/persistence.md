@@ -196,6 +196,18 @@ Canonical JSON: sorted keys, no whitespace, no trailing LF. A fresh save (244 by
 ## Layers of a bad kept solution
 
 - `ColorVaultsSave.decode` (strict): refused as `badSolution`.
-- `ColorVaultsExperienceCore.restore`: the solution is dropped and counted, the level stays solved.
+- `ColorVaultsExperienceCore.restore`: the solution is dropped and counted, the level stays solved. The same holds for a
+  solution of an unsolved level, a second one of a level, and one with 0 or more than 64 actions or negative moves.
+- An entry whose form is wrong (keys, types, an unknown action) is `damaged` in both readings.
 - `ExperienceEngine.restore`: `snapshot.state-mismatch`, because the digest covers the kept list
   (`VC/VisualCoreExperience/ExperienceEngine.swift:367-370`). Unchanged by this gate.
+
+## Printed lines and pin tests
+
+- `PROBE save-digest <state> <sha256>` and `PROBE state-digest <state> <sha256>`, 14 each, names as in data-model.md.
+- `PROBE save-size built=<bytes> bound=<bytes> limit=65536` and `PROBE save-time milliseconds=<number>`.
+- `PROBE completion solved=100 kept=100 replayed=100`.
+- `PROBE persist-still <name> sha256=<sha256>`, four lines, iOS only.
+
+The tests `theSaveDigestPinsAreWellFormed` and `theStateDigestPinsAreWellFormed` fail while a pin is still a
+placeholder; run-check row 27 skips them by the end of their names.

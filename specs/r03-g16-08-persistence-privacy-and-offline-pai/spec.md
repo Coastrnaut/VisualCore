@@ -32,6 +32,7 @@ Canonical overrides:
   `premium` in the catalog), unlocked by the shared USD 1.99 non-consumable. The entitlement comes from the app's shared
   purchase controller only. The game holds no purchase code, shows no price and never asks the store; the app shell
   refuses to open it without the entitlement. No advertising, tracking, analytics, subscription, consumable or account.
+- **Version profiles.** Read as the schema version of the save. The app has no player profiles; a game has one save.
 - **Evidence.** Host tests and one iOS 27.2 simulator pass, run from a `git archive` export outside the documents
   folder. iOS 26.5 runs only at X-R03-G16. Tests are short; there is no soak or endurance run. No physical device is
   used before ImplementationLock-100.
@@ -63,9 +64,8 @@ Resolved by the lead under the owner's standing delegation.
 - Q: What happens in the app when a kept solution no longer replays? → A: The engine's rule stays: it refuses the save
   as `snapshot.state-mismatch`. The drop is promised for the core alone; one test proves the core's drop and one the
   engine's refusal. In the app the case needs a changed bundled catalog; the test builds the bad session directly.
-  Rejected: a reconciled restore in the engine (it changes
-  every experience; it needs a gate of its own before any shipped catalog changes); kept solutions outside the digest
-  (it changes the pins of nine games).
+  Rejected: a reconciled restore in the engine (it changes every experience; it needs a gate of its own before any
+  shipped catalog changes); kept solutions outside the digest (it changes the pins of nine games).
 - Q: How is a stored outcome read? → A: By an exact parser of the canonical text. Unknown text is `invalidPlay`; a
   well-formed text that the commit does not give is `statusMismatch`. Rejected: comparing texts only, which would give
   every wrong text the second reason, unlike all earlier games.
@@ -77,7 +77,9 @@ Resolved by the lead under the owner's standing delegation.
 
 ### Adopted unchanged
 
-Each was opened on 2026-12-26. VC stands for `Packages/VisualCore/Sources`.
+Each was opened on 2026-12-26. VC stands for `Packages/VisualCore/Sources`. What the table names is used as it is. Five
+of the files also gain an addition: `PlayRestoreCheck.swift` and `PuzzleSaveParts.swift` by L1; `PuzzleSession.swift`,
+`PuzzleCoreParts.swift` and `PuzzleExperienceCore.swift` by L2.
 
 | Piece | Place | Used for |
 |---|---|---|
@@ -133,8 +135,8 @@ Each was opened on 2026-12-26. VC stands for `Packages/VisualCore/Sources`.
 - **Stale package manifests.** An edit in a packaged game (Polar Waveglass, for L1) rewrites that game's package
   manifest in the same commit.
 - **Persistence products.** `ColorVaultsScene` and `ColorVaultsSceneTests` do not link `VisualCorePersistence` yet
-  (`Packages/ExperiencesRound03/Package.swift:503-531`); this gate adds it. The core target and its tests already link
-  what they need.
+  (`Packages/ExperiencesRound03/Package.swift`, the two targets of these names); this gate adds it. The core target and
+  its tests already link what they need.
 
 ## What the code does today
 
@@ -148,8 +150,8 @@ Facts read in the committed code on 2026-12-26.
 - **Order of refusals:** `levelEnded`, `staleTick`, `unknownGate`, `badDirection`, `pinnedGate`, `budgetExhausted`; then
   `nothingToUndo` or `nothingToRedo` (`:208-236`).
 - **Outcomes and their texts** (`:139`): `open`, `solved`, `impossible`, and `failedCommit:unmatched:` followed by the
-  astray rooms, the leaking rooms and the clashing walls, for example `failedCommit:unmatched:2,3,4,6:5:`. The lists
-  may be empty.
+  astray rooms, the leaking rooms and the clashing walls, for example `failedCommit:unmatched:2,3,4,6:5:`. One or
+  two of the lists may be empty, never all three.
 - **The fingerprint** covers the level, every shift, the moves and the outcome. It leaves out the last tick (`:191`).
 - **Distance.** `ColorVaultsReplay.turnCount(from:to:)` (`ColorVaults/Core/ColorVaultsReplay.swift:151`) already gives
   the fewest turns between two settings. It is internal to the core target, which is where the restore check goes.
@@ -199,11 +201,10 @@ witnesses and all 100 stored contrast judgements without a difference.
   limit of 64 actions.
 - **Save size.** The shared limit of 65,536 bytes is kept. Drafting figures: the kept solutions of all 100 levels, each
   spending its full budget on its highest turnable gate, take 57,038 bytes; the whole save 59,234 bytes. This is an
-  upper
-  bound, 6,302 bytes below the limit; the largest save that honest play can reach is 57,042 bytes (planning model).
+  upper bound, 6,302 bytes below the limit; the largest save that honest play can reach is 57,042 bytes (planning
+  model).
 - **Controls.** One game control, `vault.turn [gate 1 … 11, direction −1 … 1]`, then the shared 11 and the two guide
-  records, 14 in all. The play itself
-  refuses a gate the level lacks, a pinned gate and direction 0.
+  records, 14 in all. The play itself refuses a gate the level lacks, a pinned gate and direction 0.
 - **Codes and digest.** Code prefix `r03-g16`; digest domain `r03-g16.color-vaults.v2`. The older core codes keep their
   form `r3-g16.…`, as in Polar Waveglass.
 - **Quality tier.** Four tiers, as in the look table of R03-G16-05; not saved and not in the digest.
@@ -298,7 +299,8 @@ before and after watching.
 4. **Given** a failed check followed by an undo and then a solve, **Then** the kept solution holds exactly the turns
    that counted.
 5. **Given** a level restored part-way and solved at once, **Then** the solve is recorded but no solution is kept, since
-   the turns before the save are unknown. After a restart a new solve is kept again.
+   the turns before the save are unknown. **Given** the restored level is restarted before its solve, or opened again
+   after it, **Then** the next solve can be kept.
 
 ---
 
@@ -332,7 +334,8 @@ The save holds game facts only, and is never sent anywhere.
 **Acceptance Scenarios**:
 
 1. **Given** any save, **Then** its fields are exactly those of the save form and it is at most 65,536 bytes.
-2. **Given** any save, **Then** it contains no clock value, device or user identifier, locale, name or location.
+2. **Given** any save, **Then** it contains no clock value, device or user identifier, locale, name or location. The
+   last tick is the game's step counter, not a time of day; the ticks of kept solutions are renumbered from 1.
 
 ### Edge Cases
 
@@ -348,7 +351,8 @@ The save holds game facts only, and is never sent anywhere.
 - **No tick:** valid only at 0 moves and `open`. With 1 move, or after a failed check, it is refused.
 - **Tick too low:** a failed check stored with last tick moves − 1 leaves no tick for the commit and is refused.
 - **Impossible:** refused as an outcome mismatch on every catalog level.
-- **Judgement text not canonical:** a leading zero, a clash written as `2-1`, or a missing colon is refused.
+- **Judgement text not canonical:** a leading zero, a clash written as `2-1`, rooms or walls out of order, a missing
+  colon or three empty lists is refused as `invalidPlay`.
 - **Locked level:** a save on a level the progress does not open is refused.
 - **Size:** 65,536 bytes are accepted for parsing; one byte more is refused before parsing.
 - **Suspended while watching:** the save records the play left, not the watching.
@@ -356,7 +360,11 @@ The save holds game facts only, and is never sent anywhere.
   is a true solution of that level and is kept: the check is the replay, not where the turns came from.
 - **Hint level 3 shown, then a relaunch:** the play is still aided, so its solve is not marked unaided.
 - **A damaged schema 1 progress:** the migration fails; the store's quarantine keeps the old file.
+- **A schema 1 progress whose last level is not open:** honest play cannot write it. The progress decode accepts it, so
+  the migration step passes; the save is then refused as `lockedLevel`.
 - **Tutorial off:** a request to record a card changes nothing (FR-R03G1607-002).
+- **Entitlement missing later** (for example after a refund): the shell does not open the game, and the stored save
+  stays as it is. With the entitlement it opens again at the same state.
 
 ## Requirements *(mandatory)*
 
@@ -368,8 +376,9 @@ The save holds game facts only, and is never sent anywhere.
   pending turn, the camera, the light tubes' beat, the celebration, the hint level shown, the watching position or the
   quality tier.
 - **FR-R03G1608-002**: Restoring MUST check the play against its catalog level before it is used: valid setting, valid
-  moves, valid last tick and valid outcome as defined above, in this order, and the level open under the progress. Any
-  failure MUST refuse the restore with a typed reason and change nothing.
+  moves, valid last tick and valid outcome as defined above, in this order. Before that, the open level MUST be a
+  catalog level and open under the progress. The first fault found names the reason; the full order of the save's checks
+  is the one of contracts/persistence.md. Any failure MUST refuse the restore with a typed reason and change nothing.
 - **FR-R03G1608-003**: A schema 1 save MUST migrate to schema 2 without losing a solved, unaided, card or tutorial fact.
   A save newer than schema 2 MUST be refused as newer.
 - **FR-R03G1608-004**: The digest MUST cover the level id, the play's fingerprint, the aided flag, the progress and the
@@ -381,25 +390,33 @@ The save holds game facts only, and is never sent anywhere.
   digest covers the kept solutions; its rule is not changed.
 - **FR-R03G1608-006**: The game MUST be able to record in the progress, and so in the save, that the open level's idea
   card was seen and which tutorial step was reached. The step only grows. A request with nothing to record, or a card
-  while the tutorial setting is off, changes nothing. Both are refused while watching. The earlier games' controls,
-  saves and digests MUST NOT change.
+  while the tutorial setting is off, is accepted and changes nothing. Both records are refused as `r03-g16.watching`
+  while watching. The earlier games' controls, saves and digests MUST NOT change.
 - **FR-R03G1608-007**: Watching MUST be a separate mode: start on a level with a kept solution, step one action, stop.
-  It MUST NOT change the play, the progress or the kept solutions.
+  A new start while watching replaces the watched solution. Play, level, hint and guide requests are refused meanwhile;
+  the two settings stay usable. Watching MUST NOT change the play, the progress or the kept solutions.
 - **FR-R03G1608-008**: Every invalid request MUST be refused with a stable code and leave the digest unchanged:
   - `r03-g16.locked`, `.no-solution`, `.watch-end`, `.watching` and `.not-whole` for the session's rules;
   - `r03-g16.<reason>` for the play's own refusals, for example `r03-g16.pinnedGate` and `r03-g16.budgetExhausted`;
   - `r03-g16.save.<case>` for a refused save: `damaged`, `tooLarge`, `unknownLevel`, `lockedLevel`, `invalidPlay`,
-    `statusMismatch`, `badSolution` (strict reading only), `badSettings`.
+    `statusMismatch`, `badSolution` (strict reading only), `badSettings`;
+  - the shared input check's own codes: `action.unknown-control`, `action.wrong-value-count`, `action.non-finite` and
+    `action.out-of-range`.
+
+  The first two groups reach the app with the shared prefix `action.rule.`. A save that the core refuses reaches it as
+  the engine's `snapshot.corrupt`, with the typed reason in its text; a newer schema as `snapshot.newer-schema`.
 - **FR-R03G1608-009**: All 100 levels, the solver and the witnesses MUST come from bundled data. Preparing, playing,
   saving, restoring and completing the game MUST need no network, store, account or permission. The entitlement MUST be
   decided by the app's shared purchase controller before the game is opened; the game MUST NOT read or store it.
 - **FR-R03G1608-010**: The game's sources MUST NOT refer to a network, store, payment, advertising, tracking, identifier
   or account interface. The shared audit MUST scan every shipped source of the game and fail when one appears. The names
   it looks for MUST stay in test targets.
-- **FR-R03G1608-011**: A save larger than 65,536 bytes MUST be refused before parsing. The largest honest save MUST fit,
-  measured exactly by a test. If it does not fit, the feature stops for a plan decision; the limit is not raised
-  silently.
-- **FR-R03G1608-012**: Reset MUST return the game to a fresh preparation and clear only this experience's save. Every
+- **FR-R03G1608-011**: A save larger than 65,536 bytes MUST be refused before parsing. Every honest save MUST fit. A
+  test proves it with an upper bound computed from the catalog and the exact JSON text of an action, and it builds,
+  measures and restores a large save whose kept solutions all replay. If the bound does not fit, the feature stops for a
+  plan decision; the limit is not raised silently.
+- **FR-R03G1608-012**: Reset MUST return the game to a fresh preparation; the quality tier stays, since it is no game
+  state. The stored file is removed by the shell (`SavedStateStore.remove`, one experience id), never by the game. Every
   rule shared with an earlier game MUST be a shared VisualCore piece, and the nine integrated round-three games' save
   bytes, digests, controls and refusal codes MUST stay unchanged.
 
@@ -435,16 +452,18 @@ The save holds game facts only, and is never sent anywhere.
 - **SC-R03G1608-001**: 14 of 14 states of User Story 1 restore to the same digest on the host and on iOS 27.2, and the
   digests of the two are equal.
 - **SC-R03G1608-002**: 6 of 6 schema 1 fixtures migrate with every solved, unaided, card and tutorial fact kept.
-- **SC-R03G1608-003**: At least 20 malformed saves are each refused with their expected reason: at least one per refusal
-  case and one per check of FR-R03G1608-002, the parity, pinned-gate and tick cases included. None crashes.
+- **SC-R03G1608-003**: 57 of 57 malformed saves (data-model.md) are each refused with their expected reason: at least
+  one per refusal case and one per check of FR-R03G1608-002, the parity, pinned-gate and tick cases included. A schema 3
+  save and a damaged schema 1 progress are refused too. None crashes.
 - **SC-R03G1608-004**: Playing the 100 witnesses solves 100 of 100 levels and keeps 100 solutions, and all 100 replay to
   a solve.
 - **SC-R03G1608-005**: The privacy audit scans every shipped source of the game and finds 0 forbidden references. A
   seeded one is found. The nine integrated games' audits still find 0.
-- **SC-R03G1608-006**: The largest honest save is at most 65,536 bytes, and saving plus restoring it takes less than 1
-  second on the host (printed, never asserted on CI).
-- **SC-R03G1608-007**: Watching the kept solutions of cv-001, cv-041 and cv-096 shows "Step p of n" for every step, ends
-  solved, and leaves the digest as it was. A recorded card and tutorial step survive a save and a restore.
+- **SC-R03G1608-006**: The upper bound of every honest save and the large built save are at most 65,536 bytes. Saving
+  plus restoring the built save takes less than 1 second on the host (printed, never asserted on CI).
+- **SC-R03G1608-007**: Watching the kept witnesses of cv-001, cv-041 and cv-096 shows "Step p of n" for every step (n is
+  4, 10 and 15, the commit included), ends solved, and leaves the digest as it was. A recorded card and tutorial step
+  survive a save and a restore.
 - **SC-R03G1608-008**: On iOS 27.2, two pairs of stills from the real renderer are equal byte for byte: cv-081 after 3
   turns before saving and after restoring; the last watched step of cv-041 and its solved vault drawn directly. The iOS
   26.5 set, at most 2/255 apart per channel, is made at X-R03-G16.
@@ -519,7 +538,9 @@ Each is proven by a recorded run-check with exit 0, never by a checkbox:
   (`VC/VisualCoreExperience/SchemaOneExampling.swift:19`), as Polar Waveglass did at R03-G09-10. X-R03-G16 registers it,
   because this gate raises the schema from 1 to 2. One example is needed: schema 1, the fresh progress.
 - **Repair owed by R03-G16-10:** the nine integrated round-three games adopt `guide.card` and `guide.step`, so that a
-  relaunch keeps their seen cards and tutorial step.
+  relaunch keeps their seen cards and tutorial step. It is done when, for each of the nine, a test shows that a card and
+  a tutorial step sent by its presenter survive a save and a restore, and that a save written before the repair still
+  restores with the same digest. X-R03-G16 does not start before that.
 - **Device items** after ImplementationLock-100: termination and relaunch, and airplane-mode completion, on D1 … D3.
 
 ## Proposed files (not yet built)
@@ -542,7 +563,7 @@ Elsewhere:
 - `docs/apps/color-vaults/stills-persistence/ios27/`: four stills with their SHA-256 list.
 - For L1: `PlayRestoreCheck.swift`, `PuzzleSaveParts.swift`, their tests, and the adoption in Polar
   Waveglass's play and save with its package manifest.
-- For L2:  `PuzzleSession.swift`, `PuzzleCoreParts.swift`, `PuzzleExperienceCore.swift` and their tests.
+- For L2: `PuzzleSession.swift`, `PuzzleCoreParts.swift`, `PuzzleExperienceCore.swift` and their tests.
 
 ## Assumptions
 

@@ -27,7 +27,7 @@ A filter that matches nothing exits 0, so read the number of tests in the output
 What to see:
 
 - 14 lines `PROBE save-digest`, 14 lines `PROBE state-digest`, equal to data-model.md.
-- `PROBE save-size` with the largest honest save, at most 65,536 bytes (model: 57,042).
+- `PROBE save-size` with the built save (model: 56,642 bytes) and the upper bound (model: 59,234), each at most 65,536.
 - `PROBE completion solved=100 kept=100 replayed=100`.
 - On iOS 27.2 four stills in two equal pairs under `docs/apps/color-vaults/stills-persistence/ios27/`.
 

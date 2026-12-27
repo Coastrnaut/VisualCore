@@ -33,7 +33,7 @@ committed Polar Waveglass saves and states digest for digest.
 touched.
 
 **Primary Dependencies**: VisualCore only. `ColorVaultsScene` and `ColorVaultsSceneTests` gain the product
-`VisualCorePersistence` (`R3/Package.swift`, targets near `:534` and `:548`). No other edge changes.
+`VisualCorePersistence` (`R3/Package.swift`, the two targets of these names). No other edge changes.
 
 **Storage**: one JSON payload (schema 2) of at most 65,536 bytes in the shared envelope. The shell writes it through
 `SavedStateStore`.
@@ -44,7 +44,7 @@ touched.
 
 **Project Type**: a premium experience of one app; library targets only.
 
-**Performance Goals**: save plus restore of the largest honest save under 1 second on the host, printed and never
+**Performance Goals**: save plus restore of the large built save under 1 second on the host, printed and never
 asserted on CI. Polar Waveglass's worst case was 51,747 bytes and 60 ms (measured, R03-G09-08).
 
 **Constraints**: no network, store, clock, random source or identifier. Integers, booleans, `null` and fixed texts only.
@@ -172,7 +172,7 @@ Agents A to D write; the lead builds, tests, pins and commits. No agent tests it
 | `ColorVaultsSolutionsTests` | 100 witnesses verify; counterexample 3 fails; cv-001's witness holds on cv-023; undo after a failed check |
 | `ColorVaultsPlayRestoreTests` | the moves walk on cv-003, cv-041, cv-081; every check in order; parser on all 40,800 boards; fingerprint bytes unchanged |
 | `ColorVaultsPrivacyAuditTests` | every shipped source is clean; a seeded source fails; keys of the play state |
-| `ColorVaultsSaveTests` | 14 pinned saves; 6 migrations; 57 malformed; size and bound; flipped bytes; time printed |
+| `ColorVaultsSaveTests` | 14 pinned saves; 6 migrations; refused: schema 3, a damaged schema 1 progress, a schema 1 progress whose last level is locked; 57 malformed; the large built save and the upper bound; flipped bytes; time printed |
 | `ColorVaultsExperienceCoreTests` | 14 pinned states and their restores; controls; codes; guide records; watching; 100-level completion; conformance; engine refusal |
 | `ColorVaultsPersistenceStillTests` | two equal pairs |
 
@@ -184,9 +184,10 @@ One window is one commit with its tests. A push follows the visible pass of `pyt
 2. **Adopt.** Polar Waveglass's two sources and its manifest in the same commit. Rows 10 … 17, then the reference
    regression (rows 18 … 22), which needs only windows 1 and 2.
 3. **Core.** Solutions, play state, restore check. Rows 23 … 25.
-4. **Scene.** `Package.swift`, save, experience core. First commit without pins; the pins follow after rows 27 and 28.
+4. **Scene.** `Package.swift`, save, experience core. First commit without pins; the pins
+   follow after rows 27 and 28. Rows 26 … 33.
 5. **Experience.** Still test, export, simulator pass, stills. Rows 34 … 39.
-6. **Close.** Documents, script tests, converge until empty, seal, record, README row, catalog.
+6. **Close.** Documents, script tests, converge until empty, seal, record, README row, catalog. Rows 40 … 46.
 
 Agents may draft windows 3 to 5 while window 1 is tested, in files that the running build does not compile.
 
@@ -196,7 +197,9 @@ Each row is `python3 scripts/migration_ledger.py run-check --gate R03-G16-08 --n
 repository root. `<base>` is the commit before window 1. `<export>` is the `git archive` export, `<clone>` a fresh
 clone, both given as relative paths. In the table `\|` stands for a plain `|`. A retry gets a new suffix. A filter that
 matches nothing exits 0, so every test row must show its test count. Minutes are estimates from the measured runs of
-R03-G09-08 and R03-G16-07 where those exist; each argv stays under 540 s.
+R03-G09-08 and R03-G16-07 where those exist; each argv stays under 540 s. Rows 15, 22, 25, 38 and 39 compare with
+`<base>`. When one shows a change that another gate committed, the failed run is kept, that commit is named, and the
+row is repeated under a new suffix for each commit of this gate (`<commit>^ <commit>`).
 
 | # | Name | Argv | Expectation | Min |
 |---|---|---|---|---|
@@ -206,7 +209,7 @@ R03-G09-08 and R03-G16-07 where those exist; each argv stays under 540 s.
 | 4 | `lift-tick` | `timeout 540 swift test --package-path Packages/VisualCore --filter '(PlayRestoreCheck\|PuzzleSaveParts)Tests'` | exit 0; more than today's 34 tests | 1 |
 | 5 | `lift-guide` | `timeout 540 swift test --package-path Packages/VisualCore --filter '(PuzzleSession\|PuzzleCoreParts\|PuzzleExperienceCore)Tests'` | exit 0; more than today's 55 tests | 1 |
 | 6 | `vc-host` | `timeout 540 swift test --package-path Packages/VisualCore` | exit 0 (last 54 s) | 1 |
-| 7 | `api-update` | `python3 scripts/check_public_api.py --update` | only added lines, about 5 or 6; 0 undocumented | 1 |
+| 7 | `api-update` | `python3 scripts/check_public_api.py --update` | exit 0, 0 undocumented; about 5 or 6 lines more. `--update` accepts a removal too, so `git diff --numstat -- docs/api/visualcore-public-api.txt` must also show 0 deleted lines | 1 |
 | 8 | `api-after` | `python3 scripts/check_public_api.py` | exit 0 against the updated baseline | 1 |
 | 9 | `type-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | exit 0; no warning in a changed file. First remove the `VisualCoreSimulation*.build` and `VisualCoreExperience*.build` folders of this scratch path; count the new objects | 1 |
 | 10 | `polar-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PolarWaveglass(Solutions\|PlayRestore\|PrivacyAudit\|Play\|Save\|ExperienceCore)Tests'` | exit 0, all pins hold | 1 |
@@ -216,8 +219,8 @@ R03-G09-08 and R03-G16-07 where those exist; each argv stays under 540 s.
 | 14 | `polar-manifest-since` | `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --since <base> --allow Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift` | 2 allowed changes, curriculum and shader pins unchanged | 1 |
 | 15 | `nine-unedited` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/HarmonicHelix Packages/ExperiencesRound03/RippleClockwork Packages/ExperiencesRound03/PrismSymphony Packages/ExperiencesRound03/HarmonicArchipelago Packages/ExperiencesRound03/ColorAlchemySpires Packages/ExperiencesRound03/BesselFountain Packages/ExperiencesRound03/GradientLocksmith Packages/ExperiencesRound03/PhasePrism Packages/ExperiencesRound03/PolarWaveglass ':(exclude)Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift' ':(exclude)Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift'` | exit 0, no output | 1 |
 | 16 | `nine-not-opted-in` | `git grep -L recordsGuide -- 'Packages/ExperiencesRound03/*/Scene/*ExperienceCore.swift'` | prints exactly the nine cores (after window 4 still nine: Color Vaults is not listed) | 1 |
-| 17a | `nine-host-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicHelix\|RippleClockwork\|PrismSymphony\|HarmonicArchipelago)(Save\|ExperienceCore)Tests'` | exit 0, 8 suites; control lists, bytes and digests pinned there | 2 |
-| 17b | `nine-host-b` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(ColorAlchemySpires\|BesselFountain\|GradientLocksmith\|PhasePrism\|PolarWaveglass)(Save\|ExperienceCore)Tests'` | exit 0, 10 suites | 2 |
+| 17a | `nine-host-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicHelix\|RippleClockwork\|PrismSymphony\|HarmonicArchipelago)(Save\|ExperienceCore\|PrivacyAudit)Tests'` | exit 0, 12 suites; control lists, bytes and digests pinned there | 2 |
+| 17b | `nine-host-b` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(ColorAlchemySpires\|BesselFountain\|GradientLocksmith\|PhasePrism\|PolarWaveglass)(Save\|ExperienceCore\|PrivacyAudit)Tests'` | exit 0, 15 suites | 2 |
 | 18 | `clone-equal-vc` | `git diff --no-index --exit-code --stat Packages/VisualCore/Sources <clone>/Packages/VisualCore/Sources` | exit 0, no output | 1 |
 | 19 | `clone-equal-vcr` | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources` | exit 0, no output | 1 |
 | 20 | `reference-1` | `python3 <clone>/scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 steps pass (last 30 to 56 s) | 1 |
@@ -227,7 +230,7 @@ R03-G09-08 and R03-G16-07 where those exist; each argv stays under 540 s.
 | 24 | `cv-core-earlier` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCoreTests` | exit 0; the 185 earlier tests and the new ones; fingerprint and progress pins hold | 2 |
 | 25 | `cv-play-tests-unedited` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsPlayTests.swift Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsProgressTests.swift Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsReplayTests.swift` | exit 0, no output | 1 |
 | 26 | `build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 | 1 |
-| 27 | `cv-save-1` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Save\|ExperienceCore)Tests' --skip DigestPinsAreWellFormed` | exit 0; prints 14 saves, 14 states, the size and the time; compared with the model | 1 |
+| 27 | `cv-save-1` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Save\|ExperienceCore)Tests' --skip DigestPinsAreWellFormed` | exit 0; prints the PROBE lines of contracts/persistence.md; the printed time is below 1 second; the 28 digests are compared with the model | 1 |
 | 28 | `cv-save-2` | as `cv-save-1` | exit 0; the same 28 digests | 1 |
 | 29 | `cv-save-pinned` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Save\|ExperienceCore)Tests'` | exit 0 with the pins written in; no placeholder left | 1 |
 | 30 | `type-scan-cv` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | exit 0; no warning in a Color Vaults or Polar Waveglass file; first remove their `ColorVaults*.build` and `PolarWaveglass*.build` folders of this scratch path | 1 |
@@ -269,7 +272,7 @@ It is January 2027 and the gate went wrong. The likely causes:
 
 | # | What happened | Answer in this plan |
 |---|---|---|
-| 1 | The largest save passed 65,536 bytes and a finished game could not be restored. | Exact figure 57,042 and bound 59,234 (model); both asserted; the catalog is fixed; a larger one needs a schema change. |
+| 1 | The largest save passed 65,536 bytes and a finished game could not be restored. | Largest honest save 57,042 and bound 59,234 (model); the test asserts the bound and a built save of 56,642; the catalog is fixed; a larger one needs a schema change. |
 | 2 | The CI job of group f ran out of time. | Last 119 s; the new tests are short; warning at 432 s, a new group above 459 s, measured in row 32. |
 | 3 | A change of the shared session altered a digest of a shipped game. | Opt-in; rows 10 … 17 with pinned bytes, digests and control lists. |
 | 4 | Polar Waveglass refused a save with another reason than before. | `tick` stands in the old place; its malformed fixtures run unedited. |

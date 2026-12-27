@@ -90,7 +90,8 @@ and stated, never waited for (owner, 2026-12-26).
 ## D11 — What the nine games must prove
 
 **Decision.** Three cheap facts instead of nine full suites: no edit in their folders apart from Polar's two sources; no
-`recordsGuide` in their cores; their save and core suites pass, which hold the pinned control lists, bytes and digests.
+`recordsGuide` in their cores; their save, core and privacy suites pass (pinned control lists, bytes and digests; 0
+forbidden references).
 **Rejected.** All suites of all nine games: drawing and rule kernels do not read the changed files.
 
 ## Rulings of the lead (2026-12-26)
