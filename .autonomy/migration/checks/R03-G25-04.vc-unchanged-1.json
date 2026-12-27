@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "a4217a993^",
+    "a4217a993",
+    "--",
+    "Packages/VisualCore",
+    "Packages/VisualCoreRendering",
+    "docs/api"
+  ],
+  "command": "git diff --exit-code --stat 'a4217a993^' a4217a993 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+  "elapsed_seconds": 0.029,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:53:12+00:00",
+  "gate": "R03-G25-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-04.vc-unchanged-1.log",
+  "log_sha256": "e6341e771bcd8cf1bba223230ad48c0187b9393565cd948d49bdf553dc24debe",
+  "name": "vc-unchanged-1",
+  "started": "2026-12-27T11:53:12+00:00",
+  "timed_out": false
+}

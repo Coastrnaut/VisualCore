@@ -268,7 +268,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
   - Expected: 8 lines equal to lines 1 … 8 of `probe.txt`.
   - Requirements: FR-R03G2504-008, FR-R03G2504-009, FR-R03G2504-010.
   - Depends on: T-R03G2504-003. — Verified 2026-12-27: `probe` exit 0, 8 lines.
-- [ ] T-R03G2504-009 (lead) W1: install the pieces, compare the probe, commit.
+- [X] T-R03G2504-009 (lead) W1: install the pieces, compare the probe, commit.
   - Start: free.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `GeodeLocksmithScene`, test target
     `GeodeLocksmithSceneTests`, as in plan §Package.swift); the files of T-004 … T-008.
@@ -285,7 +285,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
   - Check: `vc-unchanged-1` (form of row 14): `git diff --exit-code --stat <pieces commit>^ <pieces commit> --
     Packages/VisualCore Packages/VisualCoreRendering docs/api`.
   - Requirements: FR-R03G2504-008, FR-R03G2504-009, FR-R03G2504-010; US3-2.
-  - Depends on: T-R03G2504-005, T-R03G2504-007, T-R03G2504-008.
+  - Depends on: T-R03G2504-005, T-R03G2504-007, T-R03G2504-008. — Verified 2026-12-27: `pieces` 3 tests; `probe` 8 lines equal lines 1 to 8 of the model; `vc-unchanged-1` empty for a4217a993.
 
 ## Phase 3: Adoption check (opens everything that waits)
 
