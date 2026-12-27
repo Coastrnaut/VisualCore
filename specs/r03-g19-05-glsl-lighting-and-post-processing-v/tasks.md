@@ -833,7 +833,9 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, two med
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G1905-053 (lead) Correct plan row 28 (glow band judged at 1,024 px), the printed probe lines in quickstart.md
-  and plan row 15, and "proposed" in data-model.md, per T-R03G1905-050 and -051 (contradicts).
-- [ ] T-R03G1905-054 (lead) Repeat the lit stills on iOS 27.2 as `stills-27-x-r3` from an export with cf1a840b9 and
-  compare the hashes, per SC-R03G1905-005 (partial).
+- [X] T-R03G1905-053 (lead) Correct plan row 28 (glow band judged at 1,024 px), the printed probe lines in quickstart.md
+  and plan row 15, and "proposed" in data-model.md, per T-R03G1905-050 and -051 (contradicts). — Verified 2026-12-27:
+  plan rows 15 and 28, quickstart and data-model follow the logs.
+- [X] T-R03G1905-054 (lead) Repeat the lit stills on iOS 27.2 as `stills-27-x-r3` from an export with cf1a840b9 and
+  compare the hashes, per SC-R03G1905-005 (partial). — Verified 2026-12-27: `stills-27-x-r3` exit 0 from the export of
+  1a86f8e94: 8 tests, and the five new PNGs have the hashes of `SHA256SUMS`.

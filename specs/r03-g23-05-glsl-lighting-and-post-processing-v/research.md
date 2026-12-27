@@ -112,9 +112,9 @@ rod does.
 ## D12 — Readability over tiers and time
 
 Tiers 0 … 3 at causticGlow 0.8 and 1.2 give the same least values, since no opacity or level depends on the tier except
-the shimmer. Over 12 phases of a beat with shimmer and rhythm the least is 3.17 matched and 2.43 dark (M). Shimmer only
-lowers the opacity, which helps the badge. With the level camera the least is 3.18 and 2.43 over a beat. On 390 × 844
-either camera gives 3.75 and 2.41 calm and 3.66 and 2.42 over a beat (M, extra run of the model's modules, not among its
+the shimmer. Over 12 phases of a beat with shimmer and rhythm the least is 3.24 matched and 2.43 dark (M). Shimmer only
+lowers the opacity, which helps the badge. With the level camera the least is 3.24 and 2.43 over a beat. On 390 × 844
+either camera gives 3.75 and 2.41 calm and 3.72 and 2.41 over a beat (M, extra run of the model's modules, not among its
 99 checks). The phone view's margin of 0.01 for a dark badge is the smallest of all.
 
 ## D13 — What stays unknown until a build

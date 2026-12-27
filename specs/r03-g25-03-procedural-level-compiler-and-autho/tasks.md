@@ -902,7 +902,10 @@ no earlier gate did:
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G2503-075 (lead) Drop the two "proposal:" marks in FR-R03G2503-010 and -012 and correct the recompile and
-  curriculum rows of contracts/compiler.md §Tests, per T-R03G2503-069 and -073 (contradicts).
-- [ ] T-R03G2503-076 (lead) Run the whole target on the host as `host-core-r4` and on iOS 27.2 as `core-27-x-r2`, and
-  write the counts into the README row and docs/automatedtesting.md, per T-R03G2503-067 (contradicts).
+- [X] T-R03G2503-075 (lead) Drop the two "proposal:" marks in FR-R03G2503-010 and -012 and correct the recompile and
+  curriculum rows of contracts/compiler.md §Tests, per T-R03G2503-069 and -073 (contradicts). — Verified 2026-12-27:
+  both marks are gone; the two contract rows follow the source.
+- [X] T-R03G2503-076 (lead) Run the whole target on the host as `host-core-r4` and on iOS 27.2 as `core-27-x-r2`, and
+  write the counts into the README row and docs/automatedtesting.md, per T-R03G2503-067 (contradicts). — Verified
+  2026-12-27: `host-core-r4` and `core-27-x-r2` exit 0, 191 tests in 14 suites each; README row, plan and test document
+  say 191.

@@ -653,7 +653,7 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - The glow band, the light in the 4 pixels around a glowing part, depends on the picture size. Pendulum Timeglass
     missed 0.02 at 512 px on four levels and reaches at least 0.0223 at 1,024 px, so it is judged there. Photon Orchard
     missed it on po-081 (0.0198) and got a glow of 1.1 on tier 0 (0.0218). Both failed runs stay on record.
-  - Curricula: `--filter SnowflakeFoundryCoreTests` (180 tests in 14 suites) and `GeodeLocksmithCoreTests` (190 in
+  - Curricula: `--filter SnowflakeFoundryCoreTests` (182 tests in 14 suites) and `GeodeLocksmithCoreTests` (191 in
     14). The catalog digests equal an independent model's, and iOS 27.2 repeats both bundles. Loading 100 levels takes
     0.39 s and 0.14 s when run alone.
   - Parallel suite times are no serial readings: a case that shows 30 s beside 13 other suites is measured again with

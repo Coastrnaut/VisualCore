@@ -1825,11 +1825,12 @@ struct VaultSweepRow: Sendable {
         var turns: [DialTurn] = []
         for _ in 0..<3 { if let turn = DialTurn(control: 1, direction: 1) { turns.append(turn) } }
         levels.append(Self.witnessCase(maximum, turns, entryIndex: -1))
+        let boards: [WitnessCase] = levels
         let expected: [Int] = [4, 24, 23, 21, 56, 23]
         let box: LineBox = LineBox()
         let builds: LineBox = LineBox()
-        DispatchQueue.concurrentPerform(iterations: levels.count * 4) { (job: Int) in
-            let item: WitnessCase = levels[job / 4]
+        DispatchQueue.concurrentPerform(iterations: boards.count * 4) { (job: Int) in
+            let item: WitnessCase = boards[job / 4]
             let row: Int = job % 4
             var cache: VaultSceneCache = VaultSceneCache(level: item.level)
             for setting in item.settings {

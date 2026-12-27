@@ -891,8 +891,11 @@ seven low gaps in tests and documents.
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G1608-049 (lead) Repeat the type scan as `type-scan-cv-r3` after removing the `ColorVaults*.build` folders of
-  `.build-typecheck`, and quote new object files and warnings, per "Later code commits" and plan row 30 (partial).
-- [ ] T-R03G1608-050 (lead) Bring the test counts and the host time range of the README row and docs/automatedtesting.md
+- [X] T-R03G1608-049 (lead) Repeat the type scan as `type-scan-cv-r3` after removing the `ColorVaults*.build` folders of
+  `.build-typecheck`, and quote new object files and warnings, per "Later code commits" and plan row 30 (partial). —
+  Verified 2026-12-27: `type-scan-cv-r3` exit 0: 12 folders removed, 70 new object files, one warning (a captured `var`
+  in `ColorVaultsSceneTests`, older than this gate); fixed, and the 163 scene tests pass without it.
+- [X] T-R03G1608-050 (lead) Bring the test counts and the host time range of the README row and docs/automatedtesting.md
   to the state after convergence (61 on the host, 59 on iOS 27.2, 39 … 91 ms), per T-R03G1608-036 and -044
-  (contradicts).
+  (contradicts). — Verified 2026-12-27: README row and test document say 61 and 59 tests and 39 … 91 ms, as in
+  `cv-core`, `cv-save-pinned-r2` and `persist-27-r2`.

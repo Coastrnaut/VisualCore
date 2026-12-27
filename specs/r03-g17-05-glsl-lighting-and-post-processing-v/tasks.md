@@ -904,9 +904,11 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, none cr
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G1705-058 (lead) Correct the doc comment of `OrchardStateUniforms.uploads` from 210 to 209 floats, per plan
-  §Uniforms (contradicts).
-- [ ] T-R03G1705-059 (lead) Write 71 scene tests and 97 tests on iOS 27.2 into the README row and
-  docs/automatedtesting.md, per SC-R03G1705-008 (contradicts).
-- [ ] T-R03G1705-060 (lead) Record that the second look digest was pinned between its two agreeing runs, not after them,
-  per §RECORD rule (contradicts).
+- [X] T-R03G1705-058 (lead) Correct the doc comment of `OrchardStateUniforms.uploads` from 210 to 209 floats, per plan
+  §Uniforms (contradicts). — Verified 2026-12-27: the comment says 209 = 4 + 12 + 12 + 4 + 1 + 32 + 16 + 128.
+- [X] T-R03G1705-059 (lead) Write 71 scene tests and 97 tests on iOS 27.2 into the README row and
+  docs/automatedtesting.md, per SC-R03G1705-008 (contradicts). — Verified 2026-12-27: README row and test document say
+  71 scene tests; the row says 97 on iOS 27.2 (71 + 3 + 23, `sim-27-r3`).
+- [X] T-R03G1705-060 (lead) Record that the second look digest was pinned between its two agreeing runs, not after them,
+  per §RECORD rule (contradicts). — Verified 2026-12-27: plan §Implementation decisions and the test document name the
+  real order `host-look-r2`, pin, `host-look-r3`; the digests are equal.

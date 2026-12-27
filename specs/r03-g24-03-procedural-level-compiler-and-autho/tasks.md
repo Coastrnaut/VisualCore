@@ -898,7 +898,9 @@ no earlier gate did:
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G2403-074 (lead) Correct the `ProofRange` split and name the two new tests in contracts/compiler.md §Tests,
-  and state the variety names of FR-R03G2403-011 as final, per T-R03G2403-067 and -073 (contradicts).
-- [ ] T-R03G2403-075 (lead) Run the whole target on iOS 27.2 as `sim-27-x-r2` and write its test count into the README
-  row and docs/automatedtesting.md, per T-R03G2403-065 (contradicts).
+- [X] T-R03G2403-074 (lead) Correct the `ProofRange` split and name the two new tests in contracts/compiler.md §Tests,
+  and state the variety names of FR-R03G2403-011 as final, per T-R03G2403-067 and -073 (contradicts). — Verified
+  2026-12-27: contract §Tests and FR-R03G2403-011 follow the source.
+- [X] T-R03G2403-075 (lead) Run the whole target on iOS 27.2 as `sim-27-x-r2` and write its test count into the README
+  row and docs/automatedtesting.md, per T-R03G2403-065 (contradicts). — Verified 2026-12-27: `sim-27-x-r2` exit 0, 182
+  tests in 14 suites; README row, plan and test document say 182.

@@ -346,7 +346,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     beat at tier 0), `marksHideNoBadge`, `verdictHidesNoBadge` (frame and plate), `phoneViewHolds` (390 × 844),
     `levelCameraHolds` (with the 12 phases).
   - Expected: 1,289 of 1,289 at least 3.0 : 1 (least 3.24) and 343 of 343 at least 2.4 : 1 (least 2.43); a dark badge
-    with nothing before it exactly 3; 0 badges covered on more than 4 points; over a beat at least 3.17 and 2.43; phone
+    with nothing before it exactly 3; 0 badges covered on more than 4 points; over a beat at least 3.23 and 2.42; phone
     3.75 and 2.41; ag-001's target counts its marks; 6 tests. The dark margin on a phone is 0.01, so a miss there goes
     to the lead before any value moves.
   - Check: `host-look` (row 8), read at T-038.

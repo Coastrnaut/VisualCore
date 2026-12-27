@@ -973,5 +973,7 @@ drawing code.
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G1805-049 (lead) Record that the look digest was pinned after the first run and confirmed by the second, in
-  plan §Implementation decisions, here and in docs/automatedtesting.md, per §RECORD rule (contradicts).
+- [X] T-R03G1805-049 (lead) Record that the look digest was pinned after the first run and confirmed by the second, in
+  plan §Implementation decisions, here and in docs/automatedtesting.md, per §RECORD rule (contradicts). — Verified
+  2026-12-27: for the ticks of T-027 and T-028 the order was `host-look`, pin, `host-look-a2`; plan §Implementation
+  decisions and the test document say so; the digests are equal.

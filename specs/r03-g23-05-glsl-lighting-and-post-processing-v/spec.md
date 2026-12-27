@@ -700,7 +700,7 @@ sphere is an approximation (centre height 0.532).
 | with every opaque piece, frame at its built height (M) | 0 | 3.49 | 83 (least 1.89) | 0; 12 under the frame |
 | **with every opaque piece, frame on the bed, as specified (M)** | **0** | **3.24** | **0** (least 2.43) | **0** |
 | as specified, level camera (M) | 0 | 3.24 | 0 (least 2.43) | 0 |
-| as specified, level camera, over a beat (M) | 0 | 3.18 | 0 (least 2.43) | 0 |
+| as specified, level camera, over a beat (M) | 0 | 3.24 | 0 (least 2.43) | 0 |
 | as specified, 390 × 844 view, either camera (M) | 0 | 3.75 | 0 (least 2.41) | 0 |
 
 All translucent rows use the opacity of C4. 31 of the 343 dark badges stand behind a curtain of another lane and lie

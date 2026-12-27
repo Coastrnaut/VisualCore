@@ -373,7 +373,7 @@ Seconds on this Mac, debug unless said, other work running beside them. Simulato
 | oracles, band index 4, five slices | 4.68, 4.76, 4.23, 1.22, 3.21 s | `host-core-serial-r3` |
 | probe, band index 4, two halves | 2.05 and 2.40 s (11.97 s in one piece on a busier machine) | `host-core-serial-r3`, `-r2` |
 | whole target, host, parallel | 182 tests in 14 suites, 35.3 s | `host-core-r4` |
-| whole target, iOS 27.2 | 180 tests in 14 suites, 43.1 s, before two tests of convergence round 1 | `sim-27-x` |
+| whole target, iOS 27.2 | 182 tests in 14 suites, 53.7 s | `sim-27-x-r2` |
 | public declarations | 205, 0 undocumented | `documented-decls` |
 
 ## Probe lines (research D9)

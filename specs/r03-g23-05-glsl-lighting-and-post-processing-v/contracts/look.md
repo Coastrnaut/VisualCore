@@ -524,8 +524,8 @@ public enum AuroraGeodeShading {
 | most curtains in a setting, in a union | 15, 16 |
 | turns by 1 or 2 eighths; half turns | 53; 19 |
 | step lengths 22 … 27 | 12, 18, 24, 20, 24, 2 levels |
-| least contrast, matched and dark, frame dropped | 3.24, 2.43 (over a beat 3.17, 2.43; on 390 × 844 3.75, 2.41) |
-| the same, level camera | 3.24, 2.43 (over a beat 3.18, 2.43; on 390 × 844 3.75, 2.41) |
+| least contrast, matched and dark, frame dropped | 3.24, 2.43 (over a beat 3.24, 2.43; on 390 × 844 3.75, 2.41) |
+| the same, level camera | 3.24, 2.43 (over a beat 3.24, 2.43; on 390 × 844 3.75, 2.41) |
 | line contrast at a trace's centre, causticGlow 0.8, 1.0, 1.2 | tiers 0, 1: 1.24, 1.32, 1.40; tier 2: 1.15, 1.19, 1.24; tier 3: 1 |
 | largest red share of a class colour; warning tint | 0.682; 0.611 |
 | overlaps in the order study, wrong ones | 35,367, 0 |

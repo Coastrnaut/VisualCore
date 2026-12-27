@@ -302,8 +302,8 @@ Seconds on this Mac, debug unless said, other work running beside them. Simulato
 | resource | 78,021 bytes, digest e18d068d…f7c4 | `resource-write`, `resource-diff-r2` |
 | `load()`, serial | 0.139 s | `load-measure` |
 | counters, repairs and probe read alone | at most 7.82, 8.72 and 6.58 s | `host-core-serial` |
-| whole target, host, parallel | 190 tests in 14 suites, 16.4 s | `host-core-r3` |
-| whole target, iOS 27.2 | 190 tests in 14 suites, 19.6 s, before one test of convergence round 1 | `core-27-x` |
+| whole target, host, parallel | 191 tests in 14 suites, 32.7 s with other work beside it | `host-core-r4` |
+| whole target, iOS 27.2 | 191 tests in 14 suites, 22.3 s | `core-27-x-r2` |
 | public declarations | 198, 0 undocumented | `documented-decls` |
 
 ## Pre-mortem (visual complexity of crystal solids)
