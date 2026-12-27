@@ -145,8 +145,8 @@ seventh case on an edited schedule (plan.md, ruling Q2).
 ## D5. Room for the highlight and for Increase Contrast
 
 The highlight adds a part of the material's own colour after the class cap and is capped again at 0.40. The model
-measured each selected part on model frames, linear luminance, display 0.70 to 0.88. Parts below 4 pixels and the open
-lintels are left out. "Room" is what `contrastGain` 0.8 still adds.
+measured each selected part on model frames, mean encoded luminance (the model encodes each pixel, then averages, as
+SC-007 does). Parts below 4 pixels and the open lintels are left out. "Room" is what `contrastGain` 0.8 still adds.
 
 | Gain, share | Least rise, SC-007 levels | Least room | Chosen slot over the others | All 100: rise, room, over |
 |---|---|---|---|---|
@@ -160,15 +160,32 @@ lintels are left out. "Room" is what `contrastGain` 0.8 still adds.
 All [M]. At 0.5 most parts stand at the cap: a post 0.659 against 0.660 at 0.8, the chosen open slot
 0.642 against 0.642. So **the spec's 0.5 has no headroom**, as at the sibling.
 
-**Decision.** `highlightGain` 0.16, `contrastGain` 0.8, `dialShare` 0.6: both have headroom. SC-007 asks for a rise of
-at least 0.05 on its own levels and gets 0.055. On all 100 levels the least rise is 0.040 (tl-048), so that figure is
-**not** a claim for every level. The least room, 0.026, is about six steps of 255.
+**Decision.** `highlightGain` 0.16, `contrastGain` 0.8, `dialShare` 0.6: both have headroom. The least rise of one part
+is 0.055 on the levels of SC-007 and 0.040 on all 100 (tl-048). A bound of 0.05 for one part would leave 0.006, less
+than the 2/255 = 0.008 that the parity test allows, so SC-007 asks for it over the whole selection (see below). The
+least room, 0.026, is about six steps of 255.
 
 **Open lintels.** An open door's lintel gives light at 0.74 · doorGlow, above 0.40. The raised cap would darken it. Its
 light is left alone; its metal, the posts and the dial carry the highlight.
 
 **Glow.** The soft knee of the shared glow begins at 0.275, so a part at 0.40 leaks about 0.014 [M]. The full threshold
 0.55 is not reached.
+
+**Strength 0.** The raised cap is applied only where the strength is above 0. The lit exit ring has 0.93 … 0.95 encoded;
+capped at 0.40 it would fall to 0.66 whenever any gate is selected [M].
+
+**Bright is not open.** Encoded luminance on faces that look up, five palettes [M]:
+
+| Part | plain | selected, 0.16 | selected, 0.8 |
+|---|---|---|---|
+| floor tile, not walked / walked | 0.32 / 0.43 … 0.45 | 0.55 / 0.62 … 0.63 | 0.66 / 0.66 |
+| closed slot, chosen, not next / next | 0.18 | 0.38 / 0.40 | 0.66 / 0.66 |
+| open slot, not next / next | 0.31 … 0.43 / 0.38 … 0.52 | — | — |
+| light of an open lintel, dimmest | 0.76 at doorGlow 0.80, breath 1 | the same | the same |
+
+So the lit tile never reaches the lintel's light, but a chosen closed slot passes a plain open one. Openness is told by
+height, pane, lintel light and words. The chosen slot is not always the brightest of its dial either: on tl-041 gate 1
+the chosen slot 0 has 0.545 and slot 2, which acts next, 0.550 [M].
 
 ### Is the selected gate found at once?
 
@@ -194,10 +211,15 @@ slot stronger, the hub, and the floor tile. **Not lit:** the pane and the light 
 **Room.** From 0.16 to 0.8 the tile still gains 0.018 at least (tl-081 gate 1, seen through a pane), the chosen slot
 0.026, a hub 0.049, a post 0.063, over all 100 levels [M].
 
-**Bound by visible pixels.** A mean over 0 to 7 pixels proves nothing. So only a part with at least 8 visible pixels
-must rise by 0.05; a smaller one must only rise. On the three levels of the stills the least rise of a part with 8
-pixels or more is 0.056 (other slots, tl-041 gate 1). Hubs have 4 to 11 pixels there, so most of them fall under the
-second rule. No test may ask that a tile, hub or slot is visible: another part can hide it.
+**Bound over the whole selection.** A mean over 0 to 7 pixels proves nothing, and one part alone has no room (0.056 for
+the other slots of tl-041 gate 1). So the 0.05 is asked of the mean over all visible pixels of the selection; each
+visible part must only rise. On the three levels of the stills the least mean is 0.094 (tl-001), on all 100 starts and
+targets 0.081 (tl-098) [M].
+
+**"Found at once" as a number.** At least 60 pixels rise by 0.05 or more on each selection still. Every other part keeps
+its colour in the CPU twin. Predicted: 313 (tl-001), 199 (tl-041 gate 1), 84 (tl-081 gate 1). Looking at the still
+stays, as an extra. On all 100 levels the least is 36 (tl-093), so 60 is not a claim for every level [M]. Hubs have only
+4 to 11 pixels there. No test may ask that a tile, hub or slot is visible: another part can hide it.
 
 **If the real still of tl-081 disagrees**, `tileShare` rises to 3 first. `highlightGain` stays.
 
@@ -313,3 +335,19 @@ the last bit.
 The group holding this game took 323.2 s at R03-G20-05 and 454.1 s on a loaded machine at R03-G19-05 [L]. R03-G19-06
 plans 354 to 384 s for itself. This gate adds an estimated 30 to 60 s: 384 to 444 s. Above 432 s it is measured again;
 above 459 s one game moves to **the next free letter at the time**.
+
+## D13. Points settled at checklist (2026-12-27)
+
+- **The longest wait of a wanted state** is 56 frames: a running step of 20, a rest of 16, an opposite step of 20. A
+  search over short mixed orders with a port of the pacer finds 55 [M].
+- **Flat fallback.** The flat drawing shows the lower tick during a step. With steps it would jump at the last frame of
+  a step up and at the first of a step down. The changes would no longer lie at the frames the pacer counts, so it is
+  asked with step length 0.
+- **Highlight in the flash series.** A selection alone changes a region by up to 0.20 (tl-019 start, 128 pixels, gain
+  0.8), twice the 0.1 that counts as a swing. The worst ordered series is tl-038 start from tick 4: select, one back,
+  two on, two back. Closed to a loop with one step on and a cleared selection it has 6 swings, 3 flashes, with motion
+  and 3 swings with Reduce Motion [M]. It becomes the eighth simulator case.
+- **Gain without a selection.** The gain is part of the paced content. Switching Increase Contrast with nothing selected
+  would cost a cut that shows nothing and hold back the next step. So the content stores 0 then.
+- **The place of US3 scenario 2.** The step of tl-041 has 19 frames, so it has no middle frame. At frames 7 to 12 the
+  traveler is the nearest surface at (155, 478); at rest no surface lies there and the 22-point rule decides [M].

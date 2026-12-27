@@ -1,6 +1,7 @@
 # Implementation Plan: R03-G20-06 — Time-Lock Labyrinth: Touch and spatial interaction
 
-**Gate**: R03-G20-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: installed
+**Gate**: R03-G20-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: installed; corrected at
+checklist, 2026-12-27
 
 **Input**: the spec with its clarifications O1 … O5, the archived plan prompt, the shared contracts of R03-G17-06,
 R03-G18-06 and R03-G19-06, and the sources read on 2026-12-27. [M] marks a figure of a Python model (a prediction), [L]
@@ -178,7 +179,10 @@ XcodeGen: no change. Neither `project.yml` nor the app names this game before R0
 | A9 | `ended: false` always | the scrub works after the end | D9 |
 | A10 | a command ends the touch, then runs | a later release must not move the tick or the selection | D9 |
 | A11 | panes ordered by `SphereFraming.farToNear` for the drawn camera; handed over again only when the order changed | no second order rule | D6 |
-| A12 | a new level is a new drawing, made on the frame of the pacer's cut | the drawing holds one level | D10 |
+| A12 | a new level is a new drawing, made on the frame of the pacer's cut; until then the new play's state is wanted | the drawing holds one level | D10 |
+| A13 | at highlight strength 0 the base expression runs in a branch, without the raised cap | the cap would put out the lit exit ring | D5 |
+| A14 | the flat fallback is asked like Reduce Motion | it draws the lower tick during a step | D13 |
+| A15 | the gain counts as 0 with nothing selected | Increase Contrast would cause a cut that shows nothing | D13 |
 
 ## Numeric stability
 
@@ -196,18 +200,19 @@ XcodeGen: no change. Neither `project.yml` nor the app names this game before R0
 |---|---|
 | setting out of range or not finite | `TwistInputError.setting`, reason code `r3-g20.input`, no object |
 | step length of 1 … floor − 1 | the same error, name "stepLength"; never lengthened silently |
-| snapshot or play of another level | selection and scrub cleared, every part only blocks |
+| snapshot or play of another level | selection cleared, a scrub back to its start, every part only blocks |
 | codes of a part failed | a dial is picked as its gate without a slot, and highlighted whole |
 | locked gate, strip or key, play open | no action, cue and text |
 | locked gate after the end | the toggle is sent, the rules refuse it as `levelEnded` |
 | rules refuse | cue and text, nothing changes, no retry |
 | drawing refuses the request | picture kept, `sceneReason`; not repeated; the pacer counts it |
-| a variant program fails to compile | `fallbackReason`, flat scene with the same camera, as for every other program |
+| a variant program fails to compile | `fallbackReason`, flat scene with the same camera, as for every other program; from then on every change is a cut |
 | pacer rest or gap below the shared floor (6, 10) | `TickPacer.init?` gives nil; `standard` cannot fail |
-| frame index goes backwards | nothing new drawn; a running step shows its end; the count starts afresh |
+| frame index goes backwards | the wanted state is not drawn at once; a running step shows its end; the next change waits 16 frames |
+| Reduce Motion switched on during a step | the step's end is drawn at once; the pacer counts from the planned end |
 | command during a touch | the touch ends without effect, then the command runs |
 | location not finite | the event is dropped; the turn keeps its pivot until all pointers are up |
-| a picture of another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G20-10) |
+| a cut to another level reaches a drawing | nothing changes; a step names no level, so the caller never passes one; the caller makes a new drawing (R03-G20-10) |
 | the new level's drawing throws | the old drawing stays, the caller reports it |
 
 ## Pre-mortem: Temporal puzzles visual complexity
@@ -223,8 +228,9 @@ XcodeGen: no change. Neither `project.yml` nor the app names this game before R0
 | 7 | the player toggles the wrong slot: "next" and "entered through" are confused | counterexample 2 (tl-001, tick 5) as the first reading test |
 | 8 | picks are wrong behind doors, during a step or on an echo beside another | US3 scenarios 1 and 2 before the lattice; echoes of neighbouring ticks |
 | 9 | a finger that rests on the echoes undoes a key or strip press when it is lifted | the command-during-drag transcript, before the input view |
-| 10 | the selected gate is not found on the still of tl-081 | look at that still first; then `tileShare` 3 |
+| 10 | the selected gate is not found on the still of tl-081 | fewer than 60 pixels up by 0.05 there fail `sim-27-base`; the still is looked at too; then `tileShare` 3 |
 | 11 | an output shows the selection of before the command | the first test of each command compares output and controller |
+| 12 | the exit light goes out when a gate is selected | twin test: ring and every other tile with and without a selection are equal, on an escaped level with the traveler on the exit |
 
 ## Simulator route
 
@@ -249,7 +255,7 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
 
 | Name | Argv | Proves |
 |---|---|---|
-| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/TimeLockLabyrinth docs/apps/time-lock-labyrinth` | nothing moved since the plan |
+| `baseline` | `git diff --exit-code --stat 022f47700 -- Packages/ExperiencesRound03/TimeLockLabyrinth docs/apps/time-lock-labyrinth` | the game's sources did not move since the plan's commit; run before the first change |
 | `awaited-pieces` | `git grep -n -E -e "public struct (TickPacer\|TickScrub\|DrawnStatePacer\|PuzzleSlotStrip\|TickScrubSession\|PuzzleTimeStrip)[<: ]" -e "static let finished" -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources` | the pieces of R03-G18-06 and R03-G19-06 stand; seven lines are expected |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2006-tl-api-before.txt --update` | game count before |
 | `turn-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/quarter_turn.py` | mapping, rounding, pinch; prediction only |
@@ -272,11 +278,11 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target TimeLockLabyrinthScene` | release compiles |
 | `one-pacer-door` | `git grep --no-index -c -E -e "TickPacer<" -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/TimeLockLabyrinth/Experience` | exactly one file of the game names the pacer: `TimeLockLabyrinthPacing.swift` |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift` | no shared GLSL function redefined |
-| `shared-untouched` | `git log --oneline --grep "R03-G20-06" <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering Packages/ExperiencesRound03/PendulumTimeglass docs/api` | prints nothing: no commit of this gate edits shared code or the sibling |
+| `shared-untouched` | `git log --oneline <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering Packages/ExperiencesRound03/PendulumTimeglass docs/api` | every commit it prints names another gate: none of this gate, and none without a gate, edits shared code or the sibling |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
 | `sim-27-base` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthHighlightParityTests --result-name r03g2006-sim-27-base` | SC-007: five stills byte-equal to `SHA256SUMS`, parity; SC-004: pane order, lit against flat |
 | `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitStillTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2006-sim-27-lit` | the tests of R03-G20-04 and -05 still pass; caps and glow rules |
-| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing` | SC-006: at most 3 flashes |
+| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing` | SC-006: eight cases, at most 3 flashes, the expected list of change frames |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthSceneTests/TimeLockLabyrinthInteractionTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthInputTests --result-name r03g2006-sim-27` | SC-001, SC-003 with the tick buttons, SC-005, SC-008 |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-input/ios27 --b <export>/docs/apps/time-lock-labyrinth/stills-input/ios27 --ids tl-001-selection tl-001-slot tl-001-scrub tl-041-selection tl-041-slot tl-041-scrub tl-081-selection tl-081-slot tl-081-scrub --limit 0` | the committed PNGs are the captured ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/time-lock-labyrinth/stills docs/apps/time-lock-labyrinth/stills-lit` | recorded stills untouched |
@@ -316,7 +322,7 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
 
 | Step | Work | Needs |
 |---|---|---|
-| 1 | `baseline`, `documented-decls-before`; model scripts moved, the model rows | — |
+| 1 | `baseline`, `documented-decls-before`; the model rows | — |
 | 2 | highlight in the CPU twin, shader variants, camera, pane order; `look-*` | — |
 | 3 | manifest; `awaited-pieces`; picking and its tests; input map | — |
 | 4 | pacing file and tests, `show`; controller, transcripts, `interaction-host-*` | 3 |
@@ -324,7 +330,10 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
 | 6 | export and the simulator rows, stills | 5 |
 | 7 | CI mirror, docs, script tests, `ci-read`, converge, `catalog`, record | all |
 
-No step waits for another gate.
+No step waits for another gate: every piece is in the sources and `awaited-pieces` proves it. R03-G17-06, R03-G18-06
+and R03-G19-06 were pending in the ledger on 2026-12-27; their commits are enough for the work here, as in the plan of
+R03-G21-06. If one of them still changes an adopted piece, the rows that use it are repeated. This gate is recorded
+after them (lead ruling, checklist, 2026-12-27).
 
 ## Implementation split
 
@@ -347,8 +356,9 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 - **R03-G20-07**: the cues are drawn; marks that cannot be read at 256 pixels.
 - **R03-G20-08**: `qualityTiers` equal to the four rows of the look table, with its test, at the latest R03-G20-10.
 - **R03-G20-10**: the frame loop. The frame index advances at most 60 times a second, also on 120 Hz displays. **One**
-  `LabyrinthPicturePacer` over level changes. The drawing of a new level is made on the frame of the pacer's cut, and
-  level, scene, present and play go to the input view in that frame. A played run uses the same pacer.
+  `LabyrinthPicturePacer` over level changes, asked with `reduceMotion` true also while the drawing is flat. The drawing
+  of a new level is made on the frame of the pacer's cut, and level, scene, present and play go to the input view in
+  that frame. A played run uses the same pacer.
 - **X-R03-G20**: iOS 26.5, still comparison. **Devices**: latency, feel, VoiceOver, audits.
 
 ## Complexity Tracking
@@ -397,6 +407,9 @@ Lessons of the sibling that the lead ordered to build in:
 | the selected thing is found at once on stills with several pieces | not with frame and dial; the floor tile is lit too (D5); pre-mortem 10 |
 | a badge can hide behind its own piece | no test asks that a tile, hub or slot is visible; SC-007 counts visible pixels first |
 | an accessibility action with an unknown id changes nothing, not even a running touch | contract, accessibility actions; one test case |
+
+**Changed by the checklist step (proposed, 2026-12-27):** Q1's bound of 0.05 moves from each part of 8 pixels to the
+whole selection; Q2's seven flash cases become eight; "found at once" gets a number. Reasons: research D5 and D13.
 
 **Accepted afterwards (2026-12-27):** the floor tile with `tileShare` 2 and its program class 12, which follow from the
 second lesson. The real stills decide: if a selected gate is not found on them, `tileShare` becomes 3.

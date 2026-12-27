@@ -16,7 +16,7 @@ the play's fingerprint. [M] marks a figure of a Python model (a prediction).
 | `LabyrinthDrawnScene` | lower snapshot, upper snapshot or nil | what the picture is made of; one level |
 | `LabyrinthInputState` | play, drawn present | handed over with each input |
 | `LabyrinthStepLength` | frames | 0, or at least the level's own length; anything else cannot be made |
-| `LabyrinthPictureContent` | level id, patterns, selection, gain, step length | everything of the picture but the tick |
+| `LabyrinthPictureContent` | level id, patterns, selection, gain, step length | everything of the picture but the tick; the gain is 0 with nothing selected |
 | `LabyrinthPicturePacer` | one shared `TickPacer` | nothing is queued; lives as long as the screen |
 | `LabyrinthInteractionOutput` | actions (0 or 1), selection, pending, wanted tick, camera changed, feedback | from every entry point |
 
@@ -51,6 +51,8 @@ are bad values. Integers are reported as doubles. `stepLength` is no setting: it
 - **One echo field per body, not one pickable per echo** (research D8). The tick comes from the height of the hit:
   `LabyrinthPartCodes.echoTick(y:)`, exact while an echo reaches less than half a pitch (0.125) from its centre; the
   largest reaches 0.10. The spec's 157 and 549 count each echo by itself; the outcome of a pick is the same.
+- The accessibility frames use other ids, those of the elements: gate k is k, Time is 16. The rail is code 0 of the
+  cursor part; the pointer spheres are no pickables.
 - The bases are constants of the file and a test proves that the blocks are disjoint. The picker takes 4,096.
 
 ## State changes of the controller
@@ -63,7 +65,8 @@ are bad values. Integers are reported as doubles. `stepLength` is no setting: it
 | tap traveler, sentinel, rail | — | — | none; reading |
 | tap empty | cleared | — | none |
 | press held over 0.3 s without moving | — | — | none |
-| double tap empty, `resetView` | — | — | none; authored view |
+| double tap empty | cleared by its first tap | — | none; authored view |
+| `resetView` | — | — | none; authored view |
 | scrub by n steps (up is +) | — | clamp(start + n, 0, H) | none |
 | scrub discarded | — | start | none |
 | scrub let go at 0 steps | — | — | none; nothing announced |
@@ -75,7 +78,8 @@ are bad values. Integers are reported as doubles. `stepLength` is no setting: it
 | `moveTick(±1)`, `firstTick`, `lastTick` | — | clamped | none |
 | undo, redo, restart, check | — | — | one |
 | accepted Check with a contact | — | tick of the contact | — |
-| another level | cleared | `focusTick` | none |
+| another level: a new controller | none | `focusTick` of its play | none |
+| input with a snapshot or play of another level | cleared | —; a scrub: its start | none; every part only blocks |
 | accessibility action with an unknown id | — | — | none; a touch in progress goes on |
 | any command while a pointer is down | as the command | back to the scrub's start, then as the command | as the command |
 | the rest of that touch | — | — | none; camera at most |
@@ -88,20 +92,21 @@ are bad values. Integers are reported as doubles. `stepLength` is no setting: it
 
 1. The caller applies the actions of the last inputs to the play.
 2. It forms `TickState(content: LabyrinthPictureContent(…), tick: wantedTick)`.
-3. `pacer.picture(at: frame, wanted:, reduceMotion:)`.
+3. `pacer.picture(at: frame, wanted:, reduceMotion:)`, with true under Reduce Motion and while the drawing is flat.
 4. `drawing.camera = interaction.camera`; `drawing.show(answer)`. The camera is not paced.
 5. The drawing publishes `drawnScene` and `drawnPresent`; the input view gets both with `update(…)`. The next touch-down
    picks on them.
 
 The first answer is a cut: the first state is drawn at once and starts the count. At a change of level step 4 differs:
 when the answer is the cut to the new level, the caller makes that level's drawing and hands level, scene, present and
-play over in the same frame. While the answer is `hold` or a step, the old drawing and the old values stay.
+play over in the same frame. While the answer is `hold` or a step, the old drawing and the old values stay. The wanted
+state is that of the new play from the start: its level id, no selection, its `focusTick`.
 
 ## Fixture `interaction-transcripts.json`
 
 ```json
 { "version": 1,
-  "transcripts": [ { "id": "tl-001/scrub-and-toggle", "level": "tl-001", "viewport": [390, 844],
+  "transcripts": [ { "id": "tl-001/scrub-and-toggle", "method": "touch", "level": "tl-001", "viewport": [390, 844],
       "steps": [ { "tap": "gate-0" }, { "press": 1 }, { "drag": ["echo-0-4", 0, -48] }, { "key": "return" } ],
       "actions": ["toggle g0 1", "toggle g0 1"], "ticks": [4, 4, 6, 6], "fingerprint": "RECORD" } ],
   "digest": "RECORD" }
@@ -113,11 +118,14 @@ play over in the same frame. While the answer is `hold` or a step, the old drawi
 - A step names one input; `drag` takes a part and points of travel, `cancel` and `second-finger` end it. Part names are
   turned into screen points by the test through the shared projection, never stored as pixels. When a part's centre is
   covered, the test takes the centre of its nearest uncovered triangle, and the step says so.
-- 20 touch, 20 key and 20 accessibility transcripts share ids, so equality across methods is a comparison of rows.
+- 20 touch, 20 key and 20 accessibility transcripts share ids and differ in `method` ("touch", "key", "access"), so
+  equality across methods is a comparison of rows. The 61st is "tl-041/command-during-scrub" (SC-001). The case with the
+  unknown id and the 11 refusals of SC-005 are test cases, not fixture rows.
 - `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` and are pinned
   after two equal host runs.
-- Each transcript names its level, window and, when it is not the authored view, its camera. A `command` step inside a
-  `drag` proves that a command ends the drag. An unknown version, step or level fails the test.
+- Each transcript names its level, window and, when it is not the authored view, its camera. A `drag` with a `during`
+  list gives those inputs before the finger is lifted; it proves that a command ends the drag. An unknown version, step
+  or level fails the test.
 
 ## Memory (arithmetic from the scene model's counts, to be measured)
 

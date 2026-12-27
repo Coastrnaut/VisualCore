@@ -13,7 +13,6 @@ Everything here is new unless marked "exists". This gate writes no shared code. 
 | `TwistControlSession.endForCommand()` | R03-G17-06, L5 | yes |
 | `DrawnStatePacer`, `SceneAnnouncements.finished` | R03-G18-06, L1 and L3 | yes, commit `ba0c2c24f` |
 | `TickPacer` with `TickState` and `TickPicture`, `TickScrub`, `PuzzleSlotStrip` with `PuzzleSlot` | R03-G19-06 | yes, commit `23e16e274` |
-
 | `TickScrubSession` | R03-G19-06, shared contract §4 | yes, commit `7ba6db2d7` |
 | `PuzzleTimeStrip` | R03-G19-06, shared contract §5 | yes, commit `7ba6db2d7` |
 
@@ -99,6 +98,7 @@ public struct LabyrinthPictureContent: Sendable, Equatable {
     public let selection: LabyrinthSelection?
     public let gain: Double
     public let stepLength: LabyrinthStepLength
+    /// Without a selection `gain` is stored as 0: nothing is drawn with it, so it must not cause a cut.
     public init(levelID: String, patterns: LabyrinthPatterns, selection: LabyrinthSelection?, gain: Double,
                 stepLength: LabyrinthStepLength)
 }
@@ -108,7 +108,8 @@ public struct LabyrinthPicturePacer: Sendable, Equatable {
     public var shown: TickState<LabyrinthPictureContent>? { get }
     /// A pacer with the rest and the gap of `settings`.
     public init(settings: LabyrinthInputSettings = .standard)
-    /// The picture of frame `frame`; under Reduce Motion every change is a cut (step length 0).
+    /// The picture of frame `frame`. With `reduceMotion` every change is a cut (step length 0). The caller passes true
+    /// under Reduce Motion and as soon as the drawing reports a `fallbackReason`.
     public mutating func picture(at frame: Int, wanted: TickState<LabyrinthPictureContent>,
                                  reduceMotion: Bool) -> TickPicture<LabyrinthPictureContent>
 }
@@ -147,7 +148,8 @@ public enum TimeLockLabyrinthPicking {
     public static func pickables(resting: [Pickable], snapshot: LabyrinthSceneSnapshot,
                                  upper: LabyrinthSceneSnapshot?, level: TimeLockLabyrinthLevel,
                                  states: LabyrinthStateUniforms) -> [Pickable]
-    /// The accessibility frames: one pickable per gate (frame, drawn pane, dial) and Time (echo fields, rail).
+    /// The accessibility frames: one pickable per gate (frame, drawn pane, dial) and Time (echo fields, rail). They
+    /// carry the element ids: gate k is k, Time is 16. The shared view joins frame and control by them.
     public static func elementPickables(_ pickables: [Pickable], level: TimeLockLabyrinthLevel) -> [Pickable]
     /// The meaning of a hit: the id gives the part, and for an echo field the height of `point` gives the tick.
     public static func control(id: Int, point: Vec3, level: TimeLockLabyrinthLevel) -> LabyrinthControl?
@@ -266,8 +268,7 @@ extension LabyrinthShading {
     public static let tileShare: Double
     // linear(…, highlight: Double = 0) and color(…, highlight: Double = 0): 0 is the R03-G20-05 path bit for bit.
     /// The colour the highlight adds: brass (frame, closed slots, floor tile), the door's palette stop (open slots),
-    /// frosted or
-    /// steel (hub); zero for every other class.
+    /// frosted or steel (hub); zero for every other class.
     public static func highlightRole(_ partClass: LabyrinthPartClass, palette: LabyrinthPalette,
                                      look: LabyrinthLook) -> SIMD3<Double>
 }
@@ -294,9 +295,10 @@ extension LabyrinthShading {
   tick. `.commit` keeps the tick and reads it; `.discardPending` returns to `start`. None makes an action.
 - **A scrub ends with the touch.** A release at 0 steps gives `.pending(c, 0)` and no `.commit`. So when no pointer is
   down any more, `pending` becomes nil and the wanted tick stays. At 0 steps nothing is announced.
-- **A tap** (lifted within 0.3 s and 10 points): slot → gate and slot; hub, frame, pane → gate, keeping its chosen
-  slot when it was selected already, else slot 0; echo → its tick, selection kept; traveler, sentinel, rail → a reading
-  at the shown tick, selection kept; empty → cleared. A press held longer without moving does nothing.
+- **A tap** (lifted within 0.3 s and 10 points): slot → gate and slot; hub, frame, pane → gate, keeping its chosen slot
+  when it was selected already, else slot 0; echo → its tick, selection kept; traveler, sentinel, rail → a reading at
+  the wanted tick, selection kept, also while a step is drawn; empty → cleared, and the second tap of a double tap
+  resets the view. A press held longer without moving does nothing.
 - **A command ends the touch first.** `command` and `accessibility` begin with one private step:
   1. `session.endForCommand()`: the flow is inert until every pointer lifts, its pending count is discarded;
   2. `scrub.endForCommand(isTouched: !session.pointers.isEmpty)`: a scrub goes back to its start, and with a pointer
@@ -315,7 +317,7 @@ extension LabyrinthShading {
 
   | Action | Gate k | Time |
   |---|---|---|
-  | activate | select k as a tap does, announce; no action sent | announce the shown tick again |
+  | activate | select k as a tap does, announce; no action sent | announce the wanted tick again |
   | increment, decrement | select k first when it is not (slot 0), then move the slot | move the tick by one |
   | "Open or close slot s" | select k, then `toggleSlot(s)` | — |
   | history names | the command | — |
@@ -332,7 +334,10 @@ extension LabyrinthShading {
   controller's.
 - **Reframe.** The orbit is framed once per level and window aspect. A new window size with a finger down waits for the
   next touch-down (`handleTwistTouch` reframes only when no pointer is down). An edit never reframes.
-- **Another level.** A snapshot or play of another level clears selection and scrub, and every part only blocks.
+- **Another level.** A snapshot or play of another level clears the selection and returns a scrub to its start, and
+  every part only blocks. The controller keeps its level and its wanted tick; `focusTick` holds for a new controller.
+- **The rail pickable** is code 0 of the cursor part alone. Codes 1 + k are the pointer spheres; they are left out of
+  every pickable.
 
 ## TimeLockLabyrinthExperience (iOS)
 
@@ -375,20 +380,28 @@ extension TimeLockLabyrinthLitDrawing {
     /// nothing.
     public func setHighlight(_ selection: LabyrinthSelection?, gain: Double)
     /// Does what the pacer answered: nothing, `update` with `setHighlight`, or `setTransition`. A cut whose `update` is
-    /// refused leaves the highlight too. A picture of another level changes nothing: this drawing has one level.
+    /// refused leaves the highlight too. A cut to another level changes nothing: this drawing has one level. A step
+    /// names no level, so the caller never passes one that was answered for another level.
     public func show(_ picture: TickPicture<LabyrinthPictureContent>)
 }
 ```
 
+- The strip's `identifier` is "time-lock-labyrinth.slots"; the shared strip adds ".slot-<n>", ".title", ".earlier" and
+  ".later".
 - `perform` of the strip goes to `SceneInteractionView.perform(_:)` (exists), so strip, keys and touch share one path.
 - The caller makes the wanted state from the play's patterns, the controller's `wantedTick` and `selection`, the gain
-  and the level's `LabyrinthStepLength`, asks the pacer once per frame, and passes the answer to `show`.
+  and the level's `LabyrinthStepLength`, asks the pacer once per frame, and passes the answer to `show`. `reduceMotion`
+  is true under Reduce Motion and also when `fallbackReason` is set: the flat drawing shows the lower tick during a
+  step, so a step up would jump at its last frame and a step down at its first, nearer than 16 frames to each other.
+- **Reduce Motion switched during a step.** The drawing shows the step's end at once; the pacer counts from the planned
+  end. Nothing more is done.
 - **How a level change reaches the drawing.** `TimeLockLabyrinthLitDrawing` holds one level and draws in its `init`. The
   caller makes the new drawing on the frame on which the pacer answers the cut to that level, not earlier. In the same
   frame it gives level, scene, present and play to the input view. Until then the old drawing and the old values stay in
-  use. If the new `init` throws, the old drawing stays, the caller reports the error and asks for the old level again;
-  the pacer has counted a change, which only makes the next one wait. The pacer lives on. This is a duty of R03-G20-10;
-  here `TimeLockLabyrinthPacingTests` proves the pacer's half.
+  use, and the wanted state is already that of the new play: its level id and patterns, no selection, its `focusTick`.
+  If the new `init` throws, the old drawing stays, the caller reports the error and asks for the old level again; the
+  pacer has counted a change, which only makes the next one wait. The pacer lives on. This is a duty of R03-G20-10; here
+  `TimeLockLabyrinthPacingTests` proves the pacer's half.
 - The flat fallback draws no highlight and no step, but takes the camera (`TimeLockLabyrinthGeometryDrawing` gains the
   same `camera` property and the lit drawing forwards it): otherwise a fallback after an orbit would show another view
   than the picker uses.
@@ -407,8 +420,11 @@ extension TimeLockLabyrinthLitDrawing {
 - s = `vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code)`. In class 10
   s = max(s, 0.6 · min(u_highlight, 1)), because only the selected dial is drawn in it. In class 12
   s = min(2 · s, 1), and the code is the route index of the gate (scale 64); every other tile and the ring get 0.
-- **After the class cap:** `vc_capLuminance(colour + role · s, 0.40)`. A closed slot's own cap is 0.25 · `closedShade`;
-  its raised cap is 0.40 like the others (`SelectionHighlight.raisedCap`).
+- **Strength 0 is a branch.** Where s is 0 the base expression is written out unchanged, without the raised cap. The lit
+  exit ring gives light at 0.66 and more, so a cap of 0.40 on it would put out the exit whenever a gate is selected. In
+  24 levels the last gate stands on the exit cell; its tile is lit, the ring around it stays as it is.
+- **After the class cap, where s > 0:** `vc_capLuminance(colour + role · s, 0.40)`. A closed slot's own cap is 0.25 ·
+  `closedShade`; its raised cap is 0.40 like the others (`SelectionHighlight.raisedCap`).
 - **The lintel is two terms.** The highlight goes to its capped metal, before the blend with the door's light. The light
   itself is neither raised nor capped: at 0.74 · doorGlow it lies above 0.40, and the raised cap would dim an open door.
 - Codes: dial k: s … s with the hub at code L; frame of door k: 0 … 2; tile: the gate's route index alone. An uncoded

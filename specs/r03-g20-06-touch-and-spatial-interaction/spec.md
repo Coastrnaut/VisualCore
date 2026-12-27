@@ -5,7 +5,7 @@
 **Created**: 2026-12-27
 
 **Status**: Draft, clarified (2026-12-27; O1 … O5 decided); corrected at plan, 2026-12-27 (plan.md, §Differences from
-the spec and §Rulings of the lead)
+the spec and §Rulings of the lead) and at checklist, 2026-12-27 (findings F1 … F22 of checklists/interaction.md)
 
 **Ledger gate**: R03-G20-06 (migration ledger, game feature of experience R03-G20) · FR-R03G2006-###,
 SC-R03G2006-###, T-R03G2006-###
@@ -29,11 +29,10 @@ VisualCore and VisualCoreRendering, read on 2026-12-27 between HEAD `b3aacb771` 
 
 **Three kinds of figures**, marked where they appear:
 - **[M]**: computed on 2026-12-27 by the Python models in `.autonomy/private/lead-scripts/g2006/`. They read only the
-  stored
-  curriculum and write rules, layout, camera and picture out again; they do not run the Swift code. Self-checks: all 100
-  stored witnesses reach their targets and escape, and the count of the target steps repeats the recorded search of
-  R03-G20-05 (120, 57, 2 and 0 of 1,365 steps at 4 flashes with 0, 2, 4 and 6 resting frames). They predict; the tests
-  measure.
+  stored curriculum and write rules, layout, camera and picture out again; they do not run the Swift code. Self-checks:
+  all 100 stored witnesses reach their targets and escape, and the count of the target steps repeats the recorded search
+  of R03-G20-05 (120, 57, 2 and 0 of 1,365 steps at 4 flashes with 0, 2, 4 and 6 resting frames). They predict; the
+  tests measure.
 - **[L]**: read from the run-check log `R03-G20-05.sim-27-safety-x`.
 - **To be measured**: everything else about the unbuilt feature. All behaviour below is a proposal until its test ran.
 
@@ -264,15 +263,16 @@ transcripts keep the limits and leave the fingerprint unchanged.
 1. **Given** tl-026 at its start with tick 1 shown, in the authored view on a 390 × 844 window, where gate 1 stands in
    front of the centre of sentinel 0 at (185, 475) [M], **When** that point is tapped, **Then** gate 1 is selected and
    read, and the sentinel is not.
-2. **Given** tl-041 with its target schedule, the same view, and the picture half way through the step from tick 4 to 5,
-   where the traveler is drawn at (155, 478) [M], **When** that point is tapped, **Then** the traveler is read. The
-   picture at rest at tick 4 or 5 would name gate 0 there [M].
+2. **Given** tl-041 with its target schedule, the same view, and the picture at frame 10 of the 19 of the step from tick
+   4 to 5, where the traveler is drawn at (155, 478) [M], **When** that point is tapped, **Then** the traveler is read.
+   The picture at rest at tick 4 or 5 would name gate 0 there [M].
 3. **Given** tl-001 at its start in the same view with gate 0 selected, **When** the traveler's echo of tick 2 is tapped
    at its centre, **Then** tick 2 is the wanted tick, gate 0 stays selected, and the reading agrees with
    `TimeLockLabyrinthRun.describe(_:_:tick:)` of tick 2 in every fact.
 4. **Given** a drag from empty space, a door, the traveler or a sentinel, **When** it moves, **Then** yaw and pitch
    change at π/600 rad per point within the limits; the play fingerprint and the wanted tick never change.
-5. **Given** any selection, **When** empty space is tapped, **Then** the selection clears and the slot buttons close.
+5. **Given** any selection, **When** empty space is tapped, **Then** the selection clears and the slot buttons close. A
+   double tap there does both: its first tap clears the selection, its second resets the view.
 
 ---
 
@@ -319,7 +319,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
    `budgetExhausted`; `flashBudget` and the shared no-moves text are given.
 3. **Given** Reduce Motion and a finger that alternates between two ticks at every event, **When** 180 frames pass,
    **Then** any two changes of the picture are at least 16 frames apart (corrected at plan, 2026-12-27) and the last
-   wanted tick is shown at rest.
+   wanted tick is shown at rest at most 56 frames after it was last asked for.
 4. **Given** Reduce Motion off and the same finger, **When** a step ends and the other direction is wanted, **Then** the
    opposite step starts only after the rest of O2.
 5. **Given** Increase Contrast, **When** a gate is selected, **Then** its highlight uses the stronger gain and its strip
@@ -330,7 +330,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 ### Edge Cases
 
 - **Tick and slot.** The step into tick t used slot (t − 1) mod L. At tick t the pointer, the pane and the "next" mark
-  show slot t mod L, the one that acts next. Every reading names which of the two it means.
+  show slot t mod L, the one that acts next. Every reading names which of the two it means. Strip, words and readings
+  follow the wanted tick at once; pointer, pane and bodies in the picture follow the drawn one.
 - **A closed door around the traveler.** The traveler may stand in a doorway whose pane is drawn closed: the pane shows
   the next slot, and a door only stops the traveler that wants to enter. That is so at 283 of the 1,465 ticks of the
   target runs [M]. The reading says "at gate k", never "blocked", unless the traveler waited before it.
@@ -356,6 +357,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 - **A press on an echo that never moves 10 points** is a tap when it is lifted within 0.3 s: it makes the echo's tick
   the wanted tick. A longer press does nothing (corrected at plan, 2026-12-27). A drag's touch-down never jumps to the
   tick under it.
+- **A finger at half a tick.** The travel in ticks is rounded to the nearest, half away from zero.
 - **A scrub let go on its first tick** ends without a word; the tick stays and nothing is announced
   (corrected at plan, 2026-12-27).
 - **A tap near several echoes.** Neighbouring ticks are 5.5 … 12.5 points apart on the phone [M], so a finger can hit
@@ -363,27 +365,45 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 - **A tap within 22 points of several gates.** A surface hit wins; without one, the nearest piece on the screen. The
   selection is shown and read, and Tab, the strip's header or zoom reach the neighbour. No edit is at risk.
 - **Tap during a moving step.** The pick uses the picture as drawn: traveler, sentinels, cursor rail and panes at the
-  present position of the step; everything else does not move.
+  present position of the step; everything else does not move. The reading of a tapped body is that of the wanted tick,
+  the tick the strip and the words show.
 - **A pane is see-through but solid to a tap.** A tap on it selects its gate, also where the traveler shines through. A
   pane that has rolled up is not hit where it is no longer drawn.
+- **Hidden parts.** A slot, a hub or a floor tile may be hidden by another part. At the 100 starts and targets 11 of 450
+  gate pictures show fewer than 8 pixels of the tile at 256 pixels, one shows none, and the traveler covers it while it
+  stands there [M]. No tap has to reach a hidden part: strip and keys reach every slot.
+- **Bright is not open.** Whether a slot or a door is open is told by its height, its pane, the light of its lintel and
+  by words, never by brightness or by the floor tile. Under Increase Contrast a chosen closed slot is brighter (0.66
+  encoded) than an open one without the highlight (0.31 … 0.52), and at the normal gain it is about as bright [M].
+- **The lit floor tile** has the brass of the frame, not the light of an open door. It stays below the lintel's light:
+  at most 0.66 against about 0.76 encoded for the dimmest [M]. It also covers the tint of a tile that the traveler has
+  walked: at the strong gain both look alike. The gate's reading says it in words.
 - **View from below** (pitch under 0). The board is no pickable, so a tap may read a part that the board hides. It costs
   nothing; "Reset view" returns.
 - **Edits faster than the picture.** Each accepted toggle changes the play at once. The picture shows the newest state
   at the next allowed frame; states in between may never be drawn.
 - **An edit during a step.** The step is finished in the old schedule, then the picture cuts; two schedules are never
   blended.
+- **Reduce Motion switched during a step.** Switched on: the drawing shows the step's end at once, and the pacer counts
+  its rests from the planned end of the step. This one change comes from the setting and may lie nearer than `cutGap` to
+  the last one. Switched off: the next change by one tick is a step again, after `turnRest`.
 - **An edit moves the picture's frame.** The contact mark can be the outermost part. In 71 levels one toggle of the
   start moves the centre of the authored view, by at most 0.01 units [M]. The orbit is framed once per level and window,
   so an edit never moves the camera.
 - **A level change.** The selection clears; the shown tick becomes the new level's `focusTick`; the change is a cut and
-  keeps the 16 frames. The new level gets a new drawing on the frame of that cut (corrected at plan, 2026-12-27).
+  keeps the 16 frames. The new level gets a new drawing on the frame of that cut (corrected at plan, 2026-12-27). Until
+  then the old picture stands, and what is wanted is the new level at its `focusTick` with nothing selected.
+- **A picture of another level at touch-down.** The controller keeps its own level: the selection clears, a scrub
+  returns to its start, and no part can be picked.
 - **A part whose codes failed** is picked only as a whole: a dial gives its gate without a slot. Strip, keys and
   VoiceOver still reach every slot.
 - **View resize or rotation during a gesture.** The gesture continues in the new coordinates; the orbit is reframed at
   the next first touch-down (corrected at plan, 2026-12-27).
-- **The frame index goes backwards.** Nothing is drawn at once; the shared pacer's rule applies unchanged.
-- **Lit drawing fell back to flat.** It uses the same camera. No highlight is drawn and every change is a cut. Strip and
-  readings are unchanged.
+- **The frame index goes backwards.** The wanted state is not drawn at once. A step that runs shows its end, and the
+  next change waits the longer of the two rests, 16 frames.
+- **Lit drawing fell back to flat.** It uses the same camera. No highlight is drawn and every change is a cut: the
+  caller asks the pacer as under Reduce Motion as soon as the drawing reports the fallback. Strip and readings are
+  unchanged.
 - **A refused drawing request** keeps the picture. The pacer counts it as a change and does not repeat it.
 - **Stale tick.** The action tick is the presenter's counter, not the shown tick. An action that is not above the last
   accepted one is refused (`staleTick`), never retried and not announced.
@@ -392,26 +412,28 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 
 ### Functional Requirements
 
-- **FR-R03G2006-001**: A pure, host-testable controller MUST turn pointer events, strip presses, key commands and
-  accessibility commands, with the drawn picture at touch-down, into Time-Lock Labyrinth actions, a wanted tick, camera
-  changes, selection, cues and announcements, with no screen. It is built on the shared twist-control flow.
-- **FR-R03G2006-002**: A touch-down MUST pick at most one part through the shared picker, on the picture as drawn and
-  with the camera and window it is drawn with. The nearest hit in depth wins.
+- **FR-R03G2006-001** (controller): A pure, host-testable controller MUST turn pointer events, strip presses, key
+  commands and accessibility commands, with the drawn picture at touch-down, into Time-Lock Labyrinth actions, a wanted
+  tick, camera changes, selection, cues and announcements, with no screen. It is built on the shared twist-control flow.
+  Selection, scrub and wanted tick in its output are the values after the input.
+- **FR-R03G2006-002** (pick): A touch-down MUST pick at most one part through the shared picker, on the picture as drawn
+  and with the camera and window it is drawn with. The nearest hit in depth wins.
   - Pickables: each dial split by its part codes into slots and hub; each door, frame and drawn pane together; the
     traveler; each sentinel with its tag; the echoes of the traveler and of each sentinel, one pickable per body, whose
     tick is read from the height of the hit (corrected at plan, 2026-12-27); the cursor rail.
   - Board, route tiles, sentinel rails, verdict marks and pointer spheres are not pickables, so they never hide a
     gate's touch radius.
   - During a step the places come from the drawing's own pure values (`LabyrinthPresent`, `LabyrinthStateUniforms`).
-  - With no surface hit, the shared fallback takes the nearest piece within 22 points.
-- **FR-R03G2006-003**: A tap MUST select or read, MUST announce, and MUST send no action.
+  - With no surface hit, the shared fallback takes the nearest piece within 22 points. The rail is the bar alone; a
+    touch near a pointer sphere is a touch near its dial.
+- **FR-R03G2006-003** (tap): A tap MUST select or read, MUST announce, and MUST send no action.
   - A door or hub selects gate k. A slot sector selects gate k and chooses slot s. An echo makes its tick the wanted
-    tick and keeps the selection. Traveler, sentinel and cursor rail read themselves at the shown tick and keep the
+    tick and keeps the selection. Traveler, sentinel and cursor rail read themselves at the wanted tick and keep the
     selection. Empty space clears the selection. A double tap on empty space resets the view.
   - Readings MUST agree with `TimeLockLabyrinthRun.describe` and `readout`, name gates and sentinels by number, and
     never depend on colour.
-- **FR-R03G2006-004**: While a gate is selected, a slot strip MUST show one button per slot, 0 … L − 1, each at least 44
-  by 44 points, in one row up to L = 8 on a 390-point window at the default text size.
+- **FR-R03G2006-004** (slot strip): While a gate is selected, a slot strip MUST show one button per slot, 0 … L − 1,
+  each at least 44 by 44 points, in one row up to L = 8 on a 390-point window at the default text size.
   - A button shows the slot number, "open" or "closed" by shape and word, a "next" mark on the slot that acts next, and
     the focus frame on the chosen slot.
   - A press MUST send exactly one `.toggle(gate: "g<k>", slot: s, tick:)`. On a locked gate it MUST send nothing while
@@ -420,16 +442,20 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - "Earlier" and "Later" (44 points) MUST stay visible also without a selection and change the wanted tick by one, so
     no tick needs a target below 44 points. The strip is the shared `PuzzleSlotStrip` inside the shared
     `PuzzleTimeStrip`; the game passes texts only (corrected at plan, 2026-12-27).
-- **FR-R03G2006-005**: A drag from an echo or the cursor rail, or from within 22 points of one when nothing else is
-  nearer, MUST scrub: screen up is later (O1), `stepTravel` points per tick, the wanted tick clamped to 0 … H.
+- **FR-R03G2006-005** (scrub): A drag from an echo or the cursor rail, or from within 22 points of one when nothing else
+  is nearer, MUST scrub: screen up is later (O1), `stepTravel` points per tick, rounded to the nearest and half away
+  from zero, the wanted tick clamped to 0 … H.
   - A scrub is free, sends no action, works after the level ended, and returns to its first tick when discarded. Let go
     at 0 steps it ends silently (corrected at plan, 2026-12-27). A command during a scrub discards it, then runs; the
     rest of that touch changes nothing but, at most, the camera.
-- **FR-R03G2006-006**: Every change of the picture MUST go through one shared `TickPacer` that lives as long as the
-  screen.
-  - The picture is level, schedule, tick, selection, chosen slot and highlight gain together. Wanted tick one away and
-    nothing else changed: a step of the level's own `transitionLength`. Anything else, or Reduce Motion: a cut. A step
-    that has begun is finished first. The newest wanted state wins.
+- **FR-R03G2006-006** (calm picture): Every change of the picture MUST go through one shared `TickPacer` that lives as
+  long as the screen.
+  - The first picture is drawn at once. The camera is not paced.
+  - The picture is level, schedule, tick, selection, chosen slot and highlight gain together; without a selection the
+    gain counts as 0, so that switching Increase Contrast then changes nothing. Wanted tick one away and nothing else
+    changed: a step of the level's own `transitionLength`. Anything else, Reduce Motion, or the flat fallback: a cut. A
+    step that has begun is finished first. The newest wanted state wins and is at rest at most 56 frames after it was
+    asked for (a step of 20, a rest of 16, a step of 20).
   - At least `cutGap` frames, 16, lie between two cuts and between a step's last frame and a cut, whatever causes them
     (corrected at plan, 2026-12-27). An opposite step, and any step after a cut, starts after at least `turnRest`
     frames, 16 (corrected at plan, 2026-12-27).
@@ -437,29 +463,31 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     shorter one is refused, not lengthened silently.
   - The rests are those of O2 until the simulator series of SC-R03G2006-006 confirm or raise them. If a sequence shows
     more than 3 flashes, the rests or the step length grow; the bound never does.
-- **FR-R03G2006-007**: Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change the
-  distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play state,
-  wanted tick or selection.
+- **FR-R03G2006-007** (camera): Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change
+  the distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play
+  state, wanted tick or selection.
   - The lit drawing and its flat fallback gain one settable camera. Panes are drawn from far to near for that camera.
     With no camera set the R03-G20-05 picture stays bit for bit.
-- **FR-R03G2006-008**: The drawing MUST show the selected gate with the shared highlight: its door frame, the floor tile
-  under it and its dial, with the chosen slot. The selected gate MUST be found at once on a still with several gates.
-  The pane and the light of an open lintel are not highlighted, because they are light themselves
-  (corrected at plan, 2026-12-27).
+- **FR-R03G2006-008** (highlight): The drawing MUST show the selected gate with the shared highlight: its door frame,
+  the floor tile under it and its dial, with the chosen slot. On each still of a selection at least 60 pixels of the
+  selected gate MUST rise by 0.05 or more in encoded luminance. The pane and the light of an open lintel are not
+  highlighted, because they are light themselves (corrected at plan, 2026-12-27).
   - Under Increase Contrast the gain MUST rise from `highlightGain` to `contrastGain`, and the strip MUST outline open
     slots. Selection is always also given in words.
-  - A frame with no selection is bit-identical to the R03-G20-05 picture. Selection, chosen slot, shown tick and camera
-    are never persisted.
-- **FR-R03G2006-009**: A keyboard map MUST give the same actions as touch for the same intent:
+  - Every part that is not selected, the exit ring and the other tiles included, keeps its colour bit for bit: at
+    strength 0 the raised cap is not applied.
+  - A frame with no selection, no camera set and the size of the recorded stills is bit-identical to the R03-G20-05
+    picture. Selection, chosen slot, shown tick and camera are never persisted.
+- **FR-R03G2006-009** (keys): A keyboard map MUST give the same actions as touch for the same intent:
   - Tab and Shift-Tab: next or previous gate, locked ones included (wrapping); ↑ and ↓: next or previous slot of the
     selected gate (wrapping); Return: open or close the chosen slot;
   - → and ←: one tick later or earlier; Shift-→ and Shift-←: last or first tick;
   - Escape: clear; ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart; Space: check; 0: reset view.
   - ↑, ↓ or Return with nothing selected send nothing and announce "Select a gate first". Tab announces the same reading
     as a tap on that gate, ↑ and ↓ the chosen slot as open or closed, a tick key the reading of the new tick.
-- **FR-R03G2006-010**: Accessibility MUST expose one adjustable element per gate, one adjustable Time element, the tick
-  buttons, and the strip's buttons while it is open. "Reset view" is a custom action of the scene container, offered
-  while the camera is moved; it is no element.
+- **FR-R03G2006-010** (assistive elements): Accessibility MUST expose one adjustable element per gate, one adjustable
+  Time element, the tick buttons, and the strip's buttons while it is open. "Reset view" is a custom action of the scene
+  container, offered while the camera is moved; it is no element.
   - Gate: label "Gate k", value its reading and the chosen slot. Activate selects the gate and announces its reading as
     a tap does; it sends no action. Adjust moves the chosen slot and reads it; on a gate that is not selected it selects
     it first, at slot 0. Actions: "Open or close slot s", Undo, Redo, Restart, Check. A locked gate has the same
@@ -472,12 +500,12 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     Time) is fixed, so swiping reaches each one.
   - An object whose projection lies outside the view has no element until the camera brings it back. Keys and "Reset
     view" still reach everything.
-- **FR-R03G2006-011**: Every refused action MUST surface its cue and the text of the fixed table (§Replay, invalid
-  actions, UI and limits), leave the play state unchanged, and never be retried. The same intent MUST cost the same
-  whatever the input method: one edit per accepted toggle, nothing for anything else.
-- **FR-R03G2006-012**: Pointer, strip, keyboard and accessibility transcripts MUST replay deterministically to the same
-  action list, fingerprint, shown tick and `TimeLockLabyrinthReplay` digest, on the host and on the iOS 27.2 simulator
-  (iOS 26.5 at X-R03-G20).
+- **FR-R03G2006-011** (refusals and cost): Every refused action MUST surface its cue and the text of the fixed table
+  (§Replay, invalid actions, UI and limits), leave the play state unchanged, and never be retried. The same intent MUST
+  cost the same whatever the input method: one edit per accepted toggle, nothing for anything else.
+- **FR-R03G2006-012** (replay and reuse): Pointer, strip, keyboard and accessibility transcripts MUST replay
+  deterministically to the same action list, fingerprint, shown tick and `TimeLockLabyrinthReplay` digest, on the host
+  and on the iOS 27.2 simulator (iOS 26.5 at X-R03-G20).
   - Every piece another game would copy MUST live in VisualCore with `///` docs, an API baseline update and host tests;
     the reference regression MUST pass when VisualCore changes. This gate changes no shared code: the pieces came with
     R03-G17-06, R03-G18-06 and R03-G19-06 (corrected at plan, 2026-12-27).
@@ -530,6 +558,7 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
   centres over the screen rectangle of the projected scene box) pick what an independent ray test names: the nearest
   surface, else the nearest piece within 22 points, else nothing. No tap in 192 sends an action.
   - US3 scenarios 1 and 2 pass on the same window; in scenario 2 a pick on either picture at rest must fail the test.
+  - No case asks for a tap on a hidden slot. The selection of all slots is proven by SC-R03G2006-003.
 - **SC-R03G2006-003**: For every loop length 2 … 8 at 390 points width and the default text size, every slot button and
   both tick buttons are at least 44 × 44 points and do not overlap. Every slot of every level (760 in the curriculum) is
   reachable by strip and by key. No action has a target below 44 points as its only way.
@@ -562,33 +591,45 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
   controller, so that the text table is covered as well.
 - **SC-R03G2006-006**: Calm picture.
   - Host, exact: under the fastest legal input (a new wanted state at every frame, 180 frames; alternating ticks,
-    alternating edits, both mixed, long runs one way and back, with and without Reduce Motion) no two cuts are less than
-    16 frames apart (corrected at plan, 2026-12-27), no opposite step starts before its rest, no step is shorter than
-    the level's own length, and the last wanted state is reached. A frame index that falls back never draws at once.
+    alternating edits, selections, gains and levels, all mixed, long runs one way and back, with and without Reduce
+    Motion) no two cuts are less than 16 frames apart (corrected at plan, 2026-12-27), no opposite step starts before
+    its rest, no step is shorter than the level's own length, and the last wanted state is at rest at most 56 frames
+    after it was last asked for. A frame index that falls back never draws the wanted state at once. Reduce Motion
+    switched on and off at frame 10 of a step gives the changes of §Edge Cases.
   - Model, before the pace is fixed: every step to and fro and every walk of five steps, for the 100 targets and the 100
     starts (done for this draft, O2), and mixed edits, steps and highlights, also on edited schedules, at plan; the
     result is recorded in research.md, §D3 (corrected at plan, 2026-12-27).
   - Simulator, iOS 27.2: 180 frames at 128 × 128 in the authored view through the pacer, with and without Reduce Motion,
-    in seven cases (corrected at plan, 2026-12-27), each repeated to the end of the series: tl-004 target, ticks 4 and 5
-    to and fro (the largest change of a step at 16 frames, 0.54 [M]); tl-013 start, ticks 3 and 4 to and fro; tl-044
-    start, from tick 5 one step on, two back, two on; tl-072 start, from tick 2 three on, two back; tl-019 target, ticks
-    1 and 2 (a case of [L]); tl-005 target at tick 6 with slot 0 of gate 0 toggled every time the pacer allows (the
-    largest change of an edit, 0.49 [M]); tl-079 target, from tick 11 slot 1 of gate 1 toggled, then one step on, one
-    back, one on, two back (the worst series found, on an edited schedule) (corrected at plan, 2026-12-27). No 8 × 8
-    region flashes more than 3 times in any 60-frame window (shared `FlashCounter`); the largest region change is
-    printed and, over the seven cases together, at least 0.1 (corrected at plan, 2026-12-27).
+    in eight cases (corrected at checklist, 2026-12-27), each repeated to the end of the series: tl-004 target, ticks 4
+    and 5 to and fro (the largest change of a step at 16 frames, 0.54 [M]); tl-013 start, ticks 3 and 4 to and fro;
+    tl-044 start, from tick 5 one step on, two back, two on; tl-072 start, from tick 2 three on, two back; tl-019
+    target, ticks 1 and 2 (a case of [L]); tl-005 target at tick 6 with slot 0 of gate 0 toggled every time the pacer
+    allows (the largest change of an edit, 0.49 [M]); tl-079 target, from tick 11 slot 1 of gate 1 toggled, then one
+    step on, one back, one on, two back (the worst series found, on an edited schedule) (corrected at plan, 2026-12-27);
+    tl-038 start, from tick 4 with gain 0.8 slot 2 of gate 0 selected, one step back, two on, two back, one on, then the
+    selection cleared (the worst series with a highlight, 3 flashes [M]) (corrected at checklist, 2026-12-27). The beat
+    of the look runs with the frame index. No 8 × 8 region flashes more than 3 times in any 60-frame window (shared
+    `FlashCounter`); the largest region change is printed and, over the eight cases together, at least 0.1. In each case
+    the list of frames on which the picture changed equals the one the host test computes, so a pacer that never answers
+    fails (corrected at checklist, 2026-12-27).
 - **SC-R03G2006-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
-  matches its CPU twin within 2/255 on iOS 27.2, raises the mean encoded luminance of each selected part with at least 8
-  visible pixels by at least 0.05 over the unselected still, and of each smaller visible part by more than 0; a part
-  without a visible pixel is not asked, and the light of an open lintel is no selected part
-  (corrected at plan, 2026-12-27); under Increase Contrast each of these parts rises more; the caps and glow rules of
-  R03-G20-05 still hold; with nothing selected and no camera set the five R03-G20-05 stills are byte-identical to their
-  `SHA256SUMS`. No test demands that a tile, hub or slot is visible: another part can hide it
-  (corrected at plan, 2026-12-27).
+  matches its CPU twin within 2/255 on iOS 27.2, raises the mean encoded luminance over all visible pixels of the whole
+  selection by at least 0.05 over the unselected still (predicted least 0.094 [M]), and of each visible part by more
+  than 0; a part without a visible pixel is not asked, and the light of an open lintel is no selected part (corrected at
+  plan, 2026-12-27); under Increase Contrast each of these parts rises more; unselected parts keep the caps of
+  R03-G20-05, a selected part that gives no light stays at or below 0.40 linear, and no such pixel reaches the glow
+  threshold of 0.55 linear (corrected at checklist, 2026-12-27); at least 60 pixels rise by 0.05 or more on each
+  selection still (predicted least 84 [M]); with nothing selected, no camera set and 256 × 256 pixels the five
+  R03-G20-05 stills are byte-identical to their `SHA256SUMS`. No test demands that a tile, hub or slot is visible:
+  another part can hide it (corrected at plan, 2026-12-27).
 - **SC-R03G2006-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
   and replay digest; the digest of the fixture transcripts is pinned. Nine stills (three levels tl-001, tl-041, tl-081 ×
   selection, chosen slot, scrubbed tick) are stored with their SHA-256 under
   `docs/apps/time-lock-labyrinth/stills-input/ios27/`; iOS 26.5 and the comparison (at most 2/255) follow at X-R03-G20.
+  - All nine show the level's start in the authored view at 256 × 256 with gain 0.16. Selection: gate 0 of tl-001 and
+    gate 1 of tl-041 and tl-081, slot 0. Chosen slot: the same gate, slot 1. Scrubbed tick: nothing selected, in the
+    middle of the step after `focusTick`: tl-001 4 to 5 at frame 8 of 16, tl-041 8 to 9 and tl-081 4 to 5 at frame 10 of
+    19 (corrected at checklist, 2026-12-27).
 
 ## Non-functional guardrails
 
@@ -704,7 +745,8 @@ On 2026-12-27 no spec directory of R03-G20-06 and no scrub, picking or input fil
 ## Exit gates
 
 - Before implement: the shared pieces of R03-G17-06, R03-G18-06 and R03-G19-06 stand in the sources with their tests.
-  They do (corrected at plan, 2026-12-27).
+  They do (corrected at plan, 2026-12-27). Those three gates are recorded before this one is recorded (corrected at
+  checklist, 2026-12-27).
 - Host tests: controller, strip, keyboard and accessibility transcripts; readings; picking fixtures at rest and during a
   step; refusals; pacer schedules (corrected at plan, 2026-12-27).
 - The flash model with mixed edits and steps recorded before the pace is fixed.

@@ -74,9 +74,9 @@ One pass from `<export>`, in this order: build, base, lit, pacing, input. If `si
 
 | Look at | Expected |
 |---|---|
-| `tl-001-selection`, `tl-041-selection`, `tl-081-selection` | the selected gate is found at once: frame, floor tile and dial are brighter; an open lintel is not darker |
-| `…-slot` | the chosen slot is the brightest of its dial |
-| `…-scrub` | traveler, sentinels, doors and rail stand between two ticks |
+| `tl-001-selection`, `tl-041-selection`, `tl-081-selection` | frame, floor tile and dial of the selected gate are brighter, at least 60 pixels by 0.05 (the test counts them); an open lintel and the exit ring are not darker |
+| `…-slot` | the chosen slot is brighter than on the selection still of the same gate; a slot that acts next, or an open one, may still be brighter |
+| `…-scrub` | traveler, sentinels and rail stand between two ticks: frame 8 of 16 (tl-001), 10 of 19 (tl-041, tl-081) |
 
 ## By hand, on the simulator
 
@@ -94,7 +94,8 @@ Nothing below is known yet; each is filled from a run-check log.
 | Value | Prediction | Measured |
 |---|---|---|
 | flashes, the simulator cases | at most 3 [M] | RECORD |
-| rise at gain 0.16, parts of 8 pixels or more, SC-008 levels | 0.056 [M] | RECORD |
+| rise at gain 0.16, mean over the whole selection, SC-008 levels | 0.094 at least [M] | RECORD |
+| pixels up by 0.05 or more, selection stills | 313, 199, 84 [M] | RECORD |
 | room between 0.16 and 0.8 | 0.018 (tile), 0.026 (chosen slot) [M] | RECORD |
 | vectors of classes 10, 11 and 12 | 23, 18, 19 | RECORD |
 | pickables, most in the curriculum | 41 [M] | RECORD |
