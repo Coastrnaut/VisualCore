@@ -37,8 +37,8 @@ A filter that matches nothing ends with exit 0. A run counts only when its log s
 4. The rows of [plan.md](plan.md) §Run-checks in this order, one after the other: `sim-27-base`, `sim-27-lit`,
    `sim-27-pacing`, `sim-27-look`, `sim-27`.
 5. Only for `sim-27-look`: set `TEST_RUNNER_VC_WRITE_LOOK` in the shell to `<scratch>`. Somebody who does not know the
-   selection writes down, for each picture, which dial is lit and whether every star can be told apart. The key is
-   read afterwards. A wrong answer stops step 6.
+   selection writes down, for each picture, which dial is lit and whether every star can be told apart. The key is read
+   afterwards. After a wrong answer step 6 waits: the selection shape of R03-G22-07 is brought forward (spec SC-007).
 6. Only for `sim-27`: set `TEST_RUNNER_VC_WRITE_STILLS` in the shell to the export's still folder. In any other row it
    would let the older still suites write there too.
 7. Look at the nine stills, copy them to `docs/apps/moire-observatory/stills-input/ios27/`, write `SHA256SUMS`.
@@ -65,12 +65,13 @@ in this gate.
 | largest region change of the set | 0.21 | RECORD |
 | uniform vectors of program 10 | 15 | RECORD |
 | rise of the lit dial, least, normal and Increase Contrast | 0.134, 0.102 | RECORD |
-| lit dial over the lightest unlit one, least | 0.078, 0.054 | RECORD |
+| lit dial over the lightest unlit one, least; at least 0.04 | 0.078, 0.054 | RECORD |
 | raised : low sector, least | 2.30 | RECORD |
 | blind look at mo-082, both sizes | the lit dial is named | RECORD |
 | overlapping dial frames, 390 × 844, 844 × 390, 1,024 × 768 | 65, 516, 0 | RECORD |
 | height of the two rows at 390, 375 and 320 points | not predicted | RECORD |
-| pickables at rest, most in the curriculum | at most 47 | RECORD |
+| pickables at rest and during a blend, most in the curriculum | at most 47 and 66 | RECORD |
 | rebuild time on the host, seeded walk | not predicted | RECORD |
 | interaction digest | — | RECORD |
-| time of CI group g | 383 … 433 s | RECORD |
+| time of CI group i, Moire Observatory alone | 250 … 280 s | RECORD |
+| time of CI group g, Phase Garden alone | 220 … 250 s | RECORD |

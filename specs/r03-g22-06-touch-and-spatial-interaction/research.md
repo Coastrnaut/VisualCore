@@ -35,9 +35,12 @@ Walks by most flashes in 60 frames, 0 / 1 / 2 / 3; none has more. All [M].
 - **New: at 10 frames the selection alone reaches 3 flashes**, on mo-082 between the shift dial of layer 3 and the turn
   dial of layer 1, both ways of pacing. Lighting that shift dial changes a region by 0.105, a swing of its own.
 - **Decision: `cutGap` 16, and 16 is also its lowest value.** A window of 60 frames then holds at most 4 starts (0, 16,
-  32, 48), at 12 frames 5 and at 10 frames 6. If a start swings a region at most once, that is 4 swings and 2 flashes.
-  With 12 the bound is also 2 flashes, but a single extra swing would give 3; with 16 it would still be 2. At 60 frames
-  a second the fifth start comes 1.07 s after the first, so a little jitter cannot pull it into the same second.
+  32, 48), at 12 frames 5 and at 10 frames 6. Each start swings a region at most once, but a blend swings it late, up to
+  its last frame. So a window can hold the swing of a blend that began before it and then all its own starts: with 16
+  frames 1 + 4 = 5 swings, 2 flashes; with 12 frames 1 + 5 = 6 swings, 3 flashes. That is why 12 is not enough
+  (arithmetic, corrected at the checklist; the draft counted 4 swings and kept 16 only as a reserve). There is no
+  reserve for one more swing: Increase Contrast switched in play gives 6 swings, 3 flashes, the limit of the rule. At 60
+  frames a second the fifth start comes 1.07 s after the first, so a little jitter cannot pull it into the same second.
   Time-Lock Labyrinth took 16 for the same reason.
 - **Decision: a change of selection waits for a running blend.** The specification allowed it inside. Inside, one region
   can rise with the blend, fall with the light and rise again: three swings from two starts, and the bound above is
@@ -47,7 +50,7 @@ Walks by most flashes in 60 frames, 0 / 1 / 2 / 3; none has more. All [M].
   Afterwards a blend changes a region that holds dial pixels by at most 0.095 [M, specify], less than a swing.
 - **At rest after at most 2 N frames**, 54 at N = 27: the running blend, then one more. N is never below 18, so the
   gap is always over when a blend ends. Scratch run in D2.
-- If a simulator series shows more than 2 flashes, `cutGap` grows. The bound does not.
+- If a simulator series shows more than 2 flashes, `cutGap` grows. The bound does not (now also in SC-006).
 
 ## D2: the pacer stays in the game, the frame driver is not lifted
 
@@ -93,13 +96,15 @@ of one content, and here any two values of a dial are a blend.
   most stars on the phone and name the board point behind it. **Decision:** a cap is a sphere of its drawn radius, made
   for the view at each touch-down. The rule uses only the share of the short side, so points and pixels agree.
 - So dials, locks, field and blockers are cached per scene (`ScenePickCache`), stars are not. At most 24 star shapes at
-  rest in the curriculum, 288 under the rules: spheres and capsules, no mesh is cut.
+  rest in the curriculum and 48 during a blend, 288 under the rules: spheres and capsules, no mesh is cut.
 - **During a blend** the drawing shows the dials of the target from its first frame and the stars of both settings. The
   picker gets the same: `MoireDrawnScene`. A star of both settings stands in it once.
 - **Not picked**: gratings, tags, posts, rings, frame, pips, verdict. A finger between the bars means the sky.
 - **The console between two dials** asks the 22-point fallback, in a second call without the blockers; from behind it
   is not asked (contract).
-- Pickables: at rest at most 47 in the curriculum, 311 under the rules (arithmetic); the picker takes 4,096.
+- Pickables: at rest at most 47 in the curriculum, during a blend 66, 311 under the rules (arithmetic); the picker takes
+  4,096. The counts 12, 24, 47 and 66 were taken at the checklist over **all** settings a player can reach, by a search
+  over every combination of the free layers' lit points, not only over the 491 stored ones.
 
 ## D5: frames of 44 points (FR-010, SC-003)
 
@@ -116,6 +121,9 @@ authored view [M]:
 - **What an overlap does.** VoiceOver and Switch Control move through the elements in a fixed order and act on an
   element by its id, so an overlap never sends an action to the wrong dial. Only exploring by finger can meet two
   frames at one place; which one the system names is not claimed. The centre of each frame belongs to it alone.
+- **Larger text.** The shared view takes `SceneTextSize.minimumTarget`, 44 points times up to 1.8, so 79.2 points at the
+  largest text. The centres stay free up to 84 points on the upright and 67 points on the sideways phone (arithmetic:
+  twice the least distance plus 22). So the criterion is asked at the default text size only.
 - The frame is no touch target. A finger on the picture goes to the nearest dial through the picker; the rows are the
   44-point targets for direct touch, and they never overlap.
 - On mo-076 the centre of the turn dial of layer 0 lies inside the box of the sky in the two wide windows, because the
@@ -131,16 +139,18 @@ drawing:** `camera`, nil by default, and with nil the camera for the shape of th
 of R03-G22-04 are 256 × 256 and stay byte-identical, which `sim-27-lit` checks. The lit drawing hands its camera on
 when it changes and when the fallback is made.
 
-A fallback shows the target of a blend from its first frame. If blends went on, a blend and the blend back would jump
-N frames apart, which is more than 16, but the light and other cuts would be timed for a picture that is not shown.
-**Decision:** the caller passes length 0 as soon as `fallbackReason` is set. Wavefront Weaver's missing case for a
-running blend: the pacer plays it to its end, and the flat picture simply stands still.
+A fallback shows the target of a blend from its first frame. If blends went on, a blend and the blend back would jump N
+frames apart, which is more than 16, but the light and other cuts would be timed for a picture that is not shown.
+**Decision:** the caller passes length 0 as soon as `fallbackReason` is set. The caller is written at R03-G22-10 only,
+so a rule for it alone would be untested here; the drawing therefore gives the length itself, `pacedLength`, and the
+tests of this gate use it (checklist F5). Wavefront Weaver's missing case for a running blend: the pacer plays it to its
+end, and the flat picture simply stands still.
 
 ## D7: gain 1.0 looked at before stills
 
-The most crowded picture of the curriculum is mo-082 after its stored solution: 12 stars, eight dials, four layers. The
-model drew it at 256 × 256 and 390 × 844 pixels at gain 1.0, with a lit turn dial and a lit shift dial, and the pictures
-were looked at on 2026-12-27 [M].
+One of the two most crowded pictures of the curriculum is mo-082 after its stored solution (mo-091 also has four layers
+and 12 stars): 12 stars, eight dials, four layers. The model drew it at 256 × 256 and 390 × 844 pixels at gain 1.0, with
+a lit turn dial and a lit shift dial, and the pictures were looked at on 2026-12-27 [M].
 
 - The lit dial is found in all of them: its low sectors are lighter than every other low sector. The stars stay the
   brightest things in the picture, and balls and star shapes can be told apart.
@@ -148,8 +158,9 @@ were looked at on 2026-12-27 [M].
   the low sectors of the lit dial. The eye must compare rings, not single patches. The person who looked knew the
   selection, so this is no blind answer; SC-007 asks for one.
 - **At implement**: `sim-27-look` draws the same picture on the real renderer in both sizes, with neutral names. A
-  reader without the selection writes down which dial is lit. Only then are the nine stills written. A wrong answer goes
-  to R03-G22-07's selection shape early, not to a higher gain: 1.0 is the end of the range.
+  reader without the selection writes down which dial is lit. Only then are the nine stills written. After a wrong
+  answer no still is committed and R03-G22-07's selection shape is brought forward into this gate; the gain is not
+  raised, 1.0 is the end of the range. The look is an addition: the test decides by the margin of FR-007.
 
 ## D8: the highlight after the cap, in one more program
 
@@ -188,11 +199,14 @@ along the ring, to the value opposite, one edit.
 a forbidden star first. **Decision:** corrected in the Core, "forbidden, a forbidden star", because two sources of a
 reading drift apart.
 
-- Scratch: with the correction the suite `MoireObservatorySkyTests` fails in one test, with 4 issues, and passes in
-  the other 15. That test demands "stray" for every star that is no target. It is narrowed to stars that are neither,
-  and gains the opposite: a forbidden star must not say "stray". A new test takes a level of the fixtures with a lit
-  forbidden point, writes the whole sentence out and fails on the old code.
-- Nothing pinned contains the text: `describe` enters no fingerprint, record or digest (search of 2026-12-27).
+- Scratch: with the correction the suite `MoireObservatorySkyTests` fails in one test, with 4 issues, and passes in the
+  other 15. That test demands "stray" for every star that is no target. It is narrowed to stars that are neither, and
+  gains the opposite: a forbidden star must say "a forbidden star" and must not say "stray". The place is
+  `MoireObservatorySkyTests.swift` line 973, the loop over all fixture levels at two settings. A new test takes a level
+  of the fixtures with a lit forbidden point, writes the whole sentence out and fails on the old code.
+- The doc comment of `describe` lists the texts and is corrected with the code. Because a Core source changes, the whole
+  Core bundle runs (`core-all`), not only this suite. Nothing pinned contains the text: `describe` enters no
+  fingerprint, record or digest (search of 2026-12-27).
 - `readout.strays` still counts a forbidden star as a star that is no target. That is the judgement of R03-G22-01 and
   stays.
 
@@ -204,6 +218,8 @@ reading drift apart.
   opposite and is amended (P1).
 - `SceneAnnouncements.solved` promises undo, which this game refuses after the end; `.finished` is used.
 - A tap acts when it is lifted; no tap waits for its double tap.
+- `endForCommand()` leaves a press on empty space alone, and says so in its doc comment. Without a flag of the
+  controller the lift would clear the dial that a key had just chosen (checklist F2).
 
 ## D12: another level
 
@@ -214,8 +230,9 @@ another level. `MoirePaint.blend` carries the level id in `to`, so unlike Phase 
 
 - Host: transcripts and picking about 10 s, pacing below 2 s, twin below 5 s (estimates from the sibling suites). No
   test measures wall-clock time.
-- Group g: 333 s [L], Phase Garden's -06 adds 30 … 60 s, this gate 20 … 40 s: 383 … 433 s (estimate). The line for a
-  second look is 432 s, so it may be touched; see plan §CI groups.
+- Group g: 333 s [L], Phase Garden's -06 adds 30 … 60 s, this gate 20 … 40 s: 383 … 433 s (estimate), which passes the
+  line of 432 s at its upper end. **Decision (checklist F6):** Moire Observatory moves to the new group i at the start
+  of this gate, before its tests grow; plan §CI groups names filter and place.
 
 ## Open until built
 

@@ -44,8 +44,9 @@ are bad values. Integers are reported as doubles.
 | star masts | 176 + y · width + x, up to 319 | 144 |
 | sky field; console; board, back and frame | 320; 321; 322 | 3 |
 
-47 at rest in the curriculum, 311 under the rules (arithmetic); the picker takes 4,096. A test proves that the blocks
-are disjoint for a 12 × 12 sky. A smaller id wins an exact tie: a dial before its disc, a cap before its mast.
+47 at rest in the curriculum and 66 during a blend, over all settings a player can reach [M]; 311 under the rules
+(arithmetic); the picker takes 4,096. A test proves that the blocks are disjoint for a 12 × 12 sky. A smaller id wins an
+exact tie: a dial before its disc, a cap before its mast.
 
 The element pickables carry the element ids of the input map instead: dials 0 … 7 and the sky, 8.
 
@@ -65,20 +66,21 @@ The element pickables carry the element ids of the input map instead: dials 0 �
 | finger lifted, n = 0 | — | none | none |
 | second finger, system cancel, during a turn | — | dropped | none |
 | drag from a locked dial or lock mark | — | — | none; cue and text once, camera |
-| drag from a dial after the end | — | — | none; ended text once, camera |
+| drag from a dial after the end, locked ones too | — | — | none; ended text once; the view stays until the finger is lifted |
+| →, ←, element adjust after the end | the element's dial | none | none; ended text, also for a locked dial |
 | any other drag, pinch | — | — | none; camera |
 | dial button, Tab, ⇧Tab | that dial, locked too | dropped if on another dial | none |
 | →, ←, element adjust | the element's dial | one place on from the shown value, wrapped; none at the play's value | none |
 | the same on a locked dial | as above | none | none; cue and text |
 | Return, "Set", with a preview | — | dropped | one edit |
-| Return, "Set", without one | — | — | none |
+| Return, "Set", without one | — | — | none; reads the dial |
 | value button v | — | dropped | one edit, also for the value already set |
 | S, ⇧S, sky element adjust | — | — | none; reads |
-| Escape | cleared if there was no preview | dropped | none |
+| Escape | cleared if there was neither preview nor turn | dropped | none |
 | undo, redo, restart, check | — | dropped | one |
 | 0, "Reset view" | — | — | none; authored view |
-| any command while a finger turns a dial | as the command | the finger's preview dropped first | as the command |
-| the rest of that touch | — | — | none; camera at most |
+| any command while a finger turns a dial | as the command; Escape: — | the finger's preview dropped first; a key's preview that the turn replaced does not come back | as the command, counted from the play's value; Return: none |
+| the rest of that touch, also a press on empty space | — | — | none; camera at most |
 | scene or play of another level | cleared | dropped | none |
 | accessibility action with an unknown id | — | — | none; a running touch goes on |
 
@@ -92,7 +94,7 @@ selection announce "Select a dial first".
 | start of a change | first frame of a blend, or a cut, also of light alone |
 | next start | not before `cutGap` frames after the last start and not before the end of a running blend |
 | blend length N | `MoireLook.changeLength`, 18 … 60 by the look table, 22 … 27 in the curriculum |
-| starts in 60 frames | at most 4 (0, 16, 32, 48) |
+| starts in 60 frames | at most 4 (0, 16, 32, 48); with the late swing of an earlier blend 5 swings, 2 flashes |
 | at rest after the last wish | at most 2N, 54 in the curriculum; for cuts at most 15 frames |
 | frame index | at most 60 a second, by the caller |
 
@@ -111,8 +113,8 @@ s is the strength, 0 … 1; colours are linear; the rule comes after the class c
 
 1. The caller applies the actions of the last inputs to the play.
 2. It takes `interaction.wantedPicture(play, increaseContrast:)`.
-3. `pacer.paint(at: frame, wanted:, length:)`; the length is 0 under Reduce Motion and as soon as `fallbackReason` is
-   set.
+3. `pacer.paint(at: frame, wanted:, length: drawing.pacedLength)`; that is 0 under Reduce Motion and as long as
+   `fallbackReason` is set. It is asked for on every frame.
 4. `drawing.camera = interaction.camera`, then `drawing.show(paint)`.
 5. The input view gets `drawing.drawnScene` and the play; the next touch-down picks on them.
 
@@ -141,7 +143,8 @@ and hands everything over in the same frame. Until then the old drawing and valu
   comparison of rows; one `mixed` on mo-041 has four turns with a key, a button press, an assistive action and one for
   an unknown element.
 - The five gestures: one place; four places on; out and back; second finger; orbit, then turn. Partners: ← or → and
-  Return; four times → and Return; → then ←; → then Escape; "Reset view", then the turn's partner.
+  Return; four times → and Return; → then ←; → then Escape by key, increment then decrement by accessibility; "Reset
+  view", then the turn's partner. "Return" is "Set" there.
 - `actions` and `edits` are written by hand from the spec. `fingerprint` and `digest` are `RECORD` in the working tree
   and are pinned after two equal host runs. The committed starter file is `{ "version": 1, "transcripts": [] }`,
   without a `digest`.

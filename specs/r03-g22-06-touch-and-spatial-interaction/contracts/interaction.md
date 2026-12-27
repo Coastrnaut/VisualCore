@@ -4,17 +4,19 @@ The Swift and GLSL boundary of [plan.md](../plan.md); types are explained in [da
 Everything is new unless marked "exists". There is no `shared.md`, because this gate adds nothing to the shared
 packages.
 
-**Type check, 2026-12-27.** Every signature below was compiled with stub bodies in a scratch copy of commit
-`c894fc568`: the Scene part with `swift build -j 2 --target MoireObservatoryScene` on macOS, the iOS part with
-`xcodebuild -jobs 2` for the generic simulator. The pacer had a real body there and ran (research D2). The stubs prove
-types and conformances, not behaviour. In the sources every declaration carries `///` with range, cost and determinism.
+**Type check, 2026-12-27.** Every signature below was compiled with stub bodies in a scratch copy of commit `c894fc568`:
+the Scene part with `swift build -j 2 --target MoireObservatoryScene` on macOS, the iOS part with `xcodebuild -jobs 2`
+for the generic simulator. The pacer had a real body there and ran (research D2). The stubs prove types and
+conformances, not behaviour. `pacedLength` was added at the checklist and was not in that check. In the sources every
+declaration carries `///` with range, cost and determinism.
 
 ## MoireObservatoryCore (edit)
 
 ```swift
 extension MoireObservatorySky {
     /// Exists. A lit forbidden point now reads "forbidden, a forbidden star"; before, "forbidden, a stray star".
-    /// Every other text stays as it is. The judgement and its counts do not change.
+    /// Every other text stays as it is; a star that is neither target nor forbidden is "a stray star". The list of the
+    /// three star texts in the present doc comment gains the fourth. The judgement and its counts do not change.
     public static func describe(_ level: MoireObservatoryLevel, _ setting: MoireSetting, point: MoirePoint) -> String
 }
 ```
@@ -182,7 +184,15 @@ extension MoireObservatoryInteraction: TwistTouchHandling {
 - **An unknown id first.** `accessibility` looks the id up before anything else. An id that names no element returns
   `twistIdleOutput()`: no touch ends, nothing changes.
 - **A command ends the touch first**: `session.endForCommand()` (exists). It drops a turn held by a finger with its
-  preview and keeps a preview left by keys. Then the command runs on what is left. The finger's lift sends nothing.
+  preview and keeps a preview left by keys. Then the command runs on what is left.
+  - `clear` first asks whether this step dropped a turn. If it did, `clear` changes nothing more; else it drops the
+    preview, and with none the selection.
+  - The shared call does not end a press on empty space: its lift would still clear selection and preview. So the
+    controller keeps one private flag, set when a command or an input of another level comes while a pointer is down,
+    and cleared by the next `began` with no pointer down. While it is set `apply` drops every event of the flow; only
+    the camera may change. Phase Garden does the same with `TickScrubSession.isTouchEnded`, which this game does not
+    have.
+  - `setChosen` without a preview sends nothing and reads the dial.
 - **The output is made last**, on its own line after the state changed.
 - **What drops a preview**: `clear`, a tap on empty space, another dial, `setValue`, `setChosen`, undo, redo, restart,
   check, a refusal of the edit it became, input for another level. A tap on the same dial or on the sky keeps it.
@@ -217,8 +227,8 @@ public struct MoirePicturePacer: Sendable, Equatable {
     /// The picture at rest, or at the end of the running blend; nil before the first frame.
     public var shown: MoirePicture? { get }
     public init(settings: MoireInputSettings = .standard)
-    /// The paint of frame `frame`. `length` is `look.changeLength(variety:)`, or 0 under Reduce Motion and as soon as
-    /// the drawing has a `fallbackReason`; 0 makes every change a cut.
+    /// The paint of frame `frame`. `length` is the drawing's `pacedLength`; 0 (Reduce Motion, or a
+    /// `fallbackReason`) makes every new change a cut. A blend that already runs keeps the length it began with.
     public mutating func paint(at frame: Int, wanted: MoirePicture, length: Int) -> MoirePaint
 }
 ```
@@ -235,6 +245,10 @@ public struct MoirePicturePacer: Sendable, Equatable {
 | the frame index falls back | a running blend ends as `cut(to)`; else `hold`; the gap counts from this frame |
 
 A start is counted by `DrawnStatePacer.state(at:wanted:)` (exists).
+
+Not in `MoirePicture`, so not paced: camera, beat, quality tier and the look of Increase Contrast
+(`setIncreasedContrast`, exists). With both gains at 1.0 a switch of Increase Contrast is no wish of the pacer; the
+whole picture changes once, on that frame (spec FR-008, exceptions).
 
 ### Settings, keys, rows, texts
 
@@ -298,7 +312,8 @@ public enum MoireObservatoryInputMap {
                                  pending: MoireDialPreview?) -> String
     public static func previewText(_ preview: MoireDialPreview, level: MoireObservatoryLevel,
                                    setting: MoireSetting) -> String
-    /// The reading of a sky point; nil outside the sky.
+    /// The reading of a sky point; nil outside the sky. Own words with numbers ("layer 0", "point 3, 1"), not the text
+    /// of `describe`, which says "l0" and "3.1"; a test compares role, star and layers with the Core's for every point.
     public static func skyText(_ point: MoirePoint, level: MoireObservatoryLevel, setting: MoireSetting) -> String?
     /// Targets, forbidden points, then stray stars of `setting`, each in stored order.
     public static func skyPoints(level: MoireObservatoryLevel, setting: MoireSetting) -> [MoirePoint]
@@ -319,7 +334,7 @@ public enum MoireObservatoryInputMap {
 | Tab, ⇧Tab | `nextDial`, `previousDial` | tap a dial or its button | "Layer k, turn" activate |
 | →, ← | `moveValue(1)`, `moveValue(−1)` | turn the dial | dial increment, decrement |
 | Return | `setChosen` | lift the finger; value button | "Set" |
-| Escape | `clear` | second finger; tap empty space | selecting another dial |
+| Escape | `clear` | second finger; tap empty space | adjusting back to the play's value, or selecting another dial; the selection itself cannot be cleared, only moved |
 | S, ⇧S | `nextPoint`, `previousPoint` | tap the sky | "Sky" increment, decrement |
 | ⌘Z, ⇧⌘Z, ⌘R, Space | undo, redo, restart, check | buttons of the later screen | named actions |
 | 0 | `resetView` | double tap on empty space | "Reset view" |
@@ -388,8 +403,13 @@ public struct MoireObservatoryDialStrip: View {
     /// What is drawn now: the target, and the setting a running change leaves.
     public var drawnScene: MoireDrawnScene { get }
     /// Lights all sectors and the needle or glyph of this dial; nil or a gain of 0 lights nothing. Allowed during a
-    change. public func setHighlight(_ dial: MoireDialID?, gain: Double) /// Does what the pacer answered. public func
-    show(_ paint: MoirePaint)
+    /// change.
+    public func setHighlight(_ dial: MoireDialID?, gain: Double)
+    /// Does what the pacer answered.
+    public func show(_ paint: MoirePaint)
+    /// The length to hand to the pacer: 0 under Reduce Motion or while there is a `fallbackReason`, else
+    /// `look.changeLength(variety:)`.
+    public var pacedLength: Int { get }
 
 // Member of MoireObservatoryGeometryDrawing:
     /// The camera of every frame; nil is the authored one for the shape of the view.
@@ -405,10 +425,11 @@ public struct MoireObservatoryDialStrip: View {
   stills stay byte-identical.
 - **Identifiers.** With `identifier` "moire-observatory" the rows are "moire-observatory.dials" and
   "moire-observatory.values"; the shared strip adds ".slot-<id>" for a button.
-- **The caller**, once per frame: apply the actions; `wantedPicture`; `paint`; `show`; `drawing.camera =
-  interaction.camera`; `update` of the view with `drawnScene`. **Another level**: the caller makes that level's
-  drawing on the frame of the pacer's cut to it and hands everything over in that frame. Until then the wanted picture
-  is made from the new play with nothing selected, and the old drawing and values stay. This is a duty of R03-G22-10.
+- **The caller**, once per frame: apply the actions; `wantedPicture`; `paint` with `length: drawing.pacedLength`, asked
+  for on every frame and never kept; `show`; `drawing.camera = interaction.camera`; `update` of the view with
+  `drawnScene`. **Another level**: the caller makes that level's drawing on the frame of the pacer's cut to it and hands
+  everything over in that frame. Until then the wanted picture is made from the new play with nothing selected, and the
+  old drawing and values stay. This is a duty of R03-G22-10.
 
 ### Shader surface
 

@@ -5,7 +5,8 @@
 **Created**: 2026-12-27
 
 **Status**: Clarified 2026-12-27. The five open points of the draft are decided in §Clarifications (Q1 … Q5); the text
-is written on these answers. Amended at plan on 2026-12-27; the changes are listed in §Amended at plan.
+is written on these answers. Amended at plan on 2026-12-27; the changes are listed in §Amended at plan. Corrected at
+checklist on 2026-12-27; §Corrected at checklist.
 
 **Ledger gate**: R03-G22-06 (migration ledger, game feature of experience R03-G22) · FR-R03G2206-###,
 SC-R03G2206-###, T-R03G2206-###
@@ -127,8 +128,9 @@ values, least / median / most in points.
 - **No single sector is a fair target** (10.9 points on the phone). A dial is turned as a whole; it is never set by
   tapping a sector.
 - The curriculum: 2, 3 and 4 layers in 20, 60 and 20 levels; one locked layer in 40; so 2 or 3 free layers, 4 or 6 free
-  dials. Periods 3 … 6; 16 … 144 sky points; 2 … 10 marked points. The stored solutions need 391 edits; budgets are
-  4 … 8, always 2 or 3 above the solution. At most 12 stars at once in the 491 settings of the solutions.
+  dials. Periods 3 … 6; 16 … 144 sky points; 2 … 10 marked points. The stored solutions need 391 edits; budgets are 4 …
+  8, always 2 or 3 above the solution. At most 12 stars at once, in the 491 settings of the solutions and in every other
+  setting a player can reach (exact, checklist); eleven levels reach 12.
 - Every one of the 391 stored edits moves its dial by a single place. A player does not know that: an edit of a
   rotation dial to any other value moves it 2.29 places on average.
 
@@ -189,6 +191,25 @@ The lead decided the five open points of the draft under the owner's standing de
 | P11 | §Shared code, §Proposed files | the frame driver: a pure pacer of this game, no lift | comparison in research D2 |
 | P12 | SC-006 | cases 3 and 4 named: mo-016 and mo-082 | the walks with the largest swings |
 | P13 | FR-002 | what is picked during a blend; one pickable more, 47 and 311 | the drawing shows stars of two settings; the console is a blocker of its own |
+
+## Corrected at checklist, 2026-12-27
+
+| Id | Where | Change |
+|---|---|---|
+| F1 | contract §Experience | the code block of the lit drawing had two functions inside comments |
+| F2 | §Edge Cases, FR-009, SC-001 | a command during a touch: what Escape, Return and an arrow still do, and that the rest of the touch clears nothing |
+| F3 | FR-008, §Impossible states, counterexample 4 | the bound of 2 flashes counts the late swing of an earlier blend; that is why it is 16 and not 12 frames |
+| F4 | FR-008, §Edge Cases, §Impossible states | changes that a system setting causes are named as exceptions |
+| F5 | §Edge Cases, SC-006, §Handed to later gates | the flat fallback gets its length from the drawing, with tests |
+| F6 | plan §CI groups | Moire Observatory moves to CI group i |
+| F7 | plan §Run-checks, research D10 | the whole Core bundle runs after the change of `describe` |
+| F8 | FR-010, SC-003 | overlaps on both phone windows, larger text, the frame of the sky, a dial seen from behind |
+| F9 | §What the model says, FR-002, FR-007 | counts over all settings a player can reach, and during a blend |
+| F10 | FR-007, SC-007 | a measured margin decides; what follows a wrong answer of the blind look |
+| F11 | SC-005 | the assistive partner of a dropped turn |
+| F12 | §Edge Cases, §Replay | a drag after the end does not orbit; arrows after the end |
+| F13 | SC-006, §What the flash model says | one figure for the largest region change |
+| F14 | FR-003, §Proposed files | the lock mark of a free layer; three files that were missing |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -308,7 +329,7 @@ series and simulator frames of the fastest input keep the flash rules.
    **Then** any two changes of the picture start at least 16 frames apart, and the last wanted state is at rest at most
    54 frames after it last changed.
 4. **Given** a running change, **When** Reduce Motion is switched on, **Then** the picture shows the end of that change
-   at once and stays there until the next change is due.
+   at once and stays there until the next change is due, which is not before the planned end of the blend.
 5. **Given** any level at 256 × 256 pixels, **When** one of its dials is selected, **Then** that dial is the lightest of
    the console, and its raised sector can still be told from the others.
 
@@ -324,15 +345,19 @@ series and simulator frames of the fastest input keep the flash rules.
 - **A preview left by keys.** It stays, is shown and read as "preview, not set" until Return or "Set" sends it, or
   Escape, another dial, a button press, undo, redo, restart or check drops it. Check judges the setting of the play,
   never a preview.
-- **A command during a touch** (key, button, accessibility). It first ends what the touch holds: a turn in progress
-  is dropped with its preview; a preview left by keys stays. Then the command runs. Lifting the finger afterwards sends
-  nothing. An orbit or pinch that has begun may go on.
+- **A command during a touch** (key, button, accessibility). It first ends what the touch holds: a turn in progress is
+  dropped with its preview; a preview left by keys stays, unless this turn had replaced it: then it does not come back.
+  Then the command runs, and it counts from the value of the play. Escape during a turn is used up by dropping the turn
+  and keeps the selection; Return during a turn has nothing left to send. The rest of that touch does nothing: its lift
+  sends nothing, selects nothing and clears nothing, also when it began on empty space. An orbit or pinch that has begun
+  may go on.
 - **The value that is already set**, pressed in the row: it is sent, the rules refuse it as `unchanged`: no edit, no
   cue.
 - **A preview after the last edit is spent.** Turning is still free to look at. Letting go is sent and refused; the
   picture returns to the play's setting.
-- **A finished level.** A drag on a dial explains once that the level has ended and previews nothing. Taps, the sky and
-  the camera work as before.
+- **A finished level.** A drag on a dial, or an arrow, explains once that the level has ended and previews nothing.
+  After such a drag the view stays still until the finger is lifted (shared flow). Taps, the sky and the camera work as
+  before.
 - **A dial behind something.** A cap or bar can cover a dial in a steep view: from pitch 0.6 upward the caps of some sky
   points reach over a dial in at least 87 levels [M]. The nearest hit wins; rows, keys and elements reach every dial.
 - **A dial seen from behind or edge on.** The board hides it. It is no target, and the 22-point fallback must not
@@ -348,8 +373,8 @@ series and simulator frames of the fastest input keep the flash rules.
 - **Turning during a running change.** The running change is finished first; then the newest wanted value follows in one
   change, whatever lies between. Values passed in between may never be drawn.
 - **Reduce Motion switched on during a change:** the drawing shows its end at once. This one jump comes from the
-  setting, not from play, and may lie nearer than 16 frames to the change's start; the pacer counts on from the
-  planned end. Switched off: the next change is a blend again.
+  setting, not from play, and may lie nearer than 16 frames to the change's start; the pacer counts on from that start,
+  and the next change waits for the planned end of the blend. Switched off: the next change is a blend again.
 - **Input with a picture or play of another level** clears selection and preview, sends nothing and picks nothing. The
   controller keeps its own level.
 - **A new level.** Selection and preview clear, the camera returns to the authored view of the new level. The old
@@ -357,9 +382,13 @@ series and simulator frames of the fastest input keep the flash rules.
   drawing.
 - **Restored play.** The play comes back as saved. The first picture shows its setting at once, nothing is selected, no
   preview exists and the view is the authored one, even if the app was left in the middle of a turn.
-- **Fallback drawing** (no lit programs): same camera, same setting and preview, every change a cut as soon as
-  `fallbackReason` is set. It has no
-  highlight; row and words carry the selection.
+- **Fallback drawing** (no lit programs): same camera, same setting and preview. It has no highlight; row and words
+  carry the selection.
+  - Every change is a cut from the frame on which `fallbackReason` is set: the caller hands length 0 to the pacer. The
+    drawing says so itself (`pacedLength`), so that no caller has to know the rule. A blend that runs at that moment
+    stands still at its end, and the pacer waits for its planned end.
+  - A change of selection still counts as a start there, although nothing is seen: it may hold back the next change by
+    up to 15 frames. That is accepted; the pacer needs no second kind of state.
 
 ## Requirements *(mandatory)*
 
@@ -378,10 +407,12 @@ series and simulator frames of the fastest input keep the flash rules.
   - With no surface hit, the shared fallback takes the nearest dial that faces the viewer, or star, within `touchRadius`
     (22 points or more). The sky field and blockers never win it. A surface hit on the console between two dials also
     asks the fallback, so that the gap belongs to a dial.
-  - At most 47 pickables in the curriculum (16 + 4 + 24 + 3 [M]) at rest, 311 under the rules; the picker takes 4,096.
+  - At most 47 pickables in the curriculum (16 + 4 + 24 + 3 [M]) at rest, in every setting a player can reach. During a
+    blend the stars of both settings count: at most 24 stars and 66 pickables [M, checklist]. Under the rules 311 in
+    both cases, because a star of both settings stands in it once; the picker takes 4,096.
 - **FR-R03G2206-003** (tap reads): A tap MUST read and MUST send no action. On a dial it selects that dial; on a locked
-  layer's dial or lock mark it reads the layer and selects the dial tapped (for the mark: its rotation dial). On the sky
-  it reads the point and keeps the selection. On empty space it clears selection and preview.
+  dial it reads the layer too. On a lock mark, of a free or a locked layer, it reads the layer and selects its rotation
+  dial. On the sky it reads the point and keeps the selection. On empty space it clears selection and preview.
   - Readings MUST agree with `MoireObservatorySky` in every fact, name layers, values and points by number, and never
     depend on colour. A lit forbidden point MUST be called a forbidden star, not a stray one, by
     `MoireObservatorySky.describe(_:_:point:)` itself and by every text of this feature.
@@ -413,12 +444,16 @@ series and simulator frames of the fastest input keep the flash rules.
   - At gain 1.0 the mean encoded luminance over the visible pixels of the dial MUST rise by at least 0.10 in the normal
     look and 0.08 with Increase Contrast (predicted least 0.134 and 0.102 [M]), at 256 × 256 and at 390 × 844 pixels.
     The brightest lit part reaches 0.40, below the 0.42 of a stray star; the glow of R03-G22-05 adds at most 0.0142.
-  - The lit dial MUST be lighter in the mean than every other dial of its level.
+  - The lit dial MUST be lighter in the mean than every other dial of its level by at least 0.04, encoded (predicted
+    least 0.078 and 0.054 [M]; the parity test allows 0.008).
   - Bars, balls, tags, sky and stars are not lit. In the authored view no star of the 491 stored settings has a dial
-    within 3 pixels at 256 × 256 [M], so the star rules of R03-G22-05 hold with a highlight as without.
-  - **What is not claimed:** for a camera that looks down from pitch 0.6 or more, caps pass in front of the dials. A
-    target star then keeps a contrast of 1.72 against the lightest lit sector, but a stray star only 1.04 and a
-    forbidden one less than 1. Its shape, the mast and the words still tell it; resetting the view separates them.
+    within 3 pixels at 256 × 256 [M], so there the star rules of R03-G22-05 hold with a highlight as without. In other
+    settings a player can reach, two sky points come nearer, both 2.8 pixels by the box of the cap: (2, 0) of mo-069 and
+    (3, 0) of mo-076 [M, checklist]. For them the figures of the next point apply.
+  - **What is not claimed:** for these two points, and for a camera that looks down from pitch 0.6 or more, where caps
+    pass in front of the dials. A target star then keeps a contrast of 1.72 against the lightest lit sector, but a stray
+    star only 1.04 and a forbidden one less than 1. Its shape, the mast and the words still tell it; resetting the view
+    separates them.
   - Selection is always also given by the focus frame of the row and in words. With nothing selected, no camera set and
     the same size the picture is bit-identical to R03-G22-05.
 - **FR-R03G2206-008** (calm pacing): Every change of the picture MUST go through one frame-indexed paced state: level,
@@ -429,18 +464,23 @@ series and simulator frames of the fastest input keep the flash rules.
     gain waits for the end of a running blend too; when it comes with a new setting it is lit from that blend's first
     frame. Row and words show the selection at once.
   - The start of any change (blend, cut or highlight) MUST lie at least `cutGap` frames after the start of the last one.
-    With the standard 16 frames, 60 frames hold at most 4 starts, so at most 2 flashes. The first picture is drawn at
-    once.
+    With the standard 16 frames, 60 frames hold at most 4 starts. A blend that began before them may still swing a
+    region inside them, so at most 5 swings and 2 flashes. The first picture is drawn at once.
+  - **Exceptions, caused by a setting and not by play:** Reduce Motion switched on or a new quality tier ends a running
+    blend at once; that is the late swing counted above, not a further one. Increase Contrast switched, or the lit
+    programs lost, changes the look of the whole picture at once and is not paced: one swing more, so at most 3 flashes,
+    the limit, in the second of the switch.
   - A wanted state that no longer changes MUST be at rest after at most twice the blend length, 54 frames.
   - The frame index is supplied by the caller and advances at most 60 times a second, also on a 120 Hz display. An index
     that falls back never draws the wanted state at once.
 - **FR-R03G2206-009** (keyboard): A keyboard map MUST give the same actions as touch for the same intent:
   - Tab and Shift-Tab: next or previous dial, locked ones included (wrapping); → and ←: candidate one place higher or
-    lower (free, wrapping, shown and read); Return: set it; Escape: drop the preview, or with none the selection;
+    lower (free, wrapping, shown and read); Return: set it; Escape: drop the preview or the turn in progress, or with
+    none of them the selection;
   - S and Shift-S: read the next or previous marked point or stray star;
   - ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart; Space: check; 0: reset view.
   - →, ← or Return with no dial selected send nothing and announce "Select a dial first". Return without a preview sends
-    nothing. → and ← on a locked dial give the cue and text of `lockedLayer` and preview nothing.
+    nothing and reads the dial. → and ← on a locked dial give the cue and text of `lockedLayer` and preview nothing.
 - **FR-R03G2206-010** (assistive elements): Accessibility MUST expose one adjustable element per dial, one adjustable
   "Sky" element (at most 9 together) and the buttons of the two rows.
   - Dial: label "Layer k, turn" or "Layer k, shift"; value: the value in use, "preview v, not set" when there is one,
@@ -450,10 +490,17 @@ series and simulator frames of the fastest input keep the flash rules.
     star.
   - Focus alone selects nothing and sends nothing. An action for an unknown element id MUST change nothing, not even a
     running touch.
-  - Frames come from the shared projection. The frame of every element in the view MUST be at least 44 × 44 points; a
-    smaller one is grown about its centre. On the sideways phone grown frames of neighbouring dials overlap. An action
-    goes to an element by its id, never by a place on the screen; the centre of each dial MUST lie outside every other
-    dial's frame. Order: the dials by layer, turn before shift, then the sky.
+  - Frames come from the shared projection. The frame of every element in the view MUST be at least 44 × 44 points; the
+    shared view grows a smaller one about its centre and pushes it back into the window. Grown frames of neighbouring
+    dials overlap on both phone windows: 516 pairs in 97 levels sideways, 65 pairs in 27 levels upright, there by 0.02
+    of a frame at most [M].
+    - An action goes to an element by its id, never by a place on the screen. At the default text size the centre of
+      each dial MUST lie outside every other dial's frame. At larger text sizes the shared view grows frames up to 79
+      points; then more of them overlap, sideways the centres may be covered too, and only order and id tell them apart.
+    - The frame of the sky is the box of a slanted board: on mo-076 it holds the centre of one dial in both wide windows
+      [M]. That is allowed; the dials come first.
+    - A dial seen from behind keeps its element while its frame is in the window: the action needs no sight of it.
+    - Order: the dials by layer, turn before shift, then the sky.
   - "Reset view" is a container action while the camera is moved.
 - **FR-R03G2206-011** (refusals and costs): Every refused action MUST surface its cue and the text of the fixed table
   (§Replay, invalid actions, UI and limits), leave the play unchanged, drop the preview, and never be retried. The same
@@ -504,7 +551,9 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
     mo-021 and mo-081, 1 → 5 on mo-041. By key it is → four times and Return, by button one press.
   - The stored solutions of the four levels, played by turning dials, end solved with 1, 3, 4 and 6 edits.
   - One more transcript on mo-041 gives a key, a button press and an accessibility command, each during a turn: lifting
-    the finger adds nothing. An accessibility action with an unknown id during a turn changes nothing.
+    the finger adds nothing. Two host cases beside it: Escape during a turn keeps the selection, and Tab during a press
+    on empty space keeps the dial it chose after the lift. An accessibility action with an unknown id during a turn
+    changes nothing.
 - **SC-R03G2206-002** (picking): On three levels (mo-001, mo-041, mo-081) at their start, 390 × 844, authored view,
   touch radius 22, 100 % of 64 points per level (the 8 × 8 lattice of cell centres over the screen rectangle of the
   scene) pick what an independent ray test names. No tap in 192 sends an action.
@@ -516,16 +565,18 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
   each of their values are reachable by row and by key. On 390 × 844 the centres of any two dials of a level are at
   least 44 points apart in the authored view.
   - Over all 100 levels at 390 × 844, 844 × 390 and 1,024 × 768 in the authored view, all 700 element frames are at
-    least 44 × 44 points and inside the window, and the centre of every dial lies outside the frame of every other
-    dial (predicted least distance 20.2, 11.7 and 35.8 points [M]). How many frames overlap is printed, not limited
-    (predicted 65, 516 and 0 pairs [M]).
+    least 44 × 44 points and inside the window, and the centre of every dial lies outside the frame of every other dial
+    at the default text size (predicted least distance 20.2, 11.7 and 35.8 points [M]). A sky frame over a dial's centre
+    is counted and printed (predicted 0, 1 and 1). How many frames overlap is printed, not limited (predicted 65, 516
+    and 0 pairs [M]).
 - **SC-R03G2206-004** (camera): Camera transcripts on mo-041 (390 × 844 and 844 × 390) keep yaw, pitch and distance
   within the limits for every event; a reset returns the authored view exactly; lit and flat drawing use the same camera
   after each event; no camera transcript changes the fingerprint. The flat drawing of mo-081 at 390 × 844 pixels leaves
   no vertex of the scene outside the view.
 - **SC-R03G2206-005** (parity and refusals): Keyboard, button and accessibility transcripts of the intents of SC-001
-  give identical action lists and edit counts (20 of 20 each). The partner of the orbit is "Reset view", of the second
-  finger Escape. A transcript of 11 cases covers all nine refusal reasons: each gives its cue and text and an
+  give identical action lists and edit counts (20 of 20 each). The partner of the orbit is "Reset view". The partner of
+  the second finger is Escape by key; by accessibility, which has no Escape, it is one adjustment and the opposite one,
+  back to the play's value. A transcript of 11 cases covers all nine refusal reasons: each gives its cue and text and an
   unchanged fingerprint.
 
   | Case | Level and state |
@@ -546,25 +597,31 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
   - Host, exact: under the fastest input (a new wanted state at every frame, 180 frames; alternating values of one dial,
     of two dials, selections, gains, levels, all mixed, with and without Reduce Motion) no two changes start less than
     16 frames apart, no blend is broken off by a new wish, and the last wanted state is at rest at most 54 frames after
-    it last changed. Reduce Motion switched on and off during a change gives what the edge case says.
+    it last changed. Reduce Motion switched on and off during a change gives what the edge case says. A series whose
+    length turns to 0 in the middle of a blend, as at a lost program, plays that blend to its end and then only cuts, 16
+    frames apart.
   - Simulator, iOS 27.2: 180 frames at 128 × 128, authored view, through the pacer, with and without Reduce Motion, in
     five cases: mo-001, layer 0 to and fro between rotations 5 and 4; mo-001 with a seeded walk over all values of all
     its dials and over its selections; mo-016 after its first stored edit, layer 0 to and fro between rotations 4 and 0
-    (the largest region change of the model, 0.212); mo-082 at its start with the selection changing between the shift
+    (the largest region change of the model, 0.21); mo-082 at its start with the selection changing between the shift
     dial of layer 3 and the turn dial of layer 1; mo-001 changing with mo-021. No 8 × 8 region flashes more than 2 times
-    in any 60-frame window (shared `FlashCounter`); 3 is the limit of the safety rule and stays the margin. The largest
-    region change is printed and, over all cases, is at least 0.1, so that an empty picture cannot pass. The cuts and
-    blends the drawing took are compared with the pacer's answers; pixels are not, because the beat moves too.
+    in any 60-frame window (shared `FlashCounter`); 3 is the limit of the safety rule and stays the margin. If a case
+    shows more than 2, `cutGap` is raised and the series are run again; the bound is never raised. The largest region
+    change is printed and, over all cases, is at least 0.1, so that an empty picture cannot pass. The cuts and blends
+    the drawing took are compared with the pacer's answers; pixels are not, because the beat moves too. In one more test
+    a drawing without its lit programs gives `pacedLength` 0, and 60 frames of alternating edits reach it as cuts only.
 - **SC-R03G2206-007** (highlight and base stills): On iOS 27.2, authored view, mo-001, mo-041 and mo-081 at their start:
   - all luminance is read without the glow, whose soft knee adds up to 0.0142;
   - every dial, selected in turn, matches its CPU twin within 2/255 and keeps the bounds of FR-007 in both looks, over
     all visible pixels of the dial (186 or more at 256 × 256 [M]);
   - the raised sector stays at least 2.2 times as luminous as the mean of the others (predicted 2.30 without and with
     the highlight [M]);
-  - before any still is committed, a person or agent who does not know the selection names the lit dial on mo-082, eight
-    dials and 12 stars after its stored solution, the most crowded picture of the curriculum, at 256 × 256 and at
-    390 × 844 pixels, from the picture alone, and says whether the stars can still be told apart; the answer is written
-    down. A wrong answer stops the stills;
+  - what decides is the measured margin of FR-007. In addition, before any still is committed, a person or agent who
+    does not know the selection names the lit dial on mo-082, eight dials and 12 stars after its stored solution, one of
+    the two most crowded pictures of the curriculum (mo-091 is the other), at 256 × 256 and at 390 × 844 pixels, from
+    the picture alone, and says whether the stars can still be told apart; the answer is written into the task and into
+    quickstart.md. After a wrong answer no still is committed: the own shape of R03-G22-07 is brought forward into this
+    gate as a new task, and the look is repeated. The gain is not raised;
   - with nothing selected, no camera set and 256 × 256 the five R03-G22-05 stills are byte-identical to `SHA256SUMS` on
     iOS 27; on every version a picture before a highlight and after it was cleared is byte-identical.
 - **SC-R03G2206-008** (replay and stills): A transcript replayed twice, and on host and iOS 27.2, gives the same action
@@ -586,7 +643,8 @@ These walks hold no highlight change and no level change; the second table does.
 | to and fro, blends without a rest | 31 / 7 / 2 / 0 / 0 |
 | to and fro, cuts every 10 frames | 33 / 0 / 0 / 7 / 0 |
 
-- The largest change of a region is 0.209 (mo-016). A change of 0.1 counts as a swing; 18 of 80 walks have one.
+- The largest change of a region is 0.209 (mo-016; 0.210 in the run repeated at plan). A change of 0.1 counts as a
+  swing; 18 of 80 walks have one.
 - No blend swings a region of the picture twice, so no rest before an opposite turn is needed: 0, 6 and 10 frames of
   rest all stay at 2 flashes or fewer. This differs from Phase Garden, whose steps need 6.
 - **Cuts to and fro reach 3 flashes, the limit, without a margin.** The 10 frames set the worst case and must never
@@ -631,8 +689,8 @@ of 180 frames in 11 levels, every wish served as early as the rule allows (resea
 - **Replay.** The interaction emits only R03-G22-01 actions. A game is replayed from its action list, never from pointer
   events or previews. Pointer transcripts are fixtures that prove the mapping.
 - **Invalid actions.** The rules refuse; the interaction reports the cue and announces the reason. Only two answers are
-  given without asking the rules, with the same cue and text: a drag or arrow on a locked dial, and a drag after the
-  end.
+  given without asking the rules, with the same cue and text: a drag or arrow on a locked dial, and a drag or arrow
+  after the end. After the end the second one is given, for a locked dial too.
 - **Refusal table** (shared `SceneAnnouncements` wherever one fits). The cue `none` means that no picture is drawn for
   it:
 
@@ -670,11 +728,11 @@ of 180 frames in 11 levels, every wish served as early as the rule allows (resea
    lighter than another dial of the same level, because an offset dial shows more of its raised sector than a rotation
    dial does [M]. A test that only asks "does the dial get lighter" passes; the comparison with the other dials fails
    (SC-007).
-4. **The trembling hand.** Under Reduce Motion every change is a cut. A finger trembling on the border between
-   rotations 5 and 4 can ask for a change at every frame, 30 flashes a second. With 10 frames between starts, 60
-   frames hold 6 changes, so 3 flashes, the most that is allowed; the model reaches exactly 3, also when only the
-   selection changes. With 16 frames they hold 4 changes, 2 flashes. One path past the pacer may still break the rule
-   (SC-006).
+4. **The trembling hand.** Under Reduce Motion every change is a cut. A finger trembling on the border between rotations
+   5 and 4 can ask for a change at every frame, 30 flashes a second. With 10 frames between starts, 60 frames hold 6
+   changes, so 3 flashes, the most that is allowed; the model reaches exactly 3, also when only the selection changes.
+   With 16 frames they hold 4 changes, 2 flashes, also when a blend from before still swings. One path past the pacer
+   may still break the rule (SC-006).
 
 ## Impossible states
 
@@ -685,7 +743,8 @@ of 180 frames in 11 levels, every wish served as early as the rule allows (resea
 - An accepted action of any kind after the play was solved or found impossible.
 - A preview without a selected dial, of a locked dial, or outside the dial's places; two previews at once.
 - A preview, selection or camera in the play, its fingerprint or a save.
-- Two changes of the picture that start less than 16 frames apart, or a blend between settings that differ in two dials.
+- Two changes of the picture that start less than 16 frames apart (the jumps of FR-008 that a setting causes are ends of
+  a change or a change of look, not starts), or a blend between settings that differ in two dials.
 - A reading that disagrees with the shown setting, or a verdict shown in the picture but not in words.
 - Lit and flat drawing seen from different cameras.
 - A dial picked through the board from behind.
@@ -706,8 +765,9 @@ of 180 frames in 11 levels, every wish served as early as the rule allows (resea
 - **R03-G22-08:** the experience core with saved play; nothing of selection, preview or camera goes into it. The first
   gate that brings a core declares `qualityTiers` equal to the four rows of the look table.
 - **R03-G22-09:** golden pictures of selected and previewed states, the digest of the expanded shader variants.
-- **R03-G22-10:** the presenter: one pacer kept across levels, at most 60 frame indices a second at 120 Hz, the four
-  history buttons, drawing of the cues, full-screen looks at mo-066 and at the glyphs of the dials.
+- **R03-G22-10:** the presenter: one pacer kept across levels, at most 60 frame indices a second at 120 Hz, the pacer's
+  length taken from the drawing on every frame, the four history buttons, drawing of the cues, full-screen looks at
+  mo-066 and at the glyphs of the dials.
 - **X-R03-G22:** every iOS 26.5 run. **Device campaign:** latency, feel, VoiceOver, hardware keyboards.
 
 ## Contradictions and gaps found (the source wins)
@@ -755,15 +815,16 @@ Paths lie in `Packages/ExperiencesRound03/MoireObservatory/` unless a full one i
 - `Experience/MoireObservatoryInputView.swift`: the thin adapter over the shared input view.
 - `Experience/MoireObservatoryDialStrip.swift`: dial row and value row over the shared strip.
 - `Scene/MoirePicturePacer.swift`: the paced state and its blends, without GL.
-- `SceneTests/MoireObservatoryInteractionTests.swift`, `SceneTests/MoireObservatoryPacingTests.swift` and
-  `SceneTests/Fixtures/interaction-transcripts.json`.
+- `SceneTests/MoireObservatoryInteractionTests.swift`, `SceneTests/MoireObservatoryPacingTests.swift`,
+  `SceneTests/MoireObservatoryHighlightTwinTests.swift` and `SceneTests/Fixtures/interaction-transcripts.json`.
 - `ExperienceTests/MoireObservatoryInputTests.swift`, `…HighlightParityTests.swift`,
   `…LookPictureTests.swift` and `…PacingFlashTests.swift`;
   stills under `docs/apps/moire-observatory/stills-input/ios27/`.
 - Edits: `Core/MoireObservatorySky.swift` with `CoreTests/MoireObservatorySkyTests.swift` (the reading of a forbidden
-  star); `MoireShading.swift`, `MoireObservatoryShaders.swift` and `MoireObservatoryLitDrawing.swift` (highlight),
-  `MoireObservatoryGeometryDrawing.swift` (camera); `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI, fixture
-  resources); `docs/automatedtesting.md` and `README.md`.
+  star); `MoireShading.swift`, `MoirePartCodes.swift`, `MoireObservatoryShaders.swift` and
+  `MoireObservatoryLitDrawing.swift` (highlight), `MoireObservatoryGeometryDrawing.swift` (camera);
+  `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI, fixture resources); `.github/workflows/ci.yml` (group i);
+  `docs/automatedtesting.md` and `README.md`.
 
 The final cut is the file table of plan.md.
 
