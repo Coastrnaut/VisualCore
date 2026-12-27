@@ -7,7 +7,8 @@ Everything is new unless marked "exists".
 shared part and the Scene part with `swift build -j 2` on macOS, the iOS part with `xcodebuild -jobs 2` for the generic
 simulator. The two shared lifts and `AuroraGeodePicture.next` had real bodies; a throw-away test of the lifts and the 49
 existing framing and carry tests passed there (51 tests, research D1, D3). The other stubs prove types and conformances,
-not behaviour. In the sources every declaration carries `///` with range, cost and determinism.
+not behaviour. `allowsSteps` was added at the checklist and was not in that check; the first contract task compiles it.
+In the sources every declaration carries `///` with range, cost and determinism.
 
 ## Shared, one VisualCore window
 
@@ -43,7 +44,13 @@ public struct SphereFramer: Sendable, Equatable {   // exists
 ```
 
 - The yaw range is `view.yaw` ± π. The distance rules, near and far do not change.
-- With `.standard` the same expressions run on the same constants, so every other game keeps its bits.
+- With `.standard` the same expressions run on the same constants, so every other game keeps its bits. A test that
+  compares the default with `view: .standard` proves nothing, because both run the new code. `SphereViewTests` therefore
+  keeps its own copy of the old expressions with the literals 0.6, 0.35, −1.2, 1.2, 2.2, 0.5, 4, 1.8 and 0.25, and
+  compares bit patterns.
+- The framer's centre is `levelCamera(level).target`. Its drawing camera has the shared near and far planes (0.25 r and
+  distance + 2 r), `levelCamera` has 0.5 r and distance + 1.8 r. So "the level camera exactly" means target, distance,
+  yaw and pitch (SC-004); no picture is claimed equal between the two.
 - The sanitising `init` is what keeps the two `try!` in `orbitLimits` from trapping.
 - `SphereFraming.camera(orbit:radius:)`, `authoredDistance`, `adaptedAspect`, `CarrySession.reframe` stay as they are.
 
@@ -59,13 +66,15 @@ public enum BlendPaint<Picture: Equatable & Sendable>: Equatable, Sendable {
 }
 /// The frame-indexed pacer of a picture that blends or cuts. The newest wish wins; nothing is queued.
 public struct BlendPacer<Picture: Equatable & Sendable>: Equatable, Sendable {
-    /// Least frames from a blend's start to the next start, and from a cut to the next start; each at least 1.
+    /// Least frames from a blend's start to the next start, and from a cut to the next start. A blend is never cut
+    /// short: after it the next start comes at the later of `blendGap` and its length. Below 1 is taken as 1.
     public let blendGap: Int, cutGap: Int
     /// The picture at rest, or at the end of the running blend; nil before the first frame.
     public private(set) var shown: Picture? { get }
     public init(blendGap: Int, cutGap: Int)
-    /// Call once per drawn frame. `length` is that of a blend starting now, 0 for cuts only. `next(shown, wanted)`
-    /// names the picture to go to now and whether it may blend; it is asked only when a start is due.
+    /// Call once per drawn frame, with any index; missed frames are skipped. `length` is that of a blend starting
+    /// now, 0 or less for cuts only. `next(shown, wanted)` names the picture to go to now and whether it may blend; it
+    /// is asked only when a start is due. If it names the shown picture, nothing starts.
     public mutating func paint(at frame: Int, wanted: Picture, length: Int,
                                next: (Picture, Picture) -> (picture: Picture, blends: Bool)) -> BlendPaint<Picture>
 }
@@ -79,7 +88,14 @@ public struct BlendPacer<Picture: Equatable & Sendable>: Equatable, Sendable {
 | wanted = shown, or the gap is not over | `hold` |
 | gap over, `next` says blend, `length` > 0 | `blend(…, 0, length)`; `blendGap` counts from here |
 | gap over, otherwise | `cut(picture)`; `cutGap` counts from here |
-| the frame index falls back | a running blend ends as `cut(to)`, else `hold`; the gap counts from this frame |
+| the frame index falls back | a running blend ends as `cut(to)`, and `cutGap` counts from this frame; else `hold`, and the gap of the last start counts anew from this frame |
+| `next` names the shown picture | `hold`, no start |
+| `frame` minus the last start overflows | the gap is over, as in `DrawnStatePacer` |
+
+**It must serve both games.** Moire Observatory: gaps 16 and 16, blends of 18 … 27 frames, so its length and not its gap
+decides; `next` answers `(wanted, true)` for one changed dial, also with another dial lit, and its drawing reads only
+the setting of `from`. Aurora Geode: 36 and 16, blends of 22 … 27, so the gap decides; `next` may answer a picture
+between. `BlendPacerTests` runs the table and the seeded series with both pairs of gaps and both kinds of `next`.
 
 ## AuroraGeodeScene (pure)
 
@@ -159,6 +175,9 @@ public struct AuroraGeodeInteraction: Sendable {
     public var orbit: BoundedOrbit { get }
     /// The one camera of picking, lit and flat drawing.
     public var camera: OrbitCamera { get }
+    /// False while the camera is nearer than the level camera of the window: every change is then a cut (FR-008).
+    /// `orbit.distance >= orbit.limits.authoredDistance`.
+    public var allowsSteps: Bool { get }
     /// The play's setting with a legal preview; nil without one, also for a place outside or taken.
     public func previewSetting(_ play: AuroraGeodePlay) -> AuroraGeodeSetting?
     /// What the pacer is asked for.
@@ -187,10 +206,18 @@ extension AuroraGeodeStep {
 
 - It holds a `CarrySession<AuroraGeodeTouchPart, Int>` and a `SphereFramer` with `levelView`. The drop target is a
   direction 0 … 7. A locked light is `.blockedSource`, a facet `.selectable`, nothing `.empty`; there is no `.blocker`.
+  After the end the flow reports `.explain` for a free light and still `.blocked` for a locked one; the controller
+  answers both with the text of `levelEnded`. A free light's drag then turns nothing, a locked one's orbits. A tap
+  reports `.select` alone, a drag `.select` and then `.hover`: only the second replaces a preview left by keys.
 - **A command during a touch.** The carry session's call for this is `CarrySession.forget()` (exists): the held preview
-  goes, the touch is silent until the fingers lift. `endForCommand()` belongs to the twist session, which this game does
-  not use; both do the same to a finger's preview. A preview set by keys lies in the controller and stays, unless
-  the command itself drops it (data-model.md). An accessibility id is looked up before the touch is ended.
+  goes and `suppressed` is true until the fingers lift. It does not end a press on empty space: that lift still reports
+  `clearSelection`. So the controller reads `session.suppressed` before it applies any event of the flow, and while it
+  is true only `cameraChanged` passes (as Wavefront Weaver does); `settle()` comes last. `clear` first asks whether this
+  step dropped a carry; if so it changes nothing more. `endForCommand()` belongs to the twist session, which this game
+  does not use; both do the same to a finger's preview. A preview set by keys lies in the controller and stays, unless
+  the command itself drops it (data-model.md). An accessibility id is looked up before the touch is ended. The
+  container's "Reset view" has the shared id −1 (`SceneAccessibility.resetViewID`, exists); the shared view turns it
+  into `resetView` and never hands it to `accessibility`.
 
 ### Settings, keys, rows, texts, picture
 
@@ -280,7 +307,7 @@ public struct AuroraGeodePicture: Sendable, Equatable {
 | Tab, ⇧Tab | `nextControl`, `previousControl` | tap a light or fan, or its button | "Light k, aim" activate |
 | →, ← | `moveCandidate(1)`, `moveCandidate(−1)` | drag | increment, decrement |
 | Return | `setCandidate` | lift the finger; direction button | "Set" |
-| Escape | `clear` | second finger; tap empty space | selecting another control |
+| Escape | `clear` | second finger; tap empty space | activate the other control of the light, by button too |
 | F, ⇧F | `nextFacet`, `previousFacet` | tap a facet | "Crystal" increment, decrement |
 | ⌘Z, ⇧⌘Z, ⌘R, Space | undo, redo, restart, check | buttons of the later screen | named actions |
 | 0 | `resetView` | double tap on empty space | "Reset view" |
@@ -354,19 +381,26 @@ extension AuroraGeodeGeometryDrawing {
 - **`show`.** `hold`: nothing. `cut(p)`: `update(setting:)`, then `setHighlight`. `blend`: `setStep(…, undo: false)`;
   the light is the same at both ends. A picture of another level changes nothing. A refused setting (`sceneReason`)
   leaves the light as it was too.
-- **Programs.** Two more classes, 9 (slab with halo) and 10 (fan with raised rods and signs), each the existing text
-  with one insertion and one more uniform vector. The nine recorded texts stay byte-identical. The slab takes 9 only
-  with a highlight, a fan 10 only when its light's "aim" is lit.
-- **GLSL.** `uniform highp vec4 u_ag_halo;` (x, z, level, 0) in class 9, `uniform mediump vec4 u_ag_raise;`
-  (scale, cap, 0, 0) in class 10. No shared `vc_` function is redefined.
+- **Programs.** Two more, number 10 (slab with halo) and 11 (fan with raised rods and signs), each the existing text
+  with one insertion and one more uniform vector. The nine recorded texts stay byte-identical; a test compares their
+  SHA-256 with literals. No log of R03-G23-05 holds them, so that test prints them once before the shaders are edited
+  (`sim-27-digests`). The slab takes 10 only with a highlight, a fan 11 only when its light's "aim" is lit.
+- **`slotStride` (exists) becomes 12.** A class is program + stride · slot. With today's 10, class 10 would be program 0
+  in slot 1, which the pins use. Number 9 stays free: the existing test asserts that class 9 cannot be built, and it
+  must pass unedited. For the same reason the two are no cases of `AuroraGeodeProgram` (nine cases are asserted), but
+  constants beside it with a table of their own that `programSource(classIndex:)` also looks in. `programClass` and
+  `drawOrder` name the same class for a part, in both snapshots of a step; a class missing in the order is not drawn.
+- **GLSL.** `uniform highp vec4 u_ag_halo;` (x, z, level, 0) in program 10, `uniform mediump vec4 u_ag_raise;` (scale,
+  cap, 0, 0) in program 11. No shared `vc_` function is redefined.
 - **One camera.** `setCamera` of the lit drawing also reaches a running fallback and the one `unlitDrawing()` makes.
 - **Identifiers.** With `identifier` "aurora-geode" the rows are "aurora-geode.lights" and "aurora-geode.directions".
 
 ## The caller, once per frame (duty of R03-G23-10)
 
 1. Apply the actions to the play; give the answers back through `accepted` or `rejected`.
-2. `wanted = interaction.wantedPicture(play, …)`; `length = drawing.pacedLength`, **asked for on every frame and never
-   kept**: from the frame on which the drawing reports a `fallbackReason`, every change is a cut, as with Reduce Motion.
+2. `wanted = interaction.wantedPicture(play, …)`; `length = interaction.allowsSteps ? drawing.pacedLength : 0`, **asked
+   for on every frame and never kept**: with a camera nearer than the level camera every change is a cut (FR-008); and
+   from the frame on which the drawing reports a `fallbackReason`, every change is a cut, as with Reduce Motion.
 3. `paint = pacer.paint(at: index, wanted:, length:) { AuroraGeodePicture.next(shown: $0, wanted: $1, length: length) }`
    with one pacer per screen, kept across levels, and at most 60 indices a second also at 120 Hz.
 4. `drawing.show(paint)`, then `drawing.setCamera(interaction.camera)`: one camera for lit, flat and picking.

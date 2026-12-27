@@ -1,6 +1,7 @@
 # Implementation Plan: R03-G23-06 — Aurora Geode: Touch and spatial interaction
 
-**Gate**: R03-G23-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: planned
+**Gate**: R03-G23-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: planned, corrected at checklist
+(F1 … F12)
 
 **Input**: the clarified spec with its amendments P1 … P12, the archived plan prompt, the plan sets of R03-G20-06 and
 R03-G22-06, the hand-overs of R03-G17-06, R03-G18-06 and R03-G19-06, and the sources of commits `9664e63d0` to
@@ -94,7 +95,7 @@ AG = `Packages/ExperiencesRound03/AuroraGeode`, VC = `Packages/VisualCore`.
 | `VC/Sources/VisualCoreScenes/SphereFramer.swift` | edit | A | `view` |
 | `VC/Tests/VisualCoreScenesTests/SphereViewTests.swift` | new | A | defaults bit for bit, both steep views, bad values |
 | `VC/Sources/VisualCoreParameters/BlendPacer.swift` | new | B | `BlendPaint`, `BlendPacer` |
-| `VC/Tests/VisualCoreParametersTests/BlendPacerTests.swift` | new | B | table of the contract, seeded series |
+| `VC/Tests/VisualCoreParametersTests/BlendPacerTests.swift` | new | B | table of the contract and seeded series, both with 36, 16 and with 16, 16 and Moire's `next` |
 | `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md` | edit | lead | the new declarations |
 | `AG/Scene/AuroraGeodePicking.swift` | new | C | controls, pickables, pick, direction, aim, elements |
 | `AG/SceneTests/AuroraGeodePickingTests.swift` | new | C | 64 points × 3 levels against an own test, badges, sense of turn |
@@ -107,7 +108,7 @@ AG = `Packages/ExperiencesRound03/AuroraGeode`, VC = `Packages/VisualCore`.
 | `AG/Scene/AuroraGeodeShading.swift` | edit | G | halo and raised rods in the CPU twin |
 | `AG/Scene/AuroraGeodePartCodes.swift` | edit | G | `AuroraGeodeHighlight`, `halo`, `levelRadius` |
 | `AG/SceneTests/AuroraGeodeHighlightTwinTests.swift` | new | G | twin against its own oracle, bounds of FR-007 |
-| `AG/Experience/AuroraGeodeShaders.swift` | edit | H | classes 9 and 10 |
+| `AG/Experience/AuroraGeodeShaders.swift` | edit | H | programs 10 and 11, `slotStride` 12 |
 | `AG/Experience/AuroraGeodeLitDrawing.swift` | edit | H | `setHighlight`, `show`, `pacedLength`, camera to the fallback |
 | `AG/Experience/AuroraGeodeGeometryDrawing.swift` | edit | H | `setCamera` |
 | `AG/Experience/AuroraGeodeInputView.swift` | new | I | adapter |
@@ -150,8 +151,8 @@ VisualCoreScenes, VisualCoreParameters ◀──┘        └─▶ VisualCoreR
 
 - Framer, controller, map and pacer are values without GL and run on the host. Only the drawing touches GL, on the main
   actor, as today.
-- `releaseGPU` and a tier change keep camera, highlight and shown setting, because they live on the CPU side. Classes 9
-  and 10 are built when first drawn and released with the others. The pacer needs no reset after a lost context.
+- `releaseGPU` and a tier change keep camera, highlight and shown setting, because they live on the CPU side. Programs
+  10 and 11 are built when first drawn and released with the others. The pacer needs no reset after a lost context.
 - A new selection changes the class of at most three parts: the slab, and the fans of the old and the new light. The
   meshes stay; `LitPartDrawing` rebuilds only what changed its key.
 
@@ -167,7 +168,7 @@ VisualCoreScenes, VisualCoreParameters ◀──┘        └─▶ VisualCoreR
 | A6 | pick on the setting a step leads to | one snapshot; at most 27 frames of difference | D4 |
 | A7 | "move" is framed by the ball, "aim" by the fan | two elements of one light keep different frames | D5 |
 | A8 | the arrow is turned by the yaw only | within 36 degrees of the drawn direction at every pitch | D5 |
-| A9 | length 0 as soon as `fallbackReason` is set; one camera for both drawings | the flat picture cannot step | D6 |
+| A9 | length 0 as soon as `fallbackReason` is set, and while the camera is nearer than the level camera; one camera for both drawings | the flat picture cannot step; a near step swings a region up to four times | D6, D2 |
 | A10 | blind look at ag-088 before stills | an own part would be the next choice, R03-G23-07 | D7 |
 | A11 | two more program classes instead of a uniform in all | recorded texts stay byte-identical | D7 |
 | A12 | a command calls `CarrySession.forget()`; a preview by keys lives in the controller | what the shared carry session offers | D8 |
@@ -180,7 +181,10 @@ VisualCoreScenes, VisualCoreParameters ◀──┘        └─▶ VisualCoreR
   5.7 degrees `HandleDrag` keeps the last value, so a finger there changes nothing.
 - Within 8 points of the light's centre no angle is taken.
 - `SphereView` clamps before `OrbitLimits` checks, so a value that is not finite cannot reach the `try!`.
-- The frame difference is taken once per call and may be negative; nothing is multiplied by it.
+- The frame difference is taken once per call and may be negative; nothing is multiplied by it. An overflow counts as a
+  gap that is over, as in `DrawnStatePacer`, so no frame index traps.
+- `allowsSteps` compares the orbit's distance with the stored authored distance; after a reset the two are the same
+  number.
 - Mesh and scene digests are compared in debug builds only.
 
 ## Fail-closed paths
@@ -193,7 +197,7 @@ VisualCoreScenes, VisualCoreParameters ◀──┘        └─▶ VisualCoreR
 | place outside or taken | no preview is drawn; the step is sent on release and refused by the rules |
 | rules refuse | cue and text, preview dropped, no retry |
 | drawing refuses a setting | picture and light kept, `sceneReason`; not repeated |
-| class 9 or 10 fails to compile | `fallbackReason`, flat scene in the same camera, every change a cut |
+| program 10 or 11 fails to compile | `fallbackReason`, flat scene in the same camera, every change a cut |
 | frame index goes backwards | nothing new is drawn at once; a running step shows its end; the gap counts from there |
 | command during a touch | the touch ends without effect, then the command runs |
 | picture of another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G23-10) |
@@ -207,9 +211,9 @@ test had counted 68 changed pixels and was green, because it compared with the p
 | # | What went wrong | Early test |
 |---|---|---|
 | 1 | the lit light is taken for another | the blind look at ag-088 in both sizes on the real renderer, before stills; a wrong answer brings the selection shape of R03-G23-07 forward |
-| 2 | a third flash that the model did not see | `sim-27-pacing` runs as soon as `show` exists, with the worst orders of the model and no margin added; the bound is 2 |
+| 2 | a third flash that the model did not see, or a fourth after zooming in | `sim-27-pacing` runs as soon as `show` exists, with the worst orders of the model and no margin added; the bound is 2. `pacing-host` proves that a near camera only cuts, `sim-27-pacing` plays it once |
 | 3 | the first drag turns the camera or the fan the wrong way | sense-of-turn test on all eight aims, and on yaw 90 and 180 degrees |
-| 4 | another game's first view moved with the lift | `SphereViewTests` compare every default call bit for bit with the old expressions; `host-other-framers` runs the games that use the framer |
+| 4 | another game's first view moved with the lift | `SphereViewTests` compare every default call bit for bit with an own copy of the old expressions; the existing framing pins stay unedited; `host-other-framers` runs three of the games that use the framer as a sample, CI runs all |
 | 5 | an unselected picture changed | `sim-27-base` first: nine texts and five stills, byte for byte |
 | 6 | the halo is drawn at the old place during a step | parity at three shares of a step with the light selected |
 | 7 | two rows of eight leave no picture on a small phone | hosted heights at 390, 375 and 320 points for 4 lights, before the wrapper is finished |
@@ -236,7 +240,7 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 | 2 | `sim-build-27` |
 | 3 | `sim-27-base` first, then `sim-27-lit` |
 | 4 | `sim-27-pacing`, before any picture is judged |
-| 5 | `sim-27-look`, the blind look, the answer written down |
+| 5 | `sim-27-look`; then, as a task of its own, the blind look by the order of SC-007, the answer written down before the key is read |
 | 6 | `sim-27` with stills written; look at the nine, copy, `SHA256SUMS`, `stills-copy-equal` |
 
 ## Run-checks
@@ -251,6 +255,7 @@ reading a pattern. `<clone>` is an APFS clone of the working tree outside the Do
 | `api-before` | `python3 scripts/check_public_api.py` | baseline matches; count noted |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2306-ag-api-before.txt --update` | game count before |
 | `flash-bound-start` | `python3 -B .autonomy/private/lead-scripts/g2306/run_bound.py 4 0 100 1 start 36,16,0` | SC-006, model part; prediction only |
+| `flash-near` | `python3 -B .autonomy/private/lead-scripts/g2306/near_model.py` | research D2: near cuts give at most 4 swings, a near step 8; exit 1 otherwise; prediction only |
 | `flash-bound-walk` | `python3 -B .autonomy/private/lead-scripts/g2306/run_bound.py 4 0 100 1 walk 36,16,0` | the same for the stored solutions; prediction only |
 | `frames-model` | `python3 -B .autonomy/private/lead-scripts/g2306/run_frames.py` | SC-003, frames; prediction only |
 | `arrows-model` | `python3 -B .autonomy/private/lead-scripts/g2306/run_arrows.py` | SC-003, arrows; prediction only |
@@ -259,7 +264,7 @@ reading a pattern. `<clone>` is an APFS clone of the working tree outside the Do
 | `visualcore-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'VisualCoreParametersTests\|VisualCoreScenesTests'` | no regression |
 | `host-other-framers` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaultsInteractionTests\|WavefrontWeaverInteractionTests\|PhotonOrchardInteractionTests'` | three games on the default view keep their transcripts |
 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
-| `api-update` | `python3 scripts/check_public_api.py --update` | only the new and the five changed lines |
+| `api-update` | `python3 scripts/check_public_api.py --update` | only the new and the six changed lines (five functions, `SphereFramer.init`) |
 | `api` | `python3 scripts/check_public_api.py` | baseline equal, all documented |
 | `documented-api-scenes` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | names are in the VisualCore documents |
 | `documented-api-parameters` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters` | the same |
@@ -275,21 +280,24 @@ reading a pattern. `<clone>` is an APFS clone of the working tree outside the Do
 | `interaction-host-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeInteractionTests` | the pinned digest is asserted |
 | `pacing-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodePacingTests` | SC-006 on the host |
 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests` | the whole scene bundle, digests included |
+| `cpu-new-suites` | `/usr/bin/time -p timeout 540 swift test --skip-build --package-path Packages/ExperiencesRound03 --filter 'AuroraGeode(Picking\|Interaction\|Pacing\|HighlightTwin)Tests'` | CPU time of the four new host suites |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target AuroraGeodeScene` | release compiles |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeShaders.swift` | no shared GLSL function redefined |
+| `sim-build-27-digests` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | an export with the new parity test and `<base>`'s shaders builds |
+| `sim-27-digests` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeHighlightParityTests --result-name r03g2306-sim-27-digests` | prints the SHA-256 of the nine recorded shader texts before any shader edit |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
 | `sim-27-base` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeHighlightParityTests --result-name r03g2306-sim-27-base` | SC-007: nine texts, five stills byte-equal, parity, vectors |
 | `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests AuroraGeodeExperienceTests/AuroraGeodeLitStillTests AuroraGeodeExperienceTests/AuroraGeodeLookParityTests AuroraGeodeExperienceTests/AuroraGeodeLitSafetyTests --result-name r03g2306-sim-27-lit` | the tests of R03-G23-04 and -05 still pass |
 | `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodePacingFlashTests --result-name r03g2306-sim-27-pacing` | SC-006: at most 2 flashes |
-| `sim-27-look` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLookPictureTests --result-name r03g2306-sim-27-look` | the pictures of ag-088 for the blind look |
+| `sim-27-look` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLookPictureTests --result-name r03g2306-sim-27-look` | with the look switch: the six pictures of ag-088 for the blind look |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests/AuroraGeodeInteractionTests AuroraGeodeExperienceTests/AuroraGeodeInputTests --result-name r03g2306-sim-27` | SC-001, SC-003, SC-004, SC-005, SC-008 |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills-input/ios27 --b <export>/docs/apps/aurora-geode/stills-input/ios27 --ids ag-001-aim ag-001-move ag-001-preview ag-041-aim ag-041-move ag-041-preview ag-081-aim ag-081-move ag-081-preview --limit 0` | the committed PNGs are the captured ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/aurora-geode/stills docs/apps/aurora-geode/stills-lit` | recorded stills untouched |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2306-ag-api.txt --update` | growth equals the contract; 0 public declarations without `///` |
 | `documented-api-ag-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode/Scene` | every shared name the game uses is in the VisualCore documents |
 | `documented-api-ag-experience` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/AuroraGeode/Experience` | the same |
-| `ci-mirror-h` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<filter of group h in ci.yml>'` | time of group h, alone |
+| `ci-mirror-h` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeode\|SnowflakeFoundry'` | time of group h, alone; the filter is read from `ci.yml` before the row runs (`AuroraGeode` alone until R03-G24-04 has moved Snowflake Foundry in) |
 | `docs` | `python3 scripts/validate_docs.py` | links and tables |
 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents agree |
 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | scripts, alone |
@@ -300,10 +308,15 @@ reading a pattern. `<clone>` is an APFS clone of the working tree outside the Do
 
 - **A filter that matches no test ends with exit 0.** A test row passes only when its log shows more than 0 tests, and
   that count is copied into the evidence. Every suite type is named like its file.
-- `sim-27-look` runs with `TEST_RUNNER_VC_WRITE_LOOK`, `sim-27` with `TEST_RUNNER_VC_WRITE_STILLS`, no other row with
-  either. Without the switch the look suite draws and checks but writes nothing.
+- `sim-27-look` runs with `TEST_RUNNER_VC_WRITE_LOOK=<scratch>/look`, `sim-27` with
+  `TEST_RUNNER_VC_WRITE_STILLS=<export>/docs/apps/aurora-geode/stills-input/ios27`, no other row with either. Before
+  each of the two the named folder is removed: an export of a commit that already holds the stills would else be
+  compared with its own copy, and `stills-copy-equal` could not fail. Without the switch the look suite draws and checks
+  but writes nothing.
 - If `sim-27-base` or `sim-27-pacing` fails, no later simulator row is run.
-- New host tests stay at 30 s or below together; none asserts a wall-clock time.
+- The three new game suites and the picking suite stay at 60 s of CPU time together (`user` plus `sys` of
+  `cpu-new-suites`, alone on the machine, already built). The elapsed time says little, because other gates load the
+  machine. No test asserts a time.
 
 ## CI groups
 
@@ -322,7 +335,7 @@ reading a pattern. `<clone>` is an APFS clone of the working tree outside the Do
 
 | Step | Work | Needs |
 |---|---|---|
-| 1 | `baseline`, `api-before`, `documented-decls-before`, model rows | — |
+| 1 | `baseline`, `api-before`, `documented-decls-before`, model rows; the type check of `allowsSteps`; `sim-build-27-digests`, `sim-27-digests` before any shader edit | — |
 | 2 | **the VisualCore window**: both lifts, tests, API, references, push | no other window open |
 | 3 | highlight in the CPU twin, `look-*` | — |
 | 4 | picture and `pacing-host`; shaders, `setHighlight`, `show`, cameras; `sim-27-base`, `-lit`, `-pacing` | 2, 3 |
@@ -344,7 +357,9 @@ retests every result.
 |---|---|
 | the halo may be hidden from some camera positions, and light alone may not be enough | R03-G23-07: an own shape |
 | one pacer across levels, 60 frame indices a second at 120 Hz, new drawing on the pacer's cut, the caller's loop of the contract | R03-G23-10 |
-| Increase Contrast switched on during play is one more cut in the same line, not a flash of its own | R03-G23-07 |
+| the bound of 2 flashes has no spare swing; the exact search leaves out the beat, tiers below the first, other window shapes and a moved camera (samples only, research D2) | R03-G23-10: the six cases on the full screen, in every tier, with an orbited and a near camera; device campaign |
+| a switch of the quality tier, and Reduce Motion switched on during a step, are changes outside the pacer: at most one swing more each, so at most 3 flashes | R03-G23-10 |
+| Increase Contrast changes only the gain, at gain 1 nothing; it goes through the pacer. A look of its own would not | R03-G23-07 |
 | which of two overlapping frames VoiceOver names when a finger explores | device campaign |
 | a light tapped during a step is up to one place from where it is drawn | R03-G23-10: look on a full screen |
 | latency and feel | device campaign |

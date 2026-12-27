@@ -11,6 +11,7 @@ copy.
 python3 -B .autonomy/private/lead-scripts/g2306/agbound.py
 python3 -B .autonomy/private/lead-scripts/g2306/run_bound.py 4 0 50 1 start 36,16,0
 python3 -B .autonomy/private/lead-scripts/g2306/run_trace.py 2 start 36,16,0
+python3 -B .autonomy/private/lead-scripts/g2306/near_model.py
 python3 -B .autonomy/private/lead-scripts/g2306/run_frames.py
 python3 -B .autonomy/private/lead-scripts/g2306/run_arrows.py
 ```
@@ -22,7 +23,7 @@ when a step may bring a new light, else 0".
 ## Shared part (the VisualCore window)
 
 ```bash
-timeout 540 swift test --package-path Packages/VisualCore --filter 'SphereViewTests|SphereFram|CarrySessionTests'
+timeout 540 swift test --package-path Packages/VisualCore --filter 'SphereViewTests|SphereFram|CarrySessionTests|TwistSessionReframe'
 timeout 540 swift test --package-path Packages/VisualCore --filter BlendPacerTests
 python3 scripts/check_public_api.py --update && python3 scripts/check_public_api.py
 ```
@@ -46,11 +47,14 @@ A filter that matches nothing ends with exit 0. A run counts only when its log s
 2. Clone the built `External/projectm-ios/Build/ANGLEFrameworks` into the export.
 3. `sim-build-27` of [plan.md](plan.md) §Run-checks.
 4. In this order, one after the other: `sim-27-base`, `sim-27-lit`, `sim-27-pacing`, `sim-27-look`, `sim-27`.
-5. Only for `sim-27-look`: set `TEST_RUNNER_VC_WRITE_LOOK` in the shell to `<scratch>`. Somebody who does not know the
-   selection writes down for each of the six pictures of ag-088 which light is lit. The key is read afterwards. After a
-   wrong answer step 6 waits.
-6. Only for `sim-27`: set `TEST_RUNNER_VC_WRITE_STILLS` in the shell to the export's still folder. In any other row it
-   would let the older still suites write there too.
+5. Only for `sim-27-look`: remove `<scratch>/look` and set `TEST_RUNNER_VC_WRITE_LOOK` in the shell to it. The row
+   writes `look-1.png` … `look-6.png` and, in a folder of its own, the key, which is moved away unread and is not
+   printed in the log. The look is a step and a task of its own, with the order of SC-007: somebody who has seen neither
+   tasks, test, log nor key writes down for each picture which light is selected, how sure, and by what. The key is read
+   afterwards. After a wrong or unsure answer step 6 waits.
+6. Only for `sim-27`: remove the export's folder `docs/apps/aurora-geode/stills-input/ios27`, make it empty and set
+   `TEST_RUNNER_VC_WRITE_STILLS` in the shell to it. In any other row it would let the older still suites write there
+   too.
 7. Look at the nine stills, copy them to `docs/apps/aurora-geode/stills-input/ios27/`, write `SHA256SUMS`.
 8. `stills-copy-equal`.
 
@@ -68,8 +72,9 @@ in this gate.
 |---|---|---|
 | flashes in each of the six cases, with and without Reduce Motion | at most 2 | RECORD |
 | flashes of case 2 with gaps of 30 and 12 (record only) | 3 | RECORD |
-| largest region change of the set | 0.385 | RECORD |
-| uniform vectors of classes 9 and 10 | at most 26 | RECORD |
+| largest region change of the set, cases 1 … 5 | 0.31 | RECORD |
+| flashes of case 2 at 1.2 radii and pitch 0.6, cuts only | at most 2 | RECORD |
+| uniform vectors of programs 10 and 11 | at most 26 and 16 | RECORD |
 | halo: least contrast, least pixels, all lights of the four levels | 4.48, 68 | RECORD |
 | blind look at ag-088, six pictures | the lit light is named | RECORD |
 | accessibility frames under 44 points or outside | 0 | RECORD |
@@ -78,4 +83,5 @@ in this gate.
 | height of the two rows at 390, 375 and 320 points | not predicted | RECORD |
 | interaction digest | — | RECORD |
 | new public declarations of VisualCore | about 20 | RECORD |
+| CPU time of the four new host suites | limit 60 s | RECORD |
 | time of CI group h | 331 … 371 s | RECORD |

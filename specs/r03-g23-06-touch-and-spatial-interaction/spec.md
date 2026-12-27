@@ -5,7 +5,7 @@
 **Created**: 2026-12-27
 
 **Status**: Clarified on 2026-12-27. O1 … O5 are decided as recommended (§Clarifications). Amended at plan on
-2026-12-27; the changes are listed in §Amended at plan.
+2026-12-27; the changes are listed in §Amended at plan. Corrected at checklist on 2026-12-27; §Corrected at checklist.
 
 **Ledger gate**: R03-G23-06 (migration ledger, game feature of experience R03-G23) · FR-R03G2306-###,
 SC-R03G2306-###, T-R03G2306-###
@@ -277,7 +277,8 @@ limits and leave the fingerprint unchanged.
 2. **Given** a light selected, **When** a facet is tapped, **Then** the light stays selected and lit, nothing is sent.
 3. **Given** a drag from a facet, from empty space or from a locked light after its cue, **When** it moves, **Then** yaw
    and pitch change at π/600 rad per point within the limits; the play never changes.
-4. **Given** a moved camera, **When** "Reset view" is chosen, **Then** the camera equals the level camera exactly.
+4. **Given** a moved camera, **When** "Reset view" is chosen, **Then** target, distance, yaw and pitch equal those of
+   the level camera exactly.
 
 ---
 
@@ -342,23 +343,39 @@ series and simulator frames of the fastest input keep the flash rules.
   means nothing.
 - **A pull on a light that reaches past the neighbour** stays at the neighbour. The next place needs a second drag.
 - **A preview left by keys.** It stays, also while a finger only looks, is shown and read as "preview, not set" until
-  Return or "Set" sends it, or Escape, another control, a button press, undo, redo, restart or check drops it. Check
-  judges the setting of the play, never a preview.
+  Return or "Set" sends it, or Escape, a tap on empty space, another control, a press on a direction, a pull or swing,
+  undo, redo, restart or check drops it. A press on the button of the same control keeps it. A place outside or taken
+  stays a preview in words. Arrows of a "move" go round the eight directions and never back to none; Escape does that.
+  Check judges the setting of the play, never a preview.
 - **A command during a touch** (key, button, accessibility). It first ends the touch: the preview held by the finger
-  goes, then the command runs. A preview set by keys is not the touch's; the command treats it as without a touch.
-  Lifting the finger afterwards sends nothing. This is what the shared carry session does with `forget()`. An unknown
-  element id is looked up before that and changes nothing, not even the touch.
+  goes, then the command runs. A preview set by keys is not the touch's; the command treats it as without a touch. The
+  rest of that touch, until every finger is lifted, selects, clears, previews and sends nothing; only a camera drag that
+  already runs goes on.
+  - **Escape during a pull or a swing** is used up by dropping it: the selection stays. During any other touch it acts
+    as without one.
+  - **Return** then finds no preview: it sends nothing and reads the control. **An arrow** counts from the value in use.
+  - A pull or swing replaces a preview left by keys. When it is dropped, by whatever cause, that older preview does not
+    come back.
+  - The shared call `forget()` drops the pull and marks the touch as suppressed. It does not end a press on empty space,
+    whose lift would clear the selection that the command just made; the controller therefore drops every event of a
+    suppressed touch.
+  - An unknown element id is looked up before all that and changes nothing, not even the touch.
 - **The aim that is already set**, pressed in the row: it is sent, the rules refuse it as `unchanged`: no edit, no cue.
 - **A preview after the last edit is spent.** Looking stays free. Letting go is sent and refused; the picture returns.
 - **A finished level.** A drag on a light tells once that the level has ended and previews nothing. The rules' answer
   `levelEnded` comes before "locked", so a locked light gives the same text then. Taps and the camera work as before.
 - **A light whose fan is short.** In 20 levels some pose leaves less than 22 points of rod to touch [M]; row, keys and
   elements turn it.
+- **A change while zoomed in.** It is a cut, as with Reduce Motion (FR-008). At the distance of the level camera or
+  farther away, whatever the angle, a change of one light is a step again.
 - **A light or facet outside the view** (zoomed in) has no accessibility element until it returns. Rows, keys and "Reset
   view" still work.
 - **A change of several lights at once** (restart, or an undo and the next one before the picture has moved) is a cut.
   The drawing could blend it, but one such blend can swing a region three times [M]. Another level is a cut as well.
-- **A new light together with a new setting.** The light changes first, by a cut at the shown setting; the step follows.
+- **A new light together with a new setting.** The light changes first, by a cut at the shown setting; the step follows
+  16 frames later. A player who pulls an unselected light therefore sees it lit first and moving a quarter of a second
+  later; words and rows do not wait. Where changes are cuts (Reduce Motion, fallback, near camera), light and setting
+  change in one cut.
 - **Wishes during a running step.** The step is finished first; then the newest wanted state follows in one change.
   States passed in between may never be drawn.
 - **Reduce Motion switched on during a step:** the drawing shows its end at once. This one jump comes from the setting,
@@ -408,8 +425,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - A press on a direction MUST send exactly one action. Both rows are the shared `PuzzleSlotStrip`; eight touching
     cells need 352 of the 366 points of the panel on a 390-point window. On a narrower window a row wraps.
 - **FR-R03G2306-006** (camera): Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change
-  the distance, "Reset view" and a double tap on empty space MUST restore the level camera exactly. Limits: yaw 0 ± π,
-  pitch 0.6 … 1.2, distance 1.2 … 4 radii (more in portrait).
+  the distance, "Reset view" and a double tap on empty space MUST restore target, distance, yaw and pitch of the level
+  camera exactly. Limits: yaw 0 ± π, pitch 0.6 … 1.2, distance 1.2 … 4 radii (more in portrait).
   - Camera changes never change play, selection or preview, and are not paced: they follow the finger.
   - The lit drawing and its flat fallback MUST use the same camera and window shape; with none set, both keep their
     recorded pictures bit for bit.
@@ -428,11 +445,15 @@ series and simulator frames of the fastest input keep the flash rules.
   setting with preview, selected control and gain (0 with nothing selected). It is held by the shared `BlendPacer`.
   - A wanted setting that differs from the drawn one in exactly one light of the same level is a step with the length
     R03-G23-05 gives. A new selection or gain wanted with it is a cut of its own before the step. Everything else,
-    Reduce Motion or the fallback: a cut.
+    Reduce Motion, the fallback or a camera nearer than the level camera: a cut.
   - No change MUST start before `stepGap` frames after the start of a step nor before its end, nor before `cutGap`
     frames after a cut. The first picture is drawn at once. A wish equal to the picture costs nothing.
   - A wanted state that no longer changes MUST be at rest after at most 63 frames (36 and a step of 27), or 79
     when light and setting both changed (16 more).
+  - **Near camera.** While the camera is nearer to the centre than the level camera of the window, no step starts; every
+    change is a cut. A step near the camera swings a region up to four times by itself, so an edit to and fro gives 4
+    flashes, above the safety bound of 3 (ag-010 at 1.2 radii [M], research D2). A cut swings a region once from any
+    camera. A step that already runs is finished.
   - The caller supplies the frame index, at most 60 a second, also on a 120 Hz display. An index that falls back never
     draws the wanted state at once. The caller MUST ask the drawing on every frame whether it can step, and MUST pass
     length 0 as soon as it reports a `fallbackReason`.
@@ -442,9 +463,11 @@ series and simulator frames of the fastest input keep the flash rules.
     Return: set it; Escape: drop the preview, or with none the selection;
   - F and Shift-F: read the next or previous facet;
   - ⌘Z: undo; ⇧⌘Z: redo; ⌘R: restart; Space: check; 0: reset view.
-  - A key during a touch first drops the preview held by the finger (§Edge Cases), then does this.
+  - A key during a touch first drops the preview held by the finger, then does this; Escape is used up by that (§Edge
+    Cases).
   - →, ← or Return with nothing selected send nothing and announce "Select a light first". Return without a preview
-    sends nothing. → and ← on a locked light give the cue and text of `lockedSource` and preview nothing.
+    sends nothing. → and ← on a locked light give the cue and text of `lockedSource` and preview nothing. After the end
+    → and ← give the text of `levelEnded` on every light and preview nothing; there Return has nothing to send.
 - **FR-R03G2306-010** (assistive elements): Accessibility MUST expose two adjustable elements per light, one adjustable
   "Crystal" element (at most 7 in the curriculum, 9 under the rules) and the buttons of the two rows.
   - Light: label "Light k, aim" or "Light k, move"; value: aim or place in use, "preview, not set" when there is one,
@@ -504,7 +527,9 @@ camera rate; drag start 10 points and double-tap interval 0.3 s (shared recogniz
   - The stored solutions of the four levels, played by dragging, end solved with 2, 2, 3 and 5 edits. The stored
     solutions of all 100 levels, played through the button map on the host, end solved with 311 edits together.
   - One more transcript on ag-041 gives a key, a button press and an accessibility command, each during a drag: lifting
-    the finger adds nothing. An accessibility action with an unknown id during a drag changes nothing.
+    the finger adds nothing. Three more host cases there: Escape during a drag drops it and keeps the selection; Tab
+    during a press on empty space selects, and the lift clears nothing; a preview left by keys, then a drag dropped by a
+    second finger, leaves no preview. An accessibility action with an unknown id during a drag changes nothing.
 - **SC-R03G2306-002** (picking): On ag-001, ag-041 and ag-081 at their start, 390 × 844, level camera and pitch 0.6, 100
   % of 64 points per level (cell centres of an 8 × 8 lattice over the screen rectangle of the bed) pick what an
   independent test of the order in FR-002 names. No tap sends an action.
@@ -523,9 +548,11 @@ camera rate; drag start 10 points and double-tap interval 0.3 s (shared recogniz
   within the limits for every event; a reset gives `AuroraGeodeStep.levelCamera` in target, distance, yaw and pitch
   exactly; lit and flat drawing use the same camera after each event; no camera transcript changes the fingerprint.
 - **SC-R03G2306-005** (parity and refusals): Keyboard, button and accessibility transcripts of the intents of SC-001
-  give identical action lists and edit counts (20 of 20 each). Substitutes for gestures without a key: "Reset view" for
-  the orbit, Escape for the second finger. A transcript of 13 cases covers all eleven refusal reasons: each gives its
-  cue and text and an unchanged fingerprint.
+  give identical action lists and edit counts (20 of 20 each). Substitutes for gestures that a route does not have:
+  "Reset view" for the orbit; for the second finger Escape by key, and selecting the other control of the same light by
+  button or assistive action. The button route has no "Reset view" of its own; its transcripts send that command as the
+  later screen's button will. A transcript of 13 cases covers all eleven refusal reasons: each gives its cue and text
+  and an unchanged fingerprint.
 
   | Case | Level and state |
   |---|---|
@@ -547,9 +574,13 @@ camera rate; drag start 10 points and double-tap interval 0.3 s (shared recogniz
   - Host, exact: under the fastest input (a new wanted state at every frame, 180 frames; alternating values of one
     light, of two lights, selections, gains, levels, all mixed, with and without Reduce Motion) the gaps of FR-008 hold,
     no step is broken off by a new wish, and the last wanted state is at rest at most 79 frames after it last changed.
-  - Simulator, iOS 27.2: 180 frames at 128 × 128, level camera, through the pacer, with and without Reduce Motion, in
-    six cases. Five are the worst orders the exact search found, played in a loop, each wish served on the first frame
-    the rule allows; the sixth is a seeded walk over legal edits with changing selections on ag-013.
+    With the camera of the controller at 1.2 radii every answer is a cut; at the level camera's distance and pitch 0.6 a
+    change of one light is a step.
+  - Simulator, iOS 27.2: 180 frames at 128 × 128, level camera, first quality tier, gain 1, the glow on and the beat
+    running from index 0, through the pacer, with and without Reduce Motion, in six cases. Five are the worst orders the
+    exact search found, played in a loop, each wish served on the first frame the rule allows (first the state before
+    the arrow at rest; the pictures are given to the pacer directly, because some of them follow only when one wish
+    replaces another); the sixth is a seeded walk over legal edits with changing selections on ag-013.
 
     | Case | Level | Order of wishes (place / aim of the light) |
     |---|---|---|
@@ -559,18 +590,26 @@ camera rate; drag start 10 points and double-tap interval 0.3 s (shared recogniz
     | 4 | ag-021 | light 0 steps 1.3 → 3.3 unlit; then 2.3/3 2.2/0 with "move" of light 0, and 3.3/3 2.2/7 unlit, in turn (cuts) |
     | 5 | ag-080, ag-013 | light 0 steps 3.4/7 → 1.2/6 lit (a wish that replaces others); ag-013; ag-080 at its start; ag-013 |
 
-    Case 2 is also played with gaps of 30 and 12, for the record only: the model predicts 3 flashes. No 8 × 8
-    region flashes more than 2 times in any 60-frame window (shared `FlashCounter`; the safety bound is 3). The largest
-    region change over all cases is at least 0.1, so that an empty picture cannot pass. The starts of changes that the
-    driver reports are compared with the pacing rule; the beat moves the picture on every frame, so counting changed
-    frames would prove nothing.
+    Case 2 is also played with gaps of 30 and 12 (a `BlendPacer` made with them; the settings refuse them), for the
+    record only: the model predicts 3 flashes. And case 2 is played once with the camera at 1.2 radii and pitch 0.6,
+    where every change is a cut. No 8 × 8 region flashes more than 2 times in any 60-frame window (shared
+    `FlashCounter`; the safety bound is 3). The largest region change over all cases is at least 0.1, so that an empty
+    picture cannot pass. The starts in the pacer's answers are compared with the pacing rule; the beat moves the picture
+    on every frame, so counting changed frames would prove nothing.
 - **SC-R03G2306-007** (highlight and base stills): On iOS 27.2, level camera, 256 × 256, ag-001, ag-041, ag-081 and
   ag-088 at their start:
   - every light, selected in turn, matches its CPU twin within 2/255 and keeps contrast and pixel count of FR-007,
     measured without the glow;
   - **before any still is recorded**, a person or agent who does not know the selection names the lit light on ag-088
     from pictures of the real renderer, at 256 × 256 and at 390 × 844, for each of its three lights; the answers are
-    written down, then the key is read. A wrong answer stops the stills and brings the selection shape of R03-G23-07
+    written down, then the key is read.
+    - Shown: six pictures with neutral names, one after the other in full size, "move" selected (the halo alone, the
+      weaker of the two), the lights in another order in each size. No unselected picture, no key, no file name or log
+      that tells the light.
+    - Told: that three lights hang in a crystal, that in each picture one of them is selected, and to say which one by
+      its place in the picture, how sure, and by what it was seen. Not told: that the mark is a ring on the floor, how
+      often each light comes, or this specification. An agent opens the six files only.
+    - A wrong or an unsure answer counts as wrong. It stops the stills and brings the selection shape of R03-G23-07
     forward;
   - after the selection is cleared, the picture equals the one before it; with nothing selected and no camera set the
     five R03-G23-05 stills are byte-identical to `SHA256SUMS`.
@@ -603,6 +642,13 @@ are a flash. "Halo" cases change the lit light as well.
   is why steps need a longer gap than cuts.
 - The halo alone changes a region by up to 0.181 and is a swing of its own. So the selection is paced together with the
   setting, not beside it.
+- **What the bound of 2 leaves out, said plainly.** There is no spare swing at 36 and 16: 5 of at most 5. The exact
+  search holds the beat still, looks from the level camera, in a square window, in the first quality tier. Samples at
+  the checklist found nothing above 5 for the beat, the lower tiers and a tilted camera, but 8 swings, 4 flashes, near
+  the camera; therefore FR-008 cuts there. Outside the pacer lie: the camera itself, a switch of the quality tier and
+  Reduce Motion switched on during a step. Each such switch is at most one swing more (arithmetic), so at most 3
+  flashes, the safety bound. R03-G23-10 measures the six cases on the full screen, in all tiers and with an orbited
+  camera; the device campaign repeats them.
 - An argument covers what the cases do not: 60 frames hold at most 5 cuts 12 apart, each at most one swing per region,
   so at most 2 flashes. For steps there is no such proof; 28 of 100 levels were computed, and one picture stands for 2
   or 3 frames. The plan repeats the model with all levels; the simulator decides.
@@ -639,7 +685,7 @@ flashes), and one `run_…` file per section: `sizes`, `picks`, `cover`, `order`
   events or previews. Pointer transcripts are fixtures that prove the mapping.
 - **Invalid actions.** The rules refuse; the interaction reports the cue and announces the reason. Only two answers are
   given without asking the rules, with the same cue and text: a drag or arrow on a locked light while the play is open,
-  and a drag after the end.
+  and a drag or arrow on any light after the end.
 - **Refusal table** (shared `SceneAnnouncements` wherever one fits). Lights are counted from 1, as their dots show:
 
 | Reason | Cue | Text |
@@ -713,21 +759,22 @@ flashes), and one `run_…` file per section: `sizes`, `picks`, `cover`, `order`
 
 ## Handed to later gates
 
-- **R03-G23-07:** real wiring of VoiceOver, Switch Control and increased contrast; when `showsVerdict` is true; the
-  first-use hint that a light is pulled and a beam is swung; haptics and sound for the cues.
+- **R03-G23-07:** if it adds a look for Increase Contrast, the flash statement of that switch (today only the gain could
+  change, and at gain 1 nothing does); real wiring of VoiceOver, Switch Control and increased contrast; when
+  `showsVerdict` is true; the first-use hint that a light is pulled and a beam is swung; haptics and sound for the cues.
 - **R03-G23-08:** the experience core with saved play; nothing of selection, preview or camera goes into it.
   `qualityTiers` equal the four rows of the look table.
 - **R03-G23-09:** golden pictures of selected and previewed states, the digest of the expanded shader variants.
 - **R03-G23-10:** the presenter: one pacer kept across levels, at most 60 frame indices a second at 120 Hz, the history
-  buttons, drawing of the cues, a look at the halo on a full screen; the flat fallback asks for cuts as Reduce Motion
-  does.
+  buttons, drawing of the cues, a look at the halo on a full screen; the flash cases of SC-006 on the full screen, in
+  all four quality tiers and with an orbited and a near camera; the flat fallback asks for cuts as Reduce Motion does.
 - **X-R03-G23:** every iOS 26.5 run. **Device campaign:** latency, feel, VoiceOver, hardware keyboards.
 
 ## Contradictions and gaps found (the source wins)
 
 | Place | Says | Source or remedy |
 |---|---|---|
-| hand-over T-R03G2305-052 | 20 frames between two step starts, 10 between two cuts | [M] shows 3 flashes at 22 and at 10; this gate asks for 30 and 12 (O4) |
+| hand-over T-R03G2305-052 | 20 frames between two step starts, 10 between two cuts | [M] shows 3 flashes at 22 and at 10; this gate asks for 36 and 16 (P1) |
 | R03-G23-05 flash statement | bound shown for the second edit of ag-021 to and fro | says nothing about a light that changes its place; the cases of SC-006 are other levels |
 | `SphereFraming.orbitLimits`, `SphereFramer` | first view yaw 0.6, pitch 0.35 | `AuroraGeodeStep.levelCamera`: yaw 0, pitch 1.0 (O5) |
 | flat fallback drawing | keeps a camera of its own from the snapshot, cannot step | gets the shared camera; every change is a cut |
@@ -800,9 +847,27 @@ The final cut is the file table of plan.md.
 | P11 | FR-007 | two further programs instead of an addition to the slab's | the recorded texts stay byte-identical |
 | P12 | US1 to O5 text | one line shortened | it had 121 characters |
 
+## Corrected at checklist, 2026-12-27
+
+| Id | Where | Change |
+|---|---|---|
+| F1 | FR-008, §Edge Cases, SC-006, §What the flash model says | nearer than the level camera every change is a cut; a step seen from near gives up to 4 flashes [M] |
+| F2 | contract §Programs | the new programs are 10 and 11 with a class stride of 12; number 10 would have been the pins, 9 is asserted unknown |
+| F3 | §Edge Cases, FR-009, SC-001 | a command during a touch: Escape, Return and arrows, a press on empty space, a replaced preview |
+| F4 | contract §Programs; plan | the nine shader digests are printed before the first shader edit |
+| F5 | contract, `BlendPacer` | its answers are complete and it is tested with the gaps of both games |
+| F6 | US3, FR-006; contract, `SphereView` | what "exactly" compares; the test holds its own copy of the old expressions |
+| F7 | §What the flash model says, §Handed to later gates, §Contradictions | what the bound leaves out, and the gates that measure it; 30 and 12 removed as a demand |
+| F8 | SC-006 | tier, glow, beat, start and pacer of the six cases; case 2 also from near |
+| F9 | SC-007 | the order of the blind look |
+| F10 | §Edge Cases, FR-009, §Replay, SC-005 | arrows after the end; partners of the second finger and the orbit on every route |
+| F11 | plan §Run-checks | switches, folders, CPU time, filter of group h |
+| F12 | §Edge Cases | a pulled light is lit first and moves 16 frames later |
+
 ## Assumptions
 
 - The presenter (frame loop, screen and registration) arrives at later gates; this feature is tested with a scripted
   frame index of at most 60 a second. At 120 a second the same gaps would allow twice the flashes.
 - The level camera depends on the level only, never on the setting, so no edit moves the view.
-- A cut is one step up or down in each region. The camera is moved by the player's finger and is not counted as a flash.
+- A cut is one step up or down in each region. The camera is moved by the player's finger and is not counted as a flash;
+  what the picture does while the camera stands somewhere else is counted (FR-008).

@@ -14,6 +14,7 @@ New at plan, in `models/`, run from the repository root:
 | `run_bound.py`, `run_trace.py`, `all.sh` | the bound for all levels; the order of wishes behind it; all chunks |
 | `run_views.py`, `run_frames.py`, `run_arrows.py` | D1, D5 |
 | `bound_*.txt`, `traces.txt`, `any/` | recorded outputs; `any/` without the rule of one light (D2) |
+| `near_model.py`, `agfast_p.c` | added at checklist: orders played with another camera, beat or tier |
 | `scratch/` | the bodies of the two lifts, their throw-away test and the stubs of the contract, as compiled |
 
 - `agbound.py` run alone compares 15 pictures of five levels, with and without a lit light and in the middle of steps,
@@ -98,12 +99,36 @@ Swings in 60 frames; 4 and 5 are 2 flashes, 6 and 7 are 3. All [M].
   were at rest 79 frames after the last change.
 - **Cuts only** (Reduce Motion, fallback): 60 frames hold 4 starts 16 apart, each at most one swing: 2 flashes
   (arithmetic). One switch of Reduce Motion during a step adds a cut of its own; it is not covered.
-- **Not covered**: several gains in one minute, more than two foreign levels, edited settings beyond two per level, the
-  beat, a moved camera. There is no spare swing. If the simulator shows more than 2 flashes, the gaps grow; the bound
-  does not.
-- **Worst orders for the simulator** (`traces.txt`), each 5 swings at 36 and 16: ag-002 (0.385, the largest region
-  change), ag-026 (0.384), ag-083 (0.374), ag-021 (two lights, cuts), ag-080 with ag-013 (levels). The control is ag-026
-  at 30 and 12: 6 swings.
+- **Not covered by the search**: several gains in one minute, more than two foreign levels, edited settings beyond two
+  per level, the beat, other quality tiers, other window shapes (the pictures are square), a moved camera. There is no
+  spare swing. If the simulator shows more than 2 flashes, the gaps grow; the bound does not.
+- **Added at checklist: a moved camera, the beat and the tiers, by samples** (the same engine; the camera, the swing
+  threshold and the tier as parameters) [M].
+
+  | Camera: distance in radii, pitch | Start settings, gain 1 | Most swings at 36, 16 | At 60, 16 |
+  |---|---|---|---|
+  | 2.2, 0.6 | 16 cases | 5 | — |
+  | 1.9, 1.0 | 9 cases | 5 | 4 |
+  | 1.9, 0.6 | 9 cases | **6** (ag-010) | 5 |
+  | 1.6, 1.0 | 9 cases | **6** (3 cases) | 5 |
+  | 1.6, 0.6 | 9 cases | **6** (ag-010) | 5 |
+  | 1.2, 1.0 | 14 of 16 cases, stopped by its time limit | **8** (ag-002, -010, -026) | — |
+  | 1.2, 0.6 | 16 cases | **8** (ag-010, -050) | 6 |
+
+  - 8 swings are 4 flashes, one more than the safety bound allows. The order is simple: on ag-010 with "aim" lit, one
+    wish to and fro (2.1 facing 2 and 3.2 facing 4), a step every 36 frames. Played, not only searched, it gives 8
+    swings. The light is so large on the screen that a step swings one region four times.
+  - No gap mends it: with 90 frames ag-050 and ag-074 still reach 6. The angle alone does no harm.
+  - **Decision: nearer than the level camera every change is a cut** (`allowsSteps`). Four starts of at most one swing
+    each are 2 flashes from any camera (arithmetic). Rejected: a lower end of 2.2 radii for the distance; the lights are
+    10 points wide, and zooming in is how a player hits them. Yaw other than 0 was not computed.
+  - The beat alone changes a region by at most 0.017 [L]. With the threshold lowered to 0.083, one of 15 cases reaches 6
+    swings (ag-010). Played with the beat at 14 phases that order stays at 4, and the five orders below, at four phases,
+    at 5. The three lower tiers give the same 5.
+- **Worst orders for the simulator** (`traces.txt`), each 5 swings at 36 and 16: ag-002, ag-026, ag-083, ag-021 (two
+  lights, cuts), ag-080 with ag-013 (levels). The figures 0.385, 0.384 and 0.374 in that file belong to the whole case,
+  not to the order: played in a loop, the five change a region by at most 0.242, 0.300, 0.268, 0.176 and 0.310. The
+  control is ag-026 at 30 and 12: 6 swings, also in the order of SC-006.
 
 ## D3: the pacer is lifted
 
@@ -120,7 +145,9 @@ Swings in 60 frames; 4 and 5 are 2 flashes, 6 and 7 are 3. All [M].
   game that blends does that, names its window and runs the reference regression." This is that gate, and it has a
   window anyway. **Decision: lift.** Moire Observatory's rules are `BlendPacer(blendGap: 16, cutGap: 16)` with a `next`
   of three lines; its own rests are unchanged, because N ≥ 18 is longer than its gap.
-- Scratch: a body ran with the series above and with the table of the contract, a falling index included.
+- Scratch: a body ran with the series above and with the table of the contract, a falling index included, all with 36
+  and 16. **16 and 16 with Moire's `next` did not run there**; `BlendPacerTests` covers both. That body subtracts frame
+  indices with a plain minus; the contract asks for the overflow rule of `DrawnStatePacer`.
 - `WavefrontWeaverFrameDriver` (153 lines) is not lifted: it only cuts, owns its drawing and runs on the main actor.
   `DrawnStatePacer` stays; `BlendPacer` does not stand on it, because a start inside `DrawnStatePacer` knows one gap
   only.
@@ -169,8 +196,8 @@ settings per level [M]:
 
 - Values as specified: halo 0.40 · gain, rods and signs times 1 + 0.6 · gain, at most 0.40. Predicted least contrast
   4.48 and 68 pixels.
-- Two more program classes, as R03-G22-06 does with its tenth: the nine recorded texts stay as they are, and an unlit
-  picture draws with them only.
+- Two more programs, 10 and 11 with a class stride of 12 (contract §Programs), as R03-G22-06 does with its own: the nine
+  recorded texts stay as they are, and an unlit picture draws with them only.
 - **The look comes before stills.** `AuroraGeodeLookPictureTests` draws ag-088 with each of its three lights selected,
   at 256 × 256 and 390 × 844. Somebody without the key names the lit light. The model cannot answer that: it knows
   contrast, not whether a trace beside the halo is taken for one. After a wrong answer no still is recorded, and the

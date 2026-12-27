@@ -53,25 +53,29 @@ and infinity are bad values. Integers are reported as doubles.
 |---|---|---|---|
 | tap on a light / its fan | its "move" / its "aim" | stays when it is the same control, else dropped | none |
 | tap on a facet | — | — | none; reads |
-| tap on empty space, `clear` without a preview | cleared | dropped | none |
+| tap on empty space; `clear` without a preview and without a pull or swing to end | cleared | dropped | none |
 | drag from a free light / its fan | its "move" / its "aim" | follows the finger, replaces one set by keys | one on lifting, none at the first value |
 | drag from a locked light or its fan | — | — | none; cue and text once, then the camera |
 | drag from elsewhere, pinch | — | — | none; camera |
-| second finger, system cancel, resize during a drag | — | the finger's is dropped | none |
+| second finger, system cancel, resize during a drag | — | the finger's is dropped; one by keys that it had replaced does not come back | none |
 | `select`, `nextControl`, `previousControl` | that control | dropped if on another control | none |
-| `moveCandidate` | — | next candidate in the row's order; none at the value in use | none |
-| `setCandidate` | — | dropped | the previewed edit, if there is one |
+| `moveCandidate`, free light, open play | — | next candidate in the row's order, from the preview or the value in use; none at the aim in use | none |
+| `moveCandidate`, locked light or after the end | — | — | none; cue and text |
+| `moveCandidate`, `setCandidate`, `setDirection` without a selection | — | — | none; "Select a light first" |
+| drag from any light or fan after the end | — | — | none; the text of `levelEnded` once |
+| `setCandidate` | — | dropped | the previewed edit; none without one, and the control is read |
 | `setDirection` | — | dropped | one edit |
 | `nextFacet`, `previousFacet` | — | — | none; reads |
-| `clear` with a preview | — | dropped | none |
+| `clear` with a preview, or when it ended a pull or a swing | — | dropped | none |
 | undo, redo, restart, check | — | dropped | that one |
 | `resetView`, double tap on empty space | — | — | none; camera |
 | play or scene of another level | cleared | dropped | none |
 | refused action | — | dropped | none again |
 
 **Any command during a touch**: first the preview held by the finger goes and the touch falls silent until every finger
-is lifted; then the row of the command applies. A preview set by keys is touched only by the command's own row. An
-unknown element id is answered before that, with no change at all.
+is lifted; then the row of the command applies. A silent touch also clears nothing when it is lifted from empty space; a
+camera drag that runs goes on. A preview set by keys is touched only by the command's own row. An unknown element id is
+answered before that, with no change at all.
 
 ## The picture's line
 
@@ -97,6 +101,9 @@ frames after a step, 16 after a cut. A step takes 22 … 27 frames, or 0 under R
 | `during` | commands given while a finger is down, with the event index; else empty |
 | `actions` | expected action list in the Core's text form |
 | `fingerprint`, `replayDigest` | expected after the last event |
+
+20 transcripts by touch and 20 each by row, key and access (SC-001, SC-005), one mixed on ag-041: 81 cases. The three
+host cases of SC-001 on commands during a touch and the 13 refusals stand in the test, not in the file.
 
 Coordinates are computed once from the level camera, rounded to 0.25 points and stored; the test never derives them from
 the code it tests. Two runs print the digest of the file's results, the third asserts the pin.
