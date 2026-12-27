@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "\\.sorted|\\.sort\\(",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeavePartCodes.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(' -- Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeavePartCodes.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:02:54+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.ww-no-own-sort.log",
+  "log_sha256": "6a5acfd822361185a110d49672f456e04a9a9da5ad8c0cdf7c247e2d6578aaae",
+  "name": "ww-no-own-sort",
+  "started": "2026-12-27T02:02:54+00:00",
+  "timed_out": false
+}

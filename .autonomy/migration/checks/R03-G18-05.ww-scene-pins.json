@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "1769e6c06",
+    "Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift",
+    "251",
+    "257"
+  ],
+  "command": "python3 scripts/compare_line_range.py 1769e6c06 Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift 251 257",
+  "elapsed_seconds": 0.034,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:02:54+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.ww-scene-pins.log",
+  "log_sha256": "43c246e07e797159d6e8837d492a86e6a2e6d1852302eaffcd10e8dacc56c71a",
+  "name": "ww-scene-pins",
+  "started": "2026-12-27T02:02:54+00:00",
+  "timed_out": false
+}

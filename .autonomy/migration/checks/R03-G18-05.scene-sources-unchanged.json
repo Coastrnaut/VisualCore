@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "1769e6c06",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Core",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverScene.swift",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverGeometryDrawing.swift",
+    "docs/apps/wavefront-weaver/stills"
+  ],
+  "command": "git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverScene.swift Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverGeometryDrawing.swift docs/apps/wavefront-weaver/stills",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:02:54+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.scene-sources-unchanged.log",
+  "log_sha256": "6fe41e42107e71450c5977e6a930eb2e3410f5a4f61bf0dcaf573e77aca927b4",
+  "name": "scene-sources-unchanged",
+  "started": "2026-12-27T02:02:54+00:00",
+  "timed_out": false
+}
