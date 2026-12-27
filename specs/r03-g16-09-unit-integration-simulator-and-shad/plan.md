@@ -209,6 +209,13 @@ not read them.
 - **Device automation**: prepared as text only: frame time and memory at each tier on D1 to D3 (SC-008), 16 MB rule
   replaced by the campaign's bound. Disabled until ImplementationLock-100.
 
+## Rulings of the lead (2026-12-27)
+
+- **Lifts (D8)**: both bodies are lifted, in this gate's own VisualCore commit with its own reference regression (D9).
+- **Order (D10)**: `<base>` is taken and the write run is made after R03-G17-06's adoption in `ColorVaultsPicking.swift`
+  is committed. Steps 1 to 4 may be drafted before.
+- **Contrast (D2)**: a contrast difference is named `target`; the tenth alteration proves it.
+
 ## Order of work
 
 | Step | What | Commit |
