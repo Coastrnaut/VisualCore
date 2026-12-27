@@ -34,9 +34,9 @@
 - Three items pass only in the sense of the earlier round-three scene specs: "no implementation details" (twice) and
   "technology-agnostic success criteria". The spec names shared builders, because the duplicate rule and the reuse rule
   need them, and test filters, because the exit gates must be exact. A strict reader would mark them partial.
-- No marker is in the spec. Five open points (O1 view into the crystal, O2 camera, O3 verdict part, O4 CI group, O5
-  moving fan) wait for `/speckit-clarify`; each has options and a recommendation, and the text follows the
-  recommendation. If O2 or O3 is answered otherwise, FR-005, FR-007, the hit-target table and the still sizes change.
+- No marker is in the spec. The five open points (view into the crystal, camera, verdict part, CI group, moving fan)
+  were
+  clarified on 2026-12-26 as recommended.
 - Counted against the archived prompt: 5 user stories, 12 functional requirements, 8 success criteria, input schema,
   guardrails, impossible states, replay strategy, response to invalid action, UI behaviour, limits, 3 counterexamples,
   GL-still acceptance, provenance, exit gates, traceability, files and duplicate rejection are present.

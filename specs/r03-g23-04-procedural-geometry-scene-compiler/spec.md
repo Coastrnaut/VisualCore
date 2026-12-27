@@ -139,44 +139,31 @@ from above, and world up.
   - The aurora, the verdict and the records of an in-between picture are those of one of its two snapshots, never
     computed from an in-between pose.
   - The snapshot carries each source's point and aim, which is all R03-G23-05 needs. Who builds the moving shapes is
-    open point O5.
+    clarify Q5.
 - **C9: Is anything lifted into VisualCore?** → No. A lift needs two real callers. The facet frame (edge middle,
   outward, along, up) and the exit point have one caller each today; the round-four crystal games are not built. All
   shapes above are existing shared builders. If a second game needs the facet frame, that gate lifts it and this game
   forwards to it with its pins unchanged.
 
-### Open points for the clarify step
+### Session 2026-12-26 (clarify)
 
-Each point has a recommendation, which the text of this draft follows.
+Decided by the lead under the owner's standing delegation, each as the draft recommended.
 
-- **O1: How does the player see into the crystal?**
-  - A: an open geode: a slab as floor and a low rim whose top (0.55) lies under the light plane (0.65).
-  - B: panes up to 1.02 now, hidden interior until R03-G23-05 makes them translucent.
-  - C: A now, and R03-G23-05 may add a translucent upper shell as its own part.
-  - **Recommendation: C.** The stills of this gate must show the truth with opaque drawing, and the hero art's faceted
-    shell stays possible. B fails the first condition.
-- **O2: Which camera?**
-  - A: the shared authored view (yaw 0.6, pitch 0.35, a low view).
-  - B: a steep view of this game: yaw 0 (north is up), pitch 1.0, with the shared target, distance factor and field of
-    view; both values lie inside the shared orbit limits.
-  - **Recommendation: B.** At pitch 0.35 a near curtain hides everything up to 1.01 units behind it at light height, so
-    a source next to a near facet disappears; at pitch 1.0 it is 0.24 units. Lattice points are also 1.5 to 1.8 times
-    farther apart on the screen (§Hit targets). One caller, so it stays in the game.
-- **O3: Is the verdict part always built, or only after a commit?**
-  - A: always, from `physicalJudge`; the presenter chooses when to draw it.
-  - B: only when the play state holds a committed outcome; the compiler then needs the outcome as input.
-  - **Recommendation: A.** The badges and curtains already show everything the verdict says, so nothing is given away,
-    and the compiler stays a function of the setting. R03-G23-07 decides when the mark is shown.
-- **O4: Which CI group runs the scene suites?** Aurora Geode is in round-three group a, whose last local mirror took
-  352.6 s (`R03-G23-03.ci-mirror-a`). Scene suites added about 90 to 115 s in recent gates; the lines are 432 s
-  (warning) and 459 s (move).
-  - A: stay in group a and measure; above 432 s Aurora Geode moves to a new group h.
-  - B: move to group e now (290.6 s with Time-Lock Labyrinth, `R03-G20-04.ci-mirror-e`).
-  - **Recommendation: A.** B would fill group e again when R03-G19 and R03-G20 add their look and input suites.
-- **O5: Who builds the moving fan of a turn or step?**
-  - A: R03-G23-05 moves the settled meshes with a matrix and fades rods between two snapshots.
-  - B: this gate adds a second, unpinned entry point that compiles fractional poses.
-  - **Recommendation: A.** Settled geometry stays the only geometry; B adds a rod whose length follows no rule.
+- Q1: How does the player see into the crystal? → A: an open geode in this gate: a slab as floor and a low rim whose top
+  (0.55) lies under the light plane (0.65); R03-G23-05 may add a translucent upper shell as a part of its own. Rejected:
+  panes up to 1.02 now (this gate draws opaque, so they would hide the interior in its stills).
+- Q2: Which camera? → A: a steep view of this game, yaw 0 (north is up) and pitch 1.0, with the shared target, distance
+  factor and field of view; both values lie inside the shared orbit limits. One caller, so it stays in the game.
+  Rejected: the shared view (pitch 0.35), in which a near curtain hides everything up to 1.01 units behind it at light
+  height, against 0.24 units at pitch 1.0.
+- Q3: Is the verdict part always built? → A: yes, from `physicalJudge`; the presenter chooses when to draw it, and
+  R03-G23-07 decides that. Rejected: only after a commit (the compiler would need the outcome as input).
+- Q4: Which CI group runs the scene suites? → A: group a (353 s today, before these suites), measured on the final tree
+  before the push; above the 432 s warning line Aurora Geode moves to a new group h, because the suites are expected to
+  add 90 to 115 s. Rejected: group e now (R03-G19 and R03-G20 still add suites there).
+- Q5: Who builds the moving fan of a turn or step? → A: R03-G23-05 moves the settled meshes with a matrix and fades rods
+  between two snapshots. Rejected: a second, unpinned entry point for fractional poses (a rod whose length follows no
+  rule).
 
 ## Product meaning
 
@@ -316,7 +303,8 @@ with its SHA-256 and compare it with the CPU projection.
   bit in that band's lane. The verdict MUST follow `physicalJudge`: the ring for `solved`, the hollow frame on the named
   target for `dark`, the solid diamond on the named curtain for `stray`. No state may be told by colour alone.
 - **FR-R03G2304-006**: The records MUST state every value of C7 and MUST equal the kernel's readout and judgement.
-- **FR-R03G2304-007**: The feature MUST provide the authored camera (O2) and, for R03-G23-06, the world centre of every
+- **FR-R03G2304-007**: The feature MUST provide the authored camera (clarify Q2) and, for R03-G23-06, the world centre
+  of every
   source and interior point (§Hit targets). It adds no gesture.
 - **FR-R03G2304-008**: Each tier MUST have the detail row of C6, and the scene MUST fit the tier's "Crystal solids"
   budget as planned by the shared batch planner. If it does not, the compiler MUST step down one row at a time, record
@@ -473,7 +461,7 @@ control that R03-G23-06 designs. Panes, badges, curtains and the verdict are for
 Distance between neighbouring lattice points at light height on a view of 390 × 844 points (drafting figures, least
 value over each crystal):
 
-| Crystal | Steep view (O2 B) | Shared view (O2 A) |
+| Crystal | Steep view (clarify Q2 B) | Shared view (clarify Q2 A) |
 |---|---|---|
 | ag-001, 5 × 4 | 32 pt | 19 pt |
 | ag-041, 7 × 5 | 25 pt | 14 pt |
@@ -505,7 +493,7 @@ first and then a direction, or zoom. This feature supplies the world centres and
 ## GL-still acceptance (code-only procedural art)
 
 - Five stills at 256 × 256 through the shared off-screen path (RenderHost.swift:499) with the shared Lambert part
-  drawing, black clear colour and the authored camera of O2.
+  drawing, black clear colour and the authored camera of clarify Q2.
 - Drafting sizes with the steep view: one lattice step is about 23 px in ag-001 and 17 px in ag-081; a rod is then about
   1.4 and 1.0 px wide, a curtain 5 and 4 px, a badge 5.6 and 4.1 px. The plan measures the bounding radii.
 - Colour roles (linear RGBA, for these stills only): ground (0.10, 0.12, 0.16, 1), crystal (0.45, 0.55, 0.70, 1), panes
@@ -614,7 +602,8 @@ Not reused by decision: `Mesh.sectorRing`, `SpokeLayout`, `Mesh.loft`, `Mesh.tic
 - `Packages/ExperiencesRound03/AuroraGeode/ExperienceTests/AuroraGeodeStillTests.swift`: the stills.
 - `docs/apps/aurora-geode/stills/ios27/`: five PNGs and `SHA256SUMS`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (targets and products `AuroraGeodeScene`,
-  `AuroraGeodeExperience` and their tests); `.github/workflows/ci.yml` only after the measurement of O4; `README.md`;
+  `AuroraGeodeExperience` and their tests); `.github/workflows/ci.yml` only after the measurement of clarify Q4;
+  `README.md`;
   `docs/automatedtesting.md`.
 
 ## Assumptions
