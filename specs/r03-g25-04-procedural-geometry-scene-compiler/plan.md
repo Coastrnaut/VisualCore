@@ -395,7 +395,7 @@ from the committed shared sources in a scratch package: counts, faces, heights a
 | A4 | medium | row 5b, T-005, T-007, T-009, T-041 | three tests that prove two tasks had no recorded run | new row 5b `pieces`; 33 rows |
 | A5 | low | §Pre-mortem 8 | said that the CI measurement comes before the push | the push does not wait for it |
 | A6 | low | T-033, quickstart §6 | the simulator log holds more `PROBE` lines than the 341, so a plain `diff` is never empty | the command leaves the other prefixes out |
-| A7 | low | contract §7, spec §Model predictions, T-011 | the gap from an end triangle to the core marks had no value | 1.786, bound 1.785 |
+| A7 | low | contract §7, spec §Model predictions, T-011 | the gap from an end triangle to the core marks had no value | 1.786, bound 1.785; corrected while testing: that is the disc, the `missing` triangle comes to 1.766, bound 1.765 |
 | A8 | low | T-009, T-029 | two commits without scan and push | scan; push |
 | A9 | low | contract §1, T-025, T-026 | "rebuilds only parts whose mesh changed" had no test | internal `partBuilds`, read in `releaseAndRebuild` |
 | A10 | low | row 24, T-039 | `docs-r2` was not in the plan | named there |

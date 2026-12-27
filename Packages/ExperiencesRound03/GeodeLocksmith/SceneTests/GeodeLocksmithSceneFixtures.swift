@@ -423,6 +423,8 @@ struct GeodeLocksmithPiece: Sendable {
     enum Form: Sendable {
         /// Exactly these points.
         case points([Vec3])
+        /// Exactly these points block by block, each block an equal share of the vertices.
+        case blocks([[Vec3]])
         /// All on this sphere, from pole to pole.
         case sphere(Vec3, Double)
         /// All on an upright cube of this edge, rounded by the bevel.
@@ -621,21 +623,24 @@ enum GeodeLocksmithSceneModel {
         return Piece(role: role, count: Count(v: 6 * n, t: 4 * n - 4), form: .points(points))
     }
 
-    /// Six flat blocks between two hexagons, each 0.9° short of the corners on both sides.
+    /// Six flat blocks between two hexagons, each 0.9° short of the corners on both sides; the first block lies in the
+    /// north and the others follow clockwise (first spoke 0).
     static func ring(_ role: Piece.Role, _ middle: Vec3, _ inner: Double, _ outer: Double, _ low: Double,
                      _ high: Double) -> Piece {
-        var points: [Vec3] = []
-        for corner in 0..<6 {
-            for side in [-0.9, 0.9] {
-                let angle: Double = (Double(corner) * 60 + side) * Double.pi / 180
+        var blocks: [[Vec3]] = []
+        for block in 0..<6 {
+            var points: [Vec3] = []
+            for degrees in [120.0 - 0.9, 60.0 + 0.9] {
+                let angle: Double = (degrees - Double(block) * 60) * Double.pi / 180
                 for radius in [inner, outer] {
                     for y in [low, high] {
                         points.append(Vec3(middle.x + radius * cos(angle), y, middle.z - radius * sin(angle)))
                     }
                 }
             }
+            blocks.append(points)
         }
-        return Piece(role: role, count: Count(v: 144, t: 72), form: .points(points))
+        return Piece(role: role, count: Count(v: 144, t: 72), form: .blocks(blocks))
     }
 
     /// The four pieces of the geode.
@@ -647,6 +652,11 @@ enum GeodeLocksmithSceneModel {
                 ring(.rim, middle, a + 0.05, a + 0.45, -0.16, 0.10),
                 ring(.crust, middle, a + 0.50, a + 0.95, -0.40, -0.06)]
     }
+
+    /// The geodes of two and three rings.
+    static let geodes: [[Piece]] = [geode(rings: 2), geode(rings: 3)]
+    /// The druses: index 4 · (R − 2) + row.
+    static let druses: [[Piece]] = (0..<8).map { druse(rings: $0 / 4 + 2, row: $0 % 4) }
 
     /// The druse of a row: side by side, then along the side.
     static func druse(rings: Int, row: Int) -> [Piece] {
@@ -756,8 +766,8 @@ enum GeodeLocksmithSceneModel {
         func add(_ kind: Kind, _ index: Int, _ records: String, _ pieces: [Piece]) {
             found.append(Part(kind: kind, index: index, records: records, pieces: pieces))
         }
-        add(.geode, 0, "\(size)", geode(rings: size))
-        add(.druse, 0, "\(size)", druse(rings: size, row: row))
+        add(.geode, 0, "\(size)", geodes[size - 2])
+        add(.druse, 0, "\(size)", druses[4 * (size - 2) + row])
         add(.seats, 0, Truth.list(truth.target), seats(truth.target))
         for i in 0..<size {
             let locked: Bool = level.locked.contains(i)
@@ -868,6 +878,13 @@ enum GeodeLocksmithTaker {
         let points: ArraySlice<Vec3> = mesh.positions[run.vertices]
         switch piece.form {
         case .points(let expected): return compare(points, expected)
+        case .blocks(let expected):
+            let share: Int = points.count / expected.count
+            for (n, block) in expected.enumerated() {
+                let first: Int = points.startIndex + n * share
+                if let text = compare(points[first..<(first + share)], block) { return "block \(n): \(text)" }
+            }
+            return nil
         case .sphere(let middle, let radius):
             for p in points where abs((p - middle).length - radius) > 1e-9 { return "off the ball at \(p)" }
             let heights: [Double] = points.map { $0.y - middle.y }
@@ -932,5 +949,517 @@ enum GeodeLocksmithTaker {
             }
         }
         return false
+    }
+}
+
+// MARK: - The walks
+
+/// One compiled scene of a walk, without its meshes.
+struct GeodeLocksmithSweepRow: Sendable {
+    /// The level id.
+    let id: String
+    /// "start", "target" or "solution".
+    let label: String
+    /// The setting's line.
+    let line: String
+    /// The tier.
+    let tier: Int
+    /// The parts "<kind> <index>".
+    var names: [String] = []
+    /// The parts' vertices.
+    var vertices: [Int] = []
+    /// The parts' triangles.
+    var triangles: [Int] = []
+    /// The snapshot's records text.
+    var recordsText: String = ""
+    /// The snapshot's records digest.
+    var recordsDigest: String = ""
+    /// The snapshot's judgement.
+    var judgement: String = ""
+    /// The snapshot's detail row.
+    var detailTier: Int = -1
+    /// The snapshot's vertex count.
+    var vertexCount: Int = 0
+    /// The sphere's centre.
+    var centre: Vec3 = Vec3.zero
+    /// The sphere's radius.
+    var radius: Double = 0
+    /// The standing and cleaved crystals whose heights were read in the mesh, and the blocks among them.
+    var heights: GeodeLocksmithHeights = GeodeLocksmithHeights()
+    /// Every difference from the model, "<category>: <text>": "compile", "parts", "counts", "records", "snapshot",
+    /// "closed", "place", "shared", "standing" or "bounds".
+    var problems: [String] = []
+
+    /// The triangle sum.
+    var triangleCount: Int { triangles.reduce(0, +) }
+}
+
+/// Crystals counted by the height of their vertices.
+struct GeodeLocksmithHeights: Sendable, Equatable {
+    /// Standing pointed crystals.
+    var pointedFull: Int = 0
+    /// Cleaved pointed crystals.
+    var pointedStub: Int = 0
+    /// Standing blocks.
+    var blockFull: Int = 0
+    /// Cleaved blocks.
+    var blockStub: Int = 0
+}
+
+/// The least visible pixels of one kind of shape, and where.
+struct GeodeLocksmithArea: Sendable {
+    /// Pixels.
+    let pixels: Int
+    /// "<level> <label>".
+    let place: String
+}
+
+/// One witness edit on tier 3.
+struct GeodeLocksmithStepRow: Sendable {
+    /// The level id.
+    let id: String
+    /// The setting before the edit.
+    let before: String
+    /// The setting after the edit.
+    let after: String
+    /// The kinds of the parts that are new, gone or have another mesh; one entry per part.
+    let changed: [GeodeLocksmithScenePartKind]
+    /// The parts whose mesh changed although the records did not, or the reverse.
+    let unexplained: [String]
+}
+
+/// One level: its witness on tier 3, then start and target on every tier, through one cache.
+struct GeodeLocksmithLevelWalk: Sendable {
+    /// The level id.
+    let id: String
+    /// The witness settings.
+    var settings: Int = 0
+    /// The edits.
+    var steps: [GeodeLocksmithStepRow] = []
+    /// `partBuilds` after the witness on tier 3.
+    var witnessBuilds: Int = 0
+    /// The keys of the witness on one row, in the model.
+    var witnessKeys: Int = 0
+    /// `partBuilds` at the end.
+    var allBuilds: Int = 0
+    /// The keys of everything asked for, in the model.
+    var allKeys: Int = 0
+    /// `levelBuilds` after the witness and at the end.
+    var levelBuilds: [Int] = []
+    /// Start and target on tiers 0 … 3.
+    var rows: [GeodeLocksmithSweepRow] = []
+    /// Per name of a shape the least visible area at start and target, on tier 0 and on tier 3.
+    var areas: [[String: GeodeLocksmithArea]] = [[:], [:]]
+    /// The pictures behind `areas`.
+    var pictures: Int = 0
+    /// Every failure outside the rows.
+    var problems: [String] = []
+}
+
+/// Values written by index from worker threads under a lock.
+final class GeodeLocksmithIndexBox<Value: Sendable>: @unchecked Sendable {
+    private let lock: NSLock = NSLock()
+    private var slots: [Value?]
+    private var taken: Int = 0
+
+    /// `count` empty slots.
+    init(count: Int) { slots = [Value?](repeating: nil, count: count) }
+
+    /// The next index nobody works on, or nil.
+    func next() -> Int? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard taken < slots.count else { return nil }
+        taken += 1
+        return taken - 1
+    }
+
+    /// Stores `value` at `index`.
+    func set(_ index: Int, _ value: Value) {
+        lock.lock()
+        slots[index] = value
+        lock.unlock()
+    }
+
+    /// The stored values in index order.
+    func all() -> [Value] {
+        lock.lock()
+        defer { lock.unlock() }
+        return slots.compactMap { $0 }
+    }
+}
+
+/// The meshes that levels share (geode, druse, shells, cuts, marks), each kept once after its full check. A later mesh
+/// under the same name needs only to be equal, because validation in debug is the expensive part of the walk.
+final class GeodeLocksmithCheckedMeshes: @unchecked Sendable {
+    private let lock: NSLock = NSLock()
+    private var meshes: [String: Mesh] = [:]
+
+    /// The checked mesh called `name`, or nil.
+    func mesh(_ name: String) -> Mesh? {
+        lock.lock()
+        defer { lock.unlock() }
+        return meshes[name]
+    }
+
+    /// Keeps a mesh that passed its check.
+    func keep(_ name: String, _ mesh: Mesh) {
+        lock.lock()
+        meshes[name] = mesh
+        lock.unlock()
+    }
+}
+
+extension GeodeLocksmithSceneFixtures {
+    typealias Truth = GeodeLocksmithSceneTruth
+    typealias Snapshot = GeodeLocksmithSceneSnapshot
+    typealias SweepRow = GeodeLocksmithSweepRow
+
+    /// Runs `work` for every index on up to ten threads and keeps the order. They are threads of their own: the tests
+    /// that wait for a walk fill the shared pool, and a loop in that pool then runs on few cores.
+    static func each<Value: Sendable>(_ count: Int, _ work: @escaping @Sendable (Int) -> Value) -> [Value] {
+        let box: GeodeLocksmithIndexBox<Value> = GeodeLocksmithIndexBox(count: count)
+        let workers: Int = max(1, min(count, min(10, ProcessInfo.processInfo.activeProcessorCount)))
+        let done: DispatchGroup = DispatchGroup()
+        for _ in 0..<workers {
+            done.enter()
+            let thread: Thread = Thread {
+                while let index = box.next() { box.set(index, work(index)) }
+                done.leave()
+            }
+            thread.stackSize = 8 << 20
+            thread.start()
+        }
+        done.wait()
+        return box.all()
+    }
+
+    /// The shared meshes that passed their check.
+    static let checked: GeodeLocksmithCheckedMeshes = GeodeLocksmithCheckedMeshes()
+
+    /// The walks of all 100 levels: 466 settings on tier 3, 366 edits, 800 scenes, 400 pictures.
+    static let walks: [GeodeLocksmithLevelWalk] = each(entries.count) { (index: Int) in walk(entries[index]) }
+    /// The 800 scenes: catalog order, start before target, tiers ascending.
+    static let sweep: [SweepRow] = walks.flatMap(\.rows)
+
+    /// The ten literal levels at their starts and fx-small at its solution, on tiers 0 … 3.
+    static let fixtureRows: [SweepRow] = {
+        var jobs: [(level: Level, state: State, label: String)] = []
+        do {
+            jobs = try all().map { (level: $0, state: $0.startState, label: "start") }
+            jobs.append((level: try fxSmall(), state: solution, label: "solution"))
+        } catch {
+            return []
+        }
+        let work: [(level: Level, state: State, label: String)] = jobs
+        let rows: [[SweepRow]] = each(work.count) { (index: Int) in
+            let level: Level = work[index].level
+            let cache: GeodeLocksmithSceneCache = GeodeLocksmithSceneCache(level: level)
+            let truth: Truth = Truth(level, work[index].state)
+            var seen: Set<String> = []
+            var found: [SweepRow] = []
+            for tier in 0...3 {
+                found.append(row(cache, level, work[index].state, truth, work[index].label, tier, &seen).row)
+            }
+            return found
+        }
+        return rows.flatMap { $0 }
+    }()
+
+    /// The witnesses of the five pinned levels on tier 3, each setting compiled twice from nothing; empty on a failure.
+    static let replays: [[(first: Snapshot, second: Snapshot)]] = {
+        guard entries.count == 100 else { return [] }
+        var jobs: [(level: Level, state: State)] = []
+        for index in pinnedIndices {
+            for state in witness(entries[index]) { jobs.append((level: entries[index].level, state: state)) }
+        }
+        let work: [(level: Level, state: State)] = jobs
+        let made: [Snapshot?] = each(2 * work.count) { (n: Int) -> Snapshot? in
+            let job: (level: Level, state: State) = work[n / 2]
+            return try? GeodeLocksmithSceneCompiler.compile(job.level, setting: job.state, tier: 3)
+        }
+        var found: [[(first: Snapshot, second: Snapshot)]] = []
+        var n: Int = 0
+        for index in pinnedIndices {
+            var mine: [(first: Snapshot, second: Snapshot)] = []
+            for _ in witness(entries[index]) {
+                guard let first = made[2 * n], let second = made[2 * n + 1] else { return [] }
+                mine.append((first: first, second: second))
+                n += 1
+            }
+            found.append(mine)
+        }
+        return found
+    }()
+
+    /// One level through one cache.
+    static func walk(_ entry: Entry) -> GeodeLocksmithLevelWalk {
+        let level: Level = entry.level
+        let cache: GeodeLocksmithSceneCache = GeodeLocksmithSceneCache(level: level)
+        let path: [State] = witness(entry)
+        var found: GeodeLocksmithLevelWalk = GeodeLocksmithLevelWalk(id: level.id)
+        found.settings = path.count
+        var last: Snapshot?
+        for state in path {
+            do {
+                let scene: Snapshot = try cache.snapshot(setting: state, tier: 3)
+                let truth: Truth = Truth(level, state)
+                let text: String = Model.recordsText(Model.parts(level, state, truth, row: 3), truth)
+                if scene.recordsText != text { found.problems.append("records: \(level.id) \(Truth.line(state))") }
+                if let last { found.steps.append(step(level.id, last, scene)) }
+                last = scene
+            } catch {
+                found.problems.append("compile: \(level.id) \(Truth.line(state)) \(error)")
+            }
+        }
+        found.witnessBuilds = cache.partBuilds
+        found.levelBuilds.append(cache.levelBuilds)
+        let witnessKeys: Set<String> = Model.keys(level, path, rows: [3])
+        found.witnessKeys = witnessKeys.count
+        var seen: Set<String> = []
+        for (label, state) in [("start", level.startState), ("target", entry.target)] {
+            let truth: Truth = Truth(level, state)
+            for tier in 0...3 {
+                let made: (row: SweepRow, scene: Snapshot?) = row(cache, level, state, truth, label, tier, &seen)
+                found.rows.append(made.row)
+                guard tier % 3 == 0, let scene = made.scene else { continue }
+                found.pictures += 1
+                let areas: [String: GeodeLocksmithArea] = GeodeLocksmithSceneTests.visible(level, state, truth, label,
+                                                                                           scene)
+                for (name, area) in areas {
+                    if let known = found.areas[tier / 3][name], known.pixels <= area.pixels { continue }
+                    found.areas[tier / 3][name] = area
+                }
+            }
+        }
+        found.allBuilds = cache.partBuilds
+        found.levelBuilds.append(cache.levelBuilds)
+        let ends: [State] = [level.startState, entry.target]
+        found.allKeys = witnessKeys.union(Model.keys(level, ends, rows: [0, 1, 2])).count
+        return found
+    }
+
+    /// What changed from `before` to `after`.
+    static func step(_ id: String, _ before: Snapshot, _ after: Snapshot) -> GeodeLocksmithStepRow {
+        var changed: [Kind] = []
+        var unexplained: [String] = []
+        for part in before.parts {
+            guard let other = Self.part(after, part.kind, part.index) else {
+                changed.append(part.kind)
+                continue
+            }
+            let moved: Bool = part.mesh != other.mesh
+            if moved { changed.append(part.kind) }
+            if moved != (part.records != other.records) || part.role != other.role {
+                unexplained.append("\(Model.word(part.kind)) \(part.index)")
+            }
+        }
+        for part in after.parts where Self.part(before, part.kind, part.index) == nil { changed.append(part.kind) }
+        return GeodeLocksmithStepRow(id: id, before: Truth.line(before.setting), after: Truth.line(after.setting),
+                                     changed: changed, unexplained: unexplained)
+    }
+
+    /// The part of `scene` of a kind and index, or nil.
+    static func part(_ scene: Snapshot, _ kind: Kind, _ index: Int = 0) -> GeodeLocksmithScenePart? {
+        for part in scene.parts where part.kind == kind && part.index == index { return part }
+        return nil
+    }
+
+    /// Compiles one scene and compares it with the model. Seats and crystals whose name is in `seen` were checked.
+    static func row(_ cache: GeodeLocksmithSceneCache, _ level: Level, _ state: State, _ truth: Truth, _ label: String,
+                    _ tier: Int, _ seen: inout Set<String>) -> (row: SweepRow, scene: Snapshot?) {
+        var row: SweepRow = SweepRow(id: level.id, label: label, line: Truth.line(state), tier: tier)
+        let scene: Snapshot
+        do {
+            scene = try cache.snapshot(setting: state, tier: tier)
+        } catch {
+            row.problems.append("compile: \(level.id) \(label) \(tier) \(error)")
+            return (row, nil)
+        }
+        for part in scene.parts {
+            row.names.append("\(Model.word(part.kind)) \(part.index)")
+            row.vertices.append(part.mesh.positions.count)
+            row.triangles.append(part.mesh.triangleCount)
+        }
+        row.recordsText = scene.recordsText
+        row.recordsDigest = scene.recordsDigest
+        row.judgement = scene.judgement
+        row.detailTier = scene.detailTier
+        row.vertexCount = scene.vertexCount
+        row.centre = scene.boundsCentre
+        row.radius = scene.boundsRadius
+        let expected: [GeodeLocksmithExpectedPart] = Model.parts(level, state, truth, row: tier)
+        let place: String = "\(level.id) \(label) \(tier)"
+        row.problems += outline(scene, level, state, truth, expected, tier: tier).map { "\($0) at \(place)" }
+        guard row.names == expected.map(\.name) else { return (row, scene) }
+        for (n, want) in expected.enumerated() {
+            row.problems += content(scene.parts[n].mesh, want, level, state, tier, &seen).map { "\($0) at \(place)" }
+            if want.kind == .crystals {
+                let locked: Bool = level.locked.contains(want.index)
+                row.problems += heights(scene.parts[n].mesh, want, locked: locked, tier, &row.heights)
+                    .map { "\($0) at \(place)" }
+            }
+        }
+        row.problems += sphere(scene).map { "\($0) at \(place)" }
+        return (row, scene)
+    }
+
+    /// The differences of parts, counts, records, poses and the other snapshot fields.
+    static func outline(_ scene: Snapshot, _ level: Level, _ state: State, _ truth: Truth,
+                        _ expected: [GeodeLocksmithExpectedPart], tier: Int) -> [String] {
+        var found: [String] = []
+        let names: [String] = scene.parts.map { "\(Model.word($0.kind)) \($0.index)" }
+        if names != expected.map(\.name) { found.append("parts: \(names)") }
+        var sum: Int = 0
+        for (part, want) in zip(scene.parts, expected) {
+            let count: GeodeLocksmithCount = GeodeLocksmithCount(v: part.mesh.positions.count,
+                                                                 t: part.mesh.triangleCount)
+            sum += count.v
+            if count != want.count { found.append("counts: \(want.name) \(count.v)/\(count.t)") }
+            if part.records != want.records { found.append("records: \(want.name) \(part.records)") }
+            if part.role != Model.role(want.kind) { found.append("snapshot: role of \(want.name)") }
+        }
+        if scene.recordsText != Model.recordsText(expected, truth) { found.append("records: the text") }
+        if scene.recordsDigest != Truth.sha(scene.recordsText) { found.append("records: the digest") }
+        if scene.verdict != truth.physical { found.append("records: verdict \(scene.verdict)") }
+        if scene.judgement != truth.judgement { found.append("records: judgement \(scene.judgement)") }
+        if scene.readout != truth.readout { found.append("records: readout") }
+        if scene.setting != state || scene.tier != tier || scene.detailTier != tier {
+            found.append("snapshot: setting, tier or detail row")
+        }
+        if scene.fingerprint != level.fingerprint { found.append("snapshot: fingerprint") }
+        if scene.vertexCount != sum || scene.drawCalls != scene.parts.count { found.append("snapshot: totals") }
+        if scene.cutNormal != state.cutNormal || scene.cutOffset != state.cutOffset { found.append("snapshot: cut") }
+        let turns: [String] = scene.rings.map { "\($0.index) \($0.turn) \($0.locked)" }
+        let wanted: [String] = state.turns.enumerated().map { "\($0.offset) \($0.element) "
+            + "\(level.locked.contains($0.offset))" }
+        if turns != wanted { found.append("snapshot: rings \(turns)") }
+        return found
+    }
+
+    /// Closure, pieces and shared positions of one mesh, once per process or level.
+    static func content(_ mesh: Mesh, _ want: GeodeLocksmithExpectedPart, _ level: Level, _ state: State, _ row: Int,
+                        _ seen: inout Set<String>) -> [String] {
+        // The cut has no detail; a ring's turn decides how its blocks stand.
+        let detail: String = want.kind == .cut ? "" : "\(row)"
+        let turn: String = want.kind == .crystals ? "\(state.turns[want.index])" : ""
+        let name: String = "\(level.rings) \(detail) \(want.name) \(want.records) \(turn)"
+        let own: Bool = want.kind == .seats || want.kind == .crystals
+        if own {
+            guard seen.insert(name).inserted else { return [] }
+        } else if let known = checked.mesh(name) {
+            return known == mesh ? [] : ["place: \(want.name) differs from an equal part"]
+        }
+        var found: [String] = []
+        if let text = GeodeLocksmithTaker.openProblem(mesh) { found.append("closed: \(want.name) \(text)") }
+        for text in GeodeLocksmithTaker.problems(mesh, want.pieces).prefix(3) {
+            found.append("place: \(want.name) \(text)")
+        }
+        if found.isEmpty && GeodeLocksmithTaker.sharesPosition(mesh, GeodeLocksmithTaker.runs(want.pieces)) {
+            found.append("shared: \(want.name)")
+        }
+        if found.isEmpty && !own { checked.keep(name, mesh) }
+        return found
+    }
+
+    /// Reads each crystal's highest vertex and compares it with the kernel's key (contract §7).
+    static func heights(_ mesh: Mesh, _ want: GeodeLocksmithExpectedPart, locked: Bool, _ row: Int,
+                        _ sum: inout GeodeLocksmithHeights) -> [String] {
+        let runs: [GeodeLocksmithTaker.Run] = GeodeLocksmithTaker.runs(want.pieces)
+        guard mesh.positions.count == runs.last?.vertices.upperBound else { return ["standing: unread \(want.name)"] }
+        let tall: Double = locked ? 0.505 : (row < 2 ? 0.6 : 0.625)
+        var found: [String] = []
+        for (n, run) in runs.enumerated() {
+            var top: Double = -1
+            for v in run.vertices { top = max(top, mesh.positions[v].y) }
+            let stands: Bool = Model.near(top, tall)
+            if !stands && !Model.near(top, 0.125) { found.append("standing: \(want.name) \(n) is \(top) high") }
+            if stands != (want.pieces[n].role == .standing) { found.append("standing: \(want.name) \(n)") }
+            switch (locked, stands) {
+            case (false, true): sum.pointedFull += 1
+            case (false, false): sum.pointedStub += 1
+            case (true, true): sum.blockFull += 1
+            case (true, false): sum.blockStub += 1
+            }
+        }
+        return found
+    }
+
+    /// Every vertex lies in the sphere to 1e-9.
+    static func sphere(_ scene: Snapshot) -> [String] {
+        let centre: Vec3 = scene.boundsCentre
+        let limit: Double = (scene.boundsRadius + 1e-9) * (scene.boundsRadius + 1e-9)
+        for part in scene.parts {
+            for p in part.mesh.positions {
+                let x: Double = p.x - centre.x
+                let y: Double = p.y - centre.y
+                let z: Double = p.z - centre.z
+                if x * x + y * y + z * z > limit { return ["bounds: \(Model.word(part.kind)) \(part.index) at \(p)"] }
+            }
+        }
+        return []
+    }
+}
+
+// MARK: - Footprints
+
+/// Points and edges of a piece seen from above.
+struct GeodeLocksmithFootprint: Sendable {
+    /// The different points (x, z).
+    var points: [Vec2] = []
+    /// The different triangle edges.
+    var edges: [(a: Vec2, b: Vec2)] = []
+    /// The mean of the points.
+    var middle: Vec2 = Vec2(0, 0)
+    /// The furthest point from `middle`.
+    var radius: Double = 0
+
+    /// The footprint of a run of `mesh`; empty when the mesh is shorter than the run.
+    init(_ mesh: Mesh, _ run: GeodeLocksmithTaker.Run) {
+        guard run.triangles.upperBound <= mesh.triangleCount else { return }
+        var numbers: [Int64: Int] = [:]
+        var seen: Set<Int> = []
+        for t in run.triangles {
+            var corner: [Int] = []
+            for k in 0..<3 {
+                let p: Vec3 = mesh.positions[Int(mesh.indices[3 * t + k])]
+                let key: Int64 = Int64((p.x * 1e6).rounded()) << 32 ^ (Int64((p.z * 1e6).rounded()) & 0xFFFF_FFFF)
+                if numbers[key] == nil {
+                    numbers[key] = points.count
+                    points.append(Vec2(p.x, p.z))
+                }
+                corner.append(numbers[key] ?? 0)
+            }
+            for k in 0..<3 {
+                let a: Int = min(corner[k], corner[(k + 1) % 3])
+                let b: Int = max(corner[k], corner[(k + 1) % 3])
+                if a != b && seen.insert(a * 4_096 + b).inserted { edges.append((points[a], points[b])) }
+            }
+        }
+        for p in points { middle = middle + p * (1 / Double(points.count)) }
+        for p in points { radius = max(radius, (p - middle).length) }
+    }
+
+    /// The least distance to `other`, or `known` when it cannot be less; 0 when two edges cross.
+    func gap(_ other: GeodeLocksmithFootprint, below known: Double) -> Double {
+        if (middle - other.middle).length - radius - other.radius >= known { return known }
+        for e in edges { for f in other.edges where Self.cross(e.a, e.b, f.a, f.b) { return 0 } }
+        var least: Double = known
+        for p in points { for e in other.edges { least = min(least, Self.distance(p, e.a, e.b)) } }
+        for p in other.points { for e in edges { least = min(least, Self.distance(p, e.a, e.b)) } }
+        return least
+    }
+
+    /// Whether the segments `a` `b` and `c` `d` cross.
+    static func cross(_ a: Vec2, _ b: Vec2, _ c: Vec2, _ d: Vec2) -> Bool {
+        func side(_ p: Vec2, _ q: Vec2, _ r: Vec2) -> Double { (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) }
+        return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
+    }
+
+    /// The distance of `p` from the segment `a` `b`.
+    static func distance(_ p: Vec2, _ a: Vec2, _ b: Vec2) -> Double {
+        let along: Vec2 = b - a
+        let t: Double = max(0, min(1, (p - a).dot(along) / along.dot(along)))
+        return (p - a - along * t).length
     }
 }

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GeodeLocksmithScenePinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithScenePinSetTests",
+  "elapsed_seconds": 16.533,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:31:36+00:00",
+  "gate": "R03-G25-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-04.pin-set.log",
+  "log_sha256": "5217ec65e054a382c5490f317a6d2f047153c156e2621a8029960f1fef819c00",
+  "name": "pin-set",
+  "started": "2026-12-27T12:31:20+00:00",
+  "timed_out": false
+}

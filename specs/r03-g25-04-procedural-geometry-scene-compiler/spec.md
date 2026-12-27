@@ -523,7 +523,7 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 - Bounding radius 3.459 for R = 2 and 4.457 for R = 3, centre (0, −0.15, 0). No vertex of the 200 scenes lies outside.
 - Least gaps seen from above, over all cuts of both sizes: ridge to seat 0.024, to an excess star 0.018, to a stud
   0.032, to the core marks 0.048, to its triangles 0.031, to a crystal 0.148; an end triangle to a seat 0.005 (it also
-  floats 0.055 above it), to the core marks 1.786, to an excess star 0.130, to a crystal 0.141, to a stud 0.187; seat to
+  floats 0.055 above it), to the core marks 1.766, to an excess star 0.130, to a crystal 0.141, to a stud 0.187; seat to
   stud 0.105; seat to seat 0.12; a crystal to its seat 0.037, a block without bevels 0.020.
 - **Readability at 256 × 256, pitch 1.1, row 0, all occluders drawn, over the 200 scenes** (least visible pixels):
 

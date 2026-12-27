@@ -460,7 +460,7 @@ nothing is; the first mesh, then the first triangle, wins a tie. The scene targe
 - `gapsAtEveryCut` bounds (seen from above, model value less 0.001): ridge to seat 0.022, excess star 0.017, stud
   0.030, core marks 0.047, end triangles 0.029, crystal 0.147; end triangle to seat 0.004, excess star on a kept cell
   0.128, crystal 0.140, stud 0.186; seat to stud 0.104; seat to seat 0.119; crystal to its seat 0.019;
-  fault triangle to the ridge 0.167, to an end triangle 0.193; end triangle to the core marks 1.785 (model 1.786). The
+  fault triangle to the ridge 0.167, to an end triangle 0.193; end triangle to the core marks 1.765 (model 1.766). The
   probe's `gaps` line keeps its seven values; the others are asserted only.
 - Test-side names: `GeodeLocksmithSceneFixtures`, `GeodeLocksmithSceneModel` (written from §2 … §4 without calling the
   scene target); pins in `GeodeLocksmithSceneTests.pinnedDigests`, "RECORD" until two runs agree.

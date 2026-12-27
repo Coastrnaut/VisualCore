@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GeodeLocksmithSceneTests",
+    "--skip",
+    "GeodeLocksmithScenePinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests --skip GeodeLocksmithScenePinSetTests",
+  "elapsed_seconds": 70.934,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:29:39+00:00",
+  "gate": "R03-G25-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-04.host-scene-a2.log",
+  "log_sha256": "77ad04df5fc03adfcc654e53635b4d643121574c569a771ffc915a3e5a7a83fd",
+  "name": "host-scene-a2",
+  "started": "2026-12-27T12:28:28+00:00",
+  "timed_out": false
+}
