@@ -518,7 +518,7 @@ and the fingerprint.
     'SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass'`.
   - Check: `ci-mirror-f` (row 37): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaults`.
-- [ ] T-R03G1606-039 (lead) Documented declarations and the contract's names: every public declaration of the new
+- [X] T-R03G1606-039 (lead) Documented declarations and the contract's names: every public declaration of the new
   files is in contracts/interaction.md and data-model.md under its implemented name.
   - Expected: the count equals `documented-decls-before` plus the contract's new declarations; 0 undocumented four
     times.
@@ -529,7 +529,7 @@ and the fingerprint.
   - Check: `documented-api-cv-experience` (row 32): `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/ColorVaults/Experience`.
   - Check: `documented-api-pw-scene` (row 33): `python3 scripts/check_documented_api.py --sources
-    Packages/ExperiencesRound03/PolarWaveglass/Scene`.
+    Packages/ExperiencesRound03/PolarWaveglass/Scene`. — Verified 2026-12-26: `documented-decls` exit 0: 486 declarations (390 before, +96), 0 undocumented; the 92 distinct new names all occur in the contract or data model. `documented-api-cv-scene`, `documented-api-pw-scene` and `documented-api-cv-experience-r2` exit 0. The first `documented-api-cv-experience` (exit 1) found `LitBackdropProgram`, used since R03-G16-05, in no README; the rendering README now describes it.
 - [ ] T-R03G1606-040 (lead) Docs, with counts as the logs print them:
   - `README.md`: the R03-G16 row "R03-G16-06 implemented, close pending" and the date. The edit is made on a copy of
     `git show HEAD:README.md`, stored with `git hash-object -w` and staged with `git update-index --cacheinfo`; the

@@ -504,12 +504,12 @@ record equals the rules.
 
 ## Phase 10: Polish, evidence and close
 
-- [ ] T-R03G2004-038 (lead) Documented declarations: every public declaration of the three new library files is in
+- [X] T-R03G2004-038 (lead) Documented declarations: every public declaration of the three new library files is in
   contracts/scene.md under its installed name.
   - Expected: `public declarations: 292; undocumented: 0` (223 at T-001, +69: Scene 58, Experience 11, or the count
     confirmed in T-003).
   - Check: `documented-decls` (row 25): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2004-tl-api.txt --update`.
+    Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2004-tl-api.txt --update`. — Verified 2026-12-26: `documented-decls` exit 0: 292 public declarations, 0 undocumented (223 + 69).
 - [ ] T-R03G2004-039 (lead) The slow-expression scan and the compile time in release (SC-008).
   - Expected: no slow expression in a file of this gate; 1 test passes; the printed `PROBE scene-compile-ms tl-087
     <ms>` is read against 50 ms in the tick (estimate about 19 ms), and a value above it is a recorded finding, not a

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/ColorVaults/Experience"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults/Experience",
+  "elapsed_seconds": 2.138,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:41:17+00:00",
+  "gate": "R03-G16-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-06.documented-api-cv-experience-r2.log",
+  "log_sha256": "3bcc9a6def8f8fd22dd95fce985f60c6974cbd26a1e9e8ff8f5c4d4f853d7396",
+  "name": "documented-api-cv-experience-r2",
+  "started": "2026-12-27T00:41:15+00:00",
+  "timed_out": false
+}

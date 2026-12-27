@@ -531,6 +531,9 @@ the active size and skipped when absent, mistyped or shorter than one element (`
 is the lit glass of both games, equal to `GlassShading` within 2/255 (`GlassParityGPUTests`).
 `LitProgramSource.expanded(vertex:fragment:vertexName:fragmentName:)` builds a lit program source with the
 fragment's VisualCore includes expanded (`expandIncludes(_:named:)`), keeping the raw text when expansion fails.
+`LitProgramSource.table(programs:vertex:vertexName:fragment:fragmentName:backdrop:)` builds a game's whole program
+table at once, one source per part class and, given a `LitBackdropProgram` (the backdrop's class, stages and names),
+the backdrop's as well; Standing Wave Garden and Color Vaults use it.
 
 Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
 uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and

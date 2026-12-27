@@ -539,12 +539,12 @@ record equals the rules.
 
 ## Phase 10: Polish and evidence
 
-- [ ] T-R03G2104-040 (lead) Documented declarations and the contract's names: every public declaration of the four new
+- [X] T-R03G2104-040 (lead) Documented declarations and the contract's names: every public declaration of the four new
   source files is in contracts/scene.md under its installed name.
   - Expected: 286 public declarations (Core 212, Scene 63, Experience 11, or the count confirmed in T-003), 0
     undocumented.
   - Check: `documented-decls` (row 26): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update`.
+    Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update`. — Verified 2026-12-26: `documented-decls` exit 0: 286 public declarations, 0 undocumented.
 - [ ] T-R03G2104-041 (lead) The slow-expression scan and the compile time in release (SC-008).
   - Expected: no slow expression in a file of this gate; the printed `PROBE scene-compile-ms pg-096 <ms>` is read
     against 50 ms in the tick, and a value above it is a recorded finding, not a failed test.
