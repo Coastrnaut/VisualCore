@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeode|SnowflakeFoundry"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeode|SnowflakeFoundry'",
+  "elapsed_seconds": 249.193,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:08:24+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.ci-mirror-h.log",
+  "log_sha256": "ae342392cc1f5d160579f0dfc50f17e0eb13448551646aeacc11b2710b75aba2",
+  "name": "ci-mirror-h",
+  "started": "2026-12-27T14:04:15+00:00",
+  "timed_out": false
+}
