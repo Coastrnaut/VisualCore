@@ -21,6 +21,12 @@ Counted by hand without `u_mvp`; the light and eye take 7 vectors where they are
 | 7 | curtain | curtains (translucent) | `u_lanes[8]`, `u_palette[4]`, `u_levels`, `u_alpha`, `u_bars`, `u_beat` | 16 |
 | 8 | backdrop | — | shared radial frame | 5 |
 
+**Sources.** `u_lanes`, `u_facets` and `u_home` are `lanes`, `facets` and `homes` of `AuroraGeodeStateUniforms`;
+`u_lights`, `u_exits` and `u_weights` are the rows of `paths`; `u_turn` is the light's pose, `u_full` its row of
+`rods` (the aim is the built one: the vertex stage turns the ray afterwards); r and g of `u_step` are `shares`, which
+program 7 takes in `u_levels`; `u_centre` is the verdict's x, z, kind and share. The numbers of the scene compiler are
+internal to `AuroraGeodeScene`, so the GLSL writer reads them from `AuroraGeodeShading`, never from the compiler.
+
 Program 7 reads neither eye nor light. `u_facets` holds the eight distances by compass index, 1,000 for an absent facet;
 the normals are the compass and stand as a GLSL constant array. `u_exits` packs two exits (x, z) per vector for the 12
 paths i = 3 · light + band; `u_weights` holds one weight per light, 0 for an absent light. The weight multiplies t
@@ -52,30 +58,61 @@ rods `v_world` carries the unshortened share in an extra varying, so that a ray 
 ## Lit drawing
 
 ```swift
-@MainActor public final class AuroraGeodeLitDrawing: LitPartRenderScene {
-    public init(level: AuroraGeodeLevel, setting: AuroraGeodeSetting, look: AuroraGeodeLook,
-                palette: AuroraGeodePalette, variety: AuroraGeodeVariety, reduceFlashing: Bool = false)
-    public func update(setting: AuroraGeodeSetting)                       // cuts
-    public func setStep(from: AuroraGeodeSetting, to: AuroraGeodeSetting, frame: Int, length: Int? = nil, undo: Bool)
-    public func setLook(_ look: AuroraGeodeLook)
-    public func setBeat(_ frameIndex: Int)
-    public func setCamera(_ camera: OrbitCamera?)                         // nil: the level camera (R3)
-    public func setShowsVerdict(_ on: Bool)
-    public func setReduceMotion(_ on: Bool)
-    public func setReduceFlashing(_ on: Bool)
-    public func releaseGPU()
+/// Draws one level lit; the flat drawing of R03-G23-04 is its fallback.
+@MainActor
+public final class AuroraGeodeLitDrawing: LitPartRenderScene {
+    /// Why parts were drawn without codes; lists every failing part.
     public private(set) var codeReason: String?
+    /// Why the last request kept the previous picture.
     public private(set) var sceneReason: String?
-    public static func effectScene(…) -> EffectScene                      // the same inputs, glow wrapped
+    /// Throws what the scene cache throws for the first snapshot; a later refusal sets `sceneReason`.
+    public init(level: AuroraGeodeLevel, setting: AuroraGeodeSetting, look: AuroraGeodeLook,
+                palette: AuroraGeodePalette, variety: AuroraGeodeVariety,
+                reduceFlashing: Bool = false) throws(AuroraGeodeSceneError)
+    /// Cuts to `setting`.
+    public func update(setting: AuroraGeodeSetting)
+    /// Shows frame `frame` of the step between an older and a newer setting.
+    public func setStep(from: AuroraGeodeSetting, to: AuroraGeodeSetting, frame: Int, length: Int? = nil, undo: Bool)
+    /// Another tier takes its snapshots again and keeps the frame.
+    public func setLook(_ look: AuroraGeodeLook)
+    /// The frame index of the beat.
+    public func setBeat(_ frameIndex: Int)
+    /// nil: the level camera (R3).
+    public func setCamera(_ camera: OrbitCamera?)
+    /// Whether ring, frame or plate is drawn.
+    public func setShowsVerdict(_ on: Bool)
+    /// Cuts steps and holds the beat at 0.
+    public func setReduceMotion(_ on: Bool)
+    /// The shared flash rule of the glow.
+    public func setReduceFlashing(_ on: Bool)
+    /// Releases every GPU object.
+    public func releaseGPU()
+    /// The shared lifecycle, without its internal key type.
+    public var litLifecycle: any LitLifecycleControl<AuroraGeodeGeometryDrawing> { get }
+    /// The resting snapshot, or the one a step is going to.
+    public var litContent: AuroraGeodeSceneSnapshot? { get }
+    /// The flat drawing of `litContent`.
+    public func unlitDrawing() -> AuroraGeodeGeometryDrawing?
+    /// One lit frame.
+    public func drawLit(_ context: RenderContext, content: AuroraGeodeSceneSnapshot) throws
+    /// The drawing of the same inputs, glow wrapped.
+    public static func effectScene(level: AuroraGeodeLevel, setting: AuroraGeodeSetting, look: AuroraGeodeLook,
+                                   palette: AuroraGeodePalette, variety: AuroraGeodeVariety,
+                                   reduceFlashing: Bool) throws(AuroraGeodeSceneError) -> EffectScene
+}
+extension AuroraGeodeLitDrawing: GlowLitScene {
+    /// The look's own glow.
+    public static func glow(of look: AuroraGeodeLook) -> GlowSetting?
 }
 ```
 
 `from` and `to` are the older and the newer setting whichever way the step runs; `undo` runs the frames backward, so a
 cut draws `to`, or `from` with `undo`. `length` nil takes `stepLength`; 1 … 19 cuts. The still tests set the authored
 camera of the scene compiler; play, steps and safety draws leave it nil. The backdrop is centred on the camera's target.
-`setLook` during a step takes both snapshots at the new detail row and keeps the frame. It conforms to `GlowLitScene`;
-the key type is internal; `translucentClasses = [7]`. Test seams (state, draw count, vector counts, parts to hide) stand
-under `#if DEBUG || VISUALCORE_AUTOMATION`.
+`setLook` during a step takes both snapshots at the new detail row and keeps the frame. The key type is internal;
+`translucentClasses = [7]`. Test seams (state, draw count, vector counts, parts to hide, `useSnapshotForTesting(_:)`,
+`refusedCodesForTesting: AuroraGeodeDrawKind?`; setup and build failures through the shared `failSetupForTesting` and
+`failAfterBuildsForTesting`) stand under `#if DEBUG || VISUALCORE_AUTOMATION`.
 
 **Draw order**: backdrop, ground, crystal, panes, lattice, target, sources, fans, marks, verdict, curtains. At most 17
 draws: 5 fixed parts, 4 sources, 4 fans, marks, verdict, curtains and the backdrop. The bead of a changed light is part

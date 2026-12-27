@@ -121,3 +121,9 @@ either camera gives 3.75 and 2.41 calm and 3.66 and 2.42 over a beat (M, extra r
 
 Look digest on the host, real vector counts, the count of public declarations, 8-bit parity, pixel areas and band gain
 on iOS 27.2, and test times.
+
+## D14 — Copy check and the shared window share
+
+**Decision**: the three windows of a step call `TickBlend.windowShare(_:from:to:)`, which R03-G20-05 lifts once for four
+looks. **Rejected**: a local form until a second caller is committed. The comparison of this look with every round-three
+look (FR-R03G2305-012) is made at T-002 and written here.

@@ -124,8 +124,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 | `r03-g23-wide` | obsidian, neutral variety | four lights, every bevel |
 | `r03-g23-cx-opposite`, `-cx-spill`, `-cx-collide` | obsidian, neutral variety | certified impossible; the look follows the physical verdict |
 
-- **End-to-end scenario:** each still level's stored edits run through `AuroraGeodeReplay.actions(for:in:)` and a fresh
-  `AuroraGeodePlay` → settings → `AuroraGeodeSceneCache` → codes and states → lit frame → PNG digest, on iOS 27.2.
+- **End-to-end scenario:** each still level's stored edits, put into an `AuroraGeodeWitness` by its public initialiser,
+  run through `AuroraGeodeReplay.actions(for:in:)` and a fresh `AuroraGeodePlay` → settings → `AuroraGeodeSceneCache` →
+  codes and states → lit frame → PNG digest, on iOS 27.2.
 
 ### Lessons carried (applied up front)
 
@@ -144,17 +145,17 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Work: read `git log --format=%h -1 -- Packages/ExperiencesRound03/AuroraGeode docs/apps/aurora-geode` and fix
     `<base>`; read `git status` and the ledger state of R03-G17-05, R03-G19-05, R03-G20-05 and R03-G21-05.
   - Expected: row 1 prints nothing. Row 2 prints `99 checks, 0 missed`, three `FINDING` lines and the look digest of the
-    RECORD rule; another digest stops the gate. Row 3: 0 undocumented, 272 public declarations at tasks time. Row 4:
-    four lines.
+    RECORD rule; another digest stops the gate. Row 3: 0 undocumented, 271 public declarations (the baseline file has
+    272 lines with its heading). Row 4: four lines.
   - Check: `baseline` (row 1), `model` (row 2), `documented-decls-before` (row 3), `adopted-present` (row 4).
   - Requirements: FR-R03G2305-011, FR-R03G2305-012; SC-R03G2305-007, SC-R03G2305-008.
   - Depends on: none.
 - [ ] T-R03G2305-002 (lead) Make the copy check and freeze every name that crosses two agents.
   - Files: `research.md`, `contracts/look.md`, `contracts/shaders.md` of the spec directory.
   - Work: compare the drafted twin, codes and shader functions with the committed looks of round three (P3) and write
-    the result into research.md as D14. The analyze step carries §Corrections into the documents, the declarations of P1
-    and the seams of P5 among them; check them against HEAD. From here on the lead alone changes a name and tells every
-    agent.
+    the result into research.md as D14. The analyze step has put the declarations of P1 and the seams of P5 into the
+    contracts and type-checked them (§Carried by the analyze step); check them against HEAD again. From here on the lead
+    alone changes a name and tells every agent.
   - Expected: one lift candidate, the red-flash count, or a named second one with its caller. A grep finds a declaration
     for every type, member and seam that a second agent uses. No look value changes.
   - Check: none of its own; `docs` (row 33) reads the documents at T-049.
@@ -214,8 +215,10 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 - [ ] T-R03G2305-008 [P] (agent C) The twin's constants and its input value.
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: the 24 constants in encoding order as public statics (the GLSL writer lives in another module; the look table
-    encodes them), the named numbers that are not encoded, `AuroraGeodeShadeInputs`.
-  - Expected: heights that the scene compiler owns are read from it, not repeated; no second source of a constant.
+    encodes them), the six named numbers that are not encoded, the ten scene numbers that the GLSL writer needs, all by
+    the names of contracts/look.md, and `AuroraGeodeShadeInputs`.
+  - Expected: the ten scene numbers are read from `AuroraGeodeSceneCompiler`, whose own are internal, and not repeated;
+    no second source of a constant.
   - Check: `host-look` (row 8: `encodingHasSixLines`, `palettesMatchTheSpec`), read at T-038.
   - Requirements: FR-R03G2305-001, FR-R03G2305-009, FR-R03G2305-010.
   - Depends on: T-R03G2305-003.
@@ -373,7 +376,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 - [ ] T-R03G2305-022 [US2] (agent D) Sign and curtain programs and the translucent pass.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: programs 5 and 7: `ag_digit`, `ag_weight`, `ag_alpha`, `ag_curtain`, `ag_moveLane`; marks and curtains as two
-    parts of the coded union; the order computed when the part list is handed over.
+    parts of the coded union; the order computed in `drawLit` for the frame's eye, the list handed over again before
+    `parts.draw` when it changed (plan §Call flow).
   - Expected: rgb · α and α after fit and encode; no `discard`; a rebuild only when the set or the permutation changed;
     the named mark dark only while its plate is drawn.
   - Check: `ag-no-own-pass` (row 18), `ag-no-own-sort` (row 16), run at T-040.
@@ -401,8 +405,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 - [ ] T-R03G2305-024 [US3] (agent B) States at rest and the verdict.
   - Files: `AG/Scene/AuroraGeodePartCodes.swift` (scratch).
   - Work: `AuroraGeodeStateUniforms` ("from records, level and step only"): lanes with three base-8 digits, poses at
-    rest ("its place, 1, 0, 1, true"), paths, the slab's facet distances and the rods' full lengths (P1);
-    `AuroraGeodeVerdictState` ("share 1 at rest and for an equal verdict in both snapshots; kind none at share 0").
+    rest ("its place, 1, 0, 1, true"), paths, the slab's facet distances, the rods' full lengths, the built and drawn
+    places and the shares (r, g), which are (1, 1) at rest (P1); `AuroraGeodeVerdictState` with its centre ("share 1 at
+    rest and for an equal verdict in both snapshots; kind none at share 0").
   - Expected: facts come from integer masks and records, no float decides one; padding through `UniformArrayPadding`.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-006, FR-R03G2305-008.
@@ -499,7 +504,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     `setBeat`, `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` through `EffectScene.glowWrapped`, `glow(of:)`.
   - Expected: a frame of a step writes uniforms only and builds no renderer; frames 0 and N draw the resting snapshot;
     `undo` runs the frames backward, a cut goes to `to`, or to `from` with `undo`; the beat is 0 under Reduce Motion; a
-    non-finite beat, share or eye is replaced by its neutral value.
+    non-finite eye is replaced by the level camera's; `init` and `effectScene` pass on what the scene cache throws.
   - Check: `sim-27-safety-x` (row 24), read at T-044.
   - Requirements: FR-R03G2305-007, FR-R03G2305-010, FR-R03G2305-011.
   - Depends on: T-R03G2305-031.
@@ -515,10 +520,10 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Files: `AG/SceneTests/AuroraGeodeLookTests.swift` (scratch).
   - Work: `tableHasFourTiers` (count equals `AuroraGeodeSceneDetail.table.count`; governor levels 0 … 3 give the tiers;
     tier 3 has no film, caustic lines, shimmer and glow, P4); `encodingHasSixLines`; `digestIsStable` (prints `PROBE
-    ag-look-digest <hex>`); `rangesRefuseInOrder`, `jointRulesRefuse`, `paletteRedShareRefused`,
-    `glowSoftStartRefused`: at least 12 invalid looks in the refusal order, each naming its field, one with an early
-    value out of range and a late NaN, where the NaN is named; `AuroraGeodeLookPinTests.lookDigestIsPinned` with the
-    literal "RECORD", compared in `#if DEBUG`.
+    ag-look-digest <hex>`); `rangesRefuseInOrder`, `jointRulesRefuse`, `paletteRedShareRefused`, `glowSoftStartRefused`:
+    at least 12 invalid looks in the refusal order, each naming its field as contracts/look.md §Refusal order writes it,
+    the three counts among them, one with an early value out of range and a late NaN, where the NaN is named;
+    `AuroraGeodeLookPinTests.lookDigestIsPinned` with the literal "RECORD", compared in `#if DEBUG`.
   - Expected: 2, 33, 162, 162, 162 and 158 fields, every line ended by LF; `r3-g23.look` for every refusal; the four
     standard tiers accepted; 7 tests and 1, so 12 and 1 in the file.
   - Check: `host-look` (row 8), `host-look-a2` (row 9), read at T-038; `host-look-pin` (row 10) at T-039.
@@ -684,9 +689,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Work: before row 30 remove `AuroraGeode*.build` and `ExperiencesRound03_AuroraGeode*.build` under
     `.build-typecheck/out/Intermediates.noindex/ExperiencesRound03.build/Debug` (P6), set a stamp, count the newer
     object files.
-  - Expected: 0 undocumented, the count against the 272 of T-001 written into the contract; no slow-expression warning
-    names a file of this gate; the scene target builds in Release. No row compiles the iOS files in Release; the tick
-    says so.
+  - Expected: 0 undocumented, the count against the 271 of T-001 written into the contract (460 when nothing beyond the
+    contracts is public); no slow-expression warning names a file of this gate; the scene target builds in Release. No
+    row compiles the iOS files in Release; the tick says so.
   - Check: `documented-decls` (row 29), `type-check-scan` (row 30), `release-build` (row 31).
   - Requirements: FR-R03G2305-011, FR-R03G2305-012; SC-R03G2305-008.
   - Depends on: T-R03G2305-046.
@@ -866,7 +871,7 @@ T-003, T-053 and T-054 hold every requirement and are left out of the table.
 
 ## Run-check rows
 
-Taken from plan.md §Run-checks; row 5 already in its corrected form (P7). `<base>` and `<export>` are defined in
+Taken from plan.md §Run-checks; row 5 in the form of P7. `<base>` and `<export>` are defined in
 §Conventions. `\|` in a cell is `|` inside one argument. The expected results stand in the tasks.
 
 | Row | Name | Task | argv |
@@ -919,14 +924,14 @@ All nine points are decided as recommended, and the tasks are worded accordingly
 
 - **WS, the window share.** R03-G20-05 lifts `TickBlend.windowShare(_:from:to:)` once; this look calls it (§The shared
   window share). Replaces R4 of the spec and the lift rule of the plan.
-- **P1, declarations** (T-002). The contracts get the missing types and members: blocks B2 … B7 below.
+- **P1, declarations** (T-002). The contracts hold the missing types and members (§Carried by the analyze step).
 - **P2, install and commits** (T-038, T-039). A, B and C are installed together, because the look table encodes the
   constants of C's file and B's tests call C's `moved`. Rows 5 … 9, the pin, rows 10 … 15 and 19, then one commit. No
   commit holds "RECORD". Replaces windows 2 and 3 of the plan.
 - **P3, copy check** (T-002). The comparison with every round-three look that FR-R03G2305-012 asks for is made there and
   stands in research.md as D14.
-- **P4, paths without a named test.** They go into existing tests (block B1), so 12, 1, 13, 9, 1, 5, 4, 1 and 8 stay.
-  ag-006 is the citrine target; `r03-g23-wide` stays on the host.
+- **P4, paths without a named test.** They go into existing tests (plan.md §Tests by name), so 12, 1, 13, 9, 1, 5, 4, 1
+  and 8 stay. ag-006 is the citrine target; `r03-g23-wide` stays on the host.
 - **P5, seams** (T-037). `useSnapshotForTesting(_:)`, one switch that refuses the codes of a named kind, the shared
   failure seams; shimmer and rhythm 0 through a look made with its initialiser.
 - **P6, row 30** (T-047). The game's build folders are removed instead of touching files.
@@ -936,151 +941,27 @@ All nine points are decided as recommended, and the tasks are worded accordingly
 - **P9, script tests** (T-050). The last sibling's three exit-0 records are cited when `scripts` and `Tools` are
   unchanged since; rows 33, 37 and 39 always run.
 
-## Corrections for the analyze step
+## Carried by the analyze step
 
-Not yet carried into the documents. Old text is exact and occurs once in its file, except that `\|` stands for `|`;
-"… (from here to) …" means everything between the two quoted ends, both included. The signatures in B2 … B7 are
-proposals of this draft within ruling P1; nothing was compiled.
+Everything below stands in the documents since 2026-12-27; nothing is left to carry. **DECISION** marks a choice that
+the lead confirms or changes before T-003.
 
-| # | File | Old text | New text | Ruling |
-|---|---|---|---|---|
-| K1 | plan.md | - **Shared code**: no change is planned. Both lift candidates stay local under a rule (§Lift candidates). | - **Shared code**: no change here. `TickBlend.windowShare` comes from the lift of R03-G20-05; the red-flash count stays local (§Lift candidates). | WS |
-| K2 | plan.md | **R03-G20-05** and **R03-G21-05** matter only for the window share. | The install (window 2) waits until the `windowShare` lift of **R03-G20-05** is in HEAD (row 5). | WS |
-| K3 | plan.md | two lift candidates have a rule | one shared window share, one lift candidate with a rule | WS |
-| K4 | plan.md | ├── contracts/window-share.md                     (only if the lift falls due here) | (line removed) | WS |
-| K5 | plan.md | three window shares through one local function | three calls of the shared `TickBlend.windowShare` | WS |
-| K6 | plan.md | \| (a) window share clamp((p − from) ÷ (to − from), 0, 1) \| 0 committed. Planned: `LabyrinthShading.doorShare` (R03-G20-05, 0.75 … 1), `BloomPresent.opening` (R03-G21-05, 0.6 … 1), this gate (0 … 0.25, 0.25 … 0.75, 0.75 … 1) \| local `AuroraGeodeStep.window(_:from:to:)`; lifted here only if another caller is committed when row 5 runs \| | \| (a) window share clamp((p − from) ÷ (to − from), 0, 1) \| four looks: R03-G20-05, R03-G21-05, R03-G22-05, this gate \| lifted once by R03-G20-05 as `TickBlend.windowShare(_:from:to:)`; called here, no local form \| | WS |
-| K7 | plan.md | **Who lifts first.** The first of the three gates … (from here to) … outside the Documents folder. | **Who lifts.** R03-G20-05, with `GhostTrail`, by `specs/r03-g22-05-glsl-lighting-and-post-processing-v/contracts/window-share.md`. This gate has no lift window. | WS |
-| K8 | plan.md | **Without a change in VisualCore or VisualCoreRendering no reference regression runs.** | This gate changes neither VisualCore nor VisualCoreRendering, so no reference regression runs. | WS |
-| K9 | plan.md | rulings R1 … R6 and spec amendments; rows 1 … 5; `<base>` fixed | rulings R1 … R6 and spec amendments; rows 1 … 4; `<base>` fixed | P7 |
-| K10 | plan.md | manifest step 1; files of A, then B, then C; rows 6 … 8 \| lead \| 1: look and codes; 2: twin and tests, pin text `RECORD` | row 5; manifest step 1; files of A, B and C together; rows 6 … 9 \| lead \| none | P2 |
-| K11 | plan.md | rows 9 … 13, pin between 9 and 10 \| lead \| 3: pin | pin; rows 10 … 15 and 19 \| lead \| 1: look, codes, twin and tests, pinned | P2 |
-| K12 | plan.md | manifest step 2; files of D; rows 14 … 20 \| lead \| 4: iOS files, **not pushed** | manifest step 2; files of D; rows 16 … 18, after the commit row 20 \| lead \| 2: iOS files, **not pushed** | P2, P8 |
-| K13 | plan.md | export of commit 4; row 21; then push; rows 22 … 28 \| lead \| 5: stills | export of commit 2; row 21; then push; rows 22 … 28 \| lead \| 3: stills | P2 |
-| K14 | plan.md | converge until nothing is appended; seal and record \| lead \| 6: record | converge until nothing is appended; seal and record \| lead \| 4: record | P2 |
-| K15 | plan.md | macOS compiles the iOS files empty. Commit 4 is pushed only after row 21 exited | macOS compiles the iOS files empty. Commit 2 is pushed only after row 21 exited | P2 |
-| K16 | plan.md | \| 5 \| `window-caller` \| `git grep -n -F -e "func doorShare(" -e "func opening(hold:" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/PhaseGarden/Scene Packages/VisualCore/Sources/VisualCoreParameters` \| exit 1: write locally; exit 0: §Lift candidates. The two names are those of the sibling contracts \| < 1 \| | \| 5 \| `window-caller` \| `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters docs/api/visualcore-public-api.txt` \| exit 0, two lines: the shared function in source and API baseline. No line: nothing is installed \| < 1 \| | P7 |
-| K17 | plan.md | empty output, read | right after the commit of the iOS files: empty output; a foreign commit that only names this gate is quoted, not counted; at the close `git show --stat` of this gate's own commits is read | P8 |
-| K18 | plan.md | the lead touches this gate's files right before, and each has a newer object file afterwards, else the row proves nothing | the lead removes `AuroraGeode*.build` and `ExperiencesRound03_AuroraGeode*.build` under `.build-typecheck/out/Intermediates.noindex/ExperiencesRound03.build/Debug` right before; each file has a newer object file afterwards, else the row proves nothing | P6 |
-| K19 | plan.md | (script tests: | (script tests, which are cited from the last sibling gate instead when `git diff --stat <cited commit> -- scripts Tools` is empty: | P9 |
-| K20 | plan.md | \| `writesFiveStills` \| each setting is reached | (insert the rows of block B1 before this line) | P4 |
-| K21 | plan.md | - **R4 — window share.** **Recommend** the rule of §Lift candidates: local here unless a caller is committed first. | - **R4 — window share.** Replaced on 2026-12-27: R03-G20-05 lifts `TickBlend.windowShare`; this gate calls it. | WS |
-| K22 | plan.md | - **The later gate of §Lift candidates**: the window share; **the second look that asks**: the red-flash count. | - **The second look that asks**: the red-flash count. | WS |
-| K23 | contracts/look.md | // r = 1 − window(p, 0, 0.25) | // r = 1 − TickBlend.windowShare(p, from: 0, to: 0.25) | WS |
-| K24 | contracts/look.md | // m = window(p, 0.25, 0.75) | // m = TickBlend.windowShare(p, from: 0.25, to: 0.75) | WS |
-| K25 | contracts/look.md | // g = window(p, 0.75, 1) | // g = TickBlend.windowShare(p, from: 0.75, to: 1) | WS |
-| K26 | contracts/look.md |     public func colours(_ palette: AuroraGeodePalette) -> [SIMD3<Double>]    // five linear stops | (insert block B2 before this line) | P1 |
-| K27 | contracts/look.md |     public var digest: String { get } | (insert block B3 after this line) | P1 |
-| K28 | contracts/look.md | /// A step: the shared blend of older (0) and newer (1) and its three window shares. | (insert block B4 before the closing brace of `AuroraGeodePartCodes`, two lines above this one) | P1 |
-| K29 | contracts/look.md |     public let verdict: AuroraGeodeVerdictState | (insert block B5 before this line) | P1 |
-| K30 | contracts/look.md | /// Every state of FR-008 for one frame. | (insert block B6 before this line) | P1 |
-| K31 | contracts/look.md | - **Slab (R2)**: cap(glass | (insert block B7 before this line) | P1 |
-| K32 | contracts/look.md | `moved(position:kind:code:states:)` | `moved(position:kind:index:code:states:)` | P1 |
-| K33 | contracts/shaders.md | Test seams (state, draw count, vector counts, parts to hide) stand | Test seams (state, draw count, vector counts, parts to hide, `useSnapshotForTesting(_:)`, `refusedCodesForTesting: AuroraGeodeDrawKind?`; setup and build failures through the shared `failSetupForTesting` and `failAfterBuildsForTesting`) stand | P5 |
-| K34 | data-model.md | \| `AuroraGeodeStateUniforms` \| lanes, poses, paths, verdict \| | \| `AuroraGeodeStateUniforms` \| lanes, poses, paths, facets, rods, homes, verdict \| | P1 |
-| K35 | research.md | ## D13 — What stays unknown until a build | (insert block B8 before this line) | P3, WS |
-| K36 | spec.md | - **R4: Window share of a step.** Stays local, unless a sibling's caller is committed when this gate installs. | - **R4: Window share of a step.** Replaced on 2026-12-27: R03-G20-05 lifts it once as `TickBlend.windowShare(_:from:to:)`; this look calls it and has no local form. | WS |
-| K37 | spec.md | Candidates: (a) the **window share** … (from here to) … forward to it bit for bit; (b) a **red-flash count** beside | The **window share** of a step is `TickBlend.windowShare(_:from:to:)`, lifted by R03-G20-05 and called here. Candidate: a **red-flash count** beside | WS |
-
-**B1** (plan.md, §Tests by name, checks inside the named tests; a second row for a test adds to its first)
-
-```text
-| `tableHasFourTiers` | governor levels 0 … 3 give the tiers |
-| `varietyRefusedByName` | an unknown palette name and a missing entry |
-| `capsHold`, `surfacesMatchTheTwin` | a zero-length normal |
-| `statesEqualTheRules` | the three certified-impossible fixtures; at least one curtain per setting |
-| `verdictFollowsTheRecord` | `showsVerdict` false |
-| `reduceMotionCutsAndHolds` | a new request during a step |
-| `tiersKeepTheFacts` | the citrine target ag-006, at most 17 draw calls, a tier change during a step, the glow quota |
-| `stepIsByteEqualBothWays` | at most 17 draw calls in a step |
-| `failureDrawsTheFlatScene` | `sceneReason`; `codeReason` with opaque curtains |
-| `nothingLeaksAndPlayIsUntouched` | release, memory warning, new context and resize redraw the same frame |
-```
-
-**B2** (`AuroraGeodeLook`)
-
-```swift
-    /// A checked look; the parameters are the fields in encoding order, `beatPeriod` and `transitionFrames` as Int.
-    /// - Throws: the first failure in the refusal order.
-    public init(tier: Int, light: LitLight, bedAlbedo: Double, bedCore: Double, slabTint: Double, traceCore: Double,
-                traceWidth: Double, causticPitch: Double, causticSharp: Double, causticShare: Double, filmMin: Double,
-                filmMax: Double, filmIndex: Double, filmShare: Double, signLevel: Double, rodLevel: Double,
-                strayLevel: Double, badgeLevel: Double, sourceLevel: Double, beadLevel: Double, ringLevel: Double,
-                auroraLevel: Double, alphaFoot: Double, alphaTop: Double, alphaPower: Double, strayBars: Double,
-                barShare: Double, shimmer: Double, rhythm: Double, beatPeriod: Int, transitionFrames: Int,
-                palettes: [Palette], backdrops: [RadialGradient], glow: GlowSetting?) throws(AuroraGeodeLookError)
-```
-
-**B3** (`AuroraGeodeLookTable`)
-
-```swift
-    /// The governor of the shared rule over the four tiers; `budget` in seconds.
-    public func governor(level: Int, budget: Double = 1.0 / 60) throws -> FrameTimeGovernor
-```
-
-**B4** (`AuroraGeodePartCodes`)
-
-```swift
-    /// `curtains` with its triangles in the order of `lanes` (the result of `order`); codes and vertices stay.
-    public static func ordered(_ curtains: Mesh, lanes: [AuroraGeodeLane]) -> Mesh
-```
-
-**B5** (`AuroraGeodeStateUniforms`)
-
-```swift
-    public let facets: [Float]                                       // 8 distances by compass index, 1,000 when absent
-    public let rods: [Float]                                         // per light: three full lengths and the drawn aim
-    public let homes: [Float]                                        // per light: built x, z and drawn x, z
-```
-
-**B6** (new types)
-
-```swift
-/// What the verdict part shows.
-public enum AuroraGeodeVerdictKind: Int, Sendable, CaseIterable { case none, ring, frame, plate }
-/// The drawn verdict: its kind, the lane it names (nil for ring and none) and its share 0 … 1.
-public struct AuroraGeodeVerdictState: Sendable, Equatable {
-    public let kind: AuroraGeodeVerdictKind
-    public let lane: AuroraGeodeLane?
-    public let share: Double
-}
-```
-
-**B7** (`AuroraGeodeShading.swift`; every colour is linear before fit and encode unless it is called encoded)
-
-```swift
-public struct AuroraGeodeShadeInputs: Sendable, Equatable {
-    public var normal: SIMD3<Double>
-    public var toViewer: SIMD3<Double>
-    public var look: AuroraGeodeLook
-    public var palette: AuroraGeodePalette
-    public var variety: AuroraGeodeVariety
-    public var beat: Int
-}
-public static func bed(position: SIMD3<Double>, inputs: AuroraGeodeShadeInputs) -> SIMD3<Double>
-public static func facetDistance(x: Double, z: Double, states: AuroraGeodeStateUniforms) -> Double
-public static func trace(x: Double, z: Double, states: AuroraGeodeStateUniforms, inputs: AuroraGeodeShadeInputs)
-    -> (weight: Double, colour: SIMD3<Double>)
-public static func slab(trace: Double, colour: SIMD3<Double>, facetDistance: Double,
-                        inputs: AuroraGeodeShadeInputs) -> SIMD3<Double>
-public static func pane(facet: Int, inputs: AuroraGeodeShadeInputs) -> SIMD3<Double>
-// pin, dark, source, frame, plate: (inputs:); sign, bead, stray: (band:inputs:); badge: (band:weight:inputs:);
-// rod: (band:share:inputs:); aurora: (band:height:inputs:); ring: (share:inputs:); all -> SIMD3<Double>
-public static func curtain(band: Int, height: Double, matched: Bool, weight: Double,
-                           inputs: AuroraGeodeShadeInputs) -> (colour: SIMD3<Double>, opacity: Double)  // encoded
-public static func over(front: SIMD3<Double>, opacity: Double, back: SIMD3<Double>) -> SIMD3<Double>    // encoded
-public static func backdrop(at q: Double, inputs: AuroraGeodeShadeInputs) -> SIMD3<Double>
-public static func encoded(_ colour: SIMD3<Double>) -> SIMD3<Double>
-public static func moved(position: SIMD3<Double>, kind: AuroraGeodeDrawKind, index: Int, code: Int,
-                         states: AuroraGeodeStateUniforms) -> SIMD3<Double>   // index: the light, else 0
-```
-
-**B8** (research.md)
-
-```text
-## D14 — Copy check and the shared window share
-
-**Decision**: the three windows of a step call `TickBlend.windowShare(_:from:to:)`, which R03-G20-05 lifts once for four
-looks. **Rejected**: a local form until a second caller is committed. The comparison of this look with every round-three
-look (FR-R03G2305-012) is made at T-002 and written here.
-```
+- **From the tasks step** (K1 … K37, B1 … B8), each once and as written, but for three points: B1's rows for `capsHold`
+  and `verdictFollowsTheRecord` were joined to the rows these tests had; B7's functions stand inside
+  `AuroraGeodeShading`, each written out; B8 follows D13 instead of preceding it.
+- **AN1**: the ten scene numbers of the GLSL are internal to the scene module; `AuroraGeodeShading` gives them out.
+- **AN2**: names for the 24 encoded constants, the list `constants` and the six numbers that are not encoded.
+- **AN3**: the 34 stored properties of `AuroraGeodeLook`, which three agents read.
+- **AN4, DECISION**: `AuroraGeodeStateUniforms.shares` (r, g); a lane digit held only the class of a weight.
+- **AN5, DECISION**: the verdict's state has the centre x, z of frame and plate; the scene's own functions are internal.
+- **AN6, DECISION**: `AuroraGeodeLitDrawing.init` and `effectScene` throw `AuroraGeodeSceneError`, as the sibling
+  drawings do; the protocol members are written out.
+- **AN7**: the raw value of `AuroraGeodeDrawKind` is not the program number; ten kinds share eight programs.
+- **AN8, DECISION**: the look refuses a wrong number of palettes, stops and backdrops; refusals that the shared types
+  make unreachable are named as theirs; the field names follow the sibling looks.
+- **AN9**: the curtain order is taken in `drawLit`, since a camera or an aspect can change without a new union.
+- **AN10**: remnants of a possible lift in spec, plan and quickstart are gone; row 5 is a prerequisite.
+- **AN11**: row 3 prints 271 public declarations, not 272; 460 are expected at row 29.
+- **AN12**: `runs` returns the shared `VertexCodeRun`; public initialisers for `AuroraGeodeLane` and
+  `AuroraGeodeShadeInputs`; `index` for `AuroraGeodePalette`; the governor's error is typed; the aim in `rods` is the
+  built one; glow quality is 0 or 1; the replay takes a witness.

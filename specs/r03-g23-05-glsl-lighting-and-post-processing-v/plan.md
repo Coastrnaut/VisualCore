@@ -15,11 +15,12 @@ and plays backward through the same frames.
 - **`AuroraGeodeScene`** (pure, host-tested): look and table, part codes with curtain order, step and states, CPU twin.
 - **`AuroraGeodeExperience`** (iOS): eight part programs and the backdrop, the lit drawing with step, glow and flat
   fallback.
-- **Shared code**: no change is planned. Both lift candidates stay local under a rule (§Lift candidates).
+- **Shared code**: no change here. `TickBlend.windowShare` comes from the lift of R03-G20-05; the red-flash count stays
+  local (§Lift candidates).
 - **Model**: 99 checks pass, two runs byte-equal; every accepted (C) figure of the spec is reproduced. It prints three
   findings, ruled on 2026-12-27: the verdict's frame hides its own badge (R1), the caustic lines are flattened by their
-  cap (R2), the authored camera jumps when a stray verdict comes or goes (R3). R4 … R6 rule the window share, the glass
-  albedo and the plate.
+  cap (R2), the authored camera jumps when a stray verdict comes or goes (R3). R4 names the shared window share, R5 and
+  R6 rule the glass albedo and the plate.
 - **Evidence**: 39 run-checks; one interface pass on iOS 27.2, through `<export>`; iOS 26.5 belongs to X-R03-G23.
 
 ## Technical Context
@@ -42,7 +43,8 @@ and plays backward through the same frames.
   curtains, 12 rods and 4 lights.
 - **Preconditions**: R03-G23-04 is recorded (S). `TickBlend`, `translucentClasses`, `farToNear` and `levelled` stand in
   the API baseline (row 4), but their gates **R03-G17-05** and **R03-G19-05** are not recorded on 2026-12-27. Their
-  proofs are asked for at the close, not before. **R03-G20-05** and **R03-G21-05** matter only for the window share.
+  proofs are asked for at the close, not before. The install (window 2) waits until the `windowShare` lift of
+  **R03-G20-05** is in HEAD (row 5).
 
 ## Constitution Check
 
@@ -63,7 +65,7 @@ and plays backward through the same frames.
 | X Licensing and provenance | pass: own code over shared code, no asset | pass |
 | XI One app | pass: existing targets of experience R03-G23 | pass |
 | XII One purchase, no advertising | pass: no store or advertising code | pass |
-| XIII Code-driven visuals and reuse | pass: every shared piece of the spec is used | pass: rows 14 … 19; two lift candidates have a rule |
+| XIII Code-driven visuals and reuse | pass: every shared piece of the spec is used | pass: rows 14 … 19; one shared window share, one lift candidate with a rule |
 
 ## Project Structure
 
@@ -74,7 +76,6 @@ specs/r03-g23-05-glsl-lighting-and-post-processing-v/
 ├── spec.md, checklists/requirements.md           (exist)
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/look.md, contracts/shaders.md
-├── contracts/window-share.md                     (only if the lift falls due here)
 └── tasks.md                                      (tasks step)
 ```
 
@@ -147,8 +148,9 @@ setting ── AuroraGeodeSceneCache ── AuroraGeodeSceneSnapshot(s) older, n
 **Call flow of one frame.** `setBeat`, `setStep` and `update` store inputs and make no GL call. A new setting asks the
 cache for its snapshot, codes the parts whose mesh changed, and merges the union of both auroras into `marks` and
 `curtains`. `render` goes through the shared lifecycle to `drawLit`: camera and backdrop once, states once, then one
-uniform write and one draw per part. The curtain order is computed when the part list is handed over (new union or new
-eye), before the lifecycle's sync; the part is rebuilt only when its permutation or its set changed.
+uniform write and one draw per part. The curtain order is computed in `drawLit` for the eye of this frame, because
+`setCamera` and the view's aspect move the eye without a new union. When the union or the permutation changed, the part
+list is handed over there again, before `parts.draw`, whose own leading sync rebuilds the one part.
 
 **One fan per light.** The older fan is drawn for p < 0.5 and the newer one from p = 0.5 on, never both. The same holds
 for the verdict. So a frame of a step has at most 17 draws, as at rest.
@@ -183,7 +185,7 @@ Numbers refer to [research.md](research.md).
 | D7 | a camera per level for play and steps, the snapshot's camera for the authored stills | R3 |
 | D8 | the frame drops to the bed | R1 |
 | D9 | the cap of the slab follows the caustic line | R2 |
-| D10 | three window shares through one local function | R4 |
+| D10 | three calls of the shared `TickBlend.windowShare` | R4 |
 
 ## Swift ↔ GLSL boundary and fail-closed paths
 
@@ -237,42 +239,31 @@ snapshots by value. It never writes to `AuroraGeodePlay`; a test compares the pl
 
 | Candidate | Callers on 2026-12-27 | Decision |
 |---|---|---|
-| (a) window share clamp((p − from) ÷ (to − from), 0, 1) | 0 committed. Planned: `LabyrinthShading.doorShare` (R03-G20-05, 0.75 … 1), `BloomPresent.opening` (R03-G21-05, 0.6 … 1), this gate (0 … 0.25, 0.25 … 0.75, 0.75 … 1) | local `AuroraGeodeStep.window(_:from:to:)`; lifted here only if another caller is committed when row 5 runs |
+| (a) window share clamp((p − from) ÷ (to − from), 0, 1) | four looks: R03-G20-05, R03-G21-05, R03-G22-05, this gate | lifted once by R03-G20-05 as `TickBlend.windowShare(_:from:to:)`; called here, no local form |
 | (b) red-flash count beside `FlashCounter` | this gate alone | local pixel check of the red share; lifted when a second look asks |
 
-Answer of 2026-12-27 to (a) (ruling R9 of R03-G22-05): R03-G20-05 installs `TickBlend.windowShare(_:from:to:)` with
-`GhostTrail`; this look calls it for its three windows and writes no local form.
-
-**Who lifts first.** The first of the three gates that finds a committed caller at its own start lifts the function
-beside `TickBlend`; the others forward to it bit for bit. In the ledger's order R03-G20-05 comes first and writes its
-own, R03-G21-05 comes second and lifts, and this gate then calls the shared one: then `window` is never written here and
-row 4 lists five names. If this gate starts before both, it writes `window` locally and hands the lift on.
-
-**If the lift falls due here**: `contracts/window-share.md` first (signature, `///` text, tests, exact baseline lines),
-then a lift window before manifest step 1 with the `held-…` rows of the plan of R03-G21-05 §Work order under this gate's
-name, and the seven-step reference regression in two chunks:
-`python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`
-and `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27
-reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`, where `<clone>` is a clone
-outside the Documents folder. **Without a change in VisualCore or VisualCoreRendering no reference regression runs.**
+**Who lifts (a)** (ruling R9 of R03-G22-05, 2026-12-27). R03-G20-05, with `GhostTrail`, by
+`specs/r03-g22-05-glsl-lighting-and-post-processing-v/contracts/window-share.md`. This look calls it for its three
+windows and writes no local form. The gate has no lift window and changes neither VisualCore nor VisualCoreRendering, so
+no reference regression runs.
 
 ## Work order and commit windows
 
 | Window | Work | Writer | Commit |
 |---|---|---|---|
-| 0 | rulings R1 … R6 and spec amendments; rows 1 … 5; `<base>` fixed | lead | documents |
+| 0 | rulings R1 … R6 and spec amendments; rows 1 … 4; `<base>` fixed | lead | documents |
 | 1 (parallel, scratch copies) | A look and its tests; B codes, step and tests; C twin, readability, probe; D shaders, drawing, simulator suites | A … D | none |
-| 2 | manifest step 1; files of A, then B, then C; rows 6 … 8 | lead | 1: look and codes; 2: twin and tests, pin text `RECORD` |
-| 3 | rows 9 … 13, pin between 9 and 10 | lead | 3: pin |
-| 4 | manifest step 2; files of D; rows 14 … 20 | lead | 4: iOS files, **not pushed** |
-| 5 | export of commit 4; row 21; then push; rows 22 … 28 | lead | 5: stills |
-| 6 | rows 29 … 39; README and testing document; converge until nothing is appended; seal and record | lead | 6: record |
+| 2 | row 5; manifest step 1; files of A, B and C together; rows 6 … 9 | lead | none |
+| 3 | pin; rows 10 … 15 and 19 | lead | 1: look, codes, twin and tests, pinned |
+| 4 | manifest step 2; files of D; rows 16 … 18, after the commit row 20 | lead | 2: iOS files, **not pushed** |
+| 5 | export of commit 2; row 21; then push; rows 22 … 28 | lead | 3: stills |
+| 6 | rows 29 … 39; README and testing document; converge until nothing is appended; seal and record | lead | 4: record |
 
 In window 1, B and C code against [contracts/look.md](contracts/look.md), D against both contracts; nobody
 waits for another agent's file. A manifest step never names a product before the file that uses it exists. Agents do not
 build heavily, commit, push or tick. No source edit while a chain runs.
 
-**First iOS compile before the push.** macOS compiles the iOS files empty. Commit 4 is pushed only after row 21 exited
+**First iOS compile before the push.** macOS compiles the iOS files empty. Commit 2 is pushed only after row 21 exited
 0 on an export of exactly that commit; the same holds for every later edit of an iOS file.
 
 ## CI timing
@@ -314,7 +305,8 @@ real path appears only in an attestation's argv.
 ## Run-checks
 
 `python3 scripts/migration_ledger.py run-check --gate R03-G23-05 --name <name> --timeout 540 -- <argv>` (script tests:
-`--timeout 900`). Relative paths only. `\|` in a cell is `|` inside one argument. Seconds are estimates. `<base>` is the
+`--timeout 900`; they are cited from the last sibling gate instead when `git diff --stat <cited commit> -- scripts
+Tools` is empty). Relative paths only. `\|` in a cell is `|` inside one argument. Seconds are estimates. `<base>` is the
 last commit that touched Aurora Geode at window 0; today `31456159d`, which stored the five flat stills. With the commit
 before it, `ad5c14a7c`, rows 1 and 28 fail.
 
@@ -326,9 +318,9 @@ before it, `ad5c14a7c`, rows 1 and 28 fail.
 |---|---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/AuroraGeode docs/apps/aurora-geode` | exit 0 | < 1 |
 | 2 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g2305/run_all.py` | `99 checks, 0 missed`; look digest `346e1aa9…b3a4b3` | 60 … 120 |
-| 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2305-ag-api-before.txt --update` | 0 undocumented; count recorded | < 1 |
+| 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2305-ag-api-before.txt --update` | 0 undocumented; 271 public declarations printed (the baseline file has one heading line more) | < 1 |
 | 4 | `adopted-present` | `git grep -n -F -e "public struct TickBlend" -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" -e "public static func levelled(" HEAD -- docs/api/visualcore-public-api.txt` | four lines, read | < 1 |
-| 5 | `window-caller` | `git grep -n -F -e "func doorShare(" -e "func opening(hold:" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/PhaseGarden/Scene Packages/VisualCore/Sources/VisualCoreParameters` | exit 1: write locally; exit 0: §Lift candidates. The two names are those of the sibling contracts | < 1 |
+| 5 | `window-caller` | `git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters docs/api/visualcore-public-api.txt` | exit 0, two lines: the shared function in source and API baseline. No line: nothing is installed | < 1 |
 | 6 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after manifest step 1 | 30 … 180 |
 | 7 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeLookProbeTests` | 1 test; the lines of quickstart §Expected probe lines, compared by reading | 10 … 150 |
 | 8 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeodeLookTests\|AuroraGeodeStepTests\|AuroraGeodeReadabilityTests'` | 34 tests pass (12, 13, 9); `PROBE ag-look-digest` printed | 15 … 150 |
@@ -343,7 +335,7 @@ before it, `ad5c14a7c`, rows 1 and 28 fail.
 | 17 | `ag-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeShaders.swift` | the file is listed | < 1 |
 | 18 | `ag-no-own-pass` | `git grep --no-index -L -E -e "vcglBlendFunc\|GL_BLEND\|GL_CULL_FACE\|premultipliedAlpha" -- Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeLitDrawing.swift` | the file is listed | < 1 |
 | 19 | `ag-no-look-copy` | `git grep --no-index -L -F -e "0.35, -0.45, 0.82" -- Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeLook.swift` | the file is listed: not the key that lights the bed from below | < 1 |
-| 20 | `shared-untouched` | `git log --stat --oneline --grep=R03-G23-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | empty output, read | < 1 |
+| 20 | `shared-untouched` | `git log --stat --oneline --grep=R03-G23-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | right after the commit of the iOS files: empty output; a foreign commit that only names this gate is quoted, not counted; at the close `git show --stat` of this gate's own commits is read | < 1 |
 | 21 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
 | 22 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests/AuroraGeodeLookTests AuroraGeodeSceneTests/AuroraGeodeLookPinTests AuroraGeodeExperienceTests/AuroraGeodeLookParityTests --result-name r03g2305-look-27-x` | 13 tests in the scene bundle, 5 in the experience bundle; 24 grids within 2/255, composites, 0.5 px, digest, vectors at most 32 | 60 … 300 |
 | 23 | `sim-27-readable-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeLitReadableTests --result-name r03g2305-readable-27-x` | 1 test over the five check scenes: 36 matched and 9 matched at least 3 : 1, 3 dark at least 2.4 : 1 | 20 … 120 |
@@ -352,8 +344,8 @@ before it, `ad5c14a7c`, rows 1 and 28 fail.
 | 26 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/aurora-geode/stills-lit/ios27 --b docs/apps/aurora-geode/stills-lit/ios27 --ids ag-001 ag-021 ag-041 ag-061 ag-081 --limit 0` | 5 stills, largest difference 0/255 | < 1 |
 | 27 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills-lit/ios27 --b docs/apps/aurora-geode/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 28 | `g2304-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/aurora-geode/stills` | exit 0 | < 1 |
-| 29 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2305-ag-api.txt --update` | 0 undocumented; the count goes into the contract | < 1 |
-| 30 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning names a new file; the lead touches this gate's files right before, and each has a newer object file afterwards, else the row proves nothing | 10 … 180 |
+| 29 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2305-ag-api.txt --update` | 0 undocumented; 460 when the files hold exactly the contracts' surface (189 more than row 3); the count goes into the contract | < 1 |
+| 30 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning names a new file; the lead removes `AuroraGeode*.build` and `ExperiencesRound03_AuroraGeode*.build` under `.build-typecheck/out/Intermediates.noindex/ExperiencesRound03.build/Debug` right before; each file has a newer object file afterwards, else the row proves nothing | 10 … 180 |
 | 31 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target AuroraGeodeScene` | builds without test seams | 30 … 180 |
 | 32 | `ci-mirror-h` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeode` (alone) | 250 tests: 176 core (S) and 74 scene; about 160 s, at most 432 s, read from the record | 130 … 200 |
 | 33 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
@@ -395,14 +387,23 @@ literal (CI type-check time). No test reads a clock.
 | Test | Also checks |
 |---|---|
 | `palettesMatchTheSpec` | the numbers of the class table that are not encoded |
-| `capsHold` | the line contrast of FR-003 on tiers 0 … 2 |
+| `capsHold` | the line contrast of FR-003 on tiers 0 … 2; a zero-length normal |
+| `surfacesMatchTheTwin` | a zero-length normal |
 | `matchedBadgesReachThree`, `darkBadgesReachTwoPointFour`, `levelCameraHolds` | 12 phases of a beat at tier 0 |
 | `verdictHidesNoBadge` | the frame and the plate on at most 4 sample points in the 200 scenes |
 | `keptCurtainsStand` | one level camera for every setting of a level |
-| `verdictFollowsTheRecord` | the verdict's share in a step, an equal verdict, the dark mark only with its plate |
+| `verdictFollowsTheRecord` | the verdict's share in a step, an equal verdict, the dark mark only with its plate; `showsVerdict` false |
 | `beadsAndDotsFollowRecords` | the beads and traces of a changed light |
 | `cutsWhenSnapshotsDiffer` | the end of a cut in both directions; a given length of 1 … 19 |
 | `alternationStaysSafe` | 180 frames built from the 21 drawn |
+| `tableHasFourTiers` | governor levels 0 … 3 give the tiers |
+| `varietyRefusedByName` | an unknown palette name and a missing entry |
+| `statesEqualTheRules` | the three certified-impossible fixtures; at least one curtain per setting |
+| `reduceMotionCutsAndHolds` | a new request during a step |
+| `tiersKeepTheFacts` | the citrine target ag-006, at most 17 draw calls, a tier change during a step, the glow quota |
+| `stepIsByteEqualBothWays` | at most 17 draw calls in a step |
+| `failureDrawsTheFlatScene` | `sceneReason`; `codeReason` with opaque curtains |
+| `nothingLeaksAndPlayIsUntouched` | release, memory warning, new context and resize redraw the same frame |
 | `writesFiveStills` | each setting is reached by playing the witness moves through a new `AuroraGeodePlay` (spec §Replay) |
 
 **Pixel checks of the stills** (row 25, at 1,024 px, shimmer and rhythm 0, before the glow unless said): class order
@@ -448,7 +449,7 @@ the case for each; "as specified" and "the spec" mean the text before the ruling
   curtains jump. **Recommend** one camera per level for play, steps and safety draws, its top fixed at the largest of
   1.225 and the pips' top; the authored still camera stays for stills and SC-003. The readability limits hold in both
   (M). R03-G23-06 takes the level camera as the centre of its orbit.
-- **R4 — window share.** **Recommend** the rule of §Lift candidates: local here unless a caller is committed first.
+- **R4 — window share.** Replaced on 2026-12-27: R03-G20-05 lifts `TickBlend.windowShare`; this gate calls it.
 - **R5 — glass albedo.** The spec names none for slab and panes. **Recommend** 0.30, the siblings' lamp albedo, as a
   constant; both classes reach their caps almost everywhere, so it shows mainly at obsidian's slab (0.036, M).
 - **R6 — the plate's thickness.** "1.6 times as wide": **recommend** scaling width only (depth 0.05, top 1.415, below
@@ -469,7 +470,7 @@ varies by 1.85/255 over its whole top against a limit of 2 between two pixels, b
 - **R03-G23-09**: shader source pins; visual replay golden, seed `11a4807c47d0`.
 - **R03-G23-10**: four `qualityTiers`, equal to `AuroraGeodeLookTable.standard.looks.count`, with its test.
 - **X-R03-G23**: every iOS 26.5 run.
-- **The later gate of §Lift candidates**: the window share; **the second look that asks**: the red-flash count.
+- **The second look that asks**: the red-flash count.
 
 ## Complexity Tracking
 

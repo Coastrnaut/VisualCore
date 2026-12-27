@@ -228,3 +228,5 @@ corrected text passes it.
 | CHK040 | pass after F15, F17 | the base commit was one too old |
 | CHK041 | pass | no sibling caller is committed on 2026-12-27, so the share is written locally |
 | CHK042 | pass after F19, F22 | the unsolved scenes had no picture |
+- CHK041 was accepted with the lift rule of the plan step; since 2026-12-27 R03-G20-05 lifts the window share (spec R4,
+  FR-012; plan §Lift candidates).

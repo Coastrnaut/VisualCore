@@ -45,8 +45,8 @@ Canonical overrides:
 - **No new renderer.** Everything is drawn through the existing OpenGL ES → ANGLE → Metal path with the shared adapters:
   the keyed lit part drawing and its lifecycle, the shared GLSL library under `GLSL/vc/`, and the shared emissive pass
   with its flash limit. Nothing in `Vendor/angle` or `External/projectm-ios` is touched.
-- **Maximal reuse (CLAUDE.md rule 13).** Every piece the earlier looks lifted is used as it is (§Reuse). Two pieces are
-  lift candidates (FR-R03G2305-012). Nothing game-specific moves.
+- **Maximal reuse (CLAUDE.md rule 13).** Every piece the earlier looks lifted is used as it is (§Reuse). One piece, the
+  red-flash count, is a lift candidate (FR-R03G2305-012). Nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the exact CPU core (R03-G23-01 … 03), serialised apart from the
   render snapshots (R03-G23-04). The look reads the records of one snapshot, or of two snapshots during a step, plus the
   level, the curriculum entry's palette and variety and the presenter's frame index. It never decides an exit, an aurora
@@ -92,7 +92,7 @@ Read at HEAD `03ce89613`; all are used as they are:
 | `Palette` (sRGB stops, `linearStops`) | VisualCoreParameters/Palette.swift:6, :41 | three band colours, the light and the crystal tint |
 | `TravellingWave.gain`; `vc/wave.glsl` | TravellingWave.swift:30 | shimmer of the curtains, drift of the caustics, breathing |
 | `RadialGradient`; `vc/radial.glsl`; `RadialBackdropFrame` | RadialGradient.swift:39; RadialBackdropFrame.swift:12 | the backdrop |
-| `TickBlend` (`progress`, `restingTick`) | VisualCoreParameters/TickBlend.swift:8 | the reversible step between two settings |
+| `TickBlend` (`progress`, `restingTick`; `windowShare` once R03-G20-05 has lifted it) | VisualCoreParameters/TickBlend.swift:8 | the reversible step between two settings and its three windows |
 | `VertexCode.coded`, `uncoded`, `triangles(of:codes:scale:)`; `Mesh.subMesh(triangles:)`, `Mesh.merged`; `vc/code.glsl` | VertexCode.swift:71, :47; VertexCode+Triangles.swift:26; MeshSelection.swift:14; CurveMeshes.swift:145 | part codes, the curtains and marks as drawn parts, the curtains' triangle order |
 | `LitPartDrawing.translucentClasses`; `SphereFraming.farToNear(_:eye:)` | LitPartDrawing.swift:117; SphereFraming+DrawOrder.swift:21 | the translucent curtains and their order |
 | `GlowSetting`, `graph(reduceFlashing:)`; `EffectScene.glowWrapped`; `GlowLitScene` | GlowSetting.swift:28, :119; EffectSceneGlow.swift; GlowLitScene.swift | safe bloom and flash limit |
@@ -227,7 +227,8 @@ Figures marked "model" or (M) come from the stand-alone model of the plan (resea
 - **R3: The authored camera follows the snapshot's height.** A stray verdict that comes or goes would move kept
   curtains by up to 4.4 px at 1,024 px (model). Ruled: play, steps and safety draws use one camera per level; the
   authored camera stays for stills and SC-003.
-- **R4: Window share of a step.** Stays local, unless a sibling's caller is committed when this gate installs.
+- **R4: Window share of a step.** Replaced on 2026-12-27: R03-G20-05 lifts it once as
+  `TickBlend.windowShare(_:from:to:)`; this look calls it and has no local form.
 - **R5: Albedo of the glass.** 0.30 for slab and panes, the lamp albedo of the sibling looks.
 - **R6: The plate** is scaled in width only and keeps its depth of 0.05, so its top (1.415) stays below the mark
   (1.435). At 6 of the 224 stray places it would cover a badge on more than 4 points; the plates of the 200 scenes cover
@@ -458,10 +459,8 @@ after drawing; five lit PNGs with their SHA-256.
   the order of the schema. Five lit stills MUST be drawn off screen through the GL path and stored as PNG evidence with
   `SHA256SUMS`.
 - **FR-R03G2305-012**: A piece that a second game copies MUST go to VisualCore with a CPU twin where it has GLSL, `///`
-  docs, tests, an API baseline update and the seven-step reference regression. Candidates: (a) the **window share**
-  clamp((p − from) ÷ (to − from), 0, 1) of a step, which R03-G20-05 plans for its doors (`doorHold`), R03-G21-05 for its
-  blooms (`bloomHold`) and this gate for its thirds; the first of the three gates to implement after a second caller
-  exists lifts it beside `TickBlend`, and the others forward to it bit for bit; (b) a **red-flash count** beside
+  docs, tests, an API baseline update and the seven-step reference regression. The **window share** of a step is
+  `TickBlend.windowShare(_:from:to:)`, lifted by R03-G20-05 and called here. Candidate: a **red-flash count** beside
   `FlashCounter`, which counts luminance only (FlashCounter.swift:22); every look needs it, and this gate lifts it when
   a second look asks for the number, until then its test checks the red share of pixels. The plan's copy check compares
   this look with every round-three look before implement.
@@ -483,16 +482,17 @@ after drawing; five lit PNGs with their SHA-256.
 
 ### Input schema (proposal)
 
-`AuroraGeodeLook` per tier: `tier` (0 … 3); the shared `LitLight`; `bedAlbedo` (0 … 1), `bedCore` (0 … 1), `slabTint`
-(0 … 1), `traceCore` (0 … 1), `traceWidth` (0.05 … 0.5), `causticPitch` (0.05 … 0.5), `causticSharp` (1 … 16),
+`AuroraGeodeLook` per tier: `tier` (0 … 3); the shared `LitLight`; `bedAlbedo` (0 … 1), `bedCore` (0 … 1), `slabTint` (0
+… 1), `traceCore` (0 … 1), `traceWidth` (0.05 … 0.5), `causticPitch` (0.05 … 0.5), `causticSharp` (1 … 16),
 `causticShare` (0 … 1), `filmMin` and `filmMax` (nm, 100 … 1,000, min < max), `filmIndex` (1.2 … 2.0), `filmShare` (0 …
 1), `signLevel`, `rodLevel`, `strayLevel` (0.1 … 0.25), `badgeLevel`, `sourceLevel`, `beadLevel`, `ringLevel`,
 `auroraLevel` (0.55 … 0.80), `alphaFoot` (0.5 … 1), `alphaTop` (0 … 0.4, below alphaFoot), `alphaPower` (1 … 4),
 `strayBars` (3 … 8), `barShare` (0.3 … 0.7), `shimmer` (0 … 0.15), `rhythm` (0 … 0.05), `beatPeriod` (60 … 720 frames),
 `transitionFrames` (0 or 22 … 60), five palettes, five backdrops, the shared glow setting or nil. Each refusal names the
-field: a non-finite value, a value outside its range, filmMin not below filmMax, alphaTop not below alphaFoot, a palette
-with a red share of 0.80 or more ("palette.<name>.<stop>"), a backdrop channel above 0.05, a glow soft start not above
-0.25, a variety value outside its range ("variety.<name>"), codes that cannot be built ("codes.<part>").
+field: a non-finite value, a value outside its range, filmMin not below filmMax, alphaTop not below alphaFoot, a wrong
+number of palettes, stops or backdrops, a palette with a red share of 0.80 or more ("palette.<name>.<stop>"), a backdrop
+channel above 0.05 ("backdrop.<name>.<channel>"), a glow soft start not above 0.25 ("glow.softStart"), a variety value
+outside its range ("variety.<name>"), codes that cannot be built ("codes.<part>").
 
 Drawing inputs, not look fields: one snapshot, or two with a `TickBlend`; the level; the palette name and the three
 variety values; the frame index; the eye; `showsVerdict`; Reduce Motion and Reduce Flashing.
@@ -529,9 +529,9 @@ Backdrop inners: amethyst (0.022, 0.012, 0.034), citrine (0.034, 0.024, 0.008), 
 | 2 | 0.25 | 0.40 | 0.10 | 0.05 | 0.55, 0.5, 0.8, 4, quarter |
 | 3 | 0 (none) | 0 (none) | 0 (none) | 0.05 | none |
 
-The glow column is that of the sibling looks (S). With the variety applied, a step has 22 … 27 frames (stored paces
-give 22, 23, 24, 25, 26 and 27 in 12, 18, 24, 20, 24 and 2 levels) and a beat period 218 … 267 frames (stored 218 …
-266) (C).
+The glow column is that of the sibling looks (S); half and quarter are the shared setting's quality 0 and 1. With the
+variety applied, a step has 22 … 27 frames (stored paces give 22, 23, 24, 25, 26 and 27 in 12, 18, 24, 20, 24 and 2
+levels) and a beat period 218 … 267 frames (stored 218 … 266) (C).
 
 ### Surface classes (proposal)
 
@@ -679,8 +679,7 @@ on tier 3. Every line ends in LF. The digest is the SHA-256 of the text; the mod
 - **SC-R03G2305-008**: Five lit stills of 256 × 256 px are stored with `SHA256SUMS` on iOS 27.2 and looked at one by
   one; at 1,024 × 1,024 px the 1, 2 and 3 dots of ag-081's lights are counted as separate dark regions of at least 9
   pixels each. Every program uses at most 32 uniform vectors, a frame at rest or in a step at most 17 draw calls. CI
-  group h stays below 432 s. No line is added to the API baseline unless a lift of FR-012 is made; then the reference
-  regression passes in two chunks. GPU cost is measured on devices only.
+  group h stays below 432 s. This gate adds no line to the API baseline. GPU cost is measured on devices only.
 
 ## Model predictions
 
@@ -825,15 +824,16 @@ its gate must differ from this one.
 
 - Preconditions: R03-G23-04 is recorded (it is, `4add7c198`); the API baseline holds `translucentClasses`, `farToNear`,
   `levelled` and `TickBlend` (it does). Their gates R03-G17-05 and R03-G19-05 are pending on 2026-12-27; their records
-  are asked for before this gate is recorded, not before it starts.
+  are asked for before this gate is recorded, not before it starts. `TickBlend.windowShare` (R03-G20-05) must be in HEAD
+  before the look is installed.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.
 - Run-checks (exact argvs in the plan), among them: `probe`, `host-look` and `host-look-a2` (two agreeing runs before
   the digest is pinned), `host-look-pin`, `host-scene` and `ag-scene-pins` (the five scene digests unchanged),
   `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform vectors), `sim-27-readable-x` (the five check scenes),
   `sim-27-safety-x` (flashes, red share, fallback, leaks), `stills-27-x`, `stills-copied-27`, `stills-sums-27`,
-  `ci-mirror-h`, `documented-decls`, `type-check-scan`, `docs`, the script tests, `catalog` last; for a lift the API
-  baseline and `reference-1`, `reference-2`.
+  `ci-mirror-h`, `documented-decls`, `type-check-scan`, `docs`, the script tests, `catalog` last. No reference
+  regression: no shared source changes.
 - X-R03-G23 owns every iOS 26.5 run: parity, digest, the `ios26` stills and the comparison within 2/255 per channel.
 - Evidence types: exact command exits through `migration_ledger.py run-check`, the pinned look digest, the independent
   model re-measured by the probe, simulator results and GL stills with SHA-256. Nothing here is a device measurement,
@@ -853,8 +853,7 @@ its gate must differ from this one.
 - `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`, `AuroraGeodeLitStillTests.swift` and
   `AuroraGeodeLitSafetyTests.swift`.
 - `docs/apps/aurora-geode/stills-lit/ios27/`: five PNGs and `SHA256SUMS`.
-- Only for a lift of FR-012: its source and test in VisualCoreParameters or VisualCoreTestSupport, the API baseline and
-  the package README.
+
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the look's shared products for the four scene and experience
   targets); README.md and `docs/automatedtesting.md`.
 

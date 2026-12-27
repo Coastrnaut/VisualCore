@@ -17,8 +17,8 @@ All types are proposed immutable values unless marked; declarations in [contract
 | `AuroraGeodePartCodes` | runs, coded copies, order | scale 64; run totals equal the part's vertex count |
 | `AuroraGeodeStep` | blend | older 0, newer 1; r, m, g derived |
 | `AuroraGeodeLightPose` | x, z, cosine, sine, growth, newer | unchanged light: (its place, 1, 0, 1, true) |
-| `AuroraGeodeStateUniforms` | lanes, poses, paths, verdict | from records, level and step only |
-| `AuroraGeodeVerdictState` | kind (none, ring, frame, plate), lane, share | share 1 at rest and for an equal verdict in both snapshots; kind none at share 0 |
+| `AuroraGeodeStateUniforms` | lanes, shares, poses, paths, facets, rods, homes, verdict | from records, level and step only |
+| `AuroraGeodeVerdictState` | kind (none, ring, frame, plate), lane, share, centre x, z | share 1 at rest and for an equal verdict in both snapshots; kind none at share 0 |
 | `AuroraGeodeLitDrawing` (class, main actor) | scene cache, coded copies, states, look, beat, step, camera, reasons | owns every GPU object through the shared lifecycle |
 
 ## Derived values

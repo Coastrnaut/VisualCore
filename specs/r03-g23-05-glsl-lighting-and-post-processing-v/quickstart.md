@@ -5,7 +5,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 
 ## Prerequisites
 
-- Rulings R1 … R6 are written into the spec. Row 4 lists the four adopted shared pieces.
+- Rulings R1 … R6 are written into the spec. Row 4 lists the four adopted shared pieces, row 5 `TickBlend.windowShare`
+  in source and API baseline; without it nothing is installed.
 - `python3 scripts/verify_environment.py` passes; the iOS 27.2 runtime is installed.
 - `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing.
 
@@ -24,15 +25,13 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 6. **Look at the five stills** at full size and at the two unsolved scenes, which the write switch leaves in the export
    as `ag-001-start.png` and `ag-082-start.png`; one sentence each:
 
-   | Still | Must be readable |
-   |---|---|
-   | ag-001 target (quartz) | one ball with one dot; three curtains on W and all three signs behind them; the ring |
-   | ag-021 target (obsidian) | two lights with one and two dots; nine lit signs; caustic lines under the rays |
-   | ag-041 target (amethyst) | two lights; rays white at the light and coloured at the exit |
-   | ag-061 target (quartz) | three lights; fourteen lit signs, also on the short N side |
-   | ag-081 target (quartz) | one, two and three dots; thirteen lit signs on a cut crystal |
-   | ag-001 start (not stored) | three dim signs without curtains; the frame around one of them, the sign inside it whole |
-   | ag-082 start (not stored) | two curtains broken into bars; one dark mark on a reddish plate |
+   | Still | Must be readable | |---|---| | ag-001 target (quartz) | one ball with one dot; three curtains on W and all
+   three signs behind them; the ring | | ag-021 target (obsidian) | two lights with one and two dots; nine lit signs;
+   caustic lines under the rays | | ag-041 target (amethyst) | two lights; rays white at the light and coloured at the
+   exit | | ag-061 target (quartz) | three lights; fourteen lit signs, also on the short N side | | ag-081 target
+   (quartz) | one, two and three dots; thirteen lit signs on a cut crystal | | ag-001 start (not stored) | three dim
+   signs without curtains; the frame around one of them, the sign inside it whole | | ag-082 start (not stored) | two
+   curtains broken into bars; one dark mark on a reddish plate |
 
 7. **Close**: rows 29 … 39 in order; script tests and the CI mirror each run alone; `catalog` last.
 
