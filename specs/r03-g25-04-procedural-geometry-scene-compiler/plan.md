@@ -359,6 +359,9 @@ regression and API baseline belong to R03-G24-04.
   - Everything between two settings takes its key, records and verdict from one of the two (C8).
   - The merge table (contract §2.5) gives every piece's vertex range; no change of this target is needed to code them.
   - The stud needs light, size or contrast of its own. The ridge is about one pixel wide at 256 px.
+  - Seen in the still of gl-093 on 2026-12-27: a **standing block** turned against the light looks as flat as its stub;
+    only its height and the gold hexagon tell it. No floor is missed (181 against 113 pixels), so band 5 stays. The look
+    must give the top of a standing crystal a light of its own.
 - **R03-G25-06 (touch)**: on 390 × 844 points neighbouring cells are 42.4 pt apart for R = 2 and **32.1 pt for R = 3**;
   the crust is about 345 pt wide for both. A ring is narrower than 44 pt. Choose the nearest free
   ring or the cut within the shared touch radius of at least 22 pt, or add controls beside the picture. The places are

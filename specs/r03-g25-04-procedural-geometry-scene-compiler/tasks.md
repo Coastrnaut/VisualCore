@@ -624,7 +624,7 @@ kept as PNGs with their SHA-256.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
   - Requirements: FR-R03G2504-011.
   - Depends on: T-R03G2504-030 (not T-031, so that a late `ci.yml` commit does not hold up the simulator).
-- [ ] T-R03G2504-033 (lead) The one simulator pass, alone.
+- [X] T-R03G2504-033 (lead) The one simulator pass, alone.
   - Start: waits for L5 and L6 (through T-032).
   - Files: none.
   - Work: the still switch is unset. The tick names the exported commit and the tree hashes of
@@ -636,8 +636,8 @@ kept as PNGs with their SHA-256.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithSceneTests
     GeodeLocksmithExperienceTests --result-name r03g2504-sim-27`.
   - Requirements: FR-R03G2504-011, SC-R03G2504-005, SC-R03G2504-006; US4-1, US4-2, US5-1, US5-2, US5-3; E11.
-  - Depends on: T-R03G2504-032.
-- [ ] T-R03G2504-034 (lead) The nine stills, looked at.
+  - Depends on: T-R03G2504-032. — Verified 2026-12-27: `sim-27` exit 0 at 49f407450: 27 scene and 4 still tests; five digests equal the pins; all 341 promised lines equal `probe.txt`; coverage 100 %, stray 0 %; no PNG written.
+- [X] T-R03G2504-034 (lead) The nine stills, looked at.
   - Start: waits for L5 and L6 (through T-033).
   - Files: `docs/apps/geode-locksmith/stills/ios27/` (nine PNGs, `SHA256SUMS`).
   - Work: export the still switch for row 20 alone, then unset it. Copy the PNGs, write `SHA256SUMS`, run row 21.
@@ -653,7 +653,7 @@ kept as PNGs with their SHA-256.
   - Check: `stills-copy-equal-27` (row 21): `python3 scripts/compare_stills.py --a
     docs/apps/geode-locksmith/stills/ios27 --b <export>/docs/apps/geode-locksmith/stills/ios27 --limit 0`.
   - Requirements: SC-R03G2504-006; US5-1, US5-2.
-  - Depends on: T-R03G2504-033.
+  - Depends on: T-R03G2504-033. — Verified 2026-12-27: `stills-27` 4 tests; `stills-copy-equal-27` 0/255 over 9. Seen: gl-001-start, the stub in its hexagon shows the grey triangle and no match; gl-003-start, the star marks the excess crystal; gl-001, -021, -041, -061, -081, every crystal told at once, a disc says solved; gl-093, 17 of 19 told at once, the two standing blocks only by height and ring; gl-100, blocks tell better. No shape missing. The finding goes to R03-G25-05 (plan §Risks handed to later gates).
 
 ## Phase 11: Polish, evidence and close
 
