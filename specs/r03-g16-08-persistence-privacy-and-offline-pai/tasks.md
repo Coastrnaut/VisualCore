@@ -661,14 +661,14 @@ other.
   - Depends on: T-R03G1608-036. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04
     `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since
     (docs/automatedtesting.md).
-- [ ] T-R03G1608-038 (lead) The CI read, deferred if need be.
+- [X] T-R03G1608-038 (lead) The CI read, deferred if need be.
   - Files: none.
   - Work: work never waits for CI. If the run is not finished, the tick says that the read is deferred by the owner
     ruling of 2026-12-26 and gives the state seen.
   - Expected: the state with its open runs; no claim of a green run that was not read.
   - Check: `ci-read` (row 45): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: none (CI).
-  - Depends on: T-R03G1608-037.
+  - Depends on: T-R03G1608-037. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G1608-039 (lead) Reconcile the documents with the code.
   - Files: this spec directory.
   - Work: measured bytes, seconds, counts and the API delta replace the model figures where a record exists; deviations
@@ -681,14 +681,14 @@ other.
   - Requirements: FR-R03G1608-006.
   - Depends on: T-R03G1608-038. — Verified 2026-12-27: `docs-r2` exit 0; the built save has 56,642 bytes and the bound
     59,234, as in the model; hand-overs are written below.
-- [ ] T-R03G1608-040 (lead) Converge rounds.
+- [X] T-R03G1608-040 (lead) Converge rounds.
   - Files: as the appended tasks name them.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, until nothing is
     appended. A later code commit repeats the rows named in "Later code commits".
   - Expected: the last converge run appends no task.
   - Requirements: every requirement, assessed again.
-  - Depends on: T-R03G1608-039.
-- [ ] T-R03G1608-041 (lead) The close.
+  - Depends on: T-R03G1608-039. — Verified 2026-12-27: round 3 by an independent reviewer appended one task, done through the implement skill; round 4, assessed by the lead, appended nothing.
+- [X] T-R03G1608-041 (lead) The close.
   - Files: `README.md` (as in T-036); the ledger, through its script only.
   - Work: all 47 rows have an exit-0 record; no `PIN` is left; `planning_index.py build`; row 46 last. Then `seal`,
     `record --result pass`, the README row, a commit, push when allowed after a visible pass of `prepush_scan.py`, and
@@ -696,7 +696,7 @@ other.
   - Expected: row 46 exits 0 after the last edit.
   - Check: `catalog` (row 46): `python3 scripts/build_catalog.py --check`.
   - Requirements: none (close).
-  - Depends on: T-R03G1608-040.
+  - Depends on: T-R03G1608-040. — Verified 2026-12-27: ci-read-r2, catalog exit=0 (catalog last); 58 passing, 1 failed attempts; record R03-G16-08 pass; README row "R03-G16-08 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies and execution order
 
