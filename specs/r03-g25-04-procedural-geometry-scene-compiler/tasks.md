@@ -313,7 +313,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
 **Independent test:** the 100 levels compile at start and target on every tier with the parts, records and counts of
 the independent model.
 
-- [ ] T-R03G2504-011 [P] [US1] (agent B) US1's tests, written before T-012 and T-013 are installed.
+- [X] T-R03G2504-011 [P] [US1] (agent B) US1's tests, written before T-012 and T-013 are installed.
   - Start: waits for L5 (the walks call the compiler).
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`, `GL/SceneTests/GeodeLocksmithSceneFixtures.swift` (walks).
   - Work:
@@ -340,8 +340,8 @@ the independent model.
   - Requirements: FR-R03G2504-002, FR-R03G2504-003, FR-R03G2504-004, FR-R03G2504-005, FR-R03G2504-006,
     FR-R03G2504-007, SC-R03G2504-001, SC-R03G2504-002, SC-R03G2504-003, SC-R03G2504-007; US1-1, US1-2, US1-3; E1 … E5,
     E8.
-  - Depends on: T-R03G2504-007, T-R03G2504-010.
-- [ ] T-R03G2504-012 [P] [US1] (agent A) Places, camera and the level-only parts.
+  - Depends on: T-R03G2504-007, T-R03G2504-010. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-012 [P] [US1] (agent A) Places, camera and the level-only parts.
   - Start: waits for L5.
   - Files: `GL/Scene/GeodeLocksmithSceneCompiler.swift`.
   - Work: `cellCentre`, `cutFrame`, `cutEnds`, `camera`; `geodeMesh` (floor, core, rim, crust), `druseMesh`,
@@ -349,8 +349,8 @@ the independent model.
     `Mesh.framed` per crystal, scale 0.001.
   - Expected: `placementFollowsTheLayout` and the level-only half of `curriculumMatchesTheModel` pass in T-027.
   - Requirements: FR-R03G2504-002, FR-R03G2504-003, FR-R03G2504-007.
-  - Depends on: T-R03G2504-005, T-R03G2504-010.
-- [ ] T-R03G2504-013 [US1] (agent A) Shells, crystals, cut, verdict and fault.
+  - Depends on: T-R03G2504-005, T-R03G2504-010. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-013 [US1] (agent A) Shells, crystals, cut, verdict and fault.
   - Start: waits for L5.
   - Files: `GL/Scene/GeodeLocksmithSceneCompiler.swift`.
   - Work: `shellMesh` with its stud, `crystalsMesh` (a block turns with its ring, a pointed crystal keeps turn 0),
@@ -358,8 +358,8 @@ the independent model.
     `GeodeLocksmithGeode.readout` per snapshot names placed cells, key and judgement; the scene has no side test.
   - Expected: the remaining tests of T-011 pass in T-027.
   - Requirements: FR-R03G2504-003, FR-R03G2504-004, FR-R03G2504-005, FR-R03G2504-006.
-  - Depends on: T-R03G2504-012.
-- [ ] T-R03G2504-014 [US1] (agent B) `readabilityFloors`.
+  - Depends on: T-R03G2504-012. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-014 [US1] (agent B) `readabilityFloors`.
   - Start: waits for L5 and **L6**.
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`.
   - Work: 200 settings on rows 0 and 3 at 256 × 256 through `ProjectedCoverage.nearest`, one Dispatch job per level. The
@@ -370,7 +370,7 @@ the independent model.
     100, each end triangle 28, stud 6. The model's least values are 113, 58, 65, 88, 35, 136, 36 and 9 on row 0 and 116,
     72, 65, 88, 35, 136, 36 and 8 on row 3.
   - Requirements: SC-R03G2504-006.
-  - Depends on: T-R03G2504-011.
+  - Depends on: T-R03G2504-011. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
 
 ## Phase 5: US2 — Bounded geometry on every tier (P1)
 
@@ -379,7 +379,7 @@ the independent model.
 **Independent test:** the batch plan of the 200 settings on every tier is within budget, and vertices fall from row to
 row (`curriculumMatchesTheModel`, T-011).
 
-- [ ] T-R03G2504-015 [US2] (agent B) US2's tests.
+- [X] T-R03G2504-015 [US2] (agent B) US2's tests.
   - Start: waits for L5; the visible pixels of `denseGeode` also wait for L6.
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`.
   - Work:
@@ -392,8 +392,8 @@ row (`curriculumMatchesTheModel`, T-011).
       rows 0 and 3, every standing crystal, stub and seat keeps its floor of SC-R03G2504-006 (model: 122, 64, 73).
   - Expected: they pass in T-027.
   - Requirements: FR-R03G2504-003, FR-R03G2504-008, SC-R03G2504-002; US2-1, US2-2, US2-3; E6, E7.
-  - Depends on: T-R03G2504-014.
-- [ ] T-R03G2504-016 [US2] (agent A) Detail rows, budget and step-down.
+  - Depends on: T-R03G2504-014. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-016 [US2] (agent A) Detail rows, budget and step-down.
   - Start: waits for L5 (it plans placed parts).
   - Files: `GL/Scene/GeodeLocksmithSceneCompiler.swift`, `GL/Scene/GeodeLocksmithSceneCache.swift`.
   - Work: the budget lookup and `SceneRowPlan.firstFitting` over 4 rows from the tier's own row down; the internal
@@ -401,7 +401,7 @@ row (`curriculumMatchesTheModel`, T-011).
     9,336"; "parts, draw calls | 12 of 32".
   - Expected: T-015's tests pass in T-027.
   - Requirements: FR-R03G2504-008.
-  - Depends on: T-R03G2504-013.
+  - Depends on: T-R03G2504-013. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
 
 ## Phase 6: US3 — Well-formed meshes (P1)
 
@@ -410,7 +410,7 @@ row (`curriculumMatchesTheModel`, T-011).
 **Independent test:** the shared validation with closure required finds no problem in any part of any compiled scene
 (`curriculumMatchesTheModel`; the solids in `solidsKeepEveryFace`, T-007).
 
-- [ ] T-R03G2504-017 [US3] (agent B) `piecesMatchTheTable`.
+- [X] T-R03G2504-017 [US3] (agent B) `piecesMatchTheTable`.
   - Start: waits for L5 (seats, druse, studs and crystals are placed).
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`.
   - Work: every piece of contract §2.5 through the seams on four rows: vertices, triangles, merge order and the first
@@ -418,8 +418,8 @@ row (`curriculumMatchesTheModel`, T-011).
     boundary edges.
   - Expected: it passes in T-027.
   - Requirements: FR-R03G2504-009, SC-R03G2504-003; US3-1, US3-2.
-  - Depends on: T-R03G2504-015.
-- [ ] T-R03G2504-018 [US3] (agent A) Closure, builder errors and bounds.
+  - Depends on: T-R03G2504-015. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-018 [US3] (agent A) Closure, builder errors and bounds.
   - Start: waits for L5.
   - Files: `GL/Scene/GeodeLocksmithSceneCompiler.swift`.
   - Work: every part goes through `SceneMeshBuild.closed`; a failure becomes `.mesh(part: "<kind> <index>", reason:)`,
@@ -427,7 +427,7 @@ row (`curriculumMatchesTheModel`, T-011).
     goes to `closed` (contract §2.2); the sphere comes from `MeshBounds.sphere(enclosing: [geode])`.
   - Expected: T-017's test and the sphere of T-011 pass in T-027.
   - Requirements: FR-R03G2504-001, FR-R03G2504-002, FR-R03G2504-009.
-  - Depends on: T-R03G2504-016.
+  - Depends on: T-R03G2504-016. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
 
 ## Phase 7: US4 — The same scene everywhere, separate from the truth (P1)
 
@@ -436,7 +436,7 @@ row (`curriculumMatchesTheModel`, T-011).
 **Independent test:** five pinned scene digests and all records digests are equal on the host and iOS 27.2 in debug; the
 play fingerprint is unchanged.
 
-- [ ] T-R03G2504-019 [US4] (agent B) The refusals.
+- [X] T-R03G2504-019 [US4] (agent B) The refusals.
   - Start: `refusalPopulation` is free (it calls only `boardReason` and `isBoard`); `refusalOrder` waits for L5, because
     it calls `compile`.
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`.
@@ -448,16 +448,16 @@ play fingerprint is unchanged.
     - The eight rows of spec §Reasons that cannot fire are mapped to their tests in a comment table.
   - Expected: they pass in T-027.
   - Requirements: FR-R03G2504-012, SC-R03G2504-007; E10.
-  - Depends on: T-R03G2504-007; for `refusalOrder` also T-R03G2504-010.
-- [ ] T-R03G2504-020 [US4] (agent A) Validation and the record texts.
+  - Depends on: T-R03G2504-007; for `refusalOrder` also T-R03G2504-010. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-020 [US4] (agent A) Validation and the record texts.
   - Start: free (integers only; it is the first part of the file that T-012 continues).
   - Files: `GL/Scene/GeodeLocksmithSceneCompiler.swift`.
   - Work: `validate` and `boardReason` in the order of contract §4; `shellText`, `crystalsText` and the texts of the
     other kinds of contract §3. The snapshot's digests stand in T-004.
   - Expected: `refusalPopulation` passes in T-027.
   - Requirements: FR-R03G2504-001, FR-R03G2504-006, FR-R03G2504-012.
-  - Depends on: T-R03G2504-004.
-- [ ] T-R03G2504-021 [US4] (agent B) Records, cache, replay and the play state.
+  - Depends on: T-R03G2504-004. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-021 [US4] (agent B) Records, cache, replay and the play state.
   - Start: waits for L5.
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`.
   - Work:
@@ -475,8 +475,8 @@ play fingerprint is unchanged.
   - Expected: they pass in T-027.
   - Requirements: FR-R03G2504-001, FR-R03G2504-006, FR-R03G2504-010, FR-R03G2504-011, SC-R03G2504-004; US4-1, US4-2,
     US4-3; E9.
-  - Depends on: T-R03G2504-017, T-R03G2504-019.
-- [ ] T-R03G2504-022 [US4] (agent A) The cache and the snapshot.
+  - Depends on: T-R03G2504-017, T-R03G2504-019. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-022 [US4] (agent A) The cache and the snapshot.
   - Start: waits for L5.
   - Files: `GL/Scene/GeodeLocksmithSceneCache.swift`.
   - Work: validation → budget → one readout → rows; geode, druse and seats once per row; shell, crystals and cut in
@@ -485,8 +485,8 @@ play fingerprint is unchanged.
     `GeodeLocksmithSceneError` on. Data model, verbatim: "one level per cache; 256 keyed parts".
   - Expected: T-021's tests pass in T-027.
   - Requirements: FR-R03G2504-001, FR-R03G2504-010, FR-R03G2504-011.
-  - Depends on: T-R03G2504-018, T-R03G2504-020.
-- [ ] T-R03G2504-023 [US4] (agent B) The pins and the compile-time probe.
+  - Depends on: T-R03G2504-018, T-R03G2504-020. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-023 [US4] (agent B) The pins and the compile-time probe.
   - Start: waits for L5.
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`, `GL/SceneTests/GeodeLocksmithScenePinSetTests.swift`.
   - Work: `pinnedDigestsMatch` with five "RECORD" values, compared under `#if DEBUG`;
@@ -494,8 +494,8 @@ play fingerprint is unchanged.
     `GeodeLocksmithScenePinSetTests` with `noDigestIsRecord`.
   - Expected: agent B's file holds 24 scene tests with the names of contract §7; the pin suite holds 1.
   - Requirements: FR-R03G2504-011, SC-R03G2504-005, SC-R03G2504-008; US4-1.
-  - Depends on: T-R03G2504-021.
-- [ ] T-R03G2504-024 [US4] (agent C) The probe's phase 2, drafted on a copy of the installed file.
+  - Depends on: T-R03G2504-021. — Verified 2026-12-27: installed with T-027; `host-scene-r2` exit 0, 27 tests.
+- [X] T-R03G2504-024 [US4] (agent C) The probe's phase 2, drafted on a copy of the installed file.
   - Start: waits for L5.
   - Files: `GL/SceneTests/GeodeLocksmithSceneProbeTests.swift`.
   - Work: `probeLines` prints the 341 lines of contract §8 once, in order, from agent B's walks. The `memory` line is
@@ -503,7 +503,7 @@ play fingerprint is unchanged.
     builds its pieces again through the seams and now prints only a difference, as `PROBE error …`.
   - Expected: 2 tests; row 10 agrees with `probe.txt` in T-029.
   - Requirements: FR-R03G2504-010, SC-R03G2504-001, SC-R03G2504-004.
-  - Depends on: T-R03G2504-009, T-R03G2504-011.
+  - Depends on: T-R03G2504-009, T-R03G2504-011. — Verified 2026-12-27: `probe-r2` exit 0, 2 tests; its 341 lines equal `probe.txt`.
 
 ## Phase 8: US5 — Real stills from the GL renderer (P2)
 
@@ -512,7 +512,7 @@ play fingerprint is unchanged.
 **Independent test:** nine settings drawn off screen on iOS 27.2 meet both measures of spec §GL-still acceptance and are
 kept as PNGs with their SHA-256.
 
-- [ ] T-R03G2504-025 [P] [US5] (agent D) The drawing.
+- [X] T-R03G2504-025 [P] [US5] (agent D) The drawing.
   - Start: free (it reads a finished snapshot and needs only T-004's types and the camera's signature).
   - Files: `GL/Experience/GeodeLocksmithGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the public members of contract §1 over `PartMeshDrawing<GeodeLocksmithScenePartKey>`, the eight colours of
@@ -520,8 +520,8 @@ kept as PNGs with their SHA-256.
     `GLState.resetForVisualCore`, the internal `partBuilds` and the two guarded failure seams. No GLSL.
   - Expected: T-026's tests pass in T-033.
   - Requirements: FR-R03G2504-011, SC-R03G2504-006.
-  - Depends on: T-R03G2504-004.
-- [ ] T-R03G2504-026 [US5] (agent C) The still tests.
+  - Depends on: T-R03G2504-004. — Verified 2026-12-27: compiled for iOS 27.2 by `sim-build`, exit 0.
+- [X] T-R03G2504-026 [US5] (agent C) The still tests.
   - Start: waits for L5 (snapshots); `everyKindIsSeen` also waits for **L6**.
   - Files: `GL/ExperienceTests/GeodeLocksmithStillTests.swift` (`#if os(iOS)`, serialized, `@MainActor`).
   - Work:
@@ -539,11 +539,11 @@ kept as PNGs with their SHA-256.
       show only the clear colour; the play fingerprint is unchanged.
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2504-011, SC-R03G2504-006; US4-2, US5-1, US5-2, US5-3; E11.
-  - Depends on: T-R03G2504-024.
+  - Depends on: T-R03G2504-024. — Verified 2026-12-27: compiled for iOS 27.2 by `sim-build`, exit 0; the run is T-033.
 
 ## Phase 9: Host install, pins and commits (windows W2 and W3)
 
-- [ ] T-R03G2504-027 (lead) W2: install the scene.
+- [X] T-R03G2504-027 (lead) W2: install the scene.
   - Start: waits for L5 and L6.
   - Files: the four source and four test files of `GL/Scene` and `GL/SceneTests`.
   - Work: compare every cross-agent name with the frozen list, then install. Time the first run.
@@ -553,8 +553,8 @@ kept as PNGs with their SHA-256.
     GeodeLocksmithSceneTests --skip GeodeLocksmithScenePinSetTests`.
   - Requirements: FR-R03G2504-001, SC-R03G2504-001, SC-R03G2504-002, SC-R03G2504-003, SC-R03G2504-004,
     SC-R03G2504-006, SC-R03G2504-007.
-  - Depends on: T-R03G2504-010, T-R03G2504-022, T-R03G2504-023, T-R03G2504-024.
-- [ ] T-R03G2504-028 (lead) The pins (pin rule).
+  - Depends on: T-R03G2504-010, T-R03G2504-022, T-R03G2504-023, T-R03G2504-024. — Verified 2026-12-27: `host-scene` exit 0, 26 tests in 56 s; every floor of `readabilityFloors` held. The bound from an end triangle to the core marks is corrected to 1.765 (1.785 was the disc).
+- [X] T-R03G2504-028 (lead) The pins (pin rule).
   - Start: waits for L5 and L6 (through T-027).
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift` (the five values of `pinnedDigests` only).
   - Work: run `host-scene-a2` on the same tree; when both logs hold the same five digests, write them in. Only then
@@ -566,8 +566,8 @@ kept as PNGs with their SHA-256.
   - Check: `pin-set` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     GeodeLocksmithScenePinSetTests`.
   - Requirements: FR-R03G2504-011, SC-R03G2504-005; US4-1.
-  - Depends on: T-R03G2504-027.
-- [ ] T-R03G2504-029 (lead) The full probe, the copy check and the scene commit.
+  - Depends on: T-R03G2504-027. — Verified 2026-12-27: `host-scene`, `-a2` and `-r2` hold one set of five digests; `pin-set` 1 test; no "RECORD" is left.
+- [X] T-R03G2504-029 (lead) The full probe, the copy check and the scene commit.
   - Start: waits for L5 and L6 (through T-028).
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare the whole `^PROBE ` output of row 10 with `probe.txt` by the `diff` of quickstart §4. Read the scene
@@ -583,8 +583,8 @@ kept as PNGs with their SHA-256.
   - Check: `vc-unchanged-scene` (row 14): `git diff --exit-code --stat <scene commit>^ <scene commit> --
     Packages/VisualCore Packages/VisualCoreRendering docs/api`.
   - Requirements: FR-R03G2504-006, FR-R03G2504-010, SC-R03G2504-004.
-  - Depends on: T-R03G2504-028.
-- [ ] T-R03G2504-030 (lead) W3: install the experience and commit it.
+  - Depends on: T-R03G2504-028. — Verified 2026-12-27: `probe-r2` 341 lines, empty diff; `no-copy` prints all four names; scene commit ede332bda, `vc-unchanged-scene` empty.
+- [X] T-R03G2504-030 (lead) W3: install the experience and commit it.
   - Start: waits for L5 and L6 (through T-029).
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `GeodeLocksmithExperience`, test target
     `GeodeLocksmithExperienceTests`); the files of T-025 and T-026.
@@ -595,7 +595,7 @@ kept as PNGs with their SHA-256.
   - Check: `vc-unchanged-experience` (row 15): the argv of row 14 with the experience commit's hash.
   - Check: `api-baseline` (row 16): `python3 scripts/check_public_api.py`.
   - Requirements: FR-R03G2504-011.
-  - Depends on: T-R03G2504-025, T-R03G2504-026, T-R03G2504-029.
+  - Depends on: T-R03G2504-025, T-R03G2504-026, T-R03G2504-029. — Verified 2026-12-27: `build-tests` and `api-baseline` exit 0; drawing commit 49f407450, `vc-unchanged-experience` empty.
 - [ ] T-R03G2504-031 (lead) The CI group, measured on the committed tree, alone (clarify Q3, plan §CI).
   - Start: waits for R03-G24-04's `ci.yml` commit (T-R03G2404-037: Snowflake Foundry from group a to h).
   - Files: `.github/workflows/ci.yml` and `docs/automatedtesting.md`, only if the move is due.
