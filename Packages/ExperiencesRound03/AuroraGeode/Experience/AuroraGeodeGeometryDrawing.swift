@@ -99,7 +99,7 @@ public final class AuroraGeodeGeometryDrawing: RenderScene {
         parts.release()
     }
 
-    /// The linear RGBA of a colour role (spec §GL-still acceptance): ground (0.10, 0.12, 0.16, 1), crystal (0.45,
+    /// The linear RGBA of a colour role (spec §GL-still acceptance): ground (0.16, 0.20, 0.28, 1), crystal (0.45,
     /// 0.55, 0.70, 1), panes (0.60, 0.75, 0.85, 1), lattice (0.80, 0.82, 0.88, 1), target (0.90, 0.75, 0.40, 1),
     /// source (1.00, 0.95, 0.80, 1), fan (0.95, 0.85, 0.55, 1), aurora (0.45, 0.95, 0.75, 1), verdict (1.00, 1.00,
     /// 1.00, 1).
@@ -108,7 +108,7 @@ public final class AuroraGeodeGeometryDrawing: RenderScene {
     public nonisolated static func color(_ role: AuroraGeodeSceneColorRole) -> Vec4 {
         switch role {
         case .ground:
-            return Vec4(0.10, 0.12, 0.16, 1)
+            return Vec4(0.16, 0.20, 0.28, 1)
         case .crystal:
             return Vec4(0.45, 0.55, 0.70, 1)
         case .panes:

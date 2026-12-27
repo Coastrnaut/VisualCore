@@ -507,7 +507,7 @@ first and then a direction, or zoom. This feature supplies the world centres and
   drawing, black clear colour and the authored camera of clarify Q2.
 - Drafting sizes with the steep view: one lattice step is about 23 px in ag-001 and 17 px in ag-081; a rod is then about
   1.4 and 1.0 px wide, a curtain 5 and 4 px, a badge 5.6 and 4.1 px. The plan measures the bounding radii.
-- Colour roles (linear RGBA, for these stills only): ground (0.10, 0.12, 0.16, 1), crystal (0.45, 0.55, 0.70, 1), panes
+- Colour roles (linear RGBA, for these stills only): ground (0.16, 0.20, 0.28, 1), crystal (0.45, 0.55, 0.70, 1), panes
   (0.60, 0.75, 0.85, 1), lattice (0.80, 0.82, 0.88, 1), target (0.90, 0.75, 0.40, 1), source (1.00, 0.95, 0.80, 1), fan
   (0.95, 0.85, 0.55, 1), aurora (0.45, 0.95, 0.75, 1), verdict (1.00, 1.00, 1.00, 1).
 - **What the stills must show**: the five solved scenes, each with one renderer per part (9, 14, 16, 20 and 18 parts, in

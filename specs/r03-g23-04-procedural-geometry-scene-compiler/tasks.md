@@ -824,3 +824,15 @@ before it. P8 … P10 stand in this file. P4: the lead alone edits `ci.yml`, so 
   as the proof.
 - **P10: Number of agents.** Plan §Order of work allows three agents at once and names four. *Recommendation:* keep
   three at once with D starting last, as written here.
+
+## Amendments (implement, 2026-12-26)
+
+1. **A1 — The bed's still colour is (0.16, 0.20, 0.28), not (0.10, 0.12, 0.16).** `sim-27` (exit 65) drew only 92.7 …
+   94.2 % of the covered pixels of the five stills, with 0 % stray. The missing pixels are the far part of the bed. The
+   shared `Mesh.band` with inner radius 0 smooths its normals across the rim, so the flat bed is shaded like a dome and
+   its far side gets the ambient light alone: 0.16 · 0.15 · 255 = 6, below the limit of 8 at which a pixel counts as
+   lit. With 0.28 the darkest bed pixel has 11. Both limits (95 %, 8) are unchanged; no geometry, digest or pin changed.
+2. **A2 — The dome shading stays and goes to R03-G23-05**, whose own shading must light the bed's flat top with the
+   normal (0, 1, 0). Phase Garden's bed has the same builder (R03-G21-05).
+3. **A3 — `host-scene-r2` (exit 1) was started before the pins were written in** (T-025); `host-scene-r3` replaces it.
+4. **A4 — Group a took 455 s**, so Aurora Geode has its own CI group h (T-028).
