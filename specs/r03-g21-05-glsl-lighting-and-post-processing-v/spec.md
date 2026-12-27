@@ -122,7 +122,7 @@ game, and a 24-step search per fragment for a colour the film already gives).
 
 Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
 Camera, gesture, scrub pace, spoken descriptions, persistence and the presenter belong to R03-G21-06 … 08. Five points
-are left to the clarify step (§Open points); the text below already follows the recommended answer of each.
+were settled in the clarify session below, as recommended.
 
 - Q1: What is the "present" the look is drawn at, and from which snapshots? → A: a real number τ. At rest it is the
   snapshot's tick s and one snapshot is drawn. A step between adjacent ticks a and b = a + 1, in either direction, is a
@@ -140,7 +140,7 @@ are left to the clarify step (§Open points); the text below already follows the
   bloomHold = 0.6, G(p) = clamp(p ÷ bloomHold, 0, 1) and O(p) = clamp((p − bloomHold) ÷ (1 − bloomHold), 0, 1): every
   petal that tick b adds rises with G; in a blooming flower all petals still low rise with G, so the head is full at
   p = 0.6, and then all fall with O while the corolla opens with O. What was true only at tick a (a corolla, its light)
-  goes with 1 − G. Left to the clarify step (O4).
+  goes with 1 − G. Settled by clarify Q4.
 - Q4: What are the "overlapping spectral petal states"? → A: each raised petal shows one tick of growth. The raised
   petals of a head are the flower's own ghost trail: petal j was born at the tick its phase first passed j since the
   last bloom, which the trail record holds, and it fades with its age τ − birth, the newest brightest. Its film is
@@ -150,8 +150,8 @@ are left to the clarify step (§Open points); the text below already follows the
   extra ghost heads at other ticks (up to 121 heads per flower, beyond every budget of R03-G21-04).
 - Q5: What is the "temporal mandala"? → A: the trails' tick rings drawn on the bed by its fragment shader: a line per
   tick that passes through every flower's bead of that tick on the spokes and is drawn in by half a tick between them,
-  so the lines form a rosette with one leaf per flower. It fades with the distance from τ. It states no rule. Left to
-  the clarify step (O3).
+  so the lines form a rosette with one leaf per flower. It fades with the distance from τ. It states no rule. Settled
+  by clarify Q3.
 - Q6: Which parts glow? → A: four classes, each from a record: the bead of the present tick on every trail (presence
   max(0, 1 − |t − τ|)); the petals and the corolla of a common bloom in a run whose verdict record is `synced`; and the
   hold ring once τ has reached T + hold. Everything else is capped at 0.25 or less, below the glow's soft start 0.275. A
@@ -176,7 +176,27 @@ are left to the clarify step (§Open points); the text below already follows the
   petals. The petal parts come last, by `farToNear` of their head centres; inside a head the triangles are kept in the
   petal order `farToNear` gives for the petal centres. Two equal wedges of one ring are mirror images in the vertical
   plane between them, so the farther centre is always behind: 0 errors in 205,200 pairs over 3 … 12 petals and 720
-  eye directions (C). Left to the clarify step (O1).
+  eye directions (C). Settled by clarify Q1.
+
+### Session 2026-12-26 (clarify)
+
+Decided by the lead under the owner's standing delegation, each as the draft recommended.
+
+- Q1: Are the petals glass, and how are they ordered? → A: translucent at opacity 0.70, exactly ordered: the shared
+  `farToNear` over heads and over the petals of a head; the petal part is rebuilt when the order changes. Rejected: no
+  order inside a head (wrong by up to 27.7/255 where petals overlap, and it would flicker while the camera orbits);
+  opaque petals (overlapping petal states are the hero art).
+- Q2: Which verdict rings glow? → A: only the thin hold ring, once reached; the wide sync ring brightens inside its cap,
+  so a lit bloom bead stays at least 2.35 times as bright as the ring. Rejected: both rings (the sync ring would be as
+  bright as the glyph beads that prove the common bloom); none.
+- Q3: Does the bed carry the rosette of tick rings? → A: yes, inside the bed's cap, fading from τ. It is decoration: it
+  reads no record, only n and τ. Rejected: plain circles; a plain bed.
+- Q4: How does a blooming step run? → A: the ring fills up to p = 0.6 and opens after, in the rule's own order (growth,
+  bloom, reset). Rejected: mixing the petals from one phase to the next (counterexample 1); snapping the bloom in at the
+  end (no reversible deformation, the hardest change of light).
+- Q5: At which ticks are the five stills drawn? → A: pg-001, pg-021 and pg-061 at the sync tick, pg-041 and pg-081 one
+  tick before. Rejected: all at the sync tick (every phase is 0 there, so no still would show a raised petal); all one
+  tick before (no still of the winning bloom).
 
 ## Product meaning
 
@@ -738,7 +758,7 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
 - **Stored (five, tier 0, at rest, beat 0, 256 × 256, `docs/apps/phase-garden/stills-lit/ios27/` with `SHA256SUMS`)**,
   at the target loops of R03-G21-04's still levels: pg-001, pg-021 and pg-061 at their sync ticks 3, 4 and 10, where
   every head is light; pg-041 and pg-081 one tick before theirs, 5 and 7, with 17 of 21 and 26 of 30 petals raised (C).
-  They hold the palettes nightbloom, meadow, dawn and lilac. The ticks are left to the clarify step (O5).
+  They hold the palettes nightbloom, meadow, dawn and lilac. The ticks are settled by clarify Q5.
 - **Drawn and measured but not stored**: every measuring draw at 512 × 512; pg-042's target in the step 6 → 7 at a fixed
   N = 18 (frames 9 and 15, forward and backward; the cascade); pg-022's target at tick 1 (amber; two of three open, both
   dark); pg-005's start at tick 4 (all open after a wilt, dark); pg-061's start at tick 6 (`wilted:6:2`, red frame, grey
@@ -822,31 +842,6 @@ Time-Lock Labyrinth's doors on a path, not Color Vaults' pools, not Wavefront We
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; the experience target the same four and
   VisualCoreEffects, iOS only; the scene tests also VisualCoreTestSupport, where they lack it);
   `.github/workflows/ci.yml` only if group g passes 459 s; README.md and `docs/automatedtesting.md`.
-
-## Open points for the clarify step
-
-At most five, each with options and a recommendation; the text above already follows the recommendation.
-
-- **O1: Are the petals glass, and how are they ordered?** (a) Translucent at opacity 0.70, exactly ordered: the shared
-  `farToNear` over heads and over the petals of a head, the petal part rebuilt when the order changes; (b) translucent
-  without an order inside a head, wrong by up to 27.7/255 where petals overlap; (c) opaque petals. *Recommended: (a).*
-  "Overlapping petal states" is the hero art, the exact order costs one shared call, and (b) would flicker while the
-  camera orbits.
-- **O2: Which verdict rings glow?** (a) Only the thin hold ring, once reached; the wide sync ring brightens inside its
-  cap; (b) both, once reached; (c) none. *Recommended: (a).* The sync ring lies under the bloom beads; lit, it would be
-  as bright as the glyph beads that prove the common bloom, and their shape is the cue without colour. With (a) a lit
-  bead is at least 2.35 times the ring.
-- **O3: Does the bed carry the rosette of tick rings?** (a) Yes, inside the bed's cap, fading from τ; (b) plain circles
-  at the tick radii; (c) a plain bed. *Recommended: (a).* The bed fills most of the picture and is empty in the flat
-  stills; the rosette is the "temporal mandala" and shows that beads on different spokes share a tick. It must stay a
-  decoration: it reads no record, only n and τ.
-- **O4: How does a blooming step run?** (a) The ring fills up to p = 0.6 and opens after; (b) petals mix directly from
-  one phase to the next; (c) the bloom snaps in at the end. *Recommended: (a).* It follows the rule's own order (growth,
-  then bloom, then reset); (b) is counterexample 1; (c) is no reversible deformation and the hardest change of light.
-- **O5: At which ticks are the five stills drawn?** (a) pg-001, pg-021 and pg-061 at the sync tick, pg-041 and pg-081
-  one tick before; (b) all five at the sync tick, as the flat stills and the siblings; (c) all five one tick before.
-  *Recommended: (a).* At a sync tick every phase is 0, so (b) would keep no picture of a raised petal, the look's main
-  subject; (c) would keep none of the winning bloom.
 
 ## Assumptions
 

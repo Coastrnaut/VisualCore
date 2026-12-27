@@ -20,8 +20,7 @@ A ticked item was checked by the drafting agent on the text of spec.md; the lead
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — five open points (O1 … O5) stand in §Open points for the clarify step,
-      each with options and a recommendation that the text already follows.
+- [x] No [NEEDS CLARIFICATION] markers remain — the five open points were clarified on 2026-12-26 as recommended.
 - [x] Requirements are testable and unambiguous — FR-R03G2105-001 … 012; every state has a formula or a rule citation.
 - [x] Success criteria are measurable — SC-R03G2105-001 … 008 each name counts, bounds or byte equality.
 - [x] Success criteria are technology-agnostic where the product allows — the GL stills, parity and digest criteria name
