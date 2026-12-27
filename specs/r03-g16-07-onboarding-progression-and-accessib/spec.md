@@ -85,7 +85,10 @@ Decided by the lead under the owner's standing delegation, each as the draft rec
 - Q3: How large is a mark, within 44 uniform vectors? → A: a cell is half the room's radius, measured from the room's
   centre and taken from the room data the program already reads; the other values are constants in the source, so the
   vault program gains no uniform. The plan settles how the beacon program learns its room's radius and probes the
-  legibility of depth-2 and depth-3 rooms. Rejected: one fixed cell for all rooms; a budget of 48 vectors.
+  legibility of depth-2 and depth-3 rooms. Plan rulings of 2026-12-26: the cells are shifted by half a cell, so the
+  room's centre is the middle of a mark (R2); floors sample −z, so a floor's glyph points like its beacon's (R3); a
+  depth-3 mark is 3.7 pixels on its short axis at an upright phone's first view (model) and is read after zooming in
+  from above, or in words (R1). Rejected: one fixed cell for all rooms; a budget of 48 vectors.
 - Q4: What does cv-002 teach? → A: what is visible: a gate turns both ways and never stops (4 turns up against 8 down);
   its note about a shift number is not shown. Rejected: a ninth card with the note; another level for the wrap.
 - Q5: How do refusals look? → A: the shared presentation, a 0.25 s wobble and the shared pulse, without the wobble under
@@ -148,8 +151,8 @@ the committed rules, was run over the stored curriculum:
 This check is not the Swift code. The host tests repeat it against the core, and a difference corrects this document.
 
 **Two facts the check found, which shape the lessons (Clarifications Q1).** In none of the 40,800 settings do all
-targets
-hold while two neighbours clash. So the clash rule of cv-061 is real and shown, but never decides a campaign level.
+targets hold while two neighbours clash. So the clash rule of cv-061 is real and shown, but never decides a campaign
+level.
 And only on cv-042 is a leaking star ever the sole thing wrong.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -338,6 +341,7 @@ the cue list; project the first-view points of all levels on two phone views.
     R03-G16-06 announcements, which stay unchanged.
   - The clashing-only sentence is "Chambers a and b are both lit <hue name>: neighbours may not match." When a wall
     clashes and another kind leads, the clause "Chambers a and b also clash." follows, for the first clashing wall.
+    Chamber 0 is called "the outer vault" in both sentences, as the elements call it (plan ruling R4).
   - Out of moves (an open play with its budget spent) takes precedence. Hues are always `HueStep.name`.
 - **FR-R03G1607-006**: Hints MUST come in three levels (the gate; its first turn; the hue its room must show and the
   number of turns), taken from `ColorVaultsSolver.solve` at the current setting through the shared `GuideHintRoute`.
@@ -349,7 +353,7 @@ the cue list; project the first-view points of all levels on two phone views.
 - **FR-R03G1607-008**: When clues resolve to on, marks MUST be drawn at the shown setting:
   - the floor of every lit room: `HueGlyphClue` of the hue shown; the floor of a dark room: none;
   - every hue beacon: `HueGlyphClue` of the hue wanted, whether it holds or not;
-  - every star beacon: one star mark while its room is dark and a different star mark while it leaks;
+  - every star beacon: one star mark (star solid) while its room is dark and another (star crosshatch) while it leaks;
   - gate tiles, pointers, light tubes, clash bars and the backdrop: none, since shape, height, place or presence
     already carries them.
 
@@ -372,7 +376,8 @@ the cue list; project the first-view points of all levels on two phone views.
 - **FR-R03G1607-012**: The first view MUST be the one the R03-G16-06 interaction already frames, and MUST satisfy User
   Story 5 scenario 5 on all 100 levels. At a square or wider view it MUST equal the R03-G16-04 camera, so all earlier
   pins stay. Real renderer stills MUST be captured offscreen on iOS 27.2 and stored as PNG with SHA-256: the marks on
-  three levels, the reduced celebration's end frame and a portrait first view. They are not mockups.
+  three levels, a close view of cv-081 from above, the reduced celebration's end frame and a portrait first view. They
+  are not mockups.
 
 ### Input schema
 
@@ -409,12 +414,13 @@ are unchanged.
   start, each marked part matches its CPU twin within 2/255. On all 100 levels at start and target, a hue target holds
   exactly when its lit room and its beacon carry equal marks.
 - **SC-R03G1607-006**: The reduced celebration at 60 Hz through `FlashLimiterModel(limitPerSecond: 0.3)` is never
-  clipped (within 1e-9). With Reduce Motion, two frames 0.5 s apart are identical.
+  clipped (within 1e-9). A preview that crosses the answer may be limited: its displayed mean moves at most 0.3 per
+  second (plan ruling R7). With Reduce Motion, two frames 0.5 s apart are identical.
 - **SC-R03G1607-007**: Six fixture progresses encode to the same SHA-256 on the host and the iOS 27.2 simulator; each of
   5 malformed ones is refused with its typed error; the nine earlier progress digests are unchanged.
 - **SC-R03G1607-008**: All 200 first views (100 levels, 2 phone views) keep every first-view point 22 points inside. On
   the five fixture levels (cv-001, cv-021, cv-041, cv-061, cv-081) every visible element is at least 44 by 44 points and
-  in the stated order. The R03-G16-05 stills and the R03-G16-06 digest and stills are unchanged. The five new stills are
+  in the stated order. The R03-G16-05 stills and the R03-G16-06 digest and stills are unchanged. The six new stills are
   stored for iOS 27.2; the iOS 26.5 set, at most 2/255 apart per channel, is made at X-R03-G16.
 
 ## Non-functional guardrails
