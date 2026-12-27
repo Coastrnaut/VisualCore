@@ -7,7 +7,7 @@ the documentation comments, the iOS surface and the shader surface were not. No 
 
 **Corrected at checklist, 2026-12-27**: F1 and F2 (a command uses the shared `endForCommand()`), F3 (end of a scrub), F6
 (another level in the drawing), F7 (locked pendulum after the end), F17 (refused cut, tick of a field tap), F20 (gain
-0.2). Each statement is corrected in place.
+0.2). Each statement is corrected in place. **At tasks, 2026-12-27**: K1 and K2 (§Needed), K3 (draw order).
 
 ## PendulumTimeglassScene (pure)
 
@@ -195,12 +195,15 @@ extension TimeglassShading {
 }
 ```
 
-### Needed from R03-G17-06
+### Needed from other gates
 
-`TwistInputSettings`, `TwistInputError`, `TwistInputGame` (L3), `Pickable.coded(_:count:scale:firstID:)` (L4) and
-`TwistControlSession.endForCommand()` (L5) are planned in that gate's `contracts/shared.md` and are not in the
-committed sources on 2026-12-27. `Pickable.coded` cuts dials and marks by
-code; echoes are cut by `TimeglassPartCodes.echoTick(z:)` in this game's own file.
+- R03-G17-06, in HEAD since `40a437737` (K2): `TwistInputSettings`, `TwistInputError`, `TwistInputGame` (L3),
+  `Pickable.coded(_:count:scale:firstID:)` (L4) and `TwistControlSession.endForCommand()` (L5). `Pickable.coded` cuts
+  dials and marks by code; echoes are cut by `TimeglassPartCodes.echoTick(z:)` in this game's own file.
+- R03-G18-06, not in HEAD on 2026-12-27 (K1): `DrawnStatePacer` (L1) under `TickPacer`, and
+  `SceneAnnouncements.finished` (L3) for the texts of a solved play.
+- This gate's own VisualCore window: `TickScrub` in the controller and its output, `TickPacer` in `show`,
+  `PuzzleSlotStrip` in the wrapper.
 
 ### Rules of the controller
 
@@ -307,6 +310,10 @@ public struct PendulumTimeglassSlotStrip: View {
 - Two more program classes, internal constants of `PendulumTimeglassShaders`: `dialHighlightProgram` 8 (`PT_PROGRAM` 2)
   and `pendulumHighlightProgram` 9 (`PT_PROGRAM` 4), both with `#define PT_HIGHLIGHT` after `PT_PROGRAM`. The public
   `TimeglassProgram` keeps its eight cases. Class 9 uses the deforming vertex text of class 4.
+- **Draw order** (K3, 2026-12-27): `programOrder` becomes 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; each variant follows its base
+  class. `LitPartDrawing.draw` does not draw a class that is missing in the order, so without this line the selected
+  dial and pendulum would vanish. Every part is opaque and depth tested, and with nothing selected no part has class 8
+  or 9, so the recorded picture cannot change.
 - Only their texts hold `#include "vc/highlight.glsl"`, `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh`
   (`HighlightUniforms`, exists). The texts of classes 0 … 7 stay byte-identical: the added lines are Swift
   interpolations that are empty for them, not `#ifdef` blocks inside the shared text.

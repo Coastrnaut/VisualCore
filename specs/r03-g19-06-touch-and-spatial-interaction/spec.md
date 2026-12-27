@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, amended at plan and corrected at checklist (2026-12-27)
+**Status**: Draft, amended at plan, corrected at checklist and at tasks (2026-12-27; K10: §Lift candidates, §Rejection)
 
 **Ledger gate**: R03-G19-06 (migration ledger, game feature of experience R03-G19) · FR-R03G1906-###,
 SC-R03G1906-###, T-R03G1906-###
@@ -682,8 +682,10 @@ shown tick would refuse a solved machine; only the rules' judgement counts.
 
 - **`TickPacer` (new, in VisualCore, pure, over `DrawnStatePacer`; Q5).** Callers: Pendulum Timeglass (this gate) and
   Time-Lock Labyrinth
-  (R03-G20-06, whose hand-over holds the same two numbers); Phase Garden (R03-G21-06) received the 10-frame rule as a
-  third. `TickBlend` stays the only blend.
+  (R03-G20-06, whose hand-over holds the same two numbers); Phase Garden (R03-G21-06) is the third.
+  `TickBlend` stays the only blend.
+  - Both specifications name `TickPacer`, `TickScrub` and `PuzzleSlotStrip` as adopted from this gate. (Corrected at
+    tasks, 2026-12-27: K10.)
 - **`TickScrub` (new, small).** The clamp of start tick plus pending steps to 0 … H, the discard and the time field's
   nearest tick. Callers: this gate and R03-G20-06. It has its own file in VisualCoreScenes, because input and drawing do
   not know each other; the nearest tick is `TimeglassPartCodes.echoTick(z:)`.
@@ -703,8 +705,8 @@ This feature is rejected as a duplicate if it:
 - finds, at plan, that another recorded gate already provides the tick pacer or the strip (then it adopts that piece);
 - writes inside the game a piece an earlier game already holds.
 
-On 2026-12-27 no gate R03-G20-06 or R03-G21-06 has a spec directory, and no scrub, pacer or input file exists for this
-game (source search).
+On 2026-12-27 R03-G20-06 and R03-G21-06 have a specification but no source, and both adopt this gate's three pieces. No
+scrub, pacer or input file exists for this game (source search; corrected at tasks: K10).
 
 ## Exit gates
 

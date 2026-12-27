@@ -6,6 +6,11 @@ type-checked alone (Swift 6, macOS), the pacer with `DrawnStatePacer` exactly as
 `contracts/shared.md`, L1. That pacer was also run and compared with the Python model: 360,000 frames of 2,000 seeded
 series, some with falling frame numbers, 0 differences. No repository target was built.
 
+**Added at tasks, 2026-12-27** (K7): the public API baseline grows by 40 lines, 15 of `TickPacer.swift`, 8 of
+`TickScrub.swift` and 17 of `PuzzleSlotStrip.swift`. The strip declares 22, but `title`, `label`, `value`, `identifier`
+and `body` have the text of existing lines of VisualCoreUI, and equal text in one module counts once. So 6,633 (after
+R03-G18-06) becomes 6,673. All three are installed in one VisualCore window (K1).
+
 ## 1. `TickPacer` (VisualCoreParameters, pure)
 
 File `Packages/VisualCore/Sources/VisualCoreParameters/TickPacer.swift`. It stands beside `TickBlend`, which stays the

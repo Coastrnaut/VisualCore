@@ -4,7 +4,7 @@
 
 **Input**: the spec with its clarifications Q1 … Q5 and its amendments at plan, the archived plan prompt, and the
 sources read on 2026-12-27. Figures marked [M] come from a Python model and are predictions. Nothing of this gate was
-built or tested. Corrected at checklist, 2026-12-27; the list is at the end.
+built or tested. Corrected at checklist and at tasks (K1 … K11), 2026-12-27; both lists are at the end.
 
 ## Summary
 
@@ -15,8 +15,9 @@ built or tested. Corrected at checklist, 2026-12-27; the list is at the end.
 - **In the game**: picking, controller, input map, settable camera, highlight variants, input view, strip wrapper.
 - **The rest before an opposite step is 6 frames**: no searched case exceeds 3 flashes [M]. The worst step is pt-013
   from its **start** schedule, ticks 1 to 2: 4 flashes without a rest at 16 frames per step. The simulator decides.
-- **Two gates come first**: R03-G18-06 (`DrawnStatePacer`) for the pacer and its tests only, and the VisualCore commit
-  of R03-G17-06 (`TwistInputSettings`, `Pickable.coded`, `endForCommand()`) for settings, picking and commands.
+- **One gate comes first**: R03-G18-06. Its lifts give `DrawnStatePacer` and `SceneAnnouncements.finished`, and this
+  gate's VisualCore window opens only when its reference rows are green. The lifts of R03-G17-06 (`TwistInputSettings`,
+  `Pickable.coded`, `endForCommand()`) are in HEAD since `40a437737`. (K1, K2, 2026-12-27.)
 
 ## Technical Context
 
@@ -59,9 +60,9 @@ Searches of 2026-12-27 over the Swift and GLSL sources (`git grep -n -E '<patter
 | scrub clamp | `TickScrub` | nothing; `SteppedDrag.nudge` clamps to ± limit | new, shared |
 | slot strip | `SlotStrip\|PuzzleSlot` | nothing; `PuzzlePanelRow` is too wide | new, shared |
 | nearest tick | `func echoTick` | `TimeglassPartCodes.swift` | reuse |
-| settings with check | `struct [A-Za-z]*InputSettings` | ten games | adopt L3 of R03-G17-06 |
-| pieces by code | `ColorVaultsPicking.pieces` | `ColorVaultsPicking.swift` | adopt L4 of R03-G17-06 |
-| a command ends a touch | `endForCommand` | nothing committed | adopt L5 of R03-G17-06 |
+| settings with check | `struct [A-Za-z]*InputSettings` | nine games and the shared `TwistInputSettings` | adopt L3 of R03-G17-06, in HEAD (K2) |
+| pieces by code | `ColorVaultsPicking.pieces` | `ColorVaultsPicking.swift`, over the shared `Pickable.coded` | adopt L4 of R03-G17-06, in HEAD (K2) |
+| a command ends a touch | `endForCommand` | `TwistControlSession.swift` and its adopters | adopt L5 of R03-G17-06, in HEAD (K2) |
 | gesture flow | `protocol TwistTouchHandling` | VisualCoreScenes | reuse |
 | pick cache, picker | `struct ScenePickCache\|enum ScenePicker` | VisualCoreScenes | reuse |
 | selection cycle, history keys | `SceneSelectionCycle\|SceneHistoryCommandMap` | VisualCoreScenes | reuse |
@@ -110,13 +111,14 @@ VC = `Packages/VisualCore`, VR = `Packages/VisualCoreRendering`, PT = `Packages/
 | `PT/ExperienceTests/PendulumTimeglassHighlightParityTests.swift` | new | I | parity, uniform counts, base stills |
 | `PT/ExperienceTests/PendulumTimeglassPacingFlashTests.swift` | new | I | the five flash cases |
 | `Packages/ExperiencesRound03/Package.swift` | edit | lead | links, fixtures |
-| `docs/api/visualcore-public-api.txt` | edit | lead | baseline |
+| `docs/api/visualcore-public-api.txt` | edit | lead | baseline, 6,633 to 6,673 declarations |
+| `Packages/VisualCore/README.md`, `Packages/VisualCoreRendering/README.md` | edit | lead | the three new pieces (K7) |
 | `docs/apps/pendulum-timeglass/stills-input/ios27/` | new | lead | nine stills, `SHA256SUMS` |
 | `docs/automatedtesting.md`, `README.md` | edit | lead | times, state |
 | `.github/workflows/ci.yml` | edit only at the 459 s line | lead | the next free group |
 
-Three files differ from the spec's list: the pacing tests and the flash tests stand alone, so that only they wait for
-R03-G18-06; and the fallback drawing gains a camera, by ruling O2 of R03-G17-06.
+Three files differ from the spec's list: the pacing tests and the flash tests stand alone, so that they can be run
+alone; and the fallback drawing gains a camera, by ruling O2 of R03-G17-06.
 
 ## Architecture and data flow
 
@@ -187,7 +189,7 @@ Only the last arrow is new; Color Vaults' experience target has the same one.
 | rules refuse | cue and text, nothing changes, no retry |
 | drawing refuses the request | picture kept, `sceneReason`; not repeated (R4) |
 | a variant program fails to compile | `fallbackReason`, flat scene, as for every other program |
-| pacer rest or gap below the floor | `init?` gives nil; `standard` cannot fail |
+| pacer rest or gap below the floor | `init?` gives nil; the defaults 6 and 10 and every value the checked settings hold are accepted (K8) |
 | frame index goes backwards | nothing new drawn; a running step shows its end; the count starts afresh |
 | command during a touch | the touch ends without effect, then the command runs |
 | a picture of another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G19-10) |
@@ -212,24 +214,26 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 
 | Step | Work |
 |---|---|
+| 0 | earlier, in the VisualCore window: `sim-build-27-ui`, a build without a test (K6) |
 | 1 | commit; `git archive HEAD` into `<export>` outside the Documents folder; clone the ANGLE frameworks |
 | 2 | `sim-build-27` |
-| 3 | `sim-27-base` first: the unselected picture did not move, byte for byte; then `sim-27-lit` |
-| 4 | `sim-27` with stills written, then `sim-27-pacing` |
-| 5 | `sim-27-strip` |
-| 6 | look at the nine stills, copy, `SHA256SUMS`, `stills-copy-equal` |
+| 3 | `sim-27-base` first: the unselected picture did not move, byte for byte; then `sim-27-lit`; both with the stills switch unset (K4) |
+| 4 | `sim-27-pacing`, before any still is taken (K5) |
+| 5 | `sim-27` with the stills switch set, for this row alone |
+| 6 | `sim-27-strip`, switch unset |
+| 7 | look at the nine stills, copy, `SHA256SUMS`, `stills-copy-equal` |
 
 Device automation is prepared by X-R03-G19 and stays disabled behind `guard-device`.
 
 ## Run-checks
 
 Each is `python3 scripts/migration_ledger.py run-check --gate R03-G19-06 --name <name> -- <argv>` with `--timeout 540`,
-or 900 for the script tests. Reruns take `-r2`, `-r3`. `<base>` is the commit before this gate's first change. Quotes
-only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
+or 900 for the script tests. Reruns take `-r2`, `-r3`. `<base>` is HEAD at the gate's first task, written
+out as a hash. Quotes only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 
 | Name | Argv | Proves |
 |---|---|---|
-| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCoreRendering/Sources docs/apps/pendulum-timeglass` | nothing moved since the plan |
+| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PendulumTimeglass Packages/VisualCoreRendering/Sources docs/apps/pendulum-timeglass` | the working tree holds no edit of these paths; what moved since the plan is read from `git log` (K11) |
 | `api-before` | `python3 scripts/check_public_api.py` | baseline matches |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1906-pt-api-before.txt --update` | game count before |
 | `flash-model` | `python3 -I -B .autonomy/private/lead-scripts/g1906/flash_search.py` | SC-006, model part; prediction only |
@@ -245,6 +249,7 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | `documented-api-parameters` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters` | `///` everywhere |
 | `documented-api-scenes` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | the same |
 | `documented-api-ui` | `python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources/VisualCoreUI` | the same |
+| `sim-build-27-ui` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action build-for-testing` | `PuzzleSlotStrip` and its tests compile for iOS before the shared commit is pushed (K6) |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 |
 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | steps 4 … 7 |
 | `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassHighlightTwinTests` | SC-007 on the CPU |
@@ -299,20 +304,19 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 
 | Step | Work | Needs |
 |---|---|---|
-| 1 | `baseline`, `api-before`, `documented-decls-before`; model scripts moved, both model rows | — |
-| 2 | `TickScrub`, `PuzzleSlotStrip` and their tests; API rows | — |
-| 3 | highlight in the CPU twin, shader variants, camera; `look-*` | — |
-| 4 | manifest; picking, map, controller; transcripts, `interaction-host-*` | R03-G17-06's VisualCore commit (L3, L4, L5) |
-| 5 | input view, strip wrapper, simulator tests written; scans, `release-build` | 2, 3, 4 |
-| 6 | `TickPacer`, `show`, pacing and flash tests; `pacer-host`, `pacing-host`; API rows again | **R03-G18-06** |
-| 7 | reference regression once, after the last VisualCore change | 2, 6 |
-| 8 | export and the simulator rows, stills | 5; only `sim-27-pacing` needs 6 |
-| 9 | CI mirror, docs, script tests, `ci-read`, converge, `catalog`, record | all |
+| 1 | `baseline`, `api-before`, `documented-decls-before`; the three model rows; manifest | — |
+| 2 | highlight in the CPU twin, which confirms the gain 0.2; `look-*`, `scene-pin-lines` | — |
+| 3 | the VisualCore window: `TickPacer`, `TickScrub`, `PuzzleSlotStrip` and their tests, API rows, `sim-build-27-ui`, reference regression, `visualcore-tests`, push | **the green reference rows of R03-G18-06** |
+| 4 | picking, map, controller; transcripts and pacing tests, `interaction-host-*`, `pacing-host` | 1, 3 |
+| 5 | shader variants, camera, `show`, input view, strip wrapper, simulator tests; scans, `release-build` | 2, 3, 4 |
+| 6 | export and the simulator rows, stills | 5 |
+| 7 | CI mirror, docs, script tests, `ci-read`, converge, `catalog`, record | all |
 
-**Before R03-G18-06 lands**: steps 1 to 5 completely, plus drafts of the pacer and its tests against the contract. The
-drafts are not committed, because they would not compile. **After it**: step 6, `sim-27-pacing`, the final reference
-regression and the record, because SC-006 is a success criterion. If the pacer comes late, step 8 is run without
-`sim-27-pacing` and the export is refreshed for that row alone.
+**Before the window opens** (corrected at tasks, 2026-12-27: K1): steps 1 and 2 completely, and drafts of everything
+else against the contracts. Only one VisualCore window is open among all gates, so `TickScrub` and `PuzzleSlotStrip`
+wait like the pacer. The controller needs `TickScrub`, and its texts need `SceneAnnouncements.finished` of R03-G18-06,
+so step 4 waits too. The drafts are not committed, because they would not compile. **After the window** R03-G24-04 opens
+its own.
 
 ## Implementation split
 
@@ -357,7 +361,8 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 - **R1, `DrawnStatePacer`**: its contract is committed in R03-G18-06. The first state is drawn at once and starts the
   spacing. `TickPacer` records each frame of a step in it. A lower frame index never draws at once; a running step then
   counts as finished. A step begins by `TickPacer`'s own rule (research D5), as that contract says since 2026-12-27.
-- **R2, order**: step 4 waits for R03-G17-06's VisualCore commit (L3, L4 and, since the checklist, L5).
+- **R2, order**: step 4 needs R03-G17-06's VisualCore commit (L3, L4 and, since the checklist, L5). It is in HEAD,
+  `40a437737`; what step 4 still waits for is this gate's own window (K1).
 - **R3, flash cases**: SC-006 covers the start schedules too, with the five cases of research D3.
 - **R4, refused request**: the pacer counts it, and it is not repeated.
 - **R5, slot strip**: `PuzzleSlotStrip` goes into VisualCoreUI, and R03-G20-06 must adopt it.
@@ -380,3 +385,19 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 in 60 frames, so at most 3 flashes, by arithmetic. Selections mixed with steps are covered by the host series, which run
 the same pacer; the model's search found at most 3 flashes. The five simulator cases prove that the drawn pixels follow
 that model.
+
+## Corrected at tasks, 2026-12-27
+
+| Fault | Where | Before | Now |
+|---|---|---|---|
+| K1 | §Summary, §Order of work, R2; contracts/interaction.md §Needed; quickstart.md | `TickScrub`, the strip and the controller could be installed before R03-G18-06 | one VisualCore window after R03-G18-06's green reference rows; the controller needs `TickScrub` and `SceneAnnouncements.finished` |
+| K2 | §Copy check; contracts/interaction.md §Needed | L3, L4 and L5 "not in the committed sources" | in HEAD at `40a437737`; nine games still hold settings of their own |
+| K3 | contracts/interaction.md §Shader surface | no draw order for classes 8 and 9 | 7, 0, 2, 8, 3, 1, 4, 9, 5, 6; a class missing in the order is not drawn |
+| K4 | quickstart.md, §Simulator route | the stills switch was set before every simulator row | set for `sim-27` alone; the lit suite writes stills too |
+| K5 | §Simulator route against §Pre-mortem 2 | flash cases after the stills | before them |
+| K6 | §Run-checks | no row compiled `PuzzleSlotStrip` before the shared commit is pushed | new row `sim-build-27-ui` |
+| K7 | §Files, contracts/shared.md | package READMEs and the API growth missing | both READMEs; 40 new lines, 6,633 to 6,673 |
+| K8 | §Fail-closed paths | "`standard`" of the pacer | the pacer has none; `init?` with checked values |
+| K9 | data-model.md §Fixture | three transcripts with one id and nothing to tell them apart | a field `method`; 61 transcripts |
+| K10 | spec.md §Lift candidates, §Rejection | R03-G20-06 and R03-G21-06 without spec directories | both have one and adopt the three pieces |
+| K11 | §Run-checks, `baseline` | "nothing moved since the plan" | it only proves a clean tree, because `<base>` is HEAD at the first task |

@@ -5,6 +5,7 @@ Nothing here is saved, and nothing here enters the play's fingerprint.
 
 **Corrected at checklist, 2026-12-27**: F3 (end of a scrub), F5 (the fixture example broke the rules), F6 (life of one
 frame at a change of level), F7 (locked pendulum after the end), F20 (gain 0.2).
+**At tasks, 2026-12-27**: K9 (`method`).
 
 ## Entities
 
@@ -91,7 +92,7 @@ drawing and the old values stay.
 
 ```json
 { "version": 1,
-  "transcripts": [ { "id": "pt-001/toggle", "level": "pt-001", "viewport": [390, 844],
+  "transcripts": [ { "id": "pt-001/example", "method": "mixed", "level": "pt-001", "viewport": [390, 844],
       "steps": [ { "tap": "pendulum-0" }, { "press": 0 }, { "drag": ["time", -48, 0] }, { "key": "return" } ],
       "actions": ["toggle p0 0", "toggle p0 0"], "ticks": [10, 10, 8, 8], "fingerprint": "RECORD" } ],
   "digest": "RECORD" }
@@ -101,7 +102,10 @@ drawing and the old values stay.
   and Return each toggle once. `ticks` holds the wanted tick after each step.
 - A step names one input; `drag` takes a part and points of travel, `cancel` and `second-finger` end it. Part names are
   turned into screen points by the test through the shared projection, never stored as pixels.
-- 20 touch, 20 key and 20 accessibility transcripts share ids, so equality across methods is a comparison of rows.
+- `method` is `touch`, `key`, `accessibility` or `mixed`; id and method together are unique (K9). 20 touch, 20 key and
+  20 accessibility transcripts share ids, so equality across methods is a comparison of rows. The one `mixed`
+  transcript of the file is the command-during-a-scrub case of SC-001 on pt-041; 61 in all. The example above is not
+  in the file. Witnesses, refusals and camera cases are built by the tests from the stored curriculum.
 - `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` and are pinned
   after two equal host runs.
 - Each transcript names its level, window and, when it is not the authored view, its camera. A `command` step inside a
