@@ -792,7 +792,7 @@ change.
   - Check: `autocreator` (row 30): `python3 scripts/validate_autocreator.py`.
   - Requirements: FR-012; CLAUDE.md rules 15 … 17.
   - Depends on: T-045. — Verified 2026-12-27: render, docs and autocreator exit 0; shaders.md, automatedtesting.md, the F05 note of the feature map and the README row name R04-F05
-- [ ] T-R04F05-047 (lead) The script tests, alone and one after the other.
+- [X] T-R04F05-047 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no build, run-check, tick or ledger write of any gate runs beside them.
   - Expected: exit 0 three times with their test counts.
@@ -800,15 +800,15 @@ change.
   - Check: `script-tests-b` (row 32): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 33): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Requirements: exit gates of spec.md.
-  - Depends on: T-046.
-- [ ] T-R04F05-048 (lead) Read CI; do not wait for it.
+  - Depends on: T-046. — Verified 2026-12-27: script-tests-a 564, script-tests-b 508 and script-tests-c 356 tests, exit 0 three times
+- [X] T-R04F05-048 (lead) Read CI; do not wait for it.
   - Files: none.
   - Expected: the state as printed. While the pushed commit has no finished run the tick says "CI read deferred"
     (owner's ruling of 2026-12-26) and claims no green run. A real failure is fixed before the next gate.
   - Check: `ci-read` (row 34): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: exit gates of spec.md.
-  - Depends on: T-047.
-- [ ] T-R04F05-049 (lead) Reconcile the documents with the code.
+  - Depends on: T-047. — Verified 2026-12-27: ci-read exit 0; CI read deferred (owner's ruling of 2026-12-26): run 52122525067 for bda3ed007 is pending, the runs before it were cancelled; no green run is claimed
+- [X] T-R04F05-049 (lead) Reconcile the documents with the code.
   - Files: this spec directory.
   - Work: predictions get their measured values (grids, stills, seconds); deviations become dated amendments; "(new)"
     and "proposal" go where a thing exists. The hand-over of plan.md §Handed to later gates is checked against the
@@ -817,7 +817,7 @@ change.
     `External/projectm-ios`, experience or app path, and no file of the five games that hold a scene copy.
   - Check: `docs-r2` (row 29 again): `python3 scripts/validate_docs.py`.
   - Requirements: FR-001 … FR-013.
-  - Depends on: T-048.
+  - Depends on: T-048. — Verified 2026-12-27: docs-r2 exit 0; plan.md §Measured added, proposals marked as built; the hand-over names exist in the code; the gate's commits touch no project.yml, ci.yml, Vendor/angle, External, experience or app path
 - [ ] T-R04F05-050 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of this directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A

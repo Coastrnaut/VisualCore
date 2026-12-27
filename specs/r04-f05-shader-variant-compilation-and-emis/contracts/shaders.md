@@ -1,11 +1,12 @@
 # Contract: Round 4 shader pieces (R04-F05, P1 to P6)
 
-**Date**: 2026-12-27. Everything here is **(new)** unless a line says "existing". The code was written against the
-sources of commit `37037af35`. At checklist the Swift of the shared helper, P1 to P4 and `capPeak` was compiled in a
+**Date**: 2026-12-27. Everything here was new to this gate unless a line says "existing". The code was written against
+the sources of commit `37037af35`. At checklist the Swift of the shared helper, P1 to P4 and `capPeak` was compiled in a
 scratch folder (Swift 6; P1 type-checked against stubs). The twins gave the digest below with and without the optimiser,
 and the four GLSL blocks compiled as vertex and fragment stages in WebKit's WebGL 2. P5, P6 and the test scene were only
-read, and no package has compiled anything yet. The Swift bodies are given where the order of operations is part of the
-contract. Agents keep that order; an equal formula in another order is a defect.
+read then. As built: commits `064e5ae8a` and `59564e164`, on iOS 27.2 and 26.5 (plan.md §Measured). The Swift bodies are
+given where the order of operations is part of the contract. Agents keep that order; an equal formula in another order
+is a defect.
 
 ## Common rules
 

@@ -14,7 +14,7 @@ nothing is built
 overrides of the invocation.
 
 Figures are marked: **(read)** from a file, **(computed)** by a small calculation for this draft, **(estimated)**.
-Every new name (P1 … P6) is a **proposal** until the gate builds it.
+Every new name (P1 … P6) was a proposal when this was written; all are built since 2026-12-27 (plan.md §Measured).
 
 Canonical overrides:
 - **Disposition (Auto-Creator.md:3006, row Rnn-F05):** extend `ShaderLibrary`, `ShaderBundle`, `EffectRenderer`. The row
@@ -365,7 +365,7 @@ and build all parts and programs in one frame.
   reuse, the last without a GL call. No public name MUST be added, every frame MUST stay byte-equal, and the existing
   tests of `LitPartDrawing` and the recorded games MUST pass unedited.
 
-### Formulas (proposals; the plan fixes the evaluation order)
+### Formulas (the contract fixes the evaluation order)
 
 - **P2**, per channel with ratio η, unit ray i, unit normal n with n · i ≤ 0, c = −n · i, k = 1 − η² (1 − c²):
   k ≥ 0 gives η i + (η c − √k) n, else i + 2 c n.

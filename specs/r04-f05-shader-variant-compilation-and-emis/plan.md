@@ -11,8 +11,7 @@ requirement (FR-R04F05-013) on renderer reuse in `LitPartDrawing`; it stands und
 (ADR-0009, Auto-Creator.md §13, §19, §21).
 
 Figures marked (model) were computed by `.autonomy/private/lead-scripts/r04f05/r04f05_model.py` and are predictions
-until a test reproduces them. Nothing of this plan is compiled in the repository; see the contract's header for the
-scratch check made at checklist.
+until a test reproduces them. What the tests measured stands in §Measured.
 
 ## Summary
 
@@ -439,6 +438,22 @@ feature.
 | L7 | checklists/shading.md | nothing on renderer reuse; "40 of 40" | CHK041 … CHK048, not ticked |
 | L8 | T-027 | many parts changing class at once untested | a second half of `threeClassesCycleWithoutARelease`; the test count stays 8 |
 | L9 | §Two writers, tasks.md, checklists/requirements.md | window of R03-G18-06 open; counts of the draft | closed; 6 stories, 13 requirements, 9 criteria, 4 counterexamples |
+
+## Measured (reconciled 2026-12-27)
+
+| What | Expected | Measured |
+|---|---|---|
+| Twin digest, 264 values, debug and optimised | `d6627d0e…` | the same on the host in both and on iOS 27.2 (debug); on iOS 26.5 the grids ran, not the digest |
+| GPU against twin, eight grids | at most 2/255 | 0, 1, 0, 1, 0, 1, 1 and 0.55 of 255, on both runtimes |
+| `parity-27-x`, `parity-26-x` | 40 tests | 38; the two others stand in a suite of their own, run by `table-gpu-27-x` |
+| Public declarations | 28 + 5 and 11 | 33 and 11 added, 0 removed |
+| Recorded games on iOS 27.2 | nothing changes | 49 input, 107 lit and 56 marks tests; nine highlight stills 0/255 |
+| `games-seams-27-x` | 47 tests | 42, and the other 5 as `games-memory-27-x` |
+| Reference regression | 7 of 7 | 7 of 7 |
+| Script tests | exit 0 | 564, 508 and 356 tests |
+
+The recorded games were compared by their tests and by nine stills, not frame by frame. Costs on a device are not
+measured; they belong to the device campaign.
 
 ## Rollback
 
