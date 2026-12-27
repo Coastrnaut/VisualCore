@@ -148,7 +148,7 @@ read again from the stored curriculum at tasks time; they are the expected side 
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G1607-001 (lead) Record the start state: R03-G16-06 is recorded, and the game and the shared sources are
+- [X] T-R03G1607-001 (lead) Record the start state: R03-G16-06 is recorded, and the game and the shared sources are
   those of `<base>`.
   - Work: read `python3 scripts/migration_ledger.py show R03-G16-06`, `git log --oneline -5` and `git status --short`;
     choose `<base>`; read that `git log <base> -- Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`
@@ -156,8 +156,8 @@ read again from the stored curriculum at tasks time; they are the expected side 
   - Expected: row 1 prints nothing.
   - Check: `baseline` (row 1): `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/ColorVaults
     Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/color-vaults`.
-  - Requirements: FR-R03G1607-008, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-R03G1606-045 (R03-G16-06).
-- [ ] T-R03G1607-002 (lead) Store both API counts before any edit and run the planning model once.
+  - Requirements: FR-R03G1607-008, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-R03G1606-045 (R03-G16-06). — Verified 2026-12-26: `baseline` exit 0, nothing printed; `<base>` = f696a363d, the R03-G16-06 record; its log of VaultShading.swift names the levelled pool ed4933388.
+- [X] T-R03G1607-002 (lead) Store both API counts before any edit and run the planning model once.
   - Work: copy the model into `.autonomy/private/lead-scripts/g1607`, then `python3 -I -B
     .autonomy/private/lead-scripts/g1607/g1607_model.py` from the repository root (quickstart step 1), read-only, no
     run-check (P7).
@@ -166,17 +166,17 @@ read again from the stored curriculum at tasks time; they are the expected side 
   - Check: `api-before` (row 2): `python3 scripts/check_public_api.py`.
   - Check: `cv-api-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1607-cv-api-before.txt --update`.
-  - Requirements: SC-R03G1607-008. Depends on: T-001.
-- [ ] T-R03G1607-003 (lead) Write the four agent briefs from this file (`tasks.md`; P1 … P17 are ruled): files,
+  - Requirements: SC-R03G1607-008. Depends on: T-001. — Verified 2026-12-26: `api-before` exit 0 (matches the baseline of 6,591), `cv-api-before` 486 lines, exit 0; the model ends with RESULT PASS.
+- [X] T-R03G1607-003 (lead) Write the four agent briefs from this file (`tasks.md`; P1 … P17 are ruled): files,
   contracts, data-model rows, research sections, §Rules for every file, the fixtures table and the frozen list of names
   that cross agents (the three contracts with labels, optionality and isolation).
   - Expected: no file stands in two briefs; B's and D's briefs name no implementation draft, only the contracts, the
     existing sources and the shared types. No run-check.
-  - Requirements: all. Depends on: none (it may run while R03-G16-06 closes).
+  - Requirements: all. Depends on: none (it may run while R03-G16-06 closes). — Verified 2026-12-26: four briefs, agents A to D, one writer per file; drafts compared and installed by the lead.
 
 ## Phase 2: Foundational (blocks the installs and US1's idea cards)
 
-- [ ] T-R03G1607-004 (lead) `Packages/ExperiencesRound03/Package.swift`: the dependencies of plan §Technical Context.
+- [X] T-R03G1607-004 (lead) `Packages/ExperiencesRound03/Package.swift`: the dependencies of plan §Technical Context.
   - Work: `ColorVaultsCore` gains `VisualCoreExperience`; `ColorVaultsCoreTests` gains `VisualCoreExperience` and
     `VisualCoreTestSupport`; `ColorVaultsScene` gains `VisualCoreExperience` and `VisualCoreSimulation`;
     `ColorVaultsSceneTests` gains `VisualCoreExperience`; `ColorVaultsExperience` and `ColorVaultsExperienceTests` gain
@@ -185,15 +185,15 @@ read again from the stored curriculum at tasks time; they are the expected side 
   - Expected: `git diff` shows these six targets only; no new target, product, scheme or edge inside VisualCore; no
     test support in a library target. The build exits 0. Commit.
   - Check: `host-build` (row 4): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
-  - Requirements: FR-R03G1607-001, FR-R03G1607-010, FR-R03G1607-011. Depends on: T-002.
-- [ ] T-R03G1607-005 [P] (agent A) `CV/Core/ColorVaultsProgress.swift` per contracts/core.md: `VaultLevelRules`,
+  - Requirements: FR-R03G1607-001, FR-R03G1607-010, FR-R03G1607-011. Depends on: T-002. — Verified 2026-12-26: `host-build` exit 0; the diff names the six Color Vaults targets only.
+- [X] T-R03G1607-005 [P] (agent A) `CV/Core/ColorVaultsProgress.swift` per contracts/core.md: `VaultLevelRules`,
   `VaultProgress`, `VaultLevelList`.
   - Constraint (data-model): "prefix `cv-`, 100 levels, 20 per band, band opening 10, finished step 4, reason code
     `r3-g16.progress`, header "Every vault is open", cards cv-021, cv-022, cv-041, cv-042, cv-061, cv-062, cv-081,
     cv-082".
   - Expected: constants and two typealiases only, 11 public declarations; no list, rule or encoding body.
   - Check: `progress-host-1` (row 5), at T-028.
-  - Requirements: FR-R03G1607-003, FR-R03G1607-004, FR-R03G1607-011. Depends on: T-003.
+  - Requirements: FR-R03G1607-003, FR-R03G1607-004, FR-R03G1607-011. Depends on: T-003. — Verified 2026-12-26: `progress-host-3` 7 tests, `documented-core` exit 0.
 
 **Checkpoint:** the manifest builds, and the progress type that US1 and US2 share is drafted.
 
@@ -202,7 +202,7 @@ read again from the stored curriculum at tasks time; they are the expected side 
 **Goal**: four instructions, one at a time, and eight idea cards, each once. **Independent test**: a scripted action
 list for cv-001 and cv-002 gives the instruction after each action.
 
-- [ ] T-R03G1607-006 [P] [US1] (agent B) `CV/CoreTests/ColorVaultsTutorialTests.swift`, 7 tests:
+- [X] T-R03G1607-006 [P] [US1] (agent B) `CV/CoreTests/ColorVaultsTutorialTests.swift`, 7 tests:
   - `contractHasFourStepsAndTexts`: id `color-vaults-basics`; steps `turn`, `check`, `ring`, `free` with the four texts
     of data-model §Core values, written out; `text` of an unknown step is empty; `event` is `.moved` for `.turn` and
     nil for undo, redo, restart and commit;
@@ -218,8 +218,8 @@ list for cv-001 and cv-002 gives the instruction after each action.
   - `tenLessonsSolveOnlyAtTheirLastTurn`: all 10 rows of spec §Lessons through the core: every listed turn is accepted,
     moves and budgets equal the table, and the check solves only after the last turn (10 of 10).
   - Check: `tutorial-host` (row 8), at T-029.
-  - Requirements: FR-R03G1607-001, FR-R03G1607-002, SC-R03G1607-001. Depends on: T-003.
-- [ ] T-R03G1607-007 [P] [US1] (agent A) `CV/Core/ColorVaultsTutorial.swift` and
+  - Requirements: FR-R03G1607-001, FR-R03G1607-002, SC-R03G1607-001. Depends on: T-003. — Verified 2026-12-26: `tutorial-host` exit 0, 7 tests.
+- [X] T-R03G1607-007 [P] [US1] (agent A) `CV/Core/ColorVaultsTutorial.swift` and
   `CV/Core/ColorVaultsTutorial+Text.swift` per contracts/core.md.
   - Work: `contract`, `cardLevels`, `text`, `event`, `restore`, `instruction`, `ideaCard` on the shared
     `TutorialContract`, `TutorialContractProgress` and `LevelProgress`; the internal `cardNotes` from the curriculum,
@@ -227,7 +227,7 @@ list for cv-001 and cv-002 gives the instruction after each action.
   - Constraint (data-model): "`turn` → `check` → `ring` → `free` → finished, only by the events above."
   - Expected: 8 public declarations; four texts and one event mapping are the only own bodies.
   - Check: `tutorial-host` (row 8), at T-029.
-  - Requirements: FR-R03G1607-001, FR-R03G1607-002. Depends on: T-005.
+  - Requirements: FR-R03G1607-001, FR-R03G1607-002. Depends on: T-005. — Verified 2026-12-26: `tutorial-host` 7 tests, `documented-core` exit 0.
 
 **Checkpoint:** the tutorial is drafted with its proof.
 
@@ -236,7 +236,7 @@ list for cv-001 and cv-002 gives the instruction after each action.
 **Goal**: 100 levels in 5 bands, each locked, open or solved, with a reason for every refusal. **Independent test**: the
 open set after every prefix of 6 solve sequences equals the rule.
 
-- [ ] T-R03G1607-008 [P] [US2] (agent B) `CV/CoreTests/Fixtures/progress-fixtures.json`, schema 1 (data-model §Progress
+- [X] T-R03G1607-008 [P] [US2] (agent B) `CV/CoreTests/Fixtures/progress-fixtures.json`, schema 1 (data-model §Progress
   fixture): keys `schema`, `format`, `sequences`, `progresses`, `malformed`.
   - Constraints (data-model): sequences "`fresh`, `chain-1-5`, `band1-ten-skipping-020`, `all-100`, `band4-skip`,
     `unaided-marks`"; progresses "the six of research D3"; malformed "`schema` 2; `unknownLevel` cv-101; `duplicate`
@@ -244,8 +244,8 @@ open set after every prefix of 6 solve sequences equals the rule.
   - Expected: 6 sequences, 6 progresses with 64 zeros as `sha256`, 6 malformed inputs; the open sets are worked out by
     hand from the rule, not read from the code.
   - Check: `progress-host-1` (row 5), at T-028.
-  - Requirements: FR-R03G1607-003, FR-R03G1607-011, SC-R03G1607-002, SC-R03G1607-007. Depends on: T-006.
-- [ ] T-R03G1607-009 [P] [US2] (agent B) `CV/CoreTests/ColorVaultsProgressTests.swift`, 7 tests:
+  - Requirements: FR-R03G1607-003, FR-R03G1607-011, SC-R03G1607-002, SC-R03G1607-007. Depends on: T-006. — Verified 2026-12-26: `progress-host-1` … `-3` exit 0; the six digests equal the SHA-256 of the fixture's canonical texts and the model's.
+- [X] T-R03G1607-009 [P] [US2] (agent B) `CV/CoreTests/ColorVaultsProgressTests.swift`, 7 tests:
   - `rulesCarryVaultValues`: the eight constants of data-model; `cardIDsAreTheIdeaLevels`: the card ids are the levels
     whose catalog idea the spec's lesson table shows by card;
   - `openingRuleHoldsOverEveryPrefix`: for all 100 levels, after every prefix of the 6 sequences: level 1 open; level
@@ -259,7 +259,7 @@ open set after every prefix of 6 solve sequences equals the rule.
     of band b."; an unknown level is refused with "No such level."; the progress is unchanged after each refusal.
   - Check: `progress-host-1` (row 5), at T-028.
   - Requirements: FR-R03G1607-003, FR-R03G1607-004, FR-R03G1607-011, SC-R03G1607-002, SC-R03G1607-007. Depends on:
-    T-008.
+    T-008. — Verified 2026-12-26: `progress-host-1`, `-2` and `-3` exit 0, 7 tests each.
 - [ ] T-R03G1607-010 [P] [US2] (agent C) `CV/Experience/ColorVaultsGuideViews.swift` per contracts/experience.md:
   `ColorVaultsLevelListView`, `ColorVaultsGuideView` and the internal `GuidePanelView` initialiser with prefix "cv".
   - Expected: 2 public declarations, no view body.
@@ -286,7 +286,7 @@ open set after every prefix of 6 solve sequences equals the rule.
 **Goal**: one exact sentence for every outcome and a hint that is always right. **Independent test**: one state per
 status kind against its sentence; hints against the solver's witness on 100 levels.
 
-- [ ] T-R03G1607-012 [P] [US3] (agent B) `CV/CoreTests/ColorVaultsFeedbackTests.swift`, first part, 9 tests:
+- [X] T-R03G1607-012 [P] [US3] (agent B) `CV/CoreTests/ColorVaultsFeedbackTests.swift`, first part, 9 tests:
   - `sevenKindsHaveTheirSentence` (7 of 7): the texts of data-model §Check sentence, written out: "Chamber 1 shows hue
     7 (square, two marks), wants hue 6 (square, one mark)."; "Chamber 1 is dark, wants hue 9 (diamond, one mark).";
     "Chamber 3 is lit, wants dark."; clash only on two rooms (P5): "Chambers 1 and 2 are both lit hue 4 (triangle, two
@@ -313,8 +313,8 @@ status kind against its sentence; hints against the solver's witness on 100 leve
   - `hintsChangeNothing`: setting, moves and fingerprint are equal before and after; the ladder returns to 0 after an
     accepted turn, undo, redo and restart, and the aided flag stays.
   - Check: `feedback-host` (row 9), at T-029.
-  - Requirements: FR-R03G1607-005 … FR-R03G1607-007, SC-R03G1607-003, SC-R03G1607-004. Depends on: T-009.
-- [ ] T-R03G1607-013 [P] [US3] (agent A) `CV/Core/ColorVaultsFeedback.swift`, first part: `VaultHint` and
+  - Requirements: FR-R03G1607-005 … FR-R03G1607-007, SC-R03G1607-003, SC-R03G1607-004. Depends on: T-009. — Verified 2026-12-26: `feedback-host` exit 0, 10 tests with the tenth of T-014.
+- [X] T-R03G1607-013 [P] [US3] (agent A) `CV/Core/ColorVaultsFeedback.swift`, first part: `VaultHint` and
   `VaultGuideFeedback` without `roomHint`, per contracts/core.md.
   - Work: the precedence of data-model §Check sentence ("first match wins"); the hint through `GuideHintRoute` with cost
     `witness.moveCount` and moves left `level.budget − play.moves`; `.none` when `level` is not `play.level` (P15); the
@@ -324,7 +324,7 @@ status kind against its sentence; hints against the solver's witness on 100 leve
   - Expected: the four shared sentences are taken from `GuideSentences`; a judgement that names a chamber the readout
     lacks gives nil; 9 public declarations with T-015.
   - Check: `feedback-host` (row 9), at T-029.
-  - Requirements: FR-R03G1607-005 … FR-R03G1607-007. Depends on: T-007.
+  - Requirements: FR-R03G1607-005 … FR-R03G1607-007. Depends on: T-007. — Verified 2026-12-26: `feedback-host` 10 tests; `PROBE cv-hint-solves 100/100`, `documented-core` exit 0.
 
 **Checkpoint:** every outcome has its words.
 
@@ -334,18 +334,18 @@ status kind against its sentence; hints against the solver's witness on 100 leve
 is missing. **Independent test**: marks against their CPU twin, marks against the rule on 100 levels, room hints on
 every case.
 
-- [ ] T-R03G1607-014 [P] [US4] (agent B) `CV/CoreTests/ColorVaultsFeedbackTests.swift`, the tenth test,
+- [X] T-R03G1607-014 [P] [US4] (agent B) `CV/CoreTests/ColorVaultsFeedbackTests.swift`, the tenth test,
   `roomHintsOfEveryCase`: nil without a target, when it holds and for a chamber outside the readout; "Needs darkness."
   for a leaking star; "Needs light." for the right hue in the dark; otherwise "Raise the hue by d." or "Lower the hue by
   d." with d in 1 … 6, raise on a tie of 6, also for a dark room with a wrong hue; cv-001 past its answer gives "Lower
   the hue by 1." (counterexample 1).
   - Check: `feedback-host` (row 9), at T-029.
-  - Requirements: FR-R03G1607-009, SC-R03G1607-003. Depends on: T-012.
-- [ ] T-R03G1607-015 [P] [US4] (agent A) `CV/Core/ColorVaultsFeedback.swift`: `roomHint(_:readout:)` with
+  - Requirements: FR-R03G1607-009, SC-R03G1607-003. Depends on: T-012. — Verified 2026-12-26: `feedback-host` exit 0, the tenth test included.
+- [X] T-R03G1607-015 [P] [US4] (agent A) `CV/Core/ColorVaultsFeedback.swift`: `roomHint(_:readout:)` with
   `HueStep.difference(to:)`, per data-model §Room hint.
   - Check: `feedback-host` (row 9), at T-029.
-  - Requirements: FR-R03G1607-009. Depends on: T-013.
-- [ ] T-R03G1607-016 [P] [US4] (agent D) `CV/SceneTests/ColorVaultsCluesTests.swift`, the mark tests, 8 of its 12:
+  - Requirements: FR-R03G1607-009. Depends on: T-013. — Verified 2026-12-26: `feedback-host` exit 0, 10 tests.
+- [X] T-R03G1607-016 [P] [US4] (agent D) `CV/SceneTests/ColorVaultsCluesTests.swift`, the mark tests, 8 of its 12:
   - `fourteenMarksAreDistinct`: 12 hue marks (solid for one mark in the hue's name, stripes for two, dots for three) and
     the 2 star marks (star solid, star crosshatch), pairwise different;
   - `constantsHold`: `cellShare` 0.5, `antialias` 0.08, `darkening` 0.45;
@@ -362,15 +362,15 @@ every case.
   - `controlsCarryRoomHints`: on the five fixture levels every room element has the `roomHint` of its chamber; ids,
     order, labels, values, kinds, actions and gate elements equal the R03-G16-06 ones; no gate has a hint.
   - Check: `clues-host` (row 10), at T-030.
-  - Requirements: FR-R03G1607-008, FR-R03G1607-009, SC-R03G1607-005. Depends on: T-011.
-- [ ] T-R03G1607-017 [P] [US4] (agent A) `CV/Scene/ColorVaultsClues.swift`, first part: `VaultClueKind` and
+  - Requirements: FR-R03G1607-008, FR-R03G1607-009, SC-R03G1607-005. Depends on: T-011. — Verified 2026-12-26: `clues-host` exit 0, 12 tests with the comfort tests.
+- [X] T-R03G1607-017 [P] [US4] (agent A) `CV/Scene/ColorVaultsClues.swift`, first part: `VaultClueKind` and
   `VaultClueSet` per contracts/scene.md, on `HueGlyphClue`, `SurfaceClueMark`, `ClueShape` and `CluePattern`.
   - Constraints (data-model): "cell share 0.5, antialias 0.08, darkening 0.45"; "beacon | star, room dark | star,
     solid"; "beacon | star, room lit | star, crosshatch"; "gate, tube, clash bar, backdrop | any | none".
   - Constraint (contract): "`cluePoint` = (p.x − c.x, p.y − c.y, c.z − p.z) + `cellShare` · radius ÷ 2 in each axis."
   - Expected: `beaconCentre(_:)` reads the internal `ColorVaultsSceneCompiler.glyphLift`; the compiler is not edited.
   - Check: `clues-host` (row 10), at T-030.
-  - Requirements: FR-R03G1607-008. Depends on: T-015.
+  - Requirements: FR-R03G1607-008. Depends on: T-015. — Verified 2026-12-26: `clues-host` exit 0, 12 tests.
 - [ ] T-R03G1607-018 [US4] (lead) `CV/Scene/VaultShading.swift`: the defaulted last argument `clueCoverage: Double = 0`
   on `linear` and `color`, and `clueCoverage(_:position:normal:centre:radius:)`, per contracts/scene.md.
   - Constraint (contract): "`linear` multiplies its result by 1 − 0.45 · c, c = `clueCoverage` clamped to 0 … 1 and 0
@@ -379,12 +379,12 @@ every case.
     R03-G17-05 is not touched; one more public declaration.
   - Check: `clues-host` (row 10) and `cv-look-pin-line` (row 14), at T-030.
   - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-017.
-- [ ] T-R03G1607-019 [US4] (lead) `CV/Scene/ColorVaultsInputMap.swift`: `controls(level:play:)` passes
+- [X] T-R03G1607-019 [US4] (lead) `CV/Scene/ColorVaultsInputMap.swift`: `controls(level:play:)` passes
   `VaultGuideFeedback.roomHint` as the room's `ObjectControl.hint`; its signature stays.
   - Constraint (contract): "Ids, order, labels, values, actions and gate elements do not change."
   - Expected: one argument in the room loop; the header comment names it. The interaction digest and transcripts stay.
   - Check: `host-scene-all` (row 13) and `cv-interaction-pin` (row 16), at T-030.
-  - Requirements: FR-R03G1607-009. Depends on: T-015.
+  - Requirements: FR-R03G1607-009. Depends on: T-015. — Verified 2026-12-26: `clues-host` and `firstview-host` exit 0; the room hint is read from the controls.
 - [ ] T-R03G1607-020 [P] [US4] (agent C) `CV/Experience/ColorVaultsShaders.swift`: classes 9 … 12 with `CV_CLUE` per
   contracts/experience.md §Shader surface.
   - Work: `cluePrograms`, `clueVariant(of:)`, `isClueVariant(_:)`, the additions to `highlightVariant`, `baseProgram`
@@ -432,7 +432,7 @@ every case.
 **Goal**: no flash and no shake for players who switch them off, and the whole vault in the first view. **Independent
 test**: the celebration against the flash limiter, the cue list, 200 projected first views.
 
-- [ ] T-R03G1607-023 [P] [US5] (agent D) `CV/SceneTests/ColorVaultsCluesTests.swift`, the comfort tests, the last 4 of
+- [X] T-R03G1607-023 [P] [US5] (agent D) `CV/SceneTests/ColorVaultsCluesTests.swift`, the comfort tests, the last 4 of
   12:
   - `cuesMapAndFollowComfort`: `shakeGate` → `shake`, `lockGate` → `lock`, `flashBudget` → `flashBudget`, `none` →
     `none`; a 0.25 s wobble for a pinned gate; none of shake and wobble under Reduce Motion; the counter outlined for
@@ -445,14 +445,14 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - `solvedPreviewIsLimited`: a preview that crosses the answer back and forth moves the displayed mean by at most 0.3
     per second.
   - Check: `clues-host` (row 10), at T-030.
-  - Requirements: FR-R03G1607-010, FR-R03G1607-011, SC-R03G1607-006. Depends on: T-022.
-- [ ] T-R03G1607-024 [P] [US5] (agent A) `CV/Scene/ColorVaultsClues.swift`: `VaultComfortMapping` per contracts/scene.md
+  - Requirements: FR-R03G1607-010, FR-R03G1607-011, SC-R03G1607-006. Depends on: T-022. — Verified 2026-12-26: `clues-host` exit 0, 12 tests.
+- [X] T-R03G1607-024 [P] [US5] (agent A) `CV/Scene/ColorVaultsClues.swift`: `VaultComfortMapping` per contracts/scene.md
   on `GuideComfort`, `GuideRefusalCue`, `GuideCuePresentation` and `GuideSentences`.
   - Constraint (data-model): "held beat; notice "Hue marks need the full renderer.""
   - Expected: one switch over the four cues is the only own body; with T-017 17 public declarations.
   - Check: `clues-host` (row 10), at T-030.
-  - Requirements: FR-R03G1607-010. Depends on: T-017.
-- [ ] T-R03G1607-025 [P] [US5] (agent D) `CV/SceneTests/ColorVaultsFirstViewTests.swift`, 4 tests through
+  - Requirements: FR-R03G1607-010. Depends on: T-017. — Verified 2026-12-26: `clues-host` exit 0, 12 tests.
+- [X] T-R03G1607-025 [P] [US5] (agent D) `CV/SceneTests/ColorVaultsFirstViewTests.swift`, 4 tests through
   `ColorVaultsInteraction`:
   - `twoHundredFirstViewsKeepTheMargin`: 100 levels at 390 × 844 and 844 × 390; every room's floor centre, every gate's
     pointer at the start and every beacon's centre at least 22 points inside; `PROBE first-view <passed>/<views>` and
@@ -466,7 +466,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     turnable gate is adjustable, and every element carries the history actions, so no turn needs a drag.
   - Expected: 200 of 200. A miss is no reason to move a pin; an amendment decides.
   - Check: `firstview-host` (row 11), at T-030.
-  - Requirements: FR-R03G1607-009, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-023.
+  - Requirements: FR-R03G1607-009, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-023. — Verified 2026-12-26: `firstview-host` exit 0, 4 tests, `PROBE first-view 200/200`; least margins 43.8 (cv-072) and 111.0 points (cv-054).
 - [ ] T-R03G1607-026 [P] [US5] (agent C) The celebration: `celebrationFactor(_:)` and `setCelebration(_:look:variety:
   factor:)` in `CV/Experience/ColorVaultsShaders.swift`; `setCelebration(factor:)` and the internal `celebrationFactor`
   in `CV/Experience/ColorVaultsLitDrawing.swift`.
@@ -497,7 +497,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
 
 ## Phase 8: Install and host evidence (lead)
 
-- [ ] T-R03G1607-028 (lead) Open the Core window: compare A's and B's cross references with the frozen list, install
+- [X] T-R03G1607-028 (lead) Open the Core window: compare A's and B's cross references with the frozen list, install
   A's four Core files and B's four files under `CV/CoreTests/`, add `resources: [.copy("Fixtures")]` to
   `ColorVaultsCoreTests` in `Packages/ExperiencesRound03/Package.swift`, and run the progress suite twice on one tree.
   - Expected: 7 tests twice; six equal `PROBE cv-progress-digest` lines, the predicted ones. A test that contradicts the
@@ -507,8 +507,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Check: `progress-host-2` (row 6): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaultsProgressTests`.
   - Requirements: FR-R03G1607-003, FR-R03G1607-004, FR-R03G1607-011, SC-R03G1607-002, SC-R03G1607-007. Depends on:
-    T-004, T-014, T-015.
-- [ ] T-R03G1607-029 (lead) Write the six digests into `CV/CoreTests/Fixtures/progress-fixtures.json`, run the Core
+    T-004, T-014, T-015. — Verified 2026-12-26: `progress-host-1` and `-2` exit 0, 7 tests each, six equal digests, the predicted ones.
+- [X] T-R03G1607-029 (lead) Write the six digests into `CV/CoreTests/Fixtures/progress-fixtures.json`, run the Core
   suites and the nine earlier progress suites, commit with the contract's implemented names, and push.
   - Expected: progress 7 with no value of 64 zeros left, tutorial 7, feedback 10; row 12's log names nine suites, their
     digests unchanged; 0 undocumented. By eye: the `PROBE cv-sentence` line of cv-001 (quickstart step 2).
@@ -523,7 +523,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Check: `documented-core` (row 21): `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/ColorVaults/Core`.
   - Requirements: FR-R03G1607-001 … FR-R03G1607-007, FR-R03G1607-011, SC-R03G1607-001 … SC-R03G1607-004,
-    SC-R03G1607-007. Depends on: T-028.
+    SC-R03G1607-007. Depends on: T-028. — Verified 2026-12-26: `progress-host-3` 7, `tutorial-host` 7, `feedback-host` 10 tests, `earlier-progress` nine suites (96 tests), `documented-core`, all exit 0; no zero digest left. The push is open.
 
   | Placeholder of row 12 | Value (a table writes `\|` for a plain vertical bar; the argv carries the plain one) |
   |---|---|
