@@ -174,45 +174,45 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
   - Check: `vc-host` (row 3), `documented-api` (row 4), `api-update` (row 5).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
   - Depends on: T-002, T-004, T-006. — Verified 2026-12-27: claimed the VisualCore window; `vc-host` 242 tests in 29 suites, 6 new; `documented-api` exit 0; `api-update` 6,699 lines, exactly the three new declarations added.
-- [ ] T-R03G1609-008 [P] (B) Polar Waveglass's session calls the first lift. **Free** to draft.
+- [X] T-R03G1609-008 [P] (B) Polar Waveglass's session calls the first lift. **Free** to draft.
   - Files: `PW/ExperienceTests/PolarWaveglassSessionTests.swift`.
   - Work: the body of `staleProblems` (line 413) becomes one call of `PuzzleSessionScript.staleProblems` with the name
     `stale` and the cue `none`. No test name, `#expect` text, probe line, checkpoint or fixture changes.
   - Expected: the diff shows this body only; the call site stays.
   - Check: `pw-27` (row 13, at T-011).
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-001 (signature from the contract).
-- [ ] T-R03G1609-009 [P] (B) Polar Waveglass's memory suite calls the second lift. **Free** to draft.
+  - Depends on: T-001 (signature from the contract). — Verified 2026-12-27: `sim-build-27-lift` and `pw-27` exit 0.
+- [X] T-R03G1609-009 [P] (B) Polar Waveglass's memory suite calls the second lift. **Free** to draft.
   - Files: `PW/ExperienceTests/PolarWaveglassMemoryTests.swift`.
   - Work: the body of `prepare(cycle:tier:)` (line 66) becomes one call of `PuzzleMemoryCore.open` with `pw-001`, seed 0
     and `Issue.record`.
   - Expected: the diff shows this body only.
   - Check: `pw-27` (row 13, at T-011).
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-001 (signature from the contract).
-- [ ] T-R03G1609-010 (lead) Install the adoption and write its manifest; commit.
+  - Depends on: T-001 (signature from the contract). — Verified 2026-12-27: the same two rows.
+- [X] T-R03G1609-010 (lead) Install the adoption and write its manifest; commit.
   - Files: the two of B; `docs/apps/polar-waveglass/package-manifest.json` (by its tool).
   - Work: a host build compiles these files empty, so nothing is claimed from it.
   - Expected: the manifest's diff changes exactly the two test hashes; curriculum digest and 19 shader pins stay. Not
     pushed yet.
   - Check: `pw-manifest-write` (row 6), `pw-manifest` (row 7).
   - Requirements: FR-R03G1609-012.
-  - Depends on: T-007, T-008, T-009.
-- [ ] T-R03G1609-011 (lead) Prove the adoption on iOS 27.2 from an export of the commit of T-010.
+  - Depends on: T-007, T-008, T-009. — Verified 2026-12-27: the manifest changes two test hashes only; `pw-manifest` 84 files, 19 shader pins.
+- [X] T-R03G1609-011 (lead) Prove the adoption on iOS 27.2 from an export of the commit of T-010.
   - Files: none.
   - Work: export, ANGLE frameworks, build, then the two suites with all three switches unset.
   - Expected: the build exits 0; 2 tests; the pinned transcript is unchanged; no fixture in the export changed.
   - Check: `sim-build-27-lift` (row 12a), `pw-27` (row 13).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
-  - Depends on: T-010.
-- [ ] T-R03G1609-012 (lead) The reference regression in two chunks; push; the window closes.
+  - Depends on: T-010. — Verified 2026-12-27: `sim-build-27-lift` exit 0; `pw-27` 2 tests in 2 suites, transcript unchanged.
+- [X] T-R03G1609-012 (lead) The reference regression in two chunks; push; the window closes.
   - Files: none.
   - Work: row 24 runs from `<clone>` at the commit of T-010. Then the pre-push scan is read, the two commits are
     pushed, and the next gate may open its VisualCore change.
   - Expected: all seven steps exit 0.
   - Check: `reference-1` (row 23), `reference-2-x` (row 24).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
-  - Depends on: T-011.
+  - Depends on: T-011. — Verified 2026-12-27: `reference-1` 3 of 3, `reference-2-x` 4 of 4; the window is closed. The push follows the scan of this commit.
 
 **Checkpoint**: two lifts, two callers, proven; no VisualCore change of this gate is open.
 
@@ -221,13 +221,13 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
 **Goal**: 100 vaults replayed and solved again; ten alterations named. **Independent test**: the host suites, no
 simulator.
 
-- [ ] T-R03G1609-013 [P] [US1] (C) Tests of the checker, before the source. **Free.**
+- [X] T-R03G1609-013 [P] [US1] (C) Tests of the checker, before the source. **Free.**
   - Files: `CV/CoreTests/ColorVaultsRegressionTests.swift` (new, 13 tests).
   - Work: five bands of 20 levels without a failure (one test, five arguments); `digestIsPinned` (equal to
     `ColorVaultsCurriculumTests.pinnedDigest` and to the loaded digest); parts and item names; 751 turns over 100
     levels; an untouched pair; then the alterations 1 … 7 and 10 on `RegressionExpect.pair` (the file declares
     `extension ColorVaultsCurriculum: RegressionCurriculum {}`, without `@retroactive`; A12), each with its exact list
-    from data-model.md §3, quoted:
+    from data-model.md §3, quoted: — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
 
     | # | Kind | Entry | Change | Expected parts (model) |
     |---|---|---|---|---|
@@ -246,7 +246,7 @@ simulator.
   - Check: `cv-regression` (row 8, at T-028).
   - Requirements: FR-R03G1609-001, FR-R03G1609-002, FR-R03G1609-003; SC-R03G1609-001, SC-R03G1609-002.
   - Depends on: T-001.
-- [ ] T-R03G1609-014 [P] [US1] (C) The checker. **Free.**
+- [X] T-R03G1609-014 [P] [US1] (C) The checker. **Free.**
   - Files: `CV/Core/ColorVaultsRegression.swift` (new).
   - Work: contracts/regression.md §1 on `RegressionCheck`; the stored witness through the existing
     `ColorVaultsCurriculum.witness(_:)`; its actions are split as the contract says: all but the last are the moves, the
@@ -255,8 +255,8 @@ simulator.
   - Expected: T-013 passes; no renderer or UIKit import.
   - Check: `cv-regression` (row 8), `cv-api` (row 10), at T-028.
   - Requirements: FR-R03G1609-001, FR-R03G1609-002.
-  - Depends on: T-013.
-- [ ] T-R03G1609-015 [P] [US1] (D) The two save alterations. **Free.**
+  - Depends on: T-013. — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
+- [X] T-R03G1609-015 [P] [US1] (D) The two save alterations. **Free.**
   - Files: `CV/SceneTests/ColorVaultsGoldenTests.swift` (new; 2 of its 6 tests).
   - Work, by the shared `PuzzleSaveAlteration` on the state `solved`:
     - row 8, "bit 0 of the byte after the first quote" (`insideFirstKey: true`): refusal `r03-g16.save.damaged`; and
@@ -265,7 +265,7 @@ simulator.
   - Expected: exactly these refusals; the positions that the shared body repeats are accepted.
   - Check: `cv-regression` (row 8, at T-028).
   - Requirements: FR-R03G1609-003; SC-R03G1609-002.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
 
 **Checkpoint**: with T-028 the story is complete on the host.
 
@@ -273,22 +273,22 @@ simulator.
 
 **Goal**: 22 frames and 15 shader texts with pins. **Independent test**: one simulator suite.
 
-- [ ] T-R03G1609-016 [P] [US2] (D) Test of the frame list, before the source. **Free.**
+- [X] T-R03G1609-016 [P] [US2] (D) Test of the frame list, before the source. **Free.**
   - Files: `CV/SceneTests/ColorVaultsGoldenTests.swift` (1 more test).
   - Work: `GoldenFrameSet.problems` is empty for the 21 `solvedFrames`; `startFrame` is `start`, cv-081, tier 0, beat 0,
     1,024 px; `frames` is `solvedFrames` then `startFrame`, 22 different keys, in the order of data-model.md §4.
   - Expected: a missing, swapped or renamed key fails with its name.
   - Check: `cv-regression` (row 8, at T-028).
   - Requirements: FR-R03G1609-004; SC-R03G1609-003.
-  - Depends on: T-015 (same file).
-- [ ] T-R03G1609-017 [P] [US2] (D) The frame list. **Free.**
+  - Depends on: T-015 (same file). — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
+- [X] T-R03G1609-017 [P] [US2] (D) The frame list. **Free.**
   - Files: `CV/Scene/ColorVaultsGolden.swift` (new).
   - Work: contracts/regression.md §2: levels cv-001, 021, 041, 061 and 081 at tiers 0 … 3, the hero cv-100 at tier 0,
     256 px each; the frame `start`.
   - Expected: T-016 passes.
   - Check: `cv-regression` (row 8), `cv-api` (row 10), at T-028.
   - Requirements: FR-R03G1609-004.
-  - Depends on: T-016.
+  - Depends on: T-016. — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
 - [ ] T-R03G1609-018 [P] [US2] (E) The golden frame suite. **Free** to draft.
   - Files: `CV/ExperienceTests/ColorVaultsGoldenFrameTests.swift` (new, 4 tests, 15 pins as `RECORD`).
   - Work: `goldenManifestNamesEveryFrame`, `goldenFramesMatchTheirPins`, `shaderSourcesMatchTheirPins` and
@@ -366,14 +366,14 @@ suite.
 
 **Goal**: 46 grids for 44 pairs; the tier is presentation only. **Independent test**: the parity suite; two host tests.
 
-- [ ] T-R03G1609-022 [P] [US3] (D) The tier is presentation only. **Free.**
+- [X] T-R03G1609-022 [P] [US3] (D) The tier is presentation only. **Free.**
   - Files: `CV/SceneTests/ColorVaultsGoldenTests.swift` (the last 3 of its 6 tests).
   - Work: the core's number of tiers equals the number of looks, 4; `TierChecks` on the state `mid-cv-081`; the witness
     of cv-001 played at tiers 0 … 3 gives one digest and one save.
   - Expected: a tier inside digest or save fails with its number.
   - Check: `cv-regression` (row 8, at T-028).
   - Requirements: FR-R03G1609-008.
-  - Depends on: T-017 (same agent and file).
+  - Depends on: T-017 (same agent and file). — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
 - [ ] T-R03G1609-023 [P] [US3] (F) The two new parity tests, before the change. **Free.**
   - Files: `CV/ExperienceTests/ColorVaultsLookParityTests.swift` (XCTest, edited in place).
   - Work: `testClassTierGridsMatchTheTwin` (33 grids, 64 × 64 cells, bound 2/255) and
@@ -414,7 +414,7 @@ class without a process.
   - Check: `memory-27` (row 17, at T-034).
   - Requirements: FR-R03G1609-010; SC-R03G1609-006.
   - Depends on: T-001; T-006 for the signature.
-- [ ] T-R03G1609-026 [P] [US5] (I) The script class, before the script. **Free.**
+- [X] T-R03G1609-026 [P] [US5] (I) The script class, before the script. **Free.**
   - Files: a separate file with the class `ColorVaultsRegressionTests(GameRegressionScriptCase, unittest.TestCase)`,
     handed to the lead for `scripts/test_scripts.py`.
   - Work: `TOOL`, `NAME`, `MODULE`, `HOST_FAILING` "digestIsPinned" and `SUITES` by plan.md §Tests, in the order of the
@@ -424,19 +424,19 @@ class without a process.
   - Expected: 7 tests; no process is started; the class name falls into group `[A-L]`.
   - Check: `script-tests-1` (row 26, at T-039).
   - Requirements: FR-R03G1609-011.
-  - Depends on: T-001.
-- [ ] T-R03G1609-027 [P] [US5] (I) The local command. **Free.**
+  - Depends on: T-001. — Verified 2026-12-27: the script class runs 7 tests; the dry run prints five parts.
+- [X] T-R03G1609-027 [P] [US5] (I) The local command. **Free.**
   - Files: `scripts/color_vaults_regression.py` (new).
   - Work: contracts/regression.md §8: settings only, the parts host, sim27, sim26, memory and stills given explicitly;
     the eight suite names; the docstring says that iOS 26.5 is not claimed before X-R03-G16.
   - Expected: `--dry-run` prints five parts and starts nothing; `--only package` is refused.
   - Check: `local-command` (row 22, at T-037).
   - Requirements: FR-R03G1609-011.
-  - Depends on: T-026.
+  - Depends on: T-026. — Verified 2026-12-27: the script class runs 7 tests; the dry run prints five parts.
 
 ## Phase 8: Install, pin and prove (lead)
 
-- [ ] T-R03G1609-028 (lead) Install the host part; commit.
+- [X] T-R03G1609-028 (lead) Install the host part; commit.
   - Files: those of C, D and I; `scripts/test_scripts.py` (the class of T-026).
   - Work: rows 8, 9 and 10. Before row 9 the lead removes the Color Vaults build folders below `.build-typecheck`, so
     that its objects are compiled again. Quickstart step 2 is done once in a scratch copy: with a budget of 5 in place
@@ -445,7 +445,7 @@ class without a process.
     slow expression in a Color Vaults file; 0 undocumented declarations.
   - Check: `cv-regression` (row 8) and `cv-regression-r2`, `type-scan-cv` (row 9), `cv-api` (row 10).
   - Requirements: FR-R03G1609-001 … FR-R03G1609-004, FR-R03G1609-008; SC-R03G1609-001, SC-R03G1609-002.
-  - Depends on: T-002, T-014, T-022, T-027. It does not wait for T-007.
+  - Depends on: T-002, T-014, T-022, T-027. It does not wait for T-007. — Verified 2026-12-27: `cv-regression` twice 19 tests; `type-scan-cv` compiled 74 objects without a slow Color Vaults expression; `cv-api` 617 declarations, 0 undocumented; with a budget of 5 the budget test fails (draft copy).
 - [ ] T-R03G1609-029 (lead) Install the iOS part with resource line and empty fixtures; commit, **not pushed**.
   - Files: those of E, F, G, H; the three of T-019.
   - Work: a host build proves that the package resolves; it compiles the iOS files empty.

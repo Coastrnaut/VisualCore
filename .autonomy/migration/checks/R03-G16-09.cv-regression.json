@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaults(Regression|Golden)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Regression|Golden)Tests'",
+  "elapsed_seconds": 66.75,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:47:53+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.cv-regression.log",
+  "log_sha256": "d8ab9482ba9717d5f463e56fc302295a45d525b31efcb6dabd3a0be1e424c676",
+  "name": "cv-regression",
+  "started": "2026-12-27T11:46:47+00:00",
+  "timed_out": false
+}

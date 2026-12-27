@@ -6457,6 +6457,51 @@ class PolarWaveglassRegressionTests(GameRegressionScriptCase, unittest.TestCase)
         self.assertEqual(settings.stills, "docs/apps/polar-waveglass/stills-golden")
 
 
+class ColorVaultsRegressionTests(GameRegressionScriptCase, unittest.TestCase):
+    """The local Color Vaults regression command (feature R03-G16-09, T-R03G1609-026/027, User Story 5) on the shared
+    `GameRegressionScriptCase` (lift M7): the planned commands of the host, sim27, sim26, memory and stills parts,
+    `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as
+    NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is spawned). No
+    presenter run and no package part before R03-G16-10, so `--only package` is refused."""
+
+    TOOL = "color_vaults_regression"
+    NAME = "color-vaults"
+    MODULE = "ColorVaults"
+    HOST_FAILING = "digestIsPinned"
+    SUITES = ("ColorVaultsCoreTests ColorVaultsSceneTests "
+              "ColorVaultsExperienceTests/ColorVaultsGuideTests "
+              "ColorVaultsExperienceTests/ColorVaultsHighlightParityTests "
+              "ColorVaultsExperienceTests/ColorVaultsInputTests "
+              "ColorVaultsExperienceTests/ColorVaultsLitStillTests "
+              "ColorVaultsExperienceTests/ColorVaultsLookParityTests "
+              "ColorVaultsExperienceTests/ColorVaultsPersistenceStillTests "
+              "ColorVaultsExperienceTests/ColorVaultsStillTests "
+              "ColorVaultsExperienceTests/ColorVaultsSessionTests")
+
+    def test_dry_run_prints_the_plan_of_every_part(self):
+        self.check_dry_run_plan()
+
+    def test_only_and_skip_simulator_select_parts(self):
+        self.check_only_and_skip_simulator()
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main("--dry-run", "--only", "package")
+
+    def test_all_parts_pass_and_simulator_runs_are_limited(self):
+        self.check_all_parts_pass_and_limits()
+
+    def test_a_failing_part_is_named_and_the_others_still_run(self):
+        self.check_failing_part_named()
+
+    def test_a_missing_runtime_is_not_run_and_fails(self):
+        self.check_missing_runtime()
+
+    def test_a_missing_stills_folder_is_not_run(self):
+        self.check_missing_stills()
+
+    def test_a_run_over_the_limit_names_the_running_test(self):
+        self.check_over_limit()
+
+
 class LissajousLabyrinthRegressionTests(unittest.TestCase):
     """The local Lissajous Labyrinth regression command (feature 318, T-R02G0208-006, FR-R02G0208-006, Clarification
     Q5): the commands in order (the simulator part with its memory isolation variable), the first-failing-name parser
