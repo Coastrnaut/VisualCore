@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft; clarified and, at the checklist step of 2026-12-26, amended (A1 … A8, §Amendments)
+**Status**: Draft; clarified and, at the checklist step of 2026-12-26, amended (A1 … A8, §Amendments); analyzed the same
+day (corrections marked "analyze A<n>", listed at the end of [tasks.md](tasks.md))
 
 **Ledger gate**: R03-G18-05 (migration ledger, game feature of experience R03-G18) · FR-R03G1805-###,
 SC-R03G1805-###, T-R03G1805-###
@@ -106,10 +107,10 @@ Read at HEAD `21366947c`, the lines read again at `1769e6c06`; all are used as t
 | `GlowSetting`, `graph(reduceFlashing:)`; `EffectScene.glowWrapped` | VisualCoreEffectsGraph/GlowSetting.swift:28, :119; VisualCoreEffects/EffectSceneGlow.swift:20 | the safe bloom and the flash limit |
 | `LookEncoding`, `LookConstant`, `FieldRangeCheck`, `UniformArrayPadding` | VisualCoreMath/LookEncoding.swift:14; LookConstant.swift:10; FieldRangeCheck.swift:9; VisualCoreShaderSource/UniformArrayPadding.swift:8 | look digest, refusals, uniform arrays |
 | `FrameTimeGovernor` | VisualCoreDiagnostics/FrameTimeGovernor.swift:30 | adaptive quality tier |
-| `LitPartDrawing`, `LitProgramSource`, `LitProgramUniforms`, `LitDrawingLifecycle`, `LitPartRenderScene`, `GlowLitScene`, `CodedPartCache`, `ShaderProgram.setIfPresent(_:vec4Floats:)` | VisualCoreRendering: LitPartDrawing.swift:96, :34; LitProgramUniforms.swift:22; LitDrawingLifecycle.swift:28; LitPartRenderScene.swift:81; VisualCoreEffects/GlowLitScene.swift:16; CodedPartCache.swift:20; ShaderProgram.swift:189 | the lit drawing, its lifecycle, fallback, coded-copy cache and uniform arrays |
+| `LitPartDrawing`, `LitProgramSource`, `LitProgramUniforms`, `LitDrawingLifecycle`, `LitPartRenderScene`, `GlowLitScene`, `CodedPartCache`, `ShaderProgram.setIfPresent(_:vec4Floats:)` | VisualCoreRendering: LitPartDrawing.swift:104, :41 (since `023c1a8fc`); LitProgramUniforms.swift:22; LitDrawingLifecycle.swift:28; LitPartRenderScene.swift:81; VisualCoreEffects/GlowLitScene.swift:16; CodedPartCache.swift:20; ShaderProgram.swift:189 | the lit drawing, its lifecycle, fallback, coded-copy cache and uniform arrays |
 | `StillProbe`, `ParityRun`, `ProjectedCoverage`, `CoverageLayers.glowBand`, `FlashCounter` | StillProbe.swift:23; ParityRun.swift:57; VisualCoreScenes/ProjectedCoverage.swift:21; CoverageLayers.swift:104; VisualCoreTestSupport/FlashCounter.swift:8, :64 | stills, parity, masks, flashes |
 | `LatticeLayout.cellCentre` (R03-G18-04 lift) | VisualCoreScenes/LatticeLayout.swift:17 | the forward layout whose inverse finds a fragment's cell (clarification 2) |
-| `LitPartDrawing.translucentClasses`, `SphereFraming.farToNear(_:eye:)` | R03-G17-05's lift (its `contracts/translucent.md`); not in the source yet | the translucent shells and their order (A7) |
+| `LitPartDrawing.translucentClasses`, `SphereFraming.farToNear(_:eye:)` | R03-G17-05's lift (its `contracts/translucent.md`), committed in `023c1a8fc`: LitPartDrawing.swift:117; VisualCoreScenes/SphereFraming+DrawOrder.swift:21 | the translucent shells and their order (A7) |
 
 Not used: `vc/glassfilm.glsl` and the thin film (Color Vaults, Photon Orchard and Polar Waveglass shimmer with films;
 Wavefront Weaver's glass is clear with a rim, one of its distinguishing marks), `HueGlyphClue` (no hue clue is
@@ -122,17 +123,20 @@ needed: no rule here depends on a hue).
 Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
 Camera, gesture, persistence and level-catalog questions belong to R03-G18-06 … 08 and R03-G18-03 and are not applicable
 here. The five decisions that change shared code or the look's identity were settled in the clarify session below, with
-their rejected alternatives.
+their rejected alternatives. Both sessions number their questions from Q1: in all documents of this feature
+"clarification n" is answer n of this session and "clarify Qn" answer n of the clarify session (analyze A35).
 
 - Q1: How does a fragment know which piece of a source, or which shell radius, it belongs to? → A: by a coded copy of
   two part kinds through the shared `VertexCode` (scale 16, uv.x), with runs from the R03-G18-04 merge order and the
-  shared builders' exact vertex counts: source k code 0 for the body (4g² + 1 vertices for a ball, 6(2b + 2)² − 4 for
-  a block), 1 for the oscillator ((N + 1)(n + 1), N samples, n sides) and 2 for the hand (as the body's shapes at
-  their sizes); shells k code i for the i-th drawn radius (the sum over its facets of 6 · points, from the internal
+  shared builders' exact vertex counts: source k code 0 for the body (4g² + 1 vertices for a ball, 6(2b + 2)² − 4 for a
+  block), 1 for the oscillator ((N + 1)(n + 1), N samples, n sides) and 2 for the hand (as the body's shapes at their
+  sizes); shells k code i for the i-th drawn radius (the sum over its facets of 6 · points, from the internal
   `crestShell` in radius then octant order; at most 6 radii). Ground, rocks, marks and nodes parts are uncoded: their
   fragments find their state by cell (Q2). Totals that do not match the part's vertex count are the edge case "part
   codes cannot be built". Rejected: one part per piece or radius (up to 4 · 3 + 4 · 6 more draw calls) and codes for
   marks and nodes (a node part holds up to 32 beads, past the scale 16, and the cell lookup already gives the state).
+  **Amended 2026-12-26 (analyze A23):** the run builder takes the level beside the snapshot, because `crestShell` needs
+  the lattice size and the snapshot does not hold it.
 - Q2: How do the states reach the shader? → A: as per-draw uniforms read from the snapshot's records only. Per source
   draw `u_source` (hue step, phase φ, anchored, locked; the source's world centre); per shells draw `u_shell` (the
   source's hue step, the drawn radius count, the source's world centre); for the whole scene `u_lattice` (size s_x, s_y,
@@ -415,8 +419,8 @@ per tier, not stored; the play fingerprint before and after drawing; five lit PN
 - A view-size change or context loss rebuilds programs, the GPU buffers of the coded copies and glow targets (the
   coded copies themselves are CPU data and are kept); nothing partial is drawn.
 - The glow targets exceed the effect memory quota at a very large view: the shared effect renderer refuses the graph,
-  passes the scene through without glow and records the error; at the largest supported view (2,048 × 2,732 px)
-  every tier's graph fits the default quota (as in R03-G16-05).
+  passes the scene through without glow and records the error (read from the shared source, not tested here; analyze
+  A12); at the largest supported view (2,048 × 2,732 px) every tier's graph fits the default quota (as in R03-G16-05).
 - A shader compile failure on a runtime: the drawing falls back to the flat `WavefrontWeaverGeometryDrawing` of
   R03-G18-04 and records the reason; nothing crashes.
 - The part codes cannot be built for a part: that part is drawn lit with `VertexCode.uncoded` (code 0 everywhere) and
@@ -586,11 +590,11 @@ Every line ends in one line feed. The six lines hold 2, 40, 75, 75, 75 and 71 fi
   warning.
 - Test time: the new host suites spend at most 30 s of test time; Wavefront Weaver runs in CI group c
   (`.github/workflows/ci.yml:316` at `1769e6c06`, filter
-  `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver`; the last mirror, 454.5 s in
-  `R03-G20-04.ci-mirror-c-r2`, still held Phase Garden and Moire Observatory), re-measured at implement: above 432 s (80
-  % of 540 s) the record notes a warning, past 459 s (85 %) the group's heaviest game moves to the next free group
-  letter, h, rather than a test being shortened. No soak or long replay run; the flash check is one beat period (240
-  frames) at 128 × 128; pulse and chase are checked in the CPU twin.
+  `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver`; its last mirror took 314.8 s,
+  `R03-G20-04.ci-mirror-c-r3`, analyze A34), re-measured at implement: above 432 s (80 % of 540 s) the record notes a
+  warning, past 459 s (85 %) the group's heaviest game moves to the next free group letter, h, rather than a test being
+  shortened. No soak or long replay run; the flash check is one beat period (240 frames) at 128 × 128; pulse and chase
+  are checked in the CPU twin.
 
 ### Key Entities
 
@@ -620,8 +624,9 @@ Every line ends in one line feed. The six lines hold 2, 40, 75, 75, 75 and 71 fi
   amplitudes 0 and measured before the glow pass over masks of at least 4 px, node beads and woven rings are each above
   shells, shells above the bed, and every measured part except the bed above the backdrop (A6); the bed's mean is
   printed and above 0; the pixels of every bead, ring and frame equal, byte for byte, those of the same frame drawn
-  without the shells (A1). A class whose mask is smaller is printed as skipped; an ordered class (bead, woven ring,
-  shell, bed) skipped in a scene that holds it fails.
+  without the shells (A1). The bed and the other classes drawn before the shells are measured on that frame without the
+  shells, the shells on the full frame outside marks and beads (analyze A24). A class whose mask is smaller is printed
+  as skipped; an ordered class (bead, woven ring, shell, bed) skipped in a scene that holds it fails.
 - **SC-R03G1805-003**: Over the 200 curriculum scenes (100 levels × start and target), 100 % of coded vertices decode
   to their source piece or shell radius; 100 % of the 64-value field uniforms equal the records' intensities ÷ 8n and
   are 1 exactly on the records' nodes (129 nodes at the starts, 316 at the targets; drafting model); the cell lookup
@@ -730,11 +735,12 @@ gains. Values (proposal unless cited):
 
 ## Replay, invalid actions, UI and limits
 
-- **Replay**: a replay (R03-G18-02 `WavefrontWeaverReplay.verify`, WavefrontWeaverReplay.swift:82) gives the state per
-  step; each frame is compiled by the R03-G18-04 cache and drawn with the same look and the beat of its frame index, so
-  a replay looks the same on every run; nothing depends on wall-clock time. Evidence: a host test replays the five still
-  witnesses and finds the state uniforms of their stored target states; the other 95 levels bounded by arithmetic (the
-  look is a pure function of records, look and beat).
+- **Replay**: a replay (the actions of `WavefrontWeaverReplay.actions(for:in:)`, WavefrontWeaverReplay.swift:61, played
+  on a `WavefrontWeaverPlay`; `verify`, :82, returns only a Bool, analyze A6) gives the state per step; each frame is
+  compiled by the R03-G18-04 cache and drawn with the same look and the beat of its frame index, so a replay looks the
+  same on every run; nothing depends on wall-clock time. Evidence: a host test replays the five still witnesses and
+  finds the state uniforms of their stored target states; the other 95 levels bounded by arithmetic (the look is a pure
+  function of records, look and beat).
 - **Invalid action**: refused by the rule kernel (`WavefrontWeaverPlay`, `ActionRejected` WavefrontWeaverPlay.swift:57,
   R03-G18-01); the frame shows the unchanged state and no uniform changes. An invalid look is refused with
   `r3-g18.look` before any GL call.
@@ -779,11 +785,11 @@ gains. Values (proposal unless cited):
    1,001 multi-source crest-cell readings are not nodes (drafting model). Shells painted one crest colour would show
    20 equally bright crossings and hide which ones meet every source. The shell takes the interference value of the
    cell it passes through (FR-R03G1805-003), so only nodes reach the crest end of the ramp, and only nodes carry beads.
-3. **Brightness by |intensity|, or by wall-clock time.** At ww-082's witness state `1,1,1p10;3,3,2p0;0,3,0p2` cell
-   (2, 3, 0) has every arrival 6, intensity −24 (R03-G18-04 counterexample 3); a look that maps |intensity| to
-   brightness would light this trough like a node. The ramp is signed: v = −1 is the darkest, clearest shell colour.
-   A pulse or chase driven by wall-clock time would make the stills and a replay differ run to run, so the beat comes
-   from the frame index and Reduce Motion stills are byte-equal.
+3. **Brightness by |intensity|, or by wall-clock time.** At ww-082's state `1,1,1p10;3,3,2p0;0,3,0p2`, reached after 6
+   of its 8 stored moves (analyze A5), cell (2, 3, 0) has every arrival 6, intensity −24 (R03-G18-04 counterexample 3);
+   a look that maps |intensity| to brightness would light this trough like a node. The ramp is signed: v = −1 is the
+   darkest, clearest shell colour. A pulse or chase driven by wall-clock time would make the stills and a replay differ
+   run to run, so the beat comes from the frame index and Reduce Motion stills are byte-equal.
 
 ## Impossible states
 
@@ -826,7 +832,8 @@ an API baseline update and the reference regression.
   still tests on iOS 27.2, built once), `stills-copied-27` and `stills-sums-27` (`SHA256SUMS`), `ci-mirror-c` (within
   459 s, a warning above 432 s), `documented-decls`, `type-check-scan`, `docs`, `baseline`, `script-tests-a`,
   `script-tests-b`, `script-tests-c`, `catalog` last; for the adopted lift `translucent-present`, `shared-untouched` and
-  `api` (delta 0). `sim-26`, `stills-26` and `stills-compare` belong to X-R03-G18 (A7); the plan lists all 34 rows.
+  `api` (delta 0). `sim-26`, `stills-26` and `stills-compare` belong to X-R03-G18 (A7); the plan lists all 35 rows,
+  `api-before` and `host-release-build` among them (analyze A1, A17).
 - Evidence types: exact command exit (every check through `migration_ledger.py run-check`), source hash (the commit each
   check ran on, the pinned look digest), independent replay proof (the g1805 model's prediction digest and its values
   re-measured by the probe), simulator xcresult and the GL stills (PNG with SHA-256, iOS 27.2; iOS 26.5 at X-R03-G18).

@@ -5,6 +5,10 @@
 [checklists/look.md](checklists/look.md) (fixes F1 … F15; the spec's amendments A1 … A8 and the plan's rulings R1 … R7
 are written in place)
 
+**Analyzed 2026-12-26:** P1 … P22 are resolved in the table at the end and the corrections stand in place, each marked
+"analyze A<n>" where it changes a decision; [§Analyze amendments](#analyze-amendments-2026-12-26) holds the list. "A1 …
+A8" without that word are the spec's amendments of the checklist step.
+
 **Format**: `- [ ] T-R03G1805-NNN [P?] [USn?] (owner) description`. `[P]` marks a task that writes other files than
 every task of another agent running beside it; two tasks of one agent are never parallel. `[USn]` names the user story
 of spec.md. The owner is the lead or one agent A … D.
@@ -30,10 +34,12 @@ argv here names a physical destination, and no simulator figure is a device figu
 - **Branch B only.** R03-G17-05 lifts `LitPartDrawing.translucentClasses` and `SphereFraming.farToNear` (its task
   T-R03G1705-013). This gate adopts them, edits no file of `Packages/VisualCore`, `Packages/VisualCoreRendering` or
   `docs/api`, and adds 0 lines to the shared API. No reference regression and no other game's look run is due.
-  T-R03G1805-003 proves the lift; nothing is installed before it. If it is late, every draft goes ahead.
-- **API counts.** N is the shared count that T-R03G1805-003 reads after the lift is in (6,571 without it at tasks time).
-  A lift that another gate commits later is named in the tick and added to N. The game's own count is 292 before and 406
-  after (contracts/look.md; both scanned again at tasks time).
+  T-R03G1805-003 proves the lift; nothing is installed before it. The lift is committed since `023c1a8fc` (analyze A33);
+  only its own simulator proof was open then, and that proof belongs to R03-G17-05.
+- **API counts.** N is the shared count that row 35 prints in T-R03G1805-003 (6,571 at tasks time without the lift;
+  6,591 in the baseline of `f238fda1d` with it and two other lifts). A lift that another gate commits later is named in
+  the tick and added to N. The game's own count is 292 before and 406 after (contracts/look.md; both scanned again at
+  tasks time).
 - **`<export>` and `<scratch>`:** `<scratch>` is the lead's scratch area outside ~/Documents; `<export>` is this gate's
   own `git archive` export in it (`vc-export-g1805`), written as a relative path from the repository root. Another
   gate's folder is never removed. The real path stands only in the attested argv.
@@ -76,6 +82,11 @@ argv here names a physical destination, and no simulator figure is a device figu
   declaration; plain `catch` around typed throws; loops instead of nested literals in tests; no clock, random source,
   absolute path, e-mail- or UUID-shaped literal; GL and UIKit code in `#if os(iOS)`; test seams in `#if DEBUG ||
   VISUALCORE_AUTOMATION`; game GLSL defines only `ww_` functions; no `#version` line.
+- **Internal names in tests:** snapshot and part initialisers, `crestShell` and the drawing's seams are internal. A test
+  that builds a broken snapshot or reads a seam uses `@testable import` of the scene or experience target, as Color
+  Vaults' lit still suite does. `WavefrontSceneFixtures` is visible in `SceneTests` only, not to agent D (analyze A25).
+- **Output, not exit:** rows 2, 3, 4, 5, 7, 23, 25 and 33 exit 0 also when their finding is bad; the tick quotes the
+  printed lines (analyze A31).
 - **Texts that the grep checks read:** they read comments too. `WavefrontWeaverShaders.swift` holds no definition of the
   form `vec3 vc_…(`; `WavefrontWeaverLitDrawing.swift` none of `vcglBlendFunc`, `GL_BLEND`, `GL_CULL_FACE`,
   `premultipliedAlpha`; `WeavePartCodes.swift` neither `.sorted` nor `.sort(`, not even in a doc comment.
@@ -97,8 +108,8 @@ and repeats the two runs.
 ### Fixtures (deterministic; no seed is needed because nothing is random)
 
 No fixture file. Levels, targets, moves, palettes and varieties come from `WavefrontWeaverCurriculum.load()`; the
-four-source cube and `r03-g18-fx-small` from `WavefrontSceneFixtures` of the same test target
-(`WavefrontWeaverSceneTests.swift`); parity cells are formulas of (x, y). The figures below are the model's; they are
+four-source cube and `r03-g18-fx-small` from `WavefrontSceneFixtures` of the host test target
+(`WavefrontWeaverSceneTests.swift:66`); parity cells are formulas of (x, y). The figures below are the model's; they are
 the expected side of the tests, not evidence.
 
 | Case | Palette | What it shows |
@@ -127,6 +138,10 @@ the expected side of the tests, not evidence.
 - `ProjectedCoverage` has no depth test: a mask holds pixels that a nearer part hides. Every pixel statement below uses
   *visible* masks: the projected class mask cut to the pixels that change when that class's program is left out of the
   draw order.
+- A shell covers the bed. The bed, and every class that is drawn before the shells, is measured on the frame drawn
+  **without** the shells program; the shell is measured on the full frame, over its visible pixels outside marks and
+  beads. Caps hold for a class's own colour, not for the composite: a rock seen through shells may exceed 0.07 (0.1077
+  at ww-021, model) (analyze A24).
 - `glowBand` takes the band outside `parts`. As in Color Vaults, the band is measured with the emitting silhouettes as
   `source` **and** `parts`; all parts are passed only for the far backdrop.
 - A game's `qualityTiers` must equal the look table's levels, or the X follow-through fails (R03-G18-06 or -07).
@@ -147,22 +162,25 @@ the expected side of the tests, not evidence.
     c050673b85915a053e010f1f05406dcf278ee3922335f1d7b30c444508397ba5`; any other digest stops the gate. Row 3 prints 292
     public declarations, 0 undocumented.
   - Check: `model` (row 2): `python3 -I -B .autonomy/private/lead-scripts/g1805/run_all.py`.
+  - Note: the model exits 0 even with a failed self-check; the printed lines decide.
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api-before.txt --update`.
   - Requirements: SC-R03G1805-003, SC-R03G1805-004, SC-R03G1805-007. Depends on: T-001.
 - [ ] T-R03G1805-003 (lead) **The install gate:** prove that R03-G17-05's lift is committed. No file of this gate enters
   `Packages/` before this box is ticked; T-004 and every draft go ahead without it.
-  - Work: read T-R03G1705-013's tick and its commit; `git status --short -- docs/api Packages/VisualCore
-    Packages/VisualCoreRendering` prints nothing, because the search of row 4 reads the working tree; compare both
-    signatures with `contracts/translucent.md` of R03-G17-05; read N from `python3 scripts/check_public_api.py` (P1).
-  - Expected: **two** lines, one for `translucentClasses` and one for `farToNear`. One line alone also exits 0: then
-    stop and settle that contract. No line: wait and draft on.
+  - Work: read T-R03G1705-013's tick and its commit `023c1a8fc`; compare both signatures with `contracts/translucent.md`
+    of R03-G17-05. Row 35 runs while `git status --short -- docs/api Packages/VisualCore Packages/VisualCoreRendering`
+    prints nothing, because it reads the working tree.
+  - Expected: row 4 prints **two** lines beginning with `HEAD:`, one for `translucentClasses` and one for `farToNear`.
+    One line alone also exits 0: then stop and settle that contract. No line: wait and draft on. Row 35 prints N public
+    declarations, 0 undocumented (analyze A1, A2).
   - Check: `translucent-present` (row 4): `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static
-    func farToNear(" -- docs/api/visualcore-public-api.txt`.
+    func farToNear(" HEAD -- docs/api/visualcore-public-api.txt`.
+  - Check: `api-before` (row 35): `python3 scripts/check_public_api.py`.
   - Requirements: FR-R03G1805-002, SC-R03G1805-008. Depends on: T-001, T-R03G1705-013 (R03-G17-05).
 - [ ] T-R03G1805-004 (lead) Write the four agent briefs: files, contracts, data-model rows, research sections, the
   fixtures table, §Rules for every file, the texts the grep checks read, the frozen list of names that cross agents
-  (contracts/look.md with labels, optionality, isolation and `throws`), and the points P1 … as settled at analyze.
+  (contracts/look.md with labels, optionality, isolation and `throws`), and the analyze amendments A1 … A36.
   - Expected: no file stands in two briefs; B's brief names no implementation file; D's names only the declarations of
     contracts/look.md, the shader file's setters and the three internal seams. No run-check.
   - Requirements: all. Depends on: T-002.
@@ -179,7 +197,9 @@ the expected side of the tests, not evidence.
 - [ ] T-R03G1805-006 (lead) Write, install and run `WW/SceneTests/WavefrontWeaverLookProbeTests.swift`. It asserts
   nothing and calls only the scene API that exists (`crestShell` through `@testable`), so its run builder is independent
   of agent A's.
-  - Work: print the run lengths of source and shells parts on rows 0 … 3; `PROBE codes <scenes> <vertices>
+  - Work: the codes and lookup lines use the probe's own run sums and its own inverse of `LatticeLayout.cellCentre`,
+    because `WeavePartCodes` and `WeaveShading.cell` do not exist yet; the look suite repeats both on the real functions
+    (analyze A28). Print the run lengths of source and shells parts on rows 0 … 3; `PROBE codes <scenes> <vertices>
     <mismatches>`; `PROBE lookup <points> <mismatches>`; `PROBE classes <setting> <class> <count>` for every class of
     spec §Model predictions, the marks' cells from the level; the pixel counts of the ww-041 beads at 256 and 512 px.
   - Expected: `PROBE codes 200 326144 0`; a source part of at most 1,035 and a shells part of at most 612 vertices;
@@ -225,7 +245,8 @@ mark or bead. **Independent test**: the classes keep caps and order in the twin;
   - `classOrderHolds`: the five target scenes at 512 × 512, before the glow, with a look whose pulse, chase and rhythm
     are 0, over visible masks of at least 4 px; each class is compared with the backdrop drawn alone at the same pixels;
     `PROBE lit-order <id> <class> <mean> <pixels>` or `skipped`; an ordered class (bead, woven ring, shell, bed) skipped
-    in a scene that holds it fails; the bed's mean is printed and above 0;
+    in a scene that holds it fails; bed, rocks and source pieces are read on the frame drawn without the shells program
+    (analyze A24); the bed's mean is printed and above 0;
   - `marksAndBeadsAreNeverVeiled`: every visible bead, ring and frame pixel of the five scenes equals, byte for byte,
     the frame drawn without the shells program (seam `drawOrderForTesting`).
   - Expected: at most 2/255 everywhere, at most 32 vectors. At ww-081 the wrong order gives a ring mean of 0.456 instead
@@ -287,16 +308,18 @@ equal the records; the ramp and the opacity never fall with v.
     T-007.
 - [ ] T-R03G1805-012 [P] [US2] (agent D) In `WavefrontWeaverLookParityTests.swift`, `everyCellIndexReadsItsValue`: a
   64-cell lattice whose `u_field` and `u_marks` hold 64 different values, looked up by the GLSL's `ww_cell` and compared
-  with `WeaveShading.cell(at:size:)`, walls and boundaries included; in `WavefrontWeaverLitStillTests.swift`,
-  `crossingShellsAreDrawnOnce`: ww-084's target at 512 px, printed as `PROBE nested-shells ww-084 <mean> <pixels>` for
-  the look at T-034, no comparison.
+  with `WeaveShading.cell(at:size:)`, walls and boundaries included; the test writes the two raw arrays itself, because
+  no `WeaveStateUniforms` holds 64 different values and 0 … 63 are no mark codes (analyze A29); in
+  `WavefrontWeaverLitStillTests.swift`, `crossingShellsAreDrawnOnce`: ww-084's target at 512 px, printed as `PROBE
+  nested-shells ww-084 <mean> <pixels>` for the look at T-034, no comparison.
   - Expected: 0 wrong indices; the shell grid of T-008 stays within 2/255.
   - Check: `sim-27-look-x` (row 18), at T-031; `stills-27-x` (row 20), at T-033.
   - Requirements: FR-R03G1805-003, FR-R03G1805-008, SC-R03G1805-001. Depends on: T-008.
 - [ ] T-R03G1805-013 [P] [US2] (agent A) `WW/Scene/WeavePartCodes.swift`: `WeavePartCodes` (runs by the merge order and
-  the shared builders' vertex counts, radii from the internal `crestShell`) and `WeaveStateUniforms` (lattice, field,
-  sources, centres, radii, palette, variety, `uploads` through `UniformArrayPadding.padded`, `shellOrder(eye:)` through
-  `SphereFraming.farToNear`); `WeaveShading.cell(at:size:)`.
+  the shared builders' vertex counts; radii from the internal `crestShell`, whose lattice size and wave number come from
+  the `level` parameter, analyze A23) and `WeaveStateUniforms` (lattice, field, sources, centres, radii, palette,
+  variety, `uploads` through `UniformArrayPadding.padded`, `shellOrder(eye:)` through `SphereFraming.farToNear`, sources
+  with 0 radii left out, analyze A14); `WeaveShading.cell(at:size:)`.
   - Expected: no arrival or intensity is computed; no sort of its own; at most 64 values, 4 sources, 6 radii.
   - Check: `host-look` (row 8), at T-027; `ww-no-own-sort` (row 16), at T-028.
   - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007. Depends on: T-009.
@@ -304,7 +327,8 @@ equal the records; the ramp and the opacity never fall with v.
   (`ww_cell`, `u_field[i >> 2][i & 3]`, ramp, glass, opacity, output `vec4(encode(fit(colour)) * a, a)`), and in
   `WavefrontWeaverLitDrawing.swift` the shells order, derived again when the eye or the state changes, and
   `update(state:)`, which writes uniforms and recodes only changed parts.
-  - Expected: products are formed in Double and rounded once; a re-sort rebuilds no part.
+  - Expected: products are formed in Double and rounded once; a re-sort rebuilds no part, and `LitPartDrawing.update` is
+    called only when the order or a part changed (analyze A27).
   - Check: `sim-27-look-x` (row 18), at T-031.
   - Requirements: FR-R03G1805-002, FR-R03G1805-003, FR-R03G1805-007. Depends on: T-010.
 
@@ -329,15 +353,16 @@ of 200 scenes equal the records and the judgement; the starts of ww-058 and ww-0
     neutral variety and the shallows palette;
   - `anImpossibleLevelNeverIgnites`: the cube, and `r03-g18-fx-small` rebuilt with `certifiedImpossible: true` at its
     only woven state: physically woven, judged `impossible`, every ring capped (P7);
-  - `brokenCodesFallBackSafely`: a source part and a shells part without their last vertex throw `.codes(part:)` with
-    their names, are drawn uncoded, take the body class and pulse gain 1, reach no glow, and leave every other part
-    coded.
+  - `brokenCodesFallBackSafely`: a source part and a shells part without their last vertex (and without the triangles
+    that used it, so the mesh stays valid) throw `.codes(part:)` with their names, are drawn uncoded, take the body
+    class and pulse gain 1, reach no glow, and leave every other part coded.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-004, FR-R03G1805-005, FR-R03G1805-007, FR-R03G1805-011, SC-R03G1805-004, SC-R03G1805-007.
     Depends on: T-011.
 - [ ] T-R03G1805-016 [P] [US3] (agent D) `startChecksShowTheirClasses` in `WavefrontWeaverLitStillTests.swift`: the
   starts of ww-058 and ww-002 at 512 × 512, drawn, measured over visible masks and not stored;
-  `lostVertexSetsTheCodeReason` in `WavefrontWeaverLitSafetyTests.swift`: a source part without its last vertex, handed
+  `lostVertexSetsTheCodeReason` in `WavefrontWeaverLitSafetyTests.swift`: a source part without its last vertex and the
+  triangles that used it, in a snapshot built through `@testable import WavefrontWeaverScene` (analyze A25) and handed
   over through `useSnapshotForTesting`.
   - Expected (model): burning frame 0.171829, fault bead 0.200800, lit rings 0.25, dark rings 0.07, quiet frames below
     0.07, each within 2/255 of its class in the twin's range and none above its cap; `codeReason` set, `fallbackReason`
@@ -346,14 +371,15 @@ of 200 scenes equal the records and the judgement; the starts of ww-058 and ww-0
   - Requirements: FR-R03G1805-004, FR-R03G1805-011, SC-R03G1805-007, SC-R03G1805-008. Depends on: T-012.
 - [ ] T-R03G1805-017 [P] [US3] (agent A) In `WW/Scene/WeavePartCodes.swift` the marks and woven values of
   `WeaveStateUniforms` (the states from the records, their cells from the level in the same order, woven from the
-  judgement text only) and `WeavePartCodes.coded` with its reason; in `WW/Scene/WeaveShading.swift` the mark, bead, warn
-  and uncoded branches of `partClass`.
+  judgement text only) and `WeavePartCodes.coded(_:snapshot:level:)` with its reason; in `WW/Scene/WeaveShading.swift`
+  the mark, bead, warn and uncoded branches of `partClass`.
   - Expected: no judgement is computed; the marks part's records text is not parsed.
   - Check: `host-look` (row 8), at T-027.
   - Requirements: FR-R03G1805-004, FR-R03G1805-007, FR-R03G1805-011. Depends on: T-013.
 - [ ] T-R03G1805-018 [P] [US3] (agent C) In `WavefrontWeaverShaders.swift` `u_marks`, `u_markLook` and `u_nodeLook`; in
-  `WavefrontWeaverLitDrawing.swift` the per-part count uniform (0 only in the refused part's own draw), `codeReason`,
-  and the refusal of a snapshot whose fingerprint is not the level's, as `sceneReason`.
+  `WavefrontWeaverLitDrawing.swift` the per-part count uniform (0 only in the refused part's own draw), `codeReason`
+  (the shared cache's text over all refused parts, analyze A26), and the refusal of a snapshot whose fingerprint is not
+  the level's, as `sceneReason`, in the one hand-over that `useSnapshotForTesting` also takes (analyze A18).
   - Expected: a mark code 0 takes ringDark, as in the twin; the woven flag has no uniform of its own.
   - Check: `sim-27-look-x` (row 18), at T-031; `sim-27-safety-x` (row 19), at T-032.
   - Requirements: FR-R03G1805-004, FR-R03G1805-007, FR-R03G1805-011. Depends on: T-014.
@@ -383,8 +409,9 @@ the phase at beat 0; the 4-px band gains at least 0.02; one beat period has at m
 - [ ] T-R03G1805-020 [P] [US4] (agent D) `WW/ExperienceTests/WavefrontWeaverLitSafetyTests.swift` (motion part) and the
   band tests of `WavefrontWeaverLitStillTests.swift`:
   - `beatDoesNotFlash`: 240 frames of ww-001's target at 128 × 128, tier 0; at most 3 flashes per 8 × 8 region in any
-    60-frame window (`FlashCounter.mostInWindow`); `PROBE flash <max>` and the largest region change, a value below 0.1
-    explained in the tick;
+    60-frame window (`FlashCounter.mostInWindow`); `PROBE flash <max>` and the largest region change. The change is
+    expected below 0.1 (a bead covers about 9 pixels at this size), so this run can hardly fail; the bound that can is
+    T-019's `beatIsReducedAndPeriodic`, and the tick says so (analyze A32);
   - `reduceMotionHoldsTheBeat`: frame indices 0 and 137 are byte-equal with Reduce Motion and differ without it;
   - `reduceFlashingHalvesTheBand`: at 512 px the band gain is 0.3 … 0.7 of the full one and the limiter pass runs;
   - `glowBandAndFarBackdrop` (US4 AC1): five targets at 512 × 512, band gain at least 0.02 (`PROBE glow-band <id>
@@ -425,8 +452,10 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     `blockTint`'s place included, changes the digest;
   - `lookDigestIsPinned`: §RECORD rule, inside `#if DEBUG`; prints `PROBE ww-look-digest <hex>`;
   - `invalidLooksAreRefused`: the 18 bad values of the model, tier −1 and 4, four backdrops instead of five, a backdrop
-    channel of 0.06 and a glow with soft start 0.2, each with `r3-g18.look` and its field; with two bad fields the first
-    of research D14's order, a late NaN before an early value out of range; `variety.<name>` for each variety value;
+    channel of 0.06 and a glow with soft start 0.2 (built with `softStartAbove: 0`; every other bad glow, backdrop or
+    light value is refused by its own type first, analyze A36), each with `r3-g18.look` and its field; with two bad
+    fields the first of research D14's order, a late NaN before an early value out of range; `variety.<name>` for each
+    variety value;
   - `guardsThatCannotFire`: the amplitude sums (at most 0.8), the shell opacity (at most 0.69), the light (checked by
     `LitLight` itself, P10), the `VertexCode` reasons and the standard table's glow, light and gradient are listed and
     shown unreachable;
@@ -438,11 +467,11 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Requirements: FR-R03G1805-009 … FR-R03G1805-011, SC-R03G1805-007. Depends on: T-019.
 - [ ] T-R03G1805-024 [P] [US5] (agent D) Complete the safety and still suites:
   - safety: `fallbackDrawsTheFlatScene` (a forced setup failure, a build failure after two parts and an unknown program
-    class, each with `fallbackReason` and a non-empty flat frame); `foreignSnapshotIsRefused` and
-    `refusedUpdateKeepsThePicture` (`sceneReason`, the previous pixels); `lifecycleRedrawsTheFirstFrame`
-    (`releaseGPU()`, memory warning, context recreation, a resize and back; 0 leaked objects);
-    `aStepRecodesAtMostTwoParts`; `playFingerprintIsUnchanged` over 10 frames; `largestViewKeepsItsGlow` (2,048 × 2,732
-    px, no `lastError`);
+    class, each with `fallbackReason` and a non-empty flat frame); `foreignSnapshotIsRefused` (through
+    `useSnapshotForTesting`, analyze A18) and `refusedUpdateKeepsThePicture` (`sceneReason`, the previous pixels);
+    `lifecycleRedrawsTheFirstFrame` (`releaseGPU()`, memory warning, context recreation, a resize and back; 0 leaked
+    objects); `aStepRecodesAtMostTwoParts`; `playFingerprintIsUnchanged` over 10 frames; `largestViewKeepsItsGlow`
+    (2,048 × 2,732 px, no `lastError`);
   - stills: `tiersKeepTheirLook` (US5 AC1): ww-081's target once per tier, not stored, class order kept; `litStills`
     (US5 AC3): the five targets, 256 × 256, tier 0, beat 0, after the glow, printed as `PROBE lit-still <id> <runtime>
     sha256=<hex>` and written only when `VC_WRITE_STILLS` names a folder, ww-084's 512-px draw of T-012 beside them as
@@ -569,24 +598,26 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Work: beside row 5, read `git show --stat` of every commit of this gate: no path under `Packages/VisualCore`,
     `Packages/VisualCoreRendering`, `docs/api`, `Vendor/angle` or `External/projectm-ios`, and no `project.yml`, scheme
     or registration. Run row 24 between lift windows.
-  - Expected: row 5 prints nothing, or only another gate's commit that names this gate, quoted in the tick (P3); row 24
-    prints N plus the lifts named since, so this gate's delta is 0.
+  - Expected: row 5 prints nothing, or only another gate's commit that names this gate, quoted in the tick (analyze A3);
+    row 24 prints row 35's N plus the lifts named since, so this gate's delta is 0.
   - Check: `shared-untouched` (row 5): `git log --oneline --grep=R03-G18-05 -- Packages/VisualCore
     Packages/VisualCoreRendering docs/api`.
   - Check: `api` (row 24): `python3 scripts/check_public_api.py`.
   - Requirements: FR-R03G1805-002, FR-R03G1805-012, SC-R03G1805-008. Depends on: T-034.
 - [ ] T-R03G1805-036 (lead) The type-check scan and the Release build of the new files.
-  - Expected: no expression over 100 ms in this gate's files; the Release build passes with the seams compiled out.
+  - Expected: the scan's log names no expression over 100 ms in this gate's files (it exits 0 either way); the Release
+    build of the scene target passes. No row compiles the iOS files in Release (analyze A17).
   - Check: `type-check-scan` (row 25): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
     --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
-  - Check: `compile-time` (row 26): `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03
+  - Check: `host-release-build` (row 26): `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03
     --target WavefrontWeaverScene`.
   - Requirements: SC-R03G1805-008. Depends on: T-029.
 - [ ] T-R03G1805-037 (lead) Measure CI group c alone, with the filter that `.github/workflows/ci.yml` (:316 at
   `1769e6c06`) holds at that moment.
   - Expected: at most 432 s, else a warning in the tick; above 459 s one `ci-time-<game>` run per game, then the
     heaviest game moves to a new group with the next free letter (h at tasks time), then `ci-mirror-<letter>` and
-    `ci-mirror-c-r2`. No test is shortened. The last mirror, 454.5 s, still held Phase Garden and Moire Observatory.
+    `ci-mirror-c-r2`. No test is shortened. The last mirror with these five games took 314.8 s
+    (`R03-G20-04.ci-mirror-c-r3`), so about 330 s are expected (analyze A34).
   - Check: `ci-mirror-c` (row 27): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'`.
   - Requirements: SC-R03G1805-008. Depends on: T-029.
@@ -614,7 +645,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
 - [ ] T-R03G1805-041 (lead) Reconcile `specs/r03-g18-05-glsl-lighting-and-post-processing-v/` with the code and write
   the hand-over into this file.
   - Work: deviations become dated amendments below; "proposal" is dropped where a thing exists; line numbers of shared
-    files that the lift moved are read again.
+    files are read again (analyze A21, A33).
   - Hand-over to **R03-G18-06**: at least 10 frames between two drawn state changes, also in replays and hints, with its
     test; the beat, Reduce Motion and Reduce Flashing inputs. To the first gate with the presenter (R03-G18-06 or -07):
     `qualityTiers` equals the table's four looks. To **X-R03-G18**: iOS 26.5 parity, composite, digest, safety and the
@@ -637,7 +668,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
 ## Dependencies
 
 - T-001 → T-002 → T-004 → every draft. T-001 and R03-G17-05's lift commit (T-R03G1705-013) → T-003 → T-005 → T-006. The
-  lift is the only dependency on another gate.
+  lift is the only dependency on another gate, and it is met since `023c1a8fc`.
 - Agent chains, parallel to each other after T-004: B T-007 → T-011 → T-015 → T-019 → T-023; D T-008 → T-012 → T-016 →
   T-020 → T-024; A T-009 → T-013 → T-017 → T-021 → T-025; C T-010 → T-014 → T-018 → T-022 → T-026. C and D read
   contracts, not A's draft.
@@ -651,15 +682,15 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
 ## Parallel example
 
 After T-004 one message starts four agents: A with T-009, B with T-007, C with T-010, D with T-008; each goes on along
-its chain. The lead meanwhile waits for the lift and runs T-003, T-005 and T-006. Every `swift test`, mirror, simulator
-run and script-test run is alone.
+its chain. The lead meanwhile runs T-003, T-005 and T-006. Every `swift test`, mirror, simulator run and script-test run
+is alone.
 
 ## Implementation strategy
 
 - **MVP:** Phases 1 and 2 and US1: the lit classes, the translucent shells and the order that never veils a mark.
 - **Increments:** US2 (the field), US3 (the verdict), US4 (motion and glow), US5 (tiers, digest, stills). The scene
   target is installed whole, so nothing half-lit is committed. The gate closes only with all five stories.
-- **If the lift is late:** everything up to T-026 goes ahead in scratch copies; a private translucent pass is never
+- **If row 4 fails after all:** everything up to T-026 goes ahead in scratch copies; a private translucent pass is never
   written.
 
 ## Coverage
@@ -739,7 +770,7 @@ run and script-test run is alone.
 | 6 `host-build` | T-006 | | 23 `documented-decls` | T-029 |
 | 7 `probe` | T-006 | | 24 `api` | T-035 |
 | 8 `host-look` | T-027 | | 25 `type-check-scan` | T-036 |
-| 9 `host-look-a2` | T-027 | | 26 `compile-time` | T-036 |
+| 9 `host-look-a2` | T-027 | | 26 `host-release-build` | T-036 |
 | 10 `host-look-pin` | T-028 | | 27 `ci-mirror-c` | T-037 |
 | 11 `host-look-all` | T-028 | | 28 `docs` | T-038 |
 | 12 `ww-scene-pins` | T-028 | | 29 `script-tests-a` | T-039 |
@@ -748,6 +779,7 @@ run and script-test run is alone.
 | 15 `ww-no-own-pass` | T-029 | | 32 `autocreator` | T-039 |
 | 16 `ww-no-own-sort` | T-028 | | 33 `ci-read` | T-040 |
 | 17 `sim-build-27-x` | T-030 | | 34 `catalog` | T-043 |
+| 35 `api-before` | T-003 | | | |
 
 Conditional checks: `baseline-r2` (T-001), `probe-a2` … (T-006), `host-look-a3` … (T-028), `sim-build-27-x-r2` (T-030),
 `ci-time-<game>`, `ci-mirror-<letter>` and `ci-mirror-c-r2` (T-037), `docs-r2` (T-041) and `-rN` reruns. A simulator run
@@ -788,56 +820,64 @@ that nears 540 s is split by suite into new names, never given more time.
 | Class order, unveiled pixels, band, far backdrop, tier 3 | T-008, T-020 |
 | ww-058 and ww-002 starts; tiers of ww-081; five PNGs | T-016, T-024 |
 
-## Points for the analyze step
+## Points of the tasks step and their resolution
 
-Found while drafting, against the documents and the source at `258ca8dc9`. No other document was edited. The tasks above
-already follow the recommendation of each point.
+Found while drafting, against the documents and the source at `258ca8dc9`; ruled by the lead as recommended and resolved
+at the analyze step of 2026-12-26. Point P<n> is answered by analyze A<n>.
 
-- **P1** (row 24): the plan expects "the count of the start", but no row records one. T-003 reads N by hand after the
-  lift; recommend an `api-before` row with row 24's argv.
-- **P2** (row 4): `git grep` without a revision reads the working tree, so an uncommitted lift would pass, and one line
-  alone exits 0. T-003 adds the clean status and counts two lines; `HEAD` before the `--` would prove the commit.
-- **P3** (row 5): `--grep` reads whole messages. R03-G17-05's lift commit may name this gate and break "empty output",
-  while a commit of this gate that omits the id stays unseen. T-035 also reads `git show --stat`.
-- **P4** (rows 8 … 10): all three share one filter and rows 8 and 9 must exit 0 while the pin is "RECORD". So the pin
-  test sits in `WavefrontWeaverLookTests` and passes on the placeholder; a separate pin suite, as in Color Vaults, would
-  never be selected by rows 8, 10 and 18.
-- **P5** (plan §Tests, spec counterexample 3): "ww-082's witness state" is the state after 6 of its 8 moves, source 1 at
-  (3, 3, 2). At the stored target it stands at (3, 3, 0), and the trough at cell (2, 3, 0) is gone.
-- **P6** (spec §Replay): `WavefrontWeaverReplay.verify` returns a Bool, not "the state per step". The tests play
-  `actions(for:in:)` on a `WavefrontWeaverPlay`, the witness built with the public `WeaveWitness` initialiser.
-- **P7** (plan §Tests): the cube is physically unwoven too (`unwoven:0,1,2,3,4,5,6,7:`), so "ignites no ring" cannot
-  tell `impossible` from unwoven. T-015 adds a certified copy of `r03-g18-fx-small` at its woven state. The cube need
-  not be rebuilt "like the core fixture": `WavefrontSceneFixtures.cube()` is in the same test target.
-- **P8** (SC-002, plan §Tests): `ProjectedCoverage` has no depth test. A mark pixel hidden by a rock or a source would
-  be compared through a shell and fail falsely. Visible masks are needed; "above the backdrop" is taken at the same
-  pixels, as the model does.
-- **P9** (SC-005): `CoverageLayers.glowBand` leaves out every pixel of `parts`. With all parts passed, the band around a
-  bead over the bed is nearly empty. The model and Color Vaults pass the emitting silhouettes twice.
-- **P10** (FR-011, research D14): the step "light" cannot fire in `WeaveLook.init`, because `LitLight` checks itself; it
-  is a third unreachable guard. The model's 18 bad values hold no tier, backdrop or glow case; T-023 adds them.
-- **P11** (contracts/look.md `backdrops`): "one outer colour, radius and falloff" reads like a refusal, but FR-011 lists
-  none. Recommend: a property of the standard table.
-- **P12** (spec §Edge Cases, plan §Fail-closed paths): the over-quota path (scene passed through, error recorded) has no
-  test here: the largest view fits, and `EffectScene` takes no quota. T-019 proves the refusal on the host; the
-  pass-through stays a read of the shared source, and the tick must say so.
-- **P13** (plan §Technical Context): "the same products" for step 2 leaves open whether the Experience tests get
-  `VisualCoreTestSupport`. They need it for `FlashCounter`; the library target must not get it.
-- **P14** (contracts/look.md `shellOrder`): `farToNear` of `centres` returns every source, also one without a shells
-  part (23 of 338 readings). It must be filtered by `radii`.
-- **P15** (spec §Lessons): `StillProbe.line(id:sha256:)` prints no runtime, while the spec's line has one. Pass "<id>
-  <runtime>" as the id of the line and the plain id to `record`, so the file name stays.
-- **P16** (plan §Risks): ww-084 "is looked at once in the still run", but no test draws it and no file is named. T-012
-  and T-024 draw it and write it beside the five in the export only; T-033 does not copy it.
-- **P17** (row 26): `compile-time` is a Release build of the macOS scene target; it prints no compile time and does not
-  compile the iOS files. `host-release-build` would be a truer name. No row builds the experience files in Release.
-- **P18** (contracts/look.md, data model): a level of another fingerprint cannot reach the drawing through the public
-  API, since its cache owns the level. `foreignSnapshotIsRefused` needs `useSnapshotForTesting` to run the same check.
-- **P19** (plan §Order of work): step 1 forbids every install before the lift, yet the probe of step 2 needs nothing of
-  it. The tasks keep the strict order; the lead may let T-005 and T-006 go first.
-- **P20** (spec §Lessons, "the probe suite"): the probe is installed before agent A's files, so it can print only
-  `codes`, `lookup` and `classes`. The digest, field, bead-level and chase lines come from the look suite, the others
-  from the iOS suites.
-- **P21** (plan and spec §Reuse): all cited lines were checked and hold today; those of `LitPartDrawing.swift` (:34,
-  :72, :96) will move with the lift. T-041 reads them again.
-- **P22** (row 27): the plan's cell shows the filter unquoted; in a shell it must be quoted as one argument.
+| # | Point | Resolution |
+|---|---|---|
+| P1 | Row 24 expects "the count of the start", but no row records one | Row 35 `api-before` in T-003 |
+| P2 | Row 4 reads the working tree, and one line alone exits 0 | `HEAD` before the `--`; two lines read before the tick |
+| P3 | Row 5 reads commit messages: another gate's commit may name this gate, and one of ours may omit it | T-035 also reads `git show --stat` of every commit of this gate |
+| P4 | Rows 8 … 10 share one filter, and rows 8 and 9 must pass while the pin is "RECORD" | The pin test sits in `WavefrontWeaverLookTests` and passes on the placeholder |
+| P5 | "ww-082's witness state" is not its target | It is the state after 6 of its 8 stored moves, source 1 at (3, 3, 2) |
+| P6 | `WavefrontWeaverReplay.verify` returns a Bool, not a state per step | Tests play `actions(for:in:)` on a `WavefrontWeaverPlay`; the witness comes from the public `WeaveWitness` initialiser |
+| P7 | The cube is physically unwoven too, so it cannot tell `impossible` from unwoven | A certified copy of `r03-g18-fx-small` at its woven state (`fxSmallSolution`); the cube comes from `WavefrontSceneFixtures.cube()` |
+| P8 | `ProjectedCoverage` has no depth test | Visible masks; "above the backdrop" at the same pixels |
+| P9 | `glowBand` leaves out every pixel of `parts` | The emitting silhouettes are passed as `source` and as `parts` |
+| P10 | The refusal "light" cannot fire; the model's bad values hold no tier, backdrop or glow case | "light" is a third unreachable guard; T-023 adds the three cases |
+| P11 | "One outer colour, radius and falloff" reads like a refusal | A property of the standard table, tested there |
+| P12 | The over-quota pass-through has no test | The refusal is tested on the host; the pass-through stays a read of the shared source, and the tick says so |
+| P13 | "The same products" leaves the test support open | The Experience tests get `VisualCoreTestSupport`, the library does not |
+| P14 | `farToNear` returns also sources without a shells part (23 of 338 readings) | `shellOrder` leaves out sources with 0 `radii` |
+| P15 | `StillProbe.line` prints no runtime | The line's id is "<id> <runtime>"; `record` gets the plain id, so the file name stays |
+| P16 | ww-084 "is looked at once", but no test draws it | T-012 and T-024 draw it and write it in the export only; T-033 does not copy it |
+| P17 | `compile-time` prints no compile time and misses the iOS files | Row 26 is `host-release-build`; no row builds the iOS files in Release, and T-036 says so |
+| P18 | A foreign level cannot reach the drawing through the public API | `useSnapshotForTesting` runs the same fingerprint check |
+| P19 | The probe needs nothing of the lift | The strict order stays; it costs nothing now that the lift is committed |
+| P20 | The probe is installed before agent A's files | It prints `codes`, `lookup` and `classes` only; the other lines come from the look and iOS suites |
+| P21 | Cited lines move with the lift | `LitPartDrawing.swift` read again: :41, :79, :104, :117; T-041 reads all once more |
+| P22 | Row 27's filter is unquoted | Quoted as one argument |
+
+## Analyze amendments (2026-12-26)
+
+Where a text above and an amendment differ, the amendment wins; none is known to. No look value, model figure or digest
+changed. A1 … A22 answer P1 … P22 as the table above states. New at the analyze step:
+
+- **A23 (HIGH)**: `WeavePartCodes.runs` and `coded` take `level: WavefrontWeaverLevel` beside the snapshot. Without it
+  they cannot be written: `crestShell(size:waveNumber:cell:phase:)` (WavefrontWeaverSceneCompiler.swift:105) needs the
+  lattice size, the snapshot (WavefrontWeaverScene.swift:201) holds none, and a shells record holds facet counts, not
+  the 3 … 6 points of each facet. The level is the one `WeaveStateUniforms` already takes. Rejected: reading the size
+  from the ground part's records text (decision 3 forbids parsing records). Declarations stay 406.
+- **A24**: the bed and every class drawn before the shells are measured on the frame without the shells program, the
+  shell on the full frame outside marks and beads. So the model measured them. Caps hold for the class colour, not for
+  the composite.
+- **A25**: tests that build a broken or foreign snapshot use `@testable import WavefrontWeaverScene`; a removed vertex
+  takes its triangles with it. `WavefrontSceneFixtures` does not exist for agent D's target.
+- **A26**: `codeReason` is the shared `CodedPartCache` text over all refused parts, not the first part's.
+- **A27**: `LitPartDrawing.update` runs only when the shells' order or a part changed; every update makes the next sync
+  compare each mesh.
+- **A28**: the probe computes run sums and cell lookup itself; the look suite proves the real functions.
+- **A29**: `everyCellIndexReadsItsValue` writes raw arrays of 64 different values.
+- **A30**: `WeaveShading.colour` gives black for `.backdrop`; the data model names `pulseLength`.
+- **A31**: rows 2, 3, 4, 5, 7, 23, 25 and 33 cannot fail by exit code on a bad finding; their output is read and quoted.
+- **A32**: the 240-frame run at 128 px can hardly fail, because a bead covers about 9 pixels. The proof is the
+  arithmetic bound of T-019. The run stays as a check of the whole pipeline; SC-006 is unchanged.
+- **A33**: the lift is committed (`023c1a8fc`; 6,591 shared declarations at `f238fda1d`). Texts that said "not in the
+  source yet" are corrected. Its simulator proof was open at that commit and is R03-G17-05's.
+- **A34**: CI group c measured 314.8 s with its five games. The next free letter is still h.
+- **A35**: both clarify sessions number Q1 … Q5. "Clarification n" is the first session's answer, "clarify Qn" the
+  second's; the spec says so at its §Clarifications.
+- **A36**: of the shared types' values only a backdrop channel in 0.05 … 1, a wrong number of backdrops and a glow soft
+  start at or below 0.25 can reach `WeaveLook.init`; the types refuse the rest. T-023 tests exactly these.

@@ -6,10 +6,11 @@ prints nothing.
 
 0. Model: `python3 -I -B .autonomy/private/lead-scripts/g1805/run_all.py` — two "reproduced yes" lines, no "NO", and
    `prediction digest c050673b…97ba5` (about 35 s, measured while drafting).
-1. Dependency: `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" --
-   docs/api/visualcore-public-api.txt` prints both lines (R03-G17-05's lift).
+1. Dependency: `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" HEAD --
+   docs/api/visualcore-public-api.txt` prints both lines (R03-G17-05's lift, committed in `023c1a8fc`); then plan row
+   35, the shared count before this gate.
 2. Probe: `swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookProbeTests` — run lengths
-   per row, `PROBE codes 200 326144 0`, `PROBE classes` equal to research D2.
+   per row, `PROBE codes 200 326144 0`, `PROBE lookup 24642 0`, `PROBE classes` equal to research D2.
 3. Host look, twice: `swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookTests` — equal
    `PROBE ww-look-digest c5a4dbef…74c4`; pin; then `--filter WavefrontWeaverSceneTests` (the scene pins unchanged).
 4. Commit; extract `git archive HEAD` into the export; `cp -c -R External/projectm-ios/Build/ANGLEFrameworks` to the

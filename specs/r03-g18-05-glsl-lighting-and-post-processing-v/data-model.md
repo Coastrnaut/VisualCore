@@ -4,14 +4,14 @@ All values are Swift value types, `Sendable`, created in memory; nothing is pers
 
 | Entity | Fields | Rules |
 |---|---|---|
-| `WeaveLook` | tier, light, 12 shading values, pulse, chase, rhythm, period, 5 backdrops, glow | ranges of spec §Input schema; first refusal named in the order of research D14 |
+| `WeaveLook` | tier, light, 12 shading values, pulseLength, pulse, chase and rhythm amplitudes, period, 5 backdrops, glow | ranges of spec §Input schema; first refusal named in the order of research D14 |
 | `WeaveLookTable` | 4 looks | digest over 6 lines; tiers equal `WavefrontSceneDetail.table` rows and the later `qualityTiers` |
 | `WeavePalette` | shallows, lagoon, twilight, abyss, aurora | unknown name → shallows |
 | `WeaveVariety` | nodeGlow, shellOpacity, wavePace | 0.8 … 1.2, 0.85 … 1.15, 0.9 … 1.1; bad entry → neutral |
 | `WeavePartClass` | 15 surface classes, backdrop | one class per fragment |
 | `WeaveShading` constants | 9 colours, 4 hue steps, 8 scalars with `blockTint` (A2) | one owner, read by the GLSL; the constants line of the digest |
 | `WeaveProgram` | 6 programs | shells translucent; draw order backdrop, ground, source, shells, marks, nodes (A1) |
-| `WeavePartCodes` | runs of source (3) and shells (≤ 6) parts | totals equal the vertex count, else uncoded |
+| `WeavePartCodes` | runs of source (3) and shells (≤ 6) parts, from part, snapshot and level | the level of equal fingerprint gives the lattice size (analyze A23); totals equal the vertex count, else uncoded |
 | `WeaveStateUniforms` | lattice, field, marks, sources, centres, radii, woven, palette, variety | derived from the snapshot; mark cells from the level of equal fingerprint |
 | `WavefrontWeaverLitDrawing` | cache, coded copies, uniforms, look, beat | main actor; owns GPU objects of one context |
 

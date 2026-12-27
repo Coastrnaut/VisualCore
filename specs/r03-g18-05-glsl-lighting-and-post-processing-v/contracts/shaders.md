@@ -72,14 +72,16 @@ int ww_cell(vec3 p) {
 ## Frame
 
 Order of `LitPartDrawing.draw`: backdrop, ground, source, shells, marks, nodes. `translucentClasses` is `[3]`. Shells
-parts are handed far to near from `WeaveStateUniforms.shellOrder(eye:)`, re-sorted when the eye or the state changes; no
-part is rebuilt by a re-sort. Marks and nodes are opaque, depth tested against the opaque depth only, so no shell veils
-them (A1).
+parts are handed far to near from `WeaveStateUniforms.shellOrder(eye:)`, derived again when the eye or the state
+changes. `LitPartDrawing.update(_:)` is called only when that order or a part changed, because each update makes the
+next sync compare every mesh; no part is rebuilt by a re-sort. Marks and nodes are opaque, depth tested against the
+opaque depth only, so no shell veils them (A1).
 
 ## Adoption (branch B of R03-G17-05's `contracts/translucent.md`)
 
-- Both API lines must be in `docs/api/visualcore-public-api.txt` before the scene install (`translucent-present`). None:
-  wait for R03-G17-05's lift commit, continue with other files. One only: stop and settle that contract.
+- Both API lines must be committed in `docs/api/visualcore-public-api.txt` (they are, since `023c1a8fc`) before the
+  scene install (`translucent-present`). None: wait for R03-G17-05's lift commit, continue with other files. One only:
+  stop and settle that contract.
 - This gate edits no shared file: API +0, no reference regression, no Color Vaults rerun.
 - The game defines no blend, cull or sort of its own (`ww-no-own-pass`, `ww-no-own-sort`) and proves its own composite.
 - That contract's semantic 8 asks for parts separable by a far-to-near order. Nested and crossing shells are not; the

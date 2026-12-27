@@ -13,9 +13,11 @@ the decisions here.
 ## D1 — Part codes
 
 Decision: spec clarify 1 unchanged. Source runs body, oscillator, hand; shells one run per drawn radius with 6 vertices
-per facet point. Over the 200 scenes at row 0: 326,144 coded vertices, 0 totals that differ from the part [M]. The run
-builder calls the internal `crestShell` (WavefrontWeaverSceneCompiler.swift:105 [R]), so it stays in the Scene module.
-Drawn radius counts of the 338 source readings: 23 have 0, 263 have 1, 48 have 2, 4 have 3; none has more [M].
+per facet point. The builder takes the level beside the snapshot, because `crestShell` needs the lattice size and the
+snapshot holds none (:201 [R]; analyze A23). Over the 200 scenes at row 0: 326,144 coded vertices, 0 totals that differ
+from the part [M]. The run builder calls the internal `crestShell` (WavefrontWeaverSceneCompiler.swift:105 [R]), so it
+stays in the Scene module. Drawn radius counts of the 338 source readings: 23 have 0, 263 have 1, 48 have 2, 4 have 3;
+none has more [M].
 
 ## D2 — States
 
@@ -154,21 +156,28 @@ transparency (a second pass design). The most layers at a pixel is 11 [M].
 Every gain is one sine of the beat period, so a class level turns twice per period. In a 60-frame window at 240 frames
 at most one turn occurs; at the shortest allowed period, 60 frames, two turns, one flash; the limit is 3. The largest
 bead swing is 0.169171 over 120 frames [M]. The 240-frame run at 128 px confirms it once, on ww-001's target: of the
-five still scenes it has the largest beads (418 pixels for 3 at 512 px) and the largest nodeGlow, 1.194147 [M]. A woven
-change is a step driven by a move, not by the beat; R03-G18-06 keeps at least 10 frames between two drawn state changes.
+five still scenes it has the largest beads (418 pixels for 3 at 512 px) and the largest nodeGlow, 1.194147 [M]. At 128
+px that is about 26 bead pixels in all, about 9 per bead, so a region changes little and this run can hardly fail; the
+arithmetic bound above is the proof, tested on the host (analyze A32). A woven change is a step driven by a move, not by
+the beat; R03-G18-06 keeps at least 10 frames between two drawn state changes.
 
 ## D13 — The bed is darker than the backdrop
 
 The shared key comes from +z and slightly below (LitShading.swift [R]), so an upward face gets ambient light only: bed
-0.0026 … 0.0029, backdrop behind it 0.0134 … 0.0222 in the five stills [M]. SC-002's "every measured part above the
-backdrop" fails for the bed; every other class passes. Decision (ruling R6): exempt the bed, as R03-G17-05 did; its mean
-is printed and must be above 0. "Shells above the bed" holds with a wide margin.
+0.0026 … 0.0029, backdrop behind it 0.0134 … 0.0222 in the five stills [M]. This is the bed drawn without the shells;
+with them its pixels hold the composite and lie at 0.0042 … 0.0151 [M], so the still test measures the bed on the frame
+drawn without the shells (analyze A24). SC-002's "every measured part above the backdrop" fails for the bed; every other
+class passes. Decision (ruling R6): exempt the bed, as R03-G17-05 did; its mean is printed and must be above 0. "Shells
+above the bed" holds with a wide margin.
 
 ## D14 — Refusals
 
 Order: tier; non-finite fields; ranges in encoding order; amplitude sums; shell opacity; light; backdrops; glow. 18 bad
-values are refused by their own name [M]. Two spec refusals cannot fire behind the ranges: 0.5 + 0.3 is not above 0.8,
-and 0.6 · 1.15 = 0.69 is not above 1. They stay as guards; the test lists them as unreachable instead of claiming them.
+values are refused by their own name [M]. `GlowSetting`, `RadialGradient` and `LitLight` check themselves, so of a
+backdrop only a channel in 0.05 … 1 or a wrong number of backdrops, and of a glow only a soft start at or below 0.25,
+can reach `WeaveLook.init`; the step "light" is a third guard that cannot fire (analyze A10, A36). Two spec refusals
+cannot fire behind the ranges: 0.5 + 0.3 is not above 0.8, and 0.6 · 1.15 = 0.69 is not above 1. They stay as guards;
+the test lists them as unreachable instead of claiming them.
 
 ## D15 — Stills
 
@@ -186,10 +195,12 @@ start (lit 0.25, dark 0.07) [M]. In every scene beads and woven rings > shells >
 ## D16 — CI and simulator
 
 Group c holds five games since `1769e6c06` (ci.yml:316 [R]). Its last mirror, 454.5 s, still had Phase Garden and Moire
-Observatory (`R03-G20-04.ci-mirror-c-r2` [C]); the spec's 374.9 s is older. New host tests 5 … 15 s [E]. Simulator runs
-use a `git archive` export, because the simulator hangs opening files under ~/Documents (2026-12-26).
+Observatory (`R03-G20-04.ci-mirror-c-r2` [C]); the spec's 374.9 s is older. With the five games it took 314.8 s
+(`R03-G20-04.ci-mirror-c-r3` [C], read at the analyze step). New host tests 5 … 15 s [E]. Simulator runs use a `git
+archive` export, because the simulator hangs opening files under ~/Documents (2026-12-26).
 
 ## D17 — Reuse
 
-No new lift. `ww_cell`, the inverse of `LatticeLayout.cellCentre`, has one caller; the 3-stop ramp and the 4-in-a-vector
-unpacking are two lines each. If R03-G20-05 or R03-G21-05 needs one, that gate lifts it and names both callers.
+No new lift. R03-G17-05's lift is in the source since `023c1a8fc` (analyze A33). `ww_cell`, the inverse of
+`LatticeLayout.cellCentre`, has one caller; the 3-stop ramp and the 4-in-a-vector unpacking are two lines each. If
+R03-G20-05 or R03-G21-05 needs one, that gate lifts it and names both callers.

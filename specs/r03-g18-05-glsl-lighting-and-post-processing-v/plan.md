@@ -3,6 +3,9 @@
 **Branch**: `r03-g18-05-glsl-lighting-and-post-processing-v` (spec directory only; work on `main`) | **Date**:
 2026-12-26 | **Spec**: [spec.md](spec.md) (clarified 2026-12-26, amended A1 … A8 at the checklist step)
 
+The analyze step of 2026-12-26 corrected rows 4 and 26, added row 35 and changed the texts marked "analyze A<n>"; the
+list with its reasons is at the end of [tasks.md](tasks.md). No look value and no digest changed.
+
 Number tags: [M] model, [R] read from source, [C] measured before with its check name, [E] estimate.
 
 ## Summary
@@ -23,7 +26,8 @@ oscillator rings whose bright spot shows the phase, five water palettes, the sha
 - **Dependencies** (`Packages/ExperiencesRound03/Package.swift`, lead only, two steps [R]): step 1 with the probe,
   `WavefrontWeaverScene` (:298) and its tests (:305) gain VisualCoreShaderSource, VisualCoreEffectsGraph,
   VisualCoreParameters and VisualCoreDiagnostics, the tests also VisualCoreTestSupport; step 2 with the iOS files,
-  `WavefrontWeaverExperience` (:312) and its tests (:319) gain the same products and VisualCoreEffects (iOS only).
+  `WavefrontWeaverExperience` (:312) and its tests (:319) gain the same four products and VisualCoreEffects (iOS only),
+  the tests alone also VisualCoreTestSupport for `FlashCounter` (analyze A13).
 - **App shape**: no new target, scheme, bundle identifier, store listing or `project.yml` change.
 - **Storage**: none. Stills are written only when `TEST_RUNNER_VC_WRITE_STILLS` is set in the shell.
 - **Performance**: twin and states O(cells + parts) per snapshot; new host tests at most 30 s; GPU cost is a device
@@ -94,13 +98,13 @@ all of VisualCore and VisualCoreRendering.
 | `LookEncoding`, `LookConstant`, `FieldRangeCheck.firstRefusal` | VC/VisualCoreMath/LookEncoding.swift:14, LookConstant.swift:10, FieldRangeCheck.swift:30 | digest, refusals |
 | `GlowSetting` | VC/VisualCoreEffectsGraph/GlowSetting.swift:28 | glow |
 | `FrameTimeGovernor` | VC/VisualCoreDiagnostics/FrameTimeGovernor.swift:30 | tier |
-| `LitProgramSource`, `LitPart`, `LitPartDrawing` | VR/VisualCoreRendering/LitPartDrawing.swift:34, :72, :96 | drawing |
+| `LitProgramSource`, `LitPart`, `LitPartDrawing` | VR/VisualCoreRendering/LitPartDrawing.swift:41, :79, :104 at `023c1a8fc` | drawing |
 | `LitProgramSource.table`, `lookup` | VR/VisualCoreRendering/LitProgramTable.swift:35, :55 | programs |
 | `LitProgramUniforms`, `LitPartRenderScene`, `LitDrawingLifecycle`, `CodedPartCache` | VR/VisualCoreRendering/LitProgramUniforms.swift:22, LitPartRenderScene.swift:81, LitDrawingLifecycle.swift:28, CodedPartCache.swift:20 | light, lifecycle, cache |
 | `ShaderProgram.setIfPresent(_:vec4Floats:)` | VR/VisualCoreRendering/ShaderProgram.swift:189 | arrays |
 | `GlowLitScene`, `EffectScene.glowWrapped` | VR/VisualCoreEffects/GlowLitScene.swift:16, EffectSceneGlow.swift:20 | glow wrapper |
 | `StillProbe`, `ParityRun`, `CoverageLayers.glowBand`, `FlashCounter` | VR/VisualCoreRendering/StillProbe.swift:23, ParityRun.swift:57; VC/VisualCoreScenes/CoverageLayers.swift:104; VC/VisualCoreTestSupport/FlashCounter.swift:8 | tests |
-| `LitPartDrawing.translucentClasses`, `SphereFraming.farToNear` | R03-G17-05's lift; not in the source yet | shells |
+| `LitPartDrawing.translucentClasses`, `SphereFraming.farToNear` | R03-G17-05's lift, `023c1a8fc`: VR/VisualCoreRendering/LitPartDrawing.swift:117; VC/VisualCoreScenes/SphereFraming+DrawOrder.swift:21 | shells |
 
 ## Architecture
 
@@ -145,9 +149,9 @@ VisualCoreEffects on iOS. No edge between games.
 | look or variety out of range | `r3-g18.look`, first field; before any GL call |
 | unknown palette, no entry, bad entry | shallows; neutral variety |
 | state, tier or level fingerprint refused | `sceneReason`; previous picture kept |
-| codes do not add up | that part uncoded, count 0 in its own draw: source all body, shells gain 1; `codeReason` |
+| codes do not add up (any number of parts) | each such part uncoded, count 0 in its own draw: source all body, shells gain 1; `codeReason` |
 | unknown program class, build failure, GL throw | flat fallback, `fallbackReason` |
-| glow graph over the quota | the shared renderer passes the scene through and records the error |
+| glow graph over the quota | the shared renderer passes the scene through and records the error (read from the shared source; this gate tests the refusal on the host, not the pass-through, analyze A12) |
 
 **Lifecycle.** Built on the first frame; resize rebuilds glow targets; context loss and memory warning release GPU
 objects and rebuild from the coded copies; teardown leaves 0 objects.
@@ -164,18 +168,20 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
   variety sweep over 100 entries; tiers equal detail rows; codes over 200 scenes (326,144 vertices); field, marks, woven
   against the readout; lookup of every curriculum cell and shape sample; caps; monotone shells; chase peak at 30° · φ;
   outward lag 0 … 0.5 for R 2 … 6; shell order for two eyes; uncoded parts never glow; the three counterexamples by name
-  (ww-058 start: a fault bead and unwoven rings; ww-081 target: 20 crest-cell readings, 2 nodes; ww-082's witness state:
-  cell (2, 3, 0) at v = −1, darkest and clearest); a four-source level built like the core fixture `r03-g18-cube` takes
-  hue step 1 for its fourth source and, judged `impossible`, ignites no ring; the five still witnesses replayed reach
-  the state uniforms of their stored targets. Digests compared inside `#if DEBUG`.
+  (ww-058 start: a fault bead and unwoven rings; ww-081 target: 20 crest-cell readings, 2 nodes; ww-082 after 6 of its 8
+  stored moves, analyze A5: cell (2, 3, 0) at v = −1, darkest and clearest); `WavefrontSceneFixtures.cube()` takes hue
+  step 1 for its fourth source; a certified copy of `r03-g18-fx-small` at its woven state is judged `impossible` and
+  ignites no ring (analyze A7; the cube is physically unwoven too); the five still witnesses replayed reach the state
+  uniforms of their stored targets. Digests compared inside `#if DEBUG`.
 - **Parity (D)**: 20 grids of 64 × 64 within 2/255; one shell over a known background and two layers in order; counted
   uniform vectors ≤ 32.
 - **Safety (D)**: 240 frames of ww-001's target at 128 px, flashes ≤ 3, largest region change printed; Reduce Motion
   byte-equal; Reduce Flashing band ratio 0.3 … 0.7; forced build and code failure; release, recreate, resize; play
   fingerprint; effect quota at 2,048 × 2,732 px.
-- **Stills (D)**: class order and band at 512 px, an ordered class skipped in a scene that holds it fails; every bead,
-  ring and frame pixel equals the frame drawn without shells; far backdrop below 5 %; tier 3's band below 0.005; ww-058
-  and ww-002 starts; tiers 0 … 3 of ww-081; five PNGs at 256 px.
+- **Stills (D)**: class order (visible masks, bed on the frame without shells, analyze A8 and A24) and band at 512 px,
+  an ordered class skipped in a scene that holds it fails; every bead, ring and frame pixel equals the frame drawn
+  without shells; far backdrop below 5 %; tier 3's band below 0.005; ww-058 and ww-002 starts; tiers 0 … 3 of ww-081;
+  five PNGs at 256 px.
 - Seams sit in `#if DEBUG || VISUALCORE_AUTOMATION`. Tables are loops, not nested literals. Typed throws use a plain
   `catch`.
 
@@ -189,7 +195,7 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
 | 1 | `baseline` | `git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver docs/apps/wavefront-weaver` | exit 0 | < 1 |
 | 2 | `model` | `python3 -I -B .autonomy/private/lead-scripts/g1805/run_all.py` | prediction digest `c050673b…97ba5` | 35 |
 | 3 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api-before.txt --update` | 292 | < 1 |
-| 4 | `translucent-present` | `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" -- docs/api/visualcore-public-api.txt` | both lines, read before the tick (one alone also exits 0) | < 1 |
+| 4 | `translucent-present` | `git grep -n -F -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" HEAD -- docs/api/visualcore-public-api.txt` | both lines, committed; read before the tick (one alone also exits 0) | < 1 |
 | 5 | `shared-untouched` | `git log --oneline --grep=R03-G18-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | empty output, read before the tick | < 1 |
 | 6 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after manifest step 1 | 30 … 180 |
 | 7 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookProbeTests` | run lengths, `PROBE codes`, `PROBE classes` equal the model | 40 … 150 |
@@ -209,10 +215,10 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
 | 21 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --ids ww-001 ww-021 ww-041 ww-061 ww-081 --limit 0` | maxdiff 0/255 | < 1 |
 | 22 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 23 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api.txt --update` | 406; 0 undocumented | < 1 |
-| 24 | `api` | `python3 scripts/check_public_api.py` | the count of the start; this gate adds 0 | < 1 |
+| 24 | `api` | `python3 scripts/check_public_api.py` | row 35's count plus the lifts named since; this gate adds 0 | < 1 |
 | 25 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files | 10 … 120 |
-| 26 | `compile-time` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target WavefrontWeaverScene` | the Release build of the new files | 30 … 200 |
-| 27 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver` (alone; the filter committed at that moment) | ≤ 459 s; above 432 s a warning | 300 … 450 |
+| 26 | `host-release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target WavefrontWeaverScene` | the macOS Release build of the scene target; it does not compile the iOS files | 30 … 200 |
+| 27 | `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver'` (alone; one quoted argument; the filter committed at that moment) | ≤ 459 s; above 432 s a warning | 300 … 450 |
 | 28 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
 | 29 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | exit 0 | 45 … 260 |
 | 30 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | exit 0 | 20 … 40 |
@@ -220,6 +226,10 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
 | 32 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
 | 33 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state recorded, or stated as deferred | < 5 |
 | 34 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | exit 0 | 1 |
+| 35 | `api-before` | `python3 scripts/check_public_api.py` (runs beside row 4, before any install; numbered last so that no row moves) | N, the shared count before this gate; 0 undocumented | < 1 |
+
+Exit 0 proves nothing by itself in rows 2, 3, 4, 5, 7, 23, 25 and 33: their printed output is read before the tick and
+quoted in it (analyze A31).
 
 Row 24 is read-only and fails while another gate's lift is uncommitted; run it between lift windows. With branch B no
 row for `host-rendering`, `documented-api`, `cv-*`, `reference-1` or `reference-2` is due here; `sim-26`, `stills-26`
@@ -231,13 +241,13 @@ than the model's is explained first.
 ## CI group effect
 
 Group c keeps Wavefront Weaver (`PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver`). It
-lost Phase Garden and Moire Observatory in `1769e6c06`, so its mirror is unknown but below 454.5 s
-(`R03-G20-04.ci-mirror-c-r2` [C]). New test time 5 … 15 s [E]. Above 459 s the heaviest game of the group moves to the
-next free letter, h, with both groups measured. No test is shortened.
+lost Phase Garden and Moire Observatory in `1769e6c06`, and its mirror with the five games took 314.8 s
+(`R03-G20-04.ci-mirror-c-r3` [C]; 454.5 s before the move). New test time 5 … 15 s [E]. Above 459 s the heaviest game of
+the group moves to the next free letter, h, with both groups measured. No test is shortened.
 
 ## Order of work
 
-1. Rows 1 … 3. Row 4: if the lift is not in, draft everything and install only after its commit.
+1. Rows 1 … 4 and 35. The lift is committed (`023c1a8fc`), so row 4 is expected to pass at once.
 2. Manifest step 1 with the probe; rows 6, 7.
 3. Parallel drafts A, B, C, D from the contracts, in scratch copies.
 4. Install A and B; rows 8 … 13, 16; commit and push.
@@ -253,7 +263,7 @@ simulator rows names them as open.
 
 | Risk | Handling |
 |---|---|
-| R03-G17-05's lift lands late or changes its contract | row 4 gates the install; drafts need only its two signatures |
+| R03-G17-05's lift changes its contract after its open simulator proof | row 4 gates the install; the drafts need only its two signatures; the export of T-030 holds whatever HEAD holds, and this gate's composite test repeats the proof for its own shells |
 | Wrong blend order visible where three sources cross | bounded (D11); ww-084 is looked at once in the still run |
 | Mosaic edges on shells look harsh | the truth stays; shellHueShare and shellGlow are the only knobs, through the model |
 | Dynamic indexing of `u_field` differs on one runtime | parity grid covers all 64 cells; X gate repeats it on iOS 26.5 |

@@ -92,7 +92,8 @@ public struct WeaveLook: Sendable, Equatable {
     public let rhythmAmplitude: Double
     /// The beat period, 60 … 720 frames.
     public let beatPeriod: Int
-    /// Five backdrops in `WeavePalette.allCases` order: every channel ≤ 0.05, one outer colour, radius and falloff.
+    /// Five backdrops in `WeavePalette.allCases` order: every channel ≤ 0.05. One outer colour, radius and falloff is
+    /// a property of the standard table, not checked by `init`.
     public let backdrops: [RadialGradient]
     /// The shared glow setting; nil at tier 3.
     public let glow: GlowSetting?
@@ -163,13 +164,14 @@ public enum WeavePartCodes {
     /// The most drawn radii of one source: 6, also the unit of the pulse position (research D9).
     public static let maxRadii: Int
     /// The code runs of `part`: source body 0, oscillator 1, hand 2; shells radius i; nil for the other kinds.
+    /// `level` (the snapshot's fingerprint) gives the lattice size and wave number that `crestShell` needs.
     /// - Throws: `.codes(part:)` when the runs' total differs from the part's vertex count. Cost: O(facets).
-    public static func runs(_ part: WavefrontScenePart, snapshot: WavefrontSceneSnapshot)
-        throws(WeaveLookError) -> [VertexCodeRun]?
+    public static func runs(_ part: WavefrontScenePart, snapshot: WavefrontSceneSnapshot,
+                            level: WavefrontWeaverLevel) throws(WeaveLookError) -> [VertexCodeRun]?
     /// The drawn copy: coded parts through `VertexCode.coded`, the other kinds as compiled; a refused part is
     /// `VertexCode.uncoded` with its reason. Cost: O(vertices). Deterministic.
-    public static func coded(_ part: WavefrontScenePart, snapshot: WavefrontSceneSnapshot)
-        -> (mesh: Mesh, reason: WeaveLookError?)
+    public static func coded(_ part: WavefrontScenePart, snapshot: WavefrontSceneSnapshot,
+                             level: WavefrontWeaverLevel) -> (mesh: Mesh, reason: WeaveLookError?)
 }
 
 /// The state uniforms of one snapshot (research D2).
@@ -199,7 +201,8 @@ public struct WeaveStateUniforms: Sendable, Equatable {
                 variety: WeaveVariety)
     /// The flat float arrays `u_field` and `u_marks`, 64 values each through `UniformArrayPadding.padded(_:count:)`.
     public var uploads: [String: [Float]] { get }
-    /// The source indices of the shells parts far to near: `SphereFraming.farToNear` of `centres`. Cost: O(n log n).
+    /// The source indices of the shells parts far to near: `SphereFraming.farToNear` of `centres`, without the sources
+    /// whose `radii` entry is 0 (they have no shells part). Cost: O(n log n).
     public func shellOrder(eye: Vec3) -> [Int]
 }
 ```
@@ -260,7 +263,8 @@ public enum WeaveShading {
     public static func partClass(kind: WavefrontPartKind, index: Int, code: Int, cell: GridPoint,
                                  states: WeaveStateUniforms, coded: Bool = true) -> WeavePartClass
     /// The class colour at a normal, toward the viewer. `source` is read by bodies, oscillators and shells; `v` by
-    /// shells; `gain` by oscillators, shells and beads. Cost: O(1). Deterministic.
+    /// shells; `gain` by oscillators, shells and beads. `.backdrop` is no surface and gives
+    /// black (0, 0, 0): callers use `backdrop(q:palette:look:)`. Cost: O(1). Deterministic.
     public static func colour(_ part: WeavePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: WeaveLook, variety: WeaveVariety, source: Int, v: Double,
                               gain: Double) -> SIMD3<Double>
@@ -286,9 +290,11 @@ compares both. It is one consumer; a second game that inverts the layout lifts i
 /// Draws a level at a state lit, with codes, states, beat and backdrop, through the shared glow; falls back to
 /// `WavefrontWeaverGeometryDrawing` and records why.
 @MainActor public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
-    /// The first part whose codes could not be built (drawn uncoded), else nil.
+    /// The shared cache's reason over every part whose codes could not be built (drawn uncoded), in part order:
+    /// "codes: <part>: <failure>; …"; nil while every part is coded.
     public private(set) var codeReason: String?
-    /// The reason the last update was refused (a scene error); the previous picture stays.
+    /// The reason the last update was refused (a scene error, or a snapshot of another level's fingerprint); the
+    /// previous picture stays.
     public private(set) var sceneReason: String?
     /// The camera to draw with; nil is `WavefrontWeaverSceneCompiler.camera` of the drawn snapshot.
     public var camera: OrbitCamera?
@@ -329,7 +335,8 @@ extension WavefrontWeaverLitDrawing: GlowLitScene {
 }
 ```
 
-Internal seams, inside `#if DEBUG || VISUALCORE_AUTOMATION`: `useSnapshotForTesting(_:)` (a forced code failure),
+Internal seams, inside `#if DEBUG || VISUALCORE_AUTOMATION`: `useSnapshotForTesting(_:)` (a forced code failure, and a
+foreign snapshot: it runs the same fingerprint check as every hand-over, because the public API cannot reach it),
 `drawOrderForTesting: [Int]?` (the frame without shells of SC-002 and US1 AC3) and `renderer(_:_:)` (buffer identity).
 The frame before the glow needs no seam: it is this drawing without its effect scene.
 
@@ -337,4 +344,5 @@ The frame before the glow needs no seam: it is this drawing without its effect s
 
 292 public declarations today (measured on `1769e6c06` with `check_public_api.py --packages`); 406 with this contract
 (the same scan over the game's sources plus the Swift blocks above; equal lines of one module count once), 0
-undocumented. The Swift above was scanned, not compiled.
+undocumented. The Swift above was scanned, not compiled. The analyze step of 2026-12-26 added a `level` parameter to
+`runs` and `coded` (analyze A23); no declaration was added or removed, so 406 stands.
