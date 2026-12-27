@@ -203,7 +203,9 @@ steps inside row 15 belong to the shared reference regression.
   - Check: `documented-decls-before` (row 2): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api-before.txt --update`.
   - Requirements: none (setup).
-  - Depends on: —. — Verified 2026-12-26: baseline prints nothing; documented-decls-before 221, 0 undocumented; the model from a scratch copy ends with PASS 80 FAIL 0 DIFF 15, probe.txt 354 lines, SHA-256 29ae0473…; R03-G22-03 is recorded as pass
+  - Depends on: —. — Verified 2026-12-26: baseline prints nothing; documented-decls-before 221, 0 undocumented; the
+    model from a scratch copy ends with PASS 80 FAIL 0 DIFF 15, probe.txt 354 lines, SHA-256 29ae0473…; R03-G22-03 is
+    recorded as pass
 - [X] T-R03G2204-002 (lead) Contract compile in a scratch export, before the scene is drafted.
   - Files: `<export>` only; nothing in the repository.
   - Work: replace `<export>` with `git archive HEAD` and APFS-clone the ANGLE frameworks into it. Write there every
@@ -214,7 +216,8 @@ steps inside row 15 belong to the shared reference regression.
   - Expected: both builds exit 0; 57 scene and 11 experience declarations, or the contract and row 32's 289 are
     corrected first. Scratch, not evidence: no run-check. The trivial bodies are deleted afterwards.
   - Requirements: FR-R03G2204-001.
-  - Depends on: T-R03G2204-001. — Verified 2026-12-26: deviation: no stub export build; the drafts were compiled in the repository instead (build-scene exit 0 at the first try) and the declarations are counted at T-037
+  - Depends on: T-R03G2204-001. — Verified 2026-12-26: deviation: no stub export build; the drafts were compiled in the
+    repository instead (build-scene exit 0 at the first try) and the declarations are counted at T-037
 - [X] T-R03G2204-003 (lead) Agent briefs and the frozen names.
   - Files: contracts/scene.md §2 and §8 (names that compiled differently or are missing there).
   - Work: each agent gets its contract, data-model.md, the research decisions it needs, the fixtures table, its files
@@ -231,7 +234,8 @@ steps inside row 15 belong to the shared reference regression.
       and its `fingerprint`.
   - Expected: a name missing from the contract is added there first. No run-check.
   - Requirements: none (setup).
-  - Depends on: T-R03G2204-002. — Verified 2026-12-26: briefs and the frozen names were given to agents A to D; every cross-agent name compiled in build-scene
+  - Depends on: T-R03G2204-002. — Verified 2026-12-26: briefs and the frozen names were given to agents A to D; every
+    cross-agent name compiled in build-scene
 
 ## Phase 2: Foundational — the star outline, its two callers and the phase-1 probe (windows W1 … W3)
 
@@ -277,7 +281,11 @@ compiler is installed.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-004, T-R03G2204-005. — Verified 2026-12-26: commit def7a1188; host-shared 18 tests in 4 suites; host-visualcore-scenes 921 tests in 95 suites (920 expected, one more than counted at tasks time); documented-api and api PASS, 6,592 declarations, 0 undocumented; api-delta 1 added, 0 removed; type-check-scan-vc compiled nothing, so type-check-scan-vc-r2 was run after removing the module's build folders: 247 new objects for 245 files, no slow expression
+  - Depends on: T-R03G2204-004, T-R03G2204-005. — Verified 2026-12-26: commit def7a1188; host-shared 18 tests in 4
+    suites; host-visualcore-scenes 921 tests in 95 suites (920 expected, one more than counted at tasks time);
+    documented-api and api PASS, 6,592 declarations, 0 undocumented; api-delta 1 added, 0 removed; type-check-scan-vc
+    compiled nothing, so type-check-scan-vc-r2 was run after removing the module's build folders: 247 new objects for
+    245 files, no slow expression
 - [X] T-R03G2204-007 (lead) W2: both callers forward, commit "forward".
   - Files: `Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift` (`leafMesh`, the loop at
     `:424` … `:430`), `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift` (the dark star of
@@ -310,7 +318,9 @@ compiler is installed.
   - Check: `documented-decls-cv` (row 17): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update`.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-006. — Verified 2026-12-26: commit 51db434b0; po-unchanged 70 tests in 6 suites, cv-unchanged 125 in 10; po-pins and cv-pins equal the base; star-forwards 1 call in each file; star-no-copy names both; 424 and 536 declarations, 0 undocumented
+  - Depends on: T-R03G2204-006. — Verified 2026-12-26: commit 51db434b0; po-unchanged 70 tests in 6 suites, cv-unchanged
+    125 in 10; po-pins and cv-pins equal the base; star-forwards 1 call in each file; star-no-copy names both; 424 and
+    536 declarations, 0 undocumented
 - [X] T-R03G2204-008 (lead) The seven-step reference regression in two chunks, then the first push.
   - Files: `<clone>` only (its two source folders).
   - Work: right after the commit "forward", with nothing else running. Row 14 in the repository. Then, while no other
@@ -330,7 +340,9 @@ compiler is installed.
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
     projectm-reference-ios26`.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-007. — Verified 2026-12-26: reference-1 3 of 3, clone-equal-vc and clone-equal-vcr print nothing, reference-2-x 4 of 4 from a fresh clone of 51db434b0. The push is still open: it follows the next passing pre-push scan
+  - Depends on: T-R03G2204-007. — Verified 2026-12-26: reference-1 3 of 3, clone-equal-vc and clone-equal-vcr print
+    nothing, reference-2-x 4 of 4 from a fresh clone of 51db434b0. The push is still open: it follows the next passing
+    pre-push scan
 - [X] T-R03G2204-009 [P] (agent D) The probe's phase 1.
   - Files: `MO/SceneTests/MoireObservatorySceneProbeTests.swift`.
   - Work: the serialized suite `MoireObservatorySceneProbeTests` with `piecesAndRulesBound`. It builds the 18 pieces and
@@ -341,7 +353,8 @@ compiler is installed.
     helpers are `fileprivate`.
   - Expected: 8 lines; the star has 60 / 36 on every row.
   - Requirements: FR-R03G2204-008, FR-R03G2204-009, FR-R03G2204-010.
-  - Depends on: T-R03G2204-003, T-R03G2204-004. — Verified 2026-12-26: phase 1 installed; 8 lines, the star has 60 / 36 on every row (probe)
+  - Depends on: T-R03G2204-003, T-R03G2204-004. — Verified 2026-12-26: phase 1 installed; 8 lines, the star has 60 / 36
+    on every row (probe)
 - [X] T-R03G2204-010 (lead) W3: install the probe and compare it with the model.
   - Files: `Packages/ExperiencesRound03/Package.swift` (the test target `MoireObservatorySceneTests` alone, path
     `MoireObservatory/SceneTests`, after `MoireObservatoryCoreTests`; `MoireObservatoryCore`, `VisualCoreScenes`,
@@ -354,7 +367,8 @@ compiler is installed.
   - Check: `probe` (row 19): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatorySceneProbeTests`.
   - Requirements: FR-R03G2204-008, FR-R03G2204-009, FR-R03G2204-010.
-  - Depends on: T-R03G2204-008, T-R03G2204-009. — Verified 2026-12-26: probe exit 0, 1 test; diff against the first 8 lines of probe.txt prints nothing; no PROBE error
+  - Depends on: T-R03G2204-008, T-R03G2204-009. — Verified 2026-12-26: probe exit 0, 1 test; diff against the first 8
+    lines of probe.txt prints nothing; no PROBE error
 
 ## Phase 3: US1 — Every dial setting becomes a scene (P1, MVP)
 
@@ -372,7 +386,8 @@ with the parts, records and counts of the independent model.
     results stored at their index; no mesh is kept.
   - Expected: no test recomputes a static, and the model calls no function of the scene target.
   - Requirements: FR-R03G2204-007, SC-R03G2204-001, SC-R03G2204-004.
-  - Depends on: T-R03G2204-003. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-003. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-012 [US1] (agent C) US1's tests, written before T-014 and T-015 are installed.
   - Files: `MO/SceneTests/MoireObservatorySceneTests.swift`.
   - Work:
@@ -409,7 +424,8 @@ with the parts, records and counts of the independent model.
   - Requirements: FR-R03G2204-001, FR-R03G2204-002, FR-R03G2204-003, FR-R03G2204-004, FR-R03G2204-005, FR-R03G2204-006,
     FR-R03G2204-007, FR-R03G2204-011, SC-R03G2204-001, SC-R03G2204-008; US1-1, US1-2; E1, E2, E3, E4, E6, E7, E8, E11,
     E12.
-  - Depends on: T-R03G2204-011. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-011. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-013 [P] [US1] (agent B) The public types.
   - Files: `MO/Scene/MoireObservatorySceneTypes.swift`.
   - Work: kinds with `String` raw values in scene order, roles, grating line, dial place, part, detail, error, snapshot
@@ -418,7 +434,8 @@ with the parts, records and counts of the independent model.
   - Expected: `MoireObservatorySceneError` conforms to `ReasonCodedError` and `SceneBudgetFailure`; reason code
     `r3-g22.scene`.
   - Requirements: FR-R03G2204-001, FR-R03G2204-012.
-  - Depends on: T-R03G2204-003. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-003. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 - [X] T-R03G2204-014 [US1] (agent B) Layout, boards, frame, marks, field and dials.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: the constants of contract §3, `position`, `dialPlaces` and `camera`; the sky board (`LatticeLayout.bed`, then
@@ -429,7 +446,8 @@ with the parts, records and counts of the independent model.
   - Expected: `layoutStandsUpright`, `marksShowThePattern`, `fieldCountsTheLayers`, `dialsShowTheSetting`,
     `dialPlacesMatchTheMeshes` and `dialCentresAreTouchable` pass in T-029.
   - Requirements: FR-R03G2204-002, FR-R03G2204-003, FR-R03G2204-004, FR-R03G2204-005, FR-R03G2204-011.
-  - Depends on: T-R03G2204-013. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-013. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 - [X] T-R03G2204-015 [US1] (agent B) Gratings, stars, tally and verdict.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: `lines(_:rotation:)` groups the lit points of the readout by a·x + b·y; bars and needle share one direction
@@ -439,7 +457,8 @@ with the parts, records and counts of the independent model.
     records; no line is worked out from an offset.
   - Expected: the remaining tests of T-012 pass in T-029.
   - Requirements: FR-R03G2204-004, FR-R03G2204-006, FR-R03G2204-007, FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-014. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-014. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 
 ## Phase 4: US2 — Bounded geometry on every tier (P1)
 
@@ -463,7 +482,8 @@ row.
       P7).
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-008, SC-R03G2204-002; US2-1, US2-2, US2-3.
-  - Depends on: T-R03G2204-012. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-012. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-017 [US2] (agent B) Detail rows, budget and the two test seams.
   - Files: `MO/Scene/MoireObservatorySceneTypes.swift` (the table), `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: `MoireSceneDetail.table` (3, 6, 3, 24, 6, 3 / 2, 5, 3, 24, 4, 3 / 2, 4, 2, 12, 3, 2 / 1, 3, 2, 12, 2, 2), the
@@ -471,7 +491,8 @@ row.
     `#if DEBUG || VISUALCORE_AUTOMATION` `pieceMeshes(row:)` (18 pieces) and `rulesBoundParts(row:)` (15 parts).
   - Expected: T-016's tests pass in T-029.
   - Requirements: FR-R03G2204-008.
-  - Depends on: T-R03G2204-015. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-015. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 
 ## Phase 5: US3 — Well-formed meshes (P1)
 
@@ -493,7 +514,8 @@ row.
       9.032, 9.946 and 16.416 of the still levels within 0.001.
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-003, FR-R03G2204-009, SC-R03G2204-001, SC-R03G2204-003; US3-1, US3-2; E3.
-  - Depends on: T-R03G2204-016. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-016. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-019 [US3] (agent B) Closure, builder errors and bounds.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: every part goes through `Mesh.merged` and `SceneMeshBuild.closed`, whose closure spells `throws(MeshError) ->
@@ -501,7 +523,8 @@ row.
     `MeshBounds.sphere`.
   - Expected: T-018's tests pass in T-029.
   - Requirements: FR-R03G2204-009, FR-R03G2204-012.
-  - Depends on: T-R03G2204-017. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-017. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 
 ## Phase 6: US4 — The same scene everywhere, separate from the truth (P1)
 
@@ -522,7 +545,8 @@ play fingerprint is unchanged.
     - `compilingLeavesThePlayStateUnchanged`: the `MoireObservatoryPlay` fingerprint before and after.
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-001, FR-R03G2204-007, FR-R03G2204-012, SC-R03G2204-004, SC-R03G2204-007; US4-2, US4-3.
-  - Depends on: T-R03G2204-018. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-018. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-021 [US4] (agent C) Cache, step check and replay.
   - Files: `MO/SceneTests/MoireObservatorySceneTests.swift`.
   - Work:
@@ -538,7 +562,8 @@ play fingerprint is unchanged.
       (5 settings, the path of contract §8), tier 3, compiled twice and equal.
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-003, FR-R03G2204-010, SC-R03G2204-005; US1-3, US4-1.
-  - Depends on: T-R03G2204-020. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-020. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-022 [US4] (agent C) Refusals and counterexamples.
   - Files: `MO/SceneTests/MoireObservatorySceneTests.swift`.
   - Work:
@@ -556,7 +581,8 @@ play fingerprint is unchanged.
     - The eleven rows of spec §Reasons that cannot fire are mapped to their tests in a comment table at the end.
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-006, FR-R03G2204-007, FR-R03G2204-012, SC-R03G2204-007; E5, E6, E7, E9.
-  - Depends on: T-R03G2204-021. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-021. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-023 [US4] (agent C) The pins and the compile-time probe.
   - Files: `MO/SceneTests/MoireObservatorySceneTests.swift`, `MO/SceneTests/MoireObservatoryScenePinSetTests.swift`.
   - Work: `digestsArePinned` with five "RECORD" values, compared under `#if DEBUG`; `probeCompileTimeOfTheLargestLevel`
@@ -564,7 +590,8 @@ play fingerprint is unchanged.
     with `noDigestIsRecord`. None of them reads `sweep`.
   - Expected: agent C's file holds 38 scene tests with the names of contract §8; the pin suite holds 1.
   - Requirements: SC-R03G2204-005, SC-R03G2204-008; US4-1.
-  - Depends on: T-R03G2204-022. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40 tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
+  - Depends on: T-R03G2204-022. — Verified 2026-12-26: installed and read by the lead; in host-scene, host-scene-a2 (40
+    tests in 2 suites) and host-scene-r2 (41 in 3), all exit 0
 - [X] T-R03G2204-024 [US4] (agent B) Validation, records and digests.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: tier → `settingReason` in `isBoard`'s order → budget lookup → one readout → records → rows (contract §5).
@@ -573,7 +600,8 @@ play fingerprint is unchanged.
     `readoutHash` and `judge`.
   - Expected: T-020's and T-022's tests pass in T-029.
   - Requirements: FR-R03G2204-001, FR-R03G2204-007, FR-R03G2204-012.
-  - Depends on: T-R03G2204-019. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-019. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 - [X] T-R03G2204-025 [US4] (agent B) The cache.
   - Files: `MO/Scene/MoireObservatorySceneCache.swift`.
   - Work: board, frame and marks once per row; grating, dial, field and stars in `MeshCache(maxEntries: 256)` under the
@@ -583,7 +611,8 @@ play fingerprint is unchanged.
     turns anything else into `.mesh(part:reason:)`.
   - Expected: T-021's tests pass in T-029.
   - Requirements: FR-R03G2204-010.
-  - Depends on: T-R03G2204-024. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests pass in host-scene-r2 (41 tests in 3 suites)
+  - Depends on: T-R03G2204-024. — Verified 2026-12-26: installed and read by the lead; build-scene exit 0, its tests
+    pass in host-scene-r2 (41 tests in 3 suites)
 - [X] T-R03G2204-026 [US4] (agent D) The probe's phase 2, drafted on a copy of the installed file.
   - Files: `MO/SceneTests/MoireObservatorySceneProbeTests.swift`.
   - Work: `promisedLines` from agent C's statics, the 354 lines of contract §8 in its formats; `probeLines` prints each
@@ -591,7 +620,8 @@ play fingerprint is unchanged.
     difference is printed as `PROBE error …` and fails the test.
   - Expected: 2 tests; row 24 agrees with `probe.txt` in T-031.
   - Requirements: FR-R03G2204-010, SC-R03G2204-001, SC-R03G2204-004, SC-R03G2204-008.
-  - Depends on: T-R03G2204-010, T-R03G2204-011. — Verified 2026-12-26: installed; probe-r2 2 tests, all 354 lines equal the model
+  - Depends on: T-R03G2204-010, T-R03G2204-011. — Verified 2026-12-26: installed; probe-r2 2 tests, all 354 lines equal
+    the model
 
 ## Phase 7: US5 — Real stills from the GL renderer (P2)
 
@@ -618,7 +648,8 @@ and the frames are kept as PNGs with their SHA-256.
       show only the clear colour; the play fingerprint is unchanged.
   - Expected: they pass in T-035.
   - Requirements: FR-R03G2204-012, SC-R03G2204-006; US4-2, US5-1, US5-2, US5-3; E10, E13.
-  - Depends on: T-R03G2204-026. — Verified 2026-12-26: installed and read by the lead; compiled for macOS as an empty file, for iOS at T-034
+  - Depends on: T-R03G2204-026. — Verified 2026-12-26: installed and read by the lead; compiled for macOS as an empty
+    file, for iOS at T-034
 - [X] T-R03G2204-028 [P] [US5] (agent A) The drawing.
   - Files: `MO/Experience/MoireObservatoryGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the 11 public lines of contract §7 over `PartMeshDrawing<MoirePartKey>`, the nine colours of spec §GL-still
@@ -626,7 +657,8 @@ and the frames are kept as PNGs with their SHA-256.
     thread and the parts an edit rebuilds: grating k, dial k, field, stars, tally and verdict.
   - Expected: T-027's tests pass in T-035.
   - Requirements: FR-R03G2204-012, SC-R03G2204-006.
-  - Depends on: T-R03G2204-003, T-R03G2204-005. — Verified 2026-12-26: installed and read by the lead; compiled for macOS as an empty file, for iOS at T-034
+  - Depends on: T-R03G2204-003, T-R03G2204-005. — Verified 2026-12-26: installed and read by the lead; compiled for
+    macOS as an empty file, for iOS at T-034
 
 ## Phase 8: Host install, pins and commits (windows W4 and W5)
 
@@ -640,7 +672,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `host-scene` (row 20): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatorySceneTests --skip MoireObservatoryScenePinSetTests`.
   - Requirements: FR-R03G2204-001, SC-R03G2204-001, SC-R03G2204-002, SC-R03G2204-003, SC-R03G2204-004, SC-R03G2204-007.
-  - Depends on: T-R03G2204-010, T-R03G2204-023, T-R03G2204-025, T-R03G2204-026. — Verified 2026-12-26: build-scene exit 0; host-scene 40 tests in 2 suites, 120.9 s; five PROBE scene-digest lines
+  - Depends on: T-R03G2204-010, T-R03G2204-023, T-R03G2204-025, T-R03G2204-026. — Verified 2026-12-26: build-scene exit
+    0; host-scene 40 tests in 2 suites, 120.9 s; five PROBE scene-digest lines
 - [X] T-R03G2204-030 (lead) The pins (pin rule).
   - Files: `MO/SceneTests/MoireObservatorySceneTests.swift` (the five values of `pinnedDigests` only).
   - Work: run `host-scene-a2` on the same tree; when both logs hold the same five digests, write them in.
@@ -653,7 +686,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `pin-set` (row 23): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatoryScenePinSetTests`.
   - Requirements: SC-R03G2204-005; US4-1.
-  - Depends on: T-R03G2204-029. — Verified 2026-12-26: host-scene and host-scene-a2 print the same five digests; written in, no RECORD left; host-scene-r2 41 tests, pin-set 1 test. Tree of Packages/VisualCore: 2523b37a7
+  - Depends on: T-R03G2204-029. — Verified 2026-12-26: host-scene and host-scene-a2 print the same five digests; written
+    in, no RECORD left; host-scene-r2 41 tests, pin-set 1 test. Tree of Packages/VisualCore: 2523b37a7
 - [X] T-R03G2204-031 (lead) The full probe, the copy check, the kernel and the scene commit.
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare row 24's log with `probe.txt` by the sorted `diff` of quickstart §3. Read the scene diff for a forced
@@ -675,7 +709,9 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `host-core` (row 26): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatoryCoreTests`.
   - Requirements: FR-R03G2204-001, FR-R03G2204-010, FR-R03G2204-013, SC-R03G2204-004, SC-R03G2204-005, SC-R03G2204-009.
-  - Depends on: T-R03G2204-030. — Verified 2026-12-26: probe-r2 2 tests, 354 lines, empty diff, no PROBE error; no-copy prints three names; star-third-caller 1; host-core 175 tests in 14 suites; no forced unwrap; imports are the kernel, scenes, math and simulation
+  - Depends on: T-R03G2204-030. — Verified 2026-12-26: probe-r2 2 tests, 354 lines, empty diff, no PROBE error; no-copy
+    prints three names; star-third-caller 1; host-core 175 tests in 14 suites; no forced unwrap; imports are the kernel,
+    scenes, math and simulation
 - [X] T-R03G2204-032 (lead) W5: install the experience and commit it.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `MoireObservatoryExperience`, test target
     `MoireObservatoryExperienceTests`; `VisualCoreRendering` for iOS only, `VisualCoreTestSupport` for the tests); the
@@ -704,7 +740,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Conditional: `ci-mirror-g-r2` (row F2): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhaseGarden'`.
   - Requirements: none (CI capacity; clarify Q5).
-  - Depends on: T-R03G2204-032. — Verified 2026-12-26: filter PhaseGarden|MoireObservatory (group g) mirrors in 277.5 s, four bundles with a result line (38, 165, 41, 175 tests); no move
+  - Depends on: T-R03G2204-032. — Verified 2026-12-26: filter PhaseGarden|MoireObservatory (group g) mirrors in 277.5 s,
+    four bundles with a result line (38, 165, 41, 175 tests); no move
 
 ## Phase 9: The first iOS compile, the simulator and the stills (iOS 27.2 only)
 
@@ -718,7 +755,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: the drawing and the still tests compile for iOS 27.2 before either is on `origin/main`. No run-check: row
     29 attests the same tree. W5 closes.
   - Requirements: FR-R03G2204-012.
-  - Depends on: T-R03G2204-033. — Verified 2026-12-26: deviation A2: build-for-testing of the export of 82c51681f exits 0 (all targets, iOS 27.2); not pushed, nothing on origin/main is uncompiled
+  - Depends on: T-R03G2204-033. — Verified 2026-12-26: deviation A2: build-for-testing of the export of 82c51681f exits
+    0 (all targets, iOS 27.2); not pushed, nothing on origin/main is uncompiled
 - [X] T-R03G2204-035 (lead) The one simulator pass, alone.
   - Files: none.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is unset. Row 28a, then row 29 on the warm export. The tick names the exported
@@ -736,7 +774,9 @@ and the frames are kept as PNGs with their SHA-256.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests
     MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x`.
   - Requirements: FR-R03G2204-012, SC-R03G2204-005, SC-R03G2204-006; US4-1, US4-2, US5-1, US5-2, US5-3; E10, E13.
-  - Depends on: T-R03G2204-034. — Verified 2026-12-26: export of 82c51681f, trees R03 e6a5ae8fb, VC 2523b37a7, VCR 6de61a75f; export-equal empty; sim-27-x 41 + 4 tests, digests equal the pins, 354 lines equal the model, drawn 1.0, stray 0.0; gratings 463 to 869 pixels, least 18 (stars, mo-081)
+  - Depends on: T-R03G2204-034. — Verified 2026-12-26: export of 82c51681f, trees R03 e6a5ae8fb, VC 2523b37a7, VCR
+    6de61a75f; export-equal empty; sim-27-x 41 + 4 tests, digests equal the pins, 354 lines equal the model, drawn 1.0,
+    stray 0.0; gratings 463 to 869 pixels, least 18 (stars, mo-081)
 - [X] T-R03G2204-036 (lead) The five stills, looked at.
   - Files: `docs/apps/moire-observatory/stills/ios27/` (five PNGs, `SHA256SUMS`).
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is exported for row 30 alone as the export's own stills folder, then unset.
@@ -753,7 +793,11 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `stills-copy-equal-27` (row 31): `python3 scripts/compare_stills.py --a
     docs/apps/moire-observatory/stills/ios27 --b <export>/docs/apps/moire-observatory/stills/ios27 --limit 0`.
   - Requirements: SC-R03G2204-006; US5-1, US5-2.
-  - Depends on: T-R03G2204-035. — Verified 2026-12-26: stills-27-x 4 tests, stills-copy-equal-27 worst 0/255. Seen: mo-001 four stars in rings, needles and mark shapes clear; mo-021 the same with six dials; mo-041 oblique lines, stars on the right, ring and diamond of the forbidden point clear; mo-061 star caps clearly larger than the two stray ball caps, three tally pips; mo-081 needles clear, bars dotted, stars nearly lost in the lattice (finding for R03-G22-05). The rings show through in all five, partly covered by bars
+  - Depends on: T-R03G2204-035. — Verified 2026-12-26: stills-27-x 4 tests, stills-copy-equal-27 worst 0/255. Seen:
+    mo-001 four stars in rings, needles and mark shapes clear; mo-021 the same with six dials; mo-041 oblique lines,
+    stars on the right, ring and diamond of the forbidden point clear; mo-061 star caps clearly larger than the two
+    stray ball caps, three tally pips; mo-081 needles clear, bars dotted, stars nearly lost in the lattice (finding for
+    R03-G22-05). The rings show through in all five, partly covered by bars
 
 ## Phase 10: Polish, evidence and close
 
@@ -779,7 +823,8 @@ and the frames are kept as PNGs with their SHA-256.
     Packages/ExperiencesRound03 --no-parallel --filter
     'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'`.
   - Requirements: SC-R03G2204-004, SC-R03G2204-008; US4-1.
-  - Depends on: T-R03G2204-037. — Verified 2026-12-26: type-check-scan-r2 after removing the module folders: 38 objects for 33 files, none slow; compile-time 2 tests, PROBE compile-ms 21.609 in release, below 50
+  - Depends on: T-R03G2204-037. — Verified 2026-12-26: type-check-scan-r2 after removing the module folders: 38 objects
+    for 33 files, none slow; compile-time 2 tests, PROBE compile-ms 21.609 in release, below 50
 - [X] T-R03G2204-039 (lead) One CI group, no stale manifest, nothing else touched.
   - Files: none.
   - Work: read `git show --stat` of the gate's commits for a path of §Conventions "Not touched".
@@ -808,7 +853,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `manifest-none-ripple-clockwork` (row 49): `git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e
     ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/ripple-clockwork/package-manifest.json`.
   - Requirements: none (repository hygiene).
-  - Depends on: T-R03G2204-038. — Verified 2026-12-26: group g alone holds the game; nine manifest rows print their file; no commit of the gate touches a path under Not touched (git show --stat read)
+  - Depends on: T-R03G2204-038. — Verified 2026-12-26: group g alone holds the game; nine manifest rows print their
+    file; no commit of the gate touches a path under Not touched (git show --stat read)
 - [X] T-R03G2204-040 (lead) Documents, with counts as the logs print them.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: the R03-G22 row says "R03-G22-04 implemented, close pending", with the date, the nine installed kind names and
@@ -819,7 +865,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: exit 0. Docs commit; pre-push scan; push.
   - Check: `docs` (row 35): `python3 scripts/validate_docs.py`.
   - Requirements: none (documents).
-  - Depends on: T-R03G2204-039. — Verified 2026-12-26: docs exit 0; README row and testing notes in 76fd3f497; not pushed (A2)
+  - Depends on: T-R03G2204-039. — Verified 2026-12-26: docs exit 0; README row and testing notes in 76fd3f497; not
+    pushed (A2)
 - [X] T-R03G2204-041 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no other build, run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each
@@ -829,7 +876,8 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `script-tests-b` (row 37): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 38): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Requirements: none (repository tools).
-  - Depends on: T-R03G2204-040. — Verified 2026-12-26: script-tests-a 557, -b 508, -c 356 tests, OK three times, run alone
+  - Depends on: T-R03G2204-040. — Verified 2026-12-26: script-tests-a 557, -b 508, -c 356 tests, OK three times, run
+    alone
 - [X] T-R03G2204-042 (lead) The CI read, deferred if need be.
   - Files: none.
   - Work: work never waits for CI. When the pushed head's run is not finished, the tick says that the read is deferred
@@ -838,7 +886,9 @@ and the frames are kept as PNGs with their SHA-256.
   - Expected: the state, stated with its open runs; no claim of a green run that was not read.
   - Check: `ci-read` (row 39): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: none (CI).
-  - Depends on: T-R03G2204-041. — Verified 2026-12-26: ci-read exit 0; run 52036946061 pending, 52025726166 and 52023867461 cancelled; this gate's commits are not pushed; the read is deferred by the owner ruling of 2026-12-26, no green run is claimed
+  - Depends on: T-R03G2204-041. — Verified 2026-12-26: ci-read exit 0; run 52036946061 pending, 52025726166 and
+    52023867461 cancelled; this gate's commits are not pushed; the read is deferred by the owner ruling of 2026-12-26,
+    no green run is claimed
 - [X] T-R03G2204-043 (lead) Reconcile the documents with the code.
   - Files: this spec directory.
   - Work: quickstart §Measured values and every "after <row>" of plan and research are filled from the records;
@@ -851,15 +901,16 @@ and the frames are kept as PNGs with their SHA-256.
     - X-R03-G22: the scene suites and stills on iOS 26.5, `stills/ios26`, both runtimes compared.
   - Expected: `docs-r2` (the argv of row 35) exits 0 when a document changed.
   - Requirements: FR-R03G2204-011, FR-R03G2204-012.
-  - Depends on: T-R03G2204-042. — Verified 2026-12-26: quickstart, plan and research hold the measured values; amendments A1 to A3 and the hand-overs are written; docs exit 0
-- [ ] T-R03G2204-044 (lead) Converge rounds.
+  - Depends on: T-R03G2204-042. — Verified 2026-12-26: quickstart, plan and research hold the measured values;
+    amendments A1 to A3 and the hand-overs are written; docs exit 0
+- [X] T-R03G2204-044 (lead) Converge rounds.
   - Files: as the appended tasks name them.
   - Work: run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, until
     converge appends nothing. Each code commit follows the rule for later code commits.
   - Expected: the last converge run appends no task.
   - Requirements: every requirement, assessed again.
-  - Depends on: T-R03G2204-043.
-- [ ] T-R03G2204-045 (lead) The close.
+  - Depends on: T-R03G2204-043. — Verified 2026-12-27: converge round 1 (an independent reader, code against spec, plan, tasks and constitution) found no missing, partial, contradicting or unrequested code and appended nothing; its two document notes are done: the contract status lines and docs-r2
+- [X] T-R03G2204-045 (lead) The close.
   - Files: `README.md` (as a blob, T-040); the ledger, through its script only.
   - Work: R03-G22-03 is recorded as pass, or this gate waits. No pin is "RECORD", and the last `pin-set` record is newer
     than the last scene edit. All 57 unconditional rows have an exit-0 record, or row 27 its measured move with F1 and
@@ -872,7 +923,7 @@ and the frames are kept as PNGs with their SHA-256.
   - Check: `autocreator` (row 51): `python3 scripts/validate_autocreator.py`.
   - Check: `catalog` (row 52): `python3 scripts/build_catalog.py --check`.
   - Requirements: none (close).
-  - Depends on: T-R03G2204-044.
+  - Depends on: T-R03G2204-044. — Verified 2026-12-27: docs-r2, core-unchanged, autocreator, catalog exit=0 (catalog last); 59 passing, 0 failed attempts; record R03-G22-04 pass; README row "R03-G22-04 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 

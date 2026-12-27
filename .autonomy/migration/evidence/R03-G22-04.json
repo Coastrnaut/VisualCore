@@ -1,0 +1,492 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g22-04-procedural-geometry-scene-compiler/contracts/scene.md",
+    "specs/r03-g22-04-procedural-geometry-scene-compiler/contracts/star-outline.md",
+    "specs/r03-g22-04-procedural-geometry-scene-compiler/research.md",
+    "specs/r03-g22-04-procedural-geometry-scene-compiler/spec.md",
+    "specs/r03-g22-04-procedural-geometry-scene-compiler/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git diff --numstat c74441056 -- docs/api/visualcore-public-api.txt",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:08:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.api-delta.log",
+      "log_sha256": "12a1e27e58534f782d15baa8fdf824f2d459d10e180bb1ceb52e1a6689a4461e",
+      "name": "api-delta"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:08:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.api.log",
+      "log_sha256": "bf33fbdf4b83fa7bb6380ee46dee83c0e537e6632b1968eef8e39dc6abc2c7a8",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.autocreator.log",
+      "log_sha256": "b6a8eedb677c93d9b24a9f6ca014cd86c899c8b8cbed155f9348c2511cbd5d68",
+      "name": "autocreator"
+    },
+    {
+      "command": "git diff --exit-code --stat c74441056 -- Packages/ExperiencesRound03/MoireObservatory",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:07:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.baseline.log",
+      "log_sha256": "50f6726f1991520bd565c59440194264cd7fb6a7917702ba9c7482595b0d2383",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:40:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.build-experience.log",
+      "log_sha256": "16f1ab1e74c55b239f771c01d3c132658b1acad525ee4c201cf5feebef04b04f",
+      "name": "build-experience"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:30:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.build-scene.log",
+      "log_sha256": "a6da56da8d572fa710c100aad82727c9717cac407b8e583845bc6bdf47f9ad40",
+      "name": "build-scene"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.catalog.log",
+      "log_sha256": "ab88dcaf0abb0c521c3451fdbc40c43879b2d14c5cd10e2a054255dfbd97fb91",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden|MoireObservatory'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:44:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.ci-mirror-g.log",
+      "log_sha256": "95e37bfee09a833ecdd9163f6433f0715c648b4e4f5651b78f5db184420dc6dc",
+      "name": "ci-mirror-g"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:59:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.ci-read.log",
+      "log_sha256": "961dfe9f0c164afe2ca03f7535f0f6e04b2433547feeeb1169b89c96b8b2cf82",
+      "name": "ci-read"
+    },
+    {
+      "command": "git diff --no-index --exit-code --stat Packages/VisualCore/Sources ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-lifts/Packages/VisualCore/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:13:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.clone-equal-vc.log",
+      "log_sha256": "751d88f3091a49824e8141f58e20f847e81d7a84a51e75a9c715091b07743b1d",
+      "name": "clone-equal-vc"
+    },
+    {
+      "command": "git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-lifts/Packages/VisualCoreRendering/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:13:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.clone-equal-vcr.log",
+      "log_sha256": "49ab844b2c2b524eb59e9cd3eaa71e0c4b0e0f9101f71c3e3071072f8a1cf4fe",
+      "name": "clone-equal-vcr"
+    },
+    {
+      "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.compile-time.log",
+      "log_sha256": "118b795e050e9ab32dedf585d5e7ab4551fc9d18a34e9a1f9c873b7fa04fde6b",
+      "name": "compile-time"
+    },
+    {
+      "command": "git diff --exit-code --stat c74441056 -- Packages/ExperiencesRound03/MoireObservatory/Core Packages/ExperiencesRound03/MoireObservatory/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.core-unchanged.log",
+      "log_sha256": "cf6d5d1f4ba418470b983e8e652891e567aba443f0cbb16540089251d4b36112",
+      "name": "core-unchanged"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 201 207",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.cv-pins.log",
+      "log_sha256": "48857f7caa396bd0a4160b8a4fc2281fad851f7862d36349e86d2e14c995707b",
+      "name": "cv-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.cv-unchanged.log",
+      "log_sha256": "799c47b1f0ee75421e0f5851c56f16801da646378b157acdf705d1846e5b01bc",
+      "name": "cv-unchanged"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:03:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.docs-r2.log",
+      "log_sha256": "42d5027974048a25c66305280c424a2005b684c2c46f4cf795643420c722e747",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:52:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.docs.log",
+      "log_sha256": "c69b640ca71b275792a3771a8a35d7a4d8dc7ad7719a22724a43181207d105c3",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:08:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.documented-api.log",
+      "log_sha256": "e21c0df3b9f0cced4babc363e0cc3891d951a50463b0ad8274deae98c3d8f350",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:07:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.documented-decls-before.log",
+      "log_sha256": "f0e5aed46ccf15f77926ffa4c090260b3923d3de1f73f29822f91d32c4f8a01c",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.documented-decls-cv.log",
+      "log_sha256": "f9f7d895ce1dd09d3ef41fb27f48b7d98af834b96cdfc4157ccd586f5b6ec1de",
+      "name": "documented-decls-cv"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g2204-po-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.documented-decls-po.log",
+      "log_sha256": "d98644309c6c2ac095284a856d9fd613ab35f2621288298ffd01d6f021dc8180",
+      "name": "documented-decls-po"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:49:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.documented-decls.log",
+      "log_sha256": "036b19a0a98cadec60e8fac5529458b4944a71dd131b4493ab2134c298ae07d7",
+      "name": "documented-decls"
+    },
+    {
+      "command": "git diff --no-index --exit-code --stat Packages/ExperiencesRound03/MoireObservatory ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/Packages/ExperiencesRound03/MoireObservatory",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:46:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.export-equal.log",
+      "log_sha256": "eaf24859ebbf7a9745a548451162bafd402f54e6da889c3d0477ed582c4351d0",
+      "name": "export-equal"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:39:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.host-core.log",
+      "log_sha256": "78e419e4c1c06168ecdc29b3b04ee2939ecbe5a94cf29b98fa2627bd795eef5f",
+      "name": "host-core"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests --skip MoireObservatoryScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:35:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.host-scene-a2.log",
+      "log_sha256": "d70148322ab821c5f9887f84d1a87764d7dc50bbc60971c864953597ae21aad2",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:37:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.host-scene-r2.log",
+      "log_sha256": "8ce80d9964a9f0d91f7ce40a65f23bb9da3c70bc9adf3d01d2a41c4185dd6f57",
+      "name": "host-scene-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests --skip MoireObservatoryScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:32:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.host-scene.log",
+      "log_sha256": "753de62b2c191fad9cd1265b9def8f07e31460359ab40105ca556681dfa70ffe",
+      "name": "host-scene"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineStarTests|MeshOutlinePolarTests|MeshOutlineGlyphShapeTests|MeshOutlineHueGlyphTests'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:08:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.host-shared.log",
+      "log_sha256": "ea924a31b92d70a809c45f57e2faf790800a56102f5e00066a85b4cc15a3acc8",
+      "name": "host-shared"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:08:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.host-visualcore-scenes.log",
+      "log_sha256": "8f2d37b07dfede9b5c05036fc5b14bb85a92ad1ec07616f7cec1d52d2462f3f9",
+      "name": "host-visualcore-scenes"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/bessel-fountain/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-bessel-fountain.log",
+      "log_sha256": "51d5c7b1d1069ebb599641418608ee5a3d2b58aa8be670db5257d3cc4e26a91a",
+      "name": "manifest-none-bessel-fountain"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/color-alchemy-spires/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-color-alchemy-spires.log",
+      "log_sha256": "c85fd692b292468c7025baaaf7c1636cc797d091a6c441f5c29fa28b730bb14e",
+      "name": "manifest-none-color-alchemy-spires"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/gradient-locksmith/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-gradient-locksmith.log",
+      "log_sha256": "fa174fbeacba63c8a164e9bdefd35657743721092182e9fa8d4324f3b78056ea",
+      "name": "manifest-none-gradient-locksmith"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/harmonic-archipelago/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-harmonic-archipelago.log",
+      "log_sha256": "30fb2954450e880054512a253596f5055d72b1206825d3a0fea81126c441bdce",
+      "name": "manifest-none-harmonic-archipelago"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/harmonic-helix/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-harmonic-helix.log",
+      "log_sha256": "d8b550dfaa57a6293e3d9c08393b9b92cfba0863301fd0f09c25e4c13a523118",
+      "name": "manifest-none-harmonic-helix"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/phase-prism/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-phase-prism.log",
+      "log_sha256": "2ad61333b56788630c77356171b654891cb9207a7864bb3389d810cf3295718b",
+      "name": "manifest-none-phase-prism"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/polar-waveglass/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-polar-waveglass.log",
+      "log_sha256": "ea4ae2454c1775d05ab33786b3d7ecd13f2519b5c809daac75035ffe5d079491",
+      "name": "manifest-none-polar-waveglass"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/prism-symphony/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-prism-symphony.log",
+      "log_sha256": "ce5ef17a7e116de5b57ac5c85a54fac8df300fdcaa9fbfdab34588f29afeb386",
+      "name": "manifest-none-prism-symphony"
+    },
+    {
+      "command": "git grep --no-index -L -F -e MoireObservatory -e PhotonOrchard -e ColorVaults -e VisualCoreScenes -e MeshOutline -- docs/apps/ripple-clockwork/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.manifest-none-ripple-clockwork.log",
+      "log_sha256": "5a185f07f739a63983888429ee52eaa782a3981c4499de054ced7d6ba50e5578",
+      "name": "manifest-none-ripple-clockwork"
+    },
+    {
+      "command": "git grep --no-index -n -E -e 'filter: '\"'\"'.*MoireObservatory' -- .github/workflows/ci.yml",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:51:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.mo-in-group.log",
+      "log_sha256": "484544f0ca1168ea1dd7ea09259317e309549196dd28ecbb19a3508c2699d6c9",
+      "name": "mo-in-group"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'sin(' -e 'cos(' -e Double.pi -e 'polar(' -e ' % ' -e 'isMultiple(' -e 'quotientAndRemainder(' -e 'wrapped(' -e 'try!' -e fatalError -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:39:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.no-copy.log",
+      "log_sha256": "bc1f40fa11ae8edc5d85facd11560ee3910625d69c9f105d3be54f98d7bd849b",
+      "name": "no-copy"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:37:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.pin-set.log",
+      "log_sha256": "9c6e282c349784af3afefdf7435e6988e3c87792e18fb80c91e98ea92eebd93c",
+      "name": "pin-set"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 242 248",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.po-pins.log",
+      "log_sha256": "d1b06d3f3ed906ebdbd23165b77c581068921963bf36dc6e7f51ee023c8d5835",
+      "name": "po-pins"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:10:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.po-unchanged.log",
+      "log_sha256": "e38ff26f2cb75b7eedd0ca6a0e522dab4647bf466cc5b2cc115bca77f728371e",
+      "name": "po-unchanged"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:39:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.probe-r2.log",
+      "log_sha256": "e21f25ba853b100c5ef27858d6c8d3344cc92131f39a11495e37200b15f87c4c",
+      "name": "probe-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:21:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.probe.log",
+      "log_sha256": "e3784c505d7b12e08509f0e2f82a866813dbfbd5b0d490a77a681fd4034cdf9f",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:13:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.reference-1.log",
+      "log_sha256": "71ef40e64921718fc13f210634379e25b1b64489c1ead22d270b6d7624c77b97",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-lifts/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:15:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.reference-2-x.log",
+      "log_sha256": "59d6fb722f6af0f08b4d9d99826a1f5908da8748144f35c8cb33f29ff3636ba5",
+      "name": "reference-2-x"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:53:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.script-tests-a.log",
+      "log_sha256": "7fe4aa388c2e753f1461d4e7bb0bfab221d5bb36594c8444c4522958849b26b0",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:53:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.script-tests-b.log",
+      "log_sha256": "7936315ea5a57cf87ec3d635a8199ac74fb18fd61641b7c98cc8b81ef5565ebf",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:59:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.script-tests-c.log",
+      "log_sha256": "eb311cffbd461d68db6c958e0f19c499ec1f21fbab8aaad6c1a50038bb9d89eb",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:49:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.sim-27-x.log",
+      "log_sha256": "44b22e8cac5d667d54035a31b2cc185661d881279be75c0de7f0d5587d77ec80",
+      "name": "sim-27-x"
+    },
+    {
+      "command": "git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.star-forwards.log",
+      "log_sha256": "716b3b643bd839f161287c383eec524d90f7d2d656d28265da5f8fb63bfb5b07",
+      "name": "star-forwards"
+    },
+    {
+      "command": "git grep --no-index -L -F 'radii.append(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:12:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.star-no-copy.log",
+      "log_sha256": "242bed2a02ae46dbebaede9e1ea4b6d8df32c5273fae8b038fa19b2619fc1d63",
+      "name": "star-no-copy"
+    },
+    {
+      "command": "git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:39:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.star-third-caller.log",
+      "log_sha256": "ef7948779214e96d5cdcd60f443057fb09a505fa10091fae42b3e10efb1798aa",
+      "name": "star-third-caller"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2204-stills-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:49:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.stills-27-x.log",
+      "log_sha256": "e6d3a1d7782794b8b08afbb35b92a1f43651661e537178b3a349cc6c4b802fcf",
+      "name": "stills-27-x"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/moire-observatory/stills/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:49:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.stills-copy-equal-27.log",
+      "log_sha256": "d9f548e8cbdb705a5775dc01d7c822b59e0a766d3f081490e00f61e129b2d8d4",
+      "name": "stills-copy-equal-27"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:50:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.type-check-scan-r2.log",
+      "log_sha256": "7e5f202c95c4b0df1390455e2069d304e1aa961a6cd667b11780afdc718a5615",
+      "name": "type-check-scan-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:21:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.type-check-scan-vc-r2.log",
+      "log_sha256": "118b05e1e51d2c5f9c4818f2cf080191ccccda094948c36a2890faf4ac14d429",
+      "name": "type-check-scan-vc-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:08:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-04.type-check-scan-vc.log",
+      "log_sha256": "cd49fa5364a3b89c037fc34d4f51baf08bb53fa91fd459e8e661dacf3249b347",
+      "name": "type-check-scan-vc"
+    }
+  ],
+  "revision": "3f5f776e3120e8e73eec0bf6eb48ad673eea8e97",
+  "revision_number": 1,
+  "sealed": "2026-12-27T05:03:10+00:00"
+}
