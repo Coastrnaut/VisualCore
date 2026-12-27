@@ -1,7 +1,7 @@
 # Contract: R03-G20-05 lift — `GhostTrail` and `vc/ghosttrail.glsl`
 
-Lift of clarify answer Q1 (CLAUDE.md rule 13). **Proposed**: neither file exists at `023c1a8fc`, and no text below has
-been compiled. Two real callers: Pendulum Timeglass (R03-G19-05) and Time-Lock Labyrinth (this gate). It is installed
+Lift of clarify answer Q1 (CLAUDE.md rule 13). **Implemented** in `bf8f61303` (2026-12-27); neither file existed at
+`023c1a8fc`. Two real callers: Pendulum Timeglass (R03-G19-05) and Time-Lock Labyrinth (this gate). It is installed
 only after R03-G19-05 is recorded, because the first caller's files must be in the repository before they can forward.
 
 ## Swift (VisualCoreShaderSource, new file `GhostTrail.swift`)

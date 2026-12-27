@@ -3,7 +3,8 @@
 **Branch**: `main` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md) | **Gate**: `R03-G20-05`
 
 **Input**: the feature specification (clarified 2026-12-26), the independent model `g2005`, and the plan of R03-G19-05
-as the pattern. Everything not cited with a file and line is **proposed** and not built.
+as the pattern. Written before the build; what was built is in the repository since
+`0a78e7fcc` (scene) and `bdb883507` (iOS files), and tasks.md records every run.
 
 ## Summary
 

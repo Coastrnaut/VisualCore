@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented (2026-12-27); close pending
 
 **Ledger gate**: R03-G20-05 (migration ledger, game feature of experience R03-G20) · FR-R03G2005-###,
 SC-R03G2005-###, T-R03G2005-###
@@ -473,7 +473,7 @@ lamp albedo 0.30, cap 0.25, bed cap 0.07, pane cap 0.20, glass rim power 2.5 and
 glow threshold 0.55. Read from the scene compiler and not encoded: `timeBase` 1.60, `tickPitch` 0.25, the pane's top
 0.84, width 0.56 and height 0.68 (S).
 
-Proposed values: the shared light of the earlier looks (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10,
+Values: the shared light of the earlier looks (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10,
 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35; S). bedAlbedo 0.25, stoneAlbedo 0.30, brassAlbedo 0.45,
 steelAlbedo 0.40; bedCore 0.33, tileCore 0.12, goalCore 0.22, railCore 0.25, brassCore 0.04, steelCore 0.03, bodyCore
 0.06, travelerCore 0.10, echoCore 0.30, openCore 0.22, dimLevel 0.5; walkedTint 0.4, walkedGain 1.8; railTint 0.35,
@@ -784,7 +784,7 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
   model re-measured by the probe, simulator xcresults and GL stills with SHA-256. Nothing here is a device measurement.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` are updated with the record.
 
-## Proposed files (not yet built)
+## Files (built 2026-12-27)
 
 `TL` = `Packages/ExperiencesRound03/TimeLockLabyrinth`.
 

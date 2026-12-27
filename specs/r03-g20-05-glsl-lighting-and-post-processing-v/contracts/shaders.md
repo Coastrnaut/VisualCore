@@ -2,8 +2,9 @@
 
 Internal `enum TimeLockLabyrinthShaders` (tests use `@testable import`). GLSL ES 3.00 bodies without a `#version` line,
 no `vc_` definition (row `tl-no-vc-copy`), every constant interpolated from `LabyrinthShading` through `GLSLLiteral`.
-**Proposed**; nothing here has been compiled. Existing shared functions are used under their names; `vc_ghost*` of
-`vc/ghosttrail.glsl` come with this gate's lift ([ghost-trail.md](ghost-trail.md)). Row 32 is the first compile.
+**Implemented** in `bdb883507` and compiled for iOS 27.2 (2026-12-27). Existing shared functions are used under their
+names; `vc_ghost*` of
+`vc/ghosttrail.glsl` come with this gate's lift ([ghost-trail.md](ghost-trail.md)). Row 32 was the first compile.
 
 ## Programs
 

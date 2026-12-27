@@ -1,6 +1,6 @@
 # Contract: R03-G20-05 — Time-Lock Labyrinth look (Swift declarations)
 
-Everything here is **proposed**; the declarations were type-checked with empty bodies, nothing was built or run. Reason
+**Implemented** in `0a78e7fcc` (2026-12-27); every declaration below was compared with the sources. Reason
 code of every refusal: `r3-g20.look`. The GLSL side is [shaders.md](shaders.md), the lift
 [ghost-trail.md](ghost-trail.md). R1 … R7 are the rulings of plan §Rulings; the text follows their recommendations. Doc
 comments belong to the contract; only bodies are left out.

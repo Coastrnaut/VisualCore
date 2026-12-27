@@ -1,6 +1,7 @@
 # Data Model: R03-G20-05 — Time-Lock Labyrinth look
 
-All types are **proposed** immutable values unless marked; declarations are in [contracts/look.md](contracts/look.md).
+All types are immutable values, in the code since `0a78e7fcc`; declarations are in
+[contracts/look.md](contracts/look.md).
 Nothing here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`.
 
 ## Entities

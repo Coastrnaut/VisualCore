@@ -381,7 +381,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: `PROBE codes 200 1056648 0`; 8 tests.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-008; SC-R03G2005-003,
     SC-R03G2005-005; US1-1, US1-3; E4, E13, E15, E18.
-  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `host-look-all` (62 tests).
 - [X] T-R03G2005-015 [P] [US1] (agent B) The look's types, the codes and the resting classes of the twin.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift`, `TL/Scene/LabyrinthPartCodes.swift`,
     `TL/Scene/LabyrinthShading.swift` (scratch).
@@ -394,7 +395,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: every shared term is a call; a slat's factor multiplies after the cap 0.20; the closed sector's cap is
     0.25 · closedShade; a `VertexCodeError` is mapped with a plain `catch`.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-008, FR-R03G2005-009.
-  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest
+    equal to the model's.
 - [X] T-R03G2005-016 [P] [US1] (agent D) The shader frame, board, route, door, pane and backdrop, the drawing's body.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
@@ -406,7 +408,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: no `vc_` definition; no blend, cull or sort of its own; no program holds a function that reads a uniform
     it does not declare; 17, 16, 15, 17 and 5 uniform vectors at most.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-011.
-  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and
+    `sim-27-safety-x` (14 tests).
 - [X] T-R03G2005-017 [P] [US1] (agent A) The parity grids, the composite and the program checks.
   - Files: `TL/ExperienceTests/TimeLockLabyrinthLookParityTests.swift` (scratch).
   - Work:
@@ -418,7 +421,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: at most 2/255 per channel; counts at most 17, 16, 15, 17, 20, 17, 17, 12, 14 and 5 for programs 0 … 9,
     all below 32; 0 leaked objects.
   - Requirements: FR-R03G2005-001, FR-R03G2005-009; SC-R03G2005-001; US1-2, US1-3; E15.
-  - Depends on: T-R03G2005-007. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
+  - Depends on: T-R03G2005-007. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** every resting class is drafted with its twin; nothing is installed yet.
 
@@ -434,7 +438,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     sum to 1; the weight never rises with |t − τ|; −1 has presence 0 and no emission. `PROBE echo-band …`.
   - Expected: 368,391 echo vertices on row 0 over the 200 scenes, 0 wrong ticks.
   - Requirements: FR-R03G2005-004, FR-R03G2005-008; SC-R03G2005-003; US2-1, US2-2; E12.
-  - Depends on: T-R03G2005-014. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+  - Depends on: T-R03G2005-014. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `host-look-all` (62 tests).
 - [X] T-R03G2005-019 [P] [US2] (agent B) `LabyrinthPresent`, the band rule and the echo classes.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift` (scratch).
   - Work: `LabyrinthPresent` ("share 0 ..< 1, exactly 0 at rest; τ = tick + share"), at rest on `blend.restingTick`;
@@ -442,7 +447,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: weight, presence, past and tick are calls of `GhostTrail`; no fade curve and no band rule here; a sweep
     takes opacity 1, no pulse and no emission.
   - Requirements: FR-R03G2005-004, FR-R03G2005-007, FR-R03G2005-008.
-  - Depends on: T-R03G2005-015. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+  - Depends on: T-R03G2005-015. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest
+    equal to the model's.
 - [X] T-R03G2005-020 [P] [US2] (agent D) The echo program.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift` (scratch).
   - Work: `tl_echo` of contracts/shaders.md with `vc_ghostTick(v_world.y, TL_BAND_ORIGIN, TL_TICK_PITCH)`,
@@ -450,7 +456,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     vertex stage never moves an echo.
   - Expected: 17 uniform vectors; opaque and depth tested; the include, no copy of it.
   - Requirements: FR-R03G2005-001, FR-R03G2005-004.
-  - Depends on: T-R03G2005-016. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+  - Depends on: T-R03G2005-016. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and
+    `sim-27-safety-x` (14 tests).
 - [X] T-R03G2005-021 [P] [US2] (agent A) The class order of the stills and of the drawn checks.
   - Files: `TL/ExperienceTests/TimeLockLabyrinthLitStillTests.swift` (scratch).
   - Work: `classOrderHoldsInStillsAndDrawnChecks`: the five stills, tl-001's start at tick 4 and tl-063's step 4 → 5 at
@@ -459,7 +466,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: the order of SC-R03G2005-002 in all seven scenes over masks of at least 4 px; a class skipped in every
     scene that holds it fails; the smallest predicted mask is the present echo's 20 px.
   - Requirements: FR-R03G2005-003, FR-R03G2005-004; SC-R03G2005-002; US1-1, US2-3.
-  - Depends on: T-R03G2005-017. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
+  - Depends on: T-R03G2005-017. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** past, present and future are told apart without any interface text.
 
@@ -482,7 +490,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     377, 533, 0 goals, 0 rings, 86 contact frames; 3 tests.
   - Requirements: FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008; SC-R03G2005-003, SC-R03G2005-007; US3-1, US3-2,
     US3-3; E1, E2, E4, E6, E7, E8, E9.
-  - Depends on: T-R03G2005-018. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+  - Depends on: T-R03G2005-018. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `host-look-all` (62 tests).
 - [X] T-R03G2005-023 [P] [US3] (agent B) The states at rest and the lit classes.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift` (scratch).
   - Work: `LabyrinthStateUniforms` ("from records, level and present only; arrays padded to 6 gates, 8 slots, 3
@@ -491,7 +500,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: the verdict comes from the record's prefix only; no rule of the play is computed again; padding through
     `UniformArrayPadding`.
   - Requirements: FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008.
-  - Depends on: T-R03G2005-019. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+  - Depends on: T-R03G2005-019. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest
+    equal to the model's.
 - [X] T-R03G2005-024 [P] [US3] (agent D) The dial, bodies, cursor and verdict programs and the state writers.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
@@ -500,7 +510,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     `codeReason` lists every failing part, `sceneReason` the last refused request.
   - Expected: 20, 17, 12 and 14 uniform vectors; the contact frame is the only use of the warning red.
   - Requirements: FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008, FR-R03G2005-011.
-  - Depends on: T-R03G2005-020. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+  - Depends on: T-R03G2005-020. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and
+    `sim-27-safety-x` (14 tests).
 - [X] T-R03G2005-025 [P] [US3] (agent A) The drawn state checks and the refused part.
   - Files: `TL/ExperienceTests/TimeLockLabyrinthLitStillTests.swift`,
     `TL/ExperienceTests/TimeLockLabyrinthLitSafetyTests.swift` (scratch).
@@ -511,7 +522,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     opaque, dark and at rest during a step, `codeReason` names it, every other part lit; the refused tick sets
     `sceneReason` and keeps the pixels.
   - Requirements: FR-R03G2005-006, FR-R03G2005-011; SC-R03G2005-007, SC-R03G2005-008; US3-3; E5, E7, E11, E18.
-  - Depends on: T-R03G2005-021. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
+  - Depends on: T-R03G2005-021. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** every state of the play is readable in one still.
 
@@ -538,7 +550,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     0.96 at rest, 0.4409 … 0.5755 for each echo at half presence; 7 tests.
   - Requirements: FR-R03G2005-004, FR-R03G2005-007, FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-004,
     SC-R03G2005-005, SC-R03G2005-007; US2-3, US4-1, US4-2; E2, E3, E5, E10, E11.
-  - Depends on: T-R03G2005-022. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+  - Depends on: T-R03G2005-022. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `host-look-all` (62 tests).
 - [X] T-R03G2005-027 [P] [US4] (agent B) Step states, moved vertices, breath and pulses.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift`,
     `TL/Scene/TimeLockLabyrinthLook.swift` (scratch).
@@ -547,7 +560,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: `doorShare` is one pure function with no game type but the look, so that a later lift forwards one line;
     no direction, elapsed time or easing here: the share comes from `TickBlend.progress`.
   - Requirements: FR-R03G2005-007 … FR-R03G2005-010.
-  - Depends on: T-R03G2005-023. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+  - Depends on: T-R03G2005-023. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest
+    equal to the model's.
 - [X] T-R03G2005-028 [P] [US4] (agent D) The moving vertex stage, steps, beat and glow of the drawing.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
@@ -558,7 +572,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: a frame of a step writes uniforms only and builds no renderer; panes of either snapshot stay listed for
     the whole step; the beat comes from the caller and is 0 under Reduce Motion.
   - Requirements: FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011.
-  - Depends on: T-R03G2005-024. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+  - Depends on: T-R03G2005-024. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and
+    `sim-27-safety-x` (14 tests).
 - [X] T-R03G2005-029 [P] [US4] (agent A) Moved vertices, byte-equal steps, flashes, the reduce switches, the band.
   - Files: the three files of agent A in `TL/ExperienceTests/` (scratch):
     `TimeLockLabyrinthLookParityTests.swift`, `TimeLockLabyrinthLitStillTests.swift`,
@@ -583,7 +598,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     band at least 0.02, far backdrop below 5 %, tier 3 below 0.005; the limiter runs under Reduce Flashing.
   - Requirements: FR-R03G2005-007, FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-001, SC-R03G2005-004 …
     SC-R03G2005-006; US4-1, US4-2, US4-3; E14.
-  - Depends on: T-R03G2005-025. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
+  - Depends on: T-R03G2005-025. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** the four P1 stories are drafted.
 
@@ -608,7 +624,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: 2, 27, 179, 179, 179 and 175 fields; N in 2, 28, 28, 27 and 15 levels; 4 tests and 1; in all 23 and 1.
   - Requirements: FR-R03G2005-002, FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011; SC-R03G2005-007; US5-1, US5-2;
     E19.
-  - Depends on: T-R03G2005-026. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+  - Depends on: T-R03G2005-026. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `host-look-all` (62 tests).
 - [X] T-R03G2005-031 [P] [US5] (agent B) Refusals, tiers, encoding, digest and governor.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift` (scratch).
   - Work: `LabyrinthLook.init(values:)` in the refusal order through `FieldRangeCheck.firstRefusal`, the gap of
@@ -616,7 +633,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     `LabyrinthLookTable.standard`, `look(tier:)`, `lines()`, `digest`, `governor(level:budget:)` (seconds, 1/60).
   - Expected: the predicted digest; tier, light, 46 numbers, all stops, all backdrops, glow; tier 3 writes "none".
   - Requirements: FR-R03G2005-010, FR-R03G2005-011.
-  - Depends on: T-R03G2005-027. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+  - Depends on: T-R03G2005-027. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest
+    equal to the model's.
 - [X] T-R03G2005-032 [P] [US5] (agent D) Fallback, lifecycle, look changes and seams.
   - Files: `TL/Experience/TimeLockLabyrinthLitDrawing.swift`, `TL/Experience/TimeLockLabyrinthShaders.swift`
     (scratch).
@@ -624,7 +642,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     `LitPartRenderScene` and `GlowLitScene`, the seams of T-002; `programSource(classIndex:)`, which does not throw.
   - Expected: an unknown program class or a failed build draws flat; nothing writes to a play; no seam in Release.
   - Requirements: FR-R03G2005-010, FR-R03G2005-011.
-  - Depends on: T-R03G2005-028. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+  - Depends on: T-R03G2005-028. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and
+    `sim-27-safety-x` (14 tests).
 - [X] T-R03G2005-033 [P] [US5] (agent A) Complete the three simulator suites.
   - Files: the three files of agent A in `TL/ExperienceTests/` (scratch), as in T-029.
   - Work:
@@ -639,7 +658,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     flat frame drawn; no other PNG is written.
   - Requirements: FR-R03G2005-010, FR-R03G2005-011; SC-R03G2005-005, SC-R03G2005-007, SC-R03G2005-008; US5-1 … US5-3;
     E16, E17.
-  - Depends on: T-R03G2005-029. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
+  - Depends on: T-R03G2005-029. — Verified 2026-12-27: installed; every test named here exists and passes in
+    `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** every draft is handed over; none was installed.
 
@@ -736,7 +756,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `sim-build-27-x` (row 31): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-009.
-  - Depends on: T-R03G2005-037. — Verified 2026-12-27: `sim-build-27-x` `TEST BUILD SUCCEEDED` at bdb883507, first attempt; the push is deferred with the CI read.
+  - Depends on: T-R03G2005-037. — Verified 2026-12-27: `sim-build-27-x` `TEST BUILD SUCCEEDED` at bdb883507, first
+    attempt; the push is deferred with the CI read.
 - [X] T-R03G2005-039 (lead) Look and parity on iOS 27.2.
   - Files: none.
   - Work: `pgrep` prints no build or test; no write switch in the shell; read `.export-head` first.
@@ -747,7 +768,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookTests TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookPinTests
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests --result-name r03g2005-look-27-x`.
   - Requirements: FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-001, SC-R03G2005-007.
-  - Depends on: T-R03G2005-038. — Verified 2026-12-27: `sim-27-look-x` 24 + 6 tests; 27 grids and the pane composite at most 1/255, moved vertices at most 0.06 px, the pinned digest, at most 20 uniform vectors.
+  - Depends on: T-R03G2005-038. — Verified 2026-12-27: `sim-27-look-x` 24 + 6 tests; 27 grids and the pane composite at
+    most 1/255, moved vertices at most 0.06 px, the pinned digest, at most 20 uniform vectors.
 - [X] T-R03G2005-040 (lead) Safety, with the flat still suite.
   - Files: none.
   - Work: the shell holds **no** write switch, because `TimeLockLabyrinthStillTests` writes files of the same names.
@@ -760,7 +782,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2005-safety-27-x`.
   - Requirements: FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011; SC-R03G2005-006, SC-R03G2005-007.
-  - Depends on: T-R03G2005-039. — Verified 2026-12-27: `sim-27-safety-x` 14 tests; both step series 3 flashes with 6 resting frames (changes 0.53 and 0.48), their controls without rest 4, the beat 0; both fallbacks; the five flat digests equal `stills/ios27/SHA256SUMS`.
+  - Depends on: T-R03G2005-039. — Verified 2026-12-27: `sim-27-safety-x` 14 tests; both step series 3 flashes with 6
+    resting frames (changes 0.53 and 0.48), their controls without rest 4, the beat 0; both fallbacks; the five flat
+    digests equal `stills/ios27/SHA256SUMS`.
 - [X] T-R03G2005-041 (lead) Draw the five lit stills and copy exactly these five.
   - Files: `docs/apps/time-lock-labyrinth/stills-lit/ios27/` (`tl-001.png`, `tl-021.png`, `tl-041.png`, `tl-061.png`,
     `tl-081.png`, `SHA256SUMS`).
@@ -779,7 +803,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --limit 0`.
   - Requirements: FR-R03G2005-007, FR-R03G2005-011; SC-R03G2005-002, SC-R03G2005-004, SC-R03G2005-005,
     SC-R03G2005-008.
-  - Depends on: T-R03G2005-040. — Verified 2026-12-27: `stills-27-x` 6 tests; band at 1,024 px from 0.032 (tl-061) to 0.082; `stills-copied-27` and `stills-sums-27` ok, 5 stills, 0/255.
+  - Depends on: T-R03G2005-040. — Verified 2026-12-27: `stills-27-x` 6 tests; band at 1,024 px from 0.032 (tl-061) to
+    0.082; `stills-copied-27` and `stills-sums-27` ok, 5 stills, 0/255.
 - [X] T-R03G2005-042 (lead) Look at the five stills at full size and commit them.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/research.md`,
     `docs/apps/time-lock-labyrinth/stills-lit/ios27/`.
@@ -788,7 +813,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     each through the model and the RECORD rule (plan §Pre-mortem).
   - Expected: five sentences; an unclear picture is recorded as such; no picture is called device evidence.
   - Requirements: FR-R03G2005-002, FR-R03G2005-003, FR-R03G2005-005; SC-R03G2005-008; US5-3.
-  - Depends on: T-R03G2005-041. — Verified 2026-12-27: five sentences in research.md; every door's state is readable; slat pattern and sentinel glyphs are not at 256 px and are handed to R03-G20-10.
+  - Depends on: T-R03G2005-041. — Verified 2026-12-27: five sentences in research.md; every door's state is readable;
+    slat pattern and sentinel glyphs are not at 256 px and are handed to R03-G20-10.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 
@@ -1142,3 +1168,17 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
 - **P13** (plan §Order of work): two commits, one export, rows 14 … 17, push, then rows 12 and 13.
 - **P14** (research §0 and D0, plan, spec): Pendulum's look is committed; `<t001 commit>` is the last commit that
   touched the game; the beat period is 263 frames.
+
+## Hand-over (T-R03G2005-048, 2026-12-27)
+
+- **R03-G20-06**: at least 6 resting frames before a step in the opposite direction (without them `sim-27-safety-x`
+  counts 4 flashes, with them 3); at least 10 frames between two cuts, whatever causes them; a frame index of at most
+  60 a second; picking follows the moving traveler, cursor and pointers.
+- **R03-G20-10**: the first gate with an experience core sets `qualityTiers` equal to the four rows of the look table,
+  with its test. It also looks at the slat patterns of the panes and the sentinels' glyphs at full screen, because the
+  256 px stills do not show them (research.md); if they cannot be read there, `panelAlpha` rises first.
+- **R03-G20-09**: pins the digest of the expanded shader sources and makes the visual replay golden.
+- **R03-G19-06**: counts the flashes of its opposite steps in the same way before a pace is chosen (O3).
+- **R03-G21-05**: third caller of `GhostTrail`; its held share calls `TickBlend.windowShare` too.
+- **X-R03-G20**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255), the shader pins, the
+  package manifest and the app follow-through.
