@@ -4,11 +4,11 @@
 //   - testUnselectedLitStillsAreUnchanged: the five digests of docs/apps/pendulum-timeglass/stills-lit/ios27/SHA256SUMS
 //     as literals, never written: nothing selected, no camera set, 256 × 256. They were made on iOS 27, so only that
 //     major version compares them; every runtime compares the frame before and after a cleared highlight byte for byte.
-//   - testHighlightMatchesTheTwin: ten grids of 64 × 64 cells at gain 0.2 and at 0.8 within 2/255 of the twin, before
-//     any glow. A grid mixes 8 cases of `PendulumTimeglassLookParityTests` (real snapshots, all palettes, four tiers)
-//     and runs the variant's own `main`: held and free sectors, chosen and not; badge; bob, steel bob and tag; a dial
-//     and a pendulum without codes, lit whole. The strengths are computed here from the contract.
-//   - testStrengthZeroAndUncoveredCodesEqualTheBaseProgram: the grids and one of shadows and rods, byte for byte. A
+//   - testHighlightMatchesTheTwin: eleven grids of 64 × 64 cells at gain 0.2 and at 0.8 within 2/255 of the twin,
+//     before any glow. A grid mixes 8 cases of `PendulumTimeglassLookParityTests` (real snapshots, all palettes, four
+//     tiers) and runs the variant's own `main`: held and free sectors, chosen and not; badge; rod, bob, steel bob and
+//     tag; a dial and a pendulum without codes, lit whole. The strengths are computed here from the contract.
+//   - testStrengthZeroAndUncoveredCodesEqualTheBaseProgram: the grids and one of shadows, byte for byte. A
 //     code outside the range is unlit in class 9. In class 8 it is lit by the dial's share, because class 8 draws only
 //     the selected dial: at gain 0.8 it equals the whole dial lit with 0.4.
 //   - testVariantUniformVectors: at most 32 active uniform vectors; 22 and 19 are predicted and printed.
@@ -17,9 +17,9 @@
 //     highlighted twin, and outside their silhouettes, grown by one pixel, nothing changes.
 //   - testEverySelectedPartRises: every pendulum of pt-001, pt-041 and pt-081 (every slot of pendulum 0 chosen once,
 //     slot 0 of the others) in the recorded stills' picture (target, focus tick, 256 × 256, with the glow): the mean
-//     encoded luminance of chosen slot, rest of the dial, badge, bob and tag rises by at least 0.05, and further at
+//     encoded luminance of chosen slot, rest of the dial, badge, rod, bob and tag rises by 0.05 or more, further at
 //     the contrast gain (SC-007). A part with fewer than 8 visible pixels has no bound: it is printed as
-//     `small` and counted; it must rise, without a bound, and the count equals the CPU picture's: 0, 5 and 21. The
+//     `small` and counted; it must rise, without a bound, and the count equals the CPU picture's: 0, 5 and 25. The
 //     start picture is not used: there the badge of pendulum 0 of pt-041 lies behind another part.
 //   - testHighlightDoesNotGlow: every pendulum and slot of the three levels without the glow, at both gains: no lit
 //     pixel above 0.40 linear luminance by more than one 8-bit step, so below the glow's threshold.
@@ -180,8 +180,8 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
     static let highlightFunction: String = "vc_highlightCovered"
     /// The share of the gain on the selected dial outside the chosen slot (contract, by hand).
     static let dialShare: Double = 0.5
-    /// The codes of bob and tag, of the whole part, and codes no part has (codes end at 8).
-    static let pendulumCodes: ClosedRange<Int> = 2...3
+    /// The codes of rod, bob and tag, of the whole part, and codes no part has (codes end at 8).
+    static let pendulumCodes: ClosedRange<Int> = 1...3
     static let wholePart: ClosedRange<Int> = (-1)...(-1)
     static let absentCodes: ClosedRange<Int> = 12...13
     /// The default gain and the gain under Increase Contrast.
@@ -193,9 +193,9 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
     /// The least rise of the mean encoded luminance of a selected part with at least `smallPart` visible pixels.
     static let leastRise: Double = 0.05
     /// A part with fewer visible pixels is counted as small, and the small parts per level of `frameLevels` that the
-    /// CPU picture has (one of the 21, the badge of pendulum 1 of pt-081, is hidden altogether).
+    /// CPU picture has (one of the 25, the badge of pendulum 1 of pt-081, is hidden altogether).
     static let smallPart: Int = 8
-    static let smallParts: [Int] = [0, 5, 21]
+    static let smallParts: [Int] = [0, 5, 25]
     /// The linear luminance cap of a selected part.
     static let cap: Double = 0.40
     /// The sums of docs/apps/pendulum-timeglass/stills-lit/ios27/SHA256SUMS.
@@ -219,7 +219,7 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
         return TimeglassHighlightGrid(name: name, cases: cases, codes: cases.map(codes))
     }
 
-    /// The ten lit grids of the file header, one per role and way to light it.
+    /// The eleven lit grids of the file header, one per role and way to light it.
     static func litGrids() throws -> [TimeglassHighlightGrid] {
         let all: [TimeglassPartClass: [String: [TimeglassGridCase]]] = try Look.cases()
         func pool(_ partClass: TimeglassPartClass, _ key: String) -> [TimeglassGridCase] {
@@ -236,6 +236,7 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
         }
         out.append(try grid("badge", pool(.glyph, "dial true")) { _ in 0...0 })
         out.append(try grid("dial-uncoded", pool(.sectorFree, "dial false")) { _ in wholePart })
+        out.append(try grid("rod", pool(.brass, "pendulum true")) { _ in pendulumCodes })
         out.append(try grid("bob", pool(.bob, "pendulum true")) { _ in pendulumCodes })
         out.append(try grid("bob-locked", pool(.steel, "pendulum true")) { _ in pendulumCodes })
         out.append(try grid("tag", pool(.glyph, "pendulum true")) { _ in pendulumCodes })
@@ -243,18 +244,12 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
         return out
     }
 
-    /// The parts of a selected pendulum that stay unlit: its shadow and its rod.
+    /// The part of a selected pendulum that stays unlit: its shadow.
     static func restGrid() throws -> TimeglassHighlightGrid {
         let all: [TimeglassPartClass: [String: [TimeglassGridCase]]] = try Look.cases()
         let shadows: [TimeglassGridCase] = all[.shadow]?["pendulum true"] ?? []
-        let rods: [TimeglassGridCase] = all[.brass]?["pendulum true"] ?? []
-        guard !shadows.isEmpty, !rods.isEmpty else {
-            throw TimeglassHighlightSetupError(text: "a shadow and a rod")
-        }
-        var pool: [TimeglassGridCase] = []
-        for number in 0..<min(shadows.count, rods.count) { pool += [shadows[number], rods[number]] }
-        // Eight neighbours keep both classes; an even spread could take one of them only.
-        return try grid("shadow-and-rod", Array(pool.prefix(Look.casesPerGrid))) { _ in pendulumCodes }
+        guard !shadows.isEmpty else { throw TimeglassHighlightSetupError(text: "a shadow") }
+        return try grid("shadow", shadows) { _ in pendulumCodes }
     }
 
     /// The base class of a grid and its variant.
@@ -337,11 +332,12 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
         (piece.kind == .dial || piece.kind == .pendulum) && piece.index == selection.pendulum
     }
 
-    /// The five parts a selection lights, by name, for the masks of `TimeglassFootprint.visible`.
+    /// The six parts a selection lights, by name, for the masks of `TimeglassFootprint.visible`.
     static func partName(_ piece: TimeglassPiece, _ selection: TimeglassSelection, loop: Int) -> String? {
         guard isSelected(piece, selection) else { return nil }
         if piece.kind == .pendulum {
             switch piece.code {
+            case 1: return "rod"
             case 2: return "bob"
             case 3: return "tag"
             default: return nil
@@ -352,7 +348,7 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
     }
 
     /// The names of `partName`.
-    static let partNames: [String] = ["chosen", "rest", "badge", "bob", "tag"]
+    static let partNames: [String] = ["chosen", "rest", "badge", "rod", "bob", "tag"]
 
     /// Whether the bytes of pixel `p` are within the lit suite's tolerance of the twin's under `selection`; nil where
     /// the backdrop or two pieces at one depth lie.
@@ -425,7 +421,7 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
         XCTAssertEqual(Self.gain, 0.2, "the default gain")
         XCTAssertEqual(Self.contrastGain, 0.8, "the contrast gain")
         let grids: [TimeglassHighlightGrid] = try Self.litGrids()
-        XCTAssertEqual(grids.count, 10, "one grid per role and way to light it")
+        XCTAssertEqual(grids.count, 11, "one grid per role and way to light it")
         let scene: TimeglassHighlightGridScene = TimeglassHighlightGridScene()
         let host: RenderHost = try RenderHost(scene: scene)
         var compared: Int = 0
@@ -460,7 +456,7 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
         let grids: [TimeglassHighlightGrid] = try Self.litGrids()
         let rest: TimeglassHighlightGrid = try Self.restGrid()
         let restClasses: Set<TimeglassPartClass> = Set(rest.cases.map { $0.partClass })
-        XCTAssertEqual(restClasses, [.shadow, .brass], "shadows and rods")
+        XCTAssertEqual(restClasses, [.shadow], "shadows only")
         let scene: TimeglassHighlightGridScene = TimeglassHighlightGridScene()
         let host: RenderHost = try RenderHost(scene: scene)
         for grid in grids + [rest] {
@@ -485,11 +481,11 @@ final class PendulumTimeglassHighlightParityTests: XCTestCase {
                 XCTAssertTrue(absent == half, "\(grid.name): outside the chosen slot by half the gain")
             }
         }
-        // Shadow and rod of the selected pendulum, with the codes the drawing uses.
+        // The shadow of the selected pendulum, with the codes the drawing uses.
         let plain: [UInt8] = try Self.draw(host, scene, Shot(grid: rest, classIndex: 4)).pixels
         for gain in [Self.gain, Self.contrastGain] {
             let lit: [UInt8] = try Self.draw(host, scene, Shot(grid: rest, classIndex: 9, gain: gain)).pixels
-            XCTAssertTrue(lit == plain, "shadow and rod stay as they are at \(gain)")
+            XCTAssertTrue(lit == plain, "the shadow stays as it is at \(gain)")
         }
         Lit.finish(host, "highlight off")
     }

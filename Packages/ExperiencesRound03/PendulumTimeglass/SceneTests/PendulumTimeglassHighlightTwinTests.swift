@@ -6,10 +6,10 @@
 // - zeroGainIsBitEqual: a gain of 0, a negative and a non-finite gain return the colour without the argument, for all
 //   16 classes and the four looks;
 // - everyPartRisesAtBothGains: pendulum 0 of pt-001, pt-041 and pt-081 at the start schedule and its focus tick, seen
-//   from the authored camera: every slot once as the chosen one and once as another one, the badge, the bob and the
-//   tag. The value of a part is the encoded luminance of its triangles that face the camera, each at its centroid with
-//   the mean of its corner normals, weighted with the area. At 0.2 every part gains at least 0.05, at 0.8 it is
-//   brighter than at 0.2. Asserted for the four looks; the lines of look 0 are printed as
+//   from the authored camera: every slot once as the chosen one and once as another one, the badge, the rod, the bob
+//   and the tag. The value of a part is the encoded luminance of its triangles that face the camera, each at its
+//   centroid with the mean of its corner normals, weighted with the area. At 0.2 every part gains at least 0.05, at 0.8
+//   it is brighter than at 0.2. Asserted for the four looks; the lines of look 0 are printed as
 //   `PROBE pt-highlight <level> <part> triangles=<n> 0=<y> 0.2=<y> 0.5=<y> 0.8=<y>`, and the least gain of each look;
 // - dialShareAndChosenSlot: the full gain on the chosen slot, half of it on the rest of the dial and the badge;
 // - highlightedLuminanceStaysUnderTheCap: the colour equals the rule written out here and stays at or below 0.40
@@ -116,7 +116,7 @@ import VisualCoreScenes
     }
 
     /// The facing triangles of pendulum 0 by code, of its dial (0 … L − 1 the slots, L the badge) and of its pendulum
-    /// part (2 the bob, 3 the tag).
+    /// part (1 the rod, 2 the bob, 3 the tag).
     struct Facets {
         let loop: Int
         var dial: [Int: [Facet]] = [:]
@@ -205,7 +205,7 @@ import VisualCoreScenes
         let share: Double
     }
 
-    /// The parts of a selected pendulum 0: every slot as the chosen one and as another one, badge, bob and tag.
+    /// The parts of a selected pendulum 0: every slot as the chosen one and as another one, badge, rod, bob and tag.
     static func judged(_ facets: Facets) throws -> [Judged] {
         var out: [Judged] = []
         for slot in 0..<facets.loop {
@@ -215,10 +215,13 @@ import VisualCoreScenes
             out.append(Judged(name: "slot-\(slot)-\(state)-other", facets: own, share: Self.share))
         }
         let badge: [Facet] = try #require(facets.dial[facets.loop], "the badge faces the camera")
+        let rod: [Facet] = try #require(facets.pendulum[1], "the rod faces the camera")
         let bob: [Facet] = try #require(facets.pendulum[2], "the bob faces the camera")
         let tag: [Facet] = try #require(facets.pendulum[3], "the tag faces the camera")
+        try #require(rod[0].part == .brass, "the rod's class")
         try #require(badge[0].part == .glyph && bob[0].part == .bob && tag[0].part == .glyph, "the parts' classes")
         out.append(Judged(name: "badge", facets: badge, share: Self.share))
+        out.append(Judged(name: "rod", facets: rod, share: 1))
         out.append(Judged(name: "bob", facets: bob, share: 1))
         out.append(Judged(name: "tag", facets: tag, share: 1))
         return out

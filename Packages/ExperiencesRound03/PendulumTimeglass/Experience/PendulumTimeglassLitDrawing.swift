@@ -28,11 +28,11 @@
 // `setHighlight(_:gain:)` stores the selection in the shared `SelectionHighlight`; the dial and the pendulum part of
 // the selected pendulum are handed over in the variant classes 8 and 9, the frame draws in
 // `PendulumTimeglassShaders.drawOrder` and every draw of a variant writes its strength and codes: the chosen slot on
-// the dial, bob and tag (2 … 3) on the pendulum, the whole part when it is uncoded. Another pendulum changes classes,
-// so the next frame rebuilds the renderers concerned; another slot or gain changes uniforms only. No part is coded
-// again. Both values live on the CPU side, so `releaseGPU()`, a context loss and another tier keep them. With nothing
-// selected no part has a variant class, and the parts, classes, uniforms and their order are those of R03-G19-05.
-// `show(_:)` does what a `TickPacer` answered.
+// the dial, rod, bob and tag (1 … 3) on the pendulum, the whole part when it is uncoded. Another pendulum changes
+// classes, so the next frame rebuilds the renderers concerned; another slot or gain changes uniforms only. No part
+// is coded again. Both values live on the CPU side, so `releaseGPU()`, a context loss and another tier keep them. With
+// nothing selected no part has a variant class, and the parts, classes, uniforms and their order are those of
+// R03-G19-05. `show(_:)` does what a `TickPacer` answered.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -306,11 +306,12 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
         reduceMotion ? 0 : TravellingWave.reducedBeat(beat, period: look.beatPeriod(variety: variety))
     }
 
-    /// The codes a variant draw highlights at full strength: the chosen slot on a dial, bob and tag (2 … 3) on a
-    /// pendulum; the whole part when it is uncoded or no slot is chosen (internal; tests). Cost: O(1). Deterministic.
+    /// The codes a variant draw highlights at full strength: the chosen slot on a dial, rod, bob and tag (1 … 3) on
+    /// a pendulum, whose shadow (0) stays unlit; the whole part when it is uncoded or no slot is chosen (internal;
+    /// tests). Cost: O(1). Deterministic.
     nonisolated static func highlightCodes(_ kind: TimeglassPartKind, slot: Int?, coded: Bool) -> ClosedRange<Int> {
         guard coded, let slot else { return HighlightUniforms.wholePart...HighlightUniforms.wholePart }
-        return kind == .dial ? slot...slot : 2...3
+        return kind == .dial ? slot...slot : 1...3
     }
 
     /// The renderer built for part (`kind`, `index`), or nil (tests prove which renderers a request keeps). Cost: O(1).

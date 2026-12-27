@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglassHighlightTwinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassHighlightTwinTests",
+  "elapsed_seconds": 19.564,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:03:08+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.look-twin-r2.log",
+  "log_sha256": "58cb51d13f4bb6a66ba047f8dc91ac62bdbd594584e521b4a14d1f5bce26d7a4",
+  "name": "look-twin-r2",
+  "started": "2026-12-27T11:02:49+00:00",
+  "timed_out": false
+}
