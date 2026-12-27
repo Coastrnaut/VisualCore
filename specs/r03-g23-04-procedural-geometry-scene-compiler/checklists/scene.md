@@ -122,8 +122,8 @@ and set the boxes.
 | CHK002 | pass | `spec.md:104`, `research.md:41` |
 | CHK003 | pass | `spec.md:133`, `contracts/scene.md:128` |
 | CHK004 | pass | `spec.md:337` |
-| CHK005 | pass after fix F7 | `spec.md:322`, `contracts/scene.md:222` |
-| CHK006 | pass | `spec.md:90`, `research.md:91` |
+| CHK005 | pass after fix F7 | `spec.md:322`, `contracts/scene.md:236` |
+| CHK006 | pass | `spec.md:90`, `research.md:98` |
 | CHK007 | pass | `spec.md:121` |
 | CHK008 | pass | `spec.md:140`, `spec.md:169` |
 | CHK009 | pass after fix F15 | `contracts/scene.md:69` |
@@ -131,30 +131,30 @@ and set the boxes.
 | CHK011 | pass after fix F1 | `spec.md:474`, `spec.md:160` |
 | CHK012 | pass after fix F14 | `spec.md:387`, `data-model.md:67`, `research.md:26` |
 | CHK013 | pass after fix F11 | `plan.md:28` |
-| CHK014 | pass | `contracts/scene.md:90`, `plan.md:275` |
-| CHK015 | pass after fix F8 | `spec.md:322`, `research.md:133` |
+| CHK014 | pass | `contracts/scene.md:90`, `plan.md:284` |
+| CHK015 | pass after fix F8 | `spec.md:322`, `research.md:143` |
 | CHK016 | pass | `spec.md:319`, `spec.md:351` |
-| CHK017 | pass after fix F13 | `spec.md:321`, `research.md:182` |
-| CHK018 | pass | `spec.md:125`, `research.md:71` |
+| CHK017 | pass after fix F13 | `spec.md:321`, `research.md:192` |
+| CHK018 | pass | `spec.md:125`, `research.md:77` |
 | CHK019 | pass after fix F18 | `spec.md:117`, `spec.md:280` |
 | CHK020 | pass | `spec.md:296`, `spec.md:459` |
-| CHK021 | pass | `spec.md:68`, `research.md:199` |
-| CHK022 | pass after fix F5 | `spec.md:254`, `plan.md:277` |
-| CHK023 | pass after fix F6 | `contracts/scene.md:210`, `quickstart.md:37` |
-| CHK024 | pass after fix F9 | `plan.md:293` |
-| CHK025 | pass after fix F3 | `spec.md:512`, `contracts/scene.md:214` |
-| CHK026 | pass | `spec.md:424`, `research.md:109` |
+| CHK021 | pass | `spec.md:68`, `research.md:209` |
+| CHK022 | pass after fix F5 | `spec.md:254`, `plan.md:286` |
+| CHK023 | pass after fix F6 | `contracts/scene.md:221`, `quickstart.md:40` |
+| CHK024 | pass after fix F9 | `plan.md:314` |
+| CHK025 | pass after fix F3 | `spec.md:512`, `contracts/scene.md:225` |
+| CHK026 | pass | `spec.md:424`, `research.md:118` |
 | CHK027 | pass after fix F7 | `spec.md:383` |
 | CHK028 | pass | `spec.md:332`, `contracts/scene.md:149` |
-| CHK029 | pass | `spec.md:277`, `spec.md:523`, `plan.md:181` |
+| CHK029 | pass | `spec.md:277`, `spec.md:524`, `plan.md:181` |
 | CHK030 | pass | `spec.md:286` |
-| CHK031 | pass | `spec.md:328`, `contracts/scene.md:197` |
-| CHK032 | pass | `spec.md:148`, `research.md:56` |
-| CHK033 | pass after fix F10 | `plan.md:299`, `quickstart.md:52` |
-| CHK034 | pass | `spec.md:560` |
+| CHK031 | pass | `spec.md:328`, `contracts/scene.md:200` |
+| CHK032 | pass | `spec.md:148`, `research.md:62` |
+| CHK033 | pass after fix F10 | `plan.md:320`, `quickstart.md:55` |
+| CHK034 | pass | `spec.md:561` |
 | CHK035 | pass | `spec.md:114`, `spec.md:498` |
-| CHK036 | pass after fix F2 | `spec.md:516`, `plan.md:331`, `quickstart.md:73` |
+| CHK036 | pass after fix F2 | `spec.md:516`, `plan.md:355`, `quickstart.md:79` |
 | CHK037 | pass | `spec.md:466` |
-| CHK038 | pass after fix F4 | `spec.md:516`, `quickstart.md:75` |
-| CHK039 | pass after fix F16 | `plan.md:276` |
-| CHK040 | pass | `spec.md:604`, `spec.md:353`, `spec.md:39` |
+| CHK038 | pass after fix F4 | `spec.md:516`, `quickstart.md:81` |
+| CHK039 | pass after fix F16 | `plan.md:285` |
+| CHK040 | pass | `spec.md:605`, `spec.md:353`, `spec.md:39` |

@@ -5,9 +5,12 @@ Run from the repository root. Every command is a row of plan.md §Run-checks; th
 
 ## 1. The model (scratch, before any code)
 
+`<scratch>` is any folder outside the repository. A run in place would rewrite the stored outputs.
+
 ```bash
-python3 -I -B .autonomy/private/lead-scripts/g2304/run_all.py
-shasum -a 256 .autonomy/private/lead-scripts/g2304/out.txt .autonomy/private/lead-scripts/g2304/probe.txt
+cp -R .autonomy/private/lead-scripts/g2304 <scratch>/g2304
+python3 -I -B <scratch>/g2304/run_all.py
+shasum -a 256 <scratch>/g2304/out.txt <scratch>/g2304/probe.txt
 # 32f34b407d8f9007beb610780080a332346c82aa6dab4d5724726411f0c62cc5  out.txt
 # 04f7d115af2a4c421bb7db7c533ab189ea1bb36c61ed54524022f05b1256d60e  probe.txt
 ```
@@ -55,12 +58,14 @@ commits is not used: other gates change these folders at the same time.
 ## 5. CI mirror
 
 Row 17 with group a's filter as it stands in `.github/workflows/ci.yml`. At most 432 s: continue. Above it, or stopped
-at 540 s: run `ci-mirror-h` and `ci-mirror-a-r2`, make the edit of plan.md §CI, commit it before the push.
+at 540 s: run `ci-mirror-h` and `ci-mirror-a-r2`, make the edit of plan.md §CI (with its rule above 459 s) and commit
+it. Nothing is pushed yet.
 
 ## 6. Simulator and stills
 
 Commit; replace the export with `git archive HEAD`; APFS-clone the ANGLE frameworks into it; warm it up with
-`--action build-for-testing`. Run `sim-27` with `TEST_RUNNER_VC_WRITE_STILLS` unset. Export the variable in the shell as
+`--action build-for-testing`. Only when that exits 0: `python3 scripts/prepush_scan.py`, read it, first push. Run
+`sim-27` with `TEST_RUNNER_VC_WRITE_STILLS` unset. Export the variable in the shell as
 the absolute path of the export's `docs/apps/aurora-geode/stills/ios27` and run `stills-27`. Then:
 
 ```bash
@@ -69,7 +74,8 @@ python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills/ios27 \
     --b <export>/docs/apps/aurora-geode/stills/ios27 --limit 0
 ```
 
-The five sums equal the `PROBE still` hashes of `sim-27` and `stills-27`. Look at the five pictures: a ring on the bed,
+The five sums equal the `PROBE still` hashes of `sim-27` and `stills-27`; their
+`PROBE still-coverage` lines give the coverage. Look at the five pictures: a ring on the bed,
 a curtain at every lit band, a corner bead at every spill. Do not look for every badge: 13 of 47 are more than half
 hidden behind lit curtains, at least one in each still, and that is no fault of this gate (plan R1, R03-G23-05). No
 still shows the dark frame or the stray diamond, since all five scenes are solved.

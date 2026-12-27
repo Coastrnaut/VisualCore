@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/docs/apps/pendulum-timeglass/stills-lit/ios27",
+    "--b",
+    "docs/apps/pendulum-timeglass/stills-lit/ios27",
+    "--ids",
+    "pt-001",
+    "pt-021",
+    "pt-041",
+    "pt-061",
+    "pt-081",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/docs/apps/pendulum-timeglass/stills-lit/ios27 --b docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0",
+  "elapsed_seconds": 0.192,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:26:39+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.stills-copied-27.log",
+  "log_sha256": "c49436cfa13b85ca0c86f48a4a7d3940f4c7035414164ae21b4af1e9cb1680eb",
+  "name": "stills-copied-27",
+  "started": "2026-12-27T02:26:39+00:00",
+  "timed_out": false
+}

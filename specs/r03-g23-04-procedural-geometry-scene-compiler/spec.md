@@ -517,9 +517,10 @@ first and then a direction, or zoom. This feature supplies the world centres and
 - **What they are not asked to show**: a badge behind a lit curtain (plan R1), and the frame and the diamond, since all
   five scenes are solved. Those two shapes are proved by the closed-part, record and place tests on the 100 starts (99
   `dark`, one `stray`).
-- Evidence: `PROBE still <id> <runtime> sha256=<hex>` per frame and the PNGs with `SHA256SUMS` under
-  `docs/apps/aurora-geode/stills/ios27/`. They are real frames of the GL renderer on a simulator, never mockups and
-  never device evidence.
+- Evidence: `PROBE still <id> <runtime> sha256=<hex>` and the measured coverage
+  (`PROBE still-coverage <id> <runtime> covered <n> drawn <r> stray <r>`) per frame, and the PNGs with `SHA256SUMS`
+  under `docs/apps/aurora-geode/stills/ios27/`. They are real frames of the GL renderer on a simulator, never mockups
+  and never device evidence.
 
 ## Counterexamples (real cases the compiler must catch)
 

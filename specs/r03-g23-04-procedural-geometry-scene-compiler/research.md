@@ -40,18 +40,24 @@ crystals of the rules' extremes and all fixtures: 79 crystals instead of 74.
 
 ## D1 — Reuse audit
 
-| Need | Shared code used |
-|---|---|
-| place on the lattice | `LatticeLayout.cellCentre` (:17) with size (W + 1, H + 1, 1) |
-| bed, ring, frame | `Mesh.band` (MeshPlacement.swift:80) |
-| crystal | `ExactPolytope(boxMin:boxMax:)` (ExactPolytope.swift:180), `clipped(by:)` (:232), `PolytopeMeshes.chamfered` (PolytopeMeshes.swift:97), `mesh` (:49), `Mesh.framed` (MeshPlacement+Frame.swift:35) |
-| panes, curtains | `Mesh.bevelledBox` (MeshShapes.swift:366), `Mesh.framed`, `Mesh.merged` (CurveMeshes.swift:145) |
-| pins, pips, badges, corner beads | `Mesh.beads` (MeshPlacement+Beads.swift:35), `BeadShape` (:13), `MeshOutline.glyphShape` (MeshOutline+HueGlyph.swift:40) |
-| ball or block | `Mesh.dialMark` (MeshPlacement+DialMark.swift:23) |
-| rods, diamond | `Mesh.capsule` (MeshPlacement.swift:147), `Mesh.flatPrism` (:61) |
-| closure, budget, cache | `SceneMeshBuild.closed` (:35), `SceneRowPlan.firstFitting` (:28), `FamilyBudget.round3` (BatchPlanner.swift:132), `MeshCache` (:21, `mesh(for:)` :65) |
-| bounds, camera, coverage | `MeshBounds.sphere` (:41), `SphereFraming.authoredCamera(centre:radius:aspect:)` (:138), `ProjectedCoverage` (:48, :136) |
-| drawing | `PartMeshDrawing` (:44), `RenderHost.renderOffscreen` (:499) |
+| Need | Shared code used | Owning module |
+|---|---|---|
+| place on the lattice | `LatticeLayout.cellCentre` (:17) with size (W + 1, H + 1, 1) | VisualCoreScenes |
+| bed, ring, frame | `Mesh.band` (MeshPlacement.swift:80) | VisualCoreScenes |
+| crystal | `ExactPolytope(boxMin:boxMax:)` (ExactPolytope.swift:180), `clipped(by:)` (:232), `PolytopeMeshes.chamfered` (PolytopeMeshes.swift:97), `mesh` (:49), `Mesh.framed` (MeshPlacement+Frame.swift:35) | VisualCoreMath (`ExactPolytope`), VisualCoreScenes (the rest) |
+| panes, curtains | `Mesh.bevelledBox` (MeshShapes.swift:366), `Mesh.framed`, `Mesh.merged` (CurveMeshes.swift:145) | VisualCoreScenes |
+| pins, pips, badges, corner beads | `Mesh.beads` (MeshPlacement+Beads.swift:35), `BeadShape` (:13), `MeshOutline.glyphShape` (MeshOutline+HueGlyph.swift:40) | VisualCoreScenes |
+| ball or block | `Mesh.dialMark` (MeshPlacement+DialMark.swift:23) | VisualCoreScenes |
+| rods, diamond | `Mesh.capsule` (MeshPlacement.swift:147), `Mesh.flatPrism` (:61) | VisualCoreScenes |
+| closure, budget, cache | `SceneMeshBuild.closed` (:35), `SceneRowPlan.firstFitting` (:28), `FamilyBudget.round3` (BatchPlanner.swift:132), `MeshCache` (:21, `mesh(for:)` :65) | VisualCoreScenes |
+| bounds, camera, coverage | `MeshBounds.sphere` (:41), `SphereFraming.authoredCamera(centre:radius:aspect:)` (:138), `ProjectedCoverage` (:48, :136) | VisualCoreScenes; `OrbitCamera` in VisualCoreMath |
+| drawing | `PartMeshDrawing` (:44), `RenderHost.renderOffscreen` (:499) | VisualCoreRendering (iOS) |
+| hashes, vectors | `StableHash.sha256Hex` (StableHash.swift:53), `Vec3`, `HalfSpace` | VisualCoreMath |
+| record text, reason codes | `CurriculumText.joined`, `ReasonCodedError` | VisualCoreSimulation |
+| still files in tests | `StillProbe` | VisualCoreRendering (iOS) |
+| stills folder in tests | `RegressionFixtures` | VisualCoreTestSupport |
+
+The game's own types live in `AuroraGeodeScene` and `AuroraGeodeExperience`; no VisualCore module gains a component.
 
 **Search for a helper with two real callers** (round-three games at `8470fde07`):
 
@@ -82,8 +88,9 @@ z → (0, 1, 0), scale 1/16. The frame is right-handed: x × y = (0, 1, 0).
 
 ## D3 — Facts and places
 
-One `readout` per snapshot gives present facets, exits, aurora and the physical judgement. `judge` differs from it only
-on a certified-impossible level. The scene computes places only:
+One `readout` per snapshot gives present facets, exits, aurora and the physical judgement. `readoutHash` and `judge`
+evaluate the kernel again for the two closing lines; `judge` differs only on a certified-impossible level. The scene
+computes places only:
 
 - **Exit point.** With (dx, dy) the band's compass step and (a, b, d) the plane of the first facet the readout names for
   it: t = (d − a x − b y) ÷ (a dx + b dy) and exit = (x + t dx, y + t dy). `HalfSpace.slack(at:)` gives the numerator.
@@ -104,7 +111,9 @@ because the source and fan lines hold every x, y and aim.
 
 Order: `tier`; `sources`; per source aim, point, shared; then locked sources. `isBoard` (AuroraGeodeSolver.swift:263)
 checks the same conditions. Model: 8,000 altered settings of 20 levels are accepted by the ordered list exactly when the
-unordered condition holds, and all five setting reasons occur. The Swift test compares with `isBoard` itself.
+unordered condition holds, and all five setting reasons occur. They come from Python's random generator, so they stay a
+figure of the model only. The Swift test compares with `isBoard` itself on 2,541 enumerated settings (contracts/scene.md
+§7, plan point P6); the model gives 759 boards, 30 `sources`, 56 `aim`, 1,562 `point`, 36 `shared` and 98 `locked`.
 
 ## D6 — Detail rows and budget
 
@@ -118,9 +127,10 @@ unordered condition holds, and all five setting reasons occur. The Swift test co
 | 2 | 12,317 / 15,448 | 13.4 % | 8,003 |
 | 3 | 8,089 / 8,676 | 15.4 % | 5,095 |
 
-No legal scene steps down, so the step-down is tested through the internal budget parameter. Rows 1 and 2 share the
-bevel (2); they differ in the ball, the rod and the small sphere, and every scene still shrinks strictly from row to
-row.
+No legal scene steps down, so the step-down is tested through the internal budget parameter: ag-077's target (12,563 /
+8,443 / 7,933 / 4,997) with 9,000, 8,000, 5,000 and 4,900 vertices takes rows 1, 2 and 3 and is refused once. Rows 1 and
+2 share the bevel (2); they differ in the ball, the rod and the small sphere, and every scene still shrinks strictly
+from row to row.
 
 ## D7 — Cache
 

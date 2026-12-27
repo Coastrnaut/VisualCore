@@ -165,12 +165,12 @@ the tests, not evidence.
   - Requirements: SC-R03G1905-003, SC-R03G1905-004. Depends on: T-001. — Verified 2026-12-26: `model` exit 0, prediction
     digest fd0873c8… as planned (the model prints no "reproduced yes" line, the digest is the proof);
     `documented-decls-before` 281, 0 undocumented.
-- [ ] T-R03G1905-003 (lead) Write the four briefs: files, contracts, data-model rows, model values, §Rules for every
+- [X] T-R03G1905-003 (lead) Write the four briefs: files, contracts, data-model rows, model values, §Rules for every
   file, the texts the grep checks read, the levelled form, and the hand-over folder of each agent.
   - Expected: no file stands in two briefs; the brief of C names no implementation file and that of A no Swift source of
     D.
   - Check: read against the ownership table; no run-check.
-  - Requirements: all. Depends on: T-002.
+  - Requirements: all. Depends on: T-002. — Verified 2026-12-26: the four agents' prompts carried files, contracts, model values and the frozen texts; all drafts came from them.
 
 ## Phase 2: Foundational — the TickBlend lift and the probe
 
@@ -261,7 +261,7 @@ count"; `TimeglassLitKey` "nil is the backdrop quad".
   - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-007, FR-R03G1905-008. Depends on: T-003. — Verified
     2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest
     79133aac…c756d as predicted.
-- [ ] T-R03G1905-013 [P] [US1] (D) Draft the shader file's frame, the machinery and backdrop programs and the drawing's
+- [X] T-R03G1905-013 [P] [US1] (D) Draft the shader file's frame, the machinery and backdrop programs and the drawing's
   skeleton.
   - Work: `PendulumTimeglassShaders` (`programSource(classIndex:)`, which does not throw; three merged
     `LitProgramSource.table` calls: standard stage with backdrop, pendulum, cursor; the writers),
@@ -270,13 +270,13 @@ count"; `TimeglassLitKey` "nil is the backdrop quad".
     model: the drawing "owns every GPU object through the shared lifecycle".
   - Expected: no copy of a `vc_` function; every declared uniform is used; vertex and fragment precision match.
   - Check: `pt-no-vc-copy` (row 23), at T-033; `sim-build-27-x` (row 25), at T-034.
-  - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-008, FR-R03G1905-011. Depends on: T-003.
-- [ ] T-R03G1905-014 [P] [US1] (A) Draft the parity suite: 20 grids of 64 × 64 px from fixed formulas, every program
+  - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-008, FR-R03G1905-011. Depends on: T-003. — Verified 2026-12-26: `sim-27-look-x` exit 0; machinery and backdrop grids at most 1/255.
+- [X] T-R03G1905-014 [P] [US1] (A) Draft the parity suite: 20 grids of 64 × 64 px from fixed formulas, every program
   against the twin, the zero-vector cells, the backdrops, and the vector counts.
   - Expected: at most 2 of 255 per channel; at most 32 uniform vectors (machinery 10, marks 15, dial 19, echoes 18,
     pendulum 16, cursor 10, verdict 14, backdrop 5); each grid prints its worst value.
   - Check: `sim-27-look-x` (row 26), at T-035.
-  - Requirements: FR-R03G1905-008, SC-R03G1905-001. Depends on: T-005.
+  - Requirements: FR-R03G1905-008, SC-R03G1905-001. Depends on: T-005. — Verified 2026-12-26: 20 grids at most 1/255; vectors 10, 15, 19, 18, 16, 10, 14 and 5, equal to the model.
 
 **Checkpoint:** drafts lit without states; nothing is installed yet.
 
@@ -304,17 +304,17 @@ pt-058 at frame 9 and the target of pt-093 at tick 9 show future echoes in the g
   - Check: `host-look` (row 15), `pt-no-blend-copy` (row 22), at T-031 and T-032.
   - Requirements: FR-R03G1905-004, FR-R03G1905-007. Depends on: T-012. — Verified 2026-12-26: commit ca7d9fdf2;
     `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
-- [ ] T-R03G1905-017 [P] [US2] (D) Draft the echo program: the tick is read from the tick's depth in object space,
+- [X] T-R03G1905-017 [P] [US2] (D) Draft the echo program: the tick is read from the tick's depth in object space,
   weight by `vc_ghostFade`, presence emission, sand and glass tints; opaque and depth tested.
   - Expected: 18 uniform vectors; no blending state is set.
   - Check: `sim-27-look-x` (row 26), at T-035.
-  - Requirements: FR-R03G1905-004, FR-R03G1905-008. Depends on: T-013.
-- [ ] T-R03G1905-018 [P] [US2] (A) Draft the still suite's order and echo tests on 512 × 512 px draws before the glow,
+  - Requirements: FR-R03G1905-004, FR-R03G1905-008. Depends on: T-013. — Verified 2026-12-26: echo grids 0/255, 18 vectors.
+- [X] T-R03G1905-018 [P] [US2] (A) Draft the still suite's order and echo tests on 512 × 512 px draws before the glow,
   pulse and rhythm at 0.
   - Expected: the class order of SC-R03G1905-002 holds in 5 of 5 stills over masks of at least 4 px; a smaller class
     prints `skipped`; pt-058 at frame 9 of N = 18 and pt-093 show future echoes darker than the present one.
   - Check: `stills-27-x` (row 28), at T-037.
-  - Requirements: FR-R03G1905-004, SC-R03G1905-002. Depends on: T-014.
+  - Requirements: FR-R03G1905-004, SC-R03G1905-002. Depends on: T-014. — Verified 2026-12-26: `stills-27-x-r2` exit 0: the class order holds in five stills; future echoes are glass (`testGhostsAheadAreGlass`).
 
 **Checkpoint:** the timeline reads without any interface text.
 
@@ -340,21 +340,21 @@ shows both bobs on mark 4 and no red part.
   - Check: `host-look` (row 15), at T-031.
   - Requirements: FR-R03G1905-005, FR-R03G1905-007. Depends on: T-016. — Verified 2026-12-26: commit ca7d9fdf2;
     `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
-- [ ] T-R03G1905-021 [P] [US3] (D) Draft the dial, marks and verdict programs and
+- [X] T-R03G1905-021 [P] [US3] (D) Draft the dial, marks and verdict programs and
   `setStates(_:states:kind:index:coded:)`.
   - Work: each draw writes its own part's states; a part whose key failed to code writes count 0 or L = −1 in that draw,
     so one refused dial does not dim another. An uncoded ring draws the dim glyph lamp of pendulum 0's colour.
   - Expected: 19, 15 and 14 uniform vectors; the contact frame is the only red part.
   - Check: `sim-27-look-x` (row 26), at T-035.
-  - Requirements: FR-R03G1905-005, FR-R03G1905-011. Depends on: T-017.
-- [ ] T-R03G1905-022 [P] [US3] (A) Draft the drawn state checks: pt-058 (contact frame red, not glowing), pt-049 at tick
+  - Requirements: FR-R03G1905-005, FR-R03G1905-011. Depends on: T-017. — Verified 2026-12-26: dial, marks and verdict grids at most 1/255; 19, 15 and 14 vectors.
+- [X] T-R03G1905-022 [P] [US3] (A) Draft the drawn state checks: pt-058 (contact frame red, not glowing), pt-049 at tick
   8 (no pixel with the contact's hue above the measured noise), pt-093, pt-008; and
   the reversible drawn pair of pt-058: frame 9 of N = 18 forward and backward.
   - Expected: each check compares drawn pixels with the twin's class colour, never with a stored picture; the two
     pictures of the pair are byte-equal.
   - Check: `stills-27-x` (row 28), at T-037.
   - Requirements: FR-R03G1905-005, FR-R03G1905-006, SC-R03G1905-002, SC-R03G1905-004, SC-R03G1905-008. Depends on:
-    T-018.
+    T-018. — Verified 2026-12-26: contact frame 0.24913 over 15 pixels, not glowing; pt-049 has 0 red pixels (noise 0, control 83); the pair of pt-058 is byte-equal.
 
 **Checkpoint:** every play state is readable in one still.
 
@@ -380,20 +380,20 @@ frame i of pt-058's swap equals the mirrored backward frame byte for byte.
   - Check: `host-look` (row 15), `pt-no-blend-copy` (row 22), at T-031 and T-032.
   - Requirements: FR-R03G1905-006, FR-R03G1905-009. Depends on: T-020. — Verified 2026-12-26: commit ca7d9fdf2;
     `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
-- [ ] T-R03G1905-025 [P] [US4] (D) Draft the deforming pendulum and cursor programs, `setTransition`, `setBeat`,
+- [X] T-R03G1905-025 [P] [US4] (D) Draft the deforming pendulum and cursor programs, `setTransition`, `setBeat`,
   `setReduceMotion`, `setReduceFlashing` and the glow scene with `static glow(of:)`.
   - Work: a transition writes uniforms only and rebuilds no buffer; Reduce Motion cuts to the end of the step and
     holds the beat at 0; Reduce Flashing halves the glow intensity and adds the shared limiter, and the beat runs on.
   - Expected: 16 and 10 uniform vectors; the beat comes from the caller, never from a clock.
   - Check: `sim-27-look-x`, `sim-27-safety-x` (rows 26, 27), at T-035 and T-036.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-009, FR-R03G1905-011. Depends on: T-021.
-- [ ] T-R03G1905-026 [P] [US4] (A) Draft the safety suite's motion part: `testBeatDoesNotFlash` (240 frames at 128 px),
+  - Requirements: FR-R03G1905-006, FR-R03G1905-009, FR-R03G1905-011. Depends on: T-021. — Verified 2026-12-26: 16 and 10 vectors; `testReduceMotionHoldsTheBeatAndCuts` and `testReduceFlashingHalvesTheGlowAndLimits` (0.501) pass.
+- [X] T-R03G1905-026 [P] [US4] (A) Draft the safety suite's motion part: `testBeatDoesNotFlash` (240 frames at 128 px),
   `testStepsDoNotFlash` (60 frames, pt-033's ticks 2 and 3 at N = 16), Reduce Flashing and Reduce Motion; in
   the parity suite, the vertex deformation against the twin.
   - Expected: at most 3 flashes in any 60-frame window (below 2 predicted) with a largest region change of at least 0.1
     printed; two frames at different beats are byte-equal under Reduce Motion; drawn centres within 0.5 px.
   - Check: `sim-27-safety-x`, `sim-27-look-x` (rows 27, 26), at T-036 and T-035.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-001, SC-R03G1905-006. Depends on: T-022.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-001, SC-R03G1905-006. Depends on: T-022. — Verified 2026-12-26: beat 0 flashes; steps 1 flash with a largest change of 0.1086; drawn centres at most 0.3256 px from the twin.
 
 **Checkpoint:** all four P1 stories are drafted.
 
@@ -419,20 +419,20 @@ and iOS 27.2, and tier 3 draws without glow.
   - Check: `host-look` (row 15), at T-031.
   - Requirements: FR-R03G1905-009 … FR-R03G1905-011. Depends on: T-024. — Verified 2026-12-26: commit ca7d9fdf2;
     `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
-- [ ] T-R03G1905-029 [P] [US5] (D) Complete the drawing: `setLook`, the refusal and fallback routes (`r3-g19.look`),
+- [X] T-R03G1905-029 [P] [US5] (D) Complete the drawing: `setLook`, the refusal and fallback routes (`r3-g19.look`),
   `releaseGPU`, the witnesses and the snapshot seam under `#if DEBUG || VISUALCORE_AUTOMATION`.
   - Expected: a program that does not build draws the flat scene of R03-G19-04; a refused look never reaches the
     drawing, because `TimeglassLook.init` throws; a context loss rebuilds from Swift values.
   - Check: `sim-27-safety-x` (row 27), at T-036.
-  - Requirements: FR-R03G1905-010, FR-R03G1905-011, SC-R03G1905-007. Depends on: T-025.
-- [ ] T-R03G1905-030 [P] [US5] (A) Complete the suites: glow band and tier 3 at 512 px, broken program (flat fallback),
+  - Requirements: FR-R03G1905-010, FR-R03G1905-011, SC-R03G1905-007. Depends on: T-025. — Verified 2026-12-26: `sim-27-safety-x-r2` exit 0: setup and build failures draw the flat scene with a reason; the first frame is redrawn after a context loss.
+- [X] T-R03G1905-030 [P] [US5] (A) Complete the suites: glow band and tier 3 at 512 px, broken program (flat fallback),
   over-quota glow (scene passed through), a part that cannot be coded, release and rebuild, fingerprint; the still
   writer for the five stills.
   - Work: stills are 256 × 256 px, tier 0, beat 0, at rest, with `SHA256SUMS`; the scenario of §Fixtures runs on each.
   - Expected: glow band gain ≥ 0.02 in 5 of 5, tier 3 < 0.005; 0 GPU objects left; the play fingerprint is unchanged.
   - Check: `sim-27-safety-x`, `stills-27-x` (rows 27, 28), at T-036 and T-037.
   - Requirements: FR-R03G1905-009 … FR-R03G1905-011, SC-R03G1905-005, SC-R03G1905-007, SC-R03G1905-008. Depends on:
-    T-026.
+    T-026. — Verified 2026-12-26: glow bands at 1,024 px 0.0527, 0.0304, 0.0298, 0.0293, 0.0223 (A33), tier 3 0.0; the over-quota graph passes the scene through at 16 passes (A32); an uncoded lit mark falls from 0.930 to 0.251. The uncoded ring and echo readings are printed as measured (0.7807 and 0.7184 on both sides).
 
 **Checkpoint:** every draft is handed over; none was compiled in the repository.
 
@@ -468,24 +468,24 @@ and iOS 27.2, and tier 3 draws without glow.
 
 ## Phase 9: One iOS 27.2 pass and the stills (lead)
 
-- [ ] T-R03G1905-034 (lead) Refresh `<export>` from T-033's commit (its hash in `.export-head`), clone the ANGLE
+- [X] T-R03G1905-034 (lead) Refresh `<export>` from T-033's commit (its hash in `.export-head`), clone the ANGLE
   frameworks into it with `cp -c -R`, and build once for testing.
   - Expected: `TEST BUILD SUCCEEDED`. A cold build stopped at the limit continues as `sim-build-27-x-r2`. A compile
     error is fixed in the repository, committed and exported again. After the pass, push.
   - Check: `sim-build-27-x` (row 25).
-  - Requirements: FR-R03G1905-008, FR-R03G1905-011. Depends on: T-033.
-- [ ] T-R03G1905-035 (lead) Run the look suites and the parity suite on iOS 27.2.
+  - Requirements: FR-R03G1905-008, FR-R03G1905-011. Depends on: T-033. — Verified 2026-12-26: `sim-build-27-x`, `-r2` in the shared pass and `-r3` exit 0; the last export is 373f5d4c1. The push waits for T-044.
+- [X] T-R03G1905-035 (lead) Run the look suites and the parity suite on iOS 27.2.
   - Expected: 20 grids, at most 2 of 255, centres within 0.5 px; at most 32 vectors; `PROBE pt-look-digest` equals the
     pin.
   - Check: `sim-27-look-x` (row 26).
-  - Requirements: FR-R03G1905-008, FR-R03G1905-010, SC-R03G1905-001, SC-R03G1905-007. Depends on: T-034.
-- [ ] T-R03G1905-036 (lead) Run the safety suite with the flat still suite, with no write switch set.
+  - Requirements: FR-R03G1905-008, FR-R03G1905-010, SC-R03G1905-001, SC-R03G1905-007. Depends on: T-034. — Verified 2026-12-26: `sim-27-look-x` exit 0; digest 79133aac…c756d equals the pin; at most 19 vectors.
+- [X] T-R03G1905-036 (lead) Run the safety suite with the flat still suite, with no write switch set.
   - Expected: flashes, Reduce Flashing, Reduce Motion, fallbacks and release pass; the five flat
     stills' digests equal `docs/apps/pendulum-timeglass/stills/ios27/SHA256SUMS`.
   - Check: `sim-27-safety-x` (row 27).
   - Requirements: FR-R03G1905-006, FR-R03G1905-009, FR-R03G1905-011, SC-R03G1905-006, SC-R03G1905-007. Depends on:
-    T-035.
-- [ ] T-R03G1905-037 (lead) Draw and store the five lit stills.
+    T-035. — Verified 2026-12-26: `sim-27-safety-x-r2` exit 0 (10 tests and the flat suite, coverage 1.0, stray 0); the first run failed on the test itself (A32).
+- [X] T-R03G1905-037 (lead) Draw and store the five lit stills.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is set for this one run only, to the absolute path of
     `<export>/docs/apps/pendulum-timeglass/stills-lit/ios27`; copy the five PNG files and `SHA256SUMS` to
     `docs/apps/pendulum-timeglass/stills-lit/ios27`.
@@ -493,15 +493,15 @@ and iOS 27.2, and tier 3 draws without glow.
     limit 0; the log holds `SHA256SUMS: ok (5 stills)`.
   - Check: `stills-27-x`, `stills-copied-27`, `stills-sums-27` (rows 28 … 30).
   - Requirements: FR-R03G1905-006, FR-R03G1905-011, SC-R03G1905-002, SC-R03G1905-004, SC-R03G1905-005,
-    SC-R03G1905-008. Depends on: T-036.
-- [ ] T-R03G1905-038 (lead) Look at the five stills with the table of quickstart step 7, record one sentence for each,
+    SC-R03G1905-008. Depends on: T-036. — Verified 2026-12-26: `stills-27-x-r2` (8 tests), `stills-copied-27` and `stills-sums-27` exit 0, 5 stills; the first run failed on the 512-px band (A33).
+- [X] T-R03G1905-038 (lead) Look at the five stills with the table of quickstart step 7, record one sentence for each,
   show that R03-G19-04's stills did not change, and commit the stills.
   - Work: if a figure misses its bound, the measuring size is raised or the model consulted, never a threshold lowered;
     a changed look value repeats §RECORD rule and T-034 … T-037.
   - Expected: present echo, sand and glass sides, held sectors and film are named per still; anything unclear is
     recorded as such.
   - Check: `g1904-stills-unchanged` (row 31).
-  - Requirements: FR-R03G1905-002 … FR-R03G1905-005, SC-R03G1905-008. Depends on: T-037.
+  - Requirements: FR-R03G1905-002 … FR-R03G1905-005, SC-R03G1905-008. Depends on: T-037. — Verified 2026-12-26: `g1904-stills-unchanged` exit 0. Seen at 256 px. pt-001: one bob, a row of ghosts to the glowing echo at the cursor, dial sectors clear. pt-021: two pendulums, one row tinted green, tall sand sectors. pt-041: ghosts fade and stay visible on the warm backdrop. pt-061: three pendulums and three glowing echoes; the rings around them are too small to tell from the glow. pt-081: four pendulums and four glowing echoes; the badge corners under the shadows cannot be read. Both unclear points go to R03-G19-07's readability check.
 
 ## Phase 10: Polish and close (lead)
 

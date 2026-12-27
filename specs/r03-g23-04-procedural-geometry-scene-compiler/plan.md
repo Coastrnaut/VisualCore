@@ -92,7 +92,7 @@ specs/r03-g23-04-procedural-geometry-scene-compiler/
 | `Packages/ExperiencesRound03/AuroraGeode/SceneTests/AuroraGeodeScenePinSetTests.swift` | agent B | new | 20 |
 | `Packages/ExperiencesRound03/AuroraGeode/SceneTests/AuroraGeodeSceneProbeTests.swift` (phases 1 and 2) | agent C | new | 400 |
 | `Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeGeometryDrawing.swift` | agent D | new | 210 |
-| `Packages/ExperiencesRound03/AuroraGeode/ExperienceTests/AuroraGeodeStillTests.swift` | agent D | new | 190 |
+| `Packages/ExperiencesRound03/AuroraGeode/ExperienceTests/AuroraGeodeStillTests.swift` | agent C | new | 190 |
 | `docs/apps/aurora-geode/stills/ios27/*.png`, `SHA256SUMS` | lead (copied from the export) | new | 5 PNG |
 | `.github/workflows/ci.yml` | lead | edited only after `ci-mirror-a` > 432 s | +6 / −1 |
 | `docs/automatedtesting.md` (scene suites, commands, lessons, date) | lead | edited | +25 |
@@ -109,7 +109,7 @@ AuroraGeodeLevel + AuroraGeodeSetting + tier
   └─ AuroraGeodeSceneCache.snapshot(setting:tier:)          (compile = the same path without a cache)
        ├─ refuse: tier → setting (sources, aim, point, shared, locked)                        (D5)
        ├─ FamilyBudget.round3(.crystalSolids, tier:)                                           (D6)
-       ├─ AuroraGeodeCrystal.readout(level, setting), once per snapshot                        (D3)
+       ├─ AuroraGeodeCrystal.readout(level, setting), once for all parts and records           (D3)
        │    → facets, exits[i][b], aurora[k], judgement (physical)
        ├─ records: nine kinds in scene order                                                   (D4)
        ├─ per detail row, from the tier's own row down
@@ -147,7 +147,7 @@ uses the products before R03-G23-10.
 | # | Decision | Rejected | Source |
 |---|---|---|---|
 | 1 | Nine part kinds, one closed mesh per part | one mesh per scene (an edit would rebuild all); a part per rod (more draw calls) | C2 |
-| 2 | One readout per snapshot decides every fact; the exit point only places a rod | a second exit comparison in the scene | C4, D3 |
+| 2 | One readout decides every fact of the parts (`readoutHash` and `judge` only give the two closing lines); the exit point only places a rod | a second exit comparison in the scene | C4, D3 |
 | 3 | The slab is an exact solid from the level's half-planes, chamfered by 1/16 | an extruded outline (no bevel, corners by float) | C5, D2 |
 | 4 | Packed exact cache key, no intern table | keys from hashed records (collisions); an intern table (state to reset) | D7 |
 | 5 | Own steep camera in the game: shared framing, then yaw 0 and pitch 1.0 | a pitch parameter in `SphereFraming` for one caller | Q2, D8 |
@@ -186,6 +186,10 @@ start and `3.1/3,2.1/5` (records text equal to the spec), cx-spill start (`impos
 (block mark, `locked 0` refusal), wide start (four sources, 21 parts), ag-077 and ag-098 targets (largest), ag-010
 start (least), ag-002 target, ag-021 second edit and ag-001 start (the counterexamples), ag-082 start (the only stray).
 
+Two populations are synthetic and enumerated in contracts/scene.md §7, so that Swift can build them again: the 2,541
+settings of `refusalPopulation` (point P6) and the vertex budgets 9,000, 8,000, 5,000 and 4,900 of `stepDownSeam` on
+ag-077's target (point P7).
+
 ## Pre-mortem: crystal solids visual complexity
 
 *Imagined failure, one month later:* the scene gate is sealed, all counts agree, and R03-G23-05 stops because players
@@ -195,7 +199,7 @@ are one pixel wide, and a second light's ball sits on a rod's mark.
 | Cause | Sign | What this plan does |
 |---|---|---|
 | A curtain 0.90 high hides 0.58 of bed behind it at pitch 1.0; the badge stands only 0.34 behind | model: 139 of 139 matched N badges hidden, 190 of 816 overall | R1: R03-G23-05 must draw curtains translucent; written into its hand-over; the still test checks outlines and one renderer per part, and is not asked to show these badges (spec §GL-still acceptance) |
-| Eight facets, three lights, nine rods on a small screen | rods 1.0 … 1.4 px at 256 px; ag-081 … ag-100 first | counts and widths are printed (`still_scene`); the lead looks at ag-061 and ag-081 before the commit |
+| Eight facets, three lights, nine rods on a small screen | rods 1.0 … 1.4 px at 256 px; ag-081 … ag-100 first | parts, vertices and keys are printed (`still_scene`), widths stand in research D8; the lead looks at ag-061 and ag-081 before the commit |
 | Rod marks cross other lights | model: 98 of 3,003 marks touch another light's mark, none is hidden inside one, 40 overlap a mark of another fan | the same mark also stands on the curtain; R03-G23-05 may slide marks |
 | The stray diamond covers the curtain's own mark | about 54 % of the circle at pitch 1.0 | R1 covers it: the look gate decides the diamond's height or outline |
 | The bounding sphere moves when a diamond appears | camera target 0.08 higher | R2: R03-G23-06 frames once per level |
@@ -212,7 +216,8 @@ Early warnings: the five stills of `stills-27`, read by eye before their commit;
 2. Replace the old export by `git archive HEAD` (whole tree).
 3. APFS-clone (`cp -c -R`) `External/projectm-ios/Build/ANGLEFrameworks` to the same relative place in the export.
 4. Warm up with the export's `xcodebuild_package.py --action build-for-testing` (same package, scheme and destination):
-   a shell step, so that the 540 s of `sim-27` hold no cold build.
+   a shell step, so that the 540 s of `sim-27` hold no cold build. This is the first iOS compile of the drawing and the
+   still tests, which are empty on macOS; nothing of this gate is pushed before it exits 0 (point P1).
 5. `sim-27` with `TEST_RUNNER_VC_WRITE_STILLS` unset. Then export the variable in the shell only and run `stills-27`.
 6. Copy the PNGs, write `SHA256SUMS`, run `stills-copy-equal-27`.
 7. Each tick names the exported HEAD and the tree hashes of `ExperiencesRound03`, `VisualCore` and
@@ -228,9 +233,13 @@ Group a of `round03-host-tests` holds Aurora Geode (`.github/workflows/ci.yml:29
 Locksmith's new curriculum suites. A move is likely.
 
 - Up to 432 s: `ci.yml` stays. Above 432 s, or stopped at 540 s: the edit below, in its own commit, after
-  `ci-mirror-h` and `ci-mirror-a-r2`, before the push.
+  `ci-mirror-h` and `ci-mirror-a-r2`. It is pushed with the scene and experience commits after the first iOS compile.
+- `ci-mirror-a-r2` up to 432 s: done. Between 432 and 459 s: a warning recorded in the tick, since the sibling gates
+  move at 459 s. Above 459 s: Snowflake Foundry joins Aurora Geode in the new group (`'AuroraGeode|SnowflakeFoundry'`),
+  and both groups are measured again as `ci-mirror-h-r2` and `ci-mirror-a-r3` (point P4). Group a has gained tests of
+  other games since the 352.6 s, so this can happen.
 - The line numbers, the filter and the next free letter are read from `ci.yml` at the edit. If another gate took h, the
-  next free letter is used, also in the row names. One writer of `ci.yml` at a time.
+  next free letter is used, also in the row names. The lead alone edits `ci.yml`, one gate at a time.
 
 The exact edit has two parts. First, in the filter line of group a, delete the text
 `AuroraGeode|`; every other name stays. Second, add these four lines directly after the filter line of the last group
@@ -269,7 +278,7 @@ estimates from the sibling gates' records on this Mac; the measured value replac
 | 15 | `vc-unchanged-experience` | `git diff --exit-code --stat <experience commit>^ <experience commit> -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | exit 0, no output | 1 |
 | 16 | `api-baseline` | `python3 scripts/check_public_api.py` | exit 0 against the committed baseline (6,591 declarations at `8470fde07`) | 2 |
 | 17 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|AuroraGeode\|SnowflakeFoundry\|GeodeLocksmith'` (re-read from `ci.yml`) | exit 0 and at most 432 s, or the move | 445 … 540 |
-| 18 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27` | exit 0; five digests equal to the pins; stills drawn with 9, 14, 16, 20 and 18 renderers, none written | 160 |
+| 18 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27` | exit 0; five digests equal to the pins; stills drawn with 9, 14, 16, 20 and 18 renderers, coverage printed, none written | 160 |
 | 19 | `stills-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests --result-name r03g2304-stills-27` | exit 0; five PNGs with the hashes that `sim-27` printed | 22 |
 | 20 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills/ios27 --b <export>/docs/apps/aurora-geode/stills/ios27 --limit 0` | worst 0/255 over 5 stills | 2 |
 | 21 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2304-ag-api.txt --update` | 271 declarations, 0 undocumented | 1 |
@@ -285,10 +294,22 @@ estimates from the sibling gates' records on this Mac; the measured value replac
 | 31 | `ag-core-unchanged-r2` | as `ag-core-unchanged` | exit 0, before the seal | 1 |
 | 32 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0; last, after any `planning_index.py build` | 5 |
 | F1 | `ci-mirror-h` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'AuroraGeode'` | only if row 17 is above 432 s: exit 0, at most 432 s | 200 |
-| F2 | `ci-mirror-a-r2` | row 17 without `AuroraGeode\|` | only with F1: exit 0, at most 432 s | 330 … 430 |
+| F2 | `ci-mirror-a-r2` | row 17 without `AuroraGeode\|` | only with F1: exit 0, at most 432 s, or §CI's rule above that | 330 … 430 |
 
 Thirty-two rows and two conditional ones. `scripts/prepush_scan.py` runs before every push and is no row. A rerun after
-a source edit takes a new suffix (`-r3`); `docs-r2` follows any later document edit.
+a source edit takes a new suffix (`-r3`); `docs-r2` follows any later document edit. A rerun of row 18 or 19 gives its
+`--result-name` the same suffix (`r03g2304-sim-27-r2`): the name fixes the path of the result bundle, and `xcodebuild`
+refuses a path that exists.
+
+**Base of rows 1, 3 and 31.** R03-G23-03 is still open and may touch `AuroraGeode/Core` or `CoreTests`. Before each of
+these rows the lead reads `git log --format=%h 8470fde07..HEAD --` with the row's paths. A recorded commit of R03-G23-03
+printed there replaces the base and is named in the tick; any other commit is traced first. If the resource or a digest
+changed, the model runs again before anything else (point P3).
+
+**Row 22 compiles this gate's files again.** The compiler reports a slow expression only for a file it compiles, and the
+shared `.build-typecheck` is incremental and used by other gates. Before the row the lead runs `touch` on every Swift
+file of this gate, and the row counts only when its log names the module's sources as compiled; the tick quotes that
+line. (Ruling of 2026-12-26: a folder of its own would need a cold build of unknown length.)
 
 **Exit 0 is not enough for a filtered row**, because a filter that matches nothing runs 0 tests and exits 0. The log
 must show the number of tests: `probe` 1 in phase 1, `probe-r2` 3; `host-scene` and `host-scene-a2` 37 (34 scene tests
@@ -306,15 +327,18 @@ keeps its failed attestation; `seal` lists it.
 1. **Base (lead).** Re-read HEAD and the ledger. R03-G23-03 must be recorded as pass before this gate is recorded.
    Rows 1 … 3. Contract compile: the declarations of contracts/scene.md with trivial bodies, plus a file that uses every
    test-side name of its §7, are built in the export before anyone drafts.
-2. **Drafts (agents A, B, C in parallel).** A: the three scene files. B: fixtures, tests, pin set. C: probe. They work
-   from the contract and the model; no agent builds.
+2. **Drafts (agents A, B, C in parallel).** A: the three scene files. B: fixtures, tests, pin set. C: probe, then the
+   still tests, so that nobody tests their own code (point P2). They work from the contract and the model; no agent
+   builds.
 3. **Phase 1 (lead).** Manifest: the test target `AuroraGeodeSceneTests` alone with the probe file's phase 1. Row 4. A
    difference from the model stops the work.
 4. **Scene (lead).** Manifest: product and target `AuroraGeodeScene`. Rows 5 … 7, pins written from two agreeing runs,
    rows 8 … 12. Commit "scene". Row 14.
-5. **Experience (agent D during step 4; lead).** Manifest: `AuroraGeodeExperience` and its tests. Row 13. Commit
-   "experience". Row 15, row 16. Row 17 on this tree, then the move with F1 and F2 when it is due; only then push.
-6. **Simulator (lead).** Export, clone, warm-up, rows 18 … 20. The lead looks at the five stills. Commit.
+5. **Experience (agent D: the drawing, once A, B or C has finished; lead).** Manifest: `AuroraGeodeExperience` and its
+   tests. Row 13. Commit "experience". Row 15, row 16. Row 17 on this tree, then the move with F1 and F2 when it is due.
+   No push yet.
+6. **Simulator (lead).** Export, clone, warm-up. When the warm-up exits 0: pre-push scan and the first push (scene,
+   experience, CI move). Rows 18 … 20. The lead looks at the five stills. Commit, scan, push.
 7. **Measure (lead).** Rows 21 … 25.
 8. **Documents (lead).** `docs/automatedtesting.md`, README row and date, hand-over to R03-G23-05 and R03-G23-06.
    Row 26, rows 27 … 29 one at a time, row 30.

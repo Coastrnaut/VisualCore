@@ -114,8 +114,8 @@ extension AuroraGeodeSceneCompiler {
     static func rulesBoundParts(row: Int) throws(AuroraGeodeSceneError) -> [AuroraGeodeScenePart]
     #endif
 }
-extension AuroraGeodeSceneCache {   // written in the class body
-    convenience init(level: AuroraGeodeLevel, partCap: Int)
+extension AuroraGeodeSceneCache {   // both are written in the class body; an extension cannot hold a designated init
+    init(level: AuroraGeodeLevel, partCap: Int)   // designated; the public `init(level:)` calls it with partCap 256
     func snapshot(setting: AuroraGeodeSetting, tier: Int, budget: FamilyBudget)
         throws(AuroraGeodeSceneError) -> AuroraGeodeSceneSnapshot
 }
@@ -149,11 +149,13 @@ of SC-R03G2304-004 is the SHA-256 of the 200 records texts one after another in 
 ## 4. Fail-closed order
 
 `tier` → `setting(reason:)` ("sources"; per source i "aim <i>", "point <i>", "shared <i>"; then per locked source
-"locked <i>") → budget lookup (a missing family budget is `.tier`) → one readout → records → rows from the tier's own
-row down (`SceneRowPlan.firstFitting`), `.budget(tier:vertices:)` with the last row's vertices when none fits →
+"locked <i>") → budget lookup (a missing family budget is `.tier`) → one `readout`, which every part and record uses;
+`readoutHash` and `judge` evaluate the kernel again for the two closing lines → records → rows from the tier's own row
+down (`SceneRowPlan.firstFitting`), `.budget(tier:vertices:)` with the last row's vertices when none fits →
 `.mesh(part:reason:)` for a builder error or an open part (`SceneMeshBuild.closed`). A `PolytopeError` or
-`PolytopeMeshError` of the crystal becomes `.mesh(part: "crystal 0", reason:)`. A refused call builds nothing and leaves
-`levelBuilds` and `partBuilds` as they were. Every refusal has the reason code `r3-g23.scene`.
+`PolytopeMeshError` of the crystal becomes `.mesh(part: "crystal 0", reason:)`; the solid is clipped and chamfered
+before `SceneMeshBuild.closed` is called, since that closure may throw a `MeshError` only. A refused call builds nothing
+and leaves `levelBuilds` and `partBuilds` as they were. Every refusal has the reason code `r3-g23.scene`.
 
 ## 5. Cache
 
@@ -189,6 +191,7 @@ public final class AuroraGeodeGeometryDrawing: RenderScene {
 }
 ```
 
+`render` passes the aspect of the context to `AuroraGeodeSceneCompiler.camera(_:aspect:)` and to `projection(aspect:)`.
 Internal: `partBuilds: Int`, and under `#if DEBUG || VISUALCORE_AUTOMATION` the seams `failSetupForTesting: Bool` and
 `failAfterBuildsForTesting: Int?`.
 
@@ -205,19 +208,30 @@ Internal: `partBuilds: Int`, and under `#if DEBUG || VISUALCORE_AUTOMATION` the 
   `varietyIsNotRead`, `cameraIsSteepAndShared`, `lightPointsAreTheMarks`, `boundsAndGaps`,
   `fixturesAreR03G2301s` (fingerprints), `counterexamples` (three), `digestsArePinned` (debug only),
   `probeCompileTimeOfTheLargestLevel` (prints, asserts no time). 34 tests. The last one and
-  `recordsDigestOfTheCurriculum` also run in the release row `compile-time`.
+  `recordsDigestOfTheCurriculum` also run in the release row `compile-time`; only the `PROBE compile-ms` of that row is
+  the value of SC-R03G2304-008, the one a debug run prints is not.
+  - `stepDownSeam` compiles ag-077's target on tier 0 with vertex budgets of 9,000 (row 1, 8,443 vertices), 8,000 (row
+    2, 7,933), 5,000 (row 3, 4,997) and 4,900 (refused, `.budget(tier: 0, vertices: 4997)`).
+  - `refusalPopulation` enumerates 2,541 settings of 15 levels, the ten literal and the five still levels: the start;
+    one source fewer; one more at `1.1/0`; per source the aims −1 … 8 and every point −1 … W + 1, −1 … H + 1.
+    Expected: 759 boards, 30 `sources`, 56 `aim`, 1,562 `point`, 36 `shared`, 98 `locked`.
+  - `boundsAndGaps` measures the nine gaps of the probe table on the compiled parts, whose shapes are found by the
+    vertex counts of their builders. Each is at least its formula less 1e-9: a faceted ball lies inside its sphere.
 - `AuroraGeodeScenePinSetTests.noDigestIsRecord`.
 - `AuroraGeodeSceneProbeTests` (serialized): `piecesAndRulesBound` (phase 1: prints the first 8 promised lines from the
   shared builders; phase 2: builds them again through the seams of §2 and prints only a difference, as `PROBE error …`,
   so that no line appears twice), `probeLines` (phase 2: prints all 341 once, in order, and asserts the number of lines
   per kind), `probeReplayCost` (phase 2: prints `PROBE replay-ms <ms>`, outside the 341). 3 tests.
 - `AuroraGeodeStillTests` (iOS): `stillsMatchTheCPUCoverage` (also: `gpuParts` equals the part count, 9, 14, 16, 20 and
-  18), `releaseAndRebuild`, `failureDrawsNothingPartial`. 3 tests.
+  18), `releaseAndRebuild`, `failureDrawsNothingPartial`. 3 tests. Per still it prints two lines outside the 341:
+  `PROBE still <id> <runtime> sha256=<hex>` and
+  `PROBE still-coverage <id> <runtime> covered <n> drawn <r> stray <r>` (covered pixels, then the two ratios).
 - Test-side names shared by the fixture, test and probe writers: `AuroraGeodeSceneFixtures` (ten kernel levels with
   fingerprints, fx-small's solution and four-edit path; statics `loaded`, `witnesses`, `sweep`, `stepRows`, `cacheWalk`,
   `pinnedIndices`), `AuroraGeodeSceneModel` (layout, shapes and records again from the spec),
   `AuroraGeodeSceneTruth` (the kernel's rules again from the rule text). `pinnedDigests` is in `AuroraGeodeSceneTests`,
-  `promisedLines` in the probe suite.
+  `promisedLines` in the probe suite. The four-edit path of fx-small is `3.3/2,3.1/5` → `3.3/2,2.1/5` → `3.2/2,2.1/5` →
+  `3.1/2,2.1/5` → `3.1/3,2.1/5` (step source 1 W, step source 0 S twice, turn source 0 to aim 3).
 
 ### Promised probe lines (frozen formats)
 
@@ -235,6 +249,15 @@ The model writes them to `probe.txt`: 341 lines, SHA-256
 | 3 | `PROBE counterexample cx1 …`, `cx2 …`, `cx3 …` |
 | 5 | `PROBE still_scene <id> parts=<p> vertices=<v> keys=<n> witness-edits=<n>` |
 | 1 each | `steps`, `aurora_changes`, `memory`, `records_digest`, `counts_digest`, spelled as in `probe.txt` |
+
+How the summary lines are computed (three decimals where a decimal is shown):
+
+- `bounds`: least and greatest `boundsRadius`, least and greatest y over the 200 start and target scenes.
+- `gaps`, from the layout constants of `AuroraGeodeSceneModel`:
+  curtain-curtain = 0.30 − 0.22; badge-badge = 0.30 − 2 · 0.12; glyph-curtain = 1.05 − 0.015 − 1.02;
+  mark-rod = 0.71 − 0.015 − 0.68; pip-pip = 0.10 − 2 · 0.04; ball-pip = 0.95 − 0.04 − 0.85;
+  rod-ball = 0.28 − 0.03 − 0.20; frame-badge = 0.18 · √½ − 0.12 (seen from above); pane-light = 0.62 − 0.55.
+- `memory`: 64 bytes per vertex and 12 per triangle of the rules bound, rows 0 and 3.
 
 Letters of `kinds=`: g, c, p, l, t, s<i>, f<i>, a<k>, v.
 `counts_digest` is the SHA-256 of one line per scene of the 200:

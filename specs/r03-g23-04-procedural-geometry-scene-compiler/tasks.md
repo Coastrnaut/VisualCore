@@ -22,9 +22,10 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
   - An argv that starts with `timeout 540` needs no option. Every other check takes `--timeout 540` before the `--`,
     except the three script-test runs (`--timeout 900`).
   - The `|` in a quoted `--filter` value is alternation inside one argument.
-  - A rerun after a failure or a change takes the next free `-rN`. Exceptions: RECORD runs are `host-scene`,
-    `host-scene-a2`, `-a3` …; reruns of the phase-1 probe are `probe-a2`, `-a3` …; `host-scene-r2`, `probe-r2`,
-    `ci-mirror-a-r2` and `ag-core-unchanged-r2` are planned names, so their reruns start at `-r3`.
+  - A rerun after a failure or a change takes the next free `-rN`; a rerun of row 18 or 19 also gives its
+    `--result-name` that suffix, because `xcodebuild` refuses an existing result bundle. Exceptions: RECORD runs are
+    `host-scene`, `host-scene-a2`, `-a3` …; reruns of the phase-1 probe are `probe-a2`, `-a3` …; `host-scene-r2`,
+    `probe-r2`, `ci-mirror-a-r2` and `ag-core-unchanged-r2` are planned names, so their reruns start at `-r3`.
   - `TEST_RUNNER_VC_WRITE_STILLS` lives in the shell environment of one run, never in an argv.
 - **Exit 0 is not enough for a filtered row.** A filter that matches nothing also exits 0. Each tick quotes the number
   of tests from the log: 1 (`probe`), 37 (`host-scene`, `host-scene-a2`), 38 (`host-scene-r2`), 1 (`pin-set`), 3
@@ -35,7 +36,7 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
   tick, run-check or ledger write happens while script tests of any gate run.
 - **Base:** `8470fde07` in rows 1, 3 and 31. Before each of them the lead reads `git log --format=%h 8470fde07..HEAD --`
   with the row's paths; a recorded commit of R03-G23-03 printed there replaces the base and is named in the tick
-  (point P3). At tasks time nothing is printed.
+  (point P3; plan §Run-checks). At tasks time nothing is printed.
 - **`<export>`** is the relative path of plan §Simulator route: a `git archive HEAD` export outside the documents
   folder. The real path stands only in the attested argv.
 - **Paths:** `AG` is `Packages/ExperiencesRound03/AuroraGeode`. Argvs are written in full.
@@ -76,7 +77,7 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
   once.
 - **Commits**, in this order: scene, experience, CI move (only if due), stills, docs, close. Explicit paths, no
   trailers. `scripts/tick_task.py` commits the whole tree, so ticks go into the commit of their step by hand. No commit
-  holds the pin literal "RECORD".
+  holds a pin whose value is "RECORD" (the word itself stays in the two tests that look for it).
 - **Pushes:** each follows `python3 scripts/prepush_scan.py`, whose result is read before the push starts. The scene,
   experience and CI-move commits stay local until the iOS files have compiled once (T-029). Pushes are batched so that
   a CI run can finish.
@@ -179,7 +180,8 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
   - Files: `<export>` only; nothing in the repository.
   - Work: replace `<export>` with `git archive HEAD` and APFS-clone the ANGLE frameworks into it. Write there every
     declaration of contracts/scene.md §1, §2 and §6 with trivial bodies, a file that uses every test-side name of its
-    §7, and the three manifest steps. Build for macOS (`swift build --build-tests`) and for iOS 27.2 (the export's
+    §7, and the three manifest steps. `AuroraGeodeSceneCache` needs its designated `init(level:partCap:)` in the class
+    body, or it does not compile. Build for macOS (`swift build --build-tests`) and for iOS 27.2 (the export's
     `xcodebuild_package.py --action build`); count with the export's `check_public_api.py`.
   - Expected: both builds exit 0; 52 scene and 11 experience declarations, or the contract and row 21's 271 are
     corrected first. Scratch, not evidence: no run-check. The trivial bodies are deleted afterwards.
@@ -344,14 +346,16 @@ row.
       (`r03-g23-locked`, `r03-g23-tight`), 6 (`r03-g23-fx-small`), 7 (ag-041) and 8 facets (ag-042, `r03-g23-wide`).
     - `countsDigest`: `529bc7411aafc42371c3783542496d2be7439ed1d222c5ff4dba88abb12c7013`.
     - `boundsAndGaps`: lowest y 0, highest 1.225, radii 3.964 … 6.443, nothing more than 0.94 outward; the nine gaps of
-      the model's `PROBE gaps` line; the lanes also fit ag-061's side of length 1.
+      contract §7, each measured on the compiled parts and at least its formula less 1e-9; the lanes also fit ag-061's
+      side of length 1.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-002, FR-R03G2304-009, SC-R03G2304-001, SC-R03G2304-003; US3-1, US3-2; E1, E2, E4.
   - Depends on: T-R03G2304-011.
 - [ ] T-R03G2304-014 [US3] (agent A) Closure, builder errors and bounds.
   - Files: `AG/Scene/AuroraGeodeSceneCompiler.swift`.
   - Work: every part goes through `SceneMeshBuild.closed`; a failure becomes `.mesh(part: "<kind> <index>", reason:)`,
-    a `PolytopeError` or `PolytopeMeshError` `.mesh(part: "crystal 0", reason:)`; the sphere comes from
+    a `PolytopeError` or `PolytopeMeshError` `.mesh(part: "crystal 0", reason:)`, caught before the call, since the
+    closure of `closed` may throw a `MeshError` only; the sphere comes from
     `MeshBounds.sphere(enclosing:)`.
   - Expected: T-013's tests pass in T-024.
   - Requirements: FR-R03G2304-001, FR-R03G2304-009.
@@ -390,7 +394,7 @@ play fingerprint is unchanged.
       1,897 keys per row, at most 35 for one level.
     - `sceneCacheEvictsOldestPastItsCap`: cap 4; an evicted part is built again and is equal.
     - `replayGivesOneScenePerSetting`: the witnesses of the five still levels (21 settings) and fx-small's four-edit
-      path (5), tier 3, compiled twice and equal; each witness ends on `solved`.
+      path of contract §7 (5), tier 3, compiled twice and equal; each witness ends on `solved`.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-003, FR-R03G2304-010, FR-R03G2304-011, SC-R03G2304-005; US1-3, US4-1, US4-3.
   - Depends on: T-R03G2304-015.
@@ -421,7 +425,8 @@ play fingerprint is unchanged.
   - Depends on: T-R03G2304-017.
 - [ ] T-R03G2304-019 [US4] (agent A) Validation, records and digests.
   - Files: `AG/Scene/AuroraGeodeSceneCompiler.swift`.
-  - Work: tier → `boardReason` in `isBoard`'s order → budget lookup → one readout → records → rows (contract §4).
+  - Work: tier → `boardReason` in `isBoard`'s order → budget lookup → one readout for parts and records, `readoutHash`
+    and `judge` for the two closing lines → rows (contract §4).
     Records are integers joined by `CurriculumText.joined`; `recordsDigest` and `digest` through `StableHash.sha256Hex`
     over the texts of contract §3.
   - Expected: T-015's and T-017's tests pass in T-024.
@@ -429,7 +434,8 @@ play fingerprint is unchanged.
   - Depends on: T-R03G2304-014.
 - [ ] T-R03G2304-020 [US4] (agent A) The cache.
   - Files: `AG/Scene/AuroraGeodeSceneCache.swift`.
-  - Work: level-only parts once per row; source, fan and aurora parts in `MeshCache(maxEntries: 256)` under the packed
+  - Work: the designated `init(level:partCap:)` in the class body and the public convenience `init(level:)` (contract
+    §2); level-only parts once per row; source, fan and aurora parts in `MeshCache(maxEntries: 256)` under the packed
     key of contract §5; the verdict per snapshot. `compile` and `snapshot` share one path. `MeshCache` loses the error
     type: a plain `catch` passes an `AuroraGeodeSceneError` on and turns anything else into `.mesh(part:reason:)`.
   - Expected: T-016's tests pass in T-024.
@@ -458,7 +464,8 @@ SHA-256.
     - `stillsMatchTheCPUCoverage`: ag-001, ag-021, ag-041, ag-061 and ag-081 at their targets, tier 0, 256 × 256, clear
       black, through `RenderHost.renderOffscreen`; `gpuParts` equals the part count (9, 14, 16, 20, 18); at least 95 %
       of the `ProjectedCoverage` pixels lit within 1 px, at most 2 % stray; the play fingerprint unchanged; prints
-      `PROBE still <id> <runtime> sha256=<hex>` and the measured coverage (point P5); writes a PNG only when
+      `PROBE still <id> <runtime> sha256=<hex>` and `PROBE still-coverage <id> <runtime> covered <n> drawn <r> stray
+      <r>` (contract §7); writes a PNG only when
       `VC_WRITE_STILLS` names a folder.
     - `releaseAndRebuild`: `releaseGPU()`, a memory warning and a new context each leave 0 renderers; the next frame is
       rebuilt from the CPU snapshot with equal pixels.
@@ -470,8 +477,9 @@ SHA-256.
 - [ ] T-R03G2304-023 [P] [US5] (agent D) The drawing.
   - Files: `AG/Experience/AuroraGeodeGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the 11 public lines of contract §6 over `PartMeshDrawing<AuroraGeodeScenePartKey>`, the nine colours of spec
-    §GL-still acceptance, `partBuilds` and the two guarded failure seams. No GLSL and no coverage mask. The header names
-    the thread and the parts an edit rebuilds: the moved source and its fan, changed aurora parts, the verdict.
+    §GL-still acceptance, the camera at the aspect of the context, `partBuilds` and the two guarded failure seams. No
+    GLSL and no coverage mask. The header names the thread and the parts an edit rebuilds: the moved source and its fan,
+    changed aurora parts, the verdict.
   - Expected: T-022's tests pass in T-030.
   - Requirements: FR-R03G2304-011, SC-R03G2304-006.
   - Depends on: T-R03G2304-003.
@@ -506,8 +514,9 @@ SHA-256.
 - [ ] T-R03G2304-026 (lead) The full probe, the copy check, the kernel and the scene commit.
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare row 10's log with `probe.txt` by the `diff` of quickstart §3. Read the scene diff for a force unwrap
-    or `fatalError`, which row 12 does not look for. Commit `Package.swift`, the seven files, the documents and the
-    ticks; do not push. Then row 14 with the commit's hash; its record goes into the next commit.
+    or `fatalError`, which row 12 does not look for, and for its imports: no Rendering, UIKit or clock. Commit
+    `Package.swift`, the seven files, the documents and the ticks; do not push. Then row 14 with the commit's hash; its
+    record goes into the next commit.
   - Expected: 3 tests and an empty `diff` over 341 lines, no `PROBE error`; row 11 prints 176 tests in 15 suites; row 12
     prints all three file names; row 14 prints nothing.
   - Check: `probe-r2` (row 10): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
@@ -541,8 +550,9 @@ SHA-256.
     plan's and is named in the tick. Up to 432 s: no edit, F1 and F2 are not run. Above 432 s, or stopped at 540 s (the
     timeout is the measurement): run F1 and F2, make the two-part edit of plan §CI with the measured seconds and the
     next free letter, and commit it alone. A letter other than h also changes the row name of F1.
-  - Expected: every touched group mirrors in at most 432 s, and no game is lost from the union of the filters. If F2 is
-    above it, point P4 applies. A timed-out mirror leaves a failed attestation, which `seal` lists.
+  - Expected: every touched group mirrors in at most 432 s, and no game is lost from the union of the filters. F2 from
+    432 to 459 s is a warning in the tick; above 459 s Snowflake Foundry moves too and both groups are measured again
+    (plan §CI). A timed-out mirror leaves a failed attestation, which `seal` lists.
   - Check: `ci-mirror-a` (row 17): argv in the plan.
   - Conditional: `ci-mirror-h` (row F1): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'AuroraGeode'`.
@@ -606,8 +616,10 @@ SHA-256.
   - Depends on: T-R03G2304-031.
 - [ ] T-R03G2304-033 (lead) The slow-expression scan and the release run.
   - Files: none.
-  - Work: search row 22's log for an Aurora Geode file name; the iOS-only files are outside that build. Read row 23's
-    printed time.
+  - Work: `touch` every Swift file of this gate before row 22, since only a compiled file can warn (plan §Run-checks);
+    the log must name the module's sources as compiled. Search it for a warning with an Aurora Geode file name. The
+    iOS-only files are outside that build. Read row 23's printed time; the `compile-ms` lines of debug runs do not
+    count.
   - Expected: no slow expression in a file of this gate; row 23 runs 2 tests, the records digest `d94f22a1…` also holds
     in release, and `PROBE compile-ms <value>` is read against 50 ms. A higher value is a finding in the tick, not a
     failed test.
@@ -725,7 +737,7 @@ The Requirements field of each task is the full map; these tables name the provi
 
 | Requirement | Proving test or check |
 |---|---|
-| FR-R03G2304-001 | `everyCurriculumLevelCompiles`, `varietyIsNotRead`, `digestsArePinned`; imports read in T-026 |
+| FR-R03G2304-001 | `everyCurriculumLevelCompiles`, `varietyIsNotRead`, `digestsArePinned`; the signature of `compile` (P9); imports read in T-026 |
 | FR-R03G2304-002 | `levelPartsShowTheLevel`, `boundsAndGaps` |
 | FR-R03G2304-003 | `levelPartsShowTheLevel`, `crystalKeepsEveryFacet`, `witnessEditsChangeOnlyTheirParts` |
 | FR-R03G2304-004 | `sourcesShowPointLockAndNumber`, `rodsEndOnTheExitPoints`, `spillsHaveTheirBead` |
@@ -735,7 +747,7 @@ The Requirements field of each task is the full map; these tables name the provi
 | FR-R03G2304-008 | `everySceneFitsItsTier`, `rulesBoundFitsEveryTier`, `budgetsExistForEveryTier`, `stepDownSeam` |
 | FR-R03G2304-009 | `everyPartIsClosed`, `countsDigest`, `boundsAndGaps` |
 | FR-R03G2304-010 | `cacheEqualsCompileAndCountsPartBuilds`, `sceneCacheEvictsOldestPastItsCap`; `probe-r2` |
-| FR-R03G2304-011 | `digestsArePinned`, `replayGivesOneScenePerSetting`, `compilingLeavesThePlayStateUnchanged`, `releaseAndRebuild`, `failureDrawsNothingPartial` |
+| FR-R03G2304-011 | `digestsArePinned`, `replayGivesOneScenePerSetting`, `compilingLeavesThePlayStateUnchanged`, `releaseAndRebuild`, `failureDrawsNothingPartial`; the clause on C8 by the poses (`sourcesShowPointLockAndNumber`) and the hand-over of T-038 (P8) |
 | FR-R03G2304-012 | `refusals`, `refusalPopulation` |
 
 | Edge case (code used in the tasks) | Test |
@@ -776,7 +788,8 @@ The Requirements field of each task is the full map; these tables name the provi
 
 ## Points (ruled by the lead on 2026-12-26: P1 … P10 as recommended)
 
-Analyze carries P1 … P7 into the plan and the contract. P4: the lead alone edits `ci.yml`, so one writer is given.
+Analyze carried P1 … P7 into the plan, the contract, research and quickstart, so the texts below describe the documents
+before it. P8 … P10 stand in this file. P4: the lead alone edits `ci.yml`, so one writer is given.
 
 - **P1: Push order.** Plan §Order of work 5 pushes after the CI measurement and builds for iOS only in step 6. The
   drawing and the still tests are empty on macOS, so uncompiled code would reach `origin/main`. *Recommendation:* push

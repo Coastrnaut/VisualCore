@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/pendulum-timeglass/stills-lit/ios27",
+    "--b",
+    "docs/apps/pendulum-timeglass/stills-lit/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/pendulum-timeglass/stills-lit/ios27 --b docs/apps/pendulum-timeglass/stills-lit/ios27 --limit 0",
+  "elapsed_seconds": 0.189,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:26:39+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.stills-sums-27.log",
+  "log_sha256": "281428c84efd08652b52a0d940f51e3e404b1f9f3b96cc9990fa0288f55982b5",
+  "name": "stills-sums-27",
+  "started": "2026-12-27T02:26:39+00:00",
+  "timed_out": false
+}
