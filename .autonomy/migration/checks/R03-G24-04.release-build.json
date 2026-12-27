@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--target",
+    "SnowflakeFoundryScene"
+  ],
+  "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target SnowflakeFoundryScene",
+  "elapsed_seconds": 26.8,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:25:29+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.release-build.log",
+  "log_sha256": "a207f6ab820531998d5d6280a2933520b07532497b9ee3ab8fb9d5acc1d26f49",
+  "name": "release-build",
+  "started": "2026-12-27T14:25:03+00:00",
+  "timed_out": false
+}
