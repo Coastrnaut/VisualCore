@@ -69,20 +69,20 @@ import VisualCoreTestSupport
     /// The pinned state digest of each state, from two agreeing host runs (every run prints
     /// `PROBE state-digest <name> <hex>`); `theStateDigestPinsAreWellFormed` fails on a "PIN" placeholder.
     static let pinnedStateDigests: [String: String] = [
-        "fresh": "PIN",
-        "back-at-start": "PIN",
-        "wrapped-shift": "PIN",
-        "mid-cv-081": "PIN",
-        "largest-cv-096": "PIN",
-        "out-of-moves": "PIN",
-        "failed-hue": "PIN",
-        "failed-leak": "PIN",
-        "failed-hue-and-leak": "PIN",
-        "failed-hue-and-clash": "PIN",
-        "solved": "PIN",
-        "all-100": "PIN",
-        "aided": "PIN",
-        "guide-facts": "PIN",
+        "fresh": "06f29747a1a66a105686d30c71fffdbf0acd39ce5d0a4db5f523154f0a335156",
+        "back-at-start": "06f29747a1a66a105686d30c71fffdbf0acd39ce5d0a4db5f523154f0a335156",
+        "wrapped-shift": "0b2f32ad4fe7824eb2dbfce70753ac33ca215e1794160e0fd1c1926b9ca6e542",
+        "mid-cv-081": "1b1685d6cfd2b156291c24a779abfd852f484fef745bc5696fb16c470bdcf734",
+        "largest-cv-096": "b1aa354727c5f8f2f3990c73b84a3b940ca1e857c261e99fbf52432ea5e54a80",
+        "out-of-moves": "a7913cd63295439e54bb035eb8b1e382a5501cfdc77ecc1fb8a1cbeca98927c8",
+        "failed-hue": "3214b73f7c406ff3cb0b03d357b34dbeb37d64a3faef159453f409eb2a3e7670",
+        "failed-leak": "6bcf7dd1562480cfd11e08d26df2e51a29700b7a6303bfe6ba35c7ead5b46c04",
+        "failed-hue-and-leak": "5be2fe700b4a303239b85ef7e36e74d0e4e9e4319f920f9a28826991b1031bfb",
+        "failed-hue-and-clash": "ed549bf9de4c51cb9de9f3785076b192b0b47d93c926a187d5cc585f73b3b1db",
+        "solved": "48ac14faf62cfa514db78eeed7af18402a7eeeeac91f0c96fa9aacf916dd19d0",
+        "all-100": "cfee8968f3d8e4be208848bc160da24bf37adafedb6375ed7880fdd461483a7d",
+        "aided": "d96ca923dac4aa6f42624ff727c5e0ee5cf161b33a6f72c9b391c5fe310f0725",
+        "guide-facts": "40a7ab2f661fa70c33b372ca07ab3c148e02f8e3557ce27228a8dc1b488e34f6",
     ]
 
     // MARK: - Helpers

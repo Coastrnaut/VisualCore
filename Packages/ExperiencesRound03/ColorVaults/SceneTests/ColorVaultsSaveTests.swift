@@ -277,20 +277,20 @@ enum ColorVaultsSaveStates {
     /// The pinned SHA-256 of each state's save bytes. The lead replaces "PIN" by the printed values after two agreeing
     /// host runs on one tree; a value of the planning model is never copied in.
     static let pinnedSaveDigests: [String: String] = [
-        "fresh": "PIN",
-        "back-at-start": "PIN",
-        "wrapped-shift": "PIN",
-        "mid-cv-081": "PIN",
-        "largest-cv-096": "PIN",
-        "out-of-moves": "PIN",
-        "failed-hue": "PIN",
-        "failed-leak": "PIN",
-        "failed-hue-and-leak": "PIN",
-        "failed-hue-and-clash": "PIN",
-        "solved": "PIN",
-        "all-100": "PIN",
-        "aided": "PIN",
-        "guide-facts": "PIN",
+        "fresh": "ac36ebaa6dbcb4357e51d3b5fab8ff916db225fd6d50607bf6c773a4b8fafd29",
+        "back-at-start": "0b58abb517976971cab8142c95a97e5f31ef8e954ad31e92a808ab2593121fa1",
+        "wrapped-shift": "a8e6ac038a7549a5bba3a16a15fe625edb36973bfa4a9008969756e0ea0274b5",
+        "mid-cv-081": "8c37041394a9eaaa0a4e8fe5c52a40510e97dfeb26d10f027a58445ddaf81692",
+        "largest-cv-096": "b199bc14bcf9b5d1f0ed311ee9d27e7f2452892037363f2fdf4f2871dde72ac1",
+        "out-of-moves": "fa4c4246cea13e8efd8e54ae91be1fe946a6de9acb0fa0e9c4f67cc05d7c6a3b",
+        "failed-hue": "52bb15c4bedfab7a27831fd03a0a5e839178b16821adfa5e6b291cb65b75ae78",
+        "failed-leak": "4790320192a79c1a3055b68832df3a61dc3f7087a09dcbaf94f99994219d4822",
+        "failed-hue-and-leak": "f4b5556825e07fbdffa0d3fc3b8576ffeb8c564bec0a79536e926d398cab0755",
+        "failed-hue-and-clash": "0235dd6e453964bea42a56085c1bf170906535fe28396b1f4f9e72a1b0ce387a",
+        "solved": "680b11df06d898c97889321f73aaaa384bc43aaa5d01ac9ee565785f1dbf4d35",
+        "all-100": "bf0bbdc14b96aef4efc025c1c0e0ce50cd4a7037f4a85a12c35fdc7d0243d9a8",
+        "aided": "0e189ed23eccc870d3f323364b7d2337b1f4652ecf5864ac479ee95e454d7a2c",
+        "guide-facts": "e06d0ea95b4d4dae89c9c84b497ef8be041afc4ec21771f8afba74d4ba681bdd",
     ]
 
     /// The numbers of malformed saves per refusal (data-model.md §Malformed saves); 57 in all.
