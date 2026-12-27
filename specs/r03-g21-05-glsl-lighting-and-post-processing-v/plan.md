@@ -30,7 +30,8 @@ same frames, and one light that only the winning bloom gives.
   experience tests already have VisualCoreTestSupport.
 - **Storage**: none at run time; five PNGs and `SHA256SUMS` as evidence.
 - **Testing**: Swift Testing on macOS for the pure targets; `xcodebuild_package.py` on the iOS 27.2 simulator.
-- **Target platform**: iOS and iPadOS 26.5 and later; macOS host for the pure targets.
+- **Target platform**: iOS and iPadOS, deployment target 26.0 (constitution; `Package.swift`); macOS host for the pure
+  targets.
 - **Project type**: one experience inside the single app. No app target, bundle identifier, scheme or `project.yml`
   link.
 - **Performance goals**: the governor's budget is 1/60 s; device cost is measured on devices only.
@@ -96,6 +97,26 @@ specs/r03-g21-05-glsl-lighting-and-post-processing-v/
 Not edited: `PG/Core`, the three files of `PG/Scene` from R03-G21-04, `PhaseGardenGeometryDrawing.swift`, every
 `GLSL/vc/*.glsl`, everything in VisualCore and VisualCoreRendering.
 
+## Component ownership (constitution II)
+
+Every shared piece is used as it is; only the held share may be added, by the lift window below. What stays in the game
+has one caller today.
+
+| Component | Owning module | Package |
+|---|---|---|
+| `Vec3`, `Mat4`, `OrbitCamera`, `LookEncoding`, `LookConstant`, `FieldRangeCheck` | VisualCoreMath | VisualCore |
+| `Palette`, `RadialGradient`, `TravellingWave`, `TickBlend` (and the held share, if lifted) | VisualCoreParameters | VisualCore |
+| `LitLight`, `LitShading`, `GlassShading`, `SurfaceShading`, `GhostTrail`, `UniformArrayPadding`, `GLSLLiteral` | VisualCoreShaderSource | VisualCore |
+| `Mesh`, `VertexCode`, `SphereFraming`, `SpokeLayout`, `ProjectedCoverage` | VisualCoreScenes | VisualCore |
+| `GlowSetting`, `EffectGraphDescription`, `EffectGraphValidator` | VisualCoreEffectsGraph | VisualCore |
+| `FrameTimeGovernor` | VisualCoreDiagnostics | VisualCore |
+| `FlashCounter` | VisualCoreTestSupport | VisualCore |
+| `GLSL/vc/*.glsl`, `LitPartDrawing`, `LitProgramSource`, `LitProgramUniforms`, `RadialBackdropFrame`, `CodedPartCache`, `LitDrawingLifecycle`, `LitPartRenderScene`, `RenderHost`, `StillProbe`, `ParityRun` | VisualCoreRendering | VisualCoreRendering |
+| `EffectScene`, `GlowLitScene` | VisualCoreEffects | VisualCoreRendering |
+| look, tables, codes, states and twin of the bloom | none: `PhaseGardenScene` | ExperiencesRound03 |
+| programs and lit drawing | none: `PhaseGardenExperience` | ExperiencesRound03 |
+| depth-tested class footprint (test code) | none: a lift candidate for VisualCoreScenes (checklist ruling 2) | ExperiencesRound03 |
+
 ## Architecture and data flow
 
 ```text
@@ -122,8 +143,9 @@ gusts, tick ── BloomSceneCache ── BloomSceneSnapshot(s) a, b (parts, tra
 
 **Call flow of one frame.** `setBeat`, `setStep` and `update` store inputs and make no GL call. A tick or gust change
 asks the cache for the snapshots, codes the parts whose mesh changed and splits the flowers. `render` goes through the
-shared lifecycle to `drawLit`: camera and backdrop once, states once, petal order once (a petal part is rebuilt only
-when its permutation changed), then one uniform write and one draw per part.
+shared lifecycle to `drawLit`: camera and backdrop once, states once, then one uniform write and one draw per part. The
+head and petal orders belong to the hand-over of the part list, at a new snapshot or camera and before the lifecycle's
+sync; a petal part is rebuilt only when its permutation changed.
 
 **End of a step.** Frames 0 and N draw the resting snapshot itself through `TickBlend.restingTick`.
 
@@ -149,7 +171,7 @@ not link the game before its X gate.
 | 4 | Petals translucent, sorted heads and petal blocks | one part per petal; no order | D5 |
 | 5 | Nine part programs, at most 18 vectors | one program with every list | D6 |
 | 6 | All palettes, then all backdrops in the encoding | interleaved | D7 |
-| 7 | Order at 512 px; band of the bead-only stills at 1,024 px; stills at 256 px | a stronger present bead | D8, R4 |
+| 7 | Order at 512 px; glow band at 1,024 px; stills at 256 px | a stronger present bead | D8, R4 |
 | 8 | Corolla part listed for the whole step, outside the clip volume at o = 0 | adding a part inside a step | contracts/motion.md |
 | 9 | Scale a compiled height, never compile one | a mesh per frame | D4 |
 
@@ -165,9 +187,9 @@ texture beyond the shared glow's.
 | unknown palette name, no entry, bad entry | nightbloom, neutral variety |
 | tick, gusts or tier refused by the cache | `sceneReason`; previous picture kept |
 | codes of a part do not add up | that part whole, opaque, uncoded, dark and still; every failing part is listed in `codeReason` |
-| ticks not adjacent, two snapshots that differ in level, gusts, tier or detail row, bad frame, N = 0, Reduce Motion | cut to the newer snapshot |
+| ticks not adjacent, two snapshots that differ in level, gusts, tier or detail row, bad frame, N = 0, Reduce Motion | cut to the tick the step was asked to end on |
 | unknown program class, build failure, GL throw | flat fallback, `fallbackReason` |
-| glow graph over the effect quota | the shared renderer passes the scene through and records the error; this gate tests the quota's arithmetic, not the pass-through |
+| glow graph over the effect quota | the shared renderer passes the scene through and records the error; `quotaHoldsOnEveryTier` tests the arithmetic, and the pass-through with a graph made heavier until the validator refuses it at 2,048 px |
 
 Refusals that cannot fire are listed in contracts/look.md with their tests.
 
@@ -196,15 +218,17 @@ memory warning calls `releaseGPU()`; `teardown` leaves 0 objects. All through `L
 
 Coded copies at most 989,024 bytes on row 0 at the rules bound (M); a petal part's reordered index list at most 7,488
 bytes (12 petals of 52 triangles); uniforms below 1 KB per draw; frame, depth and glow targets about 57 MB at 1,290 ×
-2,796 px (arithmetic of R03-G19-05, S). Released on a memory warning.
+2,796 px (arithmetic of R03-G19-05, S). Released on a memory warning. Each changed petal order retires one renderer, and
+the shared drawing holds at most 16 retired ones: the frame after that rebuilds every part once. A resting camera never
+does; the cost under a turning camera is measured at R03-G21-06.
 
-**The 1,024-px measuring draws of R4** exist in one test, `glowBandAndDarkBackdrop` (row 25): 2 scenes at tiers 0 and 3,
-before and after the glow, 8 frames. A frame's targets take at most about 28 MiB (E: three colour and three depth
+**The 1,024-px measuring draws of R4** exist in one test, `glowBandAndDarkBackdrop` (row 25): 5 scenes at tiers 0 and 3,
+before and after the glow, 20 frames. A frame's targets take at most about 28 MiB (E: three colour and three depth
 targets at 4 bytes a pixel, two half-size blur targets at 8), far below the 256 MiB effect quota; the two pictures of a
 pair take 8 MiB. The CPU side builds coverage masks only (1 byte a pixel, 1 MiB each): a per-pixel sample record as in
 `TimeglassFootprint` (96 bytes) would take 96 MiB at this size and stays at 512 px. One host lives at a time and is
-destroyed before the next. With these 8 frames the test draws 1.6 times the pixels it would draw with all 20 frames at
-512 px, so row 25's estimate stands (E); its log gives the test's time.
+destroyed before the next. With these 20 frames the test draws 4 times the pixels of 20 frames at
+512 px; R03-G19-05's whole stills run, with both sizes on five levels, took 62.3 s, so row 25's estimate stands (E).
 
 ## GhostTrail branches
 
@@ -226,7 +250,8 @@ radius √(x² + z²), origin 2.40 and pitch 0.40. If the committed lift fixes a
 there in one commit.
 
 State at `5eda4c654`, unchanged at `49ddc6a04`: branch B. `TickBlend`, `levelled`, `translucentClasses` and `farToNear`
-are in HEAD; R03-G17-05, R03-G19-05 and R03-G21-04 are not recorded yet.
+are in HEAD; R03-G17-05, R03-G19-05 and R03-G21-04 are not recorded yet. At `5a0ae5003` it is still branch B: no Swift
+or GLSL source names `GhostTrail`.
 
 ## Work order and waves
 
@@ -236,7 +261,7 @@ are in HEAD; R03-G17-05, R03-G19-05 and R03-G21-04 are not recorded yet.
 | 1 (parallel, scratch copies) | A look, codes, twin; B host tests; C shaders and drawing; D simulator suites | A, B, C, D |
 | 2 (only after row 4 passed) | the held share decided (below); manifest step 1 (scene target and its tests), A's files, row 6; probe, row 7; then B's file, row 8 | lead |
 | 3 | rows 9 … 14, pin between 10 and 11; commit | lead |
-| 4 | manifest step 2 (experience), C's and D's files, rows 15 … 21; commit, not pushed; export; row 22; push; rows 23 … 28 | lead |
+| 4 | manifest step 2 (experience), C's and D's files, rows 15 … 20; commit, not pushed; row 21, which reads commit messages; export; row 22; push; rows 23 … 28 | lead |
 | 5 | rows 29 … 39; README and testing document; converge until nothing is appended; seal and record; push | lead |
 
 A manifest step never names a product before the file that uses it exists. Agents do not build heavily, commit, push
@@ -253,9 +278,10 @@ doorShare(" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene`.
 
 - **Exit 1, not committed**: `BloomPresent.opening` is written locally, no row is added and row 21 expects no output.
   R03-G20-05 is then the later gate: it lifts, and Phase Garden forwards bit for bit (§Carried forward).
-- **Exit 0, committed**: this gate is the later one and lifts, in a **lift window** before manifest step 1. It starts
-  with `contracts/held-share.md` (signature, `///` text, tests, the exact baseline lines), because no contract of the
-  lift exists yet. Then the rows below, one commit, and row 21 expects exactly that commit.
+- **Exit 0, committed**: this gate is the later one and lifts, in a **lift window** before manifest step 1. Agent A
+  drafts the function, agent B its tests, and the lead installs them, forwards `doorShare` and writes the README
+  paragraph. It starts with `contracts/held-share.md` (signature, `///` text, tests, the exact baseline lines), because
+  no contract of the lift exists yet. Then the rows below, one commit, and row 21 expects exactly that commit.
 
 A `doorShare` that lands after this decision changes nothing here: the first case stands.
 
@@ -266,6 +292,9 @@ A `doorShare` that lands after this decision changes nothing here: the first cas
 | `held-api-update`, `held-api` | the first argv with `--update`, then without | N plus the contract's lines, none removed |
 | `held-documented` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters` | exit 0 |
 | `held-other-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests` | the number of tests of its last record; its pinned look digest unchanged |
+| `held-params-all` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreParametersTests` | every parameters test passes |
+| `held-type-check` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | the log names `VisualCoreParameters` as compiled and holds no warning for a changed file |
+| `held-readme` | `git grep -n -F -e "<function>" -- Packages/VisualCore/README.md` | one line; `<function>` is the function's name as contracts/held-share.md fixes it, because `TickBlend` alone is there already |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 3 steps |
 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 of 4 steps; `<clone>` is a clone of the repository outside the Documents folder |
 
@@ -308,6 +337,13 @@ written as relative paths, and the real path appears only in an attestation's ar
 `--timeout 900`). Relative paths only. `\|` in a cell is `|` inside one argument. Seconds are estimates. `<base>` is
 the last commit that touched Phase Garden at wave 0; today `10d8407c5`.
 
+- **A rerun of rows 23 … 25** takes the next free `-rN` in the check's name and the same suffix in `--result-name`: the
+  script hands that name to `xcodebuild` as the bundle's path, and an existing bundle stops the run.
+- **The export is shared.** `.export-head` is read before each of rows 22 … 26; another hash than this gate's commit
+  stops the row until the export is this gate's again.
+- **Row 21 reads commit messages.** A commit of another gate that only names this one is quoted, not counted as a
+  failure; at the close `git show --stat` of this gate's own commits is read as well.
+
 | # | Name | argv | Expected | s |
 |---|---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhaseGarden docs/apps/phase-garden` | exit 0 | < 1 |
@@ -339,7 +375,7 @@ the last commit that touched Phase Garden at wave 0; today `10d8407c5`.
 | 27 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills-lit/ios27 --b docs/apps/phase-garden/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 28 | `g2104-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/phase-garden/stills` | exit 0 | < 1 |
 | 29 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2105-pg-api.txt --update` | 0 undocumented; the count goes into the contract | < 1 |
-| 30 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning that names a new file, read; a warning is printed only when its file is compiled, so the new files must be compiled in this very run; iOS files are not compiled here | 10 … 180 |
+| 30 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning that names a new file, read. `.build-typecheck` is shared and incremental, and a warning is printed only when its file is compiled: the lead touches this gate's Swift files right before the run, and each must have a newer object file in that folder afterwards (the log does not always name the sources), else the row proves nothing; iOS files are not compiled here | 10 … 180 |
 | 31 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PhaseGardenScene` | builds without test seams | 30 … 180 |
 | 32 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (alone) | 63 scene and 165 core tests of Phase Garden and at least 175 of Moire Observatory (S); at most 459 s, read from the record; above 432 s a warning | 160 … 260 |
 | 33 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
@@ -363,8 +399,9 @@ after the fix, and both stay on record.
 
 ## Tests by name
 
-Host tests are named in contracts/motion.md, simulator tests in contracts/shaders.md. The three counterexamples have
-`bloomNeverShrinksFirst`, `lostGardenStaysDark` and `agesAreNotIndices`. Two rules of the test code:
+Host tests are named in contracts/motion.md, simulator tests in contracts/shaders.md; every suite is Swift Testing. The
+three counterexamples have `bloomNeverShrinksFirst`, `lostGardenStaysDark` and `agesAreNotIndices`. Two rules of the
+test code:
 
 - Class masks need depth. `ProjectedCoverage` has no depth test, so opaque masks come from a CPU footprint with a depth
   test, in the shape of `TimeglassFootprint` (R03-G19-05), and petal masks count only pixels with exactly one petal. The
@@ -392,7 +429,9 @@ All recommendations R1 … R8 are accepted under the owner's standing delegation
 R2 the lift is decided when `doorShare` is committed; until then FR-012 stands as written.
 
 - **R1 — GhostTrail.** Today branch B holds. **Recommend** waiting: draft now, install nothing that names it before
-  R03-G20-05's lift commit. Order: R03-G21-04, R03-G17-05 and R03-G19-05 recorded, then that lift, then wave 2.
+  R03-G20-05's lift commit. The lift commit opens wave 2. R03-G21-04's record and the green proofs of the four adopted
+  pieces (R03-G17-05, R03-G19-05, R03-G20-05) are asked for at the close, T-050 (point P4). A proof that fails later
+  repeats the rows here that depend on it.
 - **R2 — the held share.** clamp((p − hold) ÷ (1 − hold), 0, 1) has two callers: `LabyrinthShading.doorShare`
   (planned, hold 0.75) and the opening here (hold 0.6). FR-012 says the later of the two gates to implement lifts it;
   this plan was asked not to assume a lift. Because this gate waits for R03-G20-05's window, it will probably be the
@@ -402,9 +441,11 @@ R2 the lift is decided when `doorShare` is committed; until then FR-012 stands a
 - **R3 — pointer.** Turning the pointer about the dial's axis cannot meet SC-004: the sphere ends up to 0.1000 away.
   **Recommend** shifting it by its turned centre; the centre's path is unchanged. Amend spec Q2 in one clause.
 - **R4 — glow band.** SC-005 asks for at least 0.02 at 512 px in all five stills. The model gives 0.0101 for pg-081
-  and 0.0202 for pg-041, which hold beads only. **Recommend** measuring these two at 1,024 px (0.0386 and 0.0477, M),
-  the other three at 512, and amending SC-005. If the simulator still falls short, the value is explained, not the
-  level raised.
+  and 0.0202 for pg-041, which hold beads only. **Ruled at analyze**: all five are measured at 1,024 px,
+  and SC-005 is amended. If the simulator still falls short, the value is explained, not the
+  level raised. **Risk seen at analyze**: the rough raster of R03-G19-05 was 1.2 to 3 times too bright against iOS 27.2,
+  and four of its five levels missed at 512 px. Divided by 3, only pg-021 of this gate would keep 0.02 at 512 px.
+  At 1,024 px the model gives 0.0453 (pg-001), 0.0922 (pg-021) and 0.0613 (pg-061): research D8.
 - **R5 — moving vertex stage.** Three games write their own body in the same frame. **Recommend** local here: the
   frame is already shared text, and the bodies have nothing in common.
 - **R6 — corolla normals.** A scaled ring keeps its compiled, blended normals during a step. **Recommend** accepting

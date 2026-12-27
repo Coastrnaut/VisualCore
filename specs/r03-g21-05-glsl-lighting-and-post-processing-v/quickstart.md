@@ -5,8 +5,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 
 ## Prerequisites
 
-- R03-G21-04, R03-G17-05 and R03-G19-05 recorded, and `GhostTrail` in HEAD (row 4 lists both halves). While row 4 exits
-  1 only rows 1, 2, 3 and 5 can run (plan §GhostTrail branches).
+- `GhostTrail` in HEAD (row 4 lists both halves). While row 4 exits 1 only rows 1, 2, 3 and 5 can run (plan §GhostTrail
+  branches). R03-G21-04's record and the green proofs of the adopted pieces are needed for the close, not before.
 - `python3 scripts/verify_environment.py` passes; the iOS 27.2 runtime is installed.
 - `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing.
 
@@ -21,10 +21,11 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 4. **Simulator** (rows 22 … 24): build once in the export, the first compile of the iOS files; push only after it
    passed. Then the look and the safety run, without the write switch: 24 and 5 tests, then 12. Expect 28 grids within
    2/255, moved vertices within 0.5 px, at most 32 uniform vectors, at most 3 flashes per window, 0 leaked GPU objects.
+   Read `.export-head` before each of rows 22 … 26. A rerun of rows 23 … 25 takes a new `--result-name` suffix.
 5. **Stills** (rows 25 … 28): set `TEST_RUNNER_VC_WRITE_STILLS` in that shell to the absolute path of the export's
    `docs/apps/phase-garden/stills-lit/ios27` and run `PhaseGardenLitStillTests` alone (5 tests). Copy the PNGs, write
-   `SHA256SUMS`, compare with limit 0. Read `lit-order` and `glow-band` in the log: at least 0.02 at 512 px for pg-001,
-   pg-021 and pg-061 and at 1,024 px for pg-041 and pg-081.
+   `SHA256SUMS`, compare with limit 0. Read `lit-order` and `glow-band` in the log: at least 0.02 at 1,024 px
+   in all five.
 6. **Look at the five stills** at full size and record one sentence each:
 
    | Still | Must be readable |
@@ -39,7 +40,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
    missing petals have risen by 0.83 and nothing is open (the ring is full from frame 11), at 15 the head is light;
    pg-022 at tick 1 and pg-005's start at tick 4 have open dark corollas; pg-061's start at tick 6 has a red frame and a
    grey flower; pg-001 at tick 4 has a lit hold ring.
-8. **Close**: rows 29 … 39 in order; script tests and the CI mirror each run alone; `catalog` last.
+8. **Close**: rows 29 … 39 in order; before row 30 touch this gate's Swift files, and its log must name
+   `PhaseGardenScene` as compiled; script tests and the CI mirror each run alone; `catalog` last.
 
 ## Failure hints
 

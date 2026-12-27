@@ -67,18 +67,19 @@ trail pulse depend on the slot or the tick and are computed in the fragment.
 
 Attributes and varyings match `LitProgramUniforms.vertex`; the text goes through
 `LitProgramSource.expandIncludes(_:named:)`, because the shared table expands the fragment only. `code` is
-`vc_vertexCode(a_uv.x, 64.0)`.
+`vc_vertexCode(a_uv.x, 64)`; the shared function takes an `int` scale, and GLSL ES converts nothing by itself. The
+macros `PG_…` are interpolated from the public constants of `BloomShading`.
 
 ```glsl
 #if PG_PROGRAM == 3
-    int i = code - 24;
-    if (u_colour.w > 0.5 && i >= 0) {
+    int i = clamp(code - 24, 0, 5);
+    if (u_colour.w > 0.5 && code >= 24) {
         p.y = PG_PIP_BASE + (p.y - PG_PIP_BASE) * u_rise[i / 4][i % 4];
     }
 #elif PG_PROGRAM == 4
     p.y = PG_HEAD_Y + (p.y - PG_HEAD_Y) * u_corolla.y;
 #elif PG_PROGRAM == 5
-    int j = code - 8;
+    int j = clamp(code - 8, 0, 11);
     p.y = PG_HEAD_Y + (p.y - PG_HEAD_Y) * u_rise[j / 4][j % 4];
 #else
     if (u_cursor.z > 0.5) {
@@ -93,7 +94,7 @@ Attributes and varyings match `LitProgramUniforms.vertex`; the text goes through
 
 The cursor's ring has radius 2.40 − 0.03 or more, so `normalize` never sees a zero. At rest every scale is 1 and every
 shift 0. y′ at scale 1 is 0.86 + (y − 0.86), at most one rounding from y. An index into an array uses a value clamped
-to its length in both twins.
+to its length in both twins; a legal code never reaches the clamp.
 
 ## Fragment functions (`pg_` prefix)
 
@@ -135,12 +136,46 @@ their pins belong to R03-G21-09.
 
 ## Drawing (iOS, main actor)
 
-`PhaseGardenLitDrawing: LitPartRenderScene, GlowLitScene`, the shape of the sibling drawings:
-`init(level:gusts:tick:look:palette:variety:reduceFlashing:)`, `update(gusts:tick:)`,
-`setStep(from:to:frame:length:)`, `setLook(_:)`, `setBeat(_:)`, `setEye` through the shared camera,
-`setReduceMotion(_:)`, `setReduceFlashing(_:)`, `releaseGPU()`, `effectScene(…)`, `codeReason`, `sceneReason`.
-`PhaseGardenDrawKey` is (kind, index, split) with nil kind for the backdrop. `LitPartDrawing.translucentClasses` is
-`[5]`. The drawing sets no blend, cull or depth state of its own (row `pg-no-own-pass`).
+The shape of the sibling drawings, on the main actor, in `#if os(iOS)`:
+
+```swift
+@MainActor public final class PhaseGardenLitDrawing: LitPartRenderScene {
+    public init(level: PhaseGardenLevel, gusts: GustLoop, tick: Int, look: BloomLook, palette: BloomPalette,
+                variety: BloomVariety, reduceFlashing: Bool = false) throws(PhaseGardenSceneError)
+    public func update(gusts: GustLoop, tick: Int)                       // at rest: a cut
+    public func setStep(from: Int, to: Int, frame: Int, length: Int? = nil)   // nil: look.stepLength(variety:)
+    public func setLook(_ look: BloomLook)
+    public func setBeat(_ frameIndex: Int)                               // reduced modulo the beat period when drawn
+    public var camera: OrbitCamera?                                      // nil: PhaseGardenSceneCompiler.camera
+    public func setReduceMotion(_ on: Bool)                              // on: beat 0, a running step is cut to its end
+    public func setReduceFlashing(_ on: Bool)
+    public func releaseGPU()
+    public static func effectScene(level: PhaseGardenLevel, gusts: GustLoop, tick: Int, look: BloomLook,
+                                   palette: BloomPalette, variety: BloomVariety, reduceFlashing: Bool)
+        throws(PhaseGardenSceneError) -> EffectScene
+    public private(set) var codeReason: String?                          // "codes: <kind> <index>: <failure>; …"
+    public private(set) var sceneReason: String?                         // "scene: <error>"
+    // LitPartRenderScene: litLifecycle, litContent (the lower snapshot), unlitDrawing(), drawLit(_:content:)
+}
+extension PhaseGardenLitDrawing: GlowLitScene {
+    public static func glow(of look: BloomLook) -> GlowSetting?
+}
+struct PhaseGardenDrawKey: Hashable, Sendable {                          // internal
+    let kind: BloomDrawKind?                                             // nil: the backdrop
+    let index: Int                                                       // flower, trail or 0
+}
+```
+
+`fallbackReason`, `gpuParts` and `partBuilds` come from the shared protocol. The camera follows six sibling drawings
+(`public var camera: OrbitCamera?`); the flat fallback keeps the authored one. Internal and read by the tests: `look`,
+`present`, `states`, the uncoded keys. **Seams**, all under `#if DEBUG || VISUALCORE_AUTOMATION` and internal, with the
+siblings' names: `var drawOrderForTesting: [Int]?` (the program order of the next frames; without 5 no petal is drawn)
+and `func useSnapshotForTesting(_ snapshot: BloomSceneSnapshot)` (drawn at rest as if the cache had made it, until the
+next request). A failure is forced through the shared `failSetupForTesting` and `failAfterBuildsForTesting`.
+
+`LitPartDrawing.translucentClasses` is `[5]`. Blend and cull state belong to it (row `pg-no-own-pass`). The one GL call
+of the drawing's own is `vcglDepthMask`, as in the siblings: off for the backdrop, on for every part. For the petals the
+shared drawing sets it off again after the uniforms.
 
 Within a step a frame writes uniforms only: no cache call, no buffer. A new eye may permute a petal part; that part
 alone is rebuilt.
@@ -163,10 +198,10 @@ So the spec's flash scene holds: it changes enough to be counted and stays insid
 
 | Still | Emitting px at 512 | Gain at 512 | Gain at 1,024 |
 |---|---|---|---|
-| pg-001 tick 3 | 1,447 | 0.0341 | not computed |
-| pg-021 tick 4 | 1,804 | 0.0696 | not computed |
+| pg-001 tick 3 | 1,447 | 0.0341 | 0.0453 |
+| pg-021 tick 4 | 1,804 | 0.0696 | 0.0922 |
 | pg-041 tick 5 | 78 | 0.0202 | 0.0477 |
-| pg-061 tick 10 | 666 | 0.0401 | not computed |
+| pg-061 tick 10 | 666 | 0.0401 | 0.0613 |
 | pg-081 tick 7 | 46 | **0.0101** | 0.0386 |
 
 pg-081 would miss the bound 0.02 at 512 px, because only three small beads glow there: ruling R4. Far backdrop pixels
@@ -174,18 +209,27 @@ stay at or below 0.0205 in all five.
 
 ## Simulator tests
 
+All three suites are Swift Testing (`@Suite(.serialized) @MainActor struct`), as `PhaseGardenStillTests` is, so that the
+log's `Test run with <n> tests` counts them.
+
 - `PhaseGardenLookParityTests`, 5 tests: `gpuMatchesTwin` (28 grids of 64 × 64: 23 surface cases and 5 backdrops),
   `petalsCompositeLikeTheTwin` (8 backgrounds, one and two petals), `movedVerticesProjectLikeTheTwin` (0.5 px),
-  `uniformVectorsStayInBudget`, `lookDigestOnTheSimulator`.
+  `uniformVectorsStayInBudget`, `lookDigestOnTheSimulator` (prints the digest and checks its form; it holds no second
+  literal, `PhaseGardenLookPinTests` compares in the same row).
 - `PhaseGardenLitSafetyTests`: `beatNeverFlashes` (pg-021's target at tick 4, one period of 255 frames),
-  `bloomToAndFroNeverFlashes` (pg-001, ticks 2 and 3), `reduceMotionCutsAndHolds`, `reduceFlashingHalvesTheGlow` (pg-021
-  at 512 px: the band gain is 0.3 … 0.7 of the full one, and the flash limit pass runs), `forcedFailureDrawsFlat`,
-  `lifecycleLeavesNothing`, `refusedCodesDrawDark`, `playIsUntouchedByDrawing`, `quotaHoldsOnEveryTier`: 9 tests.
+  `bloomToAndFroNeverFlashes` (pg-001, ticks 2 and 3), `reduceMotionCutsAndHolds` (with `joins` for two snapshots that
+  differ in level, gusts, tier or tick), `reduceFlashingHalvesTheGlow` (pg-021 at 512 px: the band gain is 0.3 … 0.7 of
+  the full one, and the flash limit pass runs), `forcedFailureDrawsFlat`, `lifecycleLeavesNothing`,
+  `refusedCodesDrawDark` (and a refused tick: `sceneReason`, same pixels), `playIsUntouchedByDrawing`,
+  `quotaHoldsOnEveryTier` (every tier's graph fits the quota at 2,048 × 2,732 px; then a graph made heavier until the
+  validator refuses it at 2,048 px, over 256 MiB, records `EffectGraphError.overQuota` and shows the lit scene without a
+  glow): 9 tests.
 - `PhaseGardenLitStillTests`, 5 tests:
-  - `litStillsShowTheLook`: the class order at 512 px, five PNGs at 256 px, and per still level the stored witness
-    replayed through `PhaseGardenReplay` draws the same PNG at the still's tick;
-  - `glowBandAndDarkBackdrop`: gain, far backdrop and tier 3 (SC-005), at 512 px for pg-001, pg-021 and pg-061 and at
-    1,024 px for pg-041 and pg-081 (R4), on coverage masks only;
+  - `litStillsShowTheLook`: the class order at 512 px, five PNGs at 256 px, and per still level the stored
+    moves, `PhaseGardenReplay.actions(for:in:)` applied to a new `PhaseGardenPlay`, whose gust loop is then compiled,
+    draw the same PNG at the still's tick;
+  - `glowBandAndDarkBackdrop`: gain, far backdrop and tier 3 (SC-005), at 1,024 px for all five
+    stills (R4), on coverage masks only;
   - `cascadeStepIsReversible` (pg-042);
   - `drawnChecks` (pg-022, pg-005, pg-061 start, pg-001 tick 4);
   - `tiersKeepTheLook`: pg-021 at tiers 1, 2 and 3 at 512 px keeps the class order (US5 AC1).

@@ -88,7 +88,7 @@ Committed pieces of recorded gates, read at HEAD `4336289df`; all are used as th
 | `TravellingWave.gain`; `vc/wave.glsl` | TravellingWave.swift | wind pulse, trail pulse, breathing |
 | `RadialGradient`; `vc/radial.glsl`; `RadialBackdropFrame` | VisualCoreParameters/RadialGradient.swift | the backdrop and the night the ghosts fade into |
 | `VertexCode.coded`, `uncoded`; `vc/code.glsl` | VisualCoreScenes/VertexCode.swift | codes at scale 64 |
-| `Mesh.subMesh(triangles:)` | VisualCoreScenes/MeshSelection.swift | the petals and the corolla as drawn parts; the petals' triangle order |
+| `VertexCode.triangles(of:codes:scale:)`, `Mesh.subMesh(triangles:)` | VisualCoreScenes/VertexCode+Triangles.swift, MeshSelection.swift | the petals and the corolla as drawn parts; the petals' triangle order |
 | `SpokeLayout.point(around:radius:spoke:of:y:)` | VisualCoreScenes/SpokeLayout.swift | the petal and head centres of the draw order |
 | `GlowSetting`, `EffectScene.glowWrapped`, `GlowLitScene` | VisualCoreEffectsGraph, VisualCoreEffects | safe bloom and flash limit |
 | `LookEncoding`, `LookConstant`, `FieldRangeCheck`, `UniformArrayPadding` | VisualCoreMath, VisualCoreShaderSource | look digest, refusals, uniform arrays |
@@ -105,7 +105,7 @@ fourth does not exist yet. This gate's implement waits for all four:
 | `LitShading.levelled(_:luminance:)`; `vc/level.glsl` `vc_litLevelled` | R03-G17-05 | every emission: colour ÷ Y(colour) · level |
 | `LitPartDrawing.translucentClasses`; `SphereFraming.farToNear(_:eye:)` | R03-G17-05 (contracts/translucent.md) | the glass petals, and their order within and between heads |
 | `TickBlend` (`init?(from:to:frame:length:)`, `progress`, `tau`, `restingTick`) | R03-G19-05 (contracts/tick-blend.md) | the reversible motion between two ticks |
-| `GhostTrail` (weight, presence, past weight, band rule; its GLSL twin) | R03-G20-05, clarify answer Q1; no contract yet | the beads' weights and ticks, the petals' and the mandala's fade |
+| `GhostTrail` (weight, presence, past weight, band rule; its GLSL twin) | R03-G20-05, clarify answer Q1 (contracts/ghost-trail.md) | the beads' weights and ticks, the petals' and the mandala's fade |
 
 **Need on `GhostTrail`.** Its two planned callers read an echo's tick from one world coordinate (z in Pendulum
 Timeglass, y in Time-Lock Labyrinth). Here the tick lies on the plan radius √(x² + z²). The band rule must therefore
@@ -364,7 +364,7 @@ and after drawing; five lit PNGs with their SHA-256.
 - An orbiting camera: the petals' triangle order changes at most 2P times per turn and head; only then is that petal
   part rebuilt.
 - The two snapshots of a step disagree in level, loop, tier or detail row, or their ticks are not adjacent: the drawing
-  cuts to the newer one.
+  cuts to the tick the step was asked to end on.
 - A zero-length normal must not produce NaN; the shared base terms guard it. The rosette is 0 inside radius 2.40 − 0.20,
   so its angle is never taken at the centre.
 - A view-size change, context loss or memory warning rebuilds or releases programs, GPU buffers and glow targets;
@@ -428,11 +428,10 @@ and after drawing; five lit PNGs with their SHA-256.
   with none leaked; a shader build failure MUST fall back to the flat drawing of R03-G21-04 and record the reason.
   Invalid look settings (non-finite values; a field outside its range; filmMin not below filmMax; budShade not below
   petalFloor; pulse plus rhythm above 0.4 (a guard the field ranges already keep out of reach); a beat period outside 60
-  … 720; a transition of 1 … 15 frames; bloomHold
-  outside 0.4 … 0.8; a backdrop channel above 0.05; a glow soft start not above 0.25; a tier outside 0 … 3; a variety
-  value outside its range; codes that cannot be built) MUST be refused with reason code `r3-g21.look`, the first failure
-  in the order of the input schema named. Five lit stills MUST be drawn off screen through the GL path and stored as PNG
-  evidence with `SHA256SUMS`.
+  … 720; a transition of 1 … 15 frames; bloomHold outside 0.4 … 0.8; a backdrop channel above 0.05; a glow soft start
+  not above 0.25; a tier outside 0 … 3; a variety value outside its range; codes that cannot be built) MUST be refused
+  with reason code `r3-g21.look`, the first failure in the refusal order of contracts/look.md §Refusals named. Five lit
+  stills MUST be drawn off screen through the GL path and stored as PNG evidence with `SHA256SUMS`.
 - **FR-R03G2105-012**: A piece that a second game copies MUST go to VisualCore with a CPU twin where it has GLSL, `///`
   docs, tests, an API baseline update and the seven-step reference regression, and only with two real callers. Adopted
   without a change: the four pieces of §Reuse's second table. One candidate: the held share clamp((p − hold) ÷ (1 −
@@ -644,8 +643,8 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
   raised at p = 0.6 and the new corolla's share is 0 for every p ≤ 0.6; pg-042's step 6 → 7 at N = 18, frames 9 and 15,
   is byte-equal in both directions on iOS 27.2.
 - **SC-R03G2105-005**: In 5 of 5 tier-0 still scenes the glow raises the mean linear luminance of the 4-px band outside
-  the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S), measured at 512 × 512 px for pg-001,
-  pg-021 and pg-061 and at 1,024 × 1,024 px for pg-041 and pg-081, which hold only beads as emitters; backdrop pixels
+  the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S), measured at 1,024 × 1,024 px
+  (amended before implementation: R03-G19-05's emitters missed at 512 px); backdrop pixels
   farther than 16 px from every part stay below 5 % luminance; at tier 3, at the same sizes, the band changes by less
   than 0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety ranges and a
   beat period, and every capped class stays at or below its cap.
@@ -713,8 +712,8 @@ directions; views: the authored camera, front, side and top.
 
 From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
 
-- **Class order and glow band need pixels.** They are measured on unstored 512-px draws (glow band of pg-041 and pg-081:
-  1,024 px); the stored stills stay at 256 px. A class skipped in every scene that holds it fails.
+- **Class order and glow band need pixels.** They are measured on unstored draws, the class order at 512 px, the glow
+  band at 1,024 px; the stored stills stay at 256 px. A class skipped in every scene that holds it fails.
 - **A flash check needs something that can flash**, and it prints the largest region change. State changes without a
   step have no brake: the cut rate is handed on (§Assumptions).
 - **Factors after the cap** where a pattern or an age must stay readable (petal ages here).
@@ -749,10 +748,11 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
 
 - **Replay**: a replay (R03-G21-02, `PhaseGardenReplay`) gives a gust loop per edit; each frame is compiled by the cache
   and drawn with the same look, the beat of its frame index and the blend of its frame, so it looks the same on every
-  run and plays backward through the mirrored frames. Tested: the witnesses of the five still levels, replayed, draw
-  their stills byte for byte at the still's tick (`litStillsShowTheLook`), and the blend over all steps of the 100
-  target runs; the rest is bounded by arithmetic, because the look is a pure function of records, look, τ, beat and eye.
-  The visual replay golden (seed `a59ecfd09dcd`) is R03-G21-09's.
+  run and plays backward through the mirrored frames. Tested: the stored moves of the five still levels, as
+  `PhaseGardenReplay.actions(for:in:)` on a new `PhaseGardenPlay`, reach the loops that draw their stills byte for byte
+  at the still's tick (`litStillsShowTheLook`), and the blend over all steps of the 100 target runs; the rest is bounded
+  by arithmetic, because the look is a pure function of records, look, τ, beat and eye. The visual replay golden (seed
+  `a59ecfd09dcd`) is R03-G21-09's.
 - **Invalid action**: refused by the rule kernel (`ActionRejected`, PhaseGardenPlay.swift:53); the picture shows the
   unchanged state. A tick outside the run or a loop that is no board is refused by the scene compiler (`r3-g21.scene`),
   an invalid look with `r3-g21.look`, both before any GL call.
@@ -770,7 +770,7 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
   at the target loops of R03-G21-04's still levels: pg-001, pg-021 and pg-061 at their sync ticks 3, 4 and 10, where
   every head is light; pg-041 and pg-081 one tick before theirs, 5 and 7, with 17 of 21 and 26 of 30 petals raised (C).
   They hold the palettes nightbloom, meadow, dawn and lilac. The ticks are settled by clarify Q5.
-- **Drawn and measured but not stored**: every measuring draw, at 512 × 512 or, for the glow band of pg-041 and pg-081,
+- **Drawn and measured but not stored**: every measuring draw, at 512 × 512 or, for the glow band,
   at 1,024 × 1,024; pg-042's target in the step 6 → 7 at a fixed N = 18 (frames 9 and 15, forward and backward; the
   cascade); pg-022's target at tick 1 (amber; two of three open, both dark); pg-005's start at tick 4 (all open after a
   wilt, dark); pg-061's start at tick 6 (`wilted:6:2`, red frame, grey flower); pg-001's target at tick 4 (hold ring
@@ -820,8 +820,9 @@ Time-Lock Labyrinth's doors on a path, not Color Vaults' pools, not Wavefront We
 
 ## Exit gates
 
-- Precondition: R03-G21-04 recorded, and the four pieces of §Reuse's second table in the API baseline with their proofs
-  green (`GhostTrail` is the one that is missing).
+- Preconditions: before the first install, the four pieces of §Reuse's second table are committed and in the API
+  baseline (`GhostTrail` is the one that is missing); before the close, R03-G21-04 is recorded and the proofs of those
+  pieces are green.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.
 - Run-checks (exact argvs in the plan), among them: `probe`, `host-look` and `host-look-a2` (two agreeing runs before

@@ -23,13 +23,13 @@ a physical destination, and no simulator figure is a device figure. Every iOS 26
   - Quotes around an argument are for the shell. The `|` in a quoted value is alternation inside one argument.
   - A rerun takes the next free `-rN`; a third digest run is `host-look-a3`; a probe rerun is `probe-a2`. Planned
     names are `host-build-r2`, `ghost-present-r2` and `baseline-r2`, so their reruns start at `-r3`. A failed record
-    stays.
+    stays. A rerun of rows 23 … 25 gives `--result-name` the same suffix, because an existing bundle stops the run.
   - The write switch `TEST_RUNNER_VC_WRITE_STILLS` lives in the shell environment of row 25 alone, never in an argv.
 - **Exit 0 is not enough.** Rows 4, 5, 7, 9 … 12, 16, 20, 21, 23 … 25, 30, 32 and 38 exit 0 on a bad finding too: the
   tick quotes their output. A filter or an `--only-testing` name that matches nothing also exits 0, so the tick quotes
   `Test run with <n> tests` for every bundle: 1 (row 7), 23 (rows 9, 10), 1 (row 11), 63 (row 12), 24 and 5 (row 23),
   12 (row 24), 5 (row 25), 63, 165 and at least 175 (row 32). A smaller number fails the row. A test added later
-  changes the number in the plan first. These lines need Swift Testing in every new suite (point P2).
+  changes the number in the plan first. Every new suite is Swift Testing (contracts/shaders.md §Simulator tests).
 - **Ticks:** a box is ticked only after `exit=0` was read in the run-check record, never chained after an unread run.
   The tick names the date, the checks and every count as the log prints it. An agent's report is never evidence.
   `scripts/tick_task.py` commits the whole tree and pushes, so ticks go into the commit of their step by hand. No tick,
@@ -104,8 +104,9 @@ a physical destination, and no simulator figure is a device figure. Every iOS 26
 - **Texts that the grep rows read:** they read comments too. `BloomShading.swift` holds neither `albedo * base` nor
   `1e-5`; it, `BloomPartCodes.swift` and `PhaseGardenShaders.swift` hold neither `ghostFade` nor `0.5).rounded(.down)`;
   `BloomPartCodes.swift` not the word `ease`; `PhaseGardenShaders.swift` no definition of the form `vec3 vc_…(`;
-  `PhaseGardenLitDrawing.swift` none of `vcglBlendFunc`, `GL_BLEND`, `GL_CULL_FACE`, `premultipliedAlpha`; it and
-  `BloomPartCodes.swift` neither `.sorted` nor `.sort(`.
+  `PhaseGardenLitDrawing.swift` none of `vcglBlendFunc`, `GL_BLEND`, `GL_CULL_FACE`, `premultipliedAlpha`
+  (`vcglDepthMask` is allowed: contracts/shaders.md §Drawing); it and `BloomPartCodes.swift` neither `.sorted` nor
+  `.sort(`.
 
 ### RECORD rule
 
@@ -130,9 +131,9 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
 |---|---|---|
 | pg-001 target `222`, tick 3 (still) | nightbloom | two open lit heads; the flash scene between ticks 2 and 3 at N = 16; at tick 4 the lit hold ring |
 | pg-021 target `0223`, tick 4 (still) | meadow | three lit heads and a calm sector; beat period 255; Reduce Flashing; tiers 1 … 3 |
-| pg-041 target `30311`, tick 5 (still) | dawn | 17 of 21 petals raised; emitters are three beads, band at 1,024 px |
+| pg-041 target `30311`, tick 5 (still) | dawn | 17 of 21 petals raised; emitters are three beads |
 | pg-061 target `2113111`, tick 10 (still) | meadow | three lit heads, sync ring reached, hold 3 ahead; births of tick 9 (counterexample 3) |
-| pg-081 target `32333333`, tick 7 (still) | lilac | 26 of 30 petals raised; band at 1,024 px |
+| pg-081 target `32333333`, tick 7 (still) | lilac | 26 of 30 petals raised |
 | pg-042 target `22212`, step 6 → 7, N = 18 | lilac | the cascade; frames 9 and 15 both ways (counterexample 1) |
 | pg-022 target `2312`, tick 1 | amber | two of three corollas open, both dark; hold 0 |
 | pg-005 start `120`, tick 4 | nightbloom | `wilted:2:0`, all flowers bloom at tick 4, dark (counterexample 2) |
@@ -150,9 +151,12 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
 - **A band can miss its bound by a hair on the simulator.** po-081 of R03-G17-05 gave 0.01976 against 0.02 today. Here a
   miss is a failed attempt on record, and only a dated amendment of SC-R03G2105-005 with the measured value lets the
   gate go on (checklist ruling 1). R03-G19-05 had to judge its band at 1,024 px after 512 px missed on four levels; here
-  only pg-041 and pg-081 are at 1,024 px from the start. No bound is lowered silently, no level raised to pass.
-- **An over-quota graph cannot be drawn at a view the lit targets fit**, as R03-G19-05 found today. So
-  `quotaHoldsOnEveryTier` tests the quota's arithmetic only, and nobody adds a pass-through test here.
+  all five are at 1,024 px from the start. No bound is lowered silently, no level raised to pass.
+- **An over-quota test needs a graph that really exceeds 256 MiB.** At a view large enough for this look's own graph the
+  lit targets themselves no longer fit. R03-G19-05 makes the graph heavier at 2,048 px until the validator refuses it
+  (16 passes there); `quotaHoldsOnEveryTier` does the same after its arithmetic.
+- **A rough raster was 1.2 to 3 times too bright** (R03-G19-05). Here pg-001 and pg-061 at 512 px, and pg-041 and pg-081
+  at 1,024 px, have less margin than a factor of 3 (research D8).
 - **Masks need depth.** `ProjectedCoverage` has no depth test; opaque classes come from a depth-tested CPU footprint,
   petals from pixels under exactly one petal, and the bed and the parts behind heads from the frame without petals.
 - **`glowBand` leaves out every pixel of `parts`:** the emitting silhouettes are passed as `source` and as `parts`; the
@@ -198,9 +202,10 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
 - [ ] T-R03G2105-003 (lead) Freeze every name that crosses two agents, in the contracts.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/contracts/look.md`, `contracts/motion.md` and
     `contracts/shaders.md` beside it.
-  - Work: write the declarations the contracts use but do not give: `BloomDrawKind`, the cases of `BloomSurface`, the
-    fields of `BloomShadeInputs` and `BloomStateUniforms`, the members of `BloomPartCodes` (`runs(_:level:)`, coding,
-    split, petal order), the internal seams, labels, optionality and `throws` (points P1, P3). Rule the other points.
+  - Work: the analyze step wrote the declarations (points P1, P3): `BloomDrawKind`, `BloomSurface`, `BloomShadeInputs`,
+    `BloomStateUniforms`, `BloomPartCodes`, `BloomShading`, the drawing and its seams. Read them once against the
+    sibling types and the committed `GhostTrail` contract, and freeze them: from here on the lead alone changes a name,
+    and tells every agent.
   - Expected: a grep finds a declaration for every type and seam that a second agent uses. No look value changes.
   - Requirements: FR-R03G2105-008, FR-R03G2105-009.
   - Depends on: T-R03G2105-002.
@@ -213,8 +218,9 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
   - Depends on: T-R03G2105-003.
 - [ ] T-R03G2105-005 (lead) Draft `PhaseGardenLookProbeTests` in `<scratch>`.
   - Files: `PG/SceneTests/PhaseGardenLookProbeTests.swift` (a scratch copy until T-034).
-  - Work: one test, `probe`, that prints and asserts nothing. It calls the frozen names of `BloomPartCodes`,
-    `BloomPresent` and `BloomStateUniforms`, and `GhostTrail.tick`, so it waits for the lift like A's files.
+  - Work: one Swift Testing test, `probe`, that prints and asserts nothing. It calls the frozen names of
+    `BloomPartCodes`, `BloomPresent` and `BloomStateUniforms`, and `GhostTrail.tick`, so it waits for the lift like A's
+    files.
   - Expected: the six lines `PROBE codes`, `bead-band`, `births`, `petal-order`, `reversible` and `blooms` with the
     fields of contracts/motion.md §Expected probe lines.
   - Requirements: SC-R03G2105-003, SC-R03G2105-004.
@@ -272,7 +278,8 @@ stills at 512 px the class order holds.
     `pg_rosette`; the petal output `vec4(encoded * α, α)`; `highp` in every stage. The drawing on `LitPartDrawing`,
     `LitDrawingLifecycle` and `CodedPartCache`, `translucentClasses` `[5]`, the program order of contracts/motion.md,
     heads and petals far to near, a petal part rebuilt only when its permutation changed.
-  - Expected: no `vc_` definition; no blend, cull or depth state of its own; every declared uniform is used.
+  - Expected: no `vc_` definition; no blend or cull state of its own and no depth call but `vcglDepthMask`; every
+    declared uniform is used.
   - Requirements: FR-R03G2105-001 … FR-R03G2105-003, FR-R03G2105-005.
   - Depends on: T-R03G2105-004.
 
@@ -338,7 +345,8 @@ stills at 512 px the class order holds.
       certified-impossible fixtures, whose look follows the physical verdict;
     - `lostGardenStaysDark` (counterexample 2): pg-005's start at tick 4 and the 7 of 411 witness loops;
     - `uncodedPartsAreDark`: a part without its last vertex and the triangles that used it, built through `@testable
-      import PhaseGardenScene`; code 0 or L = −1 emits nothing and moves nothing.
+      import PhaseGardenScene`; code 0 or L = −1 emits nothing and moves nothing, in `surface`, `inputs` and `moved`
+      with `coded` false.
   - Expected: 1,003,192 coded vertices on row 0, 0 mismatches; targets 485 of 540 gusting, 0 of 2,255 petals raised, 280
     of 280 corollas open and lit, 91 of 91 links, 139 of 139 pips; starts 392, 771, 126 open and 0 lit, 35, 139 and 96
     frames.
@@ -359,10 +367,10 @@ stills at 512 px the class order holds.
   - Depends on: T-R03G2105-011.
 - [ ] T-R03G2105-016 [P] [US3] (agent A) Codes, the flower's split and the resting states.
   - Files: `PG/Scene/BloomPartCodes.swift`, `PG/Scene/BloomShading.swift` (scratch).
-  - Work: `runs(_:level:)` at scale 64 ("codes 0 … 29; run totals equal the part's vertex count"), coded copies through
-    `VertexCode`, plant, corolla and petals through `Mesh.subMesh(triangles:)`; slots, links, pips, corollas, light,
-    grey, y and h of `BloomStateUniforms`. The verdict record is read before any bloom code. The uncoded cases of the
-    twin.
+  - Work: `runs(_:snapshot:level:)` at scale 64 ("codes 0 … 29; run totals equal the part's vertex count"), coded copies
+    through `VertexCode`, plant, corolla and petals through `VertexCode.triangles(of:codes:scale:)` and
+    `Mesh.subMesh(triangles:)`, `surface` and `inputs` of the twin; slots, links, pips, corollas, light, grey, y and h
+    of `BloomStateUniforms`. The verdict record is read before any bloom code. The uncoded cases of the twin.
   - Expected: no rule of the play is computed again; the readout and the judgement text are never parsed.
   - Requirements: FR-R03G2105-006, FR-R03G2105-008, FR-R03G2105-011.
   - Depends on: T-R03G2105-012.
@@ -388,7 +396,7 @@ stills at 512 px the class order holds.
       and N rest on the snapshot's own tick; no blend for ticks that are not adjacent;
     - `ringFillsBeforeItOpens`: at p = 0.6 every petal of a blooming flower is raised and its new corolla's share is 0;
       each share is monotone before and after 0.6; a hand-built pair of records with blooms in two ticks running closes
-      and opens again without light (it occurs in no run);
+      and opens again without light (it occurs in no run; the records need `@testable import PhaseGardenScene`);
     - `bloomNeverShrinksFirst` (counterexample 1): pg-042's step 6 → 7;
     - `stepEndsOnTheUpperMesh`: `moved` at p = 1 against the upper snapshot's vertices, loop wraps included;
     - `cameraIsConstantOverTicks`: one camera for every tick of a level;
@@ -407,10 +415,11 @@ stills at 512 px the class order holds.
     - `movedVerticesProjectLikeTheTwin`;
     - `beatNeverFlashes` (pg-021's target, tick 4, 255 frames, 128 px) and `bloomToAndFroNeverFlashes` (pg-001, ticks 2
       and 3, N = 16, 60 frames), each with `PROBE flash <sequence> <max> <largest change>`;
-    - `reduceMotionCutsAndHolds`: a tick cuts and two frame indices are byte-equal; a step whose snapshots disagree in
-      gusts, tier or detail row cuts to the newer one; `reduceFlashingHalvesTheGlow` (pg-021 at 512 px);
-    - `glowBandAndDarkBackdrop`: tiers 0 and 3, coverage masks only, 512 px for pg-001, pg-021 and pg-061 and 1,024 px
-      for pg-041 and pg-081, one host at a time, `PROBE glow-band <id> <tier> <px> <gain>`;
+    - `reduceMotionCutsAndHolds`: a tick cuts and two frame indices are byte-equal; ticks that are not adjacent cut to
+      the end tick; `BloomPartCodes.joins` refuses two snapshots that differ in level, gusts, tier or detail row (P9);
+      `reduceFlashingHalvesTheGlow` (pg-021 at 512 px);
+    - `glowBandAndDarkBackdrop`: tiers 0 and 3, coverage masks only, 1,024 px for all five
+      stills, one host at a time, `PROBE glow-band <id> <tier> <px> <gain>`;
     - `cascadeStepIsReversible`: pg-042, frames 9 and 15 of N = 18, forward and backward.
   - Expected: at most 0.5 px; at most 3 flashes in any 60-frame window and a largest change of at least 0.1 in the
     alternation (0.2807, M); Reduce Flashing keeps 0.3 … 0.7 of the gain and runs the limiter; gain at least 0.02 (M:
@@ -429,8 +438,9 @@ stills at 512 px the class order holds.
 - [ ] T-R03G2105-021 [P] [US4] (agent C) The moving vertex stage, steps, beat and glow of the drawing.
   - Files: `PG/Experience/PhaseGardenShaders.swift`, `PG/Experience/PhaseGardenLitDrawing.swift` (scratch).
   - Work: `pg_vertex` for programs 3, 4, 5 and 7, expanded through `LitProgramSource.expandIncludes(_:named:)`;
-    `setStep(from:to:frame:length:)` with every cut of contracts/motion.md §Present; the corolla part listed for the
-    whole step; `setBeat`, `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` through `EffectScene.glowWrapped`.
+    `setStep(from:to:frame:length:)` and `camera` with every cut of contracts/motion.md §Present; the corolla part
+    listed for the whole step; `setBeat`, `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` through
+    `EffectScene.glowWrapped`.
   - Expected: a frame of a step writes uniforms only; the beat comes from the caller and is 0 under Reduce Motion.
   - Requirements: FR-R03G2105-007, FR-R03G2105-010.
   - Depends on: T-R03G2105-017.
@@ -465,7 +475,8 @@ stills at 512 px the class order holds.
   - Work:
     - `lookDigestOnTheSimulator`: prints the digest and checks its form; the pin suite of the same row compares (P7);
     - `forcedFailureDrawsFlat`, `lifecycleLeavesNothing` (release, memory warning, new context, resize; same pixels),
-      `playIsUntouchedByDrawing`, `quotaHoldsOnEveryTier` (arithmetic, 2,048 × 2,732 px);
+      `playIsUntouchedByDrawing`, `quotaHoldsOnEveryTier` (arithmetic at 2,048 × 2,732 px, then the heavier graph at
+      2,048 px: `EffectGraphError.overQuota`, the lit scene without a glow, one pixel in 101 compared);
     - `tiersKeepTheLook`: pg-021 at tiers 1, 2 and 3 at 512 px;
     - the end of `litStillsShowTheLook`: five PNGs of 256 × 256, tier 0, at rest, beat 0, with `PROBE lit-still <id>
       <runtime> sha256=<hex>`, written only when `VC_WRITE_STILLS` names a folder; per still level the stored moves,
@@ -518,7 +529,8 @@ stills at 512 px the class order holds.
 - [ ] T-R03G2105-028 [US5] (lead) Conditional: write the contract of the held-share lift.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/contracts/held-share.md`.
   - Work: one function on `TickBlend` (checklist ruling 3): signature, `///` text, refusals, test names and number, the
-    exact baseline lines, the README paragraph, and the forwarding line of `LabyrinthShading.doorShare`.
+    exact baseline lines, the README paragraph with the function's name, which `held-readme` looks for, and the
+    forwarding line of `LabyrinthShading.doorShare`.
   - Expected: clamp((p − hold) ÷ (1 − hold), 0, 1) in the order of operations of `doorShare`, so both callers stay bit
     for bit.
   - Requirements: FR-R03G2105-012.
@@ -552,6 +564,11 @@ stills at 512 px the class order holds.
     Packages/VisualCore/Sources/VisualCoreParameters`.
   - Conditional: `held-other-look` (lift row): `timeout 540 swift test --package-path Packages/ExperiencesRound03
     --filter TimeLockLabyrinthSceneTests`.
+  - Conditional: `held-params-all` (lift row): `timeout 540 swift test --package-path Packages/VisualCore --filter
+    VisualCoreParametersTests`.
+  - Conditional: `held-type-check` (lift row): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
+    --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
+  - Conditional: `held-readme` (lift row): `git grep -n -F -e "<function>" -- Packages/VisualCore/README.md`.
   - Requirements: FR-R03G2105-012, SC-R03G2105-008.
   - Depends on: T-R03G2105-029, T-R03G2105-030.
 - [ ] T-R03G2105-032 [US5] (lead) Conditional: the ProjectM reference regression in its two chunks.
@@ -689,8 +706,8 @@ stills at 512 px the class order holds.
   - Work: empty the export's `stills-lit/ios27` folder; set `TEST_RUNNER_VC_WRITE_STILLS` to its absolute path in the
     shell of row 25 only. Then copy the five PNGs **by name**, never the folder, and write `SHA256SUMS` over them with
     `shasum -a 256`.
-  - Expected: 5 tests; class order, drawn checks and pg-042's pair pass; `glow-band` at least 0.02 at 512 px (pg-001,
-    pg-021, pg-061) and 1,024 px (pg-041, pg-081). A miss is a failed attempt: checklist ruling 1. Then 5 stills with a
+  - Expected: 5 tests; class order, drawn checks and pg-042's pair pass; `glow-band` at least 0.02 at
+    1,024 px in all five. A miss is a failed attempt: checklist ruling 1. Then 5 stills with a
     largest difference of 0/255, `SHA256SUMS: ok (5 stills)`, and the flat stills unchanged.
   - Check: `stills-27-x` (row 25): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
@@ -718,8 +735,10 @@ stills at 512 px the class order holds.
 
 - [ ] T-R03G2105-043 (lead) Documented declarations, slow expressions and the Release build.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/contracts/look.md` (the count).
-  - Work: write the count of row 29 into the contract. For row 30 the new files must be compiled in this very run; if
-    the log does not name them, their build products under `.build-typecheck` are removed and the row runs again.
+  - Work: write the count of row 29 into the contract. Before row 30 the lead touches this gate's Swift files, because
+    `.build-typecheck` is shared and incremental; each touched file must then have an object file
+    in that folder newer than the `touch`, else the row proves nothing and runs again as `-r2`. The tick quotes a log
+    line that names `PhaseGardenScene` or `PhaseGardenSceneTests` when there is one.
   - Expected: 0 undocumented; no warning that names a file of this gate; the scene target builds without the seams. No
     row compiles the iOS files in Release; the tick says so.
   - Check: `documented-decls` (row 29): `python3 scripts/check_public_api.py --packages
@@ -903,7 +922,7 @@ T-004, T-049 and T-050 hold every requirement and are left out of the table.
 | E19 An orbiting camera | `petalOrderIsExact` |
 | E20 Two snapshots that disagree | `reduceMotionCutsAndHolds` (P9) |
 | E21 A zero-length normal | `classOrderAndCaps`, `gpuMatchesTwin` |
-| E22 Resize, context loss, memory warning, quota | `lifecycleLeavesNothing`, `quotaHoldsOnEveryTier` (arithmetic) |
+| E22 Resize, context loss, memory warning, quota | `lifecycleLeavesNothing`, `quotaHoldsOnEveryTier` |
 | E23 A shader compile failure | `forcedFailureDrawsFlat` |
 | E24 Codes that cannot be built | `uncodedPartsAreDark`, `refusedCodesDrawDark` |
 | E25 A level outside the curriculum | `varietySweep` |
@@ -922,13 +941,13 @@ T-004, T-049 and T-050 hold every requirement and are left out of the table.
 | | | 39 | T-050 |
 
 - Planned repeats: `ghost-present-r2` (row 4) and `baseline-r2` (row 1) at T-026; `docs-r2` (row 33) at T-048.
-- The decision `held-caller` is at T-027. Conditional: the six lift rows at T-031, `reference-1` and `reference-2-x` at
+- The decision `held-caller` is at T-027. Conditional: the nine lift rows at T-031, `reference-1` and `reference-2-x` at
   T-032, the CI split at T-044, and `-rN` reruns.
 
 ## Points for the lead
 
-**Ruling of 2026-12-26 (lead): all twelve points are decided as recommended.** The analyze step carries them into the
-plan and the contracts; no agent is briefed before that.
+**Ruling of 2026-12-26 (lead): all twelve points are decided as recommended.** The analyze step has carried them into
+the plan and the contracts. The texts below keep the state in which they were found.
 
 - **P1: Names that two agents need are not declared.** contracts/look.md:108 uses `BloomDrawKind`, which no document
   defines. `BloomPartCodes` is described but has no declarations beside `runs(_:level:)`, and `BloomStateUniforms` and

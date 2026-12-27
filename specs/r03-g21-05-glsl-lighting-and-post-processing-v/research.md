@@ -91,12 +91,18 @@ No class falls below 4 px in every still that holds it. The six drawn checks als
 50 px (pg-005, tick 4) and 32 px (pg-061 start, tick 6), the lit hold ring 2,387 px (pg-001, tick 4).
 
 The glow band needs an emitter of some size. pg-041 and pg-081 hold only three present beads each: gain 0.0202 and
-0.0101 at 512 px, 0.0477 and 0.0386 at 1,024 px. **Decision**: measure these two at 1,024 px (R4), in
+0.0101 at 512 px, 0.0477 and 0.0386 at 1,024 px. **Decision**: measure all five at 1,024 px (R4), in
 `glowBandAndDarkBackdrop`, row 25; memory and time are in plan §Memory budget. Polar Waveglass met the same limit at 256
 px and moved to 512. **Rejected**: a higher presentLevel (the bead would pass 0.96); a lower bound; other still ticks
 (clarify Q5).
 
 The raster uses one convex cell per arc step, no driver rules and a model of the shared blur. The simulator decides.
+
+**Compared at analyze (2026-12-26).** R03-G19-05's raster had predicted 0.0373, 0.0303, 0.0325, 0.0316 and 0.0218 at 512
+px; iOS 27.2 measured 0.0299, 0.0143, 0.0146, 0.0133 and 0.0073, a factor of 1.2 to 3. This model was run again at 1,024
+px for all five stills: 0.0453, 0.0922, 0.0477, 0.0613 and 0.0386. A factor of 3 would leave pg-001 with 0.0114 and
+pg-061 with 0.0134 at 512 px, and pg-041 with 0.0159 and pg-081 with 0.0129 at 1,024 px. The two rasters are not the
+same program and the factor was read at 512 px only, so this is a warning, not a prediction.
 
 ## D9 — Flashes
 

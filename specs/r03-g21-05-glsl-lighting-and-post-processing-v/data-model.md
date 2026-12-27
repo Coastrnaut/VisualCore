@@ -13,17 +13,19 @@ All types are proposed immutable values unless marked; declarations in [contract
 | `BloomLook` | tier, light, 46 numbers, 5 palettes, 5 backdrops, glow | ranges and refusal order in contracts/look.md |
 | `BloomLookTable` | looks (4) | count equals `BloomSceneDetail.table.count` |
 | `BloomPresent` | tick, share | share exactly 0 at rest; τ = tick + share |
-| `BloomPartCodes` | runs, coded copies, split, petal order | codes 0 … 29 at scale 64; run totals equal the part's vertex count |
-| `BloomStateUniforms` | per flower: heights, shares, births, o, β, ρ, u, A; slots; y, h; ring shift, pointer shift | from records, level, present, look and variety only |
+| `BloomDrawKind` | ground, loop, pollen, plant, corolla, petals, trail, cursor, verdict | raw 0 … 8, equal to `PG_PROGRAM`; the backdrop is program 9 and no kind |
+| `BloomSurface` | bed … contact | 16 classes; the backdrop is a function of its own |
+| `BloomPartCodes` | runs, coded copies, split, head and petal order, bead tick, `joins` | codes 0 … 29 at scale 64; run totals equal the part's vertex count |
+| `BloomStateUniforms` | per flower: heights, shares, births, o, β, ρ, u, A; slots; y, h; ring shift, pointer shift | from records, level, present and look only |
 | `BloomShadeInputs` | the scalars of one shaded point | unchecked |
-| `PhaseGardenDrawKey` (internal) | kind or nil, index, split | nil kind is the backdrop |
-| `PhaseGardenLitDrawing` (class, main actor) | scene cache, coded copies, states, look, beat, step, reasons | owns every GPU object through the shared lifecycle |
+| `PhaseGardenDrawKey` (internal) | `BloomDrawKind` or nil, index | nil kind is the backdrop; plant, corolla and petals are kinds of their own |
+| `PhaseGardenLitDrawing` (class, main actor) | scene cache, coded copies, states, look, beat, step, camera, reasons | owns every GPU object through the shared lifecycle |
 
 ## Derived values
 
 | Value | Formula | Bounds |
 |---|---|---|
-| N | round(transitionFrames ÷ swayPace), or 0 | 16 … 20; stored paces 5, 32, 31, 22, 10 levels |
+| N | max(16, round(transitionFrames ÷ swayPace)), or 0 | 16 … 20; stored paces 5, 32, 31, 22, 10 levels |
 | beat period | round(beatPeriod ÷ swayPace) | 218 … 267; stored 218 … 265 |
 | G, O | clamp(p ÷ 0.6), clamp((p − 0.6) ÷ 0.4) | never both strictly between 0 and 1 |
 | ghost weight | min(1, 0.35 + 0.65 · fade · ghostTrail) | 0.35 … 1 |

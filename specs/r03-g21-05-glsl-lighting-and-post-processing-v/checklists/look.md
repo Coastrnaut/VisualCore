@@ -126,50 +126,50 @@ SC- and US numbers are those of R03-G21-05.
 ## Evaluation (lead, 2026-12-26, under the owner's standing delegation)
 
 Every cited passage was read in the documents with the fixes F1 … F18 in place: 21 items pass as written, 19 after a
-fix, none fails.
+fix, none fails. The line numbers were moved with their lines at analyze (2026-12-26).
 
 | Item | Result | Answered by |
 |---|---|---|
-| CHK001 | pass | `spec.md:520`, `contracts/shaders.md:14` |
-| CHK002 | pass | `spec.md:471`, `spec.md:422` |
+| CHK001 | pass | `spec.md:519`, `contracts/shaders.md:14` |
+| CHK002 | pass | `spec.md:470`, `spec.md:422` |
 | CHK003 | pass | `contracts/look.md:11`, `contracts/look.md:46` |
-| CHK004 | pass after fix F12 | `plan.md:28`, `spec.md:854` |
-| CHK005 | pass after fix F14 | `spec.md:752`, `contracts/shaders.md:191` |
-| CHK006 | pass after fix F1 | `contracts/motion.md:42`, `contracts/motion.md:48` |
-| CHK007 | pass | `spec.md:544`, `data-model.md:28` |
-| CHK008 | pass | `spec.md:554`, `contracts/motion.md:62` |
-| CHK009 | pass | `spec.md:112`, `contracts/motion.md:93` |
+| CHK004 | pass after fix F12 | `plan.md:28`, `spec.md:855` |
+| CHK005 | pass after fix F14 | `spec.md:751`, `contracts/shaders.md:235` |
+| CHK006 | pass after fix F1 | `contracts/motion.md:44`, `contracts/motion.md:50` |
+| CHK007 | pass | `spec.md:543`, `data-model.md:30` |
+| CHK008 | pass | `spec.md:553`, `contracts/motion.md:64` |
+| CHK009 | pass | `spec.md:112`, `contracts/motion.md:157` |
 | CHK010 | pass after fix F1 | `spec.md:304`, `spec.md:355`, `research.md:17` |
-| CHK011 | pass after fix F2 | `spec.md:648`, `spec.md:773`, `contracts/shaders.md:188` |
-| CHK012 | pass after fix F15 | `spec.md:600`, `contracts/shaders.md:27` |
-| CHK013 | pass after fix F11, F16 | `spec.md:829`, `spec.md:742` |
-| CHK014 | pass | `spec.md:580`, `contracts/motion.md:106` |
-| CHK015 | pass | `spec.md:156`, `spec.md:563` |
-| CHK016 | pass after fix F9 | `spec.md:575` |
+| CHK011 | pass after fix F2 | `spec.md:647`, `spec.md:773`, `contracts/shaders.md:232` |
+| CHK012 | pass after fix F15 | `spec.md:599`, `contracts/shaders.md:27` |
+| CHK013 | pass after fix F11, F16 | `spec.md:830`, `spec.md:741` |
+| CHK014 | pass | `spec.md:579`, `contracts/motion.md:171` |
+| CHK015 | pass | `spec.md:156`, `spec.md:562` |
+| CHK016 | pass after fix F9 | `spec.md:574` |
 | CHK017 | pass | `spec.md:404`, `spec.md:791` |
-| CHK018 | pass | `spec.md:176`, `spec.md:582` |
+| CHK018 | pass | `spec.md:176`, `spec.md:581` |
 | CHK019 | pass | `spec.md:129`, `contracts/motion.md:19` |
-| CHK020 | pass after fix F8 | `spec.md:695`, `quickstart.md:39` |
-| CHK021 | pass | `contracts/motion.md:23`, `plan.md:168` |
-| CHK022 | pass after fix F2 | `plan.md:201`, `contracts/shaders.md:187` |
-| CHK023 | pass after fix F10 | `spec.md:632`, `plan.md:369` |
-| CHK024 | pass after fix F5 | `plan.md:353`, `plan.md:324`, `contracts/motion.md:128` |
-| CHK025 | pass after fix F7 | `contracts/motion.md:130`, `plan.md:319` |
-| CHK026 | pass after fix F17 | `plan.md:342` |
-| CHK027 | pass | `plan.md:359`, `research.md:75` |
-| CHK028 | pass | `plan.md:162`, `research.md:111` |
-| CHK029 | pass | `contracts/look.md:129`, `contracts/look.md:136` |
+| CHK020 | pass after fix F8 | `spec.md:694`, `quickstart.md:40` |
+| CHK021 | pass | `contracts/motion.md:23`, `plan.md:190` |
+| CHK022 | pass after fix F2 | `plan.md:225`, `contracts/shaders.md:231` |
+| CHK023 | pass after fix F10 | `spec.md:631`, `plan.md:406` |
+| CHK024 | pass after fix F5 | `plan.md:389`, `plan.md:360`, `contracts/motion.md:194` |
+| CHK025 | pass after fix F7 | `contracts/motion.md:196`, `plan.md:355` |
+| CHK026 | pass after fix F17 | `plan.md:378` |
+| CHK027 | pass | `plan.md:395`, `research.md:75` |
+| CHK028 | pass | `plan.md:184`, `research.md:117` |
+| CHK029 | pass | `contracts/look.md:195`, `contracts/look.md:204` |
 | CHK030 | pass | `spec.md:338`, `spec.md:773` |
-| CHK031 | pass after fix F3 | `plan.md:214`, `plan.md:219` |
-| CHK032 | pass after fix F4 | `plan.md:251`, `plan.md:264` |
-| CHK033 | pass | `spec.md:814`, `plan.md:327` |
-| CHK034 | pass after fix F13 | `spec.md:652`, `contracts/shaders.md:180` |
-| CHK035 | pass after fix F13 | `spec.md:658`, `spec.md:309` |
-| CHK036 | pass | `spec.md:443`, `plan.md:421` |
-| CHK037 | pass | `spec.md:864`, `contracts/shaders.md:158` |
-| CHK038 | pass after fix F6 | `plan.md:245`, `quickstart.md:21` |
-| CHK039 | pass | `spec.md:769`, `quickstart.md:30` |
-| CHK040 | pass | `spec.md:833`, `spec.md:781` |
+| CHK031 | pass after fix F3 | `plan.md:238`, `plan.md:243` |
+| CHK032 | pass after fix F4 | `plan.md:276`, `plan.md:290` |
+| CHK033 | pass | `spec.md:814`, `plan.md:363` |
+| CHK034 | pass after fix F13 | `spec.md:651`, `contracts/shaders.md:219` |
+| CHK035 | pass after fix F13 | `spec.md:657`, `spec.md:309` |
+| CHK036 | pass | `spec.md:442`, `plan.md:462` |
+| CHK037 | pass | `spec.md:865`, `contracts/shaders.md:193` |
+| CHK038 | pass after fix F6 | `plan.md:270`, `quickstart.md:21` |
+| CHK039 | pass | `spec.md:769`, `quickstart.md:31` |
+| CHK040 | pass | `spec.md:834`, `spec.md:781` |
 
 **Rulings on the five questions of this step.** (1) The test keeps asserting a glow band of 0.02; a miss is a failed
 attempt on record, and only a dated amendment of SC-R03G2105-005 with the measured value lets the gate go on. (2) The
