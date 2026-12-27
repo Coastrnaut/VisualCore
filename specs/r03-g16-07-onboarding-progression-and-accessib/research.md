@@ -39,7 +39,9 @@ Not modelled: glow, tone mapping, occlusion by other parts, antialiasing of the 
   settings). The clashing-only and impossible kinds use test levels.
 - **Finding.** The first clashing wall often touches chamber 0 (plan R4).
 - **Test level for clashing only.** Three rooms, parents −1, 0, 0, source 3, shifts 0, 1, 0, clear filters, target hue 4
-  on room 1. Rooms 0 and 2 both show hue 3. As a stored level its start must not solve, which this clash ensures.
+  on room 1. Rooms 0 and 2 both show hue 3. As a stored level its start must not solve, which this clash ensures. This
+  clash touches chamber 0, so it gives the outer-vault sentence; the same level with shifts 0, 1, 1 (rooms 1 and 2 both
+  hue 4) gives "Chambers 1 and 2 are both lit …" (tasks P5).
 - **Rejected.** Moving the R03-G16-06 commit text to Core: its texts are pinned and lower case mid-sentence. One phrase
   ("are both lit") occurs in both; that is not worth changing a pinned text.
 

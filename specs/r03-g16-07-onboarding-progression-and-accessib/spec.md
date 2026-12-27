@@ -386,7 +386,7 @@ the cue list; project the first-view points of all levels on two phone views.
   Story 5 scenario 5 on all 100 levels. At a square or wider view it MUST equal the R03-G16-04 camera, so all earlier
   pins stay. Real renderer stills MUST be captured offscreen on iOS 27.2 and stored as PNG with SHA-256: the marks on
   three levels, a close view of cv-081 from above, the reduced celebration's end frame and a portrait first view. They
-  are not mockups.
+  are not mockups. The five square stills are 1,024 × 1,024 px, the portrait 390 × 844 px (tasks P8).
 
 ### Input schema
 
@@ -421,7 +421,8 @@ are unchanged.
   level within its budget. Every third-level hint names the hue that room shows at the answer (100 of 100).
 - **SC-R03G1607-005**: On parity grids, without glow, each marked class matches its CPU twin within 2/255. Greyscale
   stills of cv-001 one turn past its answer, cv-042 after g1 +1 ×2, and cv-081 at its start show the marks. In the close
-  still the luminance ratio of floor to mark is at least 1.2 on every lit depth-1 floor (model: 1.54 steady, 1.23 at the
+  still the luminance ratio of floor to mark, taken at the same fully covered pixel with the marks off and on after the
+  glow, is at least 1.2 on every lit depth-1 floor (model: 1.54 steady, 1.23 at the
   pulse's peak). On all 100 levels at start and target, a hue target holds exactly when its lit room and its beacon
   carry equal marks.
 - **SC-R03G1607-006**: The reduced celebration at 60 Hz through `FlashLimiterModel(limitPerSecond: 0.3)` is never

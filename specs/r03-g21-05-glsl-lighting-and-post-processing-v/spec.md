@@ -708,7 +708,8 @@ directions; views: the authored camera, front, side and top.
 
 From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
 
-- **Class order and glow band need pixels.** They are measured on unstored 512-px draws; the stored stills stay at 256
+- **Class order and glow band need pixels.** They are measured on unstored 512-px draws (glow band of pg-041
+  and pg-081: 1,024 px); the stored stills stay at 256
   px. A class skipped in every scene that holds it fails.
 - **A flash check needs something that can flash**, and it prints the largest region change. State changes without a
   step have no brake: the cut rate is handed on (§Assumptions).
