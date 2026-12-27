@@ -5,8 +5,9 @@ predictions. Nothing here is built.
 
 ## D0 — The planning model
 
-`model/g1607_model.py` uses the Python standard library only and reads the stored curriculum and the shader source. It
-runs from the repository root in under one second and ends with `RESULT PASS` (66 checks). Its anchors to facts:
+`g1607_model.py` uses the Python standard library only and reads the stored curriculum and the shader source. The lead
+keeps it in `.autonomy/private/lead-scripts/g1607` and runs it once in T-R03G1607-002, without a run-check (tasks P7).
+It runs from the repository root in under one second and ends with `RESULT PASS` (66 checks). Its anchors to facts:
 
 - It recomputes the curriculum digest `933083ea…3498`, which the Core tests pin.
 - Its ring extents on the five fixture levels at 390 × 844 are 58.16 … 65.55, 21.06 … 23.55 and 7.87 … 8.42 points. The
@@ -110,14 +111,17 @@ mark; the model finds at least 1.23 : 1 in every case.
 
 ## D9 — Reuse check
 
-| Need | Owner used | New code in the game |
-|---|---|---|
-| progress, list, opening rule | `LevelProgress`, `LevelList` | constants only |
-| tutorial state | `TutorialContract`, `PuzzleTutorialText` | four texts, event mapping |
-| hint route, common sentences, counted nouns | `GuideHintRoute`, `GuideSentences` | game sentences |
-| hue and star marks | `HueGlyphClue`, `SurfaceClueMark`, shared GLSL | room-relative point, cell share |
-| comfort, cues, celebration | `GuideComfort`, `GuideCelebration` | cue mapping |
-| views, framing | `LevelListView`, `GuidePanelView`, `SphereFramer` | names and prefix |
+| Need | Owner used | VisualCore module | New code in the game |
+|---|---|---|---|
+| progress, list, opening rule, hint ladder | `LevelProgress`, `LevelList`, `HintLadder` | VisualCoreSimulation | constants only |
+| tutorial state | `TutorialContract`; `PuzzleTutorialText` | VisualCoreSimulation; VisualCoreExperience | four texts, event mapping |
+| hint route, common sentences, counted nouns | `GuideHintRoute`, `GuideSentences` | VisualCoreSimulation | game sentences |
+| hue and star marks | `HueGlyphClue`, `SurfaceClueMark`; shared GLSL | VisualCoreParameters; VisualCoreRendering | room-relative point, cell share |
+| comfort, cues, celebration | `GuideComfort`, `GuideCelebration` | VisualCoreExperience | cue mapping |
+| flash limiter model (tests) | `FlashLimiterModel` | VisualCoreEffectsGraph | none |
+| views | `LevelListView`, `GuidePanelView` | VisualCoreUI | names and prefix |
+| framing, scene elements | `SphereFramer`, `SceneElement` | VisualCoreScenes | none |
+| part drawing | `LitPartDrawing` | VisualCoreRendering | class choice |
 
 The tutorial and comfort files repeat a thin mapping that nine games hold. Its bodies already delegate, so nothing is
 lifted here. The room-relative clue point has one user; it moves to the shared code when a second game needs it.

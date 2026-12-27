@@ -3,7 +3,8 @@
 Run from the repository root at a commit with the tasks done, each command through the run-check form in
 [plan.md](plan.md) §Run-checks (row numbers below).
 
-1. **Model (no build).** `python3 -I -B <model folder>/g1607_model.py` ends with `RESULT PASS`.
+1. **Model (no build, no run-check; T-R03G1607-002).**
+   `python3 -I -B .autonomy/private/lead-scripts/g1607/g1607_model.py` ends with `RESULT PASS`.
 2. **Rules and texts (rows 5–9).** Progress, tutorial and feedback suites pass. By eye, in the printed
    `PROBE cv-sentence` lines: cv-001 one turn past its answer says "Chamber 1 shows hue 7 (square, two marks), wants
    hue 6 (square, one mark)."
@@ -11,7 +12,9 @@ Run from the repository root at a commit with the tasks done, each command throu
 4. **Nothing earlier moved (rows 12–16, 20).** Nine progress suites, the scene suites, three pins, shared sources.
 5. **iOS 27.2 (rows 25–29).** Export the commit, build once, run the guide and earlier suites. Expected: marks within
    2/255 of the twin, `PROBE uniform-vectors` 41, 39, 44 and 42 for classes 9 … 12, six stills written.
-6. **Look at the stills in greyscale.**
+6. **Look at the stills in greyscale.** All are iOS 27.2, tier 0, beat 0, after the glow. The square ones have 1,024 ×
+   1,024 px, the portrait 390 × 844 px. The close still looks from yaw 0.6, pitch 1.2, distance 1.2 r; the celebration
+   still has factor 1.25 and Reduce Flashing. Marks are on in every still but the portrait.
 
    | Still | Must show |
    |---|---|

@@ -255,8 +255,8 @@ greyscale; walk the accessibility elements of the fixture levels and check label
 3. **Given** a pending turn, **Then** marks and colours show the same previewed setting on the same frame.
 4. **Given** clues off, **Then** every frame equals the R03-G16-05 and R03-G16-06 frame of the same inputs.
 5. **Given** VoiceOver, **Then** the scene's elements come in the R03-G16-06 order: gates 1 … n − 1, then the outer
-   vault and rooms 1 … n − 1, with "Reset view" when the camera has moved. A gate reads "Gate 1" and its value; a room
-   reads "Chamber 1" and its value.
+   vault and rooms 1 … n − 1. The view itself offers the action "Reset view" when the camera has moved. A gate reads
+   "Gate 1" and its value; a room reads "Chamber 1" and its value.
 6. **Given** VoiceOver on a room whose target does not hold, **Then** a hint follows its value: "Raise the hue by d." or
    "Lower the hue by d." (`HueStep.difference(to:)`: the shorter way round, raise on a tie), "Needs light." when the
    hue is right but the room is dark, or "Needs darkness." for a leaking star. A room that holds or has no target has
@@ -519,7 +519,7 @@ holds, or if it adds a second solver or a second action set.
 - The presenter (frame loop, page, storage calls, registration) arrives at R03-G16-10 and the integration gate. There
   the panel also shows the selected part's reading as text, so that a sighted player who cannot pinch or orbit can read
   a depth-3 room; this gate supplies that text as the element's label and value.
-- R03-G16-06 is recorded before this gate is recorded.
+- R03-G16-06 is recorded before anything of this gate is installed. Drafts may be written earlier (tasks P1).
 - "Unaided" means the third hint level was not shown in the play that solved the level (the shared ladder's rule).
 - The storyboard's solver demonstration at quarter speed (round3.md §16) is replaced by the three hint levels, as in the
   earlier round-three games.

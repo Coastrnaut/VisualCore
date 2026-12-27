@@ -17,6 +17,7 @@ public enum VaultClueSet {
     public static func floorKind(_ chamber: VaultChamberReadout) -> VaultClueKind?     // nil while dark
     public static func beaconKind(_ chamber: VaultChamberReadout) -> VaultClueKind?    // nil without a target
     public static func cluePoint(_ position: SIMD3<Double>, centre: SIMD3<Double>, radius: Double) -> SIMD3<Double>
+    public static func beaconCentre(_ room: VaultRoom) -> SIMD3<Double>     // (x, top + 0.40 r, z)
 }
 public enum VaultComfortMapping {
     public static let fallbackNotice: String           // "Hue marks need the full renderer."
@@ -29,6 +30,9 @@ public enum VaultComfortMapping {
 ```
 
 `cluePoint` = (p.x − c.x, p.y − c.y, c.z − p.z) + `cellShare` · radius ÷ 2 in each axis.
+
+`beaconCentre` reads the compiler's `ColorVaultsSceneCompiler.glyphLift` (0.40), which is internal to this module, so
+the Experience target takes the beacon's height from here and never writes 0.40 again.
 
 ```swift
 // VaultShading.swift (edited: one new defaulted last argument on each function, one new function)

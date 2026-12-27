@@ -52,7 +52,8 @@ Exact declarations are in [contracts/](contracts/). Proposed; nothing is built.
 ## Scene values
 
 - **`VaultClueKind`**: `hue(HueStep)`, `starDark`, `starLeaks`.
-- **`VaultClueSet`**: cell share 0.5, antialias 0.08, darkening 0.45; `mark(_:)`; the kind of every floor and beacon.
+- **`VaultClueSet`**: cell share 0.5, antialias 0.08, darkening 0.45; `mark(_:)`; the kind of every floor and beacon;
+  the clue point and the centre of a room's beacon.
 
   | Part | State | Mark |
   |---|---|---|
@@ -72,7 +73,7 @@ Exact declarations are in [contracts/](contracts/). Proposed; nothing is built.
 |---|---|---|---|
 | `u_targetRooms` | `vec4[11]` | 10, 12 | x, top + 0.40 r, z, r of each target's room, target order; unused slots 0 |
 
-A radius of 0 gives cell 0 and so coverage 0.
+The centre comes from `VaultClueSet.beaconCentre(_:)`. A radius of 0 gives cell 0 and so coverage 0.
 
 ## Progress fixture (schema 1)
 
@@ -91,6 +92,14 @@ A radius of 0 gives cell 0 and so coverage 0.
 - Progresses: the six of research D3.
 - Malformed: `schema` 2; `unknownLevel` cv-101; `duplicate` cv-001; `unaidedNotSolved` cv-002; `cardNotAuthored`
   cv-001; `tutorialStep` 5.
+
+## Test levels outside the campaign
+
+| Name | Data | Gives |
+|---|---|---|
+| clash only, outer vault | parents −1, 0, 0; source 3; shifts 0, 1, 0; clear filters; target hue 4 on room 1 | rooms 0 and 2 both hue 3 |
+| clash only, two rooms | the same with shifts 0, 1, 1 | rooms 1 and 2 both hue 4 |
+| impossible | the existing `r03-g16-cx-clash` fixture | the impossible outcome |
 
 ## State transitions
 

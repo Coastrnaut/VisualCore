@@ -3,8 +3,9 @@
 **Branch**: `r03-g16-07-onboarding-progression-and-accessib` (spec directory only; work on `main`) | **Date**:
 2026-12-26 | **Spec**: [spec.md](spec.md)
 
-Nothing in this plan is built. Numbers marked "model" come from the planning model g1607 (`model/`, a stand-alone
-Python script) and are predictions. Numbers marked "measured" come from recorded run-checks of earlier gates.
+Nothing in this plan is built. Numbers marked "model" come from the planning model g1607, a stand-alone
+Python script kept in `.autonomy/private/lead-scripts/g1607`, and are predictions. Numbers marked "measured" come from
+recorded run-checks of earlier gates.
 
 ## Summary
 
@@ -24,8 +25,8 @@ The shared guide layer of R03-G02-07 … R03-G09-07 is used unchanged: `LevelPro
 The first view already keeps every point inside: the smallest margin over 100 levels is 43.8 points at 390 × 844 and
 110.9 points at 844 × 390 (model; the limit is 22). The feature adds the test and changes no framing.
 
-**Planned on top of** the pending R03-G17-05 change to `cv_pool` and `VaultShading.pool` (a levelled floor pool, no
-new uniform). It must be committed before task work on those two files starts; rows 1 and 20 check it.
+**Start.** Agents draft at once; nothing is installed before R03-G16-06 is recorded (tasks P1). The levelled floor pool
+of R03-G17-05 (`cv_pool`, `VaultShading.pool`, no new uniform) is already committed below that point (`ed4933388`).
 
 ## Technical Context
 
@@ -80,20 +81,20 @@ Re-check after design: unchanged. Complexity Tracking: none.
 | `CV/Core/ColorVaultsProgress.swift` | new | A | rules and typealiases |
 | `CV/Core/ColorVaultsTutorial.swift` | new | A | contract, texts, cards, restore |
 | `CV/Core/ColorVaultsTutorial+Text.swift` | new | A | `PuzzleTutorialText` conformance |
-| `CV/Core/ColorVaultsFeedback.swift` | new | B | sentences, hints, room hints |
-| `CV/CoreTests/ColorVaultsProgressTests.swift` | new | C | rule, fixtures, refusals |
-| `CV/CoreTests/Fixtures/progress-fixtures.json` | new | C | schema 1 fixtures |
-| `CV/CoreTests/ColorVaultsTutorialTests.swift` | new | C | transcripts, cards, 10 lessons |
-| `CV/CoreTests/ColorVaultsFeedbackTests.swift` | new | D | 7 sentences, hints of 100 levels, room hints |
-| `CV/Scene/ColorVaultsClues.swift` | new | E | clue set, comfort mapping |
+| `CV/Core/ColorVaultsFeedback.swift` | new | A | sentences, hints, room hints |
+| `CV/CoreTests/ColorVaultsProgressTests.swift` | new | B | rule, fixtures, refusals |
+| `CV/CoreTests/Fixtures/progress-fixtures.json` | new | B, digests lead | schema 1 fixtures |
+| `CV/CoreTests/ColorVaultsTutorialTests.swift` | new | B | transcripts, cards, 10 lessons |
+| `CV/CoreTests/ColorVaultsFeedbackTests.swift` | new | B | 7 sentences, hints of 100 levels, room hints |
+| `CV/Scene/ColorVaultsClues.swift` | new | A | clue set, comfort mapping |
 | `CV/Scene/VaultShading.swift` | edited | lead | `clueCoverage:` and the coverage twin |
 | `CV/Scene/ColorVaultsInputMap.swift` | edited | lead | room `hint:` |
-| `CV/SceneTests/ColorVaultsCluesTests.swift` | new | E | marks, twin, cues, notice, celebration |
-| `CV/SceneTests/ColorVaultsFirstViewTests.swift` | new | F | 200 views, reset, elements |
-| `CV/Experience/ColorVaultsShaders.swift` | edited | G (after lead) | classes 9 … 12, `CV_CLUE`, celebration uniforms |
-| `CV/Experience/ColorVaultsLitDrawing.swift` | edited | G | `setClues`, `setCelebration`, class choice |
-| `CV/Experience/ColorVaultsGuideViews.swift` | new | G | list and panel names |
-| `CV/ExperienceTests/ColorVaultsGuideTests.swift` | new | H | views, parity, counts, stills |
+| `CV/SceneTests/ColorVaultsCluesTests.swift` | new | D | marks, twin, cues, notice, celebration |
+| `CV/SceneTests/ColorVaultsFirstViewTests.swift` | new | D | 200 views, reset, elements |
+| `CV/Experience/ColorVaultsShaders.swift` | edited | C | classes 9 … 12, `CV_CLUE`, celebration uniforms |
+| `CV/Experience/ColorVaultsLitDrawing.swift` | edited | C | `setClues`, `setCelebration`, class choice |
+| `CV/Experience/ColorVaultsGuideViews.swift` | new | C | list and panel names |
+| `CV/ExperienceTests/ColorVaultsGuideTests.swift` | new | D | views, parity, counts, stills |
 | `docs/apps/color-vaults/stills-guide/ios27/*.png`, `SHA256SUMS` | new | lead | evidence |
 | `README.md`, `docs/automatedtesting.md`, spec directory | edited | lead | status, tests, ticks |
 
@@ -148,7 +149,8 @@ An accepted turn sends `.moved` to the tutorial. An accepted turn, undo, redo or
 - "Marks on" is the choice of class. Cell share 0.5, antialias 0.08 and darkening 0.45 are source constants written
   from `VaultClueSet`, so the vault programs gain no uniform.
 - A beacon's program learns its room from `uniform vec4 u_targetRooms[11]` = (x, beacon centre y, z, radius), written
-  once per draw from `ColorVaultsSceneCompiler.layout(level)`. It is declared only under `CV_CLUE`.
+  once per draw from `ColorVaultsSceneCompiler.layout(level)` and `VaultClueSet.beaconCentre(_:)` (the compiler's
+  `glyphLift` is internal to the Scene module). It is declared only under `CV_CLUE`.
 - For a floor or beacon at centre c with radius r, the cell is s = 0.5 r and the sampled point is
   (w.x − c.x, w.y − c.y, c.z − w.z) + s ÷ 2 in each axis (R2, R3). A floor has no stored height, so c.y = 0 there.
 - A lit floor uses `vc_hueClueSurface` with the hue in `u_rooms[c].w`; a hue beacon with `u_targets[t].x`; a star
@@ -178,7 +180,8 @@ One cell at the first view, longest × shortest screen axis, smallest over all 1
 A pattern repeats six times per cell, so telling patterns apart needs about 12 pixels on the short axis. Depth 1 reads
 at the first view on every size. Depth 2 is just below on phones. Depth 3 (46 levels, 38 with a target there) reads
 only after zooming in and orbiting upward. "Closest from above" is distance 1.2 r and pitch 1.2, both inside the
-R03-G16-06 orbit limits.
+R03-G16-06 orbit limits. The five square stills are therefore 1,024 × 1,024 px and the portrait is 390 × 844 px (tasks
+P8): at 256 px a depth-1 mark would have about 5 pixels on its short axis.
 
 A covered pixel differs from an uncovered one by a luminance ratio of at least 1.54 : 1 in every steady state, 1.51 : 1
 at the reduced celebration's end and 1.23 : 1 at the peak of the full pulse (model, before the glow pass).
@@ -224,9 +227,9 @@ hints) lives in Core and never reads the renderer; a GL failure falls back to th
 | `ColorVaultsProgressTests` | `rulesCarryVaultValues`, `cardIDsAreTheIdeaLevels`, `openingRuleHoldsOverEveryPrefix`, `canonicalBytesAndDigests`, `malformedFixturesAreRefused`, `listShowsBandsStatesAndLastLevel`, `lockedLevelsGiveTheirReason` | SC-002, SC-007 |
 | `ColorVaultsTutorialTests` | `contractHasFourStepsAndTexts`, `transcriptShowsEachInstructionOnce`, `refusalsAndControlsCompleteNothing`, `restoreLandsOnEveryStep`, `instructionsOnlyOnLevelsOneAndTwo`, `cardsShowTheCatalogNoteOnce`, `tenLessonsSolveOnlyAtTheirLastTurn` | SC-001 |
 | `ColorVaultsFeedbackTests` | `sevenKindsHaveTheirSentence`, `clashClauseFollowsAnotherKind`, `outerVaultIsNamed`, `outOfMovesComesFirst`, `hintLevelsNameTheWitness`, `levelTwoHintsSolveEveryLevel`, `levelThreeNamesTheFinalHue`, `specialHints`, `hintsChangeNothing`, `roomHintsOfEveryCase` | SC-003, SC-004 |
-| `ColorVaultsCluesTests` | `fourteenMarksAreDistinct`, `constantsHold`, `equalMarksExactlyWhenTheTargetHolds`, `darkFloorsCarryNoMark`, `coverageZeroIsBitEqual`, `coverageDarkensAfterTheCap`, `centreOfARoomIsTheMiddleOfAMark`, `cuesMapAndFollowComfort`, `noticeOnlyUnderTheFallback`, `reducedCelebrationIsNeverClipped`, `solvedPreviewIsLimited`, `controlsCarryRoomHints` | SC-005, SC-006 |
+| `ColorVaultsCluesTests` | `fourteenMarksAreDistinct`, `constantsHold`, `equalMarksExactlyWhenTheTargetHolds`, `darkFloorsCarryNoMark`, `coverageZeroIsBitEqual`, `coverageDarkensAfterTheCap`, `centreOfARoomIsTheMiddleOfAMark`, `cuesMapAndFollowComfort` (also that no setting changes the play or the progress, FR-R03G1607-011), `noticeOnlyUnderTheFallback`, `reducedCelebrationIsNeverClipped`, `solvedPreviewIsLimited`, `controlsCarryRoomHints` | SC-005, SC-006 |
 | `ColorVaultsFirstViewTests` | `twoHundredFirstViewsKeepTheMargin`, `squareViewIsTheAuthoredCamera`, `resetViewReturns`, `fixtureElementsAreLargeAndOrdered` (frames through the shared `SceneElement.grown(minimum: 44, viewport:)`, as the input view grows them) | SC-008 |
-| `ColorVaultsGuideTests` | `testLevelListAndPanel`, `testLargestTextWraps`, `testMarksMatchTheTwin` (12 lit floors, dark floor, 12 dim and 12 held beacons, both stars, solved floor, uncoded part), `testMarksWithHighlightMatchTheTwin`, `testCluesOffFramesAreUnchanged`, `testCluesReturnAfterRelease` (`releaseGPU()` and a new context), `testClueUniformCounts`, `testReduceMotionFramesAreEqual`, `testCelebrationFactorOneIsUnchanged` (also the clamp, a factor that is not finite, and that 1.25 brightens only the pools, held beacons and held stars), `testFallbackShowsTheNotice`, `testGuideStills` (also prints and asserts the mark contrast of SC-005) | SC-005 … SC-008 |
+| `ColorVaultsGuideTests` | `testLevelListAndPanel`, `testLargestTextWraps`, `testMarksMatchTheTwin` (12 lit floors, dark floor, 12 dim and 12 held beacons, both stars, solved floor, uncoded part; marks and colours of one previewed setting in one frame, US4 AC3), `testMarksWithHighlightMatchTheTwin`, `testCluesOffFramesAreUnchanged`, `testCluesReturnAfterRelease` (`releaseGPU()` and a new context), `testClueUniformCounts`, `testReduceMotionFramesAreEqual`, `testCelebrationFactorOneIsUnchanged` (also the clamp, a factor that is not finite, and that 1.25 brightens only the pools, held beacons and held stars in the lit picture before the glow pass), `testFallbackShowsTheNotice`, `testGuideStills` (also prints and asserts the mark contrast of SC-005) | SC-005 … SC-008 |
 
 `equalMarksExactlyWhenTheTargetHolds` covers 576 targets (model). No test asserts a wall-clock time. Test literals use
 loops, not nested closures, so CI type-checks them quickly. Test support in library targets needs
@@ -235,7 +238,7 @@ loops, not nested closures, so CI type-checks them quickly. Test support in libr
 ## Run-checks
 
 Each row runs as `python3 scripts/migration_ledger.py run-check --gate R03-G16-07 --name <name> -- <argv>`, alone, from
-the repository root. `<base>` is the commit that records R03-G16-06 with the R03-G17-05 pool change on top; `<export>`
+the repository root. `<base>` is the commit that records R03-G16-06; `<export>`
 is the relative path of a `git archive HEAD` export outside the documents folder (simulator test runs stall when their
 bundle lies inside it), with the ANGLE frameworks cloned into it. A retry gets a new suffix. Times are predictions.
 
@@ -253,7 +256,7 @@ bundle lies inside it), with the ANGLE frameworks cloned into it. A retry gets a
 | 10 | `clues-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCluesTests` | exit 0 | 15–60 |
 | 11 | `firstview-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsFirstViewTests` | `PROBE first-view 200/200` | 15–90 |
 | 12 | `earlier-progress` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter "(PrismSymphony\|ColorAlchemySpires\|BesselFountain\|HarmonicArchipelago\|PhasePrism\|PolarWaveglass\|HarmonicHelix\|RippleClockwork\|GradientLocksmith)ProgressTests"` | nine suites, digests unchanged | 15–90 |
-| 13 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | earlier scene, look and interaction suites pass | 40–200 |
+| 13 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | 124 tests in 10 suites: the earlier scene, look and interaction suites pass | 90–420 |
 | 14 | `cv-look-pin-line` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsLookTests.swift 82 82` | look pin unchanged | 1 |
 | 15 | `cv-scene-pins` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 202 206` | scene pins unchanged | 1 |
 | 16 | `cv-interaction-pin` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsInteractionTests.swift 48 48` | interaction pin unchanged | 1 |
@@ -265,10 +268,10 @@ bundle lies inside it), with the ANGLE frameworks cloned into it. A retry gets a
 | 22 | `documented-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults/Scene` | 0 undocumented | 1 |
 | 23 | `documented-experience` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults/Experience` | 0 undocumented | 1 |
 | 24 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in new files | 30–300 |
-| 25 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | exit 0 | 300–540 |
+| 25 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | exit 0 | 150–540 |
 | 26 | `guide-sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsGuideTests ColorVaultsCoreTests/ColorVaultsProgressTests --result-name r03g1607-guide-27` | marks within 2/255; counts ≤ 44; digests equal the host's; stills written | 60–300 |
 | 27 | `earlier-sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsLookParityTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorVaultsExperienceTests/ColorVaultsLitStillTests --result-name r03g1607-earlier-27` | earlier parity, input and lit stills unchanged (write switch off) | 60–400 |
-| 28 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-guide/ios27 --b <export>/docs/apps/color-vaults/stills-guide/ios27 --ids cv-001-past-clues cv-042-leak-clues cv-081-start-clues cv-001-celebration-reduced cv-081-portrait cv-081-close-clues --limit 0` | 6 stills, difference 0 | 1 |
+| 28 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-guide/ios27 --b <export>/docs/apps/color-vaults/stills-guide/ios27 --ids cv-001-past-clues cv-042-leak-clues cv-081-start-clues cv-001-celebration-reduced cv-081-portrait cv-081-close-clues --limit 0` | 6 stills, difference 0, the line `SHA256SUMS: ok` | 20–60 |
 | 29 | `earlier-stills` | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input` | exit 0 | 1 |
 | 30 | `ci-mirror-f` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaults` | at most 459 s | 110–180 |
 | 31 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
@@ -283,10 +286,19 @@ bundle lies inside it), with the ANGLE frameworks cloned into it. A retry gets a
 
 - A test filter that matches nothing exits 0. Rows 5 to 13, 26, 27 and 30 count only when the log names the suites and
   the numbers of tests: progress 7, tutorial 7, feedback 10, clues 12, first view 4, guide 11; row 12 names nine suites.
+  Row 13: 124 tests in 10 suites (108 before). Row 27: 33 tests (look parity 6, highlight parity 5, input 9, lit stills
+  13). Row 30: 185 core tests in 13 suites and 124 scene tests in 10 (161 and 108 before). A test that R03-G16-06 still
+  adds raises these figures.
+- Row 13 took 298 s for the 108 earlier tests in its last recorded run. If it nears 540 s it is split by suite into new
+  names; no test is shortened.
 - In row 12 the table writes `\|` for a plain `|`. The argv carries `|`, or the filter matches nothing.
 - Row 7 proves the pins only when no expected digest is still a placeholder; its commit is later than rows 5 and 6.
+- Rows 21 to 23 check that the VisualCore names the sources use are documented. That the game's own declarations have
+  `///` docs is shown by "0 undocumented" of row 18.
 - Rows 3 and 18 write a baseline and exit 0 whatever was added. The lead compares the two files with the contracts.
-- Row 24 exits 0 with warnings; its log must hold no slow-expression warning for a new file. Row 36 only lists runs.
+- Row 24 exits 0 with warnings; its log must hold no slow-expression warning for a new file. It
+  builds for macOS, where the iOS-only files (shaders, lit drawing, guide views, guide tests) compile empty, so for them
+  only row 25 and CI say anything. Row 36 only lists runs.
 - The patterns of rows 32 to 34 are quoted in the shell, which otherwise expands them.
 - Rows 1, 19 and 20 assume that no other gate changes shared files after `<base>`. If one does, its commits are named in
   the evidence, `git log --stat` shows that no commit of this gate touches a shared file, and row 20 gets a later base.
@@ -316,9 +328,12 @@ Color Vaults is alone in group f: `ci-mirror-f` took 94 s today (measured). The 
 ## Implementation split and order
 
 1. Lead: confirm `<base>`, run rows 1 to 3, edit `Package.swift`, commit (row 4).
-2. A, B and E in parallel; the lead edits `VaultShading` after E's constants exist, then `ColorVaultsInputMap` after B.
-3. C and D (after A, B), F (any time), G (after the lead's shading), H (after G).
-4. Lead: install, run rows 5 to 24, pin digests after two equal runs, commit.
+2. Four agents draft in parallel along their chains (tasks §Ownership): A the Core sources and the clue set, B the Core
+   tests and the fixture, C the three Experience files, D the Scene and Experience tests. No agent writes both a source
+   file and its test.
+3. The lead drafts `VaultShading` once A's clue set exists, and `ColorVaultsInputMap` once A's room hint exists.
+4. Lead: install Core, then Scene, then Experience, each with its commit; run rows 5 to 24, pin digests after two equal
+   runs, commit.
 5. Lead: export, rows 25 to 29, look at the six stills in greyscale, commit.
 6. Lead: rows 30 to 37, converge, documents, record.
 

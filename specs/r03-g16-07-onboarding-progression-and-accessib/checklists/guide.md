@@ -121,37 +121,37 @@ check (F13); the shared out-of-moves sentence stays while an unchecked setting w
 | CHK002 | pass after fix F1 | `spec.md:333` |
 | CHK003 | pass | `spec.md:336`, `spec.md:200` |
 | CHK004 | pass | `data-model.md:37`, `spec.md:418` |
-| CHK005 | pass | `data-model.md:26`, `plan.md:209` |
-| CHK006 | pass after fix F2 | `spec.md:349`, `contracts/core.md:70`, `data-model.md:36` |
+| CHK005 | pass | `data-model.md:26`, `plan.md:212` |
+| CHK006 | pass after fix F2 | `spec.md:349`, `contracts/core.md:71`, `data-model.md:36` |
 | CHK007 | pass after fix F2 | `spec.md:302` |
 | CHK008 | pass | `spec.md:347`, `data-model.md:45` |
-| CHK009 | pass after fix F13 | `plan.md:347` |
-| CHK010 | pass after fix F3 | `spec.md:373`, `plan.md:161` |
+| CHK009 | pass after fix F13 | `plan.md:362` |
+| CHK010 | pass after fix F3 | `spec.md:373`, `plan.md:163` |
 | CHK011 | pass | `spec.md:107`, `spec.md:359` |
 | CHK012 | pass after fix F12 | `spec.md:362` |
 | CHK013 | pass after fix F16: a contrast of at least 1.2 | §SC-005, `testGuideStills` |
 | CHK014 | pass after fix F17: the reading as panel text at R03-G16-10 | Spec §Assumptions, plan §Carry-forwards |
 | CHK015 | pass | `spec.md:257`, `data-model.md:48` |
-| CHK016 | pass after fix F10 | `spec.md:432`, `plan.md:229` |
+| CHK016 | pass after fix F10 | `spec.md:432`, `plan.md:232` |
 | CHK017 | pass | `spec.md:378`, `spec.md:425` |
-| CHK018 | pass | `plan.md:143`, `contracts/experience.md:33` |
-| CHK019 | pass after fix F6 | `plan.md:218` |
-| CHK020 | pass after fix F4 | `spec.md:422`, `plan.md:200` |
-| CHK021 | pass | `contracts/scene.md:31`, `plan.md:152` |
-| CHK022 | pass | `spec.md:255`, `plan.md:115` |
-| CHK023 | pass | `spec.md:366`, `plan.md:272` |
-| CHK024 | pass after fix F9 | `contracts/scene.md:57` |
-| CHK025 | pass | `spec.md:442`, `plan.md:46` |
-| CHK026 | pass after fix F11 | `spec.md:318`, `plan.md:229`, `plan.md:189` |
-| CHK027 | pass | `spec.md:34`, `plan.md:260` |
+| CHK018 | pass | `plan.md:144`, `contracts/experience.md:33` |
+| CHK019 | pass after fix F6 | `plan.md:221` |
+| CHK020 | pass after fix F4 | `spec.md:422`, `plan.md:203` |
+| CHK021 | pass | `contracts/scene.md:32`, `plan.md:154` |
+| CHK022 | pass | `spec.md:255`, `plan.md:116` |
+| CHK023 | pass | `spec.md:366`, `plan.md:275` |
+| CHK024 | pass after fix F9 | `contracts/scene.md:61` |
+| CHK025 | pass | `spec.md:442`, `plan.md:47` |
+| CHK026 | pass after fix F11 | `spec.md:318`, `plan.md:232`, `plan.md:192` |
+| CHK027 | pass | `spec.md:34`, `plan.md:263` |
 | CHK028 | pass | `spec.md:446` |
 | CHK029 | pass | `spec.md:33`, `spec.md:338` |
-| CHK030 | pass after fix F5 | `spec.md:429`, `spec.md:320`, `data-model.md:92` |
-| CHK031 | pass | `plan.md:203`, `spec.md:316` |
-| CHK032 | pass | `spec.md:477`, `plan.md:227` |
-| CHK033 | pass | `plan.md:220` |
-| CHK034 | pass after fix F7 | `plan.md:284` |
-| CHK035 | pass after fix F7 | `plan.md:288` |
-| CHK036 | pass after fix F8 | `plan.md:291` |
-| CHK037 | pass after fix F14 | `quickstart.md:8`, `contracts/experience.md:67` |
-| CHK038 | pass | `spec.md:56`, `spec.md:387`, `plan.md:351` |
+| CHK030 | pass after fix F5 | `spec.md:429`, `spec.md:320`, `data-model.md:93` |
+| CHK031 | pass | `plan.md:206`, `spec.md:316` |
+| CHK032 | pass | `spec.md:477`, `plan.md:230` |
+| CHK033 | pass | `plan.md:223` |
+| CHK034 | pass after fix F7 | `plan.md:287` |
+| CHK035 | pass after fix F7 | `plan.md:298` |
+| CHK036 | pass after fix F8 | `plan.md:303` |
+| CHK037 | pass after fix F14 | `quickstart.md:9`, `contracts/experience.md:71` |
+| CHK038 | pass | `spec.md:56`, `spec.md:387`, `plan.md:366` |

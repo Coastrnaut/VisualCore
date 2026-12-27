@@ -6,8 +6,8 @@
 [checklists/guide.md](checklists/guide.md) (fixes F1 … F17). The clarify answers Q1 … Q5 and the plan's rulings
 R1 … R8 are written in place in those documents.
 
-**Status**: draft of 2026-12-26. Nothing here is built. The open points P1 … P17 stand at the end; the tasks already
-follow the recommendation of each point, and the lead rules on them before T-R03G1607-003.
+**Status**: draft of 2026-12-26. Nothing here is built. The points P1 … P17 at the end were ruled by the lead on
+2026-12-26 as recommended; the tasks and, since the analyze step, the other documents follow them.
 
 **Format**: `- [ ] T-R03G1607-NNN [P?] [USn?] (owner) description`. `[P]` marks a task that writes other files than
 every task of another agent running beside it; two tasks of one agent are never parallel. `[USn]` names the user story
@@ -58,8 +58,7 @@ destination, and no simulator figure is a device figure.
 | Agent C | `CV/Experience/ColorVaultsShaders.swift`, `CV/Experience/ColorVaultsLitDrawing.swift`, `CV/Experience/ColorVaultsGuideViews.swift` | T-010, T-020, T-021, T-026 |
 | Agent D | `CV/SceneTests/ColorVaultsCluesTests.swift`, `CV/SceneTests/ColorVaultsFirstViewTests.swift`, `CV/ExperienceTests/ColorVaultsGuideTests.swift` | T-011, T-016, T-022, T-023, T-025, T-027 |
 
-- These four agents replace the plan's A … H (P2): A holds the plan's A, B and the source half of E; B its C and D; C
-  its G; D its F, H and the test half of E. No agent writes both a source file and its test.
+- The plan's owner column names the same four agents (P2). No agent writes both a source file and its test.
 - Agents draft in scratch copies, hand each file over separately, and never build, run tests, commit, push or tick.
   After the install the file is the lead's.
 - **R03-G16-06 is open in the same game** (its tasks T-R03G1606-041 script tests, -042 CI read, -044 converge and -045
@@ -159,18 +158,18 @@ read again from the stored curriculum at tasks time; they are the expected side 
     Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/color-vaults`.
   - Requirements: FR-R03G1607-008, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-R03G1606-045 (R03-G16-06).
 - [ ] T-R03G1607-002 (lead) Store both API counts before any edit and run the planning model once.
-  - Work: `python3 -I -B <model folder>/g1607_model.py` from the repository root (quickstart step 1), read-only, no
-    run-check; the folder is moved to `.autonomy/private/lead-scripts/g1607` first (P7).
+  - Work: copy the model into `.autonomy/private/lead-scripts/g1607`, then `python3 -I -B
+    .autonomy/private/lead-scripts/g1607/g1607_model.py` from the repository root (quickstart step 1), read-only, no
+    run-check (P7).
   - Expected: the model ends with `RESULT PASS`. Row 2 prints the shared count N (6,591 at tasks time) and 0
     undocumented. Row 3 prints 486 declarations of the game and 0 undocumented (scanned at tasks time).
   - Check: `api-before` (row 2): `python3 scripts/check_public_api.py`.
   - Check: `cv-api-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g1607-cv-api-before.txt --update`.
   - Requirements: SC-R03G1607-008. Depends on: T-001.
-- [ ] T-R03G1607-003 (lead) Rule on P1 … P17, then write the four agent briefs from this file
-  (`tasks.md`): files, contracts,
-  data-model rows, research sections, §Rules for every file, the fixtures table and the frozen list of names that cross
-  agents (the three contracts with labels, optionality and isolation).
+- [ ] T-R03G1607-003 (lead) Write the four agent briefs from this file (`tasks.md`; P1 … P17 are ruled): files,
+  contracts, data-model rows, research sections, §Rules for every file, the fixtures table and the frozen list of names
+  that cross agents (the three contracts with labels, optionality and isolation).
   - Expected: no file stands in two briefs; B's and D's briefs name no implementation draft, only the contracts, the
     existing sources and the shared types. No run-check.
   - Requirements: all. Depends on: none (it may run while R03-G16-06 closes).
@@ -257,7 +256,7 @@ open set after every prefix of 6 solve sequences equals the rule.
   - `listShowsBandsStatesAndLastLevel`: 5 bands of 20; "Level 23, band 2, solved, unaided"; the list opens at the last
     opened level (cv-037); opening a solved level again keeps its solved mark; all solved gives "Every vault is open";
   - `lockedLevelsGiveTheirReason`: "Locked: solve level k first.", for a band opener "Locked: solve level k or 10 levels
-    of band b."; an unknown level is refused; the progress is unchanged after each refusal.
+    of band b."; an unknown level is refused with "No such level."; the progress is unchanged after each refusal.
   - Check: `progress-host-1` (row 5), at T-028.
   - Requirements: FR-R03G1607-003, FR-R03G1607-004, FR-R03G1607-011, SC-R03G1607-002, SC-R03G1607-007. Depends on:
     T-008.
@@ -302,12 +301,14 @@ status kind against its sentence; hints against the solver's witness on 100 leve
     that spends the last move gives the shared text; an ended play never does;
   - `hintLevelsNameTheWitness`: cv-001 at its start gives "Work on gate 1.", "Turn gate 1 up one hue (clockwise)." and
     "Turn gate 1 until chamber 1 shows hue 6 (square, one mark): 3 turns."; a turn of −1 reads "down one hue
-    (counter-clockwise)"; one turn reads "1 turn"; a tie of six turns goes up; level 0 gives `.none`, 4 counts as 3;
+    (counter-clockwise)"; one turn reads "1 turn"; a tie of six turns goes up; level 0 gives `.none`, 4 counts as 3; a
+    level other than the play's own gives `.none` (P15);
   - `levelTwoHintsSolveEveryLevel`: following the second level from all 100 starts solves within the budget (100 of
     100), and every named gate is turnable;
   - `levelThreeNamesTheFinalHue`: the named hue is that of chamber k at the witness target (100 of 100);
   - `specialHints`: already solving, not enough moves, no answer in time (a budget of 1), solved ("The vault is open."),
-    impossible and unsolvable;
+    impossible and unsolvable; `nothingToAcknowledge` is "Nothing to acknowledge." and `outOfMovesSentence` the shared
+    text (spec §Invalid actions);
   - `hintsChangeNothing`: setting, moves and fingerprint are equal before and after; the ladder returns to 0 after an
     accepted turn, undo, redo and restart, and the aided flag stays.
   - Check: `feedback-host` (row 9), at T-029.
@@ -315,8 +316,8 @@ status kind against its sentence; hints against the solver's witness on 100 leve
 - [ ] T-R03G1607-013 [P] [US3] (agent A) `CV/Core/ColorVaultsFeedback.swift`, first part: `VaultHint` and
   `VaultGuideFeedback` without `roomHint`, per contracts/core.md.
   - Work: the precedence of data-model §Check sentence ("first match wins"); the hint through `GuideHintRoute` with cost
-    `witness.moveCount` and moves left `level.budget − play.moves`; the gate number through
-    `ColorVaultsField.control(_:id:)`; counted turns through `GuideSentences.counted`.
+    `witness.moveCount` and moves left `level.budget − play.moves`; `.none` when `level` is not `play.level` (P15); the
+    gate number through `ColorVaultsField.control(_:id:)`; counted turns through `GuideSentences.counted`.
   - Constraint (contract): "`isOutOfMoves` is true exactly when the play has not ended (`!play.outcome.hasEnded`, so
     also after a failed check) and `play.moves` ≥ `play.level.budget`."
   - Expected: the four shared sentences are taken from `GuideSentences`; a judgement that names a chamber the readout
@@ -355,7 +356,8 @@ every case.
   - `coverageDarkensAfterTheCap`: the factor is 1 − 0.45 · c for c in 0 … 1; `clueCoverage(nil, …)` is 0, as is any
     radius that is not finite and positive;
   - `centreOfARoomIsTheMiddleOfAMark`: `cluePoint` of the centre lies in the middle of a cell in x and z; the triangle
-    of a floor points to −z, as its beacon's outline does;
+    of a floor points to −z, as its beacon's outline does; `beaconCentre` of every room of the fixture levels is the
+    middle of its compiled beacon in x and z, at top + 0.40 r;
   - `controlsCarryRoomHints`: on the five fixture levels every room element has the `roomHint` of its chamber; ids,
     order, labels, values, kinds, actions and gate elements equal the R03-G16-06 ones; no gate has a hint.
   - Check: `clues-host` (row 10), at T-030.
@@ -365,6 +367,7 @@ every case.
   - Constraints (data-model): "cell share 0.5, antialias 0.08, darkening 0.45"; "beacon | star, room dark | star,
     solid"; "beacon | star, room lit | star, crosshatch"; "gate, tube, clash bar, backdrop | any | none".
   - Constraint (contract): "`cluePoint` = (p.x − c.x, p.y − c.y, c.z − p.z) + `cellShare` · radius ÷ 2 in each axis."
+  - Expected: `beaconCentre(_:)` reads the internal `ColorVaultsSceneCompiler.glyphLift`; the compiler is not edited.
   - Check: `clues-host` (row 10), at T-030.
   - Requirements: FR-R03G1607-008. Depends on: T-015.
 - [ ] T-R03G1607-018 [US4] (lead) `CV/Scene/VaultShading.swift`: the defaulted last argument `clueCoverage: Double = 0`
@@ -384,9 +387,11 @@ every case.
 - [ ] T-R03G1607-020 [P] [US4] (agent C) `CV/Experience/ColorVaultsShaders.swift`: classes 9 … 12 with `CV_CLUE` per
   contracts/experience.md §Shader surface.
   - Work: `cluePrograms`, `clueVariant(of:)`, `isClueVariant(_:)`, the additions to `highlightVariant`, `baseProgram`
-    and `isHighlightVariant`; `programOrder` [5, 0, 9, 1, 2, 3, 10, 4, 6, 11, 7, 8, 12]; the table and the unknown-class
-    text for 0 … 12; `cv_cluePoint`, `cv_hueMark`, `cv_starMark` on `vc_hueClueSurface` and `vc_clueSurface`;
-    `targetRoomFloats(_:)` (44 floats) and `setTargetRooms`; the three constants written from `VaultClueSet`.
+    and `isHighlightVariant`; `partFragment`, `table` and `fragmentName(classIndex:)` for the clue classes;
+    `programOrder` [5, 0, 9, 1, 2, 3, 10, 4, 6, 11, 7, 8, 12]; the table and the unknown-class text for 0 … 12;
+    `cv_cluePoint`, `cv_hueMark`, `cv_starMark` on `vc_hueClueSurface` and `vc_clueSurface`; `targetRoomFloats(_:)` (44
+    floats, centres from `VaultClueSet.beaconCentre`) and `setTargetRooms`; the three constants written from
+    `VaultClueSet`.
   - Constraint (data-model): "`u_targetRooms` | `vec4[11]` | 10, 12 | x, top + 0.40 r, z, r of each target's room,
     target order; unused slots 0". "A radius of 0 gives cell 0 and so coverage 0."
   - Expected: `linear *= 1.0 - 0.45 * mark;` stands after the highlight and before `cv_fitEncode`; floors take c.y = 0;
@@ -443,7 +448,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
 - [ ] T-R03G1607-024 [P] [US5] (agent A) `CV/Scene/ColorVaultsClues.swift`: `VaultComfortMapping` per contracts/scene.md
   on `GuideComfort`, `GuideRefusalCue`, `GuideCuePresentation` and `GuideSentences`.
   - Constraint (data-model): "held beat; notice "Hue marks need the full renderer.""
-  - Expected: one switch over the four cues is the only own body; with T-017 16 public declarations.
+  - Expected: one switch over the four cues is the only own body; with T-017 17 public declarations.
   - Check: `clues-host` (row 10), at T-030.
   - Requirements: FR-R03G1607-010. Depends on: T-017.
 - [ ] T-R03G1607-025 [P] [US5] (agent D) `CV/SceneTests/ColorVaultsFirstViewTests.swift`, 4 tests through
@@ -454,9 +459,10 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - `squareViewIsTheAuthoredCamera`: target, yaw, pitch, distance and field of view equal the R03-G16-04 camera;
   - `resetViewReturns`: after orbit and pinch, "Reset view" gives the first view again;
   - `fixtureElementsAreLargeAndOrdered`: cv-001, cv-021, cv-041, cv-061 and cv-081: gates 1 … n − 1, the outer vault,
-    rooms 1 … n − 1, then "Reset view" once the camera moved; every visible frame at least 44 by 44 points after
-    `SceneElement.grown(minimum: 44, viewport:)`, the depth-3 gates among them; every turnable gate is adjustable, and
-    every element carries the history actions, so no turn needs a drag.
+    rooms 1 … n − 1; "Reset view" is an action of the view, no element, so the host asserts that the orbit reads moved
+    after a drag and not before (the view side is `testCameraDragOffersResetView` in row 27); every visible frame at
+    least 44 by 44 points after `SceneElement.grown(minimum: 44, viewport:)`, the depth-3 gates among them; every
+    turnable gate is adjustable, and every element carries the history actions, so no turn needs a drag.
   - Expected: 200 of 200. A miss is no reason to move a pin; an amendment decides.
   - Check: `firstview-host` (row 11), at T-030.
   - Requirements: FR-R03G1607-009, FR-R03G1607-012, SC-R03G1607-008. Depends on: T-023.
@@ -473,7 +479,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - `testReduceMotionFramesAreEqual`: with Reduce Motion and marks on, two frames 0.5 s apart are byte-equal; without it
     they differ;
   - `testCelebrationFactorOneIsUnchanged`: factor 1, −3 and a factor that is not finite give the frame without a
-    factor; 5 equals 2; 1.25 brightens only the solved pools, held beacons and held stars;
+    factor; 5 equals 2; 1.25 brightens only the solved pools, held beacons and held stars, read from the lit drawing
+    alone, because the glow pass spreads their light over their neighbours;
   - `testGuideStills`: the six stills at the sizes and cameras of P8, tier 0, beat 0, after the glow, printed as `PROBE
     still <id> <runtime> sha256=<hex>` and written only when `VC_WRITE_STILLS` names a folder. In greyscale each marked
     still differs from the same view with marks off. In `cv-081-close-clues` the luminance ratio of a fully covered
@@ -525,7 +532,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   `VaultShading.swift` and `ColorVaultsInputMap.swift` and D's two files under `CV/SceneTests/`; prove that nothing
   earlier moved; commit and push.
   - Expected: clues 12, first view 4 with `PROBE first-view 200/200`; row 13 names 10 suites with 124 tests (108 at
-    `<base>` and 16 new; 298 s for the 108 before); three pins unchanged; 0 undocumented.
+    `<base>` and 16 new; 298 s for the 108 before; near 540 s it is
+    split by suite into new names); three pins unchanged; 0 undocumented.
   - Check: `clues-host` (row 10): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaultsCluesTests`.
   - Check: `firstview-host` (row 11): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
@@ -546,9 +554,10 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   `CV/ExperienceTests/ColorVaultsGuideTests.swift`; commit, not yet pushed.
   - Work: compare every reference of C and D with the installed scene API, because macOS compiles these files empty.
     Compare the two baselines of rows 3 and 18 with the contracts, line by line.
-  - Expected: no `vc_` definition; 535 declarations, 49 more than row 3 (28 Core, 17 Scene, 4 Experience; `linear` and
+  - Expected: no `vc_` definition; 536 declarations, 50 more than row 3 (28 Core, 18 Scene, 4 Experience; `linear` and
     `color` count once as before), or the figure of the reconciled contract with the reason in the tick; 0 undocumented;
-    no slow-expression warning in the log for a new file.
+    no slow-expression warning in the log for a new file. The scan sees the iOS-only files empty, so the lead reads them
+    for nested closures in long literals (plan §Run-checks).
   - Check: `cv-no-vc-copy` (row 17): `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
     Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`.
   - Check: `cv-api` (row 18): `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults
@@ -583,8 +592,12 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Requirements: FR-R03G1607-004, FR-R03G1607-008 … FR-R03G1607-012, SC-R03G1607-005 … SC-R03G1607-008. Depends on:
     T-032.
 - [ ] T-R03G1607-034 (lead) Run the earlier suites with the write switch unset.
+  - Work: first read the simulator proof of the levelled pool (T-R03G1705-042 of R03-G17-05). If it is still open, a
+    failure here is compared with an export of `<base>` before this gate is blamed (P3).
   - Expected: 33 tests: look parity 6, highlight parity 5, input 9, lit stills 13; the five lit digests and the nine
-    input digests are the pinned ones. A run that nears 540 s is split by suite into new names.
+    input digests are the pinned ones. A run that nears 540 s is split by suite into new names. The tick says that the
+    flat suite `ColorVaultsStillTests` is not run again, because this gate edits neither the flat drawing nor the scene
+    compiler (P14).
   - Check: `earlier-sim-27` (row 27): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     ColorVaultsExperienceTests/ColorVaultsLookParityTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests
@@ -766,7 +779,7 @@ its chain. The lead meanwhile drafts T-018 and T-019 as soon as A hands over the
 | US4 AC2 dark floor, two star marks | T-016 `darkFloorsCarryNoMark`, `fourteenMarksAreDistinct`; T-022 `testMarksMatchTheTwin` |
 | US4 AC3 preview | T-022 `testMarksMatchTheTwin` (P10) |
 | US4 AC4 clues off | T-016 `coverageZeroIsBitEqual`; T-022 `testCluesOffFramesAreUnchanged`; T-034 |
-| US4 AC5 element order | T-025 `fixtureElementsAreLargeAndOrdered`; T-016 `controlsCarryRoomHints` |
+| US4 AC5 element order, Reset view | T-025 `fixtureElementsAreLargeAndOrdered`; T-016 `controlsCarryRoomHints`; T-034 (`testCameraDragOffersResetView` of R03-G16-06) |
 | US4 AC6 room hints | T-014 `roomHintsOfEveryCase`; T-016 `controlsCarryRoomHints` |
 | US4 AC7 no sweep needed | T-025 `fixtureElementsAreLargeAndOrdered`; T-034 (`testElementActionsDriveThePureController` of R03-G16-06) |
 | US5 AC1 reduced celebration, reduced graph | T-023 `reducedCelebrationIsNeverClipped`; T-034 (`testReduceFlashingHalvesTheGlowAndLimits` of R03-G16-05) |

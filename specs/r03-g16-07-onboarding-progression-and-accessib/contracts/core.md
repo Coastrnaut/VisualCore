@@ -63,6 +63,7 @@ public enum VaultGuideFeedback {
 Guarantees:
 
 - `hint` never changes the play. A ladder level of 0 or less gives `.none`; above 3 counts as 3.
+- The caller passes the play's own level. A `level` that differs from `play.level` gives `.none` (tasks P15).
 - `hint` names only turnable gates. In `.target`, the hue is that of chamber k at the witness target and the turns are
   the witness's turns of gate k.
 - `budget` exists so that tests can reach `.undecided`.

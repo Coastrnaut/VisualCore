@@ -36,13 +36,17 @@ static func isClueVariant(_ program: Int) -> Bool
 static func highlightVariant(of program: Int) -> Int?  // adds 9→11, 10→12
 static func baseProgram(of program: Int) -> Int        // adds 9, 11→0 and 10, 12→3
 static func isHighlightVariant(_ program: Int) -> Bool // adds 11, 12
-static func targetRoomFloats(_ level: ColorVaultsLevel) -> [Float]   // 44 floats
+static func targetRoomFloats(_ level: ColorVaultsLevel) -> [Float]   // 44 floats, by VaultClueSet.beaconCentre
 static func celebrationFactor(_ factor: Double) -> Double
 @MainActor static func setTargetRooms(_ program: ShaderProgram, level: ColorVaultsLevel)
 @MainActor static func setCelebration(_ program: ShaderProgram, look: VaultLook, variety: VaultVariety, factor: Double)
 ```
 
-`highlightPrograms` keeps 6, 7, 8. The table and the unknown-class text cover 0 … 12.
+`highlightPrograms` keeps 6, 7, 8, so `isHighlightVariant` can no longer be `highlightPrograms.contains`. Three existing
+bodies change with it: `partFragment` writes `#define CV_PROGRAM` from `baseProgram(of:)` for every variant, adds
+`CV_CLUE` for a clue class and `CV_HIGHLIGHT` for a highlight class; `table` takes `cluePrograms` as well; and
+`fragmentName(classIndex:)` names a clue class "color-vaults-<program>-clue.frag" or "…-clue-highlight.frag", so no two
+classes share a name. The table and the unknown-class text cover 0 … 12.
 
 ```glsl
 #ifdef CV_CLUE                       // only in classes 9 … 12
