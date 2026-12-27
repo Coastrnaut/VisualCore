@@ -387,7 +387,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `documented-api-scenes`: `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`
   - Check: `documented-api-parameters`: `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters`
   - Requirements: CLAUDE.md rule 13; constitution II.
-  - Depends on: T-011. — Verified 2026-12-27: commit 57c4c509c; api-update, api and both documented rows exit 0; six changed lines, 15 new
+  - Depends on: T-011. — Verified 2026-12-27: commit 57c4c509c; api-update, api and both documented rows exit 0; six changed lines, 14 new
 - [ ] T-R03G2306-013 (lead) The reference regression, alone; the push; the window is closed.
   - Files: none. `<clone>` is made after `<w>`.
   - Work: `reference-1` in the repository, then `clone-equal-vc`, then `reference-2-x` from the clone. No other build,
