@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft 2026-12-27. Five open points O1 … O5 in §Clarifications, each with a recommendation; the text is
-written on the recommendations.
+**Status**: Clarified 2026-12-27. The five open points of the draft are decided in §Clarifications (Q1 … Q5); the text
+is written on these answers.
 
 **Ledger gate**: R03-G22-06 (migration ledger, game feature of experience R03-G22) · FR-R03G2206-###,
 SC-R03G2206-###, T-R03G2206-###
@@ -134,9 +134,11 @@ values, least / median / most in points.
 
 ## Clarifications
 
-### Open points of the draft, 2026-12-27
+### Session 2026-12-27
 
-- **O1. What does a turning dial show, and when is the edit spent?** Recommended: the picture follows the turn live, and
+The lead decided the five open points of the draft under the owner's standing delegation; O1 … O5 are now Q1 … Q5.
+
+- **Q1: What does a turning dial show, and when is the edit spent?** → A: the picture follows the turn live, and
   lifting the finger sends one edit with the final value; back at the first value nothing is sent. Keys do the same: →
   and ← move the candidate, which the picture shows, and Return sends it.
   - Rejected: one edit per place while turning. A turn by four places would cost the whole budget of mo-001 (4) for what
@@ -145,22 +147,22 @@ values, least / median / most in points.
     points; a blind dial would turn that into guessing.
   - Consequence to accept: one dial can be tried in all its values for free. One dial alone solves only levels that need
     one edit, such as mo-001. Later levels need up to 6.
-- **O2. Which way does the finger turn a dial?** Recommended: around the dial, clockwise to the next higher value, 24
+- **Q2: Which way does the finger turn a dial?** → A: around the dial, clockwise to the next higher value, 24
   points of travel along the ring per place, from 8 points off the centre outward; at the centre, or with the dial edge
   on, sideways travel (right is higher).
   - The twist rule of the first games needs 22 points from centre to rim. 88 of 600 dials miss that on the upright
     phone and 437 on the sideways one; at 8 points none does [M]. Photon Orchard uses the same 8.
   - Rejected: sideways travel only. It is simpler, but the raised sector then does not follow the finger.
   - Rejected: the sector under the finger is the value. A sector is 10.9 points wide.
-- **O3. What does a tap on the sky do?** Recommended: it reads the star or point and changes nothing, not even the
+- **Q3: What does a tap on the sky do?** → A: it reads the star or point and changes nothing, not even the
   selected dial.
   - Rejected: sky points as a second kind of selection. There is nothing to do with a selected point, the highlight
     would have to light parts of a few pixels, and the chosen dial would be lost each time the player looks.
-- **O4. Does the picture show the verdict before Check, also of a preview?** Recommended: yes, as R03-G22-04 and
+- **Q4: Does the picture show the verdict before Check, also of a preview?** → A: yes, as R03-G22-04 and
   R03-G22-05 draw it and as Phase Garden and Pendulum Timeglass do; the words say "preview" until the value is set.
   - Rejected: hide hoop and rods until Check. Rings, stars and pips already show the same facts, the recorded stills
     would change, and a solved preview would look unsolved.
-- **O5. Which part of a selected dial is lit, and how strongly?** Recommended: the whole dial (all sectors with needle
+- **Q5: Which part of a selected dial is lit, and how strongly?** → A: the whole dial (all sectors with needle
   or glyph), each colour doubled (gain 1.0), normal and with Increase Contrast.
   - At gain 0.5, Photon Orchard's value, the lit dial stands only 0.018 above the lightest unlit dial of its level in
     mean encoded luminance; at 0.25 in 264 of 600 cases it is not lighter at all. At 1.0 it is at least 0.078 lighter
