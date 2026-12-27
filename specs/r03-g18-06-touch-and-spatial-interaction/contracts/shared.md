@@ -46,7 +46,7 @@ public struct DrawnStatePacer<State: Equatable & Sendable>: Equatable, Sendable 
     }
 
     /// Notes that the caller itself drew `state` on `frame` (a frame of a blend), so the interval counts from there.
-    /// It never waits: ask ``isReady(at:)`` before a blend begins. Cost: O(1).
+    /// It never waits: when a blend may begin is the caller's own rule. Cost: O(1).
     public mutating func record(_ state: State, at frame: Int) {
         drawn = state
         countedFrom = frame
@@ -80,8 +80,9 @@ Users:
 | Photon Orchard, R03-G17-06 | its drawn setting with the selection | `state(at:wanted:)`, `isReady(at:)` |
 | `TickPacer`, R03-G19-06 | what a cut shows: tick and setting | all; `record(_:at:)` on each frame of a step |
 
-`TickPacer` holds one as a stored property. It begins a step only when `isReady(at:)` is true, records the step's target
-on each of the step's frames, and makes every cut through `state(at:wanted:)`. Step length, `turnRest` and the choice
+`TickPacer` holds one as a stored property. It begins a step by its own rule (a step that follows in the same
+direction starts at once, so `isReady(at:)` is not asked), records the step's target on each of the step's frames, and
+makes every cut through `state(at:wanted:)`. Step length, `turnRest` and the choice
 between step and cut are its own.
 
 Tests (`Tests/VisualCoreParametersTests/DrawnStatePacerTests.swift`, new), all by frame numbers:
@@ -119,7 +120,7 @@ public struct CarrySession<Source: Hashable & Sendable, Target: Hashable & Senda
     public var gesture: CarryGesture<Source, Target>
     /// The pointers down now.
     public private(set) var pointers: Set<Int> = []
-    /// Whether the rest of the current touch sends nothing (a snapshot or state of another level arrived in it).
+    /// Whether the rest of the current touch sends nothing (``forget()`` ran in it, or an unusable event).
     public private(set) var suppressed: Bool = false
     /// The carryable source the current touch went down on, or nil.
     public private(set) var source: Source?
@@ -153,7 +154,8 @@ public struct CarrySession<Source: Hashable & Sendable, Target: Hashable & Senda
     /// Resets the per-touch values once no pointer is down. Call it after the events were applied. Cost: O(1).
     public mutating func settle()
 
-    /// Drops the carry and, with a pointer down, makes the rest of that touch inert (another level arrived). O(1).
+    /// Drops the carry and, with a pointer down, makes the rest of that touch inert: another level arrived, or the game
+    /// runs a command. A camera drag or pinch goes on. Cost: O(1).
     public mutating func forget()
 }
 ```
@@ -166,8 +168,12 @@ The order a caller keeps, for one event:
 3. apply the events in order; read `suppressed` before acting;
 4. `settle()`.
 
-After `time(now:)` nothing has to be settled. After `cancel()` apply the events, then `settle()`. A command path that
-sees a play of another level calls `forget()`.
+After `time(now:)` nothing has to be settled. After `cancel()` apply the events, then `settle()`.
+
+`forget()` is the one call that ends a carry from outside the flow. It sets `carry` and `source` to nil and, with a
+pointer down, sets `suppressed` and calls `gesture.makeInert()`. Without the last call a release would still give
+`.drop` on the last hover. Wavefront Weaver calls it before every command; Spires calls it, as today, for a
+snapshot or state of another level, and since the repair below before every command too.
 
 - `dropTarget` gets the held source and the finger. It is asked at the carry start and on every carrying move, never
   without a source.
@@ -177,8 +183,9 @@ sees a play of another level calls `forget()`.
 
 Tests (`Tests/VisualCoreScenesTests/CarrySessionTests.swift`, new): a carry with two targets and a drop; a release
 without a target; a second finger; a cancelled pointer; `cancel()`; an unusable event in a touch (rest inert, nothing
-sent, next touch normal); `forget()` between touches; `dropTarget` never asked for a blocker; non-finite events;
-reframing only between touches; `carry` equal to a value rebuilt from the events.
+sent, next touch normal); `forget()` during a carry and during a press (the release gives no drop and no selection, the
+orbit stays, the next touch is normal), during a camera drag (it goes on) and between touches; `dropTarget` never asked
+for a blocker; non-finite events; reframing only between touches; `carry` equal to a value rebuilt from the events.
 
 ## Adoption by Color Alchemy Spires (same commit)
 
@@ -186,6 +193,13 @@ The replacement table is research D2. Unchanged: every public declaration of the
 text, every test file, and the pinned digest `3fdf601906bcd034f621172ebd7c26224def89a75b82092504911c30be341ffc`
 (`ColorAlchemySpiresInteractionTests.swift:96`). `carryValue` becomes a computed value, so tests that read it compile as
 before. The package manifest is rewritten in the same commit.
+
+**Repair commit, after the adoption.** Today an undo, a restart or any other command during a carry in Spires does not
+stop the drop (F1). The adoption commit keeps that behaviour, so the pinned digest proves the lift. The next commit adds
+`session.forget()` as the first line of `command` and of the accessibility path, and one test in
+`ColorAlchemySpiresInteractionTests`: a carry, then undo, then the release sends the undo and no drop. The test must
+fail
+once before the repair. The pinned digest must stay; if it moves, the repair stops and is reported.
 
 ## API baseline
 

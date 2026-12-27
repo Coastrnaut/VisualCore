@@ -18,6 +18,8 @@ swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpire
 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverReachTests
 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverInteractionTests
 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverHighlightTwinTests
+swift test --package-path Packages/ExperiencesRound03 \
+  --filter 'WavefrontWeaverLookTests|WavefrontWeaverSceneTests|WavefrontWeaverPinSetTests'
 ```
 
 What must hold:
@@ -28,8 +30,9 @@ What must hold:
 | `CarrySessionTests` | the cases of contracts/shared.md |
 | Spires suites | every test; digest `3fdf6019…341ffc` |
 | `WavefrontWeaverReachTests` | every source of the 515 states touchable at 390 × 844; straight and turned drags right on three views; 64 of 64 points on ww-001, ww-061, ww-081 (SC-002) |
-| `WavefrontWeaverInteractionTests` | 16 transcripts (SC-001); 100 solutions by keys, 415 steps and 100 checks (SC-003); camera (SC-004); 10 reasons, the blocked drag and two ended plays (SC-005) |
-| `WavefrontWeaverHighlightTwinTests` | bit-equal at 0; rise ≥ 0.05, hue within 15° (SC-007, host part) |
+| `WavefrontWeaverInteractionTests` | 41 transcripts (research D9): 22 of SC-001, 6 camera (SC-004), 13 refusals (SC-005); 100 solutions by keys, 415 steps and 100 checks, 8 intents three ways, elements of 100 starts (SC-003) |
+| `WavefrontWeaverHighlightTwinTests` | bit-equal at 0; mean rise per role ≥ 0.05, hue within 15°, grey roles ≤ 0.10 saturation (SC-007, host part) |
+| look, scene and pin suites | the digests of R03-G18-04 and R03-G18-05 unchanged |
 
 Time plan for the new Wavefront Weaver tests (estimates, 30 s together): interaction 13 s, reach 10 s, picking 4 s, twin
 3 s. Read the suites' own times from the first run.
@@ -63,14 +66,17 @@ folder. The switch must be an absolute path and stays in the shell, never in an 
 
 What must hold:
 - the interaction digest equals the host's;
-- touches, keys and elements reach the controller; beat, Reduce Motion and Reduce Flashing reach the drawing;
+- touches, keys and elements reach the controller; beat, Reduce Motion and Reduce Flashing reach the drawing on the next
+  frame, also while a state waits;
+- a fallback started before or after an orbit draws with the controller's camera; with none set it draws the R03-G18-04
+  picture;
 - the rendered scrub between the start of ww-058 and its step +x: 240 frames at 128 × 128, at most 3 flashes in any 60
   frames by `FlashCounter`, with both Reduce settings on and off;
 - highlight within 2/255 of its twin; no pixel outside the selected part changes before the glow; uniform vectors 15 and
   28 predicted, at most 32;
-- the five lit frames with nothing selected have the digests in
+- the five lit frames with nothing selected and no camera set have the digests in
   `docs/apps/wavefront-weaver/stills-lit/ios27/SHA256SUMS`;
-- nine stills: `ww-001`, `ww-061`, `ww-081`, each `-selection`, `-pending`, `-mark`.
+- nine stills: `ww-001`, `ww-061`, `ww-081`, each `-selection`, `-pending`, `-mark`, with the parts that SC-008 names.
 
 Then copy exactly these nine files into the repository, write their `SHA256SUMS` with `shasum -a 256`, and run rows 28
 to 30.
@@ -78,7 +84,7 @@ to 30.
 ## By hand, in the simulator or later on a device
 
 1. ww-021: drag the source left; the shells answer before the finger lifts; lift; one step is spent.
-2. Drag it left three cells: still one step. Drag and come back: nothing.
+2. Drag it left three cells: still one step. Drag and come back: nothing. Drag, press ⌘Z, then lift: only the undo.
 3. ww-026: drag the ball, then the ring.
 4. ww-081: orbit from empty space, pinch, double tap; the first view returns.
 5. Play ww-001 with the keys only: Tab, comma or full stop, Space.

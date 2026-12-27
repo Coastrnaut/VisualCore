@@ -135,6 +135,35 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
   four looks of the table; R03-G18-10 checks it. This gate brings no presenter and no core type to hold it.
   - Rejected: declaring it here or in R03-G18-07, because neither has the type; the recorded games did it the same way.
 
+### Amended at checklist, 2026-12-27
+
+Findings of [checklists/interaction.md](checklists/interaction.md), worked into this text:
+
+- F1: a command during a carry ends the carry; the release then sends nothing (§Edge Cases, FR-008).
+- F2: a changed play or view size ends the carry too; the camera is framed at the next touch (§Edge Cases).
+- F3: a touch-down picks, and measures its steps, on the snapshot that is drawn (FR-002).
+- F4: the flat fallback draws with the same camera, whenever it is made (FR-006).
+- F5: a new level reaches the input only together with its picture (§Edge Cases).
+- F6: SC-007 is judged by the mean per role; grey roles have no hue to compare.
+- F7: two sweeps on the tablet view prove the ring twist; no phone transcript reaches it (SC-001).
+- F8: SC-003 compares the 8 different intents of SC-001.
+- F9: each refusal names its level: 12 transcripts and the blocked drag (SC-005).
+- F10: camera, interrupted and opposite-view transcripts have a number (SC-001, SC-004).
+- F11: a selecting command and activate announce; keys on a fixed control or an ended play answer (FR-008, FR-009).
+- F12: an ended play answers with the ended text for every source, fixed ones too (US5, FR-006).
+- F13: a forbidden cell reads its arrivals too; numbers start at 0; parts are joined by ", " (FR-005).
+- F14: SC-002 names its view, camera, state and touch radius.
+- F15: ring or screen x is decided once, at touch-down (FR-004).
+- F16: byte equality holds with no camera set (FR-007, SC-007).
+- F17: "Reset view" is an action of the container, not an element (FR-009).
+- F18: an object outside the view has no element until it is back in view (FR-009).
+- F19: one set of numbers for pickables, projections and memory (§Non-functional guardrails).
+- F20: the nine stills name their source, step and mark (SC-008).
+- F21: what restart and undo do after the end is handed to R03-G18-10 (§Assumptions).
+- F22: every requirement names its success criterion (§Traceability); elements and settings are measured.
+- F23: the camera limits and the tap are given as numbers (FR-005, FR-006).
+- F24: the file and caller lists agree with the plan (§Lift candidates, §Proposed files).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Slide a source one cell (Priority: P1)
@@ -250,13 +279,17 @@ input keeps at least 10 frames between two drawn state changes.
    text is announced.
 3. **Given** a finger that scrubs to and fro between two cells every frame, **When** 60 frames are drawn, **Then** at
    most 6 of them change the drawn state, and the last requested state is drawn once 10 frames have passed.
-4. **Given** a solved play, **When** a source is dragged, **Then** nothing is previewed or sent and the ended text is
-   announced once per gesture.
+4. **Given** a solved play, **When** any source is dragged, a fixed one included, **Then** nothing is previewed or
+   sent, no lock cue is given and the ended text is announced once per gesture.
 
 ---
 
 ### Edge Cases
 
+- **A command during a carry.** A key, button or accessibility command ends the carry first: the pending step is
+  discarded, and the rest of that touch sends, selects, clears and announces nothing. Then the command runs. This holds
+  for every command, Reset view included, and also for a finger that rests on a source or a mark before a drag. A
+  finger that moves the camera, or rests on a rock or on nothing, may go on to move the camera.
 - **Second finger during a drag.** The pending step is discarded, nothing is sent, and the pinch takes over.
 - **Touch cancelled by the system, or the app leaves the foreground.** The preview ends and nothing is sent.
 - **A drag off the lattice.** The step off the edge is a real direction. It shows no preview and the rules refuse it
@@ -276,11 +309,15 @@ input keeps at least 10 frames between two drawn state changes.
   reliably. A direction whose drawn step is under 8 points is left out of the drag; the keys still offer it.
 - **Preview of a preview.** Every preview is one step from the play's state, never from the previewed one.
 - **A preview that solves the level.** It only shows bright nodes. Nothing is solved until the player checks.
-- **Level or play changed under a gesture.** The gesture ends without an action and a selection that the new level
-  does not have is cleared.
-- **View resize during a gesture.** The gesture is cancelled, the camera is framed again for the new size, and no
-  action is lost or doubled.
-- **Lit drawing fell back to unlit.** No highlight is drawn. The preview and the announcements still work.
+- **Level or play changed under a gesture.** The play counts as changed when its level, state, steps or outcome differ
+  from those at the touch-down, for example by a replay or a hint. A carry or a press then ends without an action or a
+  selection; a camera drag goes on. Another level also clears the selection.
+- **Next level.** The old picture stays until the new one may be drawn (FR-R03G1806-010). Until then the input keeps
+  the old level and does not get the new play, so no touch is judged against a picture that is not drawn.
+- **View resize during a gesture.** A carry ends without an action as above, because its measured steps no longer fit.
+  The camera is framed for the new size once no finger is down, at the latest at the next touch-down. No action is lost
+  or doubled.
+- **Lit drawing fell back to unlit.** No highlight is drawn. The camera, the preview and the announcements still work.
 - **Part codes failed on a source.** That source is picked as a whole. If it has two controls, touch moves it and the
   turn stays with the keys and VoiceOver.
 - **Stale tick.** The rules refuse it with `staleTick`. The interaction neither retries nor announces it.
@@ -293,8 +330,9 @@ input keeps at least 10 frames between two drawn state changes.
   touch-down into Wavefront Weaver actions, camera changes, a selection, a pending step, a preview and feedback, with
   no screen, clock or random source. It MUST use one gesture flow and one orbit for moves and turns: the shared carry
   flow (clarify Q1).
-- **FR-R03G1806-002**: A touch-down MUST pick at most one part, the nearest surface hit in depth, on the touch-down
-  snapshot and camera.
+- **FR-R03G1806-002**: A touch-down MUST pick at most one part, the nearest surface hit in depth, on the snapshot and
+  camera that are drawn at that moment, also while a newer state waits for its frame. The drawn steps and the ring of
+  that touch are measured on the same snapshot; previews, actions, readings and texts use the play.
   - Sources are controls. Target rings and forbidden frames are readable. A node bead reads as the mark in its
     cell; a bead in an unmarked cell blocks, as a rock does. Shells and the bed MUST never be pickable.
   - With no surface hit, the shared fallback MUST pick the nearest source within the touch radius, and, when there is
@@ -311,28 +349,35 @@ input keeps at least 10 frames between two drawn state changes.
     the rules are the only judge.
 - **FR-R03G1806-004**: A drag from a source's dial MUST preview and send at most one turn of ±1. Clockwise seen from
   above is +1.
-  - It reads the shared ring twist about the source's vertical axis (radius 0.30), and screen +x as +1 where the
-    finger starts within the touch radius of the ring's centre. At the authored view of a 390 × 844 screen that is the
-    case for every source (§Hit targets).
+  - It reads the shared ring twist about the source's vertical axis (radius 0.30) when the ring reaches at least the
+    touch radius on screen and the finger goes down at least that far from its centre. Otherwise screen +x is +1.
+    That is decided once, at touch-down, for the whole gesture. During a ring sweep a move that ends within the touch
+    radius of the centre adds nothing.
+  - At the authored view of a 390 × 844 screen every source reads screen x (§Hit targets).
   - On release with a pending ±1, exactly one `.turn(source: "s<k>", direction:, tick:)` MUST be sent.
-- **FR-R03G1806-005**: A tap MUST select and read, and MUST send nothing. The reading MUST agree with
-  `WavefrontWeaverField` at the play's state.
+- **FR-R03G1806-005**: A tap (a touch that lifts within 0.3 s and 10 points) MUST select and read, and MUST send
+  nothing. A longer press without a drag does nothing. The reading MUST agree with `WavefrontWeaverField` at the play's
+  state.
   - A source: number, cell, phase in twelfths, "anchored" or "movable", "locked" or "turns".
   - A target: number, cell, "bright node" or "dark", and each source's arrival.
-  - A forbidden cell: number, cell, "burning" or "quiet".
-  - Names are by number and cell, never by colour.
+  - A forbidden cell: number, cell, "burning" or "quiet", and each source's arrival.
+  - Names are by number and cell, never by colour. Numbers and cells count from 0, as in the Core's texts. The parts of
+    a reading are joined by ", ", arrivals in source order.
 - **FR-R03G1806-006**: A drag from anything that is not a usable source MUST orbit the bounded camera at π/600 rad per
-  point, a pinch MUST change the distance within the limits, and a double tap on empty space MUST restore the authored
-  view. A blocked source does not orbit: it gives its cue. Camera changes MUST never change the play state. The
-  picture and the picking MUST use the same camera.
+  point, a pinch MUST change the distance, and a double tap on empty space MUST restore the authored view.
+  - The limits are those of `SphereFraming`: yaw 0.6 ± π, pitch −1.2 … 1.2 rad, distance 1.2 … 4 bounding radii. For a
+    portrait view the far limit grows with the authored distance.
+  - A blocked source does not orbit: it gives its cue once per gesture, or the ended text on an ended play.
+  - Camera changes MUST never change the play state. The picture and the picking MUST use the same camera, the flat
+    fallback included, whenever it is made.
 - **FR-R03G1806-007**: The selection MUST be one source, one mark or nothing, and MUST be drawn with the shared
   highlight.
   - A selected source lights its three codes; during a drag of a two-control source, only the part in use. A selected
     mark lights the one mark of its cell.
   - With increased contrast requested by the caller, the highlight gain MUST be 1.0 instead of the default. The
     luminance cap of the shared rule stays.
-  - No state may be carried by the highlight or by colour alone. With nothing selected and nothing pending, the
-    picture MUST equal the one of R03-G18-05 byte for byte.
+  - No state may be carried by the highlight or by colour alone. With nothing selected, nothing pending and no camera
+    set, the picture MUST equal the one of R03-G18-05 byte for byte.
   - Selection, pending step and camera are never persisted.
 - **FR-R03G1806-008**: A keyboard table MUST offer every action:
 
@@ -347,16 +392,23 @@ input keeps at least 10 frames between two drawn state changes.
   | Escape | clear the selection and any pending step |
   | ⌘Z, ⇧⌘Z, ⌘R, Space, 0 | undo, redo, restart, check, reset view (the shared map) |
 
-  A layer key in a level with one layer sends nothing and announces "This lattice has one layer". Every other move key
-  on a movable source is sent, and the rules judge it.
-- **FR-R03G1806-009**: Accessibility MUST expose one element per source and per mark, plus "Reset view" once the
-  camera has moved: at most 4 + 16 + 1 by the rules, 11 + 1 in the stored levels.
+  - With nothing selected of its kind, a forward key selects the first and the Shift form the last. A command that
+    selects announces the reading, as a tap does. Escape announces nothing.
+  - A layer key in a level with one layer sends nothing and announces "This lattice has one layer".
+  - A move key on an anchored source, or a turn key on a locked dial, sends nothing and gives `lockSource` with the
+    reason's text. On an ended play every move and turn key sends nothing and gives the ended text instead.
+  - Every other move key on a movable source is sent, and the rules judge it.
+  - Any command during a carry ends the carry first (§Edge Cases).
+- **FR-R03G1806-009**: Accessibility MUST expose one element per source and per mark in view: at most 4 + 16 = 20 by the
+  rules, 11 in the stored levels. The container carries the shared action "Reset view" once the camera has moved.
   - Label "Source k", "Target k" or "Forbidden cell k"; value: the reading.
   - A source whose dial turns is adjustable by ±1. A movable source has one named action per direction its lattice
     has: "Move right", "left", "back", "forward", "up", "down" for +x, −x, +y, −y, +z, −z.
+  - Activate selects the object and announces its reading. An adjustment or a named move selects its source first and
+    then answers as the key does.
   - Every element has the actions Undo, Redo, Restart and Check.
-  - Frames come from the projection of the element's own vertices, grown to at least 44 × 44 points. Off-screen parts
-    give hidden elements.
+  - Frames come from the projection of the element's own vertices, grown to at least 44 × 44 points. An object outside
+    the view has no element until the camera brings it back; the keys still reach it, and "Reset view" shows it again.
 - **FR-R03G1806-010**: Two changes of the drawn play state MUST be at least 10 frames apart, whatever asks for them:
   a preview, a move, a turn, undo, redo, restart, a new level, a replay or a hint.
   - The play applies an action at once; only the drawing waits. A later request replaces a waiting one, and the last
@@ -410,7 +462,8 @@ drawn step; the shared drag start (10 points) and double-tap interval (0.3 s).
 
 - **SC-R03G1806-001**: 16 of 16 touch transcripts give exactly the expected actions and final fingerprints on the host
   and on the iOS 27.2 simulator (iOS 26.5 at X-R03-G18). They are 4 controls × 4 gestures: one step; a drag of three
-  steps' length, still one action; a drag that returns, no action; and a different step.
+  steps' length, still one action; a drag that returns, no action; and a different step. The view is 390 × 844, authored
+  camera.
 
   | Control | One step and long drag | Different step |
   |---|---|---|
@@ -419,29 +472,56 @@ drawn step; the shared drag start (10 points) and double-tap interval (0.3 s).
   | ww-026, ball of source 0 | −y | turn +1, started on its ring |
   | ww-081, ball of source 1 | −y | +y |
 
-- **SC-R03G1806-002**: On ww-001, ww-061 and ww-081, 100 % of 64 points each (an 8 × 8 lattice over the projected
-  scene box) pick what an independent ray test names. No shell and no bed is ever picked, and no point that names a
+  Six more transcripts give exactly their expected actions:
+  - two sweeps of ±1 along the ring of ww-001 on the 1024 × 768 view, where the ring twist is read and not screen x;
+  - one drag of ww-021 along −x after an orbit by π, which sends −x;
+  - three interrupted drags of ww-021 along −x: a second finger and a system cancel send nothing; an undo, with one
+    accepted move before the drag, sends the undo and nothing at release.
+
+- **SC-R03G1806-002**: On ww-001, ww-061 and ww-081 at their starts, on the 390 × 844 view with the authored camera and
+  the default touch radius, 100 % of 64 points each (an 8 × 8 lattice over the projected scene box) pick what an
+  independent ray test with the same near-miss rule names. No shell and no bed is ever picked, and no point that names a
   mark, a rock or nothing leads to an action.
 - **SC-R03G1806-003**: The stored solutions of all 100 levels, played with keyboard commands only, reach a solved play
-  in exactly their 415 steps and 100 checks. The 16 intents of SC-001 give identical action lists and costs by touch,
-  keyboard and accessibility.
-- **SC-R03G1806-004**: Camera transcripts keep yaw, pitch and distance within their limits at every event, a reset
-  returns the authored view exactly, and no camera transcript changes a fingerprint.
-- **SC-R03G1806-005**: 10 of 10 refusal reasons, plus the blocked drag on a fixed source and `levelEnded` on both a
-  solved and an impossible play, surface the table's cue and text and leave the fingerprint unchanged.
+  in exactly their 415 steps and 100 checks. The 8 different intents of SC-001 (one step and a different step per
+  control) give identical action lists and costs by touch, keyboard and accessibility. In all 100 start states the
+  elements are exactly the level's sources and marks, each value equals the reading, and no visible frame is under
+  44 × 44 points on the 390 × 844 view.
+- **SC-R03G1806-004**: 6 of 6 camera transcripts on ww-001 and ww-081 (an orbit past both pitch limits, a pinch past
+  both distance limits, a double tap on empty space after an orbit) keep yaw, pitch and distance within their limits at
+  every event. The double tap and the Reset view command return the authored view exactly, and no fingerprint changes.
+- **SC-R03G1806-005**: 13 of 13 refusals surface the table's cue and text and leave the fingerprint unchanged:
+
+  | Case | Level and way |
+  |---|---|
+  | `levelEnded`, solved and impossible | ww-001 after its solution and check; `r03-g18-cx-parity`, rebuilt, after a check |
+  | `staleTick`, `unknownSource`, `badDirection` | ww-001, forged actions |
+  | `anchoredSource`; `lockedPhase` | ww-001, a forged move; ww-021, a forged turn |
+  | `blockedCell`, rock and edge | ww-021: −x from (1, 2, 0); +x from the start |
+  | `budgetExhausted` | ww-001, a sixth turn |
+  | `nothingToUndo`, `nothingToRedo` | ww-001 at its start |
+  | blocked drag, no action | ww-062, source 0 |
+
 - **SC-R03G1806-006**: With a request for a new state on every one of 600 frames, any two drawn changes are at least
   10 frames apart, so at most 6 fall in any 60 frames; the last requested state is drawn at most 10 frames after the
   last request. This holds for a scrub, an undo and redo burst, a replay and a hint sequence, with Reduce Motion and
-  Reduce Flashing on and off. The rendered scrub between the start of ww-058 and its step +x shows at most 3 flashes
-  in any 60 frames by the shared `FlashCounter`.
-- **SC-R03G1806-007**: The highlight raises the encoded luminance of the selected source or mark by at least 0.05 (or,
-  for a part already fitted to white, its mean saturation by at least 0.05), keeps its hue within 15° of its role hue,
-  matches its CPU twin within 2/255, and changes no pixel outside the selected part before the glow. Increased contrast
-  raises it at least as much as the default for every role. With nothing selected the five lit stills of R03-G18-05
-  stay byte-identical.
+  Reduce Flashing on and off. A changed camera, beat, Reduce Motion or Reduce Flashing reaches the drawing on the next
+  frame, also while a state waits. The rendered scrub between the start of ww-058 and its step +x shows at most 3
+  flashes in any 60 frames by the shared `FlashCounter`.
+- **SC-R03G1806-007**: At the default gain, and at 1.0 for increased contrast, the highlight:
+  - raises the mean encoded luminance of each role it lights by at least 0.05, taken over the surfaces that face the
+    viewer; the mean at 1.0 is not below the mean at 0.5. Single samples of a woven ring that are already near white may
+    rise less;
+  - keeps the hue within 15° of the role's hue for roles with an encoded saturation of at least 0.10; the grey roles
+    (hands, quiet frame, rings, blocks of sources 1 … 3) have no hue to compare and stay at a saturation of 0.10 or
+    less;
+  - matches its CPU twin within 2/255 and changes no pixel outside the selected part before the glow.
+  With nothing selected and no camera set the five lit stills of R03-G18-05 stay byte-identical.
 - **SC-R03G1806-008**: A selection, a pending move or turn, and a selected mark on each of ww-001, ww-061 and ww-081
   are captured from the GL renderer on iOS 27.2 and stored as 9 PNG files with their SHA-256 under
-  `docs/apps/wavefront-weaver/stills-input/ios27/`. The iOS 26.5 captures, within 2/255, are made at X-R03-G18.
+  `docs/apps/wavefront-weaver/stills-input/ios27/`. Selected are source 0, source 0 and source 1; pending are the turn
+  −1, the move +y and the move −y of that source; the mark is target 0 on each. The iOS 26.5 captures, within 2/255, are
+  made at X-R03-G18.
 
 ## Hit targets
 
@@ -482,12 +562,12 @@ steps as short as 15.4 points *(model)*; it is judged with the presenter and is 
   look gate allows 32 uniform vectors per program. Its source and marks programs hold 12 and 25; with the three
   highlight scalars they are predicted at 15 and 28, asserted by the simulator tests. The marks part has no code: its
   program passes the cell index it already computes as the element code.
-- **Memory.** One snapshot reference, one flow, one orbit, one waiting state: under 1 MB, to be measured. A preview
+- **Memory.** One snapshot reference, one flow, one orbit, one drawn state: under 1 MB by arithmetic. A preview
   rebuilds at most the stepped source's part, its shells and the nodes (the existing scene cache).
-- **Performance.** At most one pick per touch-down and at most 6 projections per moved event. At most one
-  `applied`, one `judge` and one cached snapshot per change of the pending step. At most 4 sources × 2 parts,
-  16 marks, 16 rocks and 64 beads are pickable, far under the picker's limit of 4,096. Latency is measured only on
-  devices, after ImplementationLock-100.
+- **Performance.** At most one pick per touch-down, at most 7 projections when a carry starts and none on a later move.
+  At most one `applied`, one `judge` and one cached snapshot per change of the pending step. At most 26 pickables by the
+  rules (4 sources × 2 parts, 16 marks, the rocks as one, the beads as one) and 16 in the stored levels, far under the
+  picker's limit of 4,096. Latency is measured only on devices, after ImplementationLock-100.
 - **Undo depth.** Every accepted move, turn and restart adds one undo entry. Between two restarts the depth is at most
   the budget: 11 in the stored levels, 60 by the rules. A restart is itself undoable and gives the steps back, so the
   list has no bound across many restarts. This gate adds no second history and no limit; it notes the fact.
@@ -545,7 +625,8 @@ scrubbing between these two states every frame would switch a bright node up to 
 
 ## Impossible states
 
-- An action from a drag that shows no pending step at release.
+- An action from a drag that shows no pending step at release, or that a command interrupted.
+- A pick made with another camera or another snapshot than the drawn ones.
 - Two actions from one gesture, key press or adjustment.
 - A step of more than one cell or one twelfth.
 - A preview that no single legal step from the play's state reaches.
@@ -570,9 +651,23 @@ This feature is rejected as a duplicate if it:
 
 | Piece | Callers | Proposal |
 |---|---|---|
-| Drawn-state pacer (10 frames, latest wins) | Wavefront Weaver; Pendulum Timeglass (R03-G19-06), then the -06 gates of R03-G20 … G23 | lift, built here (clarify Q4) |
+| Drawn-state pacer (10 frames, latest wins) | Wavefront Weaver; Photon Orchard (R03-G17-06); Pendulum Timeglass (R03-G19-06), then the -06 gates of R03-G20 … G23 | lift, built here (clarify Q4) |
 | Carry session: the state kept round `CarryGesture` (pointers, touch-down snapshot, reframe, cancel) | Color Alchemy Spires (has it as game code); Wavefront Weaver | lift; Spires adopts it with its pins unchanged |
 | Direction chooser: lattice axis from a drag | Wavefront Weaver only | keep in the game until a second caller exists |
+
+## Traceability
+
+| Requirement | Story | Criterion |
+|---|---|---|
+| FR-R03G1806-001 | all | SC-001, SC-003 |
+| FR-R03G1806-002 | US3 | SC-002 |
+| FR-R03G1806-003, 004 | US1, US2 | SC-001 |
+| FR-R03G1806-005 | US3 | SC-002 (no action), SC-003 (readings) |
+| FR-R03G1806-006 | US3 | SC-004 |
+| FR-R03G1806-007 | US3 | SC-007, SC-008 |
+| FR-R03G1806-008, 009 | US4 | SC-003 |
+| FR-R03G1806-010, 011 | US5 | SC-006 |
+| FR-R03G1806-012 | US5 | SC-001, SC-003, SC-005 |
 
 ## Exit gates
 
@@ -600,13 +695,15 @@ they start with `Packages/` or `docs/`.
 - `Scene/WavefrontWeaverPicking.swift`: pickables from a snapshot, controls, marks, blockers.
 - `Scene/WavefrontWeaverInteraction.swift`: the controller, the direction chooser, selection and pending step.
 - `Scene/WavefrontWeaverInputMap.swift`: keys, accessibility commands, readings, refusal texts, settings.
-- `SceneTests/WavefrontWeaverInteractionTests.swift`, `SceneTests/WavefrontWeaverHighlightTwinTests.swift` and
-  `SceneTests/Fixtures/interaction-transcripts.json`.
+- `SceneTests/WavefrontWeaverInteractionTests.swift`, `SceneTests/WavefrontWeaverReachTests.swift`,
+  `SceneTests/WavefrontWeaverHighlightTwinTests.swift` and `SceneTests/Fixtures/interaction-transcripts.json`.
 - `Experience/WavefrontWeaverInputView.swift`: the thin adapter over the shared input view.
+- `Experience/WavefrontWeaverFrameDriver.swift`: the paced hand-over of each frame.
 - `ExperienceTests/WavefrontWeaverInputTests.swift` and `ExperienceTests/WavefrontWeaverHighlightParityTests.swift`.
 - `docs/apps/wavefront-weaver/stills-input/ios27/`: nine PNG files and `SHA256SUMS`.
 - Edits: the shading twin, `Experience/WavefrontWeaverShaders.swift` and `Experience/WavefrontWeaverLitDrawing.swift`
-  (highlight only); `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI for the experience target, fixtures);
+  (highlight, and the camera handed to the fallback); `Experience/WavefrontWeaverGeometryDrawing.swift` (the camera);
+  `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI for the experience target, fixtures);
   Color Alchemy Spires where lift 2 replaces its copy; the `docs/api` baseline when VisualCore changes.
 
 ## Assumptions
@@ -616,7 +713,9 @@ they start with `Packages/` or `docs/`.
   frame at 60 frames per second, and the system's contrast and motion settings.
 - "10 frames" means drawn frames at 60 per second. A display that draws faster must scale its frame numbers; that
   belongs to the presenter.
+- After the end the rules refuse every action, also the undo and restart that the shared ended text names. What the
+  player gets then belongs to the presenter of R03-G18-10 (plan ruling O3).
 - Moving, looking and reading are possible before every level is explained; onboarding and hints are R03-G18-07.
-- The stored levels contain no impossible one *(model)*. Impossible plays use the test levels of R03-G18-01, rebuilt
-  in the scene tests.
+- The stored levels contain no impossible one *(model)*. Impossible plays use the test level `r03-g18-cx-parity` of
+  R03-G18-01, rebuilt in the scene tests.
 - No shared increased-contrast setting was found in either package on 2026-12-27, so it is a plain flag here.

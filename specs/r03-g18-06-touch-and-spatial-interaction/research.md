@@ -93,6 +93,13 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
 - **Why not `.blockedSource`.** `CarryGesture` reports it and then orbits (`CarryGesture.swift:297` ff.).
   FR-R03G1806-006 says "A blocked source does not orbit: it gives its cue". Changing the shared flow would change
   Spires.
+- **An ended play comes first.** The flow asks `ended` before it carries anything (`CarryGesture.swift:288`), so a drag
+  from any source, a fixed one included, gives the ended text and no lock cue. The keys keep the same order (D10), and
+  so do the rules.
+- **A command during a carry.** The flow drops at release on the hover it last reported. A controller that only forgets
+  its preview would still send the step after ⌘Z. So every command starts with `CarrySession.forget()`: the carry goes,
+  `CarryGesture.makeInert()` silences the touch, and `suppressed` holds back a tap that a resting finger would give. The
+  same call ends a carry when the play or the view size changed since the touch-down.
 - **Tap or carry start.** The flow reports `.select` in both cases. At a carry start `.hover` follows in the same
   output. The controller selects silently when the next event is `.hover`, and reads otherwise.
 - **The pending step** is the session's hover. A release drops on it: exactly one action. No hover: none.
@@ -103,9 +110,12 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
   touch-down point. `SteppedDrag.steps(travel:stepTravel:limit: 1)` makes it −1, 0 or +1.
   - The axis is (0, −1, 0), so clockwise from above is +1. The twist takes care of a camera from below.
   - Screen +x replaces the arc when the ring's drawn reach is under the touch radius, or the finger starts within the
-    touch radius of its centre. The choice is made once, at touch-down.
-- **Open in the spec, settled here.** A near miss can start farther than the touch radius from the centre of a small
-  ring. Then the ring is not usable either: its reach is under the touch radius. Screen +x applies.
+    touch radius of its centre. The choice is made once, at touch-down, for the whole gesture.
+  - During a ring sweep a move that ends within the touch radius of the centre adds nothing (`RingTwist.travel`).
+- **Small rings.** A near miss can start farther than the touch radius from the centre of a small ring. Then the ring is
+  not usable either: its reach is under the touch radius. Screen +x applies.
+- **Where the arc is proven.** On the phone view no ring reaches 22 points, so the 16 transcripts of SC-001 read only
+  screen x. Two more sweep the ring of ww-001 on the 1024 × 768 view, where it reaches about 38 points *(model)*.
 - **Why a sum of arcs.** One angle between start and end jumps at 180°.
 - **Rejected.** Two thresholds, as Color Vaults has them (a reach of 22 and a dead zone of 8 points): the spec names
   one.
@@ -115,8 +125,8 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
 - **Decision.** As FR-R03G1806-003: smallest angle between the finger's displacement and the drawn step, among both
   directions of every axis longer than one cell. Then the projection on that direction must reach the larger of
   `moveFraction` times the drawn step and 10 points. A tie goes to the lower `LatticeAxis` raw value.
-  - Steps are measured once, at the carry start, from the touch-down snapshot and camera. The camera cannot move while
-    carrying.
+  - Steps are measured once, at the carry start, from the state and camera of the touch-down snapshot, which is the
+    drawn one. The camera cannot move while carrying: a Reset view ends the carry first (D3).
   - A choice that misses its threshold gives nothing. The second-best direction is never taken.
 - **Checked** *(model)*: 100 levels, all 515 states of the stored solutions, every movable source, 2,742 directions
   per view.
@@ -144,6 +154,7 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
   part; the nodes part. A hit on the nodes part takes the cell of the hit point: a mark, or a blocker. Shells and bed
   are left out. At most 8 + 16 + 2 = 26 pickables by the rules, 16 in the stored levels *(model)*. `ScenePickCache`
   keeps them per drawn state and detail.
+  A beads part or a rocks part counts as one pickable, whatever it holds.
 - **Fallback.** `ScenePicker.touchHit` with only sources eligible; with no result `nearestProjectedMesh` over the marks
   with the same radius and the same viewport check.
 - **What was open.** The spec modelled only the start states. The model now covers all 515 states, with beads drawn.
@@ -195,15 +206,24 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
   has no codes and is not lit.
 - **Role colours.** The class's own colour: pearl for rings, steel for the quiet frame and the locked hand, the warn
   colour for the burning frame, frosted for the free hand, the source's hue for the oscillator, and the body's own tint
-  for ball and block. So the hue does not turn. Grey roles have no hue to compare; the twin test bounds their
-  saturation.
+  for ball and block. So the hue does not turn. Roles with an encoded saturation under 0.10 are grey and have no hue to
+  compare: both hands, the quiet frame, the rings and the blocks of sources 1 … 3. The block of source 2 (role
+  saturation 0.02) would turn by up to 20° at the default gain *(model)*. The twin test holds grey roles at a saturation
+  of 0.10 or less.
 - **Cap.** The class cap first, then the role is added, then `SelectionHighlight.raisedCap` (0.40). `ringBlaze` has no
   cap and uses `LitShading.saturatedIfWhite`.
 - **The blaze** *(model, a small calculation at the authored view)*. A woven ring's top face is predicted to rise from
   0.815 to 0.982 in encoded luminance. A side face that is already white falls to 0.982, but its saturation rises by
-  0.076. Both meet SC-007; the second only just.
+  0.076. Between them lies a band, 0.93 to 0.99 before the highlight, where neither value rises by 0.05: 16 % of the
+  directions that face the viewer. So SC-007 is judged by the mean per role; for the blaze it rises by about 0.10.
+- **All other roles** *(model, 4,000 directions, the constants of R03-G18-05)*. The mean rises by at least 0.12 at the
+  default gain and not less at 1.0; the hue stays within 6° for every role that is not grey.
 - **Uniform vectors.** 12 + 3 = 15 and 25 + 3 = 28 predicted; the limit is 32; asserted on the simulator.
-- **Camera.** `WavefrontWeaverLitDrawing.camera` is already settable. No change.
+- **Camera.** `WavefrontWeaverLitDrawing.camera` is already settable. Its flat fallback draws the authored view whatever
+  the camera is, so after an orbit the picture and the picking would disagree. `WavefrontWeaverGeometryDrawing` gets the
+  same optional camera; nil keeps its R03-G18-04 picture.
+- **When the picture is byte-equal.** With no camera set. The controller's camera at the authored view has other near
+  and far planes (`SphereFraming.camera`), and another distance in a portrait view.
 - **Rejected.** One program with a strength of 0: the compiler may order the arithmetic differently, so equality of bits
   could not be argued. A second highlight pass: more draw calls and depth ties.
 
@@ -217,14 +237,28 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
 - **The price.** A drag selects at 10 points. If its preview comes within the next 10 frames it waits for the rest of
   them, at most 167 ms at 60 frames per second.
 - **A new level** needs a new drawing. The driver keeps its pacer and swaps the drawing only when ready, so a level
-  change is spaced too.
+  change is spaced too. The input view gets the new level, snapshot and play in the same frame, not before: a new
+  controller frames its orbit by the snapshot it is given, and the old picture would be the wrong one.
 - **Rejected.** Two pacers: together they allow twice the changes in one place. Pacing the camera: it would stutter.
 
 ## D9 — Fixtures
 
 - `SceneTests/Fixtures/interaction-transcripts.json`, schema 1, sorted keys; form as Color Vaults' file. It holds the
-  viewport 390 × 844, the default settings, 16 touch transcripts (SC-001), one blocked drag, and one transcript per
-  refusal reason with an optional `setup` list of actions.
+  viewport 390 × 844 (a transcript may name another), the default settings and 41 transcripts, each with an optional
+  `setup` list of actions:
+
+  | Kind | Level and way | Count |
+  |---|---|---|
+  | touch | the table of SC-001 | 16 |
+  | ring | ww-001 on 1024 × 768: ±1 along the ring | 2 |
+  | opposite | ww-021: −x after an orbit by π (two drags of 300 points) | 1 |
+  | interrupted | ww-021, a drag along −x: second finger; system cancel; undo, with one accepted move as `setup` | 3 |
+  | camera | ww-001 and ww-081: orbit past both pitch limits; pinch past both distance limits; double tap | 6 |
+  | refusal | the table of SC-005, forged actions included | 12 |
+  | blocked | ww-062, a drag from source 0 | 1 |
+
+  The undo transcript expects the undo as its only action; the camera transcripts expect none. A changed play, a changed
+  view size and a command before the 10 points are unit tests beside them.
 - A step names a part ("ball 0", "ring 0", "mark 1"), never a coordinate. The test resolves it to a projected triangle
   centre that an independent ray test names as that part. A drag is given in drawn steps along an axis, or in points of
   dial travel.
@@ -233,17 +267,22 @@ sources in the drafting folder. No test was run; the iOS signatures were not che
 - Independent side: brute-force ray against every triangle (`SceneTestGeometry.triangleEntry`), the rules of
   `WavefrontWeaverField`, and an angle rule written a second time with `atan2`.
 - The 64 points of SC-002 are the cell centres of an 8 × 8 grid over the projected scene box, inside the viewport.
-- Impossible plays use the test level of R03-G18-01, rebuilt in the tests.
+- Impossible plays use `r03-g18-cx-parity` of R03-G18-01, rebuilt in the tests.
 
 ## D10 — Keys, elements and texts
 
 - A movement key on an anchored source, or a turn key on a locked dial, gives `lockSource` and the reason text and sends
-  nothing. The spec only says that keys on a *movable* source are sent. The recorded games do the same. `anchoredSource`
+  nothing. The recorded games do the same. `anchoredSource`
   and `lockedPhase` are proven with forged actions.
-- Order of checks for a movement key: something selected, one layer, ended play, anchored, then the action.
+- Every command first ends a carry (D3).
+- Order of checks for a movement key: something selected, one layer, ended play, anchored, then the action. For a turn
+  key: something selected, ended play, locked, then the action.
+- Tab, C and their Shift forms and `activate` read what they select. An adjustment or a named move selects its source
+  first.
 - On a mark, a movement or turn key says "Select a source first".
 - `actions` of an element: the moves of its lattice in the order +x, −x, +y, −y, +z, −z, then the four history names.
-- Every reading comes from `WavefrontWeaverField`; colours are never named.
+- Every reading comes from `WavefrontWeaverField`; colours are never named. Numbers start at 0 as in the Core's texts. A
+  forbidden cell reads its arrivals as a target does, because the player has to find out which wave to spoil.
 
 ## D11 — The interaction's identity
 

@@ -3,10 +3,10 @@
 **Branch**: `r03-g18-06-touch-and-spatial-interaction` (spec directory only; work on `main`) | **Date**: 2026-12-27 |
 **Spec**: [spec.md](spec.md)
 
-**Input**: the clarified spec (session 2026-12-27, five answers) and the archived `/speckit-plan` prompt of R03-G18-06
-with its canonical overrides: experience R03-G18 inside the single app (ADR-0009, Auto-Creator.md §21), premium through
-the shared purchase controller, no device work before ImplementationLock-100, ids FR-R03G1806-###, SC-R03G1806-###,
-T-R03G1806-###.
+**Input**: the clarified spec (session 2026-12-27, five answers, amended at checklist on the same day) and the archived
+`/speckit-plan` prompt of R03-G18-06 with its canonical overrides: experience R03-G18 inside the single app (ADR-0009,
+Auto-Creator.md §21), premium through the shared purchase controller, no device work before ImplementationLock-100, ids
+FR-R03G1806-###, SC-R03G1806-###, T-R03G1806-###.
 
 Words used here: a *prediction* is a figure of the Python model or an estimate; a *measurement* is a figure of a
 recorded run-check. Nothing of this gate has been built or run yet. All model figures below are predictions.
@@ -23,8 +23,8 @@ recorded run-check. Nothing of this gate has been built or run yet. All model fi
 - **iOS layer (`WavefrontWeaverExperience`), two new files.** The input view on the shared `SceneInteractionView`, and a
   frame driver that hands the paced state, the camera, the beat and both Reduce settings to the lit drawing. The lit
   drawing gains two highlight variant programs (6 marks, 7 source). Classes 0 … 5 keep their sources byte for byte.
-- **The camera needs no change.** `WavefrontWeaverLitDrawing.camera` exists since R03-G18-05; nil draws the authored
-  view.
+- **The camera.** `WavefrontWeaverLitDrawing.camera` exists since R03-G18-05; nil draws the authored view. The flat
+  fallback always draws the authored view today (`WavefrontWeaverGeometryDrawing.swift:156`), so it gets the camera too.
 - **Evidence.** Host transcripts and pins, one iOS 27.2 pass from an export, the reference regression in two chunks,
   docs, script tests, converge, catalog last.
 
@@ -50,8 +50,9 @@ recorded run-check. Nothing of this gate has been built or run yet. All model fi
 - **Storage:** none. Nothing is persisted.
 - **Testing:** Swift Testing on the host; XCTest and Swift Testing in the simulator.
 - **Platforms:** iOS 26.5 and 27.2 (26.5 only at X-R03-G18); macOS host for the pure targets.
-- **Budgets:** one pick per touch-down; at most 7 projections at the start of a carry; under 1 MB of state (arithmetic,
-  §Memory in [data-model.md](data-model.md)); at most 32 uniform vectors per program; new host tests at most 30 s.
+- **Budgets:** one pick per touch-down; at most 7 projections at the start of a carry, none later; under 1 MB of state
+  (arithmetic, §Memory in [data-model.md](data-model.md)); at most 32 uniform vectors per program; new host tests at
+  most 30 s.
 
 ## Constitution Check
 
@@ -112,7 +113,8 @@ One writer per file. `W/` is `Packages/ExperiencesRound03/WavefrontWeaver/`, `V/
 | `V/Sources/VisualCoreScenes/CarrySession.swift` | new | B |
 | `V/Tests/VisualCoreScenesTests/CarrySessionTests.swift` | new | B |
 | `S/Scene/ColorAlchemySpiresInteraction.swift` | adopts L2 | B |
-| `S/Scene/ColorAlchemySpiresInputMap.swift` | one line: `session.gesture.resetView()` | B |
+| `S/Scene/ColorAlchemySpiresInputMap.swift` | `session.gesture.resetView()`; then, in the repair commit, `session.forget()` before every command | B |
+| `S/SceneTests/ColorAlchemySpiresInteractionTests.swift` | repair commit: one test, an undo during a carry sends no drop | B |
 | `docs/apps/color-alchemy-spires/package-manifest.json` | rewritten by the tool | lead |
 | `docs/api/visualcore-public-api.txt` | rewritten by the tool | lead |
 | `W/Scene/WavefrontWeaverPicking.swift` | new: pickables, pick, twist, chooser | C |
@@ -120,7 +122,8 @@ One writer per file. `W/` is `Packages/ExperiencesRound03/WavefrontWeaver/`, `V/
 | `W/Scene/WavefrontWeaverInputMap.swift` | new: settings, keys, elements, texts | E |
 | `W/Scene/WeaveShading.swift` | `highlight:` and `highlightRole` | F |
 | `W/Experience/WavefrontWeaverShaders.swift` | variants 6 and 7 | F |
-| `W/Experience/WavefrontWeaverLitDrawing.swift` | `setHighlight(_:gain:)` | F |
+| `W/Experience/WavefrontWeaverLitDrawing.swift` | `setHighlight(_:gain:)`; the camera goes to the fallback | F |
+| `W/Experience/WavefrontWeaverGeometryDrawing.swift` | `camera`, nil draws the authored view | F |
 | `W/Experience/WavefrontWeaverFrameDriver.swift` | new: paced hand-over per frame | F |
 | `W/Experience/WavefrontWeaverInputView.swift` | new: adapter | I |
 | `W/SceneTests/WavefrontWeaverInteractionTests.swift` | new | G |
@@ -133,8 +136,7 @@ One writer per file. `W/` is `Packages/ExperiencesRound03/WavefrontWeaver/`, `V/
 | `docs/apps/wavefront-weaver/stills-input/ios27/` | 9 PNGs, `SHA256SUMS` | lead |
 | `README.md`, `docs/automatedtesting.md`, `tasks.md` | gate row, tools, ticks | lead |
 
-`WavefrontWeaverReachTests.swift` and `WavefrontWeaverFrameDriver.swift` are not in the spec's proposed list; the spec
-leaves the final cut to this plan.
+The spec's list of proposed files names the same new files since its amendment at checklist.
 
 ## Architecture and data flow
 
@@ -155,8 +157,16 @@ texts and cue names                           WavefrontWeaverLitDrawing ── G
 ```
 
 - The play applies an action at once. Only the drawing waits.
-- Picking uses the snapshot that is drawn. While the pacer holds a state back, a finger touches what the eye sees.
+- Picking uses the snapshot that is drawn. While the pacer holds a state back, a finger touches what the eye sees. The
+  drawn steps and the ring of that touch are measured at the same snapshot's state.
 - The preview is one step from the play's state, computed by `WavefrontWeaverField.applied`.
+
+**What ends a carry without an action.** A second finger and a system cancel end it in the shared flow. The controller
+ends it with `session.forget()` in four more cases: any command or accessibility action, before it runs; a play whose
+state, steps or outcome differ from the touch-down's; a view size that differs from the touch-down's; a snapshot or play
+of another level. Dropping the pending step alone is not enough: the flow keeps its own hover (`CarryGesture.swift:314`)
+and would still drop on it at release. The shared `resetView()` keeps the touch as well, and the measured steps would no
+longer fit the camera.
 
 **Targets.** No new target. `WavefrontWeaverScene` stays pure. `WavefrontWeaverExperience` gains the product
 VisualCoreUI (package VisualCoreRendering, `condition: .when(platforms: [.iOS])`, as `ColorVaultsExperience` has it);
@@ -166,7 +176,8 @@ XcodeGen change: the package is already linked, and the module is registered at 
 **Context lifecycle.** `setHighlight`, `update(state:)` and `camera` make no GL call. A class change rebuilds one part's
 renderer at the next draw with the context current. After a context loss the shared lifecycle rebuilds every part; the
 stored highlight is applied again, because the part list is published from it. A lit failure falls back to the unlit
-drawing, which shows no highlight.
+drawing, which shows no highlight. It gets the camera when `unlitDrawing()` makes it (line 388) and on every later
+change in the `camera` setter (line 92).
 
 **Numeric stability.** Projection and angles are `Double`. The chooser compares cosines; the smallest half angle to a
 neighbouring direction is 9.2° (prediction), far above rounding. The dial adds arc lengths, never angles, so there is no
@@ -178,18 +189,20 @@ jump at 180°. Non-finite events are ignored by the shared flow.
 |---|---|
 | Non-finite touch or time | ignored; nothing changes |
 | Snapshot or play of another level | touch rest inert, pending step dropped, selection cleared, no action |
+| Command, changed play or changed view size in a touch | touch rest inert, pending step dropped, no action from the touch |
+| New level while the old picture is still drawn | the input view keeps the old level until `replace(_:at:)` is true |
 | Part codes of a source failed | that source is one pickable; with two controls touch moves it |
 | Duplicate or too many pickables | the picker refuses: a miss, so a drag orbits |
 | Direction drawn under 8 points | no candidate; keys still offer it |
 | Step the rules refuse, or no steps left | play state shown; release still sends one action and the rules answer |
 | Drawing refuses a state | the last picture stays; the attempt counts as the change and is not repeated |
-| Highlight variant fails to build | lit path falls back to unlit, as for every program |
+| Highlight variant fails to build | lit path falls back to unlit, as for every program, with the same camera |
 | Setting out of range | typed error `r3-g18.input`; the old settings stay |
 | Frame number does not rise | no time passes; a lower number restarts the count from there (research D1) |
 
 ## Pre-mortem
 
-The gate failed. The eight likeliest reasons, each with its early test:
+The gate failed. The nine likeliest reasons, each with its early test:
 
 | # | Risk (wave mathematics and visual complexity first) | Early test |
 |---|---|---|
@@ -198,9 +211,10 @@ The gate failed. The eight likeliest reasons, each with its early test:
 | P3 | Spires behaves differently after L2 | row 9 right after the lift, before any Weaver code uses it |
 | P4 | A drag steps in the wrong direction where drawn axes meet at small angles | chooser test over all levels and three views (row 21) |
 | P5 | The unselected picture changes by a bit through the new variants | source text of classes 0 … 5 compared, then five lit stills byte for byte |
-| P6 | Highlight hides the blaze: a woven ring is already near white | twin test per class: luminance or saturation at least 0.05 |
+| P6 | Highlight hides the blaze: a woven ring is already near white | twin test per class: mean luminance up by at least 0.05 (0.10 predicted for the blaze) |
 | P7 | The paced picture feels late after a carry starts | device campaign; the bound is 10 frames; see ruling O2 |
 | P8 | Host tests grow past 30 s and group c past 432 s | suite times read at row 20; the reach test uses the lowest detail |
+| P9 | A release after a key press still sends a step | the interrupted transcripts of research D9 (row 20) |
 
 ## Simulator route
 
@@ -246,7 +260,7 @@ Est. times are estimates.
 | 24 | `ww-pins` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift 251 257` | the scene pins were not edited | < 1 |
 | 25 | `host-release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target WavefrontWeaverScene` | no debug-only name in shipped code | 20 … 90 |
 | 26 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | one build of the export | 7 … 540 |
-| 27 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverInteractionTests WavefrontWeaverExperienceTests/WavefrontWeaverInputTests WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests --result-name r03g1806-sim-27-x` | SC-001 on iOS, adapter, SC-006 rendered, SC-007, nine stills | 60 … 200 |
+| 27 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverInteractionTests WavefrontWeaverExperienceTests/WavefrontWeaverInputTests WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests --result-name r03g1806-sim-27-x` | SC-001 on iOS, adapter, camera of the fallback, SC-006 rendered, SC-007, nine stills | 60 … 200 |
 | 28 | `stills-copied` | `python3 scripts/compare_stills.py --a <export>/docs/apps/wavefront-weaver/stills-input/ios27 --b docs/apps/wavefront-weaver/stills-input/ios27 --ids ww-001-selection ww-001-pending ww-001-mark ww-061-selection ww-061-pending ww-061-mark ww-081-selection ww-081-pending ww-081-mark --limit 0` | 9 stills, difference 0 | < 1 |
 | 29 | `stills-sums` | `python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-input/ios27 --b docs/apps/wavefront-weaver/stills-input/ios27 --limit 0` | `SHA256SUMS` matches | < 1 |
 | 30 | `old-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/wavefront-weaver/stills docs/apps/wavefront-weaver/stills-lit` | earlier stills untouched | < 1 |
@@ -285,7 +299,8 @@ SC-008 rows 27 to 29.
 
 1. Rows 1 to 4. `Package.swift` with a placeholder fixture.
 2. L1 and L2 in parallel (A, B). Rows 5 to 7. Spires adoption, rows 8 to 14. One commit: lifts, tests, adoption,
-   manifest, API baseline. Push after the pre-push scan. Rows 15 to 19 while nothing else builds. **R03-G17-06 and
+   manifest, API baseline. Push after the pre-push scan. Then the repair commit of Spires
+   (contracts/shared.md) with row 9 and the manifest again. Rows 15 to 19 while nothing else builds. **R03-G17-06 and
    R03-G19-06 can start on L1 from this commit.**
 3. In parallel against [contracts/interaction.md](contracts/interaction.md): C, E, F, G, H, J; then D on C's and E's
    files; I last.
@@ -302,7 +317,7 @@ SC-008 rows 27 to 29.
 | C | picking and chooser | contracts/interaction.md §Picking |
 | D | controller | C, E, L2 |
 | E | input map | contracts/interaction.md §Input map |
-| F | shading term, variants, lit drawing, frame driver | contracts/interaction.md §Highlight, L1 |
+| F | shading term, variants, lit drawing, flat drawing's camera, frame driver | contracts/interaction.md §Highlight, L1 |
 | G | interaction tests and fixtures | contracts |
 | H | twin and parity tests | F's contract |
 | I | input view and its tests | D |
@@ -317,7 +332,7 @@ At most ten agents, one writer per file. The lead installs, builds, retests ever
 | R03-G17-06, R03-G19-06 | L1's exact API; `record(_:at:)` is for `TickPacer` |
 | R03-G18-07 | hints and replays ask `WavefrontWeaverFrameDriver.isReady(at:)` before each step |
 | R03-G18-08 | `qualityTiers` equal to the four looks (clarify Q5) |
-| R03-G18-10 | on-screen step buttons of 44 points; cue drawing; frame numbers at 60 per second; landscape phone, where a step can be 15.4 points; `replace(_:at:)` for a new level |
+| R03-G18-10 | on-screen step buttons of 44 points; cue drawing; frame numbers at 60 per second; landscape phone, where a step can be 15.4 points; `replace(_:at:)` for a new level, and only then its snapshot and play for the input view; after the end a new play for "restart" and an answer for "undo", which the rules refuse although the shared text names both (O3) |
 | X-R03-G18 | iOS 26.5: the same classes and the nine stills within 2/255 |
 | Device campaign | touch latency, feel of the 10-frame wait, VoiceOver, hardware keys |
 

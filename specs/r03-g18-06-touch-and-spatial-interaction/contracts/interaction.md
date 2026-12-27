@@ -94,8 +94,8 @@ public enum WeaveStepChooser {
     /// The shortest drawn step a drag can mean, in points.
     public static let shortestStep: Double = 8
 
-    /// The candidates of source `source`: both directions of every axis longer than one cell, drawn ≥ 8 points long,
-    /// in `LatticeAxis` order. At most 7 projections.
+    /// The candidates of source `source` at the drawn `state`: both directions of every axis longer than one cell,
+    /// drawn ≥ 8 points long, in `LatticeAxis` order. At most 7 projections.
     public static func candidates(source: Int, state: WeaveState, level: WavefrontWeaverLevel, viewport: Vec2,
                                   camera: OrbitCamera) -> [WeaveDrawnStep]
 
@@ -124,7 +124,11 @@ Rules:
   | unknown index | nil |
 
 - `twist`: `RingTwist(centre:axis:radius:camera:viewport:minimumExtent:)` with the source's centre, axis (0, −1, 0), the
-  ring radius 0.30 and `minimumExtent: touchRadius`, then `usable(at:touchRadius:)`.
+  ring radius 0.30 and `minimumExtent: touchRadius`, then `usable(at:touchRadius:)`. A move that ends within the touch
+  radius of the centre travels 0.
+- `state` of `twist` and `candidates` is the state of the touch-down snapshot (`WavefrontSceneSnapshot.state`), which is
+  the drawn one and may be older than the play's.
+- At most 26 pickables by the rules, 16 in the stored levels. The rocks and the beads are one pickable each.
 - Chooser: [research.md](../research.md) D5. The 10 points are the shared drag start.
 
 ## Controller — `Scene/WavefrontWeaverInteraction.swift`
@@ -247,7 +251,8 @@ public struct WavefrontWeaverInteraction: Sendable {
     public var camera: OrbitCamera
 
     /// `WavefrontWeaverField.applied` of the pending step to the play's state; nil without one, for a step the rules
-    /// would refuse (no steps left included), or for a play of another level or one that has ended.
+    /// would refuse (no steps left included), or for a play of another level, one that has ended or one that changed
+    /// since the touch-down.
     public func previewState(_ play: WavefrontWeaverPlay) -> WeaveState?
     /// What is lit now, or nil: the selection; only the piece in use while a two-control source is dragged. O(1).
     public var highlight: WeaveHighlight?
@@ -277,7 +282,11 @@ public struct WavefrontWeaverInteraction: Sendable {
 
 Rules:
 - **One touch.** At `session.beginsTouch(event)` with a usable snapshot and play, the controller frames the orbit, keeps
-  the snapshot and cuts its pickables (cached by state, tier and detail). `usable` means: both belong to this level.
+  the snapshot, the play and the viewport, and cuts the pickables (cached by state, tier and detail). `usable` means:
+  both belong to this level.
+- **What ends a carry.** Before an event is run, a play whose `state`, `moves` or `outcome` differ from the
+  touch-down's, or another viewport, calls `session.forget()`. `command` and `accessibility` call it first, for every
+  command. The release then sends nothing. The selection stays, unless the level is another one.
 - **Drag state (internal).** The touch-down point, the last point, the dial travel, the twist or nil, and the
   candidates. The first `dropTarget` call measures candidates and twist.
   - ball: `WeaveStepChooser.axis(finger − down, …)` as `.move(axis)`;
@@ -295,10 +304,10 @@ Rules:
   | `.drop(s, step)` | one action from `action(source:step:level:tick:)` |
   | `.cancelCarry` | nothing sent |
   | `.clearSelection` | selection nil |
-  | `.explain` | `endedText` |
+  | `.explain` | `endedText`; the flow gives it for every source, fixed ones too, once per gesture |
   | `.blocked` | does not occur: no `.blockedSource` is given |
 
-  With `session.suppressed` nothing is selected, sent or announced.
+  With `session.suppressed` the touch selects, clears, sends and announces nothing. A command in that time still does.
 - **Preview.** Nil when `play.moves >= level.budget`, because the rules would refuse the step.
 - **Highlight.** `.all`, but `.ball` or `.dial` while a source with two controls is carried.
 - **accepted.** Move, turn: the source's reading, then `boardText`. Undo, redo, restart: the selection's reading, if
@@ -386,7 +395,7 @@ public enum WavefrontWeaverInputMap {
     public static func controls(level: WavefrontWeaverLevel, play: WavefrontWeaverPlay) -> [ObjectControl]
     /// The label of a selection: "Source k", "Target k", "Forbidden cell k". Cost: O(1).
     public static func label(_ selection: WeaveSelection) -> String
-    /// The reading of a selection at `state`, in words and numbers of the Core's readout; "" for an unknown part.
+    /// The reading of a selection at `state`; numbers count from 0 as in the Core's texts; "" for an unknown part.
     public static func value(_ selection: WeaveSelection, level: WavefrontWeaverLevel, state: WeaveState) -> String
     /// "n of m targets bright" and, if any, "f forbidden cells burning".
     public static func boardText(level: WavefrontWeaverLevel, state: WeaveState) -> String
@@ -404,29 +413,38 @@ public enum WavefrontWeaverInputMap {
 }
 
 extension WavefrontWeaverInteraction {
-    /// Applies one key command: at most one action. Cost: at most one reading.
+    /// Applies one key command: at most one action. A carry or a press on an object ends first (`session.forget()`). A
+    /// selecting command reads what it selects. Cost: at most one reading.
     public mutating func command(_ command: WeaveKeyCommand, play: WavefrontWeaverPlay,
                                  tick: Int) -> WeaveInteractionOutput
-    /// Performs an accessibility action on element `id`; every one goes through `command(_:play:tick:)`.
+    /// Performs an accessibility action on element `id`. `activate` selects and reads; an adjustment or a named move
+    /// selects the source of `id`, then goes through `command(_:play:tick:)`. A carry ends first.
     public mutating func accessibility(_ action: ControlAction, control id: Int, play: WavefrontWeaverPlay,
                                        tick: Int) -> WeaveInteractionOutput
 }
 ```
 
 Keys: Tab and Shift-Tab sources; `c` and Shift-`c` marks; `SceneKeyInput.rightArrow` / `leftArrow` +x / −x; `upArrow` /
-`downArrow` +y / −y; `]` / `[` +z / −z; `.` / `,` turn +1 / −1; `escape` clear; then `history.bindings`.
+`downArrow` +y / −y; `]` / `[` +z / −z; `.` / `,` turn +1 / −1; `escape` clear; then `history.bindings`. With nothing of
+the kind selected, a forward key takes the first and the Shift form the last (`SceneSelectionCycle`).
+
+Answers of a move or turn key, in this order: nothing or a mark selected, `selectSourceFirst`; a layer key with one
+layer, `oneLayer`; an ended play, `endedText`; an anchored source or a locked dial, `.cue(.lockSource)` and the reason's
+text; else the action. The first four send nothing.
 
 Texts:
 
 | Text | Words |
 |---|---|
 | source reading | "at (x, y, z), phase p of 12, movable or anchored, turns or locked" |
-| target reading | "at (x, y, z), bright node or dark", then "source k arrives at a of 12" per source |
-| forbidden reading | "at (x, y, z), burning or quiet" |
+| target reading | "at (x, y, z), bright node or dark", then per source ", source k arrives at a of 12" |
+| forbidden reading | "at (x, y, z), burning or quiet", then per source ", source k arrives at a of 12" |
 | after a step | "n of m targets bright", then ", f forbidden cells burning" when f > 0; "1 forbidden cell burning" |
 | failed check | "Not solved yet — target i at (x, y, z) is dark", or "… forbidden cell i at (x, y, z) is burning" |
 | `blockedCell` | "That cell is taken"; "The lattice ends there" when the neighbour lies outside |
 | `anchoredSource`, `lockedPhase` | "Source k is anchored"; "The dial of source k is locked" |
+
+Numbers k and i and the cells count from 0. The parts of a reading are joined by ", ".
 
 Element kinds: a source whose dial turns is `.adjustable`, another source `.button`, a mark `.staticElement`. `activate`
 selects and reads. `increment` and `decrement` turn by +1 and −1. A named action is a move or a history command.
@@ -469,7 +487,15 @@ extension WavefrontWeaverLitDrawing {
     /// Lights `highlight` from the next frame on; nil or a gain of 0 draws the R03-G18-05 picture. No GL call.
     public func setHighlight(_ highlight: WeaveHighlight?, gain: Double)
 }
+
+extension WavefrontWeaverGeometryDrawing {
+    /// The camera to draw with; nil draws the authored view of the snapshot, as in R03-G18-04. No GL call. O(1).
+    public var camera: OrbitCamera? { get set }
+}
 ```
+
+- The lit drawing's `camera` setter passes each change to a running `fallback`, and `unlitDrawing()` gives the new flat
+  drawing the camera of that moment. Both are needed: a fallback may start after an orbit.
 
 - `WeaveProgram` keeps its six cases and its order. `partMain` and `functions(program:)` keep their text; the variants
   use a second `main` and one more function block.
@@ -567,5 +593,8 @@ The file also conforms `WavefrontWeaverInteraction` to `SceneInteractionDriving`
 1. Applies each action to its play, then calls `accepted` or `rejected` and speaks the texts.
 2. On every frame builds a `WeaveFrameInput` from `drawnState(play)`, `camera` and the system settings, and calls
    `advance`.
-3. Hands the drawn snapshot and the play back through `update(level:snapshot:play:tick:)`.
-4. For a new level makes a new drawing and calls `replace(_:at:)` until it answers true.
+3. Hands the drawn snapshot (`drawing.litContent`, not a waiting one) and the play back through
+   `update(level:snapshot:play:tick:)`: after every `advance`, and at once after an applied action, before the next
+   event.
+4. For a new level makes a new drawing and calls `replace(_:at:)` until it answers true. Only then it hands the new
+   level, its snapshot and its play to the input view, in the same frame.

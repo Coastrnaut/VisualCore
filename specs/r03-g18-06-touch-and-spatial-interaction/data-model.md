@@ -36,12 +36,13 @@ reason code `r3-g18.input`. `drawnGain` is 1.0 with increased contrast, else `hi
 - Selection: `.source(k)`, `.mark(m)` or nil. Cleared by a tap on empty space, Escape, and a snapshot or play of another
   level.
 - Pending step: source and `.move(axis)` or `.turn(±1)`. It exists only during a carry and is read from the session. It
-  may be a step the rules will refuse.
+  may be a step the rules will refuse. It ends with a release, a second finger, a cancel, any command, a changed play or
+  view size, and another level.
 
 ### WeaveDrawnStep
 
 One candidate direction: axis and drawn step in points. At most 6 per drag, each at least 8 points long. Taken from the
-touch-down snapshot and camera.
+state and camera of the touch-down snapshot.
 
 ### WavefrontWeaverInteraction (state)
 
@@ -51,6 +52,7 @@ touch-down snapshot and camera.
 | framer | first snapshot's bounds and the framed aspect |
 | touch-down snapshot, pick cache | what was drawn at the touch-down |
 | drag state | down point, last point, dial travel, twist or nil, candidates |
+| touch-down play and view size | compared at each event; a difference ends the carry |
 | selection, settings | this type |
 | last play and tick | for taps that `time(now:)` recognises |
 
@@ -58,7 +60,7 @@ Invariants:
 - at most one action per output;
 - `pending != nil` only with a held `.ball` or `.dial`;
 - `previewState` is nil or one `WavefrontWeaverField.applied` step from the play's state;
-- the camera does not move while a source is carried.
+- the camera does not move while a source is carried; Reset view ends the carry first.
 
 ### WeaveDrawnState, WeaveHighlight
 
@@ -79,10 +81,10 @@ camera and beat. `WeaveHighlight`: selection and piece (`.all`, `.ball`, `.dial`
 | source k | 100 + k | "Source k" | `.adjustable` when its dial turns, else `.button`; moves of its lattice when movable; history |
 | target i | 400 + i | "Target i" | `.staticElement`; history |
 | forbidden cell i | 500 + i | "Forbidden cell i" | `.staticElement`; history |
-| Reset view | shared | "Reset view" | once the camera has moved |
 
-At most 4 + 16 + 1 by the rules; 11 + 1 in the stored levels. Values are the readings; frames come from
-`elementPickables`, grown to 44 × 44 points.
+At most 4 + 16 = 20 by the rules; 11 in the stored levels. The container carries the shared action "Reset view" while
+the orbit is moved; it is not an element. An object outside the view has no element. Activate selects and reads. Values
+are the readings; frames come from `elementPickables`, grown to 44 × 44 points.
 
 ### WavefrontWeaverFrameDriver (iOS)
 
@@ -95,13 +97,15 @@ keeps the pacer.
 idle ─ down on ball or dial ─▶ press ─ 10 points ─▶ carrying(hover: step or nil) ── preview = applied(step)
   │                             │ up: select, read      │ up with hover: one action
   │                             │                       │ up without hover: nothing
-  │                             │                       └ second finger, cancel, other level: nothing sent
+  │                             │                       ├ second finger, cancel, other level: nothing sent
+  │                             │                       └ command, changed play or view size: nothing sent, rest inert
   ├─ down on a fixed source ─▶ press ─ 10 points ─▶ carrying(nil): lock cue and text once
   ├─ down on a mark ─▶ up: select, read;  drag: orbit
   ├─ down on a rock or an unmarked bead ─▶ up: nothing;  drag: orbit
   ├─ down on nothing ─▶ up: clear;  two taps in 0.3 s: reset view;  drag: orbit
   └─ two fingers ─▶ pinch
-play has ended: a drag from any source explains once
+press on a source or mark ── any command ─▶ rest inert, no tap;  then the command runs
+play has ended: a drag from any source, fixed ones too, explains once; no lock cue
 ```
 
 Drawn state:
