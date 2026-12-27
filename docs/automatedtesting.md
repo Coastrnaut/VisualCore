@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
+Last updated: 2026-12-27 (the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
@@ -660,6 +660,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     `--no-parallel` before it is split.
   - CI mirrors on a loaded machine (2026-12-27): group a 397 s, c 342 s, e 454 s. They are upper bounds; group e is
     above the 432 s warning and is measured again when Time-Lock Labyrinth's look joins it.
+- **Four lit looks proven by a CPU twin, and three tests that were wrong while the drawing was right**
+  (R03-G20-05, R03-G21-05, R03-G22-05, R03-G23-05, 2026-12-27).
+  - Host: `--filter TimeLockLabyrinthSceneTests` (62 tests), `PhaseGardenSceneTests` (63), `MoireObservatorySceneTests`
+    (67) and `AuroraGeodeSceneTests` (74). Each look digest was predicted by an independent model and pinned after two
+    agreeing runs. On iOS 27.2 the look suites run again, with parity, flash safety and five lit stills per game.
+  - Parity frames are drawn at the screen's scale: a view of 64 points has more than 64 pixels. A test that needs one
+    value per cell reads `floor(gl_FragCoord.xy * 64.0 / u_resolution)` and never assumes one pixel per cell.
+  - The centre of area is a poor measure for a piece made of far-apart islands: one flipped edge pixel of 16 moved it by
+    0.9 px. Moire Observatory compares pixel by pixel instead: a pixel that differs must touch the twin's outline.
+  - A ring of samples must lie inside the shape it samples. Aurora Geode's triangle signs failed on 3 of 48 until the
+    samples moved to 64 equal parts of the triangle.
+  - A refresh of the export deletes the stills in it. Copy them out before the next refresh.
+  - Two opposite steps in a row can flash. Time-Lock Labyrinth counts 4 flashes without rest and 3 with 6 resting
+    frames, so the pace belongs to the input gate and is counted again there.
+  - CI mirrors (2026-12-27): group h 150 s of tests, group g 333 s from start to end with both looks.
 - **A judged play whose last tick is known, guide records behind a switch, and a type scan that scanned nothing**
   (R03-G16-08, 2026-12-27).
   - Two shared lifts came first: the restore check accepts an optional last tick, and `recordsGuide` (off by default)

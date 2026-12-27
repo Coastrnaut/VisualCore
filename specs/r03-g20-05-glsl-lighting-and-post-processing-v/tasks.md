@@ -820,7 +820,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 
 ## Phase 9: Polish and close (lead)
 
-- [ ] T-R03G2005-043 (lead) Untouched shared GLSL, slow expressions and the Release build.
+- [X] T-R03G2005-043 (lead) Untouched shared GLSL, slow expressions and the Release build.
   - Files: none (a slow expression goes back to its writer).
   - Work: before row 39 remove the game's own folders `TimeLockLabyrinth*.build` and
     `ExperiencesRound03_TimeLockLabyrinth*.build` under
@@ -838,8 +838,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `compile-time` (row 40): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
     Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`.
   - Requirements: FR-R03G2005-010, FR-R03G2005-012; SC-R03G2005-008.
-  - Depends on: T-R03G2005-042.
-- [ ] T-R03G2005-044 (lead) The mirror of CI group e, alone, after the last source change.
+  - Depends on: T-R03G2005-042. — Verified 2026-12-27: `vc-glsl-untouched` prints nothing; `type-check-scan-r2` exit 0 with 44 new objects of the game and 18 of Pendulum Timeglass, no slow expression (the first scan had not rebuilt Pendulum's files); `compile-time` 1 test in Release. No row compiles the iOS files in Release.
+- [X] T-R03G2005-044 (lead) The mirror of CI group e, alone, after the last source change.
   - Files: `.github/workflows/ci.yml` only by the move rule.
   - Work: read the group's filter at HEAD first and use that one. Above 459 s Time-Lock Labyrinth moves to the next free
     letter with a dated comment, and both groups are measured as `ci-mirror-<letter>` and `ci-mirror-e-r2` (P8: letter h
@@ -849,8 +849,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `ci-mirror-e` (row 41): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PendulumTimeglass|TimeLockLabyrinth'`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-043.
-- [ ] T-R03G2005-045 (lead) README and testing document.
+  - Depends on: T-R03G2005-043. — Verified 2026-12-27: 173 core and 62 scene tests of Time-Lock Labyrinth, 170 and 75 of Pendulum Timeglass; 323 s from start to end; no split.
+- [X] T-R03G2005-045 (lead) README and testing document.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: suites, counts and times as the logs print them; the R03-G20 row and the date. `README.md` is staged as a blob
     of HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git hash-object -w`, `git update-index
@@ -858,8 +858,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 43): `python3 scripts/validate_docs.py`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-044.
-- [ ] T-R03G2005-046 (lead) The script tests of the closing batch, then the steering check.
+  - Depends on: T-R03G2005-044. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+- [X] T-R03G2005-046 (lead) The script tests of the closing batch, then the steering check.
   - Files: none.
   - Work: one attested run per closing batch. Read `git diff --stat <cited commit> -- scripts Tools`, where the cited
     commit is that of the last sibling gate with three exit-0 records. No output: the three records are cited by gate,
@@ -872,8 +872,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `script-tests-c` (row 46): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 47): `python3 scripts/validate_autocreator.py`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-045.
-- [ ] T-R03G2005-047 (lead) Read CI; do not wait for it.
+  - Depends on: T-R03G2005-045. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+- [X] T-R03G2005-047 (lead) Read CI; do not wait for it.
   - Files: none.
   - Work: read the state once in the background.
   - Expected: the state as printed. While the pushed commit has no finished run the tick says "CI read deferred (owner's
@@ -881,8 +881,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     capacity is rerun.
   - Check: `ci-read` (row 48): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-046.
-- [ ] T-R03G2005-048 (lead) Reconcile the documents with the code and write the hand-over into this file.
+  - Depends on: T-R03G2005-046. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+- [X] T-R03G2005-048 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/` (spec, plan, research, data model, contracts,
     quickstart, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
@@ -897,7 +897,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
       package manifest and the app follow-through.
   - Expected: each line names its gate; `docs-r2` (the argv of row 43) exits 0.
   - Requirements: FR-R03G2005-009, FR-R03G2005-010, FR-R03G2005-012; SC-R03G2005-006 … SC-R03G2005-008.
-  - Depends on: T-R03G2005-047.
+  - Depends on: T-R03G2005-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2005-049 (lead) Converge until nothing is appended.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/tasks.md` and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A

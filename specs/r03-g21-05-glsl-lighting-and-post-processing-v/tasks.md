@@ -753,20 +753,20 @@ stills at 512 px the class order holds.
   - Check: `g2104-stills-unchanged` (row 28): `git diff --exit-code --stat <base> -- docs/apps/phase-garden/stills`.
   - Requirements: FR-R03G2105-010, FR-R03G2105-011; SC-R03G2105-002, SC-R03G2105-004, SC-R03G2105-005, SC-R03G2105-008.
   - Depends on: T-R03G2105-040. — Verified 2026-12-27: 5 tests; glow band 0.038 … 0.091 at 1,024 px in all five; `stills-copied-27` and `stills-sums-27` ok, 5 stills; `g2104-stills-unchanged` exit 0.
-- [ ] T-R03G2105-042 [US5] (lead) Look at the five stills at full size and commit them.
+- [X] T-R03G2105-042 [US5] (lead) Look at the five stills at full size and commit them.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/research.md`,
     `docs/apps/phase-garden/stills-lit/ios27/`.
   - Work: one sentence per still against the table of quickstart step 6. If the heads of pg-081 cannot be counted,
     `petalAlpha` rises first, then `filmShare` falls, both through the model and the RECORD rule (plan §Pre-mortem).
   - Expected: five sentences; an unclear picture is recorded as such; no picture is called device evidence.
   - Requirements: FR-R03G2105-002, FR-R03G2105-003; SC-R03G2105-008; US5-3.
-  - Depends on: T-R03G2105-041.
+  - Depends on: T-R03G2105-041. — Verified 2026-12-27: five sentences in research.md D12; petals of pg-041 and pg-081 are recorded as too small at 256 px and were looked at once at 1,024 px; stills committed in a88352267.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 
 ## Phase 8: Polish and close (lead)
 
-- [ ] T-R03G2105-043 (lead) Documented declarations, slow expressions and the Release build.
+- [X] T-R03G2105-043 (lead) Documented declarations, slow expressions and the Release build.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/contracts/look.md` (the count).
   - Work: write the count of row 29 into the contract. Before row 30 the lead touches this gate's Swift files, because
     `.build-typecheck` is shared and incremental; each touched file must then have an object file
@@ -782,8 +782,8 @@ stills at 512 px the class order holds.
   - Check: `release-build` (row 31): `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03
     --target PhaseGardenScene`.
   - Requirements: FR-R03G2105-012, SC-R03G2105-008.
-  - Depends on: T-R03G2105-042.
-- [ ] T-R03G2105-044 (lead) The mirror of CI group g, alone, after the last source change.
+  - Depends on: T-R03G2105-042. — Verified 2026-12-27: 487 declarations against 286, 0 undocumented; type scan exit 0 with 47 new objects after the game's folders were removed, no slow expression; PhaseGardenScene builds in Release. No row compiles the iOS files in Release.
+- [X] T-R03G2105-044 (lead) The mirror of CI group g, alone, after the last source change.
   - Files: `.github/workflows/ci.yml` only by the move rule.
   - Work: read the group's filter at HEAD first and use that one. Conditional split, only above 459 s: `ci-time-<game>`
     per game, the heavier game moves to the next free letter, then `ci-mirror-<letter>` and `ci-mirror-g-r2`.
@@ -792,8 +792,8 @@ stills at 512 px the class order holds.
   - Check: `ci-mirror-g` (row 32): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhaseGarden|MoireObservatory'`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-043.
-- [ ] T-R03G2105-045 (lead) README and testing document.
+  - Depends on: T-R03G2105-043. — Verified 2026-12-27: 63 scene and 165 core tests of Phase Garden, 67 and 175 of Moire Observatory; 333 s from start to end, below 432 s; no split.
+- [X] T-R03G2105-045 (lead) README and testing document.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: suites, counts and times as the logs print them; the R03-G21 row and the date. `README.md` is staged as a blob
     of HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git hash-object -w`, `git update-index
@@ -801,8 +801,8 @@ stills at 512 px the class order holds.
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 33): `python3 scripts/validate_docs.py`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-044.
-- [ ] T-R03G2105-046 (lead) The script tests, alone, one after the other, then the steering check.
+  - Depends on: T-R03G2105-044. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+- [X] T-R03G2105-046 (lead) The script tests, alone, one after the other, then the steering check.
   - Files: none.
   - Work: no build, run-check of another gate, tick or ledger write runs beside them; the three runs take `--timeout
     900`.
@@ -812,8 +812,8 @@ stills at 512 px the class order holds.
   - Check: `script-tests-c` (row 36): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 37): `python3 scripts/validate_autocreator.py`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-045.
-- [ ] T-R03G2105-047 (lead) Read CI; do not wait for it.
+  - Depends on: T-R03G2105-045. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+- [X] T-R03G2105-047 (lead) Read CI; do not wait for it.
   - Files: none.
   - Work: read the state once in the background.
   - Expected: the state as printed. While the pushed commit has no finished run the tick says "CI read deferred (owner's
@@ -821,8 +821,8 @@ stills at 512 px the class order holds.
     capacity is rerun.
   - Check: `ci-read` (row 38): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-046.
-- [ ] T-R03G2105-048 (lead) Reconcile the documents with the code and write the hand-over into this file.
+  - Depends on: T-R03G2105-046. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+- [X] T-R03G2105-048 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/` (spec, plan, data model, contracts, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
     - R03-G20-05: lifts the held share and forwards both callers, when T-027 said exit 1;
@@ -832,7 +832,7 @@ stills at 512 px the class order holds.
     - VisualCoreScenes: the depth-tested class footprint, a lift candidate with Pendulum Timeglass's as the other copy.
   - Expected: each line names its gate; `docs-r2` (the argv of row 33) exits 0.
   - Requirements: FR-R03G2105-009, FR-R03G2105-010, FR-R03G2105-012; SC-R03G2105-006 … SC-R03G2105-008.
-  - Depends on: T-R03G2105-047.
+  - Depends on: T-R03G2105-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2105-049 (lead) Converge until nothing is appended.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/tasks.md` and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A

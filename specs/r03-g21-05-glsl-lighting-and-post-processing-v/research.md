@@ -122,3 +122,15 @@ Host suites for everything pure; iOS 27.2 through a `git archive` export outside
 three runs under 540 s. The five scene digests are compared in debug builds only. No test asserts wall-clock time. CI
 group g took 149.2 s in its last mirror (`R03-G22-03.ci-mirror-g`), after the scene suites of R03-G21-04 were
 committed.
+
+## D12 — The pictures of iOS 27.2 (2026-12-27, simulator, 256 × 256 px; no device evidence)
+
+- **pg-001 tick 3**: two open heads of light over a low ring of petals; the lit bead of tick 3 stands on each trail.
+- **pg-021 tick 4**: three lit heads read at once; the calm sector is lower and greyer than the windy ones.
+- **pg-041 tick 5**: three glass heads, nothing lit but three beads; the single petals are too small to count here.
+- **pg-061 tick 10**: three lit heads; the sync ring is brighter than the thin hold ring outside it.
+- **pg-081 tick 7**: three glass heads, a nearly empty low ring and three lit beads; the petals are too small to count.
+
+The same five scenes were also drawn once at 1,024 px, only to look at them (no record, not stored). There the heads
+stand apart, the low petals can be counted one by one, and the raised ones differ by colour; where a head is seen from
+the side its rear petals run together. No value was changed; R03-G21-10 judges the count at full screen.

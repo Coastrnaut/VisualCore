@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "gh",
+    "run",
+    "list",
+    "--workflow",
+    "ci.yml",
+    "--branch",
+    "main",
+    "--limit",
+    "3"
+  ],
+  "command": "gh run list --workflow ci.yml --branch main --limit 3",
+  "elapsed_seconds": 0.677,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:20:25+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ci-read.log",
+  "log_sha256": "5234ee4fed41549a47dc0001e34dab67303095efc8396525c35af5cbce93ea5b",
+  "name": "ci-read",
+  "started": "2026-12-27T08:20:24+00:00",
+  "timed_out": false
+}

@@ -735,7 +735,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
 
 ## Phase 9: Polish and close (lead)
 
-- [ ] T-R03G2305-047 (lead) Public declarations, slow expressions and the Release build.
+- [X] T-R03G2305-047 (lead) Public declarations, slow expressions and the Release build.
   - Files: `contracts/look.md` and `contracts/shaders.md` of the spec directory (the count).
   - Work: before row 30 remove `AuroraGeode*.build` and `ExperiencesRound03_AuroraGeode*.build` under
     `.build-typecheck/out/Intermediates.noindex/ExperiencesRound03.build/Debug` (P6), set a stamp, count the newer
@@ -745,14 +745,14 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     row compiles the iOS files in Release; the tick says so.
   - Check: `documented-decls` (row 29), `type-check-scan` (row 30), `release-build` (row 31).
   - Requirements: FR-R03G2305-011, FR-R03G2305-012; SC-R03G2305-008.
-  - Depends on: T-R03G2305-046.
-- [ ] T-R03G2305-048 (lead) The mirror of CI group h, alone, after the last source change.
+  - Depends on: T-R03G2305-046. — Verified 2026-12-27: 460 declarations against 271, 0 undocumented; type scan exit 0 with 50 new objects, no slow expression; AuroraGeodeScene builds in Release. No row compiles the iOS files in Release.
+- [X] T-R03G2305-048 (lead) The mirror of CI group h, alone, after the last source change.
   - Files: none.
   - Expected: 250 tests, 176 core and 74 scene; about 160 s, at most 432 s. The last mirror took 131.8 s.
   - Check: `ci-mirror-h` (row 32).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-047.
-- [ ] T-R03G2305-049 (lead) README and testing document.
+  - Depends on: T-R03G2305-047. — Verified 2026-12-27: 250 tests, 176 core and 74 scene, 170 s from start to end.
+- [X] T-R03G2305-049 (lead) README and testing document.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: suites, counts and times as the logs print them; the R03-G23 row and the date. `README.md` is staged as a blob
     of HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git hash-object -w`, `git update-index
@@ -760,8 +760,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 33).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-048.
-- [ ] T-R03G2305-050 (lead) The script tests, then the steering check.
+  - Depends on: T-R03G2305-048. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+- [X] T-R03G2305-050 (lead) The script tests, then the steering check.
   - Files: none.
   - Work: rows 34 … 36 alone and one after the other, with `--timeout 900` and no build, run-check, tick or ledger write
     of any gate beside them. When `git diff --stat <cited commit> -- scripts Tools` is empty, the three exit-0 records
@@ -770,15 +770,15 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     here.
   - Check: `script-tests-a` (row 34), `script-tests-b` (row 35), `script-tests-c` (row 36), `autocreator` (row 37).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-049.
-- [ ] T-R03G2305-051 (lead) Read CI; do not wait for it.
+  - Depends on: T-R03G2305-049. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+- [X] T-R03G2305-051 (lead) Read CI; do not wait for it.
   - Files: none.
   - Expected: the state as printed. While the pushed commit has no finished run the tick says "CI read deferred" and
     claims no green run. A failure is fixed before the next gate.
   - Check: `ci-read` (row 38).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-050.
-- [ ] T-R03G2305-052 (lead) Reconcile the documents with the code and write the hand-over into this file.
+  - Depends on: T-R03G2305-050. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+- [X] T-R03G2305-052 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: the spec directory (spec, plan, research, data model, contracts, quickstart, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
     - R03-G23-06: at least 20 frames between two step starts, at least 10 between two cuts, at most 60 frame indices a
@@ -792,7 +792,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `docs-r2` (row 33 again).
   - Requirements: FR-R03G2305-007, FR-R03G2305-009, FR-R03G2305-010, FR-R03G2305-012; SC-R03G2305-006 …
     SC-R03G2305-008.
-  - Depends on: T-R03G2305-051.
+  - Depends on: T-R03G2305-051. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2305-053 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of the spec directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A

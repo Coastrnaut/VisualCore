@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeode"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeode",
+  "elapsed_seconds": 169.778,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:07:05+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ci-mirror-h.log",
+  "log_sha256": "5058d85036add1d7c307b0bf4691837e822f26ae27c9b45650e782dae5317b6f",
+  "name": "ci-mirror-h",
+  "started": "2026-12-27T08:04:15+00:00",
+  "timed_out": false
+}
