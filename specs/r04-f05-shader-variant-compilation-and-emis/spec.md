@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified, amended at plan and at checklist, one check corrected and FR-013 added at tasks (2026-12-27);
+**Status**: Clarified, amended at plan and at checklist, one check corrected and FR-013 added at tasks, its
+bound and its rows corrected at analyze (2026-12-27);
 nothing is built
 
 **Ledger gate**: R04-F05 (migration ledger, shared round feature) · FR-R04F05-###, SC-R04F05-###, T-R04F05-###
@@ -260,8 +261,9 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 A player steps through the parts of a lit game with the Tab key. Each step moves the highlight at once. No step makes
 the game compile its programs again.
 
-**Why this priority**: a part with a highlight is drawn by another program class in at least six recorded games. Today
-17 replaced renderers make the drawing release everything and build all parts and programs in one frame.
+**Why this priority**: a part with a highlight is drawn by another program class in seven recorded games, and in six of
+them the marks change the class of many parts at once. Today 17 replaced renderers make the drawing release everything
+and build all parts and programs in one frame.
 
 **Independent Test**: 100 selection changes between two parts; build and compile counts are read after each.
 
@@ -296,7 +298,9 @@ the game compile its programs again.
 - **P6:** a period below 1 gives gain 1, as `TravellingWave.gain` does.
 - **Renderer reuse:** a part whose mesh and class change together keeps nothing; a part that vanishes takes its kept
   renderers along; a refused build of a new class leaves the drawn and the kept renderers as they were; a class that
-  returns is not a build, so the failure seams do not refuse it.
+  returns is not a build, so the failure seams do not refuse it; marks that are switched on give each marked part a
+  kept renderer, and nothing is released; a key listed twice with two classes is drawn in the class of its last
+  occurrence, as today.
 
 ## Requirements *(mandatory)*
 
@@ -356,10 +360,10 @@ the game compile its programs again.
 
 - **FR-R04F05-013** (renderer reuse, ruling R-reuse): When a part of `LitPartDrawing` changes its program class and
   keeps its mesh, the drawing MUST keep the replaced renderer and MUST use it again when the class returns, without a
-  build, a program request or a release. At most one renderer per class and key MAY be kept. A changed mesh, a vanished
-  key, `release()` and a lost context MUST end the reuse, the last without a GL call. No public name MUST be added,
-  every frame MUST stay byte-equal, and the existing tests of `LitPartDrawing` and the recorded games MUST pass
-  unedited.
+  build, a program request or a release. At most one renderer per class and key MAY be kept (up to four
+  classes per key in the recorded games). A changed mesh, a vanished key, `release()` and a lost context MUST end the
+  reuse, the last without a GL call. No public name MUST be added, every frame MUST stay byte-equal, and the existing
+  tests of `LitPartDrawing` and the recorded games MUST pass unedited.
 
 ### Formulas (proposals; the plan fixes the evaluation order)
 
@@ -437,7 +441,8 @@ does not ask for it; a rule result read from a shader.
 - **SC-R04F05-009**: 100 selection changes between two parts end with 4 part builds and 2 program builds in total (2 and
   1 of them before the first selection), 0 retired renderers and an unchanged compile count after the first selection;
   the frame of every selection equals that of a new drawing byte for byte; after `release()` the number of live GPU
-  objects is that of the start; 36 of 36 older tests of the drawing pass unedited.
+  objects is that of the start; 36 of 36 older tests of the drawing and the suites of the recorded games in plan.md
+  rows 44, 45, 47 and 48 pass unedited.
 
 The plan MUST confirm the computed values with an independent Python model before a test pins them.
 
@@ -514,7 +519,7 @@ directory. The plan may split rows, not drop them.
 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests VisualCoreEffectsTests/Round4GlowStillsTests` | SC-008 |
 | `parity-26-x` | as `parity-27-x` with `--destination sim-26.5 --result-name r04f05-parity-26-x` | SC-006 on iOS 26.5 (answer O5) |
 | `litpart-27-x` | as `parity-27-x` with `--result-name r04f05-litpart-27-x --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests VisualCoreRenderingTests/StillProbeTests` | 36 older tests, unedited |
-| `games-input-27-x`, `games-lit-27-x`, `highlight-stills-equal` | the recorded games whose highlight changes a class, on iOS 27.2 (plan.md rows 43 to 46) | FR-013: counts and pictures unchanged |
+| `games-input-27-x`, `games-lit-27-x`, `highlight-stills-equal`, `games-marks-27-x`, `games-seams-27-x` | the recorded games whose highlight or marks change a class, on iOS 27.2 (plan.md rows 43 to 48) | FR-013: counts and pictures unchanged |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b <export>/docs/architecture/shading-audit-round4/ios27 --limit 0` | exact copy |
 | `includes-unchanged` | `git diff --exit-code --diff-filter=MDR <base> -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL` | no old file changed |
 | `games-unchanged`, `games-unchanged-w2` | `git diff --exit-code <parent> <commit> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03`, for each package commit of this gate | no output; see Assumptions on parallel gates |

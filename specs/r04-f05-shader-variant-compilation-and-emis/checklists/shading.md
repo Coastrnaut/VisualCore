@@ -8,7 +8,9 @@ tasks are generated.
 [data model](../data-model.md)
 
 Drafted by a reader who did not write the documents. The lead accepted the findings (F1 … F23), the documents
-were corrected, and on 2026-12-27 the lead evaluated every item against the corrected text: 40 of 40 hold. A tick means
+were corrected, and on 2026-12-27 the lead evaluated every item against the corrected text: CHK001 … CHK040 hold.
+CHK041 … CHK048 were added at analyze for ruling R-reuse; the lead evaluated them on
+2026-12-27 against the corrected text: all eight hold. A tick means
 that the requirement is written well enough, never that something is implemented. Where an item failed, the document was
 corrected first and the item names the finding (F1 … F23, below).
 
@@ -112,7 +114,7 @@ corrected first and the item names the finding (F1 … F23, below).
 ## Order, evidence and guardrails
 
 - [x] CHK036 Is the state between the two commits defined, with what may not be used yet, which rows wait, and what is
-  run again when a GLSL fix changes a twin? See F16. [Coverage, Plan §Order of work, "Why two windows"]
+  run again when a GLSL fix changes a twin? See F16. [Coverage, Plan §Order of work, "Why two commits"]
 - [x] CHK037 Is each success criterion tied to a named check with an argv that a shell runs as written, and is a run of
   0 tests no pass? See F22. [Evidence, Spec §Exit gates; Plan §Checks]
 - [x] CHK038 Are memory and cost bounded (64 programs, 64 KiB, one more program, no new target), are times never
@@ -124,6 +126,27 @@ corrected first and the item names the finding (F1 … F23, below).
 - [x] CHK040 Are originality, licensing, privacy, no advertising, paid content and colour as never the only cue covered,
   and do research and plan quote the specification as it now stands? See F23. [Coverage, Spec §Nonfunctional guardrails,
   §Replay; research D4, D8, D10]
+
+## Renderer reuse (added at analyze, 2026-12-27)
+
+- [x] CHK041 Is the bound of kept renderers stated for every source of a class change, the highlight and the marks, with
+  the largest number per key and the effect of one switch of the marks? [Completeness, Spec §FR-R04F05-013; Plan
+  §Rulings 6; contracts/shaders.md §Renderer reuse]
+- [x] CHK042 Is each event that ends a spare named (changed mesh, vanished key, `release()`, lost context), with the one
+  that must make no GL call? [Completeness, Spec §FR-R04F05-013; contracts/shaders.md §Renderer reuse]
+- [x] CHK043 Is the meaning of `partBuilds`, `programBuilds`, `gpuParts` and `retiredCount` fixed for a swap and for a
+  retired spare, with the new upper bound of `retiredCount`? [Clarity, contracts/shaders.md §Renderer reuse]
+- [x] CHK044 Is it stated what holds after a refused or failed build, for the drawn renderer and for its spares, and
+  that the failure seams do not refuse a swap? [Coverage, Spec §Edge Cases; Plan §Fail-closed paths]
+- [x] CHK045 Are both ends of a shared program covered: eviction from the cache, and release by another holder, with the
+  order in which holders are released? [Edge case, contracts/shaders.md §Renderer reuse; Plan §Pre-mortem 9]
+- [x] CHK046 Is a key that is listed twice with one mesh and two classes described? [Edge case, Spec §Edge Cases;
+  contracts/shaders.md §Renderer reuse]
+- [x] CHK047 Is "the same frame" measurable, with the counts, the comparison and the limit written down?
+  [Measurability, Spec §SC-R04F05-009; Plan §Checks 42, 46]
+- [x] CHK048 Does a check row cover each affected game for its highlight, its marks and its forced fallback, or is the
+  gap named (Color Vaults has no presenter suite, Wavefront Weaver no marks variant)? [Coverage, Plan §Checks 44, 45,
+  47, 48]
 
 ## Findings
 

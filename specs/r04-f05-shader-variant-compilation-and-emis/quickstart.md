@@ -86,7 +86,7 @@ python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios
 ```
 
 Renderer reuse (ruling R-reuse): the older tests of the drawing, then the recorded games whose highlight changes a
-class (rows 42 to 46 of the plan; the write switch is set for row 44 alone, on a folder of its own):
+class (rows 42 to 48 of the plan; the write switch is set for row 44 alone, on a folder of its own):
 
 ```bash
 python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering \
@@ -96,7 +96,8 @@ python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRend
     VisualCoreRenderingTests/StillProbeTests
 ```
 
-Expected: 36 tests, none edited; and nine highlight pictures of Polar Waveglass equal to the stored ones.
+Expected: 36 tests, none edited; 49, 107, 56 and 47 tests of the games in rows 44, 45, 47 and 48; and nine highlight
+pictures of Polar Waveglass equal to the stored ones.
 
 ## A first use (for a Round 4 game)
 

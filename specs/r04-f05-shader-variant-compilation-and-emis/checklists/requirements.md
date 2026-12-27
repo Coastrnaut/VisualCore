@@ -53,8 +53,10 @@
 | FR-R04F05-010 | SC-006; `includes-unchanged`, `parity-27-x` |
 | FR-R04F05-011 | SC-007; `games-unchanged`, `api`, `reference-1`, `reference-2-x` |
 | FR-R04F05-012 | SC-008; `stills-27-x`, `docs`, `render`, `catalog` |
+| FR-R04F05-013 | SC-009; `parity-27-x`, `litpart-27-x`, `games-input-27-x`, `games-lit-27-x`, `games-marks-27-x`, `games-seams-27-x`, `highlight-stills-equal` |
 
-6. Counts: 5 user stories, 12 functional requirements, 8 success criteria, 3 counterexamples, 6 stills, 5 open points.
+6. Counts: 6 user stories, 13 functional requirements, 9 success criteria, 4 counterexamples, 6 stills, 5 open points
+   (corrected at analyze, 2026-12-27).
    Callers per piece: P1 25, P2 10, P3 5, P4 5, P5 7, P6 7 (two or more each, rule 13).
 7. For the plan to confirm: that no stored look digest changes when the pass schema gains `key`; that ANGLE keeps P2
    within 2/255 near the critical angle, where rounding may switch a channel between refraction and reflection (the

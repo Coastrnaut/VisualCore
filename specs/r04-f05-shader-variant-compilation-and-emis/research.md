@@ -183,5 +183,11 @@ same object useful.
 
 **Existing assertions, read on 2026-12-27.** No recorded test counts part builds after a part returned to an earlier
 class. The input tests of the six games count program builds per variant used, which stay. The forced fallbacks refuse
-the next build after a memory warning, which has released all spares, so they still fail as intended. Wavefront Weaver's
-draft arms the seam before the first highlight, which is a real build.
+the next build after a memory warning, which has released all spares, so they still fail as intended (row 48).
+Wavefront Weaver's highlight test, in HEAD since `1c899e0c8`, arms the seam before the first highlight, which is a real
+build.
+
+**Corrected at analyze, 2026-12-27.** A highlight is not the only change of class: Bessel Fountain, Color Alchemy
+Spires, Color Vaults, Gradient Locksmith, Phase Prism and Polar Waveglass also have a variant for the marks. A key there
+can hold up to four renderers, and one switch of the marks changes many parts. The design stays; the bound is larger
+than first written, and row 47 runs the guide tests that switch the marks.

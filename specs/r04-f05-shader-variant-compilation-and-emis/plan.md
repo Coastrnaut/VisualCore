@@ -5,6 +5,7 @@
 
 **Corrected at tasks, 2026-12-27** (K1 … K12); the list stands at the end. **Ruling R-reuse** of the same day adds one
 requirement (FR-R04F05-013) on renderer reuse in `LitPartDrawing`; it stands under §Rulings.
+**Corrected at analyze, 2026-12-27** (L1 … L9); the list stands at the end.
 
 **Input**: the clarified spec (O1 … O5, binding) and the archived `/speckit-plan` prompt with its canonical overrides
 (ADR-0009, Auto-Creator.md §13, §19, §21).
@@ -192,7 +193,7 @@ Corrected at tasks, 2026-12-27 (K1, K2, K8).
 | Gate | What it changes in VisualCore or VisualCoreRendering | Shared with this gate |
 |---|---|---|
 | R03-G17-06 | shared twist lifts in VisualCoreScenes; in HEAD since `40a437737` | nothing any more |
-| R03-G18-06 | `DrawnStatePacer`, `CarrySession`, `SceneAnnouncements.finished`; lift commit `ba0c2c24f`; its window is open until its reference rows are green | baseline, READMEs |
+| R03-G18-06 | `DrawnStatePacer`, `CarrySession`, `SceneAnnouncements.finished`; lift commit `ba0c2c24f`; its window is closed (reference rows green) | baseline, READMEs |
 | R03-G19-06 | `TickPacer`, `TickScrub`, and `PuzzleSlotStrip` in VisualCoreUI | baseline, both READMEs |
 | R03-G24-04 | six lifts in VisualCoreMath, Simulation, Scenes | baseline, README |
 | R03-G25-04 | nothing (it takes no window) | nothing |
@@ -233,10 +234,9 @@ Corrected at tasks, 2026-12-27 (K2 to K8).
    text, `EmissivePass`, `EffectRenderer`, the renderer reuse in `LitPartDrawing`, their tests, `ShaderBundleTests`,
    `EmissivePassTests`, `Package.swift` and the README. Rows 38 (11 lines), 27, 40 and 41; commit; not pushed.
 5. **Simulator, from an export of W2.** Row 11 first: no host row and no other gate compiles this package before a push,
-   and CI's app build does. Then 12, 42, 13, 14, 15, 39, 16 and 43 to 46, in this
-   order. A fix that changes the order of operations
-   or a range changes contract, twin and shader together; then rows 4, 7, 9 and 14 are run again (`-rN`), row 2 too if
-   the digest moves. Every fix is committed and exported again, and the build is repeated first.
+   and CI's app build does. Then 12, 42, 13, 14, 15, 39, 16 and 43 to 48, in this order. A fix that changes the order
+   of operations or a range changes contract, twin and shader together; then rows 4, 7, 9 and 14 are run again
+   (`-rN`), row 2 too if the digest moves. Every fix is committed and exported again, and the build is repeated first.
 6. **Whole tree.** Rows 17 to 22 on the final sources, the reference rows alone. Then the push of W1 and W2 together,
    and the VisualCore change is closed.
 7. **Pictures.** Copy the six PNGs, write `SHA256SUMS`, rows 23 and 24; look at all six.
@@ -307,11 +307,14 @@ it is written out in the real call. `\|` is a plain `|`.
 | 41 | `documented-api-vcr` | `python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources` (W2) | the same | 15 |
 | 42 | `litpart-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-litpart-27-x --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests VisualCoreRenderingTests/StillProbeTests` | the 36 older tests of the drawing, unedited | 60 |
 | 43 | `games-build-27-x` | `<games> --destination sim-27.2 --action build-for-testing` | the recorded games compile against this tree | 400 |
-| 44 | `games-input-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-input-27-x --only-testing BesselFountainExperienceTests/BesselFountainInputTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests GradientLocksmithExperienceTests/GradientLocksmithInputTests PhasePrismExperienceTests/PhasePrismInputTests PolarWaveglassExperienceTests/PolarWaveglassInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests` (write switch in the shell, on a folder of its own) | six games whose highlight changes a class, and Photon Orchard; build counts and pinned pictures | 150 |
-| 45 | `games-lit-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-lit-27-x --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests ColorVaultsExperienceTests/ColorVaultsLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests GradientLocksmithExperienceTests/GradientLocksmithLitStillTests PhasePrismExperienceTests/PhasePrismLitStillTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests` | the rebuild counts and lit stills of the same six | 300 |
+| 44 | `games-input-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-input-27-x --only-testing BesselFountainExperienceTests/BesselFountainInputTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests GradientLocksmithExperienceTests/GradientLocksmithInputTests PhasePrismExperienceTests/PhasePrismInputTests PolarWaveglassExperienceTests/PolarWaveglassInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests` (write switch in the shell, on a folder of its own) | seven games whose highlight changes a class, and Photon Orchard; build counts and pinned pictures; 49 tests | 150 |
+| 45 | `games-lit-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-lit-27-x --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests ColorVaultsExperienceTests/ColorVaultsLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests GradientLocksmithExperienceTests/GradientLocksmithLitStillTests PhasePrismExperienceTests/PhasePrismLitStillTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests WavefrontWeaverExperienceTests/WavefrontWeaverLitStillTests WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests` | the rebuild counts and lit stills of the same seven; 107 tests | 300 |
 | 46 | `highlight-stills-equal` | `python3 scripts/compare_stills.py --a docs/apps/polar-waveglass/stills-input/ios27 --b <export>/r04f05-highlight --ids pw-001-crest pw-001-dial pw-001-preview pw-041-crest pw-041-dial pw-041-preview pw-081-crest pw-081-dial pw-081-preview --limit 0` | nine recorded pictures with a highlight are the same | 1 |
+| 47 | `games-marks-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-marks-27-x --only-testing BesselFountainExperienceTests/BesselFountainGuideTests ColorVaultsExperienceTests/ColorVaultsGuideTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGuideTests GradientLocksmithExperienceTests/GradientLocksmithGuideTests PhasePrismExperienceTests/PhasePrismGuideTests PolarWaveglassExperienceTests/PolarWaveglassGuideTests` | the marks change the class of many parts at once in the same six; 56 tests | 400 |
+| 48 | `games-seams-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-seams-27-x --only-testing BesselFountainExperienceTests/BesselFountainPresenterTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests GradientLocksmithExperienceTests/GradientLocksmithPresenterTests PhasePrismExperienceTests/PhasePrismPresenterTests PolarWaveglassExperienceTests/PolarWaveglassPresenterTests` | the forced fallback refuses the build after a memory warning; Color Vaults has no presenter suite; 47 tests | 150 |
 
-Rows 36 to 41 were added at tasks, rows 42 to 46 with ruling R-reuse. `<games>` stands for `python3
+Rows 36 to 41 were added at tasks, rows 42 to 46 with ruling R-reuse, rows 47 and 48 at analyze.
+`<games>` stands for `python3
 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package`. A
 number is a name, not a place in the order; the order is that of §Order of work.
 
@@ -351,7 +354,7 @@ feature.
 | 6 | Contours shimmer because a game passes a wrong footprint | the audit gives the formula of still 3 (one pixel in value units ÷ facing); G05 and G23 check their own flat view |
 | 7 | Twin and shader drift after an edit of one | one contract, one digest on three builds, parity grids in one suite |
 | 8 | Two gates write the API baseline | windows, regeneration on the committed tree, relative counts |
-| 9 | A spare renderer outlives its program or its context and a part goes black | an evicted program lives until its holder releases it (ResourceRegistry.swift:358); `LitPartReuseTests` for context loss and release; rows 42 to 46 |
+| 9 | A spare renderer outlives its program or its context and a part goes black | an evicted program lives until its holder releases it (ResourceRegistry.swift:358); `LitPartReuseTests` for context loss and release; rows 42 to 48; a program is released by no other holder before the drawing is (contract §Renderer reuse) |
 
 ## Handed to later gates
 
@@ -388,18 +391,23 @@ feature.
      16 the next sync releases all renderers and programs and builds them again in one frame. Moving a highlight
      between two parts retires two renderers, so this happens about every ninth selection.
    - *Who is hit.* Bessel Fountain, Color Alchemy Spires, Color Vaults, Gradient Locksmith, Phase Prism and Polar
-     Waveglass (read in their `…LitDrawing.swift`), and Wavefront Weaver, whose highlight is being built. Photon Orchard
-     is not: it keeps its variant copies under keys of their own.
+     Waveglass (read in their `…LitDrawing.swift`), and Wavefront Weaver (highlight in HEAD since `1c899e0c8`). In the
+     first six the marks change the class too, for many parts at once. Photon Orchard is not:
+     it keeps its variant copies under keys of their own.
    - *Decision.* `LitPartDrawing` keeps the replaced renderer as the key's **spare** for its class and swaps it back in
      when the class returns. No new public name, no other GL call in a draw, the same pixels.
-   - *Bound.* At most one renderer per class that a key has had with its present mesh; for a highlight two, so at most
-     twice the buffers of the parts that were ever selected. A memory warning frees them, as it frees all others.
+   - *Bound.* At most one renderer per class that a key has had with its present mesh; for a highlight two. With
+     the marks variant of six games it is up to four, so at most four times the buffers of a part; switching the marks
+     on once doubles those of every marked part. A memory warning frees them, as it frees all others.
    - *Rejected.* Changing the program of a renderer: `partBuilds` would no longer count a class change, which an
      existing test asks for, and a program without a holder would leak. A higher `retiredLimit`: it only delays the
      hitch. A copy per variant in every game, as in Photon Orchard: seven changes of recorded games and private copies
      of one rule.
    - *What stays.* A part whose **mesh** changes still retires, with its spares, and the bound of 16 still holds for it.
      The first use of a highlight class still compiles its program once.
+7. **At analyze.** The limit of a program that another holder releases is documented with its release order and gets no
+   code (L3): no recorded game reaches it, and the drawn renderer has it today. Rows 47 and 48 are accepted (L5); row 47
+   is split by game when it nears 540 s. CHK041 … CHK048 were evaluated (L7).
 
 ## Corrected at tasks, 2026-12-27
 
@@ -417,6 +425,20 @@ feature.
 | K10 | §Checks 10 | the scan's build folder is shared with other gates | removed first |
 | K11 | §Checks | documentation of new names unchecked: only the excluded test folders were discussed | rows 40 and 41 over both source folders, which pass today |
 | K12 | §Checks 12 to 16 | nothing on reruns | a rerun of a test row needs a new result name |
+
+## Corrected at analyze, 2026-12-27
+
+| Fault | Where | Before | Now |
+|---|---|---|---|
+| L1 | §Rulings 6, contract, spec, research D16 | only a highlight changes a class: "at most twice the buffers" | the marks variant does too in six games: up to four renderers per key, many parts at once |
+| L2 | contract §Renderer reuse | `retiredCount` "never more than today" | one sync can retire a renderer and its spares; new bound in the `///` text |
+| L3 | contract, §Pre-mortem 9 | "a spare can always draw" | true for eviction, false when another holder releases the program; the release order is stated |
+| L4 | §Checks 44, 45; T-041 | Wavefront Weaver "when `<base>` holds" it | it is in HEAD: rows 44 (49 tests) and 45 (107 tests) name its suites |
+| L5 | §Checks | no row switches the marks on or arms the build seam in a presenter | rows 47 and 48 |
+| L6 | contract | a repeated key with two classes not described | each occurrence is a swap; the text of `update` is corrected |
+| L7 | checklists/shading.md | nothing on renderer reuse; "40 of 40" | CHK041 … CHK048, not ticked |
+| L8 | T-027 | many parts changing class at once untested | a second half of `threeClassesCycleWithoutARelease`; the test count stays 8 |
+| L9 | §Two writers, tasks.md, checklists/requirements.md | window of R03-G18-06 open; counts of the draft | closed; 6 stories, 13 requirements, 9 criteria, 4 counterexamples |
 
 ## Rollback
 

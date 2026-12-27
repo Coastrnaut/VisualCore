@@ -1,15 +1,19 @@
 # Tasks: R04-F05 — Shader variant compilation and emissive pass (Round 4)
 
-**Input**: [spec.md](spec.md) (answers O1 … O5, amendments A1 … A8), [plan.md](plan.md) (check rows 1 … 46),
+**Input**: [spec.md](spec.md) (answers O1 … O5, amendments A1 … A8), [plan.md](plan.md) (check rows 1 … 48),
 [research.md](research.md), [data-model.md](data-model.md), [contracts/shaders.md](contracts/shaders.md),
-[quickstart.md](quickstart.md), [checklists/shading.md](checklists/shading.md) (40 of 40; its corrections F1 … F23 are
-in the documents and bind here)
+[quickstart.md](quickstart.md), [checklists/shading.md](checklists/shading.md) (CHK001 … CHK040 hold; its
+corrections F1 … F23 are in the documents and bind here; CHK041 … CHK048 on renderer reuse were added at analyze and
+are open until the lead evaluates them)
 
 **Date**: 2026-12-27
 
 **Corrected at tasks, 2026-12-27**: the twelve faults found while drafting (K1 … K12) are settled in the plan, the
 quickstart and the spec. The list stands at the end of plan.md. **Ruling R-reuse** of the lead (plan.md §Rulings, 6)
 adds User Story 6, FR-013 and SC-009: `LitPartDrawing` keeps a replaced renderer for the way back.
+
+**Corrected at analyze, 2026-12-27**: L1 … L9 at the end of plan.md. No task id changed and no task was added; T-027,
+T-028, T-036 and T-041 have more text, T-041 has two more rows.
 
 **Format**: `- [ ] T-R04F05-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and Depends
 on. `[P]` runs beside the other owners' open tasks, because it writes other files; `[USn]` names the user story of
@@ -21,9 +25,9 @@ cost of `Twist` and half-float glow in saturated hues belong to the device campa
 argv here names a physical destination, and no simulator figure is a device figure.
 
 **State at tasks time** (`ba0c2c24f` in HEAD; read, not measured by a run-check):
-- The three lifts of R03-G18-06 are committed; its window is still open. R03-G19-06 and R03-G24-04 come before this
-  gate. So every count before this gate is written as **the count of the first task** (T-001), and expected counts are
-  that count plus a number.
+- The three lifts of R03-G18-06 are committed and its window is closed (corrected at analyze). R03-G19-06 and
+  R03-G24-04 come before this gate. So every count before this gate is written as **the count of
+  the first task** (T-001), and expected counts are that count plus a number.
 - For orientation only: `@Test` functions 131 in `VisualCoreShaderSourceTests`, 50 in `VisualCoreEffectsGraphTests`, 114
   in `VisualCoreParametersTests`; 45 tests in `VisualCoreEffectsTests`, 2 in `ShaderBundleTests`, 6 in
   `LitProgramTableTests`. The drawing that R-reuse changes has 36: 9 in `LitPartDrawingTests`, 9 in
@@ -466,7 +470,8 @@ colours, the luminance key 0 for red, blue and magenta.
       object.
     - `everySelectionEqualsAFreshDrawing`: the first 4 selections and the cleared one, byte for byte.
     - `threeClassesCycleWithoutARelease`: one part through classes 0, 1, 2 for 30 frames: 3 part builds, 3 program
-      builds and 0 retired from that part.
+      builds and 0 retired from that part. Then 20 parts change together from class 0 to 1 and back, five times, as
+      the marks do: 20 builds in the first change, none after it, `retiredCount` 0 throughout.
     - `changedMeshRetiresTheSpares`: after two classes a new mesh gives `retiredCount` 2 and one build; the earlier
       class is then a build again. A mesh and class that change together keep nothing.
     - `vanishedKeyRetiresItsSpares`: `retiredCount` 2, `gpuParts` without the part, and the returned key is built anew.
@@ -486,7 +491,8 @@ colours, the luminance key 0 for red, blue and magenta.
     current renderer. A key without a current renderer has no spare." The state is written only after `makeRenderer` has
     returned. A spare is never released by itself, because "`ShaderMeshRenderer.release()` deletes the program for every
     holder". `draw`, both seams and every public signature stay; the seven `///` texts that the contract names are
-    corrected. Before the hand-over the file is compared with HEAD again: another gate may have changed it.
+    corrected, with the bound of `retiredCount`, the repeated key and the release order as the contract gives them.
+    Before the hand-over the file is compared with HEAD again: another gate may have changed it.
   - Expected: T-027 passes in T-037 and the 36 older tests, unedited, in T-038; 0 new API lines.
   - Check: none here.
   - Requirements: FR-011, FR-013.
@@ -659,18 +665,18 @@ colours, the luminance key 0 for red, blue and magenta.
     VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests`.
   - Requirements: FR-010, FR-013; SC-001, SC-006, SC-009.
   - Depends on: T-039 (one simulator run at a time).
-- [ ] T-R04F05-041 (lead) The recorded games whose highlight changes a class (R-reuse).
+- [ ] T-R04F05-041 (lead) The recorded games whose highlight or marks change a class (R-reuse).
   - Files: none in the repository.
-  - Work: the write switch is set for row 44 alone, on the new folder `r04f05-highlight` in the export. When `<base>`
-    holds `WavefrontWeaverHighlightParityTests.swift`,
-    `WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests` joins row 44 and its tests join the count. A
-    test that asks for a build where a class returns would contradict FR-013: none is known (research D16); if one
-    appears, the gate stops there and the lead rules.
-  - Expected: the build succeeds. `games-input-27-x`: 42 test functions (3 + 11 + 3 + 4 + 3 + 6 input, 5 and 7 highlight
-    parity), 0 failures. `games-lit-27-x`: 84 test functions (14 + 13 + 16 + 13 + 14 + 14), 0 failures. Counted in the
-    files at tasks; `<base>` decides. `highlight-stills-equal`: "worst 0/255" over 9 stills and "SHA256SUMS: ok (9
-    stills)". If a picture differs, row 44 is run once on an export of `<base>`: the same difference there is older than
-    this gate and is reported; otherwise R-reuse is wrong.
+  - Work: the write switch is set for row 44 alone, on the new folder `r04f05-highlight` in the export. The
+    suites of Wavefront Weaver are in HEAD since `1c899e0c8` and stand in rows 44 and 45. A test that asks for a build
+    where a class returns would contradict FR-013: none is known (research D16); if one appears, the gate stops there
+    and the lead rules. Row 47 may be split by game when it comes near its limit.
+  - Expected: the build succeeds. `games-input-27-x`: 49 test functions (3 + 11 + 3 + 4 + 3 + 6 input; 5, 7 and 7
+    highlight parity), 0 failures. `games-lit-27-x`: 107 test functions (14 + 13 + 16 + 13 + 14 + 14, Wavefront Weaver
+    10 + 13), 0 failures. `games-marks-27-x`: 56 (9 + 11 + 9 + 9 + 9 + 9). `games-seams-27-x`: 47 (9 + 8 + 9 + 10 +
+    11). Counted in the files at tasks; `<base>` decides. `highlight-stills-equal`: "worst 0/255" over 9 stills and
+    "SHA256SUMS: ok (9 stills)". If a picture differs, row 44 is run once on an export of `<base>`: the same
+    difference there is older than this gate and is reported; otherwise R-reuse is wrong.
   - Check: `games-build-27-x` (row 43): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action
     build-for-testing`.
@@ -680,17 +686,32 @@ colours, the luminance key 0 for red, blue and magenta.
     ColorVaultsExperienceTests/ColorVaultsInputTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests
     GradientLocksmithExperienceTests/GradientLocksmithInputTests PhasePrismExperienceTests/PhasePrismInputTests
     PolarWaveglassExperienceTests/PolarWaveglassInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests
-    PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests`.
+    PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests
+    WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests`.
   - Check: `games-lit-27-x` (row 45): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name
     r04f05-games-lit-27-x --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests
     ColorVaultsExperienceTests/ColorVaultsLitStillTests
     ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests
     GradientLocksmithExperienceTests/GradientLocksmithLitStillTests PhasePrismExperienceTests/PhasePrismLitStillTests
-    PolarWaveglassExperienceTests/PolarWaveglassLitStillTests`.
+    PolarWaveglassExperienceTests/PolarWaveglassLitStillTests
+    WavefrontWeaverExperienceTests/WavefrontWeaverLitStillTests
+    WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests`.
   - Check: `highlight-stills-equal` (row 46): `python3 scripts/compare_stills.py --a
     docs/apps/polar-waveglass/stills-input/ios27 --b <export>/r04f05-highlight --ids pw-001-crest pw-001-dial
     pw-001-preview pw-041-crest pw-041-dial pw-041-preview pw-081-crest pw-081-dial pw-081-preview --limit 0`.
+  - Check: `games-marks-27-x` (row 47): `python3 <export>/scripts/xcodebuild_package.py --package
+    Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name
+    r04f05-games-marks-27-x --only-testing BesselFountainExperienceTests/BesselFountainGuideTests
+    ColorVaultsExperienceTests/ColorVaultsGuideTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGuideTests
+    GradientLocksmithExperienceTests/GradientLocksmithGuideTests PhasePrismExperienceTests/PhasePrismGuideTests
+    PolarWaveglassExperienceTests/PolarWaveglassGuideTests`.
+  - Check: `games-seams-27-x` (row 48): `python3 <export>/scripts/xcodebuild_package.py --package
+    Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name
+    r04f05-games-seams-27-x --only-testing BesselFountainExperienceTests/BesselFountainPresenterTests
+    ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests
+    GradientLocksmithExperienceTests/GradientLocksmithPresenterTests
+    PhasePrismExperienceTests/PhasePrismPresenterTests PolarWaveglassExperienceTests/PolarWaveglassPresenterTests`.
   - Requirements: FR-011, FR-013; SC-007, SC-009.
   - Depends on: T-040 (one simulator run at a time).
 - [ ] T-R04F05-042 (lead) Nothing recorded has changed.
@@ -800,7 +821,7 @@ change.
 - [ ] T-R04F05-050 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of this directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
-    change under `Packages/` opens a new VisualCore change and repeats those of rows 4 … 22 and 42 … 46 that hold it,
+    change under `Packages/` opens a new VisualCore change and repeats those of rows 4 … 22 and 42 … 48 that hold it,
     the reference rows always. Appended tasks take the next three-digit numbers.
   - Expected: a last round with nothing appended.
   - Check: the rows that the appended tasks name.
@@ -847,7 +868,7 @@ change.
 - **First increment:** `<w1>`, the CPU side, proven on the host with the model's digest. It is complete and correct
   alone, but no game may use it before `<w2>`.
 - **MVP:** US1 with US2: the stage table and a reversible vertex motion, which the five Temporal games need first.
-- **Most useful for the recorded games:** US6. It touches one file and can be proven alone by T-027 and rows 42 to 46.
+- **Most useful for the recorded games:** US6. It touches one file and can be proven alone by T-027 and rows 42 to 48.
 - **Increments:** US3 (dispersion), US4 (contours), US5 (peak glow), then the pictures and the audit. The gate closes
   only with all six stories.
 - **Early proofs:** the digest (T-033), the recorded looks (T-034), the iOS build (T-037) and the second runtime (T-040)
@@ -918,6 +939,7 @@ change.
 | Counterexample 2 (one vertex text, silent drop) | `textsEqualTheMergeLoop`, `duplicateClassIsRefused` | T-010 |
 | Counterexample 3 (undefined at an exact value) | `oneToneFromHalfASpacing`, grid `contour` with footprint 0 | T-018, T-030 |
 | Renderer reuse: mesh and class change together; vanished part; refused build; class returns under a seam | `changedMeshRetiresTheSpares`, `vanishedKeyRetiresItsSpares`, `refusedBuildKeepsWhatIsHeld` | T-027 |
+| Renderer reuse: the marks change many parts at once | `threeClassesCycleWithoutARelease`, `games-marks-27-x` | T-027, T-041 |
 | Counterexample 4 (selecting makes the game compile) | `hundredSelectionsBuildNothing`, `threeClassesCycleWithoutARelease` | T-027 |
 
 | Check row of plan.md | Task |
@@ -932,7 +954,7 @@ change.
 | 42 `litpart-27-x`, 13 `effects-27-x`, 14 `twins-27-x` | T-038 |
 | 15 `stills-27-x` | T-039 |
 | 39 `sim-build-26-x`, 16 `parity-26-x` | T-040 |
-| 43 `games-build-27-x`, 44 `games-input-27-x`, 45 `games-lit-27-x`, 46 `highlight-stills-equal` | T-041 |
+| 43 `games-build-27-x`, 44 `games-input-27-x`, 45 `games-lit-27-x`, 46 `highlight-stills-equal`, 47 `games-marks-27-x`, 48 `games-seams-27-x` | T-041 |
 | 17 `includes-unchanged`, 18 `effects-text-unchanged`, 19 `games-unchanged` and `games-unchanged-w2` | T-042 |
 | 20 `reference-1`, 21 `clone-equal` and `clone-equal-vc`, 22 `reference-2-x` | T-043 |
 | 23 `stills-copy-equal`, 24 `stills-sums` | T-044 |

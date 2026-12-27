@@ -49,7 +49,8 @@ GlowSetting + GlowKey -> EffectGraphDescription -> EffectGraphValidator -> Emiss
   again before the renderer is invalidated.
 - **Spare renderers** (ruling R-reuse), per key of a `LitPartDrawing`: built for a class → drawn → kept as spare when
   only the class changes → drawn again when the class returns. A changed mesh or a vanished key retires it; `release()`
-  frees it; a lost context forgets it. At most one renderer per class and key; none is saved.
+  frees it; a lost context forgets it. At most one renderer per class and key (two classes with a highlight, up to four
+  where the marks have a variant too); none is saved.
 - **No state machine** is added. Twins are functions of their arguments.
 
 ## Twin digest layout

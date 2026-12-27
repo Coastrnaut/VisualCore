@@ -688,12 +688,23 @@ The loop of `sync` becomes:
   (3) A key without a current renderer has no spare. A throw changes none of them, because the state is written after
   `makeRenderer` has returned.
 - **Counts.** A swap changes neither `partBuilds` nor `programBuilds`. `gpuParts` and `retiredCount` do not count
-  spares; their `///` texts say so. When a mesh changes, its spares join `retiredCount`; that is never more than today,
-  where each of them had been retired already. `expectedBuilds(…)` holds for drawings without spares, as its callers
-  are.
+  spares; their `///` texts say so. When a mesh changes or a key vanishes, the replaced renderer and its spares join
+  `retiredCount`. One sync can therefore add more than one renderer per part: the bound in the `///` text becomes
+  "0 … `retiredLimit` + the parts of one sync and their spares". The next sync past 16 still releases everything.
+  `expectedBuilds(…)` holds for drawings without spares, as its callers are.
 - **Seams.** `refuseBuildsForTesting` and `failAfterBuildsForTesting` refuse builds. A swap is none and passes.
 - **Program cache.** A program evicted from the cache stays alive until its holder releases it
-  (ResourceRegistry.swift:358), so a spare can always draw.
+  (ResourceRegistry.swift:358), so eviction never harms a spare. **A program that another holder releases does:**
+  `ShaderMeshRenderer.draw` rebuilds for a missing program or another generation, not for a released program, and
+  `ShaderProgram.use()` then binds nothing. The renderer that is drawn has this limit today; a spare has it too. The
+  rule stays that of the presenters: a drawing is released before any other holder of its programs (`slot.teardown`,
+  then `warm.release`). The class text states it.
+- **Bound.** One renderer per class that a key had with its present mesh. A highlight gives two classes. Six games also
+  have a variant for the marks, so a key there can hold up to four (plain, highlight, marks, both), and switching the
+  marks on gives every marked part a spare at once. `release()` (a memory warning) frees them.
+- **Repeated key.** With one mesh and two classes in one list, each occurrence after the first build is a swap, not a
+  build. As today, only the class of the last occurrence is drawn. The text of `update` ("built and drawn once per
+  occurrence") is corrected.
 - **Texts to correct:** the file header, the class text ("superseded renderers are retired"), `gpuParts`,
   `retiredCount`, `update`, `sync` and `release()`.
 
