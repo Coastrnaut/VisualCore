@@ -296,7 +296,9 @@ owner's standing delegation: R1 … R7 yes, as recommended.**
 
 ## Implementation decisions
 
-- The digest predicted by the model, c5a4dbef…, was measured twice and pinned; no look value moved.
+- The digest predicted by the model, c5a4dbef…, was measured by `host-look`, pinned, and then
+  confirmed by `host-look-a2`: the pin came before the second run, against the RECORD rule. The digests are equal; no
+  look value moved.
 - Convergence round 1 (2026-12-27) added tests only; the drawing and the shaders stay as they were proved.
 
 ## Complexity Tracking

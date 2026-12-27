@@ -283,7 +283,8 @@ from 0 as the code does.
   + bare 751 + invalidLevel 4 + outOfBand 189 + untaught 22), as no recompile range returns them; the 28 tampers of
   `catalog-resource.md`, one parameterized case per tamper. `SnowflakeFoundryCurriculumPinSetTests.swift` (agent F):
   fails while any pin reads "RECORD"; runs last.
-- `SnowflakeFoundryOracleTests.swift` (agent G): per `ProofRange` (band indices 0 … 3 whole, 4 in four ranges of 5):
+- `SnowflakeFoundryOracleTests.swift` (agent G): per `ProofRange` (band indices 0 … 3 whole, 4 in five ranges:
+  0 … 4, 5 … 9, 10 … 14, 15 … 16, 17 … 19):
   `plainCount` = 1, `breadthFirst` depth = moves, `PuzzleValidator.certify` with depth = moves (one solved state,
   shortest = moves), explored ≤ 729 (the budget of `breadthFirst`); prints `PROBE oracle-seconds` and `PROBE
   oracle-explored-max` beside the model's (687 for band 5).
@@ -297,7 +298,8 @@ from 0 as the code does.
   (band indices 0 … 3 one each; 4 {a0, a1, 2 … 7}, {8 … 11}, {12 … 14}, {15 … 17}, {18 … 19}), each recompiling its
   slots through `compileSlot` (authored a0, a1 through `authoredEntry`) with the stored seen set (the authored entries
   and the entries of lower `slot`), moving the result with `placed` to the stored entry's index and comparing canonical
-  entry bytes; prints `PROBE recompile`.
+  entry bytes; prints `PROBE recompile`. Two more tests: `compileBandReturnsTheStoredBand` and
+  `placesOutsideTheCatalogAreRefused`.
 
 ## Package (`Packages/ExperiencesRound03/Package.swift`, lead)
 

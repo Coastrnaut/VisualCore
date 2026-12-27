@@ -322,7 +322,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G2503-010**: The catalog MUST have a digest over "geode-locksmith" and one line per level (fingerprint, move
   count, target state line) through `CurriculumText.catalogDigest`, pinned by the RECORD rule, and MUST be stored as
-  a JSON resource (proposal: `GeodeLocksmithCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
+  a JSON resource (`GeodeLocksmithCurriculum.json`, schema 1) through `CurriculumDocument`, which host tests
   recompile byte for byte; the app loads only a resource whose schema, entries and digest check. Because `load()` runs
   while a player waits, `load()` over all 100 entries MUST take at most 1.0 s on the host in a debug build, measured
   serially by the `load-measure` run-check from its printed line and never asserted by a test. Above 1.0 s two
@@ -334,8 +334,8 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   carry tiers 1 … 10, ten rows each, round3.md lines 27483 … 27582). The variety names are fixed when the resource is
   written (clarify Q5). The variety record is outside the digest; a later change of a name is a resource change
   that the byte-for-byte recompile catches.
-- **FR-R03G2503-012**: Invalid manifests and authored levels MUST be refused with a typed error (proposal:
-  `GeodeLocksmithCurriculumError`, reason code `r3-g25.curriculum`) naming the first bad value. Band assembly MUST use
+- **FR-R03G2503-012**: Invalid manifests and authored levels MUST be refused with a typed error
+  (`GeodeLocksmithCurriculumError`, reason code `r3-g25.curriculum`) naming the first bad value. Band assembly MUST use
   `CurriculumBandAssembly` and `CurriculumBandFiller`; the start `CurriculumDraw.start`; the key
   `CanonicalJSON.leastFingerprint`. R03-G25-01/02 code keeps its behaviour and every pin; new game code goes into new
   files of `GeodeLocksmithCore`.

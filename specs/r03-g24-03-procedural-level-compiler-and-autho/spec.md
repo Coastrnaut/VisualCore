@@ -287,7 +287,7 @@ A bad manifest, a bad authored level, an unfillable band or a tampered resource 
   moves from the decoder to a host test over all 100 stored entries, and the measurement is repeated.
 - **FR-R03G2403-011**: Each level MUST carry a variety record from `LevelVarietyPlanner.planCurriculum` and its
   archived world and tier: world = index / 10 + 1 and tier = world (0-based index; the archived manifest's 100 rows
-  carry tiers 1 … 10, ten rows each, round3.md lines 26418 … 26517). Proposal for the variety names, fixed when the
+  carry tiers 1 … 10, ten rows each, round3.md lines 26418 … 26517). The variety names are fixed, because the
   resource is written: scope "r03-g24", palettes hoarfrost, glacier, aurora-ice, dawn-rime, polar-night, ranges
   dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace 0.9 … 1.1. The variety record is outside the digest; a
   later change of a name is a resource change that the byte-for-byte recompile catches.

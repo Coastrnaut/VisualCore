@@ -693,7 +693,8 @@ time as D or E.
 
 - The leaf tint moved once at the probe, from (0.06, 0.16, 0.08) to (0.066, 0.176, 0.088) (A32).
 - The tier-0 glow intensity rose from 1.0 to 1.1, because po-081's band stayed below 0.02 on iOS 27.2 (A33).
-- The accepted look digest is `a0113e2c…1b044b`, equal to the model with both values.
+- The accepted look digest is `a0113e2c…1b044b`, equal to the model with both values. It was pinned
+  between its two agreeing runs, not after them: `host-look-r2`, the pin, `host-look-r3`. All three digests are equal.
 
 ## Complexity Tracking
 

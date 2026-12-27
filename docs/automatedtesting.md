@@ -645,9 +645,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     with `gh run list` between steps.
 - **Three lit looks with a CPU twin each, a glow band that needs the right picture size, and two hexagonal curricula**
   (R03-G17-05, R03-G18-05, R03-G19-05, R03-G24-03, R03-G25-03, 2026-12-27).
-  - Looks, host: `--filter PhotonOrchardSceneTests` (70 tests), `WavefrontWeaverSceneTests` (71) and
-    `PendulumTimeglassSceneTests` (75). Each look digest was predicted by an independent model and pinned after two
-    agreeing runs. On iOS 27.2 the same look suites run again, with parity of the shaders and their twin, flash safety
+  - Looks, host: `--filter PhotonOrchardSceneTests` (71 tests), `WavefrontWeaverSceneTests` (71) and
+    `PendulumTimeglassSceneTests` (75). Each look digest was predicted by an independent model and confirmed by
+    two agreeing runs; in Photon Orchard and Wavefront Weaver the pin was written between them, so the second run
+    confirmed it instead of preceding it. On iOS 27.2 the same look suites run again, with parity of the shaders and their twin, flash safety
     and five lit stills per game (`stills-lit/ios27`), through the export outside the Documents folder.
   - The glow band, the light in the 4 pixels around a glowing part, depends on the picture size. Pendulum Timeglass
     missed 0.02 at 512 px on four levels and reaches at least 0.0223 at 1,024 px, so it is judged there. Photon Orchard
@@ -665,10 +666,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     lets a game record the seen card and tutorial step. Polar Waveglass adopted the tick in its two sources (79 tests,
     both pin tables equal); the other eight games stay unedited, and all nine pass (`nine-host-a`, `nine-host-b`).
   - Persistence suites: `--filter 'ColorVaults(Solutions|PlayRestore|PrivacyAudit|Save|ExperienceCore)Tests'` on the
-    host (23 + 37 tests). 14 save and 14 state digests were pinned after `cv-save-1` and `cv-save-2` agreed on all 28
-    and equalled the independent model; iOS 27.2 repeats them (`persist-27`, 58 tests in 5 suites).
+    host (23 + 38 tests). 14 save and 14 state digests were pinned after `cv-save-1` and `cv-save-2` agreed on all 28
+    and equalled the independent model; iOS 27.2 repeats them (`persist-27-r2`, 59 tests in 5 suites).
   - Size: a built save of all 100 kept solutions is 56,642 bytes, the arithmetic bound 59,234, the limit 65,536;
-    encode, strict decode and restore together take 66 … 91 ms on the host.
+    encode, strict decode and restore together take 39 … 91 ms on the host.
   - Pictures: a restored vault and a watched solution equal the plain play byte for byte (`stills-persistence/ios27`).
   - Read a scan's object count, not only its exit code: the first `type-scan-cv` exited 0 after the build folders had
     been removed at a path that no longer exists, so no Color Vaults file was compiled. The folders of

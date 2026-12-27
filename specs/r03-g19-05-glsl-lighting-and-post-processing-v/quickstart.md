@@ -18,8 +18,9 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
    (N from row 3), 0 undocumented.
 3. **Look on the host** (rows 15 … 18).
    `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook`
-   Expect `PROBE pt-look-digest 79133aac…c756d`, `PROBE codes 200 407978 0`,
-   `PROBE reversible 64030 0 naive=5794`, and every glowing class in 0.55 … 0.96 at rest.
+   Expect `PROBE pt-look-digest 79133aac…c756d`, `PROBE coded row=0 scenes=200 vertices=407978 mismatches=0`,
+   five `PROBE pt-reversible N <n> pairs … mirrored 0 travel …` lines (64,030 pairs, 5,794 travel in all), and every
+   glowing class in 0.55 … 0.96 at rest.
 4. **Scene unchanged** (rows 19, 20): both exit 0.
 5. **Simulator** (rows 25 … 27): build once in the export, then the look and the safety runs, without the write switch.
    Expect 20 parity grids within 2/255, deformation within 0.5 px, at most 32 uniform vectors per program, at most 3

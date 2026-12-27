@@ -1,6 +1,6 @@
 # Data Model: R03-G19-05 — Pendulum Timeglass look
 
-All types are proposed immutable values unless marked; declarations in [contracts/look.md](contracts/look.md). Nothing
+All types are installed immutable values unless marked; declarations in [contracts/look.md](contracts/look.md). Nothing
 here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`.
 
 ## Entities
