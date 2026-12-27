@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "\\.sorted|\\.sort\\(",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodePartCodes.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(' -- Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodePartCodes.swift Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeLitDrawing.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:50+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ag-no-own-sort.log",
+  "log_sha256": "df510b61893c8df2d936fae15da47d6d43719c09b0a524a253b348d6f636f335",
+  "name": "ag-no-own-sort",
+  "started": "2026-12-27T07:16:50+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeShaders.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:50+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ag-no-vc-copy.log",
+  "log_sha256": "56f3b6d7e9352bf7e8e26f4f73a4f37662d752edda857b6f0e5a77a091c45072",
+  "name": "ag-no-vc-copy",
+  "started": "2026-12-27T07:16:50+00:00",
+  "timed_out": false
+}

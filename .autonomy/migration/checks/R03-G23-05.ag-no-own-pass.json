@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/AuroraGeode/Experience/AuroraGeodeLitDrawing.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:16:50+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.ag-no-own-pass.log",
+  "log_sha256": "fa5fa80ba27a3473a5361a20ef76fc9a38c694c6967e09fc4cea335149c5d3a9",
+  "name": "ag-no-own-pass",
+  "started": "2026-12-27T07:16:50+00:00",
+  "timed_out": false
+}

@@ -188,7 +188,15 @@ let package = Package(
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G23-05: the shared emissive glow (iOS only).
+                               .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G23-05: the shared lighting, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "AuroraGeode/Experience"),
         .testTarget(name: "AuroraGeodeExperienceTests",
                     dependencies: ["AuroraGeodeExperience", "AuroraGeodeScene", "AuroraGeodeCore",
@@ -196,6 +204,14 @@ let package = Package(
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
+                                   // R03-G23-05: the shared emissive glow (iOS only).
+                                   .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G23-05: the shared lighting, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "AuroraGeode/ExperienceTests"),
         // R03-G22-01: Moire Observatory's pure rule kernel on the shared ring turns, puzzle contract and product search.
