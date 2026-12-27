@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "5cc66ec6c",
+    "064e5ae8a",
+    "--",
+    "Packages/ExperiencesRound02",
+    "Packages/ExperiencesRound03"
+  ],
+  "command": "git diff --exit-code 5cc66ec6c 064e5ae8a -- Packages/ExperiencesRound02 Packages/ExperiencesRound03",
+  "elapsed_seconds": 0.029,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:32:17+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.games-unchanged.log",
+  "log_sha256": "e15019b9d9b64b48af12d347be94cbbce900f20759a8171a93b243fd558cae29",
+  "name": "games-unchanged",
+  "started": "2026-12-27T13:32:17+00:00",
+  "timed_out": false
+}

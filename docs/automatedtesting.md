@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (the regression suites of R03-G16-09; touch input of R03-G17-06, R03-G18-06, R03-G19-06 and
+Last updated: 2026-12-27 (the Round 4 shader pieces of R04-F05; the regression suites of R03-G16-09; touch input of R03-G17-06, R03-G18-06, R03-G19-06 and
 R03-G21-06; the scene of R03-G25-04; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
@@ -1186,6 +1186,17 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     contrast of the 10 fixed levels, the counterexample and keeper levels, `r03-g14-cx-still` and the 20 seeded
     `sf-*` levels; all matched on the first run.
   - The replay digest of the 20-action list was pinned by the RECORD rule after two agreeing host runs.
+- **Six shader pieces for Round 4, each with a CPU twin and one digest over 264 twin values** (R04-F05, 2026-12-27).
+  - The audit maps 37 shading needs of 25 games to declarations by file and line; a copy with one wrong line number
+    makes `audit-probe` exit 1.
+  - Parity on iOS 27.2 and 26.5 (`parity-27-x`, `parity-26-x`, 38 tests each): at most 1 of 255 per channel, limit 2.
+    The twin digest was read on the macOS host and on iOS 27.2 (`twins-27-x`, 161 tests), not on iOS 26.5.
+  - A filter names suites, not files. Six files here hold a second suite (`LitProgramTableGPUTests`, the
+    `…PresenterMemoryTests`), which the planned filter left out. Compare the run's count with the count of the files.
+  - Still tests measure a mask from the CPU twin and a control: the mask of the wrong pose must fail the same measure.
+    A six-sided prism was no use, because its outline looks almost the same twisted or not.
+  - After the drawing began to keep renderers, seven recorded games ran again: input, lit pictures, marks and failure
+    seams, and nine stored pictures were equal byte for byte.
 - **Four shared mesh builders for Round 4; older builders forward to them only after their digests were pinned**
   (R04-F04, 2026-12-26).
   - Audit first: 58 geometry needs of 25 games, of which 12 needed something new. `audit-probe` compares every cited

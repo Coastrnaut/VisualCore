@@ -27,6 +27,20 @@ most 64 combinations, enumerated in a fixed order with keys `name=value;…`. `R
 every combination through the same cache and reports each one as compiled, cached or failed with its diagnostics;
 one failure never stops the others. A prewarm is valid for the current context; after a rebuild it is run again.
 
+**One table for the drawing of a game (R04-F05).** `LitProgramSource.table(stages:backdrop:)` takes one
+`LitProgramStage` per program class: its vertex text, its fragment text and its own named switches. It returns the
+expanded sources, refuses a repeated class or more than 64 classes, and names the class and the stage when a text does
+not expand. Without switches each text is byte for byte the one the older table makes.
+
+**A highlight builds each variant once (R04-F05).** When only the class of a part changes and its mesh stays,
+`LitPartDrawing` keeps the renderer of the other class and takes it back on the way back. It holds at most one renderer
+per class that a part had with its present mesh. A changed mesh, a vanished part or `release()` frees them.
+
+**Shared pieces under `vc/` (R04-F05)**, each with a CPU twin in VisualCoreShaderSource: `disperse.glsl` (one refracted
+ray per colour channel), `contour.glsl` (an even line that fades to its mean tone), `motion.glsl` (a move and a twist
+with an exact inverse on the CPU) and `peak.glsl` (a cap that keeps the hue). Which Round 4 game needs which piece is in
+the [shading audit](shading-audit-round4.md).
+
 ## Precision
 
 A fragment shader without a `precision … float;` statement gets one as a generated line: `highp` when the device
@@ -63,7 +77,11 @@ The effect graph's `emissive` pass gives glowing looks that behave like light, c
 - `composite` mode 2 is premultiplied "over" and `RenderState.premultipliedBlended` draws premultiplied layers, so soft
   edges have no fringes;
 - when flashing is reduced, the flash limiter still runs last and, for graphs that contain an emissive pass, measures
-  brightness in linear light. Existing graphs measure as before.
+  brightness in linear light. Existing graphs measure as before;
+- the threshold measures luminance unless the pass has the parameter `key` 1 (`GlowSetting.graph(reduceFlashing:key:)`,
+  `GlowKey.peak`, R04-F05): then it measures the largest channel, so a saturated red or blue glows like a yellow. Such a
+  look caps its parts with `vc_capPeak` below the soft start and adds the key to its own encoding. The flash limiter
+  measures luminance with either key.
 The formulas live once on the CPU (`EmissiveReference`, VisualCoreEffectsGraph) and the GPU passes are tested against
 them.
 

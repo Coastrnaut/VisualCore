@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f05-games-seams-27-x",
+    "--only-testing",
+    "BesselFountainExperienceTests/BesselFountainPresenterTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests",
+    "GradientLocksmithExperienceTests/GradientLocksmithPresenterTests",
+    "PhasePrismExperienceTests/PhasePrismPresenterTests",
+    "PolarWaveglassExperienceTests/PolarWaveglassPresenterTests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r04f05-games-seams-27-x --only-testing BesselFountainExperienceTests/BesselFountainPresenterTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests GradientLocksmithExperienceTests/GradientLocksmithPresenterTests PhasePrismExperienceTests/PhasePrismPresenterTests PolarWaveglassExperienceTests/PolarWaveglassPresenterTests",
+  "elapsed_seconds": 37.389,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:31:58+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.games-seams-27-x.log",
+  "log_sha256": "044be1464859cd3fb9dae8a2bac2112b4cdf17ac79ee9e540266a6769c047243",
+  "name": "games-seams-27-x",
+  "started": "2026-12-27T13:31:21+00:00",
+  "timed_out": false
+}

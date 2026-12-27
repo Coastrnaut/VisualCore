@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f05-table-gpu-27-x",
+    "--only-testing",
+    "VisualCoreRenderingTests/LitProgramTableGPUTests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-table-gpu-27-x --only-testing VisualCoreRenderingTests/LitProgramTableGPUTests",
+  "elapsed_seconds": 16.623,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:18:17+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.table-gpu-27-x.log",
+  "log_sha256": "1f2c71a38f24c3257fc25e42cf4c12f1e62cafaef6f79bd2308f10d2f37c8a62",
+  "name": "table-gpu-27-x",
+  "started": "2026-12-27T13:18:01+00:00",
+  "timed_out": false
+}
