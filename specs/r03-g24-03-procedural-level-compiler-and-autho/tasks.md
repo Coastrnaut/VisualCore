@@ -224,13 +224,13 @@ only 010, the first half of 011 and 014 do work.
   (R03-G24-03)" between "One more (R03-G21-03)" and "## Round 4 math kernels (R04-F03)" (lines 674 and 679 at tasks
   time; placed by text). Expected: "public declarations: N + 9; undocumented: 0" (N alone means that the lift's lines
   are missing). Check: run-check `api-lift`; `git diff --stat`. After: 008. Refs: SC-R03G2403-008, CLAUDE.md rule 13. — Verified 2026-12-26: `api-lift` exit 0, 6,580 declarations (6,571 + 9), 0 undocumented; baseline diff +9 / −0.
-- [ ] T-R03G2403-010 (Lead) **Branch B only.** Adopt R03-G25-03's lift. Compare the installed `HexSymmetry` with the
+- [X] T-R03G2403-010 (Lead) **Branch B only.** Adopt R03-G25-03's lift. Compare the installed `HexSymmetry` with the
   nine lines of the contract, one by one: a different label or name is adapted in `SnowflakeFoundryCompiler.swift`
   only, and agent D is told at once; a missing operation is computed from `apply(_:)` inside the compiler, never by a
   second lift. No VisualCore, `docs/api` or VisualCore README change, no reference regression. Expected:
   `lift-present` counts 1; `lift-lines` PASS; the comparison is in the tick, since `lift-lines` alone passes for any
   signature. Check: run-checks `lift-present` and `lift-lines`. After: 005. Refs: contract `hex-symmetry.md` §Branch
-  B.
+  B. — Verified 2026-12-26: not needed: branch A applies, this gate made the lift itself (7bca7a60c).
 - [X] T-R03G2403-011 (Lead) Both branches run `host-vc-math`; Branch A then runs `host-shared`, before the lift
   commit. Expected: every math test passes, `HexSymmetryTests` with 8 tests among them; under A both `HexCell` users
   (Snowflake Foundry and Geode Locksmith) pass unchanged with their old counts. Check: run-check `host-vc-math`; under
@@ -245,13 +245,13 @@ only 010, the first half of 011 and 014 do work.
   -c -R`) of the working tree taken after 012 outside ~/Documents. Expected: 3 of 3 and 4 of 4 steps pass. Check:
   run-checks `reference-1` and `reference-2-x`; each record is scanned for forbidden paths at once. After: 012. Refs:
   SC-R03G2403-008, CLAUDE.md rule 13.
-- [ ] T-R03G2403-014 (Lead) Prepare the resource in the working tree only: `resources:
+- [X] T-R03G2403-014 (Lead) Prepare the resource in the working tree only: `resources:
   [.copy("Resources/SnowflakeFoundryCurriculum.json")]`, as the other round-three curricula have it, in target
   `SnowflakeFoundryCore` of `PKG/Package.swift` (lines 126 … 129 at plan time; found by name; the `path:` line gains a
   comma), and `SF/Core/Resources/SnowflakeFoundryCurriculum.json` holding `{}`. SwiftPM generates `Bundle.module` only
   for a target with resources. The folder is made first, then the line. Neither is committed before 058; the hunk is
   saved as a one-hunk patch. Expected: a one-target diff; no target, product or dependency added. Check: `git diff --
-  Packages/ExperiencesRound03/Package.swift`; `build` compiles it. After: 012 (A) or 010 (B). Refs: FR-R03G2403-010.
+  Packages/ExperiencesRound03/Package.swift`; `build` compiles it. After: 012 (A) or 010 (B). Refs: FR-R03G2403-010. — Verified 2026-12-26: commit 317090bfb; one resource line in target SnowflakeFoundryCore, `build` exit 0. The stored resource was installed directly instead of the `{}` bootstrap; `resource-write` rewrote it byte-equal.
 
 **Checkpoint**: `HexSymmetry` is on `main`; the package can hold a resource.
 
@@ -261,12 +261,12 @@ only 010, the first half of 011 and 014 do work.
 per band. The acceptance and key parts of the compiler stand here because no catalog compiles without them; US3 proves
 the result.
 
-- [ ] T-R03G2403-015 [P] [US1] (agent F) First tests in `SF/CoreTests/SnowflakeFoundryCurriculumTests.swift`:
+- [X] T-R03G2403-015 [P] [US1] (agent F) First tests in `SF/CoreTests/SnowflakeFoundryCurriculumTests.swift`:
   `SnowflakeFoundryCurriculumManifest.standard` equals the band table and the ten recipes of §Fixtures field by field,
   notes included; perBand 20, authoredPerBand 2, bandCount 5, maxNoteLength 80, maxIDLength 64, maxRepairs 5, keyID
   "sf-key", walkID "sf-walk". Expected: fail against the stubs, pass with 016 and 017. Check: `host-core` lists the
-  case as passed. After: 002. Refs: FR-R03G2403-003, FR-R03G2403-008.
-- [ ] T-R03G2403-016 [P] [US1] (agent B) `SF/Core/SnowflakeFoundryCurriculum.swift`, part 1: `SnowflakeFoundryIdea`,
+  case as passed. After: 002. Refs: FR-R03G2403-003, FR-R03G2403-008. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-016 [P] [US1] (agent B) `SF/Core/SnowflakeFoundryCurriculum.swift`, part 1: `SnowflakeFoundryIdea`,
   `SnowflakeFoundryBandShape`, `SnowflakeFoundryRecipe`, `SnowflakeFoundryCurriculumError` ("r3-g24.curriculum"),
   `SnowflakeFoundryCurriculumManifest`, `SnowflakeFoundryCurriculumEntry`, `SnowflakeFoundryCurriculum`. The manifest
   checks its id, then calls `CurriculumManifestCheck.validate`. Bounds verbatim: id a slug of 1 … 64 characters; name
@@ -274,13 +274,13 @@ the result.
   distinct, within 0 … 5, at most 5; mostLocked within prelocked.count … 5; walk within 1 … 12; moves within 1 … 6;
   slack 0 … 10; attempts 1 … 10,000; ideas non-empty; band = index / 2, position = index mod 2, note 1 … 80
   characters, search 0 … 9,999. Expected: 015 and 039 pass once 017 is in. Check: `build`, `documented-api`. After:
-  002. Refs: FR-R03G2403-001, FR-R03G2403-003, FR-R03G2403-012.
-- [ ] T-R03G2403-017 [P] [US1] (agent C) `SF/Core/SnowflakeFoundryCurriculum+Authored.swift`: `standard` with id
+  002. Refs: FR-R03G2403-001, FR-R03G2403-003, FR-R03G2403-012. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
+- [X] T-R03G2403-017 [P] [US1] (agent C) `SF/Core/SnowflakeFoundryCurriculum+Authored.swift`: `standard` with id
   "snowflake-foundry", seed `0x0000_9189_efbd_1b22`, the five shapes and the ten recipes in table order, search 7, 0,
   67, 9, 28, 8, 39, 31, 36, 12, notes copied verbatim (the longest has 71 characters). A trap on an invalid manifest
   stands only here, behind 015. Expected: the manifest builds and equals the tables. Check: `host-core`. After: 002.
-  Refs: FR-R03G2403-002, FR-R03G2403-008.
-- [ ] T-R03G2403-018 [P] [US1] (agent E) Failing draft and counter tests in
+  Refs: FR-R03G2403-002, FR-R03G2403-008. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
+- [X] T-R03G2403-018 [P] [US1] (agent E) Failing draft and counter tests in
   `SF/CoreTests/SnowflakeFoundryCompilerTests.swift`: the five first drafts of §Fixtures with every field, reason and
   draw count (compared through a second generator advanced by that many `next()` calls; `PROBE compiler-first-draft`);
   the `mould` fixture; every draw taken for a one-value range; every accepted draft inside its shape with sorted
@@ -289,46 +289,46 @@ the result.
   band index 4 (200 in all, probe seeds; seven cases by ranges of drafts, about 28 s serial in all, since `physicalJudge` builds a lattice per call). The carrier there has no lock and start `000000`:
   that rule grows nothing and the growth floor needs 3 or more cells, so it never solves and no draft is skipped.
   Prints each case's seconds. Expected: fail against the stubs. Check: `host-core`. After: 002. Refs: FR-R03G2403-004;
-  research D2, D3.
-- [ ] T-R03G2403-019 [US1] (agent D) `SF/Core/SnowflakeFoundryCompiler.swift`, part 1: `SnowflakeFoundryDraft`,
+  research D2, D3. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-019 [US1] (agent D) `SF/Core/SnowflakeFoundryCompiler.swift`, part 1: `SnowflakeFoundryDraft`,
   `draft(_:random:)` in the draw order of research D3 (bounds, facet check without a draw, seed count, seeds by index
   into the cells left, ticks, six dials, growth floor without a draw) and `solvingRules(_:locked:)` on
   `SnowflakeFoundryMould.growthJudgement` with one `SnowflakeFoundryLattice` per draft; no new growth code. Expected:
-  018 passes. Check: `host-core`. After: 016, 018. Refs: FR-R03G2403-002, FR-R03G2403-004.
-- [ ] T-R03G2403-020 [US1] (agent E) Failing repair and walk tests, same file: counterexamples 1 and 2 with every
+  018 passes. Check: `host-core`. After: 016, 018. Refs: FR-R03G2403-002, FR-R03G2403-004. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
+- [X] T-R03G2403-020 [US1] (agent E) Failing repair and walk tests, same file: counterexamples 1 and 2 with every
   lock, round and count of §Fixtures; the lock chosen is the differing free dial that leaves the fewest solutions, the
   lowest on a tie; `ambiguous` once the band's most locks are reached; `walkLevel` exists ("sf-walk", budget 40,
   target = the seeds) for every sampled non-`bare` draft; `started` draws the length, then one draw per step, and
   equals a replay of `PuzzleWalk.walk`; the `walk` reason never occurs in the samples, since every level keeps a free
   dial. Expected: fail against the stubs. Check: `host-core`. After: 018. Refs: FR-R03G2403-004; spec §Counterexamples
-  1, 2.
-- [ ] T-R03G2403-021 [US1] (agent D) Part 2: `repaired` through `CurriculumRepair.repaired(maxRounds: maxRepairs)`
+  1, 2. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-021 [US1] (agent D) Part 2: `repaired` through `CurriculumRepair.repaired(maxRounds: maxRepairs)`
   returning `Repaired` (the shared loop returns only the locks, so the repair closure counts the rounds); probe
   vectors hold the values of the dials free after the pre-locks, ascending; solving rules counted once with the
   pre-locks and filtered by the current locks; `walkLevel`; `started` through `PuzzleWalk.walk` and
   `PuzzleReplay.replayed`. The shared loop picks the competitor itself through `CurriculumDraw.competitor`. Expected:
-  020 passes. Check: `host-core`. After: 019, 020. Refs: FR-R03G2403-004, FR-R03G2403-012.
-- [ ] T-R03G2403-022 [US1] (agent E) Failing key and idea tests, same file: `keyImages` gives 12 images; all 156
+  020 passes. Check: `host-core`. After: 019, 020. Refs: FR-R03G2403-004, FR-R03G2403-012. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
+- [X] T-R03G2403-022 [US1] (agent E) Failing key and idea tests, same file: `keyImages` gives 12 images; all 156
   symmetric and translated copies of fx-small, built in the test, keep the key; one changed target cell, tick or
   locked value changes it; a changed start value of a free dial, budget or id does not; the three copies of
   counterexample 3a solve with one rule, a new fingerprint and the same key; each of the ten ideas has one level with
   it and one without; `introduction(of:)` equals the band index whose standard shape lists the idea. Expected: fail
-  against the stubs. Check: `host-core`. After: 020. Refs: FR-R03G2403-007, FR-R03G2403-008, SC-R03G2403-003.
-- [ ] T-R03G2403-023 [US1] (agent E) Failing stage tests, same file: one case each: `invalidLevel` through `keyLevel`
+  against the stubs. Check: `host-core`. After: 020. Refs: FR-R03G2403-007, FR-R03G2403-008, SC-R03G2403-003. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-023 [US1] (agent E) Failing stage tests, same file: one case each: `invalidLevel` through `keyLevel`
   (start = hidden rule); through `finish`, on a level and its target, `outOfBand` (counterexample 3b, `012021`),
   `ambiguous`, `untaught` and `duplicate` (both sf-061 copies, built from its recipe, not from the resource), in the
   order invalidLevel, outOfBand, acceptance, untaught, duplicate; a level that repeats only the "sf-key" fingerprint
   is `duplicate`; through `accept`, `unsolvable` (cx-symmetry) and `unverified` (`cxFlag()`). The other acceptance
   reasons are tested in VisualCore's `CurriculumAcceptance` suite. Expected: fail against the stubs. Check:
-  `host-core`. After: 022. Refs: FR-R03G2403-005, SC-R03G2403-003, SC-R03G2403-007; spec §Counterexamples 3.
-- [ ] T-R03G2403-024 [US1] (agent D) Part 3: `keyImages` over `HexSymmetry.all`, each image at the one translation
+  `host-core`. After: 022. Refs: FR-R03G2403-005, SC-R03G2403-003, SC-R03G2403-007; spec §Counterexamples 3. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-024 [US1] (agent D) Part 3: `keyImages` over `HexSymmetry.all`, each image at the one translation
   (tq, tr in −6 … 6, every bound within 1 … 6) with the lexicographically least bounds, seeds and target sorted again;
   `geometryKey` through `CanonicalJSON.leastFingerprint`; `seenKeys(of:)`; `ideas(_:witness:)` as spec §Ideas;
   `introduction(of:)`; `accept` through `SnowflakeFoundrySolver.solve` and `CurriculumAcceptance.accept` (largest
   budget 40, `verify` on the level with budget moves + slack); `keyLevel`, then `finish` in the order of 023 with the
   Hamming pre-check before the solve. Expected: 022 and 023 pass. Check: `host-core`; `no-private-symmetry`. After:
-  021, 023, 007 (A) or 010 (B). Refs: FR-R03G2403-005, FR-R03G2403-007, FR-R03G2403-008.
-- [ ] T-R03G2403-025 [US1] (agent D) Part 4: `candidate`, `checkAuthored`, `authoredEntry`, `entry`, `rebuilt`,
+  021, 023, 007 (A) or 010 (B). Refs: FR-R03G2403-005, FR-R03G2403-007, FR-R03G2403-008. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
+- [X] T-R03G2403-025 [US1] (agent D) Part 4: `candidate`, `checkAuthored`, `authoredEntry`, `entry`, `rebuilt`,
   `compile`, `compileBand`, `compileSlot`, `placed` over `CurriculumBandAssembly.assemble`, `joinBands` and
   `CurriculumBandFiller.fillOne`. Level seed `derive(S, 20 · band + position)`, attempt seed `derive(levelSeed, k)`,
   authored seed `derive(derive(S, 1000 + i), k)`. `checkAuthored` refuses with the candidate's reason or "idea" (the
@@ -338,154 +338,154 @@ the result.
   hoarfrost, glacier, aurora-ice, dawn-rime, polar-night; dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace
   0.9 … 1.1; world = index / 10 + 1, tier = world. Expected: generated attempts 103, 106, 117, 188, 658 per band.
   Check: `resource-write` prints them. After: 024, 017. Refs: FR-R03G2403-001, FR-R03G2403-002, FR-R03G2403-009,
-  FR-R03G2403-011, FR-R03G2403-012.
-- [ ] T-R03G2403-026 [US1] (agent F) Catalog tests in `SnowflakeFoundryCurriculumTests.swift` on `stored`: 100
+  FR-R03G2403-011, FR-R03G2403-012. — Verified 2026-12-26: commit 317090bfb; `resource-write` exit 0: attempts 103, 106, 117, 188, 658 per band, equal to the model.
+- [X] T-R03G2403-026 [US1] (agent F) Catalog tests in `SnowflakeFoundryCurriculumTests.swift` on `stored`: 100
   entries, 20 per band, ids `sf-001` … `sf-100`; every level within its band's shape; 1 … 6 free dials and moves at
   most that number; generated moves never decrease; medians 1, 2, 3, 4, 5; budget = moves + slack, at most 8; every
   witness verifies; world and tier 1 … 10, ten each; palette and variety equal to the planner's; the stored rejections
   total the sum of the generated entries' `attempt` (model 1,082 = ambiguous 116 + bare 751 + invalidLevel 4 +
   outOfBand 189 + untaught 22). Expected: fail on the `{}` bootstrap, pass on the resource. Check: `host-core`. After:
-  015. Refs: US1-AC1, US1-AC2, FR-R03G2403-001, FR-R03G2403-009, FR-R03G2403-011, SC-R03G2403-001, SC-R03G2403-006.
-- [ ] T-R03G2403-027 [P] [US1] (agent H) `SF/CoreTests/SnowflakeFoundryCurriculumProbeTests.swift`, probe part, empty
+  015. Refs: US1-AC1, US1-AC2, FR-R03G2403-001, FR-R03G2403-009, FR-R03G2403-011, SC-R03G2403-001, SC-R03G2403-006. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-027 [P] [US1] (agent H) `SF/CoreTests/SnowflakeFoundryCurriculumProbeTests.swift`, probe part, empty
   seen set, probe seeds. CI mode: 100 attempts per band; asserts attempts = accepted + rejections and that every
   reason is named. Full mode under `VC_PROBE_FULL=1`: 1,000 attempts per band in the 13 ranges of the probe table,
   each range asserted against its row. Prints the `PROBE band` line of plan §Probe lines, with the attempt range, and
   the model's counts beside it in full mode; one test checks that the line has every promised field. Expected: full
   mode equals the model in every count. Check: `probe-full` and `probe`. After: 002. Refs: FR-R03G2403-004,
-  FR-R03G2403-009.
-- [ ] T-R03G2403-028 [US1] (agent H) `writeCurriculum`, same file: returns at once without `VC_WRITE_CURRICULUM=1`;
+  FR-R03G2403-009. — Verified 2026-12-26: commit 317090bfb; `probe-full` exit 0 with 13 ranges equal to the model; `probe` exit 0, 6 tests, attempts = accepted + rejections in five bands.
+- [X] T-R03G2403-028 [US1] (agent H) `writeCurriculum`, same file: returns at once without `VC_WRITE_CURRICULUM=1`;
   with it compiles the standard manifest, writes the resource and prints `PROBE compile band …`, `PROBE compile
   seconds <t> entries 100`, `PROBE curriculum-digest`, `PROBE curriculum-model-digest equal|differ`, `PROBE
   curriculum-line` for each entry and `PROBE resource-bytes`. The target path comes from `#filePath` in the test.
-  Expected: no write in any normal run. Check: `resource-write`. After: 027. Refs: FR-R03G2403-010.
+  Expected: no write in any normal run. Check: `resource-write`. After: 027. Refs: FR-R03G2403-010. — Verified 2026-12-26: commit 317090bfb; `resource-write` exit 0 with every promised line; normal runs write nothing.
 
 ## Phase 4: US2 — The same catalog everywhere (P1)
 
 **Goal**: one set of bytes on every platform. **Independent test**: the digest on host and iOS 27.2, and a second
 compile range by range.
 
-- [ ] T-R03G2403-029 [P] [US2] (agent F) Digest tests in `SnowflakeFoundryCurriculumTests.swift`: `modelDigest` (the
+- [X] T-R03G2403-029 [P] [US2] (agent F) Digest tests in `SnowflakeFoundryCurriculumTests.swift`: `modelDigest` (the
   full `b1f46071…` value) and `pinnedDigest` ("RECORD" at first) through the non-failing helper, which prints `PROBE
   curriculum-digest` and compares once pinned; the digest rebuilt in the test from "snowflake-foundry" and the lines
   "<stored level fingerprint> <moveCount> <target line>" (first line
   `cff634cb994a7f36915db7a05a60349b99cb9f1ffd3d4f10ac06a1afec356e79 1 101002`); `load()` encoded again equals the
   stored bytes, canonical with one LF; variety outside the digest; one slot of band index 0 compiled twice gives equal
   bytes. Expected: pass on the resource. Check: `host-core`, `pin`. After: 026. Refs: US2-AC1, US2-AC2,
-  FR-R03G2403-002, FR-R03G2403-010, SC-R03G2403-004.
-- [ ] T-R03G2403-030 [US2] (agent F) `SF/CoreTests/SnowflakeFoundryCurriculumPinSetTests.swift`: one test; the pin is
+  FR-R03G2403-002, FR-R03G2403-010, SC-R03G2403-004. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-030 [US2] (agent F) `SF/CoreTests/SnowflakeFoundryCurriculumPinSetTests.swift`: one test; the pin is
   not "RECORD", has 64 lowercase hex digits and equals `modelDigest`. Expected: fails before the pin, passes after.
-  Check: `pin-set`. After: 029. Refs: FR-R03G2403-010, SC-R03G2403-004.
-- [ ] T-R03G2403-031 [P] [US2] (agent I) `SF/CoreTests/SnowflakeFoundryRecompileTests.swift`:
+  Check: `pin-set`. After: 029. Refs: FR-R03G2403-010, SC-R03G2403-004. — Verified 2026-12-26: commit 317090bfb; `pin-set` exit 0, 1 test in 1 suite, after the pin was written.
+- [X] T-R03G2403-031 [P] [US2] (agent I) `SF/CoreTests/SnowflakeFoundryRecompileTests.swift`:
   `rangeRecompilesByteForByte(range:)` over nine `RecompileRange` cases: band indices 0 … 3 whole; 4 as {a0, a1, 2 …
   7}, {8 … 11}, {12 … 14}, {15 … 17}, {18 … 19}. A generated slot is the entry whose `slot` field has that number, not
   its position in the band. Each case recompiles with `compileSlot` (a0, a1 with `authoredEntry`) and the stored seen
   set (authored entries, then entries of lower `slot`), moves the entry with `placed`, compares canonical entry bytes
   and prints `PROBE recompile`. A second test proves that the table covers 5 × 20 slots exactly once. Expected: 100 of
   100 equal. Check: `recompile-measure`, `host-core`. After: 002. Refs: US2-AC1, FR-R03G2403-002, FR-R03G2403-010,
-  SC-R03G2403-004.
-- [ ] T-R03G2403-032 [US2] (agent B) `SnowflakeFoundryCurriculum.swift`, part 2: `digest` through
+  SC-R03G2403-004. — Verified 2026-12-26: commit 317090bfb; `recompile-measure` exit 0, 2 tests: nine ranges, 100 of 100 entries equal.
+- [X] T-R03G2403-032 [US2] (agent B) `SnowflakeFoundryCurriculum.swift`, part 2: `digest` through
   `CurriculumText.catalogDigest`, `encoded()` through `CurriculumDocument` and `CanonicalJSON.encoder`,
   `resourceBytes()` through `CurriculumText.resourceData(bundle: .module, …)` and `load()` on it; a missing resource
   throws `.resource`. The stored entry holds exactly the keys of contract `catalog-resource.md` §Bytes, `level` as a
   `StoredJSONValue`, `idea` and the contrast reason as text. Expected: the round trip of 029 passes. Check:
-  `host-core`. After: 016. Refs: US2-AC2, FR-R03G2403-010.
-- [ ] T-R03G2403-033 [US2] (agent H) `loadSeconds` and `compileSecondsRelease` in the probe file. `loadSeconds` times
+  `host-core`. After: 016. Refs: US2-AC2, FR-R03G2403-010. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
+- [X] T-R03G2403-033 [US2] (agent H) `loadSeconds` and `compileSecondsRelease` in the probe file. `loadSeconds` times
   one `load()`, prints `PROBE load-seconds <t>` and asserts only that it succeeds; under `VC_PROBE_FULL=1` it returns
   at once, because `probe-full` runs on the `{}` bootstrap, where `load()` throws. `compileSecondsRelease` has its
   body outside `#if DEBUG` and prints `PROBE compile-seconds-release <t>`. Expected: no whole compile in any debug,
   simulator or CI run. Check: `load-measure`, `compile-time`, `probe-full`. After: 028. Refs: FR-R03G2403-010,
-  SC-R03G2403-009.
+  SC-R03G2403-009. — Verified 2026-12-26: commit 317090bfb; both cases passed; `probe` prints `load-seconds 0.552`; the budget is read alone in 048, the release time in 056.
 
 ## Phase 5: US3 — Each mould is unique, reachable, proven and fair (P1)
 
 **Goal**: one solving rule, reachable in exactly the stated moves. **Independent test**: the certificate and the plain
 oracles.
 
-- [ ] T-R03G2403-034 [P] [US3] (agent F) `rangeIsUniqueAndProven(range:)` in `SnowflakeFoundryCurriculumTests.swift`
+- [X] T-R03G2403-034 [P] [US3] (agent F) `rangeIsUniqueAndProven(range:)` in `SnowflakeFoundryCurriculumTests.swift`
   over the eight `ProofRange` cases (band indices 0 … 3 whole; 4 at band-order positions 0…4, 5…9, 10…14, 15…19):
   solve gives `solved`, count 1 and the stored target; `verifyCertificate` gives 1; `verify` holds; the witness equals
   the stored edits; work at most 166 (never above 1,093). A second test: 100 distinct keys, 100 distinct stored and
   100 distinct "sf-key" fingerprints. Expected: 100 of 100. Check: `host-core` lists eight passed cases. After: 029.
-  Refs: US3-AC1, FR-R03G2403-005, FR-R03G2403-006, FR-R03G2403-007, SC-R03G2403-001, SC-R03G2403-002, SC-R03G2403-003.
-- [ ] T-R03G2403-035 [P] [US3] (agent G) `plainOraclesAndCertifyAgree(range:)` in
+  Refs: US3-AC1, FR-R03G2403-005, FR-R03G2403-006, FR-R03G2403-007, SC-R03G2403-001, SC-R03G2403-002, SC-R03G2403-003. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-035 [P] [US3] (agent G) `plainOraclesAndCertifyAgree(range:)` in
   `SF/CoreTests/SnowflakeFoundryOracleTests.swift` over the same eight ranges, with the committed `plainCount` and
   `breadthFirst` (SnowflakeFoundrySolverTests.swift:206, :215), never copied: plain count 1; breadth-first depth =
   moves and its target the stored one; `PuzzleValidator.certify` with maximum length = moves gives one solved state
   and shortest = moves; explored at most 729. Prints `PROBE oracle-seconds` and `PROBE oracle-explored-max` beside the
   model's 9, 24, 124, 231, 687. Expected: 100 of 100. Check: `host-core`. After: 002. Refs: US3-AC2, FR-R03G2403-006,
-  SC-R03G2403-002.
-- [ ] T-R03G2403-036 [US3] (Lead) Read the compiler and the oracle file side by side before installation. Expected: no
+  SC-R03G2403-002. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-036 [US3] (Lead) Read the compiler and the oracle file side by side before installation. Expected: no
   oracle calls `solvingRules`, `accept` or the solver; the file's comment says that `plainCount` grows the ice with
   its own code while `breadthFirst` and `certify` judge with the committed growth. Check: the notes in the tick; no
-  run-check. After: 025, 035. Refs: FR-R03G2403-006.
+  run-check. After: 025, 035. Refs: FR-R03G2403-006. — Verified 2026-12-26: read before installation and again in the tree: the oracle file names `plainCount`, `breadthFirst` and `certify`, never the counter, `accept` or the solver; its header states which oracles use the committed growth.
 
 ## Phase 6: US4 — An authored teaching sequence (P2)
 
 **Goal**: two notes and two ideas open each band. **Independent test**: read tags, notes and ideas.
 
-- [ ] T-R03G2403-037 [P] [US4] (agent F) Authored tests in `SnowflakeFoundryCurriculumTests.swift`: entries 0 and 1 of
+- [X] T-R03G2403-037 [P] [US4] (agent F) Authored tests in `SnowflakeFoundryCurriculumTests.swift`: entries 0 and 1 of
   each band are authored, in order, with the recipe's tag, note, search index, moves and budget of §Fixtures; position
   0 uses the band's first idea and lacks its second, position 1 uses the second; no other entry has a tag or note;
   notes have 1 … 80 characters; no entry uses an idea of a later band; ideas used by crowd 56, facet 60, freeze 95,
   hexad 16, lock 84, long 22, thaw 70, trio 21, twin 57, wide 20 levels. Expected: pass on the resource. Check:
-  `host-core`. After: 034. Refs: US4-AC1, US4-AC2, FR-R03G2403-008, SC-R03G2403-005.
-- [ ] T-R03G2403-038 [US4] (Lead) Read the ten notes against their levels before `resource-write`: each is true of its
+  `host-core`. After: 034. Refs: US4-AC1, US4-AC2, FR-R03G2403-008, SC-R03G2403-005. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-038 [US4] (Lead) Read the ten notes against their levels before `resource-write`: each is true of its
   mould, seeds, ticks, locks and witness. A rewording goes through agent C's file and the spec only, before 046.
   Expected: ten confirmed notes. Check: the list in the tick; the digest does not cover notes, the byte comparison
-  does. After: 017, 003. Refs: FR-R03G2403-008.
+  does. After: 017, 003. Refs: FR-R03G2403-008. — Verified 2026-12-26: ten notes read against the stored levels (sf-001, 002, 021, 022, 041, 042, 061, 062, 081, 082): locks, seeds, ticks, free dials and solving moves agree with each text; none reworded.
 
 ## Phase 7: US5 — Refusals and reports (P2)
 
 **Goal**: everything bad fails closed with a typed error. **Independent test**: bad manifests, recipes and resources.
 
-- [ ] T-R03G2403-039 [P] [US5] (agent F) Failing manifest tests in `SnowflakeFoundryCurriculumTests.swift`: one case
+- [X] T-R03G2403-039 [P] [US5] (agent F) Failing manifest tests in `SnowflakeFoundryCurriculumTests.swift`: one case
   per check of 016, valid but for one field, in the contract's order: `manifest("id")`, `manifest("shapes")`,
   `manifest("authored")`; `shape(band:reason:)` with "name", "bounds", "seeds", "ticks", "growth", "prelocked",
   "mostLocked", "walk", "moves", "slack", "attempts", "ideas"; `recipe(index:reason:)` with "band", "position",
   "note", "search". Values lie just outside each bound (an id of 65 characters, a name of 33, bounds to 7, attempts 0
   and 10,001, a note of 81 characters and an empty one, search 10,000). Two bad fields report the first. The reason
   code is `r3-g24.curriculum`. Expected: at least 6 invalid manifests or recipes refused as stated. Check:
-  `host-core`. After: 037. Refs: US5-AC1, FR-R03G2403-003, FR-R03G2403-012, SC-R03G2403-007.
-- [ ] T-R03G2403-040 [US5] (agent F) Failing compile-refusal tests, same file: recipe 0 with search 0, 1 and 2, and
+  `host-core`. After: 037. Refs: US5-AC1, FR-R03G2403-003, FR-R03G2403-012, SC-R03G2403-007. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-040 [US5] (agent F) Failing compile-refusal tests, same file: recipe 0 with search 0, 1 and 2, and
   recipe 3 with search 7, as §Fixtures; the unfillable band makes `compile` throw exactly `exhausted(band: 4, level:
   82, rejections: ["bare": 1])` and returns no catalog (about 3 s serial, since band indices 0 … 3 compile first).
   Expected: fail against the stubs. Check: `host-core`. After: 039. Refs: US5-AC2, FR-R03G2403-008, FR-R03G2403-009,
-  SC-R03G2403-007.
-- [ ] T-R03G2403-041 [US5] (agent F) `tamperedResourcesAreRefused` in `SnowflakeFoundryCurriculumTests.swift`: the 28
+  SC-R03G2403-007. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-041 [US5] (agent F) `tamperedResourcesAreRefused` in `SnowflakeFoundryCurriculumTests.swift`: the 28
   tampers of contract `catalog-resource.md` §Tampers, listed in §Coverage, one parameterized case per tamper so that
   no case holds 28 loads. Each is one edit of the stored JSON tree, encoded canonically again, with the digest
   recomputed from the edited tree (not for 1 and 28). Tamper 2 gives `schema(2)`, 28 `digest`, 1 and 3 … 27
   `resource`. The table has 28 rows and reaches every step S0 … S15; the untouched tree decodes. Expected: 28 of 28
-  refused. Check: `host-core`. After: 040. Refs: US5-AC3, FR-R03G2403-010, SC-R03G2403-007.
-- [ ] T-R03G2403-042 [US5] (agent B) `SnowflakeFoundryCurriculum.swift`, part 3: `decode` through
+  refused. Check: `host-core`. After: 040. Refs: US5-AC3, FR-R03G2403-010, SC-R03G2403-007. — Verified 2026-12-26: commit 317090bfb; its cases are listed as passed in `host-core-r3` (exit 0, 180 tests in 14 suites).
+- [X] T-R03G2403-042 [US5] (agent B) `SnowflakeFoundryCurriculum.swift`, part 3: `decode` through
   `CurriculumDocument.decodeCatalog` with S0 … S15 in the contract's order: document; schema; id; 100 entries; 20 per
   band in place; index and `sf-NNN` id; level decodes; not flagged; target a board (`isBoard`); target grows the form;
   edits replay to the target; move count; budget not below the moves; idea known, contrast the first breaking edit
   with its judgement, `verify`, authored flag, idea and note in place; keys and fingerprints distinct
   (`hasDistinctKeys(_:)` over `seenKeys(of:)`, one per entry); digest. No solve at load. Expected: 041 passes. Check:
-  `host-core`; `load-measure`. After: 032, 024, 041. Refs: US5-AC3, FR-R03G2403-010, FR-R03G2403-012, SC-R03G2403-009.
+  `host-core`; `load-measure`. After: 032, 024, 041. Refs: US5-AC3, FR-R03G2403-010, FR-R03G2403-012, SC-R03G2403-009. — Verified 2026-12-26: commit 317090bfb; `build`, `documented-api` and `host-core-r3` exit 0 (180 tests in 14 suites), the tests named for it passed.
 
 ## Phase 8: Install, measure, resource and pins (lead)
 
-- [ ] T-R03G2403-043 (Lead) Install the nine drafted files of agents B … I (three sources, six test files). Compare
+- [X] T-R03G2403-043 (Lead) Install the nine drafted files of agents B … I (three sources, six test files). Compare
   every cross-agent name with the frozen list; scan each file: LF, line length, the source rules of §Conventions, no
   "RECORD" but the digest pin. Expected: `git status --short` adds only the nine files, the bootstrap and the
   `Package.swift` line. Check: the scan output in the tick. After: 014, 036 and every task of phases 3 … 7 but 038.
-  Refs: FR-R03G2403-012.
-- [ ] T-R03G2403-044 (Lead) Build, then the private-copy check. Expected: "Build complete!", no new warning in `SF`;
+  Refs: FR-R03G2403-012. — Verified 2026-12-26: commit 317090bfb: nine files installed and scanned: LF, no line above 120 characters in them, "RECORD" only in the pin rule's texts.
+- [X] T-R03G2403-044 (Lead) Build, then the private-copy check. Expected: "Build complete!", no new warning in `SF`;
   `no-private-symmetry` exits 0 and lists the compiler file (exit 1 means a private mirror). Check: run-checks `build`
-  and `no-private-symmetry`. After: 043. Refs: FR-R03G2403-007, FR-R03G2403-012; spec §Rejection as a duplicate.
-- [ ] T-R03G2403-045 (Lead) Full probe, alone. Expected: 13 ranges equal the probe table; accepted 198, 243, 144, 75,
+  and `no-private-symmetry`. After: 043. Refs: FR-R03G2403-007, FR-R03G2403-012; spec §Rejection as a duplicate. — Verified 2026-12-26: `build` exit 0 (Build complete!), no warning names a Snowflake Foundry file; `no-private-symmetry` exit 0 and lists the compiler file.
+- [X] T-R03G2403-045 (Lead) Full probe, alone. Expected: 13 ranges equal the probe table; accepted 198, 243, 144, 75,
   31 of 1,000 when summed; a non-zero test count. A difference is traced draw by draw from the first draft on. Check:
-  run-check `probe-full`. After: 044. Refs: FR-R03G2403-004, FR-R03G2403-009.
-- [ ] T-R03G2403-046 [US1] (Lead) Write the resource, alone. Expected: 1 test executed; `PROBE curriculum-digest
+  run-check `probe-full`. After: 044. Refs: FR-R03G2403-004, FR-R03G2403-009. — Verified 2026-12-26: `probe-full` exit 0, 6 tests: 13 ranges equal the probe table; accepted 198, 243, 144, 75, 31.
+- [X] T-R03G2403-046 [US1] (Lead) Write the resource, alone. Expected: 1 test executed; `PROBE curriculum-digest
   b1f46071…`, `PROBE curriculum-model-digest equal`; attempts 103, 106, 117, 188, 658; 100 `curriculum-line` lines;
   bytes and seconds noted (79,251 bytes in scratch; estimate 33 s). The next build copies the file. Check: run-check
-  `resource-write`. After: 045, 038. Refs: US1-AC1, FR-R03G2403-001, FR-R03G2403-010.
-- [ ] T-R03G2403-047 [US2] (Lead) Measure the recompiles. Expected: 100 entries equal; every `PROBE recompile …
+  `resource-write`. After: 045, 038. Refs: US1-AC1, FR-R03G2403-001, FR-R03G2403-010. — Verified 2026-12-26: `resource-write` exit 0, 1 test: digest b1f46071…aa02, model digest equal, attempts 103, 106, 117, 188, 658, 29.95 s; the file is byte-equal to the scratch resource.
+- [X] T-R03G2403-047 [US2] (Lead) Measure the recompiles. Expected: 100 entries equal; every `PROBE recompile …
   seconds` at most 10 s serial (worst estimate 7.5 s; 9.3 s with Phase Garden's factor 1.24). A longer case is split
   by slots in the range table, then `recompile-measure-r2`. Check: run-check `recompile-measure`. After: 046. Refs:
-  FR-R03G2403-002, SC-R03G2403-004.
+  FR-R03G2403-002, SC-R03G2403-004. — Verified 2026-12-26: `recompile-measure` exit 0: 100 entries equal, longest range 6.641 s.
 - [ ] T-R03G2403-048 [US2] (Lead) Measure `load()`, alone and serially. Expected: 1 test executed and `PROBE
   load-seconds` at most 1.0, read by the lead and quoted; exit 0 alone does not prove the budget. Check: run-check
   `load-measure`. After: 047. Refs: FR-R03G2403-010, SC-R03G2403-009.
@@ -495,19 +495,19 @@ oracles.
   FR-R03G2403-010 and SC-R03G2403-007 already say. Expected: `load-measure-r2` at most 1.0 s and 28 of 28 tampers
   refused. Otherwise ticked "not needed" with the measured value. Check: run-check `load-measure-r2`, same argv as
   `load-measure` (a rerun, not a planned row). After: 048. Refs: FR-R03G2403-010, SC-R03G2403-007, SC-R03G2403-009.
-- [ ] T-R03G2403-050 (Lead) CI-mode probe. Expected: attempts = accepted + rejections in five bands; `writeCurriculum`
+- [X] T-R03G2403-050 (Lead) CI-mode probe. Expected: attempts = accepted + rejections in five bands; `writeCurriculum`
   writes nothing, the resource unchanged (`git hash-object` before and after). Check: run-check `probe`. After: 049.
-  Refs: FR-R03G2403-009.
+  Refs: FR-R03G2403-009. — Verified 2026-12-26: `probe` exit 0, 6 tests; attempts = accepted + rejections in five bands; the resource kept its bytes.
 - [ ] T-R03G2403-051 [US2] (Lead) First RECORD run. Expected: exit 0, 13 suites (8 old, 5 new), more than 119 tests,
   no case over 30 s, `PROBE curriculum-digest` printed. A counter case above 10 s serial (read alone) is split by
   draft range. Check: run-check `host-core`. After: 050. Refs: all requirements (the RECORD run; 055 is the proof).
-- [ ] T-R03G2403-052 [US2] (Lead) Second RECORD run on the same tree. Expected: the same test count and digest as 051,
+- [X] T-R03G2403-052 [US2] (Lead) Second RECORD run on the same tree. Expected: the same test count and digest as 051,
   equal to `modelDigest`; if not, no pin is written. Check: run-check `host-core-r2`. After: 051. Refs:
-  FR-R03G2403-010, SC-R03G2403-004.
-- [ ] T-R03G2403-053 [US2] (Lead) Pin. Write the digest printed by both runs into `pinnedDigest`. Expected: the suite
-  passes with a non-zero test count. Check: run-check `pin`. After: 052. Refs: US2-AC2, FR-R03G2403-010.
-- [ ] T-R03G2403-054 [US2] (Lead) Pin set. Expected: "Test run with 1 test in 1 suite passed". Check: run-check
-  `pin-set`. After: 053. Refs: SC-R03G2403-004.
+  FR-R03G2403-010, SC-R03G2403-004. — Verified 2026-12-26: `host-core-r2` exit 0, 179 tests in 13 suites and digest b1f46071…aa02, both as in `host-core` and equal to the model.
+- [X] T-R03G2403-053 [US2] (Lead) Pin. Write the digest printed by both runs into `pinnedDigest`. Expected: the suite
+  passes with a non-zero test count. Check: run-check `pin`. After: 052. Refs: US2-AC2, FR-R03G2403-010. — Verified 2026-12-26: `pin` exit 0, 27 tests in 1 suite; digest line equal to the model.
+- [X] T-R03G2403-054 [US2] (Lead) Pin set. Expected: "Test run with 1 test in 1 suite passed". Check: run-check
+  `pin-set`. After: 053. Refs: SC-R03G2403-004. — Verified 2026-12-26: `pin-set` exit 0: Test run with 1 test in 1 suite passed.
 - [ ] T-R03G2403-055 (Lead) The whole target on the sealing tree. Expected: 14 suites; one test more than 051; the 119
   old tests and their pins unchanged (`git diff --stat` shows no R03-G24-01/02 file); every case at most 30 s. Check:
   run-check `host-core-r3`. After: 054. Refs: SC-R03G2403-001 … SC-R03G2403-008.
