@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/phase-garden/stills-lit/ios27",
+    "--b",
+    "docs/apps/phase-garden/stills-lit/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills-lit/ios27 --b docs/apps/phase-garden/stills-lit/ios27 --limit 0",
+  "elapsed_seconds": 0.199,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:00:49+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.stills-sums-27.log",
+  "log_sha256": "8eaf32129cb8659fc21c01522a26df01c98f4841eb36437aac3ce548b0500f9d",
+  "name": "stills-sums-27",
+  "started": "2026-12-27T08:00:49+00:00",
+  "timed_out": false
+}

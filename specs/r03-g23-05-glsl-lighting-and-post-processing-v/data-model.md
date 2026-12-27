@@ -1,6 +1,7 @@
 # Data Model: R03-G23-05 — Aurora Geode look
 
-All types are proposed immutable values unless marked; declarations in [contracts/look.md](contracts/look.md) and
+All types are implemented (3bf37e8aa, 49c58d839, 5baf94836), immutable values unless marked; declarations in
+[contracts/look.md](contracts/look.md) and
 [contracts/shaders.md](contracts/shaders.md). Nothing here is persisted. The only stored artifacts are five PNGs and
 `SHA256SUMS`.
 

@@ -2,8 +2,8 @@
 
 Files, agent C: `MoireObservatoryShaders.swift` and `MoireObservatoryLitDrawing.swift`; tests, agent D.
 
-**Proposed**; no GLSL here has been compiled. Row `sim-build-27-x` compiles the Swift, row `sim-27-look-x` is the first
-shader compile. GLSL ES 3.00 bodies without a `#version` line, no `vc_` definition (row `mo-no-vc-copy`), no `dFdx`,
+**Implemented** in `dcacf5ed5`; Swift and shaders compiled for iOS 27.2 (`sim-build-27-x`, `sim-27-look-x-r2`,
+2026-12-27). GLSL ES 3.00 bodies without a `#version` line, no `vc_` definition (row `mo-no-vc-copy`), no `dFdx`,
 `dFdy` or `fwidth` (row `mo-no-derivatives`), every constant interpolated from `MoireShading` through `GLSLLiteral`.
 Internal `enum MoireObservatoryShaders`.
 

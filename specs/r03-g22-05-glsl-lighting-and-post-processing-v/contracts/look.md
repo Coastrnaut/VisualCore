@@ -3,11 +3,11 @@
 Agent B: `MoireFootprint.swift` (§Footprint). Files, agent A: `MoireObservatoryLook.swift`, `MoireLineRule.swift`,
 `MoirePartCodes.swift`, `MoireShading.swift`.
 
-Everything here is **proposed**; nothing has been compiled. Values and formulas are those of [spec.md](../spec.md)
+**Implemented** in `d9b199306` (2026-12-27). Values and formulas are those of [spec.md](../spec.md)
 §Input schema and §Surface classes with the rulings of [plan.md](../plan.md) §Rulings. GLSL: [shaders.md](shaders.md).
 Encoding: [data-model.md](../data-model.md) §Canonical encoding. Reason code of every refusal: `r3-g22.look`. Every
 public declaration gets a `///` comment with range, cost and determinism. The count of public declarations starts from
-289 (R03-G22-04, S) and is read after row `documented-decls`.
+289 (R03-G22-04, S); `documented-decls` prints 515 (2026-12-27).
 
 ## Look values
 

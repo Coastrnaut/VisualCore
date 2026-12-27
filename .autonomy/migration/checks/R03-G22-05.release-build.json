@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--target",
+    "MoireObservatoryScene"
+  ],
+  "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target MoireObservatoryScene",
+  "elapsed_seconds": 6.195,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:01:34+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.release-build.log",
+  "log_sha256": "a7c9f1270c6d2b145ac871968e95b16ad841efd3856409967aa69913b6f1f2ef",
+  "name": "release-build",
+  "started": "2026-12-27T08:01:27+00:00",
+  "timed_out": false
+}

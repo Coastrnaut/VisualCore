@@ -1029,3 +1029,15 @@ the lead confirms or changes before T-003.
 - **The second look that asks**: the red-flash count of the safety tests becomes shared.
 - **The next readability study**: a sample ring must lie inside the shape it samples (R12). A triangle's inner radius is
   half its circumradius.
+
+## Hand-over (T-R03G2305-052, 2026-12-27)
+
+- **R03-G23-06**: at least 20 frames between two step starts and 10 between two cuts; at most 60 frame indices a
+  second; the level's authored camera is the centre of the orbit.
+- **R03-G23-07**: decides when `showsVerdict` is true.
+- **R03-G23-09**: pins the digest of the expanded shader sources and makes the visual replay golden.
+- **R03-G23-10**: `qualityTiers` equal to the four rows of the look table, with its test; looks at the dots, the upper
+  half of a curtain and the bars of a stray one at full screen (research.md D15).
+- **X-R03-G23**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255).
+- **The second look that asks**: the red-flash count of `AuroraGeodeLitSafetyTests` is ready to lift into the shared
+  test support.

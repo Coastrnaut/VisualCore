@@ -1,6 +1,7 @@
 # Data Model: R03-G22-05 — Moire Observatory look
 
-All types are proposed immutable values unless marked; declarations in [contracts/look.md](contracts/look.md). Nothing
+All types are implemented (d9b199306, dcacf5ed5), immutable values unless marked; declarations in
+[contracts/look.md](contracts/look.md). Nothing
 here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`. (M) marks a figure of the gate's model.
 
 ## Entities

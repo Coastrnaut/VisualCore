@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified, planned (rulings R1 … R11 carried in) and corrected by the checklist step (2026-12-27)
+**Status**: Implemented (2026-12-27; rulings R1 … R11 carried in); close pending
 
 **Ledger gate**: R03-G22-05 (migration ledger, game feature of experience R03-G22) · FR-R03G2205-###, SC-R03G2205-###,
 T-R03G2205-###
@@ -482,7 +482,7 @@ Drawing inputs, not look fields: one snapshot, or two with a `TickBlend`; the le
 index; an optional camera (none: the authored camera for the aspect) and the view size; Reduce Motion, Reduce Flashing,
 increased contrast.
 
-Proposed values:
+Values:
 
 | Field | Normal | Increased contrast |
 |---|---|---|
@@ -627,7 +627,8 @@ frame.
 - **Check of the model.** With the flat look it gives 180, 124, 116, 101 and 19 front pixels for `stars` in the five
   stills; the R03-G22-04 record holds 177, 122, 114, 99 and 18. The small difference comes from the sample row.
 - **View scale** at 256 pixels: 5.88 … 19.34 pixels per world unit over the 100 targets. Bars are 0.37 … 1.94 pixels
-  wide before the rule; 761 of 909 are widened (pixel size at each bar's middle), 1 reaches the limit 0.30.
+  wide before the rule; 761 of 909 are widened (pixel size at the bar's
+  middle on the front plane; on the middle plane, where the shader measures it, 762), 1 reaches the limit 0.30.
 - **Flat drawing:** 99 of the 382 caps at the targets have fewer than 10 front pixels, the least 2 (mo-082, mo-089).
 - **Stars over the witnesses:** 395 on targets, 482 strays, 5 forbidden. Median front pixels 33, 24 and 24. Least mean
   contrast against the 3-pixel band 5.04, 3.31 and 2.58.
@@ -723,7 +724,7 @@ Wavefront Weaver's shells, not Polar Waveglass's disc, not Interference Orchard'
   probe, simulator results and stills with SHA-256. The gate is sealed and recorded with README.md and
   `docs/automatedtesting.md` updated.
 
-## Files (proposed, not yet built)
+## Files
 
 `MO` = `Packages/ExperiencesRound03/MoireObservatory`.
 

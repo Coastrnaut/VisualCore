@@ -1,9 +1,9 @@
 # Contract: R03-G21-05 — Phase Garden look, records and refusals (`PhaseGardenLook.swift`, `BloomShading.swift`)
 
-Everything here is **proposed**; nothing has been compiled. Values and formulas are those of [spec.md](../spec.md)
+**Implemented** in `57810c7b5` (2026-12-27). Values and formulas are those of [spec.md](../spec.md)
 §Input schema and §Surface classes. Motion, codes and draw order: [motion.md](motion.md). GLSL and effects:
 [shaders.md](shaders.md). Reason code of every refusal: `r3-g21.look`. Every public declaration gets a `///` comment
-with range, cost and determinism; the count of declarations is read after row `documented-decls`, starting from 286
+with range, cost and determinism; `documented-decls` prints 487 declarations (2026-12-27), starting from 286
 (R03-G21-04, S).
 
 ## Look values

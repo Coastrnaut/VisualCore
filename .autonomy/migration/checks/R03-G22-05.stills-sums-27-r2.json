@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/moire-observatory/stills-lit/ios27",
+    "--b",
+    "docs/apps/moire-observatory/stills-lit/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --limit 0",
+  "elapsed_seconds": 0.222,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:00:49+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.stills-sums-27-r2.log",
+  "log_sha256": "9145756671c0f625101cf8067c60c49dc59a3c9c0629b55d7a7473d9388b0508",
+  "name": "stills-sums-27-r2",
+  "started": "2026-12-27T08:00:48+00:00",
+  "timed_out": false
+}

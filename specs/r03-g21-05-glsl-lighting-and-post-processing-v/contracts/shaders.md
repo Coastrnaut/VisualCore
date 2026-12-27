@@ -2,8 +2,8 @@
 
 Files: `PhaseGardenShaders.swift` and `PhaseGardenLitDrawing.swift`.
 
-**Proposed**; no GLSL here has been compiled. Row `sim-build-27-x` compiles the Swift, row `sim-27-look-x` is the
-first shader compile. GLSL ES 3.00 bodies without a `#version` line, no `vc_` definition, every constant interpolated
+**Implemented** in `e28061eea`; Swift and shaders compiled for iOS 27.2 (`sim-build-27-x`, `sim-27-look-x`,
+2026-12-27). GLSL ES 3.00 bodies without a `#version` line, no `vc_` definition, every constant interpolated
 from `BloomShading` through `GLSLLiteral`. Internal `enum PhaseGardenShaders`.
 
 ## Programs and uniform vectors

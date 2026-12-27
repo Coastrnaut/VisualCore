@@ -4,8 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Clarified and planned (O1 … O5 and R1 … R6 ruled on 2026-12-27, §Clarifications); corrected at the checklist
-step; ready for the tasks
+**Status**: Implemented (2026-12-27; O1 … O5, R1 … R6 and R12 of §Clarifications); close pending
 
 **Ledger gate**: R03-G23-05 (migration ledger, game feature of experience R03-G23) · FR-R03G2305-###,
 SC-R03G2305-###, T-R03G2305-###
@@ -517,7 +516,7 @@ order. The lamp albedo 0.30 and core of pins and dots and the tint shares 0.35, 
 and are not encoded, so a change of one does not change the digest; `palettesMatchTheSpec` compares them. Read from the
 scene compiler and not encoded: curtain foot 0.12 and height 0.90, light height 0.65, rod start 0.28, bed top 0.10 (S).
 
-Proposed values: light key (0.35, 0.82, 0.45), intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04),
+Values: light key (0.35, 0.82, 0.45), intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04),
 specular 48 / 0.35 (all but the key as in the sibling looks, S). bedAlbedo 0.25, bedCore 0.33, slabTint 0.5, traceCore
 0.6, traceWidth 0.18, causticPitch 0.16, causticSharp 4, causticShare 0.6; film 240 … 480 nm at index 1.45; signLevel
 0.25, rodLevel 0.25, strayLevel 0.22; badgeLevel 0.70, sourceLevel 0.62, beadLevel 0.62, ringLevel 0.66, auroraLevel
@@ -854,7 +853,7 @@ its gate must differ from this one.
   and no device is used before ImplementationLock-100.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` are updated with the record.
 
-## Proposed files (not yet built)
+## Files
 
 `AG` = `Packages/ExperiencesRound03/AuroraGeode`.
 

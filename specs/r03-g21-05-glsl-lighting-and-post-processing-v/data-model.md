@@ -1,6 +1,7 @@
 # Data Model: R03-G21-05 — Phase Garden look
 
-All types are proposed immutable values unless marked; declarations in [contracts/look.md](contracts/look.md) and
+All types are implemented (57810c7b5, e28061eea), immutable values unless marked; declarations in
+[contracts/look.md](contracts/look.md) and
 [contracts/motion.md](contracts/motion.md). Nothing here is persisted. The only stored artifacts are five PNGs and
 `SHA256SUMS`.
 

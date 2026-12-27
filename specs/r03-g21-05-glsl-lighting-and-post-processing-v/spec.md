@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented (2026-12-27); close pending
 
 **Ledger gate**: R03-G21-05 (migration ledger, game feature of experience R03-G21) · FR-R03G2105-###,
 SC-R03G2105-###, T-R03G2105-###
@@ -476,7 +476,7 @@ Constants of the twin (one owner, read by the GLSL): frosted (0.90, 0.92, 0.95),
 glow threshold 0.55. Read from the scene compiler and not encoded: tick origin 2.40, tick pitch 0.40, head radius 1.60,
 petal base 0.86, petal heights 0.12 and 0.04, pip base 0.10, pip heights 0.10 and 0.04 (S).
 
-Proposed values: the shared light of the earlier looks (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10,
+Values: the shared light of the earlier looks (key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10,
 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35; S). bedAlbedo 0.25, steelAlbedo 0.40; bedCore 0.33, calmCore
 0.10, gustCore 0.10, dimLevel 0.5, steelCore 0.03, arcCore 0.25, nudgeCore 0.12, stemCore 0.22, spentCore 0.10,
 petalCore 0.10, corollaCore 0.20, syncCore 0.10, trailCore 0.30; mandalaShare 0.10, scallop 0.5, lineSharp 4; slotGain
@@ -837,7 +837,7 @@ Time-Lock Labyrinth's doors on a path, not Color Vaults' pools, not Wavefront We
   and no device is used before ImplementationLock-100.
 - The gate is sealed and recorded; README.md and `docs/automatedtesting.md` are updated with the record.
 
-## Proposed files (not yet built)
+## Files
 
 `PG` = `Packages/ExperiencesRound03/PhaseGarden`.
 

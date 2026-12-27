@@ -1,7 +1,8 @@
 # Contract: R03-G23-05 — Aurora Geode shaders and lit drawing
 
-Files: `AuroraGeodeShaders.swift`, `AuroraGeodeLitDrawing.swift` and the simulator suites (agent D). Everything is
-**proposed**. Shading formulas have one owner, `AuroraGeodeShading`; constants reach GLSL through `GLSLLiteral`. Form:
+Files: `AuroraGeodeShaders.swift`, `AuroraGeodeLitDrawing.swift` and the simulator suites (agent D). **Implemented** in
+`49c58d839` and compiled for iOS 27.2 (2026-12-27). Shading formulas have one owner, `AuroraGeodeShading`; constants
+reach GLSL through `GLSLLiteral`. Form:
 one fragment text with `#define AG_PROGRAM`, as in R03-G19-05. Look values, states and the beat are uniforms, so nothing
 recompiles during play. The source defines only `ag_` functions and `AG_` constants.
 

@@ -1,6 +1,6 @@
 # Contract: R03-G21-05 — present, step rule, states, codes and draw order (`BloomPartCodes.swift`)
 
-**Proposed**; nothing has been compiled. Host-tested, pure, `Sendable`, no clock.
+**Implemented** in `57810c7b5` (2026-12-27). Host-tested, pure, `Sendable`, no clock.
 
 ## Present
 

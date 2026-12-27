@@ -1,7 +1,8 @@
 # Contract: R03-G23-05 — Aurora Geode look, codes, step and twin
 
-Files: `AuroraGeodeLook.swift` (agent A), `AuroraGeodePartCodes.swift` (B), `AuroraGeodeShading.swift` (C). Everything
-here is **proposed**; of the files only the declarations were compiled, with empty bodies (analyze, 2026-12-27). Values
+Files: `AuroraGeodeLook.swift` (agent A), `AuroraGeodePartCodes.swift` (B), `AuroraGeodeShading.swift` (C).
+**Implemented**
+in `3bf37e8aa`, alphaTop by R12 in `5baf94836` (2026-12-27). Values
 and formulas are those of [spec.md](../spec.md) §Input schema, §Surface classes and §Step shares; only what the spec
 leaves open is fixed here. (R1), (R2), (R3), (R5) and (R6) mark points ruled at the plan step (spec §Session 2026-12-27,
 plan). GLSL: [shaders.md](shaders.md). Reason code of every refusal: `r3-g23.look`. Every public declaration gets a

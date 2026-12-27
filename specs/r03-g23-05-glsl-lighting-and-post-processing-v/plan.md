@@ -3,7 +3,8 @@
 **Branch**: `main` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Gate**: `R03-G23-05`
 
 **Input**: the clarified specification, the independent model `g2305`, the scene of R03-G23-04 and the sibling plans.
-Everything without a cited source is **proposed** and not built. (M) marks a model prediction, (S) a committed source
+Implemented on 2026-12-27; the plan is kept as written, with ruling R12 of the spec added. (M) marks a model prediction,
+(S) a committed source
 or record, (E) an estimate. A figure only a build can give is written "after row <name>".
 
 ## Summary

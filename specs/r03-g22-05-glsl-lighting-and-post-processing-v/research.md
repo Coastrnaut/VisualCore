@@ -188,3 +188,18 @@ Read against HEAD (`785d558d0`) and the uncommitted drafts of R03-G20-05 and R03
 - **Vertex rules, fringe, cap radius**: no sibling has the same rule.
 - Blocks B1 … B8 stand in the contracts and declare every type, member and seam that a second agent uses. No look value
   changed.
+
+## D11 — The pictures of iOS 27.2 (2026-12-27, simulator, 256 × 256 px; no device evidence)
+
+- **mo-001 target**: four warm stars at once; two lattices in two colours; soft pools only at the crossings.
+- **mo-021 target**: the bars run unbroken from edge to edge; every offset dial shows its hand.
+- **mo-041 target**: three layers in three colours; slope and height tell them apart too; the glyphs on the dials need a
+  larger picture.
+- **mo-061 target**: the stars stand before the dense lattice; the rods read as a frame and stay darker than the stars.
+- **mo-081 target**: all three stars are there, small but the brightest marks (11 px, contrast 3.68); the console is
+  quieter.
+- **Drawn checks**: mo-061 with a forbidden star shows it red and round; mo-019 shows the red mark over the frame and no
+  bright frame; the two edits in change show dim bars between two rests, no jump of light.
+- **mo-066, one step off**: empty rings mark the missed targets and white balls the wrong crossings; the pools lie at
+  the crossings beside the rings. The way can be read, but the pools are faint and the rings carry it. No value was
+  changed; R03-G22-10 judges it at full screen, and `fringeVeil` falls first if it is not enough.

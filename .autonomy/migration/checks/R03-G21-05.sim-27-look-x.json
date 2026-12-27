@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhaseGardenSceneTests/PhaseGardenLookTests",
+    "PhaseGardenSceneTests/PhaseGardenLookPinTests",
+    "PhaseGardenExperienceTests/PhaseGardenLookParityTests",
+    "--result-name",
+    "r03g2105-look-27-x"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests/PhaseGardenLookTests PhaseGardenSceneTests/PhaseGardenLookPinTests PhaseGardenExperienceTests/PhaseGardenLookParityTests --result-name r03g2105-look-27-x",
+  "elapsed_seconds": 101.541,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:57:39+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.sim-27-look-x.log",
+  "log_sha256": "fe97b274d2b620dc2c8f29878bfdb8aabe5b1b735e71f572da4e246e4b9868b1",
+  "name": "sim-27-look-x",
+  "started": "2026-12-27T07:55:58+00:00",
+  "timed_out": false
+}

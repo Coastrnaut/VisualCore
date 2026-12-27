@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "10d8407c5",
+    "--",
+    "docs/apps/phase-garden/stills"
+  ],
+  "command": "git diff --exit-code --stat 10d8407c5 -- docs/apps/phase-garden/stills",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:00:49+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.g2104-stills-unchanged.log",
+  "log_sha256": "24d6df92341c2c507b9feb033f7c953ec15bb7381cf9a352ec535c005ce0928f",
+  "name": "g2104-stills-unchanged",
+  "started": "2026-12-27T08:00:49+00:00",
+  "timed_out": false
+}
