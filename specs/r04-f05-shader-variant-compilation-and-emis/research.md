@@ -45,8 +45,9 @@ include. The limit is a constant of its own (64) because `ResourceRegistry` is m
 - **Lengths:** worst deviation from 1 over 60,000 rays 1.1e-15 (model).
 - **Figures (model):** 35.264390°, 34.733042°, 34.218760°; critical angles 41.8103°, 41.1395°, 40.4927°; at 41° only
   blue is reflected.
-- **Zero input on the GPU:** the specification asks for a "mirror fallback"; with a zero vector there is no mirror. The
-  contract fixes it: a zero normal passes the ray on, a zero ray leaves along the normal, never a zero direction.
+- **Zero input on the GPU:** the clarified draft asked for a "mirror fallback"; with a zero vector there is no mirror
+  (A5). The contract fixes it: a zero normal passes the ray on, a zero ray leaves along the normal, never a zero
+  direction.
 - **Rejected:** GLSL `refract` (returns zero at total reflection and has no fixed order); renormalising the result.
 
 ## D5. Contour: the edge stops growing (amendment A1)
@@ -61,8 +62,11 @@ one tone of 2h ÷ s + ½.
 0.40 and 0.7 of the specification and makes a line of half width 0 vanish.
 
 **Other bounds added:** spacing 1e-6 … 1e6 and |value| ≤ 1e12 (specification: "> 0", "finite"), so that no quotient
-overflows and the GPU clamp is the same range. **Footprint:** the caller computes it from distance and facing angle;
-`dFdx` stays out, since the twin could not follow it.
+overflows and the GPU clamp is the same range. On the GPU binary32 bounds the use further: at 512 spacings the
+fraction is off by about 3e-5, so the line keeps to 2/255 only while its edge is at least 0.02 spacings wide.
+
+**Footprint:** the caller computes it from distance and facing angle; `dFdx` stays out, since the twin could not follow
+it.
 
 ## D6. The glow key changes no stored graph
 
@@ -70,7 +74,8 @@ overflows and the GPU clamp is the same range. **Footprint:** the caller compute
   defaults into `ValidatedGraph.parameters`, which nothing encodes.
 - **Who encodes glow:** the look digests use `GlowSettingEncoding.encodingFields` (threshold, knee, intensity, radius,
   quality; for example AuroraGeodeLook.swift:356, BesselFountainLook.swift:352, ColorAlchemySpiresLook.swift:330).
-  Harmonic Helix encodes its own `glow` field (HarmonicHelixLook.swift:244–256). No recorded look encodes a graph.
+  Harmonic Helix encodes its own `glow` field (HarmonicHelixLook.swift:244–256). No recorded look encodes a graph. The
+  other side of it: a look digest cannot show which key was used, so a game with the peak key adds it (data model).
 - **`GlowSetting.graph(reduceFlashing:)`** keeps its text; its seven parameters are pinned by `GlowSettingTests`.
 - **Programs:** `EmissivePass.init` builds three as today; the peak prefilter is built in `run` on first need. The
   effect shader lists stay at 3 and 10 entries, which two existing tests count.
@@ -92,11 +97,14 @@ knee code. If the old line ever changes, the replacement does nothing; `peakText
 
 - **Rest:** c + (p − c) · 1 + 0 is not p bit for bit, and −0 + 0 is +0. Twin and GLSL therefore return early.
 - **Mirrored frames:** `TickBlend` gives equal progress for a step and its undo, so equal arguments give equal bits.
+- **Bounds (checklist F2):** "finite" was not enough: rate 1e308 was accepted and gave NaN. Coordinates end at ±1e6,
+  the rate at ±1e3, the angle at ±1e6.
 - **Axis:** accepted within 1e-9 and stored normalised; otherwise the return error would be about 1e-9 · |p|, over the
   1e-12 of SC-004.
 - **Return and normals (model):** worst return error 4.0e-15 (move) and 2.3e-14 (twist) on 125 points in ±4; 3.3e-14
-  over 20,000 random cases; normals within 9.9e-10 of central differences. The specification says 3.8e-14 and 7.9e-9
-  for another random set; both are inside the limits.
+  over 20,000 random cases; normals within 9.9e-10 of central differences. The draft of the specification
+  had 3.8e-14 and 7.9e-9 from another random set (A8). The limit of 1e-12 belongs to the named motions: growth 1e-3
+  with a shift of 1e3 returns within 9e-11, and a twist of rate 1e3 within 9e-12.
 - **Sine and cosine** come from the platform library and may differ in the last bit, so tests use tolerances and a
   digest of rounded values, not raw bits, and the rule holds in debug and release.
 - **No inverse for normals:** picking needs points only. A **straight touch ray does not stay straight** under a twist:
@@ -119,9 +127,10 @@ directly. **Reused:** `ParityRun`, `ParityScene`, `ParityGrid`, `ProjectedCovera
 ## D10. Where the glow tests can live
 
 `VisualCoreRenderingTests` does not depend on `VisualCoreEffects` (Packages/VisualCoreRendering/Package.swift), so
-stills 5 and 6 cannot be in `Round4ShaderStillsTests` as the specification says. They go to `Round4GlowStillsTests` in
-`VisualCoreEffectsTests`. That target lacks the products VisualCoreScenes, VisualCoreMath, VisualCoreParameters and
-VisualCoreTestSupport; the lead adds the ones the suite imports (amendment A3). The row `stills-27-x` names both suites.
+stills 5 and 6 cannot be in `Round4ShaderStillsTests` as the clarified draft said (A3). They go to
+`Round4GlowStillsTests` in `VisualCoreEffectsTests`. That target lacks the products VisualCoreScenes, VisualCoreMath,
+VisualCoreParameters and VisualCoreTestSupport; the lead adds the ones the suite imports (amendment A3). The row
+`stills-27-x` names both suites.
 
 `EmissiveRun` (test helper, EmissivePassTests.swift) gains `var key: GlowKey = .luminance`; its `params` hold `key` only
 for peak, so every existing emissive test keeps sending the seven parameters.
@@ -140,7 +149,8 @@ move-position and twist-position 0). That is a stand-in for a GPU, not a measure
 
 ## D13. API size
 
-`check_public_api.py`'s own scan, applied to the declarations of the contract, counts 44 new lines:
+`check_public_api.py`'s own scan, applied to the declarations of the contract, counts 44 new lines (counted again at
+checklist):
 VisualCoreShaderSource 28, VisualCoreRendering 11, VisualCoreEffectsGraph 4, VisualCoreParameters 1. Several fields
 repeat an existing line of their module (for example `public let vertex: String`) and so add none.
 

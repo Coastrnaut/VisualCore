@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified, amended at plan (2026-12-27); nothing below is built
+**Status**: Clarified, amended at plan and at checklist (2026-12-27); nothing below is built
 
 **Ledger gate**: R04-F05 (migration ledger, shared round feature) · FR-R04F05-###, SC-R04F05-###, T-R04F05-###
 
@@ -121,6 +121,34 @@ what stands now; the text is corrected in place.
 - **A8, computed values (Formulas P4b).** Old: 3.8e-14 and 7.9e-9 from a draft calculation. Now: 3.3e-14 and 9.9e-10
   from the plan's model. The limits do not change.
 
+### Amended at checklist, 2026-12-27
+
+One line per finding of [checklists/shading.md](checklists/shading.md); the text is corrected in place.
+
+- **F1, still 4.** A six-sided prism hides a missing twist; three flat slabs, stray measured against the lit pixels.
+- **F2, P4 ranges.** Centre and shift within ±1e6, angle within ±1e6, rate within ±1e3; an endless rate gave NaN.
+- **F3, P5 cap.** With the peak key the setting's `softStartAbove` must be the peak cap, not a luminance cap.
+- **F4, P5 look digest.** The look encoding does not hold the key; a game that uses the peak key adds it itself.
+- **F5, P5 stored graphs.** A graph without `key` reads as 0; one that already holds a `key` is obeyed or refused.
+- **F6, P5 failure proof.** `EffectRenderer` gains an internal test switch, or the failed peak program is untestable.
+- **F7, P2 ranges.** Vector lengths 1e-10 … 1e150 on the CPU and up to 1e18 on the GPU; beyond, a ray became zero.
+- **F8, `glow-peak` grid.** The colour index is min(⌊x ÷ 9⌋, 6); it ran to 7 with seven colours.
+- **F9, still 2.** Solid, sky and number of pixels are fixed; the difference counts in both directions.
+- **F10, stills 5 and 6.** Colours are pure, and "around" is the ring 3 to 6 pixels from the tube.
+- **F11, still 1.** It must show that the moving stage moves; coverage alone did not.
+- **F12, still 3.** The footprint is one real pixel; 0.035 was three quarters of one. Spacing 0.2, half width 0.02.
+- **F13, P3 on the GPU.** 2/255 holds for |value| ≤ 512 spacings and a footprint of at least 0.02 spacings.
+- **F14, P3 mean.** Scenario 1 holds from a footprint of s · 10⁻⁴ on; a thinner one counts as that.
+- **F15, P4 return.** 1e-12 is promised for the named motions, not for every accepted one.
+- **F16, two commits.** Between them `key` 1 is accepted and draws the luminance glow; no game may use it yet.
+- **F17, audit script.** It exits 1 while a piece is missing; that run is no check row before both commits.
+- **F18, P4 normals.** The input normal is a unit vector; twin and shader test rest by the same condition.
+- **F19, audit verdicts.** FR-001 gains the verdict "lift", which three of the 37 needs have.
+- **F20, look digests.** The row runs 19 tests over the digests of 18 games.
+- **F21, peak cap range.** Cap 0 … 1e6; a cap above 3.4e38 was kept on the CPU and black on the GPU.
+- **F22, commands.** The `-k` patterns are quoted, and the iOS 26.5 row allows for its own build.
+- **F23, research.** Three places quoted statements of the specification that the plan had already replaced.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each program class brings its own stages and switches (Priority: P1)
@@ -153,7 +181,7 @@ reverse, and a touch on the moved shape finds the right part.
 private turn or growth code, none with a shared inverse.
 
 **Independent Test**: on the host, inverse after forward returns the start position within 1e-12 for fixed points in
-±4. On the simulator, the drawn positions equal the CPU twin within 2/255.
+±4 and the named motions. On the simulator, the drawn positions equal the CPU twin within 2/255.
 
 **Acceptance Scenarios**:
 1. **Given** a motion at rest, **When** it is applied, **Then** position and normal come back bit for bit.
@@ -191,8 +219,8 @@ draws distance bands. Seen at a flat angle, the lines fade into an even tone and
 distance 0.125 and 0 half-way; at footprint 0.5 it gives 0.7 everywhere **(computed)**.
 
 **Acceptance Scenarios**:
-1. **Given** a footprint of at most a quarter of the spacing, **Then** the mean over one spacing is
-   (2 · half width + footprint) ÷ spacing.
+1. **Given** a footprint from 10⁻⁴ to a quarter of the spacing, **Then** the mean over one spacing is
+   (2 · half width + footprint) ÷ spacing. A smaller footprint counts as 10⁻⁴ of the spacing.
 2. **Given** any footprints of at least half the spacing, **Then** the value is one and the same,
    2 · half width ÷ spacing + ½, at every point and for every such footprint (no pattern, no brightening).
 3. **Given** a field that is a sum of waves, **When** its contours are lit, **Then** the colour stays within the
@@ -214,7 +242,7 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 **Acceptance Scenarios**:
 1. **Given** a glow without the new key, **Then** the frame, programs and graph are byte-equal to today's.
 2. **Given** the peak key and a non-emitting part capped by its peak channel below the soft start, **Then** it never
-   glows, whatever its hue.
+   glows, whatever its hue. A part capped by luminance only may glow: a blue at luminance 0.07 has peak 1.
 3. **Given** Reduce Flashing, **Then** the intensity is halved and the limiter follows, as today.
 
 ---
@@ -225,15 +253,20 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
   the number of a class is a duplicate; a define with a `GL_` name or `__` is refused by `DefineSet`.
 - **P2:** a zero normal or zero ray is refused by the twin; on the GPU a zero normal passes the ray on, a zero ray
   leaves along the normal and both zero give (0, 0, 1); a ray along the normal passes straight; a normal facing away
-  is turned towards the viewer first.
+  is turned towards the viewer first; a vector longer than about 1e154 is refused by the twin, and the GPU keeps its
+  promises up to a length of 1e18.
 - **P3:** negative values repeat evenly; a value exactly half-way has one distance; half width 0 is a pure pixel line;
   half width above a quarter of the spacing is refused (lines would merge); the line's soft edge never exceeds half a
   spacing.
 - **P4:** growth 0 has no inverse and is refused; a part that must vanish is moved outside the clip volume by its game,
   as Phase Garden does; a twist of a point on the axis leaves it in place; an axis off unit length by up to 1e-9 is
-  stored normalised.
+  stored normalised; a rate beyond ±1e3 is refused, because an endless angle has no sine; a normal that is not a unit
+  vector is outside the contract.
 - **P5:** a dark blue below the threshold stays dark; a grey has equal keys, so both modes agree; a saturated blink
   changes the mean luminance only a little, so the limiter hardly acts and the game's own flash count must hold.
+  A stored graph without `key` is read as key 0. No recorded graph holds a `key`; one that did would be obeyed (0 … 1)
+  or refused, where it was ignored with a warning before. Between the two commits of the gate, key 1 is accepted but
+  still draws the luminance glow.
 - **P6:** a period below 1 gives gain 1, as `TravellingWave.gain` does.
 
 ## Requirements *(mandatory)*
@@ -243,7 +276,8 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 - **FR-R04F05-001 (audit)**: The feature MUST deliver `docs/architecture/shading-audit-round4.md`. It lists for each
   family and all 25 games the shading demands of round4.md section 3.2 and the nine portrayal needs of the geometry
   audit (docs/architecture/geometry-audit-round4.md:61, :63, :86, :98, :120, :136, :151, :162, :174), each as covered,
-  composition, gap or R04-F06, with file and line. A script MUST check every named declaration.
+  composition, gap, lift or R04-F06, with file and line. A script MUST check every named declaration and MUST exit
+  non-zero while one is missing.
 - **FR-R04F05-002 (P1, stage table)**: `LitProgramSource.table(stages:backdrop:)` MUST build the table from
   `LitProgramStage` values (class, vertex text and name, fragment text and name, `DefineSet`). It MUST expand both
   stages
@@ -264,18 +298,25 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 - **FR-R04F05-006 (P4, motion)**: `VertexMotion.Move` MUST provide (a) turn, uniform growth and shift about a centre
   and `VertexMotion.Twist` (b) twist about an axis, each with `vc_motion…` in GLSL, for position and normal. The exact
   inverse on the CPU MUST exist for positions; none is given for normals. The axis MUST be stored normalised. At rest
-  both MUST return the input bit for bit. Sine and cosine of the turn MUST be computed on the CPU and passed in.
+  both MUST return the input bit for bit, and twin and shader MUST test rest by the same condition. Inputs MUST be
+  bounded as in the input schema, so that an accepted motion never gives a value that is not finite. Sine and cosine
+  of the turn MUST be computed on the CPU and passed in.
 - **FR-R04F05-007 (P5, peak key)**: The `emissive` pass MUST accept `key` (0 luminance, the default; 1 largest
   channel). Key 1 MUST use its own prefilter program, built only when first used. With key 0 the three existing
-  fragment texts, the program count and every frame MUST stay as they are. `EmissiveReference` MUST gain the twin.
+  fragment texts, the program count and every frame MUST stay as they are. A graph stored without `key` MUST be read
+  as key 0. If the peak program cannot be built, the pass MUST hand its input through, and a test MUST show it.
+  `EmissiveReference` MUST gain the twin.
 - **FR-R04F05-008 (P5, glow and cap)**: `GlowSetting.graph(reduceFlashing:key:)` MUST be an added overload, and
   `GlowSetting` MUST keep its stored fields and `encodingFields`. `LitShading.capPeak` with its GLSL twin MUST scale a
-  colour so its largest channel does not exceed a cap, keeping the hue.
+  colour so its largest channel does not exceed a cap, keeping the hue. The text of the overload MUST say that with the
+  peak key the `softStartAbove` of the setting has to be that peak cap, and that a game which uses the peak key adds
+  the key to its own look encoding, because `encodingFields` does not hold it.
 - **FR-R04F05-009 (P6, breath)**: `TravellingWave.breath(rhythm:beat:period:)` MUST equal `gain` with core 1, wave 0,
   length 1 and position 0 bit for bit. The five recorded games MUST NOT be edited in this gate.
 - **FR-R04F05-010 (library rules)**: New GLSL MUST be in new include files with guards, `highp` and no texture, no
   uniform block and no loop. Each MUST compile alone and together with all others. No existing file under `vc` and no
-  existing effect text MUST change. Each twin MUST match its GPU form within 2/255 per 8-bit channel.
+  existing effect text MUST change. Each twin MUST match its GPU form within 2/255 per 8-bit channel inside the
+  GPU range of the input schema.
 - **FR-R04F05-011 (compatibility)**: Every stored digest, still, golden value, shader source pin and package manifest
   of a recorded game MUST stay unchanged. The public API MUST only gain lines. Every declaration MUST have `///` text
   with range, cost and determinism.
@@ -304,10 +345,10 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 | Piece | Input | Range | Refused with |
 |---|---|---|---|
 | P1 | class number; texts; names; `DefineSet` | unique; ≤ 64 classes; expanded text ≤ 64 KiB; ≤ 32 defines | `LitProgramTableError` |
-| P2 | ray, normal; ratios | finite, not zero; each 0.5 … 2 | `DispersionError` |
-| P3 | value; spacing; half width; footprint | within ±1e12; 1e-6 … 1e6; 0 … spacing ÷ 4; finite and ≥ 0 | `ContourError` |
-| P4 | centre, axis, shift; angle or rate; growth | finite; unit axis within 1e-9, stored normalised; growth 1e-3 … 1e3 | `VertexMotionError` |
-| P5 | `key`; cap | exactly 0 or 1 in the overload; cap ≥ 0 and finite | schema refusal; cap falls to 0 |
+| P2 | ray, normal; ratios | length 1e-10 … 1e150 (GPU: up to 1e18); each 0.5 … 2 | `DispersionError` |
+| P3 | value; spacing; half width; footprint | within ±1e12; 1e-6 … 1e6; 0 … spacing ÷ 4; finite and ≥ 0 (GPU: value within 512 spacings, footprint ≥ 0.02 spacings) | `ContourError` |
+| P4 | centre, shift; axis; angle or rate; growth | coordinates within ±1e6; unit within 1e-9, stored normalised; angle ±1e6, rate ±1e3; 1e-3 … 1e3 | `VertexMotionError` |
+| P5 | `key`; cap | exactly 0 or 1 in the overload; cap 0 … 1e6 | schema refusal outside 0 … 1; a negative or non-finite cap counts as 0 |
 | P6 | rhythm; beat; period | as `TravellingWave.gain` | none: gain 1 |
 
 **Impossible states.** Refused: two programs of one class; a half-expanded table; growth 0; merged contour lines. Cannot
@@ -346,7 +387,8 @@ does not ask for it; a rule result read from a shader.
 - **SC-R04F05-003**: P3 gives 1, 0.5, 0 and 0.7 for the four values of User Story 4 within 1e-9; its mean over one
   spacing is 0.25 at footprint 0.05 and 0.40 at 0.2 within 1e-6; at footprints 0.5, 0.8, 1, 3 and 50 it is 0.7
   everywhere within 1e-9.
-- **SC-R04F05-004**: P4 returns fixed positions in ±4 within 1e-12 for both forms; 100 % of rest cases and of mirrored
+- **SC-R04F05-004**: P4 returns fixed positions in ±4 within 1e-12 for the motions M0 … M3 and T0 … T3 of the data
+  model; every bound of the input schema is refused just outside; 100 % of rest cases and of mirrored
   frames are bit-equal; normals agree with finite differences within 1e-6.
 - **SC-R04F05-005**: With threshold 0.55 and knee 0.2 the peak key gives 0.45 for 7 of 7 test colours within 1e-4; the
   luminance key still gives 0 for red, blue and magenta; 3 of 3 existing emissive texts are byte-equal.
@@ -376,12 +418,12 @@ The plan MUST confirm the computed values with an independent Python model befor
 
 | Still | Shows | Check |
 |---|---|---|
-| 1 `stages` | three classes with two vertex stages in one picture | each class covers more than 0 and fewer than all pixels |
-| 2 `dispersion` | a chamfered octahedron with code-made sky, spread 0.02 | red and blue differ somewhere; with spread 0 the picture is the single-ray one |
+| 1 `stages` | three classes with two vertex stages in one picture | each class covers its own CPU mask (≥ 0.95 covered, ≤ 0.02 stray); the moved cubes miss their unmoved mask |
+| 2 `dispersion` | a chamfered octahedron with code-made sky, spread 0.02 | at least 40 pixels where red and blue differ by 8/255 or more; with spread 0 the picture is the single-ray one |
 | 3 `contours` | bands on a sphere up to a flat view | bright and dark rows near the centre; flat rim region varies by at most 2/255 |
-| 4 `motion` | a prism at rest, turned and twisted | lit pixels match the CPU mask (≥ 0.95 covered, ≤ 0.02 stray) |
-| 5 `glow-luminance` | red, blue and yellow tubes, today's key | halo only around yellow |
-| 6 `glow-peak` | the same tubes, peak key | halo around all three; the hue of each halo is its tube's within 10° |
+| 4 `motion` | a flat slab at rest, moved and twisted | each slab matches its CPU mask (≥ 0.95 covered, ≤ 0.02 of its lit pixels stray); the unmoved and the counter-twisted slab fail the same check |
+| 5 `glow-luminance` | red, blue and yellow tubes, today's key | in the ring 3 to 6 pixels outside a tube: light around yellow, exactly 0 around red and blue |
+| 6 `glow-peak` | the same tubes, peak key | light in the ring of all three; the mean hue of each ring is its tube's within 10° |
 
 ## Counterexamples (real cases from the code and its history)
 
@@ -430,7 +472,7 @@ directory. The plan may split rows, not drop them.
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b <export>/docs/architecture/shading-audit-round4/ios27 --limit 0` | exact copy |
 | `includes-unchanged` | `git diff --exit-code --diff-filter=MDR <base> -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL` | no old file changed |
 | `games-unchanged` | `git diff --exit-code <base> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03` | see Assumptions on parallel gates |
-| `audit-probe` | `python3 .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md` | every declaration found |
+| `audit-probe` | `python3 .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md` | every declaration found; exit 1 while one is missing, so it runs after both commits |
 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md` | names in the baseline |
 | `api` | `python3 scripts/check_public_api.py` | baseline equal, 0 undocumented (after `--update`) |
 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 |
@@ -438,9 +480,9 @@ directory. The plan may split rows, not drop them.
 | `render` | `python3 scripts/render_autocreator.py --check` | feature map rendered |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 |
-| `script-tests-a` | `python3 scripts/test_scripts.py -k __main__.[A-L]*` (alone) | exit 0 |
-| `script-tests-b` | `python3 scripts/test_scripts.py -k __main__.[M-Z]*` (alone) | exit 0 |
-| `script-tests-c` | `python3 scripts/test_scripts.py -k tool_tests_*` (alone) | exit 0 |
+| `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | exit 0 |
+| `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | exit 0 |
+| `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (alone) | exit 0 |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | exit 0 |
 
 Also required: every Spec Kit step with its skill, converge until nothing is appended, then seal and record. A run that
@@ -482,7 +524,8 @@ New:
 - `.autonomy/private/lead-scripts/r04f05/r04f05_model.py`, `…/audit_round4_shading.py` (private folder, not committed)
 
 Modified:
-- `EG`/PassSchemas.swift (`key`) and `FX`/EffectPasses.swift (`EmissivePass` picks the prefilter)
+- `EG`/PassSchemas.swift (`key`), `FX`/EffectPasses.swift (`EmissivePass` picks the prefilter) and
+  `FX`/EffectRenderer.swift (one internal test switch for the peak text)
 - `EmissiveSchemaTests.swift` (its full parameter list at :17–21 gains `key`) and `ShaderBundleTests.swift` (its include
   list gains four names); `EmissivePassTests.swift` (its reference helper gains the key)
 - `Packages/VisualCoreRendering/Package.swift`: the test target `VisualCoreEffectsTests` gains the products it imports

@@ -23,7 +23,8 @@ python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --
 ```
 
 Expected before the build: 13 pending names and `PASS 37 needs, 37 declarations`. After the build, without
-`--before-build` and with `--audit docs/architecture/shading-audit-round4.md`, nothing is pending.
+`--before-build` and with `--audit docs/architecture/shading-audit-round4.md`, nothing is pending. Until both windows
+are committed that second form exits 1 by design; it is not run as a check before then.
 
 ## Host
 
@@ -46,7 +47,7 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 \
     --filter 'lookDigestIsPinned|pinnedLookDigest|lookDigestIsTheEncodingDigest'
 ```
 
-Expected: 19 tests; no stored look digest changed through the new schema parameter.
+Expected: 19 tests over 18 games; no stored look digest changed through the new schema parameter.
 
 ## Simulator (iOS 27.2, from the export; build once)
 
@@ -93,6 +94,7 @@ let stages: [LitProgramStage] = [
 let table: [Int: LitProgramSource] = try LitProgramSource.table(stages: stages)
 let step: VertexMotion.Move = try VertexMotion.Move(centre: pivot, axis: up, angle: full * blend.progress)
 let touched: SIMD3<Double> = step.original(hit)
+// `glow` was made with softStartAbove = the capPeak cap of the unlit parts.
 let graph: EffectGraphDescription = glow.graph(reduceFlashing: reduce, key: .peak)
 ```
 

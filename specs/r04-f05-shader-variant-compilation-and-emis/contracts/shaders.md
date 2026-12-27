@@ -1,8 +1,11 @@
 # Contract: Round 4 shader pieces (R04-F05, P1 to P6)
 
 **Date**: 2026-12-27. Everything here is **(new)** unless a line says "existing". The code was written against the
-sources of commit `37037af35` and read by eye; no compiler has seen it. The Swift bodies are given where the order of
-operations is part of the contract. Agents keep that order; an equal formula in another order is a defect.
+sources of commit `37037af35`. At checklist the Swift of the shared helper, P1 to P4 and `capPeak` was compiled in a
+scratch folder (Swift 6; P1 type-checked against stubs). The twins gave the digest below with and without the optimiser,
+and the four GLSL blocks compiled as vertex and fragment stages in WebKit's WebGL 2. P5, P6 and the test scene were only
+read, and no package has compiled anything yet. The Swift bodies are given where the order of operations is part of the
+contract. Agents keep that order; an equal formula in another order is a defect.
 
 ## Common rules
 
@@ -152,9 +155,9 @@ extension LitProgramSource {
 ```swift
 /// Why dispersed rays were refused.
 public enum DispersionError: Error, Sendable, Equatable {
-    /// The incident ray is not finite or shorter than 1e-10.
+    /// The incident ray is not finite, shorter than 1e-10 or longer than about 1e154.
     case incident
-    /// The normal is not finite or shorter than 1e-10.
+    /// The normal is not finite, shorter than 1e-10 or longer than about 1e154.
     case normal
     /// The ratio of this channel (0 red, 1 green, 2 blue) is outside 0.5 … 2.
     case ratio(channel: Int, value: Double)
@@ -175,7 +178,7 @@ public struct DispersedRays: Sendable, Equatable {
 public enum DispersionShading {
     /// The three rays of `incident` at a surface with `normal` for the index ratios outside ÷ inside per channel.
     ///
-    /// Range: any finite non-zero vectors (they are normalised; the normal is turned against the ray); ratios
+    /// Range: vector lengths 1e-10 … 1e150 (they are normalised; the normal is turned against the ray); ratios
     /// 0.5 … 2. A channel above its critical angle gives the mirror direction. Order of checks: incident, normal,
     /// ratios red to blue. Cost: O(1), at most five square roots. Deterministic. The result jumps at a
     /// critical angle.
@@ -217,6 +220,7 @@ highp vec3 vc_dispersedRay(highp vec3 i, highp vec3 n, highp float c, highp floa
     return i * eta + n * (eta * c - sqrt(k));
 }
 // Zero input: a zero normal passes the ray on; a zero ray leaves along the normal; both zero give (0, 0, 1).
+// Vector lengths up to 1e18; beyond that the squared length overflows.
 void vc_dispersedRays(highp vec3 incident, highp vec3 normal, highp vec3 ratios,
                       out highp vec3 red, out highp vec3 green, out highp vec3 blue) {
     highp float ii = dot(incident, incident);
@@ -243,7 +247,8 @@ void vc_dispersedRays(highp vec3 incident, highp vec3 normal, highp vec3 ratios,
 ```
 
 `incident` points **into** the surface. A caller with the usual `v_toViewer` passes its negative. "Ratio" is
-n(outside) ÷ n(inside): 1 / 1.52 entering glass, 1.52 leaving it.
+n(outside) ÷ n(inside): 1 / 1.52 entering glass, 1.52 leaving it. On the GPU a vector longer than 1.8e19 has an infinite
+squared length and would normalise to zero, so the range ends at 1e18 there; no caller comes near it.
 
 ## P3. Contour (VisualCoreShaderSource/ContourShading.swift, vc/contour.glsl)
 
@@ -267,7 +272,8 @@ public enum ContourShading {
     /// Range: see `ContourError`; all lengths in value units. The caller gives the footprint of one pixel in value
     /// units. Up to a quarter spacing the line is drawn, from half a spacing on every point has the one tone
     /// 2 · halfWidth ÷ spacing + ½. Order of checks: value, spacing, half width, footprint. Cost: O(1), no power, no
-    /// square root. Deterministic. On the GPU keep |value| within 512 spacings.
+    /// square root. Deterministic. A footprint below 1e-4 spacings counts as that. On the GPU keep |value| within 512
+    /// spacings and the footprint at 0.02 spacings or more; outside, the 2/255 is not promised.
     public static func value(_ value: Double, spacing: Double, halfWidth: Double,
                              footprint: Double) throws(ContourError) -> Double {
         guard value.isFinite, abs(value) <= 1e12 else { throw .value(value) }
@@ -315,17 +321,17 @@ footprints. All figures of the specification stay (research D5).
 ```swift
 /// Why a vertex motion was refused.
 public enum VertexMotionError: Error, Sendable, Equatable {
-    /// A coordinate of the centre is not finite.
+    /// A coordinate of the centre is not finite or beyond ±1e6.
     case centre
     /// The axis is not finite or its length differs from 1 by more than 1e-9.
     case axis
-    /// The angle is not finite.
+    /// The angle is not finite or beyond ±1e6.
     case angle(Double)
     /// The growth is outside 1e-3 … 1e3.
     case growth(Double)
-    /// A coordinate of the shift is not finite.
+    /// A coordinate of the shift is not finite or beyond ±1e6.
     case shift
-    /// The rate is not finite.
+    /// The rate is not finite or beyond ±1e3.
     case rate(Double)
 }
 
@@ -350,11 +356,11 @@ public enum VertexMotion {
         /// right-handed about `axis`. Cost: O(1), one sine and one cosine. Deterministic on one platform.
         public init(centre: SIMD3<Double> = .zero, axis: SIMD3<Double> = SIMD3<Double>(0, 0, 1), angle: Double = 0,
                     growth: Double = 1, shift: SIMD3<Double> = .zero) throws(VertexMotionError) {
-            guard VertexMotion.isFinite(centre) else { throw .centre }
+            guard VertexMotion.isBounded(centre) else { throw .centre }
             guard let unit: SIMD3<Double> = VertexMotion.checkedAxis(axis) else { throw .axis }
-            guard angle.isFinite else { throw .angle(angle) }
+            guard abs(angle) <= 1e6 else { throw .angle(angle) }
             guard growth >= 1e-3, growth <= 1e3 else { throw .growth(growth) }
-            guard VertexMotion.isFinite(shift) else { throw .shift }
+            guard VertexMotion.isBounded(shift) else { throw .shift }
             self.centre = centre
             self.axis = unit
             self.turn = SIMD2<Double>(cos(angle), sin(angle))
@@ -372,13 +378,15 @@ public enum VertexMotion {
             return centre + v * growth + shift
         }
 
-        /// The turned `normal`, unit for a unit input; the input itself at rest. Cost: O(1). Deterministic.
+        /// The turned unit `normal`; the input itself without a turn (cosine 1, sine 0), as in the shader, which gets
+        /// neither growth nor shift here. Cost: O(1). Deterministic.
         public func normal(_ normal: SIMD3<Double>) -> SIMD3<Double> {
-            guard !isRest else { return normal }
+            guard turn.x != 1 || turn.y != 0 else { return normal }
             return ShadingVector.turned(normal, axis: axis, cosine: turn.x, sine: turn.y)
         }
 
-        /// The point that `position` moved to `moved`. Cost: O(1). Deterministic.
+        /// The point that `position` moved to `moved`. Exact in form; the rounding grows with (|centre| + |shift|) ÷
+        /// growth: within 1e-12 for lengths near 1, 9e-11 for growth 1e-3 and shift 1e3. Cost: O(1). Deterministic.
         public func original(_ moved: SIMD3<Double>) -> SIMD3<Double> {
             guard !isRest else { return moved }
             let v: SIMD3<Double> = (moved - centre - shift) / growth
@@ -397,9 +405,9 @@ public enum VertexMotion {
 
         /// A checked twist; checked in the order centre, axis, rate. Cost: O(1). Deterministic.
         public init(centre: SIMD3<Double>, axis: SIMD3<Double>, rate: Double) throws(VertexMotionError) {
-            guard VertexMotion.isFinite(centre) else { throw .centre }
+            guard VertexMotion.isBounded(centre) else { throw .centre }
             guard let unit: SIMD3<Double> = VertexMotion.checkedAxis(axis) else { throw .axis }
-            guard rate.isFinite else { throw .rate(rate) }
+            guard abs(rate) <= 1e3 else { throw .rate(rate) }
             self.centre = centre
             self.axis = unit
             self.rate = rate
@@ -439,8 +447,8 @@ public enum VertexMotion {
         }
     }
 
-    /// Whether every coordinate is finite.
-    static func isFinite(_ v: SIMD3<Double>) -> Bool { v.x.isFinite && v.y.isFinite && v.z.isFinite }
+    /// Whether every coordinate lies within ±1e6 (false for NaN).
+    static func isBounded(_ v: SIMD3<Double>) -> Bool { abs(v.x) <= 1e6 && abs(v.y) <= 1e6 && abs(v.z) <= 1e6 }
 
     /// `axis` normalised, or nil when its length is not 1 within 1e-9.
     static func checkedAxis(_ axis: SIMD3<Double>) -> SIMD3<Double>? {
@@ -487,9 +495,11 @@ highp vec3 vc_motionTwistNormal(highp vec3 n, highp vec3 p, highp vec3 centre, h
 #endif
 ```
 
-The shader gets checked uniforms (unit axis, growth in range) from the `Move` or `Twist` value. `p` is the unmoved
-position in both normal functions. A game that both moves and twists applies the twist first and the move second; the
-inverse is the move's `original`, then the twist's.
+The shader gets checked uniforms (unit axis, all values in range) from the `Move` or `Twist` value. `p` is the unmoved
+position in `vc_motionTwistNormal`. Normals going in are unit vectors: for a zero normal the twin of the twist returns
+it, while `normalize` in the shader is undefined. Keep |rate · height| below 100 on the GPU (estimated), where the
+platform's sine is still good for 2/255. A game that both moves and twists applies the twist first and
+the move second; the inverse is the move's `original`, then the twist's.
 
 ## P5. Glow key and peak cap
 
@@ -509,7 +519,9 @@ extension GlowSetting {
     ///
     /// Range: `.luminance` returns the existing graph unchanged, without a `key` parameter; `.peak` adds `key` 1 to the
     /// `emissive` pass and changes nothing else. With `.peak` the caller's part cap must be a peak cap
-    /// (`LitShading.capPeak`) below the soft start. Cost: O(1). Deterministic.
+    /// (`LitShading.capPeak`) below the soft start, and the setting must have been made with that cap as
+    /// `softStartAbove`: a check against a luminance cap says nothing about the peak. `encodingFields` does not hold
+    /// the key; a look that uses `.peak` adds the raw value to its own encoding. Cost: O(1). Deterministic.
     public func graph(reduceFlashing: Bool, key: GlowKey) -> EffectGraphDescription
 }
 
@@ -528,14 +540,20 @@ extension EmissiveReference {
 - **Peak branch, order:** k = knee · threshold; L = max(r, max(g, b)); soft = min(max(L − threshold + k, 0), 2 · k);
   soft = soft · soft ÷ (4 · k + 1e-5); result rgb · (max(soft, L − threshold) ÷ max(L, 1e-5)).
 - **Schema:** `PassSchemas` "emissive" gains `"key": ParameterSpec([0], 0...1)`. A raw graph with a value between is
-  rounded like `quality` and `tonemap` (0.5 and more is peak); outside 0 … 1 it is refused.
+  rounded like `quality` and `tonemap` (0.5 and more is peak); outside 0 … 1 it is refused. A stored graph without the
+  parameter is read as 0. Before this gate a `key` in a graph was an unknown parameter, ignored with a warning.
 - **Pass:** `EffectShaders.emissivePrefilterPeak` (internal, `EffectShaders+EmissivePeak.swift`) is the existing text
   with its one level line replaced:
   `float l = dot(s, vec3(0.2126, 0.7152, 0.0722));` → `float l = max(s.r, max(s.g, s.b));`. It is built by
   replacement, so the texts cannot drift, and it is in none of the shader lists that existing tests count.
 - **`EmissivePass.run`:** `(io.params["key"]?.first ?? 0).rounded() >= 1` selects the peak program, which is built on
   its first use, **before** a target is acquired, and then kept in a private optional. A build failure throws, and
-  `EffectRenderer` passes the input through as for any failed pass. `init` still builds three programs.
+  `EffectRenderer` passes the input through as for any failed pass, until it is invalidated. `init` still builds three
+  programs.
+- **Test switch:** `EffectRenderer.emissivePeakFragment: String?` (internal, nil by default) is handed to the
+  `EmissivePass` it makes, exactly as `forceStandardPrecision` is; the pass compiles that text instead of
+  `emissivePrefilterPeak`. The existing `injectedFailures` acts before the pass exists and cannot reach a program
+  that is built on first use. No public line.
 
 `LitShading+Peak.swift` (VisualCoreShaderSource) and `vc/peak.glsl`:
 
@@ -543,7 +561,7 @@ extension EmissiveReference {
 extension LitShading {
     /// `c · min(1, cap ÷ max(peak(c), 1e-5))`, peak the largest channel: keeps the hue.
     ///
-    /// Range: linear RGB ≥ 0. A cap that is negative or not finite counts as 0 (black, never a flare). Cost: O(1).
+    /// Range: finite linear RGB ≥ 0; cap 0 … 1e6. A cap that is negative or not finite counts as 0 (black). Cost: O(1).
     /// Deterministic. GPU twin `vc_capPeak` within 2/255.
     public static func capPeak(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double> {
         let limit: Double = cap.isFinite && cap > 0 ? cap : 0
