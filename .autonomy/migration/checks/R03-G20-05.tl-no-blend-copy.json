@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-w",
+    "-e",
+    "ease",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthPartCodes.swift",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -w -e ease -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthPartCodes.swift Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:05:12+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.tl-no-blend-copy.log",
+  "log_sha256": "85c02094bb940c6ac32400e687d6ccda9712b5b8600457673789b6b320aa5530",
+  "name": "tl-no-blend-copy",
+  "started": "2026-12-27T07:05:12+00:00",
+  "timed_out": false
+}

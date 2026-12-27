@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthLook",
+    "--skip",
+    "TimeLockLabyrinthLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthLook --skip TimeLockLabyrinthLookPinTests",
+  "elapsed_seconds": 48.325,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:01:59+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.host-look.log",
+  "log_sha256": "a829b29e790e1374ec6e4dbcf48154eecc7a2fbef77fd1143e8c0f3fce67bc82",
+  "name": "host-look",
+  "started": "2026-12-27T07:01:11+00:00",
+  "timed_out": false
+}

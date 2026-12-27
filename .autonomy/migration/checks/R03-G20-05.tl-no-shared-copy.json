@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "base + SIMD3<Double>(repeating:",
+    "-e",
+    "lit + SIMD3<Double>(repeating:",
+    "-e",
+    "1e-5",
+    "-e",
+    "ghostFade",
+    "-e",
+    "cos(",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'base + SIMD3<Double>(repeating:' -e 'lit + SIMD3<Double>(repeating:' -e 1e-5 -e ghostFade -e 'cos(' -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:05:12+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.tl-no-shared-copy.log",
+  "log_sha256": "149e3078290aaefd90f82565fefceda2f5d648c33ef67b18605080b5d3d8c118",
+  "name": "tl-no-shared-copy",
+  "started": "2026-12-27T07:05:12+00:00",
+  "timed_out": false
+}

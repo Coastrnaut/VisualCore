@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "32cb0603b",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Core",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthScene.swift",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthSceneCompiler.swift",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthGeometryDrawing.swift",
+    "docs/apps/time-lock-labyrinth/stills"
+  ],
+  "command": "git diff --exit-code --stat 32cb0603b -- Packages/ExperiencesRound03/TimeLockLabyrinth/Core Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthScene.swift Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthSceneCompiler.swift Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthGeometryDrawing.swift docs/apps/time-lock-labyrinth/stills",
+  "elapsed_seconds": 0.028,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:05:12+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.scene-sources-unchanged.log",
+  "log_sha256": "e2f0447aaf408f0561c2d3ba0d53f99d64f9b6527925d3639ff30d55ad566d1e",
+  "name": "scene-sources-unchanged",
+  "started": "2026-12-27T07:05:12+00:00",
+  "timed_out": false
+}

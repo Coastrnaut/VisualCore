@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "32cb0603b",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneTests.swift",
+    "52",
+    "56"
+  ],
+  "command": "python3 scripts/compare_line_range.py 32cb0603b Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneTests.swift 52 56",
+  "elapsed_seconds": 0.043,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:05:12+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.tl-scene-pins.log",
+  "log_sha256": "a25255d113cf7272faf082c3cc97663c2ea7ac98e2951d05eff37900d014d844",
+  "name": "tl-scene-pins",
+  "started": "2026-12-27T07:05:12+00:00",
+  "timed_out": false
+}

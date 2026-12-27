@@ -332,7 +332,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0`.
   - Requirements: FR-R03G2005-009, FR-R03G2005-012; SC-R03G2005-008.
   - Depends on: T-R03G2005-011. — Verified 2026-12-27: export at b70e076ac: `ghost-parity-27-x` 9 tests, `PROBE ghost-parity 0`; `pt-look-27-x` 1 + 6 tests (the parity suite has six tests, not the five expected), the pinned digest holds; `pt-stills-27-x` 8 tests; `pt-stills-equal` five stills byte-equal, 0/255. The push is deferred with the CI read.
-- [ ] T-R03G2005-013 (lead) The ProjectM reference regression in its two chunks; close the window.
+- [X] T-R03G2005-013 (lead) The ProjectM reference regression in its two chunks; close the window.
   - Files: none.
   - Work: each chunk alone; `<clone>` is made from T-011's commit or later. It runs once for this gate; a later change
     of VisualCore or VisualCoreRendering here repeats both rows.
@@ -343,7 +343,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
     projectm-reference-ios26`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-012.
+  - Depends on: T-R03G2005-012. — Verified 2026-12-27: `reference-1` 3 of 3 steps, `reference-2-x` 4 of 4 (Metal and ProjectM on iOS 27 and 26) from the clone whose two shared packages equal the tree at b70e076ac.
 
 **Checkpoint:** the lift has two real callers and its proofs; R03-G21-05 may install. The scene's figures are measured.
 
@@ -636,7 +636,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G2005-034 (lead) Decide the held share, once, right before the scene install.
+- [X] T-R03G2005-034 (lead) Decide the held share, once, right before the scene install.
   - Files: none; with a lift the files that P2 names.
   - Work: `doorHold` here and `bloomHold` in Phase Garden are one formula, and the later of the two gates to commit its
     look lifts it (research D0). Read `git grep -n -F -e "func opening(" HEAD --
@@ -644,8 +644,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     this gate lifts, by P2, before T-035.
   - Expected: no line, because this look is committed before Phase Garden's (P2); else the lift, quoted in the tick.
   - Requirements: FR-R03G2005-012.
-  - Depends on: T-R03G2005-013.
-- [ ] T-R03G2005-035 (lead) Install agent B's three files and agent C's test file; run the look suite twice on one tree.
+  - Depends on: T-R03G2005-013. — Verified 2026-12-27: superseded by A21: the held share is lifted as `TickBlend.windowShare`; `doorShare` calls it; Phase Garden has no `opening` at HEAD and will call the same function.
+- [X] T-R03G2005-035 (lead) Install agent B's three files and agent C's test file; run the look suite twice on one tree.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift`, `TL/Scene/LabyrinthPartCodes.swift`,
     `TL/Scene/LabyrinthShading.swift`, `TL/SceneTests/TimeLockLabyrinthLookTests.swift`.
   - Work: open the scene window; compare every draft with the committed `GhostTrail`; repeat row 1 if the game's folder
@@ -660,8 +660,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `host-look-a2` (row 23): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     TimeLockLabyrinthLook --skip TimeLockLabyrinthLookPinTests`.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-010; SC-R03G2005-003 … SC-R03G2005-005, SC-R03G2005-007.
-  - Depends on: T-R03G2005-005, T-R03G2005-030, T-R03G2005-031, T-R03G2005-034, **R03-G20-04 recorded** (P6).
-- [ ] T-R03G2005-036 (lead) Pin the digest, prove that the scene did not move, commit the scene.
+  - Depends on: T-R03G2005-005, T-R03G2005-030, T-R03G2005-031, T-R03G2005-034, **R03-G20-04 recorded** (P6). — Verified 2026-12-27: `host-build-r2` exit 0; `host-look` and `host-look-a2` 24 tests each in 29.3 s, the same digest 87c5d40e…936e64, equal to the model's; `PROBE codes 200 1056648 0`, `PROBE reversible 129675 0 naive=7468`; no test contradicted the code.
+- [X] T-R03G2005-036 (lead) Pin the digest, prove that the scene did not move, commit the scene.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (the literal); the contracts' implemented names.
   - Work: write the agreed hex, run the rows, commit B's and C's files. No iOS file is in this commit, so it may be
     pushed after the scan.
@@ -687,7 +687,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthPartCodes.swift
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-007, FR-R03G2005-010 … FR-R03G2005-012; SC-R03G2005-007.
-  - Depends on: T-R03G2005-035.
+  - Depends on: T-R03G2005-035. — Verified 2026-12-27: the literal is 87c5d40e…936e64; `host-look-pin` 1 test, `host-look-all` 62 tests in 116.5 s; the five scene digests, the sources and the flat stills are unchanged; rows 28 and 29 list one and two files.
 - [ ] T-R03G2005-037 (lead) Manifest step 2, the files of agents D and A; commit, not pushed.
   - Files: `Packages/ExperiencesRound03/Package.swift`, `TL/Experience/TimeLockLabyrinthShaders.swift`,
     `TL/Experience/TimeLockLabyrinthLitDrawing.swift`, `TL/ExperienceTests/TimeLockLabyrinthLookParityTests.swift`,
