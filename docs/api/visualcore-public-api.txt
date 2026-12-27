@@ -564,10 +564,12 @@ VisualCoreEffectsGraph | enum | public enum EffectGraphError: Error, Equatable, 
 VisualCoreEffectsGraph | enum | public enum EffectGraphValidator
 VisualCoreEffectsGraph | enum | public enum EffectsGraphInfo
 VisualCoreEffectsGraph | enum | public enum EmissiveReference
+VisualCoreEffectsGraph | enum | public enum GlowKey: Int, Sendable, Equatable, CaseIterable
 VisualCoreEffectsGraph | enum | public enum GlowSettingError: Error, Sendable, Equatable
 VisualCoreEffectsGraph | enum | public enum PassSchemas
 VisualCoreEffectsGraph | enum | public enum ToneMapOperator: Int, Sendable, CaseIterable
 VisualCoreEffectsGraph | func | public func graph(reduceFlashing: Bool) -> EffectGraphDescription
+VisualCoreEffectsGraph | func | public func graph(reduceFlashing: Bool, key: GlowKey) -> EffectGraphDescription
 VisualCoreEffectsGraph | func | public func prefixed(_ prefix: String = GlowSettingError.lookPrefix) -> (field: String, value: Double)
 VisualCoreEffectsGraph | func | public func scaled(by factor: Double, softStartAbove: Double) -> GlowSetting
 VisualCoreEffectsGraph | func | public mutating func reset()
@@ -575,7 +577,9 @@ VisualCoreEffectsGraph | func | public mutating func step(measured: Double, dt: 
 VisualCoreEffectsGraph | func | public static func composite(base: SIMD3<Double>, glow: SIMD3<Double>, intensity: Double, exposure: Double,
 VisualCoreEffectsGraph | func | public static func encodingFields(_ glow: GlowSetting?) -> [String]
 VisualCoreEffectsGraph | func | public static func luminance(_ rgb: SIMD3<Double>) -> Double
+VisualCoreEffectsGraph | func | public static func peak(_ rgb: SIMD3<Double>) -> Double
 VisualCoreEffectsGraph | func | public static func prefilter(_ rgb: SIMD3<Double>, threshold: Double, knee: Double) -> SIMD3<Double>
+VisualCoreEffectsGraph | func | public static func prefilter(_ rgb: SIMD3<Double>, threshold: Double, knee: Double,
 VisualCoreEffectsGraph | func | public static func premultipliedOver(overlay: SIMD4<Double>, base: SIMD4<Double>, opacity: Double) -> SIMD4<Double>
 VisualCoreEffectsGraph | func | public static func schema(for type: String) -> PassSchema?
 VisualCoreEffectsGraph | func | public static func srgbDecode(_ x: Double) -> Double
@@ -2743,6 +2747,7 @@ VisualCoreParameters | func | public mutating func resetAll()
 VisualCoreParameters | func | public mutating func set(_ name: String, normalized t: Double) -> Bool
 VisualCoreParameters | func | public mutating func set(_ name: String, to value: Double) -> Bool
 VisualCoreParameters | func | public mutating func state(at frame: Int, wanted: State) -> State
+VisualCoreParameters | func | public static func breath(rhythm: Double, beat: Int, period: Int) -> Double
 VisualCoreParameters | func | public static func builtIn(_ id: String) -> Palette?
 VisualCoreParameters | func | public static func canonical(scope: String, seed: UInt64, paletteID: String, values: [String: Double]) -> String
 VisualCoreParameters | func | public static func cell(position: SIMD3<Double>, normal: SIMD3<Double>, cell: Double) -> SIMD2<Double>
@@ -4712,8 +4717,12 @@ VisualCoreScenes | var | public var wordsPerRow: Int
 VisualCoreScenes | var | public var z: Int
 VisualCoreScenes | var | public var zenith
 VisualCoreShaderSource | enum | public enum BlendMode: Hashable, Sendable
+VisualCoreShaderSource | enum | public enum ContourError: Error, Sendable, Equatable
+VisualCoreShaderSource | enum | public enum ContourShading
 VisualCoreShaderSource | enum | public enum CullMode: Hashable, Sendable
 VisualCoreShaderSource | enum | public enum DefineError: Error, Equatable, Sendable
+VisualCoreShaderSource | enum | public enum DispersionError: Error, Sendable, Equatable
+VisualCoreShaderSource | enum | public enum DispersionShading
 VisualCoreShaderSource | enum | public enum GLSLLiteral
 VisualCoreShaderSource | enum | public enum GhostTrail
 VisualCoreShaderSource | enum | public enum GlassShading
@@ -4734,17 +4743,24 @@ VisualCoreShaderSource | enum | public enum UniformArrayPadding
 VisualCoreShaderSource | enum | public enum UniformLayoutError: Error, Equatable, Sendable
 VisualCoreShaderSource | enum | public enum UniformType: Equatable, Hashable, Sendable
 VisualCoreShaderSource | enum | public enum VariantError: Error, Equatable, Sendable
+VisualCoreShaderSource | enum | public enum VertexMotion
+VisualCoreShaderSource | enum | public enum VertexMotionError: Error, Sendable, Equatable
 VisualCoreShaderSource | func | public func check(active: [String: UniformType]) -> UniformLayoutReport
 VisualCoreShaderSource | func | public func contains(_ name: String) -> Bool
 VisualCoreShaderSource | func | public func expand(_ name: String, defines: DefineSet, precision: PrecisionPolicy?, stage: ShaderStageKind) throws(ShaderSourceError) -> ExpandedShader
 VisualCoreShaderSource | func | public func expand(_ name: String, defines: [String: String] = [:]) throws(ShaderSourceError) -> ExpandedShader
 VisualCoreShaderSource | func | public func expand(source text: String, named name: String, defines: DefineSet, precision: PrecisionPolicy?,
 VisualCoreShaderSource | func | public func expand(source text: String, named name: String, defines: [String: String] = [:]) throws(ShaderSourceError) -> ExpandedShader
+VisualCoreShaderSource | func | public func normal(_ normal: SIMD3<Double>) -> SIMD3<Double>
+VisualCoreShaderSource | func | public func normal(_ normal: SIMD3<Double>, at point: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public func origin(ofExpandedLine line: Int) -> SourceOrigin
+VisualCoreShaderSource | func | public func original(_ moved: SIMD3<Double>) -> SIMD3<Double>
+VisualCoreShaderSource | func | public func position(_ point: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public func type(of name: String) -> UniformType?
 VisualCoreShaderSource | func | public mutating func add(_ name: String, _ text: String)
 VisualCoreShaderSource | func | public static func base(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func capLuminance(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double>
+VisualCoreShaderSource | func | public static func capPeak(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func colour(tint: SIMD3<Double>, albedo: Double, lit: SIMD3<Double>, specular: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func encode(_ c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func facing(normal: SIMD3<Double>, toViewer: SIMD3<Double>) -> Double
@@ -4760,6 +4776,7 @@ VisualCoreShaderSource | func | public static func padded(_ values: [Float], cou
 VisualCoreShaderSource | func | public static func parse(_ log: String, stage: ShaderStage, map: ExpandedShader?) -> [ShaderDiagnostic]
 VisualCoreShaderSource | func | public static func past(tick: Int, present: Double) -> Double
 VisualCoreShaderSource | func | public static func presence(tick: Int, present: Double) -> Double
+VisualCoreShaderSource | func | public static func rays(incident: SIMD3<Double>, normal: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func refusal(_ error: LitShadingError, keyLight: SIMD3<Double>, ambientSky: SIMD3<Double>,
 VisualCoreShaderSource | func | public static func rim(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func rimEmission(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
@@ -4770,6 +4787,7 @@ VisualCoreShaderSource | func | public static func thinFilm(cosTheta: Double, th
 VisualCoreShaderSource | func | public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int
 VisualCoreShaderSource | func | public static func tint(white: SIMD3<Double>, colour: SIMD3<Double>, share: Double) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func validate(name: String, value: String) throws(DefineError)
+VisualCoreShaderSource | func | public static func value(_ value: Double, spacing: Double, halfWidth: Double,
 VisualCoreShaderSource | func | public static func vec3(_ value: SIMD3<Double>) -> String
 VisualCoreShaderSource | func | public static func weight(age: Double, life: Double, curve: Double, ghostFloor: Double, opacity: Double) -> Double
 VisualCoreShaderSource | init | public init()
@@ -4777,6 +4795,8 @@ VisualCoreShaderSource | init | public init(_ declarations: [UniformDeclaration]
 VisualCoreShaderSource | init | public init(_ defines: [String: String]) throws(DefineError)
 VisualCoreShaderSource | init | public init(_ switches: [VariantSwitch]) throws(VariantError)
 VisualCoreShaderSource | init | public init(blend: BlendMode = .none, depthTest: Bool = false, depthWrite: Bool = false,
+VisualCoreShaderSource | init | public init(centre: SIMD3<Double> = .zero, axis: SIMD3<Double> = SIMD3<Double>(0, 0, 1), angle: Double = 0,
+VisualCoreShaderSource | init | public init(centre: SIMD3<Double>, axis: SIMD3<Double>, rate: Double) throws(VertexMotionError)
 VisualCoreShaderSource | init | public init(code: ShaderReasonCode, diagnostics: [ShaderDiagnostic] = [], experience: String? = nil,
 VisualCoreShaderSource | init | public init(file: String, line: Int)
 VisualCoreShaderSource | init | public init(file: String, line: Int, message: String)
@@ -4791,6 +4811,9 @@ VisualCoreShaderSource | init | public init(undeclared: [String], mistyped: [Uni
 VisualCoreShaderSource | let | public let actual: UniformType
 VisualCoreShaderSource | let | public let ambientGround: SIMD3<Double>
 VisualCoreShaderSource | let | public let ambientSky: SIMD3<Double>
+VisualCoreShaderSource | let | public let axis: SIMD3<Double>
+VisualCoreShaderSource | let | public let blue: SIMD3<Double>
+VisualCoreShaderSource | let | public let centre: SIMD3<Double>
 VisualCoreShaderSource | let | public let code: ShaderReasonCode
 VisualCoreShaderSource | let | public let combinations: [VariantCombination]
 VisualCoreShaderSource | let | public let declarations: [UniformDeclaration]
@@ -4802,6 +4825,8 @@ VisualCoreShaderSource | let | public let diagnostics: [ShaderDiagnostic]
 VisualCoreShaderSource | let | public let experience: String?
 VisualCoreShaderSource | let | public let feature: String
 VisualCoreShaderSource | let | public let file: String
+VisualCoreShaderSource | let | public let green: SIMD3<Double>
+VisualCoreShaderSource | let | public let growth: Double
 VisualCoreShaderSource | let | public let key: String
 VisualCoreShaderSource | let | public let keyIntensity: Double
 VisualCoreShaderSource | let | public let keyLight: SIMD3<Double>
@@ -4810,8 +4835,11 @@ VisualCoreShaderSource | let | public let message: String
 VisualCoreShaderSource | let | public let mistyped: [UniformMismatch]
 VisualCoreShaderSource | let | public let name: String
 VisualCoreShaderSource | let | public let origins: [SourceOrigin]
+VisualCoreShaderSource | let | public let rate: Double
+VisualCoreShaderSource | let | public let red: SIMD3<Double>
 VisualCoreShaderSource | let | public let seed: UInt64?
 VisualCoreShaderSource | let | public let severity: Severity
+VisualCoreShaderSource | let | public let shift: SIMD3<Double>
 VisualCoreShaderSource | let | public let specularIntensity: Double
 VisualCoreShaderSource | let | public let specularPower: Double
 VisualCoreShaderSource | let | public let stage: ShaderStage
@@ -4819,6 +4847,7 @@ VisualCoreShaderSource | let | public let switches: [VariantSwitch]
 VisualCoreShaderSource | let | public let text: String
 VisualCoreShaderSource | let | public let tick: Int?
 VisualCoreShaderSource | let | public let tier: Int?
+VisualCoreShaderSource | let | public let turn: SIMD2<Double>
 VisualCoreShaderSource | let | public let type: UniformType
 VisualCoreShaderSource | let | public let undeclared: [String]
 VisualCoreShaderSource | let | public let unused: [String]
@@ -4845,8 +4874,10 @@ VisualCoreShaderSource | let | public static let wavelengthsNm: SIMD3<Double>
 VisualCoreShaderSource | let | public static let zeroLengthSquared: Double
 VisualCoreShaderSource | struct | public struct ColorMask: Hashable, Sendable
 VisualCoreShaderSource | struct | public struct DefineSet: Equatable, Sendable
+VisualCoreShaderSource | struct | public struct DispersedRays: Sendable, Equatable
 VisualCoreShaderSource | struct | public struct ExpandedShader: Sendable, Equatable
 VisualCoreShaderSource | struct | public struct LitLight: Sendable, Equatable
+VisualCoreShaderSource | struct | public struct Move: Sendable, Equatable
 VisualCoreShaderSource | struct | public struct PrecisionFinding: Equatable, Hashable, Sendable
 VisualCoreShaderSource | struct | public struct RenderState: Hashable, Sendable
 VisualCoreShaderSource | struct | public struct ShaderDiagnostic: Sendable, Equatable, Codable, CustomStringConvertible
@@ -4854,6 +4885,7 @@ VisualCoreShaderSource | struct | public struct ShaderFailureReport: Equatable, 
 VisualCoreShaderSource | struct | public struct ShaderLibrary: Sendable
 VisualCoreShaderSource | struct | public struct ShaderVariantSet: Equatable, Sendable
 VisualCoreShaderSource | struct | public struct SourceOrigin: Sendable, Equatable, Hashable, Codable
+VisualCoreShaderSource | struct | public struct Twist: Sendable, Equatable
 VisualCoreShaderSource | struct | public struct UniformDeclaration: Equatable, Hashable, Sendable
 VisualCoreShaderSource | struct | public struct UniformLayout: Equatable, Sendable
 VisualCoreShaderSource | struct | public struct UniformLayoutReport: Equatable, Sendable
@@ -4872,6 +4904,7 @@ VisualCoreShaderSource | var | public var description: String
 VisualCoreShaderSource | var | public var encodingFields: [String]
 VisualCoreShaderSource | var | public var glslName: String
 VisualCoreShaderSource | var | public var green: Bool
+VisualCoreShaderSource | var | public var isRest: Bool
 VisualCoreShaderSource | var | public var isValid: Bool
 VisualCoreShaderSource | var | public var lines: [String]
 VisualCoreShaderSource | var | public var names: [String]

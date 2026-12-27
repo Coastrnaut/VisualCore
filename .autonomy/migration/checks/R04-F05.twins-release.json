@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-enable-testing",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ShaderTwinDigestTests"
+  ],
+  "command": "swift test -c release -Xswiftc -enable-testing -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter ShaderTwinDigestTests",
+  "elapsed_seconds": 169.177,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:06:55+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.twins-release.log",
+  "log_sha256": "b4da72101b444a1ce89d8d65de6666eb7f830102b017c2ef96d10fde81655a1f",
+  "name": "twins-release",
+  "started": "2026-12-27T13:04:06+00:00",
+  "timed_out": false
+}

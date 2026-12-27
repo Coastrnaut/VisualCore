@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreEffectsGraphTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VisualCoreEffectsGraphTests",
+  "elapsed_seconds": 3.455,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:03:51+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.host-effects.log",
+  "log_sha256": "da87030beb444a4eed8a5f6234cdfa7d4ebcd49a9e9e3259bb1813ee5479ca5d",
+  "name": "host-effects",
+  "started": "2026-12-27T13:03:48+00:00",
+  "timed_out": false
+}

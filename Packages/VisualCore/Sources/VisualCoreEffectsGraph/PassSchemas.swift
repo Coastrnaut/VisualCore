@@ -58,7 +58,9 @@ public enum PassSchemas {
             "threshold": ParameterSpec([1], 0...16), "knee": ParameterSpec([0.5], 0...1),
             "intensity": ParameterSpec([1], 0...4), "radius": ParameterSpec([4], 1...16),
             "quality": ParameterSpec([0], 0...1), "exposure": ParameterSpec([0], -4...4),
-            "tonemap": ParameterSpec([0], 0...2)], refusesOutOfRange: true),
+            "tonemap": ParameterSpec([0], 0...2),
+            // R04-F05 (T-R04F05-023): level of the prefilter, 0 luminance, 1 largest channel (`GlowKey`), rounded.
+            "key": ParameterSpec([0], 0...1)], refusesOutOfRange: true),
     ]
 
     /// Schema for `type`, or nil when the type is not built in.

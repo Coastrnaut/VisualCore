@@ -18,7 +18,7 @@ private func emissive(_ params: [String: [Double]] = [:], scale: Double = 1) -> 
         "threshold": ParameterSpec([1], 0...16), "knee": ParameterSpec([0.5], 0...1),
         "intensity": ParameterSpec([1], 0...4), "radius": ParameterSpec([4], 1...16),
         "quality": ParameterSpec([0], 0...1), "exposure": ParameterSpec([0], -4...4),
-        "tonemap": ParameterSpec([0], 0...2)]
+        "tonemap": ParameterSpec([0], 0...2), "key": ParameterSpec([0], 0...1)]
     #expect(s.parameters == want)
     let v = try EffectGraphValidator.validate(emissive(), width: 64, height: 64)
     #expect(v.parameters["E"] == want.mapValues(\.defaultValue))

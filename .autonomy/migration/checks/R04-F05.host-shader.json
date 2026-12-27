@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreShaderSourceTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests",
+  "elapsed_seconds": 14.132,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:03:48+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.host-shader.log",
+  "log_sha256": "5f2124c2797a98e509558ed3e68cb24b81c147db2b0974abbef1748baa2a89fa",
+  "name": "host-shader",
+  "started": "2026-12-27T13:03:34+00:00",
+  "timed_out": false
+}

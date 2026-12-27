@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "lookDigestIsPinned|pinnedLookDigest|lookDigestIsTheEncodingDigest"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'lookDigestIsPinned|pinnedLookDigest|lookDigestIsTheEncodingDigest'",
+  "elapsed_seconds": 60.626,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:07:55+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.look-pins.log",
+  "log_sha256": "297c05f9e5507c80751a63a1b1ff279d9983e431c1b443f26e0a48a89bc244aa",
+  "name": "look-pins",
+  "started": "2026-12-27T13:06:55+00:00",
+  "timed_out": false
+}

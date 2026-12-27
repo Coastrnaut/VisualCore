@@ -173,7 +173,7 @@ argv here names a physical destination, and no simulator figure is a device figu
 
 ## Phase 2: Foundational (used by several stories; drafts)
 
-- [ ] T-R04F05-004 [P] (agent A) The internal vector helper.
+- [X] T-R04F05-004 [P] (agent A) The internal vector helper.
   - Files: `Packages/VisualCore/Sources/VisualCoreShaderSource/ShadingVector.swift` (new).
   - Work: `dot`, `cross`, `unit` and `turned` as contract §0. "Products and sums run left to right as written. A dot
     product is x, then y, then z." No fused multiply-add and no `SIMD.sum()`. `unit` gives nil "when the squared
@@ -181,7 +181,7 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Expected: no test of its own; the refusals and unit lengths of T-012 and T-015 and the digest of T-029 prove it.
   - Check: none here; proven in T-033.
   - Requirements: FR-004, FR-006.
-  - Depends on: T-003.
+  - Depends on: T-003. — Verified 2026-12-27: installed as in the contract; used by the twins, `host-shader` 161 tests.
 - [ ] T-R04F05-005 [P] (agent D) Tests of the shared piece scene, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPieceSceneTests.swift` (new).
   - Work: 2 tests: `piecesAreDrawnAndReleased` (two pieces of two classes with `whiteFragment`: lit pixels, `gpuParts`
@@ -200,22 +200,22 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Check: none here.
   - Requirements: FR-012.
   - Depends on: T-005.
-- [ ] T-R04F05-007 [P] (agent C) Tests of `breath`, written first.
+- [X] T-R04F05-007 [P] (agent C) Tests of `breath`, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreParametersTests/TravellingWaveBreathTests.swift` (new).
   - Work: 3 tests: `equalsGainBitForBit` (fixed rhythms, beats and periods against `gain` with core 1, wave 0, length 1,
     position 0), `wrapsAfterOnePeriod`, `degenerateInputGivesOne` (a period below 1, a rhythm that is not finite).
   - Expected: they pass in T-033.
   - Check: none here.
   - Requirements: FR-009.
-  - Depends on: T-003.
-- [ ] T-R04F05-008 (agent C) `TravellingWave.breath` (P6).
+  - Depends on: T-003. — Verified 2026-12-27: 3 tests, `host-parameters` 131.
+- [X] T-R04F05-008 (agent C) `TravellingWave.breath` (P6).
   - Files: `Packages/VisualCore/Sources/VisualCoreParameters/TravellingWave+Breath.swift` (new).
   - Work: one call of `gain`, as contract §P6. "Range: 1 ± |rhythm|; 1 for a period below 1 or a rhythm that is not
     finite." Dropped when T-001 found a public `breath`.
   - Expected: T-007 passes in T-033; 1 new API line.
   - Check: none here.
   - Requirements: FR-009.
-  - Depends on: T-007.
+  - Depends on: T-007. — Verified 2026-12-27: `host-parameters` 131 tests; 1 API line.
 - [ ] T-R04F05-009 [P] (lead) The include list and the test target.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (four names:
     `vc/disperse.glsl`, `vc/contour.glsl`, `vc/motion.glsl`, `vc/peak.glsl`),
@@ -273,7 +273,7 @@ refused.
 **Independent test:** `VertexMotionTests` alone: original after position returns every start point within 1e-12 for
 points in ±4 and the named motions; the drawn positions follow in the parity grids.
 
-- [ ] T-R04F05-012 [P] [US2] (agent B) Tests of the vertex motion, written first.
+- [X] T-R04F05-012 [P] [US2] (agent B) Tests of the vertex motion, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/VertexMotionTests.swift` (new).
   - Work: 10 tests over M0 … M3 and T0 … T3 of the data model:
     - `moveAtRestIsBitEqual`, `twistAtRestIsBitEqual`: position, original and normal, also for −0;
@@ -286,8 +286,8 @@ points in ±4 and the named motions; the drawn positions follow in the parity gr
   - Expected: they pass in T-033.
   - Check: none here.
   - Requirements: FR-006; SC-004.
-  - Depends on: T-003.
-- [ ] T-R04F05-013 [US2] (agent B) `VertexMotion.Move` and `VertexMotion.Twist`.
+  - Depends on: T-003. — Verified 2026-12-27: 10 tests in `host-shader`; the agent saw 14 deliberate faults fail (its report, no evidence).
+- [X] T-R04F05-013 [US2] (agent B) `VertexMotion.Move` and `VertexMotion.Twist`.
   - Files: `Packages/VisualCore/Sources/VisualCoreShaderSource/VertexMotion.swift` (new).
   - Work: as contract §P4; it uses `ShadingVector`. Constraints, verbatim from data-model.md §New types: Move "unit
     axis; centre and shift within ±1e6; growth 1e-3 … 1e3"; Twist "unit axis; centre within ±1e6; rate within ±1e3". The
@@ -296,7 +296,7 @@ points in ±4 and the named motions; the drawn positions follow in the parity gr
   - Expected: T-012 passes in T-033; 17 new API lines.
   - Check: none here.
   - Requirements: FR-006.
-  - Depends on: T-004, T-012.
+  - Depends on: T-004, T-012. — Verified 2026-12-27: `host-shader` 161 tests; 17 API lines.
 - [ ] T-R04F05-014 [US2] (agent B) `vc/motion.glsl`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/motion.glsl` (new).
   - Work: the five functions of contract §P4, with the same rest conditions as the twins; `turn` comes from the CPU.
@@ -312,7 +312,7 @@ points in ±4 and the named motions; the drawn positions follow in the parity gr
 **Independent test:** `DispersionShadingTests` alone: 35.264°, 34.733° and 34.219° at 60°; from inside at 41° only blue
 is totally reflected.
 
-- [ ] T-R04F05-015 [P] [US3] (agent A) Tests of the dispersed rays, written first.
+- [X] T-R04F05-015 [P] [US3] (agent A) Tests of the dispersed rays, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/DispersionShadingTests.swift` (new).
   - Work: 8 tests: `threeAnglesAtSixtyDegrees` (within 0.001°), `blueAloneIsReflectedAtFortyOne`,
     `equalRatiosGiveEqualRays` (bit-equal), `mirrorAboveTheCriticalAngle` (each channel just above its own angle:
@@ -323,8 +323,8 @@ is totally reflected.
   - Expected: they pass in T-033.
   - Check: none here.
   - Requirements: FR-004; SC-002.
-  - Depends on: T-003.
-- [ ] T-R04F05-016 [US3] (agent A) `DispersionShading.rays`.
+  - Depends on: T-003. — Verified 2026-12-27: 8 tests in `host-shader`.
+- [X] T-R04F05-016 [US3] (agent A) `DispersionShading.rays`.
   - Files: `Packages/VisualCore/Sources/VisualCoreShaderSource/DispersionShading.swift` (new).
   - Work: as contract §P2. Invariant, verbatim: "unit within 1e-12, never zero (vector lengths 1e-10 … 1e150)". "Order
     of checks: incident, normal, ratios red to blue." The text says that "a rule of play takes its refraction from
@@ -332,7 +332,7 @@ is totally reflected.
   - Expected: T-015 passes in T-033; 7 new API lines.
   - Check: none here.
   - Requirements: FR-004.
-  - Depends on: T-004, T-015.
+  - Depends on: T-004, T-015. — Verified 2026-12-27: `host-shader` 161 tests; exact grazing is now stated in the contract.
 - [ ] T-R04F05-017 [US3] (agent A) `vc/disperse.glsl`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/disperse.glsl` (new).
   - Work: `vc_dispersedRay` and `vc_dispersedRays` as the contract. "Zero input: a zero normal passes the ray on; a zero
@@ -348,7 +348,7 @@ is totally reflected.
 
 **Independent test:** `ContourShadingTests` alone: 1, 0.5, 0 and 0.7 for the four values of the story.
 
-- [ ] T-R04F05-018 [P] [US4] (agent A) Tests of the contour, written first.
+- [X] T-R04F05-018 [P] [US4] (agent A) Tests of the contour, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/ContourShadingTests.swift` (new).
   - Work: 7 tests: `fourValues` (within 1e-9), `meanOverOneSpacing` (0.25 at footprint 0.05 and 0.40 at 0.2; 4,000
     samples, within 1e-6), `oneToneFromHalfASpacing` (0.7 at footprints 0.5, 0.8, 1, 3 and 50, within 1e-9; amendment
@@ -357,8 +357,8 @@ is totally reflected.
   - Expected: they pass in T-033.
   - Check: none here.
   - Requirements: FR-005; SC-003.
-  - Depends on: T-003.
-- [ ] T-R04F05-019 [US4] (agent A) `ContourShading.value`.
+  - Depends on: T-003. — Verified 2026-12-27: 7 tests in `host-shader`.
+- [X] T-R04F05-019 [US4] (agent A) `ContourShading.value`.
   - Files: `Packages/VisualCore/Sources/VisualCoreShaderSource/ContourShading.swift` (new).
   - Work: as contract §P3, with the edge `min(max(footprint, spacing * 1e-4), spacing * 0.5)`. "Order of checks: value,
     spacing, half width, footprint." Ranges, verbatim from spec §Input schema: "within ±1e12; 1e-6 … 1e6; 0 … spacing ÷
@@ -366,7 +366,7 @@ is totally reflected.
   - Expected: T-018 passes in T-033; 3 new API lines.
   - Check: none here.
   - Requirements: FR-005.
-  - Depends on: T-018.
+  - Depends on: T-018. — Verified 2026-12-27: `host-shader` 161 tests.
 - [ ] T-R04F05-020 [US4] (agent A) `vc/contour.glsl`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/contour.glsl` (new).
   - Work: `vc_contour` as the contract; the footprint is an argument, "screen derivatives MUST NOT be used".
@@ -383,7 +383,7 @@ it (P5).
 **Independent test:** `GlowKeyTests` alone: at threshold 0.55 and knee 0.2 the peak key gives 0.45 for all seven
 colours, the luminance key 0 for red, blue and magenta.
 
-- [ ] T-R04F05-021 [P] [US5] (agent C) Host tests of the key and the cap, written first.
+- [X] T-R04F05-021 [P] [US5] (agent C) Host tests of the key and the cap, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/GlowKeyTests.swift`,
     `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitPeakTests.swift` (both new).
   - Work: `GlowKeyTests`, 6 tests: `sevenColoursGlowAlike` (0.45 within 1e-4), `luminanceKeyKeepsItsZeros` (and equals
@@ -395,8 +395,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: they pass in T-033.
   - Check: none here.
   - Requirements: FR-007, FR-008, FR-011; SC-005.
-  - Depends on: T-003.
-- [ ] T-R04F05-022 [US5] (agent C) `GlowKey`, the graph overload, the prefilter twin and `capPeak`.
+  - Depends on: T-003. — Verified 2026-12-27: 6 tests in `host-effects`, 4 in `host-shader`.
+- [X] T-R04F05-022 [US5] (agent C) `GlowKey`, the graph overload, the prefilter twin and `capPeak`.
   - Files: `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting+Key.swift`,
     `Packages/VisualCore/Sources/VisualCoreEffectsGraph/EmissiveReference+Peak.swift`,
     `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Peak.swift` (all new).
@@ -408,8 +408,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: T-021 passes in T-033; 4 + 1 new API lines.
   - Check: none here.
   - Requirements: FR-007, FR-008.
-  - Depends on: T-021.
-- [ ] T-R04F05-023 [P] [US5] (lead) The schema line and its test.
+  - Depends on: T-021. — Verified 2026-12-27: `host-effects` 56, `host-shader` 161 tests; 5 API lines.
+- [X] T-R04F05-023 [P] [US5] (lead) The schema line and its test.
   - Files: `Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/EmissiveSchemaTests.swift` (the table at :17–21 gains
     `"key": ParameterSpec([0], 0...1)`), `Packages/VisualCore/Sources/VisualCoreEffectsGraph/PassSchemas.swift`
     ("emissive" gains the same entry).
@@ -419,7 +419,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: `emissiveSchemaDeclaresDefaultsAndRanges` passes in T-033 and no other existing test is edited.
   - Check: none here.
   - Requirements: FR-007, FR-011.
-  - Depends on: T-003.
+  - Depends on: T-003. — Verified 2026-12-27: `host-effects` 56 tests with the changed schema test.
 - [ ] T-R04F05-024 [P] [US5] (agent C) Simulator tests of the peak pass, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePeakTests.swift` (new),
     `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePassTests.swift` (`EmissiveRun` only).
@@ -500,7 +500,7 @@ colours, the luminance key 0 for red, blue and magenta.
 
 ## Phase 9: Proofs over all stories (drafts)
 
-- [ ] T-R04F05-029 [P] (agent B) The twin digest test.
+- [X] T-R04F05-029 [P] (agent B) The twin digest test.
   - Files: `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/ShaderTwinDigestTests.swift` (new).
   - Work: 1 test, `twinDigestEqualsTheModel`: the five fixture groups of data-model.md §Twin digest layout, 45 + 30 +
     81 + 81 + 27 = 264 values. "SHA-256 over 264 little-endian `Int64`: each value × 1e9, rounded half away from zero,
@@ -508,7 +508,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: it passes in T-033 (debug), T-034 (release) and T-038 (iOS 27.2): one digest on three builds.
   - Check: none here.
   - Requirements: FR-004 … FR-006, FR-008, FR-010; SC-002 … SC-004.
-  - Depends on: T-003.
+  - Depends on: T-003. — Verified 2026-12-27: `host-shader` prints the digest d6627d0e… over 264 values, equal to the model.
 - [ ] T-R04F05-030 [P] (agent D) The parity grids of the shader pieces.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4ShaderParityTests.swift` (new).
   - Work: 8 tests: one per grid `dispersion`, `contour`, `move-position`, `move-normal`, `twist-position`,
@@ -542,7 +542,7 @@ colours, the luminance key 0 for red, blue and magenta.
 
 ## Phase 10: Install and prove (lead; the one VisualCore change of this gate)
 
-- [ ] T-R04F05-033 (lead) Install the host layer and prove it.
+- [X] T-R04F05-033 (lead) Install the host layer and prove it.
   - Files: those of T-004, T-007, T-008, T-012, T-013, T-015, T-016, T-018, T-019, T-021, T-022, T-023 and T-029.
   - Work: the checks of §One VisualCore change first. Compare each file with the contract; a test that contradicts the
     code is decided by spec and contract, and the tick says why.
@@ -555,8 +555,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: `host-parameters` (row 6): `timeout 540 swift test --package-path Packages/VisualCore --filter
     VisualCoreParametersTests`.
   - Requirements: FR-004 … FR-009, FR-011; SC-002 … SC-005.
-  - Depends on: T-001, T-002, T-008, T-013, T-016, T-019, T-022, T-023, T-029.
-- [ ] T-R04F05-034 (lead) Release digest, recorded looks, whole package, slow expressions.
+  - Depends on: T-001, T-002, T-008, T-013, T-016, T-019, T-022, T-023, T-029. — Verified 2026-12-27: `host-shader` 161 (131 + 30), `host-effects` 56 (50 + 6), `host-parameters` 131 (128 + 3); digest equal to the model.
+- [X] T-R04F05-034 (lead) Release digest, recorded looks, whole package, slow expressions.
   - Files: none.
   - Work: each row alone. For row 8 no gate has a half-done edit in `Packages/ExperiencesRound03`. Remove
     `.build/typecheck-vc` before row 10.
@@ -571,8 +571,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: `type-check-scan` (row 10): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-010, FR-011; SC-002 … SC-004, SC-007.
-  - Depends on: T-033.
-- [ ] T-R04F05-035 (lead) API baseline, README and the commit `<w1>`.
+  - Depends on: T-033. — Verified 2026-12-27: `twins-release` 1 test, same digest; `look-pins` 19 tests over 18 games; `host-full` exit 0; `type-check-scan` compiled the 15 new files, 0 lines of them slow (the one hit, Matrix.swift:125, 664 ms, is older code).
+- [X] T-R04F05-035 (lead) API baseline, README and the commit `<w1>`.
   - Files: `docs/api/visualcore-public-api.txt` (by the tool); `Packages/VisualCore/README.md` (section "Round 4
     shading (R04-F05)": P2, P3, P4, the peak cap, the glow key and `breath`, each with range, GPU twin and suite, and
     the link to the contract; the link to the audit follows only if the audit exists then).
@@ -582,7 +582,7 @@ colours, the luminance key 0 for red, blue and magenta.
     4, VisualCoreParameters 1; 0 undocumented.
   - Check: `api-update` (row 37): `python3 scripts/check_public_api.py --update`.
   - Requirements: FR-011, FR-012; SC-007; CLAUDE.md rule 13.
-  - Depends on: T-034.
+  - Depends on: T-034. — Verified 2026-12-27: `api-update` 33 added, 0 removed: 28 + 4 + 1; README section "Round 4 shading".
 - [ ] T-R04F05-036 (lead) Install the rendering layer, baseline, README and the commit `<w2>`.
   - Files: those of T-005, T-006, T-009, T-010, T-011, T-014, T-017, T-020, T-024, T-025, T-026, T-027, T-028, T-030,
     T-031 and T-032; `docs/api/visualcore-public-api.txt`; `Packages/VisualCoreRendering/README.md` (the stage table

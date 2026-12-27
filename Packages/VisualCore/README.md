@@ -746,6 +746,37 @@ The tubes, the tick ribbon and the loft are open surfaces, and `MeshRenderer` cu
 [l3](../../specs/r04-f04-procedural-surface-ribbon-and-shape/contracts/l3-tick-ribbon.md),
 [l4](../../specs/r04-f04-procedural-surface-ribbon-and-shape/contracts/l4-loft.md).
 
+## Round 4 shading (R04-F05)
+
+CPU twins of four shader pieces of round four (2026-12-27). Every twin follows the order of operations of its GLSL text
+and throws where the shader clamps. Contract:
+[shaders.md](../../specs/r04-f05-shader-variant-compilation-and-emis/contracts/shaders.md).
+
+- **Dispersion** (`VisualCoreShaderSource`, `DispersionShading.rays(incident:normal:ratios:)`): one refraction per colour
+  channel at one facet, as `DispersedRays`. Vector lengths 1e-10 … 1e150, ratios outside ÷ inside 0.5 … 2; a channel
+  above its critical angle gives the mirror direction. At most five square roots. `DispersionError` names the input.
+  It shows how glass looks; a rule of play uses `LatticeRefraction`. GPU twin `vc/disperse.glsl`; suite
+  `DispersionShadingTests`.
+- **Contour** (`VisualCoreShaderSource`, `ContourShading.value(_:spacing:halfWidth:footprint:)`): the brightness 0 … 1 of
+  a line at every multiple of a spacing, which fades to one even tone when it is thinner than a pixel. Value within
+  ±1e12, spacing 1e-6 … 1e6, half width up to a quarter spacing, footprint 0 or more; `ContourError` otherwise. No
+  power and no root. GPU twin `vc/contour.glsl`; suite `ContourShadingTests`.
+- **Vertex motion** (`VisualCoreShaderSource`, `VertexMotion.Move` and `VertexMotion.Twist`): a turn with growth and
+  shift, and a turn that grows with the height along an axis. `original(_:)` takes a touch point on the drawn shape back
+  to the shape at rest; normals have no inverse. Centre and shift within ±1e6, growth 1e-3 … 1e3, rate within ±1e3;
+  `VertexMotionError` otherwise. GPU twin `vc/motion.glsl`; suite `VertexMotionTests`.
+- **Peak cap** (`VisualCoreShaderSource`, `LitShading.capPeak(_:cap:)`): keeps the largest channel at or below a cap of
+  0 … 1e6 and the hue unchanged. GPU twin `vc_capPeak` in `vc/peak.glsl`; suite `LitPeakTests`.
+- **Glow key** (`VisualCoreEffectsGraph`): `GlowKey` chooses what the threshold of the glow measures, luminance (the
+  default) or the largest channel. `GlowSetting.graph(reduceFlashing:key:)` adds the parameter `key` for `.peak` only,
+  and `EmissiveReference.prefilter(_:threshold:knee:key:)` is its CPU reference. A look that uses `.peak` caps its parts
+  with `capPeak` and adds the key to its own encoding. GPU text `EffectShaders.emissivePrefilterPeak`; suites
+  `GlowKeyTests` and `EmissiveSchemaTests`.
+- **Breath** (`VisualCoreParameters`, `TravellingWave.breath(rhythm:beat:period:)`): the breathing gain of an emitter,
+  1 ± |rhythm|, bit for bit the travelling-wave gain with the wave switched off. Suite `TravellingWaveBreathTests`.
+
+One digest over 264 values of the twins equals an independent Python model (`ShaderTwinDigestTests`).
+
 ## Spatial controls (feature 222, R02-F22)
 
 VisualCoreMath adds `Plane3`, `Ray3.intersect(plane:)` and `ScreenProjection` (screen point to world ray and back for any
