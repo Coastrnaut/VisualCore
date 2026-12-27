@@ -33,13 +33,15 @@ a physical destination, and no simulator figure is a device figure.
   - The write switch `TEST_RUNNER_VC_WRITE_STILLS` lives in the shell environment of row 27 alone, never in an argv.
 - **Exit 0 is not enough** for rows 5, 6, 9, 19 … 23, 27, 35 and 44: a filter or an `--only-testing` name that matches
   nothing also exits 0. The tick quotes every line `Test run with <n> tests` and `Executed <n> tests`. A smaller number
-  than the one named here fails the row; a test added later changes the number here first.
+  than the one named here fails the row; a test added later changes the number here first. Rows 7 and 34 exit 0 with
+  warnings too: their tick quotes the number of "took … to type-check" lines that name a file of this gate, which must
+  be 0.
 - **Ticks:** a box is ticked only after `exit=0` was read in the run-check record. The one row that must fail
   (`spires-undo-red`, row 43) is ticked after its failure was read; it stays on record as a failed attempt. The tick
   names the date, the checks and every count as the log prints it. An agent's report is never evidence. No tick,
   run-check or ledger write happens while script tests run.
 - **No assertion on wall-clock time.** Times are read from the logs and compared by the lead.
-- **`<base>`** is `65e290bd5`, or HEAD at T-001 if a later commit touched a path of row 1. One value serves the gate.
+- **`<base>`** is HEAD at T-001, at or after `40a437737`, written out as a hash. One value serves the gate.
   Only row 1 looks at VisualCore, so a later VisualCore commit of R03-G17-06 disturbs no other row.
 - **`<export>` and `<clone>`** are written as relative paths; the real path stands only in the attested argv. `<clone>`
   is an APFS clone of the working tree (`cp -c -R`), because a `git archive` export leaves the submodule empty. The
@@ -139,8 +141,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 - [ ] T-R03G1806-001 (lead) Baselines, before any edit.
   - Files: none.
-  - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" and 6,603 declarations (the count at tasks time;
-    6,614 when the 11 lines of R03-G17-06 are in); row 3 prints 406 declarations, 0 undocumented.
+  - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" and 6,614 declarations (with the 11 lines of
+    R03-G17-06); row 3 prints 406 declarations, 0 undocumented.
   - Check: `baseline` (row 1): `git diff --exit-code --stat <base> --
     Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/ColorAlchemySpires
     Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/wavefront-weaver
@@ -254,10 +256,13 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   from this commit on.**
   - Files: `docs/api/visualcore-public-api.txt` (by the tool), `Packages/VisualCore/README.md` (one paragraph on
     `DrawnStatePacer` beside `TickBlend`, one on `CarrySession` beside `CarryGesture`).
-  - Work: read `git diff -- docs/api` before the commit. One commit holds both lifts with their tests, the adoption, the
+  - Work: read `git diff -- docs/api` before the commit. L3 is one line in
+    `Packages/VisualCore/Sources/VisualCoreScenes/SteppedControls.swift` with one line in its text test. One commit
+    holds the lifts with their tests, the adoption, the
     manifest, the baseline, the README and the ticks. Scan, then push.
-  - Expected: only added lines, 8 of L1 and 10 of L2, so 6,632 with the 11 lines of R03-G17-06 on the 6,603 of tasks
-    time. The baseline is a set: the 9 other public declarations of `CarrySession` have the text of existing ones. No
+  - Expected: only added lines, 8 of L1, 10 of L2 and 1 of L3, so 6,633 after 6,614. The baseline is a set: the 9 other
+    public
+    declarations of `CarrySession` have the text of existing ones. No
     line is lost; 0 undocumented.
   - Check: `api-update` (row 14): `python3 scripts/check_public_api.py --update`.
   - Check: `api` (row 17): `python3 scripts/check_public_api.py`.
@@ -270,7 +275,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 - [ ] T-R03G1806-011 (lead) The reference regression in two chunks and the VisualCore tests, each run alone. Then the
   VisualCore window closes.
   - Files: none. `<clone>` is refreshed from the working tree after the lift commit.
-  - Expected: 3 of 3 and 4 of 4 steps; every test of the two bundles passes (at least 921 + 14 and 100 + 14 test
+  - Expected: 3 of 3 and 4 of 4 steps; every test of the two bundles passes (at least 934 + 14 and 100 + 14 test
     declarations). A later VisualCore change in this gate repeats rows 14 … 19 as `-r2`.
   - Check: `reference-1` (row 15): `python3 scripts/release_check.py --only reference-engine-xcframework
     reference-build-projectm-ios-sim reference-clean`.
@@ -350,7 +355,9 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Depends on: T-R03G1806-010.
 - [ ] T-R03G1806-016 [P] (agent E) Settings and their error.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInputMap.swift` (new).
-  - Work: `WeaveInputSettings`, `WeaveInputError`, `WeaveKeyCommand`. Ranges and defaults, verbatim from data-model.md:
+  - Work: `WeaveInputGame` (tag, reason code `r3-g18.input`), `WeaveInputError` as an alias of the shared
+    `TwistInputError<WeaveInputGame>`, `WeaveInputSettings` round the shared `TwistInputSettings<WeaveInputGame>`,
+    `WeaveKeyCommand`. Ranges and defaults, verbatim from data-model.md:
 
     | Field | Range | Default |
     |---|---|---|
@@ -732,7 +739,8 @@ keeps at least 10 frames between two drawn state changes.
   - Depends on: T-R03G1806-038.
 - [ ] T-R03G1806-043 [P] [US5] (agent E) The texts of refusals and checks.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInputMap.swift`.
-  - Work: `fixedText`, `refusalText`, `commitText`, `endedText`; `SceneAnnouncements` wherever a shared text fits.
+  - Work: `fixedText`, `refusalText`, `commitText`, `endedText`; `SceneAnnouncements` wherever a shared text fits;
+    `endedText(.solved)` is `SceneAnnouncements.finished` (L3).
   - Expected: T-042 passes at T-048.
   - Check: none here.
   - Requirements: FR-012.
@@ -761,6 +769,7 @@ keeps at least 10 frames between two drawn state changes.
       and off; at most 6 of 60 frames change; the last wanted state is drawn;
     - `testSettingsReachTheNextFrame`: camera, beat, gain, Reduce Motion and Reduce Flashing, also while a state waits;
     - `testNewLevelWaitsForItsPicture`: `replace` false for 9 frames; until true the view keeps the old level;
+      a state wanted on the frame after `replace` waits its 10 frames;
     - `testRefusedStateKeepsThePicture`: the attempt counts and is not repeated;
     - `testRenderedScrubStaysCalm`: ww-058, start and step +x, 240 frames at 128 × 128; at most 3 flashes in any 60
       frames by `FlashCounter`, both Reduce settings on and off.

@@ -28,7 +28,8 @@ Pure value types unless marked iOS. Signatures: [contracts/interaction.md](contr
 | `highlightGain` | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.5 |
 | `increasedContrast` | flag | false |
 
-Checked by `SceneInputRanges.firstRefusal` in this order. A refusal is `WeaveInputError.setting(name:value:)` with
+`moveFraction` is checked first, then the shared `TwistInputSettings` checks the other three in this order. A refusal is
+`WeaveInputError.setting(name:value:)` with
 reason code `r3-g18.input`. `drawnGain` is 1.0 with increased contrast, else `highlightGain`.
 
 ### WeaveSelection, WeavePendingStep, WeaveStep

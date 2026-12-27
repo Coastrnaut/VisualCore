@@ -243,7 +243,8 @@ public struct WavefrontWeaverInteraction: Sendable {
     /// Uses `settings` from the next event on. Cost: O(1).
     public mutating func setSettings(_ settings: WeaveInputSettings)
 
-    /// The step a release would send now, or nil. Cost: O(1).
+    /// The step of the carry in progress, or nil; after a change of the play it stays until the next event, which ends
+    /// it and sends nothing. Cost: O(1).
     public var pending: WeavePendingStep?
     /// The bounded orbit. Cost: O(1).
     public var orbit: BoundedOrbit
@@ -322,13 +323,11 @@ import VisualCoreMath
 import VisualCoreScenes
 import WavefrontWeaverCore
 
-/// A refused input setting.
-public enum WeaveInputError: Error, Sendable, Equatable {
-    /// Setting `name` is not finite or out of range.
-    case setting(name: String, value: Double)
-    /// The stable reason code, "r3-g18.input".
-    public var reasonCode: String
-}
+/// The tag of this game's input settings; its reason code is "r3-g18.input".
+public enum WeaveInputGame: TwistInputGame {}
+
+/// A refused input setting: `setting(name:value:)`, the shared error of the twist settings.
+public typealias WeaveInputError = TwistInputError<WeaveInputGame>
 
 /// The checked input settings.
 public struct WeaveInputSettings: Sendable, Equatable {
@@ -338,16 +337,19 @@ public struct WeaveInputSettings: Sendable, Equatable {
     public static let standard: WeaveInputSettings
     /// The share of the drawn step a drag must cover.
     public let moveFraction: Double
-    /// Points of arc or of screen x per dial step.
-    public let stepTravel: Double
-    /// Points of the near-miss fallback.
-    public let touchRadius: Double
-    /// The highlight gain without increased contrast.
-    public let highlightGain: Double
+    /// The three shared values, checked by `TwistInputSettings`.
+    public let twist: TwistInputSettings<WeaveInputGame>
+    /// Points of arc or of screen x per dial step; read from `twist`.
+    public var stepTravel: Double
+    /// Points of the near-miss fallback; read from `twist`.
+    public var touchRadius: Double
+    /// The highlight gain without increased contrast; read from `twist`.
+    public var highlightGain: Double
     /// The caller's increased-contrast flag.
     public let increasedContrast: Bool
 
-    /// Checked settings; the first refused field, in this order, is named. Cost: O(1).
+    /// Checked settings; the first refused field, in this order, is named (`moveFraction`, then those of `twist`).
+    /// Cost: O(1).
     public init(moveFraction: Double = 0.5, stepTravel: Double = 24, touchRadius: Double = 22,
                 highlightGain: Double = 0.5, increasedContrast: Bool = false) throws(WeaveInputError)
 
@@ -506,7 +508,8 @@ extension WavefrontWeaverGeometryDrawing {
   code)`. `code` is the vertex code for a source and `ww_cell(v_world)` for a mark.
 - `HighlightUniforms.set(_:strength:codes:)` is called for every variant draw.
 - A selection the level does not have, an uncoded source and the unlit fallback draw no highlight.
-- A change of the lit piece alone changes uniforms only. A change of the lit part publishes the part list again.
+- A change of the lit piece alone changes uniforms only. A change of the lit part publishes the part list again with
+  `partsChanged: true`, because the keys stay equal.
 
 ## Frame driver — `Experience/WavefrontWeaverFrameDriver.swift`
 
@@ -547,19 +550,24 @@ public final class WavefrontWeaverFrameDriver {
     /// Whether a new state would be drawn on `frame`; a replay or hint asks this before its next step. Cost: O(1).
     public func isReady(at frame: Int) -> Bool
 
-    /// Takes the drawing of a new level when ready; false, with nothing changed, while the last change is too recent.
+    /// Takes the drawing of a new level when ready and records what it shows (its level and state, no highlight) as
+    /// drawn on `frame`, so the next change is at least 10 frames later; false, with nothing changed, while the last
+    /// change is too recent.
     public func replace(_ drawing: WavefrontWeaverLitDrawing, at frame: Int) -> Bool
 
     /// Passes camera, beat and Reduce settings on, and the wanted state in its turn. Returns the drawn state.
-    /// A wanted state of another level than the drawing's is not drawn. No GL call.
+    /// A wanted state of another level than the drawing's is not given to the pacer; the answer is then the state drawn
+    /// last or, before any, the drawing's own level and state without a highlight. No GL call.
     @discardableResult
     public func advance(_ input: WeaveFrameInput) -> WeaveDrawnState
 }
 ```
 
 - `drawing.update(state:)` and `setHighlight` are called only when the pacer's answer changes; a changed gain is applied
-  on the next frame. A refused update is counted and not repeated.
-- Order in a frame: `advance`, then the render callback. The next pick uses `drawing.litContent`, the snapshot drawn.
+  on the next frame. A refused update (`update(state:)` returns nothing; the driver reads `sceneReason`) is counted and
+  not repeated.
+- Order in a frame: `replace` when a level waits, then `advance`, then the render callback. The next pick uses
+  `drawing.litContent`, the snapshot drawn.
 
 ## Input view — `Experience/WavefrontWeaverInputView.swift`
 

@@ -76,7 +76,7 @@ Users:
 
 | Caller | `State` | Uses |
 |---|---|---|
-| Wavefront Weaver, here | `WeaveDrawnState` | `state(at:wanted:)`, `isReady(at:)` |
+| Wavefront Weaver, here | `WeaveDrawnState` | `state(at:wanted:)`, `isReady(at:)`; `record(_:at:)` when a new level's drawing is taken |
 | Photon Orchard, R03-G17-06 | its drawn setting with the selection | `state(at:wanted:)`, `isReady(at:)` |
 | `TickPacer`, R03-G19-06 | what a cut shows: tick and setting | all; `record(_:at:)` on each frame of a step |
 
@@ -187,6 +187,17 @@ sent, next touch normal); `forget()` during a carry and during a press (the rele
 orbit stays, the next touch is normal), during a camera drag (it goes on) and between touches; `dropTarget` never asked
 for a blocker; non-finite events; reframing only between touches; `carry` equal to a value rebuilt from the events.
 
+## L3 — `SceneAnnouncements.finished` (one constant, `SteppedControls.swift`)
+
+```swift
+    /// An action after a solved level whose rules refuse undo and restart: "Solved — this level is finished".
+    public static let finished: String = "Solved \u{2014} this level is finished"
+```
+
+The shared `solved` says "undo or restart to keep playing". Wavefront Weaver, Pendulum Timeglass, Time-Lock Labyrinth
+and Phase Garden refuse both after the end, so that sentence would promise what the rules deny. The four use `finished`;
+`solved` stays for the games whose rules allow undo then. (Lead ruling at analyze, 2026-12-27.)
+
 ## Adoption by Color Alchemy Spires (same commit)
 
 The replacement table is research D2. Unchanged: every public declaration of the game, `SpireCarry`, `picks`, every
@@ -204,6 +215,7 @@ before the repair. The pinned digest must stay; if it moves, the repair stops an
 
 ## API baseline
 
-`docs/api/visualcore-public-api.txt` gains 18 lines, 8 of L1 and 10 of L2, and loses none. The baseline is a set: the
+`docs/api/visualcore-public-api.txt` gains 19 lines, 8 of L1, 10 of L2 and 1 of L3, and loses none. The baseline is a
+set: the
 other 9 public declarations of L2 have the text of existing lines of VisualCoreScenes. The count is recorded at row 17.
 The window for this commit opens after the reference rows of R03-G17-06 are green. (Corrected at tasks, 2026-12-27.)

@@ -39,8 +39,8 @@
 - Clarify, 2026-12-27: the five open points are decided as recommended (§Clarifications); every item was evaluated
   again.
 - Figures marked *(model)* come from an independent drafting script over the stored curriculum. They are predictions
-  until the gate's tests reproduce them. Not modelled: whether every source stays reachable by touch at every state of
-  a solution, and pick shares on the 1024 × 768 view.
+  until the gate's tests reproduce them. Modelled at plan (research D6): every source stays
+  reachable at every state of the stored solutions, on three views.
 - Prompt demands counted: 5 user stories, 12 functional requirements, 8 success criteria, an input schema, impossible
   states, replay, invalid actions, UI and limits, 3 counterexamples and one more for the pacer, provenance, exit gates,
   two prior completions, proposed files, rejection conditions.

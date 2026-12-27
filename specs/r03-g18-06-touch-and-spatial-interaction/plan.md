@@ -83,7 +83,7 @@ answered by the copy check.
 
 ## Copy check
 
-Greps were run read-only on 2026-12-27.
+Greps were run read-only on 2026-12-27, again after `40a437737` (analysis A2).
 
 | Piece | Grep | Result | Ruling |
 |---|---|---|---|
@@ -94,6 +94,10 @@ Greps were run read-only on 2026-12-27.
 | Ring twist, stepped drag | `git grep -n "struct RingTwist\|enum SteppedDrag" -- '*.swift'` | `SteppedControls.swift` | reuse |
 | Highlight rule, uniforms, GLSL | `git grep -n "struct SelectionHighlight\|enum HighlightUniforms" -- '*.swift'` | shared | reuse |
 | Quiet rule of the input view | `git grep -n "protocol TwistSelection" -- '*.swift'` | `TwistSelectionOutput.swift` | reuse |
+| Twist settings and their error | `git grep -n "struct TwistInputSettings" -- '*.swift'` | VisualCoreScenes, since `40a437737` | reuse: `WeaveInputSettings` holds one and adds `moveFraction` and `increasedContrast` |
+| Part slices and coded pieces | `git grep -n "func slices\|func coded" -- '*.swift'` | `Pickable+Slices.swift` | not used: a dial is one pickable of codes 1 and 2, a mark is cut by cell, not by equal shares or single codes |
+| One merged blocker | `git grep -n "func mergedOrFirst" -- '*.swift'` | `Mesh+MergedOrFirst.swift` | not used: rocks and nodes are one part each |
+| Command ends a drag | `git grep -n "func endForCommand" -- '*.swift'` | `TwistControlSession` | not used: this game carries; `CarrySession.forget()` is its sibling |
 | Lattice axis from a drag | `git grep -n "WeaveStepChooser" -- '*.swift'` | nothing | game code until a second caller |
 | Fallback in two passes (sources, then marks) | read of `ScenePicker+TouchPick.swift` | one pass with one predicate | two shared calls in the game |
 
@@ -237,8 +241,9 @@ selected and compares their digests with the committed `SHA256SUMS`.
 
 ## Run-checks
 
-Each check is `python3 scripts/migration_ledger.py run-check --gate R03-G18-06 --name <name> -- <argv>`. `<base>` is the
-commit of R03-G23-05's record, `65e290bd5`, or the HEAD at gate start if later. The `|` in a filter is escaped here.
+Each check is `python3 scripts/migration_ledger.py run-check --gate R03-G18-06 --name <name> -- <argv>`. `<base>` is
+HEAD at T-001, at or after `40a437737` (the VisualCore lifts of R03-G17-06); against the planning HEAD `65e290bd5` row 1
+would fail (analysis A1). The `|` in a filter is escaped here.
 Est. times are estimates. Row 43 must fail: it runs the new Spires test before its repair and stays on record as a
 failed attempt. Rows 4a … 4d, 43 and 44 were added at tasks,
 2026-12-27. A trial of 4b took 286 s on a heavily loaded machine; it is no evidence.
@@ -264,7 +269,7 @@ failed attempt. Rows 4a … 4d, 43 and 44 were added at tasks,
 | 14 | `api-update` | `python3 scripts/check_public_api.py --update` | baseline rewritten; only L1 and L2 lines added | 1 |
 | 15 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 7 reference steps | 25 … 60 |
 | 16 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | the other 4 | 35 … 90 |
-| 17 | `api` | `python3 scripts/check_public_api.py` | 0 undocumented; 18 lines more than before the lift: 8 of L1, 10 of L2 (the baseline is a set, and 9 of the 19 public declarations of L2 have the text of existing lines) | 1 |
+| 17 | `api` | `python3 scripts/check_public_api.py` | 0 undocumented; 19 lines more than before the lift: 8 of L1, 10 of L2, 1 of L3 (the baseline is a set, and 9 of the 19 public declarations of L2 have the text of existing lines) | 1 |
 | 18 | `documented-api-scenes`, `documented-api-parameters` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`; second check with `.../VisualCoreParameters` as the folder | 0 undocumented | 1 |
 | 19 | `visualcore-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter "VisualCoreScenesTests\|VisualCoreParametersTests"` | nothing else changed | 60 … 200 |
 | 20 | `interaction-host-1`, `-2`, `-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverInteractionTests` | SC-001, 003, 004, 005; two equal digests, then the pin asserted | 30 … 90 each |

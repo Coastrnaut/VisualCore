@@ -453,7 +453,8 @@ drawn step; the shared drag start (10 points) and double-tap interval (0.3 s).
 - **Weave pick**: a control, a source without a free control, a mark, a blocker (rock or unmarked bead) or nothing.
 - **Weave interaction state**: the shared flow, the touch-down snapshot, the selection and the pending step.
 - **Weave interaction output**: actions, camera, selection, state to draw, cues and announcements.
-- **Drawn-state pacer**: the last drawn frame and at most one waiting state.
+- **Drawn-state pacer**: the state drawn last and the frame its interval counts from; the waiting state is what the
+  caller wants on each frame.
 - **Weave key commands**: the closed set of non-touch inputs, shared by keys and accessibility.
 
 ## Success Criteria *(mandatory)*
@@ -597,7 +598,8 @@ steps as short as 15.4 points *(model)*; it is judged with the presenter and is 
   without sending an action. The rules test the budget last, so a blocked cell is reported as blocked even with no
   steps left.
 - **After an accepted action.** Move or turn: the source's reading, then "n of m targets bright" and, if any, "f
-  forbidden cells burning". Undo, redo, restart: the selection's reading. Check: the shared solved text, or "Not
+  forbidden cells burning". Undo, redo, restart: the selection's reading. Check: the shared text "Solved — this level is
+  finished" (the rules refuse undo and restart then), or "Not
   solved yet" with the first dark target or, if none is dark, the first burning cell, by number and cell; for an
   impossible level "No arrangement draws this contour".
 - **UI.** The pending step is drawn as the lattice after that step, shells and nodes included. The step counter, the
