@@ -754,7 +754,9 @@ let package = Package(
                                    // R03-G16-07: the shared guide, progression and comfort types.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "ColorVaults/ExperienceTests"),
+                    path: "ColorVaults/ExperienceTests",
+                    // R03-G16-09: the golden manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G15-01: Interference Orchard's pure rule kernel on the shared cosine table, weighted sum and distance.
         .target(name: "InterferenceOrchardCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

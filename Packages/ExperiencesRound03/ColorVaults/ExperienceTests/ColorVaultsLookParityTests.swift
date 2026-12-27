@@ -26,6 +26,13 @@
 //   - uniformVectorsStayWithinTheBudget: every program of `VaultProgram` compiled once; its uniform vectors by the
 //     counting rule of spec §Nonfunctional guardrails (the active uniforms of `ShaderProgram.uniforms`, array size
 //     times matrix columns, without `u_mvp`) are at most 44 (`PROBE uniform-vectors <program> <count>`).
+//   - testClassTierGridsMatchTheTwin (R03-G16-09 T-R03G1609-023, -024, agent F; FR-R03G1609-007): 33 more surface
+//     grids, each of the 11 surface classes at the look tiers 1, 2 and 3 with the states of the tier-0 snapshot, so
+//     with the
+//     grids above every one of the 44 (class, tier) pairs is compared. One look feeds the shader and the twin, so an
+//     ignored tier would leave both equal: every case's look must have the case's tier, and the expected tables of
+//     tube, floorLit and tileOpen must differ between tiers 1 and 2 and between tiers 2 and 3.
+//   - testEveryClassAndTierPairIsCovered (R03-G16-09): the pairs of the grids as data; a missing pair is named.
 //   - lookDigestIsPrinted: `VaultLookTable.standard.digest` is 64 lowercase hex digits, stable across reads, printed
 //     as `PROBE cv-look-digest <hex>` (the host pin suite and both runtimes must print the same value).
 // The parity fragment of a surface grid is the class's own program source (`ColorVaultsShaders.programSource`, what
@@ -125,8 +132,29 @@ final class ColorVaultsLookParityTests: XCTestCase {
     static let wheelSteps: Int = 12
     /// The beats of the tube grids (0, and 120 inside the pulse period).
     static let tubeBeats: [Int] = [0, 120]
-    /// The tier of every grid.
+    /// The tier of the grid states' snapshots and of every grid but the class grids of tiers 1 … 3.
     static let tier: Int = 0
+    /// The number of look tiers: 4.
+    static let tierCount: Int = 4
+    /// The number of surface classes: 11 (every part class but the backdrop).
+    static let surfaceClassCount: Int = 11
+    /// Each surface class's name in the new grids and the earlier case it copies, in class order. The tube is taken at
+    /// beat 120, because the pulse amplitude is one of the values that differ by tier.
+    static let classTierRepresentatives: [(className: String, base: String)] = [
+        (className: "floorLit", base: "floorLit-unsolved"),
+        (className: "floorDark", base: "floorDark"),
+        (className: "tileOpen", base: "tileOpen"),
+        (className: "tileFilter", base: "tileFilter"),
+        (className: "pointerPass", base: "pointerPass"),
+        (className: "pointerClosed", base: "pointerClosed"),
+        (className: "tube", base: "tube-b120"),
+        (className: "beaconHeld", base: "beaconHeld"),
+        (className: "beaconDim", base: "beaconDim"),
+        (className: "starHeld", base: "starHeld"),
+        (className: "warn", base: "warn"),
+    ]
+    /// The classes whose expected colours differ between tiers 1 and 2 and between tiers 2 and 3.
+    static let tierSensitiveClasses: [String] = ["tube", "floorLit", "tileOpen"]
     /// The level whose palette, variety and states bind every grid (the largest still level).
     static let stateLevel: String = "cv-081"
     /// The backdrop's half diagonal in pixels (the centre is pixel (0, 0)), so q passes 1 inside the frame.
@@ -142,7 +170,7 @@ final class ColorVaultsLookParityTests: XCTestCase {
                                              "u_resolution"]
 
     /// One parity case: its printed name, the twin class (`.backdrop` for a backdrop grid), the solved flag, the beat,
-    /// the palette and whether the zero-vector quadrants replace the normal and the view.
+    /// the palette, whether the zero-vector quadrants replace the normal and the view, and the look tier.
     struct ParityCase: Sendable {
         let name: String
         let partClass: VaultPartClass
@@ -150,6 +178,8 @@ final class ColorVaultsLookParityTests: XCTestCase {
         var beat: Int = 0
         var palette: VaultPalette = .prism
         var zero: Bool = false
+        /// The look tier the grid is drawn and computed at (0 for every earlier grid).
+        var tier: Int = 0
     }
 
     /// The states the grids bind: cv-081 at its target setting (solved) and at its start setting (open), its palette,
@@ -205,6 +235,43 @@ final class ColorVaultsLookParityTests: XCTestCase {
             out.append(ParityCase(name: "backdrop-\(palette.rawValue)", partClass: .backdrop, palette: palette))
         }
         return out
+    }
+
+    /// `base` at `tier`, named "<class>-tier<t>"; everything else is the base case's.
+    static func atTier(_ base: ParityCase, className: String, tier: Int) -> ParityCase {
+        ParityCase(name: "\(className)-tier\(tier)", partClass: base.partClass, solved: base.solved, beat: base.beat,
+                   palette: base.palette, zero: base.zero, tier: tier)
+    }
+
+    /// The pair slot of a case: its class's raw value, nil for a backdrop grid.
+    static func pairSlot(_ parityCase: ParityCase) -> Int? {
+        parityCase.partClass == .backdrop ? nil : parityCase.partClass.rawValue
+    }
+
+    /// The 33 class grids of tiers 1 … 3, class-major (the shared `ParityGrid.tierCases`; a representative without its
+    /// base case would be skipped, so the tests count the grids).
+    static func classTierCases() -> [ParityCase] {
+        ParityGrid.tierCases(
+            representatives: classTierRepresentatives, in: surfaceCases(), tiers: 1..<tierCount,
+            name: { (parityCase: ParityCase) -> String in parityCase.name },
+            make: { (base: ParityCase, className: String, tier: Int) -> ParityCase in
+                atTier(base, className: className, tier: tier)
+            })
+    }
+
+    /// The (class, tier) pairs of `cases` (the shared `ParityGrid.pairs`).
+    static func tierPairs(_ cases: [ParityCase]) -> Set<Int> {
+        ParityGrid.pairs(cases, tierCount: tierCount,
+                         slot: { (parityCase: ParityCase) -> Int? in pairSlot(parityCase) },
+                         tier: { (parityCase: ParityCase) -> Int in parityCase.tier })
+    }
+
+    /// The name of the (class, tier) pair `pair`: "<class> tier <t>".
+    static func pairName(_ pair: Int) -> String {
+        let partClass: VaultPartClass? = VaultPartClass(rawValue: pair / tierCount)
+        var name: String = "class \(pair / tierCount)"
+        if let partClass { name = "\(partClass)" }
+        return "\(name) tier \(pair % tierCount)"
     }
 
     /// The program that draws `partClass` (research D6): floors the vault, tiles and pointers the gate, the tube the
@@ -388,24 +455,33 @@ final class ColorVaultsLookParityTests: XCTestCase {
         ColorVaultsShaders.setBeat(program, beat: parityCase.beat, look: look)
     }
 
-    /// Draws the surface cases of `list` on one host and inspects each grid with the shared `ParityGrid.inspect`
-    /// (probe "look-parity <case>", bound 2/255), failing on each problem. Returns the grids compared and the classes
+    /// Draws the surface cases of `list` on one host, each with the look of its own tier, and inspects each grid with
+    /// the shared `ParityGrid.inspect` (probe "look-parity <case>", bound 2/255), failing on each problem and on a look
+    /// of another tier than the case's. Returns the grids compared and the classes
     /// seen; the host is destroyed with no leaked GPU object.
     static func compareSurfaceGrids(_ list: [ParityCase], label: String) throws -> (grids: Int, classes: Set<Int>) {
-        let look: VaultLook = try VaultLookTable.standard.look(tier: tier)
+        let table: VaultLookTable = VaultLookTable.standard
+        var items: [(parityCase: ParityCase, look: VaultLook)] = []
+        for parityCase in list {
+            let look: VaultLook = try table.look(tier: parityCase.tier)
+            XCTAssertEqual(look.tier, parityCase.tier, "\(parityCase.name): the tier of the look")
+            items.append((parityCase: parityCase, look: look))
+        }
         let states: GridStates = try gridStates()
         var grids: Int = 0
         var classes: Set<Int> = []
-        let leaked: Int = try ParityRun.draw(list, side: grid, scene: { (parityCase: ParityCase) -> ParityScene in
-            ParityScene(fragment: fragment(parityCase), name: "cv-parity-\(parityCase.name).frag",
+        let leaked: Int = try ParityRun.draw(items, side: grid, scene: {
+            (item: (parityCase: ParityCase, look: VaultLook)) -> ParityScene in
+            ParityScene(fragment: fragment(item.parityCase), name: "cv-parity-\(item.parityCase.name).frag",
                         setUniforms: { (program: ShaderProgram) -> Void in
-                            bind(program, parityCase: parityCase, look: look, states: states)
+                            bind(program, parityCase: item.parityCase, look: item.look, states: states)
                         })
-        }, inspect: { (parityCase: ParityCase, frame: ParityFrame) -> Void in
+        }, inspect: { (item: (parityCase: ParityCase, look: VaultLook), frame: ParityFrame) -> Void in
+            let parityCase: ParityCase = item.parityCase
             let name: String = parityCase.name
             let result: (worst: Int?, problems: [String]) = ParityGrid.inspect(
                 pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid,
-                expected: expectedTable(parityCase, look: look, states: states), tolerance: toleranceBytes,
+                expected: expectedTable(parityCase, look: item.look, states: states), tolerance: toleranceBytes,
                 name: name, probe: "look-parity \(name)", issues: frame.issues)
             for problem in result.problems { XCTFail(problem) }
             guard result.worst != nil else { return }
@@ -450,6 +526,67 @@ final class ColorVaultsLookParityTests: XCTestCase {
         let list: [ParityCase] = Self.zeroCases()
         let result: (grids: Int, classes: Set<Int>) = try Self.compareSurfaceGrids(list, label: "zero-vector grids")
         XCTAssertEqual(result.grids, list.count, "\(result.grids) zero-vector grids compared, not \(list.count)")
+    }
+
+    // MARK: - T-R03G1609-023: every surface class at every look tier
+
+    func testClassTierGridsMatchTheTwin() throws {
+        let list: [ParityCase] = Self.classTierCases()
+        let wanted: Int = Self.surfaceClassCount * (Self.tierCount - 1)
+        XCTAssertEqual(list.count, wanted, "\(list.count) class grids of tiers 1 to 3, not \(wanted)")
+        let result: (grids: Int, classes: Set<Int>) = try Self.compareSurfaceGrids(list, label: "class tier grids")
+        XCTAssertEqual(result.grids, wanted, "\(result.grids) class tier grids compared, not \(wanted)")
+        XCTAssertEqual(result.classes.count, Self.surfaceClassCount, "classes compared: \(result.classes.sorted())")
+
+        // The tier must be able to fail: the expected colours of three classes differ from tier to tier.
+        let states: GridStates = try Self.gridStates()
+        for className in Self.tierSensitiveClasses {
+            var tables: [[SIMD3<Int>]] = []
+            for tier in 1..<Self.tierCount {
+                let name: String = "\(className)-tier\(tier)"
+                let found: ParityCase? = list.first { (parityCase: ParityCase) -> Bool in parityCase.name == name }
+                let parityCase: ParityCase = try XCTUnwrap(found, "no grid \(name)")
+                let look: VaultLook = try VaultLookTable.standard.look(tier: parityCase.tier)
+                tables.append(Self.expectedTable(parityCase, look: look, states: states))
+            }
+            XCTAssertEqual(tables.count, Self.tierCount - 1, "\(className): one expected table per tier")
+            for index in 1..<tables.count {
+                XCTAssertFalse(tables[index - 1].isEmpty, "\(className): the expected table of tier \(index) is empty")
+                XCTAssertTrue(tables[index - 1] != tables[index],
+                              "\(className): tiers \(index) and \(index + 1) give the same colours")
+            }
+        }
+    }
+
+    func testEveryClassAndTierPairIsCovered() {
+        let earlier: [ParityCase] = Self.surfaceCases()
+        let added: [ParityCase] = Self.classTierCases()
+        XCTAssertEqual(added.count, 33, "\(added.count) class grids of tiers 1 to 3")
+        let addedPairs: Set<Int> = Self.tierPairs(added)
+        XCTAssertEqual(addedPairs.count, 33, "\(addedPairs.count) different pairs in the new grids")
+        for parityCase in added {
+            XCTAssertTrue(parityCase.tier >= 1 && parityCase.tier < Self.tierCount,
+                          "\(parityCase.name) is drawn at tier \(parityCase.tier)")
+        }
+        for parityCase in earlier {
+            XCTAssertEqual(parityCase.tier, 0, "\(parityCase.name) is an earlier grid at tier 0")
+        }
+
+        var names: Set<String> = []
+        let all: [ParityCase] = earlier + added + Self.zeroCases() + Self.backdropCases()
+        for parityCase in all {
+            XCTAssertTrue(names.insert(parityCase.name).inserted, "\(parityCase.name) names two grids")
+        }
+
+        var slots: [Int] = []
+        for partClass in VaultPartClass.allCases where partClass != .backdrop { slots.append(partClass.rawValue) }
+        let every: Set<Int> = ParityGrid.everyPair(slots: slots, tierCount: Self.tierCount)
+        XCTAssertEqual(every.count, 44, "\(every.count) pairs of 11 classes and 4 tiers")
+        let covered: Set<Int> = Self.tierPairs(earlier + added)
+        for pair in every.subtracting(covered).sorted() {
+            XCTFail("no grid for \(Self.pairName(pair))")
+        }
+        XCTAssertEqual(covered, every, "the grids cover exactly the 44 pairs")
     }
 
     func testBackdropMatchesTheTwin() throws {

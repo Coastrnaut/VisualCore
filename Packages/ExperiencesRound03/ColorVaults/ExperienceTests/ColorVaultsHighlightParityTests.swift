@@ -14,7 +14,7 @@
 //   - testVariantUniformVectorsStayWithinTheBudget: classes 6 … 8 have at most 44 uniform vectors by the counting rule
 //     of `VaultUniformCountScene.count` (`PROBE uniform-vectors <class> <count>`).
 //   - testBaseSourcesCarryNoHighlight: the sources 0 … 5 contain neither `CV_HIGHLIGHT` nor `u_highlight`; the three
-//     variants contain both. The text itself is not pinned (R03-G17-05 changes `cv_pool`).
+//     variants contain both. The text itself is pinned by ColorVaultsGoldenFrameTests (R03-G16-09).
 //   - testOutOfRangeSelectionDrawsThePlainFrame: on cv-081 a gate or room the snapshot lacks draws the plain frame in
 //     the base classes; gate 1 and chamber 1 do change it; clearing restores it.
 // Every host is destroyed with no leaked GPU object. No clock, no random source. Explicit types, plain loops.
