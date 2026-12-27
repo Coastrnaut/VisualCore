@@ -20,6 +20,10 @@ prediction until a test reproduces it. "Read" marks a figure taken from the sour
 
 These agree with the spec.
 
+**Reproduced at analyze, 2026-12-27**, in a scratch build of Core and Scene at e16220b3d with a draft of the checker:
+0 failures, 751 turns, the parts of all ten rows of section 3 with their controls, both save refusals, and the settings,
+moves and outcomes of steps 3 to 8 of section 7. That is no evidence for the gate; rows 8 and 16 give it.
+
 ## 3. The alterations
 
 Each is an in-memory copy made with the public initializers: `VaultCurriculumEntry.init`, `ColorVaultsLevel.init` (its
@@ -60,8 +64,9 @@ Rows 8 and 9 use `PuzzleSaveAlteration.flippedByteProblems(…, insideFirstKey: 
 `alteringLast` (`VC/VisualCoreTestSupport/PuzzleSaveAlteration.swift:46, 93, 69`). The save suite already flips the
 first byte, the first quote and the last byte of 14 states, and every bit of two states; the byte after the first
 quote of `solved` is not among them. The shared body always flips the other three as well; that repeat is accepted. New
-in row 8: `ColorVaultsExperienceCore.restore` of the damaged save is refused
-and the running core keeps its digest and save. `solved` is level run 1 … 20, then cv-021 by its witness
+in row 8: `ColorVaultsExperienceCore.restore` of the damaged save throws a refusal with the code `r03-g16.save.damaged`.
+`restore` is a static function that returns a new core, so "the running core is unchanged" could not fail and is not
+tested (amended at analyze, A5). `solved` is level run 1 … 20, then cv-021 by its witness
 (`CV/SceneTests/Fixtures/save-fixtures.json`), so it keeps 21 solutions, cv-021 last.
 
 ## 4. Golden frames
@@ -146,7 +151,11 @@ with the 44. The 33 new grids copy one existing case each:
 | warn | `warn` | `warn-tier1` … `-tier3` |
 
 The tube is taken at beat 120 because the pulse amplitude is one of the values that differ by tier; at beat 0 the pulse
-could hide a wrong one. The states stay those of the tier-0 snapshot: a tier changes the look, not the hues.
+could hide a wrong one. Of the 11 classes only `tube`, `floorLit` and `tileOpen` give other bytes at tiers 1, 2 and 3
+(largest differences 146, 11 and 11 between tiers 1 and 2, and 141, 41 and 65 between tiers 2 and 3; scratch run at
+analyze); tiers 0 and 1 give equal bytes in every class. The test expects these differences between the expected
+tables, because a tier that is ignored would leave shader and twin equal (A1). The states stay those of the tier-0
+snapshot: a tier changes the look, not the hues.
 
 ## 7. Session transcript
 
@@ -182,7 +191,7 @@ Checked in the source:
 - The failed check names chamber 1. The panel (`VaultGuideFeedback.sentence(for:)`,
   `CV/Core/ColorVaultsFeedback.swift:91`) says: "Chamber 1 shows hue 3 (triangle, one mark), wants hue 6 (square, one
   mark). The outer vault and chamber 1 also clash." The input model says the first half in other words and does not
-  mention the clash (`CV/Scene/ColorVaultsInputMap.swift:313`). It speaks only through
+  mention the clash (`CV/Scene/ColorVaultsInputMap.swift:277`). It speaks only through
   `ColorVaultsInteraction.accepted`, which neither the view nor the host calls. So the transcript holds the panel's
   sentence only.
 - A check adds no undo step, so undo goes back over the VoiceOver turn: step 11, one move, outcome open.

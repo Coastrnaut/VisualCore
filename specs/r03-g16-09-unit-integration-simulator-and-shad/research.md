@@ -127,6 +127,10 @@ made, after that adoption is committed; the transcript then pins the adopted cod
 - **Corrected at tasks, 2026-12-27** (K5): `<base>` also follows the repair commit of R03-G17-06 (T-R03G1706-020). It
   edits Polar Waveglass's input map, one of its suites and its package manifest. Taken before it, `pw-manifest-write`
   would mix the changes of two gates. The adoption is T-R03G1706-009, its commit -010, its reference regression -011.
+- **Amended at analyze, 2026-12-27** (A8): the four tasks are ticked and their commits are in HEAD, so this wait is
+  over; the ledger record of R03-G17-06 is not needed. `<base>` and the host part do not need the VisualCore window
+  either. Only T-007 does. On this day R03-G24-04 has its own window W1 open, with uncommitted edits in the
+  tree; it comes first.
 - After the check run another gate may still change shared code. Row `since-export` shows a changed file; then the
   simulator rows run again from a new export.
 

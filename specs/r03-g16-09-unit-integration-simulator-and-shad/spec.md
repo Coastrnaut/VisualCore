@@ -71,7 +71,7 @@ Drawing (read):
 
 - 11 surface classes (floorLit, floorDark, tileOpen, tileFilter, pointerPass, pointerClosed, tube, beaconHeld,
   beaconDim, starHeld, warn) and the backdrop. Four tiers; film, pulse, rhythm and glow differ by tier, and glow is off
-  at tier 3.
+  at tier 3. Tiers 0 and 1 have equal surface looks and differ in glow and mesh only.
 - 13 fragment programs (0 … 12) and 2 vertex stages. `programSource(classIndex:)` returns the text with its shared
   includes expanded, but gives the raw text when an expansion fails; the pins therefore expand once more with the
   throwing function (FR-006).
@@ -144,6 +144,25 @@ Findings of [checklists/regression.md](checklists/regression.md):
 - K5: `<base>` follows the adoption in Color Vaults and the repair commit of R03-G17-06.
 - K6: README and testing document are edited before `docs` runs.
 - K7: `sim-build-27` has no `--result-name`; the tool uses it for test runs only.
+
+### Amended at analyze, 2026-12-27
+
+Findings of the independent review of all documents against the code of e16220b3d:
+
+- A1: a parity grid at the wrong tier would have passed; the tier of the look and the differences between the expected
+  tables are checked (FR-007).
+- A2: the shared alteration body has no renamed key, no changed digit and only one text; own expectations are added.
+- A3: the alteration test gets a `recordTask`, else the write run has a failure that nobody announced.
+- A4: the stored actions already hold the check; the replay does not send it twice.
+- A5: "the running core is unchanged" cannot fail after a static restore; the restore must throw the named refusal.
+- A6: the host test of the prepared core uses a core with four tiers, so that a forgotten setter fails.
+- A7: the script class writes its seven test methods; the shared class has none.
+- A8: `<base>` and the host part wait neither for the record of R03-G17-06 nor for the VisualCore window, only
+  for a working tree without uncommitted edits of another gate.
+- A9: the comment "The text itself is not pinned" of the highlight parity suite is corrected in this gate.
+- A10: the drawing of a memory cycle is checked for its tier.
+- A11 to A17: a tuple label, a conformance, line numbers, the early leak failure, the paths of `since-export` and
+  `game-unchanged`, the order of a table.
 
 ## Coverage today
 
@@ -331,7 +350,8 @@ a script test without starting a process.
   the drawing compiles MUST be named and MUST NOT be pinned, also in a write run.
 - **FR-R03G1609-007**: Every one of the 11 surface classes MUST be compared with the CPU twin at each of the four
   tiers within 2/255 per channel: 13 existing grids at tier 0 and 33 new ones, 46 grids for 44 pairs. The 33 new pairs
-  MUST be different and the coverage of all 44 MUST be checked. The existing grids and their names stay.
+  MUST be different and the coverage of all 44 MUST be checked. A grid drawn or computed at another tier than its own
+  MUST fail. The existing grids and their names stay.
 - **FR-R03G1609-008**: The quality tier MUST be presentation only: the same actions at tiers 0 … 3 give the same core
   digest and the same save, and the declared number of tiers equals the number of looks.
 - **FR-R03G1609-009**: One session through the input view, the experience core, the guide panel, the lit drawing and
@@ -472,10 +492,10 @@ Read at commit 65e290bd5. Paths are below `Packages/ExperiencesRound03/ColorVaul
 | Parity at tier 0 only | ExperienceTests/ColorVaultsLookParityTests.swift:129 |
 | "The text itself is not pinned" | ExperienceTests/ColorVaultsHighlightParityTests.swift:17 |
 | "measured, never stored"; pointer sizes | ExperienceTests/ColorVaultsLitStillTests.swift:37; :80–83 |
-| Two sources of the check sentence | Scene/ColorVaultsInputMap.swift:313; Core/ColorVaultsFeedback.swift:91 |
+| Two sources of the check sentence | Scene/ColorVaultsInputMap.swift:277; Core/ColorVaultsFeedback.swift:91 |
 | Witnesses through the core; tier outside the digest | SceneTests/ColorVaultsExperienceCoreTests.swift:542; :273 |
 | Save alterations in use | SceneTests/ColorVaultsSaveTests.swift:627 |
-| Test target without resources | Packages/ExperiencesRound03/Package.swift:699–720 |
+| Test target without resources | Packages/ExperiencesRound03/Package.swift:722–743 |
 | CI group of the game | .github/workflows/ci.yml:339 |
 | Archived prompt | docs/archive/planning/rounds/round3.md:17751 |
 
@@ -520,7 +540,7 @@ plan.md, section Checks, which adds order, times and the switch of each row.
 | `suites-27` | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` | 0 failures; both write switches off; split by suite if it nears 540 s |
 | `golden-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-golden/ios27 --b <export>/docs/apps/color-vaults/stills-golden/ios27 --limit 0` | worst 0/255 over 22 stills |
 | `earlier-stills` | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence` | no output |
-| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources External Vendor` | no output |
+| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources External` | no output |
 | `core-scene-unchanged` | `git diff --exit-code --stat --diff-filter=a <base> -- P/ColorVaults/Core P/ColorVaults/Scene` | no output: files were added, none was changed or removed |
 | `vc-lift-only` | `git log --name-only --oneline --grep=R03-G16-09 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | this gate's own commits list exactly the five files of the lifts: two sources, two test files and the README; none in VisualCoreRendering |
 | `local-command` | `python3 scripts/color_vaults_regression.py --only host` | exit 0 with one summary |
@@ -533,7 +553,7 @@ plan.md, section Checks, which adds order, times and the switch of each row.
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `steering` | `python3 scripts/validate_autocreator.py` | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | read and stated as it is; the gate does not wait for it |
-| `since-export` | `git diff --exit-code --stat --diff-filter=a <export-head> -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources P/ColorVaults` | no output; otherwise rows 12 to 18 run again from a new export |
+| `since-export` | `git diff --exit-code --stat --diff-filter=a <export-head> -- Packages/VisualCore/Sources Packages/VisualCore/Package.swift Packages/VisualCoreRendering/Sources Packages/VisualCoreRendering/Package.swift P/ColorVaults` | no output; otherwise rows 12 to 18 run again from a new export |
 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0; the last check before the record |
 
 Later, not here: iOS 26.5 and the app link at X-R03-G16; frame time, memory and audits on devices.
@@ -575,10 +595,11 @@ New elsewhere:
   `Packages/VisualCore/Tests/VisualCoreTestSupportTests/` the files `PuzzleSessionStaleTests.swift` and
   `PuzzleMemoryCoreTests.swift`.
 
-Edited: `ExperienceTests/ColorVaultsLookParityTests.swift` (tiers 1 … 3), `Packages/ExperiencesRound03/Package.swift`
-(the resource folder of the experience tests), `scripts/test_scripts.py` (one test class), `README.md`,
-`docs/automatedtesting.md`, and the planning index and catalog after the new spec directory. For the lifts:
-`PuzzleSessionScript.swift` of VisualCoreTestSupport, `docs/api/visualcore-public-api.txt`,
+Edited: `ExperienceTests/ColorVaultsLookParityTests.swift` (tiers 1 … 3),
+`ExperienceTests/ColorVaultsHighlightParityTests.swift` (one header comment),
+`Packages/ExperiencesRound03/Package.swift` (the resource folder of the experience tests), `scripts/test_scripts.py`
+(one test class), `README.md`, `docs/automatedtesting.md`, and the planning index and catalog after the new spec
+directory. For the lifts: `PuzzleSessionScript.swift` of VisualCoreTestSupport, `docs/api/visualcore-public-api.txt`,
 `Packages/VisualCore/README.md`, Polar Waveglass's session and memory tests and its package manifest.
 
 ## Assumptions

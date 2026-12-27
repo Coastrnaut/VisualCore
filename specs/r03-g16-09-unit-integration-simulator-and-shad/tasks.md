@@ -16,8 +16,8 @@ Depends on. `[P]` runs beside other owners' open tasks, because it writes other 
   <argv>`; the script-test rows take `--timeout 900`. "Row n" is a row of plan.md §Checks; the argvs stand once, in
   §Run-check rows below. Relative paths only, no shell wrapper, pipe or redirection in an argv.
 - **Reruns** take `-r2`, `-r3` … in the check name and in `--result-name`. A failed record stays.
-- **Exit 0 is not enough** in rows 8, 9, 11, 13, 14, 16, 17, 18 and 21: a filter that matches nothing also exits 0. The
-  tick quotes the printed test count, or the file list in row 21.
+- **Exit 0 is not enough** in rows 8, 9, 11, 13, 14, 16, 17, 18, 21 and 26: a filter that matches nothing also exits 0.
+  The tick quotes the printed test count, or the file list in row 21.
 - **Ticks:** only after `exit=0` was read in the record. The tick names date, checks and counts as printed. An agent's
   report is no evidence. `scripts/tick_task.py` commits the whole tree, so ticks are written by hand into the commit of
   their step. No tick, run-check or ledger write while script tests of any gate run.
@@ -63,7 +63,7 @@ Depends on. `[P]` runs beside other owners' open tasks, because it writes other 
 | C | `CV/Core/ColorVaultsRegression.swift`, `CV/CoreTests/ColorVaultsRegressionTests.swift` | T-013, T-014 |
 | D | `CV/Scene/ColorVaultsGolden.swift`, `CV/SceneTests/ColorVaultsGoldenTests.swift` | T-015 … T-017, T-022 |
 | E | `CV/ExperienceTests/ColorVaultsGoldenFrameTests.swift` | T-018 |
-| F | `CV/ExperienceTests/ColorVaultsLookParityTests.swift` | T-023, T-024 |
+| F | `CV/ExperienceTests/ColorVaultsLookParityTests.swift`, `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift` (comment, line 17) | T-023, T-024 |
 | G | `CV/ExperienceTests/ColorVaultsSessionTests.swift` | T-020, T-021 |
 | H | `CV/ExperienceTests/ColorVaultsMemoryTests.swift` | T-025 |
 | I | `scripts/color_vaults_regression.py`; the script class as a separate file | T-026, T-027 |
@@ -93,6 +93,11 @@ Corrected at tasks, 2026-12-27; spec.md, plan.md and research.md hold them too.
 | K6 | README and testing document come before `docs` | T-038 |
 | K7 | `sim-build-27` has no `--result-name` | rows 12a, 12b, 12 |
 
+### Amended at analyze, 2026-12-27
+
+Findings A1 … A17 of the independent review; spec.md lists them. Tasks changed: T-002, T-005, T-007, T-013, T-014,
+T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed.
+
 ## Phase 1: Setup (lead)
 
 - [ ] T-R03G1609-001 (lead) Copy check and briefs. **Free.**
@@ -104,15 +109,17 @@ Corrected at tasks, 2026-12-27; spec.md, plan.md and research.md hold them too.
   - Check: none (read only).
   - Requirements: FR-R03G1609-012.
   - Depends on: nothing.
-- [ ] T-R03G1609-002 (lead) Note `<base>` and take the two baseline rows. **Waits** for R03-G17-06:
-  its adoption and VisualCore commit (its tasks T-R03G1706-009 and -010: L2 … L5 in `ColorVaultsPicking.swift`,
-  `ColorVaultsInputMap.swift` and one test), its reference rows (-011) and its repair commit (-020), which edits Polar
-  Waveglass and its package manifest.
+- [ ] T-R03G1609-002 (lead) Note `<base>` and take the two baseline rows. **Waits** only for a working tree
+  without uncommitted edits of another gate in the paths below (A8; on 2026-12-27 R03-G24-04 has its VisualCore change
+  there). The four tasks of R03-G17-06 it waited for are ticked and in HEAD: the adoption and VisualCore commit
+  (T-R03G1706-009 and -010: L2 … L5 in `ColorVaultsPicking.swift`, `ColorVaultsInputMap.swift` and one test), its
+  reference rows (-011) and its repair commit (-020). The ledger record of R03-G17-06 is not needed.
   - Files: this file (the hash of `<base>`).
-  - Work: no gate has open edits in `CV`, `PW`, `P/Package.swift`, `Packages/VisualCore`, `Packages/VisualCoreRendering`
-    or `docs/api`, and no other gate has a VisualCore change open. The lead claims the window for this gate.
-  - Expected: exit 0; the number of API lines is noted; the test count at `<base>` is RECORD (371 tests in 28 suites
-    today, 372 expected with the one test of T-R03G1706-009).
+  - Work: no other gate has an uncommitted edit in `CV`, `PW`, `P/Package.swift`, `Packages/VisualCore` or
+    `Packages/VisualCoreRendering`, because the runs compile the working tree. The VisualCore window is not needed here;
+    T-007 claims it.
+  - Expected: exit 0; the number of API lines is noted (6,686 at e16220b3d); the test count at `<base>` is RECORD (371
+    tests in 28 suites today, 372 expected with the one test of T-R03G1706-009).
   - Check: `api-before` (row 1), `cv-before` (row 2).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
   - Depends on: T-001.
@@ -139,8 +146,10 @@ Corrected at tasks, 2026-12-27; spec.md, plan.md and research.md hold them too.
   - Requirements: FR-R03G1609-012.
   - Depends on: T-003.
 - [ ] T-R03G1609-005 [P] (A) Tests of the prepared core, before the source. **Free.**
-  - Files: `VCT/PuzzleMemoryCoreTests.swift` (new, 3 tests on `TallyCore` of `VCT/TallyPuzzle.swift`).
-  - Work: (1) the right level and tier record nothing and give a core at the tier; (2) another expected level records
+  - Files: `VCT/PuzzleMemoryCoreTests.swift` (new, 3 tests on `TallyCore` of `VCT/TallyPuzzle.swift` and on a
+    `TieredTallyCore` over `TallyGame` declared in this file, with four tiers and a stored tier).
+  - Work: (1) the right level at tier 2 of `TieredTallyCore` records nothing and gives a core at tier 2 (`TallyCore` has
+    one tier and no setter, so a forgotten `setQualityTier` would pass on it; A6); (2) another expected level records
     exactly "cycle `<n>`: opened `<id>`"; (3) a `qualityTier` closure that answers another tier records exactly "cycle
     `<n>`: tier `<t>`".
   - Expected: the records are compared as whole lists.
@@ -154,9 +163,12 @@ Corrected at tasks, 2026-12-27; spec.md, plan.md and research.md hold them too.
   - Check: `vc-host` (row 3), `documented-api` (row 4), at T-007.
   - Requirements: FR-R03G1609-012.
   - Depends on: T-005.
-- [ ] T-R03G1609-007 (lead) Install the lifts; baseline and README row; own commit. **Waits** through T-002.
+- [ ] T-R03G1609-007 (lead) Install the lifts; baseline and README row; own commit. **Waits** for the VisualCore
+  window: no other gate has a VisualCore change open (on 2026-12-27 R03-G24-04 has its window W1 open). The
+  lead claims it here.
   - Files: the four of A; `docs/api/visualcore-public-api.txt`; `Packages/VisualCore/README.md` (one row, both callers).
-  - Work: rows 3, 4 and 5; the diff of the baseline is read line by line.
+  - Work: rows 3, 4 and 5; the diff of the baseline is read line by line. When another gate changed VisualCore after
+    T-002, row 1 is taken again first as `api-before-r2`.
   - Expected: exit 0 with 6 new tests in row 3; only the lines of `staleProblems` and `PuzzleMemoryCore` are added.
     The commit holds these six files and nothing of a game. Not pushed yet.
   - Check: `vc-host` (row 3), `documented-api` (row 4), `api-update` (row 5).
@@ -213,7 +225,8 @@ simulator.
   - Files: `CV/CoreTests/ColorVaultsRegressionTests.swift` (new, 13 tests).
   - Work: five bands of 20 levels without a failure (one test, five arguments); `digestIsPinned` (equal to
     `ColorVaultsCurriculumTests.pinnedDigest` and to the loaded digest); parts and item names; 751 turns over 100
-    levels; an untouched pair; then the alterations 1 … 7 and 10 on `RegressionExpect.pair`, each with its exact list
+    levels; an untouched pair; then the alterations 1 … 7 and 10 on `RegressionExpect.pair` (the file declares
+    `extension ColorVaultsCurriculum: RegressionCurriculum {}`, without `@retroactive`; A12), each with its exact list
     from data-model.md §3, quoted:
 
     | # | Kind | Entry | Change | Expected parts (model) |
@@ -236,7 +249,8 @@ simulator.
 - [ ] T-R03G1609-014 [P] [US1] (C) The checker. **Free.**
   - Files: `CV/Core/ColorVaultsRegression.swift` (new).
   - Work: contracts/regression.md §1 on `RegressionCheck`; the stored witness through the existing
-    `ColorVaultsCurriculum.witness(_:)`; "A thrown, undecided or unsolvable solve is `fewest`, never a pass."; `moves`,
+    `ColorVaultsCurriculum.witness(_:)`; its actions are split as the contract says: all but the last are the moves, the
+    last is the check, never both (A4); "A thrown, undecided or unsolvable solve is `fewest`, never a pass."; `moves`,
     `unique` and the solver's half of `target` only when the solve gives a witness; a contrast difference is `target`.
   - Expected: T-013 passes; no renderer or UIKit import.
   - Check: `cv-regression` (row 8), `cv-api` (row 10), at T-028.
@@ -245,8 +259,8 @@ simulator.
 - [ ] T-R03G1609-015 [P] [US1] (D) The two save alterations. **Free.**
   - Files: `CV/SceneTests/ColorVaultsGoldenTests.swift` (new; 2 of its 6 tests).
   - Work, by the shared `PuzzleSaveAlteration` on the state `solved`:
-    - row 8, "bit 0 of the byte after the first quote" (`insideFirstKey: true`): refusal `r03-g16.save.damaged`; the
-      restore of the damaged save is refused and the running core keeps its digest and save;
+    - row 8, "bit 0 of the byte after the first quote" (`insideFirstKey: true`): refusal `r03-g16.save.damaged`; and
+      `ColorVaultsExperienceCore.restore(payload:seed:)` of the same bytes throws a refusal with this code (A5);
     - row 9, `solved`, cv-021, "the last turn reversed" (`alteringLast`): refusal `r03-g16.save.badSolution`.
   - Expected: exactly these refusals; the positions that the shared body repeats are accepted.
   - Check: `cv-regression` (row 8, at T-028).
@@ -285,8 +299,10 @@ simulator.
       compiles, and holds neither `#include` nor `#error`; otherwise its pin name is reported and nothing is written for
       it."
     - `pins` has one entry on each line, in the order and with the names of data-model.md §5.
-    - Alterations: a missing, an additional and a renamed key; one digit changed in `color-vaults-targets.frag` names
-      this program and no other.
+    - Alterations: the shared body with `recordTask` "T-R03G1609-031" and the additional level cv-099 (A3). Then own
+      expectations (A2): a renamed key gives exactly its missing and its extra key; one digit changed in
+      `color-vaults-targets.frag`, compared over all 15 texts with in-memory pins, gives exactly one problem, and it
+      names this program.
   - Expected: with the empty manifest and `RECORD` the suite fails by key and program name and prints
     `PROBE shader-digest <name> <sha256>`. No call of `ColorVaultsLitStillTests.finish` or `.coded`.
   - Check: `golden-27` (row 14, at T-033).
@@ -362,16 +378,21 @@ suite.
   - Files: `CV/ExperienceTests/ColorVaultsLookParityTests.swift` (XCTest, edited in place).
   - Work: `testClassTierGridsMatchTheTwin` (33 grids, 64 × 64 cells, bound 2/255) and
     `testEveryClassAndTierPairIsCovered`: "the test counts the new grids (33), their pairs (33, none at tier 0) and all
-    names (each once), and compares the set of all pairs with the 44."
+    names (each once), and compares the set of all pairs with the 44." The first test also expects 33 compared grids
+    and that the expected tables of `tube`, `floorLit` and `tileOpen` differ between tiers 1 and 2 and between tiers 2
+    and 3: with an ignored tier the shader and the twin stay equal, and every grid would pass (A1).
   - Expected: a missing pair is named; the tests do not compile without T-024.
   - Check: `golden-27` (row 14, at T-033).
   - Requirements: FR-R03G1609-007; SC-R03G1609-004.
   - Depends on: T-001.
 - [ ] T-R03G1609-024 [P] [US3] (F) Tiers in the parity cases. **Free.**
-  - Files: `CV/ExperienceTests/ColorVaultsLookParityTests.swift`.
+  - Files: `CV/ExperienceTests/ColorVaultsLookParityTests.swift`;
+    `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift` (header comment only).
   - Work: contracts/regression.md §4: `ParityCase.tier` (0 for every earlier grid), `atTier`, `pairSlot`, the 11
     representatives of data-model.md §6 (`tube` from `tube-b120`), `classTierCases()` by `ParityGrid.tierCases`;
-    `compareSurfaceGrids` takes the look of each case's tier from one table.
+    `compareSurfaceGrids` takes the look of each case's tier from one table and expects `look.tier` to be that tier. In
+    the highlight suite line 17, "The text itself is not pinned (R03-G17-05 changes `cv_pool`)", becomes "The text
+    itself is pinned by ColorVaultsGoldenFrameTests (R03-G16-09)" (A9).
   - Expected: "No existing case, name, count or test changes."; 6 tests become 8.
   - Check: `golden-27` (row 14, at T-033).
   - Requirements: FR-R03G1609-007; SC-R03G1609-004.
@@ -387,6 +408,7 @@ class without a process.
   - Work: contracts/regression.md §6 on `PuzzleMemoryCycles.run`, its core from the lifted `PuzzleMemoryCore.open`:
     "Cycles 1 … 12 at tiers 0, 1, 2, 3, 0, … (three cycles per tier); two drawings (lit, geometry); 3 frames, the
     warning, 1 frame, close; 128 × 128." The `prepare` closure ignores the shared tier and uses `tier(cycle:)`.
+    The lit drawing takes the look of `core.qualityTier` and is expected to have that tier and no fallback (A10).
   - Expected: "After each warning and each close: 0 GPU parts and no leaked object." "Bound 16 × 1,048,576 bytes from
     cycle 1, only with `COLOR_VAULTS_MEMORY_ISOLATED=1`." No second test of the picture after the warning (research D7).
   - Check: `memory-27` (row 17, at T-034).
@@ -396,8 +418,9 @@ class without a process.
   - Files: a separate file with the class `ColorVaultsRegressionTests(GameRegressionScriptCase, unittest.TestCase)`,
     handed to the lead for `scripts/test_scripts.py`.
   - Work: `TOOL`, `NAME`, `MODULE`, `HOST_FAILING` "digestIsPinned" and `SUITES` by plan.md §Tests, in the order of the
-    settings; no `PRESENTER`, no `EXPERIENCE`; the seven inherited checks (plan, `--only` and `--skip-simulator`, all
-    parts pass, failing part named, missing runtime, missing stills folder, time limit).
+    settings; no `PRESENTER`, no `EXPERIENCE`; seven `test_…` methods of its own, one for each `check_…` body of the
+    shared class (plan, `--only` and `--skip-simulator`, all parts pass, failing part named, missing runtime, missing
+    stills folder, time limit). The shared class has no test method: a class with constants alone runs nothing (A7).
   - Expected: 7 tests; no process is started; the class name falls into group `[A-L]`.
   - Check: `script-tests-1` (row 26, at T-039).
   - Requirements: FR-R03G1609-011.
@@ -440,8 +463,10 @@ class without a process.
   - Files: both files of `CV/ExperienceTests/Fixtures/`; the 15 values in `ColorVaultsGoldenFrameTests.swift`;
     `docs/apps/color-vaults/stills-golden/ios27/` (22 PNG files, `SHA256SUMS`).
   - Work:
-    1. In the export only, the leak line of the session suite gets one wrong expected value; the run must name it
-       (research D5). The line is put back.
+    1. In the export only, the leak line of the session suite gets one wrong expected value, and row 16's argv runs
+       once with `--result-name r03g1609-leak-27`, without run-check and with every switch unset. The suite fails in any
+       case, because the transcript is still empty; so the log must hold an issue at that very line (research D5, A14).
+       The line is put back, and the export's file is compared with the commit.
     2. With the pin switch and the still switch set, the argv of row 14 plus
        `ColorVaultsExperienceTests/ColorVaultsSessionTests` and `--result-name r03g1609-write-27` runs once. It fails on
        purpose, is started without run-check and is no evidence. Both switches are unset.
@@ -550,6 +575,8 @@ class without a process.
   - Depends on: T-041.
 - [ ] T-R03G1609-043 (lead) Nothing shared changed since the check run.
   - Files: none.
+  - Work: beside the row the lead reads `git diff <export-head> -- P/Package.swift` for the Color Vaults targets; the
+    row leaves that file out, because every gate of the round edits it (A15).
   - Expected: no output. Otherwise rows 12 to 18 run again from a new export (`-r2`), and this row with the new
     `<export-head>`.
   - Check: `since-export` (row 31b).
@@ -578,9 +605,11 @@ There are no owner tasks.
 
 - **Free now:** T-001; then all drafts at once: T-003 … T-006, T-008, T-009, T-013 … T-027. The host drafts may be built
   and run in a scratch copy.
-- **Waits for R03-G17-06** (adoption in Color Vaults, repair commit, reference rows): T-002, and through it every
-  install, every commit in `Packages` and the write run T-031.
-- **Waits for the VisualCore window:** T-007 … T-012. No other gate has a VisualCore change open between them.
+- **R03-G17-06** (adoption in Color Vaults, repair commit, reference rows): met on 2026-12-27; nothing waits for its
+  ledger record. T-002 and T-028 need a tree without uncommitted edits of another gate, not the VisualCore window: a
+  committed change of another gate whose reference regression still runs does not hold them up (A8).
+- **Waits for the VisualCore window:** T-007 … T-012, and through T-012 the install of the iOS suites (T-029). No other
+  gate has a VisualCore change open between them.
 - Lifts: T-002 → T-007 → T-010 → T-011 → T-012.
 - Host part: T-002 → T-028; it can be installed while the window is open, but not while a run compiles the tree.
 - Simulator part: T-012 and T-028 → T-029 → T-030 → T-031 → T-032 → T-033 → T-034 → T-035 → T-037. T-036 needs T-031.
@@ -592,7 +621,7 @@ There are no owner tasks.
 
 1. After T-001 one message starts nine agents: A (T-003 … T-006), B (T-008, T-009), C (T-013, T-014), D (T-015, T-016,
    T-017, T-022), E (T-018), F (T-023, T-024), G (T-020, T-021), H (T-025), I (T-026, T-027). No two share a file.
-2. The lead drafts T-019 meanwhile and watches R03-G17-06.
+2. The lead drafts T-019 meanwhile and takes T-002 as soon as the tree allows it.
 3. Alone, always: every host build and test, every simulator row, every script-test row, the reference regression.
 
 ## Implementation strategy
@@ -697,7 +726,7 @@ recorded argv. `\|` in a cell is `|` inside one argument.
 | 17 | `memory-27` | T-034 | `X --action test --only-testing E/ColorVaultsMemoryTests --result-name r03g1609-memory-27` |
 | 18 | `suites-27` | T-035 | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` |
 | 19 | `earlier-stills` | T-036 | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence` |
-| 20 | `game-unchanged` | T-036 | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources External Vendor` |
+| 20 | `game-unchanged` | T-036 | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources External` |
 | 20b | `core-scene-unchanged` | T-036 | `git diff --exit-code --stat --diff-filter=a <base> -- P/ColorVaults/Core P/ColorVaults/Scene` |
 | 21 | `vc-lift-only` | T-036 | `git log --name-only --oneline --grep=R03-G16-09 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` |
 | 22 | `local-command` | T-037 | `python3 scripts/color_vaults_regression.py --only host` |
@@ -710,7 +739,7 @@ recorded argv. `\|` in a cell is `|` inside one argument.
 | 29 | `docs` | T-038 | `python3 scripts/validate_docs.py` |
 | 30 | `steering` | T-039 | `python3 scripts/validate_autocreator.py` |
 | 31 | `ci-read` | T-040 | `gh run list --workflow ci.yml --branch main --limit 3` |
-| 31b | `since-export` | T-043 | `git diff --exit-code --stat --diff-filter=a <export-head> -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources P/ColorVaults` |
+| 31b | `since-export` | T-043 | `git diff --exit-code --stat --diff-filter=a <export-head> -- Packages/VisualCore/Sources Packages/VisualCore/Package.swift Packages/VisualCoreRendering/Sources Packages/VisualCoreRendering/Package.swift P/ColorVaults` |
 | 32 | `catalog` | T-044 | `python3 scripts/build_catalog.py --check` (last) |
 
 Planned repeats: `cv-regression-r2` (row 8) at T-028 and `docs-r2` (row 29) at T-041.

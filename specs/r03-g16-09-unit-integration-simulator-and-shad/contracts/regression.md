@@ -35,6 +35,15 @@ public enum ColorVaultsRegression {
 Value of the pin: `933083ea729d12b33b6a0353efe9b30479f7d4c5d5dffe13f7ce35da78a03498`, equal to
 `ColorVaultsCurriculumTests.pinnedDigest` (`CV/CoreTests/ColorVaultsCurriculumTests.swift:75`); a test compares both.
 
+The replay (amended at analyze, A4): `ColorVaultsReplay.actions` already ends with the check on tick n + 1, and
+`RegressionCheck.replay` applies its `commit` after the last of `moves`. So `moves` is `actions.dropLast()`, `action`
+returns the action as it is, and `commit` returns `actions.last`, as in `PolarWaveglassRegression.replay`. Given the
+whole list as `moves`, the second check is refused as `levelEnded` and all 100 vaults fail. A turn count other than
+`moveCount` returns nil before the replay.
+
+The test target declares `extension ColorVaultsCurriculum: RegressionCurriculum {}` for `RegressionExpect.pair` (A12),
+without `@retroactive`: the type is of the same package, and the compiler refuses the attribute there.
+
 Meaning of the parts, per entry:
 
 | Part | Fails when |
@@ -109,6 +118,12 @@ Swift Testing. Pattern: `PolarWaveglassGoldenFrameTests.swift`.
     /// 22 frames, 13 fragment programs, 15 pinned texts.
     static let frameCount: Int = 22
     static let fragmentCount: Int = 13
+    /// The pin name of the edited text of the alteration test.
+    static let editedPinName: String = "color-vaults-targets.frag"
+    /// The task that records the pins; while every pin is "RECORD" the shared body skips the pinned part.
+    static let recordTask: String = "T-R03G1609-031"
+    /// The level of the additional key of the alteration test (not in the golden set).
+    static let extraLevel: String = "cv-099"
     /// The pinned SHA-256 of each expanded shader text by program name ("RECORD" until the write run).
     static let pins: [String: String]
     /// The render identity of `frame`.
@@ -144,7 +159,16 @@ Swift Testing. Pattern: `PolarWaveglassGoldenFrameTests.swift`.
   (`:259`) and `.coded` (`:217`) must not: they assert with XCTest, and an XCTest assertion inside a Swift Testing
   test is not a failure of that test (research D5). Leaks are checked by `GoldenFrameRender` or with
   `#expect(host.destroyCountingLeaks() == 0)`.
-- Edited text of the alteration test: `color-vaults-targets.frag`.
+- Alteration test (amended at analyze, A2, A3). Two parts:
+  1. The shared body: `GoldenFrameSuite.committedPins(bundle:)`, `GoldenManifest.alterationPins` and
+     `alterationProblems(frames:pins:extraKey:heroKey:shader:shaderPins:recordTask:)` with `Self.recordTask`. With
+     `recordTask: nil` the write run would have one more failure, because a `RECORD` pin is never a mismatch. The body
+     covers a missing, an additional and a malformed key, a changed hero digest and an appended comment.
+  2. Own expectations for what the body lacks. A renamed key: the hero's value under another key gives exactly
+     "missing key hero" and "extra key `<other>`" from `GoldenManifest.problems(_:wanted:)`. One digit: in-memory pins
+     (`ShaderSourcePins.digest`) of all 15 texts; one decimal digit of the text `editedPinName` is changed (a text
+     without a digit is an issue); `ShaderSourcePins.mismatches` over **all 15** texts gives exactly one problem, and
+     it begins with "shader color-vaults-targets.frag:". Unedited, it gives none.
 
 ## 4. Parity at every tier (edit of `CV/ExperienceTests/ColorVaultsLookParityTests.swift`, XCTest)
 
@@ -157,7 +181,7 @@ struct ParityCase: Sendable {
 /// The number of look tiers: 4.
 static let tierCount: Int = 4
 /// Each surface class's name in the new grids and the earlier case it copies.
-static let classTierRepresentatives: [(partClass: VaultPartClass, base: String)]
+static let classTierRepresentatives: [(className: String, base: String)]
 /// `base` at `tier`, named "<class>-tier<t>".
 static func atTier(_ base: ParityCase, className: String, tier: Int) -> ParityCase
 /// The pair slot of a case: its class's raw value, nil for a backdrop grid.
@@ -172,7 +196,17 @@ func testEveryClassAndTierPairIsCovered()
 `compareSurfaceGrids(_:label:)` takes `VaultLookTable.standard.look(tier: parityCase.tier)` per case, from a table made
 once before the loop, in place of the one look of tier 0. No existing case, name, count or test changes. The second
 test expects 33 new grids with 33 different pairs, none at tier 0; every name once; and, with the 13 earlier grids, all
-44 pairs. A missing pair is named; a repeated one makes the count of different pairs smaller than 33. Shared calls:
+44 pairs. A missing pair is named; a repeated one makes the count of different pairs smaller than 33.
+
+The tier must be able to fail (amended at analyze, A1). One look feeds the shader and the twin, so a tier that is
+ignored leaves both sides equal and all 33 grids pass. Therefore:
+
+- `compareSurfaceGrids` expects `look.tier == parityCase.tier` for each case;
+- `testClassTierGridsMatchTheTwin` expects 33 compared grids, and that the expected tables of `tube`, `floorLit` and
+  `tileOpen` differ between tiers 1 and 2 and between tiers 2 and 3 (`expectedTable`, no further drawing). Tiers 0 and
+  1 have equal surface looks; they differ in glow and mesh only, so no difference is expected between them.
+
+Shared calls:
 `ParityGrid.pair`, `everyPair`, `pairs`, `tierCases` (`VC/VisualCoreTestSupport/ParityTierPairs.swift:20, 28, 47, 70`).
 
 ## 5. Session (new file `CV/ExperienceTests/ColorVaultsSessionTests.swift`, iOS)
@@ -242,6 +276,9 @@ suite's `prepare` closure ignores that value and uses `tier(cycle:)`; VisualCore
 `RenderMemoryCycle.run` proves only that parts were rebuilt. That the picture is the same (spec US5, scenario 2) is
 tested by `ColorVaultsLitStillTests.testLifecycleRedrawsTheFirstFrame` (`:960`), so no second test is written.
 
+`lit` and `geometry` build from `core.qualityTier`, and `lit` expects `drawing.look.tier == core.qualityTier` and no
+fallback reason (amended at analyze, A10). Without it twelve cycles at tier 0 would pass.
+
 ## 7. Lifts (VisualCoreTestSupport, additive, test-only)
 
 ```swift
@@ -265,6 +302,9 @@ public enum PuzzleMemoryCore {
   "`<name>`: the stale tick shows no text", "cycle `<n>`: opened `<id>`", "cycle `<n>`: tier `<t>`".
 - `qualityTier` is a closure because `ExperienceCore` declares the setter only
   (`VC/VisualCoreExperience/ExperienceCore.swift:40`).
+- The host test of the tier needs a core with more than one tier (amended at analyze, A6): `TallyCore` has one tier and
+  no setter, so an `open` that forgets `setQualityTier` passes on it. `PuzzleMemoryCoreTests.swift` declares a small
+  `TieredTallyCore` over `TallyGame` with four tiers and a stored tier.
 - Callers in this gate: Color Vaults and Polar Waveglass. Polar Waveglass calls the first from its `staleProblems`
   (`PolarWaveglassSessionTests.swift:413`) and the second from its `prepare` (`PolarWaveglassMemoryTests.swift:66`).
 
