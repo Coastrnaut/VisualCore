@@ -374,7 +374,10 @@ then target) have `81412dcf96f5a3323b0c1d377e50b91162dbc9d22896534daf8ab4ea91bcb
 
 2 … 6 are the conditions of `GeodeLocksmithPuzzle.isBoard` in its order. Nothing is built before 1 … 6 passed. Whether
 a setting is a board is asserted against `isBoard` over 550 settings: 382 boards, 30 `rings`, 68 `turn`, 30 `normal`,
-30 `offset`, 10 `locked`.
+30 `offset`, 10 `locked`. The 15 levels are the ten fixtures and the five pinned levels. Per level: the start; the start
+without its last turn; the start with one more turn 0; for each ring every turn −1 … 6; every normal −1 … 6; every
+offset −R − 1 … R + 1, all else as at the start. That is 34 settings for R = 2 (11 levels) and 44 for R = 3 (4 levels);
+repetitions of the start are counted. `tier` is tested apart, with −1 and 4 (`refusalOrder`).
 
 ## 5. Cache
 
@@ -384,6 +387,8 @@ a setting is a board is asserted against `isBoard` over 550 settings: 382 boards
   - shell: k 0, mask 0. crystals: k 1, bit j of the mask = placed cell j of the ring is kept (at most 18).
   - cut: k 2, **row 0**, ring 0, turn = normal, mask = offset + R. The cut has no detail, so all rows share it.
   - The key is exact: no hash, no intern table. The lock is a fact of the level and is not in it.
+- The byte limit cannot act first: the largest keyed part (18 pointed crystals on row 0, 3,024 vertices and 1,908
+  triangles) has 119,664 bytes as `Mesh.byteSize` counts them, and 256 of those are 30.6 of 33.6 million.
 - Verdict and fault are built per snapshot (at most 144 vertices).
 - `MeshCache.mesh(for:build:)` rethrows untyped: catch plainly and cast to `GeodeLocksmithSceneError`.
 - Every built part passes `SceneMeshBuild.closed`. Rows go through `SceneRowPlan.firstFitting(from:rowCount:…)`, 4 rows.
@@ -414,21 +419,27 @@ nothing is; the first mesh, then the first triangle, wins a tie. The scene targe
 
 | Suite | Tests |
 |---|---|
-| `GeodeLocksmithSceneTests` | `fixturesMatchTheKernel` (ten fingerprints, three readouts), `modelReproducesTheCommittedFacts`, `solidsKeepEveryFace` (§2.2), `piecesMatchTheTable`, `placementFollowsTheLayout` (every crystal within 0.2802 of its cell; stud and cut places), `curriculumMatchesTheModel` (800 scenes: parts, counts, records, closed, budget, falling rows, inside the sphere), `standingCrystalsAreTheKey`, `recordsDigestOfTheCurriculum`, `stepsChangeOnlyTheirParts` (366 edits), `replayTwice` (23 settings), `cacheEqualsFreshAndCounts`, `evictionRebuildsEqual` (part limit 2), `stepDownAndRefusal`, `refusalOrder`, `refusalPopulation`, `gapsAtEveryCut` (30 cuts, both sizes; two sizes of ring), `endsStayOnTheRim`, `denseGeode` (36 cells), `counterexamples`, `impossibleLevelsStayPhysical`, `compilingLeavesThePlayStateAlone`, `readabilityFloors`, `pinnedDigestsMatch`, `probeCompileTimeOfTheLargestLevel` |
+| `GeodeLocksmithSceneTests` | `fixturesMatchTheKernel` (ten fingerprints, three readouts), `modelReproducesTheCommittedFacts`, `solidsKeepEveryFace` (§2.2), `piecesMatchTheTable`, `placementFollowsTheLayout` (every crystal within 0.2802 of its cell; stud and cut places; `cellCentre`, `cutEnds`; camera of yaw 0 and pitch 1.1 with the shared target, distance and field of view), `curriculumMatchesTheModel` (800 scenes: parts, counts, records, closed, budget, falling rows, ring and cut poses equal to the setting, one sphere per R with every vertex inside it to 1e-9), `standingCrystalsAreTheKey`, `recordsDigestOfTheCurriculum`, `stepsChangeOnlyTheirParts` (366 edits), `replayTwice` (23 settings), `cacheEqualsFreshAndCounts`, `evictionRebuildsEqual` (part limit 2), `stepDownAndRefusal`, `refusalOrder`, `refusalPopulation`, `gapsAtEveryCut` (72 cuts: 30 for R = 2, 42 for R = 3), `endsStayOnTheRim`, `denseGeode` (36 cells), `counterexamples`, `impossibleLevelsStayPhysical`, `compilingLeavesThePlayStateAlone`, `readabilityFloors`, `pinnedDigestsMatch`, `probeCompileTimeOfTheLargestLevel` |
 | `GeodeLocksmithScenePinSetTests` | `noDigestIsRecord` |
-| `GeodeLocksmithSceneProbeTests` | `piecesAndRulesBound` (phase 1: lines 1 … 8 from the shared builders), `probeLines` (all 341 once) |
+| `GeodeLocksmithSceneProbeTests` | serialized: `piecesAndRulesBound` (phase 1: prints lines 1 … 8 from the shared builders; phase 2: builds them again through the seams of §2.1 and prints only a difference, as `PROBE error …`), `probeLines` (phase 2: prints all 341 once, in order) |
 | `GeodeLocksmithStillTests` (iOS) | `stillsMatchTheCPUCoverage`, `everyKindIsSeen`, `releaseAndRebuild`, `failureDrawsNothingPartial` |
 
 - `stepDownAndRefusal`: gl-088 target, tier 0, vertex budgets 9,000 → row 1 (8,499), 7,000 → row 2 (6,099), 5,000 →
   row 3 (4,947), 4,800 → `.budget(tier: 0, vertices: 4947)`.
 - Changed parts over the 366 edits: shell 195, crystals 467, cut 171, verdict 104, fault 159; geode, druse, seats 0.
 - `gapsAtEveryCut` bounds (seen from above, model value less 0.001): ridge to seat 0.022, excess star 0.017, stud
-  0.030, core marks 0.047, end triangles 0.029; seat to stud 0.104; seat to seat 0.119.
+  0.030, core marks 0.047, end triangles 0.029, crystal 0.147; end triangle to seat 0.004, excess star on a kept cell
+  0.128, crystal 0.140, stud 0.186; seat to stud 0.104; seat to seat 0.119; crystal to its seat 0.019;
+  fault triangle to the ridge 0.167, to an end triangle 0.193. The probe's `gaps` line keeps its seven values; the
+  others are asserted only.
 - Test-side names: `GeodeLocksmithSceneFixtures`, `GeodeLocksmithSceneModel` (written from §2 … §4 without calling the
   scene target); pins in `GeodeLocksmithSceneTests.pinnedDigests`, "RECORD" until two runs agree.
 
-`readabilityFloors`: per level, start and target, rows 0 and 3, `ProjectedCoverage.nearest` at 256 × 256 over the
-parts; the triangle index gives the piece by the counts of §2.5; count the pixels per piece. Floors: plan §Readability.
+`readabilityFloors`: per level, start and target, rows 0 and 3, `ProjectedCoverage.nearest` at 256 × 256 over these
+meshes: the rim alone, seats, shells, crystals, cut, verdict and fault. The rim is cut out of the merged geode part by
+its range (vertices 72 ..< 216, triangles 40 ..< 112). Floor, core plate, crust and druse are not passed: they hide
+nothing. The triangle index gives the piece by the counts of §2.5; count the pixels per piece, each end triangle on its
+own. Floors: plan §Readability. `everyKindIsSeen` passes the whole parts, because it counts per kind.
 
 ## 8. Promised probe lines
 

@@ -150,7 +150,7 @@ to the north. One lattice step is one world unit.
   - The block is a box 380 × 380 × 500 (or 120) with every edge chamfered by 40 on row 0 and 24 on row 1. Its normals
     have equal length, so `chamfered` is right for it. Blocks turn with their ring.
   - Every crystal lies within 0.2802 of its cell centre. A seat's inner edge starts at 0.2796 on its flat sides, where
-    the pointed crystal reaches 0.243.
+    the pointed crystal reaches 0.243. A block's corner reaches at most 0.2687 and stays 0.020 clear of the seat.
 - **C6: What detail does each tier use?** → Rows of (druse crystals, crystal bevels, ball segments): tier 0: 96, all, 4;
   tier 1: 72, uprights and ridges, 3; tier 2: 48, none, 3; tier 3: 24, none, 3. Floor, bands, seats, ridge, marks and
   cube studs are never reduced. No tier leaves out a rule element.
@@ -192,7 +192,7 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
   - Rejected: a lift by this gate, which would make the other one wait; a local copy of the layout.
 - Q3: Which CI group runs the new suites? → A: Group a is measured on the final tree, after Snowflake Foundry has moved
   to group h (R03-G24-04 C11). Above the 432 s warning line Geode Locksmith moves to a new group i (a … h are used).
-  Group a took 336 s in the check `R03-G23-04.ci-mirror-a-r2`.
+  Group a took 336.5 s in the check `R03-G23-04.ci-mirror-a-r2`.
   - Rejected: moving at once without a measurement.
 - Q4: Is the verdict always built? → A: Yes, from `physicalJudge`, as in the earlier games; the presenter decides when
   to draw `verdict` and `fault` (R03-G25-07).
@@ -211,6 +211,27 @@ the piece table, the scene table and the row sums of those rows; six lifted piec
 Q2, Exit gates); seat visibility 57 % (Q1, §Model predictions); the gaps from ridge to seat, ridge to stud and seat to
 stud; the least pixels of the stud and of the filled geode; 84 cache entries on four rows; the drafting counts of the
 stills; the row `sim-build` (Exit gates).
+
+### Amended at checklist, 2026-12-27
+
+An independent reader checked the documents; the findings are in [checklists/scene.md](checklists/scene.md).
+
+- F1: the probe suite prints each promised line once, and the whole log is compared (FR-R03G2504-010).
+- F2: each end triangle has a floor of 28 visible pixels (SC-R03G2504-006, §Model predictions).
+- F3: the gaps of the end triangles and of the crystals are stated and tested (FR-R03G2504-005, C5).
+- F4: the row for the lift names patterns that no older function matches (plan, quickstart).
+- F5: the readability test passes the rim alone, cut out of the geode part (contract §7).
+- F6: there are 72 cuts, 30 for R = 2 and 42 for R = 3 (FR-R03G2504-005).
+- F7: every filtered row states its number of tests (plan).
+- F8: the readability floors are shown to hold on rows 1 and 2 as well (§Model predictions).
+- F9: the 550 settings of the refusal test are listed (contract §4).
+- F10: camera, bounding sphere and poses each have a named test (FR-R03G2504-002, contract §7).
+- F11: the second measure of the stills defines a differing pixel and keeps the camera (§GL-still acceptance).
+- F12: later commits and the slow-expression row are covered (plan).
+- F13: the floor ends inside the rim, not under it (FR-R03G2504-009).
+- F14: the variety values are not part of the compiler's input (§Seeds and varieties).
+- F15: the byte limit of the cache cannot act before its entry limit (contract §5).
+- F16: group a took 336.5 s in all documents (Q3).
 
 ## Product meaning
 
@@ -343,7 +364,7 @@ with the CPU projection.
   readout hash; the judgement text; the tier and detail row; vertex and draw-call counts; the bounding sphere; a records
   digest and a scene digest. It MUST NOT read time, randomness, GPU state, UIKit or the curriculum's variety record.
 - **FR-R03G2504-002**: World positions MUST follow C1 for every level. The bounding sphere MUST come from the `geode`
-  part alone, so it depends on R only, and every vertex of every part MUST lie inside it.
+  part alone, so it depends on R only, and every vertex of every part MUST lie inside it, to 1e-9.
 - **FR-R03G2504-003**: The geode, druse and seats parts MUST depend on the level and detail row only, with one seat per
   target cell. Each ring MUST have one shell part with exactly one stud at the place of its turn, a ball when free and a
   cube when locked.
@@ -351,7 +372,8 @@ with the CPU projection.
   cell centre. A crystal MUST stand in full exactly when the kernel's key lists its cell and be a stub otherwise; it
   MUST be pointed on a free ring and a block on a locked one.
 - **FR-R03G2504-005**: The cut MUST be one ridge on the line of C1 with a triangle at each end that points to the kept
-  side. It MUST keep a gap to every seat, crystal and mark at each of the 6 · (2R + 1) cuts.
+  side. Ridge and triangles MUST keep a gap, seen from above, to every seat, crystal, stud, core mark and fault mark
+  that can stand there, at each of the 6 · (2R + 1) cuts (30 for R = 2, 42 for R = 3).
 - **FR-R03G2504-006**: The verdict and fault parts MUST follow `physicalJudge`: the disc and no fault for `solved`, the
   triangles for `missing` and the stars for `excess`, the fault on exactly the named cell. No state of C3 may be told by
   colour alone. The records MUST state every value of C7 and equal the kernel's readout and judgement.
@@ -362,13 +384,14 @@ with the CPU projection.
   the row, and refuse with `budget` when the last row does not fit. Parts and rule elements are never dropped.
 - **FR-R03G2504-009**: Every part MUST pass the shared validation with closure required, and its counts MUST equal the
   formulas of §Model predictions. Pieces merged into one part MUST NOT share a position. They keep a gap, except that
-  the floor's edge runs under the rim. The merge order and each piece's vertex count MUST follow from the records and
-  the detail row, so that R03-G25-05 can code pieces without a change here.
+  the floor's edge ends inside the rim, whose foot fills the same heights. The merge order and each
+  piece's vertex count MUST follow from the records and the detail row, so that R03-G25-05 can code pieces without a
+  change here.
 - **FR-R03G2504-010**: Level-only parts MUST be built once per detail row. Shell, crystal and cut parts MUST be built
   once per key (C2, last column) through the shared `MeshCache`. A part evicted past 256 entries is built again and MUST
   be equal. A cached snapshot MUST equal a fresh one. A probe suite MUST print the pieces and rules bound per row, the
   parts, counts, records digest and judgement of the 200 start and target scenes and of the fixtures, and the cache
-  keys, each once.
+  keys, each once: its log holds the promised lines and no other `PROBE` line.
 - **FR-R03G2504-011**: Equal inputs MUST give bit-equal scenes in one build configuration; pins are compared in debug
   builds only. A replay MUST give one scene per setting. A picture between two settings MUST follow C8. Compiling or
   drawing MUST NOT change the play state. GPU copies MUST belong to the GL context that made them, MUST be released on a
@@ -421,7 +444,8 @@ Public type names take the full prefix `GeodeLocksmithScene…`.
   equal on the host and iOS 27.2 in debug builds; iOS 26.5 follows at X-R03-G25.
 - **SC-R03G2504-006**: 9 stills on iOS 27.2 meet the coverage bounds (at least 95 %, at most 2 % stray). In the CPU
   projection of the 200 scenes at 256 × 256, on tiers 0 and 3, with everything drawn, every standing crystal shows at
-  least 90 px, every stub 45, every seat 50, every verdict 70, every fault mark 28, every stud 6 and the ridge 100.
+  least 90 px, every stub 45, every seat 50, every verdict 70, every fault mark 28, every stud 6, the ridge 100 and
+  each of the two end triangles 28.
 - **SC-R03G2504-007**: Each of the 6 refusal reasons is shown by at least one input, with 0 changes to the play
   fingerprint, and the 3 counterexamples are caught.
 - **SC-R03G2504-008**: Compiling the largest curriculum scene on tier 0 is printed as `PROBE compile-ms <value>` by a
@@ -482,7 +506,9 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
   four rows, since the cut has one mesh for all rows.
 - Bounding radius 3.459 for R = 2 and 4.457 for R = 3, centre (0, −0.15, 0). No vertex of the 200 scenes lies outside.
 - Least gaps seen from above, over all cuts of both sizes: ridge to seat 0.024, to an excess star 0.018, to a stud
-  0.032, to the core marks 0.048, to its triangles 0.031; seat to stud 0.105; seat to seat 0.12.
+  0.032, to the core marks 0.048, to its triangles 0.031, to a crystal 0.148; an end triangle to a seat 0.005 (it also
+  floats 0.055 above it), to an excess star 0.130, to a crystal 0.141, to a stud 0.187; seat to stud 0.105; seat to
+  seat 0.12; a crystal to its seat 0.037, a block without bevels 0.020.
 - **Readability at 256 × 256, pitch 1.1, row 0, all occluders drawn, over the 200 scenes** (least visible pixels):
 
 | Shape | R = 2 | R = 3 |
@@ -496,6 +522,7 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 | fault mark | 54 | 35 |
 | ridge | 157 | 136 |
 | both triangles together | 122 | 78 |
+| the smaller of the two triangles | 61 | 36 |
 | turn stud | 14 | 9 |
 
   Every seat keeps at least 60 % of its area on row 0 and 57 % on row 3. One lattice step is about 30 px for R = 2 and
@@ -503,8 +530,10 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
   with pointed crystals and wanted, standing crystals show at least 122 px, stubs 90 and seats 73. **The stud is the
   weakest mark**: 9 px is a dot, and ball and cube cannot be told apart at that size, so the lock is told by the
   crystals and the stud only shows the turn. On row 3 the least values over both sizes are 116 (standing), 72 (stub), 65
-  (seat), 88 (verdict), 35 (fault mark), 136 (ridge) and 8 (stud). The floors of SC-R03G2504-006 lie about a quarter
-  below the least values of rows 0 and 3.
+  (seat), 88 (verdict), 35 (fault mark), 136 (ridge), 36 (one end triangle) and 8 (stud). The floors of
+  SC-R03G2504-006 lie a fifth to a quarter below the least values of rows 0 and 3. Row 2 has the shapes of row 3 but
+  for the druse, which hides nothing, so its values are the same. Row 1 has 115, 64, 65, 88, 35, 136, 36 and 8 in the
+  same order. The floors therefore hold on all four rows; the test measures rows 0 and 3.
 - Records of `r03-g25-fx-small` at `43/2/1` (records digest `cb7c2655…`; the readout is the committed pin):
 
   ```text
@@ -527,8 +556,8 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 
 The compiler has no seed and draws no random number. Everything that varies between levels comes from the stored level,
 whose seeds belong to R03-G25-03. The druse follows a fixed formula of side and index. The stored palette and variety
-values (`facetGlow`, `shellIridescence`, `sparkleRate`) are look hints for R03-G25-05: this compiler does not read them,
-and two levels that differ only in them give equal scenes.
+values (`facetGlow`, `shellIridescence`, `sparkleRate`) are look hints for R03-G25-05. They belong to the stored entry,
+not to `GeodeLocksmithLevel`, so the compiler's input does not hold them and it cannot read them; no test is needed.
 
 ## Hit targets for R03-G25-06
 
@@ -547,8 +576,8 @@ the gesture.
   compiling is a pure function of level, setting and row.
 - **Response to invalid action**: a refused edit (locked ring, offset at the rim, spent budget, stale tick) changes
   nothing in the kernel, so the scene stays the same. A setting that is not a board is refused by the compiler
-  (FR-R03G2504-012). Of 550 settings around the starts of the ten fixtures and five pinned levels, the model accepts 382
-  and refuses 30 for `rings`, 68 `turn`, 30 `normal`, 30 `offset` and 10 `locked`.
+  (FR-R03G2504-012). Of 550 settings around the starts of the ten fixtures and five pinned levels (contract §4 lists
+  them), the model accepts 382 and refuses 30 for `rings`, 68 `turn`, 30 `normal`, 30 `offset` and 10 `locked`.
 - **UI behaviour**: no controls and no text in this gate. The kernel's `describe` texts give VoiceOver its words later.
 - **Limits**: 12 parts, so 12 draw calls and 12 instances of 32 and 1,638 allowed; 36 crystals, 36 seats, 3 studs.
 - **Accessibility**: every state is told by shape, height or place (C3). The scene has no clock, so Reduce Motion
@@ -565,8 +594,9 @@ the gesture.
   its start (`excess:-2.1`). The two starts prove the triangle and star, which no solved scene shows.
 - **First measure**: the coverage bounds of US5. The model covers 25,496 … 25,569 px in every one of them, because the
   outline is always the geode's. It therefore cannot show a missing part.
-- **Second measure**: each still is drawn again without the parts of one kind. The two frames must differ in at least
-  half of the pixels the CPU projection gives that kind. Drafting counts on row 0: crystals 1,355 … 2,352, seats 524 …
+- **Second measure**: each still is drawn again without the parts of one kind, with the same camera. A pixel differs
+  when any colour channel of the two frames differs. Among the pixels where the CPU projection of the whole scene has
+  that kind in front, at least half must differ. Drafting counts on row 0: crystals 1,355 … 2,352, seats 524 …
   1,508, cut 390 … 620, verdict 140 … 288, fault 66 and 120. A kind whose colour equals what lies behind it would fail
   here.
 - Colour roles (linear RGBA, for these stills only): geode (0.20, 0.17, 0.26, 1), druse (0.55, 0.45, 0.75, 1), seats

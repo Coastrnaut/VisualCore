@@ -77,6 +77,22 @@ The lead ruled that the spec is amended in place (2026-12-27). Ten statements we
 
 Besides: 84 cache entries on four rows (the cut has no row) and six lifted pieces (ruling R1).
 
+## What the checklist added
+
+Computed on 2026-12-27 with the same model (its shapes, camera and raster), beside `plan_run.py`, whose output and
+`probe.txt` are unchanged:
+
+| Figure | Value |
+|---|---|
+| least visible pixels of one end triangle | 61 (R = 2, row 0), 36 (R = 3, every row) |
+| least visible pixels on row 1 | standing 115, stub 64, seat 65, verdict 88, fault 35, ridge 136, stud 8; row 2 equals row 3 |
+| end triangle, seen from above | to a seat 0.005, an excess star on a kept cell 0.130, a crystal 0.141, a stud 0.187 |
+| ridge to a crystal; crystal to its seat | 0.148; 0.037 pointed, 0.020 block on rows 2 and 3 |
+| ring 2 turning over the crystals of ring 3 | seen from above it overlaps them by up to 0.067; lifted by 0.62 it keeps 0.104, below a lift of 0.52 it would touch them |
+
+An end triangle also comes within 0.001 of a druse crystal seen from above. In space they are apart: at the triangle's
+height the druse crystal is only its tip.
+
 ## Decisions
 
 ### D1. Inputs
@@ -141,8 +157,8 @@ tightest.
 
 ### D9. Time and CI
 
-Group a took 337 s after Aurora Geode left (`R03-G23-04.ci-mirror-a-r2`). Aurora Geode's scene suites took 72 … 75 s for
-38 tests. This scene has 82 % of its largest scene's vertices, 466 witness settings (411 there) and the readability
+Group a took 336.5 s after Aurora Geode left (`R03-G23-04.ci-mirror-a-r2`). Aurora Geode's scene suites took 72 … 75 s
+for 38 tests. This scene has 82 % of its largest scene's vertices, 466 witness settings (411 there) and the readability
 pass on top. So 40 … 90 s more are likely, and group a, relieved of Snowflake Foundry, probably stays below 432 s. This
 is an estimate; the row decides.
 

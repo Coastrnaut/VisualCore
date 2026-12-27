@@ -22,11 +22,13 @@ variable the scripts look for it relative to the repository root.
 ## 2. The lift is there
 
 ```bash
-git grep -n "enum HexLayout" HEAD -- Packages/VisualCore/Sources
+git grep -n -F -e "enum HexLayout" -e "func nearest(_ meshes" -e "func standsInPlace(" -e "func facetIndex(" \
+    -e "func images(of cells" -e "func locked(" -e "stamped:" HEAD -- Packages/VisualCore/Sources
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests
 ```
 
-One line is printed and the kernel, solver and curriculum tests pass. Otherwise stop: this gate writes no layout.
+Each of the seven patterns is printed at least once and the kernel, solver and curriculum tests pass (191 tests in 14
+suites). Otherwise stop: this gate writes no layout and no raster.
 
 ## 3. Pieces first
 
@@ -45,13 +47,14 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Geode
 ```
 
 Run the first command twice. Write the five pins only when both runs exit 0 and print the same digests. Read the number
-of tests in the log: a filter that matches nothing also exits 0. Then compare the probe lines:
+of tests in the log (26, then 27; all numbers in plan.md §Run-checks): a filter that matches nothing also exits 0. Then
+compare the probe lines:
 
 ```bash
-grep -a '^PROBE ' .autonomy/logs/migration/R03-G25-04.probe-r2.log | head -341 | diff - <scratch>/g2504/probe.txt
+grep -a '^PROBE ' .autonomy/logs/migration/R03-G25-04.probe-r2.log | diff - <scratch>/g2504/probe.txt
 ```
 
-Nothing is printed when all lines agree.
+Nothing is printed when all lines agree. The comparison takes the whole log, so a line too many shows as well.
 
 ## 5. Nothing shared changed
 
@@ -60,6 +63,8 @@ git diff --exit-code --stat '<scene commit>^' '<scene commit>' -- \
     Packages/VisualCore Packages/VisualCoreRendering docs/api
 python3 scripts/check_public_api.py
 ```
+
+The same `git diff` for the experience commit and for every later code commit of this gate.
 
 ## 6. Simulator, iOS 27.2
 

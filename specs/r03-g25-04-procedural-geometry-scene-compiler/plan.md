@@ -202,12 +202,17 @@ values are the model's.
 | verdict | 88 | 88 | 70 |
 | fault mark | 35 | 35 | 28 |
 | ridge | 136 | 136 | 100 |
+| each end triangle | 36 | 36 | 28 |
 | turn stud | 9 | 8 | 6 |
 
+Rows 1 and 2 are not measured by the test. In the model row 2 equals row 3, and row 1 has 115 / 64 / 65 / 88 / 35 / 136
+/ 36 / 8 in the order of the table, so every floor holds there too.
+
 How the test stays short: the scenes come from the one curriculum sweep of the process; one Dispatch job per level; the
-raster gets only the rim, seats, shells, crystals, cut, verdict and fault. Floor plate, core plate, crust and druse are
-left out because they hide nothing: the model's counts are equal with and without them in all 400 pictures. That leaves
-about 0.33 million pixel tests per picture, 133 million in all. The time in Swift is not measured.
+raster gets only the rim (its range of the geode part, contract §7), seats, shells, crystals, cut, verdict and fault.
+Floor plate, core plate, crust and druse are left out because they hide nothing: the model's counts are equal with and
+without them in all 400 pictures. That leaves about 0.33 million pixel tests per picture, 133 million in all. The time
+in Swift is not measured.
 
 ## Fixtures
 
@@ -225,7 +230,7 @@ made on the test side. No new file format is introduced.
 | 2 | A stub in a wanted hexagon reads as a match | `counterexamples` 1; the still gl-001 start, read by eye |
 | 3 | The host suites exceed the 30 s target, as the nearest game's did (72 … 75 s for 38 tests) | time of the first `host-scene`; one shared sweep; equal geode and druse meshes validated once |
 | 4 | The lift arrives late or with changed names | row `lift-in-head` first; the names are those of its contract |
-| 5 | A star tip or the ridge touches its neighbour after a small change | `gapsAtEveryCut`, 30 cuts |
+| 5 | A star tip or the ridge touches its neighbour after a small change | `gapsAtEveryCut`, 72 cuts |
 | 6 | Outline coverage passes although a part is missing: the geode's outline hides it | `everyKindIsSeen`, the second measure of the spec |
 | 7 | gl-093 is unreadable on tier 3 | it is the first still drawn; Q5 names the way out |
 | 8 | Group a passes 432 s | `ci-mirror-a` before the push; §CI |
@@ -280,14 +285,14 @@ the commit before the first code change. `P` stands for `Packages/ExperiencesRou
 |---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/GeodeLocksmith` | the starting tree |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2504-gl-api-before.txt --update` | 198 declarations, 0 undocumented |
-| 3 | `lift-in-head` | `git grep -n -F -e "enum HexLayout" -e "func nearest(" -e "func standsInPlace(" -e "func facetIndex(" -e "func images(of" -e "func locked(" -e "stamped:" HEAD -- Packages/VisualCore/Sources` | all six lifted pieces are there: read that each name is printed |
+| 3 | `lift-in-head` | `git grep -n -F -e "enum HexLayout" -e "func nearest(_ meshes" -e "func standsInPlace(" -e "func facetIndex(" -e "func images(of cells" -e "func locked(" -e "stamped:" HEAD -- Packages/VisualCore/Sources` | all six lifted pieces are there: read that each of the seven patterns is printed (exit 0 holds for one; `func nearest(` and `func images(of` alone match older functions) |
 | 4 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` | R03-G25-01 … 03 unchanged after the lift |
 | 5 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneProbeTests` | phase 1: lines 1 … 8 |
 | 6 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests --skip GeodeLocksmithScenePinSetTests` | the scene; prints five digests |
 | 7 | `host-scene-a2` | as `host-scene` | the same five digests |
 | 8 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests` | with the pins written in |
 | 9 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithScenePinSetTests` | no "RECORD" is left |
-| 10 | `probe-r2` | as `probe` | 341 lines equal to the model's |
+| 10 | `probe-r2` | as `probe` | the whole `PROBE` output equals the model's 341 lines (quickstart §4); 2 tests |
 | 11 | `build-tests` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | the package builds with both new targets |
 | 12 | `no-copy` | `git grep --no-index -L -F -e "sin(" -e "cos(" -e "try!" -e "onCutSide" -e "MeshOutline.star" -- <the four scene files>` | all four names are printed: no trigonometry, no own side test |
 | 13 | `documented-decls` | as row 2 with `.build/r03g2504-gl-api.txt` | about 260 declarations, 0 undocumented |
@@ -310,6 +315,18 @@ the commit before the first code change. `P` stands for `Packages/ExperiencesRou
 | 30 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 | F1 | `ci-mirror-i` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmith` | only after a move |
 | F2 | `ci-mirror-a-r2` | row 23 with the new filter | only after a move |
+
+**Exit 0 is not enough for a filtered row**: a filter that matches nothing also exits 0. The log must show `probe` 1
+test in phase 1 and `probe-r2` 2; `host-scene` and `host-scene-a2` 26 (24 scene tests and the 2 probe tests, since the
+filter also matches the target's name); `host-scene-r2` 27; `pin-set` 1; `host-core` 191 in 14 suites; `compile-time`
+2; `sim-27` 27 and 4; `stills-27` 4. A test added at implement changes these numbers here first.
+
+**Rows 14 and 15 see one commit each.** Every later code commit of this gate, for example from converge, takes the same
+row again as `vc-unchanged-<n>`.
+
+**Row 17 must compile this gate's files.** The build folder is incremental, and a file that is not compiled reports no
+slow expression. Before the row, `touch` every Swift file of this gate; the row counts only when each has a newer object
+file. The iOS drawing is not compiled on macOS and stays outside this row.
 
 The reference regression (seven steps in two chunks) is not due: no VisualCore file changes. The lift's own
 regression and API baseline belong to R03-G24-04.
