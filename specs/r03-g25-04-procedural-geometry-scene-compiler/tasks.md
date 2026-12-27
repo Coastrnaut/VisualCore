@@ -65,7 +65,8 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
 - **Ticks:** a box is ticked only after `exit=0` was read in the run-check record, never chained after an unread run.
   The tick names the date, the checks and every count as the log prints it. An agent's report is never evidence. No
   tick, run-check or ledger write happens while script tests of any gate run.
-- **`<base>`** (955e48710) is HEAD before the first code change of this gate; T-001 writes the hash here. **`<lift commit>`** is
+- **`<base>`** (955e48710) is HEAD before the first code change of this gate; T-001 writes the hash here.
+  **`<lift commit>`** (2e6c46214) is
   T-R03G2404-010's, or a later commit of that gate that touches `GL/Core`; T-010 writes it here.
 - **`<export>`** is the relative path of plan §Simulator route: a `git archive HEAD` export outside the documents
   folder. The real path stands only in the attested argv. An export shared with another gate is replaced only when no
@@ -193,7 +194,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
     evidence: no run-check.
   - Requirements: FR-R03G2504-001.
   - Depends on: T-R03G2504-001.
-- [ ] T-R03G2504-003 (lead) Agent briefs.
+- [X] T-R03G2504-003 (lead) Agent briefs.
   - Start: free.
   - Files: scratch only.
   - Work: each agent gets contract, data model, the research decisions it needs, the fixtures table, the L5 and L6
@@ -206,7 +207,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
       `GeodeLocksmithPuzzle.isBoard`; `GeodeLocksmithReplay.actions`; the play's `fingerprint`.
   - Expected: a name missing from contracts/scene.md is added there first. No run-check.
   - Requirements: none (setup).
-  - Depends on: T-R03G2504-002.
+  - Depends on: T-R03G2504-002. — Verified 2026-12-27: briefs given; a source writer (A, C, D) and a test writer (B).
 
 ## Phase 2: Foundational — types, solids, model and the first probe (window W1)
 
@@ -288,7 +289,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
 
 ## Phase 3: Adoption check (opens everything that waits)
 
-- [ ] T-R03G2504-010 (lead) The six lifts are in HEAD, and this game's stored digests stayed.
+- [X] T-R03G2504-010 (lead) The six lifts are in HEAD, and this game's stored digests stayed.
   - Start: **waits for L1, L2, L3, L4, L5 and L6**: R03-G24-04's lift commit with this game's forwards.
   - Files: none.
   - Work: row 3, then row 4. Compare the installed signatures of L5 and L6 with contract §6; a changed name is written
@@ -303,7 +304,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
   - Check: `host-core` (row 4): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     GeodeLocksmithCoreTests`.
   - Requirements: none (prerequisite; spec C9, Q2).
-  - Depends on: T-R03G2404-010 and T-R03G2404-011 of R03-G24-04; T-R03G2504-001.
+  - Depends on: T-R03G2404-010 and T-R03G2404-011 of R03-G24-04; T-R03G2504-001. — Verified 2026-12-27: `lift-in-head` prints each of the seven patterns; `host-core` 191 tests in 14 suites; names and signatures equal contract §6; lift commit 2e6c46214, regression 7 of 7.
 
 ## Phase 4: US1 — Every setting becomes a scene (P1, MVP)
 
