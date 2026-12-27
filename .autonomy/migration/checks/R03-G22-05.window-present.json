@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "public static func windowShare(",
+    "HEAD",
+    "--",
+    "Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift"
+  ],
+  "command": "git grep -n -F -e 'public static func windowShare(' HEAD -- Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:34:07+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.window-present.log",
+  "log_sha256": "641726fb5f81927c82b90a4376bde5170d0e04473fdadc57c44b7001fb5fa07c",
+  "name": "window-present",
+  "started": "2026-12-27T07:34:07+00:00",
+  "timed_out": false
+}

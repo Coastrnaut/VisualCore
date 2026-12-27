@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "76fd3f497",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Core",
+    "Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryGeometryDrawing.swift"
+  ],
+  "command": "git diff --exit-code --stat 76fd3f497 -- Packages/ExperiencesRound03/MoireObservatory/Core Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryGeometryDrawing.swift",
+  "elapsed_seconds": 0.024,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:39+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.scene-sources-unchanged.log",
+  "log_sha256": "690190b07a71fee4437170f362dde501649d9b5690c3abd294dc2dfb1b99b0bb",
+  "name": "scene-sources-unchanged",
+  "started": "2026-12-27T07:40:39+00:00",
+  "timed_out": false
+}

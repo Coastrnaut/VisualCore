@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "albedo * base",
+    "-e",
+    "1e-5",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Scene/MoireShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'albedo * base' -e 1e-5 -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireShading.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:31+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.mo-no-lamp-copy.log",
+  "log_sha256": "24879d95c1d34833c9060afd2a3b7ea5fa65c213421dec998b65575f3543cc4f",
+  "name": "mo-no-lamp-copy",
+  "started": "2026-12-27T07:40:31+00:00",
+  "timed_out": false
+}

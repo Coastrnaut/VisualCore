@@ -230,14 +230,25 @@ let package = Package(
                 dependencies: ["MoireObservatoryCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G22-05: the shared lighting, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "MoireObservatory/Scene"),
         // R03-G22-04: Moire Observatory's scene tests and probe.
         .testTarget(name: "MoireObservatorySceneTests",
                     dependencies: ["MoireObservatoryScene", "MoireObservatoryCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G22-05: the shared lighting, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "MoireObservatory/SceneTests"),
         // R03-G22-04: draws a scene of Moire Observatory through the shared GL path (iOS only; empty on macOS).
         .target(name: "MoireObservatoryExperience",

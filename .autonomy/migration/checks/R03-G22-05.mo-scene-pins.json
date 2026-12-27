@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "76fd3f497",
+    "Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneTests.swift",
+    "70",
+    "74"
+  ],
+  "command": "python3 scripts/compare_line_range.py 76fd3f497 Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneTests.swift 70 74",
+  "elapsed_seconds": 0.037,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:39+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.mo-scene-pins.log",
+  "log_sha256": "782475ff29dfb9072cbe159aa5740f86221746b8face87e14b55556c6aaed160",
+  "name": "mo-scene-pins",
+  "started": "2026-12-27T07:40:39+00:00",
+  "timed_out": false
+}
