@@ -76,10 +76,9 @@ Canonical overrides:
 Decided by the lead under the owner's standing delegation, each as the draft recommended; the text follows them.
 
 - Q1: What happens with the clash rule, which never decides a campaign level? → A: the levels and the cv-061 card stay,
-  a
-  clash is named in the status clause, the clashing-only sentence is proved on a test level, and the finding is recorded
-  here. Rejected: reworking band 4 and 5 levels (it reopens R03-G16-03 and every pin after it); replacing the card (the
-  rule is true and visible).
+  a clash is named in the status clause, the clashing-only sentence is proved on a test level, and the finding is
+  recorded here. Rejected: reworking band 4 and 5 levels (it reopens R03-G16-03 and every pin after it); replacing the
+  card (the rule is true and visible).
 - Q2: Which parts carry marks? → A: the lit floors and all beacons, so equal marks mean "matches", as in Gradient
   Locksmith. Rejected: floors only (patterns against balls are two codes); also the gates' tiles (too small).
 - Q3: How large is a mark, within 44 uniform vectors? → A: a cell is half the room's radius, measured from the room's
@@ -224,9 +223,9 @@ solver's witness.
 3. **Given** cv-042 after g1 +1 ×2, **When** checked, **Then** "Chamber 3 is lit, wants dark."
 4. **Given** cv-061 with gate 1 one turn past its answer, **When** checked, **Then** "Chamber 1 shows hue 6 (square,
    one mark), wants hue 5 (triangle, three marks). Chambers 1 and 2 also clash."
-5. **Given** a solved check, **Then** "Every marked chamber is right: the vault opens."; **given** an open play with
-   every move spent, **then** the shared "Out of moves — undo or restart to keep playing" in place of any other
-   sentence; **given** `impossible`, **then** "No setting lights this vault."
+5. **Given** a solved check, **Then** "Every marked chamber is right: the vault opens."; **given** a play that has not
+   ended with every move spent, **then** the shared "Out of moves — undo or restart to keep playing" in place of any
+   other sentence; **given** `impossible`, **then** "No setting lights this vault."
 6. **Given** cv-001 at its start and the hint button pressed once, twice and three times, **Then** in turn "Work on
    gate 1.", "Turn gate 1 up one hue (clockwise)." and "Turn gate 1 until chamber 1 shows hue 6 (square, one mark): 3
    turns." A turn of −1 reads "down one hue (counter-clockwise)".
@@ -243,8 +242,8 @@ every target and reach every gate.
 
 **Why this priority**: hue is the whole puzzle; shown by colour alone, the game excludes these players.
 
-**Independent Test**: render lit stills in greyscale and compare the marks with their CPU twin; walk the accessibility
-elements of the fixture levels and check labels, values, hints and order.
+**Independent Test**: draw every marked class on a parity grid and compare it with its CPU twin; look at lit stills in
+greyscale; walk the accessibility elements of the fixture levels and check labels, values, hints and order.
 
 **Acceptance Scenarios**:
 
@@ -300,13 +299,15 @@ the cue list; project the first-view points of all levels on two phone views.
 - **Undo, redo, restart, check in the tutorial**: not moves; they never complete or reverse a step. A check that solves
   is reported as the solve.
 - **cv-002 solved the long way**: eight turns down also solve it within its budget of 8. The step completes; the text
-  has said that a shorter way exists.
+  has said that a shorter way exists. The eighth turn spends the last move, so before the check the out-of-moves
+  sentence is shown; the check is free and still solves, and a hint says "The vault would open: press Check."
 - **cv-001 the long way**: nine turns down exceed its budget of 7; the out-of-moves sentence is shown.
 - **A gate whose tie is six turns either way**: the solver's plan turns up; the hint follows it.
 - **A hint on a pinned gate**: cannot happen; the witness turns only turnable gates.
 - **Hint on an ended play**: solved gives "The vault is open."; impossible gives "No setting lights this vault."
 - **Hint past the solver's budget**: the shared "No answer was found in time: try undo or restart."
-- **A failed check, then a turn**: the outcome returns to open and the sentence is cleared until the next check.
+- **A failed check, then a turn**: the outcome returns to open and the sentence is cleared until the next check,
+  unless that turn spends the last move: then the out-of-moves sentence is shown.
 - **The solved glow before the check**: R03-G16-05 draws the pools at their solved strength as soon as the shown setting
   solves, previews included. The celebration starts only at an accepted check. A preview swept back and forth across
   the answer can brighten and dim the pools, so the Reduce Flashing trace includes that case.
@@ -314,8 +315,10 @@ the cue list; project the first-view points of all levels on two phone views.
   22-point pick radius, pinch zoom, Tab and VoiceOver reach it, and its element frame is at least 44 points.
 - **The unlit fallback draws the frame**: it has no marks. The readings still name every state, and with clues on the
   guide panel shows "Hue marks need the full renderer."
-- **Damaged progress** (unknown or repeated level, an unaided level not solved, a card that is not a card level, a
-  tutorial step out of range): refused with a typed error; the caller falls back to a fresh progress.
+- **GPU objects released or context lost while marks are on**: the next frame redraws the same marks from the CPU
+  state.
+- **Damaged progress** (another schema, unknown or repeated level, an unaided level not solved, a card that is not a
+  card level, a tutorial step out of range): refused with a typed error; the caller falls back to a fresh progress.
 - **Unreadable curriculum**: no cards are shown rather than wrong ones; the tutorial still runs.
 - **All levels solved**: the list header reads "Every vault is open".
 
@@ -327,8 +330,9 @@ the cue list; project the first-view points of all levels on two phone views.
   order: `turn` (any accepted turn), `check` (solve cv-001), `ring` (solve cv-002) and `free` (acknowledge), with the
   texts of User Story 1. Only accepted turns, solves and the acknowledge control advance it. Instructions show only on
   cv-001 and cv-002 and only while the tutorial setting is on.
-- **FR-R03G1607-002**: The first opening of cv-021, cv-022, cv-041, cv-042, cv-061, cv-062, cv-081 and cv-082 MUST show
-  the level's catalog note once as an idea card, and the progress MUST record the cards seen.
+- **FR-R03G1607-002**: While the tutorial setting is on, the first opening of cv-021, cv-022, cv-041, cv-042, cv-061,
+  cv-062, cv-081 and cv-082 MUST show the level's catalog note once as an idea card, and the progress MUST record the
+  cards seen. While it is off no card is shown and none is recorded.
 - **FR-R03G1607-003**: Level opening MUST follow the shared rule configured for this game: level 1 is open; level k + 1
   opens when level k is solved; the first level of band b + 1 opens when 10 levels of band b are solved. Nothing else
   opens a level, and the rule knows nothing of purchases.
@@ -342,7 +346,8 @@ the cue list; project the first-view points of all levels on two phone views.
   - The clashing-only sentence is "Chambers a and b are both lit <hue name>: neighbours may not match." When a wall
     clashes and another kind leads, the clause "Chambers a and b also clash." follows, for the first clashing wall.
     Chamber 0 is called "the outer vault" in both sentences, as the elements call it (plan ruling R4).
-  - Out of moves (an open play with its budget spent) takes precedence. Hues are always `HueStep.name`.
+  - Out of moves (a play that has not ended, with its budget spent, checked or not) takes precedence. Hues are always
+    `HueStep.name`.
 - **FR-R03G1607-006**: Hints MUST come in three levels (the gate; its first turn; the hue its room must show and the
   number of turns), taken from `ColorVaultsSolver.solve` at the current setting through the shared `GuideHintRoute`.
   A hint MUST NOT change the setting, the moves or the fingerprint. The hint level returns to its start after any
@@ -354,6 +359,7 @@ the cue list; project the first-view points of all levels on two phone views.
   - the floor of every lit room: `HueGlyphClue` of the hue shown; the floor of a dark room: none;
   - every hue beacon: `HueGlyphClue` of the hue wanted, whether it holds or not;
   - every star beacon: one star mark (star solid) while its room is dark and another (star crosshatch) while it leaks;
+  - the fill of a hue mark stands for the marks in the hue's name: solid one, stripes two, dots three;
   - gate tiles, pointers, light tubes, clash bars and the backdrop: none, since shape, height, place or presence
     already carries them.
 
@@ -364,6 +370,9 @@ the cue list; project the first-view points of all levels on two phone views.
   button MUST be at least 44 by 44 points. Panel and list text MUST scale with Dynamic Type and wrap, never truncate a
   sentence. Every control MUST be reachable without a drag.
 - **FR-R03G1607-010**: Comfort MUST come from the shared `GuideComfort`.
+  - An accepted solving check starts the shared celebration: a glow factor on the solved pools, the held beacons and
+    the held stars, and on nothing else. It pulses to 1.6 and is back at 1 after 0.6 s, or follows the reduced ramp.
+    The drawing clamps the factor to 1 … 2 and reads one that is not finite as 1; factor 1 changes no pixel.
   - Cues map `shakeGate` → `shake`, `lockGate` → `lock`, `flashBudget` → `flashBudget`, `none` → `none` (Clarifications
     Q5).
   - Reduce Flashing uses the reduced celebration, the outlined counter and the reduced glow graph.
@@ -410,18 +419,21 @@ are unchanged.
   Five come from campaign levels. Clashing only and impossible need test levels, since no campaign level has either.
 - **SC-R03G1607-004**: From the start of all 100 levels, following the second-level hint again and again solves the
   level within its budget. Every third-level hint names the hue that room shows at the answer (100 of 100).
-- **SC-R03G1607-005**: In greyscale stills of cv-001 one turn past its answer, cv-042 after g1 +1 ×2, and cv-081 at its
-  start, each marked part matches its CPU twin within 2/255. On all 100 levels at start and target, a hue target holds
-  exactly when its lit room and its beacon carry equal marks.
+- **SC-R03G1607-005**: On parity grids, without glow, each marked class matches its CPU twin within 2/255. Greyscale
+  stills of cv-001 one turn past its answer, cv-042 after g1 +1 ×2, and cv-081 at its start show the marks. In the close
+  still the luminance ratio of floor to mark is at least 1.2 on every lit depth-1 floor (model: 1.54 steady, 1.23 at the
+  pulse's peak). On all 100 levels at start and target, a hue target holds exactly when its lit room and its beacon
+  carry equal marks.
 - **SC-R03G1607-006**: The reduced celebration at 60 Hz through `FlashLimiterModel(limitPerSecond: 0.3)` is never
   clipped (within 1e-9). A preview that crosses the answer may be limited: its displayed mean moves at most 0.3 per
   second (plan ruling R7). With Reduce Motion, two frames 0.5 s apart are identical.
 - **SC-R03G1607-007**: Six fixture progresses encode to the same SHA-256 on the host and the iOS 27.2 simulator; each of
-  5 malformed ones is refused with its typed error; the nine earlier progress digests are unchanged.
+  6 malformed ones is refused with its typed error; the nine earlier progress digests are unchanged.
 - **SC-R03G1607-008**: All 200 first views (100 levels, 2 phone views) keep every first-view point 22 points inside. On
-  the five fixture levels (cv-001, cv-021, cv-041, cv-061, cv-081) every visible element is at least 44 by 44 points and
-  in the stated order. The R03-G16-05 stills and the R03-G16-06 digest and stills are unchanged. The six new stills are
-  stored for iOS 27.2; the iOS 26.5 set, at most 2/255 apart per channel, is made at X-R03-G16.
+  the five fixture levels (cv-001, cv-021, cv-041, cv-061, cv-081) every visible element is at least 44 by 44 points
+  and in the stated order. Every level cell and panel button is at least 44 by 44 points, and at the largest text size
+  no panel sentence is cut off. The R03-G16-05 stills and the R03-G16-06 digest and stills are unchanged. The six new
+  stills are stored for iOS 27.2; the iOS 26.5 set, at most 2/255 apart per channel, is made at X-R03-G16.
 
 ## Non-functional guardrails
 
@@ -503,7 +515,9 @@ holds, or if it adds a second solver or a second action set.
 
 ## Assumptions
 
-- The presenter (frame loop, page, storage calls, registration) arrives at R03-G16-10 and the integration gate.
+- The presenter (frame loop, page, storage calls, registration) arrives at R03-G16-10 and the integration gate. There
+  the panel also shows the selected part's reading as text, so that a sighted player who cannot pinch or orbit can read
+  a depth-3 room; this gate supplies that text as the element's label and value.
 - R03-G16-06 is recorded before this gate is recorded.
 - "Unaided" means the third hint level was not shown in the play that solved the level (the shared ladder's rule).
 - The storyboard's solver demonstration at quarter speed (round3.md §16) is replaced by the three hint levels, as in the

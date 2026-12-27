@@ -45,7 +45,8 @@ public static func clueCoverage(_ kind: VaultClueKind?, position: SIMD3<Double>,
 ```
 
 - `linear` multiplies its result by 1 − 0.45 · c, c = `clueCoverage` clamped to 0 … 1 and 0 when not finite. c = 0
-  returns the earlier result bit for bit. `color` fits and encodes afterwards.
+  returns the earlier result bit for bit. `color` fits and encodes afterwards. The backdrop ignores `clueCoverage`, as
+  it ignores `highlight`.
 - `clueCoverage(nil, …)` is 0, as is any radius that is not finite and positive.
 
 ```swift
@@ -53,4 +54,5 @@ public static func clueCoverage(_ kind: VaultClueKind?, position: SIMD3<Double>,
 ```
 
 Room elements carry `VaultGuideFeedback.roomHint` as `ObjectControl.hint`. Ids, order, labels, values, actions and gate
-elements do not change. The interaction digest and transcripts are expected to stay (row 16 checks).
+elements do not change. The interaction digest and transcripts are expected to stay (row 13 asserts them, row 16 shows
+that the pin text did not move).

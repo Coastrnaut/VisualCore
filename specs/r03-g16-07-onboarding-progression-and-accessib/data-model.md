@@ -33,7 +33,7 @@ Exact declarations are in [contracts/](contracts/). Proposed; nothing is built.
 
   | Order | State | Sentence |
   |---|---|---|
-  | 1 | open play, budget spent | the shared out-of-moves sentence |
+  | 1 | play not ended (open or failed check), budget spent | the shared out-of-moves sentence |
   | 2 | solved | Every marked chamber is right: the vault opens. |
   | 3 | impossible | No setting lights this vault. |
   | 4 | astray, lit | Chamber k shows <hue name>, wants <hue name>. |
@@ -42,7 +42,8 @@ Exact declarations are in [contracts/](contracts/). Proposed; nothing is built.
   | 7 | clash only | Chambers a and b are both lit <hue name>: neighbours may not match. |
   | — | clash after 4, 5 or 6 | adds " Chambers a and b also clash." |
 
-  With ruling R4, a = 0 reads "The outer vault and chamber b …". An open play with moves left has no sentence.
+  With ruling R4, a = 0 reads "The outer vault and chamber b …". A play whose outcome is `open` has no sentence while
+  moves are left.
 
 - **Room hint** from one chamber record: nil without a target or when it holds; "Needs darkness." for a leaking star;
   "Needs light." for the right hue in the dark; otherwise "Raise the hue by d." or "Lower the hue by d.", d in 1 … 6.
@@ -88,7 +89,8 @@ A radius of 0 gives cell 0 and so coverage 0.
 
 - Sequences: `fresh`, `chain-1-5`, `band1-ten-skipping-020`, `all-100`, `band4-skip`, `unaided-marks`.
 - Progresses: the six of research D3.
-- Malformed: `schema` 2; `unknownLevel` cv-101; `duplicate` cv-001; `unaidedNotSolved` cv-002; `tutorialStep` 5.
+- Malformed: `schema` 2; `unknownLevel` cv-101; `duplicate` cv-001; `unaidedNotSolved` cv-002; `cardNotAuthored`
+  cv-001; `tutorialStep` 5.
 
 ## State transitions
 

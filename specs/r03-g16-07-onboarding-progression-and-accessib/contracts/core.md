@@ -67,4 +67,6 @@ Guarantees:
   the witness's turns of gate k.
 - `budget` exists so that tests can reach `.undecided`.
 - `roomHint` is nil for a chamber outside the readout, without a target, or whose target holds.
-- `sentence` reads the judgement of the last commit; it is nil while the play is open with moves left.
+- `isOutOfMoves` is true exactly when the play has not ended (`!play.outcome.hasEnded`, so also after a failed check)
+  and `play.moves` ≥ `play.level.budget`.
+- `sentence` reads the judgement of the last commit; it is nil for the outcome `.open` with moves left.

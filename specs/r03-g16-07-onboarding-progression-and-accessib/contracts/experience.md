@@ -63,5 +63,7 @@ and writes `linear *= 1.0 - 0.45 * mark;` after the highlight and before `cv_fit
 
 ## Tests' probe lines
 
-`PROBE uniform-vectors <class> <count>`, `PROBE mark-parity <case> <worst>`, `PROBE cv-progress-digest <name> <hex>`,
-`PROBE still <id> <runtime> sha256=<hex>`.
+`PROBE uniform-vectors <class> <count>`, `PROBE mark-parity <case> <worst>`, `PROBE mark-contrast <still> <lowest
+ratio>` (asserted ≥ 1.2, close still, lit depth-1 floors),
+`PROBE cv-progress-digest <name> <hex>`, `PROBE still <id> <runtime> sha256=<hex>`. Host suites also print `PROBE cv-sentence <level> <text>` (feedback) and
+`PROBE first-view <passed>/<views>` (first view).

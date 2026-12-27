@@ -123,7 +123,8 @@ fixed list 6 … 8, and `VaultProgram` keeps its six cases; no test asserts `pro
 
 1. `play.apply(.commit(tick:))`
 2. `VaultGuideFeedback.sentence(for: play)` into the panel and the announcement
-3. on a solve: `progress.recordSolve(id, unaided: !ladder.aided)` and `tutorial.apply(.solved(id))`
+3. on a solve: `progress = progress.recordSolve(id, unaided: !ladder.aided)` and
+   `tutorial.apply(.solved(id), in: VaultTutorial.contract)`
 4. `GuideCelebration.glowFactor(t:reduced:)` into `setCelebration(factor:)` per frame
 5. list refresh
 
@@ -214,7 +215,7 @@ hints) lives in Core and never reads the renderer; a GL failure falls back to th
 | A part's coding failed | count 0, so no mark on that part; the other part keeps its marks |
 | Celebration factor not finite | 1 |
 | A first view misses 22 points | the test fails; an amendment decides, no pin is moved silently |
-| A clue class exceeds 44 vectors | the count test fails; the array becomes `vec3` or is dropped for floors only |
+| A clue class exceeds 44 vectors | the count test fails; an amendment decides (a `vec3` array costs as many vectors; marks on floors only would break Q2) |
 
 ## Tests by name
 
@@ -224,8 +225,8 @@ hints) lives in Core and never reads the renderer; a GL failure falls back to th
 | `ColorVaultsTutorialTests` | `contractHasFourStepsAndTexts`, `transcriptShowsEachInstructionOnce`, `refusalsAndControlsCompleteNothing`, `restoreLandsOnEveryStep`, `instructionsOnlyOnLevelsOneAndTwo`, `cardsShowTheCatalogNoteOnce`, `tenLessonsSolveOnlyAtTheirLastTurn` | SC-001 |
 | `ColorVaultsFeedbackTests` | `sevenKindsHaveTheirSentence`, `clashClauseFollowsAnotherKind`, `outerVaultIsNamed`, `outOfMovesComesFirst`, `hintLevelsNameTheWitness`, `levelTwoHintsSolveEveryLevel`, `levelThreeNamesTheFinalHue`, `specialHints`, `hintsChangeNothing`, `roomHintsOfEveryCase` | SC-003, SC-004 |
 | `ColorVaultsCluesTests` | `fourteenMarksAreDistinct`, `constantsHold`, `equalMarksExactlyWhenTheTargetHolds`, `darkFloorsCarryNoMark`, `coverageZeroIsBitEqual`, `coverageDarkensAfterTheCap`, `centreOfARoomIsTheMiddleOfAMark`, `cuesMapAndFollowComfort`, `noticeOnlyUnderTheFallback`, `reducedCelebrationIsNeverClipped`, `solvedPreviewIsLimited`, `controlsCarryRoomHints` | SC-005, SC-006 |
-| `ColorVaultsFirstViewTests` | `twoHundredFirstViewsKeepTheMargin`, `squareViewIsTheAuthoredCamera`, `resetViewReturns`, `fixtureElementsAreLargeAndOrdered` | SC-008 |
-| `ColorVaultsGuideTests` | `testLevelListAndPanel`, `testLargestTextWraps`, `testMarksMatchTheTwin` (12 lit floors, dark floor, 12 dim and 12 held beacons, both stars, solved floor, uncoded part), `testMarksWithHighlightMatchTheTwin`, `testCluesOffFramesAreUnchanged`, `testClueUniformCounts`, `testReduceMotionFramesAreEqual`, `testCelebrationFactorOneIsUnchanged`, `testFallbackShowsTheNotice`, `testGuideStills` | SC-005 … SC-008 |
+| `ColorVaultsFirstViewTests` | `twoHundredFirstViewsKeepTheMargin`, `squareViewIsTheAuthoredCamera`, `resetViewReturns`, `fixtureElementsAreLargeAndOrdered` (frames through the shared `SceneElement.grown(minimum: 44, viewport:)`, as the input view grows them) | SC-008 |
+| `ColorVaultsGuideTests` | `testLevelListAndPanel`, `testLargestTextWraps`, `testMarksMatchTheTwin` (12 lit floors, dark floor, 12 dim and 12 held beacons, both stars, solved floor, uncoded part), `testMarksWithHighlightMatchTheTwin`, `testCluesOffFramesAreUnchanged`, `testCluesReturnAfterRelease` (`releaseGPU()` and a new context), `testClueUniformCounts`, `testReduceMotionFramesAreEqual`, `testCelebrationFactorOneIsUnchanged` (also the clamp, a factor that is not finite, and that 1.25 brightens only the pools, held beacons and held stars), `testFallbackShowsTheNotice`, `testGuideStills` (also prints and asserts the mark contrast of SC-005) | SC-005 … SC-008 |
 
 `equalMarksExactlyWhenTheTargetHolds` covers 576 targets (model). No test asserts a wall-clock time. Test literals use
 loops, not nested closures, so CI type-checks them quickly. Test support in library targets needs
@@ -277,6 +278,18 @@ bundle lies inside it), with the ANGLE frameworks cloned into it. A retry gets a
 | 35 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
 | 36 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | green, or the read is deferred and stated | 5 |
 | 37 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0, last | 2 |
+
+**What an exit code does not prove.**
+
+- A test filter that matches nothing exits 0. Rows 5 to 13, 26, 27 and 30 count only when the log names the suites and
+  the numbers of tests: progress 7, tutorial 7, feedback 10, clues 12, first view 4, guide 11; row 12 names nine suites.
+- In row 12 the table writes `\|` for a plain `|`. The argv carries `|`, or the filter matches nothing.
+- Row 7 proves the pins only when no expected digest is still a placeholder; its commit is later than rows 5 and 6.
+- Rows 3 and 18 write a baseline and exit 0 whatever was added. The lead compares the two files with the contracts.
+- Row 24 exits 0 with warnings; its log must hold no slow-expression warning for a new file. Row 36 only lists runs.
+- The patterns of rows 32 to 34 are quoted in the shell, which otherwise expands them.
+- Rows 1, 19 and 20 assume that no other gate changes shared files after `<base>`. If one does, its commits are named in
+  the evidence, `git log --stat` shows that no commit of this gate touches a shared file, and row 20 gets a later base.
 
 Row 26 alone gets the still-writing switch, set in the shell only and never in the recorded argv. No other command runs
 while rows 32 to 34 do, since their guard fails when the migration folder changes.
@@ -331,6 +344,11 @@ tube ends in the middle of the glyph.
 ## Carry-forwards
 
 - To R03-G16-08: storing the progress. To R03-G16-10: page, reading order, announcements, package manifest.
+- To R03-G16-10 also (CHK014, FR-R03G1607-009): the panel shows the selected part's label and value as text, for a
+  sighted player who cannot pinch or orbit; and a legend for the fills (solid one, stripes two, dots three).
+- To R03-G16-10 also: the hint ladder's reset (FR-006), and the panel after a check. The R03-G16-06 commit text is an
+  announcement; `PuzzleGuideText.feedback` puts a message before the status, so as a message it would hide the check
+  sentence and its clash clause. The panel shows the check sentence, and a check is not spoken twice.
 - To X-R03-G16: iOS 26.5 pass, its stills (at most 2/255 apart), registration.
 - To device testing: VoiceOver, Switch Control, largest Dynamic Type, legibility at arm's length, system audits.
 

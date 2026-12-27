@@ -4,8 +4,9 @@ Run from the repository root at a commit with the tasks done, each command throu
 [plan.md](plan.md) §Run-checks (row numbers below).
 
 1. **Model (no build).** `python3 -I -B <model folder>/g1607_model.py` ends with `RESULT PASS`.
-2. **Rules and texts (rows 5–9).** Progress, tutorial and feedback suites pass. By eye, in the printed `PROBE` lines:
-   cv-001 one turn past its answer says "Chamber 1 shows hue 7 (square, two marks), wants hue 6 (square, one mark)."
+2. **Rules and texts (rows 5–9).** Progress, tutorial and feedback suites pass. By eye, in the printed
+   `PROBE cv-sentence` lines: cv-001 one turn past its answer says "Chamber 1 shows hue 7 (square, two marks), wants
+   hue 6 (square, one mark)."
 3. **Marks and first view (rows 10–11).** The clue suite passes; `PROBE first-view 200/200`.
 4. **Nothing earlier moved (rows 12–16, 20).** Nine progress suites, the scene suites, three pins, shared sources.
 5. **iOS 27.2 (rows 25–29).** Export the commit, build once, run the guide and earlier suites. Expected: marks within
