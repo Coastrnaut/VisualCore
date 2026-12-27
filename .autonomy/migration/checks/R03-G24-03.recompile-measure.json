@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "SnowflakeFoundryRecompileTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter SnowflakeFoundryRecompileTests",
+  "elapsed_seconds": 43.434,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:43:13+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.recompile-measure.log",
+  "log_sha256": "8c000d4c395c183ccab247227088506d1dd12cd43e1f058a03aa5545962f2cca",
+  "name": "recompile-measure",
+  "started": "2026-12-27T01:42:29+00:00",
+  "timed_out": false
+}

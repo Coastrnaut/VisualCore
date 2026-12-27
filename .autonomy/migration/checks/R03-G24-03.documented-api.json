@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/SnowflakeFoundry"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/SnowflakeFoundry",
+  "elapsed_seconds": 3.854,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:46:07+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.documented-api.log",
+  "log_sha256": "7c7f2f57942685f76a901e8fba8a4272786aec0507387c545e45815a66f0206c",
+  "name": "documented-api",
+  "started": "2026-12-27T01:46:03+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_WRITE_CURRICULUM=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SnowflakeFoundryCurriculumProbeTests/writeCurriculum"
+  ],
+  "command": "env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCurriculumProbeTests/writeCurriculum",
+  "elapsed_seconds": 71.584,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:42:29+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.resource-write.log",
+  "log_sha256": "4959ca2e7209e1f499b2fc4ca02df01dc5e4a168f286a85529630587576bdc23",
+  "name": "resource-write",
+  "started": "2026-12-27T01:41:18+00:00",
+  "timed_out": false
+}

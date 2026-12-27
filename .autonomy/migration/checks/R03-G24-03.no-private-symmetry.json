@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(HexCell|SnowflakeFoundryCell)\\(q: [A-Za-z.]+\\.r, r: [A-Za-z.]+\\.q\\)",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(HexCell|SnowflakeFoundryCell)\\(q: [A-Za-z.]+\\.r, r: [A-Za-z.]+\\.q\\)' -- Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundryCompiler.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:40:51+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.no-private-symmetry.log",
+  "log_sha256": "47211a91638e5f0adee00d2e9148ea1c72bb8be69ff8eb41e89301e2671b647a",
+  "name": "no-private-symmetry",
+  "started": "2026-12-27T01:40:51+00:00",
+  "timed_out": false
+}
