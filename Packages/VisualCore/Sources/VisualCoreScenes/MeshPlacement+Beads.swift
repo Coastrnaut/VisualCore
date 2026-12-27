@@ -1,7 +1,7 @@
 // MeshPlacement+Beads.swift — feature R03-G21-04 T-R03G2104-006 (clarify Q1; contract
 // specs/r03-g21-04-procedural-geometry-scene-compiler/contracts/beads.md). A stack or trail of small marks merged into
 // one mesh: spheres, bevelled cubes and flat badges in any mix. Pendulum Timeglass's echo stacks (R03-G19-04) were the
-// first caller's private loop; Phase Garden's pollen trails and Time-Lock Labyrinth's paths use the same call.
+// first caller's private loop; Phase Garden's bloom trails and Time-Lock Labyrinth's paths use the same call.
 
 import Foundation
 import VisualCoreMath

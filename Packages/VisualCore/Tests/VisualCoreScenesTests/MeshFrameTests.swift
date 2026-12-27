@@ -69,6 +69,14 @@ struct MeshFrameTests {
         #expect(aligned == empty)
     }
 
+    /// Finite inputs whose product overflows are not refused; the mesh check reports the vertices that are not finite.
+    @Test func overflowIsReportedByTheMeshCheck() throws {
+        let far: Double = 1.7e308
+        let mesh: Mesh = try Mesh.cube().framed(origin: Vec3(far, 0, 0), x: Self.x, y: Self.y, z: Self.z, scale: far)
+        #expect(mesh.positions.contains { !$0.isFinite })
+        #expect(!mesh.validate().isValid)
+    }
+
     // MARK: - Refusals
 
     @Test func framedRefusals() {

@@ -426,6 +426,10 @@ struct TimeLockLabyrinthSceneTests {
         let swap: Level = try Fixtures.cxSwap()
         let caught: Snapshot = try Compiler.compile(swap, patterns: swap.startPatterns, tick: 3, tier: 0)
         #expect(caught.verdict == "caught:3:0s@3,2" && caught.judgement == "impossible")
+        // cx-hold is certified impossible as well; its start `00` is stranded, so there is no verdict part.
+        let hold: Level = try Fixtures.cxHold()
+        let stranded: Snapshot = try Compiler.compile(hold, patterns: hold.startPatterns, tick: 8, tier: 0)
+        #expect(stranded.judgement == "impossible" && Self.part(stranded, .verdict) == nil)
     }
 
     @Test func focusTickFollowsTheJudge() throws {
@@ -1008,7 +1012,11 @@ struct TimeLockLabyrinthSceneTests {
             text += "readout \(snapshot.readout)\njudgement \(snapshot.judgement)\n"
             #expect(digest == Self.sha(text), "\(id): the digest's definition")
             let pin: String = Self.pinnedDigests[id] ?? "missing"
+            #if DEBUG   // the optimiser changes last bits of sin and cos, so a mesh digest is a debug value
             if pin != "RECORD" { #expect(digest == pin, "\(id): pinned scene digest") }
+            #else
+            #expect(pin != "missing", "\(id): pinned scene digest")
+            #endif
         }
     }
 

@@ -901,7 +901,7 @@ and Pendulum Timeglass's badges, dials and tags use it.
 places its lattice with it, and Photon Orchard's `cellCentre(_:_:)` and ground slab forward to it bit for bit.
 `Mesh.beads(at:shapes:)` (R03-G21-04, `MeshPlacement+Beads.swift`) merges a stack or trail of small marks, each a
 `BeadShape` (sphere, bevelled cube or flat badge), into one mesh in index order; Pendulum Timeglass's echo stacks forward
-to it bit for bit, and Phase Garden's pollen trails are built with it.
+to it bit for bit, and Phase Garden's bloom trails are built with it.
 `SpokeLayout.point(around:radius:spoke:of:y:)` (R03-G21-04, `SpokeLayout.swift`) is the point on one of n equal spokes
 around a centre, spoke 0 north and clockwise seen from above as in `Mesh.sectorRing`; Pendulum Timeglass's dial pointer
 forwards to it bit for bit, and Phase Garden places every spoke with it.
@@ -1156,7 +1156,10 @@ forward:)` and `next(count:current:forward:)` step a keyboard or VoiceOver selec
 `SceneAnnouncements.levelEnded(failed:)` is the shared end-of-level sentence. `SceneInputRanges.firstRefusal(_:)`
 names the first out-of-range input setting in field order. `ScenePicker.touchPick(…fallbackEligible:)` and
 `touchHit(…)` pick by depth inside the touch radius and fall back to the mesh only for eligible parts, returning the
-id, the point and whether the fallback was used. `SphereFraming.reframed(_:centre:radius:aspect:)` keeps a user's
+id, the point and whether the fallback was used. `ScenePickCache` keeps the pickables of
+the last snapshot by a key, so repeated touches on one scene cut its meshes once, and `Pickable.wholeMeshes(_:)`
+(R03-G16-06) gives every part as one whole mesh for a snapshot that must only block; Polar Waveglass and Color Vaults
+use both. `SphereFraming.reframed(_:centre:radius:aspect:)` keeps a user's
 orbit while the aspect changes. `SelectionHighlight.raisedCap(_:)` lifts a class cap to leave room for the highlight,
 and `covered(strength:want:code:)` says whether a vertex code is covered (want rounded to the nearest whole; a negative
 want covers the whole part); its GLSL twin is `vc_highlightCovered` in VisualCoreRendering. Prism Symphony, Ripple

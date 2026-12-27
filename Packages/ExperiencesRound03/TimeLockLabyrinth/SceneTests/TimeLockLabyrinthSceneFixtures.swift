@@ -59,6 +59,15 @@ enum LabyrinthSceneFixtures {
             certifiedImpossible: true)
     }
 
+    /// r03-g20-cx-hold: 5 × 3, `certifiedImpossible`; the sentinel patrols the exit, so the hold is never completed.
+    static func cxHold() throws(TimeLockLabyrinthError) -> TimeLockLabyrinthLevel {
+        try TimeLockLabyrinthLevel(
+            id: "r03-g20-cx-hold", columns: 5, rows: 3, route: [5, 6, 7, 8, 9], gateIndices: [1],
+            gatePatterns: [[0, 0]], loop: 2, sentinelPivots: [9], sentinelAxes: [1], sentinelAmplitudes: [1],
+            sentinelOffsets: [0], sentinelDirections: [-1], hold: 3, horizon: 8, budget: 4,
+            certifiedImpossible: true)
+    }
+
     /// r03-g20-cx-after: 6 × 5; only `001` escapes, with the sentinel on the exit after the hold.
     static func cxAfter() throws(TimeLockLabyrinthError) -> TimeLockLabyrinthLevel {
         try TimeLockLabyrinthLevel(

@@ -73,9 +73,19 @@ final class ColorVaultsInputTests: XCTestCase {
         "Clear selection", "Undo", "Redo", "Restart level", "Check", "Reset view",
     ]
     /// The PNG digests of the committed input stills, "cv-<n>-<kind>" to lowercase hex, from
-    /// docs/apps/color-vaults/stills-input/ios27/SHA256SUMS. Empty until those stills exist (T-R03G1606-037): a still
+    /// docs/apps/color-vaults/stills-input/ios27/SHA256SUMS (T-R03G1606-037). A still
     /// without an entry is printed, not compared.
-    static let inputStillDigests: [String: String] = [:]
+    static let inputStillDigests: [String: String] = [
+        "cv-001-gate": "a61f70c0b189eb27aa9c440d5cae946fe386d26833b6cd6fc6dd92a029e0f424",
+        "cv-001-preview": "a59f6405931b4dfc77ee4521118c24bda1146d0f0279751d43d9463402503d31",
+        "cv-001-room": "b20f0648f7d777c5d8fb9546f79fc8415c5a4c8ec1b54e25f4ac9abd7016e413",
+        "cv-041-gate": "a4ff7a8e2251eee9f647fc36a939ed0ac8f7a9a28a26ef5e9c487b1f98419f93",
+        "cv-041-preview": "8f4557f19ab4bf0fc45977cf956bd1b7b9a8d5698bc3c7c8b3c71fa32ea761d4",
+        "cv-041-room": "f5ee1020649922ab502f0f477efe5b4d3d35c5da220a741815b7616758a0dc7f",
+        "cv-081-gate": "e4a2d6728e98f247e1daeb4623562fdc9bdc29b301d7197fb16f202455d746f8",
+        "cv-081-preview": "c5ca98bad9dea1ca1d57c449a301352a45545358773cadd8eb65db14f5a2225f",
+        "cv-081-room": "c82f3be2d678b0b251d564dfece58cf6ffa60bd6ccaa5f2ba7c7c16c12575ceb"
+    ]
     /// The R03-G16-05 lit stills' PNG digests: docs/apps/color-vaults/stills-lit/ios27/SHA256SUMS.
     static let pinnedLitStills: [String: String] = [
         "cv-001": "b60ade162f4eb8925f28efc51bb8244b69621c68ceee60ca1586fc4c610bec9f",

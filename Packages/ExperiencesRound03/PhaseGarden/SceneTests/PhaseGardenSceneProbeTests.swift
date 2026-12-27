@@ -4,7 +4,7 @@
 //
 // `promisedLines` holds the 342 lines of contract §8 in its order and formats, so that a run's log can be compared
 // with the model's `probe.txt` line by line. It is built once per process from the shared statics of
-// `PhaseGardenSceneTests` (PhaseGardenSceneFixtures.swift: the 800-scene sweep, the tick sweep, the witness steps, the
+// `BloomSceneFixtures` (PhaseGardenSceneFixtures.swift: the 800-scene sweep, the tick sweep, the witness steps, the
 // cache walk), which the scene suite reads too: no scene of those walks is compiled a second time here. Only the five
 // fixture scenes (four rows each) are compiled for the lines themselves. A thrown error or a missing row becomes a
 // `PROBE error <text>` line, which is outside the promised kinds and leaves its kind's count short.
@@ -49,7 +49,7 @@ struct PhaseGardenSceneProbeTests {
     ]
 
     /// The 342 lines of contract §8 in order, built once per process. Cost: the shared walks of
-    /// `PhaseGardenSceneTests` (once per process) and 20 fixture scenes. Deterministic.
+    /// `BloomSceneFixtures` (once per process) and 20 fixture scenes. Deterministic.
     static let promisedLines: [String] = buildPromisedLines()
 
     // MARK: - Tests

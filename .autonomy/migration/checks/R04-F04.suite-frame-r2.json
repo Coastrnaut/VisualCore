@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshFrameTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter MeshFrameTests",
+  "elapsed_seconds": 9.597,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:24:30+00:00",
+  "gate": "R04-F04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F04.suite-frame-r2.log",
+  "log_sha256": "8c63700d60e829bc22d70faf8e7968138971084d65a4b3eb5af5f5ef2f52c140",
+  "name": "suite-frame-r2",
+  "started": "2026-12-27T01:24:21+00:00",
+  "timed_out": false
+}
