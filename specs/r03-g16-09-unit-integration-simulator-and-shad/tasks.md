@@ -26,8 +26,8 @@ Depends on. `[P]` runs beside other owners' open tasks, because it writes other 
   commit that the row is meant to prove, and runs `pgrep -fl xcodebuild`.
 - **`<export>`** is a `git archive` copy of a commit outside the documents folder with the ANGLE frameworks put in.
   **`<clone>`** is a clone outside that folder. **`<export-head>`** is the commit in `.export-head` of the check run.
-- **`<base>`** (955e48710) is noted in T-002, after R03-G17-06's adoption in Color Vaults and its repair commit, and before the
-  first commit of this gate that touches `Packages`.
+- **`<base>`** (955e48710) is noted in T-002, after R03-G17-06's adoption in Color Vaults and its repair commit, and
+  before the first commit of this gate that touches `Packages`.
 - **Switches** are exported in the shell of the named row and unset right after it; they never stand in an argv:
 
 | Switch | Set in | Unset in |
