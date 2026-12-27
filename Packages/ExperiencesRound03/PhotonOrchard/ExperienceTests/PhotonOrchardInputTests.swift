@@ -940,7 +940,8 @@ final class PhotonOrchardInputTests: XCTestCase {
         let kept: Set<Int> = Set(SceneAccessibilityProbe.elements(of: view).keys)
         let outside: Set<Int> = Set(labels.keys).subtracting(kept)
         XCTAssertFalse(outside.isEmpty, "the zoom pushes an object out of the view")
-        // By an own projection, no vertex of an object without an element lies in the view.
+        // By an own projection, no vertex of an object without an element lies in the view. A cut fruit or lantern keeps
+        // every vertex of its merged part, so only the vertices its triangles use are its own.
         let objects: [(id: Int, control: OrchardControl)] = [
             (100, .prism(0)), (101, .prism(1)), (102, .prism(2)), (103, .prism(3)), (200, .fruit(0)), (201, .fruit(1)),
             (300, .lantern(0)), (301, .lantern(1)),
@@ -948,7 +949,9 @@ final class PhotonOrchardInputTests: XCTestCase {
         for object in objects where outside.contains(object.id) {
             var inside: Int = 0
             for mesh in Self.meshes(of: object.control, fixture) {
-                for vertex in mesh.positions {
+                XCTAssertFalse(mesh.indices.isEmpty, "\(labels[object.id] ?? ""): a body")
+                for index in Set(mesh.indices) {
+                    let vertex: Vec3 = mesh.positions[Int(index)]
                     guard let at: Vec2 = SceneTestGeometry.screen(vertex, near.camera, Self.viewport) else { continue }
                     if SceneTestGeometry.inside(at, Self.viewport, margin: 0) { inside += 1 }
                 }
