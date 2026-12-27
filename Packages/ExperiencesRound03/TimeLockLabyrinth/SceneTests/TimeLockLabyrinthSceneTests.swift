@@ -130,8 +130,8 @@ struct TimeLockLabyrinthSceneTests {
 
     @Test func fixturesAreR03G2001s() throws {
         let levels: [Level] = [try Fixtures.fxSmall(), try Fixtures.cxSwap(), try Fixtures.cxAfter(),
-                               try Fixtures.locked(), try Fixtures.wide()]
-        #expect(Fixtures.fingerprints.count == 5)
+                               try Fixtures.locked(), try Fixtures.wide(), try Fixtures.cxHold()]
+        #expect(Fixtures.fingerprints.count == 6 && levels.count == 6)
         for level in levels {
             #expect(level.fingerprint == Fixtures.fingerprints[level.id], "\(level.id): fingerprint")
         }
@@ -215,7 +215,7 @@ struct TimeLockLabyrinthSceneTests {
                 #expect(Self.near(actual, scene.centre(cell, y: 0.40)), "\(level.id) cell \(cell): \(actual)")
             }
         }
-        // 4 columns, 4 rows: cell 0 is back left at (−1.5, 1.5), cell 15 at (1.5, −1.5).
+        // 4 columns, 4 rows: cell 0 is front left at (−1.5, 1.5), cell 15 back right at (1.5, −1.5).
         #expect(Self.near(Compiler.cellCentre(levels[0], 0, y: 0), Vec3(-1.5, 0, 1.5)))
         #expect(Self.near(Compiler.cellCentre(levels[0], 15, y: 0), Vec3(1.5, 0, -1.5)))
         // The bed holds every plan extent; the scene stands on y 0 and ends below 1.70 + 0.25 H.
@@ -230,7 +230,7 @@ struct TimeLockLabyrinthSceneTests {
 
     @Test func routeAndCorridorsFollowTheLevel() throws {
         Self.expectNone(Self.everyRow, [.levelOnly])
-        // tl-001's own numbers: route 0 … 3 along the back row, a diamond entry, the exit ring, one rail on column 3.
+        // tl-001's own numbers: route 0 … 3 along the front row, a diamond entry, the exit ring, one rail on column 3.
         let level: Level = try Self.entry(0).level
         let snapshot: Snapshot = try Compiler.compile(level, patterns: level.startPatterns, tick: 0, tier: 0)
         let route: LabyrinthScenePart = try #require(Self.part(snapshot, .route))
@@ -430,6 +430,11 @@ struct TimeLockLabyrinthSceneTests {
         let hold: Level = try Fixtures.cxHold()
         let stranded: Snapshot = try Compiler.compile(hold, patterns: hold.startPatterns, tick: 8, tier: 0)
         #expect(stranded.judgement == "impossible" && Self.part(stranded, .verdict) == nil)
+        let truth: LabyrinthExpectedScene = Self.expected(hold, hold.startPatterns, tick: 8, row: 0)
+        #expect(!stranded.parts.isEmpty)
+        for part in stranded.parts {
+            #expect(part.records == truth.record(part.kind, part.index), "\(hold.id) \(part.kind) \(part.index)")
+        }
     }
 
     @Test func focusTickFollowsTheJudge() throws {

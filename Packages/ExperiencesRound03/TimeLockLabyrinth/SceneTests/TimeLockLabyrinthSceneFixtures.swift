@@ -26,9 +26,9 @@ import VisualCoreSimulation
 
 // MARK: - Levels
 
-/// The literal levels of the scene tests: five of R03-G20-01's fixed levels, copied from
+/// The literal levels of the scene tests: six of R03-G20-01's fixed levels, copied from
 /// `CoreTests/TimeLockLabyrinthTestFixtures.swift` (a test target cannot import another), with their pinned
-/// fingerprints (`CoreTests/TimeLockLabyrinthLevelTests.swift:34`, `:35`, `:37`, `:40`, `:42`).
+/// fingerprints (`CoreTests/TimeLockLabyrinthLevelTests.swift:34` … `:37`, `:40`, `:42`).
 ///
 /// Every member is deterministic; the cost is the level's own checks.
 enum LabyrinthSceneFixtures {
@@ -36,6 +36,7 @@ enum LabyrinthSceneFixtures {
     static let fingerprints: [String: String] = [
         "r03-g20-fx-small": "31013e42461a42ee7829b7d52e8c0e91ce4394c50639bc0c5b2ec812baa26d2f",
         "r03-g20-cx-swap": "f1e139fd7f864364b55023a2d421f38ee6dc24dbe50929b595b74e008d86f2ff",
+        "r03-g20-cx-hold": "ed54115d1c804541d964ffaed944a37ed0651d808b22793f640bd2790cf8a51a",
         "r03-g20-cx-after": "ae05ba021b7243c54d5dc7a5a5914cdb601cf5140ce186d827f10ffad48c9eba",
         "r03-g20-locked": "85b2b9c929c6b357e5f3f60c8807aca44cff932dbab2c5fddec5027b674582bf",
         "r03-g20-wide": "860cefc00bc82e8ef90b9f5ccef8c4a9f2a720e3c36c5cf7071d5e1ee77dc912",
