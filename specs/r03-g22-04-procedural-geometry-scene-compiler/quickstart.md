@@ -22,12 +22,15 @@ PASS 80 FAIL 0 DIFF 15
 
 ```bash
 timeout 540 swift test --package-path Packages/VisualCore --filter MeshOutlineStarTests
+python3 scripts/check_public_api.py --update
 python3 scripts/check_public_api.py
+git diff --numstat c74441056 -- docs/api/visualcore-public-api.txt
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests
 ```
 
-Expected: the API baseline grew by one line; both games pass with unedited pins. Then rows 14 and 15.
+Expected: the last API command prints 1 added and 0 removed; both games pass with unedited pins. Then row 14, the
+clone's refresh, rows 14a and 14b (no output means equal) and row 15.
 
 ## 3. The scene
 
@@ -54,8 +57,8 @@ group h with rows F1 and F2.
 
 ## 5. Simulator and stills
 
-Commit, export, clone the ANGLE frameworks, warm up, then rows 29, 30 and 31 (plan §Simulator route). Look at each still
-for the three points of the pre-mortem. iOS 26.5 is X-R03-G22's.
+Commit, export, clone the ANGLE frameworks, warm up, then rows 28a, 29, 30 and 31 (plan §Simulator route). Look at the
+stills for the three points of the pre-mortem. iOS 26.5 is X-R03-G22's.
 
 ## 6. Close
 
@@ -71,6 +74,6 @@ record after R03-G22-03 is recorded.
 | Probe lines equal to the model | after `probe-r2` |
 | Group g, seconds | after `ci-mirror-g` |
 | Digests on iOS 27.2 | after `sim-27-x` |
-| Coverage of the stills | after `sim-27-x` |
+| Coverage of the stills (outline), pixels that change without a kind | after `sim-27-x` |
 | Public declarations | after `documented-decls` |
 | Compile time of mo-082's target, release | after `compile-time` |

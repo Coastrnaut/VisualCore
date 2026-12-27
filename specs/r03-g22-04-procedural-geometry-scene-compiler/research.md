@@ -54,7 +54,22 @@ with 391, 336, 244 and 135 changes; the curriculum facts; 17 bars and 72 lit poi
 With the radii a world unit is 14.7 … 6.1 px in the stills and a bar 1.33 … 0.55 px.
 
 Counterexample 1 counts crossings of full lines. Bars end 0.35 past their last lit point. With bars instead of lines the
-five targets stay five and the starts fall from 16 to 14 (not mo-001 and mo-015).
+five targets stay five and the starts fall from 16 to 14 (not mo-001 and mo-015). Crossings per target, whole lines and
+drawn bars: mo-045 3 and 1, mo-049 3 and 3, mo-066 6 and 6, mo-077 5 and 5, mo-095 2 and 2.
+
+**Pixels of the stills** (added at checklist; the model's twin meshes at row 0, projected at 256 × 256 with the square
+first view, one sample per pixel centre, nearest surface wins; no GL ran):
+
+| Still | Covered | Coverage without gratings | Front pixels: grating | stars | marks | field | frame | dial | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| mo-001 | 13,146 | 0.9999 | 462 | 180 | 109 | 155 | 446 | 1,162 | 569 |
+| mo-021 | 12,533 | 0.9997 | 555 | 124 | 78 | 162 | 460 | 1,596 | 383 |
+| mo-041 | 15,044 | 0.9999 | 877 | 116 | 58 | 232 | 507 | 1,568 | 418 |
+| mo-061 | 15,095 | 0.9997 | 840 | 101 | 83 | 272 | 467 | 1,535 | 382 |
+| mo-081 | 12,953 | 0.9999 | 483 | 19 | 24 | 114 | 263 | 2,394 | 164 |
+
+So the coverage measure cannot see a missing grating, and the front pixels predict how many pixels change when a kind is
+left out. Every bar has at least 6 front pixels. At mo-081 84 of 126 balls, 16 of 120 posts and 2 of 3 masts have none.
 
 ## 3. Layout decisions
 
@@ -74,6 +89,10 @@ five targets stay five and the starts fall from 16 to 14 (not mo-001 and mo-015)
   stay apart in outline, which is what tells them apart.
 - **Gaps** (least, world units): bar end to rail 0.042; tag to post 0.040; diamond to rod 0.030; lock mark to dial ring
   0.038; needle to sectors 0.076; hoop to neighbouring cap 0.220; two marks 0.220.
+
+- **Height as a cue.** In the first view at 390 × 844 the raised sector of an offset dial stands 2.63 … 4.72 points
+  above its neighbours over all 363 skies (0.70 … 3.60 with a fixed depth of 0.16), and one step of a field post 0.19 …
+  0.94 points (from the layout's box).
 
 ## 4. The star outline
 
@@ -114,7 +133,7 @@ These are estimates. The measured values come after `host-scene`, `ci-mirror-g` 
 | Are all Swift meshes closed? | `host-scene` |
 | The five scene digests | `host-scene` and `host-scene-a2` |
 | Are the digests equal on iOS 27.2? | `sim-27-x` |
-| Coverage of the five stills | `sim-27-x` |
+| Coverage of the five stills, and pixels that change without a kind | `sim-27-x` |
 | The scene's public count (289 predicted for the game) | `documented-decls` |
 | Compile time | `compile-time` |
 | Time of group g | `ci-mirror-g` |

@@ -36,8 +36,8 @@ puzzle), R03-G22-02 (solver, board rule, replay) and R03-G22-03 (compiler and th
 `MoireObservatoryCurriculum.json`, file SHA-256 `b64e96b9…`, catalog digest `ab7c5836…`); the scene compilers of Phase
 Garden (R03-G21-04) and Time-Lock Labyrinth (R03-G20-04) with their reconcile amendments of 2026-12-26 as the pattern;
 the mesh kit of R04-F04 with `docs/architecture/geometry-audit-round4.md`. Facts were read at commits `6c204780b` …
-`8aefab10f`. Every count below is a **drafting figure** of the specify draft's independent Python model (§Model
-predictions) and is computed again at plan.
+`8aefab10f`. Every count below was drafted at specify and computed again by the plan's independent Python model (§Model
+predictions); the figures that differed were replaced (plan rulings R3 … R5, research §2). None is a Swift result.
 
 Canonical overrides:
 
@@ -129,15 +129,17 @@ used for is a proposal until implement.
   (row-major), lengthened by 0.35 at both ends, and a small ball sits on the bar at every lit point.
   - A line without a lit sky point gets no bar, so nothing drawn is without truth, and no line needs clipping. A group
     with one point gives a bar of length 0.70 in the line's direction (−b, a).
-  - Bars of one layer are parallel and at least 2 ÷ √5 = 0.894 apart, ten bar widths. Under the rules a layer has at
+  - Bars of one layer are parallel and at least 2 ÷ √5 = 0.894 apart, 9.9 bar widths. Under the rules a layer has at
     most 17 bars and 72 lit points.
+  - A bar can be thinner than a pixel in a small picture (§GL-still acceptance). Its width is in world units on purpose:
+    a width in pixels needs a shader and belongs to R03-G22-05.
   - **Rejected:** turning one stored grating by an angle. The line distance is p ÷ √(a² + b²), so a turned grating has
     the wrong distance and the wrong lines (counterexample 2 shows the related sign error). Also rejected: a
     full-width bar for every multiple of p (corner lines would pass no sky point).
 - D4: How is a star told from a mere crossing of lines? → A: a star has a **mast** through all layers at its integer
-  point, with a cap; a crossing has nothing. Lines of all layers can meet between the points (counterexample 1). The
-  caps are a five-pointed star on a target, a ball on a stray and a cube on a forbidden point: three shapes, never
-  colour alone.
+  point, with a cap; a crossing has nothing: no ball, post, mast or cap. Lines of all layers can meet between the points
+  (counterexample 1). The caps are a five-pointed star on a target, a ball on a stray and a cube on a forbidden point:
+  three shapes, never colour alone.
 - D5: Where are the dials? → A: on a console below the sky, one column per layer in layer order: the rotation dial
   above, the offset dial below, the lock mark between them.
   - The rotation dial has 8 sectors and the offset dial has p; the sector of the current value is tall. The eight
@@ -222,7 +224,8 @@ stood upright as in D1.
 | `verdict` 0 | solved: four bright rods around the sky board; missing: a round hoop before the first missing target; forbidden: a four-cornered hoop before the first forbidden star; too many strays: no part, the tally's diamond says it | `Mesh.capsule`; `Mesh.band` up | sizes |
 
 Dial sizes in units of P: ring 0.24 … 0.40, share 0.8; needle 0.18 to each side, 0.025 half width; glyph 0.12; lock
-mark radius 0.06, cube edge 0.10. A selected sector is 0.16 deep, another one 0.05. All shapes of a part are joined by
+mark radius 0.06, cube edge 0.10. A selected sector is max(0.16, 0.10 P) deep, another one 0.05. All shapes of a part
+are joined by
 `Mesh.merged`; every part goes through `SceneMeshBuild.closed`.
 
 Not used, with reason: `Mesh.ribbon`, `Mesh.tickRibbon`, `Mesh.tube` and `HarmonicCurves` (no curve in the rules);
@@ -337,15 +340,18 @@ each PNG with its SHA-256; check coverage with the shared helper.
 
 1. **Given** a level drawn off screen, **When** the frame is read back, **Then** at least 95 % of the covered pixels
    of the CPU projection have a lit pixel within 1 px, and at most 2 % of the pixels outside the mask widened by 1 px
-   are lit.
-2. **Given** a GL program or buffer failure, **When** a frame is drawn, **Then** the drawing reports the reason and
+   are lit. This proves the outline of the whole instrument, not the bars: the board lies behind them.
+2. **Given** the same scene drawn again without the parts of one kind and with the same camera, **When** the two frames
+   are compared, **Then** at least 100 pixels differ for `grating` and at least 10 for each of `frame`, `marks`,
+   `field`, `dial`, `stars` and `verdict`.
+3. **Given** a GL program or buffer failure, **When** a frame is drawn, **Then** the drawing reports the reason and
    draws nothing partial; the game state is untouched.
 
 ### Edge Cases
 
 - **No star at all** (33 of the 100 starts): no `stars` part; the verdict's hoop marks the first missing target.
-- **No allowance and no stray** (66 levels have allowance 0): no `tally` part. The least scene on rows 0 and 1 is
-  mo-005's start: 9 parts, 4,493 vertices at row 0.
+- **No allowance and no stray** (66 levels have allowance 0): no `tally` part. The least scene on rows 0 … 2 is mo-005's
+  start: 9 parts, 4,493 vertices at row 0.
 - **A line with one lit point** (`r03-g22-fx-small`'s start, layer 2: `7.0>7.0#1`): a short bar in the line's direction.
 - **A layer that lights nothing** (possible under the rules on a small sky with a long period; none at a curriculum
   start or target): the part holds only the glyph tag, so the part list does not change.
@@ -356,6 +362,10 @@ each PNG with its SHA-256; check coverage with the shared helper.
   setting of the curriculum shows a forbidden star or too many strays, so these pictures are tested on these two
   neighbours and on the fixtures.
 - **A locked layer** (one in 40 levels): a cube as its lock mark; its two dials keep their values.
+- **Lines of all layers that meet between the sky points** (five targets and 16 starts of the curriculum): nothing
+  stands there (counterexample 1). None of the five stills is one of these five targets, so this is a host test.
+- **A shape smaller than a pixel**: expected in the stills (a bar 0.55 px wide, most balls hidden or below a pixel at
+  mo-081). It is no failure of the geometry, and no still is said to show it.
 - **All layers equal** (rules bound): up to 72 stars, so 72 masts.
 - **The smallest sky** (2 × 2) and the largest (12 × 12): the same layout rule; the dial pitch is 1.30 … 5.86.
 - **A memory warning or a lost GL context**: GPU copies are released and rebuilt from the CPU meshes on the next
@@ -391,22 +401,28 @@ each PNG with its SHA-256; check coverage with the shared helper.
 - **FR-R03G2204-009**: Every part MUST pass the shared mesh validation with closure required, and its vertex and
   triangle counts MUST equal the shared builders' formulas for its shapes. Shapes of one part MAY pass through each
   other (a ball sits in its bar) but MUST NOT share a position.
-- **FR-R03G2204-010**: Level-only parts MUST be built once per row; gratings, dials, field and stars once per key of
-  D11 through the shared `MeshCache`, so an edit of layer k rebuilds at most grating k, dial k, field, stars, tally
-  and verdict. A snapshot from the cache MUST equal one compiled without it. A probe suite MUST print the pieces, the
-  rules bound, both curriculum scenes per level with their records digests, the witness key counts, the counterexample
-  values, the dial distances of FR-R03G2204-011 and the time of one compile.
+- **FR-R03G2204-010**: Level-only parts MUST be built once per row; gratings, dials, field and stars once per key of D11
+  through the shared `MeshCache`, so an edit of layer k rebuilds at most grating k, dial k, field, stars, tally and
+  verdict. A snapshot from the cache MUST equal one compiled without it. A probe suite MUST print the pieces, the rules
+  bound, both curriculum scenes per level with their records digests, the witness key counts, the counterexample values
+  and the dial distances of FR-R03G2204-011. The scene suite MUST print the five digests and the time of one compile.
 - **FR-R03G2204-011**: The snapshot MUST let R03-G22-06 find every control without reading vertices: for each dial its
   centre, its outer radius, its layer and its kind (rotation or offset) as values of the layout. On a 390 × 844 view
-  with the shared first view the centres of any two dials MUST be at least 44 points apart for every legal sky and
-  layer count (clarify Q1). Only dials of free layers are controls. Touch, focus order and spoken text are
-  R03-G22-06's and R03-G22-07's.
+  with the shared first view for that shape (`SphereFraming.authoredCamera(centre:radius:aspect:)`) the centres of any
+  two dials MUST be at least 44 points apart for every legal sky and layer count (clarify Q1). Only dials of free layers
+  are controls. Touch, focus order and spoken text are R03-G22-06's and R03-G22-07's.
 - **FR-R03G2204-012**: Bad input MUST be refused with a typed error with the reason code `r3-g22.scene`, before
   anything is built, in this order: "tier" (outside 0 … 3), then the checks of `isBoard` in its order: "layers" (list
   lengths), per layer "dial <k>" (rotation or offset outside its dial), per locked layer "locked <k>" (a value other
   than the stored one). A builder's or budget's refusal MUST throw with its part and reason and leave no partial
   snapshot. Compiling and drawing MUST NOT change the play state. GPU copies MUST belong to the context that made
   them, through the shared `PartMeshDrawing`.
+- **FR-R03G2204-013**: The star outline MUST be one shared function, `MeshOutline.star(points:outer:inner:)` (clarify
+  Q4), that refuses fewer than 2 points and radii that are not finite and positive. Photon Orchard's leaf tuft and Color
+  Vaults' dark star MUST forward to it in one commit and keep no loop of their own, with unedited pins and unchanged
+  public declarations. The API baseline MUST change by this one line only. Because a shared source changes, the seven
+  steps of the reference regression MUST pass on the forwarded sources: chunk 1 in the repository, chunk 2 in a clone
+  that is proved to hold the same sources.
 
 ### Input schema
 
@@ -459,20 +475,23 @@ Public scene types take the prefix `Moire…`, as the Core does; the draft found
 - **SC-R03G2204-005**: 5 pinned scene digests are equal on the host and iOS 27.2 in debug builds; the witnesses of the
   five still levels and `r03-g22-fx-small`'s four edits give one digest per setting, equal on a second compile; all
   391 witness edits change only the parts FR-R03G2204-010 allows.
-- **SC-R03G2204-006**: 5 stills on iOS 27.2 meet the coverage bounds (≥ 95 % covered within 1 px, ≤ 2 % stray) and are
-  kept as PNG with their SHA-256.
+- **SC-R03G2204-006**: 5 stills on iOS 27.2 meet the outline bounds (≥ 95 % covered within 1 px, ≤ 2 % stray); in each,
+  leaving out the gratings changes at least 100 pixels and leaving out any other kind except `board` and `tally` at
+  least 10; they are kept as PNG with their SHA-256.
 - **SC-R03G2204-007**: at least 4 bad inputs are refused, one per reason of FR-R03G2204-012; 0 changes to the play
-  fingerprint; the 3 counterexamples are caught as stated.
+  fingerprint; the 3 counterexamples are caught as stated, the first on all five targets and 16 starts it names.
 - **SC-R03G2204-008**: any two dial centres are at least 44 points apart in the 390 × 844 first view for all 363 legal
   combinations of sky size and layer count; the time of one tier-0 compile of the largest curriculum scene is printed
   by a release run and read against 50 ms, never asserted.
+- **SC-R03G2204-009**: the star outline has 1 shared source and 3 callers; the API baseline grows by 1 line and loses 0;
+  the ten scene pins of Photon Orchard and Color Vaults hold unedited; 7 of 7 reference steps pass.
 
 ## Model predictions
 
-All figures in this section are **drafting figures**. An independent Python script was written for this draft on
-2026-12-26 outside the repository. It evaluates the rules again from R03-G22-01's rule text, reads the committed
-curriculum, and counts vertices from the shared builders' documented formulas. It builds no mesh, so closure and bit
-patterns are not predicted.
+These figures are predictions, not measurements. They were drafted at specify by a Python script and computed again at
+plan by a second one (research §1) that reads the committed curriculum, evaluates the rules from R03-G22-01's rule text,
+counts vertices from the shared builders' documented formulas and builds twins of the meshes. Where the two differed,
+this section holds the plan's figure. Closure of the Swift meshes and bit patterns are not predicted.
 
 **Reproduced first:** the catalog digest `ab7c5836…`; the fingerprints of six fixed levels, among them
 `r03-g22-fx-small` (`09694b5c…`) and `r03-g22-wide` (`4d541b13…`); and the two pinned readout hashes `f2ef54a9…` and
@@ -505,7 +524,7 @@ On every row: a board, bar, post, needle, pip or cube cap 24 / 12; five-pointed 
 | mo-061 target `0/0,0/0,2/2` (still) | 13 | 11,070 / 12,040 | 9,990 / 10,992 | 7,052 / 6,184 | 6,476 / 5,600 | solved:3 |
 | mo-081 target `6/1,4/2,4/2,7/3` (still) | 14 | 14,925 / 15,924 | 13,497 / 14,632 | 9,531 / 8,148 | 8,763 / 7,424 | solved:0 |
 | mo-082 target `0/0,0/0,0/0,3/0` (largest) | 15 | 17,943 / 20,352 | 16,315 / 18,708 | 11,215 / 10,240 | 10,323 / 9,300 | solved:4 |
-| mo-005 start `3/0,6/2` (least on rows 0 and 1) | 9 | 4,493 / 4,360 | 3,853 / 3,824 | 2,821 / 2,304 | 2,489 / 2,016 | missing:2.0 |
+| mo-005 start `3/0,6/2` (least on rows 0 … 2) | 9 | 4,493 / 4,360 | 3,853 / 3,824 | 2,821 / 2,304 | 2,489 / 2,016 | missing:2.0 |
 | mo-061 `0/0,0/0,6/2` | 13 | 10,798 / 11,532 | 9,762 / 10,568 | 6,948 / 5,988 | 6,400 / 5,456 | forbidden:3.1 |
 | mo-019 `2/1,0/0` | 10 | 5,059 / 5,116 | 4,375 / 4,496 | 3,181 / 2,668 | 2,821 / 2,328 | strays:1 |
 | `r03-g22-fx-small` start | 13 | 9,614 / 10,396 | 8,434 / 9,160 | 6,040 / 5,312 | 5,384 / 4,596 | missing:5.2 |
@@ -562,6 +581,11 @@ Found by the model in the committed curriculum. The scene tests reproduce them o
    places that are not sky points, for example (1/2, 3/2) and (11/2, 13/2), beside its seven stars. A compiler that
    puts a star where all drawn lines cross would show thirteen. Five of the 100 targets (mo-045, mo-049, mo-066,
    mo-077, mo-095) and 16 starts have such crossings. The compiler places masts on `readout.stars` only.
+   - **Meaning of a crossing:** a point of the sky's rectangle that is no sky point and lies on a whole line of every
+     layer, found with exact fractions. With the drawn bars, which end 0.35 past their last lit point, the five targets
+     stay five and the starts become 14. All six of mo-066 lie on drawn bars; of mo-045's three only one does.
+   - The test finds the crossings on its own at all five targets and 16 starts and requires that no mast, cap, ball or
+     post is centred on one.
 2. **The offset with the wrong sign.** A layer lights a·x + b·y + o ≡ 0, so its lines lie at −o, not at +o. At
    mo-001's target `4/1,0/0` the horizontal lines of layer 0 pass rows 2 and 5; with the sign turned they pass rows 1
    and 4, and the solved sky would look like `missing:0.2`. In 84 of the 100 targets the turned sign gives a sky that
@@ -602,6 +626,10 @@ snapshot.
 - **Portability.** No new GLSL, uniform or attribute. The largest part has 13,608 vertices, within 32-bit indices.
 - **Originality and paid content.** Every mesh comes from the level's numbers and the repository's own code. Access
   stays with the shared purchase controller; there is no advertising.
+- **Limits of height as a cue.** In the first view on a 390 × 844 screen the raised sector stands out from its
+  neighbours by 2.6 … 4.7 points and one step of a field post by 0.2 … 0.9 points (least at four layers). The needle
+  repeats the direction and the balls repeat the count, but nothing repeats the offset. R03-G22-05 must make the raised
+  sector stand out without colour alone, and R03-G22-07 must give the value in words.
 
 ## GL-still acceptance (code-only procedural art)
 
@@ -609,9 +637,15 @@ snapshot.
   256 × 256, drawn off screen through the shared render host with `PartMeshDrawing`, black clear colour and
   `SphereFraming.authoredCamera`.
 - The model's bounding radii are 6.845, 8.118, 9.032, 9.946 and 16.416, so one world unit is about 14.7 … 6.1 px and a
-  bar 1.33 … 0.55 px wide. The coverage reference is the CPU projection of the same meshes (`ProjectedCoverage`), so
-  thin bars
-  count on both sides alike. The plan measures the radii.
+  bar 1.33 … 0.55 px wide. The coverage reference is the CPU projection of the same meshes (`ProjectedCoverage`).
+- **What the coverage proves.** Mask and frame are unions of all parts, and the board fills nearly all of it. Without
+  any grating the measure would still be at least 0.9997 in all five stills (research §2). So it proves the outline of
+  the instrument and says nothing about bars, balls, masts or caps.
+- **What proves that thin parts are drawn.** The second measure of US5: the frame with a kind left out differs in at
+  least 100 pixels for `grating` (predicted 462 … 877) and at least 10 for the other kinds (predicted 19 for `stars` at
+  mo-081, more elsewhere). `board` is left out of the rule because it is the outline, `tally` because only mo-061 has
+  one. Every single bar covers at least 6 front pixels in the model; no such claim is made for single balls, posts or
+  masts, of which many are hidden or thinner than a pixel. Their places are proved on the host from the meshes.
 - Colour roles (linear RGBA, for this gate): board (0.08, 0.10, 0.16, 1), frame (0.45, 0.42, 0.36, 1), marks (0.95,
   0.80, 0.40, 1), field (0.30, 0.38, 0.55, 1), gratings (0.55, 0.75, 0.95, 1), dials (0.70, 0.66, 0.52, 1), stars
   (1.00, 0.95, 0.75, 1), tally (0.75, 0.60, 0.80, 1), verdict (1.00, 1.00, 0.90, 1).
@@ -626,7 +660,7 @@ snapshot.
 | `.budget` at tiers 0 … 3 | the rules bound of each row is below its tier's budget | `rulesBoundFitsEveryTier` |
 | `.mesh` on a curriculum level | all 800 scenes compile closed | `everyCurriculumLevelCompiles`, `everyPartIsClosed` |
 | extrusion refusals (bars, posts, boards, glyphs, stars) | 3 … 12 distinct points of positive area; bar length at least 0.70; depths at least 0.03 | `gratingsFollowTheReadout`, `fieldCountsTheLayers` |
-| sector-ring refusals | 8 or p ≥ 2 sectors; depths 0.05 and 0.16; share 0.8; 0 < 0.24 P < 0.40 P | `dialsShowTheSetting` |
+| sector-ring refusals | 8 or p ≥ 2 sectors; depths 0.05 and max(0.16, 0.10 P); share 0.8; 0 < 0.24 P < 0.40 P | `dialsShowTheSetting` |
 | frame refusals of `framed` and `aligned` | constant unit axes, right-handed; scale 1 | `layoutStandsUpright` |
 | capsule, sphere and box refusals | constant positive radii and edges; P ≥ 1.30; segments at least 2; a mast is at least 0.46 long | `starsStandOnTheReadout` |
 | band refusals | 0.30 < 0.38 and 0.40; constant heights; at least 4 segments | `marksShowThePattern` |
@@ -721,7 +755,7 @@ coincidence of integer line lattices.
 
 - The shared framing by the bounding sphere suits an upright instrument; the model used its first view for all
   distances.
-- The dial distances come from the estimated bounding box of the layout; the plan recomputes them from the meshes.
+- The dial distances come from the plan model's placed shapes; the scene test repeats them on the Swift layout.
 - The shared Lambert drawing is enough to prove geometry; the look is R03-G22-05's.
 - Showing how many layers light each point (the field) helps the player and gives away nothing that the gratings do
   not already show.

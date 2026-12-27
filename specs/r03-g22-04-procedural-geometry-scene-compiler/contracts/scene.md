@@ -2,7 +2,7 @@
 
 Status: planned (2026-12-26). A copy check over the Swift files of `Packages/` at `6174855ab` found none of the names
 below. Counts are the model's (`g2204/out.txt`, research §1). No Swift ran for this contract: the lead compiles its
-declarations with trivial bodies first (plan §Order of work, step 1) and freezes the names that compiled.
+declarations with trivial bodies first (plan §Order of work, wave 1) and freezes the names that compiled.
 
 ## 1. Shared functions used
 
@@ -155,7 +155,7 @@ this plan's choice (rulings R1, R2).
 | glyph tag k | circumradius 0.16 (S), at x = −ox − 0.66, y = oy − 0.36 k, 0.04 deep, centred on z_k (P) |
 | rotation dial k | centre (x_k, y_t − P ÷ 2), x_k = (k − (n − 1) ÷ 2) · P (S) |
 | offset dial k | centre (x_k, y_t − 3 P ÷ 2) (S) |
-| dial ring | 0.24 P … 0.40 P, share 0.8; tall sector 0.16, others 0.05 (S) |
+| dial ring | 0.24 P … 0.40 P, share 0.8; tall sector max(0.16, 0.10 P), others 0.05 (S) |
 | needle | 0.18 P to each side, 0.025 P half width (S); z 0 … 0.08 (P) |
 | dial glyph | circumradius 0.12 P (S); z 0 … 0.05 (P) |
 | lock mark | centre (x_k, y_t − P): ball of radius 0.06 P or cube of edge 0.10 P (S), standing on z 0, cube bevel 0.015 P (P) |
@@ -234,7 +234,18 @@ Internal: `partBuilds: Int`; under `#if DEBUG || VISUALCORE_AUTOMATION` the seam
 | `MoireObservatorySceneTests` | `everyCurriculumLevelCompiles`, `everyWitnessSettingCompiles`, `everyPartIsClosed`, `noTwoShapesShareAPosition`, `everySceneFitsItsTier`, `rowsShrink`, `rulesBoundFitsEveryTier`, `budgetsExistForEveryTier`, `stepDownSeam`, `layoutStandsUpright`, `marksShowThePattern`, `fieldCountsTheLayers`, `gratingsFollowTheReadout`, `emptyLayerKeepsItsTag`, `dialsShowTheSetting`, `needleIsParallelToTheBars`, `starsStandOnTheReadout`, `tallyShowsTheStrays`, `verdictFollowsThePhysicalJudge`, `recordsTextOfFxSmall`, `recordsDigestOfTheCurriculum`, `countsDigest`, `readoutIsTheCores`, `dialPlacesMatchTheMeshes`, `dialCentresAreTouchable`, `boundsFollowTheLevelOnly`, `refusals`, `refusalPopulation`, `cacheEqualsCompile`, `witnessStepsRebuildOnlyTheirParts`, `sceneCacheEvictsOldestPastItsCap`, `keysAreExact`, `replayGivesOneScenePerSetting`, `compilingLeavesThePlayStateUnchanged`, `fixturesAreR03G2201s`, `counterexamples`, `digestsArePinned` (debug only), `probeCompileTimeOfTheLargestLevel` |
 | `MoireObservatoryScenePinSetTests` | `noDigestIsRecord` |
 | `MoireObservatorySceneProbeTests` | `piecesAndRulesBound` (phase 1), `probeLines` (phase 2) |
-| `MoireObservatoryStillTests` (iOS) | `stillsMatchTheCPUCoverage`, `releaseAndRebuild`, `failureDrawsNothingPartial` |
+| `MoireObservatoryStillTests` (iOS) | `stillsMatchTheCPUCoverage`, `everyKindReachesThePixels`, `releaseAndRebuild`, `failureDrawsNothingPartial` |
+
+- `stillsMatchTheCPUCoverage` proves the outline only: the board lies behind the gratings (spec §GL-still acceptance).
+- `everyKindReachesThePixels` draws each still again without one kind, from a copy of the snapshot made with its
+  internal initializer: the same bounds, so the same camera. At least 100 pixels differ for `grating`, at least 10 for
+  `frame`, `marks`, `field`, `dial`, `stars` and `verdict`. A pixel differs when any channel does. It prints `PROBE
+  still-without <id> <kind> pixels=<n>`.
+- `counterexamples` finds the crossings with exact fractions (spec, counterexample 1) at the five targets and 16 starts
+  and requires that no mast, cap, ball or post is centred on one; mo-066 must give six beside its seven masts.
+
+`camera(_:)` is `SphereFraming.authoredCamera(centre:radius:)`, the square view of the stills. The dial distances use
+the form with an aspect, 390 ÷ 844, from the snapshot's bounds.
 
 Fixtures (`MoireObservatorySceneFixtures.swift`): the ten levels of R03-G22-01 as literals, their fingerprints asserted
 against MoireObservatoryLevelTests.swift:34–43, and two new levels:
@@ -267,5 +278,5 @@ The model writes the 354 promised lines to `probe.txt` (SHA-256
 | 1 each | `records_digest`, `counts_digest`, `steps`, `refusals`, `gaps`, `memory` |
 
 Letters of `kinds=`: b, r, m, f, g<k>, d<k>, s, t, v. Outside the 354: `PROBE scene-digest <id> <hex>`,
-`PROBE compile-ms <ms>`, `PROBE still …`. The counts digest is SHA-256 over 200 lines
+`PROBE compile-ms <ms>`, `PROBE still …`, `PROBE still-without …`. The counts digest is SHA-256 over 200 lines
 "<id> <word> <kinds> <v0> <t0> <v1> <t1> <v2> <t2> <v3> <t3>\n".

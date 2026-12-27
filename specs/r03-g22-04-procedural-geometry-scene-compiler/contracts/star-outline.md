@@ -33,7 +33,8 @@ extension MeshOutline {
 | Declarations | 6,591 before, 6,592 after (predicted; the file has one header line more) |
 | New line | `VisualCoreScenes \| func \| public static func star(points: Int, outer: Double, inner: Double) throws(MeshError) -> [Vec2]` |
 
-Another gate may lift something first. The proof is then the delta +1 / −0, not the total.
+Another gate may lift something first. The proof is then the delta +1 / −0, not the total: row `api-delta` prints it.
+`check_public_api.py` alone passes with any delta once the baseline has been rewritten.
 
 ## 3. Callers
 
@@ -45,6 +46,11 @@ Another gate may lift something first. The proof is then the delta +1 / −0, no
 
 - Both old callers pass the same numbers in the same order to the same `polar` call, so each outline is bit-equal and
   no pin moves. `po-unchanged`, `cv-unchanged`, `po-pins` and `cv-pins` prove it.
+- Only three of the ten pins hold a star: po-061 (3 leaves), po-081 (4 leaves) and cv-081 (a dark target). The other
+  seven would pass with a wrong star. The rest is proved by the bit-equal test of §5 and by each game's own check of
+  every star vertex over its 100 levels, within 1e-9.
+- The seven-step reference regression runs on the forwarded sources; its second chunk runs in a clone, which rows
+  `clone-equal-vc` and `clone-equal-vcr` compare with the repository first.
 - Both edits are in one commit. No public line of either game changes (424 and 486 declarations at `85e631d24`).
 - The test loop at PhotonOrchardSceneTests.swift:944 stays: it is the independent side of that game's check.
 

@@ -41,6 +41,8 @@
   012), 8 success criteria (SC-R03G2204-001 … 008) and 3 counterexamples from the stored curriculum. Input schema,
   guardrails, impossible states, replay strategy, response to invalid actions, UI behaviour, limits, GL-still
   acceptance, provenance, exit gates, files and the rejection as a duplicate are present.
+- Added at the checklist step of 2026-12-26: FR-R03G2204-013 and SC-R03G2204-009 for the shared star outline of clarify
+  Q4, so there are now 13 functional requirements and 9 success criteria.
 - The five open points were clarified on 2026-12-26 as recommended.
 - Every number marked as a drafting figure comes from one light Python script outside the repository. It reproduced
   the catalog digest, six fixture fingerprints and two readout hashes before any count was used. It builds no mesh:

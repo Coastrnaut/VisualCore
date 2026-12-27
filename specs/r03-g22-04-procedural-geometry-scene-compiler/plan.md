@@ -194,18 +194,23 @@ the twelve rows of the spec's scene table and the two new levels.
 ## Pre-mortem: the gratings turn into noise (visual complexity of the wave family)
 
 *Imagined failure (2026-12-29):* four gratings, 144 posts and their balls were drawn 0.16 apart. At a 256 px still of
-mo-081 a bar was half a pixel wide. The coverage test passed, because the CPU mask was as thin. The stills showed a grey
-mesh in which no star stood out. R03-G22-05 then spent its time on readability instead of light.
+mo-081 a bar was half a pixel wide. The coverage test passed, because the board behind the bars fills the mask: it would
+pass at 0.9999 without any grating. The stills showed a grey mesh in which no star stood out. R03-G22-05 then spent its
+time on readability instead of light.
 
 - **Known now:** the model gives 14.7, 12.4, 11.2, 10.1 and 6.1 px per unit for the five stills, so a bar is 1.33 …
   0.55 px wide. On a 390-point phone a cell of a 12 × 12 sky with four layers is 8.5 points wide.
-- **Guard in this gate:** bars of one layer stay at least ten bar widths apart; star caps are 0.52 wide and stand in
-  front of all layers; balls and posts, not only thin bars, carry the facts. The lead looks at each still for three
-  things: a star cap can be told from a ball cap, the console dials can be read, the board's rings show through. The
-  finding is written into the tick; a bad still is a finding, not a pass by coverage alone.
-- **Not solved here:** thin bars at small sizes. Line width in pixels, fading and bloom belong to R03-G22-05, and zoom
-  to R03-G22-06. The scene gives both what they need: bar ends as values and one part per layer.
-- **Early warning:** `sim-27-x` coverage of mo-081 below 97 %.
+- **Guard in this gate:** bars of one layer stay at least 9.9 bar widths apart; star caps are 0.52 wide and stand in
+  front of all layers; `everyKindReachesThePixels` requires that each kind changes the frame (spec US5). The lead looks
+  at the stills for three things: a star cap can be told from a ball cap (mo-061 only, the one still with strays;
+  predicted 15 … 23 against 4 … 7 pixels), the needles can be read, the board's rings show through. The finding is
+  written into the tick; a bad still is a finding, not a pass by coverage alone.
+- **Not solved here:** thin bars at small sizes, and the raised sector of the offset dial, which stands out by only
+  2.6 … 4.7 points in the first view of a phone (spec §Replay, limits of height as a cue). Line width in pixels,
+  fading, bloom and the sector's light belong to R03-G22-05, zoom to R03-G22-06 and the values in words to R03-G22-07.
+  The scene gives them what they need: bar ends and dial places as values and one part per layer.
+- **Early warning:** at mo-081 the frame without gratings differs in fewer than 400 pixels (predicted 483) or the frame
+  without stars in fewer than 15 (predicted 19). The coverage is no warning for thin parts.
 
 ## Game identity
 
@@ -222,13 +227,20 @@ groups are mirrored again. A run that stops at 540 s counts as above 459 s. R03-
 ## Simulator route
 
 `<export>` is the relative path to a `git archive` export of the commit outside the documents folder, `<clone>` that of
-a clone of the repository there. Neither path is written into a document. `<scratch>` is the lead's folder for shell
-steps; no attested argv needs it.
+an APFS clone of the working tree there, with the submodule's build output. Neither path is written into a document.
+`<scratch>` is the lead's folder for shell steps; no attested argv needs it.
+
+Reference chunk 2, right after the commit "forward": while no other gate uses the clone, replace its two folders
+`Packages/VisualCore/Sources` and `Packages/VisualCoreRendering/Sources` by APFS copies of the working tree's; then rows
+14a, 14b and 15. The shared clone is older than the lift, so without this step row 15 passes on sources that lack it. A
+later change of a shared source, also one from converge, repeats rows 14, 14a, 14b and 15.
+
+This game's scene and stills:
 
 1. Commit sources and tests. Replace the export with the archive of that commit.
 2. Copy `External/projectm-ios/Build/ANGLEFrameworks` into the same place of the export with APFS clones.
 3. Warm up with the export's `xcodebuild_package.py --action build-for-testing` (shell step).
-4. Row 29 with no stills folder exported.
+4. Row 28a, then row 29 with no stills folder exported.
 5. Row 30 with `TEST_RUNNER_VC_WRITE_STILLS` exported as the export's stills folder.
 6. Copy the PNGs, write `SHA256SUMS`, row 31.
 
@@ -250,7 +262,8 @@ another gate's commit touches a row's path, that commit replaces the base and th
 | 3 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineStarTests\|MeshOutlinePolarTests\|MeshOutlineGlyphShapeTests\|MeshOutlineHueGlyphTests'` | all pass; 3 star tests | 20 |
 | 4 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | all pass | 60 |
 | 5 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | exit 0 | 1 |
-| 6 | `api` | `python3 scripts/check_public_api.py` | delta +1 / −0: 6,592 if no other lift lands; 0 undocumented | 1 |
+| 6 | `api` | `python3 scripts/check_public_api.py` | after the baseline was written: PASS, 0 undocumented; 6,592 if no other lift lands | 1 |
+| 6a | `api-delta` | `git diff --numstat c74441056 -- docs/api/visualcore-public-api.txt` | printed `1` added, `0` removed | 1 |
 | 7 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in new files | 20 |
 | 8 | `po-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests` | all pass, 5 pins | 60 … 200 |
 | 9 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | all pass, 5 pins | 40 … 100 |
@@ -259,6 +272,8 @@ another gate's commit touches a row's path, that commit replaces the base and th
 | 12 | `star-forwards` | `git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift` | both files, 1 each | 1 |
 | 13 | `star-no-copy` | `git grep --no-index -L -F 'radii.append(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift` | both names printed | 1 |
 | 14 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 3 steps | 37 |
+| 14a | `clone-equal-vc` | `git diff --no-index --exit-code --stat Packages/VisualCore/Sources <clone>/Packages/VisualCore/Sources` | exit 0: chunk 2 tests the forwarded sources | 1 |
+| 14b | `clone-equal-vcr` | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources` | exit 0 | 1 |
 | 15 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 of 4 steps | 60 |
 | 16 | `documented-decls-po` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g2204-po-api.txt --update` | as before the forward: 424 at `85e631d24` | 1 |
 | 17 | `documented-decls-cv` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update` | as before the forward: 486 at `85e631d24` | 1 |
@@ -269,10 +284,11 @@ another gate's commit touches a row's path, that commit replaces the base and th
 | 22 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests` | pins hold | 100 … 180 |
 | 23 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryScenePinSetTests` | no "RECORD" | 12 |
 | 24 | `probe-r2` | as row 19 | phase 2: 354 lines equal to `probe.txt`, sorted | 60 … 130 |
-| 25 | `no-copy` | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' -e 'polar(' -e ' % ' -e 'try!' -e 'fatalError' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift` | all 3 names printed: no own circle math and no second lattice rule | 1 |
+| 25 | `no-copy` | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' -e 'polar(' -e ' % ' -e 'isMultiple(' -e 'quotientAndRemainder(' -e 'try!' -e 'fatalError' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift` | all 3 names printed: no own circle math and no second lattice rule | 1 |
 | 26 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | 175 tests in 14 suites, as R03-G22-03 | 46 |
 | 27 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (filter read again from ci.yml) | at most 432 s; above 459 s the move | 270 … 340 |
 | 28 | `build-experience` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 (empty on macOS; first real compile is the warm-up) | 10 |
+| 28a | `export-equal` | `git diff --no-index --exit-code --stat Packages/ExperiencesRound03/MoireObservatory <export>/Packages/ExperiencesRound03/MoireObservatory` | exit 0: the simulator tests this commit's sources | 1 |
 | 29 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x` | all pass; 5 digests equal the host's | 160 … 250 |
 | 30 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2204-stills-27-x` | 5 PNGs; hashes equal row 29's | 25 |
 | 31 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills/ios27 --b <export>/docs/apps/moire-observatory/stills/ios27 --limit 0` | 0/255 over 5 stills | 2 |
@@ -302,6 +318,12 @@ another gate's commit touches a row's path, that commit replaces the base and th
 
 - The filter `MoireObservatorySceneTests` names the test target, so rows 20 … 22 also run the probe suite.
 - Rows 12, 13, 25 and 41 … 49 exit 0 already when one file matches; the printed names or counts are read.
+- A test filter that matches nothing exits 0. Rows 3, 4, 8, 9, 19 … 24, 26, 27, 29, 30 and 34 count only when the log
+  names the suites and their numbers of tests (contract §8: 38 scene, 1 pin-set, 2 probe and 4 still tests).
+- Rows 2, 16, 17 and 32 write their file and exit 0 whatever the number is; the printed count is read. Row 6a exits 0
+  for any delta; its two numbers are read. Rows 7 and 33 exit 0 with warnings; their logs are read.
+- Row 27 proves that the group passes. The seconds come from its record, not from its exit code. Row 39 only lists runs.
+- The table writes `\|` for a plain `|` in rows 3 and 27. The argv holds `|`, or the filter matches nothing.
 - An edit after a row gives a new row with `-r2`, `-r3` and so on. A failed record stays.
 
 ## Order of work and waves
@@ -310,12 +332,12 @@ another gate's commit touches a row's path, that commit replaces the base and th
 |---|---|---|---|
 | 0 | lead | read HEAD, ledger and ci.yml again; install the model and rerun it; apply the rulings to the spec | 1, 2 |
 | 1 | lead | contract compile: scene and experience declarations with trivial bodies, fixture names, probe helpers, in a scratch copy; freeze the names | shell step |
-| 1 | agent A | the star outline and its tests | 3, 4, 5, 6, 7; commit "lift" |
-| 2 | lead | both callers forward; then at once the reference regression | 8 … 17; commit "forward" |
-| 2 | agents B, C, D, E at once | types, compiler, cache; fixtures and tests; probe; drawing and stills | none (agents build nothing) |
+| 1 | agent A | the star outline and its tests | 3, 4, 5, 6, 6a, 7; commit "lift" |
+| 2 | lead | both callers forward; then at once the reference regression | 8 … 17 with 14a and 14b; commit "forward" before row 14 |
+| 2 | agents B, C, D, E at once | types, compiler, cache; fixtures and tests; probe; drawing and stills, handed over in a folder outside the package | none (agents build nothing) |
 | 3 | lead | manifest; build; phase-1 probe; RECORD runs; pins; phase-2 probe | 18 … 26; commit "scene" |
 | 4 | lead | mirror, then push | 27, F1, F2 |
-| 5 | lead | experience entries; export; simulator; stills | 28 … 31; commits "experience", "stills" |
+| 5 | lead | experience entries; export; simulator; stills | 28 … 31 with 28a; commits "experience", "stills" |
 | 6 | lead | declarations, type-check scan, compile time | 32 … 34 |
 | 7 | lead | documents, script tests alone, remaining checks | 35 … 51 |
 | 8 | lead | converge until nothing is appended; index build; row 52; seal; record after R03-G22-03 | 52 |
