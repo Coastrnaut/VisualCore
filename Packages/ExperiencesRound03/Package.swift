@@ -94,8 +94,9 @@ let package = Package(
         .library(name: "PendulumTimeglassExperience", targets: ["PendulumTimeglassExperience"]),
         // R03-G20-01: Time-Lock Labyrinth's rule kernel (integrated at X-R03-G20).
         .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
-        // R03-G20-04: Time-Lock Labyrinth's scene compiler.
+        // R03-G20-04: Time-Lock Labyrinth's scene compiler and its GL drawing.
         .library(name: "TimeLockLabyrinthScene", targets: ["TimeLockLabyrinthScene"]),
+        .library(name: "TimeLockLabyrinthExperience", targets: ["TimeLockLabyrinthExperience"]),
         // R03-G21-01: Phase Garden's rule kernel (integrated at X-R03-G21).
         .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
         // R03-G21-04: Phase Garden's scene compiler.
@@ -223,6 +224,23 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "TimeLockLabyrinth/SceneTests"),
+        // R03-G20-04: draws a Time-Lock Labyrinth scene through the shared GL path (iOS only; empty on macOS).
+        .target(name: "TimeLockLabyrinthExperience",
+                dependencies: ["TimeLockLabyrinthScene", "TimeLockLabyrinthCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "TimeLockLabyrinth/Experience"),
+        // R03-G20-04: the GL stills (iOS only); VisualCoreTestSupport for the shared stills folder switch.
+        .testTarget(name: "TimeLockLabyrinthExperienceTests",
+                    dependencies: ["TimeLockLabyrinthExperience", "TimeLockLabyrinthScene", "TimeLockLabyrinthCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "TimeLockLabyrinth/ExperienceTests"),
         // R03-G19-01: Pendulum Timeglass's pure rule kernel on the shared shuttle step and body contact.
         .target(name: "PendulumTimeglassCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
