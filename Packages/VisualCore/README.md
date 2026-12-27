@@ -901,6 +901,9 @@ bit for bit, and Photon Orchard's badges use it.
 `MeshOutline.glyphShape(_:circumradius:)` (R03-G19-04, `MeshOutline+HueGlyph.swift`) is the same four colour-free
 glyph outlines keyed by a shape index alone (any other index is the diamond); `hueGlyph` forwards to it bit for bit,
 and Pendulum Timeglass's badges, dials and tags use it.
+`MeshOutline.star(points:outer:inner:)` (R03-G22-04, `MeshOutline+Star.swift`) is the closed outline of a star whose
+corners alternate between two radii; Photon Orchard's leaves and Color Vaults' dark beacons forward to it bit for bit,
+and Moire Observatory's star caps are built with it.
 `LatticeLayout.cellCentre(_:size:lift:)` and `LatticeLayout.bed(size:margin:thickness:)` (R03-G18-04,
 `LatticeLayout.swift`) centre a cell of an integer lattice and build the flat bed under it; Wavefront Weaver's scene
 places its lattice with it, and Photon Orchard's `cellCentre(_:_:)` and ground slab forward to it bit for bit.

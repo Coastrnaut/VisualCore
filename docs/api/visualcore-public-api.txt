@@ -3925,6 +3925,7 @@ VisualCoreScenes | func | public static func smoothUnion(_ a: SDFShape, _ b: SDF
 VisualCoreScenes | func | public static func sphere(centre: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func sphere(enclosing meshes: [Mesh]) -> (centre: Vec3, radius: Double)
 VisualCoreScenes | func | public static func sphere(radius: Double) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func star(points: Int, outer: Double, inner: Double) throws(MeshError) -> [Vec2]
 VisualCoreScenes | func | public static func steps(travel: Double, stepTravel: Double, limit: Int) -> Int
 VisualCoreScenes | func | public static func strength(_ gain: Double) -> Double
 VisualCoreScenes | func | public static func strip(path: [Vec3], width: Double, thickness: Double, up: Vec3, sides: Int, caps: Bool,

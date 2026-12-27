@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshOutlineStarTests|MeshOutlinePolarTests|MeshOutlineGlyphShapeTests|MeshOutlineHueGlyphTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineStarTests|MeshOutlinePolarTests|MeshOutlineGlyphShapeTests|MeshOutlineHueGlyphTests'",
+  "elapsed_seconds": 10.372,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:08:04+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.host-shared.log",
+  "log_sha256": "ea924a31b92d70a809c45f57e2faf790800a56102f5e00066a85b4cc15a3acc8",
+  "name": "host-shared",
+  "started": "2026-12-27T04:07:53+00:00",
+  "timed_out": false
+}
