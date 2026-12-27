@@ -238,7 +238,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `arrows-model`: `python3 -B .autonomy/private/lead-scripts/g2306/run_arrows.py`
   - Requirements: FR-005, FR-008, FR-010; SC-003, SC-006.
   - Depends on: T-001.
-- [ ] T-R03G2306-004 (lead) Manifest links and the starter fixture.
+- [X] T-R03G2306-004 (lead) Manifest links and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/AuroraGeode/SceneTests/Fixtures/interaction-transcripts.json` (new; `{ "transcripts":
     [], "version": 1 }`; TESTS owns it afterwards).
@@ -248,7 +248,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Expected: the package builds with its tests; the staged diff changes these three targets only.
   - Check: `host-build`: `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`
   - Requirements: plan §Technical Context.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: host-build exit 0; the manifest diff touches AuroraGeodeSceneTests, AuroraGeodeExperience and AuroraGeodeExperienceTests only
 - [ ] T-R03G2306-005 [P] (LOOK) The test that prints the nine recorded shader texts.
   - Files: `Packages/ExperiencesRound03/AuroraGeode/ExperienceTests/AuroraGeodeHighlightParityTests.swift` (new).
   - Work: no log of R03-G23-05 holds digests of the shader texts, so they are printed once before the shaders are
@@ -275,7 +275,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
 
 ## Phase 2: The VisualCore window (blocks the installs of this gate and of R03-G22-06)
 
-- [ ] T-R03G2306-007 [P] (TESTS) Tests of the authored view, written first.
+- [X] T-R03G2306-007 [P] (TESTS) Tests of the authored view, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreScenesTests/SphereViewTests.swift` (new).
   - Work: **the file keeps its own copy of the old expressions** with the literals 0.6, 0.35, −1.2, 1.2, 2.2, 0.5, 4,
     1.8 and 0.25 and compares bit patterns. Comparing the default with `view: .standard` proves nothing. Tests:
@@ -294,8 +294,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Expected: 8 tests, proven at T-011.
   - Check: none here.
   - Requirements: FR-006; SC-004; checklist F6.
-  - Depends on: T-002.
-- [ ] T-R03G2306-008 (SOURCES) `SphereView`, five functions and the framer.
+  - Depends on: T-002. — Verified 2026-12-27: 8 tests, pass in framing-host
+- [X] T-R03G2306-008 (SOURCES) `SphereView`, five functions and the framer.
   - Files: `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming.swift`;
     `Packages/VisualCore/Sources/VisualCoreScenes/SphereFramer.swift`.
   - Work: by the contract. `SphereView` with a total `init`: "finite; pitch inside the range; range inside ±
@@ -306,8 +306,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Expected: T-007 passes at T-011.
   - Check: none here.
   - Requirements: FR-006.
-  - Depends on: T-007.
-- [ ] T-R03G2306-009 [P] (TESTS) Tests of the shared pacer with the cases of both games, written first.
+  - Depends on: T-007. — Verified 2026-12-27: framing-host 51 tests; host-other-framers 41, 41 and 47 tests with unchanged pins
+- [X] T-R03G2306-009 [P] (TESTS) Tests of the shared pacer with the cases of both games, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreParametersTests/BlendPacerTests.swift` (new).
   - Work: expected frames come from the table of the contract, never from the pacer. Every test runs with the gaps
     **36/16 and 16/16** where the gap matters, and with **both kinds of `next`**: Moire Observatory's `(wanted,
@@ -339,8 +339,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Expected: 18 tests, proven at T-011.
   - Check: none here.
   - Requirements: FR-008; SC-006; checklist F5.
-  - Depends on: T-002.
-- [ ] T-R03G2306-010 (SOURCES) `BlendPaint` and `BlendPacer`.
+  - Depends on: T-002. — Verified 2026-12-27: 18 tests, pass in pacer-host
+- [X] T-R03G2306-010 (SOURCES) `BlendPaint` and `BlendPacer`.
   - Files: `Packages/VisualCore/Sources/VisualCoreParameters/BlendPacer.swift` (new).
   - Work: by the contract and its table: "nothing is queued; a blend is never cut short by a wish". The frame
     differences to the last start and to a running blend's start are both taken with overflow reported. No game, no
@@ -349,8 +349,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Expected: T-009 passes at T-011.
   - Check: none here.
   - Requirements: FR-008.
-  - Depends on: T-009.
-- [ ] T-R03G2306-011 (lead) Open the window: install both lifts, prove them and the games that use the framer.
+  - Depends on: T-009. — Verified 2026-12-27: pacer-host 18 tests
+- [X] T-R03G2306-011 (lead) Open the window: install both lifts, prove them and the games that use the framer.
   - Files: `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming.swift`;
     `Packages/VisualCore/Sources/VisualCoreScenes/SphereFramer.swift`;
     `Packages/VisualCore/Sources/VisualCoreScenes/BoundedOrbit.swift` with its tests (added 2026-12-27);
@@ -371,8 +371,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `host-other-framers`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaultsInteractionTests|WavefrontWeaverInteractionTests|PhotonOrchardInteractionTests'`
   - Check: `type-check-scan-vc`: `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`
   - Requirements: FR-006, FR-008; SC-004, SC-006.
-  - Depends on: T-008, T-010, T-R04F05-043.
-- [ ] T-R03G2306-012 (lead) API baseline, package README, and the commit `<w>`.
+  - Depends on: T-008, T-010, T-R04F05-043. — Verified 2026-12-27: orbit-host 12, framing-host 51, pacer-host 18, visualcore-tests 149 and 977, host-other-framers 129 tests; type-check-scan-vc names only Matrix.swift, 1,064 objects
+- [X] T-R03G2306-012 (lead) API baseline, package README, and the commit `<w>`.
   - Files: `docs/api/visualcore-public-api.txt`; `Packages/VisualCore/README.md`.
   - Work: `api-update`, then read the diff line by line. The package README gains a section on `BlendPacer` beside the
     other pacers, with the table and the two pairs of gaps, and one on `SphereView` beside `SphereFramer`;
@@ -387,7 +387,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `documented-api-scenes`: `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes`
   - Check: `documented-api-parameters`: `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters`
   - Requirements: CLAUDE.md rule 13; constitution II.
-  - Depends on: T-011.
+  - Depends on: T-011. — Verified 2026-12-27: commit 57c4c509c; api-update, api and both documented rows exit 0; six changed lines, 15 new
 - [ ] T-R03G2306-013 (lead) The reference regression, alone; the push; the window is closed.
   - Files: none. `<clone>` is made after `<w>`.
   - Work: `reference-1` in the repository, then `clone-equal-vc`, then `reference-2-x` from the clone. No other build,

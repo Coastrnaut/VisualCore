@@ -521,13 +521,13 @@ class without a process.
     21).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
   - Depends on: T-031. — Verified 2026-12-27: `earlier-stills`, `game-unchanged` and `core-scene-unchanged` without output; `vc-lift-only` lists 24e9e6895 with exactly the five files.
-- [ ] T-R03G1609-037 (lead) The mirror of CI group f and the local command, alone, after the last source change.
+- [X] T-R03G1609-037 (lead) The mirror of CI group f and the local command, alone, after the last source change.
   - Files: none.
   - Expected: 19 tests and 2 suites more than row 2, below 432 s (read from the log, not asserted); the command ends
     with `color-vaults-regression: PASS` and has one line for host and none for parts that were not asked for.
   - Check: `ci-mirror-f` (row 11), `local-command` (row 22).
   - Requirements: FR-R03G1609-011, FR-R03G1609-012; SC-R03G1609-001, SC-R03G1609-002, SC-R03G1609-007.
-  - Depends on: T-035.
+  - Depends on: T-035. — Verified 2026-12-27: ci-mirror-f exit 0, 391 tests in 30 suites (372 and 28 in row 2), 101.7 s; local-command exit 0, "color-vaults-regression host: PASS" and "color-vaults-regression: PASS", no other line
 
 ## Phase 9: Polish and close (lead)
 

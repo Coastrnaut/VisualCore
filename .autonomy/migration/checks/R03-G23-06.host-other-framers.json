@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsInteractionTests|WavefrontWeaverInteractionTests|PhotonOrchardInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaultsInteractionTests|WavefrontWeaverInteractionTests|PhotonOrchardInteractionTests'",
+  "elapsed_seconds": 54.886,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:30:34+00:00",
+  "gate": "R03-G23-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-06.host-other-framers.log",
+  "log_sha256": "7a0d99ba7c4255d2b125a54c02bd1f284e4078caaebc8d1562a3b0689dd8e6ae",
+  "name": "host-other-framers",
+  "started": "2026-12-27T14:29:39+00:00",
+  "timed_out": false
+}

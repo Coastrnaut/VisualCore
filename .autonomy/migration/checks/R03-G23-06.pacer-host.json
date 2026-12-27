@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "BlendPacerTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter BlendPacerTests",
+  "elapsed_seconds": 2.519,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:27:55+00:00",
+  "gate": "R03-G23-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-06.pacer-host.log",
+  "log_sha256": "abf0fe73147390690ecd500f436fe4ea5fd01ad0ee55b3abb0db3853d841d8aa",
+  "name": "pacer-host",
+  "started": "2026-12-27T14:27:53+00:00",
+  "timed_out": false
+}

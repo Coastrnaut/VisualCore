@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "BoundedOrbitTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter BoundedOrbitTests",
+  "elapsed_seconds": 22.048,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:27:50+00:00",
+  "gate": "R03-G23-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-06.orbit-host.log",
+  "log_sha256": "a859d7e29c68edf3ee49a2514697c199aa1d2ce1bb98da38fe09a17e0e14ad21",
+  "name": "orbit-host",
+  "started": "2026-12-27T14:27:28+00:00",
+  "timed_out": false
+}

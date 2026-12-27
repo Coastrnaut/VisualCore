@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SphereViewTests|SphereFram|CarrySessionTests|TwistSessionReframe"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SphereViewTests|SphereFram|CarrySessionTests|TwistSessionReframe'",
+  "elapsed_seconds": 2.722,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:27:53+00:00",
+  "gate": "R03-G23-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-06.framing-host.log",
+  "log_sha256": "919d82d20e9723e8276577edd601bb6a94c760d6bfda35017c1532914f3212b2",
+  "name": "framing-host",
+  "started": "2026-12-27T14:27:50+00:00",
+  "timed_out": false
+}

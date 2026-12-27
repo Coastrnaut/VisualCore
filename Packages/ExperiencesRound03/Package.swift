@@ -245,11 +245,15 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "AuroraGeode/SceneTests"),
+                    path: "AuroraGeode/SceneTests",
+                    resources: [.copy("Fixtures")]),
         // R03-G23-04: draws a scene of Aurora Geode through the shared GL path (iOS only; empty on macOS).
         .target(name: "AuroraGeodeExperience",
                 dependencies: ["AuroraGeodeScene", "AuroraGeodeCore",
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G23-06: the shared input view and rows of buttons (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
@@ -265,6 +269,9 @@ let package = Package(
         .testTarget(name: "AuroraGeodeExperienceTests",
                     dependencies: ["AuroraGeodeExperience", "AuroraGeodeScene", "AuroraGeodeCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G23-06: the shared input view and rows of buttons (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),

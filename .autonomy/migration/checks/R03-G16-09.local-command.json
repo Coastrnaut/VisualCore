@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/color_vaults_regression.py",
+    "--only",
+    "host"
+  ],
+  "command": "python3 scripts/color_vaults_regression.py --only host",
+  "elapsed_seconds": 104.639,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:27:14+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.local-command.log",
+  "log_sha256": "6ca9df0550349d62844809201eed11554a78220170f891bab09ba0c89a07878d",
+  "name": "local-command",
+  "started": "2026-12-27T14:25:30+00:00",
+  "timed_out": false
+}
