@@ -13,6 +13,9 @@
 // - Settings are allowed while watching; watch.stop returns to the play left; an unknown control gives nil.
 // - The digest ignores the settings, the hint level, the watching state and the dropped count, not the aided flag.
 // - `restore(payload:)` of `save.encoded()` gives the same save and digest; a bad kept solution is dropped and counted.
+// - R03-G16-08 T-R03G1608-004, the guide records over `GuideGame` (the adder game with cards at "ad-001" and "ad-003"
+//   and 3 tutorial steps): `guide.card` adds the open card level once and only with the tutorial on; `guide.step` only
+//   grows; both are "tt-g08.watching" while watching and leave the ladder, the trace, the aided flag and the moves.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -486,5 +489,224 @@ import VisualCoreSimulation
         let hinted: ActionResult = Self.prelude(&session, ExperienceAction(control: "hint.next", values: [], step: 2))
         #expect(hinted == .accepted)
         #expect(session.hintLevel == 1)
+    }
+
+    // MARK: Guide records (T-R03G1608-004)
+
+    fileprivate typealias GuideSession = PuzzleSession<GuideGame>
+
+    /// The opening session of the game with cards.
+    fileprivate static func guideOpening() throws -> GuideSession {
+        try #require(GuideSession.opening(catalog: AdderCatalog.standard))
+    }
+
+    /// Applies `control` with `values` (and `move`) and expects it accepted.
+    fileprivate static func accept(_ session: inout GuideSession, _ control: String, _ values: [Int] = [],
+                                   move: AdderAction? = nil) {
+        let result: ActionResult? = session.apply(control: control, values: values, move: move)
+        #expect(result == ActionResult.accepted, "\(control) \(values)")
+    }
+
+    /// The digest of `session` under the fixed builder and domain of these tests.
+    fileprivate static func guideDigest(_ session: GuideSession) -> StateDigest {
+        var builder: DigestBuilder = DigestBuilder(domain: "tt-session")
+        session.writeDigest(domain: "tt-g08", into: &builder)
+        return builder.finish()
+    }
+
+    @Test func guideCardRecordsTheOpenLevelOnce() throws {
+        var session: GuideSession = try Self.guideOpening()
+        let before: StateDigest = Self.guideDigest(session)
+        #expect(session.progress.cards.isEmpty)
+        Self.accept(&session, "guide.card")
+        #expect(session.progress.cards == ["ad-001"])
+        #expect(session.progress.tutorialStep == 0 && session.progress.last == nil)
+        let after: StateDigest = Self.guideDigest(session)
+        #expect(after != before, "the digest covers the progress")
+        Self.accept(&session, "guide.card")
+        #expect(session.progress.cards == ["ad-001"], "a card seen twice is recorded once")
+        #expect(Self.guideDigest(session) == after)
+        let restored: GuideSession = try GuideSession.restore(payload: session.save.encoded())
+        #expect(restored.progress.cards == ["ad-001"])
+        #expect(Self.guideDigest(restored) == after)
+    }
+
+    @Test func guideCardWithoutTutorialOrCardChangesNothing() throws {
+        // The tutorial is off on a card level.
+        var off: GuideSession = try Self.guideOpening()
+        Self.accept(&off, "settings.tutorial", [0])
+        let offSave: PuzzleSave<GuideGame> = off.save
+        Self.accept(&off, "guide.card")
+        #expect(off.save == offSave)
+        #expect(off.progress.cards.isEmpty)
+        // "ad-002" has no card, with the tutorial on.
+        var plain: GuideSession = try Self.guideOpening()
+        Self.accept(&plain, "play.add", move: .add(amount: 3, tick: 1))
+        Self.accept(&plain, "play.commit", move: .commit(tick: 2))
+        Self.accept(&plain, "level.open", [2])
+        #expect(plain.settings.tutorial)
+        let plainSave: PuzzleSave<GuideGame> = plain.save
+        let digest: StateDigest = Self.guideDigest(plain)
+        Self.accept(&plain, "guide.card")
+        #expect(plain.save == plainSave)
+        #expect(Self.guideDigest(plain) == digest)
+    }
+
+    @Test func guideStepOnlyGrows() throws {
+        var session: GuideSession = try Self.guideOpening()
+        let sent: [Int] = [0, 2, 1, 0, 2, 3, 2]
+        let stored: [Int] = [0, 2, 2, 2, 2, 3, 3]
+        for index in 0..<sent.count {
+            let before: StateDigest = Self.guideDigest(session)
+            let previous: Int = session.progress.tutorialStep
+            Self.accept(&session, "guide.step", [sent[index]])
+            #expect(session.progress.tutorialStep == stored[index], "request \(index)")
+            let grew: Bool = stored[index] != previous
+            #expect((Self.guideDigest(session) != before) == grew, "request \(index)")
+        }
+        #expect(session.progress.cards.isEmpty)
+        // The step does not depend on the tutorial setting.
+        var off: GuideSession = try Self.guideOpening()
+        Self.accept(&off, "settings.tutorial", [0])
+        Self.accept(&off, "guide.step", [2])
+        #expect(off.progress.tutorialStep == 2)
+        // A step above the finished one, a negative one and a wrong number of values are refused by the input check,
+        // and a fraction by the whole-number check.
+        let controls: [ExperienceControl] = PuzzleCoreParts.guideControls(finishedStep: GuideRules.finishedStep)
+        let refused: [[Double]] = [[4], [-1], [], [1, 2], [0.5]]
+        for values in refused {
+            let saved: PuzzleSave<GuideGame> = off.save
+            let result: ActionResult = off.apply(ExperienceAction(control: "guide.step", values: values, step: 1),
+                                                 controls: controls,
+                                                 playAction: { (_: String, _: [Int], _: Int) -> AdderAction? in nil })
+            #expect(result != ActionResult.accepted, "\(values)")
+            #expect(off.save == saved, "\(values)")
+        }
+    }
+
+    @Test func guideRecordsAreRefusedWhileWatching() throws {
+        var session: GuideSession = try Self.guideOpening()
+        Self.accept(&session, "play.add", move: .add(amount: 3, tick: 1))
+        Self.accept(&session, "play.commit", move: .commit(tick: 2))
+        Self.accept(&session, "watch.start", [1])
+        Self.accept(&session, "watch.step")
+        let saved: PuzzleSave<GuideGame> = session.save
+        let requests: [(control: String, values: [Int])] = [(control: "guide.card", values: []),
+                                                            (control: "guide.step", values: [2])]
+        for request in requests {
+            let result: ActionResult? = session.apply(control: request.control, values: request.values, move: nil)
+            #expect(result == Self.refused("tt-g08.watching"), "\(request.control)")
+            #expect(session.save == saved, "\(request.control)")
+            #expect(session.watchPosition?.step == 1, "\(request.control)")
+        }
+        Self.accept(&session, "watch.stop")
+        for request in requests { Self.accept(&session, request.control, request.values) }
+        #expect(session.progress.cards == ["ad-001"] && session.progress.tutorialStep == 2)
+    }
+
+    @Test func guideRecordsKeepLadderTraceAidedAndMoves() throws {
+        var session: GuideSession = try Self.guideOpening()
+        Self.accept(&session, "play.add", move: .add(amount: 1, tick: 1))
+        Self.accept(&session, "hint.next")
+        Self.accept(&session, "hint.next")
+        let left: GuideSession = session
+        Self.accept(&session, "guide.card")
+        Self.accept(&session, "guide.step", [1])
+        #expect(session.progress.cards == ["ad-001"] && session.progress.tutorialStep == 1)
+        #expect(session.hintLevel == 2, "the ladder is not reset")
+        #expect(session.aided == false, "the play is not marked aided")
+        #expect(session.trace == left.trace, "the trace goes on")
+        #expect(session.playState == left.playState, "no move and no tick is spent")
+        #expect(session.levelID == left.levelID && session.settings == left.settings)
+        // The solve after the records is unaided and keeps the whole play.
+        Self.accept(&session, "play.add", move: .add(amount: 2, tick: 2))
+        Self.accept(&session, "play.commit", move: .commit(tick: 3))
+        #expect(session.progress.unaided == ["ad-001"])
+        #expect(session.kept == [AdderFixture.solution("ad-001", amounts: [1, 2], moves: 2)])
+        #expect(session.progress.cards == ["ad-001"] && session.progress.tutorialStep == 1)
+    }
+}
+
+/// The progress rules of ``GuideGame``: the adder's, with idea cards at "ad-001" and "ad-003" and 3 tutorial steps
+/// (T-R03G1608-004; the adder game itself has no card).
+private enum GuideRules: LevelProgressRules {
+    static var idPrefix: String { AdderRules.idPrefix }
+    static var levelCount: Int { AdderRules.levelCount }
+    static var perBand: Int { AdderRules.perBand }
+    static var bandOpening: Int { AdderRules.bandOpening }
+    static var finishedStep: Int { 3 }
+    static var cardIDs: [String] { ["ad-001", "ad-003"] }
+    static var reasonCode: String { AdderRules.reasonCode }
+    static var completeHeader: String { AdderRules.completeHeader }
+}
+
+/// The adder game under ``GuideRules``; every other member forwards to `AdderGame`.
+private enum GuideGame: PuzzleSessionGame {
+    typealias Codes = AdderCodes
+    typealias Rules = GuideRules
+    typealias Action = AdderAction
+    typealias Level = AdderLevel
+    typealias Catalog = AdderCatalog
+    typealias Play = AdderPlay
+    typealias State = AdderState
+
+    static var playKeys: Set<String> { AdderGame.playKeys }
+
+    static func loadCatalog() throws -> AdderCatalog {
+        try AdderGame.loadCatalog()
+    }
+
+    static func level(_ id: String, in catalog: AdderCatalog) -> AdderLevel? {
+        AdderGame.level(id, in: catalog)
+    }
+
+    static func playObject(_ state: AdderState, aided: Bool) -> [String: Any] {
+        AdderGame.playObject(state, aided: aided)
+    }
+
+    static func state(from object: [String: Any], level: AdderLevel)
+        throws(PuzzleSaveRefusal<AdderCodes>) -> AdderState {
+        try AdderGame.state(from: object, level: level)
+    }
+
+    static func freshPlay(_ level: AdderLevel) -> AdderPlay {
+        AdderGame.freshPlay(level)
+    }
+
+    static func restoredPlay(_ level: AdderLevel, _ state: AdderState) -> AdderPlay? {
+        AdderGame.restoredPlay(level, state)
+    }
+
+    static func state(of play: AdderPlay) -> AdderState {
+        AdderGame.state(of: play)
+    }
+
+    static func level(of play: AdderPlay) -> AdderLevel {
+        AdderGame.level(of: play)
+    }
+
+    static func verifies(_ solution: KeptSolution<AdderAction>, level: AdderLevel) -> Bool {
+        AdderGame.verifies(solution, level: level)
+    }
+
+    static func reconcile(_ kept: [KeptSolution<AdderAction>], catalog: AdderCatalog)
+        -> (kept: [KeptSolution<AdderAction>], dropped: Int) {
+        AdderGame.reconcile(kept, catalog: catalog)
+    }
+
+    static func perform(_ action: AdderAction, on play: inout AdderPlay) -> PuzzleMoveResult {
+        AdderGame.perform(action, on: &play)
+    }
+
+    static func end(of state: AdderState) -> PuzzleEnd? {
+        AdderGame.end(of: state)
+    }
+
+    static func movesSpent(_ state: AdderState) -> Int {
+        AdderGame.movesSpent(state)
+    }
+
+    static func fingerprint(_ state: AdderState) -> String {
+        AdderGame.fingerprint(state)
     }
 }

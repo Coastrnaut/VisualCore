@@ -873,6 +873,7 @@ VisualCoreExperience | func | public static func firstUnsolvedPair<Move>(_ pairs
 VisualCoreExperience | func | public static func fold(_ text: String) -> String
 VisualCoreExperience | func | public static func frames(levels: [String], tiers: Int, heroLevel: String, tick: Int, size: Int) -> [GoldenFrame]
 VisualCoreExperience | func | public static func glowFactor(t: Double, reduced: Bool) -> Double
+VisualCoreExperience | func | public static func guideControls(finishedStep: Int) -> [ExperienceControl]
 VisualCoreExperience | func | public static func hasNonFinite(_ values: [Float]) -> Bool
 VisualCoreExperience | func | public static func histogram(_ rgba: [UInt8], width: Int, height: Int, bins: Int = 16) -> [Int]
 VisualCoreExperience | func | public static func index(_ value: Double?, limit: Double = PuzzleCoreParts.indexLimit) -> Int?
@@ -955,6 +956,8 @@ VisualCoreExperience | func | public static func statusText(sentence: String?, s
 VisualCoreExperience | func | public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int)
 VisualCoreExperience | func | public static func tag(forFamily family: String) -> String
 VisualCoreExperience | func | public static func tailControls(levelNumbers: ClosedRange<Int>, hints: Bool) -> [ExperienceControl]
+VisualCoreExperience | func | public static func tick<G: PuzzleCodePrefix>(_ value: Any?, codes: G.Type)
+VisualCoreExperience | func | public static func tickValue(_ lastTick: Int?) -> Any
 VisualCoreExperience | func | public static func touchTarget(step: Int, maximum: Double = defaultMaximum) throws(HUDScaleError) -> Double
 VisualCoreExperience | func | public static func validate(control: String, values: [Double], controls: [ExperienceControl]) -> ActionRejection?
 VisualCoreExperience | func | public static func watch(_ script: inout ScenarioScript<Core>, _ number: Int)
@@ -1500,6 +1503,7 @@ VisualCoreExperience | var | public static var playthroughLevels: [Int]
 VisualCoreExperience | var | public static var preparationFailedCode: String
 VisualCoreExperience | var | public static var qualityProfile: QualityProfile
 VisualCoreExperience | var | public static var qualityTiers: Int
+VisualCoreExperience | var | public static var recordsGuide: Bool
 VisualCoreExperience | var | public static var reentryCycles: Int
 VisualCoreExperience | var | public static var schema: Int
 VisualCoreExperience | var | public static var schemaVersion: Int
@@ -5167,6 +5171,7 @@ VisualCoreSimulation | func | public static func step8(_ value: UInt8, factor: D
 VisualCoreSimulation | func | public static func subtraction(delta: Double) -> Double
 VisualCoreSimulation | func | public static func sweep(_ a: CollisionCircle, moving da: Vec2, _ b: CollisionCircle, moving db: Vec2) -> Double?
 VisualCoreSimulation | func | public static func text(step: Int, count: Int) -> String
+VisualCoreSimulation | func | public static func tickIsPossible(_ lastTick: Int?, movesSpent: Int, isOpen: Bool) -> Bool
 VisualCoreSimulation | func | public static func unorm8(range: Float) -> SignedRangeEncoding?
 VisualCoreSimulation | func | public static func validate<Shape, Recipe, Failure: CurriculumManifestFailure>(
 VisualCoreSimulation | func | public static func verdict(_ summary: CurriculumSolveSummary, moves: ClosedRange<Int>, slack: Int,

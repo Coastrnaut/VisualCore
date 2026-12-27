@@ -8,7 +8,9 @@
 // domain, its own controls (declared before the shared tail of `PuzzleCoreParts.tailControls`), the mapping from a
 // control to a play action, its display name and its first level id. The extension below supplies the rest of
 // `ExperienceCore` with the exact behaviour of the three cores:
-//   controls        the game's controls, then `PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`;
+//   controls        the game's controls, then `PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`,
+//                   then, only when the game declares `recordsGuide` true, `PuzzleCoreParts.guideControls`
+//                   (`guide.card`, `guide.step`; feature R03-G16-08 T-R03G1608-006, lift L2);
 //   migrations      `PuzzleSave<Game>.migrations` (schema 2, step 1 → 2);
 //   prepare(seed:)  a cancellation check, `Game.loadCatalog()` (a failure is `ExperienceFailure` with the error's
 //                   reason code and "<name> catalog: <error>"), then the opening session (a catalog without level 1
@@ -60,15 +62,26 @@ public protocol PuzzleExperienceCore: ExperienceCore {
 
     /// The id of the catalog's first level in the catalog failure text, for example "ps-001".
     static var firstLevelID: String { get }
+
+    /// Whether the game declares `guide.card` and `guide.step` and so stores the seen idea cards and the tutorial
+    /// step in its progress. Default: false (the control list is then exactly the game's controls and the tail).
+    /// Cost: O(1). Deterministic.
+    static var recordsGuide: Bool { get }
 }
 
 extension PuzzleExperienceCore {
     // MARK: Contract
 
+    /// False: a game opts in by declaring its own value. Cost: O(1). Deterministic.
+    public static var recordsGuide: Bool { false }
+
     /// The game's controls (``gameControls``), then the shared tail
-    /// (`PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`). Cost: O(controls).
+    /// (`PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`) and, when ``recordsGuide``, the two
+    /// guide-record controls (`PuzzleCoreParts.guideControls(finishedStep:)`). Cost: O(controls). Deterministic.
     public static var controls: [ExperienceControl] {
-        gameControls + PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)
+        let shared: [ExperienceControl] = gameControls
+            + PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)
+        return recordsGuide ? shared + PuzzleCoreParts.guideControls(finishedStep: Game.Rules.finishedStep) : shared
     }
 
     /// The migration chain: version 2, step 1 → 2 (``PuzzleSave/migrations``).

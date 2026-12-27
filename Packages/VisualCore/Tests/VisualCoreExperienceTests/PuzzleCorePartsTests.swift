@@ -11,6 +11,8 @@
 //   valid JSON, an empty object and a progress failing its decode are `damaged`.
 // - `PuzzleSaveParts.keptIsValid`: refuses an unsolved level, an unknown level, 0 and 65 actions and negative moves;
 //   accepts 1 and 64 actions.
+// - R03-G16-08 T-R03G1608-004: `guideControls(finishedStep:)` is `guide.card` without a value, then `guide.step`
+//   [0 … finishedStep].
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -340,5 +342,22 @@ private enum CoreAction: TraceableAction {
     @Test func keptIsValidRefusesNegativeMoves() {
         #expect(Self.valid(Self.solution("pc-001", moveCount: 2, moves: -1)) == false)
         #expect(Self.valid(Self.solution("pc-001", moveCount: 2, moves: 0)))
+    }
+
+    // MARK: guideControls (T-R03G1608-004)
+
+    @Test func guideControlsAreTheCardThenTheStep() {
+        for finished in [0, 1, 4] {
+            let controls: [ExperienceControl] = PuzzleCoreParts.guideControls(finishedStep: finished)
+            let steps: ClosedRange<Double> = 0.0...Double(finished)
+            var expected: [ExperienceControl] = [ExperienceControl(id: "guide.card")]
+            expected.append(ExperienceControl(id: "guide.step", ranges: [steps]))
+            #expect(controls == expected, "finished step \(finished)")
+            #expect(controls.first?.ranges.isEmpty == true, "the card has no value")
+        }
+        // Neither id is one of the shared tail.
+        for control in PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true) {
+            #expect(control.id != "guide.card" && control.id != "guide.step")
+        }
     }
 }

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "(PuzzleSession|PuzzleCoreParts|PuzzleExperienceCore)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter '(PuzzleSession|PuzzleCoreParts|PuzzleExperienceCore)Tests'",
+  "elapsed_seconds": 3.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:04:06+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.lift-guide.log",
+  "log_sha256": "030abd272397e1bd8ef018b55e28f5ba2d7c75bd15798994d5f7f3ded9e9660d",
+  "name": "lift-guide",
+  "started": "2026-12-27T05:04:03+00:00",
+  "timed_out": false
+}

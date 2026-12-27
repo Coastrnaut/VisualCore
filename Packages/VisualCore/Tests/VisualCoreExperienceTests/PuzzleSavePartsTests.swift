@@ -16,6 +16,8 @@
 // - `DigestBuilder.addKept`: count, then per solution level, moves, action count and each action text; checked
 //   against a second builder written field by field (printed as `PROBE puzzle-save-parts-kept <hex>`).
 // Every call of `PuzzleSaveParts` goes through the private `Parts` helpers, which pass the prefix as `codes:`.
+// - R03-G16-08 T-R03G1608-003: `tickValue` / `tick`: nil is JSON null, an integer itself, both ways; a missing value,
+//   a boolean, a string and a fraction (1.0 too) are `damaged`.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -90,6 +92,14 @@ private enum Parts {
 
     static func actionText(_ action: PartAction) -> String {
         PuzzleSaveParts.actionText(action)
+    }
+
+    static func tickValue(_ lastTick: Int?) -> Any {
+        PuzzleSaveParts.tickValue(lastTick)
+    }
+
+    static func tick(_ value: Any?) throws(Refusal) -> Int? {
+        try PuzzleSaveParts.tick(value, codes: PartCodes.self)
     }
 
     static func settings(_ value: Any?) throws(Refusal) -> GuideSettings {
@@ -550,5 +560,30 @@ private enum Parts {
             }
         }
         #expect(builder.finish() == expected.finish())
+    }
+
+    // MARK: The optional last tick (T-R03G1608-003)
+
+    @Test func anOptionalTickRoundTripsThroughJSON() throws {
+        let ticks: [Int?] = [nil, 0, 7, Int.max]
+        let texts: [String] = ["null", "0", "7", "9223372036854775807"]
+        for index in 0..<ticks.count {
+            let object: [String: Any] = ["lastTick": Parts.tickValue(ticks[index])]
+            let data: Data = StrictJSON.canonical(object)
+            #expect(Self.text(data) == "{\"lastTick\":" + texts[index] + "}")
+            let stored: [String: Any] = try Parts.object(data, maxBytes: 100, keys: ["lastTick"])
+            #expect(try Parts.tick(stored["lastTick"]) == ticks[index], "\(texts[index])")
+            #expect(try Parts.tick(object["lastTick"]) == ticks[index], "\(texts[index]) without a file")
+        }
+        #expect(Parts.tickValue(nil) is NSNull)
+    }
+
+    @Test func everyOtherTickValueIsDamaged() {
+        #expect(Self.refusal { () throws(Refusal) -> Void in _ = try Parts.tick(nil) } == .damaged, "a missing key")
+        for text in ["true", "false", "\"0\"", "0.5", "1.0", "[0]", "{}"] {
+            let value: Any? = Self.parsed(text)
+            #expect(value != nil, "\(text) parses")
+            #expect(Self.refusal { () throws(Refusal) -> Void in _ = try Parts.tick(value) } == .damaged, "\(text)")
+        }
     }
 }

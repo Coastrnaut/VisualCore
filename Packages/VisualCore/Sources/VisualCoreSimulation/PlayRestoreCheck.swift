@@ -52,3 +52,26 @@ extension PlayRestoreCheck {
         return stored == committed() ? .valid : .statusMismatch
     }
 }
+
+// R03-G16-08 T-R03G1608-005 (lift L1; contracts/lifts.md): the rule of an optional last tick, lifted from Polar
+// Waveglass's restore check for Color Vaults.
+extension PlayRestoreCheck {
+    /// Whether a stored last tick is possible for a play whose tick is absent before its first accepted action.
+    ///
+    /// `nil` only for the untouched play: `movesSpent` 0 and `isOpen`. Otherwise at least 0 and at least
+    /// `movesSpent` − 1 for an open play (the first action may carry tick 0 and every action has its own tick), or at
+    /// least `movesSpent` for a judged play (the commit came after the moves). A negative `movesSpent` gives `false`.
+    /// Never traps for any integer. Cost: O(1). Deterministic.
+    /// - Parameters:
+    ///   - lastTick: The stored last tick, or `nil`.
+    ///   - movesSpent: The moves the stored play has spent; the caller has checked 0 … budget.
+    ///   - isOpen: Whether the stored outcome is the game's in-progress one.
+    /// - Returns: `true` when a play could have that last tick.
+    public static func tickIsPossible(_ lastTick: Int?, movesSpent: Int, isOpen: Bool) -> Bool {
+        guard movesSpent >= 0 else { return false }
+        guard let lastTick else { return movesSpent == 0 && isOpen }
+        // `movesSpent` is not negative here, so the subtraction cannot overflow.
+        let least: Int = isOpen ? movesSpent - 1 : movesSpent
+        return lastTick >= 0 && lastTick >= least
+    }
+}

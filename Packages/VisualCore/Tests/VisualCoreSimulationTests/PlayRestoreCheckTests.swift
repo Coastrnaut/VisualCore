@@ -7,6 +7,8 @@
 // - R03-G06-08 T-R03G0608-030: `countersInRange` holds exactly for 0 ≤ moves ≤ budget and tick ≥ 0; `status` gives
 //   `valid` for `playing` without calling `committed`, `valid` for a stored status equal to the commit, else
 //   `statusMismatch`.
+// - R03-G16-08 T-R03G1608-003: `tickIsPossible` accepts an absent tick only at 0 moves in an open play, a tick ≥ 0 and
+//   ≥ moves − 1 in an open play, and a tick ≥ 0 and ≥ moves in a judged one; no integer traps.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -97,5 +99,61 @@ import VisualCoreSimulation
             Phase.solved
         }
         #expect(verdict == .statusMismatch)
+    }
+
+    // MARK: tickIsPossible (T-R03G1608-003)
+
+    @Test func anAbsentTickNeedsNoMovesAndAnOpenPlay() {
+        #expect(PlayRestoreCheck.tickIsPossible(nil, movesSpent: 0, isOpen: true))
+        #expect(!PlayRestoreCheck.tickIsPossible(nil, movesSpent: 0, isOpen: false))
+        for moves in 1...3 {
+            #expect(!PlayRestoreCheck.tickIsPossible(nil, movesSpent: moves, isOpen: true), "open, \(moves) moves")
+            #expect(!PlayRestoreCheck.tickIsPossible(nil, movesSpent: moves, isOpen: false), "judged, \(moves) moves")
+        }
+    }
+
+    @Test func anOpenPlaysTickIsAtLeastItsMovesLessOne() {
+        for moves in 0...4 {
+            for tick in -2...6 {
+                let expected: Bool = tick >= 0 && tick >= moves - 1
+                let possible: Bool = PlayRestoreCheck.tickIsPossible(tick, movesSpent: moves, isOpen: true)
+                #expect(possible == expected, "tick \(tick), \(moves) moves")
+            }
+        }
+        // The first action may carry tick 0.
+        #expect(PlayRestoreCheck.tickIsPossible(0, movesSpent: 1, isOpen: true))
+        #expect(!PlayRestoreCheck.tickIsPossible(5, movesSpent: 7, isOpen: true))
+    }
+
+    @Test func aJudgedPlaysTickIsAtLeastItsMoves() {
+        for moves in 0...4 {
+            for tick in -2...6 {
+                let expected: Bool = tick >= 0 && tick >= moves
+                let possible: Bool = PlayRestoreCheck.tickIsPossible(tick, movesSpent: moves, isOpen: false)
+                #expect(possible == expected, "tick \(tick), \(moves) moves")
+            }
+        }
+        #expect(PlayRestoreCheck.tickIsPossible(0, movesSpent: 0, isOpen: false), "a check as the first action")
+        #expect(!PlayRestoreCheck.tickIsPossible(3, movesSpent: 4, isOpen: false))
+    }
+
+    @Test func extremeTicksAndMovesNeverTrap() {
+        for isOpen in [true, false] {
+            // A negative number of moves is never possible, whatever the tick.
+            for moves in [-1, Int.min] {
+                #expect(!PlayRestoreCheck.tickIsPossible(nil, movesSpent: moves, isOpen: isOpen), "nil, \(moves)")
+                for tick in [Int.min, -1, 0, Int.max] {
+                    let possible: Bool = PlayRestoreCheck.tickIsPossible(tick, movesSpent: moves, isOpen: isOpen)
+                    #expect(!possible, "tick \(tick), \(moves) moves")
+                }
+            }
+            for moves in [0, 1, Int.max] {
+                #expect(!PlayRestoreCheck.tickIsPossible(-1, movesSpent: moves, isOpen: isOpen))
+                #expect(!PlayRestoreCheck.tickIsPossible(Int.min, movesSpent: moves, isOpen: isOpen))
+                #expect(PlayRestoreCheck.tickIsPossible(Int.max, movesSpent: moves, isOpen: isOpen))
+            }
+        }
+        #expect(PlayRestoreCheck.tickIsPossible(Int.max - 1, movesSpent: Int.max, isOpen: true))
+        #expect(!PlayRestoreCheck.tickIsPossible(Int.max - 1, movesSpent: Int.max, isOpen: false))
     }
 }

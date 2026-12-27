@@ -10,6 +10,8 @@
 //   control tail    play.undo, play.redo, play.restart, play.commit, level.open [levels], hint.next (when the game
 //                   has hints), watch.start [levels], watch.step, watch.stop, settings.tutorial [0…1],
 //                   settings.clues [0…2];
+//   guide records   guide.card, guide.step [0…finished step], after the tail, only in a game that stores its guide
+//                   facts (feature R03-G16-08 T-R03G1608-006, lift L2);
 //   guide setting   settings.tutorial: 1 on, anything else off; settings.clues: 1 on, 2 off, anything else system.
 //
 // Integers, booleans and fixed strings only; no clock, no random source, no file.
@@ -77,6 +79,14 @@ public enum PuzzleCoreParts {
         controls.append(ExperienceControl(id: "settings.tutorial", wholeRanges: [tutorialRange]))
         controls.append(ExperienceControl(id: "settings.clues", wholeRanges: [cluesRange]))
         return controls
+    }
+
+    /// The two guide-record controls of a puzzle that stores its guide facts, in this order: `guide.card` (no value)
+    /// and `guide.step` [0 … `finishedStep`]. They stand after the shared tail.
+    ///
+    /// Range: `finishedStep` ≥ 0. Cost: O(1). Deterministic.
+    public static func guideControls(finishedStep: Int) -> [ExperienceControl] {
+        [ExperienceControl(id: "guide.card"), ExperienceControl(id: "guide.step", wholeRanges: [0...finishedStep])]
     }
 
     /// Applies a guide setting control: `settings.tutorial` sets the tutorial on for 1 and off otherwise;

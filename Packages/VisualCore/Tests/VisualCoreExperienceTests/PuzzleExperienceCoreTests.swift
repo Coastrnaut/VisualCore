@@ -13,6 +13,9 @@
 // - `snapshotPayload` then `restore(payload:seed:)` gives the same digest and save.
 // - The digest ignores the settings.
 // - `PuzzleSaveRefusal.check(.valid)` returns; `.invalidPlay` and `.statusMismatch` throw their cases.
+// - R03-G16-08 T-R03G1608-004: `recordsGuide` is false unless a core declares it, and the controls are then the 12 of
+//   before; `LiftGuideCore`, which declares it, appends `guide.card` and `guide.step`; a core that does not refuses
+//   both as "action.unknown-control".
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -305,5 +308,79 @@ struct LiftBrokenCore: PuzzleExperienceCore {
         }
         #expect(Refusal.invalidPlay.code == "tt-g08.save.invalidPlay")
         #expect(Refusal.statusMismatch.code == "tt-g08.save.statusMismatch")
+    }
+
+    // MARK: Guide records (T-R03G1608-004)
+
+    /// `Core.recordsGuide` as shared code reads it, through the protocol.
+    fileprivate static func recordsGuide<Core: PuzzleExperienceCore>(_ core: Core.Type) -> Bool {
+        Core.recordsGuide
+    }
+
+    @Test func recordsGuideIsFalseByDefault() {
+        #expect(!Self.recordsGuide(LiftCore.self))
+        #expect(!Self.recordsGuide(LiftBrokenCore.self))
+        let tail: [ExperienceControl] = PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)
+        #expect(LiftCore.controls == LiftCore.gameControls + tail)
+        #expect(LiftCore.controls.count == 12)
+        for control in LiftCore.controls { #expect(!control.id.hasPrefix("guide."), "\(control.id)") }
+    }
+
+    @Test func anOptedInCoreAppendsTheTwoGuideControls() async throws {
+        #expect(Self.recordsGuide(LiftGuideCore.self))
+        let controls: [ExperienceControl] = LiftGuideCore.controls
+        #expect(controls.count == 14)
+        #expect(Array(controls.prefix(12)) == LiftCore.controls, "the list of before is the prefix")
+        #expect(Array(controls.suffix(2)) == PuzzleCoreParts.guideControls(finishedStep: AdderRules.finishedStep))
+        // The records reach the session through the core.
+        var core: LiftGuideCore = try await LiftGuideCore.prepare(seed: 1)
+        let before: StateDigest = try Self.digest(core)
+        let stepped: ActionResult = core.apply(ExperienceAction(control: "guide.step", values: [2], step: 1))
+        #expect(stepped == ActionResult.accepted)
+        #expect(core.session.progress.tutorialStep == 2)
+        #expect(try Self.digest(core) != before)
+        let carded: ActionResult = core.apply(ExperienceAction(control: "guide.card", values: [], step: 2))
+        #expect(carded == ActionResult.accepted)
+        let above: ActionResult = core.apply(ExperienceAction(control: "guide.step", values: [3], step: 3))
+        #expect(above.code == "action.out-of-range", "the finished step of the adder rules is 2")
+    }
+
+    @Test func anUndeclaredGuideControlIsUnknown() async throws {
+        var core: LiftCore = try await LiftCore.prepare(seed: 1)
+        let before: StateDigest = try Self.digest(core)
+        let saved: PuzzleSave<AdderGame> = core.session.save
+        let requests: [(control: String, values: [Double])] = [(control: "guide.card", values: []),
+                                                               (control: "guide.step", values: [1])]
+        for request in requests {
+            let result: ActionResult = core.apply(ExperienceAction(control: request.control, values: request.values,
+                                                                   step: 1))
+            #expect(result == ActionResult.rejected(.unknownControl(request.control)))
+            #expect(result.code == "action.unknown-control", "\(request.control)")
+            #expect(try Self.digest(core) == before, "\(request.control)")
+            #expect(core.session.save == saved, "\(request.control)")
+        }
+    }
+}
+
+/// ``LiftCore`` opted in to the guide records (T-R03G1608-004): the same game, controls and play actions.
+struct LiftGuideCore: PuzzleExperienceCore {
+    typealias Game = AdderGame
+
+    var session: PuzzleSession<AdderGame>
+    /// The quality tier, always 0 (one tier); declared as every game declares its own.
+    private(set) var qualityTier: Int = 0
+
+    init(session: PuzzleSession<AdderGame>) {
+        self.session = session
+    }
+
+    static var digestDomain: String { "tt-g08.lift-guide.v2" }
+    static var gameControls: [ExperienceControl] { LiftCore.gameControls }
+    static var displayName: String { "Lift Guide" }
+    static var firstLevelID: String { "ad-001" }
+    static var recordsGuide: Bool { true }
+
+    static func playAction(_ control: String, _ values: [Int], tick: Int) -> AdderAction? {
+        LiftCore.playAction(control, values, tick: tick)
     }
 }

@@ -6,7 +6,8 @@
 // A session holds the open level and its play, the progress, the kept solutions, the guide settings, the aided flag,
 // the hint ladder, the watching state, the count of kept solutions dropped at the last restore and the trace of the
 // current play. Its `apply` takes an action already validated against the game's declared controls and whole-number
-// values, and carries out the tail controls of `PuzzleCoreParts.tailControls`:
+// values, and carries out the tail controls of `PuzzleCoreParts.tailControls` and, for a game that declares them, the
+// guide-record controls of `PuzzleCoreParts.guideControls` (feature R03-G16-08 T-R03G1608-006, lift L2):
 //   a play action (the game's `playAction`)  refused `<prefix>.watching` while watching; the play's own refusal as
 //                                            `<prefix>.<reason>`; accepted moves are traced; a move other than a
 //                                            commit resets the hint ladder; a solving commit records the solve
@@ -21,6 +22,11 @@
 //   watch.step                               `<prefix>.no-solution` when not watching; `<prefix>.watch-end` past the
 //                                            end; the play's refusal as `<prefix>.<reason>`
 //   watch.stop                               `<prefix>.no-solution` when not watching; else back to the play left
+//   guide.card                               `<prefix>.watching` while watching; else the open level's idea card is
+//                                            recorded as seen while the tutorial setting is on (nothing to record is
+//                                            accepted)
+//   guide.step n                             `<prefix>.watching` while watching; else the stored tutorial step
+//                                            becomes the larger of itself and n
 // Watching never changes the play, the progress or the kept solutions. Every refusal leaves the session unchanged.
 // The digest is the domain, the level id, the play fingerprint, the aided flag, the progress digest and the kept
 // solutions; never the settings, the hint level, the watching state, the trace, the dropped count or a tier.
@@ -76,7 +82,8 @@ public protocol PuzzleSessionGame: PuzzleGame {
     static func end(of state: State) -> PuzzleEnd?
     /// The moves `state` has spent. Cost: O(1).
     static func movesSpent(_ state: State) -> Int
-    /// The fingerprint of `state` (level, settings, moves, tick and status). Cost: O(state size).
+    /// The fingerprint of `state` as the game defines it (level, settings, moves and status; a game may leave out the
+    /// last tick, which is input bookkeeping). Cost: O(state size).
     static func fingerprint(_ state: State) -> String
 }
 
@@ -237,10 +244,10 @@ public struct PuzzleSession<Game: PuzzleSessionGame>: Sendable {
         return apply(control: action.control, values: values, move: move) ?? .rejected(.unknownControl(action.control))
     }
 
-    /// Carries out one action of the tail controls (see the file header). `values` are the action's whole-number
-    /// values, already checked against the declared controls; `move` is the play action the game reads from the
-    /// control, or nil when the control is not a play control. Returns nil for a control the session does not know
-    /// (the core refuses it as unknown). Cost: O(1) plus the game's play.
+    /// Carries out one action of the tail or guide-record controls (see the file header). `values` are the action's
+    /// whole-number values, already checked against the declared controls; `move` is the play action the game reads
+    /// from the control, or nil when the control is not a play control. Returns nil for a control the session does
+    /// not know (the core refuses it as unknown). Cost: O(1) plus the game's play.
     public mutating func apply(control: String, values: [Int], move: Game.Action?) -> ActionResult? {
         if let move {
             guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
@@ -266,6 +273,14 @@ public struct PuzzleSession<Game: PuzzleSessionGame>: Sendable {
         case "watch.stop":
             guard watchState != nil else { return PuzzleCoreParts.refuse(Rule.noSolution) }
             watchState = nil
+            return .accepted
+        case "guide.card":
+            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
+            if settings.tutorial { progress = progress.markCardSeen(levelID) }
+            return .accepted
+        case "guide.step":
+            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
+            progress = progress.setTutorialStep(max(values[0], progress.tutorialStep))
             return .accepted
         default:
             return nil

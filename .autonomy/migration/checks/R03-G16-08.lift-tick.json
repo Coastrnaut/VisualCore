@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "(PlayRestoreCheck|PuzzleSaveParts)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter '(PlayRestoreCheck|PuzzleSaveParts)Tests'",
+  "elapsed_seconds": 18.264,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:04:03+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.lift-tick.log",
+  "log_sha256": "17a1b29b0912e31949477bdb2aafaf6cc5c5dd554b11c2102e0aef48f358ac71",
+  "name": "lift-tick",
+  "started": "2026-12-27T05:03:44+00:00",
+  "timed_out": false
+}

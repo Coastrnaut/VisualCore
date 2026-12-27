@@ -29,6 +29,13 @@
 //   kept validity   the level solved in the progress and known to the game, 1 … `KeptSolutions.maxActions` actions,
 //                   moves not negative.
 //
+// Feature R03-G16-08 T-R03G1608-005 (agent A) (lift L1; contract
+// specs/r03-g16-08-persistence-privacy-and-offline-pai/contracts/lifts.md) adds the optional last tick, lifted from
+// Polar Waveglass's save for Color Vaults:
+//
+//   last tick       `null` before the first accepted action, else a JSON integer; anything else, a missing key
+//                   included → damaged.
+//
 // `[String: Any]` is not `Sendable`, so nothing here is stored: every member is a plain function. Integers, booleans
 // and fixed strings only; no clock, no random source, no file.
 import Foundation
@@ -167,6 +174,25 @@ public enum PuzzleSaveParts {
             numbers.append(number)
         }
         return numbers
+    }
+
+    /// The JSON value of an optional last tick: the integer, or `null` for `nil`. Cost: O(1). Deterministic.
+    public static func tickValue(_ lastTick: Int?) -> Any {
+        guard let lastTick else { return NSNull() }
+        return lastTick
+    }
+
+    /// The optional last tick of a stored play: `nil` for JSON `null`, the integer for a JSON integer.
+    ///
+    /// A missing key, a boolean, a string and a fraction (1.0 included) are refused. The range is not checked here
+    /// (`PlayRestoreCheck.tickIsPossible(_:movesSpent:isOpen:)` checks it). Cost: O(1). Deterministic.
+    /// - Parameter codes: the game's code type, which names the refusal type.
+    /// - Throws: `PuzzleSaveRefusal<G>.damaged`.
+    public static func tick<G: PuzzleCodePrefix>(_ value: Any?, codes: G.Type)
+        throws(PuzzleSaveRefusal<G>) -> Int? {
+        if value is NSNull { return nil }
+        guard let tick = StrictJSON.integer(value) else { throw .damaged }
+        return tick
     }
 
     /// One action's canonical JSON text: its own `Codable` with sorted keys and unescaped slashes, for example
