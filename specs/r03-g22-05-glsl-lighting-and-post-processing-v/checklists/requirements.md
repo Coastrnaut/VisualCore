@@ -25,7 +25,7 @@
 - [x] Success criteria are technology-agnostic (no implementation details) — stated as pixels, luminance, counts,
   digests and flashes; runtimes are named because the repository's evidence rules require it.
 - [x] All acceptance scenarios are defined — 3 per story, 15 in all.
-- [x] Edge cases are identified — 17 cases, from skies without a star to an interrupted change.
+- [x] Edge cases are identified — 20 cases, from skies without a star to an interrupted change.
 - [x] Scope is clearly bounded — input, camera, guide texts, saves and the presenter are later gates; iOS 26.5 is the X
   gate's; devices wait for ImplementationLock-100.
 - [x] Dependencies and assumptions identified — R03-G22-03 and R03-G22-04, the unrecorded gates of two adopted pieces,
@@ -44,5 +44,7 @@
 
 ## Notes
 
-- Validated 2026-12-27 on the draft. No build, Swift or GL run supports any figure; each is marked (S), (C) or (E).
-- The clarify step settled the five open points on 2026-12-27; the plan re-derives every (C) with the gate's own model.
+- Validated 2026-12-27 on the draft. No build, Swift or GL run supports any figure; each is marked (S), (C), (M) or (E).
+- The clarify step settled the five open points on 2026-12-27; the plan re-derived the figures that tests rely on with
+  the gate's own model, and its rulings R1 … R11 stand in the spec. The checklist step ([look.md](look.md)) corrected
+  the spec again and added three edge cases.

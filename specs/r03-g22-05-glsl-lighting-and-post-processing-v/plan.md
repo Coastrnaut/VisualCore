@@ -14,9 +14,10 @@ that nothing outshines, a hand on every offset dial, and a lattice that visibly 
 - **`MoireObservatoryScene`** (pure, host-tested): look and table, line rule, part codes, change, CPU twin.
 - **`MoireObservatoryExperience`** (iOS): nine part programs and the backdrop, the lit drawing with change, glow and
   flat fallback.
-- **Shared code**: one new function at most, `TickBlend.windowShare`, and R03-G20-05 should install it (R9).
-- **Model**: every pin of R03-G22-01 … 04 reproduced; 26 spec figures compared, 1 differs (759 bars are 761); 60 of 60
-  checks; predicted look digest `4943cfa0…af4427`. Seven findings beyond the figures are rulings R1 … R7.
+- **Shared code**: none planned here. `TickBlend.windowShare` is installed by R03-G20-05 (R9) before this gate.
+- **Model**: every pin of R03-G22-01 … 04 reproduced; 26 figures of the clarified spec compared, 1 differs (759 bars are
+  761, R11); 60 of 60 checks; predicted look digest `4943cfa0…af4427`. Seven findings beyond the figures are rulings R1
+  … R7. The checklist step added four with the same modules (research D0) and changed no encoded value.
 - **Evidence**: 40 run-checks; interface evidence on iOS 27.2 only, through `<export>`; iOS 26.5 belongs to X-R03-G22.
 
 ## Technical Context
@@ -64,7 +65,7 @@ that nothing outshines, a hand on every offset dial, and a lattice that visibly 
 
 ```text
 specs/r03-g22-05-glsl-lighting-and-post-processing-v/
-├── spec.md, checklists/requirements.md           (exist)
+├── spec.md, checklists/requirements.md, checklists/look.md   (exist)
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/look.md, contracts/shaders.md
 ├── contracts/window-share.md                     (the shared lift, for whichever gate installs it)
@@ -175,6 +176,9 @@ module. **XcodeGen target links**: none; the app target does not link the game b
 | 9 | all palettes, then all backdrops; contrast values last | interleaved | data-model.md |
 | 10 | glow band at 1,024 px | 256 px (0.0038 … 0.0200) | D6 |
 | 11 | one window rule for four gates | one held share, three local forms | D9, R9 |
+| 12 | the fringe ends half a cell beyond the outermost sky points | the whole board (228 pools without a star in 120 of 200 scenes) | D0 |
+| 13 | a verdict that does not change is drawn once with share 1 | the shares of every verdict (a hoop that shrinks and grows in 256 of 391 edits) | D0, D7 |
+| 14 | the aspect form of the authored camera | the scene compiler's camera (closer than every figure at 390 × 844) | contracts/look.md |
 
 ## Swift ↔ GLSL boundary and fail-closed paths
 
@@ -186,11 +190,11 @@ texture beyond the shared glow's.
 |---|---|
 | look or variety out of range | throws `r3-g22.look`, first field named, before any GL call; the drawing keeps its last look |
 | unknown palette name, no entry, bad entry | deepfield, neutral variety |
-| setting refused by the cache | `r3-g22.scene` in `sceneReason`; the previous picture is kept |
+| setting refused by the cache, also as an end of a change | `r3-g22.scene` in `sceneReason`; the previous picture is kept |
 | codes of a part do not add up | that part whole and uncoded, in its dimmest class, not widened; listed in `codeReason` |
-| settings that differ in more than one layer or value, another level, tier or detail row, a bad frame, N = 0, Reduce Motion | cut to the setting the change was asked to end on |
+| settings that differ in more than one layer or value, another level, tier or detail row, a bad frame, N = 0, a given length outside 18 … 60, Reduce Motion, a tier step during a change | cut to the setting the change was asked to end on |
 | view size or focal length not finite or below 1 | 1 pixel is taken; no division by 0 |
-| unknown program class, build failure, GL throw | flat fallback, `fallbackReason` |
+| unknown program class, build failure, GL throw | flat fallback, `fallbackReason`; the end setting of a running change, with the flat drawing's own camera (no aspect) |
 | glow graph over the effect quota | the shared renderer passes the scene through and records the error |
 
 ## Context lifecycle
@@ -229,8 +233,10 @@ a time and masks take 1 byte per pixel.
 
 ## Quality tiers
 
-Only shimmer and glow differ (spec table), so the star visibility rule, the tooth, the lines and the fringes are the
-same on every tier. The table's count equals the scene's detail table; `Core.qualityTiers` is set to it at R03-G22-10.
+Of the look only shimmer and glow differ (spec table), so the tooth, the lines and the fringes are the same on every
+tier. The meshes follow the detail rows; the visibility rule gives the same least figures on all four (M, extra run),
+and test 13 runs tiers 0 and 3. The table's count equals the scene's detail table; `Core.qualityTiers` is set to it at
+R03-G22-10.
 
 ## Window share branches
 
@@ -242,7 +248,9 @@ Read once, before manifest step 1 (rows 4 and 5).
 | B | row 4 prints nothing, row 5 prints a committed form of another gate | installs [contracts/window-share.md](contracts/window-share.md) in a lift window, then goes on as A; row 22 expects exactly that commit |
 | C | both print nothing | one internal function with the same words in `MoirePartCodes.swift`; the lift is handed on |
 
-State at `e430f3136`: branch C. If R9 is accepted, R03-G20-05 installs before this gate and branch A holds.
+R9 is accepted, so R03-G20-05 installs before this gate and branch A is the plan. On 2026-12-27 both rows still print
+nothing: this gate's wave 2 waits for that install. B and C stay written down for the case that the order changes; the
+lead decides that, not an agent.
 
 Rows of branch B, in this order, each argv under the usual `run-check` prefix:
 
@@ -353,7 +361,7 @@ argv, never in a document. `<scratch>` holds logs and pictures that are looked a
 | 22 | `shared-untouched` | `git log --stat --oneline --grep=R03-G22-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | branches A and C: empty, read; branch B: the lift's commit only | < 1 |
 | 23 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 12 … 540 |
 | 24 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryLookTests MoireObservatorySceneTests/MoireObservatoryLookPinTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests --result-name r03g2205-look-27-x` | 25 tests in the scene bundle and 5 in the experience bundle; 31 grids within 2/255, vertices within 0.5 px, digest, vectors at most 32 | 60 … 200 |
-| 25 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitSafetyTests MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2205-safety-27-x` (no write switch) | 13 tests (9 and the 4 flat ones); at most 3 flashes, largest change at least 0.1 (0.1281, M), fallback, 0 leaks | 30 … 200 |
+| 25 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitSafetyTests MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2205-safety-27-x` (no write switch) | 13 tests (9 and the 4 flat ones); at most 3 flashes in every 60 of 180 frames, largest change at least 0.1 (0.1281, M), fallback, 0 leaks | 30 … 200 |
 | 26 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitStillTests --result-name r03g2205-stills-27-x` (write switch in the shell) | 5 tests; 5 PNGs; visibility on seven scenes; glow band at least 0.02 at 1,024 px and below 0.005 at tier 3; drawn checks | 40 … 200 |
 | 27 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --ids mo-001 mo-021 mo-041 mo-061 mo-081 --limit 0` | 5 stills, largest difference 0/255 | < 1 |
 | 28 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
@@ -389,7 +397,24 @@ Host tests: contracts/look.md §Host tests (24, pin 1, probe 1). Simulator tests
 - Class masks need depth. `ProjectedCoverage` has no depth test, so masks come from a CPU footprint with a depth test,
   in the shape of `TimeglassFootprint` (R03-G19-05).
 - `everyStarIsFound` draws only boxes around the caps, once per setting, and shades them for both contrast modes.
-- The band of `glowBand` is the ring of 4 pixels around target caps, without the pixels of stars and verdict.
+- The band of `glowBand` is the ring of 4 pixels around target caps (`ProjectedCoverage.glowBand`, a square of 9 × 9),
+  without the pixels of stars and verdict.
+- Pixels of rods, caps and backdrop are told apart by the CPU footprint, on the simulator too.
+
+Requirements that no test name shows:
+
+| Requirement | Test |
+|---|---|
+| visibility on tiers 0 and 3, rod bounds, caps 0.20 apart (US1-3, FR-005) | `everyStarIsFound` |
+| no fringe beyond the sky's cells (FR-004) | `fringeIsOneExactlyAtTheStars`, `fringeStaysLowElsewhere`; on pixels `surfacesMatchTheTwin` |
+| rings, masts and balls at least as wide as the rule, the whole soft disc of a ball (FR-003, Q4) | `barsAreWidenedOnlyWhenThin`, `verticesMatchTheTwin` |
+| an unchanged verdict stays (Q7) | `starsWaitForTheLattice`, `changesAreMirrored` |
+| lengths 1 … 17 and above 60 cut (FR-007) | `editsAreMirrored` |
+| a cut, a tier step or Reduce Motion ends on `to`, also for an undo (FR-007) | `reduceMotionHolds` |
+| dials, field, tally, records and judgement are new at frame 0 (SC-005) | `changesAreMirrored`: at frame 0 without the seam these parts equal those of the end setting |
+| a refused setting keeps the picture (edge case) | `badInputKeepsThePicture` |
+| increased contrast: no fringe, black backdrop (FR-004) | `tiersKeepEveryClue` |
+| replay (spec §Replay) | `editsAreMirrored`, `fiveStills` |
 
 ## Pre-mortem — wave mathematics visual complexity
 
@@ -409,7 +434,8 @@ shader.
 ## Rulings for the lead
 
 The lead accepted R1 … R11 as recommended on 2026-12-27 and carried them into the spec. R1 alone changes the look
-digest. R9: R03-G20-05 installs the function with `GhostTrail`; the three other gates call it.
+digest. R9: R03-G20-05 installs the function with `GhostTrail`; the three other gates call it. The texts below are the
+case for each ruling, with the numbers from before it.
 
 - **R1 — rods.** At 0.45 a rod beside a star cap leaves 1.544 for a target star (68 caps) and 0.940 for a stray (15
   caps): the prize frame outshines what it frames. **Recommend** rodLevel 0.30 in both modes and the two rod bounds in
@@ -446,10 +472,11 @@ digest. R9: R03-G20-05 installs the function with `GhostTrail`; the three other 
 
 ## Carried forward
 
-- **Lead, before tasks**: put the model into `.autonomy/private/lead-scripts/g2205`; amend the spec by the rulings; note
-  R9 in the three sibling plans if it is accepted.
-- **R03-G22-06**: at least 10 frames between two cuts; no new edit that cuts a running change sooner; the cost of about
-  one full rebuild per two edits; R8 for a moving camera.
+- **Done before tasks**: the model stands in `.autonomy/private/lead-scripts/g2205`, the spec holds the rulings, the
+  three sibling gates carry the note of R9.
+- **R03-G22-06**: at least 10 frames between two cuts; no new edit that cuts a running change sooner; at most 60 frame
+  indices a second, also on a faster display; the cost of about one full rebuild per two edits; R8 for a moving camera;
+  the player's camera through `camera`, and what the flat fallback shows in a view narrower than high.
 - **R03-G22-07**: the increased-contrast flag in the shared `SystemAccessibility`.
 - **R03-G22-09**: shader source pins and the visual replay golden.
 - **R03-G22-10**: `qualityTiers` equal to `MoireLookTable.standard.looks.count`, with its test.

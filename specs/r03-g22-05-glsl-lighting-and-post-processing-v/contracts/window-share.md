@@ -1,8 +1,8 @@
-# Contract: R03-G22-05 proposal — `TickBlend.windowShare` for four gates
+# Contract: `TickBlend.windowShare` for four gates (written by R03-G22-05)
 
-**Proposed**; nothing has been compiled. This file is written once for whichever gate installs the lift. Ruling R9 of
-[plan.md](../plan.md) recommends R03-G20-05, inside its lift window for `GhostTrail`. This gate installs it only in its
-branch B.
+**Not in HEAD yet** (2026-12-27); nothing has been compiled. Ruling R9 of [plan.md](../plan.md) is accepted: R03-G20-05
+installs it inside its lift window for `GhostTrail` (its tasks T-009 … T-013, note A21), and the three other gates call
+it. This gate installs it only in the plan's branch B, if that order changes.
 
 ## One rule for four callers
 
@@ -68,10 +68,10 @@ lines. `check_public_api.py --update` shows the exact text; the line above is a 
 | it is not, and another of the four has committed its own form | installs this contract in a lift window and forwards the other form bit for bit |
 | it is not, and no other form is committed | keeps one local function with these words and hands the lift on |
 
-**Recommended**: R03-G20-05 installs it with `GhostTrail`. That gate opens a VisualCore window anyway, so one line of
-the baseline and four tests come at no extra reference regression; its `doorShare` is then written as a call from the
-start. The documents to amend, each in one dated note: R03-G20-05 (contract list, T-034, count N + 6), R03-G21-05 (T-027
-… T-032 fall away, row 4 lists one more declaration), R03-G23-05 (row 5 asks for `windowShare`).
+**Ruled (R9)**: R03-G20-05 installs it with `GhostTrail`. That gate opens a VisualCore window anyway, so one line of the
+baseline and four tests come at no extra reference regression; its `doorShare` is then written as a call from the start.
+The three sibling gates carry a dated note of this ruling: R03-G20-05 (A21, count N + 6), R03-G21-05 (T-027 … T-032 fall
+away) and R03-G23-05 (its row 5 asks for `windowShare`).
 
 ## If this gate installs it (branch B)
 

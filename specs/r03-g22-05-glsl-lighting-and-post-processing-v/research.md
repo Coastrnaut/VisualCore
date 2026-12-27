@@ -37,6 +37,17 @@ Findings the spec could not see, each a ruling of the plan:
 7. changeFrames 18 at pace 1.1 gives 16 frames, below the field's own minimum (R7).
 8. 761 bars are widened at 256 pixels, not 759 (R11).
 
+The checklist step found four more with the model's own modules (marked "extra run"; `run_all.py` does not print them):
+
+1. 228 whole points one step outside the sky, in 120 of the 200 start and target scenes, are lit by every layer. The
+   board reaches them. The model leaves the fringe out there; spec and shader did not say so.
+2. 256 of the 391 edits leave the verdict as it is. The model draws it once with share 1; the documents let it shrink
+   and grow again.
+3. In all 204 turns the two gratings have different line distances (period ÷ |n|). They are parallel, not alike.
+4. Caps are enlarged at 83 of the 100 targets, not 87; 37 reach the bound. The least pixels, contrasts and counts of the
+   visibility rule are equal on the four detail rows, and the outline of a flattened ball reaches 0.8436 (rows 0, 1) and
+   0.9239 (rows 2, 3) of its radius.
+
 ## D1 — Pixel size without screen derivatives
 
 **Decision**: g is taken in the vertex stage from the derivative of the projection, and passed to the fragment.
@@ -76,8 +87,8 @@ consoleCap 0.16 with sectorLow 0.06, which would give 1.43 in every view but dim
 
 - Ripple of a line: 0, 7.23, 8.95 and 3.26 % at 90°, 63.4°, 45° and 26.6° for 0.55 to 1.0 px, less at 1.33 px; a hard
   edge covers 0 or 1 sample.
-- Bars at 256, 390 × 844 and 1,170 × 2,532 px: 0.37 … 1.94, 0.66 … 3.10 and 1.99 … 9.29 px; 761, 423 and 0 widened.
-  The largest half strip is 0.272 against a least half distance of 0.447.
+- Bars at 256, 390 × 844 and 1,170 × 2,532 px: 0.37 … 1.94, 0.66 … 3.10 and 1.99 … 9.29 px; 761, 423 and 0 widened. The
+  largest half strip is 0.272 against half the least distance of two bars, 0.447.
 - Fringe: weight 1 at 510 of 510 stars and at no other sky point; 0.4648 at most elsewhere; 0.2500 at most at
   crossings, in 21 scenes.
 - Tooth: 1,136 possible places of a raised sector; at least 3.65 points and 1.616 times as long as its neighbours. As
@@ -91,8 +102,9 @@ consoleCap 0.16 with sectorLow 0.06, which would give 1.43 in every view but dim
 | pixels of changing caps | 100 | 56 | 12 | 5 | 0 | 0 | 10 | 27 | 102 | 178 |
 | their light | 0.420 | 0.292 | 0.113 | 0.043 | — | — | 0.078 | 0.205 | 0.528 | 0.760 |
 
-(The edit goes against the stored order, so the model's q runs from 1 to 0.) For three frames no changing star stands
-in the sky. Two half gratings together keep at least 0.669 of 0.85.
+(The edit goes against the stored order, so the model's q runs from 1 to 0.) For three frames no changing star stands in
+the sky. In a slide two half gratings coincide and keep at least 0.669 of 0.85; in a turn they lie apart, each with
+0.425 at the middle.
 
 **Decision**: the uniforms are computed from the lower to the upper setting, never from old to new; 59,823 of 59,823
 frames equal their mirror in every bit. **Rejected**: 1 − p computed on the way back (2 of 23 frames differ in the last
@@ -113,8 +125,9 @@ beat alone changes a region by at most 0.0108.
 ## D7 — Which part draws what in a change
 
 **Decision**: stars, verdict and the changed grating exist twice (lower, upper); what both settings share is drawn once
-from the upper one; the tag belongs to the upper grating. **Rationale**: 19 draws, and a frame changes uniforms only.
-**Rejected**: a part per star (72 draws at the rules bound); a mixed mesh per frame (new buffers).
+from the upper one; the tag belongs to the upper grating. A verdict that both settings share is drawn once too.
+**Rationale**: 19 draws, and a frame changes uniforms only. **Rejected**: a part per star (72 draws at the rules bound);
+a mixed mesh per frame (new buffers).
 
 ## D8 — Shared pieces, read at `e430f3136`
 
@@ -156,5 +169,5 @@ model of the lit drawing's form (nil key for the backdrop, three reasons, a test
 ## D9 — Window share
 
 Four gates ask for a part of a step's share in three wordings. One function serves all of them with equal bits:
-[contracts/window-share.md](contracts/window-share.md). **Recommended installer**: R03-G20-05, inside the window it
-opens for `GhostTrail` (R9).
+[contracts/window-share.md](contracts/window-share.md). **Installer** (R9, accepted): R03-G20-05, inside the window it
+opens for `GhostTrail`.

@@ -15,7 +15,7 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`. (M)
 | `MoireLineRule` | pixels, limit, fadeFloor | plain numbers, no game type |
 | `MoireProgram` | board … grating 0 … 8, backdrop 9 | raw values equal `MO_PROGRAM` |
 | `MoirePartCodes` | coded copies | codes at scale 64; run totals equal the part's vertex count |
-| `MoireChange` | layer, lower, upper, forward, turn, slide | exactly one layer differs in exactly one of rotation and offset |
+| `MoireChange` | layer, lower, upper, forward, sameVerdict, turn, slide | exactly one layer differs in exactly one of rotation and offset |
 | `MoireChangeFrame` | progress, two motions, two weights, two star shares | the same bits for a frame and its mirror |
 | `MoireSurface` | sky … redHoop | 24 classes; the backdrop is a function of its own |
 | `MoireShadeInputs` | the scalars of one shaded point | unchecked; a class reads only its own |
@@ -26,10 +26,10 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`. (M)
 
 | Value | Formula | Bounds |
 |---|---|---|
-| N | clamp(round(changeFrames ÷ driftPace), 18, 60), or 0 | 22 … 27; levels per N 21, 28, 16, 15, 18, 2 (M) |
+| N | clamp(round(changeFrames ÷ driftPace), 18, 60), or 0; a given length outside 18 … 60 cuts | 22 … 27; levels per N 21, 28, 16, 15, 18, 2 (M) |
 | beat period | round(beatPeriod ÷ driftPace) | 218 … 267 |
 | q | `TickBlend.progress` from lower (0) to upper (1) | exactly 0 and 1 at rest |
-| star shares | 1 − windowShare(q, 0, 0.4); windowShare(q, 0.6, 1) | at N = 22 gone at frame 10, new from frame 13, largest step 0.167 (M) |
+| shares of stars and of a changing verdict | 1 − windowShare(q, 0, 0.4); windowShare(q, 0.6, 1); an unchanged verdict 1 | at N = 22 gone at frame 10, new from frame 13, largest step 0.167 (M) |
 | g | world units per pixel across a line (contract) | > 0 |
 | bar width, fade | contracts/look.md §The line rule | 0.09 … 0.30; 0.6 … 1 |
 | ball radius | max(0.07, min(0.15, 0.9 g)) | 0.07 … 0.15 |
@@ -37,8 +37,8 @@ here is persisted. The only stored artifacts are five PNGs and `SHA256SUMS`. (M)
 | cap circumradius | max(compiled, f · min(0.40, short side ÷ 64 · pixel)) | star at most 0.40, ball and cube at most 0.30 |
 | breath | 1 + 0.05 sin | 0.95 … 1.05, so a star lies in 0.722 … 0.798 |
 | shine | (1 + w sin) ÷ (1 + w), w = shimmerAmplitude · shimmer | 0.757 … 1 |
-| fringe light | weight · 0.115 · fringeGlow | at most 0.138; with the board at most 0.158 |
-| opacity of a bar | 0.85 · fade · edge · weight | two halves of a change together at least 0.669 (M) |
+| fringe light | weight · 0.115 · fringeGlow; 0 beyond 0.5 from the outermost sky points and off the front face | at most 0.138; with the board at most 0.158 |
+| opacity of a bar; of a ball | 0.85 · fade · edge · weight; 0.85 · edge · weight | the two gratings of a slide together at least 0.669 (M); in a turn each alone, 0.425 at the middle |
 
 ## Light at rest (model, 256 px, before gratings, fringe and glow)
 
@@ -87,11 +87,12 @@ The six lines hold 2, 38, 179, 179, 179 and 175 values. The digest is the SHA-25
 
 | Table | Predicted digest (M) |
 |---|---|
-| this plan (R1 accepted) | `4943cfa06446e91499e54078a8133ec6c70ba66a5bf18aaf24ad2e8f38af4427` |
+| the look of this gate (R1) | `4943cfa06446e91499e54078a8133ec6c70ba66a5bf18aaf24ad2e8f38af4427` |
 | the clarified spec's values (rodLevel 0.45) | `1da08c621a4b7a3f5dcea3cb93652ddf123a556cb8f6ce2850a4695ec2b6098b` |
 
 The encoder of the model reproduces the committed digest of Color Vaults' look (R03-G16-05). R2, R3, R5, R6 and R7
-change no encoded value. The black backdrop of increased contrast is a rule, not a value.
+change no encoded value, and neither does a correction of the checklist step. The black backdrop of increased contrast
+is a rule, not a value. Not encoded: the sizes of contracts/look.md §The CPU twin, "Numbers outside the encoding".
 
 ## State transitions of the drawing
 
@@ -107,11 +108,12 @@ change no encoded value. The black backdrop of increased contrast is a rule, not
  shown(a) ──(cache refuses)──► shown(a), sceneReason ──(next good request)──► shown(b)
 ```
 
-A new edit while a change runs jumps to that change's end and starts from there.
+A new edit while a change runs starts from that change's end. "Cut" always means b, the setting asked for, also when b
+is the lower or the older one. A flat fallback during a change shows b.
 
 **What follows the new setting at once** (frame 0): dials, field, tally, records, judgement. **What follows q**: the two
-gratings of the layer, the fringe mix, stars and verdict. So a frame and its mirror agree in every uniform of the
-second group, and not in the pictures of dials, field and tally: ruling R4.
+gratings of the layer, the fringe mix, stars and a verdict that changes. So a frame and its mirror agree in every
+uniform of the second group, and not in the pictures of dials, field and tally: ruling R4.
 
 ## Memory
 

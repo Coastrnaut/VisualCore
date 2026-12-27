@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified (2026-12-27)
+**Status**: Clarified, planned (rulings R1 … R11 carried in) and corrected by the checklist step (2026-12-27)
 
 **Ledger gate**: R03-G22-05 (migration ledger, game feature of experience R03-G22) · FR-R03G2205-###, SC-R03G2205-###,
 T-R03G2205-###
@@ -31,8 +31,9 @@ the specified looks R03-G20-05 and R03-G21-05 as the pattern; the shared code re
 
 **How figures are marked**: **(S)** read from committed source, a record or a spec. **(C)** computed on 2026-12-27 by
 the drafting model: Python, no GL and no Swift, over the committed curriculum, with the geometry twins of R03-G22-04.
-**(E)** an estimate or a bound by arithmetic. Every constant of the look is a proposal unless it is marked (S). The
-gate's own model re-derives every (C) at plan before a test relies on it.
+**(E)** an estimate or a bound by arithmetic. **(M)** the gate's own model `g2205` of the plan step, which re-derived
+the (C) figures that a test relies on; where the two differ, the text gives (M). Every constant of the look is a
+proposal unless it is marked (S).
 
 Canonical overrides:
 
@@ -112,19 +113,26 @@ R03-G22-06 … 08. The clarify session below confirms five of them.
   - With g the world units that one pixel spans across the bar, the drawn width is d = max(0.09, min(0.30, 1.25 g)).
   - A bar that had to be widened is also dimmed: fade = clamp(0.09 ÷ (1.25 g), 0.6, 1). So gratings grow quiet with
     distance and never thicken into a wall.
+  - A ball has the opacity 0.85 · clamp(0.5 + (r − s) ÷ g, 0, 1), with r its drawn radius (FR-R03G2205-003) and s the
+    distance from its middle: the same soft edge, without the fade.
   - The two edges are smooth: at distance s from the middle line the opacity is 0.85 · fade · clamp(0.5 + (d ÷ 2 − s) ÷
     g, 0, 1). The drawn strip is one pixel wider than d for this.
   - Why: at mo-081 in a 256-pixel view a bar is 0.55 pixels wide. A hard-edged bar of that width covers no sample or
     one, depending on where it falls (0 … 100 %). With the rule the light per crossed pixel row varies by at most 9.0 %
     over 64 positions and the directions 90°, 63.4°, 45° and 26.6° (C).
-  - The vertex shader finds the middle line from the position alone: a·x + b·y is a whole number on every bar, and half
-    a drawn strip (at most 0.24 in the authored view, E) is less than half the least distance of two bars (0.447, S).
+  - The vertex shader finds the middle line from the position alone: a·x + b·y is a whole number on every bar, and a
+    compiled vertex lies 0.045 from its own line, while the lines of whole numbers lie at least 0.447 apart (S). Bars
+    stand only on every p-th line, p at least 2, so at least 0.894 apart; half a drawn strip is at most 0.272 at 256
+    pixels (M), so two strips of one layer never touch.
   - In a 1,170 × 2,532 view no bar is widened (least 1.99 pixels, C); in a 390 × 844 view 423 of 909 are (C).
 - **Q2: What do the fringes show?** → The product of the layers' waves, on the sky board.
   - F(x, y) = Π over k of (0.5 + 0.5 cos(2π (a x + b y + o) ÷ p)). On a sky point F is 1 exactly when all layers light
     it.
   - Drawn weight: 0.25 · F(x, y) + 0.75 · F(q)⁴ · W(distance to q), with q the nearest sky point and W = 1 up to 0.20,
-    falling smoothly to 0 at 0.44. The first term is the visible moiré; the second is the clue.
+    falling to 0 at 0.44 by the smoothstep. The first term is the visible moiré; the second is the clue.
+  - The fringe is drawn on the front face of the board, over the sky's own cells only: up to 0.5 beyond the outermost
+    sky points. The board reaches 1.0 beyond them, and there the lattices would also agree at whole points that are no
+    sky points: 228 such places in 120 of the 200 start and target scenes (M). Each would be a pool without a star.
   - So a star has weight 1. Everything nearer to another sky point has at most 0.25 + 0.75 · 0.3164 = 0.487 (E), because
     the nearest miss is one step off in a period of 6: ((1 + cos 60°) ÷ 2)⁴ = 0.3164. Largest found: 0.465 (C).
   - A crossing between the points has at most 0.25: the least distance of a crossing from a sky point is 1 ÷ √5 = 0.447
@@ -134,8 +142,8 @@ R03-G22-06 … 08. The clarify session below confirms five of them.
 - **Q4: How large is a star's cap?** → Its circumradius is the mesh's 0.26, but at least 1 ÷ 64 of the view's short
   side, and never more than 0.40, so that two neighbouring caps stay at least 0.20 apart. Balls and cubes use three
   quarters of both bounds. The size grows in the plane of the sky about the star's own point; depth stays. A mast is at
-  least 1.25 pixels thick. No place, record or mesh changes. In a 256-pixel view the caps of 87 of the 100 targets are
-  enlarged and 37 of them reach the bound 0.40 (C).
+  least 1.25 pixels thick. No place, record or mesh changes. In a 256-pixel view caps are enlarged at 83 of the 100
+  targets, and at 37 of them a star reaches the bound 0.40 (M).
 - **Q5: What is the second cue of the offset dial?** → A tooth. The raised sector of the offset dial reaches inward from
   0.24 P to 0.14 P, toward the glyph, like the hand of a clock. It is at least 1.61 times as long as its neighbours and
   the tooth is at least 3.65 points long on a 390 × 844 screen (C), beside the 2.6 … 4.7 points of height (S). The third
@@ -155,11 +163,12 @@ R03-G22-06 … 08. The clarify session below confirms five of them.
     stay.
   - A star of the new setting that was not there before appears only after p = 0.6; one that goes is gone at p = 0.4. A
     star of both settings stays. So no new star shines while the lattice is still turning. The rods and hoops of the
-    verdict follow the same shares.
+    verdict follow the same shares when the verdict changes. A verdict that is the same before and after (256 of the 391
+    witness edits, M) stays as it is, and so do the rods between two solved skies.
   - Dials, posts, tally, input, records and the judgement show the new setting from the first frame. The fringes mix by
     p.
-  - Two settings that differ in more than one layer, another level or tier, Reduce Motion or N = 0 cut to the new
-    snapshot.
+  - Two settings that differ in more than one layer, another level, tier or detail row, Reduce Motion, N = 0 or a given
+    length outside 18 … 60 cut to the snapshot the change was going to; for an undo that is the older one.
 - **Q8: What do the three variety values mean?** → `fringeGlow` scales the fringe light, `shimmer` the amplitude of the
   wave that runs along the bars, `driftPace` the pace of the change and of the beat. None touches a star's light or
   size, so a star is as easy to find in every level.
@@ -199,7 +208,10 @@ The lead ruled the five open points of the specify step under the owner's standi
 
 ## Star visibility rule
 
-Measured before the glow, in the authored view, at 256 × 256 pixels, at rest and with the breathing at its lowest:
+Measured before the glow, in the authored view, at 256 × 256 pixels, at rest, with the breathing at its lowest and the
+bars at their brightest (shine 1). A front pixel of a shape is one whose centre the shape covers in front of every other
+opaque shape. "Within 3 pixels" is the square of 7 × 7 pixels around a pixel. Groups are connected over the 8
+neighbours.
 
 1. **Size.** Each cap has at least 8 front pixels on a target and at least 5 otherwise.
 2. **Contrast.** With (L1 + 0.05) ÷ (L2 + 0.05), L the linear luminance, L1 the cap's mean and L2 the brightest pixel
@@ -208,10 +220,15 @@ Measured before the glow, in the authored view, at 256 × 256 pixels, at rest an
 3. **Count.** The connected groups of pixels with L ≥ 0.30, rods left out, are exactly as many as the stars that glow.
    So the player who counts the bright points counts the stars.
 4. **Increased contrast.** The bounds of 2 become 4.5, 3.0 and 1.8.
+5. **Rods** (ruling R1). Against the brightest rod pixel within 3 pixels a star on a target has at least 2.2 and a stray
+   at least 1.3, in both contrast modes. Found: 2.206 beside 68 caps and 1.343 beside 15; 1.571 for a stray with
+   increased contrast (M).
 
 The rule must hold for every setting of every curriculum witness that shows a star: 333 of the 491 settings with 882
 stars, among them all 100 targets (C). The host test evaluates it on the CPU twin; the simulator test measures the five
-stills, mo-082's target and mo-004's start.
+stills, mo-082's target and mo-004's start. The rule is claimed for all four tiers: their meshes differ (the balls of
+the strays have fewer sides from tier to tier), and the least pixels, contrasts and counts are the same on the four
+detail rows (M, extra run). The host test therefore runs tiers 0 and 3.
 
 | | Installed flat drawing | This look (C) | Increased contrast (C) |
 |---|---|---|---|
@@ -246,8 +263,8 @@ Wherever all lattices agree, the player sees a star that stands out from bars, r
 
 **Why this priority**: revealing hidden points is the goal; at mo-081 the installed drawing loses them.
 
-**Independent Test**: evaluate the star visibility rule on the CPU twin for all 333 witness settings with a star, and on
-simulator frames for seven scenes.
+**Independent Test**: evaluate the star visibility rule on the CPU twin for all 333 witness settings with a star, on
+tiers 0 and 3, and on simulator frames for seven scenes.
 
 **Acceptance Scenarios**:
 
@@ -261,7 +278,8 @@ simulator frames for seven scenes.
 
 ### User Story 2 - The moiré carries the clue (Priority: P1)
 
-Bands of light on the board show where the lattices agree, and they are brightest exactly at the stars.
+Bands of light on the board show where the lattices agree, and they are brightest exactly at the stars. With increased
+contrast the board carries no fringe, and the stars alone tell.
 
 **Why this priority**: the projected fringe is the hero art and the player's guide while turning.
 
@@ -271,7 +289,7 @@ start and target of all 100 levels; compare the drawn board with its twin on a p
 **Acceptance Scenarios**:
 
 1. **Given** a setting, **When** the weight is taken at a star of the readout, **Then** it is 1 within 1e-9; at any
-   place nearer to a point that is no star it is at most 0.487.
+   place nearer to a point that is no star it is at most 0.487, and beyond 0.5 from the outermost sky points it is 0.
 2. **Given** mo-066's target with six crossings between the points, **When** it is drawn, **Then** none of them has a
    weight above 0.25 and none has a cap.
 3. **Given** `fringeGlow` from 0.8 to 1.2, **When** the board is shaded, **Then** its luminance never exceeds 0.16.
@@ -283,7 +301,7 @@ Bars neither break into dots nor flicker when the view is small or the camera mo
 **Why this priority**: thin bars that alias are the known fault of the geometry gate.
 
 **Independent Test**: on the host, sum the opacity across a line for 64 positions and four directions; on the simulator
-draw a grating at 64 sub-pixel shifts and compare the summed light.
+draw a grating at 16 sub-pixel shifts and compare the summed light.
 
 **Acceptance Scenarios**:
 
@@ -319,8 +337,8 @@ down without losing a clue, and real frames of the lit scene are kept.
 
 **Why this priority**: photosensitive safety is not optional, and later gates compare against these frames.
 
-**Independent Test**: count flashes over one beat period and over the fastest alternation; draw each tier; compare the
-look digest on the host and iOS 27.2; store five stills.
+**Independent Test**: count flashes over one beat period and over 180 frames of the fastest alternation; draw each tier;
+compare the look digest on the host and iOS 27.2; store five stills.
 
 **Acceptance Scenarios**:
 
@@ -334,6 +352,7 @@ look digest on the host and iOS 27.2; store five stills.
 ### Edge Cases
 
 - **No star** (33 of the 100 starts, S): no cap; the fringes have no weight of 1 on a sky point.
+- **Lattices that agree beyond the sky's edge**: nothing is lit there (Q2).
 - **A star before the frame, a rod or the console**: rods have their own bound (FR-R03G2205-005); frame and console are
   inside the contrast. A forbidden star near the console could reach 1.200 by the levels alone; no level brings it
   there, and all 5,696 settings that light one near it keep at least 1.429 (model). A moving camera repeats the count.
@@ -348,17 +367,22 @@ look digest on the host and iOS 27.2; store five stills.
   and backward stay mirrored. The stored witnesses turn by 18.4° or 26.6° only (C).
 - **An offset change of half a period**: it slides toward the higher value by the same rule.
 - **A locked layer**: it never changes, so it never blends.
-- **The view from behind or edge-on** (reached at R03-G22-06): the board covers the stars; the order rule still holds;
-  an edge-on bar is at most 0.30 wide.
+- **The view from behind or edge-on** (reached at R03-G22-06): the board covers the stars and its back shows no fringe;
+  the order rule still holds; an edge-on bar is at most 0.30 wide.
 - **A view smaller than 256 pixels**: drawn by the same rules, without the size claim.
 - **A zero-length normal**: the shared base terms guard it.
-- **A shader failure**: the drawing falls back to the flat `MoireObservatoryGeometryDrawing` and records the reason.
+- **A shader failure**: the drawing falls back to the flat `MoireObservatoryGeometryDrawing` and records the reason. It
+  shows the setting a running change was going to, at once. The flat drawing has only its own camera, the authored one
+  for a square view, so in a view narrower than high the picture is framed closer than the lit one and may be cut at the
+  sides.
+- **A setting the scene compiler refuses, also as an end of a change**: the picture stays, the reason is recorded.
+- **A tier step while a change runs**: the change ends at once on the setting it was going to, drawn in the new tier.
 - **A part whose codes cannot be built**: it is drawn uncoded in its dimmest class, without widening, tooth or
   enlargement; the reason is recorded.
 - **A lost context, a resize or a memory warning**: GPU objects are released and rebuilt; nothing partial is drawn.
 - **A level outside the curriculum**: palette deepfield, variety 1, 1, 1. A variety value outside its range is refused.
-- **A new edit while a change runs**: the running change jumps to its end and the new one starts from there. How often
-  this may happen is R03-G22-06's (§Assumptions).
+- **A new edit while a change runs**: the caller ends the running change and starts the new one from its end; the
+  drawing keeps no queue. How often this may happen is R03-G22-06's (§Assumptions).
 
 ## Requirements *(mandatory)*
 
@@ -375,14 +399,15 @@ look digest on the host and iOS 27.2; store five stills.
 - **FR-R03G2205-003**: Bars MUST follow the width, fade and edge rule of Q1 for every camera. Rings and four-cornered
   frames MUST be at least 1.25 pixels wide, growing inward to at most 0.16 world units. A ball's radius MUST be
   max(0.07, min(0.15, 0.9 g)). The CPU twin MUST be able to compute g from the camera; no result may depend on screen
-  derivatives.
+  derivatives. The drawn disc of a ball MUST show its whole soft edge, whatever number of sides its mesh has.
 - **FR-R03G2205-004**: The sky board MUST show the fringe weight of Q2 from the drawn setting's rotations, offsets and
-  periods. The shader MUST NOT derive a star, count or verdict from it. A host test MUST prove that weight 1 occurs
-  exactly at `readout.stars`.
+  periods. It MUST be 0 beyond 0.5 from the outermost sky points and off the front face, and it is left out with
+  increased contrast. The shader MUST NOT derive a star, count or verdict from it. A host test MUST prove that, over the
+  whole board, weight 1 occurs exactly at `readout.stars`.
 - **FR-R03G2205-005**: Stars MUST come only from the records of the `stars` part. Cap sizes MUST follow Q4, levels the
   surface table. The star visibility rule MUST hold for every curriculum witness setting with a star, at tiers 0 … 3,
-  with and without increased contrast. A look whose constants cannot reach the rule's contrast MUST be refused.
-  Beside a rod a target star MUST keep a contrast of at least 2.2 and a stray at least 1.3 (ruling R1).
+  with and without increased contrast. A look whose constants cannot reach the rule's contrast MUST be refused. Beside a
+  rod a target star MUST keep a contrast of at least 2.2 and a stray at least 1.3 (ruling R1, point 5 of the rule).
 - **FR-R03G2205-006**: The raised sector of an offset dial MUST carry the tooth of Q5 and the light of a raised sector;
   the raised sector of a rotation dial the light only. A post MUST grow brighter with the square of its share of
   lighting layers, from the board's own light at 0. Rods are drawn, in the star light, only when the verdict record is
@@ -390,28 +415,31 @@ look digest on the host and iOS 27.2; store five stills.
   and forbidden cubes MUST NOT glow. Red MUST appear on forbidden marks, forbidden stars, the four-cornered hoop and the
   diamond only.
 - **FR-R03G2205-007**: A change between two settings MUST follow Q7 through the shared `TickBlend`, only between
-  snapshots of one level, tier and detail row that differ in one layer. Only drawn vertices, weights and uniforms may
+  snapshots of one level, tier and detail row that differ in one layer. N is the look's length for the level's pace; a
+  caller may give another length of 18 … 60, and any other length cuts. Only drawn vertices, weights and uniforms may
   change; CPU meshes, records, the dials and the judgement MUST show the new setting from the first frame. At p = 1 the
   picture MUST be the new snapshot's.
 - **FR-R03G2205-008**: Every state MUST be derived on the CPU from the records of the drawn snapshots, the level, the
   curriculum entry, the camera and the frame index, and reach the shader as uniforms or as the codes of Q11.
 - **FR-R03G2205-009**: Shading, edge opacity, fringe weight and vertex rules MUST have a CPU twin evaluated from the
-  same settings. GPU and twin MUST agree within 2/255 per 8-bit channel and moved vertices within 0.5 pixels, on iOS
-  27.2 here and on iOS 26.5 at X-R03-G22.
+  same settings. GPU and twin MUST agree within 2/255 per 8-bit channel and moved vertices within 0.5 pixels
+  (SC-R03G2205-006 names the view sizes), on iOS 27.2 here and on iOS 26.5 at X-R03-G22.
 - **FR-R03G2205-010**: The frame MUST pass through the shared emissive pass with the tier's `GlowSetting` and its Reduce
   Flashing rule; no other post-processing is added. The beat MUST be the frame index modulo round(240 ÷ `driftPace`),
   never clock time. No region may flash more than 3 times a second. Tiers 0 … 3 MUST come from the shared
-  `FrameTimeGovernor`; only glow and shimmer may differ between them. The look table MUST have a pinned SHA-256 digest,
-  equal on the host and iOS 27.2.
+  `FrameTimeGovernor`; of the look only glow and shimmer may differ between them; the meshes follow the detail row of
+  R03-G22-04. The look table MUST have a pinned SHA-256 digest, equal on the host and iOS 27.2.
 - **FR-R03G2205-011**: Drawing MUST NOT change the play state. GPU objects MUST belong to the context that made them, be
   rebuilt after a loss or resize and released on a memory warning, with none leaked. A shader failure MUST fall back to
-  the flat drawing with a recorded reason. Invalid settings (§Input schema) MUST be refused with the reason code
-  `r3-g22.look`, naming the first bad field in the order of the schema. Five lit stills MUST be drawn off screen through
-  the GL path and stored as PNG with `SHA256SUMS`.
+  the flat drawing with a recorded reason. An invalid look (§Input schema) MUST be refused with the reason code
+  `r3-g22.look`, naming the first bad field in the refusal order of §Input schema. Without a given camera every frame
+  MUST use the shared authored camera for the level's bounds and the view's aspect. Five lit stills MUST be drawn off
+  screen through the GL path and stored as PNG with `SHA256SUMS`.
 - **FR-R03G2205-012**: A piece that a second game copies MUST go to VisualCore with a CPU twin where it has GLSL, `///`
-  docs, tests, an API baseline update and the seven-step reference regression. The window share follows §Reuse. The
-  pixel-width line stays local with one caller. The plan's copy check compares this look with every round-three look
-  before implement and reopens this requirement if a second caller of the line rule is found.
+  docs, tests, an API baseline update and the seven-step reference regression. The window share is installed by
+  R03-G20-05 (R9); this gate calls it. The pixel-width line stays local with one caller. The plan's copy check compares
+  this look with every round-three look before implement and reopens this requirement if a second caller of the line
+  rule is found.
 
 ### State cues (no state by colour alone)
 
@@ -441,13 +469,18 @@ look digest on the host and iOS 27.2; store five stills.
 frames); `changeFrames` (0 or 18 … 60); `starOut` (0.2 … 0.5), `starIn` (0.5 … 0.8); five palettes and backdrops; the
 shared glow setting or nil; and the same caps, levels and fringe level once more for increased contrast.
 
-Cross checks after the fields: `starOut` + `starIn` = 1 (an undo plays the mirror); glow soft start above `faultCap`;
-(starLevel · (1 − rhythm) + 0.05) ÷ (max(skyCap,
-consoleCap) + 0.05) at least 3.0, and 4.5 for increased contrast; the fringe's largest light plus `boardCap` at most
-`skyCap`. Non-finite values are refused first.
+Refusal order: the tier; non-finite values; the ranges in the order above; `windowInner` below `windowOuter`; `starOut`
++ `starIn` = 1 (an undo plays the mirror, R5); every backdrop channel at most 0.05; glow soft start above `faultCap`;
+the ranges for increased contrast; then the visibility bounds, normal before increased contrast. With low = starLevel ·
+(1 − rhythm), near the largest of the frame, post, mast and sky caps, top the largest of near, `consoleCap` and
+`sectorLow`, and ratio(a, b) = (a + 0.05) ÷ (b + 0.05), these are: ratio(low, top) at least 3.0 (4.5); ratio(strayLevel,
+top) at least 1.8 (3.0); ratio(faultCap, near) at least 1.4 (1.8); ratio(low, rodLevel) at least 2.2 and
+ratio(strayLevel, rodLevel) at least 1.3 (the same, R1); 1.2 · `fringeLevel` + `boardCap` at most `skyCap`. `LitLight`,
+`Palette` and `GlowSetting` check their own values when they are made.
 
 Drawing inputs, not look fields: one snapshot, or two with a `TickBlend`; the level; palette name and variety; frame
-index; camera and view size; Reduce Motion, Reduce Flashing, increased contrast.
+index; an optional camera (none: the authored camera for the aspect) and the view size; Reduce Motion, Reduce Flashing,
+increased contrast.
 
 Proposed values:
 
@@ -492,12 +525,12 @@ base, lamp, cap, lev and tint are the shared functions; c_k is layer k's colour;
 
 | Part | Linear colour before fit and encode |
 |---|---|
-| sky board | cap(cap(lamp(slate, 0.25, 0), boardCap) + lev(light, fringeLevel · fringeGlow · weight), skyCap) |
+| sky board, front face | cap(cap(lamp(slate, 0.25, 0), boardCap) + lev(light, fringeLevel · fringeGlow · weight), skyCap), weight 0 outside the sky's cells |
 | console, foot | cap(lamp(slate, 0.25, 0), boardCap) |
 | posts and rails of the frame | cap(lamp(brass, 0.30, 0), frameCap) |
 | target ring; forbidden frame | cap(lamp(light, 0.30, 0.10), skyCap); cap(lamp(red, 0.30, 0.50), skyCap) |
 | field post of c among n layers | cap(lamp(frosted, 0.30, 0), boardCap + (postCap − boardCap)(c ÷ n)²) |
-| bar, ball of layer k | lev(c_k, barLevel) · shine and lev(c_k, ballLevel), with the opacity of Q1 |
+| bar, ball of layer k | lev(c_k, barLevel · shine) and lev(c_k, ballLevel), with the opacities of Q1 times the weight in a change |
 | tag, needle, dial glyph of layer k | cap(lamp(c_k, 0.30, 0.50), skyCap for the tag, else consoleCap) |
 | raised sector; other sectors | cap(lamp(tint(frosted, c_k, 0.35), 0.30, 0.10), consoleCap); cap(lamp(steel, 0.30, 0), sectorLow) |
 | lock ball; lock cube | cap(lamp(frosted, 0.30, 0.50), consoleCap); cap(lamp(steel, 0.40, 0.03), consoleCap) |
@@ -515,6 +548,7 @@ base, lamp, cap, lev and tint are the shared functions; c_k is layer k's colour;
 - With the breathing a star lies in 0.722 … 0.798. No channel of a star passes 1 (largest 0.951, ember; C), so the fit
   leaves its colour as it is.
 - During a change a coming or going star has its size and luminance multiplied by its share; below 0.02 it is not drawn.
+  The changing verdict does the same; a hoop also changes its size, a rod only its light.
 - **Draw order.** Backdrop; opaque parts in scene order with depth writes; then the gratings, far to near, blended with
   premultiplied opacity after the encode (the shared contract). The changing layer's old and new grating are drawn one
   after the other at its place in the order. A cap stands in front of all gratings and hides them.
@@ -532,7 +566,8 @@ line ends in LF; the digest is the SHA-256 of the text.
 - **Portability.** GLSL ES 3.00 without extensions; constant loop bounds; at most 32 uniform vectors per program,
   counted as in R03-G19-05 without the matrix, printed and asserted.
 - **Memory.** Coded copies of at most the scene's 38,257 vertices at row 0 (S), 1,224,224 bytes at 32 bytes per vertex
-  (E), beside the frame, depth and glow targets of the shared path. All are released on a memory warning.
+  (E), and at most 541,696 bytes more during a change (M), beside the frame, depth and glow targets of the shared path.
+  All are released on a memory warning.
 - **Tests stay short.** New host suites at most 30 s; the 333-setting sweep evaluates caps and their surroundings, not
   whole frames. CI group g took 277.5 s with the scene suites (S); above 432 s is a warning, above 459 s a game moves to
   a group of its own. No soak and no long replay.
@@ -552,11 +587,11 @@ line ends in LF; the digest is the SHA-256 of the text.
 ### Measurable Outcomes
 
 - **SC-R03G2205-001**: The star visibility rule holds for 333 of 333 witness settings with a star (882 stars) on the CPU
-  twin at 256 × 256, for both contrast modes, and on iOS 27.2 frames for the targets of the five still levels and mo-082
-  and for mo-004's start. Least figures are printed.
+  twin at 256 × 256, for tiers 0 and 3 and both contrast modes, with the rod bounds of its point 5, and on iOS 27.2
+  frames for the targets of the five still levels and mo-082 and for mo-004's start. Least figures are printed.
 - **SC-R03G2205-002**: Over the 200 start and target scenes the fringe weight is 1 within 1e-9 at 510 of 510 stars and
-  at most 0.487 at every grid place nearer to another sky point; at all crossings of the five targets and 16 starts that
-  have them it is at most 0.25.
+  at most 0.487 at every grid place (16 per unit over the whole board) nearer to another whole point, and 0 beyond 0.5
+  from the outermost sky points; at all crossings of the five targets and 16 starts that have them it is at most 0.25.
 - **SC-R03G2205-003**: For line widths of 0.55, 0.75, 1.0 and 1.33 pixels, four directions and 64 positions the summed
   opacity varies by at most 10 % on the host; on iOS 27.2 a grating at 0.55 pixels, shifted 16 times by 1/16 pixel,
   varies by at most 12 % in summed encoded light.
@@ -564,17 +599,21 @@ line ends in LF; the digest is the SHA-256 of the text.
   least 1.6 times as long and, on the face to the viewer, 2.4 times as luminous as the others; the tooth is at least 3.5
   points long on 390 × 844.
 - **SC-R03G2205-005**: For all 391 witness edits and N in 22 … 27, forward frame i and backward frame N − i give
-  bit-equal uniforms; no new star is drawn at p ≤ 0.6 and no lost one at p ≥ 0.4; one rotation and one offset edit are
-  byte-equal both ways on iOS 27.2 with the dials, field and tally of one setting in both (R4); every dial, record and
-  judgement is the new setting's at frame 0.
+  bit-equal uniforms (dials, field and tally aside); no new star is drawn at p ≤ 0.6 and no lost one at p ≥ 0.4; one
+  rotation and one offset edit are byte-equal both ways on iOS 27.2 with the dials, field and tally of one setting in
+  both (R4); every dial, record and judgement is the new setting's at frame 0.
 - **SC-R03G2205-006**: GPU and twin agree within 2/255 per channel over a 64 × 64 grid for each surface row, the edge
-  opacity, the fringe and the backdrops of five palettes. In the targets of the five still levels, drawn at 1,024 ×
-  1,024, the glow raises the mean luminance of the 4-pixel band around target caps by at least 0.02 at tier 0 and by
-  less than 0.005 at tier 3 (the bounds of the earlier looks, S; not predicted here).
-- **SC-R03G2205-007**: Over one beat period of mo-061's target (three kinds of light) and over 60 frames that alternate
-  mo-001's one edit at N = 22, at 128 × 128, no 8 × 8 region flashes more than 3 times in any 60-frame window; the
-  largest region change of the alternation is printed and at least 0.1; Reduce Flashing leaves 0.3 … 0.7 of the glow
-  band's gain; with Reduce Motion two frames at different indices are byte-equal.
+  opacity, the fringe and the backdrops of five palettes, and within 0.5 pixels for moved vertices in views of 256 × 256
+  pixels, where the rules widen, and 1,024 × 1,024. In the targets of the five still levels, drawn at 1,024 × 1,024, the
+  glow raises the mean luminance of the 4-pixel band around target caps by at least 0.02 at tier 0 and by less than
+  0.005 at tier 3 (the bounds of the earlier looks, S; 0.0364 … 0.0498 and 0 predicted, M). The band is every pixel at
+  most 4 columns and rows from a front pixel of a target cap, without the pixels of stars and verdict. A miss is
+  explained and the bound ruled anew; no level is raised (R10).
+- **SC-R03G2205-007**: Over one beat period of mo-061's target (three kinds of light; every 6th frame, so 10 samples a
+  window) and over 180 frames that alternate mo-001's one edit at N = 22 without rest, at 128 × 128, no 8 × 8 region
+  flashes more than 3 times in any 60-frame window; the largest region change of the alternation is printed and at least
+  0.1 (0.1281 and 1 flash predicted, M). The 180 frames repeat the 23 distinct ones; Reduce Flashing leaves 0.3 … 0.7 of
+  the glow band's gain; with Reduce Motion two frames at different indices are byte-equal.
 - **SC-R03G2205-008**: The look digest is equal on the host and iOS 27.2; the table has four tiers, as the scene's
   detail table; at least 12 bad looks are refused, each naming its field; a forced shader failure draws the flat
   fallback; 0 GPU objects leak; the play fingerprint and the five scene digests are unchanged; five lit stills are
@@ -582,7 +621,8 @@ line ends in LF; the digest is the SHA-256 of the text.
 
 ## Model predictions
 
-All (C) unless marked. They are predictions of a CPU model, not measurements of a GL frame.
+All (C) unless marked, with (M) from the plan step's model. They are predictions of CPU models, not measurements of a GL
+frame.
 
 - **Check of the model.** With the flat look it gives 180, 124, 116, 101 and 19 front pixels for `stars` in the five
   stills; the R03-G22-04 record holds 177, 122, 114, 99 and 18. The small difference comes from the sample row.
@@ -593,11 +633,15 @@ All (C) unless marked. They are predictions of a CPU model, not measurements of 
   contrast against the 3-pixel band 5.04, 3.31 and 2.58.
 - **Edits:** 204 rotations (62 by 18.4°, 142 by 26.6°) and 187 offsets; 674 stars come, 420 go, 80 stay.
 - **Change:** stored paces give N = 22, 23, 24, 25, 26 and 27 in 21, 28, 16, 15, 18 and 2 levels. At N = 22 lost stars
-  are gone at frame 10 and new ones start at frame 13; the largest step of a star's share is 0.167. Two half-weight
-  gratings together have at least 0.669 opacity instead of 0.85, so a changing lattice dims by a fifth at most.
+  are gone at frame 10 and new ones start at frame 13; the largest step of a star's share is 0.167. In a slide the two
+  gratings coincide and together have at least 0.669 opacity instead of 0.85, a fifth less at most. In a turn they are
+  parallel, but their line distances differ (all 204 turns, M), so each stands alone and has 0.425 at the middle.
 - **Flash bound (E):** a star needs one change to come and one to go, 44 frames at least, so 60 frames hold fewer than
   two full flashes. A cut has no such bound (§Assumptions).
-- **Not predicted:** the glow's gain, flashes measured on pixels, uniform counts, the look digest, parity.
+- **Predicted by the plan's model (M):** glow band 0.0364 … 0.0498 at tier 0 and 1,024 pixels; at most 2 flashes in 60
+  frames of a change to and fro, 3 with cuts 10 frames apart; at most 20 uniform vectors; the look digest of
+  data-model.md.
+- **Not predicted:** parity, and what any of these reads on a GL frame.
 
 ## Replay, invalid actions, UI and limits
 
@@ -643,13 +687,15 @@ All (C) unless marked. They are predictions of a CPU model, not measurements of 
 
 ## Impossible states
 
-A fringe weight of 1 at a place that is no star; a cap without a record; a crossing with a cap; a glowing bar, ball,
-hoop, dial, fringe or forbidden cube; glowing rods on an unsolved sky; a stray brighter than a star on a target; two
-touching caps; an offset dial with no tooth or two; a tooth on a sector other than the recorded offset; a new star while
-its lattice turns before p = 0.6; a dial, record or judgement that lags behind the setting; a grating other than the
-edited one in motion; two gratings of one change that are not parallel; a forward and a mirrored frame that differ;
-motion under Reduce Motion; a tier that loses a star, tooth, width rule or fringe; red on a target; a frame that changes
-the play fingerprint or a scene digest; a look digest that differs between platforms; a GPU object kept after release.
+A fringe weight of 1 at a place that is no star; fringe light beyond the sky's cells; a cap without a record; a crossing
+with a cap; a glowing bar, ball, hoop, dial, fringe, rod or forbidden cube; rods on an unsolved sky; an unchanged
+verdict that shrinks or fades in a change; a stray brighter than a star on a target; two touching caps; an offset dial
+with no tooth or two; a tooth on a sector other than the recorded offset; a new star while its lattice turns before p =
+0.6; a dial, record or judgement that lags behind the setting; a grating other than the edited one in motion; two
+gratings of one change that are not parallel; a forward and a mirrored frame that differ in more than dials, field and
+tally; motion under Reduce Motion; a tier that loses a star, tooth, width rule or fringe; red on a target; a frame that
+changes the play fingerprint or a scene digest; a look digest that differs between platforms; a GPU object kept after
+release.
 
 ## Rejection as a duplicate
 
@@ -669,8 +715,8 @@ Wavefront Weaver's shells, not Polar Waveglass's disc, not Interference Orchard'
 - Run-checks (exact argument lists in the plan), among them: `probe`, `host-look` and `host-look-a2` (two agreeing runs
   before the digest is pinned), `host-look-pin`, `host-look-all` (with the scene suites), `sim-27-look-x` (parity,
   digest, uniforms), `sim-27-safety-x` (flashes, fallback, leaks), `stills-27-x`, `stills-copied-27`, `ci-mirror-g`,
-  `documented-decls`, `type-check-scan`, `docs`, `script-tests-a` … `-c`, `catalog` last; for a lift also the API
-  baseline and the reference regression in two chunks.
+  `documented-decls`, `type-check-scan`, `docs`, `script-tests-a` … `-c`, `catalog` last; only if this gate had to lift
+  the window share (plan, branch B) also the API baseline and the reference regression in two chunks.
 - Simulator package tests run from an export of the commit outside the documents folder, each under 540 s.
 - X-R03-G22 owns every iOS 26.5 run and the comparison of both runtimes. No device before ImplementationLock-100.
 - Evidence: command exits through `migration_ledger.py run-check`, the pinned digest, the model re-measured by the
@@ -692,17 +738,20 @@ Wavefront Weaver's shells, not Polar Waveglass's disc, not Interference Orchard'
 - `docs/apps/moire-observatory/stills-lit/ios27/`: five PNGs and `SHA256SUMS`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the scene and experience targets and their tests gain the
   VisualCore products of §Reuse); `.github/workflows/ci.yml` only by the rule of the guardrails; README.md and
-  `docs/automatedtesting.md`. For the window share: its source and test in VisualCoreParameters and the API baseline.
+  `docs/automatedtesting.md`. The window share is R03-G20-05's change (R9); this gate edits VisualCoreParameters only in
+  branch B of the plan.
 
 ## Assumptions
 
 - The flat drawing of R03-G22-04 stays as the fallback.
-- The authored first view is the view of all visibility claims. R03-G22-06 adds zoom and orbit; the rules follow the
-  camera, but the numbers are proved for the first view only.
+- The authored first view, for the aspect of the view, is the view of all visibility claims. R03-G22-06 adds zoom and
+  orbit; the rules follow the camera, but the numbers are proved for the first view only.
 - A cut, or an edit that interrupts a change, has nothing that slows a fast back-and-forth. R03-G22-06 must leave at
   least 10 frames between two such cuts (six changes, three flashes in 60 frames), the rule its sibling games received.
 - R03-G22-06 decides whether the verdict is drawn before a commit; the look follows the parts it is given.
-- The frame budget of the governor is 1/60 s; device thresholds are set in the device campaign.
+- The frame budget of the governor is 1/60 s; device thresholds are set in the device campaign. A frame index counts
+  sixtieths of a second: R03-G22-06 hands over at most 60 indices a second, also on a faster display, or change, beat
+  and flash figures would not hold.
 - The variety names came without a description; Q8 gives them their meaning, outside every rules digest.
 - A 256-pixel view is the smallest that carries the visibility claim; a phone's view has at least four times as many
   pixels across.

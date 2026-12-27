@@ -35,7 +35,7 @@ Where a second value stands after a slash it is the one for increased contrast. 
 | starLevel | 0.55 … 0.96 | 0.76 / 0.76 |
 | strayLevel | 0.28 … 0.60 | 0.42 / 0.50 |
 | faultCap | 0.10 … 0.27 | 0.25 / 0.25 |
-| rodLevel | 0.28 … 0.60 | 0.30 / 0.30 (R1; the clarified spec had 0.45) |
+| rodLevel | 0.28 … 0.60 | 0.30 / 0.30 (R1) |
 | shimmerAmplitude | 0 … 0.2 | 0.12, 0.12, 0.08, 0 on tiers 0 … 3 |
 | rhythmAmplitude | 0 … 0.1 | 0.05 |
 | beatPeriod (integer) | 60 … 720 frames | 240 |
@@ -73,7 +73,8 @@ decode is convex, so a blended pixel is never lighter than the lighter of its tw
 above `top`, whatever lies in front of what. `faultCap` is compared with `near` only: beside a console shape a forbidden
 star would have 1.200, and no level brings one there (research D3).
 
-The model feeds 22 bad looks and each names its field. Test 3 uses the same 22.
+The model feeds 22 bad looks and each names its field. Test 3 uses the same 22. `LitLight`, `Palette` and `GlowSetting`
+refuse their own bad values when they are made, before `MoireLook.init` sees them.
 
 ## Swift surface
 
@@ -195,10 +196,11 @@ public struct MoireChange: Sendable, Equatable {
     public let lower: MoireSetting               // the smaller rotation number or offset of the layer
     public let upper: MoireSetting
     public let forward: Bool                     // whether the edit goes from lower to upper
+    public let sameVerdict: Bool                 // equal physical verdicts, or both settings solved
     public let turn: Double                      // radians from lower to upper, 0 for an offset edit
     public let slide: Double                     // world units along the lower normal, 0 for a rotation edit
     public init?(level: MoireObservatoryLevel, from old: MoireSetting, to new: MoireSetting)
-    /// The shares at frame `frame` of `length`; nil when `TickBlend` refuses the frame.
+    /// The shares at frame `frame` of `length`; nil when `length` is outside 18 … 60 or `TickBlend` refuses.
     public func frame(_ frame: Int, of length: Int, look: MoireLook) -> MoireChangeFrame?
 }
 public struct MoireChangeFrame: Sendable, Equatable {
@@ -213,6 +215,10 @@ public struct MoireChangeFrame: Sendable, Equatable {
 ```
 
 - `turn`: the difference of the two normals' angles, reduced to −90° … 90°; exactly 90° stays +90°.
+- `sameVerdict`: the verdict is then drawn once, from the upper setting, with share 1 (256 of the 391 witness edits, M).
+  Else the lower verdict takes `lowerStars` and the upper one `upperStars`.
+- A nil change or frame is a cut to the setting the caller named as the end, never to "upper" or "newer". Settings of
+  another tier or detail row are the drawing's check ([shaders.md](shaders.md) §Lit drawing), since a setting has none.
 - `slide`: t = (upper offset − lower offset) mod p; −t ÷ |n| when 2 t ≤ p, else (p − t) ÷ |n|. Half a period goes toward
   the higher offset.
 - `TickBlend(from: forward ? 0 : 1, to: forward ? 1 : 0, frame:length:)` gives q = `progress`. So frame i of an edit and
@@ -234,7 +240,8 @@ public enum MoireShading {
     public static var constants: [LookConstant] { get }
     /// F(x, y) = Π (0.5 + 0.5 cos(2π fract((a x + b y + o) ÷ p))) over the layers of `setting`.
     public static func product(level: MoireObservatoryLevel, setting: MoireSetting, x: Double, y: Double) -> Double
-    /// veil · F(x, y) + (1 − veil) · F(q)^power · W(|(x, y) − q|), q the nearest sky point.
+    /// veil · F(x, y) + (1 − veil) · F(q)^power · W(|(x, y) − q|), q the nearest whole point; W = 1 − smoothstep
+    /// (windowInner, windowOuter). 0 for x outside −0.5 … W − 0.5 or y outside −0.5 … H − 0.5: no pool off the sky.
     public static func fringe(level: MoireObservatoryLevel, setting: MoireSetting, x: Double, y: Double,
                               look: MoireLook) -> Double
     /// The breath of the stars: `TravellingWave.gain`(1, 0, 1, rhythmAmplitude, 0, beat, period).
@@ -258,20 +265,26 @@ the shine, the breath and the star share; every field has a neutral default. The
 `dialInner`, `ringOuter`, `squareOuter`, `markInner`, `barWidth` and `ballRadius` are read by reference in the same
 module and never written a second time.
 
-### Changes to the spec's surface table
+**Camera.** The view of all figures is `SphereFraming.authoredCamera(centre: boundsCentre, radius: boundsRadius, aspect:
+width ÷ height)`. `MoireObservatorySceneCompiler.camera(_:)` leaves the aspect out; it gives the same camera for a view
+at least as wide as high, and a closer one for 390 × 844. No new camera function is declared.
 
-| Class | Spec | Here | Ruling |
-|---|---|---|---|
-| free pip | lamp core 0.10, cap consoleCap | lamp core 0.10, cap **sectorLow** | R2 |
-| rods | level 0.45 | level 0.30 | R1 |
-| star, mast, hoop during a change | "size and luminance multiplied by its share" | the same, and the cap of a capped class times the share | — |
+**Numbers outside the encoding.** Sizes that belong to a mesh or a rule of R03-G22-04 are not look values and are not in
+the constants line: the compiler's sizes above, half a cell (0.5) for the fringe, the edge radii of the vertex rules and
+`ballInset` 0.84. The outline of a flattened ball reaches only 0.8436 of its radius on detail rows 0 and 1 and 0.9239 on
+rows 2 and 3 (M, extra run), so its vertices are placed 1 ÷ 0.84 farther out and the soft edge lies inside the mesh.
+
+### Classes with a share
+
+The spec's surface table holds R1 and R2 since 2026-12-27 and is used as it stands. During a change a class with a set
+level (star, stray, rod) multiplies its level by the share and a capped class (mast, forbidden cube, hoops) its cap.
 
 ## Order of the parts
 
 Backdrop, board, frame, marks, field, dials, stars, tally, verdict (opaque, depth writes on), then the gratings, far to
 near. `SphereFraming.farToNear` gets the middles of the layers; the changing layer contributes its lower and then its
-upper grating at one place. The order is made when the part list is handed over and changes only when the eye crosses
-the planes.
+upper grating at one place. The order is made when the part list is handed over or another camera is set, and changes
+only when the eye crosses the planes.
 
 A tag stays where it is and is drawn once, by the upper grating, with opacity 1. The lower grating gives its tag the
 weight 0. The tag of both settings is the same mesh in the same place.
@@ -288,28 +301,30 @@ weight 0. The tag of both settings is the same mesh in the same place.
 | 6 | `changeAndBeatFollowThePace` | N 21, 28, 16, 15, 18, 2 levels at 22 … 27; 18 at 18 ÷ 1.1; periods 218 … 267 |
 | 7 | `lineLightIsSteady` | SC-003: 4 widths, 4 directions, 64 positions, at most 10 % (8.95 %, M) |
 | 8 | `aHardLineComesAndGoes` | counterexample 3: the same sweep with a hard edge gives 0 and 1 |
-| 9 | `barsAreWidenedOnlyWhenThin` | 909 bars at three sizes: 761, 423 and 0 widened; 1, 0, 0 at the limit |
-| 10 | `fringeIsOneExactlyAtTheStars` | 200 scenes, 510 stars, SC-002 |
-| 11 | `fringeStaysLowElsewhere` | grid of 16 per unit: at most 0.487 (0.4648, M); crossings at most 0.25 |
+| 9 | `barsAreWidenedOnlyWhenThin` | 909 bars at three sizes: 761, 423 and 0 widened; 1, 0, 0 at the limit; ring, mast and ball rules at the same sizes; the widened ball mesh holds the disc r + g ÷ 2 on 4 rows |
+| 10 | `fringeIsOneExactlyAtTheStars` | 200 scenes, 510 stars, SC-002; every whole point of the board, also the ring one step outside the sky (228 of them would shine without the limit, M) |
+| 11 | `fringeStaysLowElsewhere` | grid of 16 per unit over the whole board: at most 0.487 (0.4648, M), 0 off the sky's cells; crossings at most 0.25 |
 | 12 | `crossingsAreNoPools` | counterexample 1: mo-066's six; the plain product gives 1 there |
-| 13 | `everyStarIsFound` | visibility rule for 333 settings and both contrast modes, and ruling R1's rod bounds |
+| 13 | `everyStarIsFound` | visibility rule with its rod bounds (point 5) for 333 settings, both contrast modes, tiers 0 and 3; neighbouring caps at least 0.20 apart |
 | 14 | `drawnIsNotSeen` | counterexample 2: mo-082 and mo-081 without the size rule fail it |
 | 15 | `forbiddenStarsStandClearOfTheConsole` | the 8 levels of research D3, one lit setting each, at least 1.4 |
 | 16 | `toothMarksTheOffset` | SC-004 by geometry; 2.4 times on the front face (R3) |
 | 17 | `lightFollowsMeaning` | class order of data-model.md; used pip at least 2.4 times a free one (R2) |
 | 18 | `codesCoverEveryPart` | runs add up for 200 scenes on 4 rows and for the rules bound; a wrong run is refused |
-| 19 | `editsAreMirrored` | 391 edits, N 22 … 27: 59,823 frames bit-equal; kinds 204 and 187 |
-| 20 | `starsWaitForTheLattice` | 674 come, 420 go, 80 stay; none before 0.6 or after 0.4 |
+| 19 | `editsAreMirrored` | 391 edits, N 22 … 27: 59,823 frames bit-equal; kinds 204 and 187; nil for a length of 17 or 61 |
+| 20 | `starsWaitForTheLattice` | 674 come, 420 go, 80 stay; none before 0.6 or after 0.4; the verdict stays in 256 edits |
 | 21 | `onlyOneLayerMoves` | nil for two layers, equal settings, another level; amounts within 90° and half a period |
-| 22 | `gratingsStayParallel` | angle and line distance of both gratings agree within 1e-12 in every frame |
+| 22 | `gratingsStayParallel` | the angles of both gratings agree within 1e-12 in every frame; in a slide their lines coincide within 1e-12 too. In a turn the line distances differ (period ÷ \|n\|), so they are not compared |
 | 23 | `everyClassHasItsLight` | the 24 classes against literals of the model; no channel above 1 |
 | 24 | `looksNeverTouchThePlay` | play fingerprint and the five scene digests before and after |
 
 `MoireObservatoryLookPinTests` (1): `pinnedLookDigest`, inside `#if DEBUG`. `MoireObservatoryLookProbeTests` (1, lead):
 prints and never fails.
 
-Test 13 draws each setting once, only in boxes of the caps with a margin of 3 pixels, and shades it for both modes. It
-keeps the result in one `static let`, so tests 13, 14 and 17 share it. No test asserts wall-clock time.
+Test 13 draws each setting once per tier, only in boxes of the caps with a margin of 3 pixels, and shades it for both
+modes, at shine 1 and the lowest breath. The expected probe lines are those of tier 0; tier 3 gives the same least
+figures (M, extra run). It keeps the result in one `static let`, so tests 13, 14 and 17 share it. No test asserts
+wall-clock time.
 
 **Expected probe lines** (from the model):
 

@@ -14,7 +14,8 @@ predictions until a run confirms them.
 1. **Model** (row 2). `python3 -I -B .autonomy/private/lead-scripts/g2205/run_all.py .`
    Expect "60 of 60 checks passed", the look digest `4943cfa0…af4427` and prediction digest `1c8d0923…db34dc1d4`, in
    about 130 s. `--quick` leaves out the forbidden points and then prints another prediction digest.
-2. **Window share** (rows 4 and 5). One line: adopt `TickBlend.windowShare`. None: plan §Window share branches.
+2. **Window share** (rows 4 and 5). One line: adopt `TickBlend.windowShare` (the plan, R9). None: R03-G20-05 has not
+   installed it yet; wait, or plan §Window share branches.
 3. **Look on the host** (rows 9, 11, 12). `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    MoireObservatoryLook --skip MoireObservatoryLookPinTests`, twice; then the pin suite (row 13). Expect the eight lines
    of contracts/look.md §Expected probe lines.
@@ -43,6 +44,11 @@ predictions until a run confirms them.
 
 - Another look digest: compare `lines()` line by line with the model's; first suspects are the order "all palettes, then
   all backdrops", the place of the 14 contrast values, and integers with a point. Do not pin.
+- A program does not compile, "u_sky redefined": an own uniform took a name of the shared light; the half sizes are
+  `u_grid`.
+- A pool of light on the frame of the board: the fringe was not ended half a cell beyond the outermost sky points.
+- Balls look angular: their vertices were not placed 1 ÷ 0.84 farther out.
+- A hoop breathes in at every edit: an unchanged verdict was given the shares of the stars.
 - Bars vanish or double: `round` found the wrong line; check that the sky offset (W − 1) ÷ 2 is added before it.
 - Bars too thick on a phone: the view size reached the shader in points instead of pixels.
 - A ball without a disc: its rear half was kept and drawn after the front; check the winding after flattening.
