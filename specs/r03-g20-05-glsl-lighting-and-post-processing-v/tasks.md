@@ -161,7 +161,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G2005-001 (lead) Baselines, before any edit and between two lift windows.
+- [X] T-R03G2005-001 (lead) Baselines, before any edit and between two lift windows.
   - Files: none in the repository; `.build/r03g2005-tl-api-before.txt` (not committed).
   - Work: read `git log --format=%h -1 -- Packages/ExperiencesRound03/TimeLockLabyrinth docs/apps/time-lock-labyrinth`,
     fix `<t001 commit>` and write it down; read `git status`, the game's targets in `Package.swift` and the ledger state
@@ -179,8 +179,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `documented-decls-before` (row 5): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api-before.txt --update`.
   - Requirements: FR-R03G2005-011, FR-R03G2005-012; SC-R03G2005-003, SC-R03G2005-004.
-  - Depends on: none.
-- [ ] T-R03G2005-002 (lead) Repeat the copy check and freeze every name that crosses two agents.
+  - Depends on: none. — Verified 2026-12-27: `<t001 commit>` is 32cb0603b; `baseline` empty, `model` 108 figures, 0 of
+    220 failed, digest 28f8c842…5a72d; five awaited pieces; N = 6,597, 0 undocumented; 292 game declarations.
+- [X] T-R03G2005-002 (lead) Repeat the copy check and freeze every name that crosses two agents.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/research.md` (§D0, §0),
     `contracts/look.md` and `contracts/shaders.md` beside it.
   - Work: FR-R03G2005-012 asks for the comparison with every round-three look before implement: read the looks that
@@ -191,28 +192,30 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: one lift candidate, `GhostTrail`, or a named second one with two real callers. A grep finds a declaration
     for every type and seam that a second agent uses. No look value changes.
   - Requirements: FR-R03G2005-008, FR-R03G2005-009, FR-R03G2005-012.
-  - Depends on: T-R03G2005-001.
-- [ ] T-R03G2005-003 (lead) Write the four agent briefs.
+  - Depends on: T-R03G2005-001. — Verified 2026-12-27: compared with the looks of HEAD, R03-G17-05 … R03-G19-05
+    included: only `GhostTrail` has a second caller, plus the `windowShare` of A21; no name changed.
+- [X] T-R03G2005-003 (lead) Write the four agent briefs.
   - Files: none in the repository (briefs live in `<scratch>`).
   - Work: per agent its files, contracts, data-model rows, research sections, fixtures, §Rules for every file, the grep
     texts, the lift-window rule and the hand-over folder.
   - Expected: no file stands in two briefs. C's brief names no source file of B, and A's none of D.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-012.
-  - Depends on: T-R03G2005-002.
+  - Depends on: T-R03G2005-002. — Verified 2026-12-27: four briefs were written before the drafts, one writer per file.
 
 ## Phase 2: Foundational (blocks the installs, not the drafts)
 
 ### Before the window: manifest, probe and the drafts of the lift
 
-- [ ] T-R03G2005-004 (lead) Manifest step 1: the scene target and its tests.
+- [X] T-R03G2005-004 (lead) Manifest step 1: the scene target and its tests.
   - Files: `Packages/ExperiencesRound03/Package.swift`.
   - Work: `TimeLockLabyrinthScene` gains `VisualCoreShaderSource`, `VisualCoreEffectsGraph`, `VisualCoreParameters` and
     `VisualCoreDiagnostics`; `TimeLockLabyrinthSceneTests` the same four and `VisualCoreTestSupport`.
   - Expected: `git diff` shows these two targets only; no test support in a library target; the package builds.
   - Check: `host-build` (row 20): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-010.
-  - Depends on: T-R03G2005-001.
-- [ ] T-R03G2005-005 (lead) Write and run the probe; commit it with the manifest.
+  - Depends on: T-R03G2005-001. — Verified 2026-12-27: `host-build` exit 0; the diff shows the scene target and its
+    tests only.
+- [X] T-R03G2005-005 (lead) Write and run the probe; commit it with the manifest.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookProbeTests.swift`;
     `specs/r03-g20-05-glsl-lighting-and-post-processing-v/research.md` (the measured figures).
   - Work: one Swift Testing test, `probe`, that prints and asserts nothing and uses only the installed scene API: run
@@ -224,8 +227,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `probe` (row 21): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     TimeLockLabyrinthLookProbeTests`.
   - Requirements: FR-R03G2005-008, SC-R03G2005-003.
-  - Depends on: T-R03G2005-004.
-- [ ] T-R03G2005-006 [P] (agent A) Draft the tests of the lift.
+  - Depends on: T-R03G2005-004. — Verified 2026-12-27: `probe` exit 0: 1,056,648 coded and 368,391 echo vertices, 0
+    mismatches; bounds 17,688, 11,130, 10,362, 5,926; one camera for 2,930 ticks.
+- [X] T-R03G2005-006 [P] (agent A) Draft the tests of the lift.
   - Files: `VC/Tests/VisualCoreShaderSourceTests/GhostTrailTests.swift`,
     `VR/Tests/VisualCoreRenderingTests/GhostTrailParityTests.swift` (scratch).
   - Work: host, from contracts/ghost-trail.md §Tests: `weightEqualsTheInlineForm`, `weightFallsToTheFloorAndStays`,
@@ -236,8 +240,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: 6 host tests and 2 simulator tests; both callers' life (6 and 8), floor 0.35 and opacities 0.85, 1 and
     1.15 in the first; nothing about pendulums, doors or gates in the text.
   - Requirements: FR-R03G2005-004, FR-R03G2005-012; SC-R03G2005-008; US2-1, US2-2.
-  - Depends on: T-R03G2005-003.
-- [ ] T-R03G2005-007 (agent A) Draft `GhostTrail` and `vc/ghosttrail.glsl`.
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: drafted: 6 + 2 tests of `GhostTrail` and 4 of `windowShare`; run
+    at T-009.
+- [X] T-R03G2005-007 (agent A) Draft `GhostTrail` and `vc/ghosttrail.glsl`.
   - Files: `VC/Sources/VisualCoreShaderSource/GhostTrail.swift`,
     `VR/Sources/VisualCoreRendering/GLSL/vc/ghosttrail.glsl` (scratch).
   - Work: the contract's text: `weight`, `presence`, `past`, `tick(at:origin:pitch:)` and the four `vc_ghost` functions
@@ -245,8 +250,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: exactly the five public lines of the contract; the declarations stand on one line each, because
     R03-G21-05's row `ghost-present` looks for that text.
   - Requirements: FR-R03G2005-001, FR-R03G2005-004, FR-R03G2005-012.
-  - Depends on: T-R03G2005-006.
-- [ ] T-R03G2005-008 (agent A) Draft the forwarding in Pendulum Timeglass as a patch in two halves.
+  - Depends on: T-R03G2005-006. — Verified 2026-12-27: drafted with the GLSL twin; compiled at T-009.
+- [X] T-R03G2005-008 (agent A) Draft the forwarding in Pendulum Timeglass as a patch in two halves.
   - Files: a patch for `PT/Scene/TimeglassShading.swift` (`ghostWeight`, line 70), `PT/Scene/TimeglassPartCodes.swift`
     (`echoTick`, `presence`, `sand`, lines 106, 204 and 208) and `PT/Experience/PendulumTimeglassShaders.swift`
     (`pt_echo`, lines 251 … 258, and the tick of program 3, line 300) (scratch).
@@ -255,7 +260,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     can be reverted alone.
   - Expected: no declaration changes; tints, pulse, breath and the constants stay; the pitch carries the sign.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-007.
+  - Depends on: T-R03G2005-007. — Verified 2026-12-27: two patches, both apply to HEAD.
 
 ### The lift window (opens only when R03-G19-05 is recorded)
 

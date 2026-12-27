@@ -285,14 +285,25 @@ let package = Package(
                 dependencies: ["TimeLockLabyrinthCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G20-05: the shared lighting, echo trail, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "TimeLockLabyrinth/Scene"),
         // R03-G20-04: Time-Lock Labyrinth's scene tests and probe.
         .testTarget(name: "TimeLockLabyrinthSceneTests",
                     dependencies: ["TimeLockLabyrinthScene", "TimeLockLabyrinthCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G20-05: the same shared types and the projected coverage of the test support.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "TimeLockLabyrinth/SceneTests"),
         // R03-G20-04: draws a Time-Lock Labyrinth scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "TimeLockLabyrinthExperience",

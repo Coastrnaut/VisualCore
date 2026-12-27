@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-E",
+    "-e",
+    "func levelled|vec3 vc_litLevelled|var translucentClasses|func farToNear|struct TickBlend",
+    "--",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCoreRendering/Sources"
+  ],
+  "command": "git grep -n -E -e 'func levelled|vec3 vc_litLevelled|var translucentClasses|func farToNear|struct TickBlend' -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources",
+  "elapsed_seconds": 0.063,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:44:26+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.awaited-pieces.log",
+  "log_sha256": "304d74809e486f8d15f803617a3e4cd46cd733204fd89ef9545f5d39df6afcf1",
+  "name": "awaited-pieces",
+  "started": "2026-12-27T06:44:26+00:00",
+  "timed_out": false
+}
