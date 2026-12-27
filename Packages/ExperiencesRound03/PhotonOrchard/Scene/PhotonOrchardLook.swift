@@ -305,7 +305,7 @@ public struct OrchardLook: Sendable, Equatable {
     }
 
     /// The glow graph (nil at tier 3): the shared `GlowSetting.graph(reduceFlashing:)`; Reduce Flashing halves the
-    /// intensity (0.50, 0.45, 0.40 at the standard values) and adds the shared flash limit. No variety scales the glow.
+    /// intensity (0.55, 0.45, 0.40 at the standard values) and adds the shared flash limit. No variety scales the glow.
     ///
     /// Range: one or two passes, or nil. Cost: O(1). Deterministic.
     public func glowGraph(reduceFlashing: Bool) -> EffectGraphDescription? {
@@ -426,7 +426,7 @@ public struct OrchardLookTable: Sendable, Equatable {
     /// prismTint 0.15, prismAlpha 0.50, warnTint 0.8, fruitCore 0.70, crownCore 0.70, beamCore 1.6, pointerCore 0.5,
     /// badgeCore 0.5, tailLevel 0.25, film 250 … 520 nm at index 1.45, pulseLength 0.5, beat period 240 and the five
     /// backdrops (outer (0.002, 0.004, 0.003), radius 1, falloff 1.5); per tier film share 0.50 / 0.50 / 0.35 / 0,
-    /// pulse 0.25 / 0.25 / 0.15 / 0, rhythm 0.10 / 0.10 / 0.08 / 0.08 and glow (threshold 0.55, knee 0.5, intensity 1.0
+    /// pulse 0.25 / 0.25 / 0.15 / 0, rhythm 0.10 / 0.10 / 0.08 / 0.08 and glow (threshold 0.55, knee 0.5, intensity 1.1
     /// / 0.9 / 0.8, radius 8 / 6 / 4, quality 0 / 0 / 1), none on tier 3.
     ///
     /// Range: four checked looks. Cost: built once per process. Deterministic.
@@ -484,7 +484,7 @@ public struct OrchardLookTable: Sendable, Equatable {
         let films: [Double] = [0.50, 0.50, 0.35, 0]
         let pulses: [Double] = [0.25, 0.25, 0.15, 0]
         let rhythms: [Double] = [0.10, 0.10, 0.08, 0.08]
-        let glows: [(intensity: Double, radius: Int, quality: Int)] = [(1.0, 8, 0), (0.9, 6, 0), (0.8, 4, 1)]
+        let glows: [(intensity: Double, radius: Int, quality: Int)] = [(1.1, 8, 0), (0.9, 6, 0), (0.8, 4, 1)]
         do throws(OrchardLookError) {
             let glow: GlowSetting? = tier < glows.count
                 ? try OrchardLook.glow(threshold: OrchardShading.glowThreshold, knee: 0.5,

@@ -10,8 +10,9 @@
 //   - reduceMotionHoldsTheBeatAndCuts: two beats draw equal bytes, and any frame of a step draws the end tick.
 //   - brokenProgramsDrawTheFlatScene: a refused setup and a refused build after two parts set `fallbackReason` and draw
 //     the flat scene of R03-G19-04.
-//   - overQuotaGlowPassesTheSceneThrough: at the first view edge whose graph exceeds the memory quota the effect scene
-//     records `EffectGraphError.overQuota` and presents the lit scene without a glow (`PROBE over-quota <edge>`).
+//   - overQuotaGlowPassesTheSceneThrough: with a graph made heavier than the memory quota at 2,048 px the effect scene
+//     records `EffectGraphError.overQuota` and presents the lit scene without a glow (`PROBE over-quota <edge>
+//     <passes>`).
 //   - uncodedMarksDoNotGlow: a marks part that lost its last vertex is drawn uncoded: `codeReason` names it, its badges
 //     stay at or below the cap, every other glowing class still glows and nothing falls back.
 //   - lifecycleRedrawsTheFirstFrame: `releaseGPU()`, the memory warning, a context recreation and a resize to 256 px
@@ -282,13 +283,23 @@ final class PendulumTimeglassLitSafetyTests: XCTestCase {
     }
 
     func testOverQuotaGlowPassesTheSceneThrough() throws {
-        // Reduce Flashing's graph has two passes, so its quota is reached at a smaller view.
+        // A view whose glow graph alone exceeds the quota is too large for the lit targets themselves (the fallback test
+        // covers that), so the graph is made heavier instead: full-size limiter passes at a view that draws lit.
         let made: (scene: EffectScene, drawing: PendulumTimeglassLitDrawing) = try TimeglassLitFixture.finalScene(
             try Self.moving(), look: try TimeglassLitFixture.look(), reduceFlashing: true)
-        var edge: Int = 2_048
-        while (try? EffectGraphValidator.validate(made.scene.graph, width: edge, height: edge)) != nil, edge < 8_000 {
-            edge += 128
+        let edge: Int = 2_048
+        var graph: EffectGraphDescription = made.scene.graph
+        let limiter: EffectPassDescription = try XCTUnwrap(graph.passes.last)
+        while (try? EffectGraphValidator.validate(graph, width: edge, height: edge)) != nil {
+            var pass: EffectPassDescription = limiter
+            let source: String = graph.output
+            pass.id = "heavy-\(graph.passes.count)"
+            pass.output = pass.id
+            pass.inputs = limiter.inputs.mapValues { (_: String) -> String in source }
+            graph.passes.append(pass)
+            graph.output = pass.output
         }
+        made.scene.graph = graph
         let host: RenderHost = try RenderHost(scene: made.scene)
         XCTAssertLessThanOrEqual(edge, host.maxRenderSize, "the refused view can be drawn")
         XCTAssertLessThanOrEqual(edge * edge, RenderHost.maxOffscreenPixels, "the refused view can be drawn")
@@ -299,12 +310,12 @@ final class PendulumTimeglassLitSafetyTests: XCTestCase {
         TimeglassLitFixture.expectLit(made.drawing, "over quota")
         TimeglassLitFixture.finish(host, "over quota")
         if case EffectGraphError.overQuota? = error as? EffectGraphError {
-            print("PROBE over-quota \(edge)")
+            print("PROBE over-quota \(edge) \(graph.passes.count)")
         } else {
             XCTFail("expected an over-quota error at \(edge) px, got \(String(describing: error))")
         }
         XCTAssertEqual(refused.rgba.count, plain.rgba.count)
-        // One pixel in 101 is read: the frame has more than 20 million.
+        // One pixel in 101 is read: the frame has more than 4 million.
         var different: Int = 0
         var lit: Int = 0
         var p: Int = 0

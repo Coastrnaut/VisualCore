@@ -122,7 +122,7 @@ public struct OrchardLook: Sendable, Equatable {
     public func filmShare(variety: OrchardVariety) -> Double
     /// pulseLength · variety.beamPulse. Cost: O(1).
     public func pulseLength(variety: OrchardVariety) -> Double
-    /// The glow graph (nil at tier 3); Reduce Flashing scales the intensity (0.50, 0.45, 0.40) and adds the shared
+    /// The glow graph (nil at tier 3); Reduce Flashing scales the intensity (0.55, 0.45, 0.40) and adds the shared
     /// flash limit. Cost: O(1).
     public func glowGraph(reduceFlashing: Bool) -> EffectGraphDescription?
     /// The canonical encoding line of this tier (research D9). Cost: O(fields).
@@ -139,7 +139,7 @@ public struct OrchardLookTable: Sendable, Equatable {
     public func look(tier: Int) throws(OrchardLookError) -> OrchardLook
     /// Lines "po-look 1", the constants line and one line per tier, each ended by "\n".
     public var encoding: String { get }
-    /// SHA-256 hex of `encoding` (model at the proposed values: `cb7944c4…db7e`). Cost: O(encoding). Deterministic.
+    /// SHA-256 hex of `encoding` (model at the proposed values: `a0113e2c…044b`). Cost: O(encoding). Deterministic.
     public var digest: String { get }
     /// The shared `FrameTimeGovernor` over tiers 0 … 3 starting at `level`; `budget` is in seconds, finite and > 0
     /// (default 1/60, as the governor's own). - Throws: the shared `FrameTimeGovernorError`. Cost: O(1).

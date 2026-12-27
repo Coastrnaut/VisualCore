@@ -2,8 +2,8 @@
 
 Every number below that is not a citation comes from the g1705 model (`.autonomy/private/lead-scripts/g1705` once
 the lead installs it, `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` from the repository root, 360 output
-lines, prediction digest `51c28be3e9da6fee805caba6ab04ef30accf8dcb163a9161921c192757bfe6b1`, proposed look-table digest
-`cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e`; parts 4 and 5, the prism glass, were added at the
+lines, prediction digest `efbd6b4d15b156e66ab0358434869a0624b52798e287c580df3a1dd5d622b90b`, proposed look-table digest
+`a0113e2c6a47080ebf82568276283ace0b939f523433334667b8448531b1044b`; parts 4 and 5, the prism glass, were added at the
 checklist step). Before it predicts anything the model reproduces, and stops on any difference:
 
 - Color Vaults' pinned look digest `5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`
@@ -176,6 +176,11 @@ pins, which stay equal.
   foliage mean is 0.022278, below the aurora, verdant and dawn centres. The stills decide what a player sees (raster of
   po-047, po-061 and po-081: foliage 0.0401 … 0.0433 against backdrop 0.0113 … 0.0137).
 
+- Tuned once at the stills (2026-12-26): with a tier-0 glow intensity of 1.0 the first iOS 27.2 run gave band gains of
+  0.0367, 0.0250, 0.0228, 0.0347 and 0.01976 (po-001 … po-081); the last is below SC-005's 0.02. The limit stays. A
+  brighter beam core was rejected: at 1.7 one hue step behind the glass falls from 0.0200 to 0.0174. The glow is added
+  in proportion to its intensity, so 1.1 (range up to 1.5) predicts 0.0217 for po-081. No other look value changes.
+
 ## D4 — Beam knots, sweep, pulse and fade (clarifications 2, 3; clarify Q2, Q3)
 
 - Knots: for beam e with record bends b_0 … b_(p−1) at detail row r (K elbow samples, n tube sides), the tube has m
@@ -241,8 +246,8 @@ pins, which stay equal.
 ## D7 — Safety, glow and tiers
 
 - Tier table (spec): film share 0.50, 0.50, 0.35, 0; pulse amplitude 0.25, 0.25, 0.15, 0; rhythm 0.10, 0.10, 0.08,
-  0.08; glow (0.55, 0.5, 1.0, 8, half), (0.55, 0.5, 0.9, 6, half), (0.55, 0.5, 0.8, 4, quarter), none; Reduce Flashing
-  intensities 0.50, 0.45, 0.40 plus the shared flash limit. With the variety: film share 0.425 … 0.575 at tier 0,
+  0.08; glow (0.55, 0.5, 1.1, 8, half), (0.55, 0.5, 0.9, 6, half), (0.55, 0.5, 0.8, 4, quarter), none; Reduce Flashing
+  intensities 0.55, 0.45, 0.40 plus the shared flash limit. With the variety: film share 0.425 … 0.575 at tier 0,
   pulse length 0.45 … 0.55, fruit and crown levels 0.56 … 0.84; the glow is never scaled.
 - The largest per-beat change of the pulse gain at tier 0 is 2π · 0.35 ÷ 240 = 0.009163 of the core (shared
   `TravellingWave.maxStep`), far below the flash counter's 0.1 change.
@@ -277,7 +282,7 @@ pins, which stay equal.
   warnTint, fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
   pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `encodingFields` (dawn, verdant,
   prism, dusk, aurora), `GlowSetting.encodingFields` (or "none"). Model: 6 lines (fields 2, 26, 76, 76, 76, 72), digest
-  `cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e` at the proposed values (changes with any tuning;
+  `a0113e2c6a47080ebf82568276283ace0b939f523433334667b8448531b1044b` at the proposed values (changes with any tuning;
   the pin comes from two agreeing host runs).
 - Refusal order (first failure, reason code `r3-g17.look`): tier (0 … 3); non-finite fields; the shared light
   ("light." prefix); lanternTint, prismTint (0 … 1), prismAlpha (0.35 … 0.6), warnTint (0 … 1); fruitCore, crownCore (0

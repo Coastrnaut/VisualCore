@@ -87,7 +87,7 @@ The pin literal in `PhotonOrchardLookPinTests` is "RECORD" until two exit-0 host
 `host-look-a2`) print the same `PROBE po-look-digest <hex>`. While it is "RECORD" the pin suite prints the digest and
 fails. The lead then writes the agreed hex. A later change of the look table's values or encoding resets the literal and
 repeats the two runs. The model's value at the proposed table is
-`cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e`; any tuning changes it.
+`a0113e2c6a47080ebf82568276283ace0b939f523433334667b8448531b1044b`; any tuning changes it.
 
 ### Fixtures (deterministic; no seed is needed because nothing is random)
 
@@ -421,7 +421,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     at most 0.009163 over 240 beats; the beat is an integer reduced modulo the period, negative input included;
   - `glowGraphsFitTheQuota`: every tier's graph validates at 1,290 × 2,796 and 2,048 × 2,732 px within the default
     quota; tier 3 has none;
-  - `reduceFlashingHalvesTheGlow`: intensities 0.50, 0.45, 0.40 and the shared flash limit appended; no variety scales
+  - `reduceFlashingHalvesTheGlow`: intensities 0.55, 0.45, 0.40 and the shared flash limit appended; no variety scales
     the glow. — Verified 2026-12-26: commit cc146d969; its host tests passed in `host-look`, `host-look-a2` (38 tests in 2 suites) and `host-look-all` (70 tests in 6 suites).
 - [ ] T-R03G1705-030 [US4] (agent D)
   `Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardLitDrawing.swift` (`#if os(iOS)`, `@MainActor`): a

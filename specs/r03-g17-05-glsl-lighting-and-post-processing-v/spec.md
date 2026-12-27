@@ -470,14 +470,14 @@ pointerCore 0.5, badgeCore 0.5, tailLevel 0.25, film 250 … 520 nm at index 1.4
 
 | Tier | Film share | Pulse amplitude | Rhythm | Glow (threshold, knee, intensity, radius, quality) |
 |---|---|---|---|---|
-| 0 | 0.50 | 0.25 | 0.10 | 0.55, 0.5, 1.0, 8, half |
+| 0 | 0.50 | 0.25 | 0.10 | 0.55, 0.5, 1.1, 8, half |
 | 1 | 0.50 | 0.25 | 0.10 | 0.55, 0.5, 0.9, 6, half |
 | 2 | 0.35 | 0.15 | 0.08 | 0.55, 0.5, 0.8, 4, quarter |
 | 3 | 0 (none) | 0 (none) | 0.08 | none |
 
 With the variety applied: film share 0.425 … 0.575 at tier 0 (glassSheen, capped at 1); pulse length 0.45 … 0.55
 (beamPulse); fruit and crown luminance 0.56 … 0.84 before the albedo term (fruitGlow); the glow intensity is not scaled
-(no variety names it), so it stays at most 1.0 ≤ 1.5. The tier table has the shape Color Vaults recorded (R03-G16-05);
+(no variety names it), so it stays at most 1.1 ≤ 1.5. The tier table has the shape Color Vaults recorded (R03-G16-05);
 the values are this game's and the digest its own.
 
 **Classes (proposal).** With base = `LitShading.base`, spec = `LitShading.specular` as a grey, h the hue colour,
@@ -651,7 +651,7 @@ records digest `487de9e7…` before predicting, and prints a prediction digest. 
   scene (totals match by the model; the codes sweep test); `OrchardLookError.knots` on any curriculum scene (the knot
   sweep test over 4 rows); `VertexCode` "scale", "code" and "total" (scale 16 > code
   11; same test); `cappedTube` "tube" (every tube has at least 2 points and 4 … 10 sides; the beam knot test);
-  `GlowSetting` "softStart" and "intensity" for the standard table (0.275 > 0.25; 1.0 ≤ 1.5; the table test);
+  `GlowSetting` "softStart" and "intensity" for the standard table (0.275 > 0.25; 1.1 ≤ 1.5; the table test);
   `RadialGradient` refusals for the five palettes (channels ≤ 0.05; the table test); `LitLight` refusal for the
   standard light (the table test); `OrchardVariety` refusal for every stored entry (ranges of R03-G17-03; the variety
   sweep test); the effect quota at 2,048 × 2,732 px (the drawing's quota test); the fit to white for a ripe crystal

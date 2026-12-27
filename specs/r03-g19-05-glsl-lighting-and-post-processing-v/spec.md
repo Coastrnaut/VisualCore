@@ -414,8 +414,10 @@ per tier; the play fingerprint before and after drawing; five lit PNGs with thei
 - A normal of zero length must not produce NaN colour; the shared base terms guard it.
 - A view-size change or context loss rebuilds programs, the GPU buffers of the coded copies and glow targets (the
   coded copies themselves are CPU data and are kept); nothing partial is drawn.
-- The glow targets exceed the effect memory quota at a very large view: the shared effect renderer refuses the graph,
-  passes the scene through without glow and records the error; at the largest supported view (2,048 × 2,732 px)
+- The effect graph exceeds its memory quota: the shared effect renderer refuses the graph, passes the scene through
+  without glow and records the error. (Tested with a heavier graph at 2,048 px. This look's own graph reaches the quota
+  only from 4,736 × 4,736 px, where the lit targets no longer fit the GPU budget either and the flat fallback draws;
+  measured on iOS 27.2, 2026-12-26.) At the largest supported view (2,048 × 2,732 px)
   every tier's graph fits the default quota (as in R03-G16-05).
 - A shader compile failure on a runtime: the drawing falls back to the flat `PendulumTimeglassGeometryDrawing` of
   R03-G19-04 and records the reason; nothing crashes.

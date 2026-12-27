@@ -218,7 +218,7 @@ final class PhotonOrchardLookParityTests: XCTestCase {
     /// The GLSL shading function every part program calls.
     nonisolated static let shadeFunction: String = "po_shadeLinear"
     /// The digest pinned by the host pin suite (`PhotonOrchardLookPinTests`); "RECORD" until the lead has recorded it.
-    static let hostPin: String = "cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e"
+    static let hostPin: String = "a0113e2c6a47080ebf82568276283ace0b939f523433334667b8448531b1044b"
 
     /// One parity case: its printed name, the twin class (`.backdrop` for a backdrop grid), the beam table, the beat,
     /// the palette and whether the zero-vector quadrants replace the normal and the view.

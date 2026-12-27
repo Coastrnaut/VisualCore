@@ -53,7 +53,7 @@ import VisualCoreTestSupport
     typealias Row = (entry: PhotonCurriculumEntry, isTarget: Bool, snapshot: PhotonSceneSnapshot)
 
     /// The pinned digest of `OrchardLookTable.standard` (tasks.md §RECORD rule); read by the pin suite only.
-    static let pinnedLookDigest: String = "cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e"
+    static let pinnedLookDigest: String = "a0113e2c6a47080ebf82568276283ace0b939f523433334667b8448531b1044b"
 
     /// The 200 curriculum scenes at detail row 0, compiled once per process: catalog order, start then target. Empty
     /// when the catalog does not load; a refused scene leaves its row out (the sweep tests require 200 rows).
@@ -119,8 +119,8 @@ import VisualCoreTestSupport
     static let filmShares: [Double] = [0.50, 0.50, 0.35, 0]
     static let pulseAmplitudes: [Double] = [0.25, 0.25, 0.15, 0]
     static let rhythmAmplitudes: [Double] = [0.10, 0.10, 0.08, 0.08]
-    static let glowIntensities: [Double] = [1.0, 0.9, 0.8]
-    static let reducedIntensities: [Double] = [0.50, 0.45, 0.40]
+    static let glowIntensities: [Double] = [1.1, 0.9, 0.8]
+    static let reducedIntensities: [Double] = [0.55, 0.45, 0.40]
     static let glowRadii: [Int] = [8, 6, 4]
     static let glowQualities: [Int] = [0, 0, 1]
     static let glowKnee: Double = 0.5
@@ -128,7 +128,7 @@ import VisualCoreTestSupport
     /// The fields per encoding line, and the model's digest of the proposed table (printed, not asserted: a tuning
     /// after the probe changes it).
     static let lineFields: [Int] = [2, 26, 76, 76, 76, 72]
-    static let modelLookDigest: String = "cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e"
+    static let modelLookDigest: String = "a0113e2c6a47080ebf82568276283ace0b939f523433334667b8448531b1044b"
     /// The phone and tablet sizes of the glow check.
     static let viewWidths: [Int] = [1_290, 2_048]
     static let viewHeights: [Int] = [2_796, 2_732]
@@ -1873,7 +1873,7 @@ import VisualCoreTestSupport
             let level: Double = look.fruitLevel(variety: variety)
             #expect(film >= 0.425 - 1e-12 && film <= 0.575 + 1e-12, "\(entry.level.id): film \(film)")
             #expect(level >= 0.56 - 1e-12 && level <= 0.84 + 1e-12, "\(entry.level.id): crystal \(level)")
-            #expect(look.glowGraph(reduceFlashing: false)?.passes.first?.params["intensity"] == [1.0])
+            #expect(look.glowGraph(reduceFlashing: false)?.passes.first?.params["intensity"] == [Self.glowIntensities[0]])
         }
     }
 
@@ -1997,7 +1997,7 @@ import VisualCoreTestSupport
         case 24...28:
             let threshold: Double = index == 24 ? 0.56 : glowThreshold
             let knee: Double = index == 25 ? 0.4 : glowKnee
-            f.glow = try GlowSetting(threshold: threshold, knee: knee, intensity: index == 26 ? 0.95 : 1,
+            f.glow = try GlowSetting(threshold: threshold, knee: knee, intensity: index == 26 ? 0.95 : glowIntensities[0],
                                      radius: index == 27 ? 7 : 8, quality: index == 28 ? 1 : 0, softStartAbove: cap)
         case 29: f.glow = nil
         case 30: f.tier = 1
