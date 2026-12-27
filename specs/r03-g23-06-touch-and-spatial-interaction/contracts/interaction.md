@@ -59,6 +59,19 @@ public struct SphereFramer: Sendable, Equatable {   // exists
 - The sanitising `init` is what keeps the two `try!` in `orbitLimits` from trapping.
 - `SphereFraming.camera(orbit:radius:)`, `authoredDistance`, `adaptedAspect`, `CarrySession.reframe` stay as they are.
 
+### VisualCoreScenes: nearer than the first view
+
+Added at implement (2026-12-27): four games ask the same question for their flash rule, so it is asked in one place.
+
+```swift
+extension BoundedOrbit {
+    /// Whether the camera is nearer to its target than in the authored view: `distance < limits.authoredDistance`.
+    public var isNearerThanAuthored: Bool { get }
+}
+```
+
+A turn alone does not change it, a reset gives false.
+
 ### VisualCoreParameters: a pacer for pictures that blend or cut
 
 ```swift
@@ -184,7 +197,7 @@ public struct AuroraGeodeInteraction: Sendable {
     /// The one camera of picking, lit and flat drawing.
     public var camera: OrbitCamera { get }
     /// False while the camera is nearer than the level camera of the window: every change is then a cut (FR-008).
-    /// `orbit.distance >= orbit.limits.authoredDistance`.
+    /// `!orbit.isNearerThanAuthored`.
     public var allowsSteps: Bool { get }
     /// The play's setting with a legal preview; nil without one, also for a place outside or taken.
     public func previewSetting(_ play: AuroraGeodePlay) -> AuroraGeodeSetting?

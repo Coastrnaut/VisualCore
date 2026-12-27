@@ -228,7 +228,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Check: none here.
   - Requirements: FR-001 … FR-012.
   - Depends on: T-001.
-- [ ] T-R03G2206-003 (lead) Repeat the planning models and the search for the worst orders.
+- [X] T-R03G2206-003 (lead) Repeat the planning models and the search for the worst orders.
   - Files: none.
   - Work: one row after the other, alone on the machine. `orders-model` reads what the pacer can take, not what is
     wished: the newest wish wins, so any order of taken pictures is the order of some player's wishes (research D1).
@@ -242,7 +242,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Check: `frames-model`: `python3 -B .autonomy/private/lead-scripts/g2206/frames_model.py`.
   - Check: `highlight-model`: `python3 -B .autonomy/private/lead-scripts/g2206/highlight_model.py`.
   - Requirements: FR-007, FR-008, FR-010; SC-003, SC-006, SC-007.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: orders-model, pacing-model, frames-model and highlight-model exit 0; 5, 5 and 4 swings give 2 flashes; the figures are model predictions
 - [ ] T-R03G2206-004 (lead) Moire Observatory gets its own CI group.
   - Files: `.github/workflows/ci.yml`; `docs/automatedtesting.md`.
   - Work: read both files again first. By plan §CI groups: the entry `- group: i` with `filter: 'MoireObservatory'`

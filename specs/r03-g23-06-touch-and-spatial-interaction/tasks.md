@@ -211,8 +211,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
 - [ ] T-R03G2306-002 (lead) Freeze the names that cross two agents, compile the one that was never compiled, write the
   four briefs.
   - Files: `specs/r03-g23-06-touch-and-spatial-interaction/contracts/interaction.md` (the sentence on T-002).
-  - Work: **the Scene part of `allowsSteps` was compiled at analyze**, with its real body `orbit.distance >=
-    orbit.limits.authoredDistance`. Left is its iOS caller: in a scratch copy of `<base>` with the contract's stubs it
+  - Work: **the Scene part of `allowsSteps` was compiled at analyze**, with its real body, now
+    `!orbit.isNearerThanAuthored`. Left is its iOS caller: in a scratch copy of `<base>` with the contract's stubs it
     hands `allowsSteps ? drawing.pacedLength : 0` to `BlendPacer.paint` with `AuroraGeodePicture.next`;
     the Scene part by `swift build`, the iOS part for the generic simulator. Then each brief names its files, its
     contract section, the research decisions, the fixtures table and the tests of its tasks. A later change goes into
@@ -353,6 +353,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
 - [ ] T-R03G2306-011 (lead) Open the window: install both lifts, prove them and the games that use the framer.
   - Files: `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming.swift`;
     `Packages/VisualCore/Sources/VisualCoreScenes/SphereFramer.swift`;
+    `Packages/VisualCore/Sources/VisualCoreScenes/BoundedOrbit.swift` with its tests (added 2026-12-27);
     `Packages/VisualCore/Sources/VisualCoreParameters/BlendPacer.swift`;
     `Packages/VisualCore/Tests/VisualCoreScenesTests/SphereViewTests.swift`;
     `Packages/VisualCore/Tests/VisualCoreParametersTests/BlendPacerTests.swift`.
@@ -364,6 +365,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
     failure. `host-other-framers`: Color Vaults, Wavefront Weaver and Photon Orchard keep their pinned transcripts;
     they are a sample, CI runs all games. The scan names no file of the window.
   - Check: `framing-host`: `timeout 540 swift test --package-path Packages/VisualCore --filter 'SphereViewTests|SphereFram|CarrySessionTests|TwistSessionReframe'`
+  - Check: `orbit-host`: `timeout 540 swift test --package-path Packages/VisualCore --filter BoundedOrbitTests`
   - Check: `pacer-host`: `timeout 540 swift test --package-path Packages/VisualCore --filter BlendPacerTests`
   - Check: `visualcore-tests`: `timeout 540 swift test --package-path Packages/VisualCore --filter 'VisualCoreParametersTests|VisualCoreScenesTests'`
   - Check: `host-other-framers`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaultsInteractionTests|WavefrontWeaverInteractionTests|PhotonOrchardInteractionTests'`
@@ -376,7 +378,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
     other pacers, with the table and the two pairs of gaps, and one on `SphereView` beside `SphereFramer`;
     `SphereView`, `BlendPaint`, `BlendPacer` and `paint` stand there by name. Commit code, tests, baseline and README
     together, nothing else.
-  - Expected: exactly six changed lines (both `authoredCamera`, both `orbitLimits`, `reframed`, `SphereFramer.init`)
+  - Expected: one more new line for `BoundedOrbit.isNearerThanAuthored` (added 2026-12-27), and
+    exactly six changed lines (both `authoredCamera`, both `orbitLimits`, `reframed`, `SphereFramer.init`)
     and only new lines of the contract, about 14 as the file counts, because it lists no enum case. The two documented
     rows find every name. The tick names the hash: **this commit is what R03-G22-06 waits for.**
   - Check: `api-update`: `python3 scripts/check_public_api.py --update`
@@ -657,7 +660,7 @@ fingerprint.
 - [ ] T-R03G2306-029 [P] [US3] (LOOK) Highlight parity on the GPU, written first.
   - Files: `Packages/ExperiencesRound03/AuroraGeode/ExperienceTests/AuroraGeodeHighlightParityTests.swift`.
   - Work: beside `baseSourcesHoldNoHighlight` (T-005), which now compares its nine literals, tests:
-    - `recordedStillsStayByteEqual`: nothing selected, no camera set, 256 × 256: the five sums of
+    - `recordedStillsStayByteEqual`: nothing selected, the snapshot's authored camera, 256 × 256: the five sums of
       `stills-lit/ios27/SHA256SUMS`, on iOS 27 only;
     - `clearedHighlightRestoresThePicture`: before a highlight and after it was cleared, byte-equal;
     - `everyLightMatchesItsTwin`: ag-001, 041, 081 and 088 at their start, every light in turn, "move" and "aim",

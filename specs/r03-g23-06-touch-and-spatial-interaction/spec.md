@@ -699,7 +699,8 @@ flashes), and one `run_…` file per section: `sizes`, `picks`, `cover`, `order`
 - **Invalid actions.** The rules refuse; the interaction reports the cue and announces the reason. Only two answers are
   given without asking the rules, with the same cue and text: a drag or arrow on a locked light while the play is open,
   and a drag or arrow on any light after the end.
-- **Refusal table** (shared `SceneAnnouncements` wherever one fits). Lights are counted from 1, as their dots show:
+- **Refusal table** (shared `SceneAnnouncements` wherever one fits). Lights are counted from 1, as their dots show,
+  and bands from 1 as well (circle 1, triangle 2, square 3; corrected at implement, 2026-12-27):
 
 | Reason | Cue | Text |
 |---|---|---|

@@ -18,7 +18,9 @@ the repository.
   no computed case passes 5 swings, 2 flashes (research D2). Two rules had to be added to get there: a new light waits
   for a cut of its own, and only a change of one single light is a step.
 - **One VisualCore window with two lifts**: the authored view as a parameter of the shared framing, and `BlendPacer`,
-  the pacer that R03-G22-06 planned for itself and named this gate as the trigger to lift (research D1, D3).
+  the pacer that R03-G22-06 planned for itself and named this gate as the trigger to lift (research D1, D3). A third,
+  small piece joined at implement (2026-12-27): `BoundedOrbit.isNearerThanAuthored`, the near rule's question, which
+  Pendulum Timeglass, Time-Lock Labyrinth and Phase Garden ask as well.
 - **The halo is looked at blind on the real renderer before any still is recorded.**
 - **CI group h stays below 432 s** by estimate, 331 … 371 s with Snowflake Foundry in it.
 
@@ -94,6 +96,8 @@ AG = `Packages/ExperiencesRound03/AuroraGeode`, VC = `Packages/VisualCore`.
 | `VC/Sources/VisualCoreScenes/SphereFraming.swift` | edit | SOURCES | `SphereView`, five parameters |
 | `VC/Sources/VisualCoreScenes/SphereFramer.swift` | edit | SOURCES | `view` |
 | `VC/Tests/VisualCoreScenesTests/SphereViewTests.swift` | new | TESTS | defaults bit for bit, both steep views, bad values |
+| `VC/Sources/VisualCoreScenes/BoundedOrbit.swift` | edit | drafting agent of the near rule | `isNearerThanAuthored` |
+| `VC/Tests/VisualCoreScenesTests/BoundedOrbitTests.swift` | edit | the same | at, nearer, farther, turned, reset, one ulp |
 | `VC/Sources/VisualCoreParameters/BlendPacer.swift` | new | SOURCES | `BlendPaint`, `BlendPacer` |
 | `VC/Tests/VisualCoreParametersTests/BlendPacerTests.swift` | new | TESTS | table of the contract and seeded series, both with 36, 16 and with 16, 16 and Moire's `next` |
 | `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md` | edit | lead | the new declarations |
@@ -265,6 +269,7 @@ reading a pattern. `<clone>` is an APFS clone of the working tree outside the Do
 | `frames-model` | `python3 -B .autonomy/private/lead-scripts/g2306/run_frames.py` | SC-003, frames; prediction only; exit 1 for a frame under 44 points or outside |
 | `arrows-model` | `python3 -B .autonomy/private/lead-scripts/g2306/run_arrows.py` | SC-003, arrows; prediction only; exit 1 above 40 degrees |
 | `framing-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'SphereViewTests\|SphereFram\|CarrySessionTests\|TwistSessionReframe'` | the lift, and unchanged defaults |
+| `orbit-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter BoundedOrbitTests` | the near rule's question |
 | `pacer-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter BlendPacerTests` | the pacer |
 | `visualcore-tests` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'VisualCoreParametersTests\|VisualCoreScenesTests'` | no regression |
 | `host-other-framers` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaultsInteractionTests\|WavefrontWeaverInteractionTests\|PhotonOrchardInteractionTests'` | three games on the default view keep their transcripts |
