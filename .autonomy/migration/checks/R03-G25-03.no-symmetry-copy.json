@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "HexCell\\(q: [A-Za-z.]+\\.r, r: [A-Za-z.]+\\.q\\)",
+    "--",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'HexCell\\(q: [A-Za-z.]+\\.r, r: [A-Za-z.]+\\.q\\)' -- Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmithCompiler.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:51:33+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.no-symmetry-copy.log",
+  "log_sha256": "26a97aa4394bdbcb8c97993d6ad627a6372a7597288618d29e4927283efa9fe9",
+  "name": "no-symmetry-copy",
+  "started": "2026-12-27T01:51:33+00:00",
+  "timed_out": false
+}

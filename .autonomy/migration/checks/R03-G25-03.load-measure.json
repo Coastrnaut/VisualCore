@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "GeodeLocksmithCurriculumTests/loadTimeIsPrinted"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter GeodeLocksmithCurriculumTests/loadTimeIsPrinted",
+  "elapsed_seconds": 16.556,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:50:44+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.load-measure.log",
+  "log_sha256": "9385b3ef3c5c7e1c5b5711a4459019842f0b7029f7ce169676bd50143d3e73a9",
+  "name": "load-measure",
+  "started": "2026-12-27T01:50:27+00:00",
+  "timed_out": false
+}

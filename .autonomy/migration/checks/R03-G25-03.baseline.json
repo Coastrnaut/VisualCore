@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GeodeLocksmithCoreTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests",
+  "elapsed_seconds": 19.763,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:47:05+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.baseline.log",
+  "log_sha256": "42c6056a7de7d1e09b61cea41e30e6d69515a8cf3e656bd46216f35008f48990",
+  "name": "baseline",
+  "started": "2026-12-27T01:46:45+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/GeodeLocksmith"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GeodeLocksmith",
+  "elapsed_seconds": 4.84,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:53:25+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.documented-api.log",
+  "log_sha256": "aba2a4285de69a00a1c844b3e52cc6a4d276245ec6b9d23ad4af07a667fe87c2",
+  "name": "documented-api",
+  "started": "2026-12-27T01:53:20+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "env",
+    "VC_WRITE_CURRICULUM=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GeodeLocksmithProbeTests/writeCurriculum"
+  ],
+  "command": "env VC_WRITE_CURRICULUM=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithProbeTests/writeCurriculum",
+  "elapsed_seconds": 37.963,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:50:27+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.resource-write.log",
+  "log_sha256": "bd0607c01a47389a90cd148448d23228ffb867029d1037a8c46c28682a8c7708",
+  "name": "resource-write",
+  "started": "2026-12-27T01:49:49+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "GeodeLocksmithRecompileTests|GeodeLocksmithOracleTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'GeodeLocksmithRecompileTests|GeodeLocksmithOracleTests'",
+  "elapsed_seconds": 28.829,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:51:12+00:00",
+  "gate": "R03-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-03.recompile-measure.log",
+  "log_sha256": "b2371e666331637aa1cc174f557b5d939d24f93b695db99e284e1ac4119b5263",
+  "name": "recompile-measure",
+  "started": "2026-12-27T01:50:44+00:00",
+  "timed_out": false
+}
