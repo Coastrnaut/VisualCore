@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "--diff-filter=a",
+    "955e48710",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Core",
+    "Packages/ExperiencesRound03/ColorVaults/Scene"
+  ],
+  "command": "git diff --exit-code --stat --diff-filter=a 955e48710 -- Packages/ExperiencesRound03/ColorVaults/Core Packages/ExperiencesRound03/ColorVaults/Scene",
+  "elapsed_seconds": 0.023,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:10:56+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.core-scene-unchanged.log",
+  "log_sha256": "854a1fd9c12728873fb1ab828d65c85960183186f83c95febf6731593603a871",
+  "name": "core-scene-unchanged",
+  "started": "2026-12-27T12:10:56+00:00",
+  "timed_out": false
+}

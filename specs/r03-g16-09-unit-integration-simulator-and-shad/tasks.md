@@ -501,15 +501,15 @@ class without a process.
   - Check: `session-27` (row 16), `memory-27` (row 17).
   - Requirements: FR-R03G1609-009 … FR-R03G1609-011; SC-R03G1609-005, SC-R03G1609-006.
   - Depends on: T-033. — Verified 2026-12-27: `session-27` 1 test; `memory-27-r2` with the isolated switch, 12 readings of about 32.0 MB. The first `memory-27` lacked the switch and is not counted.
-- [ ] T-R03G1609-035 (lead) Every Color Vaults suite on iOS 27.2, all switches unset.
+- [X] T-R03G1609-035 (lead) Every Color Vaults suite on iOS 27.2, all switches unset.
   - Files: none.
   - Work: near 540 s it is split into `suites-27-a` (Core and Scene) and `suites-27-b` (experience).
   - Expected: 0 failures; the count is RECORD and is quoted. `testLifecycleRedrawsTheFirstFrame` is among the passed
     tests: it is the evidence for US5 scenario 2.
   - Check: `suites-27` (row 18).
   - Requirements: FR-R03G1609-010, FR-R03G1609-012; SC-R03G1609-003, SC-R03G1609-007.
-  - Depends on: T-034.
-- [ ] T-R03G1609-036 (lead) What did not change.
+  - Depends on: T-034. — Verified 2026-12-27: `suites-27` exit 0: 170 + 11 + 221 Swift Testing tests and 48 XCTests, 0 failures; `testLifecycleRedrawsTheFirstFrame` passed.
+- [X] T-R03G1609-036 (lead) What did not change.
   - Files: none.
   - Work: rows 19, 20, 20b and 21 at once. Row 21 lists own commits only; a commit of another gate that names R03-G16-09
     in its text is told apart by its subject and quoted. A foreign change in the paths of rows 19, 20 or 20b is a
@@ -520,7 +520,7 @@ class without a process.
   - Check: `earlier-stills` (row 19), `game-unchanged` (row 20), `core-scene-unchanged` (row 20b), `vc-lift-only` (row
     21).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
-  - Depends on: T-031.
+  - Depends on: T-031. — Verified 2026-12-27: `earlier-stills`, `game-unchanged` and `core-scene-unchanged` without output; `vc-lift-only` lists 24e9e6895 with exactly the five files.
 - [ ] T-R03G1609-037 (lead) The mirror of CI group f and the local command, alone, after the last source change.
   - Files: none.
   - Expected: 19 tests and 2 suites more than row 2, below 432 s (read from the log, not asserted); the command ends

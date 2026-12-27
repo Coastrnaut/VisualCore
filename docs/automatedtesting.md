@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (touch input of R03-G17-06 and R03-G18-06; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
+Last updated: 2026-12-27 (the regression suites of R03-G16-09; touch input of R03-G17-06 and R03-G18-06; the looks of R03-G20-05 … R03-G23-05; the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
@@ -4386,6 +4386,17 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   - A type-check scan after a build compiles nothing. Remove the module folders first and count the objects
     (`type-check-scan-r2`: 38 objects for 33 files).
   - Five stills in `docs/apps/moire-observatory/stills/ios27` (simulator frames). iOS 26.5 follows at X-R03-G22.
+- **A comparison must be able to fail** (R03-G16-09, 2026-12-27).
+  - The golden stills were first compared after an export refresh. The refresh had put the committed copy into the export,
+    so the row compared a picture with itself. Remove the drawn folder first, set the still switch for that row alone,
+    and look for the missing `SHA256SUMS` of a folder that was really drawn.
+  - A memory suite whose bound is asserted only with its isolation switch passes without it. The tick quotes the switch.
+  - One wrong expected leak count in the export proved that the leak line of the session test fails.
+  - `python3 scripts/color_vaults_regression.py --only host` runs the host part in one command; ten altered saves and levels
+    are refused by name.
+- **Search the worst order, not only the worst state** (R03-G19-06, 2026-12-27). Flashes after edits depend on the order
+  of wishes and on wishes that replace each other. The model found the order, the simulator showed the same count
+  (7 swings, 3 flashes).
 
 ## 6. Keeping this file current
 

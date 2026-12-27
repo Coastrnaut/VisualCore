@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "log",
+    "--name-only",
+    "--oneline",
+    "--grep=R03-G16-09",
+    "955e48710..HEAD",
+    "--",
+    "Packages/VisualCore",
+    "Packages/VisualCoreRendering"
+  ],
+  "command": "git log --name-only --oneline --grep=R03-G16-09 955e48710..HEAD -- Packages/VisualCore Packages/VisualCoreRendering",
+  "elapsed_seconds": 0.036,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:10:56+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.vc-lift-only.log",
+  "log_sha256": "cf8c99255dc9a644db450bbf39040517be3cb79118d74b9f898e48d8c6fb1f8f",
+  "name": "vc-lift-only",
+  "started": "2026-12-27T12:10:56+00:00",
+  "timed_out": false
+}

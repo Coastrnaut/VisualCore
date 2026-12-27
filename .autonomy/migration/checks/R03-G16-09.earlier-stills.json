@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "955e48710",
+    "--",
+    "docs/apps/color-vaults/stills",
+    "docs/apps/color-vaults/stills-lit",
+    "docs/apps/color-vaults/stills-input",
+    "docs/apps/color-vaults/stills-guide",
+    "docs/apps/color-vaults/stills-persistence"
+  ],
+  "command": "git diff --exit-code --stat 955e48710 -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence",
+  "elapsed_seconds": 0.029,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:10:56+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.earlier-stills.log",
+  "log_sha256": "c4d95de2958914f79f992f90c9eefb8dc5f3d73b195b6b49e284f8f33ff4c892",
+  "name": "earlier-stills",
+  "started": "2026-12-27T12:10:56+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "955e48710",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Experience",
+    "Packages/ExperiencesRound03/ColorVaults/Core/Resources",
+    "External"
+  ],
+  "command": "git diff --exit-code --stat 955e48710 -- Packages/ExperiencesRound03/ColorVaults/Experience Packages/ExperiencesRound03/ColorVaults/Core/Resources External",
+  "elapsed_seconds": 0.134,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:10:56+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.game-unchanged.log",
+  "log_sha256": "ff88bc4b3fef30c063637533b5b96555a3f881b2f8f968bcc2bb4d93465c747f",
+  "name": "game-unchanged",
+  "started": "2026-12-27T12:10:56+00:00",
+  "timed_out": false
+}
