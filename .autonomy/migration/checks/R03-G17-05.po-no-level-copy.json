@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "/ LitShading.luminance(",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Scene/OrchardShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e '/ LitShading.luminance(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/OrchardShading.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:56:28+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.po-no-level-copy.log",
+  "log_sha256": "18a7ae19285f808f0ec280e71d62b9672307ce802752de043e95fe84b67bd6af",
+  "name": "po-no-level-copy",
+  "started": "2026-12-27T01:56:28+00:00",
+  "timed_out": false
+}

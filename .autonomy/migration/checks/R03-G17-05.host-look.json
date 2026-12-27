@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhotonOrchardLook",
+    "--skip",
+    "PhotonOrchardLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardLook --skip PhotonOrchardLookPinTests",
+  "elapsed_seconds": 22.204,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:54:36+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.host-look.log",
+  "log_sha256": "fc30842dfdfc1bf2991b7ce7d127f87cd182d17af805a6ab01e281e2b1b54530",
+  "name": "host-look",
+  "started": "2026-12-27T01:54:14+00:00",
+  "timed_out": false
+}
