@@ -61,7 +61,7 @@ D8). (6) A flagged level is refused `unsolvable` when no rule solves it and `unv
   `CurriculumDocument.decodeCatalog` (`CurriculumStore.swift:37`), `StoredJSONValue`, `CanonicalJSON.leastFingerprint`
   (:51), `LevelVarietyPlanner.planCurriculum` (`LevelVariety.swift:215`), `PuzzleValidator.certify` (:26).
   VisualCoreMath: `HexCell` (`rotated(by:)` :59), `RingTurns.wrapped`, `StableHash`. Proposed: `HexSymmetry` (L1).
-- **Storage:** one bundled JSON resource (estimate 55 … 75 KB; the 100 canonical levels alone 30,179 bytes, model).
+- **Storage:** one bundled JSON resource (79,251 bytes; the 100 canonical levels alone 30,179 bytes, model).
 - **Testing:** Swift Testing in `SnowflakeFoundryCoreTests` (host; `sim-27.2` through the export) and
   `VisualCoreMathTests` (L1). Every case at most 10 s serial by measurement or arithmetic, so under 30 s under the
   parallel runner; never a wall-clock assert; no soak.

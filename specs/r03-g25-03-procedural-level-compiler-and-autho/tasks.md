@@ -181,16 +181,16 @@ printed and compared by eye, because the CI mode asserts sums and reasons only. 
   carries the contract, the fixture tables and the source rules. Expected: the stubs build and every shared
   `Curriculum*` helper accepts the closures. Check: `swift build --build-tests` exit 0 in the scratch package, read by
   the lead; no run-check. After: 001. Refs: FR-R03G2503-012, contract `compiler.md` (frozen name list).
-- [ ] T-R03G2503-003 (Lead) Reproduce the model. Expected: the last two lines are "## catalog digest e18d068d…" and
+- [X] T-R03G2503-003 (Lead) Reproduce the model. Expected: the last two lines are "## catalog digest e18d068d…" and
   "prediction digest e4c1ebf5276167eb4e82a7a539e225cfb8ddabc4e8237eb22be0862a35fa9fe5"; "independent re-check passed
   100 of 100"; its standard output equals the reference `out.txt` byte for byte (`cmp`, a shell step). The "tasks"
   values of §Fixtures are printed again from a copy in `<scratch>`; the private folder is not written. About 90 s
-  of CPU, more on a loaded machine. Check: run-check `model`. After: 001. Refs: SC-R03G2503-004, research D0.
+  of CPU, more on a loaded machine. Check: run-check `model`. After: 001. Refs: SC-R03G2503-004, research D0. — Verified 2026-12-26: `model` exit 0; its last lines are the catalog digest `e18d068d…` and the prediction digest `e4c1ebf5…`, both as expected.
 - [ ] T-R03G2503-004 (Lead) Host baseline. Expected: exit 0 and "Test run with 120 tests in 8 suites passed". Check:
   run-check `baseline`. After: 001. Refs: SC-R03G2503-008.
-- [ ] T-R03G2503-005 (Lead) Baselines of the finished code. Expected: `core-unchanged` exits 0 without output over the
+- [X] T-R03G2503-005 (Lead) Baselines of the finished code. Expected: `core-unchanged` exits 0 without output over the
   15 files of R03-G25-01/02; `documented-decls-before` prints 131 declarations, 0 undocumented. Check: run-checks
-  `core-unchanged` and `documented-decls-before`. After: 001. Refs: FR-R03G2503-012, SC-R03G2503-008.
+  `core-unchanged` and `documented-decls-before`. After: 001. Refs: FR-R03G2503-012, SC-R03G2503-008. — Verified 2026-12-26: `core-unchanged` exit 0 without output; `documented-decls-before` exit 0 with 131 declarations, 0 undocumented.
 
 **Checkpoint**: branch decided, baselines recorded, model equal, names frozen. Agents A, B and C may start.
 

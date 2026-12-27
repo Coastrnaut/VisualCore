@@ -286,8 +286,7 @@ the result.
   the `mould` fixture; every draw taken for a one-value range; every accepted draft inside its shape with sorted
   seeds; `solvingRules` equal, rule by rule and in odometer order, to a plain enumeration through
   `SnowflakeFoundryMould.physicalJudge` for the first 45 non-`bare` drafts of band indices 0 … 3 and the first 20 of
-  band index 4 (200 in all, probe seeds; six cases: one per band index 0 … 3, two of ten drafts for 4, about 4 s
-  serial each, since `physicalJudge` builds a lattice per call). The carrier there has no lock and start `000000`:
+  band index 4 (200 in all, probe seeds; seven cases by ranges of drafts, about 28 s serial in all, since `physicalJudge` builds a lattice per call). The carrier there has no lock and start `000000`:
   that rule grows nothing and the growth floor needs 3 or more cells, so it never solves and no draft is skipped.
   Prints each case's seconds. Expected: fail against the stubs. Check: `host-core`. After: 002. Refs: FR-R03G2403-004;
   research D2, D3.
@@ -481,7 +480,7 @@ oracles.
   run-check `probe-full`. After: 044. Refs: FR-R03G2403-004, FR-R03G2403-009.
 - [ ] T-R03G2403-046 [US1] (Lead) Write the resource, alone. Expected: 1 test executed; `PROBE curriculum-digest
   b1f46071…`, `PROBE curriculum-model-digest equal`; attempts 103, 106, 117, 188, 658; 100 `curriculum-line` lines;
-  bytes and seconds noted (estimates 55 … 75 KB, 33 s). The next build copies the file. Check: run-check
+  bytes and seconds noted (79,251 bytes in scratch; estimate 33 s). The next build copies the file. Check: run-check
   `resource-write`. After: 045, 038. Refs: US1-AC1, FR-R03G2403-001, FR-R03G2403-010.
 - [ ] T-R03G2403-047 [US2] (Lead) Measure the recompiles. Expected: 100 entries equal; every `PROBE recompile …
   seconds` at most 10 s serial (worst estimate 7.5 s; 9.3 s with Phase Garden's factor 1.24). A longer case is split

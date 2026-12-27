@@ -312,7 +312,8 @@ the tree that holds whichever have landed. Above 432 s the evidence note records
 `LevelVarietyPlanner.planCurriculum` with scope "r03-g24", palettes hoarfrost, glacier, aurora-ice, dawn-rime,
 polar-night, ranges dendriteGlow 0.8 … 1.2, facetSheen 0.85 … 1.15, growthPace 0.9 … 1.1 (the spec's proposal,
 accepted); world = index / 10 + 1, tier = world. Resource size (estimate): the 100 canonical levels take 30,179
-bytes (model; largest 474), so about 55 … 75 KB with witnesses, notes, variety and keys (R03-G21-03: 66,233 bytes).
+bytes (model; largest 474), so the
+whole file, with witnesses, notes, variety and keys, has 79,251 bytes (first estimate 55 … 75 KB; R03-G21-03: 66,233).
 
 ## Analyze findings (2026-12-26)
 
@@ -323,6 +324,8 @@ bytes (model; largest 474), so about 55 … 75 KB with witnesses, notes, variety
   check with an `inout` seen set (amendment A2 in tasks.md).
 - **Counts.** Snowflake Foundry's own declarations grow by 69, 136 → 205. VisualCore's count is written "N at T-001,
   + 9": the baseline had moved to exactly the figure expected after the lift, so an absolute figure proved nothing.
-- **Costs.** The full probe is split into 13 ranges (D9) and the counter comparison into six cases (D8).
+- **Costs.** The full probe is split into 13 ranges (D9) and the counter comparison into seven cases (D8; six
+  at analyze, one more because band index 3 was halved to stay under 10 s; about
+  28 s for all seven).
 - **Release tests.** `swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION` builds and runs a `@testable` suite (the
   export, and R03-G17-04 … R03-G19-04's `compile-time` records), so `compile-time` keeps its argv.
