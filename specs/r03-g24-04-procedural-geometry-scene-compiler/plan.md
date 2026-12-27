@@ -221,8 +221,9 @@ Group h (lines 347–348 today) becomes:
 ```
 
 No script lists the groups. `docs/automatedtesting.md` names them in prose (first at line 17) and is updated with the
-record. Estimate for h: 260 … 320 s, from Aurora Geode's 170 s, the core suites' 51 s and this gate's 90 … 110 s.
-R03-G25-04 relies on the move. Above 432 s: a tenth group for Snowflake Foundry, measured again before the push.
+record. Estimate for h: 311 … 331 s, the sum of Aurora Geode's 170 s, the core suites' 51 s and this gate's 90 … 110 s.
+R03-G25-04 relies on the move. Above 432 s: a ninth group for Snowflake Foundry with the next free letter, measured
+again before the push. R03-G25-04 reserves the letter i for the same case, so the first gate that needs it takes it.
 
 ## Simulator route
 
@@ -266,7 +267,7 @@ from sibling gates' records.
 | 21 | `no-copy` | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'try!' -e 'squareRoot' -e 'func neighbours' -- <ER3>/SnowflakeFoundry/Scene/SnowflakeFoundryScene.swift <ER3>/SnowflakeFoundry/Scene/SnowflakeFoundrySceneCompiler.swift <ER3>/SnowflakeFoundry/Scene/SnowflakeFoundrySceneCache.swift` | all three files are printed: no own trigonometry, lattice or growth | 1 |
 | 22 | `build-experience` | `timeout 540 swift build --package-path <ER3> --build-tests` | the manifest and the macOS build | 20 |
 | 23 | `documented-decls` | `python3 scripts/check_public_api.py --packages <ER3>/SnowflakeFoundry --baseline .build/r03g2404-sf-api.txt --update` | 270 declarations, 0 undocumented | 1 |
-| 24 | `ci-mirror-h` | `timeout 540 swift test --package-path <ER3> --filter 'AuroraGeode\|SnowflakeFoundry'` | at most 432 s | 320 |
+| 24 | `ci-mirror-h` | `timeout 540 swift test --package-path <ER3> --filter 'AuroraGeode\|SnowflakeFoundry'` | at most 432 s | 331 |
 | 25 | `ci-mirror-a` | `timeout 540 swift test --package-path <ER3> --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|GeodeLocksmith'` | group a without the game | 350 |
 | 26 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundrySceneTests SnowflakeFoundryExperienceTests --result-name r03g2404-sim-27` | 44 and 4 tests; digests equal the pins | 130 |
 | 27 | `stills-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryExperienceTests/SnowflakeFoundryStillTests --result-name r03g2404-stills-27` | five PNGs with the hashes of `sim-27` | 30 |
@@ -319,7 +320,8 @@ No source edit during a row. No other host test while a simulator run is active.
    some cover no pixel at 256. Cup and fence are first drawn there.
 3. **R03-G24-06 (interaction)**: `dialPoint`, `dialPitch` and `cellPoint` give the hit centres. Neighbouring dials are
    at least 46.9 points apart on 390 × 844. The camera is framed once per level: inside one level the bounding radius
-   moves by at most 0.027 and its centre by at most 0.359.
+   moves by at most 0.027 and its centre by at most 0.359. `SphereFraming.orbitLimits` carries the shared reset angles
+   (yaw 0.6, pitch 0.35); this game needs its own, yaw 0 and pitch 1.0.
 4. **R03-G24-07 (interface)**: decides when the verdict is drawn; checks the dial distance under its bars.
 5. **R03-G25-04**: uses L5 and L6 as they stand.
 6. **X-R03-G24**: iOS 26.5, comparison of both runtimes within 2/255, app linking.
@@ -328,9 +330,10 @@ No source edit during a row. No other host test while a simulator run is active.
 
 - **R1** Omission bound for clock and arms: 60 pixels instead of 100. In sf-001 only 86 pixels show the clock.
 - **R2** 30 s is a target for each single host test. The suite's time is recorded, never asserted.
-- **R3** The spec is amended: cache keys 5,335 in all, at most 132 and 26 per level; eviction on one row can happen by
-  bytes on rows 0 and 1 (sf-085 needs 34.9 of 32 MiB); six lifted pieces; R1. Its clarifications list every changed
-  statement under "Amended at plan, 2026-12-27".
+- **R3** The spec is amended: cache keys 5,335 in all, at most 132 and 26 per level; six lifted pieces; R1. Its
+  clarifications list every changed statement under "Amended at plan, 2026-12-27". Corrected at checklist (F1): one row
+  never evicts, by entries or by bytes (at most 19.0 of 32 MiB); the plan had counted 64 bytes per vertex, the cache
+  counts 32.
 - **Lift** `nearest` is the sixth piece; `HexLayout.point(_:origin:)` keeps the form R03-G25-04 uses; this gate makes
   its own VisualCore commit; the recorded raster copies are not edited.
 - **Arm codes** are not decided here (hand-over 1).

@@ -17,12 +17,14 @@ shasum -a 256 .autonomy/private/lead-scripts/g2404/probe.txt  # bb1f7ecf…
 ## Host
 
 ```bash
-swift test --package-path Packages/VisualCore --filter 'HexSymmetryTests|HexLayoutTests|ProjectedCoverageTests'
+swift test --package-path Packages/VisualCore \
+  --filter 'HexSymmetryTests|CurriculumBandAssemblyTests|CurriculumLiftTests|HexLayoutTests|ProjectedCoverageTests'
 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests
 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneProbeTests
 ```
 
-Expected: 44 tests in the scene target (40 scene, 3 probe, 1 pin set). Compare the probe with the model in a shell step:
+Expected: 22 new tests among the five suites of the lift; 44 tests in the scene target (40 scene, 3 probe, 1 pin set).
+Compare the probe with the model in a shell step:
 `grep '^PROBE ' <log> | grep -v 'compile-ms\|scene-digest' | diff - .autonomy/private/lead-scripts/g2404/probe.txt`
 prints nothing.
 

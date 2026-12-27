@@ -148,9 +148,10 @@ world unit. All sizes are proposals until the plan confirms them.
   - Rejected: a turning knob (its angle needs a legend); ball against cube as in the sibling games (2 to 3 px in a
     256-pixel still, not told apart).
 - **C5: What does the verdict look like?** → `solved`: a closed frame of six rods (radius 0.03) with a ball (0.12) on
-  each corner floats just above the walls at y 0.56. `missing(cell)`: a hollow hexagonal cup (0.44 … 0.54, y 0.32 …
-  0.60) on that empty plinth. `excess(cell)`: a low four-cornered fence (0.34 … 0.46, y 0.20 … 0.32) round the foot of
-  that spire. Round-six against four corners, and on a plinth against on the floor, tell the last two apart.
+  each corner floats just above the walls at y 0.56. A rod starts and ends 0.05 from the ball's middle, inside the ball.
+  `missing(cell)`: a hollow hexagonal cup (0.44 … 0.54, y 0.32 … 0.60) on that empty plinth. `excess(cell)`: a low
+  four-cornered fence (0.34 … 0.46, y 0.20 … 0.32) round the foot of that spire. Round-six against four corners, and on
+  a plinth against on the floor, tell the last two apart.
 - **C6: Who decides where ice is?** → Only `SnowflakeFoundryMould.readout`. The scene draws `frames[tick]`, compares
   nothing with the target itself and never grows ice. Age is read from the same frames: the ticks since the cell has
   been ice without a break. The verdict comes from `physicalJudge`.
@@ -177,11 +178,11 @@ world unit. All sizes are proposals until the plan confirms them.
 - **C10: Is anything lifted into VisualCore?** → Yes, six pieces: the hexagonal world layout (Q5), the nearest-mesh
   raster `ProjectedCoverage.nearest` (test support for the visible area) and the four curriculum helpers
   that R03-G24-03 and R03-G25-03 handed
-  over, since both callers exist and neither helper is in VisualCore at `5fbe1c5ee`:
+  over, since both callers exist and none of the four is in VisualCore at `5fbe1c5ee`:
 
 | Helper | Caller 1 | Caller 2 |
 |---|---|---|
-| `CurriculumBandAssembly.assemble` that stamps slot and attempt | SnowflakeFoundryCompiler.swift:115 … 126, :317 | GeodeLocksmithCompiler.swift:256, :625 … 635 |
+| `CurriculumBandAssembly.assemble` that stamps slot and attempt | SnowflakeFoundryCompiler.swift:115 … 126, :317 | GeodeLocksmithCompiler.swift:256, :624 … 635 |
 | `HexSymmetry`: image of a facet index and sorted images of cells | SnowflakeFoundryCompiler.swift:627, :659 | GeodeLocksmithCompiler.swift:539, :562 |
 | the check of an entry's place beside `CurriculumDocument.decodeCatalog` | SnowflakeFoundryCurriculum.swift:516 … 522 | GeodeLocksmithCurriculum.swift:553 … 558 |
 | `CurriculumRepair` that locks where the fewest solutions are left | SnowflakeFoundryCompiler.swift:406 … 428 | GeodeLocksmithCompiler.swift:319 |
@@ -191,8 +192,8 @@ world unit. All sizes are proposals until the plan confirms them.
   game (Q5).
 - **C11: Which CI group runs the scene suites?** → Snowflake Foundry's suites move from group a to group h, beside
   Aurora Geode. Group a took 397 s on a loaded machine on 2026-12-27 and passed its 432 s warning line when Aurora's
-  scene suites were in it; group h took 132 … 150 s. The local mirror of group h is measured on the final tree before
-  the push. Rejected: a tenth group for one game; staying in group a.
+  scene suites were in it; group h took 131 s and, with Aurora's look suites, 170 s. The local mirror of group h is
+  measured on the final tree before the push. Rejected: a ninth group for one game; staying in group a.
 
 ### Session 2026-12-27 (clarify)
 
@@ -232,9 +233,29 @@ The plan's independent model and the lead's rulings changed these statements; th
 | Omission check, clock and arms (US5) | at least 100 pixels | at least 60; only 86 pixels show the clock in sf-001 |
 | Cache keys on one row, every tick | 5,966 in all, at most 147 per level | 5,335 in all, at most 132 (sf-100) |
 | Cache keys on one row, last ticks | at most 27 per level | at most 26 |
-| Eviction on one row during a witness replay | cannot happen | cannot happen by entries; can by bytes on rows 0 and 1 (sf-085, 34.9 of 32 MiB) |
+| Eviction on one row during a witness replay | cannot happen | cannot happen; the plan's "by bytes" was a counting error (checklist F1) |
 | Eviction limit (FR-R03G2404-010) | 256 entries | 256 entries or 32 MiB |
 | Vertex codes (lessons) | every arm its own code | tiles, plinths and spires; arms are left to R03-G24-05 |
+
+### Amended at checklist, 2026-12-27
+
+The findings are listed in [checklists/scene.md](checklists/scene.md):
+
+- F1: one row never evicts during a stored witness replay; the most is 19.0 of 32 MiB (§Model predictions, §Reasons).
+- F2: the rods of the solved frame start 0.05 from the middle of their corner balls, so they share no position with each
+  other (C5, FR-R03G2404-009, §Reasons).
+- F3: a pixel "differs" when any R, G or B byte of the two frames differs, and is "lit" above 8 (US5).
+- F4: the estimate of CI group h is 311 … 331 s; its measured times are 131 and 170 s (C11).
+- F5: a further CI group would be the ninth and takes the next free letter (C11).
+- F6: the limits of the nearest raster are stated (contracts/lift.md L6).
+- F7: the place check answers false when bands · perBand is not representable (contracts/lift.md L3).
+- F8: the quickstart runs all five suites of the lift.
+- F9: the layout's origin is written in one form; the caller adds the height (contracts, research D2).
+- F10: a clock mesh is the same on every row, but the cache keeps one per row (FR-R03G2404-010, data model).
+- F11: the cache keeps the typed error of a build although `MeshCache` drops its type (contracts/scene.md §5).
+- F12: the camera's reset angles are handed on to R03-G24-06 (FR-R03G2404-007, plan).
+- F13: the probe lines "least" and "counterexample" have an exact text (contracts/scene.md §7).
+- F14: C10 says that none of the four helpers is shared yet; one line number is corrected.
 
 ## Product meaning
 
@@ -338,10 +359,12 @@ save each frame as PNG with its SHA-256 and compare it with the CPU projection.
 **Acceptance Scenarios**:
 
 1. **Given** a drawn level, **When** the frame is read back, **Then** at least 95 % of the pixels the CPU projection
-   covers have a lit pixel within 1 px, and at most 2 % of the pixels outside the mask widened by 1 px are lit.
+   covers have a lit pixel within 1 px, and at most 2 % of the pixels outside the mask widened by 1 px are lit. A pixel
+   is lit when its R, G or B byte is above 8 (`StillProbe.isLit`).
 2. **Given** the same frame drawn once without one part kind, **When** both frames are compared, **Then** they differ in
    at least 100 pixels for each kind that is present, in at least 60 for `clock` and `arms`, and in at least 10 for
-   `studs` and `seeds`, so no kind can be missing unnoticed.
+   `studs` and `seeds`, so no kind can be missing unnoticed. A pixel differs when any of its R, G or B bytes differs;
+   both frames come from one run on one runtime.
 3. **Given** a GL program or buffer failure, **When** a frame is drawn, **Then** the drawing reports the reason and
    draws nothing partial, and the game state is untouched.
 
@@ -383,19 +406,21 @@ save each frame as PNG with its SHA-256 and compare it with the CPU projection.
 - **FR-R03G2404-006**: The records MUST state every value of C9 and MUST equal the kernel's frames, readout and
   judgement.
 - **FR-R03G2404-007**: The feature MUST provide the authored camera (Q2) and, for R03-G24-06, the world centre of every
-  dial and cell (§Hit targets). It adds no gesture.
+  dial and cell (§Hit targets). It adds no gesture. The shared orbit limits reset to other angles (plan, hand-over 3).
 - **FR-R03G2404-008**: Each tier MUST have the detail row of C7, and the scene MUST fit the tier's "Crystal solids"
   budget as planned by the shared batch planner. If it does not, the compiler MUST step down one row at a time, record
   the row, and refuse with `budget` when the last row does not fit. Parts and shapes are never dropped.
 - **FR-R03G2404-009**: Every part MUST pass the shared validation with closure required, and its vertex and triangle
   counts MUST equal the formulas of §Model predictions. Shapes merged into one part MUST NOT share a position. They may
-  run into each other only where a rod of the solved frame ends inside its own corner ball. Within a part the shapes
+  run into each other only where a rod of the solved frame ends inside its own corner ball; the two rods of a corner
+  MUST NOT touch each other. Within a part the shapes
   MUST be merged in record order with one vertex count per shape and row, so that R03-G24-05 can code them.
 - **FR-R03G2404-010**: Level-only parts MUST be built once per detail row. Dial, clock, arms and ice parts MUST be built
-  once per key (C2, last column) through the shared `MeshCache`; the key of a rule is its exact number 0 … 728 in base
-  three, never a hash. A part evicted past 256 entries or 32 MiB is built again and MUST be equal. A cached snapshot
-  MUST equal a fresh one. A probe suite MUST print once: pieces and rules bound per row, parts, counts, records digest
-  and judgement of the 200 start and target scenes and of the named fixture scenes, and the cache keys.
+  once per key (C2, last column, and the detail row) through the shared `MeshCache`; the key of a rule is its exact
+  number 0 … 728 in base three, never a hash. A part evicted past 256 entries or 32 MiB is built again and MUST be
+  equal. A cached snapshot MUST equal a fresh one. A probe suite MUST print once: pieces and rules bound per row, parts,
+  counts, records digest and judgement of the 200 start and target scenes and of the named fixture scenes, and the cache
+  keys.
 - **FR-R03G2404-011**: Equal inputs MUST give bit-equal scenes in one build configuration; pins are compared in debug
   builds only. A replay MUST give one scene per rule and tick. A picture in between MUST follow C8. Compiling or drawing
   MUST NOT change the play state. GPU copies MUST belong to the GL context that made them, MUST be released on a memory
@@ -508,12 +533,13 @@ dial's freeze spire is the row's spire.
   … 3.
 - Largest frame of a start or target: 75 ice cells and 163 arms. The largest curriculum part has 8,928 vertices.
 - Memory of one snapshot at the rules bound: about 3.9 MB on row 0 and 2.1 MB on row 3 (64 bytes per vertex and 12 per
-  triangle, assumed).
+  triangle: the `Double` vectors in memory). The cache budget counts the uploaded form, 32 bytes per vertex and 12 per
+  triangle (`MeshCache.byteSize`).
 - Over the 310 witness edits the dial changes 310 times, the ice 303, the arms 301 and the verdict 253 times.
 - Cache keys on one row: at most 26 for a witness shown at its last ticks only, at most 132 when every tick is shown
-  (sf-100; 5,335 over all levels). Four rows with every tick would pass 256 entries; then the oldest are rebuilt. By
-  bytes a single row can evict too: every tick of sf-085's witness needs 34.9 MiB on rows 0 and 1, and the cache holds
-  32 MiB.
+  (sf-100; 5,335 over all levels). By bytes, every tick of a witness needs at most 19.0 MiB on rows 0 and 1 and 9.0 MiB
+  on rows 2 and 3 (sf-085), so one row never evicts. Four rows with every tick can: at most 528 entries (sf-100; 39
+  levels pass 256) and 55.8 MiB (sf-085; 6 levels pass 32 MiB). Then the oldest are rebuilt.
 - Screen: at pitch 1.0 in a 256 × 256 frame one lattice step is 15.2 px in sf-001, 12.9 px in sf-061 and 9.4 px in
   sf-081. A dial pitch is about 27 … 29 px. The value shape in a dial covers at least 28 px of area and its mark at
   least 11 px (a ball; the locked bar is wider).
@@ -640,12 +666,12 @@ picture between two ticks.
 | `flatPrism` or `polar` refuses | positive radii and heights; at least 4 distinct points; the outline's sides are at least one step |
 | `bevelledBox` refuses | a rim bar is at least 0.635 long; the lock bar at least 0.72 × 0.16 × 0.16; bevels below half the smallest side |
 | `framed` refuses | unit axes along the six facets (length error far below 1e-9), finite origins |
-| `revolution`, `band`, `sphere` or `capsule` refuses | fixed positive radii; P at least 1.2; frame rods at least 0.875 long |
+| `revolution`, `band`, `sphere` or `capsule` refuses | fixed positive radii; P at least 1.2; frame rods at least 0.775 long |
 | `beads` or `star` refuses | called only when there is a stud; at least one seed; equal counts |
 | `merged` over its budget | largest part 24,624 vertices of 262,144 |
 | an age outside 0 … 8 | age is at most the shown tick, and T is at most 8 |
 | a rule number outside 0 … 728 | six values 0 … 2 after the board check |
-| cache eviction by entries on one row during a witness replay | at most 132 of 256 entries for the stored witnesses; eviction by bytes can happen (sf-085 on rows 0 and 1), and the part is then rebuilt equal |
+| cache eviction on one row during a witness replay | at most 132 of 256 entries and 19.0 of 32 MiB for the stored witnesses; over several rows it can happen, and the part is then rebuilt equal |
 
 ## Rejection as a duplicate
 

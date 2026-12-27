@@ -24,7 +24,7 @@ The spec was amended on 2026-12-27 (plan R3); its column shows the draft's figur
 |---|---|---|---|
 | Cache keys, every tick | 5,966 in all, at most 147 | 5,335, at most 132 (sf-100) | the spec counted absent arms and repeated rules |
 | Cache keys, last ticks | at most 27 | at most 26 | the same |
-| Eviction on one row | cannot happen | can, by bytes, on rows 0 and 1: sf-085 needs 34.9 MiB of 32 | the entry limit is not the only limit; a test rebuilds and compares |
+| Eviction on one row | cannot happen | the same: at most 19.0 of 32 MiB (sf-085, rows 0 and 1) | `MeshCache` counts 32 bytes per vertex and 12 per triangle; several rows can evict, and a test rebuilds and compares |
 | A code for every arm | codes 0 … 255 | 163 arms in the curriculum, 342 in the rules | hand-over to R03-G24-05 |
 | Clock in the omission check | at least 100 pixels | 86 pixels show it in sf-001 and sf-021 | plan R1 |
 | Mould cells | 7 … 127 | 7 … 127 | the doc line SnowflakeFoundryMould.swift:51 says 19 … 127; the bounds 1,1,1,1,1,1 give 7 |
@@ -43,8 +43,9 @@ that each gate makes its own VisualCore commit with its own baseline update and 
 ## D2 — `HexLayout` as a namespace
 
 R03-G25-04 calls `HexLayout.point(_ cell: HexCell, origin: Vec3)` and expects an `enum`. An earlier draft of this plan
-had a value with an origin inside. The namespace serves both: Geode Locksmith passes zero, this scene passes
-(−cx, y, cr · √3 ÷ 2). A second `point` takes fractional places, because walls stand at offset 7/8.
+had a value with an origin inside. The namespace serves both: Geode Locksmith passes zero, this scene passes (−cx, 0, cr
+· √3 ÷ 2) and adds the height of each shape itself. A second `point` takes fractional places, because walls stand at
+offset 7/8.
 
 - Rejected: a stored origin (two forms for one formula); a `LatticeLayout` option (that lattice is square).
 
@@ -84,8 +85,12 @@ Bar axes: facet i runs along `HexCell.directions[i + 1]`. The model checks this 
 Keys are packed integers without collisions: row, kind, index and an exact code (contract §5). The rule number replaces
 a hash. Level parts are kept once per row outside the cache.
 
-- Rejected: raising the byte limit (one level of 100, and only when every tick of a whole witness is replayed); keying
-  arms and ice by their cells (longer keys, few extra hits).
+One row with every tick of a witness stays below both limits (132 of 256 entries, 19.0 of 32 MiB). All four rows do not
+(528 entries, 55.8 MiB); then parts are rebuilt. The row is in every key, so a clock, which looks the same on all rows,
+is built once per row.
+
+- Rejected: raising a limit (a player stays on one row); a clock key without the row (a second key form for a mesh of at
+  most 288 vertices); keying arms and ice by their cells (longer keys, few extra hits).
 
 ## D7 — Camera and visibility
 
@@ -102,7 +107,10 @@ The test leaves `mould` and `console` out: both end at y 0.20, below every other
 
 ## D8 — Closed parts and gaps
 
-Every shape is a closed solid and shapes of one part do not touch, so a part stays closed when merged. The least gap,
+Every shape is a closed solid and shapes of one part do not touch, so a part stays closed when merged. One exception is
+meant: a rod of the solved frame ends inside its corner balls. Its axis stops 0.05 short of the ball's middle. If it
+ran to the middle, the two rods of a corner would share two vertices there (12 in the frame), because both would have a
+ring about the same point. At 0.05 their ends stay 0.0266 apart. The least gap,
 0.0362 P between pips and tiles, is between two parts. All gaps: data-model.md. The model checked all 26,520 legal
 moulds for walls and layout.
 
@@ -121,9 +129,9 @@ compared in debug only.
 
 ## D11 — CI
 
-Group a's mirror took 397 s on a loaded machine on 2026-12-27; group h took 170 s with Aurora Geode alone
-(R03-G23-05). Moving the game keeps both under 432 s by estimate; `ci-mirror-h` and `ci-mirror-a` decide before the
-push.
+Group a's mirror took 397 s on a loaded machine on 2026-12-27; group h took 131 s (R03-G23-04) and 170 s (R03-G23-05)
+with Aurora Geode alone. Moving the game keeps both under 432 s by estimate (h: 311 … 331 s); `ci-mirror-h` and
+`ci-mirror-a` decide before the push.
 
 ## D12 — Not a duplicate
 

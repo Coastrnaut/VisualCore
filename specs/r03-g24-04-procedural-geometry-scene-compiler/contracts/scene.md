@@ -96,7 +96,9 @@ declarations; section 6 adds 11. Snowflake Foundry goes from 205 to **270**.
 ```swift
 /// The places of one level: the shared layout with this level's origin, the outline's corners and the dials.
 struct SnowflakeFoundrySceneLayout: Sendable, Equatable {
-    let origin: Vec3            // of HexLayout.point: (-cx, 0, cr * rowStep), (cx, cr) the middle of the outline's box
+    /// The origin for HexLayout.point: (-cx, 0, cr * rowStep), (cx, cr) the middle of the outline's box. Each shape
+    /// adds its own height.
+    let origin: Vec3
     let pitch: Double           // P = max(1.2, 0.24 * longer side of that box)
     let consoleNorth: Double    // the outline's southern edge + 0.30
     init(level: SnowflakeFoundryLevel)
@@ -145,7 +147,7 @@ P is the dial pitch; "row" columns are vertices per detail row 0 / 1 / 2 / 3. Sh
 | `clock` 0 | pip 0 … T − 1 from west to east: hexagon 0.10 P, P ÷ 3 apart, 0.24 P tall below `tick`, else 0.05 P | 36 |
 | `arms` 0 | per ice cell, row-major, per direction j = 0, 1, 2 with ice there: outline turned by j · 60°, middle between both cells, y 0.36 … 0.44 | 72 / 72 / 24 / 24 |
 | `ice` 0 | spire 0.22, y 0.20 … 0.62 + 0.06 · age, per ice cell, row-major | 108 / 108 / 72 / 72 |
-| `verdict` 0 `solved` | ball 0.12 on corner 0 … 5, then rod 0.03 from corner i to i + 1, all at y 0.56, offset 7/8 | ball 145 / 101 / 65 / 37; rod 44 / 44 / 22 / 22 |
+| `verdict` 0 `solved` | ball 0.12 on corner 0 … 5, then rod 0.03 from corner i to i + 1, its axis 0.05 short of both corners; all at y 0.56, offset 7/8 | ball 145 / 101 / 65 / 37; rod 44 / 44 / 22 / 22 |
 | `verdict` 0 `missing` | cup 0.44 … 0.54, y 0.32 … 0.60, 6 segments, flat normals | 144 |
 | `verdict` 0 `excess` | fence 0.34 … 0.46, y 0.20 … 0.32, 4 segments, flat normals | 96 |
 
@@ -192,7 +194,9 @@ text after another in curriculum order, start before target, ticks ascending:
 family budget is `.tier`) → one `SnowflakeFoundryMould.readout`, which every part and record uses; `readoutHash` and
 `judge` give the closing lines → rows from the tier's own row down (`SceneRowPlan.firstFitting`), `.budget` with the
 last row's vertices when none fits → `.mesh` for a builder error or an open part (`SceneMeshBuild.closed`). A refused
-call builds nothing and leaves both build counters as they were.
+call builds nothing and leaves both build counters as they were. `MeshCache.mesh(for:build:)` is `rethrows` and loses
+the error type: the cache uses a plain `catch`, passes a `SnowflakeFoundrySceneError` on unchanged and turns anything
+else into `.mesh(part:reason:)`, as Aurora Geode's does. No `catch let … as` stands on a typed-throws call.
 
 `MeshCache(maxEntries: 256)` at the shared default of 32 MiB, one cache per level, packed exact key:
 
@@ -202,10 +206,12 @@ kind 0 dial:  code = value (0 ... 2)       kind 1 clock: code = tick (0 ... 8)
 kind 2 arms, 3 ice: code = ruleNumber * 9 + tick       (at most 6,560)
 ```
 
-Lock, places and T are the level's. Mould, rim, studs, target, seeds and console are kept per row (`levelBuilds`). The
-verdict is built per snapshot. Absent arms are never looked up. Expected keys with every tick on one row: 5,335 in all,
-at most 132 for one level (sf-100); at the last ticks only, at most 26. **Bytes can evict before entries do**: a full
-replay of sf-085 needs 34.9 MiB on rows 0 and 1. An evicted part is built again and must be equal.
+The row is in every key, so a clock is built once per row although it looks the same. Lock, places and T are the
+level's. Mould, rim, studs, target, seeds and console are kept per row (`levelBuilds`). The verdict is built per
+snapshot. Absent arms are never looked up. Expected keys with every tick on one row: 5,335 in all, at most 132 for one
+level (sf-100); at the last ticks only, at most 26. By bytes (`MeshCache.byteSize`: 32 per vertex, 12 per triangle) a
+full replay on one row needs at most 19.0 MiB (sf-085), so nothing is evicted there. On all four rows it needs up to 528
+entries (sf-100) and 55.8 MiB (sf-085). An evicted part is built again and must be equal.
 
 ## 6. Experience (`SnowflakeFoundry/Experience`, iOS)
 
@@ -241,7 +247,7 @@ parts of one kind out of the hand-over to `PartMeshDrawing`; the omission test n
 | `everyPartIsClosed` | shared validation with closure over every distinct part of those scenes |
 | `everySceneFitsItsTier`, `rowsShrink`, `rulesBoundFitsEveryTier`, `budgetsExistForEveryTier` | FR-008, SC-002 |
 | `stepDownSeam` | sf-087 target, tier 0, budgets 23,600 / 22,000 / 14,000 / 12,500 use rows 0 / 1 / 2 / 3; 12,329 is refused with `budget(tier: 0, vertices: 12330)` |
-| `outlineIsTheFacets`, `cellShapesStayInsideTheWalls`, `shapesKeepTheirGaps` | C1; six sides on the shortest mould; gaps of data-model.md |
+| `outlineIsTheFacets`, `cellShapesStayInsideTheWalls`, `shapesKeepTheirGaps` | C1; six sides on the shortest mould; gaps of data-model.md; no position shared by two shapes of a part, the solved frame included |
 | `levelPartsShowTheLevel`, `dialsShowCountValueAndLock`, `clockShowsTheTick` | FR-003, FR-004 |
 | `spiresStandOnTheFrame`, `spireHeightIsTheAge`, `armsJoinTheNeighbours`, `starStandsUnderASpire` | FR-005 against the test-side growth |
 | `verdictOnlyAtTheLastTick`, `verdictFollowsThePhysicalJudge` | C5, Q4; all 98 cups, 2 fences, 100 frames |
@@ -261,6 +267,9 @@ parts of one kind out of the hand-over to `PartMeshDrawing`; the omission test n
 - `SnowflakeFoundryStillTests` (4 tests, iOS): `stillsMatchTheCPUCoverage` (16 renderers each), `everyKindIsSeen`
   (omission: at least 100 differing pixels per kind, 10 for studs and seeds; clock and arms 60, see below),
   `releaseAndRebuild`, `failureDrawsNothingPartial`.
+
+A pixel differs when any R, G or B byte of the two read-backs differs (same run, same runtime); it is lit by
+`StillProbe.isLit`, a byte above 8.
 
 **Omission.** The model counts the pixels that show each kind in the five stills. The least are clock 86 (sf-001 and
 sf-021, two ticks), arms 111 (sf-001), ice 177 (sf-001), verdict 210 and rim 312 (sf-081), studs 22 (sf-061), seeds 22
@@ -296,9 +305,9 @@ The model writes them to `probe.txt`: 334 lines, SHA-256
 | 4 | `PROBE piece row=<k> mould= bar= stud= plinth= star= console= disc= spire= thaw= ball= arm= rod= cup= fence=`, each `<vertices>/<triangles>` |
 | 4 | `PROBE rules_bound row=<k> vertices=<v> triangles=<t> parts=16 largest=<v>` |
 | 206 | `PROBE scene <id> <start\|target\|solution> parts=<n> v0..v3=<v,v,v,v> t0..t3=<t,t,t,t> records=<first 16 hex> judgement=<text>`: 200 of the curriculum, then fx-small start and solution, cx-symmetry start, wide start and solution, thaw solution |
-| 4, 4, 4 | `PROBE rows_sum row=<k> vertices=<v>`; `PROBE largest row=<k> <id> <start\|target> vertices=<v>`; `PROBE least …`; the first in curriculum order on a tie |
+| 4, 4, 4 | `PROBE rows_sum row=<k> vertices=<v>`; `PROBE largest row=<k> <id> <start\|target> vertices=<v>`; `PROBE least row=<k> <id> <start\|target> vertices=<v>`; the first in curriculum order on a tie |
 | 101 | `PROBE cache_keys <id> all=<n> last=<n>` per level, then `PROBE cache_keys total=<n>` |
-| 3 | `PROBE counterexample cx1 …`, `cx2 …`, `cx3 …` |
+| 3 | `PROBE counterexample cx1 sf-022 ice=6 ever=8`; `PROBE counterexample cx2 sf-041 judgement=missing:0.-4 missing=16 excess=8`; `PROBE counterexample cx3 sf-001 target=7 turned=13 outside=6` |
 | 4 | `PROBE records_digest last\|all <hex>`, `PROBE counts_digest last\|all <hex>` |
 
 `counts_digest` hashes one line "<id> <start|target> <tick> <row> <parts> <vertices> <triangles>\n" per scene: 800 lines

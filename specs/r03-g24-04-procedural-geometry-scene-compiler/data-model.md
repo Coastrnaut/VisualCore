@@ -28,7 +28,7 @@ Names carry the full prefix `SnowflakeFoundry`. Shapes, sizes and merge order: c
 | mould, studs, target, seeds, console | yes | no | no | no | with the row's level entry |
 | rim | yes | yes | no | no | with the row's level entry |
 | dial k | place, lock | yes | its value | no | `MeshCache`, code value |
-| clock | T, place | no | no | yes | `MeshCache`, code tick |
+| clock | T, place | no (key only: one build per row) | no | yes | `MeshCache`, code tick |
 | arms, ice | place | yes | yes | yes | `MeshCache`, code rule number · 9 + tick |
 | verdict | yes | yes | yes | last only | per snapshot |
 
@@ -44,6 +44,9 @@ edit changes another part.
 | arm to arm at one cell | 0.20 (12 points), 0.24 (4) | tile to lock bar | 0.0662 P |
 | spire to spire | 0.56 | pip to pip | 0.160 P |
 
+In the solved frame a rod and its two corner balls run into each other on purpose. Its axis stops 0.05 short of each
+ball's middle, so the two rods of a corner stay 0.0266 apart.
+
 Between parts: plinth to the inner side of a wall 0.1678; pips to the northern tiles 0.0362 P. P is 1.2 … 3.36.
 
 ## Volumes (model)
@@ -58,7 +61,7 @@ Between parts: plinth to the inner side of a wall 0.1678; pips to the northern t
 | Rules bound | 54,101 / 51,945 / 30,573 / 29,057 vertices; 35,552 / 31,796 / 18,612 / 16,136 triangles; 342 arms |
 | Largest curriculum frame | 75 ice cells, 163 arms, 8,928 vertices in one part |
 | Cache keys on one row | every tick 5,335, at most 132 (sf-100); last ticks at most 26 |
-| Cached bytes, every tick of one witness | at most 34.9 MiB on rows 0 and 1 (sf-085, the only level above 32 MiB), 16.7 MiB on rows 2 and 3 |
+| Cached bytes, every tick of one witness (32 per vertex, 12 per triangle) | one row: at most 19.0 MiB on rows 0 and 1, 9.0 MiB on rows 2 and 3 (sf-085); all four rows: 55.8 MiB and at most 528 entries (sf-100) |
 | Distinct meshes behind all sweeps, with a cache per level | 10,842 with 6.87 million vertices |
 | Bounding radius | 4.99 … 10.67; inside one level it moves by at most 0.027, its centre by at most 0.359 in y |
 

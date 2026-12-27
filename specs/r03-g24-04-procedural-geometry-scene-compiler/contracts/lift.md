@@ -27,7 +27,7 @@ extension CurriculumBandAssembly {
 - It calls the existing `assemble`. Its candidate closure starts at slot `max(0, authored)`, attempt 0. A success passes
   `stamped(value, slot, attempt)` on with order, fingerprint and key unchanged, then slot + 1 and attempt 0. A rejection
   adds 1 to attempt and is returned unchanged. Checked values are never stamped.
-- **Both callers** hold this closure word for word: `SFCompiler.swift:115`, `GLCompiler.swift:625`. There is no
+- **Both callers** hold this closure word for word: `SFCompiler.swift:115`, `GLCompiler.swift:624`. There is no
   difference to bridge. Each passes `value.placed(slot:attempt:)`; `Accepted.placed` stays.
 - Other round-three compilers count the same way. They are left alone; a later gate of each game may adopt it.
 
@@ -65,6 +65,8 @@ extension CurriculumDocument {
 
 - True exactly when `bands` ≥ 0, `perBand` ≥ 1, there are bands · perBand entries and for each position p: index = p,
   band = p ÷ perBand, and the level is an object whose `id` is the string `CurriculumText.levelID(prefix:index:)` of p.
+  False, never a trap, when bands · perBand does not fit an `Int` (`multipliedReportingOverflow`). With `bands` 0 it is
+  true for no entries.
 - **Both callers** hold the same checks: `SFCurriculum.swift:515`, `GLCurriculum.swift:552`. They test all bands first,
   then indices and ids; the lift tests entry by entry. Every refusal is `.resource`, so the order cannot be seen. A
   `Bool` keeps the error type out: `guard document.standsInPlace(…) else { throw .resource }`. `checkPlaces` and
@@ -122,9 +124,9 @@ public enum HexLayout {
   one call site needs no change, and its row `lift-in-head` (`enum HexLayout`) holds.
 - x = origin.x + (q + r ÷ 2), z = origin.z − r · `rowStep`; `rowStep` is `3.0.squareRoot() / 2`. The cell 0.0 at the
   zero origin gives z = +0, not −0.
-- **Snowflake Foundry** passes `Vec3(−cx, y, cr · rowStep)`. For all 26,520 legal moulds cx is a multiple of ¼ and cr of
-  ½ (model), so x is exact. z has at most three roundings. Its walls stand at offset 7/8, between cells, so the second
-  `point` is needed.
+- **Snowflake Foundry** passes `Vec3(−cx, 0, cr · rowStep)` and adds the height of each shape itself. For all 26,520
+  legal moulds cx is a multiple of ¼ and cr of ½ (model), so x is exact. z has at most three roundings. Its walls stand
+  at offset 7/8, between cells, so the second `point` is needed.
 - Both scenes are the first callers, so nothing is forwarded.
 
 ## L6 — `ProjectedCoverage.nearest(_:viewProjection:size:)` (VisualCoreScenes, new file ProjectedCoverage+Nearest.swift)
@@ -158,11 +160,15 @@ VisualCoreTestSupport cannot hold it, because that target does not depend on Vis
 
 - `nearest` is the common part with depth start 1 and "less". It returns indices only; that is all both hexagonal scenes
   need. The shape inside a part follows from the triangle index.
+- Limits: `size` is in `ProjectedCoverage.sizeRange` (1 … 4,096), else a precondition stops, as in `mask`. A point at or
+  beyond the far plane (depth ≥ 1) is dropped; there is no near clip, but a triangle with a vertex behind the eye is
+  skipped whole. No mesh gives −1 everywhere. Both lists hold size · size values.
 - Position, normal, `contested` and face culling are left out. The visitor is Aurora Geode's form without them. A later
   gate that lets the four copies forward would extend it and make it public. **The recorded copies are not edited
   here.**
-- The union of `nearest`'s pixels should equal `mask` of the same meshes. The two use different arithmetic for the
-  inside test, so an edge exactly through a pixel centre may differ; the test uses shapes without such an edge.
+- The union of `nearest`'s pixels should equal `mask` of the same meshes when all lie before the far plane; `mask` has
+  no depth limit. The two use different arithmetic for the inside test, so an edge exactly through a pixel centre may
+  differ; the test uses shapes without such an edge.
 
 ## Forwards and what must not change
 
@@ -187,8 +193,8 @@ the script counts equal first lines of a module once.
 |---|---|
 | `HexSymmetryTests` | `facetIndexMatchesFormImage` (12 × 6), `facetIndexWraps`, `imagesAreSortedAndShifted` |
 | `CurriculumBandAssemblyTests` | `stampedValuesCarrySlotAndAttempt` (a scripted candidate with rejections), `stampedEqualsPlainApartFromTheStamp`, `checkedValuesAreNotStamped` |
-| `CurriculumLiftTests` | `placesHold`, `everyMisplacementIsRefused` (count, band, index, id, missing id, level that is no object), `lockedTakesTheFewestLeft`, `lockedTakesTheFirstOnATie`, `lockedRefuses` (rounds spent, most locked, no variable, no difference), `lockedKeepsAProbeFailure` |
+| `CurriculumLiftTests` | `placesHold`, `everyMisplacementIsRefused` (count, band, index, id, missing id, level that is no object, product out of range), `lockedTakesTheFewestLeft`, `lockedTakesTheFirstOnATie`, `lockedRefuses` (rounds spent, most locked, no variable, no difference), `lockedKeepsAProbeFailure` |
 | `HexLayoutTests` (new file) | `originIsPlusZero`, `neighboursAreOneApart`, `placeEqualsCell`, `originMovesEveryPoint`, `directionsMatchTheRing` |
-| `ProjectedCoverageTests` | `nearestCoversTheMask`, `nearestTakesTheNearerMesh`, `nearestKeepsTheFirstOnATie`, `nearestNamesTheTriangle`, `nearestSkipsATriangleBehindTheEye` |
+| `ProjectedCoverageTests` | `nearestCoversTheMask`, `nearestTakesTheNearerMesh`, `nearestKeepsTheFirstOnATie`, `nearestNamesTheTriangle`, `nearestSkipsATriangleBehindTheEye` (and one beyond the far plane) |
 
 22 tests. `Packages/VisualCore/README.md` gets one paragraph.
