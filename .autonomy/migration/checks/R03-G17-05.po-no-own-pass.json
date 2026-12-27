@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardLitDrawing.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:56:28+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.po-no-own-pass.log",
+  "log_sha256": "6dfca06e5bc673beba7a726a20e1a459cbc15b73a330f012f9d5547cb67ffe77",
+  "name": "po-no-own-pass",
+  "started": "2026-12-27T01:56:28+00:00",
+  "timed_out": false
+}

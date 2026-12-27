@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:56:28+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.po-no-vc-copy.log",
+  "log_sha256": "b1dd8ee4bebb2c453146bd0ee430b3ea011d061d9d4d0aa427a44180e855d05d",
+  "name": "po-no-vc-copy",
+  "started": "2026-12-27T01:56:28+00:00",
+  "timed_out": false
+}

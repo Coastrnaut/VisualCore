@@ -366,14 +366,31 @@ let package = Package(
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G17-05: the shared emissive glow (iOS only).
+                               .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G17-05: the shared lighting, glass, wave, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "PhotonOrchard/Experience"),
         .testTarget(name: "PhotonOrchardExperienceTests",
                     dependencies: ["PhotonOrchardExperience", "PhotonOrchardScene", "PhotonOrchardCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
-                                   .product(name: "VisualCoreMath", package: visualCore)],
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   // R03-G17-05: the shared emissive glow (iOS only).
+                                   .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G17-05: the shared lighting, glass, wave, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "PhotonOrchard/ExperienceTests"),
         // R03-G16-01: Color Vaults' pure rule kernel on the shared hue ring, arc test, drive tree and its wall pairs.
         .target(name: "ColorVaultsCore",
