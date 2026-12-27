@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "TickBlend",
+    "--",
+    "Packages/VisualCore/README.md"
+  ],
+  "command": "git grep -n -F -e TickBlend -- Packages/VisualCore/README.md",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:42:01+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.readme-lift.log",
+  "log_sha256": "ff485bfee3c4d9c2b8ad2da08c676047cae16cffe6825541a32658c9fe19d44b",
+  "name": "readme-lift",
+  "started": "2026-12-27T01:42:01+00:00",
+  "timed_out": false
+}

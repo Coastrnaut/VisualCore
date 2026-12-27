@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/PendulumTimeglass",
+    "--baseline",
+    ".build/r03g1905-pt-api-before.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1905-pt-api-before.txt --update",
+  "elapsed_seconds": 0.033,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:42:01+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.documented-decls-before.log",
+  "log_sha256": "4936b87297013b9f0b81bdeeea6a8f33f95d65b627d30e79306a8a925a5e7896",
+  "name": "documented-decls-before",
+  "started": "2026-12-27T01:42:01+00:00",
+  "timed_out": false
+}

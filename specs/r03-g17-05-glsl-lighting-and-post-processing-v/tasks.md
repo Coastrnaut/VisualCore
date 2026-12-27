@@ -119,7 +119,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1705-001 (lead) The branch read and the baselines, before any install.
+- [X] T-R03G1705-001 (lead) The branch read and the baselines, before any install.
   - Read `docs/api/visualcore-public-api.txt` at HEAD for the two lines of contracts/translucent.md §Shared API. Both
     present: branch B, and the read is recorded as row T6. None present: branch A, and the same argv is run by hand
     (exit 1), not as a run-check. Exactly one present: stop, read R03-G18-05's lift and settle the contract first (A9).
@@ -133,7 +133,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
   - Check: `documented-decls-before` (row 4): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1705-po-api-before.txt --update`.
   - Check (branch B): `translucent-present` (row T6): `git grep -n -F -e "public var translucentClasses: Set<Int>" -e
-    "public static func farToNear(" -- docs/api/visualcore-public-api.txt`.
+    "public static func farToNear(" -- docs/api/visualcore-public-api.txt`. — Verified 2026-12-26: `baseline`, `api-before` (6,580) and `documented-decls-before` (302, 0 undocumented) exit 0; neither line of the contract was in the API file before the lift: branch A.
 - [X] T-R03G1705-002 (lead) The model `.autonomy/private/lead-scripts/g1705/run_all.py` runs from the repository root.
   - Expected: 9 "reproduced yes" lines and `prediction digest
     e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c`. Any other digest stops the gate: no number of the
@@ -152,18 +152,18 @@ parity cells are formulas of (x, y). The values below come from the model run re
 
 ### Lift 1: the levelled colour
 
-- [ ] T-R03G1705-004 [P] (agent A) `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLevelledTests.swift`,
+- [X] T-R03G1705-004 [P] (agent A) `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitLevelledTests.swift`,
   written first (Swift Testing, 5 tests, contracts/level.md §Tests):
   - `matchesTheFormula`: 12 wheel hues and a 16 × 16 colour grid × levels 0, 0.25, 0.56, 1, 2.5, bit for bit;
   - `matchesTheInlinePoolFormula`: 12 hues × a in 0.1 … 1.2 (step 0.1) × 64 weights w (0 … 1) equal `h / y * (a * w)`
     bit for bit;
   - `luminanceIsTheLevel`: within 1e-12 · max(1, L) for the 12 hues and levels 0 … 2.5 in 0.25 steps;
-  - `zeroAndBlackGiveZero`: black and (−1, 0, 0) give `.zero`; `nanPropagates`: a NaN level gives NaN channels.
-- [ ] T-R03G1705-005 (agent A) `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Levelled.swift` exactly as
+  - `zeroAndBlackGiveZero`: black and (−1, 0, 0) give `.zero`; `nanPropagates`: a NaN level gives NaN channels. — Verified 2026-12-26: `host-shader-source` exit 0, 5 tests.
+- [X] T-R03G1705-005 (agent A) `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading+Levelled.swift` exactly as
   contracts/level.md §Swift: `public static func levelled(_ colour: SIMD3<Double>, luminance: Double) -> SIMD3<Double>`,
   zero for Y ≤ 0, `colour / y * luminance` in this order.
   - The parameter shadows the static function, so the body writes `LitShading.luminance(colour)` (A30). Expected: T-004
-    passes at T-012.
+    passes at T-012. — Verified 2026-12-26: `host-shader-source` exit 0, 5 tests.
 - [ ] T-R03G1705-006 [P] (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/level.glsl` exactly
   as contracts/level.md §GLSL: guard `VC_LEVEL_GLSL`, `#include "vc/lighting.glsl"`, `return colour /
   max(vc_litLuminance(colour), 1e-5) * luminance;`.
@@ -176,12 +176,12 @@ parity cells are formulas of (x, y). The values below come from the model run re
 
 ### Lift 2: translucent classes and the far-to-near order (branch A only)
 
-- [ ] T-R03G1705-008 [P] (agent F, branch A) `Packages/VisualCore/Tests/VisualCoreScenesTests/FarToNearTests.swift`,
+- [X] T-R03G1705-008 [P] (agent F, branch A) `Packages/VisualCore/Tests/VisualCoreScenesTests/FarToNearTests.swift`,
   written first: the order of a known lattice from two eyes, ties by rising index, empty and single input, a non-finite
-  centre first, equal output on repeated calls.
-- [ ] T-R03G1705-009 (agent F, branch A) `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming+DrawOrder.swift`:
+  centre first, equal output on repeated calls. — Verified 2026-12-26: `far-to-near` exit 0, 6 tests.
+- [X] T-R03G1705-009 (agent F, branch A) `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming+DrawOrder.swift`:
   `public static func farToNear(_ centres: [Vec3], eye: Vec3) -> [Int]` in an extension of the enum `SphereFraming`,
-  with the contract's `///` text and no game word. Expected: T-008 passes at T-012.
+  with the contract's `///` text and no game word. Expected: T-008 passes at T-012. — Verified 2026-12-26: `far-to-near` exit 0, 6 tests.
 - [ ] T-R03G1705-010 [P] (agent F, branch A)
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPartTranslucentTests.swift` with the nine tests of
   contracts/translucent.md §Tests: `emptySetIsByteEqual`, `premultipliedComposite` (opacities 0.3, 0.5 and 1),
@@ -199,7 +199,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
 
 ### Install, baseline and the Color Vaults adoption
 
-- [ ] T-R03G1705-012 (lead) Open the lift window and install A's four files and, on branch A, F's four. Edit
+- [X] T-R03G1705-012 (lead) Open the lift window and install A's four files and, on branch A, F's four. Edit
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift`: `"vc/lamp.glsl"` loses its `]`
   for a comma, and the next line reads `"vc/level.glsl"]   // R03-G17-05 lift (clarify Q1)`.
   - Expected: 5 levelled tests and every shader-source test pass; 0 undocumented twice; no slow expression in the new
@@ -226,7 +226,7 @@ parity cells are formulas of (x, y). The values below come from the model run re
     Packages/ExperiencesRound03/PhasePrism/Experience/PhasePrismLitDrawing.swift
     Packages/ExperiencesRound03/PolarWaveglass/Experience/PolarWaveglassLitDrawing.swift
     Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift
-    Packages/ExperiencesRound03/StandingWaveGarden/Experience/StandingWaveGardenLitDrawing.swift`.
+    Packages/ExperiencesRound03/StandingWaveGarden/Experience/StandingWaveGardenLitDrawing.swift`. — Verified 2026-12-26: `host-shader-source` 5, `host-shader-source-all` 125, `far-to-near` 6 tests; `documented-api`, `documented-api-rendering`, `type-check-scan-vc` exit 0 with no warning in the new files; `callers-no-translucent` lists all ten files. The simulator part is T-039.
 - [ ] T-R03G1705-013 (lead) API baseline, both package READMEs and the lift commit.
   - `Packages/VisualCore/README.md` and `Packages/VisualCoreRendering/README.md` each get a paragraph on
     `LitShading.levelled` and `vc_litLevelled`; on branch A each also names `translucentClasses` and `farToNear`.

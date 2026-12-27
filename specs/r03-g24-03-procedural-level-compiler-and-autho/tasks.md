@@ -187,8 +187,8 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
   equals the reference `out.txt` line by line (`cmp`, a shell step). The "tasks" values of §Fixtures are printed again
   from a copy of the model in `<scratch>`; the private folder is not written. Check: run-check `model`; the tasks
   values quoted in the tick. After: 001. Refs: SC-R03G2403-004, clarify Q4. — Verified 2026-12-26: `model` exit 0; catalog digest b1f46071…, prediction digest 9e69f069…, 100 of 100 re-checked; the log equals the reference but for the run-check header and the TIME lines.
-- [ ] T-R03G2403-004 (Lead) Host baseline. Expected: exit 0 and "Test run with 119 tests in 8 suites passed". Check:
-  run-check `baseline`. After: 001. Refs: SC-R03G2403-008.
+- [X] T-R03G2403-004 (Lead) Host baseline. Expected: exit 0 and "Test run with 119 tests in 8 suites passed". Check:
+  run-check `baseline`. After: 001. Refs: SC-R03G2403-008. — Verified 2026-12-26: `baseline` exit 0, 119 tests in 8 suites.
 - [X] T-R03G2403-005 (Lead) The game's declaration baseline. Expected: `documented-decls-before` prints 136
   declarations, 0 undocumented. Check: run-check `documented-decls-before`. After: 001. Refs: FR-R03G2403-012,
   SC-R03G2403-008. — Verified 2026-12-26: `documented-decls-before` exit 0: 136 declarations, 0 undocumented.
@@ -200,30 +200,30 @@ serial ("tasks"; seconds at 390 ns per cell-tick, an estimate):
 The lift has its own install-and-commit window, before any curriculum file enters the working tree. Under Branch B
 only 010, the first half of 011 and 014 do work.
 
-- [ ] T-R03G2403-006 [P] (agent A) **Branch A only.** Tests first in `VCMT/HexSymmetryTests.swift`, the eight cases of
+- [X] T-R03G2403-006 [P] (agent A) **Branch A only.** Tests first in `VCMT/HexSymmetryTests.swift`, the eight cases of
   contract `hex-symmetry.md` §Tests by name: `allHasTwelveDistinctSymmetriesIdentityFirst`,
   `imagesKeepDistanceAndNeighbours`, `imagesEqualTheLiteralDefinition`, `inverseUndoes`,
   `directionIndexEqualsTheLookedUpImage`, `formImageKeepsEveryForm`, `initWrapsTurns` (−1 → 5, 6 → 0, 13 → 1),
   `imageDigestIsPinned`. Fixture: the 37 cells of radius 0 … 3, all twelve symmetries; the normal permutation (i +
   turns) mod 6, or (2 − i + turns) mod 6 when mirrored; the image text of the contract hashes to
   `4b2d03095bc66259ec01284d068880fd5954d90504944b7f1b5464e72d1be94f`. Expected: they fail to build without 007 and
-  pass with it. Check: `host-vc` in 008. After: 002. Refs: FR-R03G2403-007, clarify Q2.
-- [ ] T-R03G2403-007 (agent A) **Branch A only.** `VCM/HexSymmetry.swift` exactly as contract `hex-symmetry.md` §L1:
+  pass with it. Check: `host-vc` in 008. After: 002. Refs: FR-R03G2403-007, clarify Q2. — Verified 2026-12-26: `host-vc` exit 0, 8 tests in 1 suite; the test pins the image digest 4b2d0309…
+- [X] T-R03G2403-007 (agent A) **Branch A only.** `VCM/HexSymmetry.swift` exactly as contract `hex-symmetry.md` §L1:
   nine declarations, `///` docs, `RingTurns.wrapped` and `HexCell.rotated(by:)`, integers only, no game word outside
   the header comment. Expected: 006 passes. Check: `host-vc`, `documented-api-vc`. After: 006. Refs: FR-R03G2403-007,
-  contract `hex-symmetry.md` §L1.
-- [ ] T-R03G2403-008 (Lead) **Branch A only.** Open the lift window and install both files. `git status --short
+  contract `hex-symmetry.md` §L1. — Verified 2026-12-26: `host-vc` and `documented-api-vc` exit 0; nine declarations.
+- [X] T-R03G2403-008 (Lead) **Branch A only.** Open the lift window and install both files. `git status --short
   Packages/VisualCore docs/api` is empty first (else wait for the other gate's commit); `api-before-r2` if a foreign
   commit changed `docs/api` since 001, whose N is then replaced; no foreign build runs; from here to the lift commit
   nobody else compiles VisualCoreMath. Expected: "Test run with 8 tests in 1 suite passed" and the image digest
   `4b2d0309…`; 0 undocumented; no type-check warning naming `HexSymmetry`. Check: run-checks `host-vc`,
-  `documented-api-vc`, `type-check-scan-vc`. After: 007, 005. Refs: FR-R03G2403-007, SC-R03G2403-008.
-- [ ] T-R03G2403-009 (Lead) **Branch A only.** API lines and README. `python3 scripts/check_public_api.py --update`,
+  `documented-api-vc`, `type-check-scan-vc`. After: 007, 005. Refs: FR-R03G2403-007, SC-R03G2403-008. — Verified 2026-12-26: `host-vc` (8 tests), `documented-api-vc`, `type-check-scan-vc` exit 0; no warning names HexSymmetry.
+- [X] T-R03G2403-009 (Lead) **Branch A only.** API lines and README. `python3 scripts/check_public_api.py --update`,
   then the diff of `docs/api/visualcore-public-api.txt` is reviewed to exactly +9 / −0, the nine lines of contract
   `hex-symmetry.md` §Baseline lines. `Packages/VisualCore/README.md` takes the contract's paragraph "One more
   (R03-G24-03)" between "One more (R03-G21-03)" and "## Round 4 math kernels (R04-F03)" (lines 674 and 679 at tasks
   time; placed by text). Expected: "public declarations: N + 9; undocumented: 0" (N alone means that the lift's lines
-  are missing). Check: run-check `api-lift`; `git diff --stat`. After: 008. Refs: SC-R03G2403-008, CLAUDE.md rule 13.
+  are missing). Check: run-check `api-lift`; `git diff --stat`. After: 008. Refs: SC-R03G2403-008, CLAUDE.md rule 13. — Verified 2026-12-26: `api-lift` exit 0, 6,580 declarations (6,571 + 9), 0 undocumented; baseline diff +9 / −0.
 - [ ] T-R03G2403-010 (Lead) **Branch B only.** Adopt R03-G25-03's lift. Compare the installed `HexSymmetry` with the
   nine lines of the contract, one by one: a different label or name is adapted in `SnowflakeFoundryCompiler.swift`
   only, and agent D is told at once; a missing operation is computed from `apply(_:)` inside the compiler, never by a
@@ -231,10 +231,10 @@ only 010, the first half of 011 and 014 do work.
   `lift-present` counts 1; `lift-lines` PASS; the comparison is in the tick, since `lift-lines` alone passes for any
   signature. Check: run-checks `lift-present` and `lift-lines`. After: 005. Refs: contract `hex-symmetry.md` §Branch
   B.
-- [ ] T-R03G2403-011 (Lead) Both branches run `host-vc-math`; Branch A then runs `host-shared`, before the lift
+- [X] T-R03G2403-011 (Lead) Both branches run `host-vc-math`; Branch A then runs `host-shared`, before the lift
   commit. Expected: every math test passes, `HexSymmetryTests` with 8 tests among them; under A both `HexCell` users
   (Snowflake Foundry and Geode Locksmith) pass unchanged with their old counts. Check: run-check `host-vc-math`; under
-  Branch A also run-check `host-shared`. After: 009 (A) or 010 (B). Refs: SC-R03G2403-008.
+  Branch A also run-check `host-shared`. After: 009 (A) or 010 (B). Refs: SC-R03G2403-008. — Verified 2026-12-26: `host-vc-math` 557 tests in 72 suites, `host-shared` 120 tests in 8 suites, both exit 0.
 - [ ] T-R03G2403-012 (Lead) **Branch A only.** **Lift commit**: `VCM/HexSymmetry.swift`,
   `VCMT/HexSymmetryTests.swift`, the nine baseline lines, the README paragraph, the check records, the ticks. The
   baseline goes in the same push as the source. Expected: `git show --stat HEAD` lists only these. Check: `git show

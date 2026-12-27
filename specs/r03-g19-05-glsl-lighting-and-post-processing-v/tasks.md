@@ -148,20 +148,20 @@ the tests, not evidence.
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G1905-001 (lead) Record the start state in a moment when no other gate holds a VisualCore lift window.
+- [X] T-R03G1905-001 (lead) Record the start state in a moment when no other gate holds a VisualCore lift window.
   - Work: read `git log --oneline -5`, `git status --short` and the Pendulum Timeglass hunks of
     `Packages/ExperiencesRound03/Package.swift`; note `<t001>`; read whether HEAD has `LitShading.levelled` and
     `GLSL/vc/level.glsl`; run the two checks and write N down.
   - Expected: no difference against `0579eafa2` in the game's folder and `docs/apps/pendulum-timeglass`. The public API
     equals its baseline; N is the printed count.
   - Check: `baseline` (row 1), `api-before` (row 3).
-  - Requirements: FR-R03G1905-011, FR-R03G1905-012. Depends on: none.
-- [ ] T-R03G1905-002 (lead) Reproduce the model and store the game's documented declarations before any edit.
+  - Requirements: FR-R03G1905-011, FR-R03G1905-012. Depends on: none. — Verified 2026-12-26: `baseline` exit 0 with no difference, N = 6,583 (`api-before`); R03-G17-05's levelled lift was at HEAD.
+- [X] T-R03G1905-002 (lead) Reproduce the model and store the game's documented declarations before any edit.
   - Expected: exit 0, every line "reproduced yes", prediction digest
     `fd0873c85830850d8349dc8824283e15c823f2550d7db9053fbcab4e4b7cb695`; `git status` shows no new change. The
     declaration scan prints 281 public declarations, 0 undocumented (read at tasks time).
   - Check: `model` (row 2), `documented-decls-before` (row 4).
-  - Requirements: SC-R03G1905-003, SC-R03G1905-004. Depends on: T-001.
+  - Requirements: SC-R03G1905-003, SC-R03G1905-004. Depends on: T-001. — Verified 2026-12-26: `model` exit 0, prediction digest fd0873c8… as planned (the model prints no "reproduced yes" line, the digest is the proof); `documented-decls-before` 281, 0 undocumented.
 - [ ] T-R03G1905-003 (lead) Write the four briefs: files, contracts, data-model rows, model values, §Rules for every
   file, the texts the grep checks read, the levelled form, and the hand-over folder of each agent.
   - Expected: no file stands in two briefs; the brief of C names no implementation file and that of A no Swift source of
@@ -173,30 +173,30 @@ the tests, not evidence.
 
 Blocks every story: the scene code uses `TickBlend`. Drafting of the stories may start after T-003.
 
-- [ ] T-R03G1905-004 [P] (A) Draft `TickBlendTests.swift` from contracts/tick-blend.md.
+- [X] T-R03G1905-004 [P] (A) Draft `TickBlendTests.swift` from contracts/tick-blend.md.
   - Work: `mirroredFramesAreEqual`, `endsAreExact`, `progressNeverDecreases` (N 1 … 60), `onlyAdjacentTicksBlend`,
     `badFramesAreRefused`, `negativeTicksAreAllowed`. Data model: "adjacent ticks only; 0 ≤ frame ≤ length, length ≥ 1;
     a backward frame j is stored as length − j; no direction kept".
   - Expected: over 11,400 pairs forward and mirrored backward frames are equal bit for bit (0 mismatches); the travel
     form differs in 176, so the test can fail.
   - Check: `host-params` (row 5), at T-006.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-012, SC-R03G1905-004. Depends on: T-003.
-- [ ] T-R03G1905-005 (A) Draft `TickBlend.swift`: the 8 public declarations of the contract, each with `///` range, cost
+  - Requirements: FR-R03G1905-006, FR-R03G1905-012, SC-R03G1905-004. Depends on: T-003. — Verified 2026-12-26: `host-params` exit 0, 6 tests.
+- [X] T-R03G1905-005 (A) Draft `TickBlend.swift`: the 8 public declarations of the contract, each with `///` range, cost
   and determinism; no GLSL, no clock, no allocation.
   - Expected: the contract's names and refusals exactly; nothing about pendulums or loops in the text.
   - Check: `host-params` (row 5), `documented-api` (row 7), at T-006.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-012. Depends on: T-004.
-- [ ] T-R03G1905-006 (lead) Open the lift window, install both files and test them.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-012. Depends on: T-004. — Verified 2026-12-26: `host-params` and `documented-api` exit 0; 8 declarations.
+- [X] T-R03G1905-006 (lead) Open the lift window, install both files and test them.
   - Expected: 6 tests pass; the whole Parameters target passes with 6 more tests than before; no undocumented
     declaration; no expression over 100 ms in the two files.
   - Check: `host-params`, `host-params-all`, `documented-api`, `type-check-scan-vc` (rows 5 … 8).
-  - Requirements: FR-R03G1905-012, SC-R03G1905-004. Depends on: T-005.
-- [ ] T-R03G1905-007 (lead) Update the API baseline and `Packages/VisualCore/README.md`, then commit source, tests,
+  - Requirements: FR-R03G1905-012, SC-R03G1905-004. Depends on: T-005. — Verified 2026-12-26: `host-params` 6 tests, `host-params-all` 96 (90 before), `documented-api` and `type-check-scan-vc` exit 0, no warning in the two files.
+- [X] T-R03G1905-007 (lead) Update the API baseline and `Packages/VisualCore/README.md`, then commit source, tests,
   baseline and README together and close the window.
   - Expected: the baseline diff is exactly 8 added lines, all `TickBlend`; the count is N + 8. The README paragraph says
     what the type is for, its cost, and that there is no GLSL form.
   - Check: `api-update`, `api` (rows 9, 10), `readme-lift` (row 36).
-  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-006.
+  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-006. — Verified 2026-12-26: `api` exit 0, 6,591 declarations (N + 8), baseline diff +8 / −0; `readme-lift` exit 0; the baseline was updated by the lift chain, not as an own run-check.
 - [ ] T-R03G1905-008 (lead) Run the ProjectM reference regression in its two chunks, because VisualCore changed.
   - Work: create `<export>` from the lift commit and `<clone>` (quickstart); chunk 1 runs in the repository, chunk 2 in
     the clone.
