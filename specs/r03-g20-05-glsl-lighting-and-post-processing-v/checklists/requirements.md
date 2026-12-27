@@ -20,8 +20,8 @@ A ticked item was checked by the drafting agent on the text of spec.md; the lead
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — five open points stand at the end, each with options and a
-      recommendation that the text already follows.
+- [x] No [NEEDS CLARIFICATION] markers remain — the five open points of the draft were decided in
+      the clarify session of 2026-12-26.
 - [x] Requirements are testable and unambiguous — FR-R03G2005-001 … 012; every state has a formula or a rule citation.
 - [x] Success criteria are measurable — SC-R03G2005-001 … 008 each name counts, bounds or byte equality.
 - [x] Success criteria are technology-agnostic where the product allows — the GL stills, parity and digest criteria name
@@ -65,6 +65,5 @@ A ticked item was checked by the drafting agent on the text of spec.md; the lead
   gate's own model has not run; it re-derives each figure before a test relies on it.
 - Not predicted: pixel areas, the glow band's gain, flashes on pixels, uniform vector counts and the look digest. If the
   glow band misses 0.02, the glow setting or the levels change before the digest is pinned.
-- `/speckit-clarify` settles the five open points; a different answer to points 2 … 5 changes FR-005, FR-006 or FR-007
-  and the tests named for them; point 1 changes FR-012 and the file list only.
+- Clarified 2026-12-26: all five answers as recommended, so no requirement changed.
 - Implement cannot start before R03-G20-04 is recorded and the three shared pieces are in the API baseline.

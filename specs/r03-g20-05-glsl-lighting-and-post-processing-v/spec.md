@@ -48,7 +48,7 @@ Canonical overrides:
   emissive pass with its flash limit. Nothing in `Vendor/angle` or `External/projectm-ios` is touched.
 - **Maximal reuse (CLAUDE.md rule 13).** Every lit piece the earlier looks lifted is used as it is (§Reuse). One
   piece would otherwise be copied from Pendulum Timeglass, the ghost-trail weights; its lift has two real callers and
-  is open point 1. Nothing game-specific moves.
+  is settled by the clarify answer Q1. Nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the CPU core (R03-G20-01 … 03), serialised apart from the render
   snapshots (R03-G20-04). The look reads the records of one snapshot, or of two snapshots of adjacent ticks during a
   transition, plus the level they were compiled from, the curriculum entry's palette and variety and the presenter's
@@ -117,7 +117,7 @@ frame history; the ghost trail here is the run's own echo stack) and `HueWheel` 
 
 Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
 Camera, gesture, scrub pace, spoken descriptions, persistence and the presenter belong to R03-G20-06 … 08. The five
-points left for `/speckit-clarify` are at the end (§Open points); the text below follows their recommended option.
+points left open here were decided in the clarify session below, each as the text already followed.
 
 - Q1: What is the "present" the look is drawn at, and from which snapshots? → A: a real number τ. At rest it is the
   snapshot's tick s and one snapshot is drawn. A step between adjacent ticks a and b = a + 1, in either direction, is a
@@ -182,6 +182,27 @@ points left for `/speckit-clarify` are at the end (§Open points); the text belo
   (caught on the exit, goal ring dark), tl-063's start in the step 4 → 5 (nocturne, the swap, N = 18, frame 9) and
   tl-002's target at tick 5 (brass). Rejected: start settings for the stored stills (no goal, no rings) and byte
   equality across runtimes (the blur's rounding is not guaranteed equal).
+
+### Session 2026-12-26 (clarify)
+
+Decided by the lead under the owner's standing delegation, each as the draft recommended.
+
+- Q1: Are the ghost-trail weights lifted into VisualCore? → A: yes, at this gate's implement and after R03-G19-05 is
+  recorded: `GhostTrail` with its GLSL twin holds the echo's weight min(1, floor + (1 − floor) · fade · opacity), its
+  presence, its past weight and the band rule. Callers: Pendulum Timeglass (`TimeglassShading.ghostWeight`,
+  `TimeglassStateUniforms.presence`, `TimeglassPartCodes.echoTick`, `pt_echo`), which forwards bit for bit in Swift and
+  in GLSL only if its five lit stills stay byte-equal, and this game (path and sweeps). Rejected: a copy here until a
+  third temporal look (the reuse rule forbids it); a lift before R03-G19-05 installs (it holds up a ready gate).
+- Q2: Are the closed panes translucent? → A: yes, the shared translucent class at opacity 0.55, far to near. The
+  traveler often stands in a closed doorway, because the door shows the next step's slot. Rejected: opaque glass (it
+  hides the light the game is about).
+- Q3: Do the panes repeat the gate's pattern as slats? → A: yes, L vertical slats, one uniform. The dials lie flat under
+  a camera that looks down by only 0.35 rad. Rejected: plain bars, the same on every door; plain glass.
+- Q4: When does a door change within a step? → A: in the last quarter of the eased step (`doorHold` 0.75). Rejected:
+  across the whole step (contradicts the rule in 209 of 225 passages, counterexample 1); a snap at the end (no
+  reversible deformation).
+- Q5: What lights the goal ring? → A: the exit weight in a run whose verdict is `escaped`. Rejected: arrival alone (it
+  celebrates 24 caught starts); only the completed hold (the stills at the arrival tick would show no lit goal).
 
 ## Product meaning
 
@@ -408,7 +429,8 @@ and after drawing; five lit PNGs with their SHA-256.
   drawn off screen through the GL path and stored as PNG evidence with `SHA256SUMS`.
 - **FR-R03G2005-012**: A piece that a second game copies MUST go to VisualCore with a CPU twin where it has GLSL, `///`
   docs, tests, an API baseline update and the seven-step reference regression, and only with two real callers. The one
-  candidate is the ghost-trail weights (open point 1; callers Pendulum Timeglass R03-G19-05 and this game). The plan's
+  candidate is the ghost-trail weights (lifted, clarify answer Q1; callers Pendulum Timeglass R03-G19-05 and this game).
+  The plan's
   copy check compares this look with every round-three look before implement.
 
 ### State cues (no state by colour alone)
@@ -750,7 +772,7 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
 - `TL/ExperienceTests/TimeLockLabyrinthLookParityTests.swift`, `TimeLockLabyrinthLitStillTests.swift` and
   `TimeLockLabyrinthLitSafetyTests.swift`.
 - `docs/apps/time-lock-labyrinth/stills-lit/ios27/`: five PNGs and `SHA256SUMS`.
-- If open point 1 is accepted: `Packages/VisualCore/Sources/VisualCoreShaderSource/GhostTrail.swift`,
+- By the clarify answer Q1: `Packages/VisualCore/Sources/VisualCoreShaderSource/GhostTrail.swift`,
   `vc/ghosttrail.glsl` in VisualCoreRendering, their tests, the API baseline, the package READMEs and the forwarding
   edits in Pendulum Timeglass's twin and shaders.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the scene target gains VisualCoreShaderSource,
@@ -769,26 +791,3 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
 - The design's "snapshot every 120 ticks" is the rules' history bound; the horizon is at most 120, so the look draws the
   whole recorded run and adds no snapshot of its own.
 - Stills are simulator evidence only.
-
-## Open points (for `/speckit-clarify`; the text above follows each recommendation)
-
-1. **Are the ghost-trail weights lifted into VisualCore?** They are the echo's weight min(1, floor + (1 − floor) · fade
-   · opacity), its presence, its past weight and the band rule. Callers: Pendulum Timeglass (R03-G19-05:
-   `TimeglassShading.ghostWeight`, `TimeglassStateUniforms.presence`, `TimeglassPartCodes.echoTick` and `pt_echo`) and
-   Time-Lock Labyrinth (path and sweeps).
-   - A: lift `GhostTrail` with its GLSL twin at this gate's implement, once R03-G19-05 is recorded; Pendulum Timeglass
-     forwards bit for bit in Swift, and in GLSL only if its five lit stills stay byte-equal.
-   - B: write them here and lift at a third temporal look. C: lift before R03-G19-05 installs.
-   - **Recommended: A.** Rule 13 forbids the copy, both callers are real, and C would hold up a gate that is ready.
-2. **Are the closed panes translucent?** A: yes, the shared translucent class at opacity 0.55, far to near. B: opaque
-   glass. **Recommended: A.** The traveler often stands in a closed doorway (the door shows the next step's slot), and
-   an opaque pane hides the light the game is about; the pass is shared, so no new blend code is needed.
-3. **Do the panes repeat the gate's pattern as slats?** A: yes, L vertical slats. B: plain bars, the same on every door.
-   C: plain glass. **Recommended: A.** The dials lie flat and the authored camera looks down by only 0.35 rad, so an
-   upright copy reads better; it costs one uniform. A wrong reading is unlikely: the slats show slots, not time.
-4. **When does a door change within a step?** A: in the last quarter of the eased step (doorHold 0.75). B: across the
-   whole step. C: at the end, as a snap. **Recommended: A** (counterexample 1): B contradicts the rule in 209 of 225
-   passages, C drops the reversible deformation.
-5. **What lights the goal ring?** A: the exit weight in a run whose verdict is `escaped`. B: arrival alone. C: only the
-   completed hold, at τ ≥ a + hold. **Recommended: A**: B celebrates 24 caught starts; C leaves the stills, drawn at
-   the arrival tick, without a lit goal in the levels with a hold.
