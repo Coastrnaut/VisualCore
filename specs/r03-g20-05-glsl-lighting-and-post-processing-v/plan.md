@@ -236,7 +236,7 @@ table. Carried forward in tasks.md so that the presenter's levels cannot differ.
 | `levelled`, `translucentClasses`, `farToNear`, `TickBlend` | in the repository | used unchanged; row 3 proves all four before the install |
 | Pendulum Timeglass's look (R03-G19-05) | committed since `ca7d9fdf2`, record open | the lift and its forwarding wait for the record; the game files may be drafted meanwhile |
 | R03-G21-05 (Phase Garden) | tasks written | third caller of `GhostTrail` with a plan radius; needs no change of the declarations. This look is committed before Phase Garden's (P2), so the held share is that gate's lift. If the order turns, T-034 stops the install, this gate writes `contracts/held-share.md` with the text and the eleven checks of T-R03G2105-028 … -032, callers exchanged, and adds the rows here |
-| Another gate's open lift | the API baseline moves | counts are quoted as N and N + 5 only |
+| Another gate's open lift | the API baseline moves | counts are quoted as N and N + 6 only (A21) |
 
 ## Pre-mortem — visual complexity of a temporal puzzle
 
@@ -300,8 +300,8 @@ relative path to a scratch folder. `<lift commit>` is the commit of the lift.
 | 7 | `host-shader-source-all` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests` | every test of the bundle passes | 20 … 60 |
 | 8 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreShaderSource` | 0 undocumented | 1 |
 | 9 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files | 10 … 60 |
-| 10 | `api-update` | `python3 scripts/check_public_api.py --update` | the 5 lines of contracts/ghost-trail.md added, none removed | 0.5 |
-| 11 | `api` | `python3 scripts/check_public_api.py` | N + 5; "undocumented: 0" | 0.5 |
+| 10 | `api-update` | `python3 scripts/check_public_api.py --update` | the 5 lines of contracts/ghost-trail.md and `windowShare` (A21) added, none removed | 0.5 |
+| 11 | `api` | `python3 scripts/check_public_api.py` | N + 6; "undocumented: 0" | 0.5 |
 | 12 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 steps pass | 25 … 60 |
 | 13 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 steps pass | 30 … 90 |
 | 14 | `ghost-parity-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/GhostTrailParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/SurfaceShaderParityTests --result-name r03g2005-ghost-27-x` | `PROBE ghost-parity` ≤ 2/255, ticks byte-equal; the new include compiles alone and together; 0 leaks | 60 … 180 |

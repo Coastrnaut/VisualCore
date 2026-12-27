@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GhostTrailTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter GhostTrailTests",
+  "elapsed_seconds": 11.087,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:52:17+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.host-ghost.log",
+  "log_sha256": "e7971f2abc1b7f790f438c9c255ba4383ce69beaa86054c554467773083e0dfb",
+  "name": "host-ghost",
+  "started": "2026-12-27T06:52:06+00:00",
+  "timed_out": false
+}

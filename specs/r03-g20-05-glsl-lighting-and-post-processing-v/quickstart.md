@@ -17,7 +17,7 @@ are predictions until a run confirms them.
    Expect prediction digest `28f8c8427b32f35984e51355f822b042d9e0f47f3e736c68c1dcf90d3485a72d` and "0 self-checks failed
    of 220", in about 15 s.
 2. **Lift** (rows 6 … 11, 42 and 14; rows 12 and 13 after the push of step 3). `timeout 540 swift test --package-path
-   Packages/VisualCore --filter GhostTrailTests`. Expect 6 tests; `python3 scripts/check_public_api.py` reads N + 5 (N
+   Packages/VisualCore --filter GhostTrailTests`. Expect 6 tests; `python3 scripts/check_public_api.py` reads N + 6 (N
    from row 4), 0 undocumented.
 3. **Pendulum Timeglass unchanged** (rows 15 … 19). Expect its look digest as pinned and five stills with maxdiff 0/255.
 4. **Look on the host** (rows 22 … 25). `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter

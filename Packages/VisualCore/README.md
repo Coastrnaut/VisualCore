@@ -1083,6 +1083,23 @@ the step. O(1), no clock and no state. There is no GLSL form: a shader receives 
 uniforms. Pendulum Timeglass moves its pendulums with it. Contract:
 [tick-blend.md](../../specs/r03-g19-05-glsl-lighting-and-post-processing-v/contracts/tick-blend.md).
 
+`TickBlend.windowShare(_:from:to:)` gives the part of a step's share that falls into a window, clamp((share − from) ÷
+(to − from), 0, 1), so one step can play several movements one after another; an empty or reversed window is a cut and a
+non-finite input gives 0. Contract:
+[window-share.md](../../specs/r03-g22-05-glsl-lighting-and-post-processing-v/contracts/window-share.md).
+
+## Ghost trail (R03-G20-05)
+
+VisualCoreShaderSource's `GhostTrail` weighs a stack of echoes, one per tick, around a real-valued present:
+`weight(age:life:curve:ghostFloor:opacity:)` is min(1, ghostFloor + (1 − ghostFloor) · fade · opacity) with the shared
+`SurfaceShading.ghostFade`, so an echo fades with its distance from the present and never vanishes;
+`presence(tick:present:)` is 1 on the present and 0 one tick away, `past(tick:present:)` 0 at the present and
+1 from one tick before it. `tick(at:origin:pitch:)` finds the tick of a vertex from one scalar of the caller's choice
+(an axis or a computed radius) and gives −1 where there is none. O(1), one power for a weight, no clock and no state.
+The GPU twin is `vc/ghosttrail.glsl` (`vc_ghostWeight` and its companions, VisualCoreRendering). Pendulum Timeglass and
+Time-Lock Labyrinth draw their echoes with it. Contract:
+[ghost-trail.md](../../specs/r03-g20-05-glsl-lighting-and-post-processing-v/contracts/ghost-trail.md).
+
 ## Radial gradient and flash counter (R03-G05-05)
 
 VisualCoreParameters' `RadialGradient(inner:outer:radius:falloff:)` is a validated backdrop gradient: `color(at:)` is

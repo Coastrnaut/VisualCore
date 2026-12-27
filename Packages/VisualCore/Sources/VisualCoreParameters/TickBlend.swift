@@ -36,3 +36,17 @@ public struct TickBlend: Sendable, Equatable {
     /// The tick the blend rests on: `lower` at frame 0, `lower` + 1 at frame `length`, nil between. Cost: O(1).
     public var restingTick: Int? { frame == 0 ? lower : (frame == length ? lower + 1 : nil) }
 }
+
+extension TickBlend {
+    /// The part of a step's share that falls into the window `from` … `to`: clamp((share − from) ÷ (to − from), 0, 1).
+    /// 0 up to `from`, 1 from `to` on, linear between; so one step can play several movements one after another.
+    ///
+    /// Range: any numbers. A non-finite input gives 0. An empty or reversed window (`to` ≤ `from`) is a cut: 1 when
+    /// `share` ≥ `to`, else 0. Non-decreasing in `share` for a fixed window. Cost: O(1). Deterministic: the same
+    /// inputs give the same bits.
+    public static func windowShare(_ share: Double, from: Double, to: Double) -> Double {
+        guard share.isFinite, from.isFinite, to.isFinite else { return 0 }
+        guard to > from else { return share >= to ? 1 : 0 }
+        return min(max((share - from) / (to - from), 0), 1)
+    }
+}

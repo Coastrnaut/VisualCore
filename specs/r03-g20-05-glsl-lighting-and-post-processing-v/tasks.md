@@ -42,7 +42,8 @@ two iOS 26 steps inside row 13 belong to the ProjectM reference regression, not 
   the new line numbers.
 - **`<lift commit>`** is T-010's commit. When another gate's lift lands in `Packages/VisualCoreRendering/Sources` before
   row 37, the row is re-based on that commit and the tick names it.
-- **N** is the count that row 4 prints at T-001 (6,597 at tasks and at analyze time). After the lift it is N + 5. A lift
+- **N** is the count that row 4 prints at T-001 (6,597 at tasks and at analyze time). After the lift it is N + 6 (5
+  lines and `windowShare`, A21). A lift
   that another gate commits in between is named in the tick and added to N.
 - **`<export>`, `<clone>`, `<scratch>`:** a `git archive HEAD` export, an APFS clone of the repository and a scratch
   folder, all outside the Documents folder and written as relative paths. The real path stands only in the attested
@@ -264,7 +265,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 
 ### The lift window (opens only when R03-G19-05 is recorded)
 
-- [ ] T-R03G2005-009 (lead) Open the window, install the lift and test it.
+- [X] T-R03G2005-009 (lead) Open the window, install the lift and test it.
   - Files: `VC/Sources/VisualCoreShaderSource/GhostTrail.swift`,
     `VC/Tests/VisualCoreShaderSourceTests/GhostTrailTests.swift`,
     `VR/Sources/VisualCoreRendering/GLSL/vc/ghosttrail.glsl`,
@@ -281,19 +282,20 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `type-check-scan-vc` (row 9): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-R03G2005-004, FR-R03G2005-012; SC-R03G2005-008.
-  - Depends on: T-R03G2005-007, **R03-G19-05 recorded**.
-- [ ] T-R03G2005-010 (lead) API baseline, both package READMEs, one commit: the `<lift commit>`.
+  - Depends on: T-R03G2005-007, **R03-G19-05 recorded**. — Verified 2026-12-27: R03-G19-05 is recorded; `host-ghost` 6 tests, `host-shader-source-all` 131 (125 + 6), `documented-api` pass, `type-check-scan-vc` exit 0 with new objects of all four files and no expression over 100 ms; `host-tick-blend` 10 tests, `PROBE window-share 29768 0` (A21).
+- [X] T-R03G2005-010 (lead) API baseline, both package READMEs, one commit: the `<lift commit>`.
   - Files: `docs/api/visualcore-public-api.txt`, `VC/README.md`, `VR/README.md` and the files of T-009.
   - Work: write one paragraph per README: what the weights are for, the scalar band rule, the cost, the twin. Commit
     source, tests, GLSL, include entry, baseline and READMEs together. Do not push yet.
-  - Expected: the baseline diff is exactly the 5 lines of the contract, none removed; the count is N + 5; row 42 lists
+  - Expected: the baseline diff is exactly the 5 lines of the contract and `windowShare` (A21), none removed; the count
+    is N + 6; row 42 lists
     both files.
   - Check: `api-update` (row 10): `python3 scripts/check_public_api.py --update`.
   - Check: `api` (row 11): `python3 scripts/check_public_api.py`.
   - Check: `readme-lift` (row 42): `git grep -n -F -e GhostTrail -e vc_ghostWeight -- Packages/VisualCore/README.md
     Packages/VisualCoreRendering/README.md`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-009.
+  - Depends on: T-R03G2005-009. — Verified 2026-12-27: the diff is the five contract lines and `windowShare` (A21), none removed; 6,603 = N + 6, 0 undocumented; `readme-lift` lists both files; committed together.
 - [ ] T-R03G2005-011 (lead) Apply the forwarding, prove it on the host, commit it on its own.
   - Files: `PT/Scene/TimeglassShading.swift`, `PT/Scene/TimeglassPartCodes.swift`,
     `PT/Experience/PendulumTimeglassShaders.swift`.

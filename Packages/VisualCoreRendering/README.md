@@ -435,6 +435,9 @@ relative luminance, with max(Y, 1e-5) in place of the twin's zero for Y ≤ 0. `
 64 × 64 grid with a bound of 2/255. Contract:
 [level.md](../../specs/r03-g17-05-glsl-lighting-and-post-processing-v/contracts/level.md).
 
+The bundled `vc/ghosttrail.glsl` (`vc_ghostWeight`, R03-G20-05) is the GPU twin of `GhostTrail`: the weight, presence,
+past share and band rule of an echo stack. `GhostTrailParityTests` compares both on a real frame. One power per weight.
+
 ## Procedural sky (feature 218, R02-F18)
 
 `vc/sky.glsl` (`vc_sky(d, s, zenith, horizon, ground, dusk, night, sunColour, sunShape)`) computes the analytic sky colour

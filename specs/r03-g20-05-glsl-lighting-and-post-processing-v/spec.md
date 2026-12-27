@@ -638,7 +638,8 @@ ember, nocturne, aurora, that of `varietySpec`), and `GlowSetting.encodingFields
   R03-G20-04 scene digests are unchanged; each of the 3 counterexamples is caught by a named test.
 - **SC-R03G2005-008**: Five lit stills are stored with `SHA256SUMS` on iOS 27.2 and looked at one by one; the drawn
   checks of clarification 8 show the classes they hold (brass and nocturne palettes, red frame, dim goal under a
-  traveler, moving pane). The lift passes its tests, grows the API baseline by exactly its contract's 5 lines, leaves
+  traveler, moving pane). The lift passes its tests, grows the API baseline by exactly its contract's 5 lines and the
+  window share (A21), leaves
   Pendulum Timeglass's look digest unchanged and passes the reference regression in two chunks. CI group e stays within
   459 s. GPU cost is measured on devices only.
 

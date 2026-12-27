@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TickBlendTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter TickBlendTests",
+  "elapsed_seconds": 2.774,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:52:23+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.host-tick-blend.log",
+  "log_sha256": "e008cae84b3b1ce3235610220686d92c36ba1a5983e5fff783d8f2c8d71d0abc",
+  "name": "host-tick-blend",
+  "started": "2026-12-27T06:52:21+00:00",
+  "timed_out": false
+}

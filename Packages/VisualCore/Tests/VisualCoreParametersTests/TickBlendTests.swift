@@ -2,7 +2,8 @@
 // FR-R03G1905-012; SC-R03G1905-004). A step forward at frame i and the step back at frame N − i build equal values with
 // bit-equal τ over 11,400 pairs, while a blend written from the direction of travel differs in 176 of them; the ends
 // are exact; the progress never decreases; ticks that are not adjacent and frames outside the step are refused;
-// negative ticks are allowed.
+// negative ticks are allowed. R03-G20-05 adds `windowShare` (R03-G22-05's contracts/window-share.md): bit-equal to the
+// four inline forms it replaces, clamped and monotonic, a cut for an empty window, 0 for a non-finite input.
 import Testing
 import VisualCoreMath
 @testable import VisualCoreParameters
@@ -129,5 +130,94 @@ struct TickBlendTests {
         #expect(TickBlend(from: -1, to: 0, frame: 0, length: 18)?.restingTick == -1)
         #expect(TickBlend(from: -1, to: 0, frame: 18, length: 18)?.restingTick == 0)
         #expect(TickBlend(from: -1, to: 0, frame: 18, length: 18)?.tau == 0)
+    }
+
+    /// 2,001 even shares over −0.5 … 1.5 and every eased frame of the lengths 18 … 60.
+    static var windowShares: [Double] {
+        var shares: [Double] = []
+        for i in 0...2_000 { shares.append(-0.5 + 2 * Double(i) / 2_000) }
+        for length in 18...60 {
+            for i in 0...length { shares.append(ease(Double(i) / Double(length), .sine, .inOut)) }
+        }
+        return shares
+    }
+
+    @Test("The window share has the bits of the four games' inline forms")
+    func windowShareEqualsTheFourInlineForms() {
+        let doorHold: Double = 0.75
+        let bloomHold: Double = 0.6
+        let starOut: Double = 0.4
+        let starIn: Double = 0.6
+        let windows: [SIMD2<Double>] = [SIMD2<Double>(0, 0.25), SIMD2<Double>(0.25, 0.75), SIMD2<Double>(0.75, 1)]
+        var compared: Int = 0
+        var different: Int = 0
+        for p in Self.windowShares {
+            // R03-G20-05's door; R03-G21-05's growth and opening; R03-G22-05's way out and in.
+            let door: Double = min(max((p - doorHold) / (1 - doorHold), 0), 1)
+            let growth: Double = min(max(p / bloomHold, 0), 1)
+            let opening: Double = min(max((p - bloomHold) / (1 - bloomHold), 0), 1)
+            let out: Double = 1 - min(max(p / starOut, 0), 1)
+            let back: Double = min(max((p - starIn) / (1 - starIn), 0), 1)
+            var pairs: [SIMD2<Double>] = []
+            pairs.append(SIMD2<Double>(TickBlend.windowShare(p, from: doorHold, to: 1), door))
+            pairs.append(SIMD2<Double>(TickBlend.windowShare(p, from: 0, to: bloomHold), growth))
+            pairs.append(SIMD2<Double>(TickBlend.windowShare(p, from: bloomHold, to: 1), opening))
+            pairs.append(SIMD2<Double>(1 - TickBlend.windowShare(p, from: 0, to: starOut), out))
+            pairs.append(SIMD2<Double>(TickBlend.windowShare(p, from: starIn, to: 1), back))
+            // R03-G23-05's older, travel and newer windows.
+            for window in windows {
+                let inline: Double = min(max((p - window.x) / (window.y - window.x), 0), 1)
+                pairs.append(SIMD2<Double>(TickBlend.windowShare(p, from: window.x, to: window.y), inline))
+            }
+            for pair in pairs {
+                compared += 1
+                if pair.x.bitPattern != pair.y.bitPattern { different += 1 }
+            }
+        }
+        print("PROBE window-share \(compared) \(different)")
+        #expect(compared == 8 * Self.windowShares.count)
+        #expect(different == 0)
+    }
+
+    @Test("The window share is 0 up to the window, 1 from its end on and never decreases")
+    func windowShareIsClampedAndMonotonic() {
+        let windows: [SIMD2<Double>] = [SIMD2<Double>(0, 0.25), SIMD2<Double>(0.25, 0.75), SIMD2<Double>(0.6, 1),
+                                        SIMD2<Double>(-2, 3)]
+        for window in windows {
+            #expect(TickBlend.windowShare(window.x, from: window.x, to: window.y) == 0)
+            #expect(TickBlend.windowShare(window.x - 1, from: window.x, to: window.y) == 0)
+            #expect(TickBlend.windowShare(window.y, from: window.x, to: window.y) == 1)
+            #expect(TickBlend.windowShare(window.y + 1, from: window.x, to: window.y) == 1)
+            let middle: Double = TickBlend.windowShare((window.x + window.y) / 2, from: window.x, to: window.y)
+            #expect(abs(middle - 0.5) <= 1e-12)
+            var previous: Double = 0
+            for i in 0...400 {
+                let share: Double = window.x - 0.5 + (window.y - window.x + 1) * Double(i) / 400
+                let value: Double = TickBlend.windowShare(share, from: window.x, to: window.y)
+                #expect(value >= previous && value <= 1)
+                previous = value
+            }
+            #expect(previous == 1)
+        }
+    }
+
+    @Test("An empty or reversed window is a cut at its end")
+    func anEmptyWindowIsACut() {
+        #expect(TickBlend.windowShare(0.5, from: 0.6, to: 0.6) == 0)
+        #expect(TickBlend.windowShare(0.6, from: 0.6, to: 0.6) == 1)
+        #expect(TickBlend.windowShare(0.7, from: 0.6, to: 0.6) == 1)
+        // Reversed: only `to` decides.
+        #expect(TickBlend.windowShare(0.3, from: 0.8, to: 0.4) == 0)
+        #expect(TickBlend.windowShare(0.4, from: 0.8, to: 0.4) == 1)
+        #expect(TickBlend.windowShare(0.6, from: 0.8, to: 0.4) == 1)
+    }
+
+    @Test("A non-finite share or bound gives 0")
+    func wildSharesAreZero() {
+        for wild in [Double.nan, Double.infinity, -Double.infinity] {
+            #expect(TickBlend.windowShare(wild, from: 0, to: 1) == 0)
+            #expect(TickBlend.windowShare(0.5, from: wild, to: 1) == 0)
+            #expect(TickBlend.windowShare(0.5, from: 0, to: wild) == 0)
+        }
     }
 }
