@@ -1209,6 +1209,6 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G2005-053 (lead) Take the words "proposal" from what is built (spec §How figures are marked, input schema,
+- [X] T-R03G2005-053 (lead) Take the words "proposal" from what is built (spec §How figures are marked, input schema,
   surface classes, canonical encoding) and read the test time of the look suites again after the sweep of T-051, for
-  this gate, R03-G21-05 and R03-G23-05, per T-R03G2005-048 and the test-time bound of the spec (contradicts).
+  this gate, R03-G21-05 and R03-G23-05, per T-R03G2005-048 and the test-time bound of the spec (contradicts). — Verified 2026-12-27: no built thing is called a proposal; `host-look-c2` of the three gates: 24 tests in 28.7 s, 23 in 30.2 s, 34 in 19.1 s.

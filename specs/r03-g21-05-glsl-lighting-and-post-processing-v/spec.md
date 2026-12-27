@@ -671,7 +671,7 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
 
 ## Model predictions
 
-All (C), from the drafting scripts over the committed resource; proposals of the look, not measurements. Normals: 256
+All (C), from the drafting scripts over the committed resource; predictions of the look, not measurements. Normals: 256
 directions; views: the authored camera, front, side and top.
 
 - **Capped classes, top face / front face at the authored view** (backdrop centres 0.0123 … 0.0235): bed 0.0380 /

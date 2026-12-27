@@ -32,7 +32,7 @@ shared code read at HEAD `cd324f234` and the three lifts that are being installe
 
 **How figures are marked**: **(S)** read from committed source, a record or a spec; **(C)** computed on 2026-12-26 while
 drafting, by one read-only script that imports the independent models `g2004` (rules) and `g1905` (shared lighting
-terms); **(E)** estimate or bound by arithmetic. A constant of the look is a proposal unless it is marked (S). The
+terms); **(E)** estimate or bound by arithmetic. The constants of the look are the built ones (2026-12-27). The
 gate's own model (`g2005`) re-derives every (C) at clarify or plan before a test relies on it.
 
 Canonical overrides:
@@ -455,7 +455,7 @@ and after drawing; five lit PNGs with their SHA-256.
 | Entry and exit | diamond tile; ring | goal ring glows on escape |
 | Escape or contact | round rings or one square frame | glowing or red and dim |
 
-### Input schema (proposal)
+### Input schema
 
 `LabyrinthLook` per tier: `tier` (0 … 3); the shared `LitLight`; `bedAlbedo`, `stoneAlbedo`, `brassAlbedo`,
 `steelAlbedo` (0 … 1); `bedCore`, `tileCore`, `goalCore`, `railCore`, `brassCore`, `steelCore`, `bodyCore`,
@@ -505,7 +505,7 @@ The tier rows are those of R03-G19-05 (S). With the variety applied: door emissi
 part of the path's weight 0.85 … 1.15 times, the weight staying in 0.35 … 1; steps 16 … 20 frames (stored paces give N =
 16, 17, 18, 19 and 20 in 2, 28, 28, 27 and 15 levels, C) and beat periods 218 … 267 frames (stored 219 … 266, C).
 
-### Surface classes (proposal)
+### Surface classes
 
 With base = `LitShading.base`, spec = `LitShading.specular` as a grey, lamp(c, a, k) = `LitShading.lamp`, cap(x, m) =
 `LitShading.capLuminance`, tint = `GlassShading.tint`, lev(c, l) = `LitShading.levelled`, night = the backdrop's inner
@@ -557,7 +557,7 @@ present echo and open lintel (0.55 … 0.96) above every capped class (at most 0
 bed; open sector above closed sector at the same normal and use; everything above the backdrop centre. The five glowing
 classes have no order among themselves; the traveler is told by size and place.
 
-**Canonical encoding (proposal; the full field order stands in data-model.md).** Line "tl-look 1"; the constants line
+**Canonical encoding (the full field order stands in data-model.md).** Line "tl-look 1"; the constants line
 (`LookEncoding.constantsLine`: brass, steel, frosted, slate, red, stone, lamp albedo, cap, bed cap, pane cap, rim power,
 rim intensity, film edge power, glow threshold); then per tier: tier, `LitLight.encodingFields`, the 46 numbers in the
 order of the input schema, the stops of all five palettes, all five backdrops (each in the order brass, verdigris,
@@ -647,7 +647,7 @@ ember, nocturne, aurora, that of `varietySpec`), and `GlowSetting.encodingFields
 
 ## Model predictions
 
-All (C), from the drafting script over the committed resource; proposals of the look, not measurements. Normals: 256
+All (C), from the drafting script over the committed resource; predictions of the look, not measurements. Normals: 256
 directions; views: the authored camera, front, side and top.
 
 - **Glowing classes at rest**: open lintel 0.5624 … 0.9324 (openLevel fits 0.724 … 0.761); traveler 0.7121 … 0.9430;

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGardenLookTests",
+    "--skip",
+    "PhaseGardenLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests --skip PhaseGardenLookPinTests",
+  "elapsed_seconds": 41.833,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:37:34+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.host-look-c2.log",
+  "log_sha256": "5f51105c5fa520a42c491f050cc7fad4bdee282980b4fccca338d171a43a7910",
+  "name": "host-look-c2",
+  "started": "2026-12-27T08:36:52+00:00",
+  "timed_out": false
+}
