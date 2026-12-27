@@ -1,6 +1,6 @@
 # Data model: R03-G16-06 — Color Vaults touch and spatial interaction
 
-These are the design entities of [plan.md](plan.md). All are proposals until built. The R03-G16-01 rules, the
+These are the entities of [plan.md](plan.md), built and compared with the code on 2026-12-26. The R03-G16-01 rules, the
 R03-G16-04 snapshot and cache and the R03-G16-05 codes, shading and drawing they read are committed (source read
 2026-12-26 at `cf56bf6a7`).
 
@@ -13,8 +13,8 @@ A value type, `Key: Equatable & Sendable`.
 | Field | Meaning |
 |---|---|
 | `key: Key?` | the key of the kept list; nil before the first cut and after `clear()` |
-| `pickables: [Pickable]` | the kept list (internal storage) |
-| `cuts: Int` | how many times `make` ran (tests prove one cut per snapshot) |
+| `kept: [Pickable]` | the kept list (private storage) |
+| `cuts: Int` | how many times `make` ran; `clear()` does not reset it (the L1 tests prove one cut per key) |
 
 `pickables(for:make:)` returns the kept list when `key` equals the stored key, else runs `make` once, keeps and returns
 its result. `Pickable.wholeMeshes(_:)` (same file) is a pure static function: one `.mesh` pickable per mesh, id =
@@ -42,7 +42,7 @@ index. No clock, no GPU.
   | tube j (`snapshot.lights[j]`) | 300 + j |
   | beacon t (`snapshot.targets[t].chamber`) | 400 + t |
   | clash bar b (`snapshot.clashes[b]`) | 500 + b |
-  | an uncoded part that only blocks | 900 |
+  | the uncoded parts that only block (one merged mesh when both the lights and the targets fail) | 900 |
 
   Accessibility elements use the gate and floor ids.
 
@@ -78,8 +78,12 @@ session's `TwistPendingTurn<VaultControl>` on `.gate(k)`.
 
 The shared `TwistControlSession<VaultControl>` (flow, arbiter, `BoundedOrbit`, pointers, pending turn), the
 `SphereFramer` of the first snapshot and the view's aspect, a `ScenePickCache<VaultPickKey>` (key: setting, tier,
-detail tier; internal, `Equatable, Sendable`), the selection, the last play, tick and snapshot seen. A value type, with
-no clock and no GL.
+detail tier; internal, `Equatable, Sendable`), the selection, the last play and tick seen, the level's fingerprint and
+the snapshot of the last touch-down on this level (a tapped clash bar is named and read from it). A value type, with no
+clock and no GL.
+
+The twist ring keeps two distances: the touch radius is the smallest usable ring extent, and
+`ColorVaultsPicking.centreReach` (8 points, internal) the dead zone round the ring's projected centre (research D3).
 
 ### VaultInteractionOutput
 

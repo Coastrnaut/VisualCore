@@ -96,7 +96,8 @@ The feature has four parts and adds no target.
   there (`#if os(iOS)`).
 - **Performance goals:**
   - one pick per touch-down over at most 66 pickables (12 floors, 11 gates, 11 tubes, 11 beacons, 21 clash bars;
-    `ScenePicker.maxPickables` 4,096), cut once per snapshot (L1 cache), and O(1) other work per moved event;
+    `ScenePicker.maxPickables` 4,096; at most 40 on the stored curriculum, research D0), cut once per snapshot (L1
+    cache), and O(chambers) other work per moved event;
   - one `ColorVaultsField.turned`, one `judge` and one cached snapshot per change of the pending count;
   - a preview change rebuilds at most the turned gate's subtree gate meshes at hues not cached, the lights and the
     clashes, through the drawing's own `VaultSceneCache`;
@@ -254,9 +255,9 @@ PolarWaveglassScene ─▶ VisualCoreScenes (existing edge; adopts L1)
   (`Mesh.subMesh(triangles:)`); a triangle count that is not a multiple of the bar count makes no bar pickables
   (fail closed; research D2).
 - **Twist ring.** Centre (x_k, bottom_k, z_k), axis (0, −1, 0), radius 1.08 r_k. The authored-view extent of a
-  depth-1 ring is far above the 22-point minimum, a depth-3 ring far below it (research D0 estimate, measured by the
-  probe). Below the minimum, or with the touch within 8 points of the projected centre (research D3), travel is screen
-  +x.
+  depth-1 ring measures 58.17 … 65.55 points at 390 × 844, a depth-2 ring 21.06 … 23.56 and a depth-3 ring 7.87 … 8.42,
+  against the 22-point minimum (`probe-r2`, research D0). Below the minimum, or with the touch within 8 points of the
+  projected centre (`centreReach`, research D3), travel is screen +x.
 - **Sense.** `RingTwist` counts a finger moving anticlockwise about its axis as positive. About −y, a finger moving
   clockwise seen from above (from +y) is anticlockwise about −y, so it counts +1 — the direction in which
   `hueAngle` advances (π/2 − 2π h ÷ 12 decreases with h: clockwise seen from above). Gradient Locksmith's wheels use
@@ -272,13 +273,13 @@ PolarWaveglassScene ─▶ VisualCoreScenes (existing edge; adopts L1)
 
 | Failure | Result |
 |---|---|
-| A part's coding failed (`VaultPartCodes.coded` throws for that part) | the vault part becomes one pickable for chamber 0; the lights or targets part one pickable only when the snapshot has exactly one lit inner room or one target, else `.blocker`; highlight skipped for that part; keyboard and VoiceOver unaffected |
+| A part's coding failed (`VaultPartCodes.coded` throws for that part) | the vault part becomes one pickable for chamber 0; the lights or targets part one pickable only when the snapshot has exactly one lit inner room or one target, else `.blocker` (one merged mesh, id 900, when both fail); highlight skipped for that part; keyboard and VoiceOver unaffected |
 | Clash triangle count not divisible by the bar count | no clash pickables; a touch there falls through to what lies behind; clash readings stay reachable by the room readings |
 | Pick refused (invalid pickable) | touch hit nil → `.none` → `.empty` target; no action |
 | Snapshot or play of another level | selection and pending cleared on the next `handle`; parts become whole blockers (`Pickable.wholeMeshes`); a touch already down sends nothing more |
 | Refused action | feedback only; state unchanged; never retried; `staleTick` silent |
 | Drag on a pinned gate | `.blocked` → `lockGate` and "Gate k is pinned" once; the drag orbits; no action |
-| `unitStep`, `DialTurn` or `turned` nil at commit | nothing sent (cannot occur for a turnable gate; a test forges it) |
+| `gateID`, `unitStep`, `DialTurn` or `turned` nil at commit | nothing sent (cannot occur for a turnable gate; a test forges it) |
 | Level ended (solved or impossible) | a sweep explains once (`levelEnded(failed: false)` or "No setting lights this vault"); nothing pending |
 | Preview snapshot refused by the cache | the drawing keeps the previous picture (`sceneReason`); the pending count still commits on release |
 | Lit drawing in fallback | highlight skipped; preview, announcement and accessibility value still made |
@@ -355,10 +356,15 @@ into the same folder, and it does not compare its digests with `SHA256SUMS`. `Co
 five lit stills unchanged instead (F15).
 
 The tick records the exported HEAD and the tree hash of `Packages/ExperiencesRound03` and `Packages/VisualCore`.
-The reference chunk 2 runs the same way from an APFS clone of the working tree (`vc-clone-g1606`), as
-`R04-F03.reference-2-x` did. If row 27 stalls with the frameworks cloned in (log tail and process list
-examined first), it is rerun as
-`sim-27-x-r2` from `<clone>`, an APFS clone of the working tree at the committed HEAD (open point O4).
+The reference chunk 2 ran from an APFS clone of the working tree refreshed at `ca378e829`, as `R04-F03.reference-2-x`
+did; the clone is the session's shared `vc-clone`, not one of this gate's own. If row 27 stalls with the frameworks
+cloned in (log tail and process list examined first), it is rerun as `sim-27-x-r2` from `<clone>`, an APFS clone of the
+working tree at the committed HEAD (open point O4).
+
+**As run (2026-12-26).** The export did not stall and `<clone>` was not needed for row 27. `sim-build-27-x` passed in
+154.3 s. `sim-27-x` ended with exit 65: one test compared the frame with 64 × 64 pixels, but frames are drawn at display
+scale. The test was corrected (`ab2e448f1`, no source changed) and `sim-27-x-r2` passed in 154.9 s from a new export of
+`0db53a4a6`.
 
 ## Run-checks
 
@@ -369,8 +375,8 @@ three script-test runs, which take `--timeout 900`. The `|` inside a `--filter` 
 alternation inside one argument (escaped in the table). Absence checks use `git grep --no-index -L` on one file (exit
 0 exactly when the file lacks every pattern). Reruns take the next free `-rN`; pin reruns take `interaction-host-4`
 and up. `catalog` is last, after any `planning_index.py build`; row 45 runs right before row 27. 45 planned checks plus
-the conditional ones below. Times
-are estimates from the recorded runs of R03-G09-06, R03-G16-05 and R04-F03.
+the conditional ones below. The Est. column was made before the runs; the measured times are in quickstart.md §Measured
+values. Rows 36, 37, 39, 40, 41, 43 and 44 have no record yet (tasks T-038, T-041, T-042, T-045).
 
 | # | Name | Argv | Expected | Est. s |
 |---|---|---|---|---|
@@ -429,15 +435,17 @@ Conditional checks:
 
 ## CI groups d and f
 
-- Group d filter today (`.github/workflows/ci.yml:328`): `SpectrumGarden|SurfaceSonata|InterferenceOrchard|
+- Group d filter before the move (`ci.yml:328` at plan time): `SpectrumGarden|SurfaceSonata|InterferenceOrchard|
   PolarWaveglass|ColorVaults`; last local mirror 442.8 s (`R03-G16-05.ci-mirror-d`), already in the 432 … 459 s
   warning band.
-- New host test time: Color Vaults' interaction and twin suites, predicted 40 … 90 s (Polar Waveglass's interaction
-  suite took 36.7 s, `R03-G09-06.interaction-host-3`); Polar Waveglass's adoption adds no test.
+- New host test time: predicted 40 … 90 s (Polar Waveglass's interaction suite took 36.7 s,
+  `R03-G09-06.interaction-host-3`). Measured alone: the interaction suite 25.8, 17.2 and 61.0 s
+  (`interaction-host-1` … `-3`), the twin suite 0.4 s (`look-twin`); Polar Waveglass's adoption adds no test.
   `ScenePickCacheTests` run in the VisualCore job. With the twin suite alone group d could pass 459 s, so the ci.yml
   edit is pushed before the shading commit.
-- **The move is planned now (open point O7, the lead's ruling 2026-12-26).** Color Vaults leaves group d for a new
-  group f (`filter: 'ColorVaults'`; group e is Pendulum Timeglass's), with a dated comment in ci.yml. Group d keeps
+- **The move is made (`ca378e829`; open point O7, the lead's ruling 2026-12-26).** Color Vaults left group d for a new
+  group f (`filter: 'ColorVaults'`; group e is Pendulum Timeglass's, joined later by Time-Lock Labyrinth), with a dated
+  comment in ci.yml. Group d keeps
   `SpectrumGarden|SurfaceSonata|InterferenceOrchard|PolarWaveglass` (324 s at `R03-G16-03`, before Color Vaults
   joined at R03-G16-04); group f is predicted at about 120 s (442.8 − 324 s, an estimate) plus the new 40 … 90 s.
   Both mirrors run after the edit (rows 36, 37), each ≤ 459 s; never group b or c; tests are never shortened to fit.
@@ -476,6 +484,11 @@ Conditional checks:
 11. Script tests a, b, c alone (never during another run that writes `.autonomy/migration`).
 12. `ci-read` (or the deferral stated), `/speckit-converge` until nothing is appended, then `catalog` last, seal and
     record; README row updated with the record.
+
+**As executed (2026-12-26):** setup `3e942117e`; lift and adoption `cd247bff2`; `ci.yml` `ca378e829`; reference
+regression record `1dfa3d99b`; shading `e7816844f`; interaction `7b7e51297`; iOS layer `7284f9d6b`; test correction
+`ab2e448f1`; simulator record and stills `d1aa9c4d4`; documented declarations `7b1a87b4c`. The lead wrote the
+L1 tests, not agent A.
 
 ## Implementation split
 
@@ -520,10 +533,10 @@ plan were corrected where a ruling changes them (checklist F-fixes).
   SC-006, SC-007, SC-008, the portability guardrail and the exit gates now carry the iOS 26.5 transcripts, parity,
   stills and SC-008's cross-runtime ≤ 2/255 comparison to X-R03-G16 (F11).
 - **O4 — ANGLE frameworks in the export.** **Ruling:** the frameworks are APFS-cloned into the export before row 27;
-  if the run still stalls, row 27 reruns from the `vc-clone-g1606` route (§Simulator route, F19).
+  if the run still stalls, row 27 reruns from the `vc-clone-g1606` route (§Simulator route, F19). It did not stall.
 - **O5 — cv-081's −1 sweep.** cv-081's turnable gates are 1 (depth 1), 6 (depth 3) and 7 (depth 1) in the stored
-  curriculum. **Ruling: gate 6 (depth 3)**, a ring expected below the touch radius, so the screen-x fallback; SC-001
-  names it (F4).
+  curriculum. **Ruling: gate 6 (depth 3)**, a ring of 8.18 points, below the touch radius, so the screen-x fallback;
+  SC-001 names it (F4).
 - **O6 — clash bar pick shape.** **Ruling: the bar's own triangle slice** of the clashes part (`.mesh` of the b-th
   equal slice, `Mesh.subMesh(triangles:)`, research D2), amending clarification Q3's `PickShape.curve` with a dated
   note (F5). Correction of this point's first wording: the picker's own screen fallback does reach `.tube`

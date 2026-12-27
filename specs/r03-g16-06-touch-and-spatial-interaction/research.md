@@ -2,13 +2,14 @@
 
 This is Phase 0 of [plan.md](plan.md). The clarify session of 2026-12-26 left no NEEDS CLARIFICATION. Each decision
 below records the choice, the reason and what was rejected. Shared and game signatures were read on 2026-12-26 at
-HEAD `cf56bf6a7` (every cited name found by grep); everything new is a proposal until built.
+HEAD `cf56bf6a7` (every cited name found by grep). The new pieces are built; this text was compared with them on
+2026-12-26 (tasks.md §Reconcile amendments).
 
-## D0 — Planning probe (to run at implement; estimates until then)
+## D0 — Planning probe (run 2026-12-26; its result is at the end)
 
 A temporary host test, `ColorVaults/SceneTests/ColorVaultsInputPlanProbe.swift` (a test target, so it never ships),
-runs once (`--name probe`); its `PROBE` lines are recorded here as an annotation, and the file is deleted before the
-next commit. Over all 100 curriculum levels at their start and target settings, tier 0, it prints:
+ran twice (`probe`, `probe-r2`); its `PROBE` lines are recorded here as an annotation, and the file was deleted before
+the next commit. Over all 100 curriculum levels at their start and target settings, tier 0, it prints:
 
 - **Code split.** For each level: the number of floors (n), gates (n − 1), lit inner rooms (tubes), targeted inner
   rooms (beacons) and clash bars, and whether `VaultPartCodes.codedParts` names a failure. Bound from the rules:
@@ -59,6 +60,10 @@ tile at the height of a low one, so only its pointer column was wrong):
   tube over a floor at 0 and 2 points; 20 and 19 points are empty. SC-002's beacon-over-floor case therefore uses
   cv-081.
 
+The lattice of the committed test gives other counts (`interaction-host-3`): of the 64 points, 21 meet a surface on each
+of cv-001, cv-041 and cv-081, 16 take a piece through the 22-point fallback and 27 pick nothing. The probe file is gone,
+so the difference to its 20 and 19 empty points was not traced; SC-002 rests on the test.
+
 ## D1 — The twist flow, unchanged
 
 - **Decision.** The controller drives the shared `TwistControlSession<VaultControl>` (which owns
@@ -102,7 +107,8 @@ tile at the height of a low one, so only its pointer column was wrong):
   - the vault part: its whole mesh, id 100, names chamber 0;
   - the lights part: its whole mesh names `lights[0]` only when `snapshot.lights.count == 1`, else it is a blocker
     (id 900);
-  - the targets part: likewise with one target;
+  - the targets part: likewise with one target; when both parts only block they are one merged mesh, so the id 900 stays
+    unique (the picker refuses a repeated id);
   - gate parts need no codes; clash bars need none.
 - **Clash bar slices.** `clashesMesh` merges one capsule per clashing wall in record order, each built with the same
   `capsuleSegments` of the detail row, so every bar has the same triangle count. Bar b is triangles
@@ -149,7 +155,7 @@ tile at the height of a low one, so only its pointer column was wrong):
     wheels use the same axis, `GradientLocksmithPicking.twistAxis`).
   - The centre uses the floor's bottom, not the pointer's height (0.07 r above the tile top): the ring's screen
     sense does not depend on the plane offset along the axis, and the room centre is the one every reading already
-    names. Implement may use the pointer plane if the probe shows a better extent (recorded if so).
+    names. The code keeps the floor's bottom.
 - **Alternatives.** Screen-vertical drags; a per-gate axis through the pointer; counter-clockwise +1 (all rejected in
   clarification Q1).
 - **Proofs (tests, not this text):** a clockwise sweep round gate 1 of cv-001 (depth 1, ring usable) gives +1, a
@@ -268,7 +274,7 @@ tile at the height of a low one, so only its pointer column was wrong):
     `SceneAnnouncements` and the history map.
 - **Decision — one lift (L1), new file `ScenePickCache.swift` (VisualCoreScenes, pure):**
 
-  | Lift | Shared piece (proposal) | Replaces | Equality |
+  | Lift | Shared piece | Replaces | Equality |
   |---|---|---|---|
   | L1a | `ScenePickCache<Key: Equatable & Sendable>`: `pickables(for key: Key, make: () -> [Pickable]) -> [Pickable]` returns the kept list when `key` equals the last key, else runs `make` once and keeps its result; `clear()`; `cuts` counts the `make` runs | Polar Waveglass's internal `PickCache` struct and the compare-and-store body of `cutPickables` | Polar's key becomes a small `Equatable` struct of (setting, tier, detail tier); same lists, same order |
   | L1b | `Pickable.wholeMeshes(_ meshes: [Mesh]) -> [Pickable]`: one `.mesh` pickable per mesh, id = its index | Polar Waveglass's `wholePickables(_:)` (parts of another level only block) | bit-equal |
@@ -288,16 +294,21 @@ tile at the height of a low one, so only its pointer column was wrong):
 
 ## D9 — Fixture format
 
-- **Decision.** `ColorVaults/SceneTests/Fixtures/interaction-transcripts.json`, schema 1, sorted keys. Per transcript:
-  - a level id, a setting name (`start`, `target` or a named probe setting) and a viewport;
-  - the steps:
-    - `pointer` {id, phase, x, y, t};
-    - `sweep` {gate, direction, path: "ring" | "right" | "left" | "back", points}: the test expands a sweep into
+- **Decision.** `ColorVaults/SceneTests/Fixtures/interaction-transcripts.json`, schema 1, sorted keys. The file holds
+  the viewport (390 × 844), the step travel (24) and 37 transcripts: 16 touch sweeps (`plus`, `long`, `returned`,
+  `minus`), 12 drags on pinned gates and 9 refusals. Per transcript:
+  - a name, a kind, a level id, a note, an optional `setup` (a list of actions the Core plays first, in place of a
+    setting name) and, for the 16 sweeps, an `intent` {gate, direction};
+  - the steps, by `op`:
+    - `pointer` {id, phase, at, t}, `at` being "gate <k>" or "here" (no coordinates are stored);
+    - `sweep` {gate, direction, path: "ring" | "right" | "left" | "back", points, t, optional `pending` and
+      `selection` checked after it}: the test expands a sweep into
       pointer moves from the gate's touch-down point, so a framing change does not break it; "ring" follows the
       projected ring clockwise for +1;
-    - `key` {command}; `accessibility` {id, action}; `time` {t}; `tick` {n}; `spread` {points} (a pinch, used to
-      zoom in before a ring sweep when the probe shows the ring too small at the authored view);
-  - the expected actions (gate id and direction) and the final play fingerprint.
+    - `key` {command} (undo and redo), `forge` {action} (an action the controller would not send) and `tick` {n}. The
+      keyboard, accessibility, pinch and time cases are written in the test, not in the file;
+  - `expect`: the actions (gate id, direction, tick), the moves, the final play fingerprint, the refusals, the cues,
+    whether the camera moved and, for the refusals, the announcements.
 
   Touch-down points (Polar Waveglass's rule): a named piece resolves to the projected centroid of one of its
   triangles, nearest the piece's anchor first (a gate's anchor is its pointer), that the independent ray test names as
@@ -324,6 +335,7 @@ tile at the height of a low one, so only its pointer column was wrong):
   - State words come from `ColorVaultsField.readout(level, setting)` (lit, target, holds, gates, clashes) and
     `ColorVaultsField.judge`, so every reading agrees with the snapshot records, `VaultStateUniforms` and the
     judgement (SC-004).
+  - The filter of one hue reads "filter of 1 hue from hue a" (as built).
   - Gate words: "no light reaches it" when the gate's parent room is dark; else "passes light" when room k is lit,
     else "absorbs this hue, chamber k is dark".
   - Room verdicts: "holds" / "astray" for a hue target, "holds" / "leaks" for a dark target (as `describe(_:_:

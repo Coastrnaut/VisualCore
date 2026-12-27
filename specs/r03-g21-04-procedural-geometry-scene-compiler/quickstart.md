@@ -19,7 +19,7 @@ writes `probe.txt`, the 342 lines the phase-2 probe must print (SHA-256
 
 ```bash
 timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshBeadsTests|SpokeLayoutTests|MeshDialMarkTests'
-python3 scripts/check_public_api.py          # +4 / −0 in docs/api/visualcore-public-api.txt; +0 on the adopt branch
+python3 scripts/check_public_api.py          # +4 / −0 in docs/api/visualcore-public-api.txt (commit f622e65c3)
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassSceneTests
 ```
 
@@ -46,7 +46,8 @@ In phase 1 the 8 lines of `probe` equal the first 8 lines of that file. The rule
 
 ## 4. CI group mirror
 
-Row 21 (group c filter). Above 432 s a recorded warning; above 459 s the move of research D9.
+Row 21 (group c's committed filter, ci.yml:316, without `TimeLockLabyrinth` since `5063511ad`). Above 432 s a
+recorded warning; above 459 s the move of research D9.
 
 ## 5. Simulator and stills (export outside ~/Documents)
 
@@ -64,9 +65,31 @@ at a time, 35 (may be deferred), 36 … 46, then converge, `planning_index.py bu
 
 ## Measured values (filled at implement)
 
-| Row | Value |
+From the run-check records (2026-12-26; `elapsed_seconds`, each exit 0 unless noted; counts as logged). "after
+<check>" marks a figure whose check has no record yet.
+
+| Check | Measured |
 |---|---|
-| `host-scene` | — |
-| `ci-mirror-c` | — |
-| `sim-27-x` | — |
-| `compile-time` | — |
+| `host-shared` / `host-shared-r2` | 10.4 s / 11.1 s; 11 tests in 2 suites |
+| `host-visualcore-scenes` | 45.2 s; 858 tests in 87 suites |
+| `api` | "public declarations: 6560; undocumented: 0" |
+| `type-check-scan-vc` | 17.4 s; no slow expression |
+| `pt-unchanged` | 192.1 s; 34 tests in 3 suites (five pins unchanged) |
+| `pt-forwards` / `documented-decls-pt` | 2 / 281 declarations, 0 undocumented |
+| `reference-1` / `reference-2-x` | 36.5 s (3 of 3 steps) / 54.5 s (4 of 4 steps) |
+| `probe` (phase 1) | 21.7 s; 1 test; 8 lines equal to the model |
+| `build-scene-c` | 5.8 s (`build-scene` and `build-scene-b` failed, exit 1) |
+| `host-scene` | `host-scene-b` 129.9 s, 37 tests in 2 suites (the first run, `host-scene`, failed, exit 1) |
+| `host-scene-a2` | `host-scene-a2-b` 122.7 s, 37 tests in 2 suites (`host-scene-a2` failed, exit 1) |
+| `host-scene-r2` / `pin-set` | 136.7 s, 38 tests in 3 suites / 10.6 s, 1 test |
+| `probe-r2` (phase 2) | 128.4 s, 3 tests; 342 lines equal to `probe.txt`; `PROBE replay-all-ms` 12,557.5 |
+| `host-core` | 40.5 s; 165 tests in 14 suites |
+| Pinned scene digests | pg-001 `b978d477…`, pg-021 `df69d7b2…`, pg-041 `b0967088…`, pg-061 `4539316c…`, pg-081 `e1a38993…` (research D11) |
+| `ci-mirror-c` | after ci-mirror |
+| `build-experience` | 9.6 s |
+| `sim-27-x` | 160.1 s; 38 tests in 3 suites and 3 in 1; five digests equal to the host |
+| `stills-27-x` / `stills-copy-equal-27` | 21.9 s, 3 tests / worst 0/255 over 5 stills |
+| `documented-decls` | 286 declarations, 0 undocumented |
+| `type-check-scan` | after type-check-scan |
+| `compile-time` (release, pg-096) | after compile-time |
+| Scene digests and stills on iOS 26.5 | after X-R03-G21 |

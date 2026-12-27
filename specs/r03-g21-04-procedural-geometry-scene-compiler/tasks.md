@@ -158,7 +158,9 @@ destination, and no simulator figure is a device figure.
   - Check: `documented-decls-before` (row 2): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api-before.txt --update`.
   - Check: `pg-core-unchanged` (row 3): `git diff --exit-code --stat 543f5c25d --
-    Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests`. — Verified 2026-12-26: baseline and pg-core-unchanged exit 0 with no output, documented-decls-before exit 0 (212 public declarations, 0 undocumented); the model prints 010f56a3… again.
+    Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/CoreTests`. — Verified
+    2026-12-26: baseline and pg-core-unchanged exit 0 with no output, documented-decls-before exit 0 (212 public
+    declarations, 0 undocumented); the model prints 010f56a3… again.
 - [X] T-R03G2104-002 (lead) The branch (plan §Order of work 2). Read `git grep -n "func beads\|enum SpokeLayout" --
   Packages/VisualCore/Sources` by hand; at analyze time it prints nothing.
   - **Lift branch** (nothing printed): this gate lifts. T-005 … T-011 and T-013 run as written; T-012 is ticked "not
@@ -168,7 +170,8 @@ destination, and no simulator figure is a device figure.
     49 alone, T-012 rows 6 and F4. Rows 5, 7, 8, 9, 11, 12, 29 and 30 are not run. No file of VisualCore, `docs/api` or
     Pendulum Timeglass is edited; row 1 is based on that gate's forwarding commit.
   - Only one of the two printed: R03-G20-04's window is still open; wait for its commit before W1.
-  - Expected: the branch stands in the tick and in research D0. The reading is repeated when W1 opens. No run-check. — Verified 2026-12-26: lift branch (git grep prints nothing for both names); read again when W1 opened, same result.
+  - Expected: the branch stands in the tick and in research D0. The reading is repeated when W1 opens. No run-check. —
+    Verified 2026-12-26: lift branch (git grep prints nothing for both names); read again when W1 opened, same result.
 - [X] T-R03G2104-003 (lead) Contract compile in the export, before agents B … E draft (plan O6). Replace `<export>`
   with `git archive HEAD`; APFS-clone the ANGLE frameworks into it (`cp -c -R`).
   - Write into `<export>` only: the two lift contracts (lift branch), every declaration and internal seam of
@@ -178,7 +181,9 @@ destination, and no simulator figure is a device figure.
     --action build`), and count the public declarations with the export's `check_public_api.py`.
   - Expected: both builds exit 0; the script counts 63 scene and 11 experience declarations (68 scene lines are written,
     five repeat; contract §3), or the contract and row 26's 286 are corrected first. Scratch, not evidence: no
-    run-check. The trivial bodies are deleted afterwards. — Verified 2026-12-26: superseded by the real sources, which build for macOS (`build-experience`) and iOS 27.2 (T-038); 63 scene and 11 experience declarations, all in the contract.
+    run-check. The trivial bodies are deleted afterwards. — Verified 2026-12-26: superseded by the real sources, which
+    build for macOS (`build-experience`) and iOS 27.2 (T-038); 63 scene and 11 experience declarations, all in the
+    contract.
 - [X] T-R03G2104-004 (lead) Agent briefs. Each agent gets its contracts, data-model.md, the research sections it
   needs, the fixtures table, its files and one frozen list of the names that cross agents, with labels, optionality
   and `throws`. The list is the one compiled in T-003.
@@ -194,7 +199,9 @@ destination, and no simulator figure is a device figure.
     `failSetupForTesting` and `failAfterBuildsForTesting` (as Pendulum Timeglass's drawing).
   - Core call forms used: `PhaseGardenRun.readout`, `readoutHash`, `judge`, `physicalJudge`, `applied`;
     `PhaseGardenPuzzle.isBoard`; `PhaseGardenPlay` and its fingerprint.
-  - Expected: a name missing from contracts/scene.md is added there first. No run-check. — Verified 2026-12-26: the seven installed files use the frozen names after three renames in the probe (`BloomSceneFixtures`, `fxSmallSolution`, `largestPartBytes`); build-scene-c exit 0.
+  - Expected: a name missing from contracts/scene.md is added there first. No run-check. — Verified 2026-12-26: the
+    seven installed files use the frozen names after three renames in the probe (`BloomSceneFixtures`,
+    `fxSmallSolution`, `largestPartBytes`); build-scene-c exit 0.
 
 ## Phase 2: Foundational — the two lifts (windows W1 and W2; blocks every story)
 
@@ -205,14 +212,19 @@ destination, and no simulator figure is a device figure.
   - `countsAndClosure`: sphere 37 / 60 (3 segments) and 17 / 24 (2), cube 24 / 12, badges 72 / 44, 18 / 8, 24 / 12, 24
     / 12; a 121-bead mixed trail 5,392 / 4,684 is closed;
   - `refusals`: no centre, unequal counts and a non-finite centre throw `.invalidInput`, in that order;
-  - `badgeIsTheFlatPrism`: one badge equals `Mesh.flatPrism` of the same outline (digest). — Verified 2026-12-26: MeshBeadsTests.swift, 4 tests, passes in host-shared-r2 (exit 0); the 121-bead trail is a round badge, a sphere of 3 segments and a cube in turn, 5,392 / 4,684.
+  - `badgeIsTheFlatPrism`: one badge equals `Mesh.flatPrism` of the same outline (digest). — Verified 2026-12-26:
+    MeshBeadsTests.swift, 4 tests, passes in host-shared-r2 (exit 0); the 121-bead trail is a round badge, a sphere of 3
+    segments and a cube in turn, 5,392 / 4,684.
 - [X] T-R03G2104-006 (agent A; lift branch) `VCS/MeshPlacement+Beads.swift`: `BeadShape` and `Mesh.beads(at:shapes:)`
-  exactly as contracts/beads.md, `///` docs, no game word. Expected: T-005 passes in T-009. — Verified 2026-12-26: MeshPlacement+Beads.swift, 2 public declarations; T-005 passes in host-shared-r2.
+  exactly as contracts/beads.md, `///` docs, no game word. Expected: T-005 passes in T-009. — Verified 2026-12-26:
+  MeshPlacement+Beads.swift, 2 public declarations; T-005 passes in host-shared-r2.
 - [X] T-R03G2104-007 [P] (agent A; lift branch) `VCST/SpokeLayoutTests.swift`, written first, three tests:
   `equalsThePendulumPointerExpression` (bit patterns, counts 2 … 8, every spoke),
-  `spokeZeroIsNorthAndSpokesRunClockwise` (count 0 taken as 1), `sectorsSitOnTheirSpokes`. — Verified 2026-12-26: SpokeLayoutTests.swift, 3 tests, passes in host-shared-r2 (exit 0).
+  `spokeZeroIsNorthAndSpokesRunClockwise` (count 0 taken as 1), `sectorsSitOnTheirSpokes`. — Verified 2026-12-26:
+  SpokeLayoutTests.swift, 3 tests, passes in host-shared-r2 (exit 0).
 - [X] T-R03G2104-008 (agent A; lift branch) `VCS/SpokeLayout.swift`: `SpokeLayout.point(around:radius:spoke:of:y:)` with
-  the expressions and their order of contracts/spoke-layout.md. Expected: T-007 passes in T-009. — Verified 2026-12-26: SpokeLayout.swift, 2 public declarations; T-007 passes in host-shared-r2.
+  the expressions and their order of contracts/spoke-layout.md. Expected: T-007 passes in T-009. — Verified 2026-12-26:
+  SpokeLayout.swift, 2 public declarations; T-007 passes in host-shared-r2.
 - [X] T-R03G2104-009 (lead) Open W1 and install agent A's files.
   - Expected: row 4 passes with 11 tests (4 bead, 3 spoke, 4 dial-mark); no expression of the new files is reported
     slow; every scenes test passes (the lift adds 7 tests in 2 suites to the newest logged count;
@@ -224,7 +236,9 @@ destination, and no simulator figure is a device figure.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `host-visualcore-scenes` (row 12): `timeout 540 swift test --package-path Packages/VisualCore --filter
-    VisualCoreScenesTests`. — Verified 2026-12-26: host-shared-r2 (11 tests; r2 after the trail was set to the contract mix, host-shared had passed too), type-check-scan-vc (no slow expression in the new files) and host-visualcore-scenes (858 tests in 87 suites, 851 in 85 before), all exit 0. The lead wrote the four files.
+    VisualCoreScenesTests`. — Verified 2026-12-26: host-shared-r2 (11 tests; r2 after the trail was set to the contract
+    mix, host-shared had passed too), type-check-scan-vc (no slow expression in the new files) and
+    host-visualcore-scenes (858 tests in 87 suites, 851 in 85 before), all exit 0. The lead wrote the four files.
 - [X] T-R03G2104-010 (lead; lift branch) API baseline, README sentences and the lift commit.
   - `python3 scripts/check_public_api.py --update` (a shell step), then `git diff -- docs/api` is read: +4 / −0,
     exactly the lines of the two contracts (6,556 → 6,560 if no other gate lifted in between).
@@ -232,7 +246,8 @@ destination, and no simulator figure is a device figure.
   - Expected: 0 undocumented twice. One commit: the four files, the baseline, the README, the ticks. Push; W1 closes.
   - Check: `documented-api` (row 5): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCore/Sources/VisualCoreScenes`.
-  - Check: `api` (row 6): `python3 scripts/check_public_api.py`. — Verified 2026-12-26: documented-api and api exit 0, 6,560 declarations (+4 / −0, the contract lines), 0 undocumented; README.md of VisualCore gains the two sentences.
+  - Check: `api` (row 6): `python3 scripts/check_public_api.py`. — Verified 2026-12-26: documented-api and api exit 0,
+    6,560 declarations (+4 / −0, the contract lines), 0 undocumented; README.md of VisualCore gains the two sentences.
 - [X] T-R03G2104-011 (lead, after T-010) W2: Pendulum Timeglass forwards to both lifts in
   `PT/Scene/PendulumTimeglassSceneCompiler.swift`, one edit and one commit:
   - `echoesMesh` (`:306` … `:320`) and the rules-bound echoes (`:574` … `:585`) call `Mesh.beads` with `.cube(edge:
@@ -255,7 +270,10 @@ destination, and no simulator figure is a device figure.
   - Check: `pt-no-spoke-copy` (row 49): `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' --
     Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift`.
   - Check: `documented-decls-pt` (row 11): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2104-pt-api.txt --update`. — Verified 2026-12-26: pt-unchanged (34 tests in 3 suites, five digests, no test edited), pt-pins, pt-forwards (2), pt-no-spoke-copy (prints the file name) and documented-decls-pt all exit 0. Both loops build their beads through one internal helper, echoShape(held:detail:).
+    Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g2104-pt-api.txt --update`. — Verified
+    2026-12-26: pt-unchanged (34 tests in 3 suites, five digests, no test edited), pt-pins, pt-forwards (2),
+    pt-no-spoke-copy (prints the file name) and documented-decls-pt all exit 0. Both loops build their beads through one
+    internal helper, echoShape(held:detail:).
 - [X] T-R03G2104-012 (lead; adopt branch only) Adopt R03-G20-04's two lifts. Read the installed files against
   contracts/beads.md and contracts/spoke-layout.md: same names, labels, shapes and refusals.
   - Expected: no edit; row 6 exits 0 on the committed baseline with 0 undocumented; row F4 prints the badge case. A
@@ -263,7 +281,8 @@ destination, and no simulator figure is a device figure.
     rows 5, 7, 12, 29 and 30.
   - Check: `api` (row 6): `python3 scripts/check_public_api.py`.
   - Check: `adopt-beads` (row F4): `git grep --no-index -n -F -e 'case badge' --
-    Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`. — Verified 2026-12-26: not due, the lift branch was taken (T-002).
+    Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift`. — Verified 2026-12-26: not due, the lift
+    branch was taken (T-002).
 - [X] T-R03G2104-013 (lead, right after T-011; lift branch) The seven-step reference regression in two chunks, each
   alone; `<clone>` is refreshed from the working tree after the forwarding commit. A later VisualCore change in this
   gate repeats both as `-r2`.
@@ -272,7 +291,8 @@ destination, and no simulator figure is a device figure.
     reference-build-projectm-ios-sim reference-clean`.
   - Check: `reference-2-x` (row 30): `python3 <clone>/scripts/release_check.py --only
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-    projectm-reference-ios26`. — Verified 2026-12-26: reference-1 (3/3 steps) and reference-2-x (4/4 steps, from the clone at 0579eafa2) exit 0; other gates compiled on the machine meanwhile.
+    projectm-reference-ios26`. — Verified 2026-12-26: reference-1 (3/3 steps) and reference-2-x (4/4 steps, from the
+    clone at 0579eafa2) exit 0; other gates compiled on the machine meanwhile.
 
 ### The probe, phase 1 (fixes pieces and rules bound before the compiler is installed)
 
@@ -282,7 +302,8 @@ destination, and no simulator figure is a device figure.
   - It builds the 16 pieces of research D2 and the 13 rules-bound parts (7 of 8 slots locked) from the shared builders
     alone, validates each as closed, and prints in the formats of contract §8 `PROBE piece row=<k> …` and `PROBE
     rules_bound row=<k> vertices=<v> triangles=<t> parts=13 largest=<v>` for rows 0 … 3: 8 lines.
-  - Its helpers are `fileprivate`, carry no frozen name, and are replaced in T-030. — Verified 2026-12-26: phase 1 of PhaseGardenSceneProbeTests.swift, installed in W3 and run in probe (exit 0).
+  - Its helpers are `fileprivate`, carry no frozen name, and are replaced in T-030. — Verified 2026-12-26: phase 1 of
+    PhaseGardenSceneProbeTests.swift, installed in W3 and run in probe (exit 0).
 - [X] T-R03G2104-015 (lead, after T-010 or T-012, and T-014) W3: `Packages/ExperiencesRound03/Package.swift` gains only
   the test target `PhaseGardenSceneTests` (path `PhaseGarden/SceneTests`; `PhaseGardenCore`, `VisualCoreScenes`,
   `VisualCoreMath`, `VisualCoreSimulation`), after Phase Garden's core tests. The scene target cannot be declared
@@ -292,7 +313,8 @@ destination, and no simulator figure is a device figure.
     error`. A difference is traced and corrected before T-033. No commit of its own; the file and the manifest lines
     return with T-033.
   - Check: `probe` (row 13): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    PhaseGardenSceneProbeTests`. — Verified 2026-12-26: probe exit 0; its 8 PROBE lines equal the first 8 of the model probe.txt (compared with diff), no PROBE error. File and manifest lines are committed with T-033.
+    PhaseGardenSceneProbeTests`. — Verified 2026-12-26: probe exit 0; its 8 PROBE lines equal the first 8 of the model
+    probe.txt (compared with diff), no PROBE error. File and manifest lines are committed with T-033.
 
 ## Phase 3: US1 — Every gust loop becomes a scene (P1)
 
@@ -304,7 +326,8 @@ tier 3, with the kinds, counts and shapes of the run.
   - `sweep` holds 800 focus scenes (100 levels × 2 loops × 4 tiers), `tickSweep` 1,696 scenes at row 3, `stepRows` the
     311 edits, `cacheWalk` the 411 witness loops. Each is computed once per process in parallel, every result stored
     at its index; no mesh is kept.
-  - Expected: no test recomputes a static; a test above 30 s that only waits for one is recorded, not shortened. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+  - Expected: no test recomputes a static; a test above 30 s that only waits for one is recorded, not shortened. —
+    Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-017 [US1] (agent C) `PG/SceneTests/PhaseGardenSceneTests.swift`, US1 part, written before T-019 is
   installed:
   - `fixturesAreR03G2101s`: ten fingerprints;
@@ -322,18 +345,21 @@ tier 3, with the kinds, counts and shapes of the run.
   - `trailsFollowTheRun` (H + 1 beads; sphere, badge or box by the bloom list; badges at tick 24 of fx-small's start
     after its wilt; excess growth resets to 0);
   - `cursorMarksTheTick` (ring top 0.19, pointer on slot s mod L); `verdictFollowsThePhysicalJudge` (sync ring, hold
-    ring when hold > 0, one square frame, or no part); `focusTickFollowsTheJudge`. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+    ring when hold > 0, one square frame, or no part); `focusTickFollowsTheJudge`. — Verified 2026-12-26: read in the
+    installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-018 [P] [US1] (agent B, after T-004) `PG/Scene/PhaseGardenSceneTypes.swift`: the public types of
   contracts/scene.md §3 (kinds with `String` raw values, seven colour roles, records, part, detail, error, snapshot,
   `BloomPartKey`), `Sendable`, documented.
   - Expected: `PhaseGardenSceneError` conforms to `ReasonCodedError` and `SceneBudgetFailure`; reason code
-    `r3-g21.scene`. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
+    `r3-g21.scene`. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites;
+    all 63 scene declarations of the public list stand in the contract.
 - [X] T-R03G2104-019 [US1] (agent B) `PG/Scene/PhaseGardenSceneCompiler.swift`, layout and parts: the constants,
   `tickRadius`, `beadHeight`, `focusTick`, `camera`, and the seven part builders with the shapes, sizes and merge
   orders of research D2.
   - Every spoke position comes from `SpokeLayout.point`, every trail from `Mesh.beads`, every horizontal ring at a
     tick from `ringMesh`; phases, blooms, lone counts and the verdict from one `PhaseGardenRun.readout` per snapshot.
-  - Expected: T-017 passes in T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
+  - Expected: T-017 passes in T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38
+    tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
 
 ## Phase 4: US2 — Bounded geometry on every tier (P1)
 
@@ -345,11 +371,13 @@ tier 3, with the kinds, counts and shapes of the run.
   - `rulesBoundFitsEveryTier` (39,426 / 34,658 / 26,839 / 23,975 within 196,608 / 117,964 / 68,812 / 39,321; largest
     part 8,712 within `MeshBudget.default`), `budgetsExistForEveryTier`;
   - `stepDownSeam` (pg-096 target, tier 0): budget 6,000 gives row 2 (5,487), 5,000 row 3 (4,263), 4,000
-    `.budget(tier: 0, vertices: 4263)`; no part, bead or ring is dropped. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+    `.budget(tier: 0, vertices: 4263)`; no part, bead or ring is dropped. — Verified 2026-12-26: read in the installed
+    test files; host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-021 [US2] (agent B) `BloomSceneDetail.table` (rows 3,6,3,24,6,3 / 2,5,3,24,4,3 / 2,4,2,12,3,2 /
   1,3,2,12,2,2), the budget lookup, `SceneRowPlan.firstFitting` from the tier's own row,
   `compile(_:gusts:tick:tier:budget:)`, `pieceMeshes(row:)` and `rulesBoundParts(row:)`. Expected: T-020 passes in
-  T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
+  T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63
+  scene declarations of the public list stand in the contract.
 
 ## Phase 5: US3 — Well-formed meshes (P1)
 
@@ -362,10 +390,13 @@ tier 3, with the kinds, counts and shapes of the run.
     (`2332` included), to the model;
   - `countsDigest`: `ee6932837eeec353db4c668c1defd5f10e7069ed1a08ebfc2cd29ec039448265`;
   - `boundsAndGaps`: lowest y 0, highest 1.690, radii 4.237 … 9.438; gaps bead 0.080, badge 0.005, mark 0.065, arc
-    0.020, tag 0.105, corolla 0.040, pips 0.080, stem 0.060. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+    0.020, tag 0.105, corolla 0.040, pips 0.080, stem 0.060. — Verified 2026-12-26: read in the installed test files;
+    host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-023 [US3] (agent B) Closure and bounds in `PhaseGardenSceneCompiler.swift`: every part through
   `SceneMeshBuild.closed`, its failure as `.mesh(part: "<kind> <index>", reason:)`; the bounding sphere from
-  `MeshBounds.sphere(enclosing:)`. Expected: T-022 passes in T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
+  `MeshBounds.sphere(enclosing:)`. Expected: T-022 passes in T-033. — Verified 2026-12-26: read against
+  contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in
+  the contract.
 
 ## Phase 6: US4 — The same scene everywhere, separate from the truth (P1)
 
@@ -380,7 +411,8 @@ record equals the rules.
     equals `PhaseGardenRun`'s at the 200 loops; readout hashes `790d7c7b…` and `4630d7a1…`;
   - `r03-g21-cx-wilt` and `r03-g21-cx-late`: `judgement impossible`, every other record physical (inside
     `verdictFollowsThePhysicalJudge`);
-  - `compilingLeavesThePlayStateUnchanged`: the `PhaseGardenPlay` fingerprint before and after. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+  - `compilingLeavesThePlayStateUnchanged`: the `PhaseGardenPlay` fingerprint before and after. — Verified 2026-12-26:
+    read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-025 [US4] (agent C) Cache and replay in `PhaseGardenSceneTests.swift`:
   - `cacheEqualsCompileAndCountsPartBuilds`: the five still levels and `r03-g21-wide` on four rows; `levelBuilds` once
     per row, `partBuilds` once per key;
@@ -390,7 +422,8 @@ record equals the rules.
   - `sceneCacheEvictsOldestPastItsCap` (cap 4) and `internTableResetsWithTheCache` (cap 8: table and cache cleared
     together, scenes still equal `compile`);
   - `replayGivesOneScenePerLoop`: 24 loops at tier 3 (the witnesses of the five still levels, 20 loops; fx-small's
-    three edits, 4 loops), compiled twice, equal, one digest per loop. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+    three edits, 4 loops), compiled twice, equal, one digest per loop. — Verified 2026-12-26: read in the installed test
+    files; host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-026 [US4] (agent C) Refusals and counterexamples in `PhaseGardenSceneTests.swift`:
   - `refusals`, eight cases with `r3-g21.scene`: tier −1 and 4, tick −1 and H + 1, "slots" (one value more), "slot 1"
     (n + 1), "slot 0" (−1), "locked 1" (`r03-g21-locked`). The first failing check wins, and a fresh cache still has 0
@@ -400,7 +433,8 @@ record equals the rules.
   - `counterexamples`: 1, pg-042's target at tick 7, bloom order 1, 2, 0, three badges (226 cascade blooms, 52
     targets); 2, pg-022 at `2332`, tick 1, flowers 1 and 2 two boxes and two spent pips (284 ticks); 3, pg-091 at
     `31222020`, `unsynced`, no verdict part (6 loops);
-  - the fifteen rows of research D13 are mapped to their tests in a comment table at the end of the file. — Verified 2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
+  - the fifteen rows of research D13 are mapped to their tests in a comment table at the end of the file. — Verified
+    2026-12-26: read in the installed test files; host-scene-r2 exit 0, 38 tests in 3 suites.
 - [X] T-R03G2104-027 [US4] (agent C) The pins: `digestsArePinned` with five "RECORD" values,
   `probeCompileTimeOfTheLargestLevel` (pg-096 target, tier 0; prints `PROBE scene-compile-ms pg-096 <ms>`, asserts no
   time), and `PG/SceneTests/PhaseGardenScenePinSetTests.swift` with `noDigestIsRecord`. Neither pin test reads
@@ -408,11 +442,14 @@ record equals the rules.
 - [X] T-R03G2104-028 [US4] (agent B) Validation, records and digest in `PhaseGardenSceneCompiler.swift` (research D3 …
   D5): tier → tick → `boardReason` in `isBoard`'s order → budget lookup → readout → records → rows. Records are
   integers joined by `CurriculumText.joined`; `recordsDigest` and `digest` through `StableHash.sha256Hex` over the
-  texts of contracts/scene.md §4. Expected: T-024 and T-026 pass in T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
+  texts of contracts/scene.md §4. Expected: T-024 and T-026 pass in T-033. — Verified 2026-12-26: read against
+  contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in
+  the contract.
 - [X] T-R03G2104-029 [US4] (agent B) `PG/Scene/PhaseGardenSceneCache.swift` (research D7): ground and pollen once per
   row; loop, flower and trail in `MeshCache(maxEntries: 256)` under exact interned ids; table and cache cleared
   together at 4,096 ids; cursor and verdict per snapshot. `compile` and `snapshot` share one path. Expected: T-025
-  passes in T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites; all 63 scene declarations of the public list stand in the contract.
+  passes in T-033. — Verified 2026-12-26: read against contracts/scene.md; host-scene-r2 exit 0, 38 tests in 3 suites;
+  all 63 scene declarations of the public list stand in the contract.
 - [X] T-R03G2104-030 [US4] (agent D, after T-015) Phase 2 of `PG/SceneTests/PhaseGardenSceneProbeTests.swift`, drafted
   on a copy of the installed file:
   - `promisedLines`: the 342 lines of contracts/scene.md §8 in its order and formats, so that the log can be compared
@@ -442,7 +479,8 @@ record equals the rules.
   Garden's types, the seven colours of spec §GL-still acceptance, the two failure seams.
   - No GLSL, uniform or second coverage mask. The header names the thread and says which parts an edit rebuilds: the
     loop, the trails and flowers whose records changed, cursor and verdict; never ground or pollen.
-  - Expected: T-031 passes in T-038. — Verified 2026-12-26: built and drawn in `sim-27-x`; both failure seams covered by `failureDrawsNothingPartial`.
+  - Expected: T-031 passes in T-038. — Verified 2026-12-26: built and drawn in `sim-27-x`; both failure seams covered by
+    `failureDrawsNothingPartial`.
 
 ## Phase 8: Host install, replay and pins (window W4)
 
@@ -454,7 +492,9 @@ record equals the rules.
     probe included. Above 300 s the lead splits it by suite; no test is shortened.
   - Check: `build-scene` (row 14): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Check: `host-scene` (row 15): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests`. — Verified 2026-12-26: build-scene-c exit 0; host-scene-b exit 0, 37 tests in 2 suites, 116.6 s, five digests. The earlier build-scene, build-scene-b, host-scene and host-scene-a2 (exit 1: the probe used names other than the fixtures, fixed by the renames of T-004) stay on record.
+    PhaseGardenSceneTests --skip PhaseGardenScenePinSetTests`. — Verified 2026-12-26: build-scene-c exit 0; host-scene-b
+    exit 0, 37 tests in 2 suites, 116.6 s, five digests. The earlier build-scene, build-scene-b, host-scene and
+    host-scene-a2 (exit 1: the probe used names other than the fixtures, fixed by the renames of T-004) stay on record.
 - [X] T-R03G2104-034 (lead) The pins (RECORD rule). `host-scene-a2` runs on the same tree; when both logs hold the
   same five digests, the lead writes them into `pinnedDigests`.
   - Expected: three runs, one set of digests; no "RECORD" is left; row 17 passes 38 tests in 3 suites.
@@ -462,7 +502,9 @@ record equals the rules.
   - Check: `host-scene-r2` (row 17): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PhaseGardenSceneTests`.
   - Check: `pin-set` (row 18): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    PhaseGardenScenePinSetTests`. — Verified 2026-12-26: host-scene-a2-b exit 0, 37 tests in 2 suites, the same five digests; written into `pinnedDigests`; host-scene-r2 exit 0, 38 tests in 3 suites, 124.5 s; pin-set exit 0, 1 test in 1 suite.
+    PhaseGardenScenePinSetTests`. — Verified 2026-12-26: host-scene-a2-b exit 0, 37 tests in 2 suites, the same five
+    digests; written into `pinnedDigests`; host-scene-r2 exit 0, 38 tests in 3 suites, 124.5 s; pin-set exit 0, 1 test
+    in 1 suite.
 - [X] T-R03G2104-035 (lead) The full probe, the copy check, the untouched kernel and the scene commit.
   - Expected: row 19 prints 342 `PROBE` lines, then `PROBE replay-all-ms`, and no `PROBE error`. A shell step compares
     the log's `^PROBE ` lines without `PROBE replay-all-ms` with `.autonomy/private/lead-scripts/g2104/probe.txt` by
@@ -477,7 +519,10 @@ record equals the rules.
     Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift
     Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift`.
   - Check: `host-core` (row 48): `timeout 540 swift test --package-path
-    Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`. — Verified 2026-12-26: probe-r2 exit 0, 342 `PROBE` lines without `replay-all-ms`, diff with probe.txt (SHA-256 13dd9803…) empty, no `PROBE error`; no-copy-pg exit 0, three files listed; host-core exit 0, 165 tests in 14 suites. One dated amendment in research D11: digests are pinned and compared in debug builds only.
+    Packages/ExperiencesRound03 --filter PhaseGardenCoreTests`. — Verified 2026-12-26: probe-r2 exit 0, 342 `PROBE`
+    lines without `replay-all-ms`, diff with probe.txt (SHA-256 13dd9803…) empty, no `PROBE error`; no-copy-pg exit 0,
+    three files listed; host-core exit 0, 165 tests in 14 suites. One dated amendment in research D11: digests are
+    pinned and compared in debug builds only.
 - [ ] T-R03G2104-036 (lead) The CI group, measured on the committed scene tree, alone, before the push (clarify Q4,
   research D9). The group that holds `PhaseGarden`, its filter and the target group are read from `ci.yml` at the run;
   if R03-G20-04 moved Time-Lock Labyrinth, the committed filters replace those below and are named in the tick.
@@ -517,14 +562,18 @@ record equals the rules.
     build-for-testing`. The script has no `test-without-building`, so row 23 stays one `test` run on the warm build. If
     the cold build reaches 540 s, the warm-up is repeated in the same export before row 23 starts.
   - Expected: scene and still suites pass (38 tests in 3 suites and 3 in 1); five scene digests equal the pins; the
-    log's `^PROBE ` lines without `replay-all-ms`, `scene-compile-ms`, `scene-digest`, `still ` and `still-coverage ` equal
+    log's `^PROBE ` lines without `replay-all-ms`, `scene-compile-ms`, `scene-digest`, `still ` and `still-coverage `
+    equal
     `probe.txt`;
     five `PROBE still` lines; coverage at least 95 %, stray at most 2 %. The tick names the exported commit and the tree
     hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`.
   - On a stall, read the log tail and the process list first; the next run is `sim-27-x-r2` in the same export.
   - Check: `sim-27-x` (row 23): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests
-    PhaseGardenExperienceTests --result-name r03g2104-sim-27-x`. — Verified 2026-12-26: `sim-27-x` exit 0 from the archive of e4068247a (trees ExperiencesRound03 360cb8f08a62, VisualCore a2f16371532a, VisualCoreRendering 2c3e258ebed5; one export and one warm build shared with R03-G16-06): 38 tests in 3 suites and 3 in 1; five digests at their pins; 342 probe lines equal to the model; coverage 98.5 … 99.1 %, stray 0.
+    PhaseGardenExperienceTests --result-name r03g2104-sim-27-x`. — Verified 2026-12-26: `sim-27-x` exit 0 from the
+    archive of e4068247a (trees ExperiencesRound03 360cb8f08a62, VisualCore a2f16371532a, VisualCoreRendering
+    2c3e258ebed5; one export and one warm build shared with R03-G16-06): 38 tests in 3 suites and 3 in 1; five digests
+    at their pins; 342 probe lines equal to the model; coverage 98.5 … 99.1 %, stray 0.
 - [X] T-R03G2104-039 (lead) The stills, in the same export. `TEST_RUNNER_VC_WRITE_STILLS` is exported for this run
   alone as the export's own `docs/apps/phase-garden/stills/ios27`, then unset. Copy the five PNGs into
   `docs/apps/phase-garden/stills/ios27/`, write `SHA256SUMS` there with `shasum -a 256`, and look at each picture.
@@ -535,7 +584,10 @@ record equals the rules.
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test
     --only-testing PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2104-stills-27-x`.
   - Check: `stills-copy-equal-27` (row 25): `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills/ios27
-    --b <export>/docs/apps/phase-garden/stills/ios27 --limit 0`. — Verified 2026-12-26: `stills-27-x` and `stills-copy-equal-27` exit 0; the hashes of rows 23 and 24 and SHA256SUMS agree. All five pictures looked at: rings, bead trails and stemmed flowers are told apart by shape; at 256 px the badge in the middle is small and its glyph is hard to read, left to the lighting and interface gates.
+    --b <export>/docs/apps/phase-garden/stills/ios27 --limit 0`. — Verified 2026-12-26: `stills-27-x` and
+    `stills-copy-equal-27` exit 0; the hashes of rows 23 and 24 and SHA256SUMS agree. All five pictures looked at:
+    rings, bead trails and stemmed flowers are told apart by shape; at 256 px the badge in the middle is small and its
+    glyph is hard to read, left to the lighting and interface gates.
 
 ## Phase 10: Polish and evidence
 
@@ -544,7 +596,8 @@ record equals the rules.
   - Expected: 286 public declarations (Core 212, Scene 63, Experience 11, or the count confirmed in T-003), 0
     undocumented.
   - Check: `documented-decls` (row 26): `python3 scripts/check_public_api.py --packages
-    Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update`. — Verified 2026-12-26: `documented-decls` exit 0: 286 public declarations, 0 undocumented.
+    Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update`. — Verified 2026-12-26:
+    `documented-decls` exit 0: 286 public declarations, 0 undocumented.
 - [ ] T-R03G2104-041 (lead) The slow-expression scan and the compile time in release (SC-008).
   - Expected: no slow expression in a file of this gate; the printed `PROBE scene-compile-ms pg-096 <ms>` is read
     against 50 ms in the tick, and a value above it is a recorded finding, not a failed test.
@@ -584,7 +637,8 @@ record equals the rules.
     "Last updated";
   - `Packages/VisualCore/README.md`: the two sentences of T-010 re-read; Pendulum Timeglass named as an adopter of both.
   - Expected: exit 0. Docs commit; push.
-  - Check: `docs` (row 31): `python3 scripts/validate_docs.py`. — Verified 2026-12-26: `docs` exit 0; README row, testing entry and the two README sentences re-read. The CI group's seconds are added with T-036.
+  - Check: `docs` (row 31): `python3 scripts/validate_docs.py`. — Verified 2026-12-26: `docs` exit 0; README row,
+    testing entry and the two README sentences re-read. The CI group's seconds are added with T-036.
 - [ ] T-R03G2104-044 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times.
   - Check: `script-tests-a` (row 32): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
@@ -795,3 +849,95 @@ e are the same, and g is the next free letter.
   its 0.065 and 0.105 gaps follow the model; the expected test counts are written out (11; 37 in 2 suites; 38 in 3; on
   the simulator 38 in 3 and 3 in 1); a scene test may wait longer than the script's 180 s allowance (a 218 s test
   passed under it).
+
+## Reconcile amendments (2026-12-26)
+
+Made for T-R03G2104-046 from the installed sources and the run-check records; no box, "Verified" line or checklist
+marker was changed. Open checks are written "after <check>".
+
+- A27 (branch): this gate took the lift branch. `f622e65c3` holds `Mesh.beads`, `BeadShape` and `SpokeLayout.point` with
+  their tests, +4 / −0 in the API baseline (6,560 declarations then) and two README sentences. Both lift contracts,
+  plan §Order of work and O1, research D0 and the spec say so; the adopt branch is marked as not taken, F4 not run.
+- A28 (cross-gate, settles A2): the lift commit is `f622e65c3`, Pendulum Timeglass's forwarding commit `0579eafa2`.
+  R03-G20-04 adopts both lifts and its documents name the two commits. R03-G19-05's plan and tasks already take
+  `0579eafa2` as the base of its rows 1, 19, 20 and 31.
+- A29 (forwarding as installed): both echo loops take their shape from one internal helper, `echoShape(held:detail:)`;
+  in `cursorMesh` the local `theta` is gone, and `centre` stays and holds the spoke point. The lines are now :306–318,
+  :323–326, :365–367 and :580–587; the edit is +25 / −23. T-011's line numbers are those before the edit.
+- A30 (lift tests): `sectorsSitOnTheirSpokes` checks each of five sectors against its spoke, not only the first;
+  `MeshBeadsTests.refusals` also checks that a builder's refusal passes through; the 121-bead trail is round badge,
+  3-segment sphere and cube in turn.
+- A31 (failed first runs): `build-scene`, `build-scene-b`, `host-scene` and `host-scene-a2` exited 1, because the probe
+  file used fixture names that do not exist. Their passing records are `build-scene-c`, `host-scene-b` and
+  `host-scene-a2-b` (plan rows 14 … 16). `host-shared-r2` repeats `host-shared` after an edit of the trail test.
+- A32 (contract compile): the scene contract was not compiled separately; the real sources superseded it (T-003, plan
+  O6). `documented-decls` prints 286 (212 + 63 + 11), as predicted.
+- A33 (contract §3, §8): the internal names beyond the frozen ones are listed, among them the cache's
+  `snapshot(gusts:tick:tier:budget:)`, `partCapacity` and `internCapacity`. `pinnedDigests` is in
+  `PhaseGardenSceneTests`, not in the fixtures. The independent sides are `BloomSceneModel` and `BloomSceneTruth`.
+- A34 (scope of three tests): `ringsHaveACornerOnEveryRay` reads ticks 0, 8 and 120 (1,296 corners). The cache walk
+  behind the 2,245 keys runs on row 0; records do not depend on the row, and the four-row check covers six levels.
+  `boundsAndGaps` measures the bead, badge and mark gaps on meshes; the other five follow from sizes.
+- A35 (dependencies): `PhaseGardenExperience` also depends on `PhaseGardenCore`, and its tests on
+  `VisualCoreTestSupport` (plan §Package dependency graph).
+- A36 (file table): the plan's estimated line counts are replaced by the installed ones. The largest differences are
+  the fixtures (1,208, not 330) and the scene tests (1,589, not 720), since both hold an independent model.
+- A37 (model reproduced): the 342 lines of `host-scene-b`, `host-scene-a2-b`, `host-scene-r2`, `probe-r2` and `sim-27-x`
+  equal `probe.txt`. Records digest `271add8b…`, counts digest `ee693283…`.
+- A38 (pins): the five digests stand in full in research D11; they are values of the debug build.
+- A39 (test time): "every test under 30 s" did not hold for tests that wait for the shared statics (up to 112.1 s in
+  `host-scene-r2`). The spec states the measured figure; nothing was shortened (research §Measurements at implement).
+- A40 (CI filters): `5063511ad` moved Time-Lock Labyrinth from group c to group e, `ca378e829` gave Color Vaults group
+  f. For T-036 the committed filters are `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|`
+  `WavefrontWeaver|PhaseGarden|MoireObservatory` (c) and `PendulumTimeglass|TimeLockLabyrinth` (e); they replace the
+  ones in its text. The scene commit was made before the mirror ran. Seconds and move decision: after ci-mirror.
+- A41 (simulator route): `sim-27-x` and `stills-27-x` ran from one export of `e4068247a` that shared its folder and warm
+  build with R03-G16-06, not from a folder of this gate alone.
+- A42 (measured values): quickstart §Measured values and research D8, D11 and §Measurements at implement are filled from
+  the records. Open: `ci-mirror-c`, `type-check-scan`, `compile-time`.
+- A43 (wording): "proposed", "proposal" and "not yet built" are dropped in spec, contracts, data model and research
+  where the thing exists; spec §Proposed files (named in A8 and A13) is now §Files.
+
+### Carry-forward to X-R03-G21
+
+1. Run `PhaseGardenSceneTests` on iOS 26.5: the five scene digests of research D11 must hold bit for bit, and the 342
+   probe lines must equal `probe.txt`.
+2. Run `PhaseGardenStillTests` on iOS 26.5 with the stills folder exported; commit the five PNGs and `SHA256SUMS` as
+   `docs/apps/phase-garden/stills/ios26`.
+3. Compare the runtimes: `python3 scripts/compare_stills.py --dir docs/apps/phase-garden/stills`, worst difference at
+   most 2/255.
+
+Until then no document states an iOS 26.5 result for this scene.
+
+### Proof of the requirements
+
+`host-scene-r2` (38 tests in 3 suites) runs every host test named here; `sim-27-x` repeats them on iOS 27.2.
+
+| Requirement | Proving test or check |
+|---|---|
+| FR-R03G2104-001 | `everyCurriculumLevelCompiles`, `readoutIsTheCores`, `digestsArePinned`; no clock or renderer: read in the source (imports) |
+| FR-R03G2104-002 | `layoutFollowsTheRays`; `SpokeLayoutTests` (`host-shared-r2`) |
+| FR-R03G2104-003 | `pollenShowsTheLinks`, `everyTickCompiles`, `witnessStepsRebuildOnlyTheirParts` |
+| FR-R03G2104-004 | `loopShowsTheGusts` |
+| FR-R03G2104-005 | `trailsFollowTheRun`; `MeshBeadsTests` (`host-shared-r2`) |
+| FR-R03G2104-006 | `flowersShowTheTick` |
+| FR-R03G2104-007 | `cursorMarksTheTick`, `ringsHaveACornerOnEveryRay`, `verdictFollowsThePhysicalJudge`, `recordsTextOfFxSmall`, `recordsDigestOfTheCurriculum` |
+| FR-R03G2104-008 | `everySceneFitsItsTier`, `budgetsExistForEveryTier`, `rowsShrink`, `stepDownSeam`, `rulesBoundFitsEveryTier` |
+| FR-R03G2104-009 | `everyPartIsClosed`, `countsDigest` |
+| FR-R03G2104-010 | `cacheEqualsCompileAndCountsPartBuilds`, `witnessStepsRebuildOnlyTheirParts`, `sceneCacheEvictsOldestPastItsCap`, `internTableResetsWithTheCache`; `probe-r2` |
+| FR-R03G2104-011 | `digestsArePinned`, `replayGivesOneScenePerLoop`, `compilingLeavesThePlayStateUnchanged`; `releaseAndRebuild`, `failureDrawsNothingPartial`, `sim-27-x`; iOS 26.5 after X-R03-G21 |
+| FR-R03G2104-012 | `refusals`, `refusalPopulation`; the table of reasons above |
+| SC-R03G2104-001 | `everyCurriculumLevelCompiles`, `everyTickCompiles`, `countsDigest`; `probe-r2` |
+| SC-R03G2104-002 | `everySceneFitsItsTier`, `rowsShrink`, `rulesBoundFitsEveryTier` |
+| SC-R03G2104-003 | `everyPartIsClosed` |
+| SC-R03G2104-004 | `recordsTextOfFxSmall`, `recordsDigestOfTheCurriculum`, `readoutIsTheCores` |
+| SC-R03G2104-005 | `digestsArePinned`, `replayGivesOneScenePerLoop`, `witnessStepsRebuildOnlyTheirParts`; `probe-r2`, `sim-27-x`; iOS 26.5 after X-R03-G21 |
+| SC-R03G2104-006 | `stillsMatchTheCPUCoverage`; `stills-27-x`, `stills-copy-equal-27`; iOS 26.5 after X-R03-G21 |
+| SC-R03G2104-007 | `refusals`, `refusalPopulation`, `compilingLeavesThePlayStateUnchanged`, `counterexamples` |
+| SC-R03G2104-008 | simulator `sim-27-x`; compile time after compile-time; CI group after ci-mirror |
+| US1 1, 2, 3 | the shape tests of FR-002 … 007; `witnessStepsRebuildOnlyTheirParts` |
+| US2 1, 2, 3 | `everySceneFitsItsTier`; `rowsShrink` and the shape tests on all four rows; `stepDownSeam` |
+| US3 1, 2 | `everyPartIsClosed`; `counterexamples` |
+| US4 1, 2, 3 | `digestsArePinned`, `sim-27-x` (iOS 26.5 after X-R03-G21); `compilingLeavesThePlayStateUnchanged`, `stillsMatchTheCPUCoverage` (drawn); `readoutIsTheCores` |
+| US5 1, 2 | `stillsMatchTheCPUCoverage` (iOS 26.5 after X-R03-G21); `releaseAndRebuild`, `failureDrawsNothingPartial` |
+| Edge cases | the tests of the tasks in §Coverage's edge-case table, all in `host-scene-r2`; memory warning, lost context and GL failure in `sim-27-x` |

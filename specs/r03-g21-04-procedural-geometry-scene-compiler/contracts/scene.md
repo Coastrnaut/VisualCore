@@ -1,8 +1,9 @@
 # Contract: PhaseGardenScene and PhaseGardenExperience (R03-G21-04)
 
-Status: proposed at plan (2026-12-26). Names checked absent from `Packages/` at `54f1aa76a` (research D0 copy check).
-Counts are the model's (`.autonomy/private/lead-scripts/g2104/out.txt`, prediction digest `010f56a3…`); the installed
-code must reproduce them (`probe-r2`, `host-scene`).
+Status: installed (reconciled 2026-12-26): the scene in `e25067fa0`, the experience in `e4068247a`. The names were
+absent from `Packages/` at `54f1aa76a` (research D0 copy check). Counts are the model's
+(`.autonomy/private/lead-scripts/g2104/out.txt`, prediction digest `010f56a3…`); the installed code reproduces them
+(`probe-r2`, `host-scene-r2`).
 
 ## 1. Shared lifts used
 
@@ -11,10 +12,10 @@ code must reproduce them (`probe-r2`, `host-scene`).
 
 ## 2. Pendulum Timeglass forwarding
 
-`PendulumTimeglassSceneCompiler.swift` :306–320 (`echoesMesh`) and :574–585 (rules-bound echoes) build their stacks
-through `Mesh.beads`, and the dial pointer of `cursorMesh` (:356, :359–362) takes its centre from `SpokeLayout.point`,
-in one commit; no public line changes (281 declarations); the five pins at PendulumTimeglassSceneTests.swift :368–373
-hold unedited (`pt-unchanged`, `pt-pins`, `pt-forwards`, `pt-no-spoke-copy`).
+`PendulumTimeglassSceneCompiler.swift` :306–318 (`echoesMesh`) and :580–587 (rules-bound echoes) build their stacks
+through `Mesh.beads`, and the dial pointer of `cursorMesh` (:365–367) takes its centre from `SpokeLayout.point`, in one
+commit (`0579eafa2`); no public line changes (281 declarations); the five pins at PendulumTimeglassSceneTests.swift
+:368–373 hold unedited (`pt-unchanged`, `pt-pins`, `pt-forwards`, `pt-no-spoke-copy`).
 
 ## 3. Public API of `PhaseGardenScene` (target `PhaseGarden/Scene`)
 
@@ -110,11 +111,11 @@ public struct BloomPartKey: Hashable, Sendable {
 
 **Count.** 68 public lines are written (kind 1, role 1, trail record 5, flower record 7, part 6, detail 9, error 2,
 snapshot 19, compiler 9, cache 5, key 4; cases are not counted), but `check_public_api.py` counts equal lines of one
-target once, and five of them repeat: `let flower: Int`, `var text: String`, `let kind: BloomPartKind`, `let index:
-Int` and `let tier: Int`. The script therefore prints **63** for the scene target and 212 + 63 + 11 = **286** for Phase
+target once, and five of them repeat: `let flower: Int`, `var text: String`, `let kind: BloomPartKind`, `let index: Int`
+and `let tier: Int`. The script therefore prints **63** for the scene target and 212 + 63 + 11 = **286** for Phase
 Garden (measured at analyze on these declarations in a scratch folder; Pendulum Timeglass's scene writes 63 and counts
-60 the same way). The block typechecked against the built modules at analyze with trivial bodies; the contract compile
-(plan O6) repeats that before any agent drafts. `camera` returns `OrbitCamera`, as `SphereFraming.authoredCamera`
+60 the same way). The block typechecked against the built modules at analyze with trivial bodies; `documented-decls`
+prints 286 on the installed code. `camera` returns `OrbitCamera`, as `SphereFraming.authoredCamera`
 (SphereFraming.swift:76) and Pendulum Timeglass's `camera` (its compiler :174).
 
 ### Internal seams (frozen names; `@testable import`)
@@ -144,6 +145,12 @@ extension BloomSceneCache {   // written in the class body
 The first three and both cache initializers are production code (the public forms call them). `pieceMeshes` and
 `rulesBoundParts` serve tests only, so they are guarded; `compile-time` builds release with
 `-DVISUALCORE_AUTOMATION`, so the scene tests compile there too.
+
+Installed beside these (internal, not frozen): in the compiler `validate`, `records`, `countedRing`, `beadShape`,
+`beadCentre` and `headPoint`, with the helper types `BloomLink`, `BloomSceneCode`, `BloomVerdict` and
+`BloomSceneRecords`; in the cache `snapshot(gusts:tick:tier:budget:)`, which the public `snapshot` calls with the tier's
+family budget, `partCapacity` 256, `internCapacity` 4,096 (`internCap` is clamped to 1 … 4,096), `recordIDs` and
+`BloomLevelMeshes`. `pieceMeshes` refuses an unknown row with `.tier` and names the piece in `.mesh(part:reason:)`.
 
 ## 4. Records (integers only; research D3)
 
@@ -176,13 +183,14 @@ report's first line). A refused call builds nothing.
 
 `MeshCache(maxEntries: 256)`; keys `UInt64(((row · 3 + kind) · 4 + index) · 4096 + id)` with `id` from an intern table
 of "<kind> <index> <records>" (first-seen order), cleared together with the cache at 4,096 ids; ground and pollen per
-row in `levelBuilds`; cursor and verdict uncached. Internal seams: §3. Model: 2,245 keys per row over the witnesses, at
-most 38 per level; steps 311 (loop 311, flower 307, trail 311, verdict 193, others 0).
+row in `levelBuilds`; cursor and verdict uncached. Internal seams: §3. Measured (`probe-r2`, equal to the model): 2,245
+keys per row over the witnesses, at most 38 per level; steps 311 (loop 311, flower 307, trail 311, verdict 193, others
+0).
 
 ## 7. Experience (`PhaseGarden/Experience`, iOS)
 
-Pendulum Timeglass's 206-line drawing is the pattern, over `PartMeshDrawing<BloomPartKey>`; `#if os(iOS)`,
-`@MainActor`. Eleven public lines:
+PhaseGardenGeometryDrawing.swift (205 lines) follows Pendulum Timeglass's drawing, over `PartMeshDrawing<BloomPartKey>`;
+`#if os(iOS)`, `@MainActor`. Eleven public lines:
 
 ```swift
 public final class PhaseGardenGeometryDrawing: RenderScene {
@@ -222,8 +230,9 @@ Internal: `partBuilds: Int` (always there), and under `#if DEBUG || VISUALCORE_A
   kind; `piecesAndRulesBound` compares the two seams with the first 8 promised lines and prints only a difference (as
   `PROBE error …`); `probeReplayAllCost` prints `PROBE replay-all-ms <ms>`, outside the 342.
 - Test-side names shared by agents C and D: `BloomSceneFixtures` (the ten levels, their fingerprints, fx-small's
-  `020202` and three-edit path) and the statics `loaded`, `witnesses`, `sweep`, `tickSweep`, `stepRows`, `cacheWalk`,
-  `pinnedDigests`, `pinnedIndices`; `promisedLines` is agent D's.
+  `020202` and three-edit path) and its statics `loaded`, `witnesses`, `sweep`, `tickSweep`, `stepRows`, `cacheWalk` and
+  `pinnedIndices`; `pinnedDigests` is in `PhaseGardenSceneTests`, `promisedLines` in the probe suite. The independent
+  sides are `BloomSceneModel` (the layout and shapes again from the spec) and `BloomSceneTruth`.
 - `PhaseGardenStillTests` (iOS): five stills (pg-001, pg-021, pg-041, pg-061, pg-081 targets at their sync ticks,
   tier 0, 256 × 256), coverage against `ProjectedCoverage.mask` and the play fingerprint unchanged
   (`stillsMatchTheCPUCoverage`); release, memory warning and context recreation rebuild equal pixels
@@ -233,7 +242,8 @@ Internal: `partBuilds: Int` (always there), and under `#if DEBUG || VISUALCORE_A
 
 The model writes them to `probe.txt` (342 lines, SHA-256
 `13dd98039f5d9bc81722b36e5d4dcb46450a8fc052c0c3f65287dce96e0146be`); the lead compares the log with that file line by
-line, so a changed format is a changed contract. In this order:
+line, so a changed format is a changed contract. The logs of `host-scene-b`, `host-scene-a2-b`, `host-scene-r2`,
+`probe-r2` and `sim-27-x` equal the file. In this order:
 
 | Lines | Format |
 |---|---|

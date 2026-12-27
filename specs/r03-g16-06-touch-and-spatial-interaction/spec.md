@@ -27,8 +27,8 @@ spectral state in 3D without conflicting colors"); `docs/catalog/experience-cata
 logic", premium); the committed Color Vaults targets of R03-G16-01 … 05 (all recorded pass); the recorded touch
 features of Polar Waveglass (R03-G09-06, the latest recorded -06, commits `83f0ab333` … `fa9f3b898`) and Gradient
 Locksmith (R03-G06-06, the closest move model: a stepped wheel about the vertical axis) as the pattern; the shared
-code of VisualCore and VisualCoreRendering read at HEAD `c2a675fc2`. Every number below that is not a citation is a
-proposal, to be confirmed or replaced by the plan's model.
+code of VisualCore and VisualCoreRendering read at HEAD `c2a675fc2`. The numbers below were compared with the installed
+code and the run-check logs on 2026-12-26 (tasks.md §Reconcile amendments).
 
 Canonical overrides:
 
@@ -70,7 +70,7 @@ Canonical overrides:
     Locksmith, Bessel Fountain, Phase Prism and Polar Waveglass) and the sixth lit game with a highlight.
   - Whatever its interaction would otherwise copy from an earlier game is lifted into VisualCore first. The earlier
     games adopt it with their pinned transcript digests unchanged.
-  - The plan's copy check names the lifts (proposals until built). With none found, no shared code changes.
+  - The plan's copy check named one lift, L1 (`ScenePickCache.swift`), built and adopted by Polar Waveglass.
 - **Device-only items:** touch latency, feel, VoiceOver and hardware keyboards on D1 → D2 → D3 (after
   ImplementationLock-100, `guard-device`); D3 is never updated from iPadOS 26.5, and no simulator figure is a device
   measurement.
@@ -331,8 +331,8 @@ why, and the play state does not change.
   uses the keyboard or VoiceOver, which reach every gate without a pick (US4).
 - **A part whose codes failed.** The vault, lights or targets part (`VaultLookError.codes`, code 0 everywhere) is
   picked only as a whole: the vault part as chamber 0, the lights part and the targets part only when the level has
-  exactly one lit inner room or one target; otherwise it only blocks. Gate parts need no codes. The keyboard and
-  VoiceOver still reach every gate and room.
+  exactly one lit inner room or one target; otherwise it only blocks (when both only block, they are one merged
+  blocker). Gate parts need no codes. The keyboard and VoiceOver still reach every gate and room.
 - **The backdrop and empty space.** A tap clears the selection; a drag orbits.
 - **A failed commit.** A commit that did not solve leaves the play open with `failedCommit`; turns and checks stay
   allowed.
@@ -385,7 +385,7 @@ why, and the play state does not change.
   - The lit drawing MUST draw with the camera the picking uses: it gains a settable camera whose nil keeps the
     authored view of R03-G16-05 bit for bit.
 - **FR-R03G1606-006**: Selection MUST be a single gate, a single room, or none.
-  - Tapping empty space clears it and any pending turn.
+  - Tapping empty space clears it and any pending turn. A sweep selects its gate without reading it.
   - The drawing MUST show the selection with the shared `SelectionHighlight` and highlight uniforms:
     - a selected gate: gate part k, codes 0 … 12 (its tiles and pointer);
     - a selected room: vault code c, and its beacon's targets code t when it has a target.
@@ -409,8 +409,8 @@ why, and the play state does not change.
   - **Room labels:** "Outer vault" or "Chamber c". **Value:** the room reading; static.
   - **Custom actions** on every gate and room element, pinned gates included: Undo, Redo, Restart, Check
     (data-model.md §Accessibility elements).
-  - Element frames MUST come from the shared projection of their own vertices (the gate part's bounds;
-    `VertexCode.bounds` of the room's floor code). Hidden parts give hidden elements. At most 11 gate and 12 room
+  - Element frames MUST come from the shared projection of their own vertices (`PickShape.codedBox` of the whole gate
+    part and of the room's floor code). Hidden parts give hidden elements. At most 11 gate and 12 room
     elements.
 - **FR-R03G1606-009**: Every refused action MUST surface its `ActionRejected.Cue` and the announcement text of the
   fixed table (§Replay, invalid actions, UI and limits), and MUST leave the play state unchanged.
@@ -433,7 +433,7 @@ why, and the play state does not change.
     the iOS 27.2 simulator for three levels (the iOS 26.5 stills at X-R03-G16). They are stored as PNG evidence with
     their SHA-256; they are renderer output, not mockups.
 
-### Input schema (proposal)
+### Input schema
 
 | Field | Type | Range | Default |
 |---|---|---|---|
@@ -454,8 +454,8 @@ These are fixed values, not settings:
 - **PointerEvent** (shared, reused unchanged): phase, pointer id, location in points, timestamp. The tick is supplied
   by the caller.
 - **Twist-control flow** (VisualCore, `TwistControlGesture<Control>`, reused unchanged).
-- **Vault control** (proposal): one gate k, 1 … n − 1. Its control id is the action's `gate` (`ColorVaultsField.
-  gateID`, "g<k>").
+- **Vault control** (`VaultControl`): a gate k (1 … n − 1), a room c or a clash bar b. A gate's action names it by
+  `ColorVaultsField.gateID` ("g<k>").
 - **Vault pick**: what a point picks — a gate, a room (by floor, beacon or tube), a clash bar, or nothing.
 - **Vault interaction state**: the gesture's phase plus the touch-down snapshot, the selection (gate or room) and the
   pending turn (gate and count).
@@ -474,8 +474,8 @@ These are fixed values, not settings:
   - a long gate sweep, still one turn;
   - a sweep returned to 0;
   - a sweep −1: on gate 1 (depth 1) of cv-001 and cv-021, on gate 3 (depth 2) of cv-041, and on gate 6 (depth 3) of
-    cv-081, whose ring is expected below the touch radius (research D0), so the sweep falls back to screen x (plan
-    open point O5, the lead's ruling).
+    cv-081. Both of those rings are below the touch radius on the 390 × 844 view (21.06 and 8.18 points, research D0),
+    so these two sweeps read screen x (plan open point O5, the lead's ruling).
   A sweep starts at a point of the gate that the CPU ray test names as that gate by a surface hit (research D9), since
   a pointer's centre can be hidden by a room in front of it.
 - **SC-R03G1606-002**: Depth picking on 3 levels (cv-001, cv-041, cv-081) at their start settings: 100 % of 64
@@ -506,7 +506,8 @@ These are fixed values, not settings:
   - raises their encoded luminance by at least 0.05 over the unselected part in the still. A class already fitted to
     white instead raises the mean saturation of its changed pixels by at least 0.05. The held star of a dark target
     is exempt: it is a near-white neutral mark, a hue on it would state a false target, and the selection shows on the
-    room's floor; the star only never gets darker by more than 0.02;
+    room's floor; the star only never gets darker by more than 0.02. In the twin a solved floor, whose pool centre alone
+    is fitted to white, is judged by its area-weighted mean luminance rise (at least 0.05 per tier and hue);
   - matches the GPU within 2/255 (iOS 27.2 here, iOS 26.5 at X-R03-G16);
   - leaves the five R03-G16-05 lit stills byte-identical with nothing selected (their `SHA256SUMS`);
   - keeps the R03-G16-05 caps and glow rules passing.
@@ -522,13 +523,13 @@ These are fixed values, not settings:
 - **Portability.** The highlight is the shared uniform in the existing GLSL ES 3.00 lit fragments, with no extension.
   Highlighted parts match their CPU twin within 2/255 (as R03-G16-05), on iOS 27.2 in this gate and on iOS 26.5 at
   X-R03-G16. The highlight variants keep R03-G16-05's budget of at most 44 uniform vectors per program, counted as
-  there; the recorded base programs hold vault 41, gate 29 and targets 28, and the three highlight scalars bring the
-  vault variant to exactly 44. The simulator tests assert the count per variant class (`PROBE uniform-vectors`).
+  there; the recorded base programs hold vault 41, gate 29 and targets 28, and with the three highlight scalars the
+  variants measure 44, 32 and 31. The simulator tests assert the limit per variant class (`PROBE uniform-vectors`).
 - **Memory.** The interaction keeps one snapshot reference, one twist flow and one orbit (under 1 MB). A preview
   change rebuilds at most the gate meshes of the turned gate's subtree at hues not cached, the lights and the
   clashes; the vault and targets keep their meshes. Rebuilds are coalesced to one per frame.
-- **Performance.** At most one pick per touch-down, and O(1) other work per moved event plus one `turned`, one
-  `judge` and one cached snapshot per change of the pending count.
+- **Performance.** At most one pick per touch-down, and O(chambers) other work per moved event (the level check of the
+  play and the snapshot) plus one `turned`, one `judge` and one cached snapshot per change of the pending count.
   - The pickables are at most 12 room floors, 11 gates, 11 tubes, 11 beacons and 21 clash bars: 66, within the
     shared picker's 4,096 (`ScenePicker.maxPickables`). Their sub-meshes are cut once per snapshot.
   - Latency and feel are measured only on devices after ImplementationLock-100; no simulator timing is claimed.
@@ -543,11 +544,11 @@ These are fixed values, not settings:
 - **Replay.** The interaction emits only R03-G16-01 actions. A game is replayed from its action list, never from
   pointer events. Pointer transcripts are test fixtures that prove the mapping.
 - **Invalid actions.** The rules refuse; the interaction reports the cue and announces the reason. It never changes
-  state locally.
+  state locally. This feature delivers the cue values; the presenter of R03-G16-10 draws them:
   - `shakeGate` shakes the touched gate's ring for 0.25 s. With Reduce Motion the shake is omitted.
   - `lockGate` shows a lock mark over the gate for 0.5 s. With Reduce Motion the mark is shown without fading.
   - `flashBudget` pulses the move counter once for 0.5 s. With Reduce Motion it is a static highlight for 0.5 s.
-- **Refusal table (proposal; shared `SceneAnnouncements` wherever one fits).**
+- **Refusal table (shared `SceneAnnouncements` wherever one fits).**
   - `levelEnded`: `SceneAnnouncements.levelEnded(failed: false)` for a solved play and "No setting lights this vault"
     for an impossible one.
   - `staleTick`: nothing.
@@ -555,7 +556,7 @@ These are fixed values, not settings:
   - `pinnedGate`: "Gate k is pinned".
   - `budgetExhausted`: `SceneAnnouncements.noMovesLeft`.
   - `nothingToUndo`, `nothingToRedo`: the shared texts.
-- **After an accepted action (proposal).**
+- **After an accepted action.**
   - After a turn: the turned gate's reading.
   - After undo, redo or restart: the selection's reading (nothing with no selection).
   - After a commit:
@@ -565,7 +566,7 @@ These are fixed values, not settings:
       - leaks: "Not solved yet — chamber a is lit, wants dark";
       - clashes: "Not solved yet — chambers a and b are both lit <hue name>";
     - impossible: "No setting lights this vault".
-- **UI.**
+- **UI** (the move counter and the buttons belong to the presenter of R03-G16-10).
   - The pending-turn preview is drawn as the vault at the previewed setting: the moved pointers, the room colours, the
     tubes, the beacons and the clash bars.
   - The move counter shows "moves left n".
@@ -632,7 +633,7 @@ It only maps inputs onto them.
   - later, signed device samples after ImplementationLock-100.
   A ticked Markdown box is never evidence.
 
-## Proposed files (not yet built)
+## Proposed files (built 2026-12-26)
 
 - Shared lift L1 (plan open point O1, the lead's ruling): `ScenePickCache<Key>` and `Pickable.wholeMeshes(_:)` in
   `Packages/VisualCore/Sources/VisualCoreScenes/ScenePickCache.swift` with tests, adopted by Polar Waveglass with
@@ -647,7 +648,7 @@ It only maps inputs onto them.
 - `ColorVaults/Experience/ColorVaultsInputView.swift`: the thin adapter over the shared input-view body.
 - `ColorVaults/SceneTests/ColorVaultsHighlightTwinTests.swift`: the highlight term of the shading twin (host).
 - `ColorVaults/ExperienceTests/ColorVaultsInputTests.swift`: simulator adapter tests and stills; stills under
-  `docs/apps/color-vaults/stills-input/<runtime>/`.
+  `docs/apps/color-vaults/stills-input/ios27/`.
 - `ColorVaults/ExperienceTests/ColorVaultsHighlightParityTests.swift`: the highlight parity against the twin and the
   uniform-vector counts of the variants.
 - Edits:

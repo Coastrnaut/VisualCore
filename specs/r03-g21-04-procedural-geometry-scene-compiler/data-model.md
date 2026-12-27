@@ -1,6 +1,7 @@
 # Data Model: R03-G21-04 — Phase Garden scene
 
-All entities are proposed (plan, 2026-12-26); counts are the model's and must be reproduced by the installed code.
+All entities are installed as described (reconciled 2026-12-26: lifts `f622e65c3`, scene `e25067fa0`, drawing
+`e4068247a`); counts are the model's, reproduced by the installed code (`probe-r2`).
 Inputs come from `PhaseGardenCore` unchanged: `PhaseGardenLevel` (flowers n = 2 … 4 with periods, phases, stamina;
 loop L; horizon H; locked slots ≤ L − 1; links with nudges; hold), `GustLoop` (L values 0 … n), and
 `PhaseGardenRun.readout` (per tick phases, bloom list in cascade order, lone counts; physical judgement).

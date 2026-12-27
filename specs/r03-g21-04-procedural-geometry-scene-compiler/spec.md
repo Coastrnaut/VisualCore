@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (reconciled 2026-12-26 with the installed code, tasks.md §Reconcile amendments)
 
 **Ledger gate**: R03-G21-04 (migration ledger, game feature of experience R03-G21) · FR-R03G2104-###,
 SC-R03G2104-###, T-R03G2104-###
@@ -81,7 +81,7 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   trivial bodies, the test-side fixture API and the probe's helpers) in a scratch copy outside the repository and
   counts its public declarations there; the frozen name list is the compiled one.
 - **README facts named exactly as the code names them.** The README row is written from the installed part-kind raw
-  values (`ground`, `loop`, `pollen`, `flower`, `trail`, `cursor`, `verdict`, proposal) and the installed suite names,
+  values (`ground`, `loop`, `pollen`, `flower`, `trail`, `cursor`, `verdict`) and the installed suite names,
   copied, never paraphrased.
 - **Still tests run only on the simulators.** The still suite lives in the iOS-only experience test target (as
   `PendulumTimeglassStillTests` in `PendulumTimeglass/ExperienceTests`); it is never counted in a host run, a CI host
@@ -92,8 +92,8 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
 - **CI group time planned.** `PhaseGarden` is in the `round03-host-tests` group c filter of `.github/workflows/ci.yml`
   (:316), whose latest local mirror took 397.6 s (`R03-G21-03.ci-mirror-c`, exit 0, 2026-12-26) of 540 s. Pendulum
   Timeglass's scene suites raised group c from about 350 s to 465.4 s and moved it to group e (ci.yml:329–333; group
-  e's mirror 143.3 s, `R03-G19-04.ci-mirror-e`). Phase Garden's scene suites will likely pass the 432 s warning line;
-  the move rule is clarify Q4.
+  e's mirror 143.3 s, `R03-G19-04.ci-mirror-e`). `5063511ad` then moved Time-Lock Labyrinth from
+  group c to group e. Group c's seconds with Phase Garden's scene suites: after ci-mirror; the move rule is clarify Q4.
 - **Run-check argument lists only.** Every run-check is `python3 scripts/migration_ledger.py run-check --gate
   R03-G21-04 --name <name> -- <argv>` with an argument list, relative paths, no `bash -c`, no pipe, no `<…>`
   placeholder left at implement; a stills folder is exported, never in an argv.
@@ -107,21 +107,23 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   runs and must then hold bit for bit on the host and iOS 27.2 here and on iOS 26.5 at X-R03-G21; a probe suite prints
   every promised field of FR-R03G2104-010 and counts its lines against the list, and the lead compares them with the
   model's `probe.txt`; a sealed gate never holds "RECORD" (`pin-set`).
-- **No wall-clock assertion; short tests.** Compile times are printed as probes; every test stays under 30 s on the
-  host; the replay test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
+- **No wall-clock assertion; short tests.** Compile times are printed as probes; no walk is repeated, but tests that
+  wait for the shared sweeps report up to 112.1 s (`host-scene-r2`; research §Measurements at implement); the replay
+  test runs a named subset and the rest is bounded by arithmetic (§Replay strategy).
 - **Fixtures are not shared across test targets.** The ten fixed levels of `PhaseGardenTestFixtures.swift` (:59–137)
   are internal to `PhaseGardenCoreTests`; the scene tests rebuild the ones they use (`r03-g21-fx-small`,
   `r03-g21-cx-wilt` for `impossible`, `r03-g21-locked`, `r03-g21-wide`) as literals and pin their fingerprints against
   R03-G21-01's.
-- **API baseline with the source; install window.** Any lift (clarify Q1, Q2) is committed with its tests, its
-  baseline lines and the adopters' unchanged pins. `docs/api/visualcore-public-api.txt` holds 6,557 lines at analyze (a
-  one-line header and 6,556 declarations; R03-G16-06 added five); the totals are re-read at the install and the reviewed
-  diff must equal the contract's lines. A lift is installed only while no other chain compiles `Packages/VisualCore` or
-  `Packages/ExperiencesRound03` (`pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing).
-- **Documented declarations, exact counts.** PhaseGarden holds 212 public declarations today, 0 undocumented
+- **API baseline with the source; install window.** Any lift (clarify Q1, Q2) is committed with its tests, its baseline
+  lines and the adopters' unchanged pins. `docs/api/visualcore-public-api.txt` holds 6,557 lines at analyze (a one-line
+  header and 6,556 declarations; R03-G16-06 added five); the totals are re-read at the install and the reviewed diff
+  must equal the contract's lines (measured: 6,560 declarations at `f622e65c3`, +4 / −0). A lift is installed only while
+  no other chain compiles `Packages/VisualCore` or `Packages/ExperiencesRound03` (`pgrep -fl
+  'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing).
+- **Documented declarations, exact counts.** PhaseGarden held 212 public declarations before this gate, 0 undocumented
   (`python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden`, 2026-12-26). The plan's
   contract lists every new public declaration so the count after implement is predicted exactly and checked
-  (`documented-decls`); the script counts equal lines of one target once.
+  (`documented-decls`: 286, 0 undocumented); the script counts equal lines of one target once.
 
 ## Clarifications
 
@@ -488,7 +490,7 @@ with the shared helper.
   the stored gust); nothing is built before the checks pass. Every reason that cannot fire on valid input (§Reasons
   that cannot fire) MUST be asserted by a test with its argument.
 
-### Input schema (proposal)
+### Input schema
 
 | Field | Type | Range |
 |---|---|---|
@@ -575,7 +577,8 @@ must print. No repository Swift is imported. Integers only are hashed.
 (PhaseGardenRunTests.swift:47–52, `790d7c7b…` and `4630d7a1…`) and their judgements `wilted:8:2` and `synced:8`; every
 stored target judged `synced`, no start synced. The plan's model (2026-12-26, extended at analyze; prediction digest
 `010f56a3…`) also reproduces the catalog digest `4bc24892…`, the ten fixture fingerprints and the nine judgement
-digests, 29 facts in all, before any count is used; the counts below are the plan's (amendments A1 … A4 and A8).
+digests, 29 facts in all, before any count is used; the counts below are the plan's (amendments A1 … A4 and A8). The
+installed code reproduces them: the 342 lines of `probe-r2` and `sim-27-x` equal the model's `probe.txt`.
 
 **Pieces** (vertices / triangles):
 
@@ -610,7 +613,7 @@ every part at its largest vertex count under the rules (amendment A1 of R03-G17-
 part is trail 0, 8,712 vertices on every row (121 twelve-gon badges, 5,324 triangles). It
 locks 7 of the 8 slots, since a level refuses locking every slot (amendment A1).
 
-- Proposed records text of `r03-g21-fx-small` at `020202`, tick 8 (records digest
+- Records text of `r03-g21-fx-small` at `020202`, tick 8 (records digest
   `2b4ce48add3b126d95e3e00b419a81e21f1fb70509916b545ade9bc1d8396327`; the readout line is the committed pin of
   PhaseGardenRunTests.swift:52):
 
@@ -655,7 +658,7 @@ locks 7 of the 8 slots, since a level refuses locking every slot (amendment A1).
 
 - **Replay strategy**: a replay of edits gives a sequence of gust loops; each scene is recompiled from them, so a
   replay shows the same scenes (one digest per loop); the cache keeps loop, flower and trail parts by their records.
-  Tested subset (each test under 30 s): the witnesses of the five still levels (pg-001 1 edit, pg-021 2, pg-041 3,
+  Tested subset: the witnesses of the five still levels (pg-001 1 edit, pg-021 2, pg-041 3,
   pg-061 4, pg-081 5: 20 loops with their starts) and the three-edit path from `r03-g21-fx-small`'s start to `020202`
   (4 loops; 24 in all) are compiled at tier 3 at their focus ticks twice each and compared whole, with one digest per
   loop; the
@@ -706,7 +709,7 @@ locks 7 of the 8 slots, since a level refuses locking every slot (amendment A1).
   unit) and r at least the bed radius, that is at most 21.9 px per unit (pg-001) and about 12.3 (pg-061): a sphere bead
   (0.16) spans at most 3.5 … 2.0 px, a pollen arc (0.05) 1.1 … 0.6 px and the cursor ring (0.06 wide) 1.3 … 0.7 px. The
   plan measures the bounding radii.
-- Colour roles (linear RGBA, proposal): ground (0.12, 0.14, 0.12, 1), loop (0.70, 0.66, 0.52, 1), pollen (0.95, 0.85,
+- Colour roles (linear RGBA): ground (0.12, 0.14, 0.12, 1), loop (0.70, 0.66, 0.52, 1), pollen (0.95, 0.85,
   0.45, 1), flowers (0.90, 0.62, 0.78, 1), trails (0.62, 0.70, 0.95, 1), cursor (0.90, 0.90, 0.95, 1), verdict (1.00,
   0.96, 0.80, 1). The spectral petal states, ghost translucency, trails' glow and emission are R03-G21-05's.
 - Evidence: the test prints `PROBE still <id> <runtime> sha256=<hex>` for the PNG bytes (`StillImageEncoder`); with
@@ -725,15 +728,15 @@ compiler.
    bloom nudges flower 0 to 10, so all three bloom at 7 (`synced:7`, bloom order 1, 2, 0). A compiler that judges a
    bead's bloom from phase + 1 + gust alone would draw flower 0's tick-7 bead as a sphere and a common bloom that never
    happened. Over the 411 witness loops 226 blooms are cascade blooms, and 52 of the 100 targets need one at the sync
-   tick; the proposal reads the bloom lists of `PhaseGardenRun.ticks` only.
+   tick; the compiler reads the bloom lists of `PhaseGardenRun.ticks` only.
 2. **A lone bloom shared by two flowers.** At pg-022's loop `2332` (after its first edit; its target `2312` too)
    flowers 1 and 2 of three bloom together at tick 1; fewer than n bloomed, so both are lone blooms and both lone counts
    rise to 1. A compiler that calls a bloom "common" when it is not alone would draw two glyph badges and no spent pip.
-   Over the 411 witness loops 284 ticks hold such partial blooms; the proposal codes `c` only when the bloom list has
+   Over the 411 witness loops 284 ticks hold such partial blooms; the compiler codes `c` only when the bloom list has
    all n flowers.
 3. **A common bloom too late for its hold.** At pg-091's loop `31222020` (after two edits; hold 2, horizon 15) every
    flower blooms first at tick 15, so T + hold = 17 passes the horizon and the run is `unsynced`. A compiler that draws
-   the sync ring at the first common bloom would put a won picture on a lost loop; the proposal follows
+   the sync ring at the first common bloom would put a won picture on a lost loop; the compiler follows
    `physicalJudge` only (no verdict part). Over the 411 witness loops 6 such loops occur (pg-091, pg-096, pg-097 twice,
    pg-099 twice).
 
@@ -751,7 +754,7 @@ digest that differs between platforms for the same inputs.
 
 ## Reasons that cannot fire on valid input (asserted)
 
-| Reason | Argument | Test (proposal) |
+| Reason | Argument | Test |
 |---|---|---|
 | `.budget` at tiers 0 … 3 | rules bound per row 39,426 / 34,658 / 26,839 / 23,975 within tiers 0 … 3 (196,608 / 117,964 / 68,812 / 39,321) | `rulesBoundFitsEveryTier` |
 | `.mesh` on a curriculum level | all 800 focus scenes and 1,696 tick scenes compile closed | `everyCurriculumLevelCompiles`, `everyTickCompiles`, `everyPartIsClosed` |
@@ -775,11 +778,11 @@ This feature is rejected if it duplicates R03-F04 geometry or R03-F06 batching: 
 extrusion, sector ring, dial mark, sphere, bevelled box, capsule, band, merge, validation, bounds, cache and
 batch-planning functions and the shared scene helpers (`SceneMeshBuild`, `SceneRowPlan`, `SphereFraming`,
 `ProjectedCoverage`, `PartMeshDrawing`, `MeshCache`, `MeshOutline.glyphShape`), not copy them. It is also rejected if
-`PhaseGarden` already holds a scene compiler (it does not: `PhaseGarden/` holds `Core/` and `CoreTests/` only, checked
-2026-12-26), if it adds a private copy of the coverage mask, the part drawing, the cache, a glyph outline or a sector
-ring, reuses another game's scene types, or keeps a private helper another game would copy instead of lifting it to
-VisualCore (the bead stack and the spoke point, clarify Q1, Q2); the phases, blooms, lone counts and verdicts come
-from `PhaseGardenRun`, never a second rule.
+`PhaseGarden` already held a scene compiler (it did not: before this gate `PhaseGarden/` held `Core/` and `CoreTests/`
+only, checked 2026-12-26), if it adds a private copy of the coverage mask, the part drawing, the cache, a glyph outline
+or a sector ring, reuses another game's scene types, or keeps a private helper another game would copy instead of
+lifting it to VisualCore (the bead stack and the spoke point, clarify Q1, Q2); the phases, blooms, lone counts and
+verdicts come from `PhaseGardenRun`, never a second rule.
 
 Identity: sharing glyph shapes, sector rings and bead shapes with Pendulum Timeglass and Color Vaults shares outlines,
 not the picture. Pendulum Timeglass shows hanging pendulums over a straight line with motion echoes receding in a
@@ -812,7 +815,7 @@ signature is R03-G21-05's.
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2104-pg-api.txt --update` |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel` |
-| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|TimeLockLabyrinth\|PhaseGarden\|MoireObservatory'` (the group c filter of ci.yml:316 at that commit; past 459 s the fallback rows of clarify Q4) |
+| `ci-mirror-c` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism\|StandingWaveGarden\|SinewaveSculptor\|NeonMosaicRoute\|WavefrontWeaver\|PhaseGarden\|MoireObservatory'` (the group c filter of ci.yml:316 since `5063511ad`, re-read at the run; past 459 s the fallback rows of clarify Q4) |
 | `docs` | `python3 scripts/validate_docs.py` |
 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (run alone) |
 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (run alone) |
@@ -839,7 +842,7 @@ signature is R03-G21-05's.
   ImplementationLock-100; no figure here is a device measurement.
 - The gate is sealed and recorded, README.md and `docs/automatedtesting.md` updated with the record.
 
-## Proposed files (not yet built)
+## Files (installed; line counts in the plan's file table)
 
 - `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift`: part kinds, colour roles, records, part,
   detail table, errors, snapshot, part key.
@@ -858,8 +861,9 @@ signature is R03-G21-05's.
 - `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenStillTests.swift`: stills (iOS only).
 - `docs/apps/phase-garden/stills/ios27/pg-001.png` … `pg-081.png` and `SHA256SUMS`: the GL stills (5 PNGs; the
   `ios26` folder at X-R03-G21).
-- Lifts, accepted at clarify (Q1, Q2): their VisualCoreScenes source and test files, edits to
-  `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`, and the adopters' one-call forwarding edits.
+- Lifts, accepted at clarify (Q1, Q2) and installed in `f622e65c3` (forwarding `0579eafa2`): their VisualCoreScenes
+  source and test files, edits to `docs/api/visualcore-public-api.txt` and `Packages/VisualCore/README.md`, and Pendulum
+  Timeglass's forwarding edits.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the targets `PhaseGardenScene`, `PhaseGardenExperience`, their
   test targets and library products); `.github/workflows/ci.yml` only if the mirror rule of clarify Q4 moves Phase
   Garden; `README.md` and `docs/automatedtesting.md`.

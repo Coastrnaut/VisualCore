@@ -1,9 +1,9 @@
 # Contract: R03-G16-06 — Color Vaults interaction
 
 This is the Swift and GLSL boundary of [plan.md](../plan.md). Types are in [../data-model.md](../data-model.md) and
-the lift in [../research.md](../research.md) D8. Existing shared and game signatures were read on 2026-12-26 at
-`cf56bf6a7`; every declaration below is a proposal until built, and this file is updated to the implemented names in
-the same commit as the code.
+the lift in [../research.md](../research.md) D8. Every declaration below is built (lift `cd247bff2`, shading
+`e7816844f`, scene `7b7e51297`, iOS layer `7284f9d6b`) and was compared with the source on 2026-12-26: Color Vaults has
+96 new public declarations (`documented-decls`, 390 before, 486 after), VisualCoreScenes five (`api`, 6,551 to 6,556).
 
 ## VisualCoreScenes (pure lift L1, new file `ScenePickCache.swift`)
 
@@ -157,8 +157,11 @@ extension VaultShading {
   tier, detail tier) is an internal `Equatable, Sendable` struct.
 - `pick` passes `fallbackEligible: { $0 != blockerID }`: a blocker stops a direct hit but never wins the fallback.
 - `handle` picks only at the first `began` of a touch (one pick per touch-down) on the touch-down snapshot and camera.
-- `command` and `accessibility` may be implemented in `ColorVaultsInputMap.swift` as an extension of
-  `ColorVaultsInteraction` (the Polar Waveglass layout); the file owner is then agent C.
+- `twist` returns a ring only when its extent reaches `minimumExtent` (the touch radius). The ring's own dead zone, and
+  the distance `handle` passes to `usable(at:touchRadius:)`, is the internal `centreReach` of 8 points (research D3).
+- When both the lights and the targets part only block, `pickables` merges them into one blocker, so 900 is unique.
+- `rejected(_:action:play:)` always starts with `.cue(rejection.cue)`, `none` included, then the text when there is one.
+- `command` and `accessibility` are in `ColorVaultsInputMap.swift` as an extension of `ColorVaultsInteraction`.
 - The fail-closed paths are in plan.md.
 
 ## ColorVaultsExperience (iOS)
@@ -177,9 +180,16 @@ extension VaultShading {
 }
 extension ColorVaultsInteraction: SceneInteractionDriving {
     // Snapshot = VaultSceneSnapshot, State = ColorVaultsPlay, Command = VaultKeyCommand,
-    // Output = VaultInteractionOutput; resetViewCommand = .resetView; keyBindings = ColorVaultsInputMap.bindings;
-    // keyTitle(_:) through SceneHistoryCommandMap.title(of:) for the history commands;
-    // handle, command and accessibility take `state:` and forward to the controller's `play:` methods.
+    // Output = VaultInteractionOutput. The last three forward to the controller's `play:` methods.
+    public static var resetViewCommand: VaultKeyCommand { get }                  // .resetView
+    public static var keyBindings: [SceneKeyBinding<VaultKeyCommand>] { get }    // ColorVaultsInputMap.bindings
+    public static func keyTitle(_ command: VaultKeyCommand) -> String            // ColorVaultsInputView.title(_:)
+    public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: VaultSceneSnapshot,
+                                state: ColorVaultsPlay, tick: Int) -> VaultInteractionOutput
+    public mutating func command(_ command: VaultKeyCommand, state: ColorVaultsPlay,
+                                 tick: Int) -> VaultInteractionOutput
+    public mutating func accessibility(_ action: ControlAction, control id: Int, state: ColorVaultsPlay,
+                                       tick: Int) -> VaultInteractionOutput
 }
 extension VaultInteractionOutput: TwistSelectionOutput {}
 extension ColorVaultsInteraction: TwistSelectionState {}

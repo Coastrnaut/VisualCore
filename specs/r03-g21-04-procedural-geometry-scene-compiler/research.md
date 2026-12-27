@@ -38,27 +38,26 @@ amendment A2), nor its trail-key count (D7, amendment A3).
 
 - **Bead stack (clarify Q1).** Nothing named `beads`, `BeadShape` or `echoStack` exists in `Packages/VisualCore` at
   `54f1aa76a`, nor at the analyze step; R03-G20-04 (Time-Lock Labyrinth) plans the same lift with the same API since
-  its checklist step (it first proposed `Mesh.echoStack` with sphere and box beads only). This plan
-  proposes one builder for both temporal games and Phase Garden's badges: `Mesh.beads(at:shapes:)` with
+  its checklist step (it first proposed `Mesh.echoStack` with sphere and box beads only). This gate
+  installed one builder for both temporal games and Phase Garden's badges: `Mesh.beads(at:shapes:)` with
   `BeadShape` (`.sphere(radius:segments:)`, `.cube(edge:bevel:segments:)`, `.badge(outline:depth:)`) in
   `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Beads.swift` (contracts/beads.md). A sphere bead is
   exactly `Mesh.sphere(centre:radius:segments:)` and a cube bead exactly `Mesh.bevelledBox(…).translated(by:)`, the
   two branches of `Mesh.dialMark` (MeshPlacement+DialMark.swift:23–34), then `Mesh.merged` (CurveMeshes.swift:145),
-  so Pendulum Timeglass's `echoesMesh` (PendulumTimeglassSceneCompiler.swift:306–320) forwards bit for bit: centres
+  so Pendulum Timeglass's `echoesMesh` (PendulumTimeglassSceneCompiler.swift:306–318) forwards bit for bit: centres
   (X(x_k(t)), 0.30, z_t), shape `.cube(edge: 0.20, bevel: 0, segments: bevel)` when held into t, else
   `.sphere(radius: 0.12, segments: echo)`. Scratch: `equalsTheDialMarksBitForBit` (a six-tick PT-shaped stack equal to
-  the merged dial marks, mesh and digest) passes. **Branch at implement:** whichever
-  of the two gates installs first lifts `Mesh.beads` (three shapes) and `SpokeLayout` and forwards Pendulum Timeglass's
-  two loops and its dial pointer; the other adopts both and edits no VisualCore, API or Pendulum Timeglass file (O1,
-  ruled; plan §Adopt branch).
+  the merged dial marks, mesh and digest) passes. **Branch taken:** this
+  gate installed first: `f622e65c3` lifts `Mesh.beads` (three shapes) and `SpokeLayout`, `0579eafa2` forwards Pendulum
+  Timeglass's two loops and its dial pointer; R03-G20-04 adopts both (O1, ruled).
 - **Spoke point (clarify Q2).** `SpokeLayout.point(around:radius:spoke:of:y:)` in
-  `Packages/VisualCore/Sources/VisualCoreScenes/SpokeLayout.swift` (contracts/spoke-layout.md): (c.x + r sin θ, y,
-  c.z − r cos θ), θ = 2π · spoke ÷ count, the expressions of Pendulum Timeglass's dial pointer
-  (PendulumTimeglassSceneCompiler.swift:359–364) in the same order, and the convention of `Mesh.sectorRing` (spoke 0
-  to −z, clockwise from above; MeshPlacement+SectorRing.swift:11–13). Phase Garden is its first caller, and Pendulum
-  Timeglass's pointer forwards to it with the bead loops (lead ruling at analyze, which amends Q2; bits equal, contract
-  §Adopters). Scratch: `equalsThePendulumPointerExpression` (bit patterns, counts 2 … 8, every slot) and
-  `sectorsSitOnTheirSpokes` pass.
+  `Packages/VisualCore/Sources/VisualCoreScenes/SpokeLayout.swift` (contracts/spoke-layout.md): (c.x + r sin θ, y, c.z −
+  r cos θ), θ = 2π · spoke ÷ count, the expressions of Pendulum Timeglass's dial pointer (before the forwarding; now
+  :365–367 of its compiler) in the same order, and the convention of `Mesh.sectorRing` (spoke 0 to −z, clockwise from
+  above; MeshPlacement+SectorRing.swift:11–13). Phase Garden is its first caller, and Pendulum Timeglass's pointer
+  forwards to it with the bead loops (lead ruling at analyze, which amends Q2; bits equal, contract §Adopters). Scratch:
+  `equalsThePendulumPointerExpression` (bit patterns, counts 2 … 8, every slot) and `sectorsSitOnTheirSpokes` pass;
+  installed, `host-shared-r2`.
 - **Reused unchanged:** `Mesh.flatPrism` (MeshPlacement.swift:58), `Mesh.band` (:77), `Mesh.sphere` (:121),
   `Mesh.capsule` (:144), `Mesh.translated(by:)` (:25), `Mesh.extrusion` (MeshShapes.swift:160), `Mesh.bevelledBox`
   (MeshShapes.swift:366), `Mesh.sectorRing` (MeshPlacement+SectorRing.swift:26), `Mesh.dialMark`
@@ -267,6 +266,17 @@ pg-061 (r 8.232). A sphere bead (0.16) spans 3.5 … 2.0 px, a pollen arc (0.05)
 wide) 1.3 … 0.7 px; coverage compares the GL frame with the CPU projection of the same meshes
 (`ProjectedCoverage`), so sub-pixel shapes count alike on both sides.
 
+Installed: PhaseGardenGeometryDrawing.swift, 205 lines. `stills-27-x` and `sim-27-x` (iOS 27.2) print equal values, and
+`docs/apps/phase-garden/stills/ios27/SHA256SUMS` holds the same hashes; stray is 0.0 on all five:
+
+| Still | SHA-256 | Covered pixels | Drawn |
+|---|---|---|---|
+| pg-001 | `9766898e…` | 16,085 | 0.98471 |
+| pg-021 | `8cbb20be…` | 15,972 | 0.98516 |
+| pg-041 | `abec1eb9…` | 15,994 | 0.98581 |
+| pg-061 | `9f3aa0ec…` | 15,718 | 0.99071 |
+| pg-081 | `53dff46a…` | 15,852 | 0.98959 |
+
 ## D9 — CI group (clarify Q4)
 
 Group c (ci.yml:316, filter `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|`
@@ -284,6 +294,11 @@ measure first). Never moved before a measurement. The committed filters are read
 groups move with other gates. A mirror that stops at 540 s leaves a failed attestation; `seal` lists it under failed
 attempts and still seals on the passing ones, so the measurement does not block the gate.
 
+State at reconcile (2026-12-26): `5063511ad` moved Time-Lock Labyrinth from group c to group e. Group c (ci.yml:316) is
+`PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PhaseGarden|MoireObservatory`, group e
+(:335) `PendulumTimeglass|TimeLockLabyrinth`, group f (:339) `ColorVaults`. The estimate above was made with Time-Lock
+Labyrinth in group c. The group's seconds and the move decision: after ci-mirror.
+
 ## D10 — Numeric stability
 
 Integer records only. Positions are binary64 from integers and decimal constants: ρ_t = 2.40 + 0.40 t (one product,
@@ -295,13 +310,24 @@ count or verdict. Tests compare positions within 1e-9 and the five scene digests
 
 ## D11 — Pins (RECORD rule)
 
-The five scene digests (pg-001, pg-021, pg-041, pg-061, pg-081 at their targets and sync ticks, tier 0) start as
+The five scene digests (pg-001, pg-021, pg-041, pg-061, pg-081 at their targets and sync ticks, tier 0) started as
 "RECORD"; `digestsArePinned` prints `PROBE scene-digest <id> <hex>` and passes while a value is "RECORD";
 `PhaseGardenScenePinSetTests.noDigestIsRecord` fails while any is, so `host-scene` and `host-scene-a2` skip that
 suite. The lead writes them only when two exit-0 runs on one tree print equal values (each log holds exactly five lines
 matching `^PROBE scene-digest pg-0[02468]1 [0-9a-f]{64}$`), then runs `host-scene-r2` and `pin-set`. A simulator digest
 that differs fails `sim-27-x` (or the iOS 26.5 run of X-R03-G21); the difference is traced to its builder or libm call,
 never pinned per platform. No scratch digest exists (the compiler was not drafted at plan; §Contract compile).
+
+Pinned 2026-12-26 after `host-scene-b` and `host-scene-a2-b` printed equal values; held by `host-scene-r2` and, on
+iOS 27.2, `sim-27-x`; `pin-set` shows that none is "RECORD":
+
+| Level | Scene digest (debug build, tier 0) |
+|---|---|
+| pg-001 | `b978d477967d0762c2eb90181966defa039e10393fc2b2e7c23b4314d4437f7f` |
+| pg-021 | `df69d7b24675308ad2caa3e2bfb735ce2f76e4daa048e87988498a34f69598ea` |
+| pg-041 | `b0967088e692729ce12b8d1ad48f6114da5e09c574d2efe8fe64203fd1b398d6` |
+| pg-061 | `4539316c792d12e80628bb28c18732bab93809269688d5d68ccf1cc63e0fd1d5` |
+| pg-081 | `e1a38993ccb8436b3e586f5f87d377e71d5c4c5f304e3101f60f388e92e4d9f4` |
 
 Amendment 2026-12-26: the pins are debug values. An agent's release run in a clone printed five other digests; on
 pg-001 every position was bit-identical and 16 normals differed by at most 5.6e-16, because optimised code returned
@@ -346,7 +372,7 @@ the 411 settings at tier 3 hold 1,169,988 vertices (model; 1,144,468 before amen
 Estimates of the shared walks in debug, from Pendulum Timeglass's measurements scaled by 1.7 (D9): sweep 11 … 26 s
 alone, 70 … 100 s inside a full run; tick sweep 70 … 150 s inside a full run; step rows and the cache walk 25 … 60 s
 each. Each is a `static let` computed once per process in parallel; no test re-runs them; a test above 30 s whose time
-is the wait for a shared static is recorded at implement, not shortened.
+is the wait for a shared static is recorded at implement, not shortened. Measured: §Measurements at implement.
 
 ## D15 — Simulator route (2026-12-26 environment)
 
@@ -368,6 +394,9 @@ waits longer than that for a shared static still finishes. Each tick records the
 exported HEAD and the tree hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and
 `Packages/VisualCoreRendering`.
 
+As run: `sim-27-x` and `stills-27-x` ran from one export of `e4068247a`, whose folder and warm build were shared with
+R03-G16-06; `reference-2-x` ran from the clone at `0579eafa2`.
+
 ## Contract compile (plan step, 2026-12-26; scratch, not evidence)
 
 `git archive HEAD Packages/VisualCore` (at `54f1aa76a`) into a scratch folder outside the repository; the two lift
@@ -377,7 +406,7 @@ files of contracts/beads.md and contracts/spoke-layout.md and two test files add
 Printed: bead sphere 37 / 60, box 24 / 12, badge 72 / 44; a 121-bead trail of mixed shapes 5,392 / 4,684, closed; the 16
 pieces of D2 on all four rows equal to the model and each closed. Not compiled at plan: the Phase Garden scene and
 experience (the ExperiencesRound03 package needs the ANGLE binary targets, and the 5-minute budget of this step), and
-Pendulum Timeglass's forwarding (its five pins under `Mesh.beads` are proven only at implement by `pt-unchanged`; the
+Pendulum Timeglass's forwarding (its five pins under `Mesh.beads` were proven at implement by `pt-unchanged`; the
 bit-for-bit equality of the call sequence is proven by the scratch test above). The installed files are the agents',
 retested by the lead.
 
@@ -413,3 +442,35 @@ The model gained the `pips-6` piece, pg-022 after its first edit (`2332`: tick 4
 3,580, 2,388 / 2,352, 1,892 / 1,776, `wilted:4:2`), the largest and least scene of every row, the box-bead total (462)
 and `probe.txt`. No predicted value changed: only these lines differ from the plan's `out.txt` (digest `5b3fc9eb` then,
 the digest above now). The amendments are listed at the end of tasks.md.
+
+## Measurements at implement
+
+Elapsed seconds are the run-check records' `elapsed_seconds` (2026-12-26, host, debug builds); test counts are copied
+from the logs. The full list is quickstart §Measured values.
+
+| Check | Elapsed | Test time and count | Estimate (plan) |
+|---|---|---|---|
+| `host-shared-r2` | 11.1 s | 11 tests in 2 suites | 40 s |
+| `host-visualcore-scenes` | 45.2 s | 40.9 s, 858 tests in 87 suites | 60 … 120 s |
+| `pt-unchanged` | 192.1 s | 131.6 s, 34 tests in 3 suites | 100 … 140 s |
+| `probe` | 21.7 s | 1 test | 60 … 120 s |
+| `host-scene-b` / `host-scene-a2-b` | 129.9 s / 122.7 s | 116.6 s / 111.3 s, 37 tests in 2 suites | 100 … 170 s |
+| `host-scene-r2` | 136.7 s | 124.5 s, 38 tests in 3 suites | 100 … 170 s |
+| `probe-r2` | 128.4 s | 117.6 s, 3 tests | — |
+| `host-core` | 40.5 s | 28.5 s, 165 tests in 14 suites | 60 s |
+| `sim-27-x` | 160.1 s | 143.9 s, 38 tests in 3 suites; 1.35 s, 3 tests in 1 suite | 150 … 250 s |
+| `stills-27-x` | 21.9 s | 3 tests in 1 suite | 15 … 30 s |
+
+- **Failed first runs, kept on record (exit 1):** `build-scene`, `build-scene-b`, `host-scene` and `host-scene-a2`. The
+  probe file used fixture names that do not exist, so the test target did not compile. The passing runs are
+  `build-scene-c`, `host-scene-b` and `host-scene-a2-b`.
+- **`PROBE replay-all-ms`** (411 scenes, 1,169,988 vertices): 11,136.1 (`host-scene-b`), 13,572.5 (`host-scene-a2-b`),
+  11,146.5 (`host-scene-r2`), 12,557.5 (`probe-r2`), 10,873.6 (`sim-27-x`); the estimate 8 … 16 s held.
+- **Tests above 30 s.** Swift Testing's per-test time includes the wait for the shared statics. In `host-scene-r2`
+  `probeLines` reports 112.1 s, the 14 tests that read `sweep` about 110 s, `everyTickCompiles` 103.5 s and
+  `witnessStepsRebuildOnlyTheirParts` 98.0 s; the other scene tests report 56.8 s each. No test was shortened and
+  nothing is asserted on time. No run came near 540 s, so none was split.
+- **Compile time (SC-R03G2104-008):** after compile-time. The debug values of `PROBE scene-compile-ms pg-096` printed
+  inside parallel runs (429.5, 214.3 and 418.4 ms on the host, 616.1 ms on iOS 27.2) are not that figure.
+- **Model:** the 342 promised lines equal `probe.txt` in every full run, so the counts in those lines (scenes, row
+  sums, rules bound, cached keys, steps, bounds, memory) are now also printed by the installed code.
