@@ -137,9 +137,9 @@ public struct OrchardLookTable: Sendable, Equatable {
     public static let standard: OrchardLookTable
     /// The look of `tier`. - Throws: `.tier(tier)` outside 0 … 3.
     public func look(tier: Int) throws(OrchardLookError) -> OrchardLook
-    /// Lines "po-look 1", the constants line and one line per tier, joined by "\n".
+    /// Lines "po-look 1", the constants line and one line per tier, each ended by "\n".
     public var encoding: String { get }
-    /// SHA-256 hex of `encoding` (model at the proposed values: `7a439407…39ac`). Cost: O(encoding). Deterministic.
+    /// SHA-256 hex of `encoding` (model at the proposed values: `cb7944c4…db7e`). Cost: O(encoding). Deterministic.
     public var digest: String { get }
     /// The shared `FrameTimeGovernor` over tiers 0 … 3 starting at `level`; `budget` is in seconds, finite and > 0
     /// (default 1/60, as the governor's own). - Throws: the shared `FrameTimeGovernorError`. Cost: O(1).
@@ -261,7 +261,7 @@ public enum OrchardShading {
     public static let red: SIMD3<Double>
     /// The ground colour: (0.10, 0.12, 0.10).
     public static let soil: SIMD3<Double>
-    /// The foliage colour: (0.06, 0.16, 0.08).
+    /// The foliage colour: (0.066, 0.176, 0.088).
     public static let leaf: SIMD3<Double>
     /// The albedo of the capped classes: 0.30.
     public static let albedo: Double

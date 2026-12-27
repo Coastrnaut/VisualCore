@@ -87,7 +87,7 @@ The pin literal in `PhotonOrchardLookPinTests` is "RECORD" until two exit-0 host
 `host-look-a2`) print the same `PROBE po-look-digest <hex>`. While it is "RECORD" the pin suite prints the digest and
 fails. The lead then writes the agreed hex. A later change of the look table's values or encoding resets the literal and
 repeats the two runs. The model's value at the proposed table is
-`7a439407d595af7c27a43f7e4f1f2a78d730d1aa8eb0bd7330a216210c6e39ac`; any tuning changes it.
+`cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e`; any tuning changes it.
 
 ### Fixtures (deterministic; no seed is needed because nothing is random)
 
@@ -138,7 +138,8 @@ parity cells are formulas of (x, y). The values below come from the model run re
   - Expected: 9 "reproduced yes" lines and `prediction digest
     e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c`. Any other digest stops the gate: no number of the
     contracts may then be used.
-  - Check: `model` (row 2): `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py`. — Verified 2026-12-26: model exit 0, 9 "reproduced yes", prediction digest e2432ba4…
+  - Check: `model` (row 2): `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py`. — Verified 2026-12-26: model
+    exit 0, 9 "reproduced yes", prediction digest e2432ba4…
 - [ ] T-R03G1705-003 (lead) Agent briefs: each agent gets its contracts, data-model.md, the research sections it needs,
   the fixtures table, its files, and the frozen list of names that cross agents (the contract signatures as corrected at
   analyze, with labels, optionality, isolation and `throws`).
@@ -801,3 +802,6 @@ prints 6,560.
   `Packages/VisualCore/Package.swift` gains the dependency `VisualCoreParameters`; the lead edits it at T-012 and the
   lift commit holds it. contracts/level.md states the parity grid's least luminance as 0.38 (0.38628, not 0.40).
   R04-F04's lifts moved N from 6,560 to 6,571.
+- A32 (probe, 2026-12-26): the leaf tint is (0.066, 0.176, 0.088) instead of (0.06, 0.16, 0.08) (research D3); the
+  look digest becomes `cb7944c4…db7e` and the prediction digest `51c28be3…e6b1` (`model-a2`, 9 reproduced). The record
+  `model` (`e2432ba4…`) belongs to the tint before the probe. Every encoding line, the last included, ends in LF.

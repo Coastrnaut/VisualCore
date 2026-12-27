@@ -10,7 +10,7 @@ only).
 0. The model (no repository write): `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` — 9 "reproduced
    yes" lines (Color Vaults' digest `5c9ae0cc…0b30`, Polar Waveglass's `3a74d7d8…ec40b1d`, R03-G17-04's records
    digest `487de9e7…6449`, counts `ee5a696d…`, five still records), then the predictions and `prediction digest
-   e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c` (about 10 s).
+   51c28be3e9da6fee805caba6ab04ef30accf8dcb163a9161921c192757bfe6b1` (about 10 s).
 1. The levelled lift (host): `swift test --package-path Packages/VisualCore --filter LitLevelledTests` — 5 tests;
    `python3 scripts/check_public_api.py` after `--update` — one more public declaration than at T-001,
    "undocumented: 0". Branch A of contracts/translucent.md (no `translucentClasses` in the API

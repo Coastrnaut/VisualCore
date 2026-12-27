@@ -2,8 +2,8 @@
 
 Every number below that is not a citation comes from the g1705 model (`.autonomy/private/lead-scripts/g1705` once
 the lead installs it, `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` from the repository root, 360 output
-lines, prediction digest `e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c`, proposed look-table digest
-`7a439407d595af7c27a43f7e4f1f2a78d730d1aa8eb0bd7330a216210c6e39ac`; parts 4 and 5, the prism glass, were added at the
+lines, prediction digest `51c28be3e9da6fee805caba6ab04ef30accf8dcb163a9161921c192757bfe6b1`, proposed look-table digest
+`cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e`; parts 4 and 5, the prism glass, were added at the
 checklist step). Before it predicts anything the model reproduces, and stops on any difference:
 
 - Color Vaults' pinned look digest `5c9ae0cc9571f070fdfa753cf85f9e42a574f9b7dbb1b718246a6af0bd3d0b30`
@@ -145,7 +145,7 @@ pins, which stay equal.
 
 - Fourteen surface classes and the backdrop (spec §Classes). Constants (one owner, `OrchardShading`, read by the
   GLSL): steel (0.78, 0.80, 0.85), frosted (0.90, 0.92, 0.95), red (1.0, 0.20, 0.15), soil (0.10, 0.12, 0.10), leaf
-  (0.06, 0.16, 0.08), albedo 0.30, lamp albedo 0.15, cap 0.25, metal cap 0.07, glass cap 0.20, dark-glass cap 0.12,
+  (0.066, 0.176, 0.088), albedo 0.30, lamp albedo 0.15, cap 0.25, metal cap 0.07, glass cap 0.20, dark-glass cap 0.12,
   rim power 2.5, rim intensity 0.35, glow threshold 0.55, film edge power 0.
 - Model checks at the proposed values (no specular unless named): base luminance 0.030722 (facing −z) … 1.002944
   (facing the key); hue luminance 0.347688 … 0.399212; `levelled` luminance error ≤ 2.2e-16 over the 12 hues, peak
@@ -156,7 +156,7 @@ pins, which stay equal.
   before the cap (so the 0.25 cap from the leg's midpoint is needed and binds); the tail's midpoint factor 0.625 keeps
   ≥ 0.349185 at gain 1 (still visible, capped); badge before its cap ≥ 0.177052; turnable pointer before its cap ≥
   0.467424; warn colour (0.956, 0.320, 0.290), Y 0.453048, before its cap ≤ 0.712446; dark crystal before its cap ≤
-  0.470335; soil before its cap ≤ 0.384392; leaf at the darkest normal 0.001214.
+  0.470335; soil before its cap ≤ 0.384392; leaf at the darkest normal 0.001335.
   The bed lies below the backdrop by design: its visible top faces +y, which the key light (0.35, −0.45, 0.82) never
   reaches, so only the ambient lights it. A drafting raster of the seven still and start scenes (checklist step,
   approximate meshes, class terms of this model) gives ground means 0.0037 … 0.0046 against backdrop means 0.0113 …
@@ -170,6 +170,11 @@ pins, which stay equal.
   0.55 face-on; else only cores, albedos, tints, tailLevel and the film range are adjusted inside their ranges and the
   probe reruns (`probe-a2` …). The caps (0.25, 0.07, 0.20, 0.12), the glow threshold 0.55 and tailLevel's maximum 0.5
   are requirement values and are never tuned.
+- Tuned once at the probe (2026-12-26): with leaf (0.06, 0.16, 0.08) the foliage mean over the probe's 64 normals was
+  0.025043, below the aurora backdrop centre 0.025178, so the leaf tint alone went up by 10 % to (0.066, 0.176, 0.088):
+  foliage 0.026847, all seven rules pass. The margin belongs to the probe's normals: over 64 area-uniform normals the
+  foliage mean is 0.022278, below the aurora, verdant and dawn centres. The stills decide what a player sees (raster of
+  po-047, po-061 and po-081: foliage 0.0401 … 0.0433 against backdrop 0.0113 … 0.0137).
 
 ## D4 — Beam knots, sweep, pulse and fade (clarifications 2, 3; clarify Q2, Q3)
 
@@ -272,7 +277,7 @@ pins, which stay equal.
   warnTint, fruitCore, crownCore, beamCore, pointerCore, badgeCore, tailLevel, filmMin, filmMax, filmIndex, filmShare,
   pulseLength, pulseAmplitude, rhythmAmplitude, beatPeriod, the five backdrops' `encodingFields` (dawn, verdant,
   prism, dusk, aurora), `GlowSetting.encodingFields` (or "none"). Model: 6 lines (fields 2, 26, 76, 76, 76, 72), digest
-  `7a439407d595af7c27a43f7e4f1f2a78d730d1aa8eb0bd7330a216210c6e39ac` at the proposed values (changes with any tuning;
+  `cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e` at the proposed values (changes with any tuning;
   the pin comes from two agreeing host runs).
 - Refusal order (first failure, reason code `r3-g17.look`): tier (0 … 3); non-finite fields; the shared light
   ("light." prefix); lanternTint, prismTint (0 … 1), prismAlpha (0.35 … 0.6), warnTint (0 … 1); fruitCore, crownCore (0

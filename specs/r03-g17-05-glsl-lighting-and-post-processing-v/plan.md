@@ -43,7 +43,7 @@ Orchard's crystals need (research D0).
     `CodedPartCache`, the backdrop first, wrapped by `EffectScene.glowWrapped` (`GlowLitScene`); falls back to the
     flat `PhotonOrchardGeometryDrawing` of R03-G17-04.
 - **Model**: the g1705 model (research, header) reproduces Color Vaults' pinned digest and R03-G17-04's records digest
-  before it predicts; prediction digest `e2432ba4a2c0ff74a72d585dde52ec35116ace69bd18160246a9bcbbeb60916c` (the
+  before it predicts; prediction digest `51c28be3e9da6fee805caba6ab04ef30accf8dcb163a9161921c192757bfe6b1` (the
   checklist step added the glass parts 4 and 5 and prismAlpha; the older predictions are unchanged).
 - **Simulators** (2026-12-26 environment): every simulator check runs from a `git archive` export of HEAD outside
   ~/Documents and the reference chunk 2 from an APFS clone, as R04-F03 ran them (research D13).
@@ -108,7 +108,7 @@ Orchard's crystals need (research D0).
 | III GPU lifecycle and thread ownership | pass: every GL object made, used and released on the main actor with its context current; released on teardown, memory warning and context loss through `LitDrawingLifecycle` |
 | IV Host-testable, test-first | pass: look, codes, knots, states and twin are pure and host-tested; tests drafted with the code they prove |
 | V Implementation before devices | pass: no device work; simulator runs only |
-| VI Evidence over assertion | pass: every number from the g1705 model (prediction digest `e2432ba4…916c`, two reproductions first), re-measured by the probe and asserted by tests |
+| VI Evidence over assertion | pass: every number from the g1705 model (prediction digest `51c28be3…e6b1`, two reproductions first), re-measured by the probe and asserted by tests |
 | VII Accessible UI | pass: states differ in brightness, glow, shape (pinned cubes, crowns, marks) and position, never in hue alone; Reduce Motion holds the beat, Reduce Flashing lowers the glow and adds the flash limit |
 | VIII Public Apple APIs, privacy | pass: no network, tracking, purchase or advertising code |
 | IX Bounded untrusted input | pass: look, variety, codes and knots checked before any GL call (`r3-g17.look`); arrays bounded by the rules maxima (4 emitters, 6 fruits, 8 prisms, 8 knots) |
@@ -177,7 +177,7 @@ RECORD rule (the R03-G09-05 practice): the pin literal is the string "RECORD" un
 "RECORD", `PhotonOrchardLookPinTests` prints the digest and fails; the lead then writes the agreed hex, and
 `host-look-pin` and `sim-27` prove the digest equal on the host and iOS 27.2. Any later change to the
 look table's values or encoding resets the literal to "RECORD" and repeats the two runs (`host-look-a3` …). Model at the
-proposed values: `7a439407d595af7c27a43f7e4f1f2a78d730d1aa8eb0bd7330a216210c6e39ac` (changes with any tuning).
+proposed values: `cb7944c4cac33dcf051de1a50cc02e6c0242a2bfc4adbbd67ddc410c3194db7e` (changes with any tuning).
 
 ## Architecture and data flow
 
@@ -497,7 +497,7 @@ R03-G16-05 and R04-F03.
 | # | Name | Argv | Expected | Est. s |
 |---|---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat 55bc531ba -- Packages/ExperiencesRound03/PhotonOrchard Packages/VisualCore/Sources/VisualCoreShaderSource Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift docs/apps/photon-orchard docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit` | exit 0, no output (Color Vaults' sources and the API baseline are left out: R03-G16-06 changes them first, O3; else read the diff, re-base the hunks named here; `baseline-r2` on the new commit) | < 1 |
-| 2 | `model` | `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` | 9 "reproduced yes"; `prediction digest e2432ba4…916c` | 10 … 30 |
+| 2 | `model` | `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py` | 9 "reproduced yes"; `prediction digest 51c28be3…e6b1` | 10 … 30 |
 | 3 | `api-before` | `python3 scripts/check_public_api.py` | "undocumented: 0"; the count N recorded (other gates' lifts move it; 6560 at analyze) | 0.5 |
 | 4 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1705-po-api-before.txt --update` | prints the count before (302; gitignored file) | 0.1 |
 | 5 | `host-shader-source` | `timeout 540 swift test --package-path Packages/VisualCore --filter LitLevelledTests` | 5 tests pass | 20 … 60 |
