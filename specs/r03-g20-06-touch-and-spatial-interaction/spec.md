@@ -661,7 +661,7 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
   once per snapshot; only the moving bodies, the rail and the panes are placed anew at a touch-down.
 - **Performance.** At most one pick per touch-down. Work per moved event is O(1) besides the reading; a toggle compiles
   one cached snapshot. At most one picture change per allowed frame, so fast input cannot queue work.
-  - Pickables: at most 41 in the curriculum (six levels, tl-099 among them) and 75 under the rules [M], within the
+  - Pickables: at most 41 in the curriculum (five level starts, tl-099 among them) and 75 under the rules [M], within the
     picker's 4,096 (corrected at plan, 2026-12-27). Latency and feel are measured only on devices after
     ImplementationLock-100.
 - **Short tests.** Transcripts and 180-frame series only; no soak or long replay; no wall-clock assertion on CI.
@@ -713,8 +713,8 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
    and spend an edit of 8. A tap must only select; the edit must come from a 44-point button (SC-002, SC-003).
 2. **The slot under the pointer is not the slot that let the traveler in.** In tl-001 with its target schedule the
    traveler waits before gate 0 at ticks 3 and 4 and enters at tick 5. Slot 1 let it in (4 mod 3). At tick 5 pointer and
-   pane show slot 2, which is closed. An interface that took "tick mod L" for the slot of this echo would toggle slot 2
-   and leave the entry as it was. The reading must say "tick 5, entered gate 0 through slot 1, next slot 2", and the
+   pane show slot 2, which is closed. An interface that took "tick mod L" for the slot of this echo would toggle slot 2,
+   and the traveler would enter at tick 3 instead (corrected at implementation, 2026-12-27). The reading must say "tick 5, entered gate 0 through slot 1, next slot 2", and the
    strip must mark only the slot that acts next (SC-001, SC-005).
 3. **A long scrub that turns back.**
    In tl-071 at its start (loop 3) the finger goes from tick 10 one tick on, two back and two on. Only the turns have a

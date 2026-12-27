@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthPickingTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPickingTests",
+  "elapsed_seconds": 27.93,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:40:08+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.picking-host.log",
+  "log_sha256": "6eb2c6b9cc97d81b6ffee1f343667face34551b0f9989b7e388fa5df9d854c90",
+  "name": "picking-host",
+  "started": "2026-12-27T13:39:40+00:00",
+  "timed_out": false
+}

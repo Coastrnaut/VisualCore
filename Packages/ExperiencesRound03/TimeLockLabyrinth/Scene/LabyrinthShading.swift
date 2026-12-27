@@ -5,10 +5,19 @@
 // `GlassShading`, `TravellingWave` and `RadialGradient`; the echo weights are `GhostTrail`'s, handed in by the caller.
 // The GLSL mirrors it term by term (parity 2/255 per channel, moved vertices within 0.5 px) and reads its constants
 // from here (one owner per value).
+//
+// Highlight — feature R03-G20-06 T-R03G2006-018 (FR-R03G2006-008; research D5; contract
+// specs/r03-g20-06-touch-and-spatial-interaction/contracts/interaction.md §TimeLockLabyrinthScene, §Shader surface).
+// With s the strength of the gain (`SelectionHighlight.strength`) above 0, a part of the selected gate gets its role
+// colour (`highlightRole`) times s after its class cap and is capped again at `SelectionHighlight.raisedCap`, 0.40; at
+// s = 0 the expression of R03-G20-05 runs alone. An open lintel is two terms: only its metal is lit, its light lies
+// above the raised cap and stays. The caller gives the share of the gain: `tileShare` for the gate's floor tile,
+// `dialShare` for the dial outside the chosen slot, else 1. The three constants are not encoded in the look.
 import Foundation
 import TimeLockLabyrinthCore
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the Time-Lock Labyrinth GLSL, term by term, in Double; the one owner of the look's constants, which
@@ -55,6 +64,11 @@ public enum LabyrinthShading {
     public static let bandOrigin: Double = TimeLockLabyrinthSceneCompiler.timeBase
     /// The echo stacks' pitch, the compiler's `tickPitch` (0.25); not encoded.
     public static let tickPitch: Double = TimeLockLabyrinthSceneCompiler.tickPitch
+    /// The share of the highlight on the selected dial outside the chosen slot, 0.6 (R03-G20-06); not encoded.
+    public static let dialShare: Double = 0.6
+    /// The share of the highlight on the floor tile of the selected gate, 2; the strength is at most 1 (R03-G20-06);
+    /// not encoded.
+    public static let tileShare: Double = 2
     /// The 14 constants of spec §Canonical encoding in order (26 numbers).
     public static let constants: [LookConstant] = [
         .color(brass), .color(steel), .color(frosted), .color(slate), .color(red), .color(stone), .scalar(lampAlbedo),
@@ -92,8 +106,64 @@ public enum LabyrinthShading {
     }
 
     /// The linear colour of a class before the fit (spec §Surface classes with R1). Inputs a class does not use are
-    /// ignored; `.backdrop` gives `inputs.night`. Range: channels ≥ 0. Cost: O(1). Deterministic.
+    /// ignored; `.backdrop` gives `inputs.night`. A `highlight` above 0 adds the class's role colour times its strength
+    /// after the class cap and caps the sum at 0.40 (R03-G20-06); an open lintel's light and every class without a role
+    /// stay, and 0 is the colour of R03-G20-05 bit for bit.
+    ///
+    /// Range: channels ≥ 0; any `highlight` (non-finite or ≤ 0 counts as 0, above 1 as 1). Cost: O(1). Deterministic.
+    /// GLSL twin of the highlight: `tl_highlighted`.
     public static func linear(class partClass: LabyrinthPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: LabyrinthLook, inputs: LabyrinthShadeInputs,
+                              highlight: Double = 0) -> SIMD3<Double> {
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        let role: SIMD3<Double> = Self.role(partClass, door: inputs.door)
+        guard strength > 0, role != .zero else {
+            return plain(class: partClass, normal: normal, toViewer: toViewer, look: look, inputs: inputs)
+        }
+        // The metal of an open lintel is that of its posts; the light is blended over it afterwards.
+        let isLintel: Bool = partClass == .lintelOpen
+        let dark: SIMD3<Double> = plain(class: isLintel ? .brass : partClass, normal: normal, toViewer: toViewer,
+                                        look: look, inputs: inputs)
+        let lit: SIMD3<Double> = LitShading.capLuminance(dark + role * strength,
+                                                         cap: SelectionHighlight<Int>.raisedCap(cap))
+        return isLintel ? lintel(metal: lit, look: look, inputs: inputs) : lit
+    }
+
+    /// The colour the highlight adds to a class (R03-G20-06): brass for the frame, the lintel's metal, a closed slot
+    /// and the floor tile; the palette's door light for an open slot; frosted for a free hub, steel for a locked one;
+    /// zero for every other class, which the highlight never changes.
+    ///
+    /// Range: channels 0 … 1. Cost: O(1). Deterministic. GLSL twin `tl_dialRole` for the dial; the frame and the tile
+    /// take `TL_BRASS`.
+    public static func highlightRole(_ partClass: LabyrinthPartClass, palette: LabyrinthPalette,
+                                     look: LabyrinthLook) -> SIMD3<Double> {
+        role(partClass, door: look.colours(palette)[1])
+    }
+
+    /// `highlightRole` with the door light given. Cost: O(1). Deterministic.
+    private static func role(_ partClass: LabyrinthPartClass, door: SIMD3<Double>) -> SIMD3<Double> {
+        switch partClass {
+        case .tile, .tileWalked, .brass, .lintelOpen, .sectorClosed: return brass
+        case .sectorOpen: return door
+        case .hubFree: return frosted
+        case .hubLocked: return steel
+        case .bed, .goalDim, .goalLit, .rail, .glyph, .pane, .echoPast, .echoPresent, .echoFuture, .sweep, .traveler,
+             .body, .ring, .contact, .backdrop:
+            return .zero
+        }
+    }
+
+    /// An opening lintel: `metal` blended with the door's light by the openness; the light is neither raised nor
+    /// capped. Range: channels ≥ 0. Cost: O(1). Deterministic.
+    private static func lintel(metal: SIMD3<Double>, look: LabyrinthLook,
+                               inputs: LabyrinthShadeInputs) -> SIMD3<Double> {
+        let level: Double = look.openLevel * inputs.doorGlow * inputs.breath
+        return GlassShading.tint(white: metal, colour: LitShading.levelled(inputs.door, luminance: level),
+                                 share: inputs.openness)
+    }
+
+    /// The colour of a class without a highlight: the R03-G20-05 formulas. Range, cost: as `linear`. Deterministic.
+    private static func plain(class partClass: LabyrinthPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: LabyrinthLook, inputs: LabyrinthShadeInputs) -> SIMD3<Double> {
         let base: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let shine: Double = LitShading.specular(normal: normal, toViewer: toViewer, light: look.light)
@@ -122,10 +192,7 @@ public enum LabyrinthShading {
         case .glyph: return lamp(inputs.stop, look.dimLevel)
         case .brass: return LitShading.capLuminance(metal, cap: cap)
         case .lintelOpen:
-            let level: Double = look.openLevel * inputs.doorGlow * inputs.breath
-            return GlassShading.tint(white: LitShading.capLuminance(metal, cap: cap),
-                                     colour: LitShading.levelled(inputs.door, luminance: level),
-                                     share: inputs.openness)
+            return lintel(metal: LitShading.capLuminance(metal, cap: cap), look: look, inputs: inputs)
         case .pane:
             let glass: SIMD3<Double> = GlassShading.colour(
                 tint: GlassShading.tint(white: frosted, colour: inputs.door, share: look.panelTint),
@@ -172,11 +239,13 @@ public enum LabyrinthShading {
         return LitShading.capLuminance(GlassShading.tint(white: night, colour: lit, share: share), cap: cap)
     }
 
-    /// `LitShading.encode(LitShading.fitted(linear(...)))`. Range: 0 … 1. Cost: O(1). Deterministic.
+    /// `LitShading.encode(LitShading.fitted(linear(...)))`, `highlight` as there. Range: 0 … 1. Cost: O(1).
+    /// Deterministic.
     public static func color(class partClass: LabyrinthPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
-                             look: LabyrinthLook, inputs: LabyrinthShadeInputs) -> SIMD3<Double> {
+                             look: LabyrinthLook, inputs: LabyrinthShadeInputs,
+                             highlight: Double = 0) -> SIMD3<Double> {
         LitShading.encode(LitShading.fitted(linear(class: partClass, normal: normal, toViewer: toViewer, look: look,
-                                                   inputs: inputs)))
+                                                   inputs: inputs, highlight: highlight)))
     }
 
     /// The encoded pixel of a pane over an encoded background: pane · panelAlpha + background · (1 − panelAlpha).

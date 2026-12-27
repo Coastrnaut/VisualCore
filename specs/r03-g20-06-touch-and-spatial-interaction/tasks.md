@@ -236,7 +236,7 @@ evidence. No test of this gate uses random numbers.
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T-R03G2006-005 [P] (agent E) The frame of the interaction tests.
+- [X] T-R03G2006-005 [P] (agent E) The frame of the interaction tests.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift` (new);
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the decoder with the assistive step (K6); the resolver of named parts (a projected triangle centre that the
@@ -253,23 +253,24 @@ evidence. No test of this gate uses random numbers.
   - Expected: They pass at T-041.
   - Check: none here.
   - Requirements: FR-001, FR-008, FR-012; §Input schema of spec.md.
-  - Depends on: T-002.
-- [ ] T-R03G2006-006 [P] (agent D) Settings, commands and their error.
+  - Depends on: T-002. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-006 [P] (agent D) Settings, commands and their error.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInputMap.swift` (new).
   - Work: `LabyrinthInputGame`, `LabyrinthInputError`, `LabyrinthInputSettings` and `LabyrinthKeyCommand` by the
     contract. Ranges, standards and the order of the checks are the table of data-model.md §Settings.
   - Expected: `inputSettingsRefuseOutOfRange` and `gainFollowsIncreaseContrast` pass at T-041.
   - Check: none here.
   - Requirements: §Input schema of spec.md; FR-006, FR-008.
-  - Depends on: T-002, T-005.
-- [ ] T-R03G2006-007 [P] (agent A) Tests of pickables and targets, written first.
+  - Depends on: T-002, T-005. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-007 [P] (agent A) Tests of pickables and targets, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPickingTests.swift` (new).
   - Work: 7 tests:
     - `pickIdsAreDisjoint`: the blocks at the rules' limits: 54, 6, 6, 4, 2 and 3, and the blocker; at most 75;
     - `pickablesCoverEveryPart`: 100 starts: exactly the slots, hubs, frames, drawn panes, echo fields, traveler,
       sentinels and rail of the level; board, route tiles, sentinel rails, verdict marks and pointer spheres never;
-      the rail is code 0 of the cursor part alone. The largest number (41 predicted: tl-082, 087, 094, 096, 098 and
-      099, during a step into a tick with other doors closed; 40 at rest at `focusTick`) and the bytes are `PROBE`
+      the rail is code 0 of the cursor part alone. The largest number (41 predicted: tl-082, 087, 094, 096 and 099,
+      during a step into a tick with other doors closed; 40 at rest at `focusTick`; tl-098 has 40 there and 41 with its
+      target schedule, corrected at implementation, 2026-12-27) and the bytes are `PROBE`
       lines, the bytes below 1 MB. The 100 compiled starts are one `static let` of the suite, because each sweep costs
       8 s in a debug build (corrected at analyze, 2026-12-27);
     - `echoFieldsGiveTheirTick`: every body and tick of tl-001, tl-061 and tl-098: the centre of the echo and 0.10
@@ -282,8 +283,8 @@ evidence. No test of this gate uses random numbers.
   - Expected: they pass at T-040.
   - Check: none here.
   - Requirements: FR-002; SC-002.
-  - Depends on: T-002.
-- [ ] T-R03G2006-008 (agent A) Pickables, `pick` and `target`.
+  - Depends on: T-002. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-008 (agent A) Pickables, `pick` and `target`.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthPicking.swift` (new).
   - Work: `LabyrinthControl`, `LabyrinthPick`, `LabyrinthDrawnScene` and `TimeLockLabyrinthPicking` by the contract and
     data-model.md §Pick ids. `Pickable.coded` cuts dials and rail; one echo field per body shares the snapshot's
@@ -292,8 +293,8 @@ evidence. No test of this gate uses random numbers.
   - Expected: T-007 passes at T-040.
   - Check: none here.
   - Requirements: FR-002.
-  - Depends on: T-007.
-- [ ] T-R03G2006-009 [P] (agent B) Types, `ScrubTurn` and the touch frame of the controller.
+  - Depends on: T-007. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-009 [P] (agent B) Types, `ScrubTurn` and the touch frame of the controller.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift` (new).
   - Work: `LabyrinthSelection`, `LabyrinthFeedback`, `LabyrinthInputState`, `LabyrinthInteractionOutput`; the stored
     values with one `TickScrubSession`; `init`, `reframe`, `time`, `cancel` and `handle` in the four steps of contract
@@ -303,7 +304,7 @@ evidence. No test of this gate uses random numbers.
   - Expected: proven by the story tests at T-041. The controller reads no clock, random source or device state.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-005, FR-007.
-  - Depends on: T-002, T-005.
+  - Depends on: T-002, T-005. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 
 **Checkpoint:** the types stand; the stories can be drafted in parallel.
 
@@ -314,7 +315,7 @@ evidence. No test of this gate uses random numbers.
 **Independent test:** a host transcript of a scene tap and a strip press on a compiled level gives a known action list
 and final fingerprint.
 
-- [ ] T-R03G2006-010 [P] [US1] (agent E) Edit transcripts and the content of the strip.
+- [X] T-R03G2006-010 [P] [US1] (agent E) Edit transcripts and the content of the strip.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the 20 `touch` transcripts (tl-001, 021, 041, 081 × select and toggle; toggle and undo; scrub to the last
@@ -335,16 +336,16 @@ and final fingerprint.
   - Expected: They pass at T-041.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004, FR-012; SC-001, SC-003.
-  - Depends on: T-005.
-- [ ] T-R03G2006-011 [US1] (agent D) The strip's content and the slot texts.
+  - Depends on: T-005. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-011 [US1] (agent D) The strip's content and the slot texts.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInputMap.swift`.
   - Work: `LabyrinthStrip`, `LabyrinthStripSlot`, `strip(level:play:selection:wantedTick:)`, `slotText`,
     `toggleAction`, `gateLabel`, `selectGateFirst`.
   - Expected: `stripContentOfEveryLevel` passes at T-041.
   - Check: none here.
   - Requirements: FR-004.
-  - Depends on: T-006, T-010.
-- [ ] T-R03G2006-012 [US1] (agent B) Selection by tap and the one toggle.
+  - Depends on: T-006, T-010. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-012 [US1] (agent B) Selection by tap and the one toggle.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift`.
   - Work: `.select` of slots, hub, frame and pane: a gate that was selected keeps its chosen slot, another starts at
     slot 0. `toggleSlot(s)` and `toggleChosen` choose the slot and send one toggle; on a locked gate they send nothing
@@ -352,7 +353,7 @@ and final fingerprint.
   - Expected: T-010 passes at T-041, its scrub rows with T-016.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004.
-  - Depends on: T-008, T-009, T-010, T-011.
+  - Depends on: T-008, T-009, T-010, T-011. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 - [ ] T-R03G2006-013 [P] [US1] (agent H) Simulator tests of the strip, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthInputTests.swift` (new).
   - Work: hosted in a window. Tests:
@@ -382,7 +383,7 @@ and final fingerprint.
 
 **Independent test:** host transcripts of drags give the expected shown ticks, no action and an unchanged fingerprint.
 
-- [ ] T-R03G2006-015 [P] [US2] (agent E) Turn and scrub tests, and the command during a scrub.
+- [X] T-R03G2006-015 [P] [US2] (agent E) Turn and scrub tests, and the command during a scrub.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the transcript "tl-041/command-during-scrub": a key, a strip press and an assistive action, each during a
@@ -410,8 +411,8 @@ and final fingerprint.
   - Expected: They pass at T-041.
   - Check: none here.
   - Requirements: FR-001, FR-005, FR-010, FR-011; SC-001, SC-004, SC-005.
-  - Depends on: T-010.
-- [ ] T-R03G2006-016 [US2] (agent B) The scrub and the end of a touch by a command.
+  - Depends on: T-010. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-016 [US2] (agent B) The scrub and the end of a touch by a command.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift`.
   - Work: `.pending` calls `session.pend(_:steps:)` and `TickScrubSession.move(to:)`; `.commit` keeps the tick and
     reads it; `.discardPending` returns; no finger down ends it, also at 0 steps. The first step of every command:
@@ -420,7 +421,7 @@ and final fingerprint.
   - Expected: T-015 passes at T-041.
   - Check: none here.
   - Requirements: FR-005, FR-010.
-  - Depends on: T-012, T-015.
+  - Depends on: T-012, T-015. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 
 ## Phase 5: US3 — Tap to read, pick in depth and look around (P1)
 
@@ -431,7 +432,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 ### The highlight, proven on the CPU before any GL run (free now)
 
-- [ ] T-R03G2006-017 [P] [US3] (agent F) Tests of the highlight twin, written first.
+- [X] T-R03G2006-017 [P] [US3] (agent F) Tests of the highlight twin, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthHighlightTwinTests.swift` (new).
   - Work: 10 tests with an oracle of their own and no controller type. All values are taken without the glow (K3).
     Tests:
@@ -459,8 +460,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: they pass at T-019.
   - Check: none here.
   - Requirements: FR-008; SC-007 (CPU part).
-  - Depends on: T-002.
-- [ ] T-R03G2006-018 [US3] (agent F) The highlight term of the CPU twin.
+  - Depends on: T-002. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-018 [US3] (agent F) The highlight term of the CPU twin.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift`.
   - Work: `dialShare` 0.6, `tileShare` 2, `highlightRole`, and `highlight: Double = 0` on `linear` and `color`, by
     contract §Shader surface. At 0 the old expression runs in a branch, without the raised cap. The lintel is two
@@ -468,7 +469,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-017 passes at T-019.
   - Check: none here.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-017.
+  - Depends on: T-017. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 - [ ] T-R03G2006-019 [US3] (lead) Install the twin and confirm both gains.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthHighlightTwinTests.swift`.
@@ -551,7 +552,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-004, SC-007.
   - Depends on: T-021.
-- [ ] T-R03G2006-023 [P] [US3] (agent A) Picks in depth, during a step and over the lattice.
+- [X] T-R03G2006-023 [P] [US3] (agent A) Picks in depth, during a step and over the lattice.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPickingTests.swift`.
   - Work: the ray test of the lattice is written from triangles and the camera alone and calls neither the picker nor
     `Pickable`. Tests:
@@ -566,8 +567,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: 64 of 64 three times, as `PROBE` lines. They pass at T-040. The suite then holds 11 tests.
   - Check: none here.
   - Requirements: FR-002; SC-002.
-  - Depends on: T-008.
-- [ ] T-R03G2006-024 [P] [US3] (agent E) Readings, taps and the camera.
+  - Depends on: T-008. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-024 [P] [US3] (agent E) Readings, taps and the camera.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift`.
   - Work: 11 tests:
     - `enteredSlotIsNotTheNextSlot`: the first reading test (pre-mortem 7): tl-001, target, tick 5: "tick 5, entered
@@ -591,23 +592,23 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: They pass at T-041.
   - Check: none here.
   - Requirements: FR-002, FR-003, FR-007; SC-002, SC-004.
-  - Depends on: T-015.
-- [ ] T-R03G2006-025 [US3] (agent D) Readings.
+  - Depends on: T-015. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-025 [US3] (agent D) Readings.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInputMap.swift`.
   - Work: `gateValue`, `timeValue`, `bodyValue` from `describe`, `readout` and the level: numbers, never "g0" and never
     a colour. The slot that led to t is (t − 1) mod L, the next one t mod L for t < H.
   - Expected: `readingsAgreeWithDescribe` and `enteredSlotIsNotTheNextSlot` pass at T-041.
   - Check: none here.
   - Requirements: FR-003.
-  - Depends on: T-011, T-024.
-- [ ] T-R03G2006-026 [US3] (agent B) Echo, body, rail and empty taps; the camera.
+  - Depends on: T-011, T-024. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-026 [US3] (agent B) Echo, body, rail and empty taps; the camera.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift`.
   - Work: an echo gives its tick and keeps the selection; bodies and rail read at the wanted tick. `.clearSelection`,
     camera events, `resetView`, `clearTouchSelection`, `twistIdleOutput`.
   - Expected: T-024 passes at T-041.
   - Check: none here.
   - Requirements: FR-003, FR-007.
-  - Depends on: T-016, T-024, T-025.
+  - Depends on: T-016, T-024, T-025. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 
 ## Phase 6: US4 — Play without touch (P1)
 
@@ -616,7 +617,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 **Independent test:** keyboard and accessibility transcripts for the intents of the touch transcripts give the same
 action lists and fingerprints.
 
-- [ ] T-R03G2006-027 [P] [US4] (agent E) Keys, elements and equal cost.
+- [X] T-R03G2006-027 [P] [US4] (agent E) Keys, elements and equal cost.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the 20 `key` and 20 `access` transcripts. The partner of an orbit is "Reset view" (key 0, and `["view",
@@ -640,22 +641,22 @@ action lists and fingerprints.
   - Expected: They pass at T-041.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011, FR-012; SC-001, SC-003, SC-005.
-  - Depends on: T-024.
-- [ ] T-R03G2006-028 [US4] (agent D) Key table and controls.
+  - Depends on: T-024. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-028 [US4] (agent D) Key table and controls.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInputMap.swift`.
   - Work: `history` (`SceneHistoryCommandMap`), `bindings`, `controls(level:play:selection:wantedTick:)`.
   - Expected: `keyTable` and `accessibilityControls` pass at T-041.
   - Check: none here.
   - Requirements: FR-009, FR-010.
-  - Depends on: T-025, T-027.
-- [ ] T-R03G2006-029 [US4] (agent B) `command` and `accessibility`.
+  - Depends on: T-025, T-027. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-029 [US4] (agent B) `command` and `accessibility`.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift`.
   - Work: an unknown id first, then the step of T-016, then the command, then the output. Id −1 is known for
     `.resetView` only (K6). Cycling through `SceneSelectionCycle`, tick moves through `TickScrub.moved`.
   - Expected: T-027, `commandEndsTheTouch` and `unknownElementChangesNothing` pass at T-041.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011.
-  - Depends on: T-026, T-027, T-028.
+  - Depends on: T-026, T-027, T-028. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 - [ ] T-R03G2006-030 [P] [US4] (agent H) Simulator tests of view, camera and elements, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthInputTests.swift`.
   - Work: 8 tests:
@@ -690,7 +691,7 @@ action lists and fingerprints.
 **Independent test:** one transcript per refusal reason gives its cue and text with an unchanged fingerprint; host
 series and simulator frames of the fastest input keep the flash rules.
 
-- [ ] T-R03G2006-032 [P] [US5] (agent E) Refusals, accepted texts and the replay test.
+- [X] T-R03G2006-032 [P] [US5] (agent E) Refusals, accepted texts and the replay test.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift`.
   - Work: 7 tests:
     - `refusalsAnswerAndKeepTheState`: the 11 cases of the table in SC-R03G2006-005 with cue and text of the refusal
@@ -707,24 +708,24 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: They pass at T-041. The suite then holds 48 tests.
   - Check: none here.
   - Requirements: FR-011, FR-012; SC-001, SC-005, SC-008.
-  - Depends on: T-027.
-- [ ] T-R03G2006-033 [US5] (agent D) The texts of refusals and checks.
+  - Depends on: T-027. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-033 [US5] (agent D) The texts of refusals and checks.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInputMap.swift`.
   - Work: `lockedText`, `refusalText`, `commitText`, `impossibleText` by the refusal table; `SceneAnnouncements`
     wherever a shared text fits; a solved play gives `SceneAnnouncements.finished`.
   - Expected: T-032 passes at T-041.
   - Check: none here.
   - Requirements: FR-011.
-  - Depends on: T-028, T-032.
-- [ ] T-R03G2006-034 [US5] (agent B) `accepted` and `rejected`.
+  - Depends on: T-028, T-032. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-034 [US5] (agent B) `accepted` and `rejected`.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthInteraction.swift`.
   - Work: cue and text of a refusal; no retry, no change. The run before and after a toggle is compared for "the run is
     unchanged". A contact found by Check becomes the wanted tick.
   - Expected: T-032 passes at T-041.
   - Check: none here.
   - Requirements: FR-011.
-  - Depends on: T-029, T-032, T-033.
-- [ ] T-R03G2006-035 [P] [US5] (agent C) Tests of the step length and the pacer, written first.
+  - Depends on: T-029, T-032, T-033. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-035 [P] [US5] (agent C) Tests of the step length and the pacer, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPacingTests.swift` (new).
   - Work: 13 tests. The expected frames come from the rests alone, never from the pacer. Tests:
     - `sixteenFramesAreRefused`: the first test (pre-mortem 2): tl-071 with 16 frames throws `stepLength`; 0 and 20
@@ -746,15 +747,15 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: they pass at T-040.
   - Check: none here.
   - Requirements: FR-006; SC-006 (host part).
-  - Depends on: T-002.
-- [ ] T-R03G2006-036 [US5] (agent C) Step length, picture content and the one door to the pacer.
+  - Depends on: T-002. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
+- [X] T-R03G2006-036 [US5] (agent C) Step length, picture content and the one door to the pacer.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthPacing.swift` (new).
   - Work: `LabyrinthStepLength`, `LabyrinthPictureContent`, `LabyrinthPicturePacer` by the contract. The gain is stored
     as 0 with nothing selected. A step that is too short is refused, never lengthened.
   - Expected: T-035 passes at T-040.
   - Check: none here.
   - Requirements: FR-006.
-  - Depends on: T-006, T-009, T-035.
+  - Depends on: T-006, T-009, T-035. — Verified 2026-12-27: installed; its named tests exist and pass in `host-scene-all` (144 tests in 10 suites, exit 0).
 - [ ] T-R03G2006-037 [P] [US5] (agent H) Simulator tests of `show`, of the stills and of the crowded level, written
   first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthInputTests.swift`.
@@ -802,7 +803,7 @@ series and simulator frames of the fastest input keep the flash rules.
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G2006-040 (lead) Install the host layer; run picking and pacing.
+- [X] T-R03G2006-040 (lead) Install the host layer; run picking and pacing.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthPicking.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPickingTests.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/TimeLockLabyrinthPacing.swift`;
@@ -820,8 +821,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `pacing-host`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     TimeLockLabyrinthPacingTests`.
   - Requirements: FR-002, FR-006; SC-002, SC-006.
-  - Depends on: T-004, T-019, T-023, T-034, T-036.
-- [ ] T-R03G2006-041 (lead) Run the transcripts and pin the digest.
+  - Depends on: T-004, T-019, T-023, T-034, T-036. — Verified 2026-12-27: `picking-host` 11 and `pacing-host` 13 tests, exit 0; 64 of 64 points on tl-001, 026 and 081, at most 41 pickables, oldest wish 55 frames.
+- [X] T-R03G2006-041 (lead) Run the transcripts and pin the digest.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthInteractionTests.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: run 1 and run 2 on one tree; only when both print one digest and equal action lists, which the Core as the
@@ -831,8 +832,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `interaction-host-1`, `interaction-host-2`, `interaction-host-3`, one after the other: `timeout 540 swift
     test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthInteractionTests`.
   - Requirements: FR-001 … FR-005, FR-007, FR-009 … FR-012; SC-001 … SC-005, SC-008.
-  - Depends on: T-040.
-- [ ] T-R03G2006-042 (lead) Run the whole scene bundle and commit the host layer.
+  - Depends on: T-040. — Verified 2026-12-27: runs 1 and 2 print the same 63 lines; 61 fingerprints and both digests pinned; run 3 asserts them, 48 tests, exit 0 three times.
+- [X] T-R03G2006-042 (lead) Run the whole scene bundle and commit the host layer.
   - Files: none.
   - Expected: 62 + 10 + 11 + 13 + 48 = 144 tests, the look and scene digests unchanged; the new suites take at most 30
     s together as the logs print it. If this row took over 60 s longer than the 111 … 116 s of R03-G20-05,
@@ -840,7 +841,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `host-scene-all`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     TimeLockLabyrinthSceneTests`.
   - Requirements: FR-006, FR-012; SC-006, SC-008.
-  - Depends on: T-041.
+  - Depends on: T-041. — Verified 2026-12-27: `host-scene-all` 144 tests in 138 s with other builds on the machine, 22 s over the longest earlier run, so no early mirror; look and scene digests unchanged. Committed; the push waits for the iOS build.
 - [ ] T-R03G2006-043 (lead) Install the iOS layer and commit it; the push follows the build of T-044.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthLookParityTests.swift`;

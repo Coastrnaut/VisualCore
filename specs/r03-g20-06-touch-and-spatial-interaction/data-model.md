@@ -46,7 +46,7 @@ are bad values. Integers are reported as doubles. `stepLength` is no setting: it
 | traveler, rail | `travelerID`, `railID` | 2 | 2 |
 | sentinel j with its tag | `sentinelBase` + j | 3 | 3 |
 | blocker (another level's scene, a part without a name) | `blockerID` | — | — |
-| **together, at most** | | **41** (six levels, tl-099 among them, all panes drawn) [M] | **75** [M] |
+| **together, at most** | | **41** (five level starts, tl-099 among them, and the target of tl-098, all panes drawn) [M] | **75** [M] |
 
 - **One echo field per body, not one pickable per echo** (research D8). The tick comes from the height of the hit:
   `LabyrinthPartCodes.echoTick(y:)`, exact while an echo reaches less than half a pitch (0.125) from its centre; the

@@ -456,7 +456,7 @@ second lesson. The real stills decide: if a selected gate is not found on them, 
 | A13 | `one-pacer-door` | the pattern missed a call without a written type | `TickPacer[<(]` |
 | A14 | `fallbackDrawsWithTheControllersCamera` | no way named to break a variant | `failAfterBuildsForTesting`, which exists |
 | A15 | contract | `raisedCap` spelled without type and argument | `SelectionHighlight<LabyrinthSelection>.raisedCap(_:)` |
-| A16 | data-model, T-007 | 41 pickables on one level; it is six; the 100 compiled starts cost 8 s for each sweep | six levels; compiled once for the suite |
+| A16 | data-model, T-007 | 41 pickables on one level; it is five (counted again at implementation); the 100 compiled starts cost 8 s for each sweep | five levels; compiled once for the suite |
 | A17 | §Run-checks, T-003 | nothing tied the model to the drawn game | row `still-check`, the first one |
 
 Older figures in the checklists and in F1 … F22 and K1 … K10 stand as the history of those steps.

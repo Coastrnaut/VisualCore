@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthPacingTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPacingTests",
+  "elapsed_seconds": 17.027,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:40:25+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.pacing-host.log",
+  "log_sha256": "b070dc8bc25b6cf7bb4dc305299df93edc0d92618e4a2825e2b1df33463e3f3b",
+  "name": "pacing-host",
+  "started": "2026-12-27T13:40:08+00:00",
+  "timed_out": false
+}
