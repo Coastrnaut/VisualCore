@@ -257,6 +257,8 @@ How the summary lines are computed (three decimals where a decimal is shown):
   curtain-curtain = 0.30 − 0.22; badge-badge = 0.30 − 2 · 0.12; glyph-curtain = 1.05 − 0.015 − 1.02;
   mark-rod = 0.71 − 0.015 − 0.68; pip-pip = 0.10 − 2 · 0.04; ball-pip = 0.95 − 0.04 − 0.85;
   rod-ball = 0.28 − 0.03 − 0.20; frame-badge = 0.18 · √½ − 0.12 (seen from above); pane-light = 0.62 − 0.55.
+  rod-ball holds for a free source. A locked source is a block, and a diagonal rod starts nearer to its rounded edge:
+  0.28 − 0.03 − (0.12 · √2 + 0.04) = 0.0403 (added on 2026-12-26 at implement; measured by the scene tests, above 0.04).
 - `memory`: 64 bytes per vertex and 12 per triangle of the rules bound, rows 0 and 3.
 
 Letters of `kinds=`: g, c, p, l, t, s<i>, f<i>, a<k>, v.
