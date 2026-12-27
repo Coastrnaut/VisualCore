@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Implemented, close pending (2026-12-27); clarified and, at the checklist step of 2026-12-26, amended (A1 …
+**Status**: Implemented (2026-12-27), the ledger holds the record; clarified and, at the checklist step of 2026-12-26, amended (A1 …
 A8, §Amendments); analyzed the same
 day (corrections marked "analyze A<n>", listed at the end of [tasks.md](tasks.md))
 

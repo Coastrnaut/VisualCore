@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Implemented (2026-12-27); close pending
+**Status**: Implemented (2026-12-27); the ledger holds the record
 
 **Ledger gate**: R03-G20-05 (migration ledger, game feature of experience R03-G20) · FR-R03G2005-###,
 SC-R03G2005-###, T-R03G2005-###
