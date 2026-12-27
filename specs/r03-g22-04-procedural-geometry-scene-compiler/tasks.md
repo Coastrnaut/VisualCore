@@ -287,10 +287,10 @@ compiler is installed.
     the two `///` texts that describe the loop. Nothing else in either file changes; the loop of the independent side at
     PhotonOrchardSceneTests.swift:944 stays. Rows 8 and 9 run alone, one after the other. Both edits are one commit,
     made before row 14.
-  - Expected: 70 tests in 6 suites and 108 tests in 8 suites; the ten scene pins hold unedited (rows 10 and 11 print
+  - Expected: 70 tests in 6 suites and 125 tests in 10 suites; the ten scene pins hold unedited (rows 10 and 11 print
     "equal"). Only po-061, po-081 and cv-081 hold a star; the other seven pins prove nothing about it, so the bit-equal
     test of T-004 and each game's own check of every star vertex carry the rest. Row 12 prints both files with 1 each;
-    row 13 prints both names; rows 16 and 17 print 424 and 486 declarations as before the edit.
+    row 13 prints both names; rows 16 and 17 print 424 and 536 declarations as before the edit.
   - Check: `po-unchanged` (row 8): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PhotonOrchardSceneTests`.
   - Check: `cv-unchanged` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter

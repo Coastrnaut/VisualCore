@@ -125,7 +125,7 @@ From the run-check records (2026-12-26; `elapsed_seconds` with the build, each e
 | `vc-unchanged` | exit 0, no change |
 | `core-27` | 65 s with the build; 176 tests in 15 suites, 52.8 s; digest `264830f1…` equal to the pin |
 | `ci-mirror-a` | 353 s |
-| `script-tests-a` / `-b` / `-c` | after script-tests |
-| `ci-read` | after ci-read |
-| `catalog` | after catalog |
+| `script-tests-a` / `-b` / `-c` | exit 0; 557, 508 and 356 tests |
+| `ci-read` | CI read deferred (run 52036946061 pending on 2026-12-26) |
+| `catalog` | exit 0, last run-check before the seal |
 | Digest on iOS 26.5 | after X-R03-G23 |

@@ -660,14 +660,14 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only. Commit and push.
   - Check: `docs` (row 31): `python3 scripts/validate_docs.py`.
   - Requirements: SC-R03G1607-008. Depends on: T-037, T-038. — Verified 2026-12-26: docs exit 0; README row (staged as a blob, this gate's sentence only) and two entries in docs/automatedtesting.md committed; the push follows with the next passing scan
-- [ ] T-R03G1607-040 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
+- [X] T-R03G1607-040 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
   tick or ledger write beside them, in this or another gate; then the steering check.
   - Expected: OK three times, each with `--timeout 900`; `autocreator` exits 0.
   - Check: `script-tests-a` (row 32): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 33): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 34): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 35): `python3 scripts/validate_autocreator.py`.
-  - Requirements: SC-R03G1607-008. Depends on: T-039.
+  - Requirements: SC-R03G1607-008. Depends on: T-039. — Verified 2026-12-26: script-tests-a, -b and -c exit 0, 557, 508 and 356 tests; autocreator exit 0; the ledger tree unchanged by each
 - [ ] T-R03G1607-041 (lead) Read the runs of `.github/workflows/ci.yml` in the background; do not wait for them.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling of 2026-12-26) and claims no green run. A real failure is fixed; a runner-capacity cancel
@@ -919,3 +919,27 @@ above already follow.
     *Recommendation:* add them to the plan at the analyze step: 108 scene and 161 core tests in the last recorded runs,
     so 124 and 185 with this gate's 16 and 24; 33 in row 27. They change if R03-G16-06's converge adds a test.
     (It added three: 125 and 185, and 35 in row 27.)
+
+## Amendments (reconcile, 2026-12-26)
+
+1. **A1 — Three guide tests were corrected after the first simulator run.** `guide-sim-27` (exit 65) failed in
+   `testLevelListAndPanel`, `testLargestTextWraps` and `testGuideStills`; each cause was in the test (T-011, T-027). The
+   contrast is judged on the floor's top face, because the thin side wall also takes part in the draw but was sampled
+   where no mark lies. The limit of 1.2 is unchanged. `guide-sim-27-r2` passed 11 of 11.
+2. **A2 — The record of `guide-sim-27-r2` was committed one commit before the corrected test file.** Both runs used the
+   file that is now in the repository (compared byte for byte with the export).
+3. **A3 — Test counts.** Core 185 tests in 13 suites, scene 125 in 10, guide 11, earlier simulator suites 35. The CI
+   group took 119 s with the build.
+4. **A4 — The depth-3 marks are readable in the close still, but only just** at 1,024 pixels (quickstart step 6). R1
+   stands: at the first view they are not readable, and zoom, orbit and the readings in words carry those rooms.
+5. **A5 — The type-check scan was cold only where it had to be:** 55 objects for this game's files were new in
+   `type-check-scan`, so it needed no repeat.
+
+## Hand-over
+
+- **R03-G16-08:** storing the progress.
+- **R03-G16-10:** the page and its reading order; the panel after a check (the check sentence alone, spoken once); the
+  hint ladder's reset after a turn, undo, redo or restart; the selected part's label and value as text; the legend of
+  the fills; the package manifest.
+- **X-R03-G16:** the iOS 26.5 pass of rows 26 and 27, six `ios26` stills at most 2/255 apart, the registration.
+- **Device testing:** the list at the top of this file.

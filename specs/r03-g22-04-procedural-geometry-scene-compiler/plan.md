@@ -304,7 +304,7 @@ else; if the number of Core tests changed, rows 26 and 27 follow.
 | 6a | `api-delta` | `git diff --numstat c74441056 -- docs/api/visualcore-public-api.txt` | printed `1` added, `0` removed | 1 |
 | 7 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in new files | 20 |
 | 8 | `po-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests` | 70 tests in 6 suites, 5 pins | 60 … 200 |
-| 9 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | 108 tests in 8 suites, 5 pins | 75 … 260 |
+| 9 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | 125 tests in 10 suites (108 in 8 before R03-G16-07), 5 pins | 75 … 260 |
 | 10 | `po-pins` | `python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 242 248` | equal | 1 |
 | 11 | `cv-pins` | `python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 201 207` | equal | 1 |
 | 12 | `star-forwards` | `git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift` | both files, 1 each | 1 |
@@ -314,7 +314,7 @@ else; if the number of Core tests changed, rows 26 and 27 follow.
 | 14b | `clone-equal-vcr` | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources` | exit 0 | 1 |
 | 15 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 of 4 steps | 60 |
 | 16 | `documented-decls-po` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g2204-po-api.txt --update` | as before the forward: 424 at `85e631d24` | 1 |
-| 17 | `documented-decls-cv` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update` | as before the forward: 486 at `85e631d24` | 1 |
+| 17 | `documented-decls-cv` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update` | as before the forward: 536 since R03-G16-07 | 1 |
 | 18 | `build-scene` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 | 15 |
 | 19 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneProbeTests` | phase 1, before the compiler is installed: 1 test; 8 lines equal to the first 8 of `probe.txt` | 25 |
 | 20 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests --skip MoireObservatoryScenePinSetTests` | 40 tests (38 scene, 2 probe); 5 digests printed | 100 … 180 |

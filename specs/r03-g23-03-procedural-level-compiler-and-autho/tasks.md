@@ -525,9 +525,9 @@ per band.
 
 ## Phase 10: Polish and close (lead)
 
-- [ ] T-R03G2303-056 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
+- [X] T-R03G2303-056 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
   until each ends. Expected: "OK" with a non-zero count in each. Check: run-checks `script-tests-a`, `script-tests-b`,
-  `script-tests-c`, each with `--timeout 900`. After: 055. Refs: SC-R03G2303-008.
+  `script-tests-c`, each with `--timeout 900`. After: 055. Refs: SC-R03G2303-008. — Verified 2026-12-26: script-tests-a, -b and -c exit 0, 557, 508 and 356 tests
 - [X] T-R03G2303-057 (Lead) **Docs commit**: the R03-G23 row and date in `README.md` (as a blob); "Last updated" and an
   R03-G23-03 entry in `docs/automatedtesting.md` (test and suite counts, serial seconds, load time, group seconds,
   lessons). Every figure is copied from a log. Expected: only this gate's lines are staged. Check: `git diff
@@ -545,10 +545,10 @@ per band.
   difference list in the tick; `docs-r2` if a file changed. After: 058. Refs: all. — Verified 2026-12-26: nine documents
   reconciled with the installed code (A31 … A46), the longest serial case corrected to 8.69 s; the open values name
   their checks.
-- [ ] T-R03G2303-061 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
+- [X] T-R03G2303-061 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-r2` onwards,
   `vc-unchanged-r2` and, if a shipped or test file changed, `core-27-r2` or the next free name. Expected: the last run
-  appends no task. Check: its result, quoted. After: 060. Refs: all.
+  appends no task. Check: its result, quoted. After: 060. Refs: all. — Verified 2026-12-26: converge round 1 appended nothing (12 requirements, 11 scenarios, 8 edge cases, S0 … S17)
 - [ ] T-R03G2303-062 (Lead) Close. No "RECORD" pin in `AG/CoreTests`, all tasks ticked, tree clean for this gate's
   paths. `python3 scripts/planning_index.py build`, then `catalog` as the last run-check, then seal and record with
   `scripts/migration_ledger.py`, then the README row, commit, scan and push. Expected: the gate recorded with the CI

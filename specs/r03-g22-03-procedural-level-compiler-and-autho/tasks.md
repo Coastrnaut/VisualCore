@@ -551,11 +551,11 @@ oracles.
 
 ## Phase 10: Polish and close (lead)
 
-- [ ] T-R03G2203-054 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
+- [X] T-R03G2203-054 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
   until each ends. Expected: "OK" with a non-zero count in each. Check: run-checks with `--timeout 900`:
   `script-tests-a` = `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`, `script-tests-b` = `python3
   scripts/test_scripts.py -k '__main__.[M-Z]*'`, `script-tests-c` = `python3 scripts/test_scripts.py -k
-  'tool_tests_*'`. After: 053. Refs: SC-R03G2203-008.
+  'tool_tests_*'`. After: 053. Refs: SC-R03G2203-008. — Verified 2026-12-26: script-tests-a, -b and -c exit 0, 557, 508 and 356 tests
 - [X] T-R03G2203-055 (Lead) **Docs commit**: the R03-G22 row and date in `README.md`; "Last updated" and an R03-G22-03
   entry in `docs/automatedtesting.md` (test and suite counts, serial seconds, load time, group seconds, lessons).
   Every figure is copied from a log. Expected: only this gate's lines are staged. Check: `git diff --cached`;
@@ -573,10 +573,10 @@ oracles.
   Expected: no open difference. Check: the difference list in the tick; `docs-r2` if a file changed. After: 056. Refs:
   all. — Verified 2026-12-26: eight documents reconciled with the installed code (A25 … A41); the open values name their
   checks.
-- [ ] T-R03G2203-059 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
+- [X] T-R03G2203-059 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `core-27-x-r2`. Expected: the last run appends no task. Check: its result, quoted.
-  After: 058. Refs: all.
+  After: 058. Refs: all. — Verified 2026-12-26: converge round 1 appended nothing (12 requirements, 9 edge cases, 17 decoder refusals)
 - [ ] T-R03G2203-060 (Lead) Close. No "RECORD" pin in `MO/CoreTests` (`pinnedDigest` holds 64 hex digits), all tasks
   ticked, tree clean for this gate's paths. Then `catalog` as the last run-check, then seal and record with
   `scripts/migration_ledger.py`, then commit, scan and push. Expected: the gate recorded with the CI statement of 057;

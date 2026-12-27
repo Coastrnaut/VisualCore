@@ -154,7 +154,7 @@ These are estimates. The measured values come after `host-scene`, `ci-mirror-g` 
 
 - **Shared files.** `Package.swift` and `README.md` were modified by another gate at this draft. Photon Orchard's
   public count rose from 302 to 424 while this plan was written (R03-G17-05, `85e631d24`); its star loop and pins did
-  not change. Totals (6,591, 424, 486, 221) and line ranges can move again before implement.
+  not change. Totals (6,591, 424, 536, 221) and line ranges can move again before implement.
 - **Group g grows from two sides**, because R03-G21-05 adds look suites. Row 27 decides on the final tree.
 - **R03-G22-03 is still pending in the ledger.** This gate is recorded after it. A change of the curriculum would change
   most predictions; the first block of the model would stop.
