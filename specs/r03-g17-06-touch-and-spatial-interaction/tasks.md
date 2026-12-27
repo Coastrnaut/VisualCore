@@ -395,7 +395,7 @@ commit, and it waits for nothing below.
 
 **Independent test:** a host transcript of pointer events on a compiled level gives a known action list and fingerprint.
 
-- [ ] T-R03G1706-021 [P] [US1] (agent D) The frame of the interaction suite and the fail-closed tests.
+- [X] T-R03G1706-021 [P] [US1] (agent D) The frame of the interaction suite and the fail-closed tests.
   - Files: `PO/SceneTests/PhotonOrchardInteractionTests.swift`, `PO/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the decoder, the sweep expander along the projected ring, the rig (level, snapshot, controller, play), an own
     ray test and an own far-to-near sort, `r03-g17-cx-twin` and `r03-g17-cx-loop`. Tests:
@@ -409,22 +409,22 @@ commit, and it waits for nothing below.
     - `uncodedAndUncutPartsFailClosed`: failed codes with one and with several objects, an uncoded prism part, a foliage
       part that does not divide, both merged parts failing (one id 900): the table of plan §Fail-closed paths.
   - Expected: 6 tests. Check: `interaction-host-1` at T-051. Proves: FR-001, FR-002, the input schema, edge cases "A
-    part whose codes failed" and "A leaf part that cannot be cut". Depends on: T-004.
-- [ ] T-R03G1706-022 [P] [US1] (agent C) The settings aliases.
+    part whose codes failed" and "A leaf part that cannot be cut". Depends on: T-004. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-022 [P] [US1] (agent C) The settings aliases.
   - Files: `PO/Scene/PhotonOrchardInputMap.swift`.
   - Work: `OrchardInputGame`, `OrchardInputError`, `OrchardInputSettings` and `highlightGain(_:increaseContrast:)` as in
     the contract. Expected: `inputSettingsRefuseOutOfRange` passes at T-051. Check: `interaction-host-1`. Proves: the
-    input schema, FR-006. Depends on: T-004.
-- [ ] T-R03G1706-023 [P] [US1] (agent B) Picking, ring and target.
+    input schema, FR-006. Depends on: T-004. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-023 [P] [US1] (agent B) Picking, ring and target.
   - Files: `PO/Scene/PhotonOrchardPicking.swift`.
   - Work: contracts/interaction.md §Picking with its rules. One `ScenePicker.touchHit` per pick; only ids 100 … 399 win
     the reach; the ground joins only when `camera.eye.y` is below 0.10 and reads as `.none`. `twist`: axis (1, 1, 1),
     radius 0.40 · √(2/3), `minimumExtent` 8. Slices, coded pieces and the blocker come from L2 and L4.
   - Expected: T-021 and the picking tests of T-030 pass at T-051. Check: `interaction-host-1`. Proves: FR-002, FR-003.
-    Depends on: T-004; it compiles only after T-010.
-- [ ] T-R03G1706-024 [P] [US1] (agent D) Sweep tests and their 22 fixtures.
+    Depends on: T-004; it compiles only after T-010. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-024 [P] [US1] (agent D) Sweep tests and their 22 fixtures.
   - Files: as T-021.
-  - Work: `touchTranscripts` (SC-001), each run compared with its stored actions, moves and fingerprint:
+  - Work: `touchTranscripts` (SC-001), each run compared with its stored actions, moves and fingerprint: — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
 
     | Level | plus | long (one turn) | returned | minus |
     |---|---|---|---|---|
@@ -448,14 +448,14 @@ commit, and it waits for nothing below.
   - Expected: 10 tests. After the orbit by π the eye is in neither octant of the edge case "View from another side", so
     the opposite transcript asserts the travel along the ring and not the order on screen.
   - Check: `interaction-host-1`. Proves: FR-001, FR-003, FR-007, FR-010, SC-001, US1-1 … US1-5. Depends on: T-021.
-- [ ] T-R03G1706-025 [US1] (agent B) The controller.
+- [X] T-R03G1706-025 [US1] (agent B) The controller.
   - Files: `PO/Scene/PhotonOrchardInteraction.swift`.
   - Work: the value types and the controller of the contract on `TwistControlSession` and `TwistTouchHandling`: one pick
     per first touch-down through `ScenePickCache`, the ring asked once with `usable(at:touchRadius:)` at 8 points,
     `pending`, `previewSetting`, `commitAction` through `SteppedCommit.unitStep`, `reframe`, `time`, `cancel` and the
     `TwistTouchHandling` members. The pending count is "derived from the session"; "Nothing is persisted."
   - Expected: T-024 passes at T-051. Check: `interaction-host-1`. Proves: FR-001, FR-003, FR-010. Depends on: T-023; it
-    compiles only after T-010.
+    compiles only after T-010. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
 
 **Checkpoint:** a sweep previews and applies one turn.
 
@@ -463,36 +463,36 @@ commit, and it waits for nothing below.
 
 **Independent test:** drags on pinned prisms give no action, the cue, the text and an unchanged fingerprint.
 
-- [ ] T-R03G1706-026 [P] [US2] (agent D) `pinnedPrismsAnswerAndOrbit`.
+- [X] T-R03G1706-026 [P] [US2] (agent D) `pinnedPrismsAnswerAndOrbit`.
   - Files: as T-021 (the `pinned` transcript of po-081 p0).
   - Work: the transcript, then the same drag on every pinned prism of po-021, po-041 and po-061 that the ray test can
     touch: `lockPrism` and "Prism k is pinned" once per drag, then orbiting, no action. A tap selects and reads the
     prism, ending with "pinned". The same on an ended level.
   - Expected: 1 test. Check: `interaction-host-1`. Proves: FR-009, SC-005 (the blocked drag), US2-1, US2-2, US5-4.
-    Depends on: T-021.
-- [ ] T-R03G1706-027 [P] [US2] (agent D) `pinnedPrismsByKeyAndAdjustment`.
+    Depends on: T-021. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-027 [P] [US2] (agent D) `pinnedPrismsByKeyAndAdjustment`.
   - Files: as T-021. Work: →, ←, increment and decrement on po-081 p0 give the same cue and text, send nothing and keep
     the fingerprint, on an open and on an ended level.
-  - Expected: 1 test. Check: `interaction-host-1`. Proves: FR-007 … FR-009, US4-2. Depends on: T-021.
-- [ ] T-R03G1706-028 [US2] (agent B) The `.blocked` event in the controller.
+  - Expected: 1 test. Check: `interaction-host-1`. Proves: FR-007 … FR-009, US4-2. Depends on: T-021. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-028 [US2] (agent B) The `.blocked` event in the controller.
   - Files: `PO/Scene/PhotonOrchardInteraction.swift`. Work: cue, then `PhotonOrchardInputMap.blockedText`, once per
     drag, then the shared orbit; the pinned check comes before the ended check. Expected: T-026 passes at T-051. Check:
-    `interaction-host-1`. Proves: FR-009. Depends on: T-025.
+    `interaction-host-1`. Proves: FR-009. Depends on: T-025. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
 
 ## Phase 6: US3 — Tap to read, pick in depth and look around (P1)
 
 **Independent test:** taps on fixture points give the expected selection and texts; camera transcripts keep the limits
 and leave the fingerprint unchanged.
 
-- [ ] T-R03G1706-029 [P] [US3] (agent D) Camera and drawn-snapshot tests.
+- [X] T-R03G1706-029 [P] [US3] (agent D) Camera and drawn-snapshot tests.
   - Files: as T-021 (6 camera transcripts).
   - Work: `cameraTranscripts` (SC-003): on po-001 and po-081 an orbit past both pitch limits, a pinch past both distance
     limits and a double tap on empty space: "yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r" (portrait far limit
     max(4 r, d · 4 ÷ 2.2)) at every event, π/600 rad per point, an exactly equal authored view after the reset, no
     action, the fingerprint unchanged. The bodies' order is H's part (T-038). `touchUsesTheDrawnSnapshot`: a touch-down
     with the drawn snapshot and a newer play picks by the drawn one and reads by the play.
-  - Expected: 2 tests. Check: `interaction-host-1`. Proves: FR-002, FR-005, SC-003, US3-2. Depends on: T-021.
-- [ ] T-R03G1706-030 [P] [US3] (agent D) Picking tests.
+  - Expected: 2 tests. Check: `interaction-host-1`. Proves: FR-002, FR-005, SC-003, US3-2. Depends on: T-021. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-030 [P] [US3] (agent D) Picking tests.
   - Files: as T-021.
   - Work: `pickingAgreesWithTheRayTest` (SC-002): po-001, po-061 and po-081 at their starts, authored view, 390 × 844,
     reach 22: 64 of 64 cell centres of an 8 × 8 lattice over the projected box of the objects equal the own ray test:
@@ -502,8 +502,8 @@ and leave the fingerprint unchanged.
     tap is empty space and the reach works over the slab; with the eye below y 0.10 the slab stops the pick and reads as
     nothing.
   - Expected: 3 tests. Check: `interaction-host-1`. Proves: FR-002, SC-002, US3-1, US3-3, edge cases "Ground" and
-    "Leaves", counterexamples 1 and 2. Depends on: T-021.
-- [ ] T-R03G1706-031 [P] [US3] (agent D) Reading and selection tests.
+    "Leaves", counterexamples 1 and 2. Depends on: T-021. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-031 [P] [US3] (agent D) Reading and selection tests.
   - Files: as T-021.
   - Work: `tapsSelectAndRead` (every visible prism, fruit and lantern of the five levels of SC-004; po-001 gives "Prism
     0 at (1, 0, 0), pointing +z, shift 0, light enters, turnable"); `leafTapReadsAndKeepsTheSelection`;
@@ -511,17 +511,17 @@ and leave the fingerprint unchanged.
     "lost in a loop" from po-023, "lost at a leaf" from po-042, several arriving hues joined by " and "; no text names a
     colour); `emptyTapClears` (selection and pending turn; the ground too); `levelChangeClearsTheSelection`.
   - Expected: 5 tests. Check: `interaction-host-1`. Proves: FR-004, FR-006, SC-004 (state words), US2-2, US3-4, edge
-    cases "Leaves" and "Next level". Depends on: T-021.
-- [ ] T-R03G1706-032 [P] [US3] (agent C) Labels and readings.
+    cases "Leaves" and "Next level". Depends on: T-021. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-032 [P] [US3] (agent C) Labels and readings.
   - Files: `PO/Scene/PhotonOrchardInputMap.swift`. Work: `label`, `value`, `reading` and `leafText` with "The words of
     spec §Readings, built from one `PhotonOrchardField.readout`". Expected: T-031 passes at T-051. Check:
-    `interaction-host-1`. Proves: FR-004. Depends on: T-022.
-- [ ] T-R03G1706-033 [US3] (agent B) Selection, reading and camera paths of the controller.
+    `interaction-host-1`. Proves: FR-004. Depends on: T-022. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-033 [US3] (agent B) Selection, reading and camera paths of the controller.
   - Files: `PO/Scene/PhotonOrchardInteraction.swift`. Work: the lines `press(…)` of data-model.md §State transitions; a
     sweep selects its prism without reading it; "`touchSnapshot` | the snapshot drawn at the touch-down, for leaf
     readings"; another level clears selection and pending turn and its parts only block. Expected: T-029, T-030 and
-    T-031 pass at T-051. Check: `interaction-host-1`. Proves: FR-004 … FR-006. Depends on: T-028.
-- [ ] T-R03G1706-034 [P] [US3] (agent E) The highlight twin's tests.
+    T-031 pass at T-051. Check: `interaction-host-1`. Proves: FR-004 … FR-006. Depends on: T-028. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-034 [P] [US3] (agent E) The highlight twin's tests.
   - Files: `PO/SceneTests/PhotonOrchardHighlightTwinTests.swift`.
   - Work, over every `OrchardPartClass`, twelve hues and fixed normals and views:
     - `strengthZeroReturnsThePlainColour`: 0, a negative and a non-finite strength return `plain` itself, bit for bit;
@@ -538,13 +538,13 @@ and leave the fingerprint unchanged.
       2026-12-27);
     - `cappedClassesStayAtTheRaisedCap`: at most 0.40.
   - Expected: 8 tests; every least rise is printed as a `PROBE` line. Check: `look-twin` at T-035. Proves: FR-006,
-    SC-007 (CPU). Depends on: T-004.
-- [ ] T-R03G1706-035 [US3] (lead) `highlightRole` and `highlighted`; install with T-034; commit.
+    SC-007 (CPU). Depends on: T-004. — Verified 2026-12-27: 8 tests, `look-twin` exit 0. The rule for near-grey roles was corrected first: a filmed body is judged by its final colour (research D5).
+- [X] T-R03G1706-035 [US3] (lead) `highlightRole` and `highlighted`; install with T-034; commit.
   - Files: `PO/Scene/OrchardShading.swift`, E's file.
   - Work: contracts/interaction.md §Highlight twin. `colour(…)` keeps signature and body; the highlight is a second step
     on its result.
   - Expected: 8 tests; look digest `a0113e2c…1b044b`; the five scene digests of lines 243 … 247 untouched.
-  - Check: `look-twin`, `look-pin`, `scene-pin-lines`. Proves: FR-006, SC-006, SC-007 (CPU). Depends on: T-011, T-034.
+  - Check: `look-twin`, `look-pin`, `scene-pin-lines`. Proves: FR-006, SC-006, SC-007 (CPU). Depends on: T-011, T-034. — Verified 2026-12-27: `look-twin` 8 tests, `look-pin` 1 test, `scene-pin-lines` equal; all exit 0. Least rises 0.1047 … 0.1253.
 - [ ] T-R03G1706-036 [P] [US3] (agent F) The four highlight variants.
   - Files: `PO/Experience/PhotonOrchardShaders.swift`.
   - Work: classes 10 … 13 for 2, 3, 4 and 8 under `#define PO_HIGHLIGHT`, `highlightVariant(of:)`, `baseProgram(of:)`
@@ -597,7 +597,7 @@ and leave the fingerprint unchanged.
 **Independent test:** keyboard, command and accessibility transcripts give the touch transcripts' actions and
 fingerprints.
 
-- [ ] T-R03G1706-041 [P] [US4] (agent D) Parity, keys, commands and elements.
+- [X] T-R03G1706-041 [P] [US4] (agent D) Parity, keys, commands and elements.
   - Files: `PO/SceneTests/PhotonOrchardInteractionTests.swift`.
   - Work:
     - `keyboardAndAccessibilityMatchTouch`: the 16 intents of T-024 by keys and by adjustments: equal actions, moves and
@@ -613,15 +613,15 @@ fingerprints.
       least 44 × 44 points; no element for an object outside the view; activate selects and reads; an adjustment selects
       its prism first; "Reset view" while the orbit is moved.
   - Expected: 5 tests. Check: `interaction-host-1`. Proves: FR-007, FR-008, FR-010, SC-004, US4-1 … US4-4. Depends on:
-    T-021, T-024.
-- [ ] T-R03G1706-042 [US4] (agent C) Commands, keys and elements.
+    T-021, T-024. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-042 [US4] (agent C) Commands, keys and elements.
   - Files: `PO/Scene/PhotonOrchardInputMap.swift`.
   - Work: `OrchardKeyCommand`, `history`, `bindings`, `command(input:modifiers:)`, `controls` and the extension with
     `command` and `accessibility`, each beginning with `session.endForCommand()` before anything else, one path for
     keys, buttons and adjustments. "The container, not an element, carries the shared action "Reset view" while the
     orbit is moved." "At most 18".
   - Expected: T-024 (`commandsEndASweep`), T-027 and T-041 pass at T-051. Check: `interaction-host-1`. Proves: FR-007,
-    FR-008. Depends on: T-032; it compiles only after T-010.
+    FR-008. Depends on: T-032; it compiles only after T-010. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
 - [ ] T-R03G1706-043 [P] [US4] (agent G) The input view.
   - Files: `PO/Experience/PhotonOrchardInputView.swift` (`#if os(iOS)`).
   - Work: contracts/interaction.md §Input view on `SceneInteractionView`, with the conformances of
@@ -645,9 +645,9 @@ fingerprints.
 **Independent test:** one transcript per refusal reason gives its cue and text with an unchanged fingerprint; a wanted
 setting that alternates every frame gives drawn changes at least 10 frames apart.
 
-- [ ] T-R03G1706-046 [P] [US5] (agent D) Refusal, text and drawn-state tests and the replay.
+- [X] T-R03G1706-046 [P] [US5] (agent D) Refusal, text and drawn-state tests and the replay.
   - Files: as T-021 (9 refusal transcripts).
-  - Work: `refusalsAnnounceAndKeepTheState`, 9 transcripts and the drag of T-026, 10 of 10 (SC-005); nothing is retried:
+  - Work: `refusalsAnnounceAndKeepTheState`, 9 transcripts and the drag of T-026, 10 of 10 (SC-005); nothing is retried: — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
 
     | # | Reason | Set-up | Cue | Text |
     |---|---|---|---|---|
@@ -678,15 +678,15 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   - Expected: 8 tests; 41 in the suite (6, 10, 1, 1, 2, 3, 5, 5 and 8). Check: `interaction-host-1`. Proves: FR-006,
     FR-009 … FR-011 (the state), SC-005, SC-006, US5-1 … US5-4, edge cases "A failed commit" and "Stale tick". Depends
     on: T-021; the lost-only level: T-003.
-- [ ] T-R03G1706-047 [US5] (agent B) `accepted`, `rejected`, the `.explain` event and `drawnState`.
+- [X] T-R03G1706-047 [US5] (agent B) `accepted`, `rejected`, the `.explain` event and `drawnState`.
   - Files: `PO/Scene/PhotonOrchardInteraction.swift`. Work: "`feedback` keeps its order: cue, then text"; no retry; no
     local change; `drawnState` "is derived, not part of the output". Expected: T-046 passes at T-051. Check:
-    `interaction-host-1`. Proves: FR-009, FR-011. Depends on: T-033.
-- [ ] T-R03G1706-048 [US5] (agent C) The fixed text table.
+    `interaction-host-1`. Proves: FR-009, FR-011. Depends on: T-033. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
+- [X] T-R03G1706-048 [US5] (agent C) The fixed text table.
   - Files: `PO/Scene/PhotonOrchardInputMap.swift`. Work: `selectPrismFirst`, `impossibleText`, `blockedText`,
     `refusalText`, `commitText` and `endedText`, from `SceneAnnouncements` wherever a shared text fits; the first list
     of the judgement that is not empty: dark, then bruised, then lost. Expected: T-046 passes at T-051. Check:
-    `interaction-host-1`. Proves: FR-009. Depends on: T-042.
+    `interaction-host-1`. Proves: FR-009. Depends on: T-042. — Verified 2026-12-27: its tests pass in `interaction-host-1`, `-2` and `-3` (exit 0, 41 tests each); installed as drafted, read by the lead.
 - [ ] T-R03G1706-049 [P] [US5] **[PACER]** (agent D) Spacing tests on the host. Draft now, install at T-054.
   - Files: `PO/SceneTests/PhotonOrchardPacingTests.swift`.
   - Work, by frame indices only, with `DrawnStatePacer<OrchardDrawnState>(spacing: 10)`:
@@ -712,15 +712,15 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
 
 ## Phase 9: Install, pin and the iOS layer (lead)
 
-- [ ] T-R03G1706-051 (lead) Install the host drafts of B, C and D and run them once.
+- [X] T-R03G1706-051 (lead) Install the host drafts of B, C and D and run them once.
   - Files: `PO/Scene/PhotonOrchardPicking.swift`, `PO/Scene/PhotonOrchardInteraction.swift`,
     `PO/Scene/PhotonOrchardInputMap.swift`, `PO/SceneTests/PhotonOrchardInteractionTests.swift`, the fixture file.
   - Work: compare every cross reference with the frozen list first. A test that contradicts the code is decided by spec
     and contract, and the tick says why.
   - Expected: 41 tests in one suite; `PROBE` lines show 64/64 on three levels, 16/16 twice and one digest.
   - Check: `interaction-host-1`. Proves: SC-001 … SC-006 on the host. Depends on: T-011, T-021 … T-033, T-035, T-041,
-    T-042, T-046 … T-048.
-- [ ] T-R03G1706-052 (lead) Pin the digest, run the scene bundle, commit.
+    T-042, T-046 … T-048. — Verified 2026-12-27: 41 tests, `interaction-host-1` exit 0; 64/64 on three levels, 16/16 twice, refusals 10/10, 14/14 pinned prisms; digest 242a4c44…09ae, equal to the independent prediction.
+- [X] T-R03G1706-052 (lead) Pin the digest, run the scene bundle, commit.
   - Files: `PO/SceneTests/PhotonOrchardInteractionTests.swift` (the literal); `contracts/interaction.md` and
     `data-model.md` where an implemented name differs.
   - Work: the RECORD rule. Then one interaction commit: the files of T-051, the documents, the ticks.
@@ -728,8 +728,8 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
     and 8, so 120; the look digest and the five scene digests unchanged. No pacing test is among them unless T-054 came
     first (then 124).
   - Check: `interaction-host-2`, `interaction-host-3`, `host-scene-all`. Proves: SC-006, FR-010. Depends on: T-035,
-    T-051.
-- [ ] T-R03G1706-053 (lead) Install the iOS layer of F, G and H, scan, commit; not pushed before T-055.
+    T-051. — Verified 2026-12-27: runs 1 and 2 gave the same digest, the pin was written, run 3 asserts it (exit 0 three times). `host-scene-all` exit 0: 120 tests in 8 suites, 150 s; no pacing test among them.
+- [X] T-R03G1706-053 (lead) Install the iOS layer of F, G and H, scan, commit; not pushed before T-055.
   - Files: `PO/Experience/PhotonOrchardShaders.swift`, `PhotonOrchardLitDrawing.swift`,
     `PhotonOrchardGeometryDrawing.swift` and `PhotonOrchardInputView.swift` beside it;
     `PO/ExperienceTests/PhotonOrchardInputTests.swift`, `PhotonOrchardHighlightParityTests.swift` beside it.
@@ -741,7 +741,7 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
     (T-055); the scene target builds in Release; `no-vc-copy` lists its file.
   - The commit is not pushed here but after the first exit 0 of T-055: a broken iOS commit must not reach `main`.
   - Check: `type-check-scan`, `release-build`, `no-vc-copy`. Proves: FR-006, §Portability. Depends on: T-036 … T-040,
-    T-043, T-044, T-045, T-052.
+    T-043, T-044, T-045, T-052. — Verified 2026-12-27: `type-check-scan` exit 0, 74 new objects, no slow expression of the game; `release-build` exit 0; `no-vc-copy` exit 0 and lists `PhotonOrchardShaders.swift`. Pushed only after `sim-build-27`.
 - [ ] T-R03G1706-054 **[PACER]** (lead) Install the two pacing files and run the host part.
   - Files: those of T-049 and T-050. The lead reads `git log -1 -- Packages/VisualCore/Sources/VisualCoreParameters` and
     compares the installed `DrawnStatePacer` with contract L1 first.

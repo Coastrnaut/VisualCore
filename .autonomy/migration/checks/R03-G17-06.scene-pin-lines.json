@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "a530b478a",
+    "Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift",
+    "243",
+    "247"
+  ],
+  "command": "python3 scripts/compare_line_range.py a530b478a Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 243 247",
+  "elapsed_seconds": 0.047,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:58:52+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.scene-pin-lines.log",
+  "log_sha256": "f0dd6a5243cb70b35fddbbc835cfa7e2f85a2e3f4ea749062d47c14e701873ff",
+  "name": "scene-pin-lines",
+  "started": "2026-12-27T09:58:52+00:00",
+  "timed_out": false
+}

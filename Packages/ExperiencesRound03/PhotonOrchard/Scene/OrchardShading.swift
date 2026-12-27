@@ -22,10 +22,17 @@
 // - backdrop: the palette's `RadialGradient.color(at: q)`.
 // `LitShading.fitted` and `LitShading.encode` follow in the caller, then the opacity (premultiplied). Nothing here
 // reads time, randomness or global state.
+//
+// Highlight — feature R03-G17-06 T-R03G1706-035 (US3; research D5; contract
+// specs/r03-g17-06-touch-and-spatial-interaction/contracts/interaction.md §Highlight twin): `highlighted(…)` is a
+// second step on the result of `colour(…)`, which is unchanged. With k = `SelectionHighlight.strength(strength)` > 0
+// and role = `highlightRole(…)`, a capped class becomes capLuminance(plain + role · k, 0.40) and the ripe crystal
+// saturatedIfWhite(plain + role · k, role). The GLSL twin is `po_highlighted` of `PhotonOrchardShaders`.
 import Foundation
 import PhotonOrchardCore
 import VisualCoreMath
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of every class and the backdrop: linear RGB before `LitShading.fitted` (research D3, D5).
@@ -264,5 +271,41 @@ public enum OrchardShading {
                                 filmIndex: look.filmIndex, filmStrength: look.filmShare(variety: variety),
                                 edgePower: OrchardShading.filmEdgePower)
         }
+    }
+}
+
+// MARK: - Highlight (R03-G17-06)
+
+extension OrchardShading {
+    /// The colour a highlight adds to a class: frosted for a prism body and a turning pointer, steel for a pinned
+    /// pointer, the object's hue for lantern, badge and crystals, the warn colour for a bruised crystal, zero for
+    /// ground, foliage, beams, crowns and backdrop.
+    ///
+    /// Range: any hue (reduced modulo 12) and a checked look; channels 0 … 1. Cost: O(1). Deterministic.
+    public static func highlightRole(_ part: OrchardPartClass, hue: Int, look: OrchardLook) -> SIMD3<Double> {
+        switch part {
+        case .prismLit, .prismDark, .pointerTurn: return frosted
+        case .pointerPinned: return steel
+        case .lantern, .badge, .crystalRipe, .crystalDark: return self.hue(step: Double(hue))
+        case .warn: return warnColour(look: look)
+        case .ground, .foliage, .beam, .crownHeld, .crownBlaze, .backdrop: return .zero
+        }
+    }
+
+    /// A class's colour with a highlight of `strength` added to `plain`, the value of `colour(…)`: capped classes
+    /// cap(plain + role · k, 0.40), the ripe crystal `LitShading.saturatedIfWhite(plain + role · k, role:)`. A class
+    /// whose role is zero is never highlighted and returns `plain` itself.
+    ///
+    /// Range: `strength` is reduced by `SelectionHighlight.strength`; 0 returns `plain` itself. The raised cap is
+    /// `SelectionHighlight.raisedCap` of the largest class cap ``cap`` (0.25), so 0.40 for every capped class.
+    /// Cost: O(1). Deterministic.
+    public static func highlighted(_ plain: SIMD3<Double>, part: OrchardPartClass, hue: Int, look: OrchardLook,
+                                   strength: Double) -> SIMD3<Double> {
+        let k: Double = SelectionHighlight<Int>.strength(strength)
+        let role: SIMD3<Double> = highlightRole(part, hue: hue, look: look)
+        guard k > 0, role != SIMD3<Double>.zero else { return plain }
+        let raised: SIMD3<Double> = plain + role * k
+        if part == .crystalRipe { return LitShading.saturatedIfWhite(raised, role: role) }
+        return LitShading.capLuminance(raised, cap: SelectionHighlight<Int>.raisedCap(cap))
     }
 }

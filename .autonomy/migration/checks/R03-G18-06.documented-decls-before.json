@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py",
+    "--packages",
+    "Packages/ExperiencesRound03/WavefrontWeaver",
+    "--baseline",
+    ".build/r03g1806-ww-api-before.txt",
+    "--update"
+  ],
+  "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1806-ww-api-before.txt --update",
+  "elapsed_seconds": 0.042,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:58:23+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.documented-decls-before.log",
+  "log_sha256": "08d55e6fb41995b90e1b755c90ebdb8f746236d01fd69d209cc6d686780e4423",
+  "name": "documented-decls-before",
+  "started": "2026-12-27T09:58:23+00:00",
+  "timed_out": false
+}

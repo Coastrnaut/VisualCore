@@ -139,7 +139,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G1806-001 (lead) Baselines, before any edit.
+- [X] T-R03G1806-001 (lead) Baselines, before any edit.
   - Files: none.
   - Expected: row 1 prints nothing; row 2 prints "undocumented: 0" and 6,614 declarations (with the 11 lines of
     R03-G17-06); row 3 prints 406 declarations, 0 undocumented.
@@ -151,8 +151,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1806-ww-api-before.txt --update`.
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing.
-- [ ] T-R03G1806-002 (lead) Freeze the names that cross two agents and write the ten briefs.
+  - Depends on: nothing. — Verified 2026-12-27: `<base>` = 83694c331. `baseline` printed nothing, `api-before` 6,614 declarations and 0 undocumented, `documented-decls-before` 406 and 0; all exit 0.
+- [X] T-R03G1806-002 (lead) Freeze the names that cross two agents and write the ten briefs.
   - Files: none in the repository.
   - Work: the frozen list is contracts/shared.md and contracts/interaction.md. Each brief names its files, its contract
     section, the research decisions, the fixtures table and the tests of its tasks. A change goes into the contract
@@ -160,7 +160,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: agents A and B start at once. C … J may draft at the same time; their installs wait for T-010.
   - Check: none.
   - Requirements: FR-001 … FR-012.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: one common brief and one message per writer (B; C and J; D and E; F; G; H; I; the lead takes A). No file stands in two of them.
 
 ## Phase 2: Foundational (blocks every story)
 

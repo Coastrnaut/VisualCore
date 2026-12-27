@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "83694c331",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver",
+    "Packages/ExperiencesRound03/ColorAlchemySpires",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCoreRendering/Sources",
+    "docs/apps/wavefront-weaver",
+    "docs/apps/color-alchemy-spires",
+    "docs/api"
+  ],
+  "command": "git diff --exit-code --stat 83694c331 -- Packages/ExperiencesRound03/WavefrontWeaver Packages/ExperiencesRound03/ColorAlchemySpires Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/wavefront-weaver docs/apps/color-alchemy-spires docs/api",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:58:22+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.baseline.log",
+  "log_sha256": "96adc7265e3e8d5ff231144a6946c4b4dfe1e52c47b6ad207d269f98e7f4013b",
+  "name": "baseline",
+  "started": "2026-12-27T09:58:22+00:00",
+  "timed_out": false
+}

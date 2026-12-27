@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhotonOrchardHighlightTwinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardHighlightTwinTests",
+  "elapsed_seconds": 15.788,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:58:37+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.look-twin.log",
+  "log_sha256": "dab5174391fd4f053e1adb21af062f66b3724335eb28c202170905083f6e548e",
+  "name": "look-twin",
+  "started": "2026-12-27T09:58:21+00:00",
+  "timed_out": false
+}
