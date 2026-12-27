@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Implemented; close pending (2026-12-27)
+**Status**: Implemented 2026-12-27; the ledger holds the record
 
 **Ledger gate**: R04-F04 (migration ledger, shared round feature) · FR-R04F04-###, SC-R04F04-###, T-R04F04-###
 
