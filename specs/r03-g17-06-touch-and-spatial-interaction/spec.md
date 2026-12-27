@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, amended at checklist on 2026-12-27
+**Status**: Draft, amended at checklist and corrected at tasks on 2026-12-27
 
 **Ledger gate**: R03-G17-06 (migration ledger, game feature of experience R03-G17) · FR-R03G1706-###,
 SC-R03G1706-###, T-R03G1706-###
@@ -141,6 +141,15 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
 
 - L5 `TwistControlSession.endForCommand()` is lifted; Color Vaults and Photon Orchard adopt it. Six recorded twist games
   with the same fault get the same call and one test each in a repair commit of this gate (contracts/shared.md, L5).
+
+### Corrected at tasks, 2026-12-27
+
+- L5 and the repair commit are named in §Lift candidates, §Exit gates and §Proposed files. The repair reads seven games:
+  the six above and Ripple Clockwork, which uses the shared gesture without the session.
+- Ruling of the lead: in Ripple Clockwork a command ends the sweep, and the count stays a visible, spoken pending turn
+  like one set by key (contracts/shared.md, L5).
+- The transcript after an orbit by π is not a view from the opposite octant (§Edge Cases, "View from another side").
+- The text of a lost beam is tested on `r03-g17-cx-loop`, rebuilt in the scene tests (§Assumptions).
 
 ### Amended at checklist, 2026-12-27
 
@@ -345,7 +354,9 @@ text
   and targets, 330 of 720 single turns change no fruit's state, 381 change one and 9 change two (model).
 - **View from another side.** The six directions run round the screen in turning order only while the eye looks from the
   octant of the authored view or from the opposite one, a quarter of the yaw and pitch range (model). From elsewhere
-  a step may jump across the ring. The preview shows the result before release (Q1).
+  a step may jump across the ring. The preview shows the result before release (Q1). The transcript after an orbit by π
+  (SC-001) keeps the pitch, so its eye is in neither octant: it checks the travel along the ring, not the order on
+  screen.
 - **Finger down within 8 points of the prism's centre.** The ring gives no direction; screen +x travel applies for the
   whole gesture: right is +1.
 - **Ground.** Seen from above it lies behind everything and is not a target: a tap there is a tap on empty space, and
@@ -684,7 +695,7 @@ at its start: "Prism 0 at (1, 0, 0), pointing +z, shift 0, light enters, turnabl
 
 ## Lift candidates
 
-Found by reading the sources; the plan's copy check decided (Q5) and added L4. None is built.
+Found by reading the sources; the plan's copy check decided (Q5) and added L4; the lead added L5. None is built.
 
 | Candidate | What would be copied | Callers |
 |---|---|---|
@@ -692,6 +703,7 @@ Found by reading the sources; the plan's copy check decided (Q5) and added L4. N
 | L2 equal triangle slices of a merged part as pickables | `ColorVaultsPicking.bars(_:count:)` | Color Vaults' clash bars; Photon Orchard's leaves |
 | L3 the three input settings (step travel, touch radius, highlight gain) with their check | the body of `VaultInputSettings`; eight recorded games hold these three fields | Color Vaults; Photon Orchard |
 | L4 coded pieces of a merged part as pickables; one mesh of several that only block (plan ruling O3) | `ColorVaultsPicking.pieces(_:count:base:)` and `blockerMesh(_:)` | Color Vaults; Photon Orchard |
+| L5 the end of a sweep or press by a command, `TwistControlSession.endForCommand()` | the same two calls at the head of every command path | Color Vaults; Photon Orchard; in the repair commit Prism Symphony, Phase Prism, Polar Waveglass, Bessel Fountain, Harmonic Archipelago, Gradient Locksmith |
 
 Not a candidate: the six-direction ring (axis (1, 1, 1)). Wavefront Weaver, the only other user of `LatticeAxis` today,
 moves sources along the axes and turns no direction, so there is no second caller. It stays in the game.
@@ -710,6 +722,9 @@ This feature is rejected as a duplicate if it:
 
 - Host tests: every lifted piece; controller, keyboard, command and accessibility transcripts; readings; picking
   fixtures; input refusals; the drawn-change spacing; unchanged pinned digests of adopting games.
+- The repair commit of the recorded twist games: the test "undo during a sweep sends no turn on release" fails before
+  and passes after the repair in each repaired game; Ripple Clockwork is repaired when its test fails. Every recorded
+  pin stays, and the seven package manifests are renewed in the same commit.
 - Simulator tests on iOS 27.2 (one pass): the input view (touches, key commands, elements), the transcripts, the
   highlight's parity and uniform counts, prism order after an orbit, the flash count, and the nine stills. The same
   classes run on iOS 26.5 at X-R03-G17, with a still comparison of at most 2/255 per channel.
@@ -722,7 +737,8 @@ This feature is rejected as a duplicate if it:
 ## Proposed files (none built)
 
 - `Packages/VisualCore/Sources/VisualCoreScenes/`: one new file per accepted lift, with tests (final names at plan):
-  `Pickable+Slices.swift` (L2, L4), `Mesh+MergedOrFirst.swift` (L4), `TwistInputSettings.swift` (L3). L1 is
+  `Pickable+Slices.swift` (L2, L4), `Mesh+MergedOrFirst.swift` (L4), `TwistInputSettings.swift` (L3); L5 is one
+  method in the existing `TwistControlSession.swift`. L1 is
   `DrawnStatePacer.swift` of R03-G18-06 (in `VisualCoreParameters`).
 - `PhotonOrchard/Scene/PhotonOrchardPicking.swift`: the pickables of a snapshot, the prism's ring, the pick's target.
 - `PhotonOrchard/Scene/PhotonOrchardInteraction.swift`: the controller, selection and pending turn.
@@ -732,6 +748,8 @@ This feature is rejected as a duplicate if it:
   `PhotonOrchard/SceneTests/PhotonOrchardHighlightTwinTests.swift`.
 - `PhotonOrchard/ExperienceTests/PhotonOrchardInputTests.swift` and `PhotonOrchardHighlightParityTests.swift`.
 - `docs/apps/photon-orchard/stills-input/ios27/`: nine PNGs and `SHA256SUMS`.
+- Repair commit (L5): the input map and the interaction suite of the seven recorded twist games, and their
+  `docs/apps/<game>/package-manifest.json`.
 - Edits: `OrchardShading.swift`, `PhotonOrchardShaders.swift` and `PhotonOrchardLitDrawing.swift` (highlight, settable
   camera, prism order from its eye); `ColorVaultsPicking.swift` and `ColorVaultsInputMap.swift` where a lift replaces
   their copy; `Packages/ExperiencesRound03/Package.swift` (VisualCoreUI for the experience target, the fixture
@@ -769,4 +787,5 @@ index at 60 per second, the drawn snapshot for the input view, Increase Contrast
 - The figures marked "(model)" use simplified shapes; if the plan's probe on real meshes contradicts one, the probe wins
   and this text is corrected.
 - The impossible-play cases use `r03-g17-cx-twin` of the R03-G17-01 tests, rebuilt in the scene tests; the stored
-  curriculum holds no impossible level.
+  curriculum holds no impossible level. The text of a lost beam alone uses `r03-g17-cx-loop` in the same way: no stored
+  level was found that loses a beam with every fruit ripe. The probe confirms its start with the Swift core first.

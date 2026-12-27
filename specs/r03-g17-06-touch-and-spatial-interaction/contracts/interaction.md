@@ -283,12 +283,11 @@ extension OrchardInteractionOutput: TwistTouchOutput {}
 (`ScenePickCache<OrchardPickKey>`, `OrchardPickKey` (new) = level fingerprint, setting, tier and detail tier of the
 snapshot).
 
-**Commands during a touch.** `command` and `accessibility` begin with `session.discardPending()` and
-`session.gesture.makeInert()` (`TwistControlGesture.swift:226`), through lift L5 `session.endForCommand()`, before
-anything else, for every command. The shared
-session has no call for this from a command path; both members are public. Clearing `pending` alone is not enough,
-because the gesture restates its count on release and gives `.commit`. The phase stays inert until the last finger
-lifts.
+**Commands during a touch.** `command` and `accessibility` begin with `session.endForCommand()` (lift L5,
+[shared.md](shared.md)), before anything else, for every command. It discards the pending turn of the sweep and makes
+the gesture inert (`TwistControlGesture.makeInert()`, `TwistControlGesture.swift:226`). Clearing `pending` alone is not
+enough, because the gesture restates its count on release and gives `.commit`. The phase stays inert until the last
+finger lifts. (Corrected at tasks, 2026-12-27.)
 
 ## Commands, elements, readings and settings (`Scene/PhotonOrchardInputMap.swift`, new)
 
@@ -307,7 +306,7 @@ public typealias OrchardInputSettings = TwistInputSettings<OrchardInputGame>
 
 /// The keyboard, button and accessibility commands of Photon Orchard.
 ///
-/// Range: fourteen kinds; `turn(direction:)` carries +1 or −1. Cost: O(1). Deterministic.
+/// Range: thirteen kinds; `turn(direction:)` carries +1 or −1. Cost: O(1). Deterministic.
 public enum OrchardKeyCommand: Sendable, Equatable {
     /// Select the next prism (Tab), wrapping, pinned included.
     case nextPrism

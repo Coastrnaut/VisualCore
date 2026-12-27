@@ -11,6 +11,7 @@ One command per call, never while another Swift or Xcode run is active.
 swift test --package-path Packages/VisualCore \
   --filter 'PickableSlicesTests|TwistInputSettingsTests|MeshMergedOrFirstTests|TwistControlSessionTests'
 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsInteractionTests
+swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardHighlightTwinTests
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardInteractionTests
 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardPacingTests
@@ -20,7 +21,8 @@ The last one needs `DrawnStatePacer` from R03-G18-06.
 
 | Expect | Criterion |
 |---|---|
-| 16 sweeps, 2 screen drags, 1 sweep from the opposite side, 3 interrupted sweeps, 1 pinned drag and 9 refusals match the fixture file | SC-001, SC-005 |
+| 16 sweeps, 2 screen drags, 1 sweep after an orbit by π, 3 interrupted sweeps, 1 pinned drag and 9 refusals match the fixture file | SC-001, SC-005 |
+| undo during a sweep sends no turn on release in Color Vaults and the seven repaired games (8 tests; corrected at tasks, 2026-12-27) | SC-006 |
 | 64 of 64 lattice points on po-001, po-061 and po-081, and the three stacked points | SC-002 |
 | 6 camera transcripts keep the limits; reset is exact; the fingerprint never changes | SC-003 |
 | keyboard and accessibility give the actions of the 16 sweeps; elements on five levels | SC-004 |
@@ -76,7 +78,7 @@ selected object must be found at once without reading colour, and `po-001-previe
 | the turn goes the wrong way after an orbit | is the drawing given the controller's camera? |
 | a still differs with nothing selected | did a program text of classes 0 … 8 change? |
 | a sweep near the centre turns by left and right | intended when the finger goes down within 8 points |
-| a prism turns on release after a key was pressed | does the command call `makeInert()` on the session's gesture? |
+| a prism turns on release after a key was pressed | does the command begin with `session.endForCommand()` (Ripple Clockwork: `flow.makeInert()`)? |
 | a tap answers for a pointer that is not where it is drawn | does the input view get the drawn snapshot? |
 
 ## Later gates

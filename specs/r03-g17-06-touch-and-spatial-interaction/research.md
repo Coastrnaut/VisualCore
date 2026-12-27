@@ -13,7 +13,11 @@ A temporary test file, `PhotonOrchardInputPlanProbe.swift`, prints from the real
 3. pickables per level, whether the foliage part always divides by the leaf count, which leaf each leaf cell picks;
 4. index bytes of the largest pick list;
 5. the three stacked points of SC-002;
-6. the highlight rises of D5 per class, hue and tier.
+6. the highlight rises of D5 per class, hue and tier;
+7. for prism 0 of po-001 after an orbit by π: ring extent, sense and a visible point at least 9 points from the centre;
+8. the judgement of the start of `r03-g17-cx-loop` by the Swift core: `unripe:::0` is expected (D8).
+
+Items 7 and 8 were added at tasks. (Corrected at tasks, 2026-12-27.)
 
 If a real-mesh figure contradicts the spec's "(model)" figure, the probe wins and the spec is corrected.
 
@@ -202,7 +206,7 @@ counts at that rate; a faster display scales it.
 
 ## D7 — Lifts
 
-- **L2, L3, L4**: contracts/shared.md.
+- **L2, L3, L4, L5** and the repair commit of the recorded twist games: contracts/shared.md.
 - **`noHighlight` is not lifted.** Six games write the pair "strength 0, whole part" in two shapes. The shared
   constants are already used; what repeats is one line. A shared `HighlightUniforms.none` would need edits in six
   recorded drawings, their simulator proof and the five manifests of the packaged ones. Photon Orchard adds no copy: its
@@ -223,6 +227,8 @@ counts at that rate; a faster display scales it.
   path: ring, right, left or back, points, t, optional `pending` and `selection`}; `drag` {by, t} and `pinch` {factor,
   t},
   both from empty space; `doubleTap` {t} on empty space; `cancel`; `command` {name}; `tick` {n};
+  `forge` {action: "p0 +1 5"}, a raw rule action with its tick that no control can send, as in the Color Vaults file.
+  The refusals unknownPrism, badDirection, staleTick and pinnedPrism need it (corrected at tasks, 2026-12-27);
 - `expect`: `actions` ("p0 +1 1"), `moves`, `fingerprint`, `cues`, `texts`, `cameraMoved`.
 
 | Kind | Levels and prisms | Number |
@@ -235,6 +241,16 @@ counts at that rate; a faster display scales it.
 | pinned | po-081 0 | 1 |
 | refusal | po-001 for seven reasons (levelEnded after a solving commit); po-081 0 for pinnedPrism, as a raw rule action; `r03-g17-cx-twin` of the Core tests, rebuilt, for levelEnded on an impossible play | 9 |
 | camera | po-001 and po-081: orbit past both pitch limits, pinch past both distance limits, double tap | 6 |
+
+"Opposite" names the kind only: the orbit turns the yaw by π and keeps the pitch, so the eye is not in the opposite
+octant (its line is about 124° from the ring's axis; model). The transcript checks the travel along the ring and the
+action +1, not the screen order (corrected at tasks, 2026-12-27).
+
+**The text of a lost beam alone** uses `r03-g17-cx-loop`, rebuilt, at its start (−y; beam 0 leaves the lattice, the
+fruit is ripe). No start, target or state up to three single turns from a start of the 100 stored levels has it (model).
+The probe confirms the start with the Swift core. If it is not lost-only, the same level after three turns of prism 0 by
+−1 (+y, a loop) takes its place: the recorded Core test `PhotonOrchardPlayTests.swift:803` pins that state as
+`failedCommit:unripe:::0` (corrected at tasks, 2026-12-27).
 
 Together 38 transcripts. The undo transcript expects the undo as its only action; the camera transcripts expect none.
 Taps are not transcripts: they are tested with the picking points of SC-002.

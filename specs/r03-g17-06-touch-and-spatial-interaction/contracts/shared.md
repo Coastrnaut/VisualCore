@@ -1,7 +1,7 @@
 # Contract: shared lifts of R03-G17-06
 
 Plan of 2026-12-27; nothing here is built. Four lifts go into **VisualCoreScenes** (`Packages/VisualCore`): L2, equal
-triangle slices of a merged part; L3, the three twist input settings with their check; and L4, the coded pieces of a
+triangle slices of a merged part; L3, the three twist input settings with their check; L4, the coded pieces of a
 merged part with the blocker mesh; and L5, the end of a sweep by a command. L2 to L4 exist today as code of Color
 Vaults, which adopts all four in the same commit.
 
@@ -190,13 +190,26 @@ press on a control gives no selection; a camera drag goes on; a pending turn set
 **Adoption.** Photon Orchard and Color Vaults call it first in `command` and `accessibility`, in the VisualCore commit.
 Six more recorded games hold the same session and the same fault (read in their sources, proven only by the new tests):
 Prism Symphony, Phase Prism, Polar Waveglass, Bessel Fountain, Harmonic Archipelago and Gradient Locksmith. Each gets
-the
-same call and one test, "undo during a sweep sends no turn on release", in one repair commit of this gate after the
+the same call and one test, "undo during a sweep sends no turn on release", in one repair commit of this gate after the
 VisualCore commit. The test is run once before the repair and must fail there. Their pinned digests must stay; a pin
-that
-moves stops the repair of that game and is reported. Ripple Clockwork uses `TwistControlGesture` without the session;
-its
-command path is read in the same task and repaired with `makeInert()` when its test fails.
+that moves stops the repair of that game and is reported.
+
+**Keyboard-set turns** (corrected at tasks, 2026-12-27). Of the six, Prism Symphony (`PrismSymphonyInputMap.swift:45`)
+and Harmonic Archipelago (`HarmonicArchipelagoInputMap.swift:57`) set a pending turn by key and apply it by Return. Each
+gets a second test: that turn survives a command while a finger rests, and Return sends it exactly once. Return during a
+sweep sends nothing, because the sweep's count is discarded first. Phase Prism, Polar Waveglass, Bessel Fountain and
+Gradient Locksmith send a step at once and hold no such turn.
+
+**Ripple Clockwork** uses `TwistControlGesture` without the session. Its command path, `handle(_:state:tick:)`, is read
+in the same task and repaired with `flow.makeInert()` alone when its test fails. It has no flag that tells the count of
+a sweep from one set by key. Ruling of the lead (corrected at tasks, 2026-12-27), accepted as it is:
+
+- a command ends the sweep, and the count stays a visible, spoken pending turn like one set by key;
+- Return sends it exactly once; Escape clears it; undo, redo, restart and check clear it as today;
+- the finger's release sends nothing.
+
+One test holds the rule, with one assertion each: Reset view during a sweep, then the release sends nothing, then Return
+sends one turn.
 
 ## Adoption by Color Vaults (same commit)
 
