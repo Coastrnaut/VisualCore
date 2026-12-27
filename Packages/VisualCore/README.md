@@ -676,6 +676,11 @@ indices 0 ..< n in ascending lexicographic order (`all(count:)`, n ≤ 8) and st
 (`next(after:)`). Phase Garden's compiler keys its gardens over every flower relabeling with it; Wavefront Weaver's
 and Neon Mosaic Route's tests use it for their brute-force searches. Suite `IndexPermutationsTests`.
 
+One more (R03-G24-03), in VisualCoreMath: `HexSymmetry` (`HexSymmetry.swift`) holds the twelve symmetries of the axial
+hexagonal lattice about 0.0 (six sixth-turns, each with or without the mirror (q, r) → (r, q)), their inverses, the
+direction permutation and the image of a half-plane form. It is lifted for the level compilers of Snowflake Foundry and
+Geode Locksmith, which compare levels up to these symmetries. Suite `HexSymmetryTests`.
+
 ## Round 4 math kernels (R04-F03)
 
 The Round 4 audit ([`docs/architecture/math-audit-round4.md`](../../docs/architecture/math-audit-round4.md)) maps 51

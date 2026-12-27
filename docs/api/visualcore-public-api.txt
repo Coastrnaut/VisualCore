@@ -2011,6 +2011,7 @@ VisualCoreMath | enum | public enum TileArrangements
 VisualCoreMath | enum | public enum WallpaperLattice: Sendable, Equatable, Hashable, Codable
 VisualCoreMath | func | public func adding(_ transfer: Int) -> HueStep
 VisualCoreMath | func | public func adjacentPairs() -> [(lower: Int, higher: Int)]
+VisualCoreMath | func | public func apply(_ cell: HexCell) -> HexCell
 VisualCoreMath | func | public func apply(_ p: Vec2) -> Vec2
 VisualCoreMath | func | public func applyPoint(_ p: Vec3) -> Vec3
 VisualCoreMath | func | public func applyVector(_ v: Vec2) -> Vec2
@@ -2030,6 +2031,7 @@ VisualCoreMath | func | public func cross(_ b: Vec3) -> Vec3
 VisualCoreMath | func | public func denominator(layer: Int) -> Int
 VisualCoreMath | func | public func depth(of node: Int) -> Int
 VisualCoreMath | func | public func difference(to other: HueStep) -> Int
+VisualCoreMath | func | public func directionIndex(_ index: Int) -> Int
 VisualCoreMath | func | public func distance(to b: Vec2) -> Double
 VisualCoreMath | func | public func distance(to other: HueStep) -> Int
 VisualCoreMath | func | public func dot(_ b: Vec2) -> Double
@@ -2040,6 +2042,7 @@ VisualCoreMath | func | public func encode(to encoder: any Encoder) throws
 VisualCoreMath | func | public func encoded() -> Data
 VisualCoreMath | func | public func fold(_ p: Vec2) -> Vec2
 VisualCoreMath | func | public func followers(of node: Int) -> [Int]
+VisualCoreMath | func | public func formImage(a: Int, b: Int) -> (a: Int, b: Int)
 VisualCoreMath | func | public func framing(at t: Double, curve: EasingCurve = .sine) -> PlaneFraming
 VisualCoreMath | func | public func hash() throws(PolytopeError) -> String
 VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicError) -> String
@@ -2312,6 +2315,7 @@ VisualCoreMath | init | public init(start: PlaneFraming, stops: [Stop], flightDu
 VisualCoreMath | init | public init(startTime: Double = 0, step: Double, tick: Int = 0) throws(OrbitError)
 VisualCoreMath | init | public init(target: Vec3 = .zero, distance: Double = 5, yaw: Double = 0, pitch: Double = 0,
 VisualCoreMath | init | public init(tick: Int64, x: Int64, y: Int64, z: Int64)
+VisualCoreMath | init | public init(turns: Int, mirrored: Bool)
 VisualCoreMath | init | public init(wrapping value: Int)
 VisualCoreMath | init | public init(x: Double, y: Double, z: Double, w: Double)
 VisualCoreMath | init | public init(x: Int, y: Int, z: Int)
@@ -2383,6 +2387,7 @@ VisualCoreMath | let | public let meanMotion: Double
 VisualCoreMath | let | public let minX: Double
 VisualCoreMath | let | public let minY: Double
 VisualCoreMath | let | public let minimumPixelStep: Double
+VisualCoreMath | let | public let mirrored: Bool
 VisualCoreMath | let | public let mode: Int
 VisualCoreMath | let | public let normal: Vec2
 VisualCoreMath | let | public let normal: Vec3
@@ -2440,6 +2445,7 @@ VisualCoreMath | let | public let time: Double
 VisualCoreMath | let | public let timeOfPeriapsis: Double
 VisualCoreMath | let | public let to: PlaneFraming
 VisualCoreMath | let | public let trueAnomaly: Double
+VisualCoreMath | let | public let turns: Int
 VisualCoreMath | let | public let up: Vec3
 VisualCoreMath | let | public let velocity: Vec3
 VisualCoreMath | let | public let vertices: [Int]
@@ -2460,6 +2466,7 @@ VisualCoreMath | let | public let z: Int
 VisualCoreMath | let | public let z: Int128
 VisualCoreMath | let | public let z: Int64
 VisualCoreMath | let | public let z: [Harmonic]
+VisualCoreMath | let | public static let all: [HexSymmetry]
 VisualCoreMath | let | public static let all: [HueStep]
 VisualCoreMath | let | public static let amplitudeRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let coefficientLimit: Int64
@@ -2549,6 +2556,7 @@ VisualCoreMath | struct | public struct Harmonic: Sendable, Equatable
 VisualCoreMath | struct | public struct HarmonicPath: Sendable, Equatable
 VisualCoreMath | struct | public struct HarmonicSample: Sendable, Equatable
 VisualCoreMath | struct | public struct HexCell: Sendable, Hashable, Codable, Comparable
+VisualCoreMath | struct | public struct HexSymmetry: Sendable, Hashable
 VisualCoreMath | struct | public struct HueGlyph: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct HueStep: Sendable, Hashable, Codable, Comparable
 VisualCoreMath | struct | public struct KeplerOrbit: Sendable, Equatable
@@ -2621,6 +2629,7 @@ VisualCoreMath | var | public var glyph: HueGlyph
 VisualCoreMath | var | public var im: Int
 VisualCoreMath | var | public var imageCount: Int
 VisualCoreMath | var | public var intervals: [Int]
+VisualCoreMath | var | public var inverse: HexSymmetry
 VisualCoreMath | var | public var inverse: Mat3
 VisualCoreMath | var | public var inverse: Mat3?
 VisualCoreMath | var | public var inverse: Mat4?

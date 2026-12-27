@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SnowflakeFoundryCoreTests|GeodeLocksmithCoreTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'SnowflakeFoundryCoreTests|GeodeLocksmithCoreTests'",
+  "elapsed_seconds": 93.489,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:38:51+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.host-shared.log",
+  "log_sha256": "5878448bc0ec16a60aee549d4bdc642ccc06031fe70a93664584ae11c1e54c03",
+  "name": "host-shared",
+  "started": "2026-12-27T01:37:18+00:00",
+  "timed_out": false
+}
