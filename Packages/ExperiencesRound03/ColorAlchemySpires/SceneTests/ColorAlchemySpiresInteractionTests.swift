@@ -1662,6 +1662,40 @@ import ColorAlchemySpiresCore
         #expect(carrying.sent.isEmpty, "the release sends nothing")
     }
 
+    /// R03-G18-06 T-R03G1806-012: a command in the middle of a carry stops the drop. Each path runs on its own rig with
+    /// one disc placed before: kind 0 is carried from its slot over cell 1, then ⌘Z, the "Undo" action of cell 0 or the
+    /// activation of beam 0 (which only reads), then the finger lifts over cell 1. Only the undo is sent.
+    @Test func commandDuringACarrySendsNoDrop() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        let viewport: Vec2 = Self.vec(fixture.viewport)
+        let level: Level = try Self.level("cas-001")
+        try #require(!level.beams.isEmpty, "the level has a beam to read")
+        let setup: [Action] = try Self.parseActions(["place 4 0 1"])
+        var sent: [[String]] = []
+        for path in 0..<3 {
+            var rig: Rig = try Rig(level: level, setup: setup)
+            var clock: Clock = Clock()
+            let start: Vec2 = try Self.point(rig, "slot 0", viewport: viewport)
+            let cell: Vec2 = try Self.point(rig, "cell 1", viewport: viewport)
+            _ = try rig.pointer(Self.event(1, .began, start, &clock), viewport: viewport)
+            for i in 1...6 {
+                let at: Vec2 = start + (cell - start) * (Double(i) / 6)
+                _ = try rig.pointer(Self.event(1, .moved, at, &clock), viewport: viewport)
+            }
+            try #require(rig.carry == "tray 0 -> cell 1" && rig.sent.isEmpty, "path \(path): \(rig.carry)")
+            switch path {
+            case 0: _ = try rig.key(API.undo)
+            case 1: _ = try rig.access(.named("Undo"), control: 0)
+            default: _ = try rig.access(.activate, control: API.ids.beamBase)
+            }
+            _ = try rig.pointer(Self.event(1, .ended, cell, &clock), viewport: viewport)
+            try #require(rig.refusals.isEmpty, "path \(path): nothing is refused")
+            sent.append(Self.describe(rig.sent))
+        }
+        let expected: [[String]] = [["undo 2"], ["undo 2"], []]
+        #expect(sent == expected, "no drop after the command: \(sent)")
+    }
+
     /// T-017: the armed kind stays armed until its count reaches 0; a second tap, Escape and empty space disarm;
     /// with plinth c selected, a tap on the slot of its top kind lifts and another slot arms.
     @Test func tapRules() throws {

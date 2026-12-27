@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g05.color-alchemy-spires"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g05.color-alchemy-spires",
+  "elapsed_seconds": 0.054,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:16:24+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.spires-manifest-r2.log",
+  "log_sha256": "65979ab69012f9778fb539e017aba0ff693a3d8809e4d02e2d9d7bb5487f548a",
+  "name": "spires-manifest-r2",
+  "started": "2026-12-27T10:16:24+00:00",
+  "timed_out": false
+}

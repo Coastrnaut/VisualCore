@@ -272,7 +272,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     Packages/VisualCore/Sources/VisualCoreParameters`.
   - Requirements: FR-001, FR-010; CLAUDE.md rule 13.
   - Depends on: T-R03G1806-009. — Verified 2026-12-27: `api-update` 6,633 lines, 19 added and none lost; `api` exit 0; both `documented-api` rows exit 0; two README paragraphs.
-- [ ] T-R03G1806-011 (lead) The reference regression in two chunks and the VisualCore tests, each run alone. Then the
+- [X] T-R03G1806-011 (lead) The reference regression in two chunks and the VisualCore tests, each run alone. Then the
   VisualCore window closes.
   - Files: none. `<clone>` is refreshed from the working tree after the lift commit.
   - Expected: 3 of 3 and 4 of 4 steps; every test of the two bundles passes (at least 934 + 14 and 100 + 14 test
@@ -285,11 +285,11 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `visualcore-tests` (row 19): `timeout 540 swift test --package-path Packages/VisualCore --filter
     "VisualCoreScenesTests|VisualCoreParametersTests"`.
   - Requirements: constitution II-a; exit gates of spec.md.
-  - Depends on: T-R03G1806-010.
+  - Depends on: T-R03G1806-010. — Verified 2026-12-27: `reference-1` 3 of 3, `reference-2-x` 4 of 4 at the first run, `visualcore-tests` 948 and 114 tests; all exit 0. The VisualCore window is closed.
 
 ### The Spires repair, in its own commit
 
-- [ ] T-R03G1806-012 (agent B) A command during a carry stops the drop in Spires: the test, then the repair.
+- [X] T-R03G1806-012 (agent B) A command during a carry stops the drop in Spires: the test, then the repair.
   - Files: `Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresInteractionTests.swift` (one
     test, below line 96), `Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInputMap.swift`.
   - Work: `commandDuringACarrySendsNoDrop`: a carry with a hover, then undo, then the release gives the undo as the only
@@ -299,8 +299,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: nothing else changes; line 96 is untouched.
   - Check: none here.
   - Requirements: contracts/shared.md §Repair commit; F1.
-  - Depends on: T-R03G1806-007.
-- [ ] T-R03G1806-013 (lead) See the test fail, install the repair, commit it alone.
+  - Depends on: T-R03G1806-007. — Verified 2026-12-27: one test over three paths (undo key, "Undo" action, activation), and `session.forget()` as the first line of both functions; proven in T-013.
+- [X] T-R03G1806-013 (lead) See the test fail, install the repair, commit it alone.
   - Files: the two files of T-012; `docs/apps/color-alchemy-spires/package-manifest.json` (by the tool).
   - Work:
     1. Install the test alone and run `spires-undo-red`. It must exit non-zero with exactly this one failure, a drop
@@ -320,7 +320,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `spires-manifest-r2` (row 13 again): `python3 scripts/check_package_manifest.py --experience
     r03-g05.color-alchemy-spires`.
   - Requirements: contracts/shared.md §Repair commit.
-  - Depends on: T-R03G1806-010, T-R03G1806-012.
+  - Depends on: T-R03G1806-010, T-R03G1806-012. — Verified 2026-12-27: `spires-undo-red` exit 1 with exactly this failure, a drop after the undo; after the repair `adopt-host-r2` exit 0, 195 host tests, digest unchanged; `adopt-pin-line-r2`, both manifest rows exit 0.
 
 ### Manifest, model and the frame of the pure layer
 

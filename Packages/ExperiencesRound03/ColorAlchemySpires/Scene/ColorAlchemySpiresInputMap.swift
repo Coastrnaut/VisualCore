@@ -426,11 +426,13 @@ extension ColorAlchemySpiresInteraction {
     /// `.place(cell:kind:)` of the armed kind on the selected cell (nothing without both); Delete sends `.lift(cell:)`
     /// of the selected plinth (nothing for no cell, a rock or a fixed spire); Escape disarms, else clears the
     /// selection; undo, redo, restart and check send their action; 0 resets the view. While the level is solved or
-    /// failed, Return and Delete announce the level-ended text instead of sending.
+    /// failed, Return and Delete announce the level-ended text instead of sending. Every command first ends a carry or
+    /// press in progress, whose release then sends nothing (R03-G18-06 T-R03G1806-012).
     ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(cells) plus one reading. Deterministic.
     public mutating func command(_ command: SpireKeyCommand, state: ColorAlchemySpiresState,
                                  tick: Int) -> SpireInteractionOutput {
+        session.forget()
         lastState = state
         lastTick = tick
         let usable: Bool = consistent(state)
@@ -507,11 +509,13 @@ extension ColorAlchemySpiresInteraction {
     ///   - "Undo", "Redo", "Restart", "Check" on any element and the container's reset view go through
     ///     ``command(_:state:tick:)``.
     /// Any other action, name or id does nothing. A state of another level clears the selection and the armed kind
-    /// and only the four shared actions and reset view still act.
+    /// and only the four shared actions and reset view still act. Every action first ends a carry or press in progress,
+    /// whose release then sends nothing (R03-G18-06 T-R03G1806-012).
     ///
     /// Range: any action and id. Cost: as ``command(_:state:tick:)``. Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, state: ColorAlchemySpiresState,
                                        tick: Int) -> SpireInteractionOutput {
+        session.forget()
         lastState = state
         lastTick = tick
         switch action {

@@ -511,8 +511,9 @@ drawn step; the shared drag start (10 points) and double-tap interval (0.3 s).
   flashes in any 60 frames by the shared `FlashCounter`.
 - **SC-R03G1806-007**: At the default gain, and at 1.0 for increased contrast, the highlight:
   - raises the mean encoded luminance of each role it lights by at least 0.05, taken over the surfaces that face the
-    viewer; the mean at 1.0 is not below the mean at 0.5. Single samples of a woven ring that are already near white may
-    rise less;
+    viewer; the mean at 1.0 is not below the mean at 0.5 (for the two ring roles by at most 0.00001, because they reach
+    the cap 0.40 at both gains; corrected at implement, 2026-12-27). Single samples of a woven ring that are already
+    near white may rise less;
   - keeps the hue within 15° of the role's hue for roles with an encoded saturation of at least 0.10; the grey roles
     (hands, quiet frame, rings, blocks of sources 1 … 3) have no hue to compare and stay at a saturation of 0.10 or
     less;
