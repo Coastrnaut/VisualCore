@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhaseGarden|MoireObservatory"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden|MoireObservatory'",
+  "elapsed_seconds": 277.483,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:44:56+00:00",
+  "gate": "R03-G22-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-04.ci-mirror-g.log",
+  "log_sha256": "95e37bfee09a833ecdd9163f6433f0715c648b4e4f5651b78f5db184420dc6dc",
+  "name": "ci-mirror-g",
+  "started": "2026-12-27T04:40:18+00:00",
+  "timed_out": false
+}

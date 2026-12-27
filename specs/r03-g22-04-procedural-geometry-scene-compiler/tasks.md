@@ -687,7 +687,7 @@ and the frames are kept as PNGs with their SHA-256.
     --build-tests`.
   - Requirements: FR-R03G2204-012.
   - Depends on: T-R03G2204-027, T-R03G2204-028, T-R03G2204-031. — Verified 2026-12-26: build-experience exit 0
-- [ ] T-R03G2204-033 (lead) The CI group, measured on the committed tree, alone (clarify Q5, plan §CI group).
+- [X] T-R03G2204-033 (lead) The CI group, measured on the committed tree, alone (clarify Q5, plan §CI group).
   - Files: `.github/workflows/ci.yml`, only if the move is due.
   - Work: the filter of the group that holds `MoireObservatory` is re-read from `ci.yml`; a changed filter replaces the
     plan's and is named in the tick. Up to 432 s: nothing. 432 … 459 s: a recorded warning, no edit. Above 459 s, or
@@ -704,7 +704,7 @@ and the frames are kept as PNGs with their SHA-256.
   - Conditional: `ci-mirror-g-r2` (row F2): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhaseGarden'`.
   - Requirements: none (CI capacity; clarify Q5).
-  - Depends on: T-R03G2204-032.
+  - Depends on: T-R03G2204-032. — Verified 2026-12-26: filter PhaseGarden|MoireObservatory (group g) mirrors in 277.5 s, four bundles with a result line (38, 165, 41, 175 tests); no move
 
 ## Phase 9: The first iOS compile, the simulator and the stills (iOS 27.2 only)
 
