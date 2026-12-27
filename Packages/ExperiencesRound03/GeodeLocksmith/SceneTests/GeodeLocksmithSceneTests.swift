@@ -866,7 +866,9 @@ struct GeodeLocksmithKnownScene: Sendable {
 
     /// SC-006: 200 settings on rows 0 and 3 against the floors. Prints every least value.
     @Test func readabilityFloors() throws {
-        #expect(Fixtures.walks.map(\.pictures).reduce(0, +) == 400)
+        var pictures: Int = 0
+        for walk in Fixtures.walks { pictures += walk.pictures }
+        #expect(pictures == 400)
         for (column, tier) in [0, 3].enumerated() {
             var least: [String: GeodeLocksmithArea] = [:]
             for walk in Fixtures.walks {

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-DVISUALCORE_AUTOMATION",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)"
+  ],
+  "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'",
+  "elapsed_seconds": 239.023,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:43:02+00:00",
+  "gate": "R03-G25-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-04.compile-time.log",
+  "log_sha256": "fa6a6136296c85a4decd0382a3a97148613c3c21d4c566edcf542919eb45eccd",
+  "name": "compile-time",
+  "started": "2026-12-27T12:39:03+00:00",
+  "timed_out": false
+}

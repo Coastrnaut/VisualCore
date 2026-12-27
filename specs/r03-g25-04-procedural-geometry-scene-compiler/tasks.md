@@ -613,7 +613,7 @@ kept as PNGs with their SHA-256.
 
 ## Phase 10: The simulator and the stills (iOS 27.2 only)
 
-- [ ] T-R03G2504-032 (lead) The first iOS compile, then the push.
+- [X] T-R03G2504-032 (lead) The first iOS compile, then the push.
   - Start: waits for L5 and L6 (through T-030).
   - Files: `<export>` only.
   - Work: replace `<export>` with `git archive HEAD`; clone the prebuilt ANGLE frameworks into it; row 18. A compile
@@ -623,7 +623,7 @@ kept as PNGs with their SHA-256.
   - Check: `sim-build` (row 18): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
   - Requirements: FR-R03G2504-011.
-  - Depends on: T-R03G2504-030 (not T-031, so that a late `ci.yml` commit does not hold up the simulator).
+  - Depends on: T-R03G2504-030 (not T-031, so that a late `ci.yml` commit does not hold up the simulator). — Verified 2026-12-27: `sim-build` exit 0 at 49f407450; scan of 21 commits 0 findings, pushed as 8cc9ff2b0.
 - [X] T-R03G2504-033 (lead) The one simulator pass, alone.
   - Start: waits for L5 and L6 (through T-032).
   - Files: none.
@@ -659,7 +659,7 @@ kept as PNGs with their SHA-256.
 
 Every task of this phase waits for L5 and L6 through T-034.
 
-- [ ] T-R03G2504-035 (lead) Declarations, slow expressions, the release build and the release run.
+- [X] T-R03G2504-035 (lead) Declarations, slow expressions, the release build and the release run.
   - Start: waits (through T-034).
   - Files: contracts/scene.md, if a name or the count differs.
   - Work: before row 17 the module's build folders under `.build-typecheck` are removed and the new object files are
@@ -680,7 +680,7 @@ Every task of this phase waits for L5 and L6 through T-034.
     Packages/ExperiencesRound03 --no-parallel --filter
     'GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'`.
   - Requirements: FR-R03G2504-001, SC-R03G2504-004, SC-R03G2504-008; US4-1.
-  - Depends on: T-R03G2504-034 (not T-031, which waits for another gate).
+  - Depends on: T-R03G2504-034 (not T-031, which waits for another gate). — Verified 2026-12-27: `documented-decls` 260, 0 undocumented; `type-check-scan` found one test expression at 114 ms, split into a loop, `type-check-scan-r2` 38 objects and none slow, `host-scene-r2-r3` 27 tests; `release-build` exit 0; `compile-time` 2 tests, records digest holds, `PROBE compile-ms 10.3`.
 - [ ] T-R03G2504-036 (lead) Documents, with counts as the logs print them.
   - Start: waits (through T-035).
   - Files: `README.md`, `docs/automatedtesting.md`.

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--target",
+    "GeodeLocksmithScene"
+  ],
+  "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target GeodeLocksmithScene",
+  "elapsed_seconds": 40.492,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:39:03+00:00",
+  "gate": "R03-G25-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G25-04.release-build.log",
+  "log_sha256": "d775e8d5c9e3632cd144e4902da64012ab9dd2c7d7ecb976038b8dc898a0fc65",
+  "name": "release-build",
+  "started": "2026-12-27T12:38:23+00:00",
+  "timed_out": false
+}
