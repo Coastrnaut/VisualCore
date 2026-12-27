@@ -117,7 +117,7 @@ used for is a proposal until implement.
   - Reason: the shared first view (`SphereFraming`: yaw 0.6, pitch 0.35 rad) meets a flat sky at 20°, so rows shrink
     to 0.34 of their length and stacked gratings appear moved over other rows. That is the archived numeric risk
     "aliased camera under grazing views". Upright, a cell keeps 0.83 of its width and 0.94 of its height, and the
-    shared camera stays as it is (open point O2).
+    shared camera stays as it is (clarify Q2).
   - Point (x, y) is at X = x − (W − 1) ÷ 2, Y = y − (H − 1) ÷ 2, pitch 1: `LatticeLayout.cellCentre` stood upright.
     Flat shared builders are stood up by `Mesh.framed` with the axes x → (1, 0, 0), y → (0, 0, 1), z → (0, −1, 0), a
     proper rotation, so spoke 0 of a sector ring points up and the spokes run clockwise as the player sees them. A
@@ -145,7 +145,7 @@ used for is a proposal until implement.
     therefore shows the true line direction of the grating.
   - The offset dial's hole holds the layer's glyph (circle, triangle, square, diamond), and the same glyph is a tag
     beside the grating, so the player can match dial and layer without colour.
-  - The column pitch is P = c · (max(W, H) + 1) + 0.4 with c = 0.30 for 2 and 3 layers and 0.42 for 4 (open point O1).
+  - The column pitch is P = c · (max(W, H) + 1) + 0.4 with c = 0.30 for 2 and 3 layers and 0.42 for 4 (clarify Q1).
 - D6: What does the scene snapshot hold? → A: an immutable value: level fingerprint, setting, tier, detail row used,
   the parts in order (kind, index, mesh, colour role, records text), the readout hash, the judgement text, vertex and
   draw-call counts, bounding sphere, records digest and scene digest. No play state, edit count or tick enters it.
@@ -180,37 +180,29 @@ used for is a proposal until implement.
   values per layer give at most 48⁴ = 5,308,416 settings. So no interned text table is needed, unlike Phase Garden's.
   `tally` and `verdict` are built per snapshot.
 
-### Open points for the clarify step
+### Session 2026-12-26 (clarify)
 
-- **O1 — Size and place of the dials.** On a phone held upright (390 × 844 points) a dial needs 44 points of its own
-  (archived design; R03-G22-06).
-  - A (recommended): two rows, pitch P as in D5. Model: neighbouring dial centres are at least 44.4 points apart for
-    every legal sky and layer count. Cost: with four layers on a 12 × 12 sky a cell is only 8.6 points wide.
-  - B: two rows at a fixed pitch of 2.4. A cell is at least 13.0 points, but dials come as near as 28.3 points, so
-    R03-G22-06 would need another control.
-  - C: one row, both dials as rings around one centre. Cells at least 11.5 points and centres at least 45.5 points
-    apart, but two controls share one place.
-  - Reason for A: every dial is its own control, and the player can zoom into the sky, which needs no exact touch.
-- **O2 — Upright instrument or flat table.** A (recommended): upright as in D1, shared camera unchanged. B: a flat bed
-  as in the other lattice games with a steeper first view of its own (pitch about 1.1 rad), which leaves the shared
-  framing and its orbit limits. C: a bed tilted by 45°. Reason for A: best reading of the gratings with no new camera
-  code; Polar Waveglass (R03-G09) already turns its disc toward +z.
-- **O3 — When is the verdict part shown?** A (recommended): the compiler always builds it from `physicalJudge`, as the
-  scenes of Phase Garden and Time-Lock Labyrinth do, and R03-G22-06 decides whether to draw it before a commit. B: the
-  compiler takes a `committed` flag. C: no verdict part. Reason for A: the scene stays a pure function of level and
-  setting; the part has its own kind, so a drawing can leave it out.
-- **O4 — Is the star outline lifted into VisualCore?** A (recommended): yes, `MeshOutline.star(points:outer:inner:)`,
-  2 m alternating radii from π ÷ 2. Real callers today: Photon Orchard's leaf tuft
-  (PhotonOrchardSceneCompiler.swift:423, five points) and Color Vaults' dark star (ColorVaultsSceneCompiler.swift:329,
-  four points); Moire Observatory's target cap would be the third copy. Both forward with unchanged pins in the same
-  commit; a VisualCore change needs its tests, the API baseline and the seven-step reference regression. B: use
-  `MeshOutline.polar` directly and write a third copy. C: use a glyph instead of a star. Reason for A: rule 13 and two
-  proven callers.
-- **O5 — CI host group.** The games `PhaseGarden` and `MoireObservatory` share group g (ci.yml:344). Its first mirror
-  took about 150 s (`R03-G22-03.ci-mirror-g`, 2026-12-26), before this game's scene suites exist. A (recommended):
-  stay in g, run `ci-mirror-g` again on the final tree before the push, note a warning above 432 s, and above 459 s
-  move this game to a new group h with a dated comment. B: a group of its own from the start. Reason for A: the
-  measured group leaves about 280 s below the warning line.
+Decided by the lead under the owner's standing delegation, each as the draft recommended.
+
+- Q1: How large are the dials and where do they stand? → A: two rows, pitch P as in D5, so neighbouring dial centres are
+  at least 44.4 points apart on a 390 × 844 screen for every legal sky and layer count. Accepted cost: with four layers
+  on a 12 × 12 sky a cell is only 8.6 points wide; the player can zoom, and the sky needs no exact touch. Rejected: a
+  fixed pitch of 2.4 (dials as near as 28.3 points); one row with both dials as rings round one centre (two controls in
+  one place).
+- Q2: Upright instrument or flat table? → A: upright as in D1, shared camera unchanged; Polar Waveglass already turns
+  its
+  disc toward +z. Rejected: a flat bed with a steeper camera of its own (leaves the shared framing); a bed at 45°.
+- Q3: When is the verdict part shown? → A: the compiler always builds it from `physicalJudge` and R03-G22-06 decides
+  whether it is drawn before a commit, so the scene stays a pure function of level and setting. Rejected: a `committed`
+  flag in the compiler; no verdict part.
+- Q4: Is the star outline lifted into VisualCore? → A: yes, `MeshOutline.star(points:outer:inner:)`, 2 m alternating
+  radii from π ÷ 2. Callers today: Photon Orchard's leaf tuft (PhotonOrchardSceneCompiler.swift:423, five points) and
+  Color Vaults' dark star (ColorVaultsSceneCompiler.swift:329, four points); this game's target cap is the third. Both
+  forward with unchanged pins in the same commit, with shared tests, the API baseline and the seven-step reference
+  regression. Rejected: a third copy; a glyph instead of a star.
+- Q5: Which CI host group runs the scene suites? → A: group g with Phase Garden (150 s today, before these suites),
+  mirrored again on the final tree before the push: a warning above 432 s, a move to a new group h above 459 s.
+  Rejected: a group of its own from the start.
 
 ### Objects and primitives
 
@@ -225,7 +217,7 @@ stood upright as in D1.
 | `field` 0 | the interference field: a square post of 0.16 at every sky point, 0.03 + 0.03 c high, c the number of layers that light it | `Mesh.extrusion` | the height rule |
 | `grating` k | layer k: its bars (0.09 wide, 0.04 deep), a ball of 0.07 at every lit point, its glyph tag of 0.16 at the left | `Mesh.extrusion`; `Mesh.beads` with `.sphere`; `MeshOutline.glyphShape` | the bar rule D3 |
 | `dial` k | the console column of layer k: rotation dial with needle, offset dial with glyph, lock mark (ball when free, cube when locked) | `Mesh.sectorRing` up; `Mesh.extrusion`; `MeshOutline.glyphShape`; `Mesh.dialMark` | the needle |
-| `stars` 0 | one mast of 0.035 per star from z 0.10 to z_top + 0.12, with its cap at z_top + 0.28 (star, ball or cube); absent without stars | `Mesh.capsule`; `Mesh.extrusion`; `Mesh.sphere`; `Mesh.bevelledBox` | star outline (O4) |
+| `stars` 0 | one mast of 0.035 per star from z 0.10 to z_top + 0.12, with its cap at z_top + 0.28 (star, ball or cube); absent without stars | `Mesh.capsule`; `Mesh.extrusion`; `Mesh.sphere`; `Mesh.bevelledBox` | star outline (clarify Q4) |
 | `tally` 0 | above the sky one pip per allowed stray, high when used up, and one diamond when there are too many; absent when both counts are 0 | `Mesh.extrusion`; `MeshOutline.glyphShape` | sizes |
 | `verdict` 0 | solved: four bright rods around the sky board; missing: a round hoop before the first missing target; forbidden: a four-cornered hoop before the first forbidden star; too many strays: no part, the tally's diamond says it | `Mesh.capsule`; `Mesh.band` up | sizes |
 
@@ -407,7 +399,7 @@ each PNG with its SHA-256; check coverage with the shared helper.
 - **FR-R03G2204-011**: The snapshot MUST let R03-G22-06 find every control without reading vertices: for each dial its
   centre, its outer radius, its layer and its kind (rotation or offset) as values of the layout. On a 390 × 844 view
   with the shared first view the centres of any two dials MUST be at least 44 points apart for every legal sky and
-  layer count (open point O1). Only dials of free layers are controls. Touch, focus order and spoken text are
+  layer count (clarify Q1). Only dials of free layers are controls. Touch, focus order and spoken text are
   R03-G22-06's and R03-G22-07's.
 - **FR-R03G2204-012**: Bad input MUST be refused with a typed error with the reason code `r3-g22.scene`, before
   anything is built, in this order: "tier" (outside 0 … 3), then the checks of `isBoard` in its order: "layers" (list
@@ -649,7 +641,7 @@ primitives", the shared merge, validation, bounds, cache and batch planning, and
 `SphereFraming`, `ProjectedCoverage` and `PartMeshDrawing`. It is also rejected if `MoireObservatory` already held a
 scene compiler (it does not: it holds `Core` and `CoreTests` only, checked 2026-12-26), if it evaluates the lattice
 rule a second time instead of reading the readout, if it reuses another game's scene types, or if it keeps a helper
-that another game already has (the star outline, O4).
+that another game already has (the star outline, clarify Q4).
 
 **Identity against the other games:**
 
@@ -690,7 +682,7 @@ coincidence of integer line lattices.
 | `script-tests-a`, `-b`, `-c` | `python3 scripts/test_scripts.py -k` with `'__main__.[A-L]*'`, `'__main__.[M-Z]*'` and `'tool_tests_*'`, each alone |
 | `catalog` | `python3 scripts/build_catalog.py --check` (last) |
 
-- If the lift of O4 is accepted, the plan adds the VisualCore rows (shared tests, documented API, API baseline), the
+- By clarify Q4 the plan adds the VisualCore rows (shared tests, documented API, API baseline), the
   unchanged pins of Photon Orchard and Color Vaults, and the seven-step reference regression in two chunks. Otherwise
   VisualCore is unchanged.
 - **Platforms:** the host and iOS 27.2 in this gate. iOS 26.5 (scene tests, stills and the comparison) belongs to
@@ -714,10 +706,12 @@ coincidence of integer line lattices.
 - `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryStillTests.swift`: the stills (iOS
   only).
 - `docs/apps/moire-observatory/stills/ios27/`: five PNGs and `SHA256SUMS`.
-- With O4: `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+Star.swift`, its test file, the API baseline, the
+- By clarify Q4: `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+Star.swift`, its test file, the API baseline,
+  the
   VisualCore README and the two forwarding edits.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (targets `MoireObservatoryScene` and
-  `MoireObservatoryExperience`, their test targets and products); `.github/workflows/ci.yml` only by the rule of O5;
+  `MoireObservatoryExperience`, their test targets and products); `.github/workflows/ci.yml` only by the rule of clarify
+  Q5;
   `README.md` and `docs/automatedtesting.md`.
 
 ## Assumptions
