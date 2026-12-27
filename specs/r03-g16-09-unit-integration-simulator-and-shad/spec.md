@@ -27,7 +27,8 @@ Canonical overrides:
 - **Money.** Premium tier, unlocked by the shared one-time purchase through the shared purchase controller. The game
   never asks the store. No advertising, tracking, subscriptions, consumables or accounts.
 - **Shared pieces (owner ruling 2026-12-03).** Nine round-three games already have this regression. Their shared
-  pieces are used unchanged; Color Vaults is the tenth caller. A change of VisualCore happens only under answer O3.
+  pieces are used unchanged; Color Vaults is the tenth caller. VisualCore gains only the two test-support lifts of
+  answer O3.
 - **Device-only items:** frame time and memory per quality tier on D1–D3 after ImplementationLock-100, and every
   system accessibility audit. **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
@@ -72,7 +73,8 @@ Drawing (read):
   beaconDim, starHeld, warn) and the backdrop. Four tiers; film, pulse, rhythm and glow differ by tier, and glow is off
   at tier 3.
 - 13 fragment programs (0 … 12) and 2 vertex stages. `programSource(classIndex:)` returns the text with its shared
-  includes already expanded, so the pins need no helper of their own.
+  includes expanded, but gives the raw text when an expansion fails; the pins therefore expand once more with the
+  throwing function (FR-006).
 - The lit drawing exposes its scene and code fallback reasons, its GPU part count and its release.
 
 Existing evidence and what is missing: the section "Coverage today" below.
@@ -104,11 +106,33 @@ Answered by the lead under the owner's standing delegation; the rejected alterna
   lifted, at most these two, in a commit of its own with the full shared-change procedure; second named caller Polar
   Waveglass. Rejected: one more silent copy; a lift decided on a rough comparison of texts. (O3)
 - Q: What does the local command do about iOS 26.5? → A: It has the five parts of the earlier games. Here only `host`
-  runs through it, the simulator suites run from `<export>`, and 26.5 is reported NOT RUN until X-R03-G16. Rejected:
-  leaving the part out; running it now against the owner's rule. (O4)
+  runs through it, the simulator suites run from `<export>`, and 26.5 is neither run nor claimed until X-R03-G16.
+  Rejected: leaving the part out; running it now against the owner's rule. (O4)
 - Q: Where are the pins written? → A: By one write run inside `<export>`; the two JSON files and the stills are copied
   back and committed, and the checks run from a fresh export of that commit with the switch off. Rejected: a simulator
   run inside the documents folder, where file access has stalled since 2026-12-26; pins typed by hand. (O5)
+
+### Amended at checklist, 2026-12-27
+
+Findings of [checklists/regression.md](checklists/regression.md):
+
+- F1: a pinned shader text comes from an expansion that can fail; no raw or `#error` text can be pinned (FR-006).
+- F2: solved frames do hold dark floors and closed pointers; only warnings and dim beacons are new in `start`.
+- F3: 46 surface grids cover the 44 pairs; the 33 new grids hold 33 different pairs (US3, FR-007).
+- F4: the exit gates name every row of the plan; the two lifts and Polar Waveglass are named (FR-012, files).
+- F5: a row proves that no existing Core or Scene file changed (`core-scene-unchanged`).
+- F6: `<base>` follows the whole adoption of R03-G17-06; a later shared change repeats the simulator rows.
+- F7: the still switch is set for the golden run only, because five older suites read it.
+- F8: the picture after a memory warning is tested already; the planned second memory test is dropped (US5).
+- F9: a part that was not asked for has no line; NOT RUN is for a part that was asked for (US5, schema).
+- F10: the two save alterations add one case each; the shared body's repeats are accepted (FR-003).
+- F11: ten kinds of alteration, the tenth is a changed contrast (FR-003, SC-002).
+- F12: the digest alteration changes the expected digest, not the catalog (US1).
+- F13: the transcript holds the panel's check sentence only (§Edge Cases).
+- F14: the digest builder's domain and the core's own domain are told apart (data-model.md).
+- F15: the coverage table counts 13 surface grids and names the pinned lit stills and the lifecycle test.
+- F16: `SHA256SUMS` is checked for the committed folder only (plan.md, row 15).
+- F17: cv-001 has no idea card; the session starts with the tutorial text and sends no guide record (US4).
 
 ## Coverage today
 
@@ -124,10 +148,10 @@ The gate must not repeat the left columns. Host total before this gate: 371 test
 | Scene: Interaction | touch and key transcripts of the input model | the same input joined with core, panel, drawing and save |
 | Scene: Save | refusals, flipped bytes, faulty kept entries | nothing to add; the two shared alterations are only counted here |
 | Scene: ExperienceCore | 100 witnesses offline, reset, tier outside digest and save on a fresh core | the same play at tiers 0 … 3 gives one digest and one save |
-| Experience: LookParity | 11 classes at tier 0 (12 grids), 5 backdrops, zero grids | the 33 class grids of tiers 1 … 3 |
+| Experience: LookParity | 11 classes at tier 0 (13 grids: floorLit and tube twice), 5 backdrops, zero grids | the 33 class grids of tiers 1 … 3 |
 | Experience: HighlightParity, Guide | highlight and mark programs against the CPU twin | the text of the 13 programs |
-| Experience: LitStill, Still, PersistenceStill | stored stills, start checks measured and not stored | frame digests at every tier; one stored unsolved frame |
-| Experience: Input, Guide | view elements and panel, each alone | one session through both |
+| Experience: LitStill, Still, PersistenceStill | stored stills; start checks measured and not stored; the same frame after release, new context, resize and memory warning | frame digests at every tier; one stored unsolved frame |
+| Experience: Input, Guide | view elements and panel, each alone; the five lit stills at tier 0 pinned by digest | one session through both |
 | none | — | repeated open, draw, warn and close; one local command |
 
 ## Product meaning
@@ -158,8 +182,8 @@ expected failure.
    checked, **Then** every failure names cv-037 and the part `budget` is among them.
 3. **Given** a copy of cv-061 in which every turn of one half-ring gate has the other direction, **When** it is
    checked, **Then** the only failure names cv-061 and the part `moves`.
-4. **Given** a catalog with one changed byte of content, **When** its digest is checked, **Then** the failure names
-   `catalog` and the part `digest`.
+4. **Given** an expected digest that differs from the catalog's in one digit, **When** the catalog is checked against
+   it, **Then** the only failure names `catalog` and the part `digest`.
 
 ---
 
@@ -179,8 +203,8 @@ one game can change another one unseen; this has happened to Color Vaults (count
    drawing reports a fallback.
 2. **Given** one digit changed in an in-memory copy of a program's text, **When** the pins are compared, **Then** the
    problem names that program and no other.
-3. **Given** the unsolved frame of cv-081, **When** its stored still is looked at, **Then** dark floor and red warning
-   parts are visible, which no solved frame shows.
+3. **Given** the unsolved frame of cv-081, **When** its stored still is looked at, **Then** a red warning and dim
+   beacons are visible, which no solved frame shows, beside a dark floor.
 4. **Given** a manifest with a missing, an additional or a renamed key, **When** it is compared, **Then** the key is
    named and nothing is written.
 
@@ -193,20 +217,21 @@ carry the puzzle are the same as those the rules describe.
 
 **Why this priority**: today the comparison runs at tier 0 only, while four tiers ship.
 
-**Independent Test**: 44 grids, one per surface class and tier, drawn by the shader and computed by the CPU twin.
+**Independent Test**: 46 grids that cover the 44 pairs of surface class and tier, drawn by the shader and computed by
+the CPU twin; 33 of them are new, one for each pair of tiers 1 … 3.
 
 **Acceptance Scenarios**:
 
 1. **Given** the 11 surface classes, **When** each is drawn at tiers 0 … 3, **Then** every channel of every cell is
    within 2/255 of the CPU twin.
-2. **Given** the list of grids, **When** it is counted, **Then** it holds all 44 pairs, each once; a missing or
-   repeated pair is named.
+2. **Given** the list of grids, **When** it is counted, **Then** all 44 pairs are covered, the 33 new grids hold 33
+   different pairs, and every name occurs once; a missing pair is named.
 3. **Given** one witness played at each tier, **When** the core digests and saves are compared, **Then** all four are
    equal.
 
 ---
 
-### User Story 4 - One whole play session, from the first card to watching the solution (Priority: P1)
+### User Story 4 - One whole play session, from the first instruction to watching the solution (Priority: P1)
 
 A player opens the first vault, turns the gate with a finger and with VoiceOver, checks too early, undoes, solves,
 leaves, comes back and watches the solution.
@@ -245,19 +270,25 @@ a script test without starting a process.
 1. **Given** 12 cycles over the four tiers, **When** each closes, **Then** no GPU object is alive, and in the isolated
    run every reading of cycles 2 … 12 is within 16 MB of cycle 1.
 2. **Given** a memory warning in the middle of a cycle, **When** the scene is drawn again, **Then** it is rebuilt with
-   the same picture.
+   the same picture (the picture by the existing lifecycle test of the lit still suite, the parts by the cycles).
 3. **Given** the local command with one failing part, **When** it ends, **Then** that part is named, the others still
    ran, and the exit code is not 0.
-4. **Given** a runtime that is not installed or was not asked for, **When** the summary is printed, **Then** its line
-   says NOT RUN and never PASS.
+4. **Given** a part that was asked for and whose runtime or still folder is missing, **When** the summary is printed,
+   **Then** its line says NOT RUN and never PASS, and the exit code is not 0; a part that was not asked for has no line.
 
 ### Edge Cases
 
 - cv-081 has a dark target: a missing leak check would pass on every level without one.
 - A gate at half a ring: both directions are right for the player; only the stored route is pinned.
 - The undo after a failed check reopens the play; the check sentence leaves the panel.
-- The check sentence has two sources today, the input model and the panel. The session records what is announced as it
-  is now; making a check be spoken once belongs to R03-G16-10.
+- The check sentence has two sources today, the input model and the panel. Neither the input view nor the session asks
+  the input model for it, so the transcript holds the panel's sentence. One spoken sentence in the shipped presenter
+  belongs to R03-G16-10.
+- Another gate changes shared code after the check run: the changed file is shown before the record, and the simulator
+  rows run again from an export of the new commit.
+- The still switch stays exported after the golden run: older suites would write into the golden folder and the input
+  suite would skip its digests. It is unset before the next row.
+- A shared include that no longer expands: the shader pin fails by program name, also in a write run.
 - A pinned gate has an adjustable element as well; it answers with its text and turns nothing.
 - The memory suite also runs inside the full pass; there it checks GPU objects only, because other suites share the
   process.
@@ -272,10 +303,11 @@ a script test without starting a process.
   contrast and exactly one solving setting. The committed catalog MUST give no failure.
 - **FR-R03G1609-002**: Every failure MUST name one item (a level id or `catalog`) and one part out of `witness`,
   `budget`, `fewest`, `moves`, `unique`, `target` and `digest`, in a fixed order, equal on every run.
-- **FR-R03G1609-003**: At least nine kinds of alteration MUST each be detected with their name: a dropped turn, a
+- **FR-R03G1609-003**: Ten kinds of alteration MUST each be detected with their name: a dropped turn, a
   reversed half-ring route, a budget below the move count, a changed move count, a second solving setting, a changed
-  target, a changed catalog digest, a flipped byte in a save, and an altered kept solution. All act on in-memory
-  copies. The last two MUST use the shared save alterations and MUST NOT repeat the cases of the save suite.
+  target, a changed expected digest, a flipped byte in a save, an altered kept solution, and a changed contrast (named
+  `target`). All act on in-memory copies. The two save alterations MUST use the shared bodies and MUST each add a case
+  that the save suite lacks; positions that the shared body always repeats are accepted.
 - **FR-R03G1609-004**: The golden set MUST be data: levels cv-001, 021, 041, 061 and 081 at tiers 0 … 3 and the hero
   cv-100 at tier 0, each at its solving setting, 256 × 256 px; and the frame `start`, cv-081 at its start setting, tier
   0, 1,024 × 1,024 px (O1). All frames are drawn lit, without glow, at beat 0, with marks and highlight off.
@@ -284,9 +316,11 @@ a script test without starting a process.
   be reported by frame key.
 - **FR-R03G1609-006**: The text of all 2 vertex stages and 13 fragment programs, with shared includes expanded, MUST be
   pinned by digest under its program name. A changed, missing or additional program MUST be named. Placeholders MUST
-  fail outside a write run.
+  fail outside a write run. A text that does not expand, still holds `#include` or `#error`, or differs from the text
+  the drawing compiles MUST be named and MUST NOT be pinned, also in a write run.
 - **FR-R03G1609-007**: Every one of the 11 surface classes MUST be compared with the CPU twin at each of the four
-  tiers, 44 grids, within 2/255 per channel, with the pairs counted. The existing grids and their names stay.
+  tiers within 2/255 per channel: 13 existing grids at tier 0 and 33 new ones, 46 grids for 44 pairs. The 33 new pairs
+  MUST be different and the coverage of all 44 MUST be checked. The existing grids and their names stay.
 - **FR-R03G1609-008**: The quality tier MUST be presentation only: the same actions at tiers 0 … 3 give the same core
   digest and the same save, and the declared number of tiers equals the number of looks.
 - **FR-R03G1609-009**: One session through the input view, the experience core, the guide panel, the lit drawing and
@@ -300,9 +334,10 @@ a script test without starting a process.
   difference fails and no file changes. One local command MUST run the parts and print one summary in which a part
   that did not run is NOT RUN and makes the exit code non-zero when it was asked for.
 - **FR-R03G1609-012**: The feature MUST NOT change the game's rules, levels, look, shaders, input, saves or earlier
-  stills, and MUST NOT change VisualCore, unless the plan's copy check finds a body that a second game would copy; then
-  both callers are named and the full procedure for shared changes runs. New host tests together take at most 30 s,
-  without a clock assertion, a random source or a soak.
+  stills. VisualCore gains only the two lifts of the plan's copy check, both in VisualCoreTestSupport: the check after a
+  stale action (`PuzzleSessionScript.staleProblems`) and the prepared core of a memory cycle (`PuzzleMemoryCore.open`).
+  Their callers are Color Vaults and Polar Waveglass, and the full procedure for shared changes runs. New host tests
+  together take at most 30 s, without a clock assertion, a random source or a soak.
 
 ### Input schema (proposal)
 
@@ -312,7 +347,7 @@ a script test without starting a process.
 | `VC_WRITE_STILLS` | folder | unset | Write the golden frames as PNG files; set in the shell only, never in a recorded command. |
 | `COLOR_VAULTS_MEMORY_ISOLATED` | switch | unset | Apply the 16 MB bound; own process. |
 | `--only` | part names | all | Parts of the local command: host, sim27, sim26, memory, stills. |
-| `--skip-simulator` | flag | off | Leave the simulator parts out; they are reported NOT RUN. |
+| `--skip-simulator` | flag | off | Leave the simulator parts out; they have no line in the summary. |
 
 On the simulator a switch is passed with the prefix `TEST_RUNNER_`. Range of `--only`: the listed names; any other name
 is refused before anything starts.
@@ -332,10 +367,10 @@ is refused before anything starts.
 ### Measurable Outcomes
 
 - **SC-R03G1609-001**: 100 of 100 vaults pass the check with 0 failures, 751 witness turns in all.
-- **SC-R03G1609-002**: At least 9 of 9 kinds of alteration are detected, each with exactly the expected names.
+- **SC-R03G1609-002**: 10 of 10 kinds of alteration are detected, each with exactly the expected names.
 - **SC-R03G1609-003**: 22 of 22 golden frames and 15 of 15 shader texts equal their pins on iOS 27.2; a second run of
   the same build gives the same bytes.
-- **SC-R03G1609-004**: 44 of 44 parity pairs are within 2/255 per channel.
+- **SC-R03G1609-004**: 44 of 44 parity pairs, in 46 grids, are within 2/255 per channel.
 - **SC-R03G1609-005**: 12 of 12 session checkpoints equal the stored transcript.
 - **SC-R03G1609-006**: 12 of 12 cycles end with 0 GPU parts; in the isolated run the largest distance from cycle 1 is
   at most 16 MB.
@@ -376,9 +411,10 @@ is refused before anything starts.
    With the pins, all 13 fragment programs would have been named in the same change, because every one contains the
    header and the shading functions.
 2. **A wrong warning or closed-pointer colour.** The start checks are "measured, never stored", and the one closed
-   pointer of cv-081 covers 1 px at 512, about 4 at 1,024 and 13 to 16 at 2,048. The lit, guide and golden frames of
-   solved vaults contain no warning, no dim beacon and no closed pointer. A change of these colours that keeps the
-   caps leaves every solved still equal. The frame `start` and the class grids at every tier catch it.
+   pointer of cv-081's start covers 1 px at 512, about 4 at 1,024 and 13 to 16 at 2,048. Frames of solved vaults contain
+   no warning and no dim beacon. They do contain closed pointers (four in cv-081, one in cv-100), which may cover a
+   pixel or less at 256 px. A change of these colours that keeps the caps can leave every solved still equal. The frame
+   `start` and the class grids at every tier catch it.
 3. **Another equally short route.** In 36 of 100 vaults a gate stands half a ring from its target. A solver that
    prefers `−1` there keeps target, count and uniqueness, but the stored route, the hint and the watched solution no
    longer agree with it. The checker names the level, for example cv-061, and the part `moves`; a check of target and
@@ -400,7 +436,7 @@ is refused before anything starts.
   digests, from the renderer. Their digests equal those of the manifest.
 - They are looked at once by the lead before the gate is recorded, against this list: the hue pools are told apart; the
   hero cv-100 shows nested rooms, tubes and lit targets; tier 3 is plainer than tier 0 with the same hues; `start`
-  shows dark floor and red warnings; no frame is empty, cut off or grey.
+  shows a dark floor, dim beacons and a red warning; no frame is empty, cut off or grey.
 - A second run compares the files with limit 0. The iOS 26.5 set is made at X-R03-G16, at most 2/255 apart.
 - The stills of R03-G16-04 … 08 stay byte-equal.
 
@@ -447,29 +483,44 @@ The feature is rejected as a duplicate, in whole or for the part concerned, when
 Each row is `python3 scripts/migration_ledger.py run-check --gate R03-G16-09 --name <name> -- <argv>`, run from the
 repository root. Long arguments are written `P` = `Packages/ExperiencesRound03`, `S` = `ExperiencesRound03-Package`,
 `E` = `ColorVaultsExperienceTests`, `X` = `python3 <export>/scripts/xcodebuild_package.py --package P --scheme S
---destination sim-27.2`; the recorded commands write them out. Switches are exported in the shell.
+--destination sim-27.2`; the recorded commands write them out. Switches are exported in the shell. The rows are those of
+plan.md, section Checks, which adds order, times and the switch of each row.
 
 | Name | Command | Passes when |
 |---|---|---|
-| `cv-regression` | `timeout 540 swift test --package-path P --filter 'ColorVaults(Regression\|Golden)Tests'` | exit 0; 0 failures of 100; 9 alterations named |
+| `api-before` | `python3 scripts/check_public_api.py` | exit 0; count noted |
+| `cv-before` | `timeout 540 swift test --package-path P --filter ColorVaults` | 371 tests in 28 suites today; the count at `<base>` is noted |
+| `vc-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreTestSupportTests` | exit 0; 6 new tests |
+| `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources` | exit 0 |
+| `api-update` | `python3 scripts/check_public_api.py --update` | only the lift lines added; `git diff` read |
+| `pw-manifest-write` | `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --write` | exit 0; two test hashes change |
+| `pw-manifest` | `python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass` | exit 0 |
+| `cv-regression` | `timeout 540 swift test --package-path P --filter 'ColorVaults(Regression\|Golden)Tests'` | 19 tests in 2 suites; 0 failures of 100 levels; 10 alterations named |
 | `type-scan-cv` | `timeout 540 swift build --package-path P --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in a Color Vaults file; objects counted |
+| `cv-api` | `python3 scripts/check_public_api.py --packages P/ColorVaults --baseline .build/r03g1609-cv-api.txt --update` | 0 undocumented |
 | `ci-mirror-f` | `timeout 540 swift test --package-path P --filter ColorVaults` | exit 0, below 432 s (last 103.7 s) |
 | `sim-build-27` | `X --action build-for-testing --result-name r03g1609-build-27` | exit 0 |
-| `golden-27` | `X --action test --only-testing E/ColorVaultsGoldenFrameTests E/ColorVaultsLookParityTests --result-name r03g1609-golden-27` | 22 frames, 15 texts, 44 pairs; write switch off |
-| `session-27` | `X --action test --only-testing E/ColorVaultsSessionTests --result-name r03g1609-session-27` | 12 checkpoints; write switch off |
+| `pw-27` | `X --action test --only-testing PolarWaveglassExperienceTests/PolarWaveglassSessionTests PolarWaveglassExperienceTests/PolarWaveglassMemoryTests --result-name r03g1609-pw-27` | 2 tests; pinned transcript unchanged |
+| `golden-27` | `X --action test --only-testing E/ColorVaultsGoldenFrameTests E/ColorVaultsLookParityTests --result-name r03g1609-golden-27` | 4 and 8 tests; 22 frames, 15 texts, 46 grids for 44 pairs; pin switch off, still switch on |
+| `session-27` | `X --action test --only-testing E/ColorVaultsSessionTests --result-name r03g1609-session-27` | 12 checkpoints; both write switches off |
 | `memory-27` | `X --action test --only-testing E/ColorVaultsMemoryTests --result-name r03g1609-memory-27` | 12 cycles, 0 parts, at most 16 MB; isolated switch set |
-| `suites-27` | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` | 0 failures; split by suite if it nears 540 s |
+| `suites-27` | `X --action test --only-testing ColorVaultsCoreTests ColorVaultsSceneTests E --result-name r03g1609-suites-27` | 0 failures; both write switches off; split by suite if it nears 540 s |
 | `golden-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-golden/ios27 --b <export>/docs/apps/color-vaults/stills-golden/ios27 --limit 0` | worst 0/255 over 22 stills |
 | `earlier-stills` | `git diff --exit-code --stat <base> -- docs/apps/color-vaults/stills docs/apps/color-vaults/stills-lit docs/apps/color-vaults/stills-input docs/apps/color-vaults/stills-guide docs/apps/color-vaults/stills-persistence` | no output |
-| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources Packages/VisualCore Packages/VisualCoreRendering External Vendor` | no output (with a lift under O3: only the named shared files) |
+| `game-unchanged` | `git diff --exit-code --stat <base> -- P/ColorVaults/Experience P/ColorVaults/Core/Resources Packages/VisualCoreRendering External Vendor` | no output |
+| `core-scene-unchanged` | `git diff --exit-code --stat --diff-filter=a <base> -- P/ColorVaults/Core P/ColorVaults/Scene` | no output: files were added, none was changed or removed |
+| `vc-lift-only` | `git diff --stat <base> -- Packages/VisualCore` | exactly the files of the lifts and the README |
 | `local-command` | `python3 scripts/color_vaults_regression.py --only host` | exit 0 with one summary |
+| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | exit 0 |
+| `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | exit 0 |
 | `script-tests-1` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | exit 0 |
 | `script-tests-2` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | exit 0 |
 | `script-tests-3` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | exit 0 |
-| `api` | `python3 scripts/check_public_api.py` | baseline unchanged |
+| `api` | `python3 scripts/check_public_api.py` | baseline unchanged since `api-update` |
 | `docs` | `python3 scripts/validate_docs.py` | exit 0 |
 | `steering` | `python3 scripts/validate_autocreator.py` | exit 0 |
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | read and stated as it is; the gate does not wait for it |
+| `since-export` | `git diff --exit-code --stat --diff-filter=a <export-head> -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources P/ColorVaults` | no output; otherwise rows 12 to 18 run again from a new export |
 | `catalog` | `python3 scripts/build_catalog.py --check` | exit 0; the last check before the record |
 
 Later, not here: iOS 26.5 and the app link at X-R03-G16; frame time, memory and audits on devices.
@@ -483,6 +534,7 @@ Later, not here: iOS 26.5 and the app link at X-R03-G16; frame time, memory and 
 | R03-G16-07 clue programs 9–12 | 4 of the 15 shader texts | FR-006 |
 | R03-G16-08 save, restore, watching | checkpoints `save` to `watch-end`; two alterations | FR-003, FR-009 |
 | R03-G16-08 core with four tiers | tier neutrality | FR-008 |
+| R03-G09-09 Polar Waveglass session and memory bodies | the two lifts and their second caller | FR-012 |
 | US1 | FR-001, 002, 003, 012 | SC-001, 002 |
 | US2 | FR-004, 005, 006, 011 | SC-003, 007 |
 | US3 | FR-007, 008 | SC-004 |
@@ -506,10 +558,15 @@ New elsewhere:
 
 - `scripts/color_vaults_regression.py`: the game's settings for the shared runner.
 - `docs/apps/color-vaults/stills-golden/ios27/`: 22 PNG files and their digest list.
+- `Packages/VisualCore/Sources/VisualCoreTestSupport/PuzzleMemoryCore.swift`, and below
+  `Packages/VisualCore/Tests/VisualCoreTestSupportTests/` the files `PuzzleSessionStaleTests.swift` and
+  `PuzzleMemoryCoreTests.swift`.
 
 Edited: `ExperienceTests/ColorVaultsLookParityTests.swift` (tiers 1 … 3), `Packages/ExperiencesRound03/Package.swift`
 (the resource folder of the experience tests), `scripts/test_scripts.py` (one test class), `README.md`,
-`docs/automatedtesting.md`, and the planning index and catalog after the new spec directory.
+`docs/automatedtesting.md`, and the planning index and catalog after the new spec directory. For the lifts:
+`PuzzleSessionScript.swift` of VisualCoreTestSupport, `docs/api/visualcore-public-api.txt`,
+`Packages/VisualCore/README.md`, Polar Waveglass's session and memory tests and its package manifest.
 
 ## Assumptions
 
@@ -518,4 +575,5 @@ Edited: `ExperienceTests/ColorVaultsLookParityTests.swift` (tiers 1 … 3), `Pac
 - Frames of one build are byte-equal between runs of iOS 27.2, as recorded in the earlier gates of this game.
 - cv-081's start setting shows warnings, dark floor and one closed pointer, as the start checks measured.
 - CI runs the host suites of the game in its own group already, so the workflow file needs no change.
-- The shared regression pieces stay as they are at 65e290bd5 until the plan; the plan reads them again.
+- The shared regression pieces stay as they are at 65e290bd5 until the plan; the plan reads them again and adds two.
+- R03-G17-06 has committed its adoption in Color Vaults before `<base>` is taken.

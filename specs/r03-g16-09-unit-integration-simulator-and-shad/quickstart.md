@@ -10,11 +10,13 @@ in. `P` = `Packages/ExperiencesRound03`. Run from the repository root.
    playable. Put it back.
 3. **Write the baselines, on purpose only.** In the shell, export `TEST_RUNNER_VC_WRITE_GOLDENS=1` and
    `TEST_RUNNER_VC_WRITE_STILLS=<export>/docs/apps/color-vaults/stills-golden/ios27`, then run the golden and the
-   session suite from `<export>`. The golden suite fails on purpose after writing. Unset both.
+   session suite from `<export>`. The golden suite fails on purpose after writing. Unset both. Older suites read the
+   still switch too.
 4. **Copy back**: the two files of `ExperienceTests/Fixtures`, 22 PNG files, and the 15 values of the
    `PROBE shader-digest` lines into `pins`. Write `SHA256SUMS` in the still folder. Look at all 22 pictures. Commit.
 5. **Check.** Make a fresh export of that commit, remove its still folder, build once, and run golden and parity,
-   session, memory and all suites with the pin switch unset (the argvs are in [plan.md](plan.md)).
+   session, memory and all suites with the pin switch unset (the argvs are in [plan.md](plan.md)). The still switch is
+   set for golden and parity only and unset before the next run.
 6. **Command.** `python3 scripts/color_vaults_regression.py --dry-run` prints five parts;
    `python3 scripts/color_vaults_regression.py --only host` ends with `color-vaults-regression: PASS`.
    `--only package` is refused until R03-G16-10.

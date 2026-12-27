@@ -59,7 +59,8 @@ Facts behind the rows (model):
 Rows 8 and 9 use `PuzzleSaveAlteration.flippedByteProblems(…, insideFirstKey: true)` and `keptProblems` with
 `alteringLast` (`VC/VisualCoreTestSupport/PuzzleSaveAlteration.swift:46, 93, 69`). The save suite already flips the
 first byte, the first quote and the last byte of 14 states, and every bit of two states; the byte after the first
-quote of `solved` is not among them. New in row 8: `ColorVaultsExperienceCore.restore` of the damaged save is refused
+quote of `solved` is not among them. The shared body always flips the other three as well; that repeat is accepted. New
+in row 8: `ColorVaultsExperienceCore.restore` of the damaged save is refused
 and the running core keeps its digest and save. `solved` is level run 1 … 20, then cv-021 by its witness
 (`CV/SceneTests/Fixtures/save-fixtures.json`), so it keeps 21 solutions, cv-021 last.
 
@@ -75,9 +76,14 @@ and the running core keeps its digest and save. `solved` is level run 1 … 20, 
 | `hero` | cv-100 | target | 0 | 0 | 256 |
 | `start` | cv-081 | start | 0 | 0 | 1,024 |
 
+What the frames show (model): the solved cv-081 has four dark chambers (2, 3, 5, 8) and the solved cv-100 one
+(chamber 3), so dark floors and closed pointers stand in solved frames too. At 256 px such a pointer may cover about a
+pixel or less (estimate; the one of `start` covers 1 px at 512), so the class grids guard its colour. A warning and dim
+beacons occur in `start` only.
+
 Palettes (read): amber cv-021, prism cv-041, glacier cv-061, cv-081 and cv-100, ember cv-001. At its start cv-081 is
-judged `unmatched:4,6,7:3:` (model): chambers 4, 6 and 7 miss their targets and chamber 3 leaks light, so dark floor and
-warnings are in the picture.
+judged `unmatched:4,6,7:3:` (model): chambers 4, 6 and 7 miss their targets, chamber 3 leaks light and chamber 6 is
+dark. So the picture holds a warning, dim beacons, a dark floor and one closed pointer (about 4 px).
 
 Fixture `ExperienceTests/Fixtures/golden-frames.json`, written by `GoldenManifest.text`:
 
@@ -112,12 +118,18 @@ refuses `RECORD`, a missing, an additional and a repeated name.
 | 14 | `color-vaults-vault-clue-highlight.frag` | 11 |
 | 15 | `color-vaults-targets-clue-highlight.frag` | 12 |
 
+Each text is expanded by the throwing `ColorVaultsShaders.expanded(_:named:)`, equals the text the drawing compiles, and
+holds neither `#include` nor `#error`; otherwise its pin name is reported and nothing is written for it.
+
 All 15 values start as `RECORD`. The row for the tool's `EXPERIENCES` table belongs to R03-G16-10.
 
 ## 6. Parity pairs
 
 44 pairs = 11 classes × 4 tiers, 64 × 64 cells each, bound 2/255. The 11 pairs of tier 0 are in the existing 13 surface
-grids. The 33 new grids copy one existing case each:
+grids: floorLit has two (solved and unsolved) and tube two (two beats). With the 33 new grids that makes 46 grids for
+44 pairs. `ParityGrid.pairs` returns a set, and `tierCases` skips a representative without a base case. So the test
+counts the new grids (33), their pairs (33, none at tier 0) and all names (each once), and compares the set of all pairs
+with the 44. The 33 new grids copy one existing case each:
 
 | Class | Base case | New grids |
 |---|---|---|
@@ -142,6 +154,12 @@ Level cv-001: source hue 3, target hue 6, gate 1 with a filter of hues 11, 0 and
 three `g1 +1` (model, read). View 390 × 844 points; panel 390 × 240; frame 128 × 128; tier 0; beat 0; seed 0; digest
 domain `r03-g16.color-vaults`.
 
+That domain is the experience id with which the digest builder starts, as in the engine. The core then writes its own
+domain `r03-g16.color-vaults.v2` as the first field. Both are fixed; the session gives only the first.
+
+The host sends no guide record (`guide.card`, `guide.step`): those belong to R03-G16-10. cv-001 has no idea card; the
+card levels start at cv-021.
+
 | # | Name | Input | Before (step, moves, outcome) | After | Save and undo | Panel |
 |---|---|---|---|---|---|---|
 | 1 | `fresh` | none | – | 0, 0, open | nothing kept; nothing to undo | empty |
@@ -164,7 +182,9 @@ Checked in the source:
 - The failed check names chamber 1. The panel (`VaultGuideFeedback.sentence(for:)`,
   `CV/Core/ColorVaultsFeedback.swift:91`) says: "Chamber 1 shows hue 3 (triangle, one mark), wants hue 6 (square, one
   mark). The outer vault and chamber 1 also clash." The input model says the first half in other words and does not
-  mention the clash (`CV/Scene/ColorVaultsInputMap.swift:313`). The transcript records both paths as they are.
+  mention the clash (`CV/Scene/ColorVaultsInputMap.swift:313`). It speaks only through
+  `ColorVaultsInteraction.accepted`, which neither the view nor the host calls. So the transcript holds the panel's
+  sentence only.
 - A check adds no undo step, so undo goes back over the VoiceOver turn: step 11, one move, outcome open.
 - Hue 2 at step 11 and hue 3 at step 0 are seen in the gate's accessibility value.
 
@@ -190,6 +210,7 @@ frame, close; 128 × 128. After each warning and each close: 0 GPU parts and no 
 |---|---|
 | host | `swift test --package-path Packages/ExperiencesRound03 --filter ColorVaults` |
 | sim27, sim26 | golden suite alone with stills, then Core, Scene and the eight named experience suites |
-| memory | `ColorVaultsExperienceTests/ColorVaultsMemoryTests`, `TEST_RUNNER_COLOR_VAULTS_MEMORY_ISOLATED=1`, sim-27.2 |
-| stills | `compare_stills.py --dir docs/apps/color-vaults/stills-golden` (needs both runtimes, so NOT RUN until X-R03-G16) |
+| memory | `ColorVaultsExperienceTests/ColorVaultsMemoryTests` (1 test), `TEST_RUNNER_COLOR_VAULTS_MEMORY_ISOLATED=1`, sim-27.2 |
+| stills | `compare_stills.py --dir docs/apps/color-vaults/stills-golden` (needs both runtimes; when selected before X-R03-G16 it says NOT RUN and the exit code is 1) |
+| not selected | a part left out by `--only` or `--skip-simulator` has no line in the summary |
 | limit | 540 s per simulator run |

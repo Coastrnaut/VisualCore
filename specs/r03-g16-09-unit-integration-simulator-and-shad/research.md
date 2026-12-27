@@ -20,10 +20,10 @@ are predictions until a test reproduces them. `VC` = `Packages/VisualCore/Source
 - **Why**: FR-001 demands that the contrast is reproduced; FR-002 fixes seven parts and has none for it. The contrast is
   computed from the level and the target, so it says something about the target.
 - **Rejected**: an eighth part `contrast`, which breaks FR-002; leaving it out, which breaks FR-001.
-- **Effect on the nine alterations** (model): only the second-setting row has a contrast difference, and that row names
-  `target` anyway.
+- **Effect on the first nine alterations** (model): only the second-setting row has a contrast difference, and that row
+  names `target` anyway.
 
-## D3. The nine alterations are chosen from the model
+## D3. The ten alterations are chosen from the model
 
 - The exact table is in [data-model.md](data-model.md) section 3.
 - **The second setting** needs a search, because the spec names no level. The first removal of one target, in catalog
@@ -65,7 +65,11 @@ are predictions until a test reproduces them. `VC` = `Packages/VisualCore/Source
 ## D7. The picture after a memory warning
 
 - US5 scenario 2 asks for the same picture. `RenderMemoryCycle.run` checks that parts exist again, not the pixels.
-- **Decision**: one more test: one host, cv-081 lit at 128 × 128, digest, warning, digest; both must be equal.
+- **Found at checklist**: `ColorVaultsLitStillTests.testLifecycleRedrawsTheFirstFrame`
+  (`CV/ExperienceTests/ColorVaultsLitStillTests.swift:960`) posts the memory warning, sees 0 parts and compares the
+  next frame of cv-001 with the first one byte for byte. The rule is tested already.
+- **Decision**: no new test. Row `suites-27` runs the existing one; it is the evidence for the scenario.
+- **Rejected**: a second test on cv-081. The release path does not depend on the level, and the spec forbids repeats.
 
 ## D8. Copy check for O3: both bodies are lifted
 
@@ -107,9 +111,14 @@ Other gates change VisualCore too: R03-G17-06, R03-G18-06 and R03-G24-04. The le
 
 ## D10. R03-G17-06 edits Color Vaults too
 
-Its plan adopts lifts in `ColorVaultsPicking.swift`. That file is outside this gate's row `game-unchanged`, but the
-transcript and the frames depend on picking. So `<base>` is taken, and the write run made, after that adoption is
-committed, or before it is started. The transcript then pins the adopted code.
+Its plan adopts lifts in `ColorVaultsPicking.swift` and `ColorVaultsInputMap.swift`, and since its lift L5 a command
+ends a sweep in Color Vaults too. The transcript depends on picking and input. So `<base>` is taken, and the write run
+made, after that adoption is committed; the transcript then pins the adopted code.
+
+- The adoption may add host tests. The counts 371 and 390 are those of today: row 2 notes the count at `<base>`, and
+  row 11 expects 19 tests and 2 suites more.
+- After the check run another gate may still change shared code. Row `since-export` shows a changed file; then the
+  simulator rows run again from a new export.
 
 ## D11. The write run and the check run need different trees
 
@@ -120,8 +129,19 @@ committed, or before it is started. The transcript then pins the adopted code.
 - **Trap**: a fresh export already holds the committed stills. If the check run does not draw them again,
   `golden-copy-equal-27` compares a file with its own copy. So the still folder of the export is removed first and
   `TEST_RUNNER_VC_WRITE_STILLS` is set for `golden-27`. That switch writes PNG files only; it never writes a pin.
+- **Second trap**: five older suites read the same switch. It is unset again before any other row.
 
-## D12. Times
+## D12. The pin source must be able to fail
+
+- `ColorVaultsShaders.programSource(classIndex:)` returns the drawing's table. When an include does not expand, the
+  table holds the raw text; for an unknown class the lookup gives an `#error` text. Neither throws. A write run would
+  pin such a text.
+- **Decision**: each fragment goes once more through `ColorVaultsShaders.expanded(_:named:)`, which throws on an unknown
+  include and changes nothing in an expanded text. The result must equal the text the drawing compiles and must hold
+  neither `#include` nor `#error`. Polar Waveglass expands with the throwing function as well.
+- **Rejected**: trusting the table, because the drawing's fallback would be seen only by the frames, not by the pins.
+
+## D13. Times
 
 | Run | Last measured | Expected here |
 |---|---|---|

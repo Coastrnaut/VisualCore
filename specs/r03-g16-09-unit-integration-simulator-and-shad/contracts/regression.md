@@ -119,7 +119,8 @@ Swift Testing. Pattern: `PolarWaveglassGoldenFrameTests.swift`.
     static func drawing(_ frame: GoldenFrame, curriculum: ColorVaultsCurriculum) throws -> ColorVaultsLitDrawing
     /// The drawing's own problems (`GoldenFrameSuite.drawingProblems`).
     static func drawingProblems(_ frame: GoldenFrame, _ drawing: ColorVaultsLitDrawing) -> [String]
-    /// The 15 expanded texts by pin name, with the issue of each that does not expand.
+    /// The 15 expanded texts by pin name, with the issue of each that does not expand, still holds `#include` or
+    /// `#error`, or differs from the text the drawing compiles.
     static func shaderSources() -> (sources: [(name: String, text: String)], issues: [String])
 
     @Test func goldenManifestNamesEveryFrame()
@@ -129,10 +130,11 @@ Swift Testing. Pattern: `PolarWaveglassGoldenFrameTests.swift`.
 }
 ```
 
-- Texts: fragments are `ColorVaultsShaders.programSource(classIndex:).fragment`
-  (`CV/Experience/ColorVaultsShaders.swift:838`, already expanded); names are `fragmentName(classIndex:)` (`:796`). The
-  vertex stages are `expanded(vertex, named: vertexName)` and `expanded(backdropVertex, named: backdropVertexName)`
-  (`:818`, `:343`, `:806`, `:347`, `:808`).
+- Texts: a fragment is `expanded(programSource(classIndex: i).fragment, named: fragmentName(classIndex: i))`
+  (`CV/Experience/ColorVaultsShaders.swift:838`, `:818`, `:796`). `programSource` alone cannot fail: after a failed
+  expansion it returns the raw text, and for an unknown class an `#error` text. `expanded` throws on an unknown
+  include and leaves an expanded text as it is (research D12). The vertex stages are `expanded(vertex, named:
+  vertexName)` and `expanded(backdropVertex, named: backdropVertexName)` (`:818`, `:343`, `:806`, `:347`, `:808`).
 - Shared calls: `GoldenManifest.namingProblems`, `checkOrWrite`, `alterationPins`, `alterationProblems`
   (`VC/VisualCoreTestSupport/RegressionBodies.swift:32, 62, 79, 101`), `ShaderSourcePins.check` (`:190`),
   `GoldenFrameSuite.pinsOrIssue(bundle:…)` (`GoldenFrameSuite.swift:78`), `shaderSources(vertices:…)` (`:157`),
@@ -164,11 +166,13 @@ static func pairSlot(_ parityCase: ParityCase) -> Int?
 static func classTierCases() -> [ParityCase]
 
 func testClassTierGridsMatchTheTwin() throws
-func testEveryClassAndTierPairIsListedOnce()
+func testEveryClassAndTierPairIsCovered()
 ```
 
 `compareSurfaceGrids(_:label:)` takes `VaultLookTable.standard.look(tier: parityCase.tier)` per case, from a table made
-once before the loop, in place of the one look of tier 0. No existing case, name, count or test changes. Shared calls:
+once before the loop, in place of the one look of tier 0. No existing case, name, count or test changes. The second
+test expects 33 new grids with 33 different pairs, none at tier 0; every name once; and, with the 13 earlier grids, all
+44 pairs. A missing pair is named; a repeated one makes the count of different pairs smaller than 33. Shared calls:
 `ParityGrid.pair`, `everyPair`, `pairs`, `tierCases` (`VC/VisualCoreTestSupport/ParityTierPairs.swift:20, 28, 47, 70`).
 
 ## 5. Session (new file `CV/ExperienceTests/ColorVaultsSessionTests.swift`, iOS)
@@ -214,7 +218,7 @@ The other members are the requirements of `PuzzleSessionHosting`
 (`PuzzleSessionTestHost.swift:32`), as in `PolarWaveglass/ExperienceTests/PolarWaveglassSessionTests.swift`. A gate id
 is "g<k>", k from 1; `experienceAction` drops the letter. An id that is not of this form goes out as gate −1, which
 the engine refuses. The input view does not call `ColorVaultsInteraction.accepted(_:play:)`; neither does the host, as
-in Polar Waveglass.
+in Polar Waveglass. So only the panel's sentences are announced and recorded. The host sends no guide record.
 
 ## 6. Memory (new file `CV/ExperienceTests/ColorVaultsMemoryTests.swift`, iOS)
 
@@ -230,14 +234,13 @@ in Polar Waveglass.
     static func geometry(_ core: ColorVaultsExperienceCore, cycle: Int) throws -> PuzzleMemoryDrawing
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws
-    @Test func theFrameAfterAMemoryWarningIsTheSame() throws
 }
 ```
 
 `PuzzleMemoryCycles.run` (`VCR/VisualCoreRendering/PuzzleMemoryCycles.swift:95`) always hands tier 0 to `prepare`. The
-suite's `prepare` closure ignores that value and uses `tier(cycle:)`; VisualCoreRendering does not change. The second
-test exists because `RenderMemoryCycle.run` proves only that parts were rebuilt, not that the picture is the same (spec
-US5, scenario 2).
+suite's `prepare` closure ignores that value and uses `tier(cycle:)`; VisualCoreRendering does not change.
+`RenderMemoryCycle.run` proves only that parts were rebuilt. That the picture is the same (spec US5, scenario 2) is
+tested by `ColorVaultsLitStillTests.testLifecycleRedrawsTheFirstFrame` (`:960`), so no second test is written.
 
 ## 7. Lifts (VisualCoreTestSupport, additive, test-only)
 
@@ -284,7 +287,8 @@ raises `ValueError` for `package` without an experience id. R03-G16-10 removes `
 
 - A thrown, undecided or unsolvable solve is `fewest`, never a pass.
 - A missing, malformed or wrong-schema fixture fails by file and key. A `RECORD` pin fails and prints
-  `PROBE shader-digest <name> <sha256>`.
+  `PROBE shader-digest <name> <sha256>`. A text that does not expand is never pinned.
 - A refused drawing, a fallback, a wrong tier or beat, a mark, a highlight or a camera of its own fails by frame key.
 - An unreadable footprint stops the cycles with a named reason. The bound is applied only with the isolated switch.
-- A part of the local command that was asked for and did not run is NOT RUN and makes the exit code 1.
+- A part of the local command that was asked for and did not run is NOT RUN and makes the exit code 1. A part that was
+  not asked for has no line and is never called passed.
