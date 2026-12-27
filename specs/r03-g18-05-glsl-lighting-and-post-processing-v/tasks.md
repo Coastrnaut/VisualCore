@@ -686,12 +686,12 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Check: `script-tests-c` (row 31): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 32): `python3 scripts/validate_autocreator.py`.
   - Requirements: SC-R03G1805-008. Depends on: T-038. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md). `autocreator` exit 0.
-- [ ] T-R03G1805-040 (lead) Read CI in the background; do not wait for it.
+- [X] T-R03G1805-040 (lead) Read CI in the background; do not wait for it.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling of 2026-12-26) and claims no green run. A real failure is fixed; a runner-capacity cancel
     is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 33): `gh run list --workflow ci.yml --branch main --limit 3`.
-  - Requirements: SC-R03G1805-008. Depends on: T-039.
+  - Requirements: SC-R03G1805-008. Depends on: T-039. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G1805-041 (lead) Reconcile `specs/r03-g18-05-glsl-lighting-and-post-processing-v/` with the code and write
   the hand-over into this file.
   - Work: deviations become dated amendments below; "proposal" is dropped where a thing exists; line numbers of shared
@@ -708,12 +708,12 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Expected: a last round with nothing appended. An edit in the scene repeats rows 8, 10 and 11 as `-rN`; an edit in a
     file the simulator compiles refreshes the export and repeats its rows.
   - Requirements: all. Depends on: T-040, T-041. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
-- [ ] T-R03G1805-043 (lead) Close: no pin is "RECORD", every row has an exit-0 record or its written ruling, `catalog`
+- [X] T-R03G1805-043 (lead) Close: no pin is "RECORD", every row has an exit-0 record or its written ruling, `catalog`
   runs last (after any `planning_index.py build`); then `seal`, `record --result pass`, the `README.md` row as a blob,
   push, and `migration_ledger.py next`.
   - Expected: the ledger shows R03-G18-05 pass and names the next gate.
   - Check: `catalog` (row 34): `python3 scripts/build_catalog.py --check`.
-  - Requirements: all. Depends on: T-042.
+  - Requirements: all. Depends on: T-042. — Verified 2026-12-27: catalog exit=0 (catalog last); 37 passing, 0 failed attempts; record R03-G18-05 pass; README row "R03-G18-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 

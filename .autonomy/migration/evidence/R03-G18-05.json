@@ -1,0 +1,312 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g18-05-glsl-lighting-and-post-processing-v/tasks.md"
+  ],
+  "failed_attempts": [],
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T01:46:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.api-before.log",
+      "log_sha256": "eaaeef58a0feee2dfc6649b84288f7706b42ff049db91d26342c19e297a478e7",
+      "name": "api-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:58:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.api.log",
+      "log_sha256": "c0a55ac6674bf3ccffd59a663d7a89b4353682f2fc4865d8a572a4930410e748",
+      "name": "api"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:51:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.autocreator.log",
+      "log_sha256": "fa4902f0c5575a6cfa21f1e976a52e7d763e5ed5b5e5fc5ef593d121f89db1b9",
+      "name": "autocreator"
+    },
+    {
+      "command": "git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver docs/apps/wavefront-weaver",
+      "exit_code": 0,
+      "finished": "2026-12-27T01:45:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.baseline.log",
+      "log_sha256": "92711ab6255028ef526e10972cb313686046a86d82814633f32664c91d92cc9e",
+      "name": "baseline"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:46:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.catalog.log",
+      "log_sha256": "5f34a20c410c81cd9a2e97ba384ddd956f0ea2822a5db885957fc160c1857642",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:35:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.ci-mirror-c.log",
+      "log_sha256": "6f050ad9e231f0d2997550e03390f5566bc38bff3abcd54fd4a7f01719d42d11",
+      "name": "ci-mirror-c"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:26:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.docs-r2.log",
+      "log_sha256": "57e303f679792d6e796053a70155d79b758df383f24665aac443922890850956",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:51:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.docs.log",
+      "log_sha256": "157972a39056f4c2afaf2a4f23666a6cdbfa8f2c8b15510524241055c7154cb2",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T01:46:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.documented-decls-before.log",
+      "log_sha256": "37f0a452da33524631f9e5f38564464083fbc8354c6e2204aa45a0a1153c204e",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:03:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.documented-decls.log",
+      "log_sha256": "eedc2c4213493d4cf497b06924f2bfdf96da65ced86479cde4e1ca1131ffe71f",
+      "name": "documented-decls"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:00:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-build.log",
+      "log_sha256": "e7c116a58cb64a2f022bfd66dc43dff4d0e07c86a7d07f9fd017f614a8ff5f9a",
+      "name": "host-build"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:58:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-look-a2.log",
+      "log_sha256": "71c7282db877a98ffc698cab96f07381ab21bd2bb4681a7b65be95f5039c5a21",
+      "name": "host-look-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:02:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-look-all.log",
+      "log_sha256": "f9e253cf51898da0735eb6512fb3cf2ca61b7010b508494c35467e82a2511821",
+      "name": "host-look-all"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T05:30:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-look-pin.log",
+      "log_sha256": "56d00fe565ac79157db9f9b1c569d4a6a16398528c1fef9a6917fc700d145b30",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLook",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:05:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-look-r3.log",
+      "log_sha256": "07acdd2bcf9d150b10e7687eae7dcbe1a0dac0a0b8fa98bd7bab573466841415",
+      "name": "host-look-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:01:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-look.log",
+      "log_sha256": "251ef79ac5d046d3e9cf70be3dae08e867931fa3cf01fab3d13921e7b8822d11",
+      "name": "host-look"
+    },
+    {
+      "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target WavefrontWeaverScene",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:03:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.host-release-build.log",
+      "log_sha256": "f4ca628f6f2d5df018f4694e8b03393948ff32de007294900e2109bfd67417bc",
+      "name": "host-release-build"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/g1805/run_all.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T01:46:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.model.log",
+      "log_sha256": "483e80613e19c82f3a59c9bf3cf917867c10b300a93dc864eb4f1d642293ee41",
+      "name": "model"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverLookProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:01:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.probe.log",
+      "log_sha256": "0b22b8ec75d9555d429a309c70677ada8c16ab18446e026ec68ea6ae250b6bf0",
+      "name": "probe"
+    },
+    {
+      "command": "git diff --exit-code --stat 1769e6c06 -- Packages/ExperiencesRound03/WavefrontWeaver/Core Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverScene.swift Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverSceneCompiler.swift Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverGeometryDrawing.swift docs/apps/wavefront-weaver/stills",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:02:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.scene-sources-unchanged.log",
+      "log_sha256": "6fe41e42107e71450c5977e6a930eb2e3410f5a4f61bf0dcaf573e77aca927b4",
+      "name": "scene-sources-unchanged"
+    },
+    {
+      "command": "git log --oneline --grep=R03-G18-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:58:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.shared-untouched.log",
+      "log_sha256": "bd817d16a01c593834fc6f55bbf7a198729b318168fb7389e7c7c9036a32bafa",
+      "name": "shared-untouched"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverLookTests WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests --result-name r03g1805-look-27-x-r2",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:19:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.sim-27-look-x-r2.log",
+      "log_sha256": "cdc7b9c54380360c0b77b561992cb1632f26fb8e54920b2f0a49c1997b916566",
+      "name": "sim-27-look-x-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverLookTests WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests --result-name r03g1805-look-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:14:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.sim-27-look-x.log",
+      "log_sha256": "e314247d266ccdc4d91af823db1cf79c4d1bb82b53f46b08fd9c6e67f5083850",
+      "name": "sim-27-look-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests WavefrontWeaverExperienceTests/WavefrontWeaverStillTests WavefrontWeaverExperienceTests/WavefrontWeaverLitStillTests --result-name r03g1805-safety-27-x-r2",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:19:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.sim-27-safety-x-r2.log",
+      "log_sha256": "f2a4f86c9dd9fd78c4c9a893a7551fc38d9e95c9a25f278b0282c54155b1ef89",
+      "name": "sim-27-safety-x-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1805-safety-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:14:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.sim-27-safety-x.log",
+      "log_sha256": "93bb3d935a4b49a21a2faf53c559aa6c2d37cf2d59e0895c95e82282fca17123",
+      "name": "sim-27-safety-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:13:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.sim-build-27-x.log",
+      "log_sha256": "938852320ebd121930f2ac3127f845d8fbbc6a6eb9e5fa42ee4bde99df66120e",
+      "name": "sim-build-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLitStillTests --result-name r03g1805-stills-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:15:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.stills-27-x.log",
+      "log_sha256": "e91832ae187b5c24f5d66645730e27e683a739db7b48cf27dcdd626c15b8b922",
+      "name": "stills-27-x"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --ids ww-001 ww-021 ww-041 ww-061 ww-081 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:16:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.stills-copied-27.log",
+      "log_sha256": "cd22540b0190ce68ace43b5fcb4355a28df5a1ba87043e2fa21bbb0776055377",
+      "name": "stills-copied-27"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:16:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.stills-sums-27-r2.log",
+      "log_sha256": "3674e6323ada354754636d3ec8211d92d2591764e96c6c6d785367ec56c40667",
+      "name": "stills-sums-27-r2"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:16:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.stills-sums-27.log",
+      "log_sha256": "95634473fb9a1de32e5a85e68aee6c9e6c11faec8bb16053c6e8679f6c8a8aa9",
+      "name": "stills-sums-27"
+    },
+    {
+      "command": "git grep -n -F -e 'public var translucentClasses: Set<Int>' -e 'public static func farToNear(' HEAD -- docs/api/visualcore-public-api.txt",
+      "exit_code": 0,
+      "finished": "2026-12-27T01:46:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.translucent-present.log",
+      "log_sha256": "dc35a7ace92e620638dd1aa784dc12818d384acb1f77ff89decc34c121a0d9c0",
+      "name": "translucent-present"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:05:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.type-check-scan-r2.log",
+      "log_sha256": "7a2ac6b3dc240217ebee6a7a636895c5a08eff163fc3f8033b4d9a5f8158c224",
+      "name": "type-check-scan-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:48:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.type-check-scan.log",
+      "log_sha256": "b5c30dca5d10c5e8c6aa70f2f119e4b30d2c3259e168ee45baf809e20d0b8f9c",
+      "name": "type-check-scan"
+    },
+    {
+      "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverLitDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:03:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.ww-no-own-pass.log",
+      "log_sha256": "06513172822d382bcd4b73ec378121f545d648f1512f8f8d223ac3b561e8abfa",
+      "name": "ww-no-own-pass"
+    },
+    {
+      "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(' -- Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeavePartCodes.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:02:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.ww-no-own-sort.log",
+      "log_sha256": "6a5acfd822361185a110d49672f456e04a9a9da5ad8c0cdf7c247e2d6578aaae",
+      "name": "ww-no-own-sort"
+    },
+    {
+      "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverShaders.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:03:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.ww-no-vc-copy.log",
+      "log_sha256": "3aff86ffbdf9cdb9a1fdb879b6d33dba0ba6f7aa9eb1205cc7c1d1245c31295b",
+      "name": "ww-no-vc-copy"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 1769e6c06 Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift 251 257",
+      "exit_code": 0,
+      "finished": "2026-12-27T02:02:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G18-05.ww-scene-pins.log",
+      "log_sha256": "43c246e07e797159d6e8837d492a86e6a2e6d1852302eaffcd10e8dacc56c71a",
+      "name": "ww-scene-pins"
+    }
+  ],
+  "revision": "874da9dc9ba8b62dbccbd9a9c605dc55bec8a85b",
+  "revision_number": 1,
+  "sealed": "2026-12-27T06:46:34+00:00"
+}
