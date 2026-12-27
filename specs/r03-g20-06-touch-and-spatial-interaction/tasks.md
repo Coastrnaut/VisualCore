@@ -56,7 +56,8 @@ a physical destination, and no simulator figure is a device figure.
   the built ANGLE frameworks cloned into it. It is written as a relative path; the real path stands only in the
   attested argv. Another gate's folder is never removed. Every simulator run of this gate starts from it on iOS 27.2;
   iOS 26.5 belongs to X-R03-G20.
-- **`<scratch>`** is a folder outside the repository for drafts and briefs.
+- Drafts and briefs lie in a folder outside the repository; no argv names it. The model writes into
+  `.build/r03g2006-model/`, which git ignores (corrected at analyze, 2026-12-27).
 - **Paths:** `TL/` is `Packages/ExperiencesRound03/TimeLockLabyrinth/` in the ownership table; the tasks write
   paths in full.
 - **Order:** tests are drafted before the code they prove, from the contracts, never from the code. A Swift target
@@ -125,18 +126,17 @@ evidence. No test of this gate uses random numbers.
 | Level | Grid; gates, L, H; sentinels | Budget | Locked | `focusTick`, start and target | Start pattern per gate | Stored moves (gate:slot) | Used for |
 |---|---|---|---|---|---|---|---|
 | tl-001 | 4 × 4; 1, 3, 6; 1 | 6 | none | 4, 5 | 111 | 0:0, 0:2 | transcripts, scrub, readings, refusals, picks, stills |
-| tl-004 | 5 × 3; 1, 2, 6; 1 | 5 | none | 2, 5 | 11 | 0:1 | flash case 1 |
-| tl-005 | 6 × 3; 1, 2, 7; 1 | 5 | none | 4, 6 | 11 | 0:1 | flash case 6 |
-| tl-013 | 5 × 3; 1, 2, 6; 1 | 6 | none | 3, 5 | 01 | 0:0, 0:1 | flash case 2 |
+| tl-015 | 4 × 3; 1, 2, 5; 1 | 6 | none | 1, 4 | 10 | 0:0, 0:1 | flash cases 1 and 6 |
 | tl-019 | 4 × 3; 1, 2, 4; 1 | 6 | none | 3, 4 | 10 | 0:0, 0:1 | flash case 5 |
 | tl-021 | 8 × 4; 2, 3, 9; 1 | 6 | 1 | 6, 9 | 001, 110 | 0:0, 0:2 | transcripts, lock |
-| tl-026 | 7 × 4; 2, 3, 8; 1 | 6 | 1 | 4, 8 | 100, 011 | 0:0, 0:1 | picks |
-| tl-038 | 5 × 3; 2, 3, 8; 1 | 7 | 1 | 4, 6 | 101, 011 | 0:0, 0:1, 0:2 | flash case 8 |
-| tl-041 | 8 × 5; 2, 3, 12; 1 | 6 | none | 8, 11 | 011, 111 | 0:2, 1:0, 1:1 | transcripts, camera, step pick, stills |
-| tl-044 | 6 × 3; 2, 2, 9; 2 | 6 | none | 2, 7 | 11, 10 | 0:1, 1:0, 1:1 | step length, flash case 3 |
+| tl-026 | 7 × 4; 2, 3, 8; 1 | 6 | 1 | 4, 8 | 100, 011 | 0:0, 0:1 | picks, step pick |
+| tl-027 | 8 × 3; 2, 3, 11; 1 | 6 | 1 | 6, 9 | 010, 011 | 0:0, 0:1 | flash cases 3 and 8 |
+| tl-041 | 8 × 5; 2, 3, 12; 1 | 6 | none | 8, 11 | 011, 111 | 0:2, 1:0, 1:1 | transcripts, camera, stills |
+| tl-043 | 6 × 3; 2, 2, 7; 2 | 6 | none | 1, 7 | 10, 00 | 0:0, 0:1, 1:1 | flash case 7, an edited schedule |
 | tl-061 | 7 × 4; 3, 3, 17; 2 | 7 | 0 | 9, 15 | 010, 001, 010 | 1:1, 1:2, 2:1, 2:2 | order of the panes |
-| tl-072 | 5 × 5; 2, 4, 19; 2 | 7 | 1 | 4, 19 | 1011, 0100 | 0:0, 0:1, 0:2, 0:3 | flash case 4 |
-| tl-079 | 5 × 5; 3, 3, 19; 2 | 8 | 2 | 6, 17 | 110, 100, 100 | 0:0, 0:1, 0:2, 1:0, 1:2 | flash case 7, an edited schedule |
+| tl-071 | 6 × 5; 2, 3, 15; 1 | 7 | none | 10, 14 | 010, 001 | 0:1, 0:2, 1:1, 1:2 | step length, flash case 2 |
+| tl-076 | 5 × 4; 3, 3, 19; 2 | 8 | 0 | 10, 17 | 111, 001, 101 | 1:1, 1:2, 2:0, 2:1, 2:2 | a gate before a sentinel |
+| tl-078 | 7 × 4; 3, 3, 14; 1 | 8 | 2 | 9, 12 | 110, 100, 001 | 0:0, 0:1, 0:2, 1:0, 1:2 | flash case 4 |
 | tl-081 | 6 × 6; 3, 4, 26; 3 | 8 | none | 4, 24 | 1000, 1101, 1011 | 0:0, 0:3, 1:1, 1:3, 2:0, 2:3 | transcripts, picks, stills |
 | tl-098 | 8 × 7; 4, 5, 30; 3 | 10 | 3 | 14, 28 | 11011, 01111, 10000, 00100 | 0:1, 0:3, 0:4, 1:1, 1:3, 1:4, 2:0, 2:2 | the crowded picture |
 
@@ -186,8 +186,9 @@ evidence. No test of this gate uses random numbers.
   - Depends on: nothing.
 - [ ] T-R03G2006-002 (lead) Freeze the names that cross two agents and write the briefs.
   - Files: none.
-  - Work: the frozen list is contracts/interaction.md with K1 … K10. Each brief names its files, its contract section,
-    the research decisions, the fixtures table below and the tests of its tasks. A change goes into the contract first.
+  - Work: the frozen list is contracts/interaction.md with K1 … K10 and A1 … A17. Each brief names its files, its
+    contract section, the research decisions, the fixtures table below and the tests of its tasks. A change goes into
+    the contract first.
   - Expected: all nine agents may draft at once. Their installs wait as §Windows says.
   - Check: none here.
   - Requirements: FR-001 … FR-012.
@@ -196,22 +197,24 @@ evidence. No test of this gate uses random numbers.
   - Files: none.
   - Work: one row after the other, alone on the machine. The frames and toggles of the `mixed-…` rows are made first
     with the calls of quickstart.md §Model; each call stays under 290 s.
-  - Expected: turn: travel error at most 2.3e-13 points. Gains: every part rises at 0.16, and on the SC-008 levels more
-    at 0.8. Find: 313, 199 and 84 pixels. Memory below 1 MB. No mixed series above 6 swings, which is 3 flashes. All
-    are predictions, never evidence of the Swift code.
+  - Expected: turn: travel error at most 2.3e-13 points. Gains: every part rises at 0.16, and on the SC-008 levels
+    more at 0.8. Find: 635, 153 and 111 pixels. Memory below 1 MB. No mixed series above 7 swings, which is 3 flashes
+    (7 only on tl-071). All are predictions, never evidence of the Swift code.
+  - Check: `still-check`: `python3 -I -B .autonomy/private/lead-scripts/g2006/still_check.py`. It is the first row; if
+    it fails, the others are not run.
   - Check: `turn-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/quarter_turn.py`.
   - Check: `gain-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/gain_model.py`.
   - Check: `find-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/find_model.py`.
   - Check: `pane-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/pane_order.py`.
   - Check: `memory-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/memory_model.py`.
-  - Check: `mixed-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py series <scratch>/frames
-    12`.
-  - Check: `mixed-orders`: `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/frames
-    0 100 1 12`.
+  - Check: `mixed-model`: `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py series
+    .build/r03g2006-model/frames 12`.
+  - Check: `mixed-orders`: `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered
+    .build/r03g2006-model/frames 0 100 1 12`.
   - Check: `mixed-highlights`: `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered
-    <scratch>/frames 0 100 2 12`.
+    .build/r03g2006-model/frames 0 100 2 12`.
   - Check: `mixed-toggles`: `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered
-    <scratch>/toggles 0 100 1 12`.
+    .build/r03g2006-model/toggles 0 100 1 12`.
   - Requirements: FR-005 … FR-008; SC-006, SC-007 (model parts).
   - Depends on: nothing; an idle machine.
 - [ ] T-R03G2006-004 (lead) Package manifest and the starter fixture.
@@ -264,9 +267,11 @@ evidence. No test of this gate uses random numbers.
   - Work: 7 tests:
     - `pickIdsAreDisjoint`: the blocks at the rules' limits: 54, 6, 6, 4, 2 and 3, and the blocker; at most 75;
     - `pickablesCoverEveryPart`: 100 starts: exactly the slots, hubs, frames, drawn panes, echo fields, traveler,
-      sentinels and rail of the level; board, route tiles, sentinel rails, verdict marks and pointer spheres never; the
-      rail is code 0 of the cursor part alone. The largest number (41 on tl-099 predicted) and the bytes are `PROBE`
-      lines, the bytes below 1 MB;
+      sentinels and rail of the level; board, route tiles, sentinel rails, verdict marks and pointer spheres never;
+      the rail is code 0 of the cursor part alone. The largest number (41 predicted: tl-082, 087, 094, 096, 098 and
+      099, during a step into a tick with other doors closed; 40 at rest at `focusTick`) and the bytes are `PROBE`
+      lines, the bytes below 1 MB. The 100 compiled starts are one `static let` of the suite, because each sweep costs
+      8 s in a debug build (corrected at analyze, 2026-12-27);
     - `echoFieldsGiveTheirTick`: every body and tick of tl-001, tl-061 and tl-098: the centre of the echo and 0.10
       above and below it give its tick; a height that is not finite gives nothing;
     - `elementFramesUseTheElementIds`: gate k has the id k, Time has 16; the set equals the ids of `controls`;
@@ -435,7 +440,10 @@ transcripts keep the limits and leave the fingerprint unchanged.
       is the same call;
     - `ringAndOtherTilesStay`: an escaped level with the traveler on the exit (pre-mortem 12): the lit ring and every
       other tile are bit-equal with a gate selected at 0.16 and 0.8;
-    - `lintelLightStays`: the light of an open lintel is bit-equal at 0, 0.16 and 0.8 (pre-mortem 5);
+    - `lintelLightStays`: a fully open lintel (openness 1) has the same colour at 0, 0.16 and 0.8 within 1e-12 per
+      channel, because `GlassShading.tint` computes metal + (light − metal) · 1 and the last bit may differ: it does in
+      1,745 of 4,000 tried cases, by 4.4e-16 at most. At openness 0.5 the metal's half rises and the light's half is the
+      light times 0.5 (pre-mortem 5) (corrected at analyze, 2026-12-27);
     - `everyPartRises`: frame, tile (walked 0, 0.5, 1), open and closed slot, chosen or not, in use or not, free and
       locked hub: over 400 normals and five views, on faces turned to the view, the encoded luminance rises at 0.16, by
       0.031 at least *(prediction)*; the least per part is a `PROBE` line;
@@ -504,14 +512,15 @@ transcripts keep the limits and leave the fingerprint unchanged.
       visible pixels of the selection rises by at least 0.05 at 0.16 and by more at 0.8;
     - `everyVisiblePartRises`: the same gates: frame, tile, hub and each slot rises at 0.16 and more at 0.8, as pixel
       means; a part without a visible pixel is named in a `PROBE` line and not tested;
-    - `sixtyPixelsRise`: at least 60 pixels up by 0.05 on each of the three pictures, as the stills are drawn; 313, 199
-      and 84 predicted, as `PROBE` lines;
+    - `sixtyPixelsRise`: at least 60 pixels up by 0.05 on each of the three pictures, as the stills are drawn; 635, 153
+      and 111 predicted, as `PROBE` lines;
     - `onlyTheSelectionChanges`: **without the glow**, tl-081 gate 1 at the start and tl-001 with its target at
       tick 6, where the exit is lit: outside the silhouettes of frame, tile and dial, taken without the panes and grown
       by one pixel, every pixel stays;
     - `highlightDoesNotGlow`: **without the glow**: no lit pixel lies above 0.40 by more than one 8-bit step in linear
       light, and none reaches 0.55; the largest is a `PROBE` line;
-    - `panesAreDrawnFarToNear`: tl-061 at yaw 0.6 and 0.6 + π;
+    - `panesAreDrawnFarToNear`: tl-061 at yaw 0.6: panes 2, 1, 0; at 0.6 + π: 0, 1, 2, as literals
+      (corrected at analyze, 2026-12-27);
     - `litAndFlatShareTheCamera`: the same two views: one vertex projects within 0.5 points in both drawings.
   - Expected: they pass at T-044.
   - Check: none here.
@@ -532,11 +541,12 @@ transcripts keep the limits and leave the fingerprint unchanged.
 - [ ] T-R03G2006-022 [US3] (agent G) `setHighlight`, the camera, the order of the panes and the drawn state.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthLitDrawing.swift`;
     `Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthGeometryDrawing.swift`.
-  - Work: `camera`, `drawnScene`, `drawnPresent`, `setHighlight(_:gain:)`: frame, dial and route change their class; a
-    part whose codes failed stays in its base class with strength 0 (K1). Panes are ordered with
-    `SphereFraming.farToNear` and handed over again only when the order changed. The flat drawing gains `camera`, and
-    the lit one hands its own on. No GL call in a setter; `releaseGPU` and a tier change keep camera and highlight. A
-    seam that refuses the codes of a part stands inside `#if DEBUG || VISUALCORE_AUTOMATION`.
+  - Work: `camera`, `drawnScene`, `drawnPresent`, the internal `highlighted` and `highlightStrength` for tests, as the
+    sibling has them, `setHighlight(_:gain:)`: frame, dial and route change their class; a part whose codes failed
+    stays in its base class with strength 0 (K1). Panes are ordered with `SphereFraming.farToNear` and handed over
+    again only when the order changed. The flat drawing gains `camera`, and the lit one hands its own on. No GL call
+    in a setter; `releaseGPU` and a tier change keep camera and highlight. A seam that refuses the codes of a part is
+    `useSnapshotForTesting(_:)` (exists); a new one would stand inside `#if DEBUG || VISUALCORE_AUTOMATION`.
   - Expected: T-020 and T-030 pass on the simulator.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-004, SC-007.
@@ -545,9 +555,11 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPickingTests.swift`.
   - Work: the ray test of the lattice is written from triangles and the camera alone and calls neither the picker nor
     `Pickable`. Tests:
-    - `gateHidesTheSentinel`: tl-026, start, tick 1, 390 × 844, authored view: (185, 475) gives gate 1, not sentinel 0;
-    - `drawnTravelerIsPicked`: tl-041, target, frame 10 of 19 from tick 4 to 5: (155, 478) gives the traveler; on
-      either picture at rest it does not;
+    - `gateHidesTheSentinel`: tl-076, start, tick 1, 390 × 844, authored view: the test projects the centre of
+      sentinel 0, finds it within 1 point of (204, 505), and that point gives gate 0, not sentinel 0;
+    - `drawnTravelerIsPicked`: tl-026, target, frame 9 of 18 from tick 5 to 6: (236, 456) gives the traveler, and so do
+      the eight points 4 points around it; on either picture at rest none of the nine does, and the middle one gives
+      gate 0 (corrected at analyze, 2026-12-27);
     - `latticeAgreesWithTheRayTest`: tl-001, tl-026 and tl-081, start, `focusTick`, the 64 cell centres: the nearest
       surface, else the nearest piece within 22 points, else nothing;
     - `panePickedOnlyWhereDrawn`: a pane rolled up half-way is hit in its drawn half and not in the other.
@@ -655,8 +667,9 @@ action lists and fingerprints.
     - `objectOutsideTheViewHasNoElement`: "Reset view" brings it back; the key reaches it all the time;
     - `cameraDragOffersResetView`: the container action, only while the camera is moved;
     - `pictureAndPickingShareTheCamera`: after an orbit on tl-041 a pixel of a lit frame is picked as that gate;
-    - `fallbackDrawsWithTheControllersCamera`: a broken variant program gives `fallbackReason`, no highlight and the
-      same view after each camera event.
+    - `fallbackDrawsWithTheControllersCamera`: `failAfterBuildsForTesting` (exists) set to the number of parts built
+      so far breaks the next variant; that gives `fallbackReason`, no highlight and the same view after each camera
+      event (corrected at analyze, 2026-12-27).
   - Expected: they pass at T-046.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-007, FR-009, FR-010; SC-004, SC-005.
@@ -714,14 +727,14 @@ series and simulator frames of the fastest input keep the flash rules.
 - [ ] T-R03G2006-035 [P] [US5] (agent C) Tests of the step length and the pacer, written first.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthPacingTests.swift` (new).
   - Work: 13 tests. The expected frames come from the rests alone, never from the pacer. Tests:
-    - `sixteenFramesAreRefused`: the first test (pre-mortem 2): tl-044 with 16 frames throws `stepLength`; 0 and 19 are
-      taken;
+    - `sixteenFramesAreRefused`: the first test (pre-mortem 2): tl-071 with 16 frames throws `stepLength`; 0 and 20
+      are taken;
     - `stepLengthOfEveryLevel`: 100 levels: the floor is 16 … 20 frames; one frame less throws;
     - `fastestInputKeepsTheRules`: 180 frames, a new wish at every frame: ticks, edits, selections, gains, levels and
       all mixed, with and without Reduce Motion: cuts at least 16 frames apart, opposite steps and steps after a cut
       after at least 16;
     - `lastWishRestsWithin56Frames`: at rest at most 56 frames after the last wish; the largest is a `PROBE` line;
-    - `longRunsTurnAfterTheRest`: tl-044, start, from tick 5 one on, two back, two on;
+    - `longRunsTurnAfterTheRest`: tl-071, start, from tick 10 one on, two back, two on;
     - `contentChangesAreCuts`: schedule, selection, chosen slot, gain and level;
     - `gainWithoutSelectionIsNoChange`: Increase Contrast switched with nothing selected gives `hold`;
     - `editDuringAStepIsNeverBlended`: the step ends in the old schedule, then the cut waits 16 frames;
@@ -753,7 +766,7 @@ series and simulator frames of the fastest input keep the flash rules.
     - `fallbackAnswersCutsOnly`: with step length 0 no two changes of the flat picture lie nearer than 16 frames;
     - `selectionSlotAndScrubStills`: tl-001, tl-041 and tl-081, each `-selection`, `-slot` and `-scrub`, as SC-008
       says; written only when the switch names a folder;
-    - `crowdedLevelPictures`: gate 0 of tl-098 and gate 1 of tl-093, slot 0, start, gain 0.16, at 256 × 256 and at 390
+    - `crowdedLevelPictures`: gate 0 of tl-098 and gate 1 of tl-082, slot 0, start, gain 0.16, at 256 × 256 and at 390
       × 844, each beside its unselected frame, eight pictures: written into the folder `look` below the switch's
       folder, for the eye only (K8).
   - Expected: they pass at T-046. The suite then holds 18 tests.
@@ -771,12 +784,15 @@ series and simulator frames of the fastest input keep the flash rules.
 - [ ] T-R03G2006-039 [P] [US5] (agent I) The eight flash cases.
   - Files: `Packages/ExperiencesRound03/TimeLockLabyrinth/ExperienceTests/TimeLockLabyrinthPacingFlashTests.swift`
     (new).
-  - Work: 180 frames at 128 × 128 in the authored view with the glow, through `LabyrinthPicturePacer` and `show`, a new
-    wish at every frame, the beat running with the frame index. The cases are those of SC-R03G2006-006, among them two
-    that no stored schedule shows: tl-079 from tick 11 with slot 1 of gate 1 toggled, a schedule a player edited, and
-    tl-038 with a highlight at gain 0.8. `FlashCounter`, 8 × 8 regions, every 60-frame window. Tests:
-    - `eightCasesStayCalm`: at most 3 flashes each; the frames on which the drawing took a cut or began a step, read
-      from `drawnPresent` and `drawnScene`, equal the list computed from the rests (K5); the largest region change over
+  - Work: 180 frames at 128 × 128 in the authored view with the glow, through `LabyrinthPicturePacer` and `show`, the
+    beat running with the frame index. The cases and the wish rule are those of the table of SC-R03G2006-006; cases 6
+    and 7 leave the stored schedules, case 8 has a highlight at gain 0.8. A round that does not return to its start
+    makes the test fail (corrected at analyze, 2026-12-27). `FlashCounter`, 8 × 8 regions, every 60-frame window.
+    Tests:
+    - `eightCasesStayCalm`: at most 3 flashes each; the frames of the cuts and steps the pacer answered equal
+      the list computed from the rests, and on every frame `drawnScene`, `drawnPresent`, `highlighted` and
+      `highlightStrength` equal what was answered: `pacer.shown` at rest and in the last frame, the running step else
+      (K5) (corrected at analyze, 2026-12-27); the largest region change over
       the eight is at least 0.1;
     - `eightCasesStayCalmUnderReduceMotion`: the same with cuts only.
   - Expected: at most 3 flashes *(prediction)*. They pass at T-045.
@@ -844,7 +860,7 @@ series and simulator frames of the fastest input keep the flash rules.
     --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `release-build`: `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target
     TimeLockLabyrinthScene`.
-  - Check: `one-pacer-door`: `git grep --no-index -c -E -e "TickPacer<" --
+  - Check: `one-pacer-door`: `git grep --no-index -c -E -e "TickPacer[<(]" --
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/TimeLockLabyrinth/Experience`.
   - Check: `no-vc-copy`: `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
     Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift`.
@@ -875,9 +891,10 @@ series and simulator frames of the fastest input keep the flash rules.
 - [ ] T-R03G2006-045 (lead) The flash count on iOS 27.2, before any still is taken.
   - Files: none.
   - Work: the switch stays unset.
-  - Expected: 2 tests; at most 3 flashes in every case. If a case shows a fourth, both rests become 20, then the step
-    length grows, in spec, data model and settings, never the bound; the `mixed-…` rows, `pacing-host`, the pin runs
-    and this row are repeated.
+  - Expected: 2 tests; at most 3 flashes in every case; case 2 is the nearest, 7 changes predicted. If a case shows a
+    fourth after a turn of several steps, the step length grows by 4 frames; after a cut, both rests become 20, in
+    spec, data model and settings, never the bound; the `mixed-…` rows, `pacing-host`, the pin runs and this row are
+    repeated.
   - Check: `sim-27-pacing`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing`.
@@ -897,15 +914,16 @@ series and simulator frames of the fastest input keep the flash rules.
   - Depends on: T-045.
 - [ ] T-R03G2006-047 (lead) Look at the crowded level, then at the nine stills; only then copy and commit.
   - Files: `docs/apps/time-lock-labyrinth/stills-input/ios27/` (nine PNGs, `SHA256SUMS` by `shasum -a 256`).
-  - Work: **first the eight pictures of `look`**: tl-098, the most crowded level, and tl-093 gate 1, which has the
-    fewest lit pixels (36 predicted), at 256 × 256 and at phone width, beside the unselected frame. Then each still in
+  - Work: **first the eight pictures of `look`**: tl-098, the most crowded level, and tl-082 gate 1, which has the
+    fewest lit pixels (40 predicted), at 256 × 256 and at phone width, beside the unselected frame. Then each still in
     full size beside the unselected lit still of its level. Look for a piece of the selected gate that stayed dark: in
     R03-G19-06 only the picture showed that the rod had been left out. `look` is not committed.
   - Expected: the selected gate is told from its neighbours at both sizes; frame, tile and dial are lit where they are
     visible; an open lintel and the exit ring are not darker; the scrub stands between two ticks. If the gate is not
-    found, `tileShare` becomes 3 first; whatever is still open is named in the hand-over to R03-G20-07. Nine stills at
-    0/255, sums ok, the earlier stills untouched. One sentence per picture goes into research.md. A dark piece is a
-    finding for T-018 and T-021, not a remark. iOS 26.5 is left to X-R03-G20.
+    found, `tileShare` becomes 3 first. On tl-082 the gates stand so close that the model picture does not tell gate 1
+    from gate 0; that alone is no failure of the row, it is named in the hand-over. Whatever is still open is named in
+    the hand-over to R03-G20-07. Nine stills at 0/255, sums ok, the earlier stills untouched. One sentence per picture
+    goes into research.md. A dark piece is a finding for T-018 and T-021, not a remark. iOS 26.5 is left to X-R03-G20.
   - Check: `stills-copy-equal`: `python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-input/ios27
     --b <export>/docs/apps/time-lock-labyrinth/stills-input/ios27 --ids tl-001-selection tl-001-slot tl-001-scrub
     tl-041-selection tl-041-slot tl-041-scrub tl-081-selection tl-081-slot tl-081-scrub --limit 0`.
@@ -1135,7 +1153,7 @@ series and simulator frames of the fastest input keep the flash rules.
 | Run-check row of plan.md | Task |
 |---|---|
 | `baseline`, `documented-decls-before` | T-001 |
-| `turn-model`, `gain-model`, `find-model`, `pane-model`, `memory-model`, `mixed-model`, `mixed-orders`, `mixed-highlights`, `mixed-toggles` | T-003 |
+| `still-check`, `turn-model`, `gain-model`, `find-model`, `pane-model`, `memory-model`, `mixed-model`, `mixed-orders`, `mixed-highlights`, `mixed-toggles` | T-003 |
 | `awaited-pieces`, `host-build` | T-004 |
 | `look-twin`, `look-pin-lines`, `scene-pin-lines` | T-019 |
 | `picking-host`, `pacing-host` | T-040 |

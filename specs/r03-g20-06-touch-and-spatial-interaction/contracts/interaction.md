@@ -378,6 +378,10 @@ extension TimeLockLabyrinthLitDrawing {
     /// What the last accepted request drew: the snapshots and the present that picking reads.
     public var drawnScene: LabyrinthDrawnScene { get }
     public var drawnPresent: LabyrinthPresent { get }
+    /// What is lit now (internal; tests): a cut of the selection alone changes nothing else that can be read
+    /// (corrected at analyze, 2026-12-27).
+    var highlighted: LabyrinthSelection? { get }
+    var highlightStrength: Double { get }
     /// Highlights the door frame, the floor tile, the dial and the chosen slot of a gate; nil or a gain of 0 highlights
     /// nothing.
     public func setHighlight(_ selection: LabyrinthSelection?, gain: Double)
@@ -426,9 +430,10 @@ extension TimeLockLabyrinthLitDrawing {
   exit ring gives light at 0.66 and more, so a cap of 0.40 on it would put out the exit whenever a gate is selected. In
   24 levels the last gate stands on the exit cell; its tile is lit, the ring around it stays as it is.
 - **After the class cap, where s > 0:** `vc_capLuminance(colour + role · s, 0.40)`. A closed slot's own cap is 0.25 ·
-  `closedShade`; its raised cap is 0.40 like the others (`SelectionHighlight.raisedCap`).
-- **The lintel is two terms.** The highlight goes to its capped metal, before the blend with the door's light. The light
-  itself is neither raised nor capped: at 0.74 · doorGlow it lies above 0.40, and the raised cap would dim an open door.
+  `closedShade`; its raised cap is 0.40 like the others (`SelectionHighlight<LabyrinthSelection>.raisedCap(_:)`).
+- **The lintel is two terms.** The highlight goes to its capped metal, before the blend with the door's light. The
+  light itself is neither raised nor capped (equal within 1e-12 at openness 1; the blend may differ in the last bit):
+  at 0.74 · doorGlow it lies above 0.40, and the raised cap would dim an open door.
 - Codes: dial k: s … s with the hub at code L; frame of door k: 0 … 2; tile: the gate's route index alone. **A part
   without codes is never highlighted**: it stays in its base class. A door without codes is drawn in one piece, so its
   pane and the light of its lintel would light up with it; a route would light every tile. Strip and words still give

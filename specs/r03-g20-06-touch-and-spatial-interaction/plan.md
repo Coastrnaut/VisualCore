@@ -23,7 +23,7 @@ tested.
   `LabyrinthPicturePacer`, whose content carries a length that cannot be made shorter than the level's own [D2].
 - **`highlightGain` is 0.16, not the spec's 0.5**: at 0.5 the open slots stand at the cap and Increase Contrast adds
   nothing [M, D5].
-- **The picture rests 16 frames, not 6 and 10**: schedules a player can reach by edits show 4 flashes at the spec's
+- **The picture rests 16 frames, not 6 and 10**: tl-071 at its start shows 4 flashes at the spec's
   rests, and also at its fallback of 12 [M, D3].
 - **All shared pieces are in the sources** (commits `ba0c2c24f`, `23e16e274`, `7ba6db2d7`).
 
@@ -219,8 +219,8 @@ XcodeGen: no change. Neither `project.yml` nor the app names this game before R0
 
 | # | What went wrong | Early test |
 |---|---|---|
-| 1 | a fourth flash on the simulator, on a schedule the model did not draw | the flash cases run as soon as the drawing has `show`, before the stills; first answer 20 and 20 frames, then a longer step, never the bound |
-| 2 | someone calls the pacer with 16 frames | `LabyrinthStepLength` refuses 16 for tl-044 in the first pacing test; `one-pacer-door` finds a second call |
+| 1 | a fourth flash on the simulator, on a schedule the model did not draw | the flash cases run as soon as the drawing has `show`, before the stills; first answer after a turn of several steps 4 frames more per step, after a cut 20 and 20 frames, never the bound |
+| 2 | someone calls the pacer with 16 frames | `LabyrinthStepLength` refuses 16 for tl-071 in the first pacing test; `one-pacer-door` finds a second call |
 | 3 | the turn leaks into an orbit, or a second finger jumps | the turn tests come first: 100 orbit touches byte-equal with and without `ScrubTurn`; second finger after a scrub |
 | 4 | the variants change an unselected frame | `sim-27-base`, the byte comparison of the five stills, right after the shader edit |
 | 5 | an open door gets darker when it is selected | twin test: lintel light at gain 0 and 0.8 differ by nothing |
@@ -242,7 +242,7 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 | 2 | `sim-build-27` |
 | 3 | `sim-27-base` first: the unselected picture did not move, byte for byte; then `sim-27-lit` |
 | 4 | `sim-27-pacing`, then `sim-27` with stills written |
-| 5 | look at the selection on the most crowded level (tl-098) and on the one with the fewest lit pixels (tl-093 gate 1), at 256 × 256 and at 390 × 844, and at the nine stills; only then copy, `SHA256SUMS`, `stills-copy-equal` |
+| 5 | look at the selection on the most crowded level (tl-098) and on the one with the fewest lit pixels (tl-082 gate 1), at 256 × 256 and at 390 × 844, and at the nine stills; only then copy, `SHA256SUMS`, `stills-copy-equal` |
 
 Device automation is prepared by X-R03-G20 and stays disabled behind `guard-device`.
 
@@ -251,33 +251,38 @@ Device automation is prepared by X-R03-G20 and stays disabled behind `guard-devi
 Each is `python3 scripts/migration_ledger.py run-check --gate R03-G20-06 --name <name> -- <argv>` with `--timeout 540`,
 or 900 for the script tests. Reruns take `-r2`, `-r3`. `<base>` is the commit before this gate's first change. Quotes
 only keep a shell from reading a pattern; `\|` in the table is a plain `|`. `<scene pin lines>` and `<look pin lines>`
-are line numbers read at the start (today 52 to 56 and 73 to 75).
+are line numbers read at the start (today 52 to 56 and 73 to 75). `.build/r03g2006-model/` holds the model's frames; git
+ignores it, so its argvs need no private path. The row helper fills `<export>` and `<base>` from the environment names
+`EXPORT` and `BASE` (corrected at analyze, 2026-12-27).
 
 | Name | Argv | Proves |
 |---|---|---|
 | `baseline` | `git diff --exit-code --stat 022f47700 -- Packages/ExperiencesRound03/TimeLockLabyrinth docs/apps/time-lock-labyrinth` | the game's sources did not move since the plan's commit; run before the first change |
 | `awaited-pieces` | `git grep -n -E -e "public struct (TickPacer\|TickScrub\|DrawnStatePacer\|PuzzleSlotStrip\|TickScrubSession\|PuzzleTimeStrip)[<: ]" -e "static let finished" -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources` | the pieces of R03-G18-06 and R03-G19-06 stand; seven lines are expected |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2006-tl-api-before.txt --update` | game count before |
+| `still-check` | `python3 -I -B .autonomy/private/lead-scripts/g2006/still_check.py` | the model draws what the game draws: five recorded stills, at most 0.006 per channel; the first model row |
 | `turn-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/quarter_turn.py` | mapping, rounding, pinch; prediction only |
 | `gain-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/gain_model.py` | rise and room of every gain; prediction only |
 | `find-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/find_model.py` | the lit parts, their pixels and rise on tl-001, 041 and 081; prediction only |
 | `pane-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/pane_order.py` | order by centres is right; prediction only |
 | `memory-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/memory_model.py` | the 1 MB bound; arithmetic |
-| `mixed-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py series <scratch>/frames 12` | mixed series stay at 3 flashes or below; prediction only; needs the frames of quickstart.md §Model |
-| `mixed-orders` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/frames 0 100 1 12` | every order of six steps and edits; prediction only |
-| `mixed-highlights` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/frames 0 100 2 12` | every order of six steps and selections; prediction only |
-| `mixed-toggles` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/toggles 0 100 1 12` | the same on edited schedules of 23 levels; prediction only |
+| `mixed-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py series .build/r03g2006-model/frames 12` | mixed series stay at 3 flashes or below; prediction only; needs the frames of quickstart.md §Model |
+| `mixed-orders` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered .build/r03g2006-model/frames 0 100 1 12` | every order of six steps and edits; prediction only |
+| `mixed-highlights` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered .build/r03g2006-model/frames 0 100 2 12` | every order of six steps and selections; prediction only |
+| `mixed-toggles` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered .build/r03g2006-model/toggles 0 100 1 12` | the same on edited schedules of 25 levels; prediction only |
 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest and sources build |
 | `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthHighlightTwinTests` | SC-007 on the CPU |
 | `look-pin-lines` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthLookTests.swift 73 75` | look digest lines untouched |
 | `scene-pin-lines` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/TimeLockLabyrinth/SceneTests/TimeLockLabyrinthSceneTests.swift 52 56` | scene digest lines untouched |
 | `picking-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPickingTests` | SC-002, US3 |
-| `interaction-host-1`, `-2`, `-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthInteractionTests` | SC-001, SC-003 (reach), SC-004 (limits), SC-005, SC-008; runs 1 and 2 agree, run 3 asserts the pin |
+| `interaction-host-1` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthInteractionTests` | SC-001, SC-003 (reach), SC-004 (limits), SC-005, SC-008; first pin run |
+| `interaction-host-2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthInteractionTests` | the same; its digest equals run 1 |
+| `interaction-host-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthInteractionTests` | the same; asserts the pin |
 | `pacing-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthPacingTests` | SC-006 on the host |
 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests` | the whole scene bundle |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target TimeLockLabyrinthScene` | release compiles |
-| `one-pacer-door` | `git grep --no-index -c -E -e "TickPacer<" -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/TimeLockLabyrinth/Experience` | exactly one file of the game names the pacer: `TimeLockLabyrinthPacing.swift` |
+| `one-pacer-door` | `git grep --no-index -c -E -e "TickPacer[<(]" -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene Packages/ExperiencesRound03/TimeLockLabyrinth/Experience` | exactly one file of the game names the pacer: `TimeLockLabyrinthPacing.swift` |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift` | no shared GLSL function redefined |
 | `shared-untouched` | `git log --oneline <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering Packages/ExperiencesRound03/PendulumTimeglass docs/api` | every commit it prints names another gate: none of this gate, and none without a gate, edits shared code or the sibling |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
@@ -389,15 +394,15 @@ For the lead to write back; each is a correction found while planning. S11 chang
 | S8 | SC-005 "a second finger being Escape or a returned tick" | a returned tick only; an orbit has "Reset view" as its key | Escape clears the selection |
 | S9 | FR-002 and 157 / 549 pickables | one echo field per body: 41 / 75 pickables, the tick from the height | memory and work (D8) |
 | S10 | exit gates, FR-012: what to do when VisualCore changes | nothing changes: all shared pieces came with earlier gates | R03-G19-06, second lift |
-| S11 | O2, settings table, FR-006: `turnRest` 6, `cutGap` 10 | 16 and 16 | O2 lets the rests grow when a sequence passes 3 flashes; edited schedules do at 6 and 10, and at 12 [M] |
-| S12 | SC-006: six flash cases, all on stored schedules | a seventh on an edited one | the worst found is on an edited schedule |
+| S11 | O2, settings table, FR-006: `turnRest` 6, `cutGap` 10 | 16 and 16 | O2 lets the rests grow when a sequence passes 3 flashes; tl-071 does at 6 and 10, and at 12 [M] |
+| S12 | SC-006: six flash cases, all on stored schedules | eight, two of them with an edit, one with a highlight | an edit and a selection are cuts between the steps |
 
 ## Rulings of the lead (2026-12-27)
 
 | Id | Ruling | Where |
 |---|---|---|
 | Q1 | `highlightGain` 0.16, `dialShare` 0.6. The rise of 0.05 binds only parts with at least 8 visible pixels at the size of the stills; smaller parts just have to rise | A5, D5, SC-007 |
-| Q2 | the seventh flash case is in: tl-079 target from tick 11, slot 1 of gate 1 toggled, one step on, one back, one on, two back | D3, SC-006 |
+| Q2 | the seventh flash case is in: tl-079 target from tick 11, slot 1 of gate 1 toggled, one step on, one back, one on, two back. Its place is kept; at analyze the case became tl-043 start from tick 5, because the first came from a mirrored picture (A1, A2) | D3, SC-006 |
 | Q3 | the game whose gate is open leaves the CI group above 459 s | §CI groups |
 | Q4 | `turnRest` 16 and `cutGap` 16; the sibling's edited schedules are searched by the lead | A3, D3 |
 | Q5 | the two lifts are done inside R03-G19-06; this gate has no shared change, no window, no API update, no reference regression, and edits nothing of Pendulum Timeglass | §Summary |
@@ -431,3 +436,27 @@ second lesson. The real stills decide: if a selected gate is not found on them, 
 | K8 | plan §Simulator route; quickstart | nobody looks at a crowded level before the stills are committed | tl-098 and tl-093 gate 1, at 256 × 256 and 390 × 844 |
 | K9 | plan §Run-checks | the orders with a selection, on which the eighth flash case rests, had no row | `mixed-highlights` |
 | K10 | plan §Run-checks, §CI groups; data-model §Fixture | `documented-api-*` does not check `///`; the host tests are pushed before their CI group is measured; a committed starter with "RECORD" | what each row proves; an early mirror above 60 s more; a starter without `digest` |
+
+## Corrections found at analyze (2026-12-27)
+
+| Id | Where | Fault | Correction |
+|---|---|---|---|
+| A1 | the model; every place, size, picture and flash figure | the model drew row 0 at the far edge, the game draws it at the near one: a mirrored board | sign corrected in four scripts, figures computed again, `still_check.py` against five recorded stills |
+| A2 | SC-006, D2, D3, D13, counterexample 3, T-035, T-039, fixtures | the flash cases were the worst of the mirrored picture; the worst real schedule, tl-071 at its start, was in none | eight new cases; the searches repeated |
+| A3 | O2, D3 | "two changes below a fourth flash" is wrong: one on tl-071, and longer rests do not widen it | said so; after a turn of several steps the step grows first |
+| A4 | SC-006, T-039 | three of the eight rows do not return to their start, so "repeated to the end" leaves 0 … H; when the next wish comes was not said | closed rounds and a wish rule |
+| A5 | US3 scenario 2, `drawnTravelerIsPicked` | (155, 478) on tl-041 names nothing in the real scene | tl-026, frame 9 of 18, (236, 456), 5.6 points of margin |
+| A6 | US3 scenario 1, `gateHidesTheSentinel` | (185, 475) on tl-026 gives the sentinel | tl-076, tick 1, (204, 505), 3.8 points of margin |
+| A7 | SC-006, T-039 | the list of cuts and steps cannot be read from the drawing: selection cuts and first frames are invisible there | list from the pacer's answers; the drawing's state compared on each frame |
+| A8 | T-020 `panesAreDrawnFarToNear` | expected orders without literals, and reversed in the model | 2, 1, 0 and 0, 1, 2 |
+| A9 | SC-007, T-020, T-047 | predictions 313, 199, 84 and "fewest pixels on tl-093" from the mirrored picture | 635, 153, 111; tl-082 gate 1 |
+| A10 | T-017 `lintelLightStays` | bit equality is false in 1,745 of 4,000 cases | within 1e-12 |
+| A11 | §Run-checks | the row `interaction-host-1, -2, -3` cannot be read by the row helper | three rows |
+| A12 | §Run-checks, quickstart | the model rows had a placeholder that needs a private path in the evidence | `.build/r03g2006-model/` |
+| A13 | `one-pacer-door` | the pattern missed a call without a written type | `TickPacer[<(]` |
+| A14 | `fallbackDrawsWithTheControllersCamera` | no way named to break a variant | `failAfterBuildsForTesting`, which exists |
+| A15 | contract | `raisedCap` spelled without type and argument | `SelectionHighlight<LabyrinthSelection>.raisedCap(_:)` |
+| A16 | data-model, T-007 | 41 pickables on one level; it is six; the 100 compiled starts cost 8 s for each sweep | six levels; compiled once for the suite |
+| A17 | §Run-checks, T-003 | nothing tied the model to the drawn game | row `still-check`, the first one |
+
+Older figures in the checklists and in F1 … F22 and K1 … K10 stand as the history of those steps.

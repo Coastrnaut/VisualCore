@@ -29,10 +29,11 @@ VisualCore and VisualCoreRendering, read on 2026-12-27 between HEAD `b3aacb771` 
 
 **Three kinds of figures**, marked where they appear:
 - **[M]**: computed on 2026-12-27 by the Python models in `.autonomy/private/lead-scripts/g2006/`. They read only the
-  stored curriculum and write rules, layout, camera and picture out again; they do not run the Swift code. Self-checks:
-  all 100 stored witnesses reach their targets and escape, and the count of the target steps repeats the recorded search
-  of R03-G20-05 (120, 57, 2 and 0 of 1,365 steps at 4 flashes with 0, 2, 4 and 6 resting frames). They predict; the
-  tests measure.
+  stored curriculum and write rules, layout, camera and picture out again; they do not run the Swift code.
+  Self-checks: all 100 stored witnesses reach their targets and escape, and the model's picture of the five lit stills
+  differs from the recorded PNGs by 0.004 per channel at most. The first model drew row 0 at the far edge, the game
+  draws it at the near one: every figure of a place, a size or a picture was computed again (corrected at analyze,
+  2026-12-27). They predict; the tests measure.
 - **[L]**: read from the run-check log `R03-G20-05.sim-27-safety-x`.
 - **To be measured**: everything else about the unbuilt feature. All behaviour below is a proposal until its test ran.
 
@@ -118,27 +119,28 @@ gives the same play state whatever the input method.
 
 ## What the model says about sizes [M]
 
-Authored camera, target schedules, all 100 levels: 225 gates with 760 slots. The last row is the closest legal zoom.
+Authored camera, target schedules, all 100 levels: 225 gates with 760 slots. The last row is the closest legal zoom
+(figures corrected at analyze, 2026-12-27).
 
 | Target | 390 × 844: min / median / max | 844 × 390 | 1,024 × 768 |
 |---|---|---|---|
-| dial, width | 17.1 / 25.3 / 43.6 pt | 14.1 / 22.4 / 41.9 | 27.8 / 44.2 / 82.5 |
-| dial, height (foreshortened) | 10.4 / 15.2 / 25.3 pt | 8.7 / 14.6 / 25.3 | 17.1 / 28.7 / 49.8 |
-| slot sector, width | 4.9 / 10.2 / 36.6 pt | 4.0 / 9.2 / 36.4 | 7.9 / 18.0 / 71.6 |
-| slot sector, height | 1.8 / 4.5 / 10.9 pt | 1.5 / 4.5 / 13.5 | 3.0 / 8.9 / 26.7 |
-| gate (door and dial), height | 27.2 / 40.9 / 70.6 pt | 22.9 / 36.5 / 67.0 | 45.1 / 71.8 / 131.9 |
-| distance to the nearest other gate | 13.6 / 34.8 / 158.1 pt | 11.9 / 32.2 / 150.4 | 23.4 / 63.4 / 296.2 |
-| traveler, diameter | 10.4 / 15.1 / 22.7 pt | 8.4 / 13.1 / 19.3 | 16.5 / 25.9 / 37.9 |
-| path echo, diameter | 4.5 / 7.4 / 11.2 pt | 3.8 / 7.5 / 11.2 | 7.5 / 14.8 / 22.1 |
+| dial, width | 17.1 / 24.9 / 43.6 pt | 13.8 / 21.7 / 42.1 | 27.1 / 42.8 / 82.9 |
+| dial, height (foreshortened) | 10.2 / 15.2 / 25.7 pt | 8.6 / 14.5 / 29.8 | 17.0 / 28.5 / 58.6 |
+| slot sector, width | 5.4 / 10.1 / 36.6 pt | 4.3 / 9.2 / 36.4 | 8.4 / 18.2 / 71.6 |
+| slot sector, height | 1.8 / 4.4 / 12.6 pt | 1.6 / 4.7 / 15.6 | 3.1 / 9.2 / 30.6 |
+| gate (door and dial), height | 27.6 / 40.7 / 70.6 pt | 22.3 / 35.8 / 70.7 | 43.9 / 70.6 / 139.2 |
+| distance to the nearest other gate | 13.5 / 32.3 / 163.8 pt | 11.8 / 29.1 / 156.4 | 23.1 / 57.4 / 308.1 |
+| traveler, diameter | 10.7 / 14.9 / 23.7 pt | 8.7 / 12.6 / 21.1 | 17.2 / 24.7 / 41.5 |
+| path echo, diameter | 4.7 / 7.3 / 11.5 pt | 4.1 / 7.4 / 12.3 | 8.0 / 14.5 / 24.2 |
 | distance of neighbouring ticks (straight up) | 5.5 / 8.2 / 12.5 pt | 5.0 / 7.5 / 11.6 | 9.9 / 14.8 / 22.8 |
-| dial, width at yaw 0, pitch 1.2, distance 1.2 r | 45.0 / 77.2 / 149.4 pt | 20.8 / 35.7 / 69.0 | 41.0 / 70.3 / 136.0 |
+| dial, width at yaw 0, pitch 1.2, distance 1.2 r | 48.3 / 76.1 / 149.4 pt | 22.3 / 35.2 / 69.0 | 44.0 / 69.3 / 136.0 |
 
 - **No slot sector reaches 44 × 44 points in any of the three authored views** (0 of 760), and no whole gate does on the
   phone (0 of 225). So the picture cannot carry the edit; the slot strip (FR-R03G2006-004) does. The longest loop of the
   curriculum has 5 slots, 220 points; the rules' limit of 8 needs 352, one row on a 390-point window.
-- Of the 205 gates that have a neighbour, 124 have it within 44 points on the phone and 56 within 22.
-- At the target's focus tick every gate shows at least 196 square points and the traveler is never hidden. Echoes and
-  cursor rail, with their 22-point surroundings, cover 5 … 13 % of the phone's picture (median 7 %); 85 … 92 % is
+- Of the 205 gates that have a neighbour, 127 have it within 44 points on the phone and 58 within 22.
+- At the target's focus tick every gate shows at least 164 square points and the traveler is never hidden. Echoes and
+  cursor rail, with their 22-point surroundings, cover 5 … 13 % of the phone's picture (median 7 %); 84 … 92 % is
   neither a gate, a body nor time and orbits the camera.
 - Edits: 1 … 9 in the stored witnesses, 362 in total; the longest is tl-100 with 9. Budgets are 5 … 11, at least 2 above
   the witness. Undo must go back over all edits and over restarts.
@@ -163,23 +165,25 @@ The lead decided these five under the owner's standing delegation. [M] marks a f
   rest between steps the same way (corrected at plan, 2026-12-27), and each level at its own step length, never shorter:
   the input settings and the pacer of this game refuse a shorter one. The simulator count of SC-R03G2006-006 confirms
   it; if a series there shows more than 3 flashes the rests or the step length grow, never the bound (O2).
-  - The first answer was a rest of 6 and a gap of 10. They keep 3 flashes on the stored schedules for steps to and fro
-    and for walks, but not on every schedule that a player reaches by an edit: tl-079 with one slot toggled shows 4, and
-    still does with a rest of 12. With 16 and 16 no searched series is above 6 changes, 3 flashes [M]
-    (corrected at plan, 2026-12-27).
-  - To and fro over one step, with 6 resting frames, no step of the 100 targets or the 100 starts is above 3 flashes, at
-    16 frames per step and at the levels' own lengths [M]. Without a rest 120 target and 118 start steps reach 4 at 16
-    frames. [L] shows the same on two target steps: 4 without a rest, 3 with 6.
+  - The first answer was a rest of 6 and a gap of 10. They fail already on a stored schedule: tl-071 at its start
+    shows 4 flashes to and fro between ticks 9 and 10 and on a walk that turns, and on the walk still with a rest of
+    12. With 16 and 16 no searched series is above 7 changes, 3 flashes [M] (corrected at plan and at analyze,
+    2026-12-27).
+  - To and fro over one step at the levels' own lengths, without a rest 49 target and 57 start steps reach 4 flashes;
+    with 6 resting frames it is one start step (tl-071), with 16 none [M] (corrected at analyze, 2026-12-27). [L] shows
+    two target steps: 4 without a rest, 3 with 6.
   - **The to-and-fro count is not enough.** A walk that goes on in one direction and then turns has no rest inside its
-    straight part. At 16 frames per step, with every handed-over rest kept, four **start** schedules (tl-032, 034, 044,
-    072) reach 4 flashes; tl-044 still does with 12 resting frames [M]. So the step length is part of the safety rule
-    here, not only of the look: `TickPacer` allows 16, this game must not.
-  - At the levels' own step lengths (19, 19, 19 and 18 frames there) no walk of five steps is above 3 flashes, over all
-    starts and targets [M]; five steps of at least 16 frames outlast every 60-frame window. With a rest of 6 the margin
-    was one brightness change (tl-038, 044 and 072: 7 changes, 8 make 4 flashes); with 16 and 16 it is two
-    (corrected at plan, 2026-12-27).
-  - Rejected: `turnRest` 12 with `cutGap` 10, which fails on tl-079, and 14 with 14, which leaves a margin of one change
-    [M]. A turn now waits 0.27 s. If the simulator disagrees, both become 20 first (corrected at plan, 2026-12-27).
+    straight part. At 16 frames per step, with every handed-over rest kept, three **start** schedules (tl-027, 035,
+    071) reach 4 flashes with 6 resting frames; tl-071 still does with 16 [M] (corrected at analyze, 2026-12-27). So
+    the step length is part of the safety rule here, not only of the look: `TickPacer` allows 16, this game must not.
+  - At the levels' own step lengths (tl-071: 20) and a rest of 16 no walk of five steps is above 3 flashes, over all
+    starts and targets [M]; five steps of at least 16 frames outlast every 60-frame window. The margin is one
+    brightness change on tl-071 (7 changes, 8 make 4 flashes), also after an edit there, and two on the other levels
+    searched. Longer rests do not widen it, 20 and 20 give 7 there too; a step 4 frames longer gives 6 [M] (corrected
+    at analyze, 2026-12-27).
+  - Rejected: `turnRest` 12 with `cutGap` 10, which fails on tl-071; and 14 with 14, which passes but shows 7 changes on
+    two levels instead of one [M]. A turn now waits 0.27 s. If the simulator shows a fourth flash after a turn of
+    several steps, the step grows first; after a cut, both rests become 20 (corrected at analyze, 2026-12-27).
   - Rejected: a rest also between steps the same way. A scrub then stutters, and the shared pacer needs a new parameter
     (corrected at plan, 2026-12-27).
 - Q: What does a tap on an echo select? → A: only its tick; the selected gate and its strip stay (O3).
@@ -260,12 +264,12 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** tl-026 at its start with tick 1 shown, in the authored view on a 390 × 844 window, where gate 1 stands in
-   front of the centre of sentinel 0 at (185, 475) [M], **When** that point is tapped, **Then** gate 1 is selected and
-   read, and the sentinel is not.
-2. **Given** tl-041 with its target schedule, the same view, and the picture at frame 10 of the 19 of the step from tick
-   4 to 5, where the traveler is drawn at (155, 478) [M], **When** that point is tapped, **Then** the traveler is read.
-   The picture at rest at tick 4 or 5 would name gate 0 there [M].
+1. **Given** tl-076 at its start with tick 1 shown, in the authored view on a 390 × 844 window, where the dial of gate 0
+   stands in front of the centre of sentinel 0 at (204, 505) [M] (corrected at analyze, 2026-12-27), **When** that point
+   is tapped, **Then** gate 0 is selected and read, and the sentinel is not.
+2. **Given** tl-026 with its target schedule, the same view, and the picture at frame 9 of the 18 of the step from
+   tick 5 to 6, where the traveler is drawn at (236, 456) [M] (corrected at analyze, 2026-12-27), **When** that point
+   is tapped, **Then** the traveler is read. The picture at rest at tick 5 or 6 would name gate 0 there [M].
 3. **Given** tl-001 at its start in the same view with gate 0 selected, **When** the traveler's echo of tick 2 is tapped
    at its centre, **Then** tick 2 is the wanted tick, gate 0 stays selected, and the reading agrees with
    `TimeLockLabyrinthRun.describe(_:_:tick:)` of tick 2 in every fact.
@@ -369,9 +373,10 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   the tick the strip and the words show.
 - **A pane is see-through but solid to a tap.** A tap on it selects its gate, also where the traveler shines through. A
   pane that has rolled up is not hit where it is no longer drawn.
-- **Hidden parts.** A slot, a hub or a floor tile may be hidden by another part. At the 100 starts and targets 11 of 450
-  gate pictures show fewer than 8 pixels of the tile at 256 pixels, one shows none, and the traveler covers it while it
-  stands there [M]. No tap has to reach a hidden part: strip and keys reach every slot.
+- **Hidden parts.** A slot, a hub or a floor tile may be hidden by another part. At the 100 starts and targets 13 of
+  450 gate pictures show fewer than 8 pixels of the tile at 256 pixels, three at the least, and the traveler covers
+  most of it while it stands there [M] (corrected at analyze, 2026-12-27). No tap has to reach a hidden part: strip
+  and keys reach every slot.
 - **Bright is not open.** Whether a slot or a door is open is told by its height, its pane, the light of its lintel and
   by words, never by brightness or by the floor tile. Under Increase Contrast a chosen closed slot is brighter (0.66
   encoded) than an open one without the highlight (0.31 … 0.52), and at the normal gain it is about as bright [M].
@@ -496,7 +501,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Time: label "Time", value the reading of the shown tick with all bodies; adjust moves the wanted tick by one and
     reads it. Activate announces that reading again and changes nothing.
   - Frames come from the shared projection of the object's own vertices as drawn, grown to at least 44 × 44 points. In
-    the authored phone view 107 of the 180 pairs of gate elements then overlap [M]; the order (gates by number, then
+    the authored phone view 109 of the 180 pairs of gate elements then overlap [M]; the order (gates by number, then
     Time) is fixed, so swiping reaches each one.
   - An object whose projection lies outside the view has no element until the camera brings it back. Keys and "Reset
     view" still reach everything.
@@ -600,19 +605,30 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
     starts (done for this draft, O2), and mixed edits, steps and highlights, also on edited schedules, at plan; the
     result is recorded in research.md, §D3 (corrected at plan, 2026-12-27).
   - Simulator, iOS 27.2: 180 frames at 128 × 128 in the authored view through the pacer, with and without Reduce Motion,
-    in eight cases (corrected at checklist, 2026-12-27), each repeated to the end of the series: tl-004 target, ticks 4
-    and 5 to and fro (the largest change of a step at 16 frames, 0.54 [M]); tl-013 start, ticks 3 and 4 to and fro;
-    tl-044 start, from tick 5 one step on, two back, two on; tl-072 start, from tick 2 three on, two back; tl-019
-    target, ticks 1 and 2 (a case of [L]); tl-005 target at tick 6 with slot 0 of gate 0 toggled every time the pacer
-    allows (the largest change of an edit, 0.49 [M]); tl-079 target, from tick 11 slot 1 of gate 1 toggled, then one
-    step on, one back, one on, two back (the worst series found, on an edited schedule) (corrected at plan, 2026-12-27);
-    tl-038 start, from tick 4 with gain 0.8 slot 2 of gate 0 selected, one step back, two on, two back, one on, then the
-    selection cleared (the worst series with a highlight, 3 flashes [M]) (corrected at checklist, 2026-12-27). The beat
-    of the look runs with the frame index. No 8 × 8 region flashes more than 3 times in any 60-frame window (shared
+    in eight cases (corrected at checklist and at analyze, 2026-12-27). A new wish is asked for on the frame after the
+    last one is taken: when the shown state, or the end of the running step, equals it. Each row returns to its own
+    start and is repeated to the end of the series. The changes are the most the model finds in one region within 60
+    frames, with motion [M]:
+
+    | # | Level, schedule, tick | One round of wishes | Changes | Why |
+    |---|---|---|---|---|
+    | 1 | tl-015 target, 3 | one on, one back | 4 | the largest change of a step, 0.74 |
+    | 2 | tl-071 start, 10 | one on, two back, one on | 7 | the worst series found |
+    | 3 | tl-027 start, 5 | two on, two back | 6 | a turn after two steps |
+    | 4 | tl-078 target, 8 | two on, two back | 6 | the same on three gates |
+    | 5 | tl-019 target, 1 | one on, one back | 4 | a case of [L] |
+    | 6 | tl-015 target, 5 | slot 1 of gate 0 toggled | 4 | the largest change of an edit, 0.70 |
+    | 7 | tl-043 start, 5 | slot 0 of gate 1 toggled, one on, two back, one on, toggled again | 6 | an edited schedule |
+    | 8 | tl-027 start, 5, gain 0.8 | two on, one back, slot 1 of gate 0 selected, cleared, one back | 6 | a highlight |
+
+    The beat of the look runs with the frame index. No
+    8 × 8 region flashes more than 3 times in any 60-frame window (shared
     `FlashCounter`); the largest region change is printed and, over the eight cases together, at least 0.1. In each case
-    the frames on which the drawing took a cut or began a step equal the list the pacing rule gives, so a pacer that
-    never answers fails. Pixels cannot give that list, because the beat moves the picture on every frame (corrected at
-    tasks, 2026-12-27).
+    the frames of the cuts and steps that `LabyrinthPicturePacer` answered equal the list the pacing rule gives, so a
+    pacer that never answers fails; and on every frame what the drawing holds (scene, present, highlight) equals what
+    was answered. Neither pixels nor the drawn state alone give that list: the beat moves the picture on every frame,
+    the first frame of a step still has the old place, and a cut of the selection changes no place (corrected at
+    analyze, 2026-12-27).
 - **SC-R03G2006-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2, raises the mean encoded luminance over all visible pixels of the whole
   selection by at least 0.05 over the unselected still (predicted least 0.094 [M]), and of each visible part by more
@@ -620,7 +636,7 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
   plan, 2026-12-27); under Increase Contrast each of these parts rises more; unselected parts keep the caps of
   R03-G20-05, a selected part that gives no light stays at or below 0.40 linear, and no such pixel reaches the glow
   threshold of 0.55 linear (corrected at checklist, 2026-12-27); at least 60 pixels rise by 0.05 or more on each
-  selection still (predicted least 84 [M]); with nothing selected, no camera set and 256 × 256 pixels the five
+  selection still (predicted least 111 [M]); with nothing selected, no camera set and 256 × 256 pixels the five
   R03-G20-05 stills are byte-identical to their `SHA256SUMS`. Twin, cap and threshold are read from frames without the
   glow. The recorded sums belong to iOS 27; every version compares the frame before a highlight with the frame after it
   was cleared (corrected at tasks, 2026-12-27). No test demands that a tile, hub or slot is visible: another part can
@@ -645,8 +661,9 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
   once per snapshot; only the moving bodies, the rail and the panes are placed anew at a touch-down.
 - **Performance.** At most one pick per touch-down. Work per moved event is O(1) besides the reading; a toggle compiles
   one cached snapshot. At most one picture change per allowed frame, so fast input cannot queue work.
-  - Pickables: at most 41 in the curriculum (tl-099) and 75 under the rules [M], within the picker's 4,096
-    (corrected at plan, 2026-12-27). Latency and feel are measured only on devices after ImplementationLock-100.
+  - Pickables: at most 41 in the curriculum (six levels, tl-099 among them) and 75 under the rules [M], within the
+    picker's 4,096 (corrected at plan, 2026-12-27). Latency and feel are measured only on devices after
+    ImplementationLock-100.
 - **Short tests.** Transcripts and 180-frame series only; no soak or long replay; no wall-clock assertion on CI.
 - **Originality and licensing.** Code and shader change are written for this app; no third-party library, asset or
   texture.
@@ -691,8 +708,8 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
 
 ## Counterexamples (real cases the interaction must catch)
 
-1. **The neighbour's slot.** In tl-081 (3 gates, loop 4) the dial of gate 0 is 19.8 × 12.1 points on the phone and its
-   slot 0 only 9.3 × 3.2 points [M]. If a tap in the picture toggled, a finger two points off would open the wrong slot
+1. **The neighbour's slot.** In tl-081 (3 gates, loop 4) the dial of gate 0 is 20.4 × 12.7 points on the phone and its
+   slot 0 only 9.5 × 3.4 points [M]. If a tap in the picture toggled, a finger two points off would open the wrong slot
    and spend an edit of 8. A tap must only select; the edit must come from a 44-point button (SC-002, SC-003).
 2. **The slot under the pointer is not the slot that let the traveler in.** In tl-001 with its target schedule the
    traveler waits before gate 0 at ticks 3 and 4 and enters at tick 5. Slot 1 let it in (4 mod 3). At tick 5 pointer and
@@ -700,9 +717,10 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
    and leave the entry as it was. The reading must say "tick 5, entered gate 0 through slot 1, next slot 2", and the
    strip must mark only the slot that acts next (SC-001, SC-005).
 3. **A long scrub that turns back.**
-   In tl-044 at its start (loop 2) the finger goes from tick 5 one tick on, two back and two on. Only the turns have a
+   In tl-071 at its start (loop 3) the finger goes from tick 10 one tick on, two back and two on. Only the turns have a
    rest; the two steps each way follow without one. With 16 frames per step this shows 4 flashes in 60 frames although
-   every handed-over rest is kept, with 6, 8, 10 and even 12 frames [M]. At the level's own 19 frames it is 3. A test
+   every handed-over rest is kept, with 12 and even 16 frames [M]. At the level's own 20 frames and a rest of 16 it is 3
+   (corrected at analyze, 2026-12-27). A test
    that only goes to and fro over one step, as R03-G20-05's does, never sees it (SC-006).
 
 A fourth case guards the texts: 317 of the 578 single toggles from the starts change nothing above the board [M]. A

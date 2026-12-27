@@ -69,7 +69,8 @@ events as well: wrong. Counting steps in the game: a second copy of `SteppedDrag
 |---|---|---|---|---|---|
 | levels | 2 | 28 | 28 | 27 | 15 |
 
-With 16 frames for every level the start schedules of tl-032, 034, 044 and 072 reach 8 swings, 4 flashes [M].
+With 16 frames for every level and a rest of 6 the start schedules of tl-027, 035 and 071 reach 8 or 9 swings, 4
+flashes; tl-071 still has 8 with a rest of 16 [M] (corrected at analyze, 2026-12-27).
 
 **Decision.** `LabyrinthStepLength(look:variety:)` is part of the picture's content. Its two initializers are the only
 way to make one, and both accept only 0 (every change is a cut) or at least the length the **standard** look gives for
@@ -92,48 +93,59 @@ Rule: two swings are one flash; a swing is a change of at least 0.1 with the dar
 at most 3 flashes, so at most 7 swings. The model draws at 128 pixels and counts in 8 × 8 regions, with each level's
 own step length.
 
-**Known before** [M]: walks of steps alone with a rest of 6 give at most 7 swings on start schedules (tl-038, 044, 072)
-and at most 6 on targets.
+**All figures of this section were computed again at analyze (2026-12-27).** The first model drew the board mirrored:
+row 0 at the far edge, where the game has it at the near one. Its worst cases were levels whose real picture is calm,
+and it missed the worst real one, tl-071. The corrected model repeats the five recorded lit stills within 0.004 per
+channel.
+
+**Walks and to and fro** [M], steps alone, own step lengths, all 200 schedules. Entries: schedules or steps with 4
+flashes, and the most swings.
+
+| Rest | To and fro (2,730 steps) | Walks of five steps |
+|---|---|---|
+| 0 | 106; 9 | — |
+| 6 | 1 (tl-071 start); 8 | 1 (tl-071 start); 8 |
+| 12 | — | 1 (tl-071 start); 8 |
+| **16** | **0; 6** | **0; 7** (tl-071 start; the others at most 6) |
 
 **Three searches** [M]. Each plays the port of the shared pacer on drawn frames; a new wish follows as soon as the last
 one is taken.
 
-- **A**: 33,216 series of 180 frames over all 200 schedules: to and fro, edits, highlight at gain 0.8, random walks that
+- **A**: 33,192 series of 180 frames over all 200 schedules: to and fro, edits, highlight at gain 0.8, random walks that
   mix them, with and without Reduce Motion. One toggle per schedule, the one with the largest change.
 - **B**: every order of six wishes out of step up, step down and that toggle (or the highlight), from every tick, over
   all 200 schedules, with at least one toggle: 1,641,520 orders for each of the two.
-- **C**: as B with edits, for 246 toggles: every slot of every free gate of 23 levels, start and target. The levels are
-  the worst of the earlier searches and some small ones.
+- **C**: as B with edits, for 266 toggles: every slot of every free gate of 25 levels, start and target.
 
 | Rest, gap | A: most swings | B: edit, highlight | C: most swings | Flashes, at most |
 |---|---|---|---|---|
-| **6, 10 (spec)** | 7 | **8**, 7 | **9** | **4** |
-| 12, 10 (the spec's fallback) | — | — | **8** | **4** |
-| 14, 14 | — | 6, 6 | 7 | 3 |
-| **16, 16** | 6 | 6, 6 | 6 | **3**, two changes below a fourth |
+| **6, 10 (spec)** | 7 | **8**, **8** | **8** | **4** |
+| 12, 10 (the spec's fallback) | — | **8**, **8** | **8** | **4** |
+| 14, 14 | — | 7, 7 | 7 | 3 |
+| **16, 16** | 6 | 7, 7 | 7 | **3** |
+| 20, 20 | — | 7, 7 | — | 3 |
+| 16, 16, every step 4 frames longer | — | 6, — | — | 3 |
 
-"—" was not kept in the output. All cases with 8 or 9 swings are in tl-079 (step length 18), mostly on its target with
-slot 1 of gate 1 toggled: from tick 11 the toggle, then one step on, one back, one on, two back (9 swings).
+"—" was not run. At 16 and 16 all 118 orders of B with 7 swings are in tl-071 at its start, a level with a step of 20
+frames. A longer rest does not help there (7 at 20 and 20 too), a longer step does (6).
+In C (2,558,448 orders) all 612 orders with 7 swings are in tl-071 too: its start with any toggle, and its target with
+slot 2 of gate 1 toggled. With 14 and 14 tl-043 comes to 7 as well.
 
-**What this means.** The rests of 6 and 10 are safe on the stored schedules only. A player leaves those with the first
-edit. O2 says that the rests or the step length grow when a sequence passes 3 flashes. That case is here, before any
-simulator run. Six longer frames per step with a gap of 10 did not help: two edits in a row are two cuts, and only the
-gap parts them.
+**What this means.** The spec's rests of 6 and 10 are not safe, not even on the stored schedules. O2 says that the rests
+or the step length grow when a sequence passes 3 flashes. That case is here, before any simulator run.
 
 **Decision.** `turnRest` 16 and `cutGap` 16. Both lie inside the ranges of the shared `TickPacer`, 6 … 60 and 10 … 60,
 so no shared code changes. A turn waits 0.27 s, a second cut 0.27 s (arithmetic, 60 frames a second). A walk in one
-direction stays free of rests. The gain is paced with the rest of the picture: a selection is a cut. If the simulator
-still finds a fourth flash, both become 20, then the step longer; the bound never moves.
+direction stays free of rests. The gain is paced with the rest of the picture: a selection is a cut. The margin is one
+change on one level. If the simulator finds a fourth flash after a turn of several steps, the step grows by 4 frames
+first; after a cut, both rests become 20. The bound never moves.
 
-The largest change of one toggle is 0.485 (tl-005 target, tick 6), of a highlight alone 0.186 (tl-019 start) [M].
+The largest change of one toggle is 0.70 (tl-015 target, tick 5), of one step 0.74 (tl-015 target, tick 3 to 4), of a
+highlight alone 0.19 (tl-053 target) [M]. The floor tile (D5) is lit in all of these runs.
 
-**With the floor tile lit** (D5) the highlight part of B and all of A were played again on 18 levels with rests of 16
-and 16: at most 6 changes, 3 flashes, and a highlight alone changes a region by 0.186 at most, as before [M]. The other
-82 levels were counted without the tile.
-
-**Not covered by the model:** the exact glow of the renderer; the other toggles of the 77 levels outside C; schedules
-two or more edits away from a stored one; orders longer than six wishes, beyond the random walks of A. So SC-006 gets a
-seventh case on an edited schedule (plan.md, ruling Q2).
+**Not covered by the model:** the exact glow of the renderer; the other toggles of the 75 levels outside C; schedules
+two or more edits away from a stored one; orders longer than six wishes, beyond the random walks of A. So SC-006 has two
+cases with an edit (plan.md, ruling Q2).
 
 ## D4. What a scrub may not do
 
@@ -150,18 +162,20 @@ SC-007 does). Parts below 4 pixels and the open lintels are left out. "Room" is 
 
 | Gain, share | Least rise, SC-007 levels | Least room | Chosen slot over the others | All 100: rise, room, over |
 |---|---|---|---|---|
-| 0.15, 0.6 | 0.052 | 0.031 | 0.052 | 0.038, 0.031, 0.024 |
-| **0.16, 0.6** | **0.055** | **0.026** | **0.053** | **0.040, 0.025, 0.025** |
-| 0.16, 0.5 | 0.047 | 0.026 | 0.062 | 0.034, 0.025, 0.032 |
-| 0.16, 0.7 | 0.064 | 0.026 | 0.045 | 0.046, 0.025, 0.018 |
-| 0.18, 0.6 | 0.062 | 0.015 | 0.056 | 0.045, 0.015, 0.028 |
-| 0.20, 0.5 | 0.058 | 0.005 | 0.069 | 0.042, 0.004, 0.038 |
+| 0.15, 0.6 | 0.051 | 0.032 | 0.041 | 0.036, 0.031, −0.027 |
+| **0.16, 0.6** | **0.054** | **0.026** | **0.042** | **0.038, 0.025, −0.024** |
+| 0.16, 0.5 | 0.045 | 0.026 | 0.051 | 0.032, 0.025, −0.013 |
+| 0.16, 0.7 | 0.062 | 0.026 | 0.034 | 0.044, 0.025, −0.034 |
+| 0.18, 0.6 | 0.060 | 0.016 | 0.045 | 0.043, 0.014, −0.018 |
+| 0.20, 0.5 | 0.056 | 0.005 | 0.059 | 0.040, 0.004, 0.000 |
 
-All [M]. At 0.5 most parts stand at the cap: a post 0.659 against 0.660 at 0.8, the chosen open slot
-0.642 against 0.642. So **the spec's 0.5 has no headroom**, as at the sibling.
+All [M] (corrected at analyze, 2026-12-27). The last figure is negative on tl-028: of its closed slots the chosen one
+shows darker faces than the others, so no test compares two slots with each other. At 0.5 most parts stand at the cap:
+a post 0.659 against 0.660 at 0.8, the chosen open slot 0.642 against 0.642. So **the spec's 0.5 has no headroom**, as
+at the sibling.
 
 **Decision.** `highlightGain` 0.16, `contrastGain` 0.8, `dialShare` 0.6: both have headroom. The least rise of one part
-is 0.055 on the levels of SC-007 and 0.040 on all 100 (tl-048). A bound of 0.05 for one part would leave 0.006, less
+is 0.054 on the levels of SC-007 and 0.036 on all 100 (tl-095). A bound of 0.05 for one part would leave 0.004, less
 than the 2/255 = 0.008 that the parity test allows, so SC-007 asks for it over the whole selection (see below). The
 least room, 0.026, is about six steps of 255.
 
@@ -185,7 +199,7 @@ capped at 0.40 it would fall to 0.66 whenever any gate is selected [M].
 
 So the lit tile never reaches the lintel's light, but a chosen closed slot passes a plain open one. Openness is told by
 height, pane, lintel light and words. The chosen slot is not always the brightest of its dial either: on tl-041 gate 1
-the chosen slot 0 has 0.545 and slot 2, which acts next, 0.550 [M].
+the chosen slot 0 and slot 2, which acts next, both have 0.552 [M] (corrected at analyze, 2026-12-27).
 
 ### Is the selected gate found at once?
 
@@ -194,32 +208,35 @@ each gate selected, and looked at [M].
 
 - **With frame and dial alone: no.** At gain 0.16 the three pictures look alike. The posts are two lines one or two
   pixels wide, and the brightest things nearby are the open lintels and panes, which the highlight leaves alone. The
-  frame of gate 2 is only 0.011 brighter than the brightest other frame.
+  selected frame of gates 1 and 2 stays below the brightest other frame, by 0.045 and 0.056.
 - **With the floor tile: yes.** The tile under a gate is the largest quiet part it has. The route part is coded by tile
-  already, so it needs one more variant and no new mesh. At twice the gain (`tileShare` 2) gates 0 and 2 are found at
-  once. Gate 1, whose tile is half hidden, is the weakest of the three, but it is told apart.
+  already, so it needs one more variant and no new mesh. At twice the gain (`tileShare` 2) gate 2 is found at
+  once, and gate 1, whose tile is half hidden, is told apart. **Gate 0 is not found at once**: gate 1 hides its tile but
+  for 4 pixels. The same holds for the three gates that stand close together on tl-082. Nothing in the picture mends
+  that; the strip names the selected gate, and the camera can be turned (corrected at analyze, 2026-12-27).
 
 | tl-081, start, gain 0.16 | Posts | Chosen slot | Other slots | Hub | Tile | Pixels up by 0.05: without, with tile |
 |---|---|---|---|---|---|---|
-| gate 0 | 32 px, 0.097 | 14 px, 0.096 | 28 px, 0.119 | 4 px | 28 px, 0.171 | 78, 106 |
-| gate 1 | 24 px, 0.101 | 10 px, 0.096 | 31 px, 0.077 | 5 px | 14 px, 0.162 | 70, 84 |
-| gate 2 | 35 px, 0.097 | 19 px, 0.096 | 44 px, 0.082 | 5 px | 38 px, 0.230 | 103, 141 |
+| gate 0 | 11 px, 0.098 | 16 px, 0.096 | 27 px, 0.123 | 6 px | 4 px, 0.180 | 60, 64 |
+| gate 1 | 30 px, 0.106 | 15 px, 0.096 | 42 px, 0.083 | 3 px | 21 px, 0.168 | 90, 111 |
+| gate 2 | 45 px, 0.099 | 22 px, 0.096 | 53 px, 0.079 | 5 px | 34 px, 0.228 | 125, 159 |
 
 **Lit parts of a selection:** both posts, the metal of the lintel (its light stays), the whole dial with the chosen
 slot stronger, the hub, and the floor tile. **Not lit:** the pane and the light of an open lintel.
 
-**Room.** From 0.16 to 0.8 the tile still gains 0.018 at least (tl-081 gate 1, seen through a pane), the chosen slot
-0.026, a hub 0.049, a post 0.063, over all 100 levels [M].
+**Room.** From 0.16 to 0.8 the tile still gains 0.019 at least (tl-062 gate 1), the chosen slot 0.026, a hub 0.049, a
+post 0.059, over all 100 starts and parts of 8 pixels or more [M] (corrected at analyze, 2026-12-27).
 
-**Bound over the whole selection.** A mean over 0 to 7 pixels proves nothing, and one part alone has no room (0.056 for
+**Bound over the whole selection.** A mean over 0 to 7 pixels proves nothing, and one part alone has no room (0.054 for
 the other slots of tl-041 gate 1). So the 0.05 is asked of the mean over all visible pixels of the selection; each
 visible part must only rise. On the three levels of the stills the least mean is 0.094 (tl-001), on all 100 starts and
-targets 0.081 (tl-098) [M].
+targets 0.079 (tl-062) [M] (corrected at analyze, 2026-12-27).
 
-**"Found at once" as a number.** At least 60 pixels rise by 0.05 or more on each selection still. Every other part keeps
-its colour in the CPU twin. Predicted: 313 (tl-001), 199 (tl-041 gate 1), 84 (tl-081 gate 1). Looking at the still
-stays, as an extra. On all 100 levels the least is 36 (tl-093), so 60 is not a claim for every level [M]. Hubs have only
-4 to 11 pixels there. No test may ask that a tile, hub or slot is visible: another part can hide it.
+**"Found at once" as a number.** At least 60 pixels rise by 0.05 or more on each selection still. Every other part
+keeps its colour in the CPU twin. Predicted: 635 (tl-001), 153 (tl-041 gate 1), 111 (tl-081 gate 1). Looking at the
+still stays, as an extra. On all 100 levels the least is 34 (tl-082 gate 1; 40 with slot 0 chosen), so 60 is not a
+claim for every level [M] (corrected at analyze, 2026-12-27). Hubs have only 3 to 11 pixels there. No test may ask
+that a tile, hub or slot is visible: another part can hide it.
 
 **If the real still of tl-081 disagrees**, `tileShare` rises to 3 first. `highlightGain` stays.
 
@@ -228,12 +245,13 @@ stays, as an extra. On all 100 levels the least is 36 (tl-093), so 60 is not a c
 Panes are transparent and must be drawn far to near. The function exists: `SphereFraming.farToNear(_:eye:)`, called by
 six games, this one among them. So nothing is lifted. Only the eye is new: the drawn camera's, not the authored one's.
 
-| Orders over 48 yaws, 8 pitches, 3 distances | 2 | 4 | 5 | 6 | 8 | 12 | 15 |
-|---|---|---|---|---|---|---|---|
-| levels (80 have two gates or more) [M] | 45 | 1 | 1 | 23 | 1 | 8 | 1 |
+| Orders over 48 yaws, 8 pitches, 3 distances | 2 | 4 | 6 | 8 | 12 | 15 |
+|---|---|---|---|---|---|---|
+| levels (80 have two gates or more) [M] | 45 | 1 | 24 | 1 | 8 | 1 |
 
-- 56,846 rays through two panes: in none did the pane drawn first lie in front [M]. Centre distance is enough.
-- Test case: tl-061 at yaw 0.6 gives the panes 0, 1, 2 (13.43, 12.72, 12.61); at yaw 3.7416 it gives 2, 1, 0 [M].
+- 56,807 rays through two panes: in none did the pane drawn first lie in front [M]. Centre distance is enough.
+- Test case: tl-061 at yaw 0.6 gives the panes 2, 1, 0 (14.66, 13.43, 12.72); at yaw 3.7416 it gives 0, 1, 2 (13.43,
+  12.72, 11.55) [M] (corrected at analyze, 2026-12-27).
 
 **Decision.** The drawing keeps its opaque parts and its pane parts apart. When `camera` is set it computes the order
 and hands the parts over only when the order changed. Three other games hold similar lines, but each depends on that
@@ -333,7 +351,9 @@ the last bit.
 ## D12. CI time
 
 The group holding this game took 323.2 s at R03-G20-05 and 454.1 s on a loaded machine at R03-G19-05 [L]. R03-G19-06
-plans 354 to 384 s for itself. This gate adds an estimated 30 to 60 s: 384 to 444 s. Above 432 s it is measured again;
+plans 354 to 384 s for itself. This gate adds an estimated 30 to 60 s: 384 to 444 s. One sweep that compiles all 100
+starts takes 8.1 s of processor time in a debug build, 192 picks 2.8 s, the readings of every tick and gate 0.14 s
+(measured at analyze in a scratch copy, 2026-12-27), so a second sweep is not free. Above 432 s it is measured again;
 above 459 s one game moves to **the next free letter at the time**.
 
 ## D13. Points settled at checklist (2026-12-27)
@@ -343,14 +363,20 @@ above 459 s one game moves to **the next free letter at the time**.
 - **Flat fallback.** The flat drawing shows the lower tick during a step. With steps it would jump at the last frame of
   a step up and at the first of a step down. The changes would no longer lie at the frames the pacer counts, so it is
   asked with step length 0.
-- **Highlight in the flash series.** A selection alone changes a region by up to 0.20 (tl-019 start, 128 pixels, gain
-  0.8), twice the 0.1 that counts as a swing. The worst ordered series is tl-038 start from tick 4: select, one back,
-  two on, two back. Closed to a loop with one step on and a cleared selection it has 6 swings, 3 flashes, with motion
-  and 3 swings with Reduce Motion [M]. It becomes the eighth simulator case.
+- **Highlight in the flash series.** A selection alone changes a region by up to 0.19 (tl-053 target, 128 pixels, gain
+  0.8), nearly twice the 0.1 that counts as a swing. A closed round on tl-027 at its start from tick 5 (two on, one
+  back, selected, cleared, one back) has 6 swings, 3 flashes, with motion and 3 swings with Reduce Motion [M]
+  (corrected at analyze, 2026-12-27). It is the eighth simulator case.
 - **Gain without a selection.** The gain is part of the paced content. Switching Increase Contrast with nothing selected
   would cost a cut that shows nothing and hold back the next step. So the content stores 0 then.
-- **The place of US3 scenario 2.** The step of tl-041 has 19 frames, so it has no middle frame. At frames 7 to 12 the
-  traveler is the nearest surface at (155, 478); at rest no surface lies there and the 22-point rule decides [M].
+- **The places of US3 scenarios 1 and 2** (corrected at analyze, 2026-12-27). Both were wrong: the mirrored model drew
+  them where the game draws nothing. They were found again with the game's own compiler, camera, codes and
+  `ScenePicker.touchHit`, and an independent test of the projected triangles agrees.
+  - tl-026, target, step 5 to 6 (18 frames, a true middle frame): at frames 6 to 12 the traveler is the surface at
+    (236, 456). At frame 9 every point within 5.6 points of it names the traveler. At rest at tick 5 or 6 no surface
+    lies there, the 22-point rule names gate 0, and no point within 6 points names the traveler.
+  - tl-076, start, tick 1: the centre of sentinel 0 is at (204.2, 504.7); the surface there is slot 2 of gate 0, and
+    every point within 3.8 points gives that gate.
 - **More under Increase Contrast.** Over 400 normals, five views and all palettes every selected part rises at 0.16, by
   0.031 at least. At 0.8 each rises further, except a walked floor tile that faces the lamp: it stands at the cap at
   both gains (−0.002) [M]. So the twin asks for the second rise on top faces, where a walked tile still has 0.028.
