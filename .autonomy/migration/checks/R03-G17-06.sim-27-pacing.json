@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PhotonOrchardExperienceTests/PhotonOrchardPacingFlashTests",
+    "--result-name",
+    "r03g1706-sim-27-pacing"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhotonOrchardExperienceTests/PhotonOrchardPacingFlashTests --result-name r03g1706-sim-27-pacing",
+  "elapsed_seconds": 19.824,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:18:33+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.sim-27-pacing.log",
+  "log_sha256": "3873b655526d0cf9377bc2e739564d87dc5b9e6b695a3c501e68cf338bcd8ba4",
+  "name": "sim-27-pacing",
+  "started": "2026-12-27T10:18:14+00:00",
+  "timed_out": false
+}

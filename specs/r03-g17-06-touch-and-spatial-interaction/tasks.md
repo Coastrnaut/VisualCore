@@ -700,13 +700,13 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
       afresh.
   - Expected: 4 tests. Check: `pacing-host` at T-054. Proves: FR-011, SC-008 (host), US5-5, edge cases "Next level" and
     "A frame index that does not rise". Depends on: T-004; installation: the pacer in HEAD. — Verified 2026-12-27: 4 tests, `pacing-host` exit 0.
-- [ ] T-R03G1706-050 [P] [US5] **[PACER]** (agent H) The flash count. Draft now, install at T-054.
+- [X] T-R03G1706-050 [P] [US5] **[PACER]** (agent H) The flash count. Draft now, install at T-054.
   - Files: `PO/ExperienceTests/PhotonOrchardPacingFlashTests.swift`.
   - Work: `testAlternatingPreviewStaysWithinThreeFlashes`: the 120 frames of T-049 drawn at 128 × 128 with the beat
     running and counted with `FlashCounter`: at most 3 flashes per 8 × 8 region in any 60 frames; the largest number is
     printed.
   - Expected: 1 XCTest. Check: `sim-27-pacing` at T-058. Proves: SC-008 (iOS 27.2), counterexample 3. Depends on: T-004;
-    installation: the pacer in HEAD.
+    installation: the pacer in HEAD. — Verified 2026-12-27: `testAlternatingPreviewStaysWithinThreeFlashes` is installed and prints its largest count; passed at T-058.
 
 **Checkpoint:** all drafts exist.
 
@@ -774,10 +774,10 @@ One pass on the iOS 27.2 phone from `<export>` (plan §Simulator route). iOS 26.
     Stills commit.
   - Expected: 9 stills, largest difference 0/255, `SHA256SUMS: ok (9 stills)`; the recorded stills untouched.
   - Check: `stills-copy-equal`, `lit-stills-unchanged`. Proves: FR-012, SC-007. Depends on: T-056. — Verified 2026-12-27: `stills-copy-equal` exit 0, 9 stills, difference 0; `lit-stills-unchanged` prints nothing; each picture looked at, notes in research D5.
-- [ ] T-R03G1706-058 **[PACER]** (lead) The flash count on iOS 27.2.
+- [X] T-R03G1706-058 **[PACER]** (lead) The flash count on iOS 27.2.
   - Files: none. Work: when T-054 was ready before T-055, this row runs from the same build. Otherwise refresh the
     export with T-054's commit, build as `sim-build-27-rN` and run only this row, with the switch unset.
-  - Expected: 1 XCTest; at most 3 flashes. Check: `sim-27-pacing`. Proves: FR-011, SC-008. Depends on: T-054, T-055.
+  - Expected: 1 XCTest; at most 3 flashes. Check: `sim-27-pacing`. Proves: FR-011, SC-008. Depends on: T-054, T-055. — Verified 2026-12-27: `sim-build-27-r3` and `sim-27-pacing` exit 0 on a fresh export: 1 XCTest, largest count 3 flashes in any 60 frames (limit 3), region swing 0.59, so the count is not empty.
 
 ## Phase 11: Polish and close (lead)
 
