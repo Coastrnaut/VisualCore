@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "public static func windowShare(",
+    "HEAD",
+    "--",
+    "Packages/VisualCore/Sources/VisualCoreParameters"
+  ],
+  "command": "git grep -n -F -e 'public static func windowShare(' HEAD -- Packages/VisualCore/Sources/VisualCoreParameters",
+  "elapsed_seconds": 0.02,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:14:56+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.held-caller.log",
+  "log_sha256": "64768fefd66b8c2e81f7a3449d07307f3dbba0ab442c59d137703bc190d5c096",
+  "name": "held-caller",
+  "started": "2026-12-27T07:14:55+00:00",
+  "timed_out": false
+}

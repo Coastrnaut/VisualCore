@@ -16,6 +16,11 @@ public struct BloomPresent: Sendable, Equatable {
 }
 ```
 
+**Held share, settled 2026-12-27 (T-027).** The shared function is in HEAD since `bf8f61303`:
+`TickBlend.windowShare(_:from:to:)`. `growth(hold:)` is `windowShare(share, from: 0, to: hold)` and `opening(hold:)` is
+`windowShare(share, from: hold, to: 1)`, the same order of operations as the formulas above, so the bits are the same.
+Neither formula is written out in this game, and T-028 … T-032 are not needed.
+
 A step is `TickBlend(from: a, to: b, frame:, length: N)`. The blend stores a backward frame j as N − j, so forward
 frame i and backward frame N − i hand the same value to the same code: equal bits without a direction anywhere. Frames
 0 and N draw the resting snapshot itself.

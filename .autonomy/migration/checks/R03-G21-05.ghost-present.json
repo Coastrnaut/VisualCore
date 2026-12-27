@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-n",
+    "-F",
+    "-e",
+    "public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int",
+    "-e",
+    "float vc_ghostTick(highp float coordinate",
+    "HEAD",
+    "--",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCoreRendering/Sources"
+  ],
+  "command": "git grep -n -F -e 'public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int' -e 'float vc_ghostTick(highp float coordinate' HEAD -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources",
+  "elapsed_seconds": 0.041,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:14:17+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.ghost-present.log",
+  "log_sha256": "d3599b720df24772a2eed4847f3b68e1a811ab62e869d5e9749e0f113540ff11",
+  "name": "ghost-present",
+  "started": "2026-12-27T07:14:17+00:00",
+  "timed_out": false
+}
