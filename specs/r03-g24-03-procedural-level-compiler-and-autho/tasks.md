@@ -647,24 +647,24 @@ oracles.
   validators exit 0; only this gate's lines are staged. Check: run-checks `readme-row`, `docs` and `autocreator`; `git
   diff --cached`; `prepush_scan.py` exit 0; push. After: 064. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-27:
   README row and testing notes in e4aa8d5ee; `readme-row`, `docs`, `autocreator` exit 0; not yet pushed.
-- [ ] T-R03G2403-066 (Lead) CI read. Expected: the run of the pushed head is green, with its headSha quoted. Work
+- [X] T-R03G2403-066 (Lead) CI read. Expected: the run of the pushed head is green, with its headSha quoted. Work
   never waits for a queued run: if it has not completed, the read is deferred under the owner's ruling of 2026-12-26,
   and the gate record says "CI read deferred" with the run id and no claim of success. A failure is fixed before the
-  next gate. Check: run-check `ci-read`. After: 065. Refs: SC-R03G2403-008.
+  next gate. Check: run-check `ci-read`. After: 065. Refs: SC-R03G2403-008. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G2403-067 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick; `docs-impl` (row `docs-plan`'s argv under its
   own name) if a file changed. After: 065. Refs: all. — Verified 2026-12-27: `docs-impl` exit 0; counts, refusals and
   slices follow the source; no open difference.
-- [ ] T-R03G2403-068 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
+- [X] T-R03G2403-068 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `export-head-r2` and `sim-27-x-r2`. Expected: the last run appends no task. Check: its
-  result, quoted; run-check `docs-converge` after the last round. After: 067. Refs: all.
-- [ ] T-R03G2403-069 (Lead) Close. `pinnedDigest` holds 64 hex digits, all tasks are ticked, the tree is clean for
+  result, quoted; run-check `docs-converge` after the last round. After: 067. Refs: all. — Verified 2026-12-27: round 3 by an independent reviewer appended one task, done through the implement skill; round 4, assessed by the lead, appended nothing. `docs-converge` runs with the close.
+- [X] T-R03G2403-069 (Lead) Close. `pinnedDigest` holds 64 hex digits, all tasks are ticked, the tree is clean for
   this gate's paths. Then `catalog` as the last run-check, then seal and record with `scripts/migration_ledger.py`;
   the README row changes to its recorded state in the same commit; scan and push. Expected: the gate recorded with the
   CI statement of 066; `next` names the next gate. Check: run-check `catalog`; the output of `status`. After: 066,
-  068. Refs: all.
+  068. Refs: all. — Verified 2026-12-27: ci-read-r2, docs-converge, catalog exit=0 (catalog last); 50 passing, 1 failed attempts; record R03-G24-03 pass; README row "R03-G24-03 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map
 
