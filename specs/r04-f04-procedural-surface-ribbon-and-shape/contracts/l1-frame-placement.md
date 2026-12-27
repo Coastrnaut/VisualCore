@@ -1,6 +1,6 @@
 # Contract L1: frame placement (VisualCoreScenes)
 
-File: `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Frame.swift` (new, proposed; agent A). Requirements:
+File: `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Frame.swift` (built; agent A). Requirements:
 FR-R04F04-001, -002, -010, -011; SC-R04F04-001, -005. Research G1, G2, G3, G9.
 
 ```swift
@@ -27,11 +27,10 @@ extension Mesh {
   digest. A −0 component may become +0; `==` and `Mesh.digest` treat the two as equal.
 - **`aligned`** uses d = `direction.normalized`, (e1, e2) = `Mesh.orthonormalFrame(d)` and the frame (e1, d, e2), so the
   mesh's +y axis points along `direction`.
-- **`Mesh.capsule`** (MeshPlacement.swift:144, lead) keeps its own checks and profile. Its closing loop becomes
+- **`Mesh.capsule`** (MeshPlacement.swift:147, lead) keeps its own checks and profile. Its closing loop is
   `mesh.mapped(origin: midpoint, x: frame.e1, y: direction, z: frame.e2, scale: 1)`. It calls the internal loop and not
-  the checked `framed`: a capsule about 1e-160 long has an axis that is not unit within 1e-9, and today it returns a
-  mesh instead of throwing (research G3).
-
+  the checked `framed`: a capsule about 1e-160 long has an axis that is not unit within 1e-9, and it returns a mesh
+  instead of throwing, before and after the forward (research G3).
 - **Overflow:** finite inputs near the end of the `Double` range can give a non-finite position. L1 does not scan its
   result; `Mesh.validate` reports it, and the `///` comment says so.
 
@@ -59,7 +58,7 @@ range is lengths 1e-150 … 1e150.
 
 ## Tests
 
-`Packages/VisualCore/Tests/VisualCoreScenesTests/MeshFrameTests.swift` (agent A):
+`Packages/VisualCore/Tests/VisualCoreScenesTests/MeshFrameTests.swift` (agent A, 12 tests):
 - the four digests; the three placed cubes validate with `requireClosed: true`; texture coordinates and indices equal
   the input;
 - at least 6 refusals: origin, axis, scale 0 and NaN, axis length (1 + 1e-6), skew, the mirror (1, 0, 0), (0, 1, 0),
@@ -69,6 +68,7 @@ range is lengths 1e-150 … 1e150.
   component of 1e-12;
 - the range of `aligned`: (1, 2, 2) times 1e-150 and 1e150 is accepted, times 1e-160 and 1e155 refused;
 - the empty mesh;
+- the order of the refusals: each call also holds every later fault, and the message names the first check;
 - the tiny capsule: `Mesh.capsule` from (0, 0, 0) to (1, 2, 2) · 1e-160, radius 0.25, 4 segments, returns a mesh with 65
   vertices and 336 indices, all positions finite. The two side rings lie closer than the revolution's weld tolerance and
   become one, so there are fewer vertices than the 74 of an ordinary 4-segment capsule. The test passes before and

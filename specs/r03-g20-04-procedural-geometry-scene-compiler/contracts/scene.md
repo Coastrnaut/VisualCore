@@ -1,13 +1,13 @@
 # Contract: Time-Lock Labyrinth scene compiler and drawing
 
-Proposed API (none exists at `e7816844f`). The adopted shared builders are in [beads.md](beads.md). Every declaration
-of §3 and §4 compiled at analyze in a scratch copy against the built modules (Swift 6; macOS, and iOS simulator for §4).
+Installed API: §3 in `87294cf0d`, §4 in `450442e97`; every declaration below was compared with the source at the
+reconcile (2026-12-26). The adopted shared builders are in [beads.md](beads.md).
 
 ## 3. Scene API (`TimeLockLabyrinthScene`)
 
 58 public declarations by `check_public_api.py`: 60 public lines are written, and the script counts equal lines of one
-target once (`text` and `tier` occur twice) and enum cases not at all. With Core 223 and Experience 11 the count after
-implement is 292 (223 at T-001, +69).
+target once (`text` and `tier` occur twice) and enum cases not at all. With Core 223 and Experience 11 the count is 292
+(223 at T-001, +69; `documented-decls`, 0 undocumented).
 
 ```swift
 public enum LabyrinthPartKind: String, Sendable, CaseIterable {   // scene order; raw values are the record words
@@ -122,13 +122,16 @@ extension LabyrinthSceneSnapshot {
 
 `pieceMeshes` and `rulesBoundParts` serve tests only, so they are guarded; `compile-time` builds release with
 `-DVISUALCORE_AUTOMATION`, so the scene tests compile there too. The others are production code. The part builders are
-the compiler's own: no test calls one.
+the compiler's own: no test calls one. Both seams read `boundLevel()` (same guard) and refuse a row outside 0 … 3 with
+`.tier(row)`. Further internal members, called by no test: the size constants, the shape and part builders, `records`,
+`LabyrinthVerdict`, `LabyrinthSceneRecords`, `LabyrinthLevelMeshes`, `partCapacity` (256) and `closingLines`.
 
 Core access: `readout`, `judge`, `physicalJudge` and `readoutHash` are public; `normalized` is internal to the core, so
 the validated patterns are passed as they are. The offset of sentinel j at a tick is the index of its readout cell in
 `level.corridor(j)` minus its amplitude; there is no second shuttle walk.
 
-Part geometry (spec clarification 2; all meshes closed, world space, cell centre from `LatticeLayout.cellCentre`):
+Part geometry (spec clarification 2; all meshes closed, world space, cell centre from `LatticeLayout.cellCentre`).
+Tiles, rails, badges, sweeps, sentinels and the path are `Mesh.beads` calls; a flat prism is its `.badge` bead:
 
 | Part | Shapes (row values from the detail table) |
 |---|---|
@@ -196,7 +199,8 @@ sentinel, u cursor, v verdict. `<patterns>` is `LabyrinthPatterns.line`.
 **Who prints.** Phase 1: `piecesAndRulesBound` prints the first eight lines. Phase 2: it prints the 241 lines other than
 `cache_keys` and `steps`, builds the first eight again through the two seams and prints only a difference, as `PROBE
 error <text>`; `probeCacheAndSteps` prints the other 102, then `PROBE replay-all-ms <ms>`, outside the 343.
-`probeListsEveryPromisedField` counts the lines per kind.
+`probeListsEveryPromisedField` counts the lines per kind and compares the SHA-256 of the whole list with `probe.txt`'s.
+The walks and the replay also print plain `scene-tests …` lines, which no comparison reads.
 
 **Comparison** (a shell step after rows 13, 19 and 22). The order of the log is not promised, since two tests print; the
 lines are compared sorted, and `diff` prints nothing:
@@ -209,9 +213,9 @@ grep -o -E "PROBE ($K) .*" <log> | sort | diff - <(sort .autonomy/private/lead-s
 
 After phase 1 (row 13) the right side is `head -8` of the file.
 
-## 6. Test API (`TimeLockLabyrinthSceneTests`, proposed names)
+## 6. Test API (`TimeLockLabyrinthSceneTests`, installed names)
 
-Scene suite: `everyCurriculumLevelCompiles`, `everyTickCompiles`, `layoutFollowsTheGrid`,
+Scene suite (34): `everyCurriculumLevelCompiles`, `everyTickCompiles`, `layoutFollowsTheGrid`,
 `routeAndCorridorsFollowTheLevel`, `doorsFollowTheShownSlot`, `dialsFollowThePatterns`, `pathFollowsTheRun`,
 `pathUsesTheSharedStack`, `sweepsFollowTheSentinels`, `bodiesStandAtTheTick`, `cursorMarksTheTick`,
 `verdictFollowsThePhysicalJudge`, `focusTickFollowsTheJudge`, `recordsEqualTheRun`, `recordsDigestEqualsTheModel`,
@@ -223,9 +227,11 @@ Scene suite: `everyCurriculumLevelCompiles`, `everyTickCompiles`, `layoutFollows
 `probeCompileTimeOfTheLargestLevel`; `TimeLockLabyrinthPinSetTests.noDigestIsRecord`. Shared sweeps are `static let`
 arrays stored by index (no order dependence). Still tests (iOS, `TimeLockLabyrinthStillTests`):
 `stillsMatchTheCPUCoverage`, `releaseAndRebuild`, `failureDrawsNothingPartial` (US5 AS2: a program or buffer failure
-reports its reason, only the clear colour is drawn, the snapshot is unchanged). `refusals` covers all five reasons
-(tier, tick, `gates`, `gate k`, `locked k`). Totals: 34 scene tests, 2 probe tests, 1 pin-set test, 3 still tests, so
-`host-scene` runs 36 tests in 2 suites and `host-scene-r2` 37 in 3.
+reports its reason, only the clear colour is drawn, the snapshot is unchanged). The still suite prints `PROBE still <id>
+<runtime> sha256=<hex>` and `PROBE still-coverage <id> <runtime> covered <n> drawn <r> stray <r>`. `refusals` covers
+all five reasons (tier, tick, `gates`, `gate k`, `locked k`). Totals: 34 scene tests, 2 probe tests, 1 pin-set test, 3
+still tests, so `host-scene` runs 36 tests in 2 suites and `host-scene-r2` 37 in 3.
 
-Pinned digests: tl-001, tl-021, tl-041, tl-061, tl-081 at their targets, escape tick, tier 0 — written as `RECORD`, set
-from two agreeing RECORD runs (`host-scene`, `host-scene-a2`), equal on `sim-27`, and on iOS 26.5 at X-R03-G20.
+Pinned digests: tl-001, tl-021, tl-041, tl-061, tl-081 at their targets, escape tick, tier 0: written as `RECORD`, set
+from two agreeing RECORD runs (`host-scene`, `host-scene-a2`), held in `host-scene-r2`, equal on `sim-27`; iOS 26.5 at
+X-R03-G20. Values: research §Measurements.

@@ -17,7 +17,7 @@ stored by this feature, and no type here is `Codable`.
 
 | Type | Module | Fields | Invariants |
 |---|---|---|---|
-| `PolytopeEdge` (proposed) | VisualCoreScenes | `first: Int`, `second: Int` | `first` ≤ `second` by the initialiser; membership in a polytope is checked by the function that uses it |
+| `PolytopeEdge` | VisualCoreScenes | `first: Int`, `second: Int` | `first` ≤ `second` by the initialiser; membership in a polytope is checked by the function that uses it |
 
 ## Function results
 

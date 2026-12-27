@@ -43,8 +43,9 @@ A1 and A2).
 
 **Performance Goals** (measured and printed, never asserted):
 
-- each new suite under 2 s on the host, run alone;
-- scratch timings in release: L1 0.33 ms for 66,049 vertices, L3 3.4 ms for 65,536 ticks, L4 0.93 ms for 16,384 points.
+- each new suite under 2 s on the host, run alone: measured 0.009, 0.023, 0.003 and 0.003 s for L1 … L4;
+- release build times (`compile-time`): L1 0.364 ms for 66,049 vertices, L2 0.353 ms for 3,168 vertices, L3 5.968 ms for
+  65,536 ticks, L4 1.117 ms for 16,384 points.
 
 **Constraints**: pure and deterministic; a fixed evaluation order; no GPU, UIKit, time or randomness in the builders;
 typed refusals and no partial mesh; no GLSL file.
@@ -123,12 +124,12 @@ specs/r04-f04-procedural-surface-ribbon-and-shape/
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/  l1-frame-placement.md, l2-polytope-edges.md, l3-tick-ribbon.md, l4-loft.md
 ├── model/      r04f04_model.py (frozen), audit_round4_geometry.py, r04f04_ribbon_check.py (new)
-└── tasks.md    (/speckit-tasks; not created here)
+└── tasks.md    (/speckit-tasks)
 ```
 
 ### Source Code (repository root) — one owner per file
 
-`VC` stands for `Packages/VisualCore`. Every "new" path is proposed.
+`VC` stands for `Packages/VisualCore`. Every path marked "new" exists since this gate.
 
 | File | Change | Owner | Content |
 |---|---|---|---|
@@ -162,7 +163,9 @@ large existing files get only the lead's small edits.
 ### Two writers
 
 Other open gates also write in `Packages/VisualCore`. The list was read from their specs and plans on 2026-12-26
-(analyze); T-001 reads it again.
+(analyze); T-001 reads it again. At reconcile Pendulum Timeglass, Phase Garden and Time-Lock Labyrinth use `Mesh.beads`
+and `SpokeLayout.point`; `SphereFraming.farToNear`, `translucentClasses`, `LitShading.levelled`, `TickBlend` and
+`HexSymmetry` are not in the shared sources yet.
 
 | Gate | What it adds | Module | Shared files with this gate |
 |---|---|---|---|
@@ -235,7 +238,7 @@ Round 3.
 - **What the joint shows:** the chamfer cuts back to x + y ≤ 1.5, so the capsule stands about 0.35 units off the solid,
   0.20 clear of its surface. That is expected at this depth; a game chamfers less.
 - **Checks:** (a) more than 0 and fewer than all pixels are lit (any channel above 10); (b) the lit pixels' centre lies
-  within 4 pixels of the projected bounds centre (predicted 0.61, 1.33, 1.37, 3.38 and 1.51); (c) against
+  within 4 pixels of the projected bounds centre (predicted and measured 0.61, 1.33, 1.37, 3.38 and 1.51); (c) against
   `ProjectedCoverage.mask` of the front-facing triangles, drawn ≥ 0.95 and stray ≤ 0.02, the limits of the Round 3
   stills; (d) no leaked GPU object. No golden pixels.
 - **Output:** `PROBE still <id> covered <n> offset <px> drawn <r> stray <r> sha256=<hex>`; PNGs through
@@ -258,6 +261,10 @@ them. Simulator processes stall on files under ~/Documents since 2026-12-26.
    resolve in the simulator's test process (R03-G16-05).
 5. Copy the five PNGs into the repository and prove the copy equal; the log must say "over 5 stills".
 6. The tick records the exported HEAD and the tree hashes of `Packages/VisualCore` and `Packages/VisualCoreRendering`.
+
+**As run:** the export was the shared warm export of R03-G16-06, refreshed by `git archive` to `7a6141d6f`, not a folder
+of this gate's own; no still folder of this gate was in it before the run. The first clone lacked `Harnesses/`, so
+`reference-2-x` ended with exit 1 (2 of 4 steps); with the folder added `reference-2-x-r2` passed 4 of 4.
 
 **Simulator matrix:** iOS 27.2 (scenes tests, stills and the two curve suites of row 50) and iOS 26.5 (scenes tests),
 one after the other. No app test, no accessibility audit. **XcodeGen:** no target link changes. **Device automation:**
@@ -310,7 +317,7 @@ again; the tick names the commit.
 | 16 | `api` | `python3 scripts/check_public_api.py` | baseline equal, 0 undocumented |
 | 17 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/VisualCore --baseline .build/r04f04-vc-api.txt --update` | declaration count, 0 undocumented (gitignored file) |
 | 18 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Tests/VisualCoreScenesTests` | `PolytopeEdge` is listed as used and documented (after the VisualCore README edit) |
-| 19 | `scene-pins` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned` | the scene pins of all 14 pinned games, among them the 7 capsule callers, after the forward |
+| 19 | `scene-pins` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter digestsArePinned` | the scene pins of every pinned game, among them the 7 capsule callers, after the forward (15 games as run: the 14 of row 5 and Phase Garden) |
 | 20 | `pins-color-vaults` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift <first> <last>` | five pin lines unedited |
 | 21 | `pins-harmonic-archipelago` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift <first> <last>` | same |
 | 22 | `pins-core` | `git diff --exit-code <pins> -- Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCapsulePinTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/MeshCompatibilityTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift` | the capsule, cube, polytope and ribbon pin files are unedited since the pin commit |
@@ -328,7 +335,7 @@ again; the tick names the commit.
 | 34 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/geometry-audit-round4.md` | every cited name is in the baseline (after row 15); a name that is not in the baseline is written without backticks |
 | 35 | `host-full` | `timeout 540 swift test --package-path Packages/VisualCore` | the whole package, the content of the CI job `host-tests` |
 | 36 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | reference steps 1 … 3 |
-| 37 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | reference steps 4 … 7 |
+| 37 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | reference steps 4 … 7; the passing record is `reference-2-x-r2` |
 | 38 | `render` | `python3 scripts/render_autocreator.py --check` | the shared-feature map is rendered |
 | 39 | `docs` | `python3 scripts/validate_docs.py` | documents |
 | 40 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents |
@@ -381,6 +388,11 @@ plain `|` inside one argument; quote it, and the `-k` patterns, in zsh.
    stills suite of step 5 is a test file), or they run again.
 8. **Close (lead).** Row 44 or its deferral; `/speckit-converge` in rounds until nothing is appended; row 45 last; seal
    and record.
+
+**As executed.** Step 1: `40e1ed8e5` and `24b4b4e7f` (`<pins>`); `<base>` is `afd10abe9`. Step 2: `644b7c172`. Step 3:
+`8a71509b2`, `8a2338c53`, `5f15f27f5`, `45b55984f`. Step 4: `24d68d8d8`. Step 5: `de46abd3c` (suite). Steps 5
+and 6: `2d65260c0` (PNGs, audit, documents). The L4 commit was pushed with `8525005fd`, before step 4
+was proven. In step 4 rows 13 and 14 ran before row 49, and rows 16 and 17 before rows 36 and 37.
 
 At most four agents at once. Agents do not commit, push or build in the repository. An agent's report is not evidence.
 

@@ -1,6 +1,6 @@
 # Contract L2: polytope points and chosen edges (VisualCoreScenes)
 
-File: `Packages/VisualCore/Sources/VisualCoreScenes/PolytopeMeshes+Edges.swift` (new, proposed; agent B).
+File: `Packages/VisualCore/Sources/VisualCoreScenes/PolytopeMeshes+Edges.swift` (built; agent B).
 Requirements: FR-R04F04-003, -004, -005, -010, -011; SC-R04F04-002, -005. Research G4.
 
 ```swift
@@ -25,7 +25,7 @@ extension PolytopeMeshes {
   without faces.
 - **`edgeTubes(_:edges:…)`** builds one `Mesh.tube(samples:radius:sides:caps:budget:)` without caps per given edge, from
   its lower to its higher vertex, in the given order, then `Mesh.merged`. No edges gives the empty mesh.
-- **Forward (lead, PolytopeMeshes.swift:140).** The body of the existing `edgeTubes(_:radius:sides:budget:)` becomes
+- **Forward (lead, PolytopeMeshes.swift:142).** The body of the existing `edgeTubes(_:radius:sides:budget:)` is
   `try edgeTubes(polytope, edges: edges(polytope), radius: radius, sides: sides, budget: budget)`. Its refusal order
   (radius, sides, no edges, budget) and its digest stay.
 
@@ -36,8 +36,7 @@ extension PolytopeMeshes {
 3. an edge that is not one of `edges(_:)`, which includes every index out of range and a = b: `.invalidInput` "is not an
    edge of the polytope";
 4. an edge given twice: `.invalidInput` "is repeated";
-5. E · 2 · (sides + 1) vertices or E · 6 · sides indices above the budget: `.budget`, before any tube is built.
-
+5. E · 2 · (sides + 1) vertices or E · 6 · sides indices above the budget: `.budget`, before any tube is built;
 6. an edge whose two converted end points coincide within the `CurveSamples` tolerance (1e-9 × (1 + extent) per
    component): `CurveSamples`' `.invalidInput`. The existing `edgeTubes` refuses it the same way.
 
@@ -61,11 +60,12 @@ built; the call still throws and returns no mesh.
 
 ## Tests
 
-`Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeEdgesTests.swift` (agent B):
+`Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeEdgesTests.swift` (agent B, 16 tests):
 - the six hashes (byte layouts in data-model.md) and the counts;
 - points equal the positions `mesh(_:)` uses, bit for bit; every edge lies on two common faces;
 - the all-edges subset digest, and equality with the existing function;
 - a one-edge subset; a subset in reversed order gives the tubes in that order;
 - at least 3 refusals: not an edge, out of range (99) and repeated; also a = b, bad radius, bad sides, the budget one
   vertex short, and the sliver edge (refused by the existing function too);
-- the empty subset; the empty, point, segment and flat polytopes (points only; a flat square has 4 edges).
+- the empty subset; the empty, point, segment and flat polytopes (points only; a flat square has 4 edges);
+- the contact region of the two octahedra: class edge, two points, no edges.

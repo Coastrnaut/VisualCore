@@ -1,7 +1,8 @@
 # Data Model: R03-G20-04 — Time-Lock Labyrinth scene
 
-All scene types are proposed (none exists at `e7816844f`; `git grep -w` finds none of the names). Cited existing
-declarations were verified by grep at `bfe6e12c8` and again at analyze.
+All scene types are installed in `87294cf0d` (`TimeLockLabyrinthScene.swift`, `TimeLockLabyrinthSceneCompiler.swift`)
+and were compared with this document at the reconcile (2026-12-26). Cited existing declarations were verified by grep at
+`bfe6e12c8`, at analyze and at the reconcile.
 
 ## 1. Inputs (existing, R03-G20-01 … 03)
 
@@ -15,7 +16,7 @@ declarations were verified by grep at `bfe6e12c8` and again at analyze.
 | `TimeLockLabyrinthPuzzle.isBoard` | reason order | Puzzle.swift:67 |
 | `LabyrinthCurriculumEntry` | `level`, `target`, `moves` | Curriculum.swift:524 … :544 |
 
-## 2. Scene types (proposed, `TimeLockLabyrinthScene`)
+## 2. Scene types (`TimeLockLabyrinthScene`)
 
 - `LabyrinthPartKind: String, Sendable, CaseIterable` — `ground, route, corridors, door, dial, path, sweep, traveler,
   sentinel, cursor, verdict` (record names; raw values are the record words).
@@ -35,6 +36,10 @@ declarations were verified by grep at `bfe6e12c8` and again at analyze.
   reason: String)`; `reasonCode` = `r3-g20.scene`.
 - `LabyrinthSceneCache` (final class, not Sendable across threads; one per level and thread) — `init(level:)`,
   `snapshot(patterns:tick:tier:)`, `partBuilds`, `levelBuilds`; holds a `MeshCache` (256 entries, 32 MiB).
+- Internal: `LabyrinthVerdict` (`escaped(tick:hold:)`, `met(tick:sentinel:cell:)`,
+  `swapped(tick:sentinel:traveler:other:)`, computed `text`), `LabyrinthSceneRecords` (path, sweeps, sentinels, verdict,
+  readout, judgement: one readout per snapshot) and `LabyrinthLevelMeshes` (ground, route, corridors, sweeps of one
+  row).
 
 ## 3. Records (one line per part, integers only; clarification 5)
 
@@ -63,8 +68,8 @@ then per part `<kind> <index> <meshDigest> <records>\n`, then the readout and ju
 
 `UInt64 = kind << 56 | row << 52 | index << 48 | value` with kind 0 door (value open bit), 1 dial (pattern bits, at
 most 8), 2 path (all gate bits, gate × loop + slot, at most 48 bits), 3 traveler (route index), 4 sentinel (offset + 8).
-Level-only meshes per row: ground, route, corridors, sweep j (array index row). Counts: at most 45 keys per row per
-witness replay (tl-097), 2,151 per row over the 100 witnesses.
+Level-only meshes per row: ground, route, corridors, sweep j, in a table keyed by the row (read by key only). Counts:
+at most 45 keys per row per witness replay (tl-097), 2,151 per row over the 100 witnesses.
 
 ## 5. Probe line kinds (contract §5)
 
@@ -74,6 +79,9 @@ witness replay (tl-097), 2,151 per row over the 100 witnesses.
 first test prints 241, `probeCacheAndSteps` 102 (`cache_keys`, `steps`). The formats are frozen in contracts/scene.md
 §5; the values are the model's `probe.txt`, SHA-256
 `fb8edeecc8257dc971519f678a7c51af354918adfe4bfb6596e3c9697b4b7d04`.
+
+`probeListsEveryPromisedField` also compares the SHA-256 of the whole list with that value. Outside the 343:
+`scene-digest` (5), `scene-compile-ms`, `replay-all-ms`, and in the still suite `still` (5) and `still-coverage` (5).
 
 ## 6. State transitions
 

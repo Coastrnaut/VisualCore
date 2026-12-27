@@ -47,6 +47,8 @@ cube in turn, 5,392 / 4,684), `refusals` (the three above and a builder error pa
 
 - The path part: centres `cellCentre(cell_t, y: 1.60 + 0.25 t)` for t = 0 … H, `.cube(edge: 0.16, bevel: 0, segments:
   bevelSegments)` where tick t waited, else `.sphere(radius: 0.10, segments: echoSegments)`.
+- As built, also (tasks A30): the route tiles (`.badge`, one per route cell), the corridors (`.badge` rail and glyph per
+  sentinel), sweep j (`.badge`, one per tick) and sentinel j (`.cube` body, `.badge` tag).
 - The cursor's pointers: `SpokeLayout.point(around: door, radius: 0.50, spoke: tick mod L, of: L, y: 1.10)` per gate.
 
 Pendulum Timeglass's two bead loops and its pointer forward to the same functions since `0579eafa2`; that is

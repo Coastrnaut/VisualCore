@@ -103,6 +103,18 @@ python3 specs/r04-f04-procedural-surface-ribbon-and-shape/model/audit_round4_geo
 Expected: 11 lines added by this gate (2, 7, 1 and 1, one update per lift commit), none removed, 0 undocumented; 58
 needs and 54 of 54 declarations.
 
+## Measured values (2026-12-26)
+
+| Check | Result |
+|---|---|
+| `host-scenes` | 911 tests in 93 suites, 43.1 s |
+| `suite-frame`, `suite-edges`, `suite-ticks`, `suite-loft` | 12, 16, 10 and 8 tests; 0.009, 0.023, 0.003 and 0.003 s |
+| `scenes-27-x`, `scenes-26-x` | 911 tests in 93 suites each; 27.7 s and 27.8 s |
+| `stills-27-x`, `stills-copy-equal` | 5 tests; worst 0/255 over 5 stills |
+| `curve-frames-27-x` | 6 XCTest tests, 0 failures |
+| `api`, `audit-probe` | 6,571 declarations, 0 undocumented; 58 needs, 54 declarations |
+| `script-tests-a`, `-b`, `-c`, `catalog` | not measured yet (T-034, T-038) |
+
 ## Reference regression (right after the forwards)
 
 ```bash
@@ -113,6 +125,9 @@ python3 scripts/release_check.py --only reference-engine-xcframework reference-b
 python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 \
     reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26
 ```
+
+The clone must hold `Harnesses/`; without it the two harness steps fail (first `reference-2-x`). Measured: 3 of 3 steps
+(`reference-1`) and 4 of 4 (`reference-2-x-r2`).
 
 ## Script tests and close (alone, in this order)
 

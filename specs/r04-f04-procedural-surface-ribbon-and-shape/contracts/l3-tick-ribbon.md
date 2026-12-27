@@ -1,6 +1,6 @@
 # Contract L3: tick-coded trail ribbon (VisualCoreScenes)
 
-File: `Packages/VisualCore/Sources/VisualCoreScenes/CurveMeshes+Ticks.swift` (new, proposed; agent C). Requirements:
+File: `Packages/VisualCore/Sources/VisualCoreScenes/CurveMeshes+Ticks.swift` (built; agent C). Requirements:
 FR-R04F04-006, -007, -010, -011; SC-R04F04-003, -005. Research G5, G6, G9.
 
 ```swift
@@ -54,13 +54,16 @@ Positions by tick: (0, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (2, 1, 0), (3, 1,
 | widths 0.1, 0.2 … 0.8 by tick, initial normal (0, 0, 1) | `4464907078296204b0982f981dbd4f86bda8dc6c3b40960c34bb66c68290d31d` |
 
 Each was computed by `model/r04f04_ribbon_check.py` and by the scratch build, with equal results (research G5).
+The installed builder gives the same values on the host, iOS 27.2 and iOS 26.5 (`suite-ticks`, `scenes-27-x`,
+`scenes-26-x`).
 
 ## Tests
 
-`Packages/VisualCore/Tests/VisualCoreScenesTests/TickRibbonTests.swift` (agent C):
+`Packages/VisualCore/Tests/VisualCoreScenesTests/TickRibbonTests.swift` (agent C, 10 tests):
 - the four digests, runs, v values, counts and validation;
 - positions, normals and indices equal `Mesh.ribbon` over the distinct positions, bit for bit;
 - a rest at the start (v of the first pair is its last resting tick ÷ (T − 1)) and at the end (v = 1);
 - a slow drift of steps below the tolerance: the run ends when the drift from the kept position passes it;
 - at least 4 refusals: T = 1, never moving, width count, a non-finite position; also a zero width inside a rest and the
-  budget one vertex short.
+  budget one vertex or one index short;
+- `CurveSamples` itself after the move: a closed record still drops a last position equal to the first.

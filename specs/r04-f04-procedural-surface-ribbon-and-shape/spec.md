@@ -43,19 +43,18 @@ Canonical overrides:
 
   | Verdict | Needs | Examples |
   |---|---|---|
-  | covered (one existing builder) | 19 | `PolytopeMeshes.chamfered`, `PolytopeMeshes.mesh`, `PolytopeMeshes.edgeTubes`, `HarmonicCurves.samples` + `Mesh.ribbon`, `Mesh.tube(samples:)`, `HeightField.mesh`, `Mesh.band`, `Mesh.sphere(centre:)`, `Mesh.revolution`, `Mesh.flatPrism` |
+  | covered (one existing builder) | 20 | `PolytopeMeshes.chamfered`, `PolytopeMeshes.mesh`, `PolytopeMeshes.edgeTubes`, `HarmonicCurves.samples` + `Mesh.ribbon`, `Mesh.tube(samples:)`, `HeightField.mesh`, `Mesh.band`, `Mesh.sphere(centre:)`, `Mesh.revolution`, `Mesh.flatPrism`, `Mesh.beads` |
   | composition (existing builders composed, no new code) | 17 | `ExactPolytope.placed` → `PolytopeMeshes.mesh`; `LatticeLayout.cellCentre` + `DrawItem` + `BatchPlanner.plan` + `InstanceOrder.backToFront`; `ShadowProjector.project` → `Mesh.flatPrism`; `Mesh.tube(path:)` + `Mesh.sphere(centre:)` + `Mesh.merged` |
-  | gap, two or more Round 4 callers (proposed lifts) | 12 needs, 4 lifts | L1 frame placement (7 needs), L2 polytope points and edge subsets (2), L3 tick-coded trail ribbon (1), L4 loft between two loops (2) |
-  | pending round-three lift (referenced, not duplicated) | 1 | ghost snapshot stacks: `Mesh.beads(at:shapes:)` with `BeadShape`, of R03-G20-04 or R03-G21-04 |
+  | gap, two or more Round 4 callers (the lifts of this gate) | 12 needs, 4 lifts | L1 frame placement (7 needs), L2 polytope points and edge subsets (2), L3 tick-coded trail ribbon (1), L4 loft between two loops (2) |
+  | pending round-three lift | 0 | none; the draft counted need 24 here |
   | portrayal (shader or render features R04-F05, R04-F06; not geometry) | 9 | faceted SDFs, facet reflection, faux dispersion, contours, deformation, caustics, particles, distance bands |
 
-  Since the draft, R03-G21-04 has landed `Mesh.beads` with `BeadShape` and `SpokeLayout.point` (commit `f622e65c3`,
-  2026-12-26). Need 24 is therefore **covered**, and the audit counts 20 covered, 17 composition, 12 gap, 0 pending and
-  9 portrayal.
+  The draft counted 19 covered and 1 pending. Then R03-G21-04 landed `Mesh.beads` with `BeadShape` and
+  `SpokeLayout.point` (commit `f622e65c3`, 2026-12-26), so need 24 (ghost snapshots) is **covered**.
 
-  The need-by-need table with file and line of every declaration becomes `docs/architecture/geometry-audit-round4.md`
-  (FR-R04F04-012). The audit probe and the independent model are kept with the spec (§Proposed files).
-- **The four proposed lifts (not yet built):**
+  The need-by-need table with file and line of every declaration is `docs/architecture/geometry-audit-round4.md`
+  (FR-R04F04-012). The audit probe and the independent model are kept with the spec (§Files).
+- **The four lifts (built 2026-12-26; each reason describes the sources before this gate):**
   - **L1 frame placement** `Mesh.framed(origin:x:y:z:scale:)` and `Mesh.aligned(along:at:scale:)`. No public function
     moves a mesh by a rotation: three copies of the same loop already exist (`Mesh.capsule` internally, Wavefront
     Weaver's facet slab, Harmonic Helix's capsule). Round 4 callers: 13 games (tilted rings G11, G14, G20; oriented
@@ -72,7 +71,7 @@ Canonical overrides:
     corners; `Mesh.revolution` is circular). Round 4 callers: the 5 Shadow construction games (light shafts, penumbra
     bands).
 - **Round-three lifts that overlap (referenced; this feature does not build or duplicate them). The first two have
-  landed (`f622e65c3`), the others are pending:**
+  landed (`f622e65c3`); the others were not in the shared sources at reconcile:**
   - `Mesh.beads(at:shapes:)` with `BeadShape`: one merged bead per tick, lifted by whichever of R03-G20-04 and
     R03-G21-04 implements first (the lead's ruling of 2026-12-26; it replaces R03-G20-04's name `Mesh.echoStack`).
     Round 4's ghost snapshots (need 24: G06 marbles, G08 pearls, G15 vessels) adopt it. L3 is the continuous trail
@@ -341,7 +340,7 @@ commit time; five stills captured from the GL renderer on the iOS 27.2 simulator
   `8d17dcb9fa8973d657574504b5a580e4b4a35f189eb67328bfc3f650b55de7b2` on 3 of 3 platforms.
 - **SC-R04F04-005**: At least 18 refusal cases (L1 6, L2 3, L3 4, L4 5) each throw their typed error and return no
   mesh.
-- **SC-R04F04-006**: The API check shows only added lines (estimate +11) and 0 undocumented declarations; the committed
+- **SC-R04F04-006**: The API check shows only added lines (+11, measured) and 0 undocumented declarations; the committed
   pins named in FR-R04F04-011 are unchanged; the seven-step reference regression passes 7 of 7 in two chunks.
 - **SC-R04F04-007**: The audit lists 58 of 58 needs in 8 of 8 families of 25 games, and 100 % of the declarations it
   names exist at the file and line it gives: 54, that is the 44 existing ones of the draft, `Mesh.beads` and
@@ -353,7 +352,8 @@ commit time; five stills captured from the GL renderer on the iOS 27.2 simulator
   the projected bounds centre; against the CPU mask of the front-facing triangles, drawn ≥ 0.95 and stray ≤ 0.02. The
   five PNGs are kept in `docs/architecture/geometry-audit-round4/ios27/`, linked from the audit.
 
-The digests are model predictions (proposals): an independent stdlib Python model computed them; it reproduces the
+The digests were predicted by an independent stdlib Python model, and the installed builders give the same values on the
+host, iOS 27.2 and iOS 26.5 (`host-scenes`, `scenes-27-x`, `scenes-26-x`). The model reproduces the
 committed `Mesh.cube()` pin `b480169715d578c85a67d1817629ad16c2448101954d4f3e606fc2a32899e682`, which anchors its byte
 layout. The prediction digest over the twelve hashes is
 `06aa1fcd928365298f73ddac9242d5f4663eb79007c6e43053b96841c35a7702`.
@@ -439,7 +439,7 @@ normals). Game code is never reused across games directly; a shape of one game s
 - R03-G05-04 (`Mesh.laidFlat`, `Mesh.flatPrism`, `Mesh.capsule`, `Mesh.orthonormalFrame`): L1 generalises the frame
   loop that `Mesh.capsule` holds.
 
-## Proposed files (not yet built)
+## Files (built)
 
 - `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement+Frame.swift` and
   `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshFrameTests.swift` (L1)
@@ -463,15 +463,16 @@ normals). Game code is never reused across games directly; a shape of one game s
   form), `Packages/VisualCore/Sources/VisualCoreScenes/CurveSampler.swift` (the merge rule as one internal helper both
   `CurveSamples` and L3 call, positions unchanged), `Packages/VisualCore/Sources/VisualCoreScenes/MeshPlacement.swift`
   (`Mesh.capsule` calls L1's internal loop, clarify Q2), `docs/api/visualcore-public-api.txt`,
-  `Packages/VisualCore/README.md`, `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json`.
+  `Packages/VisualCore/README.md`, `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json` and
+  the `Auto-Creator.md` rendered from it.
 
 ## Assumptions
 
 - VisualCoreScenes already depends on VisualCoreMath, so L2 adds no dependency; VisualCoreRenderingTests can import
   VisualCoreScenes (the existing `PartMeshDrawingTests` do).
 - `ExactPolytope.vertices` is sorted by exact comparison of x, then y, then z (read in `ExactPolytope.swift`).
-- Swift does not contract `a * b + c` into a fused multiply-add in these builders (the model's digests assume it; the
-  plan's feasibility check on a scratch copy confirms or corrects the predictions before any test pins them).
+- Swift does not contract `a * b + c` into a fused multiply-add in these builders (the model's digests assume it).
+  Confirmed by the plan's scratch check (research G9) and by equal digests on the three platforms.
 - Source provenance: the archived R4-F04 prompt (round4.md:406), the catalog `design` fields of R04-G01 … G25, section 4
   of each Round 4 game in round4.md, Auto-Creator.md section 13 row Rnn-F04, the constitution (principles II, IV, VI,
   IX), docs/architecture/geometry-audit-round3.md and docs/architecture/math-audit-round4.md, and the prior completions

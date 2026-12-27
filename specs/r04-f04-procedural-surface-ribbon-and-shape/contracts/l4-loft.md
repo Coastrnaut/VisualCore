@@ -1,6 +1,6 @@
 # Contract L4: loft between two loops (VisualCoreScenes)
 
-File: `Packages/VisualCore/Sources/VisualCoreScenes/MeshShapes+Loft.swift` (new, proposed; agent D). Requirements:
+File: `Packages/VisualCore/Sources/VisualCoreScenes/MeshShapes+Loft.swift` (built; agent D). Requirements:
 FR-R04F04-008, -009, -010, -011; SC-R04F04-004, -005. Research G7, G9.
 
 ```swift
@@ -29,7 +29,7 @@ extension Mesh {
 4. 4 · q vertices or 6 · q indices above the budget: `.budget`;
 5. a lower loop whose length lengths[q] is not finite: `.invalidInput`. Finite points about 1e155 or more apart
    overflow it, and u would be ∞ ÷ ∞. This check is mandatory in the source: nothing after it catches the case when the
-   other side is short. The compiled prototype of the plan lacks it and is not authoritative;
+   other side is short. The compiled prototype of the plan lacked it; the installed source has it;
 6. a quad in which either triangle has no area: |(b − a) × (d − a)| or |(c − a) × (d − a)| is 0 or not finite:
    `.invalidInput` naming the quad.
 
@@ -53,7 +53,7 @@ Documented limits of the result:
 
 ## Tests
 
-`Packages/VisualCore/Tests/VisualCoreScenesTests/MeshLoftTests.swift` (agent D):
+`Packages/VisualCore/Tests/VisualCoreScenesTests/MeshLoftTests.swift` (agent D, 8 tests):
 - the two digests, counts and `validate()`; all 4 frustum normals point away from the y axis;
 - the texture corners: u 0 at the first vertex, exactly 1 at the last quad's end, v 0 and 1;
 - an open loft of 2 points gives one quad;

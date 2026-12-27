@@ -23,9 +23,9 @@ and this gate adopts them.
 An iOS-only `TimeLockLabyrinthGeometryDrawing` draws the snapshot through the shared `PartMeshDrawing`, and five GL
 stills on iOS 27.2 prove the geometry.
 
-Predictions (specify model, digest `60725005…`, and plan model, derived digest `32a7a4cd…`; Swift scratch draft
-agrees on every count and on the records digest; at analyze the draft, moved to the installed builders, printed 323 of
-the 343 probe lines equal to `probe.py`'s; the other 20 were not in its printer):
+Predictions (specify model, digest `60725005…`, and plan model, derived digest `32a7a4cd…`). The installed compiler
+reproduces them: the 343 probe lines of `probe-r2`, the three host scene runs and `sim-27` equal `probe.py`'s, and the
+scene tests assert the counts. Measured values are in research §Measurements.
 
 | Quantity | Value |
 |---|---|
@@ -131,7 +131,7 @@ TimeLockLabyrinthRun.physicalJudge / judge / readoutHash
    ▼
 SceneRowPlan.firstFitting(tier, FamilyBudget.temporalPuzzles)   (row r ≥ tier; .budget past row 3)
    ▼ for row r
-level-only parts (row) ──► ground, route, corridors, sweep j            (cached per row)
+level-only parts (row) ──► ground, route, corridors, sweep j            (cached per row, read by key only)
 keyed parts (MeshCache) ─► door k (open bit), dial k (pattern), path (all bits), traveler (route index),
                            sentinel j (offset)
 per snapshot ───────────► cursor, verdict
@@ -208,9 +208,10 @@ column (2 … 6 stacks of up to 121 layers, sub-pixel sweep prisms of 0.8 px at 
 the player could not tell a waited tick from a moved one. Mitigations here: the box / sphere distinction is shape,
 not colour (FR-005); echoes 2.6 … 5.4 px in every still; sweeps are glyph prisms (identity by shape); the cursor
 marks the tick across the stack; coverage compares GL and CPU projections of the same meshes, so a sub-pixel shape
-counts alike on both sides. Left to R03-G20-05 (and named there): ghost translucency of far ticks, the tick
-interpolation, emission and the door pulse. Early warning: if any still has under 95 % coverage within 1 px, the lead
-widens the camera margin in `SphereFraming` use (not a builder) before recording.
+counts alike on both sides. Left to R03-G20-05 (to be named in its spec): ghost translucency of far ticks, the tick
+interpolation, emission and the door pulse. In the five stills of iOS 27.2 coverage was 1.0 and stray 0.0. Early
+warning: if any still has under 95 % coverage within 1 px, the lead widens the camera margin in `SphereFraming` use
+(not a builder) before recording.
 
 ## Game identity
 
@@ -224,15 +225,17 @@ or the part kinds.
   `--package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneProbeTests`; `--filter
   TimeLockLabyrinthSceneTests` (with `--skip TimeLockLabyrinthPinSetTests` before the pins).
 - The filter selects the whole test target `TimeLockLabyrinthSceneTests` (scene suite, pin set, probe). The 800-scene
-  sweep, the 2,930-tick sweep and the cache walk are `static let`s compiled once per process (scratch: 16.1 s,
-  6.1 s with one cache per pattern set, about 20 s for the walk in debug).
-- Time against 540 s: estimated `host-scene*` 100 … 200 s alone, `probe-r2` 60 … 120 s, `host-shared` under 15 s
-  (11.1 s). Pendulum Timeglass's scene run, the pattern, took 104.8 s (R03-G19-04 `host-scene-r4`) and 192.1 s beside
+  sweep, the 2,930-tick sweep, the step rows, the cache walk and the five fixture scenes are `static let`s compiled
+  once per process. In `probe-r2` they took 23.9, 10.4, 7.0, 15.1 and 3.1 s, up to 62 s in the full runs (research
+  §Measurements).
+- Time against 540 s, as recorded (`elapsed_seconds`): `host-scene` 110.3 s, `host-scene-a2` 136.9 s, `host-scene-r2`
+  115.2 s, `probe-r2` 90.1 s, `host-shared` 5.2 s, `sim-27` 116.7 s; none reached 432 s, so no run was split.
+  Pendulum Timeglass's scene run, the pattern, took 104.8 s (R03-G19-04 `host-scene-r4`) and 192.1 s beside
   other work (`R03-G21-04.pt-unchanged`), so the machine is kept free for these rows. A run above
   432 s is split by suite (`--skip 'TimeLockLabyrinthPinSetTests|TimeLockLabyrinthSceneProbeTests'`).
-- Logged counts expected: `host-shared` 11 tests in 2 suites (4 bead, 3 spoke; the four dial-mark tests are free
-  functions); `host-scene` 36 in 2 (34 scene, 2 probe), `host-scene-r2` 37 in 3
-  (contracts/scene.md §6).
+- Logged counts, as printed: `host-shared` 11 tests in 2 suites (4 bead, 3 spoke; the four dial-mark tests are free
+  functions); `host-scene` 36 in 2 (34 scene, 2 probe), `host-scene-r2` 37 in 3,
+  `pin-set` 1 in 1, `probe-r2` 2 in 1, `sim-27` 37 in 3 and 3 in 1, `stills-27` 3 in 1 (contracts/scene.md §6).
 - Simulator: `sim-27.2` only, from the export (D8; iOS 26.5 at X-R03-G20); `--only-testing
   TimeLockLabyrinthSceneTests TimeLockLabyrinthExperienceTests`; `VC_RUN_AUDITS` unset; run-check `--timeout 540`
   (R03-G19-04: 147.8 s on iOS 27.2).
@@ -296,8 +299,11 @@ comparison of the probe log with `probe.txt`.
 
 API baseline: N at T-001, +0 by this gate (6,560 at analyze). Time-Lock Labyrinth: 223 at T-001, +69.
 
-X-R03-G20 runs the scene digests and the stills on iOS 26.5, writes `stills/ios26` and compares the runtimes
-(`compare_stills.py --dir docs/apps/time-lock-labyrinth/stills`, 2/255).
+**Carried forward to X-R03-G20:** the scene suites on iOS 26.5 with the five pinned scene digests unchanged, the still
+suite on iOS 26.5 (coverage at least 95 %, stray at most 2 %), its five PNGs and `SHA256SUMS` in
+`docs/apps/time-lock-labyrinth/stills/ios26`, and the comparison of the runtimes
+(`compare_stills.py --dir docs/apps/time-lock-labyrinth/stills`, 2/255). A digest that differs is traced, never pinned
+per platform.
 
 ## Simulator route
 
@@ -316,6 +322,10 @@ path stands only in each attested argv, never in these documents. The route is s
    the `PROBE still` hashes of rows 22 and 23, and run row 24.
 
 ## Order of work
+
+As executed (2026-12-26): scene `87294cf0d`, experience `450442e97`, export of `7a6141d6f`, stills `c0f022336`, CI move
+`5063511ad`. So step 5 came after step 6, and the move was committed just before `ci-mirror-e` started; the rule that
+binds is that the mirrors are read before the push (tasks A35).
 
 Phase 0 (lead): plan commit; tasks, analyze (skills). The builders are adopted (D0), so nothing waits for a lift.
 
@@ -367,6 +377,6 @@ None.
   path; `prepush_scan.py` runs after the first such record.
 - **iOS 26.5.** **Ruled:** every iOS 26.5 row of this game and the comparison between the runtimes move to X-R03-G20.
 - **O6 Dial pointer.** The cursor's pointer is (x + r sin θ, y, z − r cos θ), the expression of Pendulum Timeglass's
-  pointer (PendulumTimeglassSceneCompiler.swift:359–364). A private copy breaks CLAUDE.md rule 13. **Ruled (lead,
-  2026-12-26):** one shared function, lifted by whichever gate is first. R03-G21-04 lifted `SpokeLayout.point` and
-  forwards Pendulum Timeglass's pointer to it; this gate calls it.
+  pointer (PendulumTimeglassSceneCompiler.swift:359–364 before `0579eafa2`; now the call at :365). A private copy
+  breaks CLAUDE.md rule 13. **Ruled (lead, 2026-12-26):** one shared function, lifted by whichever gate is first.
+  R03-G21-04 lifted `SpokeLayout.point` and forwards Pendulum Timeglass's pointer to it; this gate calls it.

@@ -64,6 +64,12 @@ swift test --package-path Packages/ExperiencesRound03 \
   --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PhaseGarden|MoireObservatory'
 ```
 
+## Measured
+
+2026-12-26 (research §Measurements): `host-scene` 36 tests in 2 suites, `host-scene-r2` 37 in 3, `probe-r2` 343 lines
+equal to the model, `sim-27` 37 and 3 tests, five stills with coverage 1.0 and stray 0.0. The mirrors, `type-check-scan`
+and `compile-time` are open: after their checks.
+
 ## Close
 
 `docs`, `script-tests-a/b/c` alone (`--timeout 900`), `ci-read` (deferrable), converge until nothing is appended,

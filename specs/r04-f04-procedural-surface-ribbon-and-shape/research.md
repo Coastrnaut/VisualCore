@@ -14,6 +14,10 @@
 - VisualCoreRendering: `RenderHost.renderOffscreen(width:height:time:)` (RenderHost.swift:499), `PartMeshDrawing`,
   `MeshRenderer` (culls back faces, :173), `StillImageEncoder.writePNG(_:name:folder:)` (RenderMemoryCycle.swift:81).
 
+The line numbers above are those of `c2a675fc2`. After this gate `translated` stands at :28, `orthonormalFrame` at
+:102, `sphere` at :124, `capsule` at :147, `mesh` at :49, `chamfered` at :97, `edgeTubes` at :142 and `uniqueEdges` at
+:192.
+
 **Feasibility check.** The package was exported to a scratch folder outside the repository, the four lifts were written
 there with the three edits of existing files, and a small program printed digests. It is a planning check, not evidence,
 and nothing of it is committed. Results:
@@ -22,7 +26,7 @@ and nothing of it is committed. Results:
   sources;
 - all 846 existing `VisualCoreScenesTests` tests in 84 suites passed with the edits in place;
 - all twelve model digests were reproduced, and the debug and release programs printed the same digests;
-- simulators were not run. iOS results stay open until the evidence runs.
+- simulators were not run for this check. The evidence runs did so later (§Measurements at implement).
 
 ## Decisions
 
@@ -47,7 +51,7 @@ and nothing of it is committed. Results:
   - Three pins are recorded from the unchanged source, one per helper axis of `orthonormalFrame`
     ([contract L1](contracts/l1-frame-placement.md)): `b3d87d11…`, `ad2af17c…`, `f3c9ada1…`.
   - A capsule profile uses `sin` and `cos`. `Mesh.uvSphere`, which does too, already has one pin for host and both
-    simulators, so one value per capsule is expected on all three platforms.
+    simulators. One value per capsule holds on all three platforms (`capsule-pins-r2`, `scenes-27-x`, `scenes-26-x`).
 - **G4: L2 exposes the two internal helpers and moves the tube loop** (FR-R04F04-003 … -005).
   - `PolytopeEdge.init(_:_:)` orders its indices, so first ≤ second always holds and (4, 2) names the edge 2-4.
     Whether it is an edge is checked by `edgeTubes`, which knows the polytope.
@@ -108,6 +112,7 @@ and nothing of it is committed. Results:
   - The rendering stills need the ANGLE frameworks and run locally only, as every VisualCoreRendering test.
 - **G11: cost** (release, planning machine, one run): L1 on 66,049 vertices 0.33 ms; L3 on 65,536 ticks 3.4 ms; L4 on
   16,384 points 0.93 ms; L2 on all edges of the chamfered octahedron with 32 sides (3,168 vertices) 0.18 ms.
+  These are scratch figures; the recorded ones stand in §Measurements at implement.
 
 - **G12: API delta.** The checker, run over the scratch copy before and after the lifts, adds 11 lines and removes
   none: seven functions, `PolytopeEdge`, its initialiser and its two properties. 0 declarations are undocumented.
@@ -150,6 +155,30 @@ A small program built from a scratch copy of the plan's prototype (outside the r
 - **G17: the tiny capsule.** From (0, 0, 0) to (1, 2, 2) · 1e-160 with radius 0.25 and 4 segments the result has 65
   vertices and 336 indices, not 74 and 384, because the revolution welds the two side rings. All positions are finite;
   the worst normal length is off by 5.6e-6. `framed` with the same axis throws.
+
+## Measurements at implement (2026-12-26)
+
+Build times, printed by `GeometryBuildTimeTests` and asserted by no test. The host-scenes and simulator columns are
+debug builds inside a parallel run. No column is a device figure.
+
+| Lift | Vertices / indices | `compile-time` (release host) | `host-scenes` | `scenes-27-x` | `scenes-26-x` |
+|---|---|---|---|---|---|
+| L1 | 66,049 / 393,216 | 0.364 ms | 87.76 ms | 126.469 ms | 80.265 ms |
+| L2 | 3,168 / 9,216 | 0.353 ms | 3.245 ms | 10.724 ms | 7.894 ms |
+| L3 | 131,072 / 393,210 | 5.968 ms | 532.35 ms | 592.678 ms | 367.565 ms |
+| L4 | 65,532 / 98,298 | 1.117 ms | 161.539 ms | 47.443 ms | 41.157 ms |
+
+Stills on iOS 27.2 (`stills-27-x`). The pixel counts equal the predictions of G8 and the offsets round to them.
+
+| Still | Covered pixels | Offset (px) | Drawn / stray |
+|---|---|---|---|
+| `framed-cube` | 337 | 0.606 | 1.0 / 0.0 |
+| `wedge-edges` | 62 | 1.333 | 1.0 / 0.0 |
+| `tick-ribbon` | 110 | 1.366 | 1.0 / 0.0 |
+| `frustum-loft` | 558 | 3.378 | 1.0 / 0.0 |
+| `crystal-joint` | 211 | 1.514 | 1.0 / 0.0 |
+
+The full SHA-256 of each PNG stands in the audit, §5. Memory of drawn meshes and device frame time: not measured.
 
 ## Pre-mortem
 
