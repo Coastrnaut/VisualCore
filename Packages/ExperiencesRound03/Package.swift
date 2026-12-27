@@ -118,6 +118,7 @@ let package = Package(
         .library(name: "GeodeLocksmithCore", targets: ["GeodeLocksmithCore"]),
         // R03-G25-04: Geode Locksmith's scene compiler and its GL drawing.
         .library(name: "GeodeLocksmithScene", targets: ["GeodeLocksmithScene"]),
+        .library(name: "GeodeLocksmithExperience", targets: ["GeodeLocksmithExperience"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
@@ -150,6 +151,22 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "GeodeLocksmith/SceneTests"),
+        // R03-G25-04: draws a scene of Geode Locksmith through the shared GL path (iOS only; empty on macOS).
+        .target(name: "GeodeLocksmithExperience",
+                dependencies: ["GeodeLocksmithScene", "GeodeLocksmithCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "GeodeLocksmith/Experience"),
+        .testTarget(name: "GeodeLocksmithExperienceTests",
+                    dependencies: ["GeodeLocksmithExperience", "GeodeLocksmithScene", "GeodeLocksmithCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "GeodeLocksmith/ExperienceTests"),
         // R03-G24-01: Snowflake Foundry's pure rule kernel on the shared half-space query, puzzle contract and product
         // search.
         .target(name: "SnowflakeFoundryCore",
