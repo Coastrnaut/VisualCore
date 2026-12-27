@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "undoDuringASweepSendsNoTurnOnRelease"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter undoDuringASweepSendsNoTurnOnRelease",
+  "elapsed_seconds": 65.296,
+  "exit_code": 1,
+  "finished": "2026-12-27T09:31:30+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.cv-undo-red.log",
+  "log_sha256": "b43a40d08755df570b1224da192a6c598c8625092e4a18b92be228b941a71eb0",
+  "name": "cv-undo-red",
+  "started": "2026-12-27T09:30:25+00:00",
+  "timed_out": false
+}

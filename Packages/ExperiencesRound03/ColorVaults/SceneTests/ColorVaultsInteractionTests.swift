@@ -1977,4 +1977,22 @@ struct ColorVaultsInteractionTests {
         guard Self.pinnedInteractionDigest != "RECORD" else { return }
         #expect(hex == Self.pinnedInteractionDigest, "computed \(hex)")
     }
+
+    // MARK: A command during a sweep (R03-G17-06)
+
+    @Test func undoDuringASweepSendsNoTurnOnRelease() throws {
+        var rig: Rig = try Rig(try Self.level("cv-001"), setup: ["g1 +1 1"])
+        let from: Vec2 = try rig.gatePoint(1)
+        let path: [Vec2] = try Self.ringPath(rig, 1, from: from, direction: 1, points: 30)
+        try rig.drag(from, path, release: false)
+        #expect(Self.text(rig.interaction.pending) == "g1 +1", "the sweep is pending")
+        try rig.key(.undo)
+        #expect(rig.interaction.pending == nil, "undo ends the sweep")
+        try rig.touch(.ended, path[path.count - 1])
+        #expect(rig.sent.count == 1 && rig.sent.first?.hasPrefix("undo") == true, "only the undo: \(rig.sent)")
+        #expect(rig.interaction.pending == nil && rig.problems.isEmpty, "\(rig.problems)")
+        let again: Vec2 = try rig.gatePoint(1)
+        try rig.drag(again, try Self.ringPath(rig, 1, from: again, direction: 1, points: 30))
+        #expect(rig.sent.count == 2 && rig.sent.last?.hasPrefix("g1 +1") == true, "the next sweep turns: \(rig.sent)")
+    }
 }

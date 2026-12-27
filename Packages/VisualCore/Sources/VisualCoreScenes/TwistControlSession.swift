@@ -17,8 +17,10 @@
 //   5. ``settle()``: when no pointer is down any more, `suppressed` and `twisting` reset.
 // `time(now:)` only runs the gesture's timeouts (the game applies the events; the flags are already settled between
 // touches); `cancel()` forgets every pointer (and a twist's pending turn) before the game applies its events, then the
-// game calls ``settle()``. The game keeps its selection, its texts, its picking and the action a commit becomes. Pure
-// value state: no clock, no randomness, no UIKit, so transcripts replay bit-identically.
+// game calls ``settle()``. A key, button or accessibility command calls ``endForCommand()`` before anything else
+// (R03-G17-06 T-R03G1706-007): clearing `pending` alone is not enough, because the gesture restates its count on
+// release. The game keeps its selection, its texts, its picking and the action a commit becomes. Pure value state: no
+// clock, no randomness, no UIKit, so transcripts replay bit-identically.
 import VisualCoreMath
 
 /// A pending turn of a twist-control session: `steps` places on `control`, previewed but not yet applied.
@@ -169,6 +171,18 @@ public struct TwistControlSession<ID: Hashable & Sendable>: Sendable {
     public mutating func discardPending() {
         pending = nil
         twisting = false
+    }
+
+    /// Ends the sweep or press in progress because a key, button or accessibility command is about to run: a pending
+    /// turn that the twist owns is discarded, and the gesture is inert until every pointer lifts, so the release sends
+    /// nothing. A pending turn set by a keyboard path (`twisting` false) is kept; a camera drag or pinch goes on. A
+    /// press on empty space or on a blocker is not ended: the lift of a tap on empty space still clears the selection
+    /// and any pending turn, and that of a tap on a blocker changes nothing.
+    ///
+    /// Range: any time; with no touch it changes nothing. Cost: O(1). Deterministic.
+    public mutating func endForCommand() {
+        if twisting { discardPending() }
+        gesture.makeInert()
     }
 
     /// The shared part of a game's `choose`: a pending turn that `keeping` does not keep (it belongs to another part

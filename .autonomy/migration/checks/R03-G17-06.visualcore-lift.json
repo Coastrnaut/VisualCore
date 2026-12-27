@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PickableSlicesTests|TwistInputSettingsTests|MeshMergedOrFirstTests|TwistControlSessionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'PickableSlicesTests|TwistInputSettingsTests|MeshMergedOrFirstTests|TwistControlSessionTests'",
+  "elapsed_seconds": 22.615,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:29:05+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.visualcore-lift.log",
+  "log_sha256": "61218e2d995894b13f36a5362f8b4cafbce2d42fe53bbbec635e3d3a936ec869",
+  "name": "visualcore-lift",
+  "started": "2026-12-27T09:28:43+00:00",
+  "timed_out": false
+}

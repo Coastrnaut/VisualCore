@@ -25,60 +25,24 @@ import ColorVaultsCore
 import VisualCoreMath
 import VisualCoreScenes
 
-/// Why an input setting was refused. Every case carries the reason code "r3-g16.input".
+/// Color Vaults' tag of the shared twist input settings; its reason code is "r3-g16.input".
+///
+/// Range: no cases, never made. Cost: none. Deterministic.
+public enum VaultInputGame: TwistInputGame {
+    /// The stable reason code of every refused setting: "r3-g16.input". Range: fixed. Cost: O(1). Deterministic.
+    public static var inputReasonCode: String { "r3-g16.input" }
+}
+
+/// Why an input setting was refused: the shared error, with the reason code "r3-g16.input".
 ///
 /// Range: one case naming the setting and the value found. Cost: O(1). Deterministic.
-public enum VaultInputError: Error, Sendable, Equatable {
-    /// The setting `name` ("stepTravel", "touchRadius" or "highlightGain") is not finite or outside its range.
-    case setting(name: String, value: Double)
+public typealias VaultInputError = TwistInputError<VaultInputGame>
 
-    /// The stable reason code of every case: "r3-g16.input". Range: fixed. Cost: O(1). Deterministic.
-    public var reasonCode: String { "r3-g16.input" }
-}
-
-/// The tunable values of the interaction (data-model.md §VaultInputSettings).
+/// The tunable values of the interaction (data-model.md §VaultInputSettings): the shared step travel (a gate's sweep,
+/// round its ring or along screen x), touch radius and highlight gain.
 ///
-/// Range: `stepTravel` 8 … 64 points of arc (or screen x) per step, `touchRadius` 22 … 44 points, `highlightGain`
-/// 0.0 … 1.0 (the shared `SceneInputRanges`); every value finite. Cost: O(1). Deterministic.
-public struct VaultInputSettings: Sendable, Equatable {
-    /// The standard settings: step travel 24 points, touch radius 22 points, highlight gain 0.5.
-    ///
-    /// Range: fixed. Cost: O(1). Deterministic.
-    public static let standard: VaultInputSettings = VaultInputSettings(unchecked: 24, touchRadius: 22,
-                                                                        highlightGain: 0.5)
-
-    /// Sweep travel per step, points of arc round the gate's ring or of screen x. Range: 8 … 64. Cost: O(1).
-    /// Deterministic.
-    public let stepTravel: Double
-    /// The picker's screen fallback radius, the twist's minimum extent and the near-centre radius, points. Range:
-    /// 22 … 44. Cost: O(1). Deterministic.
-    public let touchRadius: Double
-    /// The emission added to the selected gate or room, as a factor of its role colour. Range: 0.0 … 1.0. Cost: O(1).
-    /// Deterministic.
-    public let highlightGain: Double
-
-    /// Validated settings through the shared `SceneInputRanges.firstRefusal` over the fields stepTravel, touchRadius,
-    /// highlightGain in that order.
-    ///
-    /// Range: see the type. Cost: O(1). Deterministic.
-    /// - Throws: ``VaultInputError/setting(name:value:)`` for the first value that is not finite or outside its range.
-    public init(stepTravel: Double, touchRadius: Double, highlightGain: Double) throws(VaultInputError) {
-        let refused: (name: String, value: Double)? = SceneInputRanges.firstRefusal([
-            (name: "stepTravel", value: stepTravel, range: SceneInputRanges.stepTravel),
-            (name: "touchRadius", value: touchRadius, range: SceneInputRanges.touchRadius),
-            (name: "highlightGain", value: highlightGain, range: SceneInputRanges.highlightGain),
-        ])
-        if let refused { throw .setting(name: refused.name, value: refused.value) }
-        self.init(unchecked: stepTravel, touchRadius: touchRadius, highlightGain: highlightGain)
-    }
-
-    /// Settings without checks. Range: only constants known to be in range. Cost: O(1). Deterministic.
-    private init(unchecked stepTravel: Double, touchRadius: Double, highlightGain: Double) {
-        self.stepTravel = stepTravel
-        self.touchRadius = touchRadius
-        self.highlightGain = highlightGain
-    }
-}
+/// Range: 8 … 64 points, 22 … 44 points and 0.0 … 1.0; every value finite. Cost: O(1). Deterministic.
+public typealias VaultInputSettings = TwistInputSettings<VaultInputGame>
 
 /// The keyboard and accessibility commands of Color Vaults (research D7, data-model.md §VaultKeyCommand).
 ///
@@ -426,10 +390,14 @@ extension ColorVaultsInteraction {
     /// and check discard the pending turn and send their action. Reset view returns the orbit to the authored view of
     /// the framed aspect (camera changed when it had moved).
     ///
+    /// Every command first ends a sweep or a press on a part in progress (`TwistControlSession.endForCommand()`): its
+    /// pending turn is discarded and its release sends nothing. A camera drag goes on.
+    ///
     /// Range: any command; `tick` ≥ 0 is expected. Cost: O(level size) for the board checks plus one reading.
     /// Deterministic.
     public mutating func command(_ command: VaultKeyCommand, play: ColorVaultsPlay,
                                  tick: Int) -> VaultInteractionOutput {
+        session.endForCommand()
         lastState = play
         lastTick = tick
         switch command {
@@ -487,11 +455,13 @@ extension ColorVaultsInteraction {
     /// ``command(_:play:tick:)`` by the shared `SceneHistoryCommandMap.command(for:)`; activate on a gate or room
     /// selects it and announces its reading; increment and decrement on a gate select it and go through
     /// ``command(_:play:tick:)`` as `.turn(direction: +1)` and `−1`, so a pinned gate answers with its cue and text.
-    /// Any other action or id changes nothing.
+    /// Any other action or id changes nothing but this: every action first ends a sweep or press in progress, as
+    /// ``command(_:play:tick:)`` does, before anything is selected.
     ///
     /// Range: any action and id. Cost: as ``command(_:play:tick:)``. Deterministic.
     public mutating func accessibility(_ action: ControlAction, control id: Int, play: ColorVaultsPlay,
                                        tick: Int) -> VaultInteractionOutput {
+        session.endForCommand()
         lastState = play
         lastTick = tick
         if let next = ColorVaultsInputMap.history.command(for: action) {

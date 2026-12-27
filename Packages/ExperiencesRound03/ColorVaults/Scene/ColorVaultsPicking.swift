@@ -159,7 +159,7 @@ public enum ColorVaultsPicking {
                 out += bars(part.mesh, count: snapshot.clashes.count)
             }
         }
-        if let blocker = blockerMesh(blockers) {
+        if let blocker = Mesh.mergedOrFirst(blockers) {
             out.append(Pickable(id: blockerID, shape: .mesh(blocker)))
         }
         return out
@@ -332,47 +332,19 @@ public enum ColorVaultsPicking {
         }
     }
 
-    /// The pieces of a coded part: piece i is the sub-mesh of code i (`PickShape.codedMesh`, scale 16) with id
-    /// `base` + i, for i in 0 ..< `count` (at most 100); a code with no triangle gives none. Cost: O(count ·
+    /// The pieces of a coded part through the shared `Pickable.coded` (scale 16): piece i is the sub-mesh of code i
+    /// with id `base` + i, for i in 0 ..< `count` (at most 100); a code with no triangle gives none. Cost: O(count ·
     /// triangles). Deterministic.
     static func pieces(_ coded: Mesh, count: Int, base: Int) -> [Pickable] {
-        var out: [Pickable] = []
-        for code in 0..<min(max(count, 0), block) {
-            guard let shape = PickShape.codedMesh(coded, codes: code...code, scale: VaultPartCodes.scale) else {
-                continue
-            }
-            out.append(Pickable(id: base + code, shape: shape))
-        }
-        return out
+        Pickable.coded(coded, count: min(count, block), scale: VaultPartCodes.scale, firstID: base)
     }
 
-    /// The clash bars of the clashes part `mesh`: bar b of `count` is triangles b · T ÷ count ..< (b + 1) · T ÷ count
-    /// of its T triangles (every bar is a capsule of the same detail row, so all have the same count), id 500 + b.
-    /// Empty when there is no bar or triangle, more than 100 bars, or T is not a multiple of `count` (fail closed: a
-    /// touch there reaches what lies behind). Cost: O(triangles). Deterministic.
+    /// The clash bars of the clashes part `mesh` through the shared `Pickable.slices`: every bar is a capsule of the
+    /// same detail row, so all have the same triangle count; bar b has id 500 + b. Empty when there is no bar or
+    /// triangle, more than 100 bars, or a triangle count that `count` does not divide (fail closed: a touch there
+    /// reaches what lies behind). Cost: O(triangles). Deterministic.
     static func bars(_ mesh: Mesh, count: Int) -> [Pickable] {
-        let triangles: Int = mesh.indices.count / 3
-        guard count >= 1, count <= block, triangles >= 1, mesh.indices.count % 3 == 0,
-              triangles % count == 0 else { return [] }
-        let share: Int = triangles / count
-        var out: [Pickable] = []
-        out.reserveCapacity(count)
-        for bar in 0..<count {
-            let slice: [Int] = Array((bar * share)..<((bar + 1) * share))
-            out.append(Pickable(id: clashBase + bar, shape: .mesh(mesh.subMesh(triangles: slice))))
-        }
-        return out
-    }
-
-    /// One mesh of the parts that only block, so the id 900 stays unique in a query (the shared picker refuses a
-    /// repeated id): nil for none, the mesh itself for one, `Mesh.merged` for both the lights and the targets; the
-    /// first alone when the merge is refused. Cost: O(vertices). Deterministic.
-    static func blockerMesh(_ meshes: [Mesh]) -> Mesh? {
-        guard meshes.count > 1 else { return meshes.first }
-        do {
-            return try Mesh.merged(meshes)
-        } catch {
-            return meshes.first
-        }
+        guard count <= block else { return [] }
+        return Pickable.slices(of: mesh, count: count, firstID: clashBase)
     }
 }

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "a530b478a",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03/PhotonOrchard",
+    "Packages/ExperiencesRound03/ColorVaults",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCore/Tests/VisualCoreScenesTests",
+    "docs/api",
+    ":(exclude)Packages/ExperiencesRound03/PhotonOrchard/SceneTests/Fixtures"
+  ],
+  "command": "git diff --exit-code --stat a530b478a HEAD -- Packages/ExperiencesRound03/PhotonOrchard Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources Packages/VisualCore/Tests/VisualCoreScenesTests docs/api ':(exclude)Packages/ExperiencesRound03/PhotonOrchard/SceneTests/Fixtures'",
+  "elapsed_seconds": 0.027,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:28:42+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.baseline-2.log",
+  "log_sha256": "7cc8481be9b253c2d9f8f18b570c4830ecc0705d232b3c9dd09ce80a2dfbb108",
+  "name": "baseline-2",
+  "started": "2026-12-27T09:28:42+00:00",
+  "timed_out": false
+}

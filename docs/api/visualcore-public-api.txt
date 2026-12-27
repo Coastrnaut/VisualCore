@@ -3639,6 +3639,7 @@ VisualCoreScenes | enum | public enum SteppedDrag
 VisualCoreScenes | enum | public enum TerrainError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum TerrainLOD
 VisualCoreScenes | enum | public enum TwistGestureEvent<Control: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | enum | public enum TwistInputError<Game: TwistInputGame>: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum TwistTarget<Control: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | enum | public enum VertexCode
 VisualCoreScenes | enum | public enum VertexCodeError: Error, Sendable, Equatable
@@ -3746,6 +3747,7 @@ VisualCoreScenes | func | public mutating func decrement() -> (before: Double, a
 VisualCoreScenes | func | public mutating func decrement() -> Bool
 VisualCoreScenes | func | public mutating func discardPending()
 VisualCoreScenes | func | public mutating func endCoalescing()
+VisualCoreScenes | func | public mutating func endForCommand()
 VisualCoreScenes | func | public mutating func fill(_ polygon: [Vec2])
 VisualCoreScenes | func | public mutating func fill(_ polygons: [[Vec2]])
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> Bool
@@ -3817,6 +3819,7 @@ VisualCoreScenes | func | public static func check(_ value: Double, in range: Cl
 VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec3, tolerance: Double) throws(ConvexSolidError) -> [Vec3]
 VisualCoreScenes | func | public static func closed<Failure: SceneMeshFailure>(_ name: String, as failure: Failure.Type,
 VisualCoreScenes | func | public static func code(uvx: Double, scale: Int) -> Int
+VisualCoreScenes | func | public static func coded(_ mesh: Mesh, count: Int, scale: Int, firstID: Int) -> [Pickable]
 VisualCoreScenes | func | public static func coded(_ mesh: Mesh, runs: [VertexCodeRun], scale: Int) throws(VertexCodeError) -> Mesh
 VisualCoreScenes | func | public static func codedBox(_ mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> PickShape?
 VisualCoreScenes | func | public static func codedMesh(_ mesh: Mesh, codes: ClosedRange<Int>, scale: Int) -> PickShape?
@@ -3877,6 +3880,7 @@ VisualCoreScenes | func | public static func mask(_ meshes: [Mesh], viewProjecti
 VisualCoreScenes | func | public static func masks(of field: HeightField) -> FieldGrid
 VisualCoreScenes | func | public static func matrix(light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Mat4
 VisualCoreScenes | func | public static func merged(_ meshes: [Mesh], budget: MeshBudget = .default) throws(MeshError) -> Mesh
+VisualCoreScenes | func | public static func mergedOrFirst(_ meshes: [Mesh]) -> Mesh?
 VisualCoreScenes | func | public static func mesh(_ polytope: ExactPolytope) -> Mesh
 VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
 VisualCoreScenes | func | public static func meshed<Failure: SceneMeshFailure>(_ name: String, as failure: Failure.Type,
@@ -3925,6 +3929,7 @@ VisualCoreScenes | func | public static func screen(_ world: Vec3, _ camera: Orb
 VisualCoreScenes | func | public static func sectorRing(around base: Vec3, inner: Double, outer: Double, heights: [Double],
 VisualCoreScenes | func | public static func select(_ settings: TerrainSettings, viewpoint: Vec3) throws(TerrainError) -> [TerrainPiece]
 VisualCoreScenes | func | public static func signed(_ value: Int) -> String
+VisualCoreScenes | func | public static func slices(of mesh: Mesh, count: Int, firstID: Int) -> [Pickable]
 VisualCoreScenes | func | public static func smoothMin(_ a: Double, _ b: Double, _ k: Double) -> Double
 VisualCoreScenes | func | public static func smoothUnion(_ a: SDFShape, _ b: SDFShape, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func sphere(centre: Vec3, radius: Double, segments: Int,
@@ -4035,6 +4040,7 @@ VisualCoreScenes | init | public init(solid: ConvexSolid, ledger: VolumeLedger? 
 VisualCoreScenes | init | public init(spacing: Double, maxSamplesPerUpdate: Int = 16, smoothing: Double = 0.5)
 VisualCoreScenes | init | public init(start: String, rules: [PlantRule], generations: Int, angle: Double, step: Double, radius: Double = 0.05,
 VisualCoreScenes | init | public init(step: AssistiveStep, historyDepth: Int = 100) throws(SceneControlError)
+VisualCoreScenes | init | public init(stepTravel: Double, touchRadius: Double,
 VisualCoreScenes | init | public init(toBuild: [Int], toRetire: [Int])
 VisualCoreScenes | init | public init(undescribed: [Int], orphans: [Int])
 VisualCoreScenes | init | public init(undo: Command, redo: Command, restart: Command, check: Command, resetView: Command)
@@ -4108,6 +4114,7 @@ VisualCoreScenes | let | public let generations: Int
 VisualCoreScenes | let | public let heading: Vec3
 VisualCoreScenes | let | public let height: Double
 VisualCoreScenes | let | public let height: Int
+VisualCoreScenes | let | public let highlightGain: Double
 VisualCoreScenes | let | public let hint: String?
 VisualCoreScenes | let | public let hitRadius: Double
 VisualCoreScenes | let | public let id: Int
@@ -4234,6 +4241,7 @@ VisualCoreScenes | let | public let title: String
 VisualCoreScenes | let | public let toBuild: [Int]
 VisualCoreScenes | let | public let toRetire: [Int]
 VisualCoreScenes | let | public let tolerance: Double
+VisualCoreScenes | let | public let touchRadius: Double
 VisualCoreScenes | let | public let translucent: Bool
 VisualCoreScenes | let | public let u: Vec3
 VisualCoreScenes | let | public let undescribed: [Int]
@@ -4360,6 +4368,7 @@ VisualCoreScenes | protocol | public protocol GestureRecognizer: Sendable
 VisualCoreScenes | protocol | public protocol ParametricCurve: Sendable
 VisualCoreScenes | protocol | public protocol SceneBudgetFailure: SceneMeshFailure
 VisualCoreScenes | protocol | public protocol SceneMeshFailure: Error
+VisualCoreScenes | protocol | public protocol TwistInputGame: Sendable
 VisualCoreScenes | protocol | public protocol TwistTouchHandling
 VisualCoreScenes | protocol | public protocol TwistTouchOutput
 VisualCoreScenes | struct | public struct AssistiveStep: Sendable, Equatable, Codable
@@ -4459,6 +4468,7 @@ VisualCoreScenes | struct | public struct TerrainSettings: Sendable, Equatable
 VisualCoreScenes | struct | public struct TwistControlGesture<Control: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistControlSession<ID: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistGestureOutput<Control: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | struct | public struct TwistInputSettings<Game: TwistInputGame>: Sendable, Equatable
 VisualCoreScenes | struct | public struct TwistPendingTurn<ID: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | struct | public struct VertexCodeRun: Sendable, Equatable
 VisualCoreScenes | struct | public struct ViewMetrics: Sendable, Equatable
@@ -4512,6 +4522,7 @@ VisualCoreScenes | var | public private(set) weak var parent: SceneNode?
 VisualCoreScenes | var | public static var cap: Double
 VisualCoreScenes | var | public static var maxDepth: Int
 VisualCoreScenes | var | public static var schema: Int
+VisualCoreScenes | var | public static var standard: TwistInputSettings<Game>
 VisualCoreScenes | var | public var actionName: String?
 VisualCoreScenes | var | public var activeCount: Int
 VisualCoreScenes | var | public var area: Double

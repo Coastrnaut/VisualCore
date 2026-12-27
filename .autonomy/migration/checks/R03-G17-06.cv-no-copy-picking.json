@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "func blockerMesh",
+    "-e",
+    "mesh.subMesh(triangles: slice",
+    "-e",
+    "PickShape.codedMesh(coded",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsPicking.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'func blockerMesh' -e 'mesh.subMesh(triangles: slice' -e 'PickShape.codedMesh(coded' -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsPicking.swift",
+  "elapsed_seconds": 0.019,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:33:00+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.cv-no-copy-picking.log",
+  "log_sha256": "e06b22b30dcf461e012290fbe7313ac440a602b377951d3009ddf9825f7de6d3",
+  "name": "cv-no-copy-picking",
+  "started": "2026-12-27T09:33:00+00:00",
+  "timed_out": false
+}

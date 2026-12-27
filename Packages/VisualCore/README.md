@@ -1293,3 +1293,13 @@ colour. `ChordKind` (major, minor, diminished, augmented, suspended, quartal) gi
 of a chord and the sorted `roots(sounding:)` of three distinct steps (augmented is symmetric: three roots). No game
 state; Prism Symphony judges its junctions with it. Contract:
 [prism-symphony-core.md](../../specs/r03-g03-01-domain-rules-normalized-action-cont/contracts/prism-symphony-core.md).
+
+**Photon Orchard interaction lifts** (`VisualCoreScenes`, R03-G17-06, 2026-12-27): `Pickable.slices(of:count:firstID:)`
+cuts a merged part of equal pieces into one pickable per piece, and `Pickable.coded(_:count:scale:firstID:)` cuts a part
+whose vertices carry a piece code; both give nothing for input they cannot cut. `Mesh.mergedOrFirst(_:)` makes one mesh
+of the parts that only block a touch. `TwistInputSettings<Game>` and `TwistInputError<Game>` hold step travel, touch
+radius and highlight gain; a game's `TwistInputGame` tag carries its reason code.
+`TwistControlSession.endForCommand()` ends a sweep or a press on a control before a key, button or accessibility
+command runs, so the release sends nothing; a camera drag and a pending turn set by keyboard go on. Color Vaults adopts
+all of them; its interaction digest is unchanged. Contract:
+[shared.md](../../specs/r03-g17-06-touch-and-spatial-interaction/contracts/shared.md).

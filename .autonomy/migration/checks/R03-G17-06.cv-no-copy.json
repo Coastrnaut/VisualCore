@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "struct VaultInputSettings",
+    "-e",
+    "enum VaultInputError",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInputMap.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'struct VaultInputSettings' -e 'enum VaultInputError' -- Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsInputMap.swift",
+  "elapsed_seconds": 0.02,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:33:00+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.cv-no-copy.log",
+  "log_sha256": "182dd884fcbe080214a453a636569467c19849b63af0d83403028e603c0f0356",
+  "name": "cv-no-copy",
+  "started": "2026-12-27T09:33:00+00:00",
+  "timed_out": false
+}

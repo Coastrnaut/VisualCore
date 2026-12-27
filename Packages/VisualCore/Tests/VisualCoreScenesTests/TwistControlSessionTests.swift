@@ -222,4 +222,82 @@ import VisualCoreMath
         #expect(session.gesture.stepTravel == 24)
         #expect(session.orbit == session.gesture.orbit)
     }
+
+    // MARK: - A command during a touch (R03-G17-06 T-R03G1706-007, lift L5)
+
+    @Test func commandEndsASweepUntilThePointerLifts() throws {
+        var session: Session = try makeSession()
+        twistWithoutLift(&session)
+        #expect(session.pending == TwistPendingTurn<Int>(control: 0, steps: 2), "the sweep really is pending")
+        session.endForCommand()
+        #expect(session.pending == nil && !session.twisting, "the sweep's turn is discarded")
+        let moved: Output = send(&session, pointer(1, .moved, Self.start + Vec2(90, 0), 0.10), target: Self.twistTarget)
+        #expect(moved == Output(), "a further move gives no event and no camera change")
+        #expect(session.pending == nil)
+        let lift: Output = send(&session, pointer(1, .ended, Self.start + Vec2(90, 0), 0.11), target: Self.twistTarget)
+        #expect(lift == Output(), "the release sends nothing")
+        #expect(session.pointers.isEmpty && !session.twisting && !session.suppressed)
+        send(&session, pointer(2, .began, Self.start, 1), target: Self.twistTarget)
+        for index in 1...8 {
+            let point: Vec2 = Self.start + Vec2(6 * Double(index), 0)
+            send(&session, pointer(2, .moved, point, 1 + 0.01 * Double(index)), target: Self.twistTarget)
+        }
+        #expect(session.pending == TwistPendingTurn<Int>(control: 0, steps: 2), "the next touch turns again")
+        let commit: Output = send(&session, pointer(2, .ended, Self.start + Vec2(48, 0), 1.09),
+                                  target: Self.twistTarget)
+        #expect(commit.events == [.commit(0, 2)])
+    }
+
+    @Test func commandEndsAPressOnAControl() throws {
+        var plain: Session = try makeSession()
+        send(&plain, pointer(1, .began, Self.start, 0), target: Self.twistTarget)
+        var selected: [TwistGestureEvent<Int>] = send(&plain, pointer(1, .ended, Self.start, 0.05),
+                                                      target: Self.twistTarget).events
+        selected += plain.time(now: 2).events
+        #expect(!selected.isEmpty, "without a command the tap selects")
+
+        var session: Session = try makeSession()
+        send(&session, pointer(1, .began, Self.start, 0), target: Self.twistTarget)
+        session.endForCommand()
+        var events: [TwistGestureEvent<Int>] = send(&session, pointer(1, .ended, Self.start, 0.05),
+                                                    target: Self.twistTarget).events
+        events += session.time(now: 2).events
+        #expect(events.isEmpty, "after a command the lift selects nothing")
+
+        var empty: Session = try makeSession()
+        send(&empty, pointer(1, .began, Self.start, 0), target: .empty)
+        empty.endForCommand()
+        var cleared: [TwistGestureEvent<Int>] = send(&empty, pointer(1, .ended, Self.start, 0.05),
+                                                     target: .empty).events
+        cleared += empty.time(now: 2).events
+        #expect(cleared.contains(.clearSelection), "a press on empty space is not ended")
+    }
+
+    @Test func commandLeavesACameraDragRunning() throws {
+        var session: Session = try makeSession()
+        send(&session, pointer(1, .began, Self.start, 0), target: .empty)
+        for index in 1...4 {
+            send(&session, pointer(1, .moved, Self.start + Vec2(10 * Double(index), 0), 0.01 * Double(index)),
+                 target: .empty)
+        }
+        let before: BoundedOrbit = session.orbit
+        #expect(before.isMoved, "the drag orbits")
+        session.endForCommand()
+        let output: Output = send(&session, pointer(1, .moved, Self.start + Vec2(80, 0), 0.05), target: .empty)
+        #expect(output.cameraChanged && session.orbit != before, "the drag goes on")
+    }
+
+    @Test func commandKeepsAPendingTurnNoTwistOwns() throws {
+        let turn: TwistPendingTurn<Int> = TwistPendingTurn<Int>(control: 2, steps: -1)
+        var session: Session = try makeSession()
+        session.pending = turn
+        session.endForCommand()
+        #expect(session.pending == turn, "no touch: a keyboard pending turn stays")
+        send(&session, pointer(1, .began, Self.start, 0), target: Self.twistTarget)
+        session.endForCommand()
+        #expect(session.pending == turn, "a finger that rests on a control does not own it")
+        let lift: Output = send(&session, pointer(1, .ended, Self.start, 0.05), target: Self.twistTarget)
+        #expect(lift.events.isEmpty)
+        #expect(session.pending == turn)
+    }
 }

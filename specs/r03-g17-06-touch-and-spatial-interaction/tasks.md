@@ -179,7 +179,7 @@ tests, not evidence.
 L2 … L5 with Color Vaults' adoption, one commit, the API baseline and the reference regression. Waits for nothing of
 R03-G18-06.
 
-- [ ] T-R03G1706-005 [P] (agent A) L2 and L4: slices, coded pieces, merged blocker.
+- [X] T-R03G1706-005 [P] (agent A) L2 and L4: slices, coded pieces, merged blocker.
   - Files: `VCT/PickableSlicesTests.swift`, `VCT/MeshMergedOrFirstTests.swift`, then `VCS/Pickable+Slices.swift`,
     `VCS/Mesh+MergedOrFirst.swift`.
   - Work, tests first: `mergedBoxesCutIntoEqualSlices` (three boxes, count 3: ids `firstID` … + 2, a third of the
@@ -189,16 +189,16 @@ R03-G18-06.
     `codedPiecesTakeTheirCodes` ("codes 0, 1 and 3 with count 4 give the ids `firstID`, + 1 and + 3; count 0 gives
     none"); `mergedOrFirstTakesNoneOneAndMore`; `aRefusedMergeGivesTheFirst`.
   - Expected: 4 and 2 tests; bodies as contracts/shared.md §L2 and §L4, no game word.
-  - Check: `visualcore-lift` at T-008. Proves: FR-012. Depends on: T-004.
-- [ ] T-R03G1706-006 [P] (agent A) L3: the three input settings.
+  - Check: `visualcore-lift` at T-008. Proves: FR-012. Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit 0; `PickableSlicesTests` 4 and `MeshMergedOrFirstTests` 2 passed.
+- [X] T-R03G1706-006 [P] (agent A) L3: the three input settings.
   - Files: `VCT/TwistInputSettingsTests.swift`, then `VCS/TwistInputSettings.swift`.
   - Work, tests first: `standardAndRangeEnds` (24, 22, 0.5; both ends of "`stepTravel` 8 … 64 (24), `touchRadius` 22 …
     44 (22) and `highlightGain` 0 … 1 (0.5)" accepted); `refusalsNameTheFirstBadField` (just outside each end, NaN,
     infinity: name and value; with two bad fields the first of stepTravel, touchRadius, highlightGain);
     `twoTagsGiveTheirOwnReasonCodes`. The source is contracts/shared.md §L3. "It can only be made valid. `Game` is a tag
     and is not stored."
-  - Expected: 3 tests. Check: `visualcore-lift` at T-008. Proves: FR-012, the input schema. Depends on: T-004.
-- [ ] T-R03G1706-007 [P] (agent A) L5: `TwistControlSession.endForCommand()`.
+  - Expected: 3 tests. Check: `visualcore-lift` at T-008. Proves: FR-012, the input schema. Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit 0; `TwistInputSettingsTests` 3 passed.
+- [X] T-R03G1706-007 [P] (agent A) L5: `TwistControlSession.endForCommand()`.
   - Files: `VCT/TwistControlSessionTests.swift` (4 tests added to 10), then `VCS/TwistControlSession.swift` (one method;
     the file header names the command path).
   - Work, tests first: `commandEndsASweepUntilThePointerLifts` (after a sweep to +1 and the call nothing is pending,
@@ -207,8 +207,8 @@ R03-G18-06.
     the selection and any pending turn); `commandLeavesACameraDragRunning`; `commandKeepsAPendingTurnNoTwistOwns` (a
     turn set with `twisting` false stays, with no touch and with a finger resting on a control).
   - Expected: 14 tests in the suite; the ten recorded ones are not edited. The body is exactly §L5's.
-  - Check: `visualcore-lift` at T-008. Proves: FR-007, FR-012, edge case "A command during a sweep". Depends on: T-004.
-- [ ] T-R03G1706-008 (lead) Open the VisualCore window and install agent A's eight files.
+  - Check: `visualcore-lift` at T-008. Proves: FR-007, FR-012, edge case "A command during a sweep". Depends on: T-004. — Verified 2026-12-27: `visualcore-lift` exit 0; `TwistControlSessionTests` 14 passed, the ten recorded ones not edited.
+- [X] T-R03G1706-008 (lead) Open the VisualCore window and install agent A's eight files.
   - Files: those of T-005 … T-007.
   - Work: run `baseline-2` before the install. When it fails, another gate moved one of these files: read the change
     against the contracts and the line numbers used here, write down the commit that was compared, and repeat the row
@@ -216,8 +216,8 @@ R03-G18-06.
   - Expected: `visualcore-lift` prints 23 tests (4, 2, 3 and 14); no slow expression in the new files; the scan's object
     count is read, because a scan that compiled nothing proves nothing.
   - Check: `baseline-2`, `visualcore-lift`, `type-check-scan-vc`. Proves: FR-012. Depends on: T-005, T-006, T-007; no
-    VisualCore change of another gate is open.
-- [ ] T-R03G1706-009 (lead) Color Vaults adopts L2 … L5.
+    VisualCore change of another gate is open. — Verified 2026-12-27: `baseline-2` exit 0 with nothing printed; `visualcore-lift` 23 tests; `type-check-scan-vc` exit 0 with 1,030 objects, 9 of them of the new or changed files, and only the older `Matrix.swift:125` above 100 ms.
+- [X] T-R03G1706-009 (lead) Color Vaults adopts L2 … L5.
   - Files: `CV/Scene/ColorVaultsPicking.swift`, `CV/Scene/ColorVaultsInputMap.swift`,
     `CV/SceneTests/ColorVaultsInteractionTests.swift` (one test, appended below the pin of line 48).
   - Work, in this order:
@@ -233,8 +233,8 @@ R03-G18-06.
     passes, the fault does not exist and the lead decides before step 3. `cv-adopt-host`: 41 tests (40 and this one),
     digest `90414106…0c7a29`. No other test is edited. "a pin that moves stops the repair".
   - Check: `cv-undo-red`, `cv-adopt-host`, `cv-pins`, `cv-no-copy`, `cv-no-copy-picking`. Proves: FR-012, SC-006.
-    Depends on: T-008.
-- [ ] T-R03G1706-010 (lead) API baseline, package README and the VisualCore commit.
+    Depends on: T-008. — Verified 2026-12-27: `cv-undo-red` exit 1 with this test alone failing (the release sent a turn); after the adoption `cv-adopt-host` 41 tests, digest `90414106…0c7a29`; `cv-pins`, `cv-no-copy` and `cv-no-copy-picking` exit 0.
+- [X] T-R03G1706-010 (lead) API baseline, package README and the VisualCore commit.
   - Files: `docs/api/visualcore-public-api.txt`, `Packages/VisualCore/README.md` (rows of L2 … L5).
   - Work: update the baseline only now, with T-008 and T-009 green on this tree. One commit: agent A's files, the
     adoption, the baseline, the README, the ticks.
@@ -243,7 +243,7 @@ R03-G18-06.
     existing lines of VisualCoreScenes, and equal text in one folder counts once. The enum case and the protocol
     requirement are not counted.
   - The commit is not pushed here but after T-011: a broken shared commit must not reach `main`.
-  - Check: `api-update`, `api`, `documented-api-scenes`, `documented-api-cv-scene`. Proves: FR-012. Depends on: T-009.
+  - Check: `api-update`, `api`, `documented-api-scenes`, `documented-api-cv-scene`. Proves: FR-012. Depends on: T-009. — Verified 2026-12-27: `api-update` 6,614 declarations, 11 lines added and none removed; `api`, `documented-api-scenes` and `documented-api-cv-scene` exit 0.
 - [ ] T-R03G1706-011 (lead) Reference regression in two chunks and the scenes tests, each alone; then the push.
   - Files: none. `<clone>` is made from the committed tree; chunk 2 needs its submodule and its build products,
     which a `git archive` export does not hold.

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/ColorVaults/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorVaults/Scene",
+  "elapsed_seconds": 4.872,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:33:35+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.documented-api-cv-scene.log",
+  "log_sha256": "0b5f810e808af314b54d0b28c98c407edabb01335625cba03f35da574170e325",
+  "name": "documented-api-cv-scene",
+  "started": "2026-12-27T09:33:31+00:00",
+  "timed_out": false
+}

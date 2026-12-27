@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsInteractionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsInteractionTests",
+  "elapsed_seconds": 68.14,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:33:00+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.cv-adopt-host.log",
+  "log_sha256": "98f0509298c25c959c2399f2637a8fd3cdfe7cf858e3134b599cb0ec694e130c",
+  "name": "cv-adopt-host",
+  "started": "2026-12-27T09:31:52+00:00",
+  "timed_out": false
+}
