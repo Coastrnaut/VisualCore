@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "CurriculumTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter CurriculumTests",
+  "elapsed_seconds": 365.757,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:58:11+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.round03-curricula.log",
+  "log_sha256": "d59c8af43c2a8c0b81f862a360ee68dfa77e0c01a2d8a525d8c21a9c34c439c2",
+  "name": "round03-curricula",
+  "started": "2026-12-27T00:52:05+00:00",
+  "timed_out": false
+}

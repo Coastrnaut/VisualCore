@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "AuroraGeodeRecompileTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeRecompileTests",
+  "elapsed_seconds": 51.334,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:44:36+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.recompile-measure.log",
+  "log_sha256": "265c17673ccd4851cb6b81d9bfe5bc3b61ee6e8143bc243f6a0b516d6e920814",
+  "name": "recompile-measure",
+  "started": "2026-12-27T00:43:45+00:00",
+  "timed_out": false
+}

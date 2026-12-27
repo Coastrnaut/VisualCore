@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeodeCompilerTests/counterEqualsTheSolver"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCompilerTests/counterEqualsTheSolver",
+  "elapsed_seconds": 15.737,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:39:47+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.counter-solver.log",
+  "log_sha256": "695d89306628867a157bffc09cd46dd48b5182a86661445c59dc0fd0287359d7",
+  "name": "counter-solver",
+  "started": "2026-12-27T00:39:31+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "AuroraGeodeCurriculumTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCurriculumTests",
+  "elapsed_seconds": 16.219,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:50:33+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.pin.log",
+  "log_sha256": "bb672a2cced88ef62ae002bfef3690ee4e7b689f06c11a2c8a58e5aed31a6493",
+  "name": "pin",
+  "started": "2026-12-27T00:50:17+00:00",
+  "timed_out": false
+}

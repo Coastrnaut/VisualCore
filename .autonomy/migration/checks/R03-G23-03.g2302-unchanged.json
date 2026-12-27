@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "13335b7f8",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverWorstTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.swift",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift"
+  ],
+  "command": "git diff --exit-code --stat 13335b7f8 -- Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeSolver.swift Packages/ExperiencesRound03/AuroraGeode/Core/AuroraGeodeReplay.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverWorstTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeSolverProbeTests.swift Packages/ExperiencesRound03/AuroraGeode/CoreTests/AuroraGeodeReplayTests.swift",
+  "elapsed_seconds": 0.027,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:45:53+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.g2302-unchanged.log",
+  "log_sha256": "0fb0d5233b0fc37718149db756b7015f4738eec6dd25f8b00a40bc3dd4ba2676",
+  "name": "g2302-unchanged",
+  "started": "2026-12-27T00:45:53+00:00",
+  "timed_out": false
+}

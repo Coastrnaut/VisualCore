@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "AuroraGeodeCurriculumTests/loadTimeIsPrinted"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeCurriculumTests/loadTimeIsPrinted",
+  "elapsed_seconds": 12.596,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:43:45+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.load-measure.log",
+  "log_sha256": "ea9357c7f12bd59aa564dbe2bd77a59ffe08a5d6d3f106fce07b71c467b29105",
+  "name": "load-measure",
+  "started": "2026-12-27T00:43:32+00:00",
+  "timed_out": false
+}

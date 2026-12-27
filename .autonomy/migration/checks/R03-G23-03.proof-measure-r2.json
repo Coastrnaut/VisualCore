@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "AuroraGeodeOracleTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter AuroraGeodeOracleTests",
+  "elapsed_seconds": 97.329,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:48:19+00:00",
+  "gate": "R03-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-03.proof-measure-r2.log",
+  "log_sha256": "f0c954f9446f1ea50ce8d55d2e1267371f8bfde0145de5021e4c592c87863ee4",
+  "name": "proof-measure-r2",
+  "started": "2026-12-27T00:46:42+00:00",
+  "timed_out": false
+}
