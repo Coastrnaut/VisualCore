@@ -939,3 +939,22 @@ changed. A1 … A22 answer P1 … P22 as the table above states. New at the anal
 - **R03-G18-07**: the two readability points found in the stills of this gate are judged with the clue marks.
 - **X-R03-G18**: iOS 26.5 runs of parity, composite, digest and safety, and the five `ios26` lit stills within 2/255 of
   iOS 27.2 (`sim-26`, `stills-26`, `stills-compare`).
+
+## Phase 11: Convergence
+
+Round 1 of 2026-12-27 (independent review at `98b24e3ee`): five findings, two medium, three low, no wrong shading or
+drawing code.
+
+- [ ] T-R03G1805-044 Test the uniform writers that real frames use: in the parity suite, compare every value function of
+  `WavefrontWeaverShaders` with the vector written out from look, variety and state for real states at beats 0, 7 and
+  beatPeriod + 7, and draw the class grids through the same functions, per FR-R03G1805-003, 005, 008 (partial).
+- [ ] T-R03G1805-045 Add two safety tests: tier steps 0 → 2 → 3 → 0 on one drawing (no program rebuilt, picture equal to
+  a fresh drawing of the tier) and two opposite cameras on ww-084 (`shellIndices` follows `shellOrder(eye:)`,
+  `partUpdates` rises once per changed order); then correct the tick of T-026, per FR-R03G1805-002, 009 (partial).
+- [ ] T-R03G1805-046 Draw one shells part without codes: `codeReason` names it, its pixels stay under the 0.25 cap, the
+  other parts are unchanged, per spec §Edge Cases (partial).
+- [ ] T-R03G1805-047 Assert the full field name in the refusal of a backdrop channel of 0.06, per FR-R03G1805-011
+  (partial).
+- [ ] T-R03G1805-048 Name the owner gate for lifting the test helpers `withoutLastVertex` and the uniform-count scene in
+  the hand-over, and correct the five stale "not built" lines of plan, research, spec and contracts, per CLAUDE.md
+  rule 13 (contradicts).

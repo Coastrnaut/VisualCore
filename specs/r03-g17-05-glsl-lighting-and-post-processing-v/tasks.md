@@ -871,3 +871,19 @@ prints 6,560.
   stills within 2/255 of iOS 27.2; Color Vaults' five iOS 26 stills and its highlight parity with the lifted colour.
 - **R03-G17-06 … R03-G17-10**: `qualityTiers` of the core equals the four looks of the table, with its test
   (research D14).
+
+## Phase 11: Convergence
+
+Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, none critical or high, no behaviour gap.
+
+- [ ] T-R03G1705-052 Add refusal cases to `PhotonOrchardLookTests`: a later palette whose backdrop has another outer
+  channel, another radius and another falloff, each with its field and value; add the check to the refusal order of
+  research D9; run the look suite again with an unchanged digest, per spec §Input schema (partial).
+- [ ] T-R03G1705-053 Correct the leaf tint of spec §Input schema to (0.066, 0.176, 0.088), citing A32 (contradicts).
+- [ ] T-R03G1705-054 Correct the tick of T-016: the leaf tint moved once (A32), per T-R03G1705-016 (contradicts).
+- [ ] T-R03G1705-055 List `amplitudeSum` as a reason that cannot fire in spec §Lessons, the table of this file and D9, per
+  FR-R03G1705-011 (contradicts).
+- [ ] T-R03G1705-056 Record the accepted values (leaf tint A32, tier-0 glow A33, look digest) in plan §Implementation
+  decisions, per T-R03G1705-016 (partial).
+- [ ] T-R03G1705-057 Correct three file headers that cite FR 013, the heading "Proposed files (not yet built)" and the
+  digest ending in the tick of T-015, per T-R03G1705-049 (contradicts).
