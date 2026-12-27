@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int|mat2) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int|mat2) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:05:32+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.tl-no-vc-copy.log",
+  "log_sha256": "eb585ece98e6387cfe5c8a645668424d64990b14348e794909dc3fca8d558924",
+  "name": "tl-no-vc-copy",
+  "started": "2026-12-27T07:05:32+00:00",
+  "timed_out": false
+}

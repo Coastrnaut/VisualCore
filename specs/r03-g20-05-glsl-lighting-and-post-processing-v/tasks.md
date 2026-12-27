@@ -688,7 +688,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-007, FR-R03G2005-010 … FR-R03G2005-012; SC-R03G2005-007.
   - Depends on: T-R03G2005-035. — Verified 2026-12-27: the literal is 87c5d40e…936e64; `host-look-pin` 1 test, `host-look-all` 62 tests in 116.5 s; the five scene digests, the sources and the flat stills are unchanged; rows 28 and 29 list one and two files.
-- [ ] T-R03G2005-037 (lead) Manifest step 2, the files of agents D and A; commit, not pushed.
+- [X] T-R03G2005-037 (lead) Manifest step 2, the files of agents D and A; commit, not pushed.
   - Files: `Packages/ExperiencesRound03/Package.swift`, `TL/Experience/TimeLockLabyrinthShaders.swift`,
     `TL/Experience/TimeLockLabyrinthLitDrawing.swift`, `TL/ExperienceTests/TimeLockLabyrinthLookParityTests.swift`,
     `TL/ExperienceTests/TimeLockLabyrinthLitStillTests.swift`,
@@ -705,7 +705,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `documented-decls` (row 38): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api.txt --update`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-009, FR-R03G2005-011, FR-R03G2005-012.
-  - Depends on: T-R03G2005-032, T-R03G2005-033, T-R03G2005-036.
+  - Depends on: T-R03G2005-032, T-R03G2005-033, T-R03G2005-036. — Verified 2026-12-27: `tl-no-vc-copy` lists the file; `documented-decls` 516 public declarations, 0 undocumented; both game seams stand inside `#if DEBUG || VISUALCORE_AUTOMATION`; committed, not pushed.
 
 ### The iOS 27.2 pass
 

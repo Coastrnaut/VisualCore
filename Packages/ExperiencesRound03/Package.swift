@@ -311,7 +311,15 @@ let package = Package(
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G20-05: the shared emissive glow (iOS only).
+                               .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G20-05: the shared lighting, echo trail, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "TimeLockLabyrinth/Experience"),
         // R03-G20-04: the GL stills (iOS only); VisualCoreTestSupport for the shared stills folder switch.
         .testTarget(name: "TimeLockLabyrinthExperienceTests",
@@ -320,6 +328,14 @@ let package = Package(
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
+                                   // R03-G20-05: the shared emissive glow (iOS only).
+                                   .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G20-05: the shared lighting, echo trail, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "TimeLockLabyrinth/ExperienceTests"),
         // R03-G19-01: Pendulum Timeglass's pure rule kernel on the shared shuttle step and body contact.
