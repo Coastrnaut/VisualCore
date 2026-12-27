@@ -42,7 +42,9 @@ Canonical overrides:
   feature does not touch. No advertising of any kind. The source's price, "no IAP" and device-campaign text is ignored.
 - **No new renderer, no shader, no GL object in the compiler.** The compiler is pure CPU code. Its meshes are drawn
   through the existing OpenGL ES → ANGLE → Metal path with the shared Lambert part drawing, only to prove the geometry.
-  Caustics, dispersion, translucent shells, glow and motion are R03-G23-05's; touch is R03-G23-06's.
+  Caustics, dispersion, translucent shells, glow and motion are R03-G23-05's. It must draw the lit curtains
+  translucent: at pitch 1.0 an opaque curtain hides more than half of 190 of 816 matched badges, all 139 on the north
+  side (plan R1). Its readability check covers ag-061 and ag-081; touch is R03-G23-06's.
 - **Exact, not "epsilon-scaled".** The kernel compares exits as exact fractions, so no scene decision uses a tolerance.
 - **Device-only items:** none in this gate; frame time and memory on D1 … D3 wait for ImplementationLock-100.
   **Owner-only items:** none.
@@ -111,8 +113,9 @@ from above, and world up.
 
 - **C3: How are bands told apart without colour?** → By shape and by place. Band 0 is the circle, band 1 the triangle,
   band 2 the square (`glyphShape(b)`), on the rod, on the target and on the curtain. Lane b of a facet lies (b − 1) ·
-  0.30 along the edge from its middle, so the lanes run in the order of the fan. The lanes span ±0.41 and fit the
-  shortest edge (1.0). A badge without a curtain is missing light, a curtain without a badge is a stray, both together
+  0.30 along the edge from its middle, so the lanes run in the order of the fan. The lanes span ±0.41 for curtains and
+  ±0.42 for badges, and fit the shortest edge (1.0). A badge without a curtain is missing light, a curtain without a
+  badge is a stray, both together
   match. Sources are told apart by 1 … 4 pips, locked from free by cube and sphere.
 - **C4: Who decides what is lit?** → Only `AuroraGeodeCrystal.readout`. The scene reads facets, exits, aurora and
   judgement from it. The exit point is source + direction · slack ÷ (normal · direction) on the plane of the first exit
@@ -272,7 +275,7 @@ with its SHA-256 and compare it with the CPU projection.
 
 - A crystal without cuts (40 levels): four facets; a corner spill lights two sides.
 - A side of length 1 (the N side of ag-061, 4 × 5 with cuts 1, 2, 1, 1): the three lanes still fit.
-- The shortest ray (a diagonal ray to a bevel one step away): 0.71 long; its rod is still 0.42 long.
+- The shortest ray (a diagonal ray to a bevel one step away): 0.71 long; its rod is still 0.43 long.
 - A source on another source's ray: rods pass through the mark; they are different parts and may cross.
 - Two sources sending the same band to the same facet: one curtain (counterexample 2).
 - Dark and stray at once: every stray curtain is drawn although the judgement names the dark band (counterexample 3).
@@ -583,7 +586,7 @@ Not reused by decision: `Mesh.sectorRing`, `SpokeLayout`, `Mesh.loft`, `Mesh.tic
 | `docs`, `catalog` | `python3 scripts/validate_docs.py`; `python3 scripts/build_catalog.py --check` (last) |
 
 - `<export>` is the relative path of an export of the commit outside the documents folder. No VisualCore file changes,
-  so the API baseline (6,571 declarations) stays and the reference regression is not due.
+  so the API baseline (6,591 declarations at `8470fde07`) stays and the reference regression is not due.
 - Evidence of this gate: host and iOS 27.2 simulator. At X-R03-G23: the scene suites and stills on iOS 26.5 and the
   comparison of both runtimes within 2/255. No device run before ImplementationLock-100. No figure here is a device
   measurement.
