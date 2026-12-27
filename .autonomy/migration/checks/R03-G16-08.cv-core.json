@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaults(Solutions|PlayRestore|PrivacyAudit)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Solutions|PlayRestore|PrivacyAudit)Tests'",
+  "elapsed_seconds": 27.892,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:14:04+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.cv-core.log",
+  "log_sha256": "2326b8f6b1b84512eddf38c4d9590fd8dd57388d3f2ca267e2c8187fd1725ddb",
+  "name": "cv-core",
+  "started": "2026-12-27T05:13:36+00:00",
+  "timed_out": false
+}

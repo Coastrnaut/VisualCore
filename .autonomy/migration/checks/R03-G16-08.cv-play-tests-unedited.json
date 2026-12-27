@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "8c8dfb746",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsPlayTests.swift",
+    "Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsProgressTests.swift",
+    "Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsReplayTests.swift"
+  ],
+  "command": "git diff --exit-code --stat 8c8dfb746 -- Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsPlayTests.swift Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsProgressTests.swift Packages/ExperiencesRound03/ColorVaults/CoreTests/ColorVaultsReplayTests.swift",
+  "elapsed_seconds": 0.025,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:14:47+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.cv-play-tests-unedited.log",
+  "log_sha256": "714caee89e9ffc22fc689783b1575b384b612c263406d498ac21bd185ad049a3",
+  "name": "cv-play-tests-unedited",
+  "started": "2026-12-27T05:14:47+00:00",
+  "timed_out": false
+}
