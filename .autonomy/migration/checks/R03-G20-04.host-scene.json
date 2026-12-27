@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "TimeLockLabyrinthSceneTests",
+    "--skip",
+    "TimeLockLabyrinthPinSetTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests --skip TimeLockLabyrinthPinSetTests",
+  "elapsed_seconds": 110.318,
+  "exit_code": 0,
+  "finished": "2026-12-27T00:22:11+00:00",
+  "gate": "R03-G20-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-04.host-scene.log",
+  "log_sha256": "ea65cb1af59d6ea2e9c84ba3eae48d6f35345be09b6f2ecb79213da1d8138bbb",
+  "name": "host-scene",
+  "started": "2026-12-27T00:20:21+00:00",
+  "timed_out": false
+}

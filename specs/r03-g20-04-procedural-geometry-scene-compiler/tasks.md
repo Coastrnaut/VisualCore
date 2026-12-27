@@ -254,13 +254,13 @@ edits no VisualCore, API or Pendulum Timeglass file.
 **Independent test:** the 100 levels at start and target compile at the focus tick on every tier and at every tick on
 tier 3, with the kinds, counts and shapes of the run.
 
-- [ ] T-R03G2004-014 [P] [US1] (agent C, after T-004) `TL/SceneTests/TimeLockLabyrinthSceneFixtures.swift`:
+- [X] T-R03G2004-014 [P] [US1] (agent C, after T-004) `TL/SceneTests/TimeLockLabyrinthSceneFixtures.swift`:
   `LabyrinthSceneFixtures`, the row structs and the test helpers.
   - `sweep` holds 800 focus scenes (100 levels × 2 pattern sets × 4 tiers), `tickSweep` 2,930 scenes at tier 3 (one
     cache per pattern set), `stepRows` the 362 toggles at the horizon tick, `cacheWalk` the 462 witness settings on
     four rows. Each is computed once per process in parallel, every result stored at its index; no mesh is kept.
-  - Expected: no test recomputes a static.
-- [ ] T-R03G2004-015 [US1] (agent C) `TL/SceneTests/TimeLockLabyrinthSceneTests.swift`, US1 part, 15 tests, written
+  - Expected: no test recomputes a static. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); both suites and the probe read the shared statics.
+- [X] T-R03G2004-015 [US1] (agent C) `TL/SceneTests/TimeLockLabyrinthSceneTests.swift`, US1 part, 15 tests, written
   before T-017 is installed; FR-001 … FR-007:
   - `fixturesAreR03G2001s`: five fingerprints;
   - `everyCurriculumLevelCompiles`: 800 scenes; kinds in scene order (every door before every dial); parts per scene 10
@@ -279,13 +279,13 @@ tier 3, with the kinds, counts and shapes of the run.
     L at radius 0.50, y 1.10);
   - `verdictFollowsThePhysicalJudge` (hold + 1 rings, one square frame, halfway for a swap, or no part);
     `focusTickFollowsTheJudge` (arrival, contact, horizon);
-  - `oneToggleChangesOnlyItsGate`: at one tick only door k, dial k, path, traveler, verdict and the records may differ.
-- [ ] T-R03G2004-016 [P] [US1] (agent B, after T-004) `TL/Scene/TimeLockLabyrinthScene.swift`: the public types of
+  - `oneToggleChangesOnlyItsGate`: at one tick only door k, dial k, path, traveler, verdict and the records may differ. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the US1 tests are among them, with the 205 scene lines equal to the model's.
+- [X] T-R03G2004-016 [P] [US1] (agent B, after T-004) `TL/Scene/TimeLockLabyrinthScene.swift`: the public types of
   contracts/scene.md §3 (kinds with `String` raw values, eleven colour roles, records, part, detail, error, snapshot),
   `Sendable`, documented.
   - Expected: `TimeLockLabyrinthSceneError` conforms to `SceneBudgetFailure` with `tier(Int)`, `tick(Int)`,
-    `patterns(reason:)`, `budget(tier:vertices:)`, `mesh(part:reason:)`; `reasonCode` is `r3-g20.scene`.
-- [ ] T-R03G2004-017 [US1] (agent B) `TL/Scene/TimeLockLabyrinthSceneCompiler.swift`, layout and parts: `timeBase`,
+    `patterns(reason:)`, `budget(tier:vertices:)`, `mesh(part:reason:)`; `reasonCode` is `r3-g20.scene`. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the types compile and the refusal texts are tested.
+- [X] T-R03G2004-017 [US1] (agent B) `TL/Scene/TimeLockLabyrinthSceneCompiler.swift`, layout and parts: `timeBase`,
   `tickPitch`, `tickY`, `cellCentre`, `focusTick`, `camera`, and the eleven part builders with the shapes, sizes and
   merge orders of contracts/scene.md §3.
   - Cells come from `LatticeLayout`, the path from `Mesh.beads`, the pointers from `SpokeLayout.point`, dials from
@@ -293,52 +293,52 @@ tier 3, with the kinds, counts and shapes of the run.
     `TimeLockLabyrinthRun.readout` and `physicalJudge` per snapshot, never a second rule: the validated
     patterns are passed as they are (`normalized` is internal to the core and changes no board), and a sentinel's offset
     is the index of its readout cell in `level.corridor(j)` minus its amplitude. Expected: T-015 passes in
-    T-031.
+    T-031. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); no `sin(`, `cos(` or `Double.pi` in the two scene files.
 
 ## Phase 4: US2 — Bounded geometry on every tier (P1)
 
 **Independent test:** every scene fits its tier's "Temporal puzzles" budget and loses vertices from row to row.
 
-- [ ] T-R03G2004-018 [US2] (agent C) US2 part of `TimeLockLabyrinthSceneTests.swift`, 5 tests; FR-008:
+- [X] T-R03G2004-018 [US2] (agent C) US2 part of `TimeLockLabyrinthSceneTests.swift`, 5 tests; FR-008:
   - `everySceneFitsItsTier` (800 scenes, at most 25 draw calls and instances, 0 step-downs, strictly fewer vertices per
     row with the same parts and records);
   - `overBudgetStepsDown` (tl-087's target, tier 0, budget 11,000: row 2 with 10,516 vertices, nothing dropped);
   - `tooSmallBudgetIsRefused` (budget 7,000: `.budget(tier: 0, vertices: 7748)`);
   - `rulesBoundFitsEveryTier` (37,003 / 30,191 / 27,604 / 23,000 within 196,608 / 117,964 / 68,812 / 39,321; largest
-    part 8,712 within `MeshBudget.default`); `budgetsExistForEveryTier`.
-- [ ] T-R03G2004-019 [US2] (agent B) `LabyrinthSceneDetail.table` (rows 3,6,3,24,6,3 / 2,5,3,18,4,3 / 2,4,2,12,3,2 /
+    part 8,712 within `MeshBudget.default`); `budgetsExistForEveryTier`. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the four row sums, the largest and least lines equal the model's.
+- [X] T-R03G2004-019 [US2] (agent B) `LabyrinthSceneDetail.table` (rows 3,6,3,24,6,3 / 2,5,3,18,4,3 / 2,4,2,12,3,2 /
   1,3,2,8,2,2), the budget lookup, `SceneRowPlan.firstFitting` from the tier's own row,
   `compile(_:patterns:tick:tier:budget:)`, `pieceMeshes(row:)` and `rulesBoundParts(row:)`. Expected: T-018 passes in
-  T-031.
+  T-031. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the budget tests of T-018 pass on it.
 
 ## Phase 5: US3 — Well-formed meshes (P1)
 
 **Independent test:** the shared validation with closure required finds no problem in any part.
 
-- [ ] T-R03G2004-020 [US3] (agent C) US3 part of `TimeLockLabyrinthSceneTests.swift`, 2 tests; FR-009:
+- [X] T-R03G2004-020 [US3] (agent C) US3 part of `TimeLockLabyrinthSceneTests.swift`, 2 tests; FR-009:
   - `everyPartIsClosed`: every part of `sweep` and `tickSweep` is valid, 0 boundary edges, edges = 3 × triangles ÷ 2;
     the counts digest over the 200 focus scenes is
     `22d827fb2776a10fd029c511727dafd6ac8a42753fe24f3e3f52876ffedbce5c`;
   - `edgeLevelsAreClosed`: tl-001's target, tl-063's start, `r03-g20-wide`'s start at tick 120, tl-087's target and
     tl-010's start on four rows: closed, counts equal to the builders' formulas and, where the fixtures table has the
-    scene, to the model.
-- [ ] T-R03G2004-021 [US3] (agent B) Closure and bounds in `TimeLockLabyrinthSceneCompiler.swift`: every part through
+    scene, to the model. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the counts digest equals the model's.
+- [X] T-R03G2004-021 [US3] (agent B) Closure and bounds in `TimeLockLabyrinthSceneCompiler.swift`: every part through
   `SceneMeshBuild.closed`, its failure as `.mesh(part: "<kind> <index>", reason:)`; the bounding sphere from
   `MeshBounds.sphere(enclosing:)` (still radii 3.7523, 5.3871, 5.7700, 5.4608, 6.3190). Expected: T-020 passes in
-  T-031.
+  T-031. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the closure and bounds tests of T-020 pass on it.
 
 ## Phase 6: US4 — The same scene everywhere, separate from the truth (P1)
 
 **Independent test:** pinned digests are equal on the host and iOS 27.2; the play fingerprint is unchanged; every
 record equals the rules.
 
-- [ ] T-R03G2004-022 [US4] (agent C) Records and truth in `TimeLockLabyrinthSceneTests.swift`, 3 tests; FR-007, FR-011:
+- [X] T-R03G2004-022 [US4] (agent C) Records and truth in `TimeLockLabyrinthSceneTests.swift`, 3 tests; FR-007, FR-011:
   - `recordsEqualTheRun`: route indices, waits, sweeps, dials, doors, readout line, verdict and judgement of all 200
     pattern sets equal the rules'; the full texts of spec §Model predictions for fx-small's solution (`7ee528a0…`),
     tl-001's target (`24bbd19c…`) and cx-swap's start (`820271f9…`, `judgement impossible`, `caught:3:0s@3,2`);
   - `recordsDigestEqualsTheModel`: `5cf6284cc9bd70d40ed7bc4478a1d520c163c3fde8a7fbdaaa33e432506afad0`;
-  - `compilingLeavesThePlayStateUnchanged`: the play fingerprint before and after `compile` and `snapshot`.
-- [ ] T-R03G2004-023 [US4] (agent C) Replay, steps and cache in `TimeLockLabyrinthSceneTests.swift`, 4 tests; FR-010,
+  - `compilingLeavesThePlayStateUnchanged`: the play fingerprint before and after `compile` and `snapshot`. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the records digest equals the model's.
+- [X] T-R03G2004-023 [US4] (agent C) Replay, steps and cache in `TimeLockLabyrinthSceneTests.swift`, 4 tests; FR-010,
   FR-011:
   - `replayGivesOneDigestPerPatternSet`: 26 settings at tier 3 (the witnesses of the five still levels, 22; fx-small's
     three toggles, 4), compiled twice, equal, one digest per pattern set;
@@ -346,8 +346,8 @@ record equals the rules.
     door 109, nothing else ("changed": absent from one scene, or mesh or records differ);
   - `cacheEqualsCompileAndCountsPartBuilds`: the five still levels and `r03-g20-wide` on four rows equal `compile`;
     2,151 keys per row over the 100 witnesses, at most 45 per level (tl-097), 8,604 in all;
-  - `sceneCacheEvictsOldestPastItsCap`: cap 4, scenes still equal `compile`.
-- [ ] T-R03G2004-024 [US4] (agent C) Refusals and counterexamples in `TimeLockLabyrinthSceneTests.swift`, 2 tests;
+  - `sceneCacheEvictsOldestPastItsCap`: cap 4, scenes still equal `compile`. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the steps and the 101 cache lines equal the model's.
+- [X] T-R03G2004-024 [US4] (agent C) Refusals and counterexamples in `TimeLockLabyrinthSceneTests.swift`, 2 tests;
   FR-012:
   - `refusals`, each with reason code `r3-g20.scene`: tier −1 and 4; tick −1 and H + 1; `patterns(reason:)` "gates" (a
     gate count other than the level's), "gate <k>" (a list not exactly `loop` values of 0 or 1: too short, and a 2),
@@ -357,8 +357,8 @@ record equals the rules.
   - `counterexamplesAreCaught`: 1, tl-001's target reads waits `001100`, never `001010` (1,489 of 7,618 readings
     differ); 2, tl-063's start `0001|0100|0001` gives `caught:5:1s@12,13` and a frame at y 2.725 (42 of 296 are
     swaps); 3, tl-001's start `111` gives `caught:4:0@3` and no ring (77 of 296 on the exit);
-  - the rows of spec §Reasons that cannot fire are mapped to their tests in a comment table at the end of the file.
-- [ ] T-R03G2004-025 [US4] (agent C) Pins and probe lines in `TimeLockLabyrinthSceneTests.swift`, 3 tests and the pin
+  - the rows of spec §Reasons that cannot fire are mapped to their tests in a comment table at the end of the file. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the refusal population gives the model's counts.
+- [X] T-R03G2004-025 [US4] (agent C) Pins and probe lines in `TimeLockLabyrinthSceneTests.swift`, 3 tests and the pin
   suite; FR-010, FR-011:
   - `digestsArePinned` with five "RECORD" values; `TimeLockLabyrinthPinSetTests.noDigestIsRecord`; neither reads
     `sweep`;
@@ -367,23 +367,23 @@ record equals the rules.
     counterexample 3, cache_keys 101, and one each of steps, every_tick, verdicts, bounds, gaps, memory, records_digest,
     counts_digest, echo_stack), and `probeListsEveryPromisedField`, which counts them per kind and in all;
   - `probeCompileTimeOfTheLargestLevel` (tl-087's target, tier 0; prints `PROBE scene-compile-ms tl-087 <ms>`, asserts
-    no time).
-- [ ] T-R03G2004-026 [US4] (agent B) Validation, records and digest in `TimeLockLabyrinthSceneCompiler.swift`: tier →
+    no time). — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); `pin-set` exit 0 (1 test).
+- [X] T-R03G2004-026 [US4] (agent B) Validation, records and digest in `TimeLockLabyrinthSceneCompiler.swift`: tier →
   tick → `boardReason` in `isBoard`'s order → budget lookup → readout → records → rows; nothing is built before the
   checks pass.
   - Records are the integers of data model §3, lists joined with `CurriculumText.joined`; `recordsDigest` and `digest`
     through `StableHash.sha256Hex` over "tl-scene 1\n<tier> <detail row>\n", per part "<kind> <index> <mesh digest>
-    <records>\n", "readout <hex>\n" and "judgement <text>\n". Expected: T-022 and T-024 pass in T-031.
-- [ ] T-R03G2004-027 [US4] (agent B) `LabyrinthSceneCache` in `TimeLockLabyrinthSceneCompiler.swift` (research D6):
+    <records>\n", "readout <hex>\n" and "judgement <text>\n". Expected: T-022 and T-024 pass in T-031. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); five scene digests agree in all three runs.
+- [X] T-R03G2004-027 [US4] (agent B) `LabyrinthSceneCache` in `TimeLockLabyrinthSceneCompiler.swift` (research D6):
   ground, route, corridors and sweeps once per row; door, dial, path, traveler and sentinel in `MeshCache(maxEntries:
   256)` under `kind << 56 | row << 52 | index << 48 | value`; cursor and verdict per snapshot. `compile` and `snapshot`
-  share one path. Expected: T-023 passes in T-031.
-- [ ] T-R03G2004-028 [US4] (agent D, after T-013) Phase 2 of `TL/SceneTests/TimeLockLabyrinthSceneProbeTests.swift`,
+  share one path. Expected: T-023 passes in T-031. — Verified 2026-12-26: `host-scene`, `host-scene-a2` and `host-scene-r2` exit 0 (36, 36 and 37 tests); the cache tests of T-023 pass on it.
+- [X] T-R03G2004-028 [US4] (agent D, after T-013) Phase 2 of `TL/SceneTests/TimeLockLabyrinthSceneProbeTests.swift`,
   drafted on a copy of the installed file; it asserts nothing:
   - `piecesAndRulesBound` prints the 241 lines of `promisedProbeLines` other than `cache_keys` and `steps`, builds the
     first eight again through `pieceMeshes` and `rulesBoundParts`, and prints only a difference, as `PROBE error`;
   - `probeCacheAndSteps` prints the 101 `cache_keys` lines and the `steps` line, then compiles the 462 witness settings
-    once at tier 3 and prints `PROBE replay-all-ms <ms>`, outside the 343.
+    once at tier 3 and prints `PROBE replay-all-ms <ms>`, outside the 343. — Verified 2026-12-26: `probe-r2` exit 0, 2 tests, no `PROBE error` line.
 
 ## Phase 7: US5 — Real stills from the GL renderer (P2)
 
@@ -406,7 +406,7 @@ record equals the rules.
 
 ## Phase 8: Host install, pins and the CI move (window W3)
 
-- [ ] T-R03G2004-031 (lead) Compare every cross-agent name of B, C and D with the frozen list; install the five files.
+- [X] T-R03G2004-031 (lead) Compare every cross-agent name of B, C and D with the frozen list; install the five files.
   `Package.swift` gains the product and target `TimeLockLabyrinthScene` (path `TimeLockLabyrinth/Scene`; Core,
   `VisualCoreScenes`, `VisualCoreMath`, `VisualCoreSimulation`), and the test target depends on it. Read `git diff` of
   the manifest first.
@@ -415,8 +415,8 @@ record equals the rules.
     by suite; no test is shortened.
   - Check: `build-scene` (row 14): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Check: `host-scene` (row 15): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    TimeLockLabyrinthSceneTests --skip TimeLockLabyrinthPinSetTests`.
-- [ ] T-R03G2004-032 (lead) The pins (RECORD rule). `host-scene-a2` runs on the same tree; when both logs hold the
+    TimeLockLabyrinthSceneTests --skip TimeLockLabyrinthPinSetTests`. — Verified 2026-12-26: `build-scene` and `host-scene` exit 0; 36 tests in 2 suites in 92.7 s on a busy machine (below 432 s, so no split).
+- [X] T-R03G2004-032 (lead) The pins (RECORD rule). `host-scene-a2` runs on the same tree; when both logs hold the
   same five digests, the lead writes them into `pinnedDigests`.
   - Expected: 36 tests in 2 suites, then 37 in 3, then 1 in 1; one set of digests; no "RECORD" is left.
   - Check: `host-scene-a2` (row 16): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
@@ -424,8 +424,8 @@ record equals the rules.
   - Check: `host-scene-r2` (row 17): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     TimeLockLabyrinthSceneTests`.
   - Check: `pin-set` (row 18): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    TimeLockLabyrinthPinSetTests`.
-- [ ] T-R03G2004-033 (lead) The full probe and the scene commit.
+    TimeLockLabyrinthPinSetTests`. — Verified 2026-12-26: `host-scene-a2` 36 tests in 2 suites (124.9 s), `host-scene-r2` 37 in 3 (92.2 s), `pin-set` 1 in 1, all exit 0; the five digests of both RECORD runs agree and equal the drafting agent's; no pin reads "RECORD".
+- [X] T-R03G2004-033 (lead) The full probe and the scene commit.
   - Expected: 2 tests pass; 343 promised `PROBE` lines, then `PROBE replay-all-ms`; no `PROBE error`. A shell step
     compares them with the model: the promised kinds of the log, sorted, `diff` empty against the sorted `probe.txt`
     (contracts/scene.md §5).
@@ -434,7 +434,7 @@ record equals the rules.
   - Contracts and data model take the installed names in this commit. Scene commit: `Package.swift`, the five files,
     the documents, the ticks. It is not pushed yet.
   - Check: `probe-r2` (row 19): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    TimeLockLabyrinthSceneProbeTests`.
+    TimeLockLabyrinthSceneProbeTests`. — Verified 2026-12-26: `probe-r2` exit 0; the 343 promised lines equal the model's `probe.txt` (diff empty); `replay-all-ms` 18,203.9 under load. The two scene files hold no private trigonometry.
 - [ ] T-R03G2004-034 (lead) The CI move (clarify Q1, research D9), measured on the committed scene tree, each mirror
   alone, before the push. The filters and letters of `.github/workflows/ci.yml` are re-read first (`:316` group c,
   `:333` group e, `:337` group f at analyze). `TimeLockLabyrinth` leaves group c and joins group e, with a dated

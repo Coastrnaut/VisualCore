@@ -94,6 +94,8 @@ let package = Package(
         .library(name: "PendulumTimeglassExperience", targets: ["PendulumTimeglassExperience"]),
         // R03-G20-01: Time-Lock Labyrinth's rule kernel (integrated at X-R03-G20).
         .library(name: "TimeLockLabyrinthCore", targets: ["TimeLockLabyrinthCore"]),
+        // R03-G20-04: Time-Lock Labyrinth's scene compiler.
+        .library(name: "TimeLockLabyrinthScene", targets: ["TimeLockLabyrinthScene"]),
         // R03-G21-01: Phase Garden's rule kernel (integrated at X-R03-G21).
         .library(name: "PhaseGardenCore", targets: ["PhaseGardenCore"]),
         // R03-G21-04: Phase Garden's scene compiler.
@@ -207,6 +209,20 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "TimeLockLabyrinth/CoreTests"),
+        // R03-G20-04: Time-Lock Labyrinth's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "TimeLockLabyrinthScene",
+                dependencies: ["TimeLockLabyrinthCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "TimeLockLabyrinth/Scene"),
+        // R03-G20-04: Time-Lock Labyrinth's scene tests and probe.
+        .testTarget(name: "TimeLockLabyrinthSceneTests",
+                    dependencies: ["TimeLockLabyrinthScene", "TimeLockLabyrinthCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "TimeLockLabyrinth/SceneTests"),
         // R03-G19-01: Pendulum Timeglass's pure rule kernel on the shared shuttle step and body contact.
         .target(name: "PendulumTimeglassCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
