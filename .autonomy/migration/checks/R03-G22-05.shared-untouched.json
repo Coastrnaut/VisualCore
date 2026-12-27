@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "log",
+    "--stat",
+    "--oneline",
+    "--grep=R03-G22-05",
+    "--",
+    "Packages/VisualCore",
+    "Packages/VisualCoreRendering",
+    "docs/api"
+  ],
+  "command": "git log --stat --oneline --grep=R03-G22-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+  "elapsed_seconds": 0.124,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:57+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.shared-untouched.log",
+  "log_sha256": "b3228e72472e8de7f46b84d51b4b414114385ce9ee1d1a444ec2ff352542e4c8",
+  "name": "shared-untouched",
+  "started": "2026-12-27T07:40:57+00:00",
+  "timed_out": false
+}

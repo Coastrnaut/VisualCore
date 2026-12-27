@@ -145,6 +145,17 @@ enum MoireObservatoryCellFragment {
 
     """
 
+    /// The backdrop program with the cell's centre in place of the fragment coordinate: a frame may have several pixels
+    /// per cell. Nil when the text does not read the coordinate once.
+    static func backdropText() -> String? {
+        let source: String = MoireObservatoryShaders.programSource(classIndex: MoireProgram.backdrop.rawValue).fragment
+        let pieces: [String] = source.components(separatedBy: "gl_FragCoord.xy")
+        guard pieces.count == 2 else { return nil }
+        let body: String = pieces.joined(separator: "(floor(gl_FragCoord.xy * 64.0 / u_resolution) + 0.5)")
+        guard let start = body.range(of: "uniform vec2 u_centre;") else { return nil }
+        return body.replacingCharacters(in: start, with: "uniform vec2 u_resolution;\nuniform vec2 u_centre;")
+    }
+
     /// The fragment of `program` with its varyings as globals and the cell `main`; nil when the text does not have one
     /// `main` and one output `color`.
     static func text(_ program: MoireProgram) -> String? {
@@ -638,7 +649,7 @@ final class MoireObservatoryPieceScene: RenderScene {
     /// The largest uniform vectors per program, 0 … 9, without `u_mvp`, and the limit of any program.
     static let mostVectors: [Int] = [20, 8, 11, 8, 12, 14, 8, 10, 15, 5]
     static let uniformLimit: Int = 32
-    /// The largest mean distance of two outlines and of two centroids, pixels.
+    /// The largest mean distance of two outlines, pixels.
     static let outlineTolerance: Double = 0.5
     /// The most settled pixels of the composite that may differ: outlines too thin for the footprint's neighbours.
     static let mostStray: Int = 4
@@ -696,9 +707,10 @@ final class MoireObservatoryPieceScene: RenderScene {
         problems += result.problems
     }
 
-    /// The backdrop program in five palettes and black, the centre in the lower left corner, one cell per pixel.
+    /// The backdrop program in five palettes and black, the centre in the lower left corner of the 64 × 64 cells.
     static func backdrops(_ worst: inout [String: Int], _ problems: inout [String]) throws {
-        let text: String = MoireObservatoryShaders.programSource(classIndex: MoireProgram.backdrop.rawValue).fragment
+        let text: String = try #require(MoireObservatoryCellFragment.backdropText(),
+                                        "the backdrop reads one coordinate")
         let look: MoireLook = try Fixture.look()
         var items: [(palette: MoirePalette, isHighContrast: Bool)] = []
         for palette in MoirePalette.allCases { items += [(palette, false), (palette, true)] }
@@ -711,7 +723,6 @@ final class MoireObservatoryPieceScene: RenderScene {
                                                     centre: SIMD2<Float>(0, 0), halfDiagonal: Float(grid))
             }
         }, inspect: { item, frame in
-            #expect(frame.width == grid && frame.height == grid, "one cell per pixel")
             let name: String = "backdrop-\(item.palette.rawValue)"
             compare(frame, name: name, label: name, worst: &found, problems: &issues) { cx, cy in
                 let x: Double = Double(cx) + 0.5
@@ -803,17 +814,6 @@ final class MoireObservatoryPieceScene: RenderScene {
         return mesh.subMesh(triangles: wanted)
     }
 
-    /// The mean pixel centre of the set cells.
-    static func centroid(_ cells: [Bool], size: Int) -> SIMD2<Double> {
-        var sum: SIMD2<Double> = .zero
-        var count: Int = 0
-        for p in 0..<cells.count where cells[p] {
-            sum += SIMD2<Double>(Double(p % size), Double(p / size))
-            count += 1
-        }
-        return count > 0 ? sum / Double(count) : .zero
-    }
-
     /// The outline of every piece on both sizes, and the balls once more with the faces that turn away left out.
     @Test func verticesMatchTheTwin() throws {
         let look: MoireLook = try Fixture.look()
@@ -857,19 +857,22 @@ final class MoireObservatoryPieceScene: RenderScene {
         let mask: ProjectedCoverage = ProjectedCoverage.mask(
             [twin], viewProjection: view.camera.viewProjection(aspect: 1), size: view.width)
         var drawn: [Bool] = [Bool](repeating: false, count: mask.cells.count)
+        let around: ProjectedCoverage = mask.dilated(radius: 1)
+        let inside: ProjectedCoverage = mask.eroded(radius: 1)
         var different: Int = 0
+        var away: Int = 0
         for p in 0..<drawn.count {
             drawn[p] = image.rgba[p * 4] > 127
-            if drawn[p] != mask.cells[p] { different += 1 }
+            guard drawn[p] != mask.cells[p] else { continue }
+            different += 1
+            if drawn[p] ? !around.cells[p] : inside.cells[p] { away += 1 }
         }
-        let outline: Int = mask.count - mask.eroded(radius: 1).count
-        let apart: SIMD2<Double> = centroid(drawn, size: view.width) - centroid(mask.cells, size: view.width)
-        let distance: Double = (apart * apart).sum().squareRoot()
+        let outline: Int = mask.count - inside.count
         let mean: Double = Double(different) / Double(max(outline, 1))
-        print("PROBE vertex-parity \(label) \(different) of \(outline) centre \(Fixture.text(distance))")
+        print("PROBE vertex-parity \(label) \(different) of \(outline) away \(away)")
         #expect(mask.count > 0, "\(label): the twin covers nothing")
         #expect(mean <= outlineTolerance, "\(label): outlines \(mean) px apart in the mean")
-        #expect(distance <= outlineTolerance, "\(label): centres \(distance) px apart")
+        #expect(away == 0, "\(label): \(away) pixels differ away from the twin's outline")
     }
 
     /// On the twin: the front half of each flattened ball turns to the viewer, the rear half away.

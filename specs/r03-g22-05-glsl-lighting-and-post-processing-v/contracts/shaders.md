@@ -279,7 +279,9 @@ px. The soft start 0.275 lets a star give 28.1 % of its light to the blur, a str
 1. `surfacesMatchTheTwin`: 31 grids of 64 × 64 within 2/255: 24 classes, edge opacity, fringe, five backdrops. The grids
    of sky, star and backdrop run all five palettes in bands.
 2. `verticesMatchTheTwin`: marks, tooth, mast, three caps, bar, ball, and one turned and one slid grating, within 0.5 px
-   at 256 × 256 (mo-082, where the rules widen) and 1,024 × 1,024.
+   at 256 × 256 (mo-082, where the rules widen) and 1,024 × 1,024: the pixels that differ divided by the outline's
+   pixels, and none of them farther than one pixel from the twin's outline (amended 2026-12-27; the first form compared
+   the centres of area, which one flipped pixel of a piece in far-apart islands moves by 0.9 px).
 3. `uniformVectorsFit`: at most 32 per program; prints the counts.
 4. `compositeMatchesTheTwin`: mo-041's target through the drawing's own route, gratings blended, within 2/255.
 5. `lineStaysCalm`: a grating at 0.55 px, 16 shifts of 1/16 px, summed encoded light within 12 % (SC-003).
