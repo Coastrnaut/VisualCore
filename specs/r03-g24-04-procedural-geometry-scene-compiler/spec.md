@@ -88,7 +88,8 @@ From the executed gates R03-G21-04, R03-G22-04 and R03-G23-04 and their look gat
 - **Coverage compares outlines only.** A missing small shape does not lower it, so an omission check per part kind is
   added (US5).
 - **Stable vertex runs.** One vertex count per piece and row, and a merge order equal to the record order, so R03-G24-05
-  can give every tile, plinth, arm and spire its own code (`VertexCode`, codes 0 … 255) without another mesh.
+  can give every tile, plinth and spire its own code (`VertexCode`, codes 0 … 255) without another mesh. Arms can be
+  more than 256 (342 in the rules bound); how they are coded is R03-G24-05's decision.
 - **Simulator tests run from an export outside the documents folder**; stills are drawn on the simulator only.
 
 ## Clarifications
@@ -173,7 +174,8 @@ world unit. All sizes are proposals until the plan confirms them.
   <judge text>` (`impossible` on a certified-impossible level). A records digest is the SHA-256 of that text. The scene
   digest is the SHA-256 of "sf-scene 1\n<tier> <detail row>\n", the part lines with each mesh digest before the records,
   and the two closing lines.
-- **C10: Is anything lifted into VisualCore?** → Yes, the hexagonal world layout (Q5) and the four curriculum helpers
+- **C10: Is anything lifted into VisualCore?** → Yes, six pieces: the hexagonal world layout (Q5), the nearest-mesh
+  raster `ProjectedCoverage.nearest` (test support for the visible area) and the four curriculum helpers
   that R03-G24-03 and R03-G25-03 handed
   over, since both callers exist and neither helper is in VisualCore at `5fbe1c5ee`:
 
@@ -212,12 +214,27 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
   when to draw it. An earlier tick can look solved and not be: rule 101000 of sf-046 shows the target at tick 4 of 5 and
   loses it at tick 5.
   - Rejected: at every tick (the frame would announce a result that the judge does not give yet).
-- Q5: What is lifted, and by which gate? → A: This gate is implemented before R03-G25-04 and lifts all five pieces that
-  both hexagonal games need, in one commit: the four curriculum helpers of C10 and the hexagonal world layout. The
+- Q5: What is lifted, and by which gate? → A: This gate is implemented before R03-G25-04 and lifts all six pieces that
+  both hexagonal games need, in one commit: the four curriculum helpers of C10, the hexagonal world layout and the
+  nearest-mesh raster. The
   layout maps an axial cell to a world point with a free origin, because this game centres the outline's bounding box
   and Geode Locksmith the core. R03-G25-04 adopts it.
   - Rejected: leaving the layout to the second caller (both specs exist, and a copy would live for a time); lifting the
     spire (this game revolves a profile, Geode Locksmith cuts exact solids, so nothing is shared).
+
+### Amended at plan, 2026-12-27
+
+The plan's independent model and the lead's rulings changed these statements; they are corrected in place.
+
+| Statement | Before | Now |
+|---|---|---|
+| Lifted pieces (C10, Q5, files) | five | six: the nearest-mesh raster `ProjectedCoverage.nearest` is added |
+| Omission check, clock and arms (US5) | at least 100 pixels | at least 60; only 86 pixels show the clock in sf-001 |
+| Cache keys on one row, every tick | 5,966 in all, at most 147 per level | 5,335 in all, at most 132 (sf-100) |
+| Cache keys on one row, last ticks | at most 27 per level | at most 26 |
+| Eviction on one row during a witness replay | cannot happen | cannot happen by entries; can by bytes on rows 0 and 1 (sf-085, 34.9 of 32 MiB) |
+| Eviction limit (FR-R03G2404-010) | 256 entries | 256 entries or 32 MiB |
+| Vertex codes (lessons) | every arm its own code | tiles, plinths and spires; arms are left to R03-G24-05 |
 
 ## Product meaning
 
@@ -323,8 +340,8 @@ save each frame as PNG with its SHA-256 and compare it with the CPU projection.
 1. **Given** a drawn level, **When** the frame is read back, **Then** at least 95 % of the pixels the CPU projection
    covers have a lit pixel within 1 px, and at most 2 % of the pixels outside the mask widened by 1 px are lit.
 2. **Given** the same frame drawn once without one part kind, **When** both frames are compared, **Then** they differ in
-   at least 100 pixels for each kind that is present, and in at least 10 for `studs` and `seeds`, so no kind can be
-   missing unnoticed.
+   at least 100 pixels for each kind that is present, in at least 60 for `clock` and `arms`, and in at least 10 for
+   `studs` and `seeds`, so no kind can be missing unnoticed.
 3. **Given** a GL program or buffer failure, **When** a frame is drawn, **Then** the drawing reports the reason and
    draws nothing partial, and the game state is untouched.
 
@@ -376,9 +393,9 @@ save each frame as PNG with its SHA-256 and compare it with the CPU projection.
   MUST be merged in record order with one vertex count per shape and row, so that R03-G24-05 can code them.
 - **FR-R03G2404-010**: Level-only parts MUST be built once per detail row. Dial, clock, arms and ice parts MUST be built
   once per key (C2, last column) through the shared `MeshCache`; the key of a rule is its exact number 0 … 728 in base
-  three, never a hash. A part evicted past 256 entries is built again and MUST be equal. A cached snapshot MUST equal a
-  fresh one. A probe suite MUST print once: pieces and rules bound per row, parts, counts, records digest and judgement
-  of the 200 start and target scenes and of the named fixture scenes, and the cache keys.
+  three, never a hash. A part evicted past 256 entries or 32 MiB is built again and MUST be equal. A cached snapshot
+  MUST equal a fresh one. A probe suite MUST print once: pieces and rules bound per row, parts, counts, records digest
+  and judgement of the 200 start and target scenes and of the named fixture scenes, and the cache keys.
 - **FR-R03G2404-011**: Equal inputs MUST give bit-equal scenes in one build configuration; pins are compared in debug
   builds only. A replay MUST give one scene per rule and tick. A picture in between MUST follow C8. Compiling or drawing
   MUST NOT change the play state. GPU copies MUST belong to the GL context that made them, MUST be released on a memory
@@ -493,8 +510,10 @@ dial's freeze spire is the row's spire.
 - Memory of one snapshot at the rules bound: about 3.9 MB on row 0 and 2.1 MB on row 3 (64 bytes per vertex and 12 per
   triangle, assumed).
 - Over the 310 witness edits the dial changes 310 times, the ice 303, the arms 301 and the verdict 253 times.
-- Cache keys on one row: at most 27 for a witness shown at its last ticks only, at most 147 when every tick is shown
-  (5,966 over all levels). Four rows with every tick would pass 256 entries; then the oldest are rebuilt.
+- Cache keys on one row: at most 26 for a witness shown at its last ticks only, at most 132 when every tick is shown
+  (sf-100; 5,335 over all levels). Four rows with every tick would pass 256 entries; then the oldest are rebuilt. By
+  bytes a single row can evict too: every tick of sf-085's witness needs 34.9 MiB on rows 0 and 1, and the cache holds
+  32 MiB.
 - Screen: at pitch 1.0 in a 256 × 256 frame one lattice step is 15.2 px in sf-001, 12.9 px in sf-061 and 9.4 px in
   sf-081. A dial pitch is about 27 … 29 px. The value shape in a dial covers at least 28 px of area and its mark at
   least 11 px (a ball; the locked bar is wider).
@@ -626,7 +645,7 @@ picture between two ticks.
 | `merged` over its budget | largest part 24,624 vertices of 262,144 |
 | an age outside 0 … 8 | age is at most the shown tick, and T is at most 8 |
 | a rule number outside 0 … 728 | six values 0 … 2 after the board check |
-| cache eviction on one row during a witness replay | at most 147 of 256 entries for the stored witnesses |
+| cache eviction by entries on one row during a witness replay | at most 132 of 256 entries for the stored witnesses; eviction by bytes can happen (sf-085 on rows 0 and 1), and the part is then rebuilt equal |
 
 ## Rejection as a duplicate
 
@@ -698,7 +717,8 @@ corners are lattice points already).
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/SnowflakeFoundry/ExperienceTests/SnowflakeFoundryStillTests.swift`: the stills.
 - `docs/apps/snowflake-foundry/stills/ios27/`: five PNGs and `SHA256SUMS`.
-- Lift (Q5): `Packages/VisualCore/Sources/VisualCoreScenes/HexLayout.swift` with its tests; edits in
+- Lift (Q5): `Packages/VisualCore/Sources/VisualCoreScenes/HexLayout.swift` and `ProjectedCoverage+Nearest.swift` in the
+  same folder, with their tests; edits in
   `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift`,
   `CurriculumStore.swift` and `CurriculumRepair.swift` and in
   `Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift`, their tests, `docs/api/visualcore-public-api.txt`, and
