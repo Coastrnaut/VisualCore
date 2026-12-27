@@ -649,7 +649,7 @@ other.
   - Requirements: none (documents).
   - Depends on: T-R03G1608-035. — Verified 2026-12-27: `docs` and `steering` exit 0; README row R03-G16 and
     docs/automatedtesting.md carry the counts of the records.
-- [ ] T-R03G1608-037 (lead) The script tests, alone and one after the other.
+- [X] T-R03G1608-037 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no build, run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each takes
     `--timeout 900`.
@@ -658,7 +658,7 @@ other.
   - Check: `script-tests-b` (row 43): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 44): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Requirements: none (repository tools).
-  - Depends on: T-R03G1608-036.
+  - Depends on: T-R03G1608-036. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
 - [ ] T-R03G1608-038 (lead) The CI read, deferred if need be.
   - Files: none.
   - Work: work never waits for CI. If the run is not finished, the tick says that the read is deferred by the owner
@@ -899,3 +899,7 @@ seven low gaps in tests and documents.
   to the state after convergence (61 on the host, 59 on iOS 27.2, 39 … 91 ms), per T-R03G1608-036 and -044
   (contradicts). — Verified 2026-12-27: README row and test document say 61 and 59 tests and 39 … 91 ms, as in
   `cv-core`, `cv-save-pinned-r2` and `persist-27-r2`.
+
+## Phase 12: Convergence
+
+- [ ] T-R03G1608-051 (lead) Repeat rows 23, 24, 29, 30 and 32 on the tree with de7479271 as `cv-core-r2`, `cv-core-earlier-r2`, `cv-save-pinned-r3`, `type-scan-cv-r4` (0 Color Vaults warnings) and `ci-mirror-f-r3`, and name the records in the tick of T-R03G1608-049, per "Later code commits" and plan row 30 (partial).

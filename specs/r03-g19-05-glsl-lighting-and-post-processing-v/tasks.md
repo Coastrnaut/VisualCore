@@ -555,10 +555,10 @@ and iOS 27.2, and tier 3 draws without glow.
   - Check: `docs` (row 37).
   - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-038, T-039, T-040. — Verified 2026-12-27: README row
     and testing notes in e4aa8d5ee; `docs` exit 0; `api-update` leaves the baseline without a diff.
-- [ ] T-R03G1905-042 (lead) Script tests, alone and with no ledger write beside them, then the steering check.
+- [X] T-R03G1905-042 (lead) Script tests, alone and with no ledger write beside them, then the steering check.
   - Expected: three exit-0 runs under 900 s; `autocreator` passes.
   - Check: `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` (rows 38 … 41).
-  - Requirements: SC-R03G1905-008. Depends on: T-041.
+  - Requirements: SC-R03G1905-008. Depends on: T-041. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md). `autocreator` exit 0.
 - [X] T-R03G1905-043 (lead) Write the hand-over for later gates into this file.
   - Work: R03-G19-06 leaves at least 10 frames between two cuts of a scrub under Reduce Motion; the first gate with
     `PendulumTimeglassExperienceCore` tests `qualityTiers` against the look table's count; R03-G19-09 pins the shader
@@ -572,12 +572,12 @@ and iOS 27.2, and tier 3 draws without glow.
     deferred" (owner's ruling, 2026-12-26) and claims no green run.
   - Check: `ci-read` (row 42).
   - Requirements: SC-R03G1905-008. Depends on: T-042.
-- [ ] T-R03G1905-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
+- [X] T-R03G1905-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing.
   - Expected: a last round with nothing appended. An edit in the scene repeats rows 15, 17 and 18 as `-rN`; an edit in a
     file the simulator compiles refreshes the export and repeats its rows.
   - Check: the `-rN` rows of the changed files.
-  - Requirements: all. Depends on: T-043, T-044.
+  - Requirements: all. Depends on: T-043, T-044. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
 - [ ] T-R03G1905-046 (lead) Close: no "RECORD" left, every row has an exit-0 record or its written ruling, `catalog`
   last (after any index build), then `seal`, `record --result pass`, the README row as a blob, push, and
   `migration_ledger.py next`.

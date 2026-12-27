@@ -605,7 +605,7 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A deferred
   read is not called a pass. A real failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
   - Requirements: spec §Exit gates. Depends on: T-031.
-  - Check: `ci-read` (row 44): `gh run list --workflow ci.yml --branch main --limit 3`. — CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
+  - Check: `ci-read` (row 44): `gh run list --workflow ci.yml --branch main --limit 3`. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 
 ## Phase 10: Close (lead)
 

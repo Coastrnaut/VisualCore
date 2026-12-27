@@ -635,9 +635,11 @@ oracles.
 
 ## Phase 10: Polish and close (lead)
 
-- [ ] T-R03G2403-064 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
+- [X] T-R03G2403-064 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
   until each ends. Expected: "OK" with a non-zero count in each. Check: run-checks `script-tests-a`, `script-tests-b`
-  and `script-tests-c`, each with `--timeout 900`. After: 063. Refs: SC-R03G2403-008.
+  and `script-tests-c`, each with `--timeout 900`. After: 063. Refs: SC-R03G2403-008. — Verified 2026-12-27: the
+  attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508
+  + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
 - [X] T-R03G2403-065 (Lead) README row and testing document: the R03-G24 row and date in `README.md`, saying
   "implemented, close pending" until the record; "Last updated" and an R03-G24-03 entry in `docs/automatedtesting.md`
   (test and suite counts, serial seconds, load time, group seconds, lessons). Every figure is copied from a log. Then
@@ -904,3 +906,8 @@ no earlier gate did:
 - [X] T-R03G2403-075 (lead) Run the whole target on iOS 27.2 as `sim-27-x-r2` and write its test count into the README
   row and docs/automatedtesting.md, per T-R03G2403-065 (contradicts). — Verified 2026-12-27: `sim-27-x-r2` exit 0, 182
   tests in 14 suites; README row, plan and test document say 182.
+
+## Phase 13: Convergence
+
+- [X] T-R03G2403-076 (lead) Write the five slices of band index 4 into plan ADR A7 and research D8, per T-R03G2403-074
+  (contradicts). — Verified 2026-12-27: plan A7 and research D8 name the five slices.

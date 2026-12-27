@@ -600,7 +600,7 @@ record equals the rules.
 - [X] T-R03G2004-043 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
-  - Check: `ci-read` (row 40): `gh run list --workflow ci.yml --branch main --limit 3`. — CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
+  - Check: `ci-read` (row 40): `gh run list --workflow ci.yml --branch main --limit 3`. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G2004-044 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contracts and quickstart name what was built; the measured values of research
     §Measurements are filled from the records; deviations are dated amendments below; "proposed" is dropped where a

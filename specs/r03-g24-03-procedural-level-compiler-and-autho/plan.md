@@ -153,7 +153,7 @@ idea, never a partial catalog.
 | A4 | Key: `HexSymmetry.all`, each image at the translation with the least bounds in 1 … 6 (12 images, not up to 324: load budget); images: bounds, seeds, ticks, target, locked values | proposed |
 | A5 | Band shapes exactly as the spec (no narrowing needed; model) | proposed |
 | A6 | Recompile in nine ranges (bands 1 … 4 one each, band 5 five slot ranges), fixed after `recompile-measure` | proposed |
-| A7 | Oracle and proof ranges: bands 1 … 4 one case each, band 5 four ranges of 5 | proposed |
+| A7 | Oracle and proof ranges: bands 1 … 4 one case each, band 5 five ranges (0 … 4, 5 … 9, 10 … 14, 15 … 16, 17 … 19; split on 2026-12-27) | implemented |
 | A8 | RECORD pins and a pin-set suite that runs last | proposed |
 | A9 | Group a unchanged unless `ci-mirror-a` reaches 459 s; then group e, then a new group g (clarify Q5; f is Color Vaults) | proposed |
 | A10 | One iOS 27.2 pass from a git-archive export; iOS 26.5 at X-R03-G24 (open point O7) | proposed |

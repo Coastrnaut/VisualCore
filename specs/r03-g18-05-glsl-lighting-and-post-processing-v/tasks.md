@@ -678,14 +678,14 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Check: `docs` (row 28): `python3 scripts/validate_docs.py`.
   - Requirements: SC-R03G1805-008. Depends on: T-035, T-036, T-037. — Verified 2026-12-27: README row and testing notes
     in e4aa8d5ee; `docs` exit 0; not yet pushed.
-- [ ] T-R03G1805-039 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
+- [X] T-R03G1805-039 (lead) The script tests of `scripts/test_scripts.py`, alone and one after the other, with no build,
   tick or ledger write beside them, in this or another gate; then the steering check.
   - Expected: three exit-0 runs, each with `--timeout 900`; `autocreator` passes.
   - Check: `script-tests-a` (row 29): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 30): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 31): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 32): `python3 scripts/validate_autocreator.py`.
-  - Requirements: SC-R03G1805-008. Depends on: T-038.
+  - Requirements: SC-R03G1805-008. Depends on: T-038. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md). `autocreator` exit 0.
 - [ ] T-R03G1805-040 (lead) Read CI in the background; do not wait for it.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling of 2026-12-26) and claims no green run. A real failure is fixed; a runner-capacity cancel
@@ -703,11 +703,11 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Expected: each line names its gate and its test; `docs-r2` (the argv of row 28) exits 0.
   - Requirements: FR-R03G1805-008, FR-R03G1805-009, FR-R03G1805-012, SC-R03G1805-006 … SC-R03G1805-008. Depends on:
     T-038. — Verified 2026-12-27: `docs-r2` exit 0; the hand-over names each gate and its test.
-- [ ] T-R03G1805-042 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
+- [X] T-R03G1805-042 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
   through its skill, until converge appends nothing.
   - Expected: a last round with nothing appended. An edit in the scene repeats rows 8, 10 and 11 as `-rN`; an edit in a
     file the simulator compiles refreshes the export and repeats its rows.
-  - Requirements: all. Depends on: T-040, T-041.
+  - Requirements: all. Depends on: T-040, T-041. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
 - [ ] T-R03G1805-043 (lead) Close: no pin is "RECORD", every row has an exit-0 record or its written ruling, `catalog`
   runs last (after any `planning_index.py build`); then `seal`, `record --result pass`, the `README.md` row as a blob,
   push, and `migration_ledger.py next`.

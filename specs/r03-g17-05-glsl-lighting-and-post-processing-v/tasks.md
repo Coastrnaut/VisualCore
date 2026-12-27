@@ -669,12 +669,12 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   - Expected: exit 0. Docs commit; push.
   - Check: `docs` (row 39): `python3 scripts/validate_docs.py`. — Verified 2026-12-27: README row and testing notes in
     e4aa8d5ee; `docs` exit 0; not yet pushed.
-- [ ] T-R03G1705-047 (lead) The script tests of `scripts/test_scripts.py`, alone, one after the other. No other build,
+- [X] T-R03G1705-047 (lead) The script tests of `scripts/test_scripts.py`, alone, one after the other. No other build,
   run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`.
   Expected: OK three times.
   - Check: `script-tests-a` (row 40): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 41): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
-  - Check: `script-tests-c` (row 42): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
+  - Check: `script-tests-c` (row 42): `python3 scripts/test_scripts.py -k 'tool_tests_*'`. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
 - [ ] T-R03G1705-048 (lead) The CI read of `.github/workflows/ci.yml`'s runs. Work never waits for it: when the pushed
   head's run is not finished, the tick says that the read is deferred by the owner ruling of 2026-12-26 and gives the
   run id and the state seen. A real failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
@@ -693,10 +693,10 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 
 ## Phase 9: Close
 
-- [ ] T-R03G1705-050 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
+- [X] T-R03G1705-050 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
   through its skill, until converge appends nothing.
   - After an edit in `PO/Scene` or `PO/SceneTests`: the next `host-look-rN` and `host-look-pin-rN`. After a change to a
-    file a simulator row reads: refresh the export first, then `sim-27-rN`.
+    file a simulator row reads: refresh the export first, then `sim-27-rN`. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
 - [ ] T-R03G1705-051 (lead) The close: no pin is "RECORD"; every row of the running branch has an exit-0 record;
   `catalog` runs last, after any `planning_index.py build`. Then `seal`, `record --result pass`, the `README.md` row
   "R03-G17-05 pass" with its date (as a blob, T-046), push, and `migration_ledger.py next`.

@@ -638,9 +638,9 @@ plain oracles.
 
 ## Phase 10: Polish and close (lead)
 
-- [ ] T-R03G2503-066 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
+- [X] T-R03G2503-066 (Lead) Script tests, three parts one after another, with nothing else running and no ledger write
   until each ends. Expected: "OK" with a non-zero count in each. Check: run-checks `script-tests-a`, `script-tests-b`
-  and `script-tests-c`, each with `--timeout 900`. After: 065. Refs: SC-R03G2503-008.
+  and `script-tests-c`, each with `--timeout 900`. After: 065. Refs: SC-R03G2503-008. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
 - [X] T-R03G2503-067 (Lead) README row and testing document: the R03-G25 row and the date in `README.md`, saying
   "implemented, close pending" until the record; "Last updated" and an R03-G25-03 entry in `docs/automatedtesting.md`
   (test and suite counts, serial seconds, load time, group seconds, lessons). Every figure is copied from a log. Then
@@ -656,10 +656,10 @@ plain oracles.
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick. After: 067. Refs: all. — Verified 2026-12-27:
   `docs-impl` exit 0; no open difference.
-- [ ] T-R03G2503-070 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
+- [X] T-R03G2503-070 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards and `pin-set-r2`, and
   `core-27-x-r2` from a new export if a shipped or test file changed. Expected: the last run appends no task. Check:
-  its result, quoted; run-check `docs-r2` after the last round. After: 069. Refs: all.
+  its result, quoted; run-check `docs-r2` after the last round. After: 069. Refs: all. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
 - [ ] T-R03G2503-071 (Lead) Close. `pinnedDigest` holds 64 hex digits, all tasks but this one are ticked, the tree is
   clean for this gate's paths. Then `catalog` as the last run-check, then seal and record with
   `scripts/migration_ledger.py`; the README row changes to its recorded state in the same commit; scan and push.

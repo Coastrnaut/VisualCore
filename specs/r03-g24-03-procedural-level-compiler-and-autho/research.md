@@ -233,7 +233,7 @@ moves, not the 5 of the spec's proposal table (band 5 allows 5 … 6).
   `breadthFirst` ≤ 729 rules; `PuzzleValidator.certify` with depth = moves). Band 5 (94 cells × 8 ticks at most,
   729 rules): at most about 0.25 s per level for the plain count and as much for the plain depth, so about 10 s
   serial for band 5's 20 levels; bands 1 … 4 under 3 s together. Ranges: bands 1 … 4 one case each, band 5 in
-  four ranges of 5 slots (as R03-G21-03).
+  four ranges of 5 slots (as R03-G21-03); five since 2026-12-27, the last split into 15 … 16 and 17 … 19.
 - **Recompile** (byte for byte, one case per range, each ≤ 10 s serial). Per-slot estimates (390 ns per cell-tick):
   bands 1 … 4 at most 1.6 s per band, one case each; band 5: a0 0.1, a1 0.1, then positions 2 … 19: 0.8 0.6 0.1 0.5
   1.0 3.1 0.1 0.8 2.4 4.1 0.8 3.2 2.9 2.7 3.6 1.2 0.3 2.3 s. Planned band-5 ranges: {a0, a1, 2 … 7} 6.3 s, {8 … 11}
