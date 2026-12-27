@@ -27,7 +27,8 @@ every target solved, every witness reaching its target.
 
 **What the model proves and what it does not.** Truth is integer or exact rational arithmetic. The builder twins check
 counts, closure, winding, degenerate triangles, shared positions and bounds over 4,508 distinct parts. They are a second
-writing of the builders, not the builders: the Swift meshes are closed as well (`everyPartIsClosed` in `host-scene`). Mesh digests are not
+writing of the builders, not the builders: the Swift meshes are closed as well (`everyPartIsClosed` in `host-scene`).
+Mesh digests are not
 predicted, because the last bits of sine and cosine depend on the library.
 
 The spec's own drafting script was not kept, so this model is new. It shares only the rule files with R03-G22-03.

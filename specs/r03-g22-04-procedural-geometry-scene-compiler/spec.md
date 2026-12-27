@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented (2026-12-26)
 
 **Ledger gate**: R03-G22-04 (migration ledger, game feature of experience R03-G22) · FR-R03G2204-###, SC-R03G2204-###,
 T-R03G2204-###

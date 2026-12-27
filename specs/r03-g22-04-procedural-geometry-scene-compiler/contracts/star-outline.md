@@ -1,6 +1,6 @@
 # Contract: MeshOutline.star (VisualCoreScenes, lifted by R03-G22-04)
 
-Status: planned (2026-12-26). `git grep` finds no `func star` in `Packages/VisualCore/Sources` at the base
+Status: installed (2026-12-26; def7a1188). `git grep` finds no `func star` in `Packages/VisualCore/Sources` at the base
 `c74441056`. Clarify Q4 decides the lift.
 
 ## 1. API

@@ -1,6 +1,7 @@
 # Contract: MoireObservatoryScene and MoireObservatoryExperience (R03-G22-04)
 
-Status: planned (2026-12-26). A copy check over the Swift files of `Packages/` at `6174855ab` found none of the names
+Status: installed (2026-12-26; scene df9ee3e16, drawing 72fba3178). A copy check over the Swift files of `Packages/` at
+`6174855ab` found none of the names
 below. Counts are the model's (`g2204/out.txt`, research §1). No Swift ran for this contract: the lead compiles its
 declarations with trivial bodies first (plan §Order of work, wave 1) and freezes the names that compiled. At analyze
 the declarations were type-checked once with stub types and with the cache initializers of §2 as written now.
