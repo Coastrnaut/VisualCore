@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft (five open points wait for the clarify step, §Open points)
+**Status**: Clarified (five points ruled on 2026-12-27, §Clarifications); ready for the plan
 
 **Ledger gate**: R03-G23-05 (migration ledger, game feature of experience R03-G23) · FR-R03G2305-###,
 SC-R03G2305-###, T-R03G2305-###
@@ -69,9 +69,9 @@ Canonical overrides:
 | Handed over | Answered by |
 |---|---|
 | translucent curtains, with a readability check on ag-021, ag-061, ag-081 and the starts of ag-001 and ag-082 | FR-004, FR-005, SC-003 |
-| the pips over the sources, which cannot be read at 256 px | open point O3, FR-006 |
-| the diamond's height | open point O2, FR-006 |
-| the moving fan (clarify Q5, C8 there) | open point O5, FR-007 |
+| the pips over the sources, which cannot be read at 256 px | ruling O3, FR-006 |
+| the diamond's height | ruling O2, FR-006 |
+| the moving fan (clarify Q5, C8 there) | ruling O5, FR-007 |
 | the bed's flat top lit with the normal (0, 1, 0) (amendment A2 there) | clarification 2, FR-001 |
 
 FR and SC numbers in tables and running text are short for the full ids.
@@ -112,8 +112,7 @@ would look like a lit facet), the instanced mesh renderer (the pins are one merg
 ### Session 2026-12-26 (specify; decisions recorded autonomously)
 
 Resolved under the owner's standing delegation. Camera limits, gestures, spoken words, persistence and the presenter
-belong to R03-G23-06 … 08. Five points stay open for clarify (§Open points); the text below assumes the recommended
-option of each and names it.
+belong to R03-G23-06 … 08. Five further points were ruled at clarify (O1 … O5, session 2026-12-27).
 
 - **C1: Which parts are drawn?** → The snapshot's parts, with one change: the aurora parts are merged and split into
   two drawn parts, `marks` (every curtain's glyph, opaque) and `curtains` (every curtain, translucent). At rest a frame
@@ -167,21 +166,22 @@ option of each and names it.
 - **C12: What does the variety do?** → causticGlow scales the matched curtains' light and the caustics, facetSheen the
   film's share, shimmerPace the length of a step and the beat period, as the pace values of the sibling looks do.
 
-## Open points (for the clarify step)
+### Session 2026-12-27 (clarify; ruled by the lead under the owner's standing delegation)
 
-Each point has a recommendation; the rest of this spec is written as if it were accepted.
+Every point is ruled as option A. The other options stay here as rejected alternatives. The requirements state the
+result.
 
 - **O1: Where does a curtain's mark stand?** The marks are opaque glyphs at height 1.05. On the E and W facets the lanes
   lie one behind the other as seen by the player, and a mark hides the badge two lanes further away. In the authored
   view 68 of 1,289 matched and 21 of 343 dark badges of the 200 start and target scenes are more than half covered this
   way (C), also when every curtain is translucent. The first level has one: ag-001's target, badge 0 on W.
-  - A (recommended): the vertex shader lifts the marks by 0.40 to 1.45. Then 0 badges are more than half covered (C).
+  - A (ruled): the vertex shader lifts the marks by 0.40 to 1.45. Then 0 badges are more than half covered (C).
   - B: marks at opacity 0.35. No geometry moves, but 16 dark badges stay below 2 : 1 (C), and the marks become faint.
   - C: change the height in the scene compiler. This breaks five pinned digests and stored stills of a recorded gate.
   - *Reason:* only A meets the readability numbers of SC-003, and it leaves meshes, records and pins alone.
 - **O2: How does the stray diamond leave its curtain's mark readable?** At its height 1.20 it covers about 54 % of the
   mark (S), and at a stray curtain of the 200 scenes it would hide a badge in 13 of 224 places (C).
-  - A (recommended): the diamond becomes a plate under the mark: 1.6 times as wide, its centre at 1.39. The mark on it
+  - A (ruled): the diamond becomes a plate under the mark: 1.6 times as wide, its centre at 1.39. The mark on it
     is drawn dark. It hides a badge in 1 of 224 places (C). Its tips reach under the neighbouring lanes' marks, which
     stay in front.
   - B: lift the diamond over the mark. Even at 2.00 it touches the lifted mark's outline in 28 of 224 places (C).
@@ -189,20 +189,20 @@ Each point has a recommendation; the rest of this spec is written as if it were 
   - *Reason:* A shows "this band is stray" as one sign, and it needs no new shape.
 - **O3: How is a light's number read?** The i + 1 pips stand over each other, 0.10 apart; seen from above that is about
   1.3 px at 256 px in ag-001 (E).
-  - A (recommended): the vertex shader sets the pips on top of the light as the dots of a die (1, 2, 3 or 4), dark on
+  - A (ruled): the vertex shader sets the pips on top of the light as the dots of a die (1, 2, 3 or 4), dark on
     the bright light, spaced 0.18 and 1.25 times as large: 4.2 px in ag-001 and 3.1 px in ag-081 at 256 px, 13 … 17
     pixels on a phone of 390 points at 3 pixels per point (E).
   - B: leave the pips and let R03-G23-06 and 07 name the light when it is selected. The picture alone then fails.
   - C: paint the dots in the fragment shader and hide the pips. This needs a second rule for the same fact.
   - *Reason:* A uses the meshes that exist and keeps the number readable without colour or text.
 - **O4: Does the crystal get a translucent upper shell?** Clarify Q1 of R03-G23-04 allows one as a part of this gate.
-  - A (recommended): no. The panes stay the low rim (0.55), with film and rim light; the geode stays open.
+  - A (ruled): no. The panes stay the low rim (0.55), with film and rim light; the geode stays open.
   - B: a clear shell to 1.02 with opacity 0.15. It lies in front of rods, lights and badges on every line of sight, it
     is not a small convex box, so the exact order of C5 is lost, and it adds a part with new geometry.
   - *Reason:* every fact stands inside or behind that shell, and the order proof is worth more than one reflection.
 - **O5: What does a step look like?** C8 of R03-G23-04 rules that an in-between picture shows the aurora of one of its
   two snapshots.
-  - A (recommended): three thirds. The changed light's rods draw in to a short stub while the curtains that end fade;
+  - A (ruled): three thirds. The changed light's rods draw in to a short stub while the curtains that end fade;
     then the light turns or walks; then the new rods grow while the new curtains rise. The first half shows only
     curtains of the older snapshot, the second half only curtains of the newer one. 22 … 27 frames.
   - B: a cross-fade of both pictures. Two fans of one light would stand there at once, up to six rays.

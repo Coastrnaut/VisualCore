@@ -22,9 +22,9 @@ One item is open until the clarify step has ruled.
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain — open choices stand in §Open points with options and a recommendation.
-- [ ] Requirements are testable and unambiguous — testable: yes, each has a number or a rule citation. Unambiguous: only
-      once O1 … O5 are ruled, because FR-004 … FR-007 are written for the recommended options. Tick after clarify.
+- [x] No [NEEDS CLARIFICATION] markers remain — the five choices are ruled in §Clarifications (2026-12-27).
+- [x] Requirements are testable and unambiguous — testable: yes, each has a number or a rule citation. Unambiguous:
+      O1 … O5 are ruled as FR-004 … FR-007 state them.
 - [x] Success criteria are measurable — SC-R03G2305-001 … 008 each name counts, bounds or byte equality.
 - [x] Success criteria are technology-agnostic where the product allows — the parity, still and digest criteria name the
       renderer because the archived prompt requires real GL evidence.
@@ -45,7 +45,7 @@ One item is open until the clarify step has ruled.
       named test or run-check; nothing is built or measured yet.
 - [x] No unmarked claim of finished work — figures carry (S), (C) or (E), or stand in a section that names its mark.
 
-Result: 15 of 16 items ticked.
+Result: 16 of 16 items ticked (the last one after clarify, 2026-12-27).
 
 | Requirement | Checked by |
 |---|---|
