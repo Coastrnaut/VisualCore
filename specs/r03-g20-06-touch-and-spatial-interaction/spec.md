@@ -610,8 +610,9 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
     selection cleared (the worst series with a highlight, 3 flashes [M]) (corrected at checklist, 2026-12-27). The beat
     of the look runs with the frame index. No 8 × 8 region flashes more than 3 times in any 60-frame window (shared
     `FlashCounter`); the largest region change is printed and, over the eight cases together, at least 0.1. In each case
-    the list of frames on which the picture changed equals the one the host test computes, so a pacer that never answers
-    fails (corrected at checklist, 2026-12-27).
+    the frames on which the drawing took a cut or began a step equal the list the pacing rule gives, so a pacer that
+    never answers fails. Pixels cannot give that list, because the beat moves the picture on every frame (corrected at
+    tasks, 2026-12-27).
 - **SC-R03G2006-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2, raises the mean encoded luminance over all visible pixels of the whole
   selection by at least 0.05 over the unselected still (predicted least 0.094 [M]), and of each visible part by more
@@ -620,8 +621,10 @@ Fixed values, not settings: the share of the highlight on the dial outside the c
   R03-G20-05, a selected part that gives no light stays at or below 0.40 linear, and no such pixel reaches the glow
   threshold of 0.55 linear (corrected at checklist, 2026-12-27); at least 60 pixels rise by 0.05 or more on each
   selection still (predicted least 84 [M]); with nothing selected, no camera set and 256 × 256 pixels the five
-  R03-G20-05 stills are byte-identical to their `SHA256SUMS`. No test demands that a tile, hub or slot is visible:
-  another part can hide it (corrected at plan, 2026-12-27).
+  R03-G20-05 stills are byte-identical to their `SHA256SUMS`. Twin, cap and threshold are read from frames without the
+  glow. The recorded sums belong to iOS 27; every version compares the frame before a highlight with the frame after it
+  was cleared (corrected at tasks, 2026-12-27). No test demands that a tile, hub or slot is visible: another part can
+  hide it (corrected at plan, 2026-12-27).
 - **SC-R03G2006-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
   and replay digest; the digest of the fixture transcripts is pinned. Nine stills (three levels tl-001, tl-041, tl-081 ×
   selection, chosen slot, scrubbed tick) are stored with their SHA-256 under

@@ -118,11 +118,15 @@ state is that of the new play from the start: its level id, no selection, its `f
 - A step names one input; `drag` takes a part and points of travel, `cancel` and `second-finger` end it. Part names are
   turned into screen points by the test through the shared projection, never stored as pixels. When a part's centre is
   covered, the test takes the centre of its nearest uncovered triangle, and the step says so.
+- An assistive step is `{ "access": ["gate-0", "increment"] }` or `["time", …]`: the element and the name of its action.
+  "Reset view" is no element's action: `["view", "reset"]` is `accessibility(.resetView, control: -1, …)`, the
+  container.
 - 20 touch, 20 key and 20 accessibility transcripts share ids and differ in `method` ("touch", "key", "access"), so
   equality across methods is a comparison of rows. The 61st is "tl-041/command-during-scrub" (SC-001). The case with the
   unknown id and the 11 refusals of SC-005 are test cases, not fixture rows.
-- `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` and are pinned
-  after two equal host runs.
+- `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` in the working
+  tree and are pinned after two equal host runs. The committed starter file is `{ "version": 1, "transcripts": [] }`,
+  without a `digest`.
 - Each transcript names its level, window and, when it is not the authored view, its camera. A `drag` with a `during`
   list gives those inputs before the finger is lifted; it proves that a command ends the drag. An unknown version, step
   or level fails the test.

@@ -351,3 +351,7 @@ above 459 s one game moves to **the next free letter at the time**.
   would cost a cut that shows nothing and hold back the next step. So the content stores 0 then.
 - **The place of US3 scenario 2.** The step of tl-041 has 19 frames, so it has no middle frame. At frames 7 to 12 the
   traveler is the nearest surface at (155, 478); at rest no surface lies there and the 22-point rule decides [M].
+- **More under Increase Contrast.** Over 400 normals, five views and all palettes every selected part rises at 0.16, by
+  0.031 at least. At 0.8 each rises further, except a walked floor tile that faces the lamp: it stands at the cap at
+  both gains (−0.002) [M]. So the twin asks for the second rise on top faces, where a walked tile still has 0.028.
+- **A part without codes is not lit.** Its vertices all read as code 0. A door without codes is one piece with its pane.

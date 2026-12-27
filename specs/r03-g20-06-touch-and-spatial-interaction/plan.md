@@ -201,7 +201,7 @@ XcodeGen: no change. Neither `project.yml` nor the app names this game before R0
 | setting out of range or not finite | `TwistInputError.setting`, reason code `r3-g20.input`, no object |
 | step length of 1 … floor − 1 | the same error, name "stepLength"; never lengthened silently |
 | snapshot or play of another level | selection cleared, a scrub back to its start, every part only blocks |
-| codes of a part failed | a dial is picked as its gate without a slot, and highlighted whole |
+| codes of a part failed | a dial is picked as its gate without a slot; the part is not highlighted; strip and words still give the selection |
 | locked gate, strip or key, play open | no action, cue and text |
 | locked gate after the end | the toggle is sent, the rules refuse it as `levelEnded` |
 | rules refuse | cue and text, nothing changes, no retry |
@@ -242,7 +242,7 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 | 2 | `sim-build-27` |
 | 3 | `sim-27-base` first: the unselected picture did not move, byte for byte; then `sim-27-lit` |
 | 4 | `sim-27-pacing`, then `sim-27` with stills written |
-| 5 | look at the nine stills, copy, `SHA256SUMS`, `stills-copy-equal` |
+| 5 | look at the selection on the most crowded level (tl-098) and on the one with the fewest lit pixels (tl-093 gate 1), at 256 × 256 and at 390 × 844, and at the nine stills; only then copy, `SHA256SUMS`, `stills-copy-equal` |
 
 Device automation is prepared by X-R03-G20 and stays disabled behind `guard-device`.
 
@@ -265,6 +265,7 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
 | `memory-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/memory_model.py` | the 1 MB bound; arithmetic |
 | `mixed-model` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py series <scratch>/frames 12` | mixed series stay at 3 flashes or below; prediction only; needs the frames of quickstart.md §Model |
 | `mixed-orders` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/frames 0 100 1 12` | every order of six steps and edits; prediction only |
+| `mixed-highlights` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/frames 0 100 2 12` | every order of six steps and selections; prediction only |
 | `mixed-toggles` | `python3 -I -B .autonomy/private/lead-scripts/g2006/mixed_series.py ordered <scratch>/toggles 0 100 1 12` | the same on edited schedules of 23 levels; prediction only |
 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest and sources build |
 | `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthHighlightTwinTests` | SC-007 on the CPU |
@@ -282,12 +283,12 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
 | `sim-27-base` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthHighlightParityTests --result-name r03g2006-sim-27-base` | SC-007: five stills byte-equal to `SHA256SUMS`, parity; SC-004: pane order, lit against flat |
 | `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitStillTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2006-sim-27-lit` | the tests of R03-G20-04 and -05 still pass; caps and glow rules |
-| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing` | SC-006: eight cases, at most 3 flashes, the expected list of change frames |
+| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthPacingFlashTests --result-name r03g2006-sim-27-pacing` | SC-006: eight cases, at most 3 flashes, the expected list of cuts and steps |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthSceneTests/TimeLockLabyrinthInteractionTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthInputTests --result-name r03g2006-sim-27` | SC-001, SC-003 with the tick buttons, SC-005, SC-008 |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-input/ios27 --b <export>/docs/apps/time-lock-labyrinth/stills-input/ios27 --ids tl-001-selection tl-001-slot tl-001-scrub tl-041-selection tl-041-slot tl-041-scrub tl-081-selection tl-081-slot tl-081-scrub --limit 0` | the committed PNGs are the captured ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/time-lock-labyrinth/stills docs/apps/time-lock-labyrinth/stills-lit` | recorded stills untouched |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2006-tl-api.txt --update` | growth equals the contract |
-| `documented-api-tl-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth/Scene` | `///` everywhere |
+| `documented-api-tl-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth/Scene` | every shared name the game uses is in the VisualCore documents; `///` of the game itself is proven by `documented-decls` |
 | `documented-api-tl-experience` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/TimeLockLabyrinth/Experience` | the same |
 | `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass\|TimeLockLabyrinth'` | time of the game's CI group, alone; filter as in `ci.yml` then |
 | `docs` | `python3 scripts/validate_docs.py` | links and tables |
@@ -316,6 +317,8 @@ are line numbers read at the start (today 52 to 56 and 73 to 75).
   on an idle machine and the value goes into `docs/automatedtesting.md`.
 - Above 459 s the game whose gate is open moves to **the next free letter at the time**, read from `ci.yml`, before the
   push.
+- The host tests are pushed before the simulator work. If `host-scene-all` took over 60 s longer than the 111 … 116 s of
+  R03-G20-05 [L], `ci-mirror-e` runs before that push too.
 - If R03-G19-06 has moved a game already, this gate measures the group that holds Time-Lock Labyrinth then.
 
 ## Order of work
@@ -413,3 +416,18 @@ whole selection; Q2's seven flash cases become eight; "found at once" gets a num
 
 **Accepted afterwards (2026-12-27):** the floor tile with `tileShare` 2 and its program class 12, which follow from the
 second lesson. The real stills decide: if a selected gate is not found on them, `tileShare` becomes 3.
+
+## Corrections found at tasks (2026-12-27)
+
+| Id | Where | Fault | Correction |
+|---|---|---|---|
+| K1 | contract §Shader surface; plan §Fail-closed | a dial or door without codes was to be lit whole; the uncoded door is one piece, its pane and lintel light would light up too | never highlighted; its base class stays |
+| K2 | contract §Shader surface | lookup and names of classes 10 … 12 not stated; the table is keyed by the ten base kinds | 0 … 12, text by the base kind, any other class the `#error` program |
+| K3 | SC-007; contract §Shader surface | the cap, the bound of 0.55 and the parity do not say that they are read without the glow, whose knee adds up to 0.014 [M] | said so; the stills keep the glow |
+| K4 | SC-007 | the five sums come from iOS 27; the same class runs on iOS 26.5 at X-R03-G20 | sums on iOS 27 only; every version compares before and after a cleared highlight |
+| K5 | SC-006 | "the frames on which the picture changed" cannot be compared, because the beat moves the picture on every frame | the cuts and steps the drawing took |
+| K6 | contract §Rules; data-model §Fixture | "Reset view" is the orbit's assistive partner, but it had no id, so the rule for unknown ids refused it; the fixture had no assistive step | id −1; `["gate-0", "increment"]`, `["view", "reset"]` |
+| K7 | research D5 | "more at 0.8" is not true on every face: a walked tile that faces the lamp stands at the cap already at 0.16 (−0.002 [M]) | asked on top faces and of the pixel means on the stills |
+| K8 | plan §Simulator route; quickstart | nobody looks at a crowded level before the stills are committed | tl-098 and tl-093 gate 1, at 256 × 256 and 390 × 844 |
+| K9 | plan §Run-checks | the orders with a selection, on which the eighth flash case rests, had no row | `mixed-highlights` |
+| K10 | plan §Run-checks, §CI groups; data-model §Fixture | `documented-api-*` does not check `///`; the host tests are pushed before their CI group is measured; a committed starter with "RECORD" | what each row proves; an early mirror above 60 s more; a starter without `digest` |

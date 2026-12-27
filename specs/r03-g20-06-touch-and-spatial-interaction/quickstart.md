@@ -78,6 +78,9 @@ One pass from `<export>`, in this order: build, base, lit, pacing, input. If `si
 | `…-slot` | the chosen slot is brighter than on the selection still of the same gate; a slot that acts next, or an open one, may still be brighter |
 | `…-scrub` | traveler, sentinels and rail stand between two ticks: frame 8 of 16 (tl-001), 10 of 19 (tl-041, tl-081) |
 
+Before any still is committed: look at gate 0 of tl-098, the most crowded level, and at gate 1 of tl-093, which has the
+fewest lit pixels (36 [M]), at 256 × 256 and at 390 × 844. The pictures are for the eye and are not stored.
+
 ## By hand, on the simulator
 
 1. Tap a door. The strip names the gate and shows its slots.

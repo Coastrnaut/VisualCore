@@ -326,7 +326,9 @@ extension LabyrinthShading {
   same holds for a known id with an action that it does not have.
 
   Focus alone selects nothing (`selectsOnFocus` stays false). "Reset view" is the container's custom action
-  (`SceneAccessibility.resetViewID`), offered while the orbit is moved, never an element.
+  (`SceneAccessibility.resetViewID`, −1), offered while the orbit is moved, never an element. The shared view sends it
+  as `command(.resetView)`. `accessibility(.resetView, control:)` with −1 or a known element id is the same command; −1
+  with any other action is an unknown id.
 - **Order inside a function.** The output carries selection, scrub and wanted tick, so it is made **after** all of them
   have changed. Swift evaluates the receiver of `output(feedback: read(…))` before the argument: with a mutating
   `read` the output would hold the old selection. So every mutating call gets its own line, and `output(…)` stands in
@@ -427,7 +429,14 @@ extension TimeLockLabyrinthLitDrawing {
   `closedShade`; its raised cap is 0.40 like the others (`SelectionHighlight.raisedCap`).
 - **The lintel is two terms.** The highlight goes to its capped metal, before the blend with the door's light. The light
   itself is neither raised nor capped: at 0.74 · doorGlow it lies above 0.40, and the raised cap would dim an open door.
-- Codes: dial k: s … s with the hub at code L; frame of door k: 0 … 2; tile: the gate's route index alone. An uncoded
-  dial or frame is highlighted whole (`wholePart`). An uncoded route is **not** highlighted: it would light every tile.
+- Codes: dial k: s … s with the hub at code L; frame of door k: 0 … 2; tile: the gate's route index alone. **A part
+  without codes is never highlighted**: it stays in its base class. A door without codes is drawn in one piece, so its
+  pane and the light of its lintel would light up with it; a route would light every tile. Strip and words still give
+  the selection.
+- **Lookup.** `programSource(classIndex:)` finds 0 … 12 and the variants have fragment names of their own; any other
+  class keeps the shared `#error` program. Text and uniform writers go by the base kind, never by the class number, so
+  no text says `TL_PROGRAM 10`. `LitPartDrawing` does not draw a class that is missing in `programOrder`.
+- **The glow stands outside.** Twin, parity, the cap of 0.40 and the bound of 0.55 are read from frames drawn without
+  the glow: its soft knee adds up to 0.014 and lights neighbours. The stills are drawn with it.
 - Uniform vectors, predicted by the counting rule of `LabyrinthProgramScene.count`: 23, 18 and 19 (20, 15 and 16 today
   plus three floats). Limit 32.
