@@ -328,7 +328,7 @@ fingerprint.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004.
   - Depends on: T-008, T-009, T-010, T-011. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
-- [ ] T-R03G2106-013 [P] [US1] (agent H) Simulator tests of the three rows, written first.
+- [X] T-R03G2106-013 [P] [US1] (agent H) Simulator tests of the three rows, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenInputTests.swift` (new).
   - Work: hosted in a window; the slot row alone is hosted for the largest case before the wrapper is finished
     (pre-mortem 8). Tests:
@@ -342,15 +342,15 @@ fingerprint.
   - Expected: they pass at T-043.
   - Check: none here.
   - Requirements: FR-004, FR-008; SC-003.
-  - Depends on: T-002.
-- [ ] T-R03G2106-014 [US1] (agent H) The wrapper of the rows.
+  - Depends on: T-002. — Verified 2026-12-27: `sim-27-r2` exit 0: 17 input tests of 17.
+- [X] T-R03G2106-014 [US1] (agent H) The wrapper of the rows.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLoopStrip.swift` (new).
   - Work: `PhaseGardenLoopStrip`: a `PuzzleSlotStrip` for the slots over a `PuzzleTimeStrip` without title for winds
     and ticks. It copies `BloomStripButton` field by field and holds no rule.
   - Expected: T-013 passes at T-043.
   - Check: none here.
   - Requirements: FR-004, FR-008; SC-003.
-  - Depends on: T-011, T-013.
+  - Depends on: T-011, T-013. — Verified 2026-12-27: `sim-27-r2` exit 0: 17 input tests of 17.
 
 ## Phase 4: US2 — Scrub time (P1)
 
@@ -454,7 +454,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
 
 ### Picks, readings, camera and the drawn highlight
 
-- [ ] T-R03G2106-020 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
+- [X] T-R03G2106-020 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenHighlightParityTests.swift` (new).
   - Work: 10 tests. Frames are drawn at display scale: a test reads the pixel size, it does not assume it. Tests:
     - `unselectedLitStillsAreUnchanged`: nothing selected, no camera set, 256 × 256: the five PNGs equal the sums of
@@ -483,8 +483,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: they pass at T-041.
   - Check: none here.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-017.
-- [ ] T-R03G2106-021 [US3] (agent G) The five highlight variants.
+  - Depends on: T-017. — Verified 2026-12-27: `sim-27-base` exit 0, 10 tests; shader and twin differ by at most 1 step of 255.
+- [X] T-R03G2106-021 [US3] (agent G) The five highlight variants.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift`.
   - Work: classes 10 … 14 by contracts/interaction.md §Shader surface, each with its base class's program number and
     vertex text, found by `programSource(classIndex:)` and named by `fragmentName`; the mark's slot from its angle; one
@@ -493,8 +493,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-020 passes at T-041, and the 5 tests of `PhaseGardenLookParityTests` pass unedited.
   - Check: none here.
   - Requirements: FR-008; SC-007; §Portability of spec.md.
-  - Depends on: T-018, T-020.
-- [ ] T-R03G2106-022 [US3] (agent G) `setHighlight`, the drawn state and one camera for both drawings.
+  - Depends on: T-018, T-020. — Verified 2026-12-27: `sim-27-base` 10 tests: no pixel outside a selection changes; largest value 0.4023, limit 0.4072.
+- [X] T-R03G2106-022 [US3] (agent G) `setHighlight`, the drawn state and one camera for both drawings.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift`.
   - Work: `drawnPresent`, `drawnSnapshot`, `drawnUpper`, `setHighlight(_:gain:)`: the parts of the selection change
@@ -505,7 +505,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-020 and T-029 pass on the simulator.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-004, SC-007.
-  - Depends on: T-021.
+  - Depends on: T-021. — Verified 2026-12-27: `sim-27-base` 10 tests: no pixel outside a selection changes; largest value 0.4023, limit 0.4072.
 - [X] T-R03G2106-023 [P] [US3] (agent D) Picks, readings and the camera.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenInteractionTests.swift`.
   - Work: 10 tests:
@@ -600,7 +600,7 @@ action lists and fingerprints.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011.
   - Depends on: T-025, T-026, T-027. — Verified 2026-12-27: installed with T-038; `interaction-host-3` exit 0, 47 tests.
-- [ ] T-R03G2106-029 [P] [US4] (agent H) Simulator tests of view, camera and elements, written first.
+- [X] T-R03G2106-029 [P] [US4] (agent H) Simulator tests of view, camera and elements, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenInputTests.swift`.
   - Work: 8 tests:
     - `touchesReachTheController`: one touch-down, one pick;
@@ -615,15 +615,15 @@ action lists and fingerprints.
   - Expected: they pass at T-043.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-007, FR-009, FR-010; SC-004, SC-005.
-  - Depends on: T-013.
-- [ ] T-R03G2106-030 [US4] (agent H) The input view.
+  - Depends on: T-013. — Verified 2026-12-27: `sim-27-r2` exit 0: 17 input tests of 17.
+- [X] T-R03G2106-030 [US4] (agent H) The input view.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenInputView.swift` (new).
   - Work: `PhaseGardenInputView` on `SceneInteractionView`, with the conformances to `SceneInteractionDriving`,
     `TwistSelectionState` and `TwistSelectionOutput`. Element frames from `elementPickables`. No rule, no clock, no GL.
   - Expected: T-029 passes at T-043.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010.
-  - Depends on: T-022, T-028, T-029.
+  - Depends on: T-022, T-028, T-029. — Verified 2026-12-27: `sim-27-r2` exit 0: 17 input tests of 17.
 
 ## Phase 7: US5 — Clear answers and a calm picture (P2)
 
@@ -682,7 +682,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: none here.
   - Requirements: FR-006; SC-006 (host part).
   - Depends on: T-009. — Verified 2026-12-27: `pacing-host` exit 0, 9 tests.
-- [ ] T-R03G2106-035 [P] [US5] (agent H) Simulator tests of `show` and of the stills, written first.
+- [X] T-R03G2106-035 [P] [US5] (agent H) Simulator tests of `show` and of the stills, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenInputTests.swift`.
   - Work: 7 tests:
     - `showFollowsThePacer`: hold changes nothing, a cut is `update` with `setHighlight`, a step `setStep`;
@@ -696,16 +696,16 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: they pass at T-043. The suite then holds 17 tests.
   - Check: none here.
   - Requirements: FR-006, FR-008, FR-012; SC-006, SC-008.
-  - Depends on: T-029.
-- [ ] T-R03G2106-036 [US5] (agent G) `show`.
+  - Depends on: T-029. — Verified 2026-12-27: `sim-27-r2` exit 0: 17 input tests of 17.
+- [X] T-R03G2106-036 [US5] (agent G) `show`.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift`.
   - Work: nothing, `update` with `setHighlight`, or `setStep`. "A cut to another level changes nothing: this drawing
     has one level. A step names no level, so the caller never passes one to the drawing of another level."
   - Expected: T-035 passes at T-043.
   - Check: none here.
   - Requirements: FR-006, FR-008.
-  - Depends on: T-022, T-035.
-- [ ] T-R03G2106-037 [P] [US5] (agent I) The five flash cases.
+  - Depends on: T-022, T-035. — Verified 2026-12-27: `sim-27-r2` exit 0: 17 input tests of 17.
+- [X] T-R03G2106-037 [P] [US5] (agent I) The five flash cases.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenPacingFlashTests.swift` (new).
   - Work: 180 frames at 128 × 128 in the authored view through pacer and `show`, a new wish at every frame, nothing
     selected, the beat running with the frame index. Cases: pg-019 target, ticks 2 and 3; pg-002 target, ticks 3 and 4;
@@ -717,7 +717,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Expected: at most 3 flashes *(prediction)*. They pass at T-042.
   - Check: none here.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-002.
+  - Depends on: T-002. — Verified 2026-12-27: `sim-27-pacing` exit 0, 2 tests over five cases.
 
 ## Phase 8: Install, measure and pin (lead)
 
@@ -769,7 +769,7 @@ series and simulator frames of the fastest input keep the flash rules.
     Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift`.
   - Requirements: FR-004, FR-006 … FR-010; §Portability of spec.md.
   - Depends on: T-014, T-030, T-036, T-037, T-039. — Verified 2026-12-27: `type-check-scan` 59 new objects, no slow expression in Phase Garden; `release-build` and `no-vc-copy` exit 0; base shader texts unchanged.
-- [ ] T-R03G2106-041 (lead) Export, build, and prove first that the recorded picture did not move.
+- [X] T-R03G2106-041 (lead) Export, build, and prove first that the recorded picture did not move.
   - Files: none.
   - Work: export the committed HEAD, clone the ANGLE frameworks into it, leave the stills switch **unset**. The tick
     names the exported commit. **`sim-27-base` is the first simulator test row.** If it fails, no later simulator row
@@ -787,8 +787,8 @@ series and simulator frames of the fastest input keep the flash rules.
     PhaseGardenExperienceTests/PhaseGardenLitStillTests PhaseGardenExperienceTests/PhaseGardenLookParityTests
     PhaseGardenExperienceTests/PhaseGardenLitSafetyTests --result-name r03g2106-sim-27-lit`.
   - Requirements: FR-007, FR-008; SC-007.
-  - Depends on: T-040.
-- [ ] T-R03G2106-042 (lead) The flash count on iOS 27.2, before any still is taken.
+  - Depends on: T-040. — Verified 2026-12-27: export ec3d60a4b; `sim-build-27` exit 0; `sim-27-base` 10 tests, five PNGs byte-equal; `sim-27-lit` 19 tests.
+- [X] T-R03G2106-042 (lead) The flash count on iOS 27.2, before any still is taken.
   - Files: none.
   - Work: the switch stays unset.
   - Expected: 2 tests; at most 3 flashes in every case. If a case shows a fourth, `turnRest` grows in spec, data model
@@ -797,8 +797,8 @@ series and simulator frames of the fastest input keep the flash rules.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     PhaseGardenExperienceTests/PhaseGardenPacingFlashTests --result-name r03g2106-sim-27-pacing`.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-041.
-- [ ] T-R03G2106-043 (lead) Transcripts, view, rows and stills on iOS 27.2.
+  - Depends on: T-041. — Verified 2026-12-27: `sim-27-pacing` 2 tests; at most 3 flashes (change of tick with cuts), 1 or 2 with steps; `turnRest` stays.
+- [X] T-R03G2106-043 (lead) Transcripts, view, rows and stills on iOS 27.2.
   - Files: none.
   - Work: create the export's `docs/apps/phase-garden/stills-input/ios27` folder, set the switch to it for this row
     alone, clear it afterwards. Copy the stills out before the export is refreshed: a refresh deletes them.
@@ -809,8 +809,8 @@ series and simulator frames of the fastest input keep the flash rules.
     PhaseGardenSceneTests/PhaseGardenInteractionTests PhaseGardenExperienceTests/PhaseGardenInputTests --result-name
     r03g2106-sim-27`.
   - Requirements: FR-001 … FR-012; SC-001 … SC-005, SC-008.
-  - Depends on: T-042.
-- [ ] T-R03G2106-044 (lead) Copy the nine stills, look at each, commit them.
+  - Depends on: T-042. — Verified 2026-12-27: `sim-27` failed one of 17 tests: it expected the fallback only after frame 0, but the host sets the drawing up when it is made. The expectation was corrected; `sim-27-r2` at 49f407450: 47 and 17 tests, 0 failures, nine stills, the four `PROBE` lines of the host equal.
+- [X] T-R03G2106-044 (lead) Copy the nine stills, look at each, commit them.
   - Files: `docs/apps/phase-garden/stills-input/ios27/` (nine PNGs, `SHA256SUMS` by `shasum -a 256`).
   - Work: each selection still is looked at in full size **beside the unselected lit still of its level**
     (`docs/apps/phase-garden/stills-lit/ios27/`). pg-041 and pg-081 have three flowers, so the chosen one must be told
@@ -826,7 +826,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Check: `lit-stills-unchanged`: `git diff --exit-code --stat <base> -- docs/apps/phase-garden/stills
     docs/apps/phase-garden/stills-lit`.
   - Requirements: FR-008, FR-012; SC-007, SC-008.
-  - Depends on: T-043.
+  - Depends on: T-043. — Verified 2026-12-27: `stills-copy-equal` 0/255 over 9; `lit-stills-unchanged` empty. Looked at beside the unselected stills: flower found by trail and rim, a slot is not found by eye (research D15), the scrub shows the last tick.
 
 ## Phase 9: Polish and close (lead)
 
