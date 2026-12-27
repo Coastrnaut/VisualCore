@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Clarified 2026-12-26
 
 **Ledger gate**: R03-G16-08 (migration ledger, game feature of experience R03-G16) · FR-R03G1608-###,
 SC-R03G1608-###, T-R03G1608-###
@@ -44,6 +44,35 @@ Canonical overrides:
     six pinned digests), the hint ladder, the status sentences and the colour-independent marks. Its hand-over to this
     gate is: storing the progress.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Resolved by the lead under the owner's standing delegation.
+
+- Q: How are the tutorial step and the seen cards stored? → A: Through two shared, opt-in controls, `guide.card` and
+  `guide.step`, in the shared session. Color Vaults declares them; the nine integrated games keep their control lists,
+  bytes and digests in this gate. Rejected: all nine adopting it here (their pinned control lists and presenters change,
+  which is a repair of its own); leaving it to R03-G16-10 (the save would hold fields that nothing fills). The nine
+  games
+  do lose both facts on relaunch today; that fault is handed to R03-G16-10, whose presenter is the first to send the
+  records, and it must be repaired in all nine before X-R03-G16.
+- Q: Is the optional last tick lifted? → A: Yes. The check and the JSON reading and writing become shared pieces, and
+  Polar Waveglass adopts them with unchanged bytes and digests. Rejected: writing them again in Color Vaults, the
+  second copy that the reuse rule forbids.
+- Q: What happens in the app when a kept solution no longer replays? → A: The engine's rule stays: it refuses the save
+  as
+  `snapshot.state-mismatch`. The drop is promised for the core alone; one test proves the core's drop and one the
+  engine's refusal. The case needs a changed bundled catalog. Rejected: a reconciled restore in the engine (it changes
+  every experience; it needs a gate of its own before any shipped catalog changes); kept solutions outside the digest
+  (it changes the pins of nine games).
+- Q: How is a stored outcome read? → A: By an exact parser of the canonical text. Unknown text is `invalidPlay`; a
+  well-formed text that the commit does not give is `statusMismatch`. Rejected: comparing texts only, which would give
+  every wrong text the second reason, unlike all earlier games.
+- Q: Which stills prove the restore? → A: cv-081 after 3 turns and cv-041 solved, 390 × 844 px, authored first view,
+  tier 0, beat 0, marks off, no celebration. Rejected: 1,024 × 1,024 px, which is not a phone's view and adds nothing to
+  a byte comparison.
+
 ## Shared pieces
 
 ### Adopted unchanged
@@ -78,17 +107,16 @@ Each was opened on 2026-12-26. VC stands for `Packages/VisualCore/Sources`.
 (`VisualCoreRendering/StillProbe.swift:23`) in the still tests. The purchase controller
 (`VisualCoreStore/PurchaseController.swift:14`) is read by the app shell, never by this game.
 
-### Possible lifts (a second caller appears here)
+### Lifts of this gate
 
 - **L1, the optional last tick.** Polar Waveglass checks privately that a last tick may be absent only before the first
   action and is otherwise high enough for its moves (`PolarWaveglass/Core/PolarWaveglassPlay.swift:441-448`), and it
   writes and reads the JSON `null` privately (`PolarWaveglass/Scene/PolarWaveglassSave.swift:132`, `:155-162`). Color
   Vaults has the same optional tick (`ColorVaults/Core/ColorVaultsPlay.swift:162`) and needs both rules. Callers: Polar
-  Waveglass and Color Vaults. R03-G09-08 left it private because only one game had it; that reason ends here. Open
-  point 2.
+  Waveglass and Color Vaults. R03-G09-08 left it private because only one game had it; that reason ends here.
 - **L2, recording the tutorial step and seen cards.** No game does this today (see "What the code does today"). The
-  piece belongs to the shared session from the start. First caller: Color Vaults. Possible later callers: the nine
-  integrated round-three games. Open point 1.
+  piece belongs to the shared session from the start. First caller: Color Vaults. Later callers: the nine integrated
+  round-three games (R03-G16-10).
 - **Not a lift:** the catalog cache wrapper, the action-role switch, the play object's keys and the outcome text. They
   name only this game's types, as ruled in R03-G08-08 and R03-G09-08.
 
@@ -133,7 +161,7 @@ Facts read in the committed code on 2026-12-26.
 - **The engine compares digests.** At the current schema, `ExperienceEngine.restore` refuses a snapshot whose restored
   digest differs from the stored one (`VC/VisualCoreExperience/ExperienceEngine.swift:367-370`, code
   `snapshot.state-mismatch`). The digest covers the kept solutions. A core that drops one on restore therefore has
-  another digest, and the engine refuses the whole save. Open point 3.
+  another digest, and the engine refuses the whole save.
 
 **The catalog (drafting figures, counted from the stored curriculum).** 100 levels `cv-001` … `cv-100`; 2 … 12 chambers;
 180 turnable gates in all, 1 … 3 per level; 80 levels have pinned gates; budgets 6 … 18, 1,071 in all; witnesses of 2 …
@@ -347,11 +375,13 @@ The save holds game facts only, and is never sent anywhere.
 - **FR-R03G1608-005**: A solve in normal play MUST keep the winning turns and the commit when they spend fewer moves
   than the kept solution; a tie keeps the old one. On restore each kept solution MUST be replayed on a fresh play of
   its level (at most 64 actions, all accepted, ending solved with the stated moves). The core MUST drop and count one
-  that fails; the level stays solved. What the engine then does is open point 3.
+  that
+  fails; the level stays solved. The app's engine then refuses the save as `snapshot.state-mismatch`, because the digest
+  covers the kept solutions; its rule is not changed.
 - **FR-R03G1608-006**: The game MUST be able to record in the progress, and so in the save, that the open level's idea
   card was seen and which tutorial step was reached. The step only grows. A request with nothing to record, or a card
   while the tutorial setting is off, changes nothing. Both are refused while watching. The earlier games' controls,
-  saves and digests MUST NOT change (open point 1).
+  saves and digests MUST NOT change.
 - **FR-R03G1608-007**: Watching MUST be a separate mode: start on a level with a kept solution, step one action, stop.
   It MUST NOT change the play, the progress or the kept solutions.
 - **FR-R03G1608-008**: Every invalid request MUST be refused with a stable code and leave the digest unchanged:
@@ -386,7 +416,7 @@ The save holds game facts only, and is never sent anywhere.
 | `level.open`, `watch.start` | level 1 … 100 | shared |
 | `hint.next`, `watch.step`, `watch.stop` | none | shared |
 | `settings.tutorial`, `settings.clues` | 0 … 1, 0 … 2 | shared |
-| `guide.card`; `guide.step` | none; 0 … 4 | new, shared and opt-in (open point 1) |
+| `guide.card`; `guide.step` | none; 0 … 4 | new, shared and opt-in |
 
 ### Key Entities
 
@@ -487,6 +517,8 @@ Each is proven by a recorded run-check with exit 0, never by a checkbox:
 - **Later gates.** R03-G16-10 writes the stored example of save schema 1 through the shared `SchemaOneExampling`
   (`VC/VisualCoreExperience/SchemaOneExampling.swift:19`), as Polar Waveglass did at R03-G09-10. X-R03-G16 registers it,
   because this gate raises the schema from 1 to 2. One example is needed: schema 1, the fresh progress.
+- **Repair owed by R03-G16-10:** the nine integrated round-three games adopt `guide.card` and `guide.step`, so that a
+  relaunch keeps their seen cards and tutorial step.
 - **Device items** after ImplementationLock-100: termination and relaunch, and airplane-mode completion, on D1 … D3.
 
 ## Proposed files (not yet built)
@@ -507,44 +539,9 @@ Elsewhere:
 
 - `Packages/ExperiencesRound03/Package.swift` (edit): `VisualCorePersistence` for the scene target and its tests.
 - `docs/apps/color-vaults/stills-persistence/ios27/`: four stills with their SHA-256 list.
-- For L1 (if ruled): `PlayRestoreCheck.swift`, `PuzzleSaveParts.swift`, their tests, and the adoption in Polar
+- For L1: `PlayRestoreCheck.swift`, `PuzzleSaveParts.swift`, their tests, and the adoption in Polar
   Waveglass's play and save with its package manifest.
-- For L2 (if ruled): `PuzzleSession.swift`, `PuzzleCoreParts.swift`, `PuzzleExperienceCore.swift` and their tests.
-
-## Open points for clarify
-
-1. **How are the tutorial step and the seen cards stored?** Today no game stores them.
-   - A: two shared, opt-in controls (`guide.card`, `guide.step`) in the shared session. Color Vaults declares them; the
-     nine integrated games keep their control lists and digests.
-   - B: the same, and all nine games adopt it now. This changes their pinned control lists and presenters.
-   - C: leave it to R03-G16-10. The save would hold the fields but never fill them.
-   - **Recommended: A.** It meets FR-R03G1607-002 with no change to a finished game. Adoption by the nine is a repair of
-     its own.
-2. **Is the optional last tick lifted (L1)?**
-   - A: lift the check and the JSON reading and writing; Polar Waveglass adopts them with unchanged bytes and digests.
-   - B: write them again in Color Vaults.
-   - **Recommended: A.** B is the second copy that the reuse ruling forbids, and 15 more round-three plays already hold
-     an optional tick.
-3. **What happens in the app when a kept solution no longer replays?** The core drops it, but the engine then refuses
-   the whole save as `snapshot.state-mismatch`.
-   - A: keep the engine's rule. Promise the drop for the core only, and prove both layers with one test each. The case
-     needs a changed bundled catalog, since the envelope's checksum already catches an edited file.
-   - B: let a core report a reconciled restore, so that the engine accepts the new digest. This changes the engine for
-     every experience.
-   - C: take the kept solutions out of the digest. This changes the pins of nine games.
-   - **Recommended: A**, with B noted for a gate of its own before any shipped catalog changes.
-4. **How is a stored outcome read?**
-   - A: an exact parser for the canonical text. Unknown text is `invalidPlay`; a well-formed text that the commit does
-     not give is `statusMismatch`.
-   - B: no parser: compare the text with `open` and with the commit's own text. Smaller, but every wrong text becomes
-     `statusMismatch`.
-   - **Recommended: A.** The shared contract asks for `invalidPlay` on unknown text (`PuzzleSave.swift:66`), and all
-     earlier games answer that way.
-5. **Which stills prove the restore?**
-   - A: cv-081 after 3 turns and cv-041 solved, 390 × 844 px, authored first view, tier 0, beat 0, marks off, no
-     celebration, as in the two models.
-   - B: the same at 1,024 × 1,024 px, as R03-G16-05's stills. Larger rooms, but not a phone's view.
-   - **Recommended: A.** Equality is checked byte for byte, so size adds nothing to the proof.
+- For L2:  `PuzzleSession.swift`, `PuzzleCoreParts.swift`, `PuzzleExperienceCore.swift` and their tests.
 
 ## Assumptions
 

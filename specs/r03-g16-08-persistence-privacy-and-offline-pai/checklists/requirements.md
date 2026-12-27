@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -35,7 +35,7 @@
   sections on shared pieces and code facts name committed types with file and line; they are checked facts, asked for by
   the reuse principle and the archived prompt. The user stories, requirements and criteria speak of vaults, gates,
   moves and saves.
-- **Testable and unambiguous (open).** FR-R03G1608-005 and 006 depend on open points 3 and 1. Tick after clarify.
+- **Testable and unambiguous.** The five open points were decided in the clarify session of 2026-12-26.
 - **Technology-agnostic criteria (ticked with a deviation).** SC-001 and SC-008 name the iOS runtime and the renderer,
   because the evidence rules require them.
 - **Feature meets measurable outcomes (ticked)** means that every outcome has a requirement behind it. Nothing is built.
