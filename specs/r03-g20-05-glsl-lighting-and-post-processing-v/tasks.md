@@ -1206,3 +1206,9 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
   cannot fire, padded counts of `u_board` and `u_cursor`, the padding helper of T-023, the quickstart cells that
   R03-G20-10 judges, and the time of group e in the testing document, per T-R03G2005-048 (contradicts). Findings 2 … 10.
   — Verified 2026-12-27: the ten places read again and corrected; no look value changed.
+
+## Phase 11: Convergence
+
+- [ ] T-R03G2005-053 (lead) Take the words "proposal" from what is built (spec §How figures are marked, input schema,
+  surface classes, canonical encoding) and read the test time of the look suites again after the sweep of T-051, for
+  this gate, R03-G21-05 and R03-G23-05, per T-R03G2005-048 and the test-time bound of the spec (contradicts).
