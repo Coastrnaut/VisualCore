@@ -308,7 +308,7 @@ simulator.
   - Check: `golden-27` (row 14, at T-033).
   - Requirements: FR-R03G1609-005, FR-R03G1609-006, FR-R03G1609-011; SC-R03G1609-003.
   - Depends on: T-017 (names from the contract).
-- [ ] T-R03G1609-019 [P] [US2] (lead) Resource line and empty fixtures. **Free** to draft.
+- [X] T-R03G1609-019 [P] [US2] (lead) Resource line and empty fixtures. **Free** to draft.
   - Files: `P/Package.swift` (target `ColorVaultsExperienceTests`: `resources: [.copy("Fixtures")]` with the comment of
     plan.md §Files); `CV/ExperienceTests/Fixtures/golden-frames.json`;
     `CV/ExperienceTests/Fixtures/session-transcript.json`.
@@ -317,7 +317,7 @@ simulator.
     SwiftPM refuses a resource path that does not exist.
   - Check: `ci-mirror-f` (row 11, at T-037); the compile at T-029.
   - Requirements: FR-R03G1609-005, FR-R03G1609-009.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: the package builds; the diff touches the one target.
 
 **Checkpoint**: with T-031 and T-033 the frames and texts are pinned and confirmed.
 
@@ -351,7 +351,7 @@ suite.
     | `check` | "0, 2, failed: chamber 1 astray, wall 0-1 clashes" |
     | `undo` | 11, 1, open |
     | `solve` | 3, 3, solved; "cv-001 kept with 4 actions; level 2 open" |
-    | `watch-start`, `watch-end` | "Step 0 of 4"; "Step 4 of 4" at step 3 |
+    | `watch-start`, `watch-end` | "Step 0 of 4"; "Step 4 of 4" at step 3, checked before the watch stops |
 
   - Expected: refusals `r03-g16.staleTick` (no sound, text or change) and `r03-g16.locked` (text shown and announced);
     the failure sentence is the panel's: "Chamber 1 shows hue 3 (triangle, one mark), wants hue 6 (square, one mark).
@@ -446,20 +446,20 @@ class without a process.
   - Check: `cv-regression` (row 8) and `cv-regression-r2`, `type-scan-cv` (row 9), `cv-api` (row 10).
   - Requirements: FR-R03G1609-001 … FR-R03G1609-004, FR-R03G1609-008; SC-R03G1609-001, SC-R03G1609-002.
   - Depends on: T-002, T-014, T-022, T-027. It does not wait for T-007. — Verified 2026-12-27: `cv-regression` twice 19 tests; `type-scan-cv` compiled 74 objects without a slow Color Vaults expression; `cv-api` 617 declarations, 0 undocumented; with a budget of 5 the budget test fails (draft copy).
-- [ ] T-R03G1609-029 (lead) Install the iOS part with resource line and empty fixtures; commit, **not pushed**.
+- [X] T-R03G1609-029 (lead) Install the iOS part with resource line and empty fixtures; commit, **not pushed**.
   - Files: those of E, F, G, H; the three of T-019.
   - Work: a host build proves that the package resolves; it compiles the iOS files empty.
   - Expected: one commit with exactly these files.
   - Check: none here; the compile is row 12b.
   - Requirements: FR-R03G1609-005 … FR-R03G1609-007, FR-R03G1609-009, FR-R03G1609-010.
-  - Depends on: T-012, T-018, T-019, T-021, T-024, T-025, T-028.
-- [ ] T-R03G1609-030 (lead) First iOS compile from an export of the commit of T-029; then push.
+  - Depends on: T-012, T-018, T-019, T-021, T-024, T-025, T-028. — Verified 2026-12-27: one commit with the five suites, the resource line and two empty fixtures (07f0cd9a3).
+- [X] T-R03G1609-030 (lead) First iOS compile from an export of the commit of T-029; then push.
   - Files: none.
   - Expected: exit 0. A fix is committed, exported and built again before the push.
   - Check: `sim-build-27-draft` (row 12b).
   - Requirements: SC-R03G1609-007.
-  - Depends on: T-029.
-- [ ] T-R03G1609-031 (lead) The write run; copy back; look at the pictures; commit.
+  - Depends on: T-029. — x
+- [X] T-R03G1609-031 (lead) The write run; copy back; look at the pictures; commit.
   - Files: both files of `CV/ExperienceTests/Fixtures/`; the 15 values in `ColorVaultsGoldenFrameTests.swift`;
     `docs/apps/color-vaults/stills-golden/ios27/` (22 PNG files, `SHA256SUMS`).
   - Work:
@@ -478,7 +478,7 @@ class without a process.
     ones.
   - Check: none here; proven by T-032 … T-035.
   - Requirements: FR-R03G1609-004 … FR-R03G1609-006, FR-R03G1609-009, FR-R03G1609-011.
-  - Depends on: T-030.
+  - Depends on: T-030. — Verified 2026-12-27: 22 pictures looked at, 15 text pins, 12 checkpoints; details in research.md.
 - [ ] T-R03G1609-032 (lead) Fresh export of the commit of T-031, its still folder removed, one build.
   - Files: none.
   - Expected: `.export-head` is that commit and is noted as `<export-head>`; exit 0; all three switches unset.

@@ -1,1 +1,77 @@
-{"checkpoints": [], "schema": 1}
+{
+  "checkpoints" : [
+    {
+      "accessibility" : "status:  | Gate 1: into chamber 1: shift 0, pointer on hue 3 (triangle, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target, clashes with chamber 1 | Chamber 1: inside chamber 0, hue 3 (triangle, one mark), lit, target hue 6 (square, one mark), astray, clashes with chamber 0",
+      "core" : "06f29747a1a66a105686d30c71fffdbf0acd39ce5d0a4db5f523154f0a335156",
+      "frame" : "92ca37455964a093b6cb02e34b70e03dc943620fee2c56831e375d7d1fd65a19",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Sweep round a gate to turn it one hue, or select it and use the arrows. | Gate 1: into chamber 1: shift 0, pointer on hue 3 (triangle, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target, clashes with chamber 1 | Chamber 1: inside chamber 0, hue 3 (triangle, one mark), lit, target hue 6 (square, one mark), astray, clashes with chamber 0",
+      "core" : "06f29747a1a66a105686d30c71fffdbf0acd39ce5d0a4db5f523154f0a335156",
+      "frame" : "92ca37455964a093b6cb02e34b70e03dc943620fee2c56831e375d7d1fd65a19",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Gate 1: into chamber 1: shift 0, pointer on hue 3 (triangle, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target, clashes with chamber 1 | Chamber 1: inside chamber 0, hue 3 (triangle, one mark), lit, target hue 6 (square, one mark), astray, clashes with chamber 0",
+      "core" : "06f29747a1a66a105686d30c71fffdbf0acd39ce5d0a4db5f523154f0a335156",
+      "frame" : "92ca37455964a093b6cb02e34b70e03dc943620fee2c56831e375d7d1fd65a19",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: When the chamber shows the hue marked above it, press Check. | Gate 1: into chamber 1: shift 11, pointer on hue 2 (circle, three marks), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 2 (circle, three marks), lit, target hue 6 (square, one mark), astray",
+      "core" : "fb109d9b17969bbc2873de948dc5ad5b0b16a6b6871da0f07ad32528983e77cc",
+      "frame" : "cfa9aebf0f991679bcf9d494f97629ff0fced2aeade04417e02863c24045f74e",
+      "name" : "drag"
+    },
+    {
+      "accessibility" : "status: When the chamber shows the hue marked above it, press Check. | Gate 1: into chamber 1: shift 0, pointer on hue 3 (triangle, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target, clashes with chamber 1 | Chamber 1: inside chamber 0, hue 3 (triangle, one mark), lit, target hue 6 (square, one mark), astray, clashes with chamber 0",
+      "core" : "64d838c8c2d1b89382c12a273f93da54ac954bb6e2d6b597f40bc194bff14301",
+      "frame" : "16d352506794344d7d8d4686ddeab78c07c4ee3b4a1617bfe14b032714b1ba5a",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: Chamber 1 shows hue 3 (triangle, one mark), wants hue 6 (square, one mark). The outer vault and chamber 1 also clash. | Gate 1: into chamber 1: shift 0, pointer on hue 3 (triangle, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target, clashes with chamber 1 | Chamber 1: inside chamber 0, hue 3 (triangle, one mark), lit, target hue 6 (square, one mark), astray, clashes with chamber 0",
+      "core" : "1c4b55a1e685908562491de77f31e813991285dae731ea0229a06a29bb47272d",
+      "frame" : "16d352506794344d7d8d4686ddeab78c07c4ee3b4a1617bfe14b032714b1ba5a",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: When the chamber shows the hue marked above it, press Check. | Gate 1: into chamber 1: shift 11, pointer on hue 2 (circle, three marks), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 2 (circle, three marks), lit, target hue 6 (square, one mark), astray",
+      "core" : "fb109d9b17969bbc2873de948dc5ad5b0b16a6b6871da0f07ad32528983e77cc",
+      "frame" : "cfa9aebf0f991679bcf9d494f97629ff0fced2aeade04417e02863c24045f74e",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every marked chamber is right: the vault opens. | Gate 1: into chamber 1: shift 3, pointer on hue 6 (square, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 6 (square, one mark), lit, target hue 6 (square, one mark), holds",
+      "core" : "e0fda87e7d15496af55127219d93074563f5c420968cfb4d6527d1e36532ffec",
+      "frame" : "37c6630ca790902617ab19bbf0d320646cccf3beb474e45f5d1e067216233ee6",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every marked chamber is right: the vault opens. | Gate 1: into chamber 1: shift 3, pointer on hue 6 (square, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 6 (square, one mark), lit, target hue 6 (square, one mark), holds",
+      "core" : "e0fda87e7d15496af55127219d93074563f5c420968cfb4d6527d1e36532ffec",
+      "frame" : "37c6630ca790902617ab19bbf0d320646cccf3beb474e45f5d1e067216233ee6",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every marked chamber is right: the vault opens. | Gate 1: into chamber 1: shift 3, pointer on hue 6 (square, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 6 (square, one mark), lit, target hue 6 (square, one mark), holds",
+      "core" : "e0fda87e7d15496af55127219d93074563f5c420968cfb4d6527d1e36532ffec",
+      "frame" : "087889e35857167b165b3812d01d5ad75ff26a832222597e1eb0ef3ef9d643d6",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 4 | Gate 1: into chamber 1: shift 3, pointer on hue 6 (square, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 6 (square, one mark), lit, target hue 6 (square, one mark), holds",
+      "core" : "e0fda87e7d15496af55127219d93074563f5c420968cfb4d6527d1e36532ffec",
+      "frame" : "92ca37455964a093b6cb02e34b70e03dc943620fee2c56831e375d7d1fd65a19",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every marked chamber is right: the vault opens. | Gate 1: into chamber 1: shift 3, pointer on hue 6 (square, one mark), filter of 3 hues from hue 11, passes light, turnable | Outer vault: hue 3 (triangle, one mark), lit, no target | Chamber 1: inside chamber 0, hue 6 (square, one mark), lit, target hue 6 (square, one mark), holds",
+      "core" : "e0fda87e7d15496af55127219d93074563f5c420968cfb4d6527d1e36532ffec",
+      "frame" : "087889e35857167b165b3812d01d5ad75ff26a832222597e1eb0ef3ef9d643d6",
+      "name" : "watch-end"
+    }
+  ],
+  "schema" : 1
+}

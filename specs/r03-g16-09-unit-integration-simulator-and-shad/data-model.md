@@ -182,7 +182,7 @@ card levels start at cv-021.
 | 9 | `save` | `snapshotPayload` | 3, 3, solved | the same | payload equals the canonical save | the same |
 | 10 | `restore` | `restore(payload:seed:)`, new host | – | 3, 3, solved | digest equals step 9 | as shown |
 | 11 | `watch-start` | `watch.start [1]` through the shared script | 3, 3, solved | watching, position 0 of 4 | play unchanged | "Step 0 of 4" |
-| 12 | `watch-end` | `watch.step` until the end | watching | position 4 of 4 at step 3 | play unchanged | "Step 4 of 4" |
+| 12 | `watch-end` | `watch.step` until the end | watching | position 4 of 4 at step 3 | play unchanged | "Step 4 of 4" is checked before `watch.stop`; the entry is taken after it and holds the solved sentence |
 
 Checked in the source:
 

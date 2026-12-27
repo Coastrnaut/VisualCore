@@ -52,21 +52,21 @@ import VisualCoreTestSupport
     /// The pinned SHA-256 of each expanded shader text by program name ("RECORD" until the write run; a "RECORD" pin
     /// prints its value as `PROBE shader-digest <name> <sha256>`).
     static let pins: [String: String] = [
-        "vertex": "RECORD",
-        "backdrop-vertex": "RECORD",
-        "color-vaults-vault.frag": "RECORD",
-        "color-vaults-gate.frag": "RECORD",
-        "color-vaults-lights.frag": "RECORD",
-        "color-vaults-targets.frag": "RECORD",
-        "color-vaults-clashes.frag": "RECORD",
-        "color-vaults-backdrop.frag": "RECORD",
-        "color-vaults-vault-highlight.frag": "RECORD",
-        "color-vaults-gate-highlight.frag": "RECORD",
-        "color-vaults-targets-highlight.frag": "RECORD",
-        "color-vaults-vault-clue.frag": "RECORD",
-        "color-vaults-targets-clue.frag": "RECORD",
-        "color-vaults-vault-clue-highlight.frag": "RECORD",
-        "color-vaults-targets-clue-highlight.frag": "RECORD",
+        "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7",
+        "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
+        "color-vaults-vault.frag": "3230eeb79ffd3f3222876fc22f2f290311755a2c356c61181250b66316dcf584",
+        "color-vaults-gate.frag": "f621381642b23c86f48ed94a997bc16b688c316843102024d06aa64bf30617bd",
+        "color-vaults-lights.frag": "354beda48e8278a1f24cdd7f4cbf93f31787799d742f1b7293f663abdfeddb2b",
+        "color-vaults-targets.frag": "1732d0df9b742552f57ec8676a71846073c09d08307ad2769355a8b75afe8386",
+        "color-vaults-clashes.frag": "e0f25b5cbfe8c8aa9c2513429bbfcb6dc246f3683efe04eb71cf9fec33fa8619",
+        "color-vaults-backdrop.frag": "bc7a20154fad76ae8958bff494de38a3b65aa924e9b83a6176ecc2dae04e9666",
+        "color-vaults-vault-highlight.frag": "957feeb2e04016539573cb8c4b1c6083d3d7a6b3ebfc7223fd1ec12fd655bbaa",
+        "color-vaults-gate-highlight.frag": "178a8575c7677f50721d3382e7c51c7be43d0373cf57e775325284ba8326c1f3",
+        "color-vaults-targets-highlight.frag": "911a2f9ad890b30c99386d818e6ea06ad8cc074c87538c87ccf7a6b9fc1526f1",
+        "color-vaults-vault-clue.frag": "259a0d5454f7cde28d16c4ef715032118a5210f528a83eab3596b92f5c59a07c",
+        "color-vaults-targets-clue.frag": "59b783237f807878801b3dbee898dca13849b3aef5f59b7ee846d32ba2c17021",
+        "color-vaults-vault-clue-highlight.frag": "17621ac17bce531a955abf2e6fbbae73c7a9e3f293aaec84f5cf29ffdadeac74",
+        "color-vaults-targets-clue-highlight.frag": "5084a40f98ad6b4455ff0edd1e2cd759037f803d7a7db80a8d627f814e0adfbc",
     ]
 
     // MARK: - Helpers

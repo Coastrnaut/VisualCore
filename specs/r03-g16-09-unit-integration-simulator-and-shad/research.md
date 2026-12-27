@@ -166,3 +166,15 @@ made, after that adoption is committed; the transcript then pins the adopted cod
 | all suites of Polar Waveglass, one runtime | 288.2 s | 150 to 300 s |
 
 "Expected" is an estimate, not a measurement.
+
+## Results of the write run, 2026-12-27
+
+- **Leak line.** With one wrong expected value in the export only, the session suite fails at that very line; the file
+  was put back and equals the commit.
+- **Transcript.** 12 checkpoints in the planned order; statuses, hues, steps and undo as in data-model §7. `watch-end`
+  is taken after the shared script stopped the watch, so it holds the solved sentence, not "Step 4 of 4".
+- **Pictures, all 22 looked at.** The hue pools are told apart; the hero shows nested rooms, tubes and lit targets; tier
+  3 has the same hues without the soft pools; no frame is empty, cut off or grey. `start` shows one black, unlit
+  chamber and dull beacons. Its red warning is a star of about 9 pixels over the farthest chamber in a picture of 1,024:
+  right, but easily missed. The panel's sentence carries the warning; a larger mark is handed to R03-G16-10.
+- **Size.** 1.1 MB for 22 files.
