@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/time-lock-labyrinth/stills-lit/ios27",
+    "--b",
+    "docs/apps/time-lock-labyrinth/stills-lit/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --limit 0",
+  "elapsed_seconds": 0.214,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:09:45+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.stills-sums-27.log",
+  "log_sha256": "b7c6502a2eca0540e3e46c63534e7b0e3fab769c229a7ffafa55194e368a3470",
+  "name": "stills-sums-27",
+  "started": "2026-12-27T07:09:45+00:00",
+  "timed_out": false
+}

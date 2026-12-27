@@ -282,7 +282,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `type-check-scan-vc` (row 9): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-R03G2005-004, FR-R03G2005-012; SC-R03G2005-008.
-  - Depends on: T-R03G2005-007, **R03-G19-05 recorded**. — Verified 2026-12-27: R03-G19-05 is recorded; `host-ghost` 6 tests, `host-shader-source-all` 131 (125 + 6), `documented-api` pass, `type-check-scan-vc` exit 0 with new objects of all four files and no expression over 100 ms; `host-tick-blend` 10 tests, `PROBE window-share 29768 0` (A21).
+  - Depends on: T-R03G2005-007, **R03-G19-05 recorded**. — Verified 2026-12-27: R03-G19-05 is recorded; `host-ghost` 6
+    tests, `host-shader-source-all` 131 (125 + 6), `documented-api` pass, `type-check-scan-vc` exit 0 with new objects
+    of all four files and no expression over 100 ms; `host-tick-blend` 10 tests, `PROBE window-share 29768 0` (A21).
 - [X] T-R03G2005-010 (lead) API baseline, both package READMEs, one commit: the `<lift commit>`.
   - Files: `docs/api/visualcore-public-api.txt`, `VC/README.md`, `VR/README.md` and the files of T-009.
   - Work: write one paragraph per README: what the weights are for, the scalar band rule, the cost, the twin. Commit
@@ -295,7 +297,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `readme-lift` (row 42): `git grep -n -F -e GhostTrail -e vc_ghostWeight -- Packages/VisualCore/README.md
     Packages/VisualCoreRendering/README.md`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-009. — Verified 2026-12-27: the diff is the five contract lines and `windowShare` (A21), none removed; 6,603 = N + 6, 0 undocumented; `readme-lift` lists both files; committed together.
+  - Depends on: T-R03G2005-009. — Verified 2026-12-27: the diff is the five contract lines and `windowShare` (A21), none
+    removed; 6,603 = N + 6, 0 undocumented; `readme-lift` lists both files; committed together.
 - [X] T-R03G2005-011 (lead) Apply the forwarding, prove it on the host, commit it on its own.
   - Files: `PT/Scene/TimeglassShading.swift`, `PT/Scene/TimeglassPartCodes.swift`,
     `PT/Experience/PendulumTimeglassShaders.swift`.
@@ -307,7 +310,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift
     Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-008, T-R03G2005-010. — Verified 2026-12-27: `pt-host` 75 tests, the pinned digests hold; `pt-no-ghost-copy` lists both files; the band rule, presence, past share and weight are `GhostTrail`'s and `vc/ghosttrail.glsl`'s now.
+  - Depends on: T-R03G2005-008, T-R03G2005-010. — Verified 2026-12-27: `pt-host` 75 tests, the pinned digests hold;
+    `pt-no-ghost-copy` lists both files; the band rule, presence, past share and weight are `GhostTrail`'s and
+    `vc/ghosttrail.glsl`'s now.
 - [X] T-R03G2005-012 (lead) Prove lift and forwarding on iOS 27.2 from one export; then push both commits.
   - Files: none in the repository.
   - Work: refresh `<export>` from T-011's commit, clone the ANGLE frameworks into it with `cp -c -R`, write
@@ -331,7 +336,10 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `pt-stills-equal` (row 17): `python3 scripts/compare_stills.py --a <scratch>/pt-stills --b
     docs/apps/pendulum-timeglass/stills-lit/ios27 --ids pt-001 pt-021 pt-041 pt-061 pt-081 --limit 0`.
   - Requirements: FR-R03G2005-009, FR-R03G2005-012; SC-R03G2005-008.
-  - Depends on: T-R03G2005-011. — Verified 2026-12-27: export at b70e076ac: `ghost-parity-27-x` 9 tests, `PROBE ghost-parity 0`; `pt-look-27-x` 1 + 6 tests (the parity suite has six tests, not the five expected), the pinned digest holds; `pt-stills-27-x` 8 tests; `pt-stills-equal` five stills byte-equal, 0/255. The push is deferred with the CI read.
+  - Depends on: T-R03G2005-011. — Verified 2026-12-27: export at b70e076ac: `ghost-parity-27-x` 9 tests, `PROBE
+    ghost-parity 0`; `pt-look-27-x` 1 + 6 tests (the parity suite has six tests, not the five expected), the pinned
+    digest holds; `pt-stills-27-x` 8 tests; `pt-stills-equal` five stills byte-equal, 0/255. The push is deferred with
+    the CI read.
 - [X] T-R03G2005-013 (lead) The ProjectM reference regression in its two chunks; close the window.
   - Files: none.
   - Work: each chunk alone; `<clone>` is made from T-011's commit or later. It runs once for this gate; a later change
@@ -343,7 +351,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
     projectm-reference-ios26`.
   - Requirements: FR-R03G2005-012, SC-R03G2005-008.
-  - Depends on: T-R03G2005-012. — Verified 2026-12-27: `reference-1` 3 of 3 steps, `reference-2-x` 4 of 4 (Metal and ProjectM on iOS 27 and 26) from the clone whose two shared packages equal the tree at b70e076ac.
+  - Depends on: T-R03G2005-012. — Verified 2026-12-27: `reference-1` 3 of 3 steps, `reference-2-x` 4 of 4 (Metal and
+    ProjectM on iOS 27 and 26) from the clone whose two shared packages equal the tree at b70e076ac.
 
 **Checkpoint:** the lift has two real callers and its proofs; R03-G21-05 may install. The scene's figures are measured.
 
@@ -352,7 +361,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 **Goal**: every part has a class, a colour from its palette and a cap; closed doors hang a translucent, barred pane.
 **Independent test**: 22 classes and the backdrop agree with the twin; the class order holds in the five stills.
 
-- [ ] T-R03G2005-014 [P] [US1] (agent C) Tests of classes, caps, codes, panes and film.
+- [X] T-R03G2005-014 [P] [US1] (agent C) Tests of classes, caps, codes, panes and film.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (scratch).
   - Work:
     - `sharedTermsAreTheSharedTerms`: the twin equals `LitShading`, `GlassShading`, `TravellingWave` and `GhostTrail`
@@ -372,8 +381,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: `PROBE codes 200 1056648 0`; 8 tests.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-008; SC-R03G2005-003,
     SC-R03G2005-005; US1-1, US1-3; E4, E13, E15, E18.
-  - Depends on: T-R03G2005-003.
-- [ ] T-R03G2005-015 [P] [US1] (agent B) The look's types, the codes and the resting classes of the twin.
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+- [X] T-R03G2005-015 [P] [US1] (agent B) The look's types, the codes and the resting classes of the twin.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift`, `TL/Scene/LabyrinthPartCodes.swift`,
     `TL/Scene/LabyrinthShading.swift` (scratch).
   - Work: `LabyrinthPalette` ("encoding order; an unknown name is nocturne"), `LabyrinthVariety` (0.8 … 1.2, 0.85 …
@@ -385,8 +394,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: every shared term is a call; a slat's factor multiplies after the cap 0.20; the closed sector's cap is
     0.25 · closedShade; a `VertexCodeError` is mapped with a plain `catch`.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-008, FR-R03G2005-009.
-  - Depends on: T-R03G2005-003.
-- [ ] T-R03G2005-016 [P] [US1] (agent D) The shader frame, board, route, door, pane and backdrop, the drawing's body.
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+- [X] T-R03G2005-016 [P] [US1] (agent D) The shader frame, board, route, door, pane and backdrop, the drawing's body.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
   - Work: `TL_PROGRAM` selects one `main`; constants interpolated from `LabyrinthShading` through `GLSLLiteral`;
@@ -397,8 +406,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: no `vc_` definition; no blend, cull or sort of its own; no program holds a function that reads a uniform
     it does not declare; 17, 16, 15, 17 and 5 uniform vectors at most.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-011.
-  - Depends on: T-R03G2005-003.
-- [ ] T-R03G2005-017 [P] [US1] (agent A) The parity grids, the composite and the program checks.
+  - Depends on: T-R03G2005-003. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+- [X] T-R03G2005-017 [P] [US1] (agent A) The parity grids, the composite and the program checks.
   - Files: `TL/ExperienceTests/TimeLockLabyrinthLookParityTests.swift` (scratch).
   - Work:
     - `everyClassMatchesTheTwin`: 27 grids of 64 × 64 (22 classes and the backdrop in 5 palettes), points off the slat
@@ -409,7 +418,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: at most 2/255 per channel; counts at most 17, 16, 15, 17, 20, 17, 17, 12, 14 and 5 for programs 0 … 9,
     all below 32; 0 leaked objects.
   - Requirements: FR-R03G2005-001, FR-R03G2005-009; SC-R03G2005-001; US1-2, US1-3; E15.
-  - Depends on: T-R03G2005-007.
+  - Depends on: T-R03G2005-007. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** every resting class is drafted with its twin; nothing is installed yet.
 
@@ -418,31 +427,31 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 **Goal**: the bead of the present glows, the others fade with their distance and never vanish.
 **Independent test**: ticks, weights, sides and presences of the starts and targets of all levels equal the records.
 
-- [ ] T-R03G2005-018 [P] [US2] (agent C) The echo test.
+- [X] T-R03G2005-018 [P] [US2] (agent C) The echo test.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (scratch).
   - Work: `everyEchoFindsItsTick`: every path and sweep vertex of the 200 focus scenes, of every tick 0 … H of the five
     still levels and of the 121 ticks of `r03-g20-wide`; past clamp(τ − t, 0, 1); the presences of a step's two echoes
     sum to 1; the weight never rises with |t − τ|; −1 has presence 0 and no emission. `PROBE echo-band …`.
   - Expected: 368,391 echo vertices on row 0 over the 200 scenes, 0 wrong ticks.
   - Requirements: FR-R03G2005-004, FR-R03G2005-008; SC-R03G2005-003; US2-1, US2-2; E12.
-  - Depends on: T-R03G2005-014.
-- [ ] T-R03G2005-019 [P] [US2] (agent B) `LabyrinthPresent`, the band rule and the echo classes.
+  - Depends on: T-R03G2005-014. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+- [X] T-R03G2005-019 [P] [US2] (agent B) `LabyrinthPresent`, the band rule and the echo classes.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift` (scratch).
   - Work: `LabyrinthPresent` ("share 0 ..< 1, exactly 0 at rest; τ = tick + share"), at rest on `blend.restingTick`;
     `echoTick(y:)`; the path and sweep classes with night, tint, pulse and presence.
   - Expected: weight, presence, past and tick are calls of `GhostTrail`; no fade curve and no band rule here; a sweep
     takes opacity 1, no pulse and no emission.
   - Requirements: FR-R03G2005-004, FR-R03G2005-007, FR-R03G2005-008.
-  - Depends on: T-R03G2005-015.
-- [ ] T-R03G2005-020 [P] [US2] (agent D) The echo program.
+  - Depends on: T-R03G2005-015. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+- [X] T-R03G2005-020 [P] [US2] (agent D) The echo program.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift` (scratch).
   - Work: `tl_echo` of contracts/shaders.md with `vc_ghostTick(v_world.y, TL_BAND_ORIGIN, TL_TICK_PITCH)`,
     `vc_ghostPast`, `vc_ghostWeight`, `vc_ghostPresence`; `u_ghost`, `u_echo`, `u_wave`, `u_night`, `u_stack`. The
     vertex stage never moves an echo.
   - Expected: 17 uniform vectors; opaque and depth tested; the include, no copy of it.
   - Requirements: FR-R03G2005-001, FR-R03G2005-004.
-  - Depends on: T-R03G2005-016.
-- [ ] T-R03G2005-021 [P] [US2] (agent A) The class order of the stills and of the drawn checks.
+  - Depends on: T-R03G2005-016. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+- [X] T-R03G2005-021 [P] [US2] (agent A) The class order of the stills and of the drawn checks.
   - Files: `TL/ExperienceTests/TimeLockLabyrinthLitStillTests.swift` (scratch).
   - Work: `classOrderHoldsInStillsAndDrawnChecks`: the five stills, tl-001's start at tick 4 and tl-063's step 4 → 5 at
     frame 9 of 18, drawn at 512 × 512 px, before the glow, pulse and rhythm 0, over a depth-tested footprint; echo
@@ -450,7 +459,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: the order of SC-R03G2005-002 in all seven scenes over masks of at least 4 px; a class skipped in every
     scene that holds it fails; the smallest predicted mask is the present echo's 20 px.
   - Requirements: FR-R03G2005-003, FR-R03G2005-004; SC-R03G2005-002; US1-1, US2-3.
-  - Depends on: T-R03G2005-017.
+  - Depends on: T-R03G2005-017. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** past, present and future are told apart without any interface text.
 
@@ -459,7 +468,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 **Goal**: pane, lintel, slats, sectors, tiles, goal, rings and frame show the rules' records.
 **Independent test**: every state of the starts and targets equals `readout`, `isOpen` and `physicalJudge`.
 
-- [ ] T-R03G2005-022 [P] [US3] (agent C) The state tests.
+- [X] T-R03G2005-022 [P] [US3] (agent C) The state tests.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (scratch).
   - Work:
     - `statesEqualTheRules`: doors, slats, sectors, slot in use, tiles, goal, locked hubs and verdict of the starts and
@@ -473,8 +482,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     377, 533, 0 goals, 0 rings, 86 contact frames; 3 tests.
   - Requirements: FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008; SC-R03G2005-003, SC-R03G2005-007; US3-1, US3-2,
     US3-3; E1, E2, E4, E6, E7, E8, E9.
-  - Depends on: T-R03G2005-018.
-- [ ] T-R03G2005-023 [P] [US3] (agent B) The states at rest and the lit classes.
+  - Depends on: T-R03G2005-018. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+- [X] T-R03G2005-023 [P] [US3] (agent B) The states at rest and the lit classes.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift` (scratch).
   - Work: `LabyrinthStateUniforms` ("from records, level and present only; arrays padded to 6 gates, 8 slots, 3
     sentinels"): indices, goal, centres, `spansZ`, closure, open, locked, slots, verdict, `panes` with `hasPane`;
@@ -482,8 +491,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: the verdict comes from the record's prefix only; no rule of the play is computed again; padding through
     `UniformArrayPadding`.
   - Requirements: FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008.
-  - Depends on: T-R03G2005-019.
-- [ ] T-R03G2005-024 [P] [US3] (agent D) The dial, bodies, cursor and verdict programs and the state writers.
+  - Depends on: T-R03G2005-019. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+- [X] T-R03G2005-024 [P] [US3] (agent D) The dial, bodies, cursor and verdict programs and the state writers.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
   - Work: the class rules of contracts/shaders.md; `setStates(_:states:kind:index:coded:)` and
@@ -491,8 +500,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     `codeReason` lists every failing part, `sceneReason` the last refused request.
   - Expected: 20, 17, 12 and 14 uniform vectors; the contact frame is the only use of the warning red.
   - Requirements: FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008, FR-R03G2005-011.
-  - Depends on: T-R03G2005-020.
-- [ ] T-R03G2005-025 [P] [US3] (agent A) The drawn state checks and the refused part.
+  - Depends on: T-R03G2005-020. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+- [X] T-R03G2005-025 [P] [US3] (agent A) The drawn state checks and the refused part.
   - Files: `TL/ExperienceTests/TimeLockLabyrinthLitStillTests.swift`,
     `TL/ExperienceTests/TimeLockLabyrinthLitSafetyTests.swift` (scratch).
   - Work: `caughtRunsStayDim` (tl-001's start at tick 4; tl-063's step at frame 9), `brassPaletteDraws` (tl-002 at tick
@@ -502,7 +511,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     opaque, dark and at rest during a step, `codeReason` names it, every other part lit; the refused tick sets
     `sceneReason` and keeps the pixels.
   - Requirements: FR-R03G2005-006, FR-R03G2005-011; SC-R03G2005-007, SC-R03G2005-008; US3-3; E5, E7, E11, E18.
-  - Depends on: T-R03G2005-021.
+  - Depends on: T-R03G2005-021. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** every state of the play is readable in one still.
 
@@ -511,7 +520,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 **Goal**: a step and its way back show the same frames; the door waits for the traveler; nothing flashes.
 **Independent test**: 1,365 steps are bit-equal both ways; tl-001's step is byte-equal both ways; at most 3 flashes.
 
-- [ ] T-R03G2005-026 [P] [US4] (agent C) The motion and glow-range tests.
+- [X] T-R03G2005-026 [P] [US4] (agent C) The motion and glow-range tests.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (scratch).
   - Work:
     - `doorsHoldThroughThePassage` (counterexample 1): closure 0 for p ≤ 0.75 and 1 at p = 1; every closure monotone;
@@ -529,8 +538,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     0.96 at rest, 0.4409 … 0.5755 for each echo at half presence; 7 tests.
   - Requirements: FR-R03G2005-004, FR-R03G2005-007, FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-004,
     SC-R03G2005-005, SC-R03G2005-007; US2-3, US4-1, US4-2; E2, E3, E5, E10, E11.
-  - Depends on: T-R03G2005-022.
-- [ ] T-R03G2005-027 [P] [US4] (agent B) Step states, moved vertices, breath and pulses.
+  - Depends on: T-R03G2005-022. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+- [X] T-R03G2005-027 [P] [US4] (agent B) Step states, moved vertices, breath and pulses.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift`,
     `TL/Scene/TimeLockLabyrinthLook.swift` (scratch).
   - Work: shifts, rise and `pointerShifts` (R(2π p ÷ L) · c − c through `Mat3.rotation`), closures of a step, slot use;
@@ -538,8 +547,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: `doorShare` is one pure function with no game type but the look, so that a later lift forwards one line;
     no direction, elapsed time or easing here: the share comes from `TickBlend.progress`.
   - Requirements: FR-R03G2005-007 … FR-R03G2005-010.
-  - Depends on: T-R03G2005-023.
-- [ ] T-R03G2005-028 [P] [US4] (agent D) The moving vertex stage, steps, beat and glow of the drawing.
+  - Depends on: T-R03G2005-023. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+- [X] T-R03G2005-028 [P] [US4] (agent D) The moving vertex stage, steps, beat and glow of the drawing.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
   - Work: `tl_vertex` for programs 3, 6 and 7, expanded through `LitProgramSource.expandIncludes(_:named:)`; the clip
@@ -549,8 +558,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: a frame of a step writes uniforms only and builds no renderer; panes of either snapshot stay listed for
     the whole step; the beat comes from the caller and is 0 under Reduce Motion.
   - Requirements: FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011.
-  - Depends on: T-R03G2005-024.
-- [ ] T-R03G2005-029 [P] [US4] (agent A) Moved vertices, byte-equal steps, flashes, the reduce switches, the band.
+  - Depends on: T-R03G2005-024. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+- [X] T-R03G2005-029 [P] [US4] (agent A) Moved vertices, byte-equal steps, flashes, the reduce switches, the band.
   - Files: the three files of agent A in `TL/ExperienceTests/` (scratch):
     `TimeLockLabyrinthLookParityTests.swift`, `TimeLockLabyrinthLitStillTests.swift`,
     `TimeLockLabyrinthLitSafetyTests.swift`.
@@ -574,7 +583,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     band at least 0.02, far backdrop below 5 %, tier 3 below 0.005; the limiter runs under Reduce Flashing.
   - Requirements: FR-R03G2005-007, FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-001, SC-R03G2005-004 …
     SC-R03G2005-006; US4-1, US4-2, US4-3; E14.
-  - Depends on: T-R03G2005-025.
+  - Depends on: T-R03G2005-025. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** the four P1 stories are drafted.
 
@@ -583,7 +592,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 **Goal**: four tiers, one pinned digest, a safe fallback and five real stills.
 **Independent test**: the digest is equal on the host and iOS 27.2; five PNGs with their sums; the play is unchanged.
 
-- [ ] T-R03G2005-030 [P] [US5] (agent C) Table, refusal and variety tests, and the pin suite.
+- [X] T-R03G2005-030 [P] [US5] (agent C) Table, refusal and variety tests, and the pin suite.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (scratch).
   - Work:
     - `digestAndLines`: the six lines, each ended by LF; prints `PROBE tl-look-digest <hex>`;
@@ -599,24 +608,24 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: 2, 27, 179, 179, 179 and 175 fields; N in 2, 28, 28, 27 and 15 levels; 4 tests and 1; in all 23 and 1.
   - Requirements: FR-R03G2005-002, FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011; SC-R03G2005-007; US5-1, US5-2;
     E19.
-  - Depends on: T-R03G2005-026.
-- [ ] T-R03G2005-031 [P] [US5] (agent B) Refusals, tiers, encoding, digest and governor.
+  - Depends on: T-R03G2005-026. — Verified 2026-12-27: installed; every test named here exists and passes in `host-look-all` (62 tests).
+- [X] T-R03G2005-031 [P] [US5] (agent B) Refusals, tiers, encoding, digest and governor.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift` (scratch).
   - Work: `LabyrinthLook.init(values:)` in the refusal order through `FieldRangeCheck.firstRefusal`, the gap of
     `transitionFrames` right after the plain ranges (P11); the helpers `light`, `glow` and `backdrop`;
     `LabyrinthLookTable.standard`, `look(tier:)`, `lines()`, `digest`, `governor(level:budget:)` (seconds, 1/60).
   - Expected: the predicted digest; tier, light, 46 numbers, all stops, all backdrops, glow; tier 3 writes "none".
   - Requirements: FR-R03G2005-010, FR-R03G2005-011.
-  - Depends on: T-R03G2005-027.
-- [ ] T-R03G2005-032 [P] [US5] (agent D) Fallback, lifecycle, look changes and seams.
+  - Depends on: T-R03G2005-027. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest equal to the model's.
+- [X] T-R03G2005-032 [P] [US5] (agent D) Fallback, lifecycle, look changes and seams.
   - Files: `TL/Experience/TimeLockLabyrinthLitDrawing.swift`, `TL/Experience/TimeLockLabyrinthShaders.swift`
     (scratch).
   - Work: `setLook`, `releaseGPU`, the flat `TimeLockLabyrinthGeometryDrawing` with `fallbackReason`, the members of
     `LitPartRenderScene` and `GlowLitScene`, the seams of T-002; `programSource(classIndex:)`, which does not throw.
   - Expected: an unknown program class or a failed build draws flat; nothing writes to a play; no seam in Release.
   - Requirements: FR-R03G2005-010, FR-R03G2005-011.
-  - Depends on: T-R03G2005-028.
-- [ ] T-R03G2005-033 [P] [US5] (agent A) Complete the three simulator suites.
+  - Depends on: T-R03G2005-028. — Verified 2026-12-27: installed; proved by `sim-27-look-x` (27 grids within 1/255) and `sim-27-safety-x` (14 tests).
+- [X] T-R03G2005-033 [P] [US5] (agent A) Complete the three simulator suites.
   - Files: the three files of agent A in `TL/ExperienceTests/` (scratch), as in T-029.
   - Work:
     - `digestEqualsTheHost`: prints the digest and checks its form; the pin suite of the same row compares (P9);
@@ -630,7 +639,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     flat frame drawn; no other PNG is written.
   - Requirements: FR-R03G2005-010, FR-R03G2005-011; SC-R03G2005-005, SC-R03G2005-007, SC-R03G2005-008; US5-1 … US5-3;
     E16, E17.
-  - Depends on: T-R03G2005-029.
+  - Depends on: T-R03G2005-029. — Verified 2026-12-27: installed; every test named here exists and passes in `sim-27-look-x`, `sim-27-safety-x` or `stills-27-x`.
 
 **Checkpoint:** every draft is handed over; none was installed.
 
@@ -644,7 +653,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     this gate lifts, by P2, before T-035.
   - Expected: no line, because this look is committed before Phase Garden's (P2); else the lift, quoted in the tick.
   - Requirements: FR-R03G2005-012.
-  - Depends on: T-R03G2005-013. — Verified 2026-12-27: superseded by A21: the held share is lifted as `TickBlend.windowShare`; `doorShare` calls it; Phase Garden has no `opening` at HEAD and will call the same function.
+  - Depends on: T-R03G2005-013. — Verified 2026-12-27: superseded by A21: the held share is lifted as
+    `TickBlend.windowShare`; `doorShare` calls it; Phase Garden has no `opening` at HEAD and will call the same
+    function.
 - [X] T-R03G2005-035 (lead) Install agent B's three files and agent C's test file; run the look suite twice on one tree.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift`, `TL/Scene/LabyrinthPartCodes.swift`,
     `TL/Scene/LabyrinthShading.swift`, `TL/SceneTests/TimeLockLabyrinthLookTests.swift`.
@@ -660,7 +671,10 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `host-look-a2` (row 23): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     TimeLockLabyrinthLook --skip TimeLockLabyrinthLookPinTests`.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-010; SC-R03G2005-003 … SC-R03G2005-005, SC-R03G2005-007.
-  - Depends on: T-R03G2005-005, T-R03G2005-030, T-R03G2005-031, T-R03G2005-034, **R03-G20-04 recorded** (P6). — Verified 2026-12-27: `host-build-r2` exit 0; `host-look` and `host-look-a2` 24 tests each in 29.3 s, the same digest 87c5d40e…936e64, equal to the model's; `PROBE codes 200 1056648 0`, `PROBE reversible 129675 0 naive=7468`; no test contradicted the code.
+  - Depends on: T-R03G2005-005, T-R03G2005-030, T-R03G2005-031, T-R03G2005-034, **R03-G20-04 recorded** (P6). — Verified
+    2026-12-27: `host-build-r2` exit 0; `host-look` and `host-look-a2` 24 tests each in 29.3 s, the same digest
+    87c5d40e…936e64, equal to the model's; `PROBE codes 200 1056648 0`, `PROBE reversible 129675 0 naive=7468`; no test
+    contradicted the code.
 - [X] T-R03G2005-036 (lead) Pin the digest, prove that the scene did not move, commit the scene.
   - Files: `TL/SceneTests/TimeLockLabyrinthLookTests.swift` (the literal); the contracts' implemented names.
   - Work: write the agreed hex, run the rows, commit B's and C's files. No iOS file is in this commit, so it may be
@@ -687,7 +701,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthPartCodes.swift
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene/LabyrinthShading.swift`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-007, FR-R03G2005-010 … FR-R03G2005-012; SC-R03G2005-007.
-  - Depends on: T-R03G2005-035. — Verified 2026-12-27: the literal is 87c5d40e…936e64; `host-look-pin` 1 test, `host-look-all` 62 tests in 116.5 s; the five scene digests, the sources and the flat stills are unchanged; rows 28 and 29 list one and two files.
+  - Depends on: T-R03G2005-035. — Verified 2026-12-27: the literal is 87c5d40e…936e64; `host-look-pin` 1 test,
+    `host-look-all` 62 tests in 116.5 s; the five scene digests, the sources and the flat stills are unchanged; rows 28
+    and 29 list one and two files.
 - [X] T-R03G2005-037 (lead) Manifest step 2, the files of agents D and A; commit, not pushed.
   - Files: `Packages/ExperiencesRound03/Package.swift`, `TL/Experience/TimeLockLabyrinthShaders.swift`,
     `TL/Experience/TimeLockLabyrinthLitDrawing.swift`, `TL/ExperienceTests/TimeLockLabyrinthLookParityTests.swift`,
@@ -705,11 +721,13 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `documented-decls` (row 38): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api.txt --update`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-009, FR-R03G2005-011, FR-R03G2005-012.
-  - Depends on: T-R03G2005-032, T-R03G2005-033, T-R03G2005-036. — Verified 2026-12-27: `tl-no-vc-copy` lists the file; `documented-decls` 516 public declarations, 0 undocumented; both game seams stand inside `#if DEBUG || VISUALCORE_AUTOMATION`; committed, not pushed.
+  - Depends on: T-R03G2005-032, T-R03G2005-033, T-R03G2005-036. — Verified 2026-12-27: `tl-no-vc-copy` lists the file;
+    `documented-decls` 516 public declarations, 0 undocumented; both game seams stand inside `#if DEBUG ||
+    VISUALCORE_AUTOMATION`; committed, not pushed.
 
 ### The iOS 27.2 pass
 
-- [ ] T-R03G2005-038 (lead) Export exactly that commit, compile the iOS files for the first time, then push.
+- [X] T-R03G2005-038 (lead) Export exactly that commit, compile the iOS files for the first time, then push.
   - Files: none in the repository.
   - Work: refresh `<export>` with `git archive HEAD`, clone the ANGLE frameworks into it with `cp -c -R`, write the
     commit's hash into `.export-head`. No write switch is set. After exit 0 read the pre-push scan and push.
@@ -718,8 +736,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `sim-build-27-x` (row 31): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
   - Requirements: FR-R03G2005-001, FR-R03G2005-009.
-  - Depends on: T-R03G2005-037.
-- [ ] T-R03G2005-039 (lead) Look and parity on iOS 27.2.
+  - Depends on: T-R03G2005-037. — Verified 2026-12-27: `sim-build-27-x` `TEST BUILD SUCCEEDED` at bdb883507, first attempt; the push is deferred with the CI read.
+- [X] T-R03G2005-039 (lead) Look and parity on iOS 27.2.
   - Files: none.
   - Work: `pgrep` prints no build or test; no write switch in the shell; read `.export-head` first.
   - Expected: 24 tests in the scene bundle and 6 in the experience bundle; 27 grids and the composites within 2/255,
@@ -729,8 +747,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookTests TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookPinTests
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests --result-name r03g2005-look-27-x`.
   - Requirements: FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-001, SC-R03G2005-007.
-  - Depends on: T-R03G2005-038.
-- [ ] T-R03G2005-040 (lead) Safety, with the flat still suite.
+  - Depends on: T-R03G2005-038. — Verified 2026-12-27: `sim-27-look-x` 24 + 6 tests; 27 grids and the pane composite at most 1/255, moved vertices at most 0.06 px, the pinned digest, at most 20 uniform vectors.
+- [X] T-R03G2005-040 (lead) Safety, with the flat still suite.
   - Files: none.
   - Work: the shell holds **no** write switch, because `TimeLockLabyrinthStillTests` writes files of the same names.
   - Expected: 14 tests, 11 and the 3 flat ones; at most 3 flashes, the largest change of each step series at least 0.1,
@@ -742,8 +760,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2005-safety-27-x`.
   - Requirements: FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011; SC-R03G2005-006, SC-R03G2005-007.
-  - Depends on: T-R03G2005-039.
-- [ ] T-R03G2005-041 (lead) Draw the five lit stills and copy exactly these five.
+  - Depends on: T-R03G2005-039. — Verified 2026-12-27: `sim-27-safety-x` 14 tests; both step series 3 flashes with 6 resting frames (changes 0.53 and 0.48), their controls without rest 4, the beat 0; both fallbacks; the five flat digests equal `stills/ios27/SHA256SUMS`.
+- [X] T-R03G2005-041 (lead) Draw the five lit stills and copy exactly these five.
   - Files: `docs/apps/time-lock-labyrinth/stills-lit/ios27/` (`tl-001.png`, `tl-021.png`, `tl-041.png`, `tl-061.png`,
     `tl-081.png`, `SHA256SUMS`).
   - Work: empty the export's `stills-lit/ios27` folder; set `TEST_RUNNER_VC_WRITE_STILLS` to its absolute path in the
@@ -761,8 +779,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --limit 0`.
   - Requirements: FR-R03G2005-007, FR-R03G2005-011; SC-R03G2005-002, SC-R03G2005-004, SC-R03G2005-005,
     SC-R03G2005-008.
-  - Depends on: T-R03G2005-040.
-- [ ] T-R03G2005-042 (lead) Look at the five stills at full size and commit them.
+  - Depends on: T-R03G2005-040. — Verified 2026-12-27: `stills-27-x` 6 tests; band at 1,024 px from 0.032 (tl-061) to 0.082; `stills-copied-27` and `stills-sums-27` ok, 5 stills, 0/255.
+- [X] T-R03G2005-042 (lead) Look at the five stills at full size and commit them.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/research.md`,
     `docs/apps/time-lock-labyrinth/stills-lit/ios27/`.
   - Work: one sentence per still against the table of quickstart step 8, naming each door's state from the picture
@@ -770,7 +788,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     each through the model and the RECORD rule (plan §Pre-mortem).
   - Expected: five sentences; an unclear picture is recorded as such; no picture is called device evidence.
   - Requirements: FR-R03G2005-002, FR-R03G2005-003, FR-R03G2005-005; SC-R03G2005-008; US5-3.
-  - Depends on: T-R03G2005-041.
+  - Depends on: T-R03G2005-041. — Verified 2026-12-27: five sentences in research.md; every door's state is readable; slat pattern and sentinel glyphs are not at 256 px and are handed to R03-G20-10.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 

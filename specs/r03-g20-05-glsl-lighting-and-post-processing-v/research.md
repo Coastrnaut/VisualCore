@@ -187,3 +187,24 @@ orders; two of them give `2dcce58d…3e188e` and `253e02ed…aea719` (R5).
 ## D12 — Simulator evidence
 
 As R03-G19-05 D9: the export route, iOS 27.2 only, the still suite alone with the write switch. iOS 26.5 is X-R03-G20's.
+
+## The five lit stills, looked at (T-042, 2026-12-27, iOS 27.2 simulator, 256 px)
+
+Read at full size and enlarged eight times, before the scene record was opened. No picture is device evidence.
+
+- **tl-001** (aurora): one door, closed: a dark iridescent pane hangs behind the bright traveler, who stands in the
+  round
+  ring of the lit goal; two more bright echoes stand above.
+- **tl-021** (verdigris): two doors, both open: no pane, a lit green lintel on each; the traveler waits in its ring
+  beside the second one; one bright echo above.
+- **tl-041** (verdigris): the left door is closed (rainbow pane, no lit lintel), the right one is open (lit lintel,
+  nothing between the posts).
+- **tl-061** (ember): three closed doors with panes close together, one partly behind another; the traveler's ring is
+  hidden behind the nearest door, its glow is not; two sentinels on a blue and a violet sweep.
+- **tl-081** (aurora): three doors, the middle one open and the other two closed; three sweeps cross the board and
+  leave the path tiles visible.
+
+**Not readable at 256 px**: how many slats of a pane are bright (tl-001, tl-061) and which glyph a sentinel carries
+(tl-061). A door is about 20 px wide here. Their contrast is a measured bound of the host tests, but no picture shows
+them yet. They are looked at in the full-screen interface evidence of R03-G20-10; if they cannot be read there,
+`panelAlpha` rises first, as in the pre-mortem.
