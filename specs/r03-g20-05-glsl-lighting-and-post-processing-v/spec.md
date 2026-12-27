@@ -556,11 +556,10 @@ bed; open sector above closed sector at the same normal and use; everything abov
 classes have no order among themselves; the traveler is told by size and place.
 
 **Canonical encoding (proposal; the full field order stands in data-model.md).** Line "tl-look 1"; the constants line
-(`LookEncoding.constantsLine`: brass, steel,
-frosted, slate, red, stone, lamp albedo, cap, bed cap, pane cap, rim power, rim intensity, film edge power, glow
-threshold); then per tier the fields in the order of the input schema, `LitLight.encodingFields`, the five palettes'
-stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the order of `varietySpec`), and
-`GlowSetting.encodingFields`. Every line ends in LF.
+(`LookEncoding.constantsLine`: brass, steel, frosted, slate, red, stone, lamp albedo, cap, bed cap, pane cap, rim power,
+rim intensity, film edge power, glow threshold); then per tier: tier, `LitLight.encodingFields`, the 46 numbers in the
+order of the input schema, the stops of all five palettes, all five backdrops (each in the order brass, verdigris,
+ember, nocturne, aurora, that of `varietySpec`), and `GlowSetting.encodingFields` (R5). Every line ends in LF.
 
 ### Nonfunctional guardrails
 
@@ -580,7 +579,8 @@ stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the 
 - Test time: new host suites at most 30 s of test time; Time-Lock Labyrinth runs in CI group e with Pendulum Timeglass
   (last mirror 290.6 s, `R03-G20-04.ci-mirror-e`, S), re-measured at implement, after R03-G19-05's look suites: above
   432 s a warning, past 459 s a game moves to the next free letter (g is taken). No soak, no long replay; one beat
-  period (240 frames) and two series of 180 frames of opposite steps at 128 × 128.
+  period (263 frames for tl-015) and two series of 180 frames of opposite steps at 128 × 128, each with a control series
+  of 180 frames.
 
 ### Key Entities
 
@@ -618,18 +618,20 @@ stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the 
   moved vertex of the traveler, sentinels, rail and pointers equals the upper snapshot's within 1e-12; in 209 of 209
   gate passages whose door closes in the next slot (C) the closure is 0 for every p ≤ 0.75; tl-001's step 4 → 5 at N =
   18, frames 9 and 15, is byte-equal in both directions on iOS 27.2.
-- **SC-R03G2005-005**: In 5 of 5 tier-0 still scenes at 512 × 512 px the glow raises the mean linear luminance of the
-  4-px band outside the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S; 0.0400 … 0.0602
-  predicted, C); backdrop pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band changes
-  by less than 0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety
-  ranges and a beat period, and every capped class stays at or below its cap; over the bed a bright slat is at least
-  1.76 times a dark one, and the traveler behind a pane at least 3 times the pane over the bed.
-- **SC-R03G2005-006**: At 128 × 128 px, over one beat period at rest on tl-015's target at tick 2, and over 180 frames
-  of opposite steps at N = 16 with 6 resting frames between them, once on tl-015's target between ticks 2 and 3 and once
-  on tl-019's target between ticks 1 and 2, no 8 × 8 region shows more than 3 flashes in any 60-frame window (WCAG 2.x
-  general flash threshold) by the shared counter; in each series of steps the largest region change is printed and at
-  least 0.1 (0.4654 and 0.4566 predicted, C), so the counter had something to count; Reduce Flashing halves the glow and
-  runs the flash limit; with Reduce Motion two frames at different indices are byte-equal and a tick cuts.
+- **SC-R03G2005-005**: In 5 of 5 tier-0 still scenes at 1,024 × 1,024 px (amended 2026-12-27, P1: 512 px before; there
+  the gain is printed and not judged) the glow raises the mean linear luminance of the 4-px band outside the glowing
+  silhouettes by at least 0.02 (the bound of the sibling looks, S; 0.0400 … 0.0602 predicted at 512 px, C); backdrop
+  pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band changes by less than 0.005; in
+  the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety ranges and a beat period,
+  and every capped class stays at or below its cap; over the bed a bright slat is at least 1.76 times a dark one, and
+  the traveler behind a pane at least 3 times the pane over the bed.
+- **SC-R03G2005-006**: At 128 × 128 px, over one beat period (263 frames) at rest on tl-015's target at tick 2, and over
+  180 frames of opposite steps at N = 16 with 6 resting frames between them, once on tl-015's target between ticks 2 and
+  3 and once on tl-019's target between ticks 1 and 2, no 8 × 8 region shows more than 3 flashes in any 60-frame window
+  (WCAG 2.x general flash threshold) by the shared counter; in each series of steps the largest region change is printed
+  and at least 0.1 (0.4654 and 0.4566 predicted, C), so the counter had something to count; the same two series without
+  a rest are counted and printed as a control (4 flashes predicted, C) and not judged; Reduce Flashing halves the glow
+  and runs the flash limit; with Reduce Motion two frames at different indices are byte-equal and a tick cuts.
 - **SC-R03G2005-007**: The look-table digest is equal on the host and iOS 27.2; the tier count is 4 and equals
   `LabyrinthSceneDetail.table.count`; at least 12 invalid looks are refused with `r3-g20.look`, each naming its field; a
   forced shader failure draws the flat fallback; 0 leaked GPU objects; 0 changes to the play fingerprint; the five
@@ -810,7 +812,8 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
   3-flash limit then rests on the request rate: carried forward to R03-G20-06, whose scrub must leave at least 10 frames
   between two cuts (6 changes, 3 flashes in 60 frames; the rule R03-G19-05 handed to R03-G19-06). Likewise carried
   forward: at least 6 resting frames before a step in the opposite direction, so opposite steps start at least 22 frames
-  apart.
+  apart; and a frame index that advances at most 60 times a second, because every count here takes 60 frames as a
+  second.
 - The design's "snapshot every 120 ticks" is the rules' history bound; the horizon is at most 120, so the look draws the
   whole recorded run and adds no snapshot of its own.
 - Stills are simulator evidence only.

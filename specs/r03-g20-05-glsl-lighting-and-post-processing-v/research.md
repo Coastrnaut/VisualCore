@@ -20,15 +20,17 @@ an estimate. The model is a prediction: nothing here is a measurement of the Swi
 | Scene records, compiler, flat drawing | R03-G20-04 | input, not edited |
 
 The other pieces are those of R03-G19-05 research §0, unchanged. The first three rows were awaited when the spec was
-drafted. R03-G19-05's look itself (`TimeglassShading` and its shaders) is not in the repository yet, so the lift waits.
+drafted. R03-G19-05's look itself (`TimeglassShading` and its shaders) is in the repository since `ca7d9fdf2`; the lift
+waits for that gate's record, not for its files (P14).
 
 ## D0 — Copy check (rule 13)
 
 - **Decision**: lift `GhostTrail` with its GLSL twin (spec Q1); nothing else.
-- **Compared**: the eleven round-three looks in the repository (none uses `ghostFade`, a presence or an echo band) and
-  the drafts of R03-G17-05 … R03-G19-05. Starlit Cartouche (round two) fades its trail ghosts by index, another formula.
-  The ghost weight, presence, past weight and band rule would be second copies. A pointer turn in GLSL would be one too,
-  but this look needs none (D4).
+- **Compared**: the eleven round-three looks in the repository when this was written (none uses `ghostFade`, a presence
+  or an echo band) and R03-G17-05 … R03-G19-05, of which Pendulum Timeglass's is committed since `ca7d9fdf2` (P14).
+  T-002 repeats the comparison. Starlit Cartouche (round two) fades its trail ghosts by index, another formula. The
+  ghost weight, presence, past weight and band rule would be second copies. A pointer turn in GLSL would be one too, but
+  this look needs none (D4).
 - **The band rule takes a scalar, not an axis.** `GhostTrail.tick(at:origin:pitch:)` and `vc_ghostTick` get the already
   computed coordinate. Pendulum Timeglass passes z, this game passes y, and the R03-G21-05 draft (Phase Garden) passes a
   plan radius. The caller owns the axis or the radius, so the third caller needs no change of the declaration. A pitch
@@ -123,9 +125,14 @@ mismatches of the direction-of-travel form; at every N in 16 … 20, 129,675 pai
 
 ## D8 — Refusal order
 
-`FieldRangeCheck.firstRefusal` over the encoding order: first any non-finite field, then the first out of range; then
-"filmOrder", "amplitudeSum", the palette count and stop counts, the backdrop channels, the glow fields and its soft
-start. `transitionFrames` accepts 0 or 16 … 60; 1 … 15 is a range refusal. A tier outside 0 … 3 is refused first.
+A tier outside 0 … 3 is refused first. Then `FieldRangeCheck.firstRefusal` over the 45 plain ranges in encoding order:
+any non-finite field, else the first out of range. Then `transitionFrames`, 0 or 16 … 60: its gap cannot be written as
+one range, so it is checked right after all plain ranges (P11). Then "filmOrder", "amplitudeSum", the palette count and
+stop counts, the backdrop count and channels, and "glow.softStart". A look with a wrong `transitionFrames` and a wrong
+`doorHold` therefore names `doorHold`.
+
+The fields of a broken `LitLight`, `GlowSetting` or `RadialGradient` are refused by those types before a look exists;
+three internal helpers give them this game's error and names (contracts/look.md).
 
 ## D9 — Flashes
 
@@ -144,14 +151,28 @@ counter's rule. A step runs forward, rests r frames, runs back and rests again.
   Only target patterns, tier 0 and N = 16 were searched, at every second window start.
 - **Decision**: opposite steps leave at least 6 resting frames, and the safety test runs that series on tl-015 and
   tl-019. The measured pixels of row 33 decide; the model only says where to look.
+- **The limit is right.** WCAG 2.x fails on more than three general flashes in one second, so 3 passes and 4 fails.
+- **The margin (analyze A1)** hides in the pairing: 8 counted swings are 4 flashes, 6 and 7 are both 3. Swings in the
+  worst window at N = 16, every window start of 180 frames: 8 without a rest, 8 with 4 resting frames (7 on tl-015), 7
+  with 5 (6 on tl-015), 6 with 6, 7 and 8 resting frames, on tl-015, tl-019 and tl-038. So 6 resting frames leave one
+  whole swing and one resting frame. The count stays 6 for swing thresholds of 0.08 … 0.12 and for windows of 60 or 61
+  frames. The analyze step ran this with the model's raster; it is not part of `run_all.py`.
+- **The series, frame by frame**: with r resting frames and x = k mod 2(N + r), step frame min(x, N) of a → b while x <
+  N + r, else frame min(x − N − r, N) of b → a. The resting frames are x = N … N + r − 1; steps start N + r frames
+  apart.
+- **One second is 60 frames only at 60 frames per second.** `RenderHost` asks for at most 60 today; a host that drew 120
+  and advanced the frame index with every drawing would double every count. R03-G20-06 keeps that rule.
 
 ## D10 — Stills and class order [M]
 
 - At 512 px the class order holds in 5 of 5 stills and every class is above the backdrop's mean. Smallest masks: present
   echo 20 px, open lintel 25, locked hub 25, free hub 28, future echo 37. At 256 px the present echo has 6 … 14 px, so
-  order and glow band are measured on 512-px draws that are not stored.
-- Glow band gains: tl-001 0.0602, tl-021 0.0480, tl-041 0.0573, tl-061 0.0507, tl-081 0.0400 (bound 0.02). The far
-  backdrop stays at or below 0.0216 (bound 0.05).
+  the order is measured on 512-px draws that are not stored.
+- Glow band gains predicted at 512 px: tl-001 0.0602, tl-021 0.0480, tl-041 0.0573, tl-061 0.0507, tl-081 0.0400. The
+  far backdrop stays at or below 0.0216 (bound 0.05).
+- **The band is judged at 1,024 px on all five levels (P1)**, bound 0.02, band 4 px and far limit 16 px as before; the
+  512-px gain is printed only. Pendulum Timeglass predicted 0.0218 … 0.0373 at 512 px and measured 0.0073 … 0.0299
+  there, and 0.0223 … 0.0527 at 1,024 px. The model has no figure for 1,024 px here.
 - **Gap (R6)**: no still holds an unwalked tile, a dim goal or a contact frame. The extra draws do: tl-001's start at
   tick 4 (contact 100 px, dim goal 315 px) and tl-063's start in the step 4 → 5 at frame 9 (contact 50, tile 861 at
   0.0949 against walked 0.1762, dim goal 85). The order holds in both, and in tl-002 at tick 5 and tl-001 at frame 9.

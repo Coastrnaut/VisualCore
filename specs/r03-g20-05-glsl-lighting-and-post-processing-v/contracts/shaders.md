@@ -66,9 +66,15 @@ trail pulse depend on the sector and the echo and are computed in the fragment.
 ## Moving vertex stage `tl_vertex` (programs 3, 6, 7)
 
 One text per program, expanded with `LitProgramSource.expandIncludes(_:named:)` as Pendulum Timeglass does. Attributes
-and varyings match `LitProgramUniforms.vertex`.
+and varyings match `LitProgramUniforms.vertex`. The block is the body of `main`. Before it stand `precision highp
+float;`, `TL_PROGRAM`, `#include "vc/code.glsl"`, `TL_SCALE` (`LabyrinthPartCodes.scale`), `TL_PANE_TOP`, `u_mvp`,
+`u_eye` and only this program's own uniforms, each inside its `#if`: `u_pane` for 3, `u_body` for 6, `u_cursor` and
+`u_shifts` for 7. `u_pane` and `u_body` are declared in both stages with the same type and precision.
 
 ```glsl
+    vec3 p = a_position;
+    vec3 n = a_normal;
+    int code = vc_vertexCode(a_uv.x, TL_SCALE);
 #if TL_PROGRAM == 3
     float c = u_pane.x;
     if (c > 0.0) {
@@ -109,13 +115,22 @@ and varyings match `LitProgramUniforms.vertex`.
 Header: `precision highp float;` in both stages, then `vc/lighting`, `lamp`, `glass`, `glassfilm`, `ghosttrail`, `wave`,
 `radial`, `code`, `fit`, `color`, `level`.
 
+A function compiles in every program that holds its text, used or not, so one that reads a uniform stands inside an
+`#if` over the programs that declare it: `tl_metal` in 0, 2 and 4, `tl_echo` in 5. `tl_dim` reads no uniform and stands
+in all. Each uniform is declared only in the programs of the table above. `vc_litSpecular` returns a `float`; `main`
+passes `vec3(shine)` as `spec` and the plain `shine` to `tl_metal`.
+
 ```glsl
+// every program 0 ... 8
 vec3 tl_dim(vec3 c, float albedo, float core, vec3 base, vec3 spec) {
     return vc_capLuminance(vc_litLamp(c, albedo, base, spec, core), TL_CAP);
 }
+#if TL_PROGRAM == 0 || TL_PROGRAM == 2 || TL_PROGRAM == 4
 vec3 tl_metal(vec3 base, float shine) {                                          // uncapped
     return vc_litLamp(TL_BRASS, u_albedo.z, base, vec3(0.0), u_metal.x) + TL_BRASS * shine;
 }
+#endif
+#if TL_PROGRAM == 5
 vec3 tl_echo(vec3 c, float t, vec3 base, vec3 spec) {
     float tau = u_stack.y;
     float past = vc_ghostPast(t, tau);
@@ -127,6 +142,7 @@ vec3 tl_echo(vec3 c, float t, vec3 base, vec3 spec) {
     return vc_capLuminance(vc_glassTint(u_night, lit, w * u_echo.z * pulse), TL_CAP)
         + vc_litLevelled(c, u_wave.z * vc_ghostPresence(t, tau));
 }
+#endif
 ```
 
 `main` per program: base and specular from `vc_litBase` and `vc_litSpecular`, the class of the code, then
@@ -139,12 +155,13 @@ vec3 tl_echo(vec3 c, float t, vec3 base, vec3 spec) {
   index at b, else 0.
 - **door**: uncoded: capped brass. Code 2: lintel, `mix` of capped brass and the levelled door light by o; else posts,
   and the pane of an unsplit door, capped brass.
-- **pane**: x across = 0.5 + (x − centre x) ÷ 0.56 for a door along x and 0.5 + (centre z − z) ÷ 0.56 for one along z,
-  so slot 0 is at the left from the authored camera's side (+x, +z); slot = clamp(floor(L · x), 0, L − 1); factor 1 or
-  slatDark after the cap 0.20; film thickness from the drawn y.
+- **pane**: x across = 0.5 + (x − centre x) ÷ TL_PANE_WIDTH for a door along x and 0.5 + (centre z − z) ÷ it for one
+  along z, so slot 0 is at the left from the authored camera's side (+x, +z); slot = clamp(floor(L · x), 0, L − 1);
+  factor 1 or slatDark after the cap 0.20; film thickness from the drawn y.
 - **dial**: L < 0: closed sector, no use. Code L: hub, frosted lamp or steel. Code s < L: open lamp with core openCore ·
-  use · pulse at position s ÷ L, or closed brass: cap(metal · closedShade · use, 0.25 · closedShade) (ruling R1).
-- **echoes**: t = `vc_ghostTick(v_world.y, 1.60, 0.25)`; the vertex stage never moves an echo.
+  use · pulse (`vc_travellingGain` with length 1 and rhythm 0 at position s ÷ L), or closed brass: cap(metal ·
+  closedShade · use, 0.25 · closedShade) (ruling R1).
+- **echoes**: t = `vc_ghostTick(v_world.y, TL_BAND_ORIGIN, TL_TICK_PITCH)`; the vertex stage never moves an echo.
 - **bodies**: stop 0: traveler. Else code 0 body, code 1 tag (glyph); an uncoded sentinel is all body and does not move.
 - **cursor**: frosted lamp at dimLevel for every code.
 - **verdict**: 1 the ring class, 2 the contact class.

@@ -8,15 +8,17 @@ are predictions until a run confirms them.
 
 - `python3 scripts/verify_environment.py` passes; the iOS 27.2 runtime is installed.
 - `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing.
-- R03-G20-04 is recorded, and R03-G19-05 is recorded (for every step after step 1).
+- R03-G19-05 is recorded before step 2 (the lift window). R03-G20-04 is recorded before step 4 (the scene install). The
+  model, the manifest, the probe and every draft need neither record (P6).
 
 ## Steps
 
 1. **Model** (row 2). `python3 -I -B .autonomy/private/lead-scripts/g2005/run_all.py .`
    Expect prediction digest `28f8c8427b32f35984e51355f822b042d9e0f47f3e736c68c1dcf90d3485a72d` and "0 self-checks failed
    of 220", in about 15 s.
-2. **Lift** (rows 6 … 14). `timeout 540 swift test --package-path Packages/VisualCore --filter GhostTrailTests`
-   Expect 6 tests; `python3 scripts/check_public_api.py` reads N + 5 (N from row 4), 0 undocumented.
+2. **Lift** (rows 6 … 11, 42 and 14; rows 12 and 13 after the push of step 3). `timeout 540 swift test --package-path
+   Packages/VisualCore --filter GhostTrailTests`. Expect 6 tests; `python3 scripts/check_public_api.py` reads N + 5 (N
+   from row 4), 0 undocumented.
 3. **Pendulum Timeglass unchanged** (rows 15 … 19). Expect its look digest as pinned and five stills with maxdiff 0/255.
 4. **Look on the host** (rows 22 … 25). `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
    TimeLockLabyrinthLook --skip TimeLockLabyrinthLookPinTests`, then the pin suite (row 24). Expect `PROBE
@@ -25,10 +27,10 @@ are predictions until a run confirms them.
 5. **Scene unchanged** (rows 26, 27): both exit 0.
 6. **Simulator** (rows 31 … 33): build once in the export, then the look and the safety runs, without the write switch.
    Expect 27 parity grids within 2/255, motion within 0.5 px, at most 32 uniform vectors per program (20 declared), at
-   most 3 flashes per window, 0 leaked GPU objects.
+   most 3 flashes per window (6 or 7 swings) with the control series beside them, 0 leaked GPU objects.
 7. **Stills** (rows 34 … 36): set `TEST_RUNNER_VC_WRITE_STILLS` in that shell to the absolute path of the export's
    `docs/apps/time-lock-labyrinth/stills-lit/ios27` and run `TimeLockLabyrinthLitStillTests` alone; copy the PNGs, write
-   `SHA256SUMS`, compare with limit 0.
+   `SHA256SUMS`, compare with limit 0. The glow band is judged at 1,024 px, at least 0.02 on all five levels (P1).
 8. **Look at the five stills** at full size and record one sentence each:
 
    | Still | Must be readable |

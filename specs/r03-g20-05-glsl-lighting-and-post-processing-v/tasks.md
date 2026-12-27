@@ -3,7 +3,8 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
 [contracts/look.md](contracts/look.md), [contracts/shaders.md](contracts/shaders.md),
 [contracts/ghost-trail.md](contracts/ghost-trail.md), [quickstart.md](quickstart.md),
-[checklists/look.md](checklists/look.md) (41 of 41; its corrections F1 … F22 are in the documents and bind here)
+[checklists/look.md](checklists/look.md) (41 of 41; its corrections F1 … F22 are in the documents and bind here).
+§Analyze amendments lists what the analyze step changed: A1 … A20 and P1 … P14
 
 **Format**: `- [ ] T-R03G2005-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` runs beside the other owners' open tasks, because it writes other files; `[USn]` names the user story
@@ -41,8 +42,8 @@ two iOS 26 steps inside row 13 belong to the ProjectM reference regression, not 
   the new line numbers.
 - **`<lift commit>`** is T-010's commit. When another gate's lift lands in `Packages/VisualCoreRendering/Sources` before
   row 37, the row is re-based on that commit and the tick names it.
-- **N** is the count that row 4 prints at T-001 (6,597 at tasks time). After the lift it is N + 5. A lift that another
-  gate commits in between is named in the tick and added to N.
+- **N** is the count that row 4 prints at T-001 (6,597 at tasks and at analyze time). After the lift it is N + 5. A lift
+  that another gate commits in between is named in the tick and added to N.
 - **`<export>`, `<clone>`, `<scratch>`:** a `git archive HEAD` export, an APFS clone of the repository and a scratch
   folder, all outside the Documents folder and written as relative paths. The real path stands only in the attested
   argv. The export is shared by several gates: it is refreshed only when no run of another gate uses it. Its
@@ -148,7 +149,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 ### Lessons carried (applied up front)
 
 - **The glow band at 512 px was predicted too bright** in R03-G19-05: 0.0218 … 0.0373 estimated, 0.0073 … 0.0299
-  measured. That gate had to judge at 1,024 px. See P1 below before the still suite is drafted.
+  measured. That gate had to judge at 1,024 px, and so does this one (P1).
 - **`glowBand` leaves out every pixel of its `parts`:** the emitting silhouettes are passed as `source` and as `parts`;
   the mask of every part is passed only for the far backdrop.
 - **Masks need depth.** `ProjectedCoverage` has no depth test: opaque classes come from a depth-tested CPU footprint;
@@ -184,8 +185,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     `contracts/look.md` and `contracts/shaders.md` beside it.
   - Work: FR-R03G2005-012 asks for the comparison with every round-three look before implement: read the looks that
     landed after research D0 was written, Pendulum Timeglass's among them, and correct the two sentences that call it
-    absent. Write the seams (P7) and one declaration per line (P5) into the contracts. From here on the lead alone
-    changes a name and tells every agent.
+    absent. The analyze step wrote the seams (P7), the internal helpers and one declaration per line (P5) into the
+    contracts and corrected the two sentences; check them against HEAD. From here on the lead alone changes a name and
+    tells every agent.
   - Expected: one lift candidate, `GhostTrail`, or a named second one with two real callers. A grep finds a declaration
     for every type and seam that a second agent uses. No look value changes.
   - Requirements: FR-R03G2005-008, FR-R03G2005-009, FR-R03G2005-012.
@@ -304,7 +306,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Work: refresh `<export>` from T-011's commit, clone the ANGLE frameworks into it with `cp -c -R`, write
     `.export-head`. Rows 14 and 15 run without the write switch. Row 16 runs with it, set to `<scratch>/pt-stills`,
     never to Pendulum's stored folder. On one differing pixel only the GLSL half is reverted, by a new commit, the
-    reason is recorded and P3 decides where the GLSL stays; rows 14 … 17 then run again.
+    reason is recorded, `vc/ghosttrail.glsl` stays shared (P3), and rows 14 … 17 run again.
   - Expected: row 14: 9 tests (2, 2 and 5), `PROBE ghost-parity` at most 2/255, ticks byte-equal, 0 leaks. Row 15: 1 and
     5 tests, the pinned digest and the grids as recorded by R03-G19-05. Row 16: 8 tests, 5 PNGs in the scratch folder.
     Row 17: 5 stills, largest difference 0/255. Then the pre-push scan is read and both commits are pushed.
@@ -356,7 +358,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     - `uncodedPartsStayDark`: `coded` false gives tile, rail, brass, closed sector, body and free hub, and no motion;
     - `panesShowThePattern`: slat ratio over the bed at least 1.76, the traveler behind a pane at least 3 times the pane
       over the bed; slot 0 at the left from the camera's side on doors along x and along z;
-    - `filmFollowsTheDrawnHeight`: 240, 360 and 480 nm at drawn y 0.16, 0.50 and 0.84, constant outside;
+    - `filmFollowsTheDrawnHeight`: 240, 360 and 480 nm within 1e-9 nm at drawn y 0.16, 0.50 and 0.84 (0.50 + 0.68 ÷ 2
+      is not the literal 0.84 in Double), constant outside;
     - `panesAreFarToNear`: the order of `SphereFraming.farToNear` over the gate cells, ties by gate index, at most 4 in
       a curriculum scene, 6 in `r03-g20-wide`.
   - Expected: `PROBE codes 200 1056648 0`; 8 tests.
@@ -380,10 +383,12 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift`, `TL/Experience/TimeLockLabyrinthLitDrawing.swift`
     (scratch).
   - Work: `TL_PROGRAM` selects one `main`; constants interpolated from `LabyrinthShading` through `GLSLLiteral`;
-    `tl_dim`, `tl_metal`; the pane's output `vec4(encoded * alpha, alpha)`; `highp` in both stages. The drawing on
-    `LitPartDrawing`, `LitDrawingLifecycle` and `CodedPartCache`; `translucentClasses` `[3]`; the order backdrop, board,
-    route, door, dial, echoes, bodies, cursor, verdict, pane; frame and pane as two parts of one coded door.
-  - Expected: no `vc_` definition; no blend, cull or sort of its own; 17, 16, 15, 17 and 5 uniform vectors at most.
+    `tl_dim`, `tl_metal`, each inside the `#if` of the programs that declare its uniforms; the pane's output
+    `vec4(encoded * alpha, alpha)`; `highp` in both stages. The drawing on `LitPartDrawing`, `LitDrawingLifecycle` and
+    `CodedPartCache`; `translucentClasses` `[3]`; the order backdrop, board, route, door, dial, echoes, bodies, cursor,
+    verdict, pane; frame and pane as two parts of one coded door.
+  - Expected: no `vc_` definition; no blend, cull or sort of its own; no program holds a function that reads a uniform
+    it does not declare; 17, 16, 15, 17 and 5 uniform vectors at most.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-003, FR-R03G2005-005, FR-R03G2005-011.
   - Depends on: T-R03G2005-003.
 - [ ] T-R03G2005-017 [P] [US1] (agent A) The parity grids, the composite and the program checks.
@@ -424,9 +429,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Depends on: T-R03G2005-015.
 - [ ] T-R03G2005-020 [P] [US2] (agent D) The echo program.
   - Files: `TL/Experience/TimeLockLabyrinthShaders.swift` (scratch).
-  - Work: `tl_echo` of contracts/shaders.md with `vc_ghostTick(v_world.y, 1.60, 0.25)`, `vc_ghostPast`,
-    `vc_ghostWeight`, `vc_ghostPresence`; `u_ghost`, `u_echo`, `u_wave`, `u_night`, `u_stack`. The vertex stage never
-    moves an echo.
+  - Work: `tl_echo` of contracts/shaders.md with `vc_ghostTick(v_world.y, TL_BAND_ORIGIN, TL_TICK_PITCH)`,
+    `vc_ghostPast`, `vc_ghostWeight`, `vc_ghostPresence`; `u_ghost`, `u_echo`, `u_wave`, `u_night`, `u_stack`. The
+    vertex stage never moves an echo.
   - Expected: 17 uniform vectors; opaque and depth tested; the include, no copy of it.
   - Requirements: FR-R03G2005-001, FR-R03G2005-004.
   - Depends on: T-R03G2005-016.
@@ -465,8 +470,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 - [ ] T-R03G2005-023 [P] [US3] (agent B) The states at rest and the lit classes.
   - Files: `TL/Scene/LabyrinthPartCodes.swift`, `TL/Scene/LabyrinthShading.swift` (scratch).
   - Work: `LabyrinthStateUniforms` ("from records, level and present only; arrays padded to 6 gates, 8 slots, 3
-    sentinels"): indices, goal, centres, `spansZ`, closure, open, locked, slots, verdict, `hasPane`; `partClass`; the
-    lintel, goal, ring and contact classes.
+    sentinels"): indices, goal, centres, `spansZ`, closure, open, locked, slots, verdict, `panes` with `hasPane`;
+    `partClass`; the lintel, goal, ring and contact classes.
   - Expected: the verdict comes from the record's prefix only; no rule of the play is computed again; padding through
     `UniformArrayPadding`.
   - Requirements: FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008.
@@ -532,7 +537,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     (scratch).
   - Work: `tl_vertex` for programs 3, 6 and 7, expanded through `LitProgramSource.expandIncludes(_:named:)`; the clip
     rule of a pane at closure 0; `update`, `setTransition` with every cut of plan §Fail-closed paths, `setBeat`,
-    `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` through `EffectScene.glowWrapped`, `glow(of:)`.
+    `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` through `EffectScene.glowWrapped`, `glow(of:)`; the two
+    cache keys of a door during a step (contracts/look.md §Coded copies during a step).
   - Expected: a frame of a step writes uniforms only and builds no renderer; panes of either snapshot stay listed for
     the whole step; the beat comes from the caller and is 0 under Reduce Motion.
   - Requirements: FR-R03G2005-007, FR-R03G2005-010, FR-R03G2005-011.
@@ -544,16 +550,21 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Work:
     - `movedVerticesProjectWithinHalfAPixel`: traveler, sentinel, rail, pointers and pane at 512 × 512 px;
     - `aStepIsByteEqualInBothDirections`: tl-001's step 4 → 5, N = 18, frames 9 and 15;
-    - `glowLeavesTheSilhouettes`: tiers 0 and 3, `PROBE glow-band <id> <gain>`, at the size P1 decides;
-    - `oneBeatDoesNotFlash` (tl-015's target, tick 2, 263 frames at 128 px) and `opposingStepsDoNotFlash` (tl-015 ticks
-      2 and 3, tl-019 ticks 1 and 2, N = 16, 6 resting frames, 180 frames each), each with `PROBE flash <sequence>
-      <max> <largest change>`;
+    - `glowLeavesTheSilhouettes`: tiers 0 and 3, all five levels at 1,024 px, where the band is judged;
+      `PROBE glow-band <id>-<size> <gain>` there and, printed only, at 512 px (P1);
+    - `oneBeatDoesNotFlash` (tl-015's target, tick 2, 263 frames at 128 px, largest change above 0) and
+      `opposingStepsDoNotFlash` (tl-015 ticks 2 and 3, tl-019 ticks 1 and 2, N = 16, r = 6 resting frames, 180 frames
+      each), each with `PROBE flash <sequence> <max> <largest change>`. Frame k of a series: x = k mod 2(N + r); for x <
+      N + r step frame min(x, N) of a → b, else frame min(x − N − r, N) of b → a. The same series with r = 0 is a
+      control, printed as `<sequence>-control` and not judged. From frame 2 to frame N − 1 of a step `partBuilds` does
+      not grow, unless `retiredCount` had passed the shared limit;
     - `reduceFlashingHalvesTheGlow`; `reduceMotionHoldsTheBeatAndCuts`: two frame indices byte-equal, any frame of a
       step draws the end tick; ticks that are not adjacent, a given length of 1 … 15 and two snapshots that disagree
       cut to the end tick (P4).
-  - Expected: at most 0.5 px; pairs byte-equal; at most 3 flashes in any 60-frame window (3 predicted, so there is no
-    margin; a 4 is a failed attempt and goes to the lead, never to a looser bound), largest change of each series at
-    least 0.1; band at least 0.02, far backdrop below 5 %, tier 3 below 0.005; the limiter runs under Reduce Flashing.
+  - Expected: at most 0.5 px; pairs byte-equal; at most 3 flashes in any 60-frame window (3 predicted, from 6 swings
+    where 8 make a fourth flash; a 4 is a failed attempt and goes to the lead, never to a looser bound), largest change
+    of each series at least 0.1; controls of 4, and a control below 4 is a finding about the test, named in the tick;
+    band at least 0.02, far backdrop below 5 %, tier 3 below 0.005; the limiter runs under Reduce Flashing.
   - Requirements: FR-R03G2005-007, FR-R03G2005-009, FR-R03G2005-010; SC-R03G2005-001, SC-R03G2005-004 …
     SC-R03G2005-006; US4-1, US4-2, US4-3; E14.
   - Depends on: T-R03G2005-025.
@@ -570,6 +581,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Work:
     - `digestAndLines`: the six lines, each ended by LF; prints `PROBE tl-look-digest <hex>`;
     - `invalidLooksAreRefused`: at least 12 looks in research D8's order, each naming its field, `r3-g20.look` for all;
+      "light.", "glow." and "backdrop.<name>." fields through the three internal helpers of `LabyrinthLook`;
       one of them with an early value out of range and a late NaN, where the NaN is named; the standard table is never
       refused;
     - `varietyRangesHold`: 100 stored entries accepted, N 16 … 20, beat periods 218 … 267; no entry, a bad value or an
@@ -584,8 +596,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 - [ ] T-R03G2005-031 [P] [US5] (agent B) Refusals, tiers, encoding, digest and governor.
   - Files: `TL/Scene/TimeLockLabyrinthLook.swift` (scratch).
   - Work: `LabyrinthLook.init(values:)` in the refusal order through `FieldRangeCheck.firstRefusal`, the gap of
-    `transitionFrames` after the plain ranges (P11); `LabyrinthLookTable.standard`, `look(tier:)`, `lines()`, `digest`,
-    `governor(level:budget:)` (seconds, 1/60).
+    `transitionFrames` right after the plain ranges (P11); the helpers `light`, `glow` and `backdrop`;
+    `LabyrinthLookTable.standard`, `look(tier:)`, `lines()`, `digest`, `governor(level:budget:)` (seconds, 1/60).
   - Expected: the predicted digest; tier, light, 46 numbers, all stops, all backdrops, glow; tier 3 writes "none".
   - Requirements: FR-R03G2005-010, FR-R03G2005-011.
   - Depends on: T-R03G2005-027.
@@ -623,7 +635,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     look lifts it (research D0). Read `git grep -n -F -e "func opening(" HEAD --
     Packages/ExperiencesRound03/PhaseGarden/Scene`. No line: `doorShare` stays local and R03-G21-05 finds it. A line:
     this gate lifts, by P2, before T-035.
-  - Expected: one of the two answers, quoted in the tick.
+  - Expected: no line, because this look is committed before Phase Garden's (P2); else the lift, quoted in the tick.
   - Requirements: FR-R03G2005-012.
   - Depends on: T-R03G2005-013.
 - [ ] T-R03G2005-035 (lead) Install agent B's three files and agent C's test file; run the look suite twice on one tree.
@@ -677,8 +689,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Work: `TimeLockLabyrinthExperience` and its tests gain the four products of T-004 and `VisualCoreEffects` with
     `condition: .when(platforms: [.iOS])`. Read every reference of D and A against the installed scene API, because
     macOS compiles these files empty.
-  - Expected: row 30 lists the file; row 38 prints 516 public declarations (292 and 224, P5), 0 undocumented; another
-    count is explained in the tick by name.
+  - Expected: row 30 lists the file; row 38 prints 522 public declarations (292 and 230, A7), 0 undocumented; another
+    count is explained in the tick by name. `git grep -n ForTesting -- Packages/ExperiencesRound03/TimeLockLabyrinth` is
+    read: every seam stands inside `#if DEBUG || VISUALCORE_AUTOMATION`, because only CI builds these files in Release.
   - Check: `tl-no-vc-copy` (row 30): `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int|mat2) vc_[A-Za-z]+\(" --
     Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift`.
   - Check: `documented-decls` (row 38): `python3 scripts/check_public_api.py --packages
@@ -712,7 +725,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
 - [ ] T-R03G2005-040 (lead) Safety, with the flat still suite.
   - Files: none.
   - Work: the shell holds **no** write switch, because `TimeLockLabyrinthStillTests` writes files of the same names.
-  - Expected: 14 tests, 11 and the 3 flat ones; at most 3 flashes, the largest change of each step series at least 0.1;
+  - Expected: 14 tests, 11 and the 3 flat ones; at most 3 flashes, the largest change of each step series at least 0.1,
+    the two control series quoted;
     the fallback; 0 leaks; the fingerprint unchanged; the five flat digests equal
     `docs/apps/time-lock-labyrinth/stills/ios27/SHA256SUMS`, read line by line.
   - Check: `sim-27-safety-x` (row 33): `python3 <export>/scripts/xcodebuild_package.py --package
@@ -726,9 +740,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     `tl-081.png`, `SHA256SUMS`).
   - Work: empty the export's `stills-lit/ios27` folder; set `TEST_RUNNER_VC_WRITE_STILLS` to its absolute path in the
     shell of row 34 only. Then copy the five PNGs **by name** and write `SHA256SUMS` over them with `shasum -a 256`.
-  - Expected: 6 tests; class order in seven scenes, band, drawn checks and tl-001's pairs pass. A band below 0.02 is a
-    failed attempt on record: no bound and no level changes without a dated amendment with the measured value. Then 5
-    stills with a largest difference of 0/255 and `SHA256SUMS: ok (5 stills)`.
+  - Expected: 6 tests; class order in seven scenes, band, drawn checks and tl-001's pairs pass. A band below 0.02 at
+    1,024 px is a failed attempt on record: no bound and no level changes without a dated amendment with the measured
+    value. Then 5 stills with a largest difference of 0/255 and `SHA256SUMS: ok (5 stills)`.
   - Check: `stills-27-x` (row 34): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitStillTests --result-name r03g2005-stills-27-x`.
@@ -821,7 +835,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     quickstart, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
     - R03-G20-06: at least 6 resting frames before a step in the opposite direction; at least 10 frames between two
-      cuts, whatever causes them; picking follows the moving traveler, cursor and pointers;
+      cuts, whatever causes them; a frame index of at most 60 a second; picking follows the moving traveler, cursor and
+      pointers;
     - the gate that adds the experience core (at the latest R03-G20-10): `qualityTiers` equal to the look table's four;
     - R03-G20-09: shader source pins and the visual replay golden;
     - R03-G19-06: its opposite steps are counted the same way before a pace is chosen (O3);
@@ -978,8 +993,9 @@ T-003, T-049 and T-050 hold every requirement and are left out of the table.
 
 ## Points for the lead
 
-**Ruling of 2026-12-27 (lead): all fourteen points are decided as recommended.** The analyze step carries P1, P3, P5 …
-P9, P11, P13 and P14 into the documents. For P2 the order is: this look is committed before Phase Garden's.
+**Ruling of 2026-12-27 (lead): all fourteen points are decided as recommended.** The analyze step carried them into the
+documents (§Analyze amendments); where a point below still describes the former text, the documents hold. For P2 the
+order is: this look is committed before Phase Garden's.
 
 - **P1: The glow band's measuring size.** SC-R03G2005-005 and plan row 34 judge the band at 512 px, predicted 0.0400 …
   0.0602. R03-G19-05 predicted 0.0218 … 0.0373 at 512 px, measured 0.0073 … 0.0299 and had to judge at 1,024 px
@@ -1043,3 +1059,52 @@ P9, P11, P13 and P14 into the documents. For P2 the order is: this look is commi
   itself, which can never differ. The specification speaks of a beat period of 240 frames for the flash test, but
   tl-015's own pace gives 263. *Recommendation:* correct the first in T-002; let `<t001 commit>` be the last commit that
   touched the game, as here; test 263 frames and write "one beat period (263 frames for tl-015)".
+
+## Analyze amendments
+
+Applied on 2026-12-27 by the analyze step. A1 … A20 are its findings, P1 … P14 the ruled points above. Changes of
+meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control series); all others clarify.
+
+- **A1** (research D9, spec SC-006, plan, T-029, T-040): the step series is defined frame by frame, the margin is stated
+  in swings (6 against 8), and a control series without a rest shows that the counter can reach 4.
+- **A2** (contracts/shaders.md, T-016): `tl_metal` and `tl_echo` stand inside the `#if` of the programs that declare
+  their uniforms; otherwise every other program fails to compile and the game draws flat.
+- **A3** (contracts/look.md, data-model, T-023): `LabyrinthStateUniforms` stores `panes`; `hasPane` cannot be derived
+  from the closure.
+- **A4** (contracts/look.md, T-028): the doors of the two snapshots of a step have two cache keys, and the upper door
+  supplies only a pane that the lower one lacks.
+- **A5** (contracts/shaders.md): the vertex body declares `p`, `n` and `code`; the text before `main` is listed.
+- **A6** (contracts/shaders.md): `vc_litSpecular` is a float; the lamp and glass functions get `vec3(shine)`.
+- **A7** (contracts/look.md, plan row 38, T-037): 522 public declarations, 292 and 230, in place of 516.
+- **A8** (contracts/look.md, T-030, T-031): the "light.", "glow." and "backdrop.<name>." refusals come from three
+  internal helpers; `init(values:)` cannot raise them.
+- **A9** (plan, T-029): `oneBeatDoesNotFlash` also asks for a change above 0; a drawing that ignored the beat passed.
+- **A10** (plan, T-029): "a frame of a step changes uniforms only" is asserted through `partBuilds`.
+- **A11** (research D9, plan §Carry-forward, spec §Assumptions, T-048): 60 frames are one second only while the frame
+  index advances at most 60 times a second; handed to R03-G20-06.
+- **A12** (spec §Canonical encoding): the sentence names the order of R5 and names the light once.
+- **A13** (contracts/shaders.md, T-020): band origin, pitch and pane width are named constants, not literals.
+- **A14** (contracts/look.md, T-014): the pane's top comes from the compiler; the film test has a tolerance of 1e-9 nm.
+- **A15** (contracts/shaders.md): the dial pulse has length 1 and rhythm 0.
+- **A16** (contracts/look.md): the sentence on a memberwise initialiser is gone; `GlowLitScene` is an extension.
+- **A17** (checklists/look.md): F1 … F22.
+- **A18** (T-012): a reverted GLSL half leaves `vc/ghosttrail.glsl` shared, as proof 3 already says.
+- **A19** (T-037): the test seams are read against their `#if`, because no row compiles the iOS files in Release.
+- **A20** (T-002): the task checks the contracts that this step corrected instead of writing them.
+- **P1** (spec SC-005, plan row 34, research D10, quickstart, T-029, T-041): the glow band is judged at 1,024 px.
+- **P2** (plan §Neighbouring lifts and §Order of work, T-034): this look comes before Phase Garden's; the other case is
+  written down.
+- **P3** (contracts/ghost-trail.md proof 3, plan §Order of work, T-012): the GLSL stays shared in every case.
+- **P4** (plan §Tests by name): each path names the test that holds it.
+- **P5** (contracts/look.md): one public declaration per line with its own `///`; the count is A7's.
+- **P6** (quickstart, plan §Order of work): which record is needed before which step.
+- **P7** (contracts/look.md §Test seams): `useSnapshotForTesting(_:)` and the shared switches.
+- **P8** (plan §CI timing): the next free letter, read at T-044.
+- **P9** (plan §Tests by name): Swift Testing for the lit suites, XCTest for `GhostTrailParityTests`, one digest
+  literal.
+- **P10** (plan row 39): Pendulum Timeglass's build folders are removed too and its three files are read.
+- **P11** (research D8, contracts/look.md, T-031): `transitionFrames` is checked right after all plain ranges.
+- **P12** (plan row 44, T-046): the script tests may be cited.
+- **P13** (plan §Order of work): two commits, one export, rows 14 … 17, push, then rows 12 and 13.
+- **P14** (research §0 and D0, plan, spec): Pendulum's look is committed; `<t001 commit>` is the last commit that
+  touched the game; the beat period is 263 frames.

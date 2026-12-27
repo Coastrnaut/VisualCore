@@ -1,13 +1,16 @@
 # Contract: R03-G20-05 — Time-Lock Labyrinth look (Swift declarations)
 
-Everything here is **proposed**; no block has been compiled. Reason code of every refusal: `r3-g20.look`. The GLSL side
-is [shaders.md](shaders.md), the lift [ghost-trail.md](ghost-trail.md). R1 … R7 are the rulings of plan §Rulings;
-the text follows their recommendations. Doc comments belong to the contract; only bodies are left out.
+Everything here is **proposed**; the declarations were type-checked with empty bodies, nothing was built or run. Reason
+code of every refusal: `r3-g20.look`. The GLSL side is [shaders.md](shaders.md), the lift
+[ghost-trail.md](ghost-trail.md). R1 … R7 are the rulings of plan §Rulings; the text follows their recommendations. Doc
+comments belong to the contract; only bodies are left out.
 
 - **Declarations**: `check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth` prints 292 today
-  (`R03-G20-04.documented-decls`). The blocks below hold 119 public lines, without the properties of
-  `LabyrinthLookValues` and the four protocol members of the drawing. The growth is not predicted here; the tasks step
-  freezes it after a scratch compile (O2).
+  (`R03-G20-04.documented-decls`). One public declaration stands on each line with its own `///` (P5). The blocks below,
+  the 51 variables of `LabyrinthLookValues` and the four protocol members of the drawing give 230, so row 38 is
+  predicted to print 522 (O2; counted by the repository's own rule over these blocks, class line included).
+- **Internal members** named here (no `public`) are part of the contract too: the test targets reach them through
+  `@testable import`.
 - **Digest**: the model encodes the standard table to
   `87c5d40e197e101cc9fe39ba0d701ec245331fc945cb8ef8af324ed1d5936e64` (predicted; the pin follows the RECORD rule).
 
@@ -20,9 +23,11 @@ the text follows their recommendations. Doc comments belong to the contract; onl
 public enum LabyrinthLookError: Error, Sendable, Equatable {
     /// A tier outside 0 … 3; the value given.
     case tier(Int)
-    /// The first refused field and the value found (NaN stays NaN). Fields: a look field's own name, "light.<field>",
-    /// "filmOrder" (filmMin), "amplitudeSum", "palettes" and "backdrops" (the count found), "palette.<name>" (its stop
-    /// count), "backdrop.<name>.inner.r" … ".falloff", "glow.<field>", "variety.<name>".
+    /// The first refused field and the value found (NaN stays NaN). Fields: a look field's own name, "filmOrder"
+    /// (filmMin), "amplitudeSum", "palettes" and "backdrops" (the count found), "palette.<name>" (its stop count),
+    /// "backdrop.<name>.inner.r" … ".outer.b" (a channel above 0.05), "glow.softStart", "variety.<name>"; and, only
+    /// from
+    /// the internal helpers below, "light.<field>", "glow.<field>" and "backdrop.<name>.<field>".
     case range(field: String, value: Double)
     /// A part whose codes cannot be built ("route 0", "door 1", "dial 2", "sentinel 0", "cursor 0").
     case codes(part: String)
@@ -34,8 +39,16 @@ public enum LabyrinthLookError: Error, Sendable, Equatable {
 ///
 /// Range: five cases. Cost: O(1). Deterministic.
 public enum LabyrinthPalette: String, Sendable, CaseIterable {
-    /// Warm brass, pale verdigris, ember, cold night and green aurora.
-    case brass, verdigris, ember, nocturne, aurora
+    /// Warm brass.
+    case brass
+    /// Pale verdigris.
+    case verdigris
+    /// Ember.
+    case ember
+    /// Cold night; also the palette of an unknown name.
+    case nocturne
+    /// Green aurora.
+    case aurora
     /// The palette named `name`; nocturne for an unknown name. Range: any string. Cost: O(1). Deterministic.
     public init(name: String)
 }
@@ -68,40 +81,92 @@ public struct LabyrinthLook: Sendable, Equatable {
     public let tier: Int
     /// The shared key light, hemisphere ambient and specular settings.
     public let light: LitLight
-    /// Albedo of the bed, the stone tiles, the brass and the steel, each 0 … 1.
-    public let bedAlbedo: Double, stoneAlbedo: Double, brassAlbedo: Double, steelAlbedo: Double
-    /// Constant lamp cores of bed, tiles, goal ring and rails, each 0 … 1.
-    public let bedCore: Double, tileCore: Double, goalCore: Double, railCore: Double
-    /// Constant lamp cores of brass, locked hubs, sentinel bodies and the traveler, each 0 … 1.
-    public let brassCore: Double, steelCore: Double, bodyCore: Double, travelerCore: Double
-    /// Constant lamp cores of echoes, open sectors and every dim lamp (glyphs, free hubs, cursor, contact), 0 … 1.
-    public let echoCore: Double, openCore: Double, dimLevel: Double
-    /// A walked tile's share of the traveler's light, 0 … 1, and its core's gain, 1 … 3.
-    public let walkedTint: Double, walkedGain: Double
-    /// The colour shares of rails, sentinel bodies and panes, each 0 … 1.
-    public let railTint: Double, bodyTint: Double, panelTint: Double
+    /// Albedo of the bed, 0 … 1.
+    public let bedAlbedo: Double
+    /// Albedo of the stone tiles, 0 … 1.
+    public let stoneAlbedo: Double
+    /// Albedo of the brass, 0 … 1.
+    public let brassAlbedo: Double
+    /// Albedo of the steel, 0 … 1.
+    public let steelAlbedo: Double
+    /// Constant lamp core of the bed, 0 … 1.
+    public let bedCore: Double
+    /// Constant lamp core of the tiles, 0 … 1.
+    public let tileCore: Double
+    /// Constant lamp core of the goal ring, 0 … 1.
+    public let goalCore: Double
+    /// Constant lamp core of the rails, 0 … 1.
+    public let railCore: Double
+    /// Constant lamp core of the brass, 0 … 1.
+    public let brassCore: Double
+    /// Constant lamp core of a locked hub, 0 … 1.
+    public let steelCore: Double
+    /// Constant lamp core of a sentinel's body, 0 … 1.
+    public let bodyCore: Double
+    /// Constant lamp core of the traveler, 0 … 1.
+    public let travelerCore: Double
+    /// Constant lamp core of the echoes, 0 … 1.
+    public let echoCore: Double
+    /// Constant lamp core of an open sector, 0 … 1.
+    public let openCore: Double
+    /// Core of every dim lamp (glyphs, free hubs, cursor, contact), 0 … 1.
+    public let dimLevel: Double
+    /// A walked tile's share of the traveler's light, 0 … 1.
+    public let walkedTint: Double
+    /// The gain of a walked tile's core, 1 … 3.
+    public let walkedGain: Double
+    /// The sentinel colour's share of a rail, 0 … 1.
+    public let railTint: Double
+    /// The sentinel colour's share of a body, 0 … 1.
+    public let bodyTint: Double
+    /// The door light's share of a pane's glass, 0 … 1.
+    public let panelTint: Double
     /// The factor of a closed sector, 0 … 1; its cap is 0.25 times this factor (R1).
     public let closedShade: Double
     /// The gain of the slot in use, 1 … 2.
     public let slotGain: Double
-    /// The factor of a pane's closed slats, 0 … 1, and the pane's opacity, 0.2 … 0.8.
-    public let slatDark: Double, panelAlpha: Double
-    /// The echo tints toward the door light (past) and clear glass (future), each 0 … 1.
-    public let pastTint: Double, futureTint: Double
-    /// The lit shares of path and sweep echoes over the night, each 0 … 1.
-    public let pathShare: Double, sweepShare: Double
-    /// The ghost fade: life 1 … 24 ticks, curve 0.5 … 4, lowest weight 0.1 … 0.8.
-    public let ghostLife: Double, ghostCurve: Double, ghostFloor: Double
-    /// Emitted luminances of traveler, present echo, open lintel, lit goal ring and escape rings, each 0 … 1.5.
-    public let travelerLevel: Double, presentLevel: Double, openLevel: Double, goalLevel: Double, ringLevel: Double
-    /// Film thickness at a pane's foot and top in nm, 100 … 1,000 and rising; refractive index 1.2 … 2.0.
-    public let filmMin: Double, filmMax: Double, filmIndex: Double
+    /// The factor of a pane's closed slats, 0 … 1.
+    public let slatDark: Double
+    /// A pane's opacity, 0.2 … 0.8.
+    public let panelAlpha: Double
+    /// The past echoes' tint toward the door light, 0 … 1.
+    public let pastTint: Double
+    /// The future echoes' tint toward clear glass, 0 … 1.
+    public let futureTint: Double
+    /// The lit share of a path echo over the night, 0 … 1.
+    public let pathShare: Double
+    /// The lit share of a sweep echo over the night, 0 … 1.
+    public let sweepShare: Double
+    /// The ghost fade's life, 1 … 24 ticks.
+    public let ghostLife: Double
+    /// The ghost fade's curve, 0.5 … 4.
+    public let ghostCurve: Double
+    /// The ghosts' lowest weight, 0.1 … 0.8.
+    public let ghostFloor: Double
+    /// The traveler's emitted luminance, 0 … 1.5.
+    public let travelerLevel: Double
+    /// The present echo's emitted luminance, 0 … 1.5.
+    public let presentLevel: Double
+    /// An open lintel's emitted luminance, 0 … 1.5.
+    public let openLevel: Double
+    /// The lit goal ring's emitted luminance, 0 … 1.5.
+    public let goalLevel: Double
+    /// An escape ring's emitted luminance, 0 … 1.5.
+    public let ringLevel: Double
+    /// Film thickness at a pane's foot in nm, 100 … 1,000, below `filmMax`.
+    public let filmMin: Double
+    /// Film thickness at a pane's top in nm, 100 … 1,000.
+    public let filmMax: Double
+    /// The film's refractive index, 1.2 … 2.0.
+    public let filmIndex: Double
     /// The film's strength, 0 … 1.
     public let filmShare: Double
     /// The trail pulse's length as a share of the run, 0.05 … 1.
     public let pulseLength: Double
-    /// The amplitude of trail and door pulse, 0 … 0.3, and of the breath, 0 … 0.1; together at most 0.4.
-    public let pulseAmplitude: Double, rhythmAmplitude: Double
+    /// The amplitude of trail and door pulse, 0 … 0.3; with the rhythm at most 0.4.
+    public let pulseAmplitude: Double
+    /// The amplitude of the breath, 0 … 0.1.
+    public let rhythmAmplitude: Double
     /// The beat period in frames before the pace, 60 … 720.
     public let beatPeriod: Int
     /// The length of a step in frames before the pace, 0 (cut) or 16 … 60.
@@ -114,8 +179,7 @@ public struct LabyrinthLook: Sendable, Equatable {
     public let backdrops: [RadialGradient]
     /// The tier's glow, nil at tier 3; its soft start lies above 0.25.
     public let glow: GlowSetting?
-    /// A checked look from a base and named changes; the memberwise initialiser is internal and the test target reaches
-    /// every field through it. Range: as the fields. Cost: O(1). Deterministic.
+    /// A checked look of `values`, a base with named changes. Range: as the fields. Cost: O(1). Deterministic.
     /// - Throws: `LabyrinthLookError`, the first failure in research D8's order.
     public init(values: LabyrinthLookValues) throws(LabyrinthLookError)
     /// The five linear colours of `palette`. Range: five colours. Cost: O(1). Deterministic.
@@ -127,6 +191,19 @@ public struct LabyrinthLook: Sendable, Equatable {
     public func transitionLength(variety: LabyrinthVariety) -> Int
     /// round(beatPeriod ÷ sweepPace), 218 … 267 for the standard table. Cost: O(1). Deterministic.
     public func beatPeriod(variety: LabyrinthVariety) -> Int
+    /// The brightest channel a backdrop may have, 0.05.
+    static let backdropChannelCap: Double = 0.05
+    /// A shared light, its refusal reported as "light.<field>" (`LitLight.refusal`). Cost: O(1). Deterministic.
+    static func light(keyLight: SIMD3<Double>, keyIntensity: Double, ambientSky: SIMD3<Double>,
+                      ambientGround: SIMD3<Double>, specularPower: Double,
+                      specularIntensity: Double) throws(LabyrinthLookError) -> LitLight
+    /// A shared glow with its soft start above `LabyrinthShading.cap`, its refusal reported as "glow.<field>". Cost:
+    /// O(1). Deterministic.
+    static func glow(threshold: Double, knee: Double, intensity: Double, radius: Int,
+                     quality: Int) throws(LabyrinthLookError) -> GlowSetting
+    /// A shared gradient, its refusal reported as "backdrop.<name>.<field>". Cost: O(1). Deterministic.
+    static func backdrop(palette: LabyrinthPalette, inner: SIMD3<Double>, outer: SIMD3<Double>, radius: Double,
+                         falloff: Double) throws(LabyrinthLookError) -> RadialGradient
 }
 
 /// The unchecked numbers of one look: every stored property of ``LabyrinthLook`` as a `var` of the same name.
@@ -136,6 +213,8 @@ public struct LabyrinthLookValues: Sendable, Equatable {
     /// The standard values of `tier`. Range: 0 … 3; another tier gives tier 3's numbers with that tier number, which
     /// the look then refuses. Cost: O(1). Deterministic.
     public init(tier: Int)
+    // Then 51 lines `public var <name>: <type>`, one per stored property of `LabyrinthLook` in its order, each with the
+    // `///` line of that property.
 }
 
 /// The four tiers, their canonical encoding and digest.
@@ -163,17 +242,78 @@ public struct LabyrinthLookTable: Sendable, Equatable {
 ///
 /// Range: 23 cases. Cost: O(1). Deterministic.
 public enum LabyrinthPartClass: Int, Sendable, CaseIterable {
-    /// The classes of spec §Surface classes in table order.
-    case bed, tile, tileWalked, goalDim, goalLit, rail, glyph, brass, lintelOpen, pane, sectorOpen, sectorClosed,
-         hubFree, hubLocked, echoPast, echoPresent, echoFuture, sweep, traveler, body, ring, contact, backdrop
+    /// The bed.
+    case bed
+    /// An unwalked tile.
+    case tile
+    /// A walked tile.
+    case tileWalked
+    /// The goal ring, not reached.
+    case goalDim
+    /// The goal ring of an escaped run.
+    case goalLit
+    /// A sentinel's rail.
+    case rail
+    /// A sentinel's badge or tag.
+    case glyph
+    /// Posts and dark lintels.
+    case brass
+    /// The lintel of an open gate.
+    case lintelOpen
+    /// A closed gate's pane.
+    case pane
+    /// An open slot of a dial.
+    case sectorOpen
+    /// A closed slot of a dial.
+    case sectorClosed
+    /// A free hub; the cursor draws as this class.
+    case hubFree
+    /// A locked hub.
+    case hubLocked
+    /// A path echo behind the present.
+    case echoPast
+    /// The path echo at the present.
+    case echoPresent
+    /// A path echo ahead of the present.
+    case echoFuture
+    /// A sentinel's echo.
+    case sweep
+    /// The traveler.
+    case traveler
+    /// A sentinel's body.
+    case body
+    /// An escape ring.
+    case ring
+    /// A contact frame.
+    case contact
+    /// The backdrop quad.
+    case backdrop
 }
 
 /// The GLSL program of a part; the raw value is `TL_PROGRAM`.
 ///
 /// Range: 0 … 9. Cost: O(1). Deterministic.
 public enum LabyrinthProgram: Int, Sendable, CaseIterable {
-    /// Nine part programs, then the backdrop quad's; `pane` is the translucent one.
-    case board, route, door, pane, dial, echoes, bodies, cursor, verdict, backdrop
+    /// Ground and corridors.
+    case board
+    /// The route's tiles and the goal ring.
+    case route
+    /// A door without its pane.
+    case door
+    /// A pane, the translucent program.
+    case pane
+    /// A dial.
+    case dial
+    /// Path and sweep.
+    case echoes
+    /// Traveler and sentinel.
+    case bodies
+    /// The cursor.
+    case cursor
+    /// The verdict's rings or frame.
+    case verdict
+    /// The backdrop quad.
+    case backdrop
     /// ground and corridors → board, path and sweep → echoes, traveler and sentinel → bodies; every other kind its own
     /// program (never `.pane` or `.backdrop`). Cost: O(1). Deterministic.
     public init(kind: LabyrinthPartKind)
@@ -182,7 +322,14 @@ public enum LabyrinthProgram: Int, Sendable, CaseIterable {
 
 Encoding order (R5): tier; `LitLight.encodingFields`; the 46 numbers in the order of the declaration above; the stops of
 the five palettes; the five backdrops; `GlowSetting.encodingFields`. `beatPeriod` and `transitionFrames` are written as
-integers. `FieldRangeCheck.firstRefusal` reports the first non-finite field of the whole list before any out of range.
+integers. `FieldRangeCheck.firstRefusal` takes the 45 plain ranges (every number but `transitionFrames`) in that order
+and reports the first non-finite field of the whole list before any out of range. The range of `transitionFrames` has a
+gap (0 or 16 … 60), so it is checked right after them, then the rules between fields (P11, research D8).
+
+`LitLight`, `RadialGradient`, `Palette` and `GlowSetting` are checked by their own initialisers. `init(values:)` gets
+them ready, so it can only raise the counts, the stop counts, a channel above 0.05 and "glow.softStart". The field names
+of a broken light, gradient or glow come from the three internal helpers, as in `TimeglassLook`; the standard table is
+built through them and `invalidLooksAreRefused` calls them.
 
 ## `Scene/LabyrinthPartCodes.swift` (agent B)
 
@@ -235,29 +382,43 @@ public enum LabyrinthPartCodes {
 public struct LabyrinthStateUniforms: Sendable, Equatable {
     /// The present the states are for.
     public let present: LabyrinthPresent
-    /// The level's horizon H and loop L.
-    public let horizon: Int, loop: Int
-    /// The number of route tiles n and the route indices reached at a and at b.
-    public let tileCount: Int, indices: SIMD2<Int>
+    /// The level's horizon H.
+    public let horizon: Int
+    /// The level's loop L.
+    public let loop: Int
+    /// The number of route tiles n.
+    public let tileCount: Int
+    /// The route indices reached at a and at b.
+    public let indices: SIMD2<Int>
     /// The goal ring's lit weight: 0 unless the verdict record starts with "escaped:", else the exit weight at τ.
     public let goal: Double
-    /// The shift of the traveler and of sentinels 0 … 2 in x and z.
-    public let travelerShift: SIMD2<Double>, sentinelShifts: [SIMD2<Double>]
+    /// The shift of the traveler in x and z.
+    public let travelerShift: SIMD2<Double>
+    /// The shifts of sentinels 0 … 2 in x and z.
+    public let sentinelShifts: [SIMD2<Double>]
     /// The cursor rail's rise, 0.25 p.
     public let rise: Double
     /// Per gate the shift (x, z) of its slot pointer: R(2π p ÷ L) · c − c, c the pointer's compiled centre relative to
     /// its dial's axis, clockwise from above; zero at rest.
     public let pointerShifts: [SIMD2<Double>]
-    /// Per gate the door and dial centre (x, z) and whether the door spans z (its step runs along x).
-    public let centres: [SIMD2<Double>], spansZ: [Bool]
+    /// Per gate the door and dial centre (x, z).
+    public let centres: [SIMD2<Double>]
+    /// Per gate whether the door spans z (its step runs along x).
+    public let spansZ: [Bool]
     /// Per gate the closure c, 1 closed and 0 open; the lintel's openness is 1 − c.
     public let closure: [Double]
-    /// Per gate its 8 pattern flags, false past the loop; and whether the gate is locked.
-    public let open: [[Bool]], locked: [Bool]
+    /// Per gate its 8 pattern flags, false past the loop.
+    public let open: [[Bool]]
+    /// Per gate whether it is locked.
+    public let locked: [Bool]
     /// The slots a mod L and b mod L; their use weights are 1 − p and p.
     public let slots: SIMD2<Int>
     /// 0 none, 1 escaped, 2 caught, from the verdict record's prefix only.
     public let verdict: Int
+    /// Per gate whether a pane stands in the lower or, during a step, in the upper snapshot. Internal: the closure
+    /// cannot
+    /// tell it, because it is 0 up to p = doorHold while the pane already exists.
+    let panes: [Bool]
     /// The states at `present`. `upper` is the snapshot of `present.tick` + 1 and needed only during a step; without a
     /// matching one (level, patterns, tier, detail row, tick) the states rest on `lower`'s tick; the drawing never asks
     /// for that, because it cuts to the step's end tick first.
@@ -265,8 +426,8 @@ public struct LabyrinthStateUniforms: Sendable, Equatable {
     /// Range: snapshots compiled from `level`. Cost: O(records). Deterministic.
     public init(lower: LabyrinthSceneSnapshot, upper: LabyrinthSceneSnapshot?, level: TimeLockLabyrinthLevel,
                 present: LabyrinthPresent, look: LabyrinthLook)
-    /// Whether gate `gate` has a pane in either snapshot, so its pane part is in the list. Range: any index. Cost:
-    /// O(1). Deterministic.
+    /// Whether gate `gate` has a pane in either snapshot (`panes`), so its pane part is in the list; false outside 0 …
+    /// 5. Range: any index. Cost: O(1). Deterministic.
     public func hasPane(_ gate: Int) -> Bool
 }
 ```
@@ -279,29 +440,52 @@ public struct LabyrinthStateUniforms: Sendable, Equatable {
 ///
 /// Range: any finite inputs; a zero normal takes the shared guard. Cost: O(1) per call. Deterministic.
 public enum LabyrinthShading {
-    /// Linear brass, steel, clear glass, slate, warning red and stone.
-    public static let brass: SIMD3<Double>, steel: SIMD3<Double>, frosted: SIMD3<Double>, slate: SIMD3<Double>,
-                      red: SIMD3<Double>, stone: SIMD3<Double>
+    /// Linear brass.
+    public static let brass: SIMD3<Double>
+    /// Linear steel.
+    public static let steel: SIMD3<Double>
+    /// Linear clear glass.
+    public static let frosted: SIMD3<Double>
+    /// Linear slate.
+    public static let slate: SIMD3<Double>
+    /// Linear warning red.
+    public static let red: SIMD3<Double>
+    /// Linear stone.
+    public static let stone: SIMD3<Double>
     /// The albedo of every lamp and of the panes' glass, 0.30.
     public static let lampAlbedo: Double = 0.30
-    /// The luminance caps of every non-emitting class (0.25), the bed (0.07) and a pane (0.20).
-    public static let cap: Double = 0.25, bedCap: Double = 0.07, paneCap: Double = 0.20
-    /// The glass rim's exponent 2.5 and intensity 0.35, and the film's edge power 0.
-    public static let rimPower: Double = 2.5, rimIntensity: Double = 0.35, filmEdgePower: Double = 0
+    /// The luminance cap of every other non-emitting class.
+    public static let cap: Double = 0.25
+    /// The luminance cap of the bed.
+    public static let bedCap: Double = 0.07
+    /// The luminance cap of a pane.
+    public static let paneCap: Double = 0.20
+    /// The glass rim's exponent.
+    public static let rimPower: Double = 2.5
+    /// The glass rim's intensity.
+    public static let rimIntensity: Double = 0.35
+    /// The film's edge power.
+    public static let filmEdgePower: Double = 0
     /// The glow threshold of tiers 0 … 2, 0.55.
     public static let glowThreshold: Double = 0.55
-    /// The pane's top 0.84, width 0.56 and height 0.68, from the scene compiler; not encoded.
-    public static let paneTop: Double, paneWidth: Double, paneHeight: Double
-    /// The echo stacks' origin 1.60 and pitch 0.25 (the compiler's `timeBase`, `tickPitch`); not encoded.
-    public static let bandOrigin: Double, tickPitch: Double
+    /// The pane's top, the compiler's `panelY` + `panelHeight` ÷ 2 (0.84); not encoded.
+    public static let paneTop: Double
+    /// The pane's width, the compiler's `panelAcross` (0.56); not encoded.
+    public static let paneWidth: Double
+    /// The pane's height, the compiler's `panelHeight` (0.68); not encoded.
+    public static let paneHeight: Double
+    /// The echo stacks' origin, the compiler's `timeBase` (1.60); not encoded.
+    public static let bandOrigin: Double
+    /// The echo stacks' pitch, the compiler's `tickPitch` (0.25); not encoded.
+    public static let tickPitch: Double
     /// The 14 constants of spec §Canonical encoding in order (26 numbers).
     public static let constants: [LookConstant]
     /// d(p) = clamp((p − doorHold) ÷ (1 − doorHold), 0, 1). Range: any p. Cost: O(1). Deterministic.
     public static func doorShare(_ share: Double, look: LabyrinthLook) -> Double
     /// The breath 1 + rhythmAmplitude · sin(2π beat ÷ period). Range: 1 ± the amplitude. Cost: O(1). Deterministic.
     public static func breath(look: LabyrinthLook, beat: Int, period: Int) -> Double
-    /// The film thickness at drawn height y, clamped over the pane's height. Range: filmMin … filmMax. Cost: O(1).
-    /// Deterministic.
+    /// The film thickness at drawn height y, linear from `paneTop` − `paneHeight` to `paneTop` and clamped. Range:
+    /// filmMin … filmMax. Cost: O(1). Deterministic.
     public static func filmThickness(y: Double, look: LabyrinthLook) -> Double
     /// Whether the slat at across coordinate x (0 … 1) of a pane with `open` flags and loop L is bright. Range: x is
     /// clamped to slot 0 … L − 1. Cost: O(1). Deterministic.
@@ -337,16 +521,38 @@ public enum LabyrinthShading {
 ///
 /// Range: the fields' own; values are not checked. Cost: O(1). Deterministic.
 public struct LabyrinthShadeInputs: Sendable, Equatable {
-    /// The palette's traveler and door light, the sentinel's colour and the backdrop's inner colour.
-    public var light: SIMD3<Double>, door: SIMD3<Double>, stop: SIMD3<Double>, night: SIMD3<Double>
-    /// The walked weight, goal weight, openness, slot use and presence, each 0 … 1.
-    public var walked: Double, goal: Double, openness: Double, slotUse: Double, presence: Double
-    /// The ghost weight and the past weight, each 0 … 1.
-    public var weight: Double, past: Double
-    /// The pulse's and the breath's gain, and the variety's door factor.
-    public var pulse: Double, breath: Double, doorGlow: Double
-    /// Whether the pane's slat is bright, and the film thickness in nm.
-    public var bright: Bool, filmThickness: Double
+    /// The palette's traveler light.
+    public var light: SIMD3<Double>
+    /// The palette's door light.
+    public var door: SIMD3<Double>
+    /// The sentinel's colour.
+    public var stop: SIMD3<Double>
+    /// The backdrop's inner colour.
+    public var night: SIMD3<Double>
+    /// The walked weight, 0 … 1.
+    public var walked: Double
+    /// The goal weight, 0 … 1.
+    public var goal: Double
+    /// The lintel's openness, 0 … 1.
+    public var openness: Double
+    /// The slot's use, 0 … 1.
+    public var slotUse: Double
+    /// The echo's presence, 0 … 1.
+    public var presence: Double
+    /// The ghost weight, 0 … 1.
+    public var weight: Double
+    /// The past weight, 0 … 1.
+    public var past: Double
+    /// The pulse's gain.
+    public var pulse: Double
+    /// The breath's gain.
+    public var breath: Double
+    /// The variety's door factor.
+    public var doorGlow: Double
+    /// Whether the pane's slat is bright.
+    public var bright: Bool
+    /// The film thickness in nm.
+    public var filmThickness: Double
     /// A resting point of `palette` with the sentinel colour `stop` (2 … 4). Range: unchecked. Cost: O(1).
     /// Deterministic.
     public init(look: LabyrinthLook, palette: LabyrinthPalette, stop: Int = 2)
@@ -359,8 +565,8 @@ public struct LabyrinthShadeInputs: Sendable, Equatable {
 
 ## `Experience/TimeLockLabyrinthLitDrawing.swift` (agent D, iOS)
 
-`@MainActor public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene, GlowLitScene` with the member list of
-Pendulum Timeglass's drawing, `patterns: LabyrinthPatterns` in place of the schedule:
+`@MainActor public final class TimeLockLabyrinthLitDrawing: LitPartRenderScene`, `GlowLitScene` in an extension, and the
+member list of Pendulum Timeglass's drawing, `patterns: LabyrinthPatterns` in place of the schedule:
 
 ```swift
 /// Why a part is drawn without codes, or nil. Cost: O(1).
@@ -396,6 +602,26 @@ public static func glow(of look: LabyrinthLook) -> GlowSetting?
 ```
 
 The protocol members `litLifecycle`, `litContent`, `unlitDrawing()` and `drawLit(_:content:)` follow. Part keys are the
-internal `LabyrinthLitKey(kind:index:piece:)`, `piece` 0 or 1 for a pane, and nil kind for the backdrop. Panes are
-listed in `SphereFraming.farToNear` order of their gate cells from the authored eye, which is the same at every tick of
-a level and pattern set (model: 0 of all ticks move the bounds).
+internal `LabyrinthLitKey(kind:index:piece:)`: `kind` nil is the backdrop, `piece` 1 a pane, `piece` 0 everything else.
+Panes are listed in `SphereFraming.farToNear` order of their gate cells from the authored eye, the same at every tick
+of a level and pattern set (model: 0 of all ticks move the bounds).
+
+**Coded copies during a step.** `CodedPartCache` keeps one source mesh per key, and the door meshes of ticks a and a + 1
+differ when a pane appears. The two doors therefore have two cache keys: `(door, k, 0)` is snapshot a's door, whose
+`doorPieces` give the frame and, when it has one, the pane; `(door, k, 1)` is snapshot b's door, coded only while a step
+runs and a's door has no pane, and only its pane is drawn. With one key for both, every frame of the step would
+code the two meshes again.
+
+**Test seams** (P7; internal, inside `#if DEBUG || VISUALCORE_AUTOMATION`, so no Release build holds them):
+
+```swift
+/// Draws `snapshot` in place of the resting tick's own, coded as any other; the next `update` or step replaces it.
+/// Cost: one coding pass.
+func useSnapshotForTesting(_ snapshot: LabyrinthSceneSnapshot)
+```
+
+- `partBuilds` and `retiredCount`, which the "uniforms only" check reads, are already members of `LitPartRenderScene`.
+- A forced setup failure and a forced build failure use the shared `failSetupForTesting` and `failAfterBuildsForTesting`
+  of `LitPartRenderScene`.
+- Pulse and rhythm 0 are a look made from `LabyrinthLookValues(tier: 0)` with both amplitudes 0 and handed to `init`.
+- "Before the glow" is the drawing itself, hosted without `effectScene`.

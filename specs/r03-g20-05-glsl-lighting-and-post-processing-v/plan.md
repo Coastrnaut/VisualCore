@@ -12,7 +12,8 @@ and the future above, doors that roll into lit lintels, dials that pulse with th
 that plays the same frames forward and back. The scene compiler of R03-G20-04 is not edited.
 
 - **Lift**: `GhostTrail` with `vc/ghosttrail.glsl` (clarify Q1; [contracts/ghost-trail.md](contracts/ghost-trail.md)),
-  +5 API lines, and the forwarding in Pendulum Timeglass. It waits for the record of R03-G19-05.
+  +5 API lines, and the forwarding in Pendulum Timeglass. It waits for the record of R03-G19-05; that gate's files are
+  committed since `ca7d9fdf2`.
 - **`TimeLockLabyrinthScene`** (pure, host-tested): look and table, part codes with present and states, the CPU twin.
 - **`TimeLockLabyrinthExperience`** (iOS): nine GLSL part programs and the backdrop, the lit drawing with steps,
   translucent panes, glow and flat fallback.
@@ -177,7 +178,7 @@ no texture beyond the shared glow's. The precise functions are declared in [cont
 
 | Failure | Path |
 |---|---|
-| look out of range | throws `r3-g20.look`, first field named; before any GL call, so the drawing keeps its last look |
+| look out of range | throws `r3-g20.look`, first field in research D8's order named; before any GL call, so the drawing keeps its last look |
 | unknown palette name, no entry, an entry's variety value out of range | nocturne; neutral variety (`init(entry:)` never throws, the throwing initialiser names the refusal) |
 | tick, patterns or tier refused by the cache | `sceneReason`; previous picture kept |
 | part codes do not add up | that part `VertexCode.uncoded` with its count or coded flag 0 (route −1, dial L −1): the non-emitting class, no motion; an unsplit door is opaque; `codeReason` |
@@ -233,8 +234,8 @@ table. Carried forward in tasks.md so that the presenter's levels cannot differ.
 | Piece | State today | This gate |
 |---|---|---|
 | `levelled`, `translucentClasses`, `farToNear`, `TickBlend` | in the repository | used unchanged; row 3 proves all four before the install |
-| Pendulum Timeglass's look (R03-G19-05) | pending | the lift and its forwarding wait for the record; the game files may be drafted meanwhile |
-| R03-G21-05 (Phase Garden) | clarified | third caller of `GhostTrail` with a plan radius; needs no change of the declarations |
+| Pendulum Timeglass's look (R03-G19-05) | committed since `ca7d9fdf2`, record open | the lift and its forwarding wait for the record; the game files may be drafted meanwhile |
+| R03-G21-05 (Phase Garden) | tasks written | third caller of `GhostTrail` with a plan radius; needs no change of the declarations. This look is committed before Phase Garden's (P2), so the held share is that gate's lift. If the order turns, T-034 stops the install, this gate writes `contracts/held-share.md` with the text and the eleven checks of T-R03G2105-028 … -032, callers exchanged, and adds the rows here |
 | Another gate's open lift | the API baseline moves | counts are quoted as N and N + 5 only |
 
 ## Pre-mortem — visual complexity of a temporal puzzle
@@ -285,7 +286,8 @@ kept outside ~/Documents. The real relative path appears only in an attestation'
 `python3 scripts/migration_ledger.py run-check --gate R03-G20-05 --name <name> --timeout 540 -- <argv>` (script tests:
 `--timeout 900`). Argument lists only; relative paths only; `\|` in a table cell is `|` inside one argument. Absence
 checks use `git grep --no-index -L` (exit 0 when the file lacks every pattern). Times are estimates. `<t001 commit>` is
-the commit named by the first task, `<scratch>` a relative path to a scratch folder.
+the last commit that touched the paths of row 1 when T-001 runs (`32cb0603b` at analyze time, P14), `<scratch>` a
+relative path to a scratch folder. `<lift commit>` is the commit of the lift.
 
 | # | Name | argv | Expected | s |
 |---|---|---|---|---|
@@ -321,18 +323,18 @@ the commit named by the first task, `<scratch>` a relative path to a scratch fol
 | 30 | `tl-no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int\|mat2) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/TimeLockLabyrinth/Experience/TimeLockLabyrinthShaders.swift` | file listed | < 1 |
 | 31 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
 | 32 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookTests TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookPinTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests --result-name r03g2005-look-27-x` | 27 grids and the composites ≤ 2/255, motion ≤ 0.5 px, digest equal to the host's, `PROBE uniform-vectors` ≤ 32 | 100 … 500 |
-| 33 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2005-safety-27-x` (no write switch) | flashes ≤ 3 with a largest region change ≥ 0.1, Reduce Motion and Flashing, fallback, lifecycle, 0 leaks, fingerprint unchanged; flat stills pass | 60 … 300 |
-| 34 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitStillTests --result-name r03g2005-stills-27-x` (write switch) | 5 PNGs at 256 px; `lit-order` on the five and on the drawn checks (R6), `glow-band` ≥ 0.02 at 512 px; step frames byte-equal in both directions | 60 … 300 |
+| 33 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitSafetyTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthStillTests --result-name r03g2005-safety-27-x` (no write switch) | flashes ≤ 3 with a largest region change ≥ 0.1 in both step series, their controls without a rest printed (4 predicted), Reduce Motion and Flashing, fallback, lifecycle, 0 leaks, fingerprint unchanged; flat stills pass | 60 … 300 |
+| 34 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLitStillTests --result-name r03g2005-stills-27-x` (write switch) | 5 PNGs at 256 px; `lit-order` on the five and on the drawn checks (R6), `glow-band` ≥ 0.02 at 1,024 px on all five levels, the 512-px gain printed only (P1); step frames byte-equal in both directions | 60 … 300 |
 | 35 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --ids tl-001 tl-021 tl-041 tl-061 tl-081 --limit 0` | 5 stills, maxdiff 0/255 | < 1 |
 | 36 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/time-lock-labyrinth/stills-lit/ios27 --b docs/apps/time-lock-labyrinth/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 37 | `vc-glsl-untouched` | `git diff --exit-code --stat <lift commit> -- Packages/VisualCoreRendering/Sources` | exit 0; re-based and named when another gate's lift lands in between | < 1 |
-| 38 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api.txt --update` | the count frozen at tasks; 0 undocumented | 0.1 |
-| 39 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files | 10 … 120 |
+| 38 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth --baseline .build/r03g2005-tl-api.txt --update` | 522 (292 and 230, predicted; P5, A7); 0 undocumented | 0.1 |
+| 39 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files nor in the three forwarded files of Pendulum Timeglass; both games' build folders are removed first (P10) | 10 … 120 |
 | 40 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel` | compile time printed, and the Release build of the new files | 100 … 200 |
 | 41 | `ci-mirror-e` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglass\|TimeLockLabyrinth` (alone) | ≤ 432 s; to 459 s a warning in the record | 300 … 400 |
 | 42 | `readme-lift` | `git grep -n -F -e GhostTrail -e vc_ghostWeight -- Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md` | both files listed; runs with the lift | < 1 |
 | 43 | `docs` | `python3 scripts/validate_docs.py` | exit 0; planned repeat `docs-r2` | 2 |
-| 44 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | exit 0 | 45 … 260 |
+| 44 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | exit 0; rows 44 … 46 may be cited from the last sibling gate when `scripts` and `Tools` did not change since (P12, T-046) | 45 … 260 |
 | 45 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | exit 0 | 20 … 40 |
 | 46 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (alone) | exit 0 | 320 … 380 |
 | 47 | `autocreator` | `python3 scripts/validate_autocreator.py` | exit 0 | 2 |
@@ -348,22 +350,26 @@ and stored in `SHA256SUMS`, not asserted. A failed check is repeated as `-r2` af
 
 CI group e is `PendulumTimeglass|TimeLockLabyrinth` and its local mirror took 290 s today. R03-G19-05's new host suites
 and this gate's (≤ 30 s each planned) bring it to about 350 s [E]. Rule: ≤ 432 s fine; 432 … 459 s a warning in the
-record; above 459 s Time-Lock Labyrinth moves to the next free group, h, with a dated comment in ci.yml, and both groups
-are measured again. No test is shortened. Host suites compute each sweep once per process in a static fixture.
+record; above 459 s Time-Lock Labyrinth moves to the next free letter, read in ci.yml at T-044 (h is Aurora Geode's,
+P8), with a dated comment there, and both groups are measured again. No test is shortened. Host suites compute each
+sweep once per process in a static fixture.
 
 ## Order of work
 
-1. **T-001**, between two lift windows: rows 1 … 5; the commit is named for rows 1, 26 and 27.
-2. **Lift window**, only after R03-G19-05 is recorded and no other gate builds VisualCore: A's four files and the
-   include entry; rows 6 … 11, 42; one commit with source, tests, baseline and READMEs; rows 12, 13, 14.
-3. **Forwarding**, its own commit in the same window: rows 18, 19, then 15 … 17 from an export of that commit. On one
-   differing pixel the GLSL half is reverted by a new commit. Push after `prepush_scan.py` passes.
-4. **Manifest and probe** (lead): Package.swift for the scene targets, rows 20, 21; results annotated into research.
-5. **Parallel drafts** in scratch copies: B, C and D from the contracts; A writes the three simulator suites. Steps 4
-   and 5 do not need the lift and may run before it; only the installs of step 6 do.
-6. **Scene install**: B, then C; row 20 again, rows 22, 23, pin, 24 … 29. Commit. **Experience install**: Package.swift
-   for the experience targets, D, then A's suites; rows 30, 38; commit; export; row 31; push; rows 32 … 36. Commit the
-   stills.
+1. **T-001**, between two lift windows: rows 1 … 5; `<t001 commit>` is fixed for rows 1, 26 and 27.
+2. **At once, without any record** (P6): the manifest for the scene targets, row 20, and the probe, row 21 (lead); every
+   draft in scratch copies: A the lift, the forwarding patch and the three simulator suites, B, C and D from the
+   contracts. R03-G20-04's own open checks run first, because manifest and probe touch the game's folder.
+3. **Lift window, only after R03-G19-05 is recorded** and while no other gate builds VisualCore. Two commits (P13): the
+   lift with source, tests, include entry, baseline and READMEs, rows 6 … 11 and 42; then the forwarding, rows 18 and
+   19. Neither is pushed yet.
+4. **One export of the forwarding commit**: rows 14 … 17. On one differing pixel the GLSL half is reverted by a new
+   commit, `vc/ghosttrail.glsl` stays shared (P3) and the four rows run again. Then the pre-push scan and the push of
+   both commits; then the reference regression, rows 12 and 13. The window closes.
+5. **Held share** (P2): this look is committed before Phase Garden's; T-034 reads the state once.
+6. **Scene install, only after R03-G20-04 is recorded** (P6): B, then C; row 20 again, rows 22, 23, pin, 24 … 29.
+   Commit. **Experience install**: Package.swift for the experience targets, D, then A's suites; rows 30, 38; commit;
+   export; row 31; push; rows 32 … 36. Commit the stills.
 7. **Quality**: rows 37, 39, 40, then 41 alone.
 8. **Docs**: README row R03-G20, `docs/automatedtesting.md`, contracts reconciled with the code; row 43.
 9. Script tests alone, one after the other (44 … 46); 47; 48.
@@ -382,6 +388,18 @@ One writer per file; agents never build heavily, commit or tick. The lead owns e
 and keeps the working tree still while a chain runs.
 
 ## Tests by name
+
+**Test system (P9).** `GhostTrailParityTests` is XCTest like its neighbours. The three lit suites are Swift Testing,
+`@Suite(.serialized) @MainActor` like `TimeLockLabyrinthStillTests`; their names have no `test` prefix, so XCTest would
+run none of them. The digest has one literal, in the pin suite, which row 32 runs on iOS too; `digestEqualsTheHost`
+prints the digest and checks its form only.
+
+**Paths without a test of their own (P4).** `tiersEqualDetailRows`: the governor's levels. `varietyRangesHold`: an
+unknown palette name, a missing entry. `cappedClassesKeepTheirCaps`: the backdrop's limit.
+`sharedTermsAreTheSharedTerms`: the zero-length normal, the weight's range. `statesEqualTheRules`: `r03-g20-cx-after`,
+`r03-g20-cx-swap`, two snapshots that disagree. `badCodesKeepThePartDark`: `sceneReason`.
+`reduceMotionHoldsTheBeatAndCuts`: a given length of 1 … 15. `litStillsShowTheLook`: the replayed witnesses.
+`r03-g20-cx-hold` takes the path of `-cx-swap` and has none.
 
 `TimeLockLabyrinthLookTests` (host, C): `digestAndLines` (header, constants, 2, 27, 179, 179, 179, 175 fields),
 `invalidLooksAreRefused` (≥ 12, each naming its field), `varietyRangesHold` (100 entries, N 16 … 20, beat 218 … 267),
@@ -404,10 +422,11 @@ backgrounds, one and two deep), `movedVerticesProjectWithinHalfAPixel` (traveler
 `glowLeavesTheSilhouettes`, `aStepIsByteEqualInBothDirections` (tl-001 step 4 → 5, N 18, frames 9 and 15),
 `caughtRunsStayDim` (tl-001 start at tick 4; tl-063 step 4 → 5, frame 9), `brassPaletteDraws` (tl-002 at tick 5).
 
-`TimeLockLabyrinthLitSafetyTests` (A): `oneBeatDoesNotFlash`, `opposingStepsDoNotFlash` (R2, R3),
-`reduceFlashingHalvesTheGlow`, `reduceMotionHoldsTheBeatAndCuts`, `aFailedShaderFallsBack`, `badCodesKeepThePartDark`,
-`releaseResizeAndMemoryWarningRedrawTheSameFrame`, `nothingLeaks`, `drawingLeavesThePlayUnchanged`,
-`tierThreeHasNoGlow`, `everyTierFitsTheQuota`.
+`TimeLockLabyrinthLitSafetyTests` (A): `oneBeatDoesNotFlash` (the largest region change is above 0, so the beat reached
+the drawing), `opposingStepsDoNotFlash` (R2, R3; the series of research D9 with its control and the build count of a
+step), `reduceFlashingHalvesTheGlow`, `reduceMotionHoldsTheBeatAndCuts`, `aFailedShaderFallsBack`,
+`badCodesKeepThePartDark`, `releaseResizeAndMemoryWarningRedrawTheSameFrame`, `nothingLeaks`,
+`drawingLeavesThePlayUnchanged`, `tierThreeHasNoGlow`, `everyTierFitsTheQuota`.
 
 The lift's tests are in [contracts/ghost-trail.md](contracts/ghost-trail.md) §Tests.
 
@@ -419,6 +438,8 @@ To **R03-G20-06**:
   22 frames apart. A scrub that wants to be faster cuts instead.
 - At least 10 frames between two cuts, whatever causes them: Reduce Motion, a longer jump or a change of the patterns
   (the rule of R03-G19-05 for R03-G19-06).
+- The frame index advances at most 60 times a second, because every flash count takes 60 frames as one second (research
+  D9).
 - The presenter declares `qualityTiers` from the look table; the traveler, cursor and dial pointers are the moving parts
   that picking must follow during a step.
 
@@ -463,8 +484,8 @@ test.
 
 Points to settle later, not rulings:
 
-- **O1 — install order.** R03-G19-05 is pending. Drafts may start; the lift may not.
-- **O2 — documented declarations.** 292 today; the new count is frozen at tasks by a scratch compile.
+- **O1 — install order.** R03-G19-05's record is open. Drafts, manifest and probe may start; the lift may not.
+- **O2 — documented declarations.** 292 today, 522 predicted from the type-checked contract (P5, A7).
 - **O3 — the same rest rule for Pendulum Timeglass.** Its opposite steps may show the same effect; not examined here.
 
 ## Complexity Tracking

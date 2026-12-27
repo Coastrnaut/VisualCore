@@ -15,7 +15,7 @@ when the reviewer determines that the requirements-quality criterion is satisfie
 implementation work is complete, and it is never evidence of a property: each property is proven by its command in
 quickstart.md and its run-check record. Simulator results are never device evidence.
 
-An item that names a correction (F1 … F21) asks about the corrected text; the corrections are listed under Notes.
+An item that names a correction (F1 … F22) asks about the corrected text; the corrections are listed under Notes.
 
 ## Requirement Completeness
 

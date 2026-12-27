@@ -15,9 +15,9 @@ Nothing here is persisted. The only stored artifacts are five PNGs and `SHA256SU
 | `LabyrinthLookValues` | the same as `var` | unchecked input of the checked initialiser |
 | `LabyrinthLookTable` | looks (4) | tiers 0 … 3; the count equals `LabyrinthSceneDetail.table.count` |
 | `LabyrinthPartCodes` | run builders, band rule, door split | scale 16, and 64 for the route; run totals equal the part's vertex count |
-| `LabyrinthStateUniforms` | present, horizon, loop, tileCount, indices, goal, shifts, rise, pointerShifts, centres, spansZ, closure, open, locked, slots, verdict | from records, level and present only; arrays padded to 6 gates, 8 slots, 3 sentinels |
+| `LabyrinthStateUniforms` | present, horizon, loop, tileCount, indices, goal, shifts, rise, pointerShifts, centres, spansZ, closure, open, locked, slots, verdict, panes (internal) | from records, level and present only; arrays padded to 6 gates, 8 slots, 3 sentinels |
 | `LabyrinthShadeInputs` | light, door, stop, night, walked, goal, openness, slotUse, presence, weight, past, pulse, breath, doorGlow, bright, filmThickness | the scalar inputs of one twin evaluation |
-| `LabyrinthLitKey` (internal) | kind or nil, index, piece | nil kind is the backdrop; piece 1 is a door's pane |
+| `LabyrinthLitKey` (internal) | kind or nil, index, piece | nil kind is the backdrop; piece 1 is a door's pane; in the coded-copy cache, the upper snapshot's door |
 | `TimeLockLabyrinthLitDrawing` (class, main actor) | cache, coded copies, states, look, beat, step, reasons | owns every GPU object through the shared lifecycle |
 
 ## LabyrinthLook values
