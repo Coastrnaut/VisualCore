@@ -313,7 +313,7 @@ jobs:
           - group: b
             filter: 'HarmonicHelix|PrismSymphony|RippleClockwork'
           - group: c
-            filter: 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PhaseGarden|MoireObservatory'
+            filter: 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'
           # R03-G14-03 (2026-12-25): group c took 33 of the 45 minutes (run 51796415623) before Surface Sonata's stored
           # curriculum (its recompilation and probe take about 3 CPU minutes locally) and the local mirror passed its
           # 540 s limit; the two games with heavy stored curricula move to group d.
@@ -337,6 +337,11 @@ jobs:
           # above the 432 s line; plan O7), so Color Vaults moves to a new group f before its input suites are added.
           - group: f
             filter: 'ColorVaults'
+          # R03-G22-03 (2026-12-26): with Phase Garden's scene suites and Moire Observatory's stored curriculum the local
+          # group c mirror took 455 s (`R03-G20-04.ci-mirror-c-r2`, above the 432 s line and 4 s below the 459 s move
+          # line); the two games move to a new group g before either gains more suites.
+          - group: g
+            filter: 'PhaseGarden|MoireObservatory'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
