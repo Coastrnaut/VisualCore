@@ -605,13 +605,13 @@ and the fingerprint.
   - `git show --stat` of the gate's commits names no `project.yml`, `Catalog/registrations.json`, scheme, entitlement,
     `Vendor/angle` or `External/projectm-ios` path, and no Polar Waveglass file but the interaction and the manifest.
   - Expected: `docs-r2` (the argv of row 38) exits 0 when a document changed. — Verified 2026-12-26: seven documents reconciled (I19 … I30) in 98a634fef; the three gaps found there (still digests, README paragraph, stale comment) are closed by the follow-up commit.
-- [ ] T-R03G1606-044 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
+- [X] T-R03G1606-044 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `CV/Scene` or `CV/SceneTests` repeats the pin run
-  (`interaction-host-4` …); one that changes a file of row 27 repeats the export run (`sim-27-x-rN`).
-- [ ] T-R03G1606-045 (lead) The close: no pin is "RECORD"; every planned row has an exit-0 record; `catalog` runs last,
+  (`interaction-host-4` …); one that changes a file of row 27 repeats the export run (`sim-27-x-rN`). — Verified 2026-12-26: round 1 appended T-046 and T-047, both implemented with `interaction-host-4` and `sim-27-x-r3` (exit 0); round 2 appended nothing.
+- [X] T-R03G1606-045 (lead) The close: no pin is "RECORD"; every planned row has an exit-0 record; `catalog` runs last,
   after any `planning_index.py build`. Then `seal`, `record --result pass`, the README row "R03-G16-06 pass" with its
   date (as a blob, T-040), push, and `migration_ledger.py next`.
-  - Check: `catalog` (row 44): `python3 scripts/build_catalog.py --check`.
+  - Check: `catalog` (row 44): `python3 scripts/build_catalog.py --check`. — Verified 2026-12-26: catalog exit=0 (catalog last); 49 passing, 3 failed attempts; record R03-G16-06 pass; README row "R03-G16-06 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
