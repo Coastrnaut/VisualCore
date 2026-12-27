@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Scene"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/WavefrontWeaver/Scene",
+  "elapsed_seconds": 2.357,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:36:00+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.documented-api-ww-scene.log",
+  "log_sha256": "8648159baffc216b80cb33566579389fe12d22b09261e1550491b119e89d42ee",
+  "name": "documented-api-ww-scene",
+  "started": "2026-12-27T10:35:58+00:00",
+  "timed_out": false
+}

@@ -605,7 +605,7 @@ transcripts leave the play fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-007; SC-007.
   - Depends on: T-R03G1806-033. — Verified 2026-12-27: installed at T-047; `twin-host` exit 0, 7 tests, and `look-pins` 93 tests with every recorded digest unchanged.
-- [ ] T-R03G1806-035 [P] [US3] (agent H) Highlight parity on the simulator, written before the shaders.
+- [X] T-R03G1806-035 [P] [US3] (agent H) Highlight parity on the simulator, written before the shaders.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/ExperienceTests/WavefrontWeaverHighlightParityTests.swift`
     (new).
   - Work: 7 tests: `testHighlightMatchesTheTwin` (each lit role within 2/255, at 0.5 and 1.0),
@@ -616,8 +616,8 @@ transcripts leave the play fingerprint unchanged.
   - Expected: they pass at T-051.
   - Check: none here.
   - Requirements: FR-007; SC-007.
-  - Depends on: T-R03G1806-033.
-- [ ] T-R03G1806-036 [US3] (agent F) The two highlight variants.
+  - Depends on: T-R03G1806-033. — Verified 2026-12-27: passed at T-051: 7 parity tests on iOS 27.2, no pixel changed outside the part, 28 and 15 active uniform vectors as predicted.
+- [X] T-R03G1806-036 [US3] (agent F) The two highlight variants.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverShaders.swift`.
   - Work: classes 6 (marks) and 7 (source) with `WW_HIGHLIGHT`, a second `main` and one more function block;
     `highlightVariant(of:)`; the order 5, 0, 2, 7, 3, 1, 6, 4. The texts of classes 0 … 5 stay byte for byte. The
@@ -625,8 +625,8 @@ transcripts leave the play fingerprint unchanged.
   - Expected: T-035 passes at T-051; no shared GLSL function is redefined (row 31).
   - Check: none here.
   - Requirements: FR-007; SC-007; §Portability of spec.md.
-  - Depends on: T-R03G1806-034.
-- [ ] T-R03G1806-037 [US3] (agent F) `setHighlight` and one camera for both drawings.
+  - Depends on: T-R03G1806-034. — Verified 2026-12-27: passed at T-051: 7 parity tests on iOS 27.2, no pixel changed outside the part, 28 and 15 active uniform vectors as predicted.
+- [X] T-R03G1806-037 [US3] (agent F) `setHighlight` and one camera for both drawings.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverLitDrawing.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverGeometryDrawing.swift`.
   - Work:
@@ -638,7 +638,7 @@ transcripts leave the play fingerprint unchanged.
   - Expected: T-035 and T-041 pass at T-051.
   - Check: none here.
   - Requirements: FR-006, FR-007; SC-007.
-  - Depends on: T-R03G1806-036.
+  - Depends on: T-R03G1806-036. — Verified 2026-12-27: passed at T-051: 7 parity tests on iOS 27.2, no pixel changed outside the part, 28 and 15 active uniform vectors as predicted.
 
 ## Phase 6: US4 — Play without touching the lattice (P1)
 
@@ -675,7 +675,7 @@ solved.
   - Check: none here.
   - Requirements: FR-008, FR-009.
   - Depends on: T-R03G1806-018, T-R03G1806-031. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
-- [ ] T-R03G1806-040 [US4] (agent I) The input view.
+- [X] T-R03G1806-040 [US4] (agent I) The input view.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverInputView.swift` (new).
   - Work: `WavefrontWeaverInputView` on `SceneInteractionView`, with the conformances to `SceneInteractionDriving`,
     `TwistSelectionState` and `TwistSelectionOutput`, by contracts/interaction.md §Input view. Element frames from
@@ -683,8 +683,8 @@ solved.
   - Expected: T-041 passes at T-051.
   - Check: none here.
   - Requirements: FR-001, FR-008, FR-009.
-  - Depends on: T-R03G1806-032, T-R03G1806-039.
-- [ ] T-R03G1806-041 [P] [US4] (agent I) Simulator tests of the view, the camera and the stills.
+  - Depends on: T-R03G1806-032, T-R03G1806-039. — Verified 2026-12-27: passed at T-051: 13 input tests on iOS 27.2; every change of the drawn state at least 10 frames after the last.
+- [X] T-R03G1806-041 [P] [US4] (agent I) Simulator tests of the view, the camera and the stills.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/ExperienceTests/WavefrontWeaverInputTests.swift` (new).
   - Work:
     - `testTouchesReachTheController`, `testKeysReachTheController`, `testElementsAndTheirActions`;
@@ -700,7 +700,7 @@ solved.
   - Expected: they pass at T-051.
   - Check: none here.
   - Requirements: FR-002, FR-006, FR-007, FR-008, FR-009; SC-003, SC-007, SC-008.
-  - Depends on: T-R03G1806-002.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: passed at T-051: 13 input tests on iOS 27.2; every change of the drawn state at least 10 frames after the last.
 
 ## Phase 7: US5 — Clear answers and a calm picture (P2)
 
@@ -753,7 +753,7 @@ keeps at least 10 frames between two drawn state changes.
   - Check: none here.
   - Requirements: FR-011 (cues as names), FR-012.
   - Depends on: T-R03G1806-032, T-R03G1806-043. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
-- [ ] T-R03G1806-045 [P] [US5] (agent F) The frame driver.
+- [X] T-R03G1806-045 [P] [US5] (agent F) The frame driver.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverFrameDriver.swift` (new).
   - Work: `WeaveFrameInput` and `WavefrontWeaverFrameDriver` by contracts/interaction.md §Frame driver, on
     `DrawnStatePacer<WeaveDrawnState>`. Camera, beat, gain and both Reduce settings pass on every frame; state and
@@ -761,8 +761,8 @@ keeps at least 10 frames between two drawn state changes.
   - Expected: T-046 passes at T-051.
   - Check: none here.
   - Requirements: FR-010, FR-011; SC-006.
-  - Depends on: T-R03G1806-010 (**`DrawnStatePacer` in HEAD**), T-R03G1806-037.
-- [ ] T-R03G1806-046 [P] [US5] (agent I) Simulator tests of the pacing.
+  - Depends on: T-R03G1806-010 (**`DrawnStatePacer` in HEAD**), T-R03G1806-037. — Verified 2026-12-27: passed at T-051: 13 input tests on iOS 27.2; every change of the drawn state at least 10 frames after the last.
+- [X] T-R03G1806-046 [P] [US5] (agent I) Simulator tests of the pacing.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/ExperienceTests/WavefrontWeaverInputTests.swift`.
   - Work:
     - `testDrawnChangesAreTenFramesApart`: scrub, undo and redo burst, replay and hint sequence, both Reduce settings on
@@ -776,7 +776,7 @@ keeps at least 10 frames between two drawn state changes.
   - Expected: with T-041 the class holds 13 tests; they pass at T-051.
   - Check: none here.
   - Requirements: FR-010, FR-011; SC-006.
-  - Depends on: T-R03G1806-041.
+  - Depends on: T-R03G1806-041. — Verified 2026-12-27: passed at T-051: 13 input tests on iOS 27.2; every change of the drawn state at least 10 frames after the last.
 
 ## Phase 8: Install, measure and pin (lead)
 
@@ -818,7 +818,7 @@ keeps at least 10 frames between two drawn state changes.
     Packages/ExperiencesRound03 --target WavefrontWeaverScene`.
   - Requirements: FR-012; SC-001, SC-003, SC-004, SC-005, SC-007.
   - Depends on: T-R03G1806-048. — Verified 2026-12-27: `interaction-host-1`, `-2` and `-3` print the same digest `a0dab6dc…be58b9`, also the value of the Python model; `-4` asserts it, 47 tests. `look-pins` 93 tests, `host-release-build` exit 0.
-- [ ] T-R03G1806-050 (lead) Install the iOS layer and commit it; the push follows T-051's build.
+- [X] T-R03G1806-050 (lead) Install the iOS layer and commit it; the push follows T-051's build.
   - Files: those of T-035, T-036, T-037, T-040, T-041, T-045 and T-046.
   - Work: read agent F's shader diff and confirm that no source line of classes 0 … 5 changed.
   - Expected: no slow expression in a file of this gate; no shared GLSL function redefined.
@@ -828,8 +828,8 @@ keeps at least 10 frames between two drawn state changes.
   - Check: `ww-no-vc-copy` (row 31): `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
     Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverShaders.swift`.
   - Requirements: FR-006 … FR-011.
-  - Depends on: T-R03G1806-035, T-R03G1806-037, T-R03G1806-040, T-R03G1806-045, T-R03G1806-046, T-R03G1806-049.
-- [ ] T-R03G1806-051 (lead) The one iOS 27.2 pass, from the export.
+  - Depends on: T-R03G1806-035, T-R03G1806-037, T-R03G1806-040, T-R03G1806-045, T-R03G1806-046, T-R03G1806-049. — Verified 2026-12-27: installed and committed (1c899e0c8); `type-check-scan` exit 0 with 137 new objects and no slow line of this gate, `ww-no-vc-copy` exit 0.
+- [X] T-R03G1806-051 (lead) The one iOS 27.2 pass, from the export.
   - Files: none in the repository.
   - Work: export the committed HEAD with `git archive`; clone the ANGLE frameworks into it with `cp -c -R`; run rows 26
     and 44 without the switch; create the export's `stills-input/ios27` and set the switch to its absolute path; run row
@@ -853,8 +853,8 @@ keeps at least 10 frames between two drawn state changes.
     WavefrontWeaverExperienceTests/WavefrontWeaverHighlightParityTests
     ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests --result-name r03g1806-sim-27-x`.
   - Requirements: FR-001, FR-006 … FR-012; SC-001, SC-003, SC-006, SC-007, SC-008.
-  - Depends on: T-R03G1806-050.
-- [ ] T-R03G1806-052 (lead) Copy the nine stills, look at each, commit them.
+  - Depends on: T-R03G1806-050. — Verified 2026-12-27: `sim-build-27-x` and `-r2`, `sim-27-lit-x` (9 and 13 tests) and `sim-27-x` exit 0 from the exports of 1c899e0c8 and f6f8c9bbd: 47 controller tests with the host digest, 13 input, 7 parity and 3 Spires tests; at most 3 flashes in 60 frames.
+- [X] T-R03G1806-052 (lead) Copy the nine stills, look at each, commit them.
   - Files: `docs/apps/wavefront-weaver/stills-input/ios27/` (nine PNGs, `SHA256SUMS` by `shasum -a 256`).
   - Expected: nine stills at 0/255, sums ok, the earlier stills untouched. In each picture the selected source or mark
     is clearly brighter, and each pending picture shows the step that SC-008 names. iOS 26.5 is left to X-R03-G18.
@@ -867,11 +867,11 @@ keeps at least 10 frames between two drawn state changes.
   - Check: `old-stills-unchanged` (row 30): `git diff --exit-code --stat <base> --
     docs/apps/wavefront-weaver/stills docs/apps/wavefront-weaver/stills-lit`.
   - Requirements: SC-008.
-  - Depends on: T-R03G1806-051.
+  - Depends on: T-R03G1806-051. — Verified 2026-12-27: `stills-copied`, `stills-sums` and `old-stills-unchanged` exit 0, 9 stills; looked at in one sheet: the chosen source or mark is brighter, the pending pictures show the step and its new wave front.
 
 ## Phase 9: Polish and close (lead)
 
-- [ ] T-R03G1806-053 (lead) Documented declarations and the contract's names.
+- [X] T-R03G1806-053 (lead) Documented declarations and the contract's names.
   - Files: `contracts/interaction.md`, `data-model.md` of the spec directory when a name differs.
   - Expected: 0 undocumented three times; the count against the 406 of T-001 is recorded; every new public name stands
     in the contract.
@@ -882,7 +882,7 @@ keeps at least 10 frames between two drawn state changes.
   - Check: `documented-api-ww-experience` (row 33): `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/WavefrontWeaver/Experience`.
   - Requirements: CLAUDE.md rule 13.
-  - Depends on: T-R03G1806-051.
+  - Depends on: T-R03G1806-051. — Verified 2026-12-27: `documented-decls` 537 declarations after 406, 0 undocumented, none lost; both documented-api rows exit 0; the contract gained the four names every input view and settings tag has.
 - [ ] T-R03G1806-054 (lead) The mirror of CI group c, alone, after the last source change.
   - Files: none; `.github/workflows/ci.yml` only when the limit is passed.
   - Expected: exit 0; the last mirror took 342.2 s, about 372 s are expected. Past 432 s it is repeated once alone; past

@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/wavefront-weaver/stills-input/ios27",
+    "--b",
+    "docs/apps/wavefront-weaver/stills-input/ios27",
+    "--ids",
+    "ww-001-selection",
+    "ww-001-pending",
+    "ww-001-mark",
+    "ww-061-selection",
+    "ww-061-pending",
+    "ww-061-mark",
+    "ww-081-selection",
+    "ww-081-pending",
+    "ww-081-mark",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/wavefront-weaver/stills-input/ios27 --b docs/apps/wavefront-weaver/stills-input/ios27 --ids ww-001-selection ww-001-pending ww-001-mark ww-061-selection ww-061-pending ww-061-mark ww-081-selection ww-081-pending ww-081-mark --limit 0",
+  "elapsed_seconds": 0.449,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:35:57+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.stills-copied.log",
+  "log_sha256": "34cbf5ba4cfbca590a35d6ca52ddd100509bb97f7914a36b5f38f2e6176b11f4",
+  "name": "stills-copied",
+  "started": "2026-12-27T10:35:56+00:00",
+  "timed_out": false
+}

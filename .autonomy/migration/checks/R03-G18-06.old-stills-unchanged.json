@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "83694c331",
+    "--",
+    "docs/apps/wavefront-weaver/stills",
+    "docs/apps/wavefront-weaver/stills-lit"
+  ],
+  "command": "git diff --exit-code --stat 83694c331 -- docs/apps/wavefront-weaver/stills docs/apps/wavefront-weaver/stills-lit",
+  "elapsed_seconds": 0.039,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:35:58+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.old-stills-unchanged.log",
+  "log_sha256": "0b8b4a33361b7940e7cecfd76462d6ee015f11d9cdab10609b2b74bb7f20dfa3",
+  "name": "old-stills-unchanged",
+  "started": "2026-12-27T10:35:58+00:00",
+  "timed_out": false
+}

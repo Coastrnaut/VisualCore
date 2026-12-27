@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverShaders.swift",
+  "elapsed_seconds": 0.038,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:35:58+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.ww-no-vc-copy.log",
+  "log_sha256": "62d4307912b4d8542382e4a69f5c7114165195867ec23cfa50ba2c5b662e022f",
+  "name": "ww-no-vc-copy",
+  "started": "2026-12-27T10:35:58+00:00",
+  "timed_out": false
+}

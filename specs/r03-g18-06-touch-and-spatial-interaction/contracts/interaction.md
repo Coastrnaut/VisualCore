@@ -324,7 +324,10 @@ import VisualCoreScenes
 import WavefrontWeaverCore
 
 /// The tag of this game's input settings; its reason code is "r3-g18.input".
-public enum WeaveInputGame: TwistInputGame {}
+public enum WeaveInputGame: TwistInputGame {
+    /// "r3-g18.input".
+    public static var inputReasonCode: String { get }
+}
 
 /// A refused input setting: `setting(name:value:)`, the shared error of the twist settings.
 public typealias WeaveInputError = TwistInputError<WeaveInputGame>
@@ -595,6 +598,9 @@ public final class WavefrontWeaverInputView: SceneInteractionView<WavefrontWeave
     public nonisolated static func title(_ command: WeaveKeyCommand) -> String
 }
 ```
+
+It also answers what every `SceneInteractionView` asks of its game: `keyBindings`, `keyTitle(_:)` and
+`resetViewCommand` (the command behind the container's "Reset view" action).
 
 The file also conforms `WavefrontWeaverInteraction` to `SceneInteractionDriving` and `TwistSelectionState`, and
 `WeaveInteractionOutput` to `TwistSelectionOutput`, as `ColorVaultsInputView.swift` does.
