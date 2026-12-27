@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/wavefront-weaver/stills-lit/ios27",
+    "--b",
+    "docs/apps/wavefront-weaver/stills-lit/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --limit 0",
+  "elapsed_seconds": 0.366,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:16:14+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.stills-sums-27.log",
+  "log_sha256": "95634473fb9a1de32e5a85e68aee6c9e6c11faec8bb16053c6e8679f6c8a8aa9",
+  "name": "stills-sums-27",
+  "started": "2026-12-27T02:16:14+00:00",
+  "timed_out": false
+}

@@ -193,6 +193,20 @@ the test lists them as unreachable instead of claiming them.
 Unstored checks: ww-058 start (`unwoven::1`, burning frame 0.171829, fault bead 0.200800, lit rings 0.25) and ww-002
 start (lit 0.25, dark 0.07) [M]. In every scene beads and woven rings > shells > bed.
 
+**The pictures** (looked at by the lead, iOS 27.2 simulator, tier 0, 2026-12-26; not device evidence):
+
+- ww-001: two woven rings and three beads glow, the shells stand as clear folded glass, the block source sits in its
+  teal contour. The cell ramp is only faint at 256 px.
+- ww-021: one closed shell holds the ball source; four beads and two rings glow around it.
+- ww-041: a wide low shell pair; the single ring and both beads are plain, the quiet frame is dark but readable.
+- ww-061: rocks and source stand out behind the front shell; three rings and five beads glow.
+- ww-081: three sources in teal, olive and violet contours, two rings; the quiet frames are the hardest thing to see.
+- ww-084 (512 px, not stored): five rings and all beads read through many crossing shells; darker and lighter facets
+  meet at the crossings, and no ring or bead is veiled there. The bounded order error does not mislead.
+
+Two points go to R03-G18-07: quiet frames and the lowest cells of the ramp are weak at 256 px, so its clues must name
+them.
+
 ## D16 — CI and simulator
 
 Group c holds five games since `1769e6c06` (ci.yml:316 [R]). Its last mirror, 454.5 s, still had Phase Garden and Moire
