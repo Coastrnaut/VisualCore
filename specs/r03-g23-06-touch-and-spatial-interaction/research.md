@@ -122,6 +122,8 @@ Swings in 60 frames; 4 and 5 are 2 flashes, 6 and 7 are 3. All [M].
   - **Decision: nearer than the level camera every change is a cut** (`allowsSteps`). Four starts of at most one swing
     each are 2 flashes from any camera (arithmetic). Rejected: a lower end of 2.2 radii for the distance; the lights are
     10 points wide, and zooming in is how a player hits them. Yaw other than 0 was not computed.
+  - **Added at analyze, 2026-12-27** (A3): one step that is finished at 1.2 radii with cuts before and after it, pitch
+    1.0 and 0.6, 264 samples in 8 levels: at most 5 swings [M]. By arithmetic at most 7, 3 flashes.
   - The beat alone changes a region by at most 0.017 [L]. With the threshold lowered to 0.083, one of 15 cases reaches 6
     swings (ag-010). Played with the beat at 14 phases that order stays at 4, and the five orders below, at four phases,
     at 5. The three lower tiers give the same 5.
@@ -147,7 +149,10 @@ Swings in 60 frames; 4 and 5 are 2 flashes, 6 and 7 are 3. All [M].
   of three lines; its own rests are unchanged, because N ≥ 18 is longer than its gap.
 - Scratch: a body ran with the series above and with the table of the contract, a falling index included, all with 36
   and 16. **16 and 16 with Moire's `next` did not run there**; `BlendPacerTests` covers both. That body subtracts frame
-  indices with a plain minus; the contract asks for the overflow rule of `DrawnStatePacer`.
+  indices with a plain minus in two places and stops with a trap at the highest index, at rest and in a blend; the
+  contract asks for the overflow rule of `DrawnStatePacer` in both. **Added at analyze, 2026-12-27** (A2): a body with
+  that rule ran 160 seeded series of 2,000 frames, both pairs of gaps with both kinds of `next`, without a fault
+  (scratch).
 - `WavefrontWeaverFrameDriver` (153 lines) is not lifted: it only cuts, owns its drawing and runs on the main actor.
   `DrawnStatePacer` stays; `BlendPacer` does not stand on it, because a start inside `DrawnStatePacer` knows one gap
   only.

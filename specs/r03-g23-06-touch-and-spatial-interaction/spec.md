@@ -47,7 +47,8 @@ Canonical overrides:
     the rods, which are capsules; `HandleDrag` on a plane for the movement of the finger over the lattice;
   - `BoundedOrbit`, `OrbitCamera`, `CameraGestureMap.standard`, `GestureDeclaration.sceneDefaults`, `SphereFramer`;
   - `SceneSelectionCycle`, `SelectionHighlight`, `SceneKeyInput`, `SceneHistoryCommandMap`, `SceneAnnouncements`,
-    `SceneElement`, `SceneInteractionView`, `PuzzleSlotStrip`, `DrawnStatePacer` and `GLSL/vc/highlight.glsl`.
+    `SceneElement`, `SceneInteractionView`, `PuzzleSlotStrip`; and `BlendPacer`, lifted by this gate. The highlight is
+    two programs of this game (P11), not the shared `GLSL/vc/highlight.glsl`.
 - **What is deliberately not used:** `TickPacer`, `TickScrub`, `TickScrubSession`, `PuzzleTimeStrip` (the game has no
   time axis); `TwistControlSession` (it knows turning only, and a second flow beside the carry flow would need a second
   arbiter); mesh pickables cut by part codes (§What a touch means).
@@ -135,8 +136,9 @@ One order decides, always on the setting as drawn:
 
 1. **A light**: the nearest light centre within 22 points.
 2. **A fan or a facet**, whichever is nearer: the nearest rod or the nearest badge lane within 22 points; at the same
-   distance the facet. Among rods, those of free lights are asked before those of locked ones. All three lanes of a
-   facet count, with a badge or without.
+   distance the facet. A rod's distance is always that to its drawn centre line. Among rods, those of free lights are
+   asked before those of locked ones, also when the finger lies on the locked one. Of several rods under the finger the
+   front one counts. All three lanes of a facet count, with a badge or without.
 3. Otherwise nothing: a drag is the camera's.
 
 - With this order each of 8,580 badges reads its facet when tapped at its centre (stored paths and edited settings,
@@ -368,6 +370,9 @@ series and simulator frames of the fastest input keep the flash rules.
   elements turn it.
 - **A change while zoomed in.** It is a cut, as with Reduce Motion (FR-008). At the distance of the level camera or
   farther away, whatever the angle, a change of one light is a step again.
+- **A window turned after an orbit.** The orbit keeps its distance. From landscape to portrait this is nearer than the
+  new level camera, so changes are cuts until "Reset view" or a pinch outwards. A view at rest moves to the new level
+  camera and keeps its steps.
 - **A light or facet outside the view** (zoomed in) has no accessibility element until it returns. Rows, keys and "Reset
   view" still work.
 - **A change of several lights at once** (restart, or an undo and the next one before the picture has moved) is a cut.
@@ -399,7 +404,8 @@ series and simulator frames of the fastest input keep the flash rules.
   the setting as drawn and with the camera and window it is drawn with. During a step that is the setting it leads to.
   - Lights and facets: nearest projected centre within `touchRadius`, equal distances by depth, then by the lower index.
   - Fans: the rods as capsules of their drawn radius; a ray hit counts by depth, without one the nearest centre line
-    within `touchRadius`. Free lights are asked first. A lane at the same or a smaller distance wins over a rod.
+    within `touchRadius`. Free lights are asked first. A lane at the same or a smaller distance wins over a rod; the
+    rod's distance is then always the one to its projected centre line, never 0 for a hit.
   - Curtains, marks, panes, pins, plate, ring and bed never take a touch and never block one.
   - At most 4 lights, 12 rods and 24 lanes under the rules (3, 9 and 24 in the curriculum).
 - **FR-R03G2306-003** (tap reads): A tap MUST read and MUST send no action. On a light it selects "move", on a fan "aim"
@@ -453,7 +459,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - **Near camera.** While the camera is nearer to the centre than the level camera of the window, no step starts; every
     change is a cut. A step near the camera swings a region up to four times by itself, so an edit to and fro gives 4
     flashes, above the safety bound of 3 (ag-010 at 1.2 radii [M], research D2). A cut swings a region once from any
-    camera. A step that already runs is finished.
+    camera. A step that already runs is finished: when the player zooms in during it, up to 3 flashes are possible
+    (arithmetic, §What the flash model says), the safety bound.
   - The caller supplies the frame index, at most 60 a second, also on a 120 Hz display. An index that falls back never
     draws the wanted state at once. The caller MUST ask the drawing on every frame whether it can step, and MUST pass
     length 0 as soon as it reports a `fallbackReason`.
@@ -530,9 +537,10 @@ camera rate; drag start 10 points and double-tap interval 0.3 s (shared recogniz
     the finger adds nothing. Three more host cases there: Escape during a drag drops it and keeps the selection; Tab
     during a press on empty space selects, and the lift clears nothing; a preview left by keys, then a drag dropped by a
     second finger, leaves no preview. An accessibility action with an unknown id during a drag changes nothing.
-- **SC-R03G2306-002** (picking): On ag-001, ag-041 and ag-081 at their start, 390 × 844, level camera and pitch 0.6, 100
-  % of 64 points per level (cell centres of an 8 × 8 lattice over the screen rectangle of the bed) pick what an
-  independent test of the order in FR-002 names. No tap sends an action.
+- **SC-R03G2306-002** (picking): On ag-001, ag-041 and ag-081 at their start, 390 × 844, with the level camera
+  and again at pitch 0.6, 100 % of 64 points per level (cell centres of an 8 × 8 lattice over the screen rectangle of
+  the bed; 192 points for each of the two cameras) pick what an independent test of the order in FR-002 names. No tap
+  sends an action.
   - Every badge of the three levels, tapped at its centre in the level camera, reads its facet. A test of the drawn
     parts by depth would name a curtain for badges of 84 of the 100 levels [M], on ag-081 for three of 13.
 - **SC-R03G2306-003** (target sizes): For 1 … 4 lights, at 390, 375 and 320 points width and the default text size,
@@ -604,7 +612,9 @@ camera rate; drag start 10 points and double-tap interval 0.3 s (shared recogniz
     from pictures of the real renderer, at 256 × 256 and at 390 × 844, for each of its three lights; the answers are
     written down, then the key is read.
     - Shown: six pictures with neutral names, one after the other in full size, "move" selected (the halo alone, the
-      weaker of the two), the lights in another order in each size. No unselected picture, no key, no file name or log
+      weaker of the two), in each size ordered by the SHA-256 of the files' bytes, so that nobody chose or knows the
+      order; if both sizes then have the same order of lights, one is reversed. No unselected picture, no key, no file
+      name or log
       that tells the light.
     - Told: that three lights hang in a crystal, that in each picture one of them is selected, and to say which one by
       its place in the picture, how sure, and by what it was seen. Not told: that the mark is a ring on the floor, how
@@ -647,7 +657,10 @@ are a flash. "Halo" cases change the lit light as well.
   the checklist found nothing above 5 for the beat, the lower tiers and a tilted camera, but 8 swings, 4 flashes, near
   the camera; therefore FR-008 cuts there. Outside the pacer lie: the camera itself, a switch of the quality tier and
   Reduce Motion switched on during a step. Each such switch is at most one swing more (arithmetic), so at most 3
-  flashes, the safety bound. R03-G23-10 measures the six cases on the full screen, in all tiers and with an orbited
+  flashes, the safety bound. A step that starts at the level camera and is finished near it swings a region up to four
+  times; with what fits beside it in 60 frames, two swings of the step before and one cut, or two cuts, that is at most
+  7 swings, 3 flashes (arithmetic). 264 samples in 8 levels at 1.2 radii reached 5 swings [M]. R03-G23-10 measures the
+  six cases on the full screen, in all tiers and with an orbited
   camera; the device campaign repeats them.
 - An argument covers what the cases do not: 60 frames hold at most 5 cuts 12 apart, each at most one swing per region,
   so at most 2 flashes. For steps there is no such proof; 28 of 100 levels were computed, and one picture stands for 2
@@ -819,8 +832,8 @@ Paths lie in `Packages/ExperiencesRound03/AuroraGeode/` unless a full one is giv
 - `Experience/AuroraGeodeInputView.swift`: the thin adapter over the shared input view.
 - `Experience/AuroraGeodeLightStrip.swift`: control row and direction row over the shared strip.
 - `SceneTests/AuroraGeodeInteractionTests.swift`, `SceneTests/AuroraGeodePickingTests.swift`,
-  `SceneTests/AuroraGeodePacingTests.swift` and `SceneTests/Fixtures/interaction-transcripts.json` (fields `method`,
-  `access` and `during` for every case).
+  `SceneTests/AuroraGeodePacingTests.swift` and `SceneTests/Fixtures/interaction-transcripts.json` (fields `method`
+  and `during` for every case).
 - `ExperienceTests/AuroraGeodeInputTests.swift`, `…HighlightParityTests.swift` and `…PacingFlashTests.swift`; stills
   under `docs/apps/aurora-geode/stills-input/ios27/`.
 - Edits: `AuroraGeodeShading.swift`, `AuroraGeodeShaders.swift` and `AuroraGeodeLitDrawing.swift` (highlight, also
@@ -863,6 +876,18 @@ The final cut is the file table of plan.md.
 | F10 | §Edge Cases, FR-009, §Replay, SC-005 | arrows after the end; partners of the second finger and the orbit on every route |
 | F11 | plan §Run-checks | switches, folders, CPU time, filter of group h |
 | F12 | §Edge Cases | a pulled light is lit first and moves 16 frames later |
+
+## Corrected at analyze, 2026-12-27
+
+The full list, A1 … A16, stands at the end of plan.md.
+
+| Id | Where | Change |
+|---|---|---|
+| A3 | FR-008, §What the flash model says | a step finished near the camera: at most 3 flashes, said plainly |
+| A4, A5 | FR-002, §What a touch means | free rods first, also on a locked rod; the rod's distance is that to its centre line; the front rod of several |
+| A11 | §Edge Cases | a window turned after an orbit |
+| A12 | SC-007 | order of the pictures by their SHA-256 |
+| A15 | §Canonical overrides, SC-002, §Proposed files | shared pieces really used; two cameras; no field `access` |
 
 ## Assumptions
 

@@ -13,6 +13,10 @@ story of spec.md; the owner is the lead or one agent, SOURCES, TESTS, LOOK or VI
 `T-R03G2306-0NN`; FR-0NN and SC-0NN are short for FR-R03G2306-0NN and SC-R03G2306-0NN. Ids are three plain digits,
 also for a task that is added later. There are 62 tasks.
 
+**Corrected at analyze, 2026-12-27**: A1 … A16, at the end of plan.md. The largest: `framing-host` counts 43
+older tests, not 49; a running blend whose frame difference overflows is over; `sim-27-lit` runs 21 tests; the model
+rows can fail; the row `clone-equal-vc` is new. T-003 needs the corrected scripts in the private folder.
+
 **No device and no owner tasks**, so no `[device]` and no `[owner]` label occurs. Latency, feel, VoiceOver and
 hardware keyboards on D1 → D2 → D3 belong to the device campaign after ImplementationLock-100 (`guard-device`; D3 is
 never updated from iPadOS 26.5). No argv here names a physical destination, and no simulator figure is a device
@@ -51,8 +55,9 @@ figure.
   - A filter or an `--only-testing` name that matches nothing also exits 0. The tick of every test row quotes each
     line `Test run with <n> tests`. A number smaller than the one named here fails the row; a test added or dropped
     later changes the number here first.
-  - The model rows `flash-bound-start`, `flash-bound-walk`, `frames-model` and `arrows-model` always exit 0. Their
-    printed lines decide, and the tick quotes them. Only `flash-near` exits 1 on a wrong figure.
+  - The model rows exit 1 on a wrong figure: `flash-bound-start` and `flash-bound-walk` above 5 swings, `frames-model`
+    for a frame under 44 points or outside, `arrows-model` above 40 degrees, `flash-near` when a figure of research D2
+    does not come out. The tick quotes their last lines all the same.
   - The type-check scan exits 0 with warnings too. Its tick quotes the number of new object files, above 0, and of
     "took … to type-check" lines that name a file of this gate, which must be 0.
 - **Ticks:** a box is ticked only after `exit=0` was read in the record, never chained after an unread run. The tick
@@ -86,7 +91,7 @@ AG is `Packages/ExperiencesRound03/AuroraGeode`, VC is `Packages/VisualCore`; th
 | VIEW | `AG/Scene/AuroraGeodePicture.swift`; `AG/SceneTests/AuroraGeodePacingTests.swift`; `AG/Experience/AuroraGeodeInputView.swift`, `AuroraGeodeLightStrip.swift`; `AG/ExperienceTests/AuroraGeodeInputTests.swift` | T-023, T-024, T-031, T-034, T-035, T-038 … T-040 |
 | Lead | `Packages/ExperiencesRound03/Package.swift`; `docs/api/visualcore-public-api.txt`; `Packages/VisualCore/README.md`; `README.md`, `docs/automatedtesting.md`; `.github/workflows/ci.yml`; `docs/apps/aurora-geode/stills-input/ios27/`; the literals of pin and shader digests; this spec directory | T-001 … T-004, T-006, T-011 … T-013, T-044 … T-062 |
 
-- Four agents replace the ten letters A … J of plan.md; the file sets are the plan's. They draft in `<scratch>`, hand
+- The four agents and their files are those of plan.md. They draft in `<scratch>`, hand
   each file over separately, and never build, run tests, tick, commit or push. After the install the file is the
   lead's.
 - **Other gates write some of the lead's files too.** `Package.swift`, `README.md`, `docs/automatedtesting.md` and
@@ -205,24 +210,26 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Depends on: nothing.
 - [ ] T-R03G2306-002 (lead) Freeze the names that cross two agents, compile the one that was never compiled, write the
   four briefs.
-  - Files: `specs/r03-g23-06-touch-and-spatial-interaction/contracts/interaction.md` (the sentence on the gap).
-  - Work: **`allowsSteps` was added after the type check of the contract.** In a scratch copy of `<base>` with the
-    contract's stubs the controller gains it with its real body, `orbit.distance >= orbit.limits.authoredDistance`,
-    and one caller hands `allowsSteps ? drawing.pacedLength : 0` to `BlendPacer.paint` with `AuroraGeodePicture.next`;
+  - Files: `specs/r03-g23-06-touch-and-spatial-interaction/contracts/interaction.md` (the sentence on T-002).
+  - Work: **the Scene part of `allowsSteps` was compiled at analyze**, with its real body `orbit.distance >=
+    orbit.limits.authoredDistance`. Left is its iOS caller: in a scratch copy of `<base>` with the contract's stubs it
+    hands `allowsSteps ? drawing.pacedLength : 0` to `BlendPacer.paint` with `AuroraGeodePicture.next`;
     the Scene part by `swift build`, the iOS part for the generic simulator. Then each brief names its files, its
     contract section, the research decisions, the fixtures table and the tests of its tasks. A later change goes into
     the contract first.
   - Expected: both scratch builds exit 0; the tick quotes their last lines and says that they prove types only. The
-    contract's sentence that names the gap is replaced by the result. All four agents may draft at once.
+    contract's sentence that names T-002 is replaced by the result. All four agents may draft at once.
   - Check: none here.
   - Requirements: FR-001 … FR-012.
   - Depends on: T-001.
 - [ ] T-R03G2306-003 (lead) Repeat the planning models.
   - Files: none.
-  - Work: one row after the other, alone on the machine.
+  - Work: first the corrected `run_bound.py`, `run_frames.py` and `run_arrows.py` of analyze replace those in the
+    private folder. Then one row after the other, alone on the machine.
   - Expected: both `flash-bound` rows print at most 5 swings, 2 flashes, for all 100 levels at 36 and 16.
     `flash-near`: near cuts at most 4 swings, a near step 8. `frames-model`: 0 frames under 44 points and 0 outside in
-    both windows. `arrows-model`: at most 35.7 degrees. All are predictions. If an order above 5 swings appears, the
+    both windows. `arrows-model`: at most 35.7 degrees. Five times exit 0. All are predictions. If an order above 5
+    swings appears, the
     gaps grow in documents and settings before anything is installed.
   - Check: `flash-bound-start`: `python3 -B .autonomy/private/lead-scripts/g2306/run_bound.py 4 0 100 1 start 36,16,0`
   - Check: `flash-near`: `python3 -B .autonomy/private/lead-scripts/g2306/near_model.py`
@@ -323,8 +330,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
     - `fallingIndexInAGapHolds`: once and **repeatedly**: `hold`, the gap counts anew, the wish is never drawn at
       once, and it is drawn when the index rises again;
     - `missedFramesAreSkipped`: a blend of which the index jumps over the end;
-    - `extremeIndicesDoNotTrap`: `Int.min`, `Int.max` and the way between them: the difference overflows, the gap is
-      over;
+    - `extremeIndicesDoNotTrap`: `Int.min`, `Int.max` and the way between them, at rest, in a gap and **in a running
+      blend**: the difference overflows, the gap is over, and the blend is over with `cut(to)` or the next start;
     - `gapsBelowOneCountAsOne`: 0 and negative;
     - `seededSeriesKeepTheRules`: seed 2306, both gap pairs, both `next`, 2,000 frames each with random wishes,
       lengths and skips: starts obey the gaps, no blend is broken, `shown` is the end of what was answered, the last
@@ -336,7 +343,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
 - [ ] T-R03G2306-010 (SOURCES) `BlendPaint` and `BlendPacer`.
   - Files: `Packages/VisualCore/Sources/VisualCoreParameters/BlendPacer.swift` (new).
   - Work: by the contract and its table: "nothing is queued; a blend is never cut short by a wish". The frame
-    difference is taken once per call with overflow reported. No game, no ProjectM type and no clock in names or docs
+    differences to the last start and to a running blend's start are both taken with overflow reported. No game, no
+    ProjectM type and no clock in names or docs
     beyond "a picture".
   - Expected: T-009 passes at T-011.
   - Check: none here.
@@ -351,7 +359,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Work: **first read that T-R04F05-043 is ticked** and that no other gate's window is open. Install, then the rows.
     The existing framing, framer, reframe and carry tests are not edited. Remove `.build/typecheck-vc` first, or the
     scan reports only what it compiles again.
-  - Expected: `framing-host`: the 8 new and at least the 49 older tests. `pacer-host`: 18. `visualcore-tests`: no
+  - Expected: `framing-host`: the 8 new and the 43 older tests (framer 6, framing 8, aspects 7, reframed 4,
+    carry 14, twist reframe 4), so 51. `pacer-host`: 18. `visualcore-tests`: no
     failure. `host-other-framers`: Color Vaults, Wavefront Weaver and Photon Orchard keep their pinned transcripts;
     they are a sample, CI runs all games. The scan names no file of the window.
   - Check: `framing-host`: `timeout 540 swift test --package-path Packages/VisualCore --filter 'SphereViewTests|SphereFram|CarrySessionTests|TwistSessionReframe'`
@@ -378,12 +387,14 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Depends on: T-011.
 - [ ] T-R03G2306-013 (lead) The reference regression, alone; the push; the window is closed.
   - Files: none. `<clone>` is made after `<w>`.
-  - Work: `reference-1` in the repository, then `reference-2-x` from the clone, whose `Packages/VisualCore/Sources` is
-    compared with the repository's first. No other build, test or simulator run of any gate beside them. Read the
+  - Work: `reference-1` in the repository, then `clone-equal-vc`, then `reference-2-x` from the clone. No other build,
+    test or simulator run of any gate beside them. Read the
     pre-push scan, then push.
-  - Expected: 3 of 3 and 4 of 4 steps, so 7 of 7. A simulator that failed cold is repeated once as `reference-2-x-r2`.
+  - Expected: 3 of 3 and 4 of 4 steps, so 7 of 7; `clone-equal-vc` prints nothing. A simulator that failed cold is
+    repeated once as `reference-2-x-r2`.
     After any other failure nothing is pushed.
   - Check: `reference-1`: `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean`
+  - Check: `clone-equal-vc`: `git diff --no-index --exit-code --stat Packages/VisualCore/Sources <clone>/Packages/VisualCore/Sources`
   - Check: `reference-2-x`: `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`
   - Requirements: constitution II-a; exit gates of spec.md.
   - Depends on: T-012.
@@ -420,7 +431,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Depends on: T-002, T-014.
 - [ ] T-R03G2306-016 [P] (TESTS) Tests of picking, sense of turn and frames, written first.
   - Files: `Packages/ExperiencesRound03/AuroraGeode/SceneTests/AuroraGeodePickingTests.swift` (new).
-  - Work: the test holds its own projection and its own order of FR-002. Tests:
+  - Work: the test holds its own projection and its own order of FR-002, the front one of several rods hit included.
+    Tests:
     - `controlIndicesRoundTrip`: 2k and 2k + 1 and back for all 220 lights, nil outside the level;
     - `pickIdsAreDisjoint`: rods 16 … 27, lanes 32 … 55, lights 0 … 3 in a list of their own, on `r03-g23-wide`;
     - `pickablesOfEveryLevel`: 100 starts and targets: at most 4 lights, 12 rods and 24 lanes, in the curriculum 3, 9
@@ -431,8 +443,12 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
       and again at pitch 0.6;
     - `badgesReadTheirFacet`: every badge of the three levels, 3, 8 and 13, at its centre in the level camera; on
       ag-081 at least one of them has a curtain in front by the test's own ray;
-    - `freeRodsComeBeforeLockedOnes`: a place where a locked rod lies in front of or nearer than a free one;
-    - `laneWinsATie`: equal screen distances give the facet, a nearer rod the fan; also for a rod that the ray hits;
+    - `freeRodsComeBeforeLockedOnes`: ag-081 at its start, 390 × 844, level camera: a place within 2 points of a rod of
+      the locked light 1 and within 22 of a free one names the free light [M: 24 such places on a grid of 3 points];
+      where no free rod is within 22 points the locked light is named;
+    - `laneWinsATie`: with `AuroraGeodePickables` made by hand: a rod without length on the lane's own point gives equal
+      distances and the facet; a nearer rod the fan; a thick rod that the ray hits, whose centre line is farther away
+      than the lane, the facet. The lattice cannot show this: none of its 384 points tells the difference [M];
     - `turnFollowsTheSeenSense`: all eight aims, pitch 0.6, 1.0 and 1.2, yaw 0, 90 and 180 degrees: a finger that goes
       counterclockwise as seen from above raises the aim; within 8 points of the centre `lastAim` stays; a full circle
       ends at the first aim;
@@ -448,8 +464,8 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Work: **`AuroraGeodeControl` is handed over first**, because LOOK and VIEW use it. Then the rest by the contract
     and research D4: `HandlePicker` on the lights, `ScenePicker` on the free rods and only without one on the locked
     ones, `HandlePicker` on the lanes. **The rod's distance is that of the touch to its projected centre line, also
-    when the ray hits it**, as in the model; a lane that is not farther wins. The contract does not say this for a
-    hit; it is added there first. A refusal of a picker gives nil.
+    when the ray hits it**, as in the model and the contract; a lane that is not farther wins. A refusal of a picker
+    gives nil.
   - Expected: T-016 passes at T-044.
   - Check: none here.
   - Requirements: FR-002, FR-004, FR-010.
@@ -802,7 +818,7 @@ input.
     - `lengthZeroInMidStep`: the step plays to its end, then only cuts, until the length is back;
     - `nearCameraOnlyCuts`: the controller's camera at 1.2 radii: `allowsSteps` is false and every answer a cut; at
       the level camera's distance and pitch 0.6, and farther away, a change of one light is a step; true again exactly
-      after a reset;
+      after a reset. An orbit turned at 844 × 390 and reframed to 390 × 844: false until the reset; one at rest: true;
     - `newLevelIsACutOfTheSamePacer`: until the cut the old level is answered.
   - Expected: 9 tests; they pass at T-045.
   - Check: none here.
@@ -825,7 +841,8 @@ input.
     - `pictureOfAnotherLevelChangesNothing`: cut and blend;
     - `reduceMotionInMidStepShowsTheEnd`: at once, `pacedLength` 0;
     - `lostProgramsPaceAsCutsOnly`: with `failSetupForTesting` the length is 0 from the first frame on; with
-      `failAfterBuildsForTesting` set to the builds made so far, the first lit light fails in `render` and the length
+      `failAfterBuildsForTesting` set to the builds made so far, the first light ever lit in this drawing (a later one
+      may be a spare and builds nothing) fails in `render` and the length
       is 0 from the next call; in both the edits reach the flat drawing as cuts only;
     - `inputStills`: ag-001, 041 and 081, each `-aim`, `-move` and `-preview`: 256 × 256, gain 1.0, level camera, the
       level's start, at rest, free light with the lowest number; the preview is the first step of the stored solution.
@@ -953,12 +970,10 @@ input.
     run.
   - Expected: the build exits 0 (a compile error is mended in the working tree, committed, exported again and built as
     `-r2`), and only then the push. `sim-27-base`: 9 tests, nine texts equal to the literals, five PNGs byte-equal,
-    contrast at least 4 and at least 60 pixels. `sim-27-lit`: 20 tests, 3 + 4 + 5 + 8. **The row leaves out
-    `AuroraGeodeLitReadableTests`** (1 test, `signsAreReadable`), so it does not prove all 21 tests of R03-G23-04 and
-    -05; when the plan's row gains that name, this line does too, and 21 are expected.
+    contrast at least 4 and at least 60 pixels. `sim-27-lit`: 21 tests, 3 + 4 + 1 + 5 + 8, all of R03-G23-04 and -05.
   - Check: `sim-build-27`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`
   - Check: `sim-27-base`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeHighlightParityTests --result-name r03g2306-sim-27-base`
-  - Check: `sim-27-lit`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests AuroraGeodeExperienceTests/AuroraGeodeLitStillTests AuroraGeodeExperienceTests/AuroraGeodeLookParityTests AuroraGeodeExperienceTests/AuroraGeodeLitSafetyTests --result-name r03g2306-sim-27-lit`
+  - Check: `sim-27-lit`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests AuroraGeodeExperienceTests/AuroraGeodeLitStillTests AuroraGeodeExperienceTests/AuroraGeodeLitReadableTests AuroraGeodeExperienceTests/AuroraGeodeLookParityTests AuroraGeodeExperienceTests/AuroraGeodeLitSafetyTests --result-name r03g2306-sim-27-lit`
   - Requirements: FR-006, FR-007; SC-004, SC-007.
   - Depends on: T-048.
 - [ ] T-R03G2306-050 (lead) The flash count on iOS 27.2, before any picture is judged.
@@ -1138,7 +1153,7 @@ input.
 - **MVP:** US1: pull or swing, lift, one edit, proven by the transcripts of T-019.
 - **Increments:** US2 (rows), US3 (readings, camera, highlight), US4 (keys and VoiceOver), US5 (refusals and pacing),
   then the simulator pass and the stills. The gate closes only with all five stories.
-- **Early proofs:** the never compiled `allowsSteps` (T-002), the bound of the models (T-003), the shader digests
+- **Early proofs:** the iOS caller of `allowsSteps` (T-002), the bound of the models (T-003), the shader digests
   (T-006), the unchanged framing (T-011), the unmoved recorded picture (T-049), the flash count (T-050) and the blind
   look (T-052) come before anything that rests on them.
 
@@ -1205,6 +1220,8 @@ input.
 | A finished level | `endedPlayExplains` | T-036 |
 | A light whose fan is short | `everyFreeLightByRowAndKey` | T-021 |
 | A change while zoomed in | `nearCameraOnlyCuts`, `nearCameraStaysCalm` | T-038, T-042 |
+| A window turned after an orbit | `nearCameraOnlyCuts` | T-038 |
+| Zooming in during a step | `lengthZeroInMidBlend`, `lengthZeroInMidStep` (the step ends); its flashes are not tested here, R03-G23-10 | T-009, T-038 |
 | A light or facet outside the view | `elementsAndTheirActions` | T-034 |
 | Several lights at once | `onlyOneLightSteps` | T-038 |
 | A new light with a new setting | `newLightIsACutBeforeTheStep`, `lengthZeroCutsBothTogether` | T-038 |
@@ -1231,7 +1248,7 @@ input.
 | `sim-build-27-digests`, `sim-27-digests` | T-006 |
 | `framing-host`, `pacer-host`, `visualcore-tests`, `host-other-framers`, `type-check-scan-vc` | T-011 |
 | `api-update`, `api`, `documented-api-scenes`, `documented-api-parameters` | T-012 |
-| `reference-1`, `reference-2-x` | T-013 |
+| `reference-1`, `clone-equal-vc`, `reference-2-x` | T-013 |
 | `look-twin`, `look-pin-line`, `scene-pin-lines`, `picking-host` | T-044 |
 | `pacing-host` | T-045 |
 | `interaction-host-1`, `interaction-host-2`, `interaction-host-3` | T-046 |

@@ -127,7 +127,7 @@ and signed device samples only after ImplementationLock-100).
   with 0 tests excluded as a pass? [Traceability, plan §Run-checks; F11]
 - [x] CHK038 Can every comparison row fail: stills against freshly drawn ones, and test time against a limit that a row
   measures? [Measurability, plan §Run-checks `stills-copy-equal`, `cpu-new-suites`; F11]
-- [x] CHK039 Does every success criterion name its levels, start, window and counts (81 transcripts, 192 picks, 13
+- [x] CHK039 Does every success criterion name its levels, start, window and counts (81 transcripts, 2 × 192 picks, 13
   refusals, nine stills)? [Measurability, Spec §SC-001 … §SC-008; data-model §Fixture; F10]
 - [x] CHK040 Are the evidence types listed (exit status, replay proof, stills with SHA-256, source hash, simulator
   result, later signed device samples), model figures marked as predictions, and a ticked box excluded as proof?
@@ -299,3 +299,6 @@ F1 … F4 are high, F5 … F11 medium, F12 low. The places are those of the docu
 - Mark items `[x]` only after review of the corrected text. `/speckit-implement` reads the markers and never changes
   them.
 - `checklists/requirements.md` has its own life under `/speckit-specify` and `/speckit-clarify`.
+
+**Corrected at analyze, 2026-12-27** (A15): CHK039 counts 192 points for each of two cameras. The list stands at the
+end of [plan.md](../plan.md).

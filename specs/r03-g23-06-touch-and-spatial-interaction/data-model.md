@@ -1,5 +1,7 @@
 # Data model: R03-G23-06
 
+**Corrected at analyze, 2026-12-27**: A2, A11; the list stands at the end of [plan.md](plan.md).
+
 Signatures are in [contracts/interaction.md](contracts/interaction.md). Nothing here is saved, and nothing here enters
 the play's fingerprint.
 
@@ -8,7 +10,7 @@ the play's fingerprint.
 | Entity | Fields | Rules |
 |---|---|---|
 | `SphereView` (shared, new) | yaw, pitch, pitch range | finite; pitch inside the range; range inside ± `OrbitCamera.pitchLimit` |
-| `BlendPacer` (shared, new) | two gaps, shown picture, running blend, start and gap of the last change | nothing is queued; a blend is never cut short by a wish |
+| `BlendPacer` (shared, new) | two gaps, shown picture, running blend, start and gap of the last change | nothing is queued; a blend is never cut short by a wish; a frame difference that overflows ends the gap and a running blend |
 | `AuroraGeodeControl` | light k, aim or move | k < number of lights; index 2k, plus 1 for move |
 | `AuroraGeodeTouchPart` | light, fan or facet | facet by compass index, only one the level has |
 | `AuroraGeodePickables` | lights, free rods, locked rods, lanes | made from one snapshot at each touch-down |
@@ -80,7 +82,9 @@ answered before that, with no change at all.
 ## The picture's line
 
 `wantedPicture` → `BlendPacer.paint` with `AuroraGeodePicture.next` → `show`. Two gaps count from the last start: 36
-frames after a step, 16 after a cut. A step takes 22 … 27 frames, or 0 under Reduce Motion and in the fallback.
+frames after a step, 16 after a cut. A step takes 22 … 27 frames, or 0 under Reduce Motion, in the fallback and while
+the
+camera is nearer than the level camera of the window, also after the window was turned.
 
 | Longest wait until rest, from the last change of the wish | Frames |
 |---|---|

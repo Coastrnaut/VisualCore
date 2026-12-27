@@ -1,5 +1,8 @@
 # Contract: R03-G23-06 — Aurora Geode interaction
 
+**Corrected at analyze, 2026-12-27**: A2, A5, A10, A13, A16; the list stands at the end of
+[plan.md](../plan.md).
+
 The Swift and GLSL boundary of [plan.md](../plan.md); types are explained in [data-model.md](../data-model.md).
 Everything is new unless marked "exists".
 
@@ -7,7 +10,9 @@ Everything is new unless marked "exists".
 shared part and the Scene part with `swift build -j 2` on macOS, the iOS part with `xcodebuild -jobs 2` for the generic
 simulator. The two shared lifts and `AuroraGeodePicture.next` had real bodies; a throw-away test of the lifts and the 49
 existing framing and carry tests passed there (51 tests, research D1, D3). The other stubs prove types and conformances,
-not behaviour. `allowsSteps` was added at the checklist and was not in that check; the first contract task compiles it.
+not behaviour. `allowsSteps` was added at the checklist. At analyze its Scene part was compiled with its real body and a
+caller that hands `allowsSteps ? length : 0` to `BlendPacer.paint`; it answered as FR-008 says at, nearer than and
+farther than the level camera. The caller with `drawing.pacedLength` (iOS) is compiled by T-002.
 In the sources every declaration carries `///` with range, cost and determinism.
 
 ## Shared, one VisualCore window
@@ -90,7 +95,7 @@ public struct BlendPacer<Picture: Equatable & Sendable>: Equatable, Sendable {
 | gap over, otherwise | `cut(picture)`; `cutGap` counts from here |
 | the frame index falls back | a running blend ends as `cut(to)`, and `cutGap` counts from this frame; else `hold`, and the gap of the last start counts anew from this frame |
 | `next` names the shown picture | `hold`, no start |
-| `frame` minus the last start overflows | the gap is over, as in `DrawnStatePacer` |
+| `frame` minus the last start overflows | the gap is over, as in `DrawnStatePacer`; a running blend is over too, whatever its length |
 
 **It must serve both games.** Moire Observatory: gaps 16 and 16, blends of 18 … 27 frames, so its length and not its gap
 decides; `next` answers `(wanted, true)` for one changed dial, also with another dial lit, and its drawing reads only
@@ -140,8 +145,11 @@ public enum AuroraGeodePicking {
 ```
 
 - **Order.** `HandlePicker.pick` on the lights; then `ScenePicker` on the free rods, only without one on the locked
-  rods; `HandlePicker.pick` on the lanes. A lane whose screen distance is not larger than the rod's wins. Nothing
-  blocks.
+  rods; `HandlePicker.pick` on the lanes. A lane whose screen distance is not larger than the rod's wins. **The rod's
+  distance is always that of the touch to its projected centre line, also when the ray hits the rod**; it is never 0 for
+  a hit. Among rods that the ray hits `ScenePicker` names the front one, without a hit the nearest. Nothing blocks.
+- **Free before locked holds everywhere**, also with the finger on a locked rod, when a free rod is within the radius.
+- `AuroraGeodePickables` has no public `init`: tests build one by hand through `@testable import`.
 - **During a step** the pick uses the setting the step leads to, `litContent` (exists). A step takes 27 frames at most.
 - **Sense.** `HandleDrag.angle(around:)` turns about the plane's normal (0, 1, 0). Seen from above that is
   counterclockwise, and so is the rising compass index: aim = (startAim + round(angle ÷ 45°)) mod 8.
@@ -355,7 +363,17 @@ gain: the colour times 1 + 0.6 · gain, then the luminance cap 0.40.
     public override func elementModel() -> [SceneElement]
     public nonisolated static func title(_ command: AuroraGeodeKeyCommand) -> String
 }
-extension AuroraGeodeInteraction: SceneInteractionDriving { /* Snapshot the scene snapshot, State the play */ }
+extension AuroraGeodeInteraction: SceneInteractionDriving {   // the three `state:` methods forward to `play:`
+    public static var resetViewCommand: AuroraGeodeKeyCommand { get }   // .resetView
+    public static var keyBindings: [SceneKeyBinding<AuroraGeodeKeyCommand>] { get }   // of the input map
+    public static func keyTitle(_ command: AuroraGeodeKeyCommand) -> String   // the title of the view
+    public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: AuroraGeodeSceneSnapshot,
+                                state: AuroraGeodePlay, tick: Int) -> AuroraGeodeInteractionOutput
+    public mutating func command(_ command: AuroraGeodeKeyCommand, state: AuroraGeodePlay,
+                                 tick: Int) -> AuroraGeodeInteractionOutput
+    public mutating func accessibility(_ action: ControlAction, control id: Int, state: AuroraGeodePlay,
+                                       tick: Int) -> AuroraGeodeInteractionOutput
+}   // `isQuiet` comes from the two conformances below
 extension AuroraGeodeInteraction: TwistSelectionState {}
 extension AuroraGeodeInteractionOutput: TwistSelectionOutput {}
 
@@ -381,6 +399,9 @@ extension AuroraGeodeGeometryDrawing {
 - **`show`.** `hold`: nothing. `cut(p)`: `update(setting:)`, then `setHighlight`. `blend`: `setStep(…, undo: false)`;
   the light is the same at both ends. A picture of another level changes nothing. A refused setting (`sceneReason`)
   leaves the light as it was too.
+- **`setHighlight` hands the parts over again when a lit class changes.** A part's `programClass` is set at the
+  hand-over, and an unchanged snapshot is not handed over by itself; else the class would stay the old one. The first
+  highlight of a part builds a renderer, later ones draw its spare (`LitPartDrawing`, since R04-F05).
 - **Programs.** Two more, number 10 (slab with halo) and 11 (fan with raised rods and signs), each the existing text
   with one insertion and one more uniform vector. The nine recorded texts stay byte-identical; a test compares their
   SHA-256 with literals. No log of R03-G23-05 holds them, so that test prints them once before the shaders are edited
