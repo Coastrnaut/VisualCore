@@ -3,8 +3,8 @@
 // at one tick, or between two adjacent ticks, through the shared keyed lit part drawing `LitPartDrawing`: a renderer
 // per part with its kind's program (`PendulumTimeglassShaders`) and the backdrop quad, in the order backdrop (depth
 // writes off), machinery, dials, echoes, marks, pendulums, cursor, verdict. Every part is opaque and depth tested.
-// The camera is `PendulumTimeglassSceneCompiler.camera` of the drawn snapshot; the bed and the beam enclose every other
-// part, so it is the same at every tick and does not move during a step (research D4).
+// Without a `camera` the view is `PendulumTimeglassSceneCompiler.camera` of the drawn snapshot; bed and beam enclose
+// every other part, so it is the same at every tick and does not move during a step (research D4).
 //
 // Snapshots and steps: the drawing owns R03-G19-04's `TimeglassSceneCache`. During a step it draws the snapshot of the
 // lower tick and moves it by uniforms only (`TimeglassStateUniforms` at the `TimeglassPresent` of the shared
@@ -21,6 +21,18 @@
 // render host with the context current; look, codes and states are pure values. GPU ownership is the shared
 // lifecycle's: `releaseGPU()` (also the memory warning) and a context loss leave only Swift values, from which the next
 // frame rebuilds. Time never enters: the caller gives the frame of a step and the beat.
+//
+// Camera, highlight and pacing — feature R03-G19-06 T-R03G1906-033, -043 (agent G) (FR-R03G1906-002, 006 … 008;
+// contract specs/r03-g19-06-touch-and-spatial-interaction/contracts/interaction.md §PendulumTimeglassExperience).
+// `camera` goes to the flat fallback too: to a running one with each change, to a new one when it is made.
+// `setHighlight(_:gain:)` stores the selection in the shared `SelectionHighlight`; the dial and the pendulum part of
+// the selected pendulum are handed over in the variant classes 8 and 9, the frame draws in
+// `PendulumTimeglassShaders.drawOrder` and every draw of a variant writes its strength and codes: the chosen slot on
+// the dial, bob and tag (2 … 3) on the pendulum, the whole part when it is uncoded. Another pendulum changes classes,
+// so the next frame rebuilds the renderers concerned; another slot or gain changes uniforms only. No part is coded
+// again. Both values live on the CPU side, so `releaseGPU()`, a context loss and another tier keep them. With nothing
+// selected no part has a variant class, and the parts, classes, uniforms and their order are those of R03-G19-05.
+// `show(_:)` does what a `TickPacer` answered.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -48,8 +60,8 @@ struct TimeglassLitKey: Hashable, Sendable {
 /// Draws a Pendulum Timeglass snapshot lit (backdrop, seven part programs, the shared glow), on the main actor; falls
 /// back to the flat drawing of R03-G19-04 when a program or buffer cannot be built.
 ///
-/// Range: one level per drawing. Cost per frame: one draw per part plus the backdrop. Deterministic: equal inputs and
-/// size give equal pixels on one runtime.
+/// Range: one level per drawing. Cost per frame: one draw per part plus the backdrop. Deterministic: equal inputs
+/// (camera and highlight included) and size give equal pixels on one runtime.
 @MainActor
 public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     /// A coded copy of a part's mesh, or the uncoded copy and its failure.
@@ -60,6 +72,18 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     public private(set) var codeReason: String?
     /// Why the last request kept the previous picture (the cache refused it); nil otherwise. Cost: O(1).
     public private(set) var sceneReason: String?
+
+    /// The camera of every frame; nil is `PendulumTimeglassSceneCompiler.camera` of the drawn snapshot. A running flat
+    /// fallback gets it too, and `unlitDrawing()` gives a new one the camera of that moment. No GL call.
+    ///
+    /// Range: any camera of the shared orbit, or nil. Cost: O(1). Deterministic.
+    public var camera: OrbitCamera? {
+        didSet { fallback?.camera = camera }
+    }
+    /// The present the last accepted request asked for (picking reads it). Cost: O(1). Deterministic.
+    public var drawnPresent: TimeglassPresent { present }
+    /// The snapshot being drawn (picking reads it). Cost: O(1). Deterministic.
+    public var drawnSnapshot: TimeglassSceneSnapshot { snapshot }
 
     /// The drawn look (internal; tests).
     private(set) var look: TimeglassLook
@@ -75,6 +99,10 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     private(set) var uncoded: Set<TimeglassLitKey> = []
     /// The wrapping effect scene's Reduce Flashing as last recorded (internal; tests).
     private(set) var reduceFlashing: Bool
+    /// The highlighted selection (internal; tests); nil for none, whether or not the level has its pendulum and slot.
+    var highlighted: TimeglassSelection? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1; 0 while nothing is highlighted.
+    var highlightStrength: Double { selectionHighlight.strength }
     /// The coded copies made since creation (internal; a step within one snapshot adds none).
     var codings: Int { codedParts.codings }
 
@@ -87,6 +115,12 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     private var end: Int
     private var beat: Int = 0
     private var reduceMotion: Bool = false
+    /// The selection and its strength (the shared rule: no key exactly when the strength is 0).
+    private var selectionHighlight: SelectionHighlight<TimeglassSelection> = SelectionHighlight<TimeglassSelection>()
+    /// The parts and the backdrop of the drawn snapshot in their own classes, without a highlight.
+    private var plainParts: [LitPart<TimeglassLitKey>] = []
+    /// The pendulum whose parts were last handed over in their variant classes; nil for none.
+    private var litPendulum: Int?
     private let cache: TimeglassSceneCache
     private var codedParts: CodedPartCache<TimeglassLitKey> = CodedPartCache<TimeglassLitKey>()
     private let parts: LitPartDrawing<TimeglassLitKey>
@@ -164,8 +198,38 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     /// Deterministic.
     public func setReduceFlashing(_ on: Bool) { reduceFlashing = on }
 
-    /// Releases every GPU object of the drawing and its fallback; the next frame rebuilds from CPU state. Idempotent.
-    /// Cost: O(parts). Deterministic.
+    /// Highlights the dial of a pendulum, its chosen slot, its bob and its tag from the next frame on, with the
+    /// strength of `gain` (`SelectionHighlight.strength`); nil or a gain of 0 highlights nothing, and so does a
+    /// pendulum or slot the level does not have. Another pendulum hands the parts over in other classes, another slot
+    /// or gain changes uniforms only. The flat fallback draws no highlight. No GL call.
+    ///
+    /// Range: any selection and gain. Cost: O(parts) when the pendulum changed, else O(1). Deterministic.
+    public func setHighlight(_ selection: TimeglassSelection?, gain: Double) {
+        selectionHighlight.set(selection, gain: gain)
+        if highlightedPendulum() != litPendulum { publish() }
+    }
+
+    /// Does what a pacer answered: nothing for `.hold`; `update` with `setHighlight` for a cut; `setTransition` for a
+    /// step. A cut whose `update` is refused leaves the highlight too. A cut to another level changes nothing: this
+    /// drawing has one level. A step names no level, so the caller never passes one to the drawing of another level. No
+    /// GL call.
+    ///
+    /// Range: any answer of a `TickPacer`. Cost: as `update`, `setHighlight` or `setTransition`. Deterministic.
+    public func show(_ picture: TickPicture<TimeglassPictureContent>) {
+        switch picture {
+        case .hold: return
+        case .cut(let state):
+            guard state.content.levelID == level.id else { return }
+            update(schedule: state.content.schedule, tick: state.tick)
+            guard sceneReason == nil else { return }
+            setHighlight(state.content.selection, gain: state.content.gain)
+        case .step(let from, let to, let frame, let length):
+            setTransition(from: from, to: to, frame: frame, length: length)
+        }
+    }
+
+    /// Releases every GPU object of the drawing and its fallback; the next frame rebuilds from CPU state. Camera and
+    /// highlight are kept. Idempotent. Cost: O(parts). Deterministic.
     public func releaseGPU() {
         parts.release()
         fallback?.releaseGPU()
@@ -179,18 +243,21 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     /// What a lit frame draws (`LitPartRenderScene`): the snapshot of the lower tick. Cost: O(1).
     public var litContent: TimeglassSceneSnapshot? { snapshot }
 
-    /// The flat drawing of the same snapshot, undeformed, for the lifecycle's fallback. Cost: O(parts). Deterministic.
+    /// The flat drawing of the same snapshot, undeformed, with this drawing's camera, for the lifecycle's fallback.
+    /// Cost: O(parts). Deterministic.
     public func unlitDrawing() -> PendulumTimeglassGeometryDrawing? {
-        PendulumTimeglassGeometryDrawing(snapshot: snapshot)
+        let flat: PendulumTimeglassGeometryDrawing = PendulumTimeglassGeometryDrawing(snapshot: snapshot)
+        flat.camera = camera
+        return flat
     }
 
-    /// Draws the backdrop and every part in the program order; called by the shared lifecycle. Cost: one draw per part
-    /// plus the backdrop. Deterministic.
+    /// Draws the backdrop and every part in `PendulumTimeglassShaders.drawOrder`, a part in a variant class with its
+    /// highlight; called by the shared lifecycle. Cost: one draw per part plus the backdrop. Deterministic.
     /// - Throws: what the shared drawing throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: TimeglassSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
-        let frame: LitCameraFrame = LitProgramUniforms.frame(PendulumTimeglassSceneCompiler.camera(snapshot),
-                                                             width: width, height: height)
+        let view: OrbitCamera = camera ?? PendulumTimeglassSceneCompiler.camera(snapshot)
+        let frame: LitCameraFrame = LitProgramUniforms.frame(view, width: width, height: height)
         let centre: SIMD2<Float> = RadialBackdropFrame.centre(snapshot.boundsCentre,
                                                               viewProjection: frame.viewProjection, width: width,
                                                               height: height)
@@ -198,7 +265,8 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
         let look: TimeglassLook = self.look, palette: TimeglassPalette = self.palette
         let variety: TimeglassVariety = self.variety, states: TimeglassStateUniforms = self.states
         let uncoded: Set<TimeglassLitKey> = self.uncoded, drawn: Int = drawnBeat()
-        try parts.draw(context: context, order: PendulumTimeglassShaders.programOrder) { key, _, program in
+        let highlight: SelectionHighlight<TimeglassSelection> = selectionHighlight
+        try parts.draw(context: context, order: PendulumTimeglassShaders.drawOrder) { key, classIndex, program in
             guard let kind = key.kind else {
                 vcglDepthMask(GLboolean(GL_FALSE))
                 PendulumTimeglassShaders.setBackdrop(program, look: look, palette: palette, centre: centre,
@@ -211,6 +279,10 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
             PendulumTimeglassShaders.setStates(program, states: states, kind: kind, index: key.index,
                                                coded: !uncoded.contains(key))
             PendulumTimeglassShaders.setBeat(program, states: states, index: key.index, beat: drawn)
+            guard PendulumTimeglassShaders.highlightBase(of: classIndex) != nil else { return }
+            HighlightUniforms.set(program, strength: highlight.strength,
+                                  codes: Self.highlightCodes(kind, slot: highlight.key?.slot,
+                                                             coded: !uncoded.contains(key)))
         }
     }
 
@@ -232,6 +304,13 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
     /// variety's beat period. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
         reduceMotion ? 0 : TravellingWave.reducedBeat(beat, period: look.beatPeriod(variety: variety))
+    }
+
+    /// The codes a variant draw highlights at full strength: the chosen slot on a dial, bob and tag (2 … 3) on a
+    /// pendulum; the whole part when it is uncoded or no slot is chosen (internal; tests). Cost: O(1). Deterministic.
+    nonisolated static func highlightCodes(_ kind: TimeglassPartKind, slot: Int?, coded: Bool) -> ClosedRange<Int> {
+        guard coded, let slot else { return HighlightUniforms.wholePart...HighlightUniforms.wholePart }
+        return kind == .dial ? slot...slot : 2...3
     }
 
     /// The renderer built for part (`kind`, `index`), or nil (tests prove which renderers a request keeps). Cost: O(1).
@@ -289,6 +368,31 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
         }
     }
 
+    /// The pendulum that is highlighted now; nil when nothing is selected or the level lacks the pendulum or the slot.
+    /// Cost: O(1). Deterministic.
+    private func highlightedPendulum() -> Int? {
+        guard let selection = selectionHighlight.key, selection.pendulum >= 0,
+              selection.pendulum < level.pendulumCount, selection.slot >= 0, selection.slot < level.loop else {
+            return nil
+        }
+        return selection.pendulum
+    }
+
+    /// Gives the shared drawing the parts, the dial and the pendulum part of the highlighted pendulum in their variant
+    /// classes. No GL call. Cost: O(parts).
+    private func publish() {
+        litPendulum = highlightedPendulum()
+        guard let lit = litPendulum else {
+            parts.update(plainParts)
+            return
+        }
+        parts.update(plainParts.map { (part: LitPart<TimeglassLitKey>) -> LitPart<TimeglassLitKey> in
+            guard part.key.index == lit,
+                  let variant = PendulumTimeglassShaders.highlightVariant(of: part.programClass) else { return part }
+            return LitPart(key: part.key, mesh: part.mesh, programClass: variant)
+        })
+    }
+
     /// Takes `snapshot` over: its states at `present`, the coded copies of the parts whose mesh changed, the uncoded
     /// keys and their reason, the parts and the backdrop quad for the shared drawing, and the running fallback.
     private func hand(_ snapshot: TimeglassSceneSnapshot) {
@@ -312,7 +416,8 @@ public final class PendulumTimeglassLitDrawing: LitPartRenderScene {
                             programClass: PendulumTimeglassShaders.backdropProgram))
         codeReason = pass.failureReason
         self.snapshot = snapshot
-        parts.update(list)
+        plainParts = list
+        publish()
         fallback?.update(snapshot)
     }
 }

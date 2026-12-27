@@ -20,6 +20,16 @@
 // shares its class formulas write in place (0.5 of the shadow, 0.8 of the contact's red) are written in place here too.
 //
 // Uniform vectors without `u_mvp`: 10, 15, 19, 18, 16, 10, 14 and 5 (programs 0 … 7); the limit is 32.
+//
+// Highlight — feature R03-G19-06 T-R03G1906-032 (agent G) (FR-R03G1906-008; research D11; contract
+// specs/r03-g19-06-touch-and-spatial-interaction/contracts/interaction.md §Shader surface): two more program classes
+// draw the selected pendulum, 8 its dial (`PT_PROGRAM` 2) and 9 its pendulum part (`PT_PROGRAM` 4, on the deforming
+// vertex text of class 4). Each is the text of its base class with `#define PT_HIGHLIGHT` and `vc/highlight.glsl` after
+// `PT_PROGRAM`, the three uniforms of `HighlightUniforms`, `pt_highlightRole` and `pt_highlighted` (twins of
+// `TimeglassShading.highlightRole` and of the highlight of `TimeglassShading.linear`) and `highlightLines` in `main`
+// between the class colour and the fit. The added text is interpolated and empty for classes 0 … 7, so their texts are
+// those of R03-G19-05 byte for byte. `partPrograms`, `programOrder` and `table` hold the eight recorded programs only;
+// `drawOrder` and `variantTable` hold the variants (amendment A1). Vectors 19 + 3 = 22 and 16 + 3 = 19.
 #if os(iOS)
 import Foundation
 import PendulumTimeglassCore
@@ -33,7 +43,8 @@ import VisualCoreShaderSource
 /// The GLSL sources, the program table and the uniform writers of the lit Pendulum Timeglass drawing (internal; see the
 /// file header).
 ///
-/// Range: programs 0 … 7. Cost: the table is expanded once per process. Deterministic.
+/// Range: classes 0 … 9 (programs 0 … 7, highlight variants 8 and 9). Cost: each table is expanded once per process.
+/// Deterministic.
 enum PendulumTimeglassShaders {
     // MARK: Programs
 
@@ -44,12 +55,54 @@ enum PendulumTimeglassShaders {
     private static let deformingPrograms: [TimeglassProgram] = [.pendulum, .cursor]
     /// The backdrop's program, 7.
     static let backdropProgram: Int = TimeglassProgram.backdrop.rawValue
-    /// The order in which a frame draws: the backdrop, then the parts. Every part is opaque and depth tested, so the
-    /// order of the parts changes overdraw only.
+    /// The recorded programs in the order in which a frame draws them: the backdrop, then the parts. Every part is
+    /// opaque and depth tested, so the order of the parts changes overdraw only. A frame passes `drawOrder`.
     static let programOrder: [Int] = [TimeglassProgram.backdrop, .machinery, .dial, .echoes, .marks, .pendulum,
                                       .cursor, .verdict].map { $0.rawValue }
     /// The backdrop quad in normalised device coordinates, the shared `Mesh.screenQuad`.
     static let backdropMesh: Mesh = Mesh.screenQuad
+
+    // MARK: Highlight variants (R03-G19-06)
+
+    /// The dial program with `PT_HIGHLIGHT`: the dial of the selected pendulum.
+    static let dialHighlightProgram: Int = 8
+    /// The pendulum program with `PT_HIGHLIGHT`: the pendulum part of the selected pendulum.
+    static let pendulumHighlightProgram: Int = 9
+    /// The highlight variant classes 8 and 9.
+    static let highlightPrograms: [Int] = [dialHighlightProgram, pendulumHighlightProgram]
+
+    /// The class order of a frame: `programOrder` with each variant right after its base class: 7, 0, 2, 8, 3, 1, 4, 9,
+    /// 5, 6. The shared drawing does not draw a class that is missing here.
+    ///
+    /// Range: every class once. Cost: built once. Deterministic.
+    static let drawOrder: [Int] = {
+        var order: [Int] = []
+        for program in programOrder {
+            order.append(program)
+            if let variant = highlightVariant(of: program) { order.append(variant) }
+        }
+        return order
+    }()
+
+    /// The highlight variant of `classIndex`: dial 2 → 8, pendulum 4 → 9; nil when it has none (the variants included).
+    /// Range: any integer. Cost: O(1). Deterministic.
+    static func highlightVariant(of classIndex: Int) -> Int? {
+        switch classIndex {
+        case TimeglassProgram.dial.rawValue: return dialHighlightProgram
+        case TimeglassProgram.pendulum.rawValue: return pendulumHighlightProgram
+        default: return nil
+        }
+    }
+
+    /// The program a highlight variant shades as: 8 → dial, 9 → pendulum; nil for every other class.
+    /// Range: any integer. Cost: O(1). Deterministic.
+    static func highlightBase(of classIndex: Int) -> TimeglassProgram? {
+        switch classIndex {
+        case dialHighlightProgram: return .dial
+        case pendulumHighlightProgram: return .pendulum
+        default: return nil
+        }
+    }
 
     // MARK: Vertex stages
 
@@ -279,8 +332,10 @@ enum PendulumTimeglassShaders {
 
     """
 
-    /// The one `main` of the part programs: base and highlight, the class of the code, the fit and the encoding.
-    private static var main: String {
+    /// The one `main` of the part programs: base and specular, the class of the code, the fit and the encoding.
+    /// `highlight` is `highlightLines(program:)` for a variant; empty, the default, gives the text of R03-G19-05.
+    /// Cost: O(text). Deterministic.
+    private static func main(highlight: String = "") -> String {
         """
         void main() {
             vec3 base = vc_litBase(v_normal, v_toViewer, u_key, u_keyI, u_sky, u_ground);
@@ -343,10 +398,76 @@ enum PendulumTimeglassShaders {
             }
         #endif
         #endif
-            color = vec4(vc_srgbEncode(vc_fitLuminance(c)), 1.0);
+        \(highlight)    color = vec4(vc_srgbEncode(vc_fitLuminance(c)), 1.0);
         }
 
         """
+    }
+
+    // MARK: Highlight sources (R03-G19-06)
+
+    /// The declarations and functions of a variant of `program`, after `functions`: the uniforms of
+    /// `HighlightUniforms`, the raised cap, the dial's share, `vec3 pt_highlightRole(int code)` (twin of
+    /// `TimeglassShading.highlightRole` by the code's class; black for the shadow) and
+    /// `vec3 pt_highlighted(vec3 c, vec3 role, float strength)`. Empty for a program without a variant. Cost: O(text).
+    /// Deterministic.
+    private static func highlightFunctions(program: TimeglassProgram) -> String {
+        let role: String
+        switch program {
+        case .dial:
+            role = """
+            const float PT_DIAL_SHARE = \(lit(TimeglassShading.dialShare));
+            vec3 pt_highlightRole(int code) {
+                if (u_dial.y < 0.0) { return PT_BRASS; }
+                if (code == int(u_dial.y + 0.5)) { return pt_colour(int(u_dial.x + 0.5)); }
+                return pt_held(code) ? PT_SAND : PT_BRASS;
+            }
+
+            """
+        case .pendulum:
+            role = """
+            vec3 pt_highlightRole(int code) {
+                if (u_pendulum.z < 0.5) { return PT_BRASS; }
+                if (code == 0) { return vec3(0.0); }
+                if (code == 2 && u_pendulum.y > 0.5) { return PT_STEEL; }
+                return code == 2 || code == 3 ? pt_colour(int(u_pendulum.x + 0.5)) : PT_BRASS;
+            }
+
+            """
+        case .machinery, .marks, .echoes, .cursor, .verdict, .backdrop: return ""
+        }
+        return """
+        uniform float \(HighlightUniforms.strength);
+        uniform float \(HighlightUniforms.code);
+        uniform float \(HighlightUniforms.codeHigh);
+        const float PT_HIGHLIGHT_CAP = \(lit(SelectionHighlight<Int>.raisedCap(TimeglassShading.cap)));
+
+        """ + role + """
+        vec3 pt_highlighted(vec3 c, vec3 role, float strength) {
+            return strength > 0.0 ? vc_capLuminance(c + role * strength, PT_HIGHLIGHT_CAP) : c;
+        }
+
+        """
+    }
+
+    /// The lines a variant of `program` adds to `main` between the class colour `c` and the fit: the covered strength
+    /// of the fragment's `code`, on the dial at least the dial's share, and the highlighted colour. Every line ends in
+    /// LF. Cost: O(text). Deterministic.
+    private static func highlightLines(program: TimeglassProgram) -> String {
+        let covered: String = """
+            float strength = vc_highlightCoveredRange(\(HighlightUniforms.strength), \(HighlightUniforms.code),
+                                                      \(HighlightUniforms.codeHigh), code);
+
+        """
+        let share: String = """
+            strength = max(strength, PT_DIAL_SHARE * min(\(HighlightUniforms.strength), 1.0));
+
+        """
+        let applied: String = """
+            c = pt_highlighted(c, pt_highlightRole(code), strength);
+
+        """
+        return covered + (program == .dial ? share : "") + applied
     }
 
     /// The backdrop's uniforms and colour: the palette's radial gradient, sRGB-encoded (twin
@@ -368,7 +489,18 @@ enum PendulumTimeglassShaders {
         guard program != .backdrop else {
             return RadialBackdropFrame.fragmentSource(prefix: start + backdropFunction, colour: "pt_backdrop(q)")
         }
-        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions + main
+        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions + main()
+    }
+
+    /// The fragment stage of class `classIndex`, unexpanded: `fragment(program:)` for 0 … 7, the base's text with the
+    /// highlight for 8 and 9, empty for any other class. Cost: O(text). Deterministic.
+    static func fragment(classIndex: Int) -> String {
+        if let program = TimeglassProgram(rawValue: classIndex) { return fragment(program: program) }
+        guard let base = highlightBase(of: classIndex) else { return "" }
+        let start: String = header + "#define PT_PROGRAM \(base.rawValue)\n#define PT_HIGHLIGHT\n"
+            + "#include \"vc/highlight.glsl\"\n"
+        return start + LitProgramUniforms.lightDeclarations + declarations + constants + functions
+            + highlightFunctions(program: base) + main(highlight: highlightLines(program: base))
     }
 
     /// The name of `fragment(program:)` in error messages, "pendulum-timeglass-<program>.frag". Cost: O(1).
@@ -386,41 +518,59 @@ enum PendulumTimeglassShaders {
     static let table: [Int: LitProgramSource] = {
         let programs: [TimeglassProgram] = partPrograms.compactMap { TimeglassProgram(rawValue: $0) }
         var table: [Int: LitProgramSource] = rows(
-            programs.filter { !deformingPrograms.contains($0) }, vertex: vertex, vertexName: vertexName,
+            programs.filter { !deformingPrograms.contains($0) }.map { $0.rawValue }, vertex: vertex,
+            vertexName: vertexName,
             backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex,
                                          vertexName: backdropVertexName, fragment: fragment(program: .backdrop),
                                          fragmentName: fragmentName(program: .backdrop)))
         for program in programs where deformingPrograms.contains(program) {
-            let name: String = deformingVertexName(program)
-            let source: String = deformingVertex(program: program)
-            let text: String = (try? LitProgramSource.expandIncludes(source, named: name)) ?? source
-            table.merge(rows([program], vertex: text, vertexName: name)) { first, _ in first }
+            table.merge(rows([program.rawValue], vertex: expandedDeformingVertex(program),
+                             vertexName: deformingVertexName(program))) { first, _ in first }
         }
         return table
     }()
 
-    /// One call of the shared table: `programs` on one vertex text, and the backdrop when given.
-    private static func rows(_ programs: [TimeglassProgram], vertex: String, vertexName: String,
+    /// The two highlight variants by class, 8 on the shared vertex text and 9 on the pendulum's deforming one, apart
+    /// from the eight recorded programs of `table` (amendment A1 of R03-G19-06). A variant is compiled only when a
+    /// pendulum is first selected. Cost: two expansions, once per process. Deterministic.
+    static let variantTable: [Int: LitProgramSource] = {
+        let dial: [Int: LitProgramSource] = rows([dialHighlightProgram], vertex: vertex, vertexName: vertexName)
+        let pendulum: [Int: LitProgramSource] = rows([pendulumHighlightProgram],
+                                                     vertex: expandedDeformingVertex(.pendulum),
+                                                     vertexName: deformingVertexName(.pendulum))
+        return dial.merging(pendulum) { first, _ in first }
+    }()
+
+    /// `deformingVertex(program:)` with its include expanded, or with its include line when that fails. Cost: O(text).
+    /// Deterministic.
+    private static func expandedDeformingVertex(_ program: TimeglassProgram) -> String {
+        let source: String = deformingVertex(program: program)
+        return (try? LitProgramSource.expandIncludes(source, named: deformingVertexName(program))) ?? source
+    }
+
+    /// One call of the shared table: `classes` on one vertex text, and the backdrop when given.
+    private static func rows(_ classes: [Int], vertex: String, vertexName: String,
                              backdrop: LitBackdropProgram? = nil) -> [Int: LitProgramSource] {
         LitProgramSource.table(
-            programs: programs.map { $0.rawValue }, vertex: vertex, vertexName: vertexName,
-            fragment: { (index: Int) -> String in
-                TimeglassProgram(rawValue: index).map { fragment(program: $0) } ?? ""
-            },
+            programs: classes, vertex: vertex, vertexName: vertexName,
+            fragment: { (index: Int) -> String in fragment(classIndex: index) },
             fragmentName: { (index: Int) -> String in name(classIndex: index) }, backdrop: backdrop)
     }
 
-    /// The fragment name of class `index`, or the unknown class's.
+    /// The fragment name of class `index`, "pendulum-timeglass-<base>-highlight.frag" for a variant, or the unknown
+    /// class's.
     private static func name(classIndex index: Int) -> String {
-        TimeglassProgram(rawValue: index).map { fragmentName(program: $0) } ?? "pendulum-timeglass-unknown.frag"
+        if let base = highlightBase(of: index) { return "pendulum-timeglass-\(base)-highlight.frag" }
+        return TimeglassProgram(rawValue: index).map { fragmentName(program: $0) } ?? "pendulum-timeglass-unknown.frag"
     }
 
-    /// The program of class `classIndex` for `LitPartDrawing`. Never throws: a class outside 0 … 7 gets the shared
-    /// `#error` program and a failed expansion the unexpanded text, so the build fails and the flat fallback draws.
-    /// Cost: O(1) after the first use. Deterministic.
+    /// The program of class `classIndex` for `LitPartDrawing`, from `table` or `variantTable`. Never throws: a class
+    /// outside 0 … 9 gets the shared `#error` program and a failed expansion the unexpanded text, so the build fails
+    /// and the flat fallback draws. Cost: O(1) after the first use. Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
-        LitProgramSource.lookup(table, classIndex: classIndex, game: "Pendulum Timeglass", vertex: vertex,
-                                vertexName: vertexName, fragmentName: name(classIndex: classIndex))
+        LitProgramSource.lookup(highlightBase(of: classIndex) == nil ? table : variantTable, classIndex: classIndex,
+                                game: "Pendulum Timeglass", vertex: vertex, vertexName: vertexName,
+                                fragmentName: name(classIndex: classIndex))
     }
 
     // MARK: Uniform writers
