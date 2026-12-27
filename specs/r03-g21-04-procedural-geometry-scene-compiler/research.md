@@ -297,7 +297,7 @@ attempts and still seals on the passing ones, so the measurement does not block 
 State at reconcile (2026-12-26): `5063511ad` moved Time-Lock Labyrinth from group c to group e. Group c (ci.yml:316) is
 `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PhaseGarden|MoireObservatory`, group e
 (:335) `PendulumTimeglass|TimeLockLabyrinth`, group f (:339) `ColorVaults`. The estimate above was made with Time-Lock
-Labyrinth in group c. The group's seconds and the move decision: after ci-mirror.
+Labyrinth in group c. Group c took 455 s; Phase Garden moved to the new group g, 150 s.
 
 ## D10 — Numeric stability
 

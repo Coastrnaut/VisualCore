@@ -15,7 +15,7 @@ touch input, R03-G20-04's and R03-G21-04's scenes with `Mesh.beads`, R03-G22-03'
 R03-G23-03's curricula; R03-G16-05's
 GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
 Foundry and Geode Locksmith in group a, Pendulum Timeglass and Time-Lock Labyrinth in group e; on 2026-12-26 group a took 353 s, d 329 s,
-e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g).
+e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g; then c 315 s and g 150 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a

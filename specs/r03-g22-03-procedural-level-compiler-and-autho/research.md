@@ -209,7 +209,7 @@ ca378e829, R03-G20-04 plans to join group e, so ci.yml is read at that time).
 State at reconcile (2026-12-26): `5063511ad` moved Time-Lock Labyrinth to group e (290.6 s, `R03-G20-04.ci-mirror-e`).
 Group c then took 454.5 s with this gate's suites (`R03-G20-04.ci-mirror-c-r2`; Moire Observatory's test run took 21.1 s
 of it, 175 tests in 14 suites). `1769e6c06` moved Phase Garden and Moire Observatory to the new group g. Its seconds:
-after ci-mirror-g. Group c without the two games is not measured. Each of the package's 57 test targets matches exactly
+150 s. Group c without the two games took 315 s. Each of the package's 57 test targets matches exactly
 one group filter (read from ci.yml and Package.swift).
 
 ## D11 — Ideas, authored recipes, variety

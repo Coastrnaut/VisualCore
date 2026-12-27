@@ -85,7 +85,7 @@ From the run-check records (2026-12-26; `elapsed_seconds`, each exit 0 unless no
 | `probe-r2` (phase 2) | 128.4 s, 3 tests; 342 lines equal to `probe.txt`; `PROBE replay-all-ms` 12,557.5 |
 | `host-core` | 40.5 s; 165 tests in 14 suites |
 | Pinned scene digests | pg-001 `b978d477…`, pg-021 `df69d7b2…`, pg-041 `b0967088…`, pg-061 `4539316c…`, pg-081 `e1a38993…` (research D11) |
-| `ci-mirror-c` | after ci-mirror |
+| CI group | c 455 s before the move; g 150 s after it |
 | `build-experience` | 9.6 s |
 | `sim-27-x` | 160.1 s; 38 tests in 3 suites and 3 in 1; five digests equal to the host |
 | `stills-27-x` / `stills-copy-equal-27` | 21.9 s, 3 tests / worst 0/255 over 5 stills |

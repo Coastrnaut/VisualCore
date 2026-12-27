@@ -122,9 +122,9 @@ From the run-check records (2026-12-26; `elapsed_seconds` with the build, each e
 | `type-check-scan` | after type-check-scan |
 | `compile-time` (release) | after compile-time |
 | `resource-write-r2` / `resource-equal` | after resource-write-r2 / after resource-equal |
-| `vc-unchanged` | after vc-unchanged |
+| `vc-unchanged` | exit 0, no change |
 | `core-27` | after core-27 |
-| `ci-mirror-a` | after ci-mirror-a |
+| `ci-mirror-a` | 353 s |
 | `script-tests-a` / `-b` / `-c` | after script-tests |
 | `ci-read` | after ci-read |
 | `catalog` | after catalog |

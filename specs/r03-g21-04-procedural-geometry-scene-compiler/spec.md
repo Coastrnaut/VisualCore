@@ -93,7 +93,8 @@ Taken from the executed scene-compiler gates R03-G16-04, R03-G17-04 and R03-G19-
   (:316), whose latest local mirror took 397.6 s (`R03-G21-03.ci-mirror-c`, exit 0, 2026-12-26) of 540 s. Pendulum
   Timeglass's scene suites raised group c from about 350 s to 465.4 s and moved it to group e (ci.yml:329–333; group
   e's mirror 143.3 s, `R03-G19-04.ci-mirror-e`). `5063511ad` then moved Time-Lock Labyrinth from
-  group c to group e. Group c's seconds with Phase Garden's scene suites: after ci-mirror; the move rule is clarify Q4.
+  group c to group e. Group c took 455 s with Phase Garden's scene suites, and the game moved to the new group g (150 s)
+  instead; the move rule is clarify Q4.
 - **Run-check argument lists only.** Every run-check is `python3 scripts/migration_ledger.py run-check --gate
   R03-G21-04 --name <name> -- <argv>` with an argument list, relative paths, no `bash -c`, no pipe, no `<…>`
   placeholder left at implement; a stills folder is exported, never in an argv.

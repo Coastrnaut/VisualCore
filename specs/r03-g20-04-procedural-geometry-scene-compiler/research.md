@@ -172,7 +172,8 @@ lift, the Pendulum Timeglass forwarding and a draft of the two scene files. Resu
   192.1 s beside other work (`R03-G21-04.pt-unchanged`), so the mirror runs alone. Group c without it: 397.6 s
   (`R03-G21-03.ci-mirror-c`) minus about 36 s → about 360 s.
 - **As committed** (`5063511ad`): group c at ci.yml:316 without `TimeLockLabyrinth`, group e at :335 with
-  `'PendulumTimeglass|TimeLockLabyrinth'` and the dated comment above it. Group times: after ci-mirror.
+  `'PendulumTimeglass|TimeLockLabyrinth'` and the dated comment above it. Group times: e 290 s, c 455 s, then 315 s
+  without the two games of the new group g.
 
 ### D10 — Dial pointer (O6)
 
@@ -216,7 +217,7 @@ also did other work, so times are not benchmarks. Nothing here is a device measu
 | `sim-27` | 0 | 116.7 s | 37 tests in 3 suites, 104.4 s; 3 tests in 1 suite, 1.6 s; 343 lines equal to `probe.txt` |
 | `stills-27` | 0 | 18.9 s | 3 tests in 1 suite, 1.5 s |
 | `stills-copy-equal` | 0 | 0.2 s | worst 0/255 over 5 stills; `SHA256SUMS` ok |
-| `ci-mirror-e`, `ci-mirror-c-r2` | after ci-mirror | after ci-mirror | after ci-mirror |
+| `ci-mirror-e`, `ci-mirror-c-r2` | exit 0 | 290 s; 455 s | then g split off, c 315 s |
 | `type-check-scan` | after `type-check-scan` | — | — |
 | `compile-time` (tl-087, release) | after `compile-time` | — | — |
 

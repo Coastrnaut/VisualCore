@@ -206,8 +206,8 @@ cases, not the 3 taken from R03-G20-03. Nothing is asserted on time.
 **Still open**
 
 - Long type checks: after type-check-scan. Release seconds: after compile-time.
-- A second whole compile: after resource-write-r2, after resource-equal. No shared change: after vc-unchanged.
+- A second whole compile: after resource-write-r2, after resource-equal. No shared change: `vc-unchanged` exit 0.
 - The iOS 27.2 run through `<export>`: after core-27; iOS 26.5: after X-R03-G23.
-- The group-a mirror with the new tests: after ci-mirror-a.
+- The group-a mirror with the new tests: 353 s.
 - Script tests, CI read, catalog: after script-tests, after ci-read, after catalog.
 - Serial seconds of the ten full-probe cases on the installed code: not measured (the probe prints none).

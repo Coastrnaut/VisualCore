@@ -523,7 +523,7 @@ record equals the rules.
     lines without `replay-all-ms`, diff with probe.txt (SHA-256 13dd9803…) empty, no `PROBE error`; no-copy-pg exit 0,
     three files listed; host-core exit 0, 165 tests in 14 suites. One dated amendment in research D11: digests are
     pinned and compared in debug builds only.
-- [ ] T-R03G2104-036 (lead) The CI group, measured on the committed scene tree, alone, before the push (clarify Q4,
+- [X] T-R03G2104-036 (lead) The CI group, measured on the committed scene tree, alone, before the push (clarify Q4,
   research D9). The group that holds `PhaseGarden`, its filter and the target group are read from `ci.yml` at the run;
   if R03-G20-04 moved Time-Lock Labyrinth, the committed filters replace those below and are named in the tick.
   - Up to 432 s: no edit. Above 432 s: a recorded warning. Above 459 s, or a timeout at 540 s (the timeout is the
@@ -544,7 +544,10 @@ record equals the rules.
   - Conditional: `ci-mirror-g` (F3; the letter as committed): `timeout 540 swift test --package-path
     Packages/ExperiencesRound03 --filter 'PhaseGarden'`.
   - Conditional: `ci-mirror-e-r2` (F5, after F3): `timeout 540 swift test --package-path Packages/ExperiencesRound03
-    --filter 'PendulumTimeglass'` (group e's committed filter without `PhaseGarden`).
+    --filter 'PendulumTimeglass'` (group e's committed filter without `PhaseGarden`). — Verified 2026-12-26: Phase
+    Garden moved early, at 455 s for group c (a warning, below the 459 s move line), with Moire Observatory to the new
+    group g instead of e; R03-G22-03's `ci-mirror-g` exit 0 in 150 s and R03-G20-04's `ci-mirror-c-r3` exit 0 in 315 s,
+    each alone.
 
 ## Phase 9: The drawing and the stills (iOS 27.2 only, through the export)
 
@@ -654,7 +657,9 @@ record equals the rules.
   - the carry-forward to X-R03-G21 is written down: scene digests and stills on iOS 26.5, `stills/ios26`, the
     comparison within 2/255;
   - R03-G20-04 is told the lift and forwarding commits (lift branch), R03-G19-05 the forwarding commit (A2).
-  - Expected: `docs-r2` (the argv of row 31) exits 0 when a document changed. — Verified 2026-12-26: nine documents reconciled (A27 … A43) in 98a634fef; the debug-only pins and two wrong comments found there follow in the next commit.
+  - Expected: `docs-r2` (the argv of row 31) exits 0 when a document changed. — Verified 2026-12-26: nine documents
+    reconciled (A27 … A43) in 98a634fef; the debug-only pins and two wrong comments found there follow in the next
+    commit.
 - [ ] T-R03G2104-047 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `PG/Scene` or `PG/SceneTests` repeats `host-scene-rN` and
   `pin-set-rN`; one that changes a file of row 23 repeats the export run (`sim-27-x-rN`); one that changes VisualCore
@@ -890,7 +895,8 @@ marker was changed. Open checks are written "after <check>".
 - A40 (CI filters): `5063511ad` moved Time-Lock Labyrinth from group c to group e, `ca378e829` gave Color Vaults group
   f. For T-036 the committed filters are `PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|`
   `WavefrontWeaver|PhaseGarden|MoireObservatory` (c) and `PendulumTimeglass|TimeLockLabyrinth` (e); they replace the
-  ones in its text. The scene commit was made before the mirror ran. Seconds and move decision: after ci-mirror.
+  ones in its text. The scene commit was made before the mirror ran. Group c took 455 s; the game moved to the new group
+  g, 150 s.
 - A41 (simulator route): `sim-27-x` and `stills-27-x` ran from one export of `e4068247a` that shared its folder and warm
   build with R03-G16-06, not from a folder of this gate alone.
 - A42 (measured values): quickstart §Measured values and research D8, D11 and §Measurements at implement are filled from
@@ -934,7 +940,7 @@ Until then no document states an iOS 26.5 result for this scene.
 | SC-R03G2104-005 | `digestsArePinned`, `replayGivesOneScenePerLoop`, `witnessStepsRebuildOnlyTheirParts`; `probe-r2`, `sim-27-x`; iOS 26.5 after X-R03-G21 |
 | SC-R03G2104-006 | `stillsMatchTheCPUCoverage`; `stills-27-x`, `stills-copy-equal-27`; iOS 26.5 after X-R03-G21 |
 | SC-R03G2104-007 | `refusals`, `refusalPopulation`, `compilingLeavesThePlayStateUnchanged`, `counterexamples` |
-| SC-R03G2104-008 | simulator `sim-27-x`; compile time after compile-time; CI group after ci-mirror |
+| SC-R03G2104-008 | simulator `sim-27-x`; compile time after compile-time; CI group g 150 s |
 | US1 1, 2, 3 | the shape tests of FR-002 … 007; `witnessStepsRebuildOnlyTheirParts` |
 | US2 1, 2, 3 | `everySceneFitsItsTier`; `rowsShrink` and the shape tests on all four rows; `stepDownSeam` |
 | US3 1, 2 | `everyPartIsClosed`; `counterexamples` |

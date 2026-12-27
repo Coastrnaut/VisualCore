@@ -511,7 +511,8 @@ per band.
   time (group a, line 296 at tasks time). Expected: exit 0, each test-run line quoted, the elapsed seconds judged: up
   to 432 s nothing; above 432 s noted in the evidence note; 459 s or more, or a stop at 540 s, starts 054. Base
   335.4 s, forecast 365 … 485 s. A test is never shortened or dropped to fit. Check: run-check `ci-mirror-a`. After:
-  048. Refs: SC-R03G2303-008. — Verified 2026-12-26: `ci-mirror-a` exit 0 in 353 s with the committed filter of eight games, below the 432 s warning line.
+  048. Refs: SC-R03G2303-008. — Verified 2026-12-26: `ci-mirror-a` exit 0 in 353 s with the committed filter of eight
+  games, below the 432 s warning line.
 - [X] T-R03G2303-054 (Lead) Only if 053 fires: move `AuroraGeode` from group a to a new group alone at the next free
   letter (g at analyze, since f is Color Vaults'), after reading every filter and letter again, with a dated comment,
   in **its own commit** with these checks. Expected: both groups below 459 s, and each round-three suite in exactly
@@ -541,7 +542,9 @@ per band.
 - [X] T-R03G2303-060 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; the hand-over line for R03-G23-04 (check ag-081 … ag-100 first)
   is kept; every FR, SC, scenario, edge case and tamper has a passing test. Expected: no open difference. Check: the
-  difference list in the tick; `docs-r2` if a file changed. After: 058. Refs: all. — Verified 2026-12-26: nine documents reconciled with the installed code (A31 … A46), the longest serial case corrected to 8.69 s; the open values name their checks.
+  difference list in the tick; `docs-r2` if a file changed. After: 058. Refs: all. — Verified 2026-12-26: nine documents
+  reconciled with the installed code (A31 … A46), the longest serial case corrected to 8.69 s; the open values name
+  their checks.
 - [ ] T-R03G2303-061 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-r2` onwards,
   `vc-unchanged-r2` and, if a shipped or test file changed, `core-27-r2` or the next free name. Expected: the last run
@@ -756,7 +759,8 @@ box, "Verified" line or checklist marker was changed. Open checks are written "a
 
 - A31 (nine proof ranges): `ProofRange` has nine cases, not the eight of §Range tables. The oracle case of band index 4,
   places 11 … 19, took 12.9 s in `proof-measure`, so it is now 11 … 14 and 15 … 19; the recompile table keeps 8.
-- A32 (longest case; the tick is corrected): in `proof-measure-r2` the longest case is the proof of band index 2 with 8.69 s. The 8.1 s in the
+- A32 (longest case; the tick is corrected): in `proof-measure-r2` the longest case is the proof of band index 2 with
+  8.69 s. The 8.1 s in the
   "Verified" line of T-039 is the longest case of band index 4 only. The bound of 10 s holds either way.
 - A33 (30 s rule): three cases passed 30 s in the parallel runs: recompile slots 12 … 16 (31.87 s) and 7 … 11 (30.02 s)
   of band index 4 in `host-core`, and the proof of band index 4, places 0 … 4 (30.40 s) in `host-core-r2`;
@@ -787,7 +791,7 @@ box, "Verified" line or checklist marker was changed. Open checks are written "a
   `Package.swift` lines are now :142 … 146.
 - A43 (CI letters): group e holds `PendulumTimeglass|TimeLockLabyrinth` (`5063511ad`), f `ColorVaults` (`ca378e829`), g
   `PhaseGarden|MoireObservatory` (`1769e6c06`). The next free letter is h, not the g of A14 and T-054. Group a's filter
-  is unchanged. Seconds and the move decision: after ci-mirror-a.
+  is unchanged. Group a took 353 s; no move.
 - A44 (measured values): quickstart §Measured values, plan §Proof and recompile ranges and research §Measurements at
   implement are filled from the records. Open: `type-check-scan`, `compile-time`, `resource-write-r2`, `resource-equal`,
   `vc-unchanged`, `core-27`, `ci-mirror-a`, the script tests, `ci-read`, `catalog`.
@@ -820,7 +824,7 @@ box, "Verified" line or checklist marker was changed. Open checks are written "a
 | FR-R03G2303-009 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeTheyAreUsed`, `ideasFollowTheirConditions`, `introductionsAreTheShapesNewIdeas`, `recipesGiveTheStatedLevels`, `badRecipesAreRefused` |
 | FR-R03G2303-010 | `unfillableBandNamesItsCounts`, `attemptsAndRejectionsEqualTheModel`, `bandReportsItsFiguresAndRefusals` |
 | FR-R03G2303-011 | `digestFollowsItsLineFormat`, `digestIsPinned`, `encodedEqualsTheResourceBytes`, `paletteAndVarietyEqualThePlanner`, `tamperedResourceIsRefusedAtItsStep`, `targetTextIsStrict`; `load-measure` |
-| FR-R03G2303-012 | `invalidManifestsNameTheirBadValue`, `valuesOutsideABoundAreRefused`, `valuesOnABoundAreAccepted`, `badRecipesAreRefused`; `api-baseline`; no VisualCore change after vc-unchanged |
+| FR-R03G2303-012 | `invalidManifestsNameTheirBadValue`, `valuesOutsideABoundAreRefused`, `valuesOnABoundAreAccepted`, `badRecipesAreRefused`; `api-baseline`; no VisualCore change (`vc-unchanged` exit 0) |
 | SC-R03G2303-001 | `catalogHoldsOneHundredLevelsInOrder`, `everyWitnessVerifies` |
 | SC-R03G2303-002 | `rangeIsProvenBySolverAndCertificate`, `plainOraclesAgree`, `rangesCoverEveryLevelOnce` |
 | SC-R03G2303-003 | `keysAreDistinctAndGoalsAreCapped`, `mirroredAndRelabeledCopiesAreRefused` |
@@ -828,7 +832,7 @@ box, "Verified" line or checklist marker was changed. Open checks are written "a
 | SC-R03G2303-005 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeTheyAreUsed` |
 | SC-R03G2303-006 | `movesRiseWithinAndAcrossBands` |
 | SC-R03G2303-007 | `invalidManifestsNameTheirBadValue` (18), `badRecipesAreRefused` (2), `unfillableBandNamesItsCounts`, `counterexample3a` … `3c`, `tamperedResourceIsRefusedAtItsStep` (35), `counterEqualsTheSolver` |
-| SC-R03G2303-008 | `g2301-unchanged`, `g2302-unchanged`; no VisualCore change after vc-unchanged; CI group after ci-mirror-a |
+| SC-R03G2303-008 | `g2301-unchanged`, `g2302-unchanged`; no VisualCore change (`vc-unchanged` exit 0); CI group a 353 s |
 | SC-R03G2303-009 | `load-measure`: 0.335 s |
 | US1 1, 2 | `catalogHoldsOneHundredLevelsInOrder`; `movesRiseWithinAndAcrossBands` |
 | US2 1, 2 | `recompileMatchesTheResource`, `firstBandCompiledTwiceGivesEqualBytes`, whole after resource-equal; `digestIsPinned`, iOS 27.2 after core-27 |

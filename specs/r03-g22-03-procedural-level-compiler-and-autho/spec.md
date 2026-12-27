@@ -36,7 +36,7 @@ Canonical overrides:
   **State at reconcile:** `5063511ad` moved Time-Lock Labyrinth to group e; group c, with Phase Garden's scene suites
   and this gate's 175 tests, then took 454.5 s (`R03-G20-04.ci-mirror-c-r2`), above the warning line and below the move
   line. The lead moved early: `1769e6c06` puts Phase Garden and Moire Observatory into a new group g (filter
-  `PhaseGarden|MoireObservatory`; tasks.md A38, A39). Group g's seconds: after ci-mirror-g.
+  `PhaseGarden|MoireObservatory`; tasks.md A38, A39). Group g took 150 s.
 - **Reference regression** (the seven-step ProjectM regression in two chunks) runs only if VisualCore changes. This
   draft proposes no VisualCore change (clarify Q4); an accepted lift would bring the regression, `///` docs and API
   baseline lines with it.
@@ -514,7 +514,7 @@ level, the decoder or the compiler, or caught by a test.
   mirrored copy by the named host test).
 - **SC-R03G2203-008**: R03-G22-01/02 pins and the shared VisualCore declarations stay unchanged, and the new tests run
   on every change within the CI group's time budget (group c below 459 s, or the recorded move; the move to group g is
-  recorded, its seconds: after ci-mirror-g).
+  recorded, its time: 150 s).
 - **SC-R03G2203-009**: `load()` over all 100 entries takes at most 1.0 s on the host in a debug build (`load-measure`),
   or the geometry key is compared in the host tests as FR-R03G2203-010 says and the measurement is repeated below 1.0 s.
   Measured: 0.102 s, so the fallback is not used.

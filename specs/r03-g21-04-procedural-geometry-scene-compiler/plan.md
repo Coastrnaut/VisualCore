@@ -113,7 +113,7 @@ specs/r03-g21-04-procedural-geometry-scene-compiler/
 | `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift` | agent E | new | 205 |
 | `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenStillTests.swift` | agent E | new | 185 |
 | `docs/apps/phase-garden/stills/ios27/*.png` and its `SHA256SUMS` | lead (copied from the export) | new | 5 PNG |
-| `.github/workflows/ci.yml` (conditional group move, D9) | lead | edited only if `ci-mirror-c` > 459 s | after ci-mirror |
+| `.github/workflows/ci.yml` (conditional group move, D9) | lead | edited only if `ci-mirror-c` > 459 s | moved early at 455 s, to group g |
 | `docs/automatedtesting.md` (Phase Garden scene section, the export route) | lead | edited | +25 |
 | `README.md` (R03-G21 row, date) | lead | edited | ±2 |
 | `specs/r03-g21-04-…/tasks.md` and plan artifacts | lead | — | — |
@@ -270,7 +270,8 @@ the warm-up; `stills-27-x` 15 … 30 s.
 
 Measured: `host-shared-r2` 11.1 s; `host-visualcore-scenes` 45.2 s; `pt-unchanged` 192.1 s; `probe` 21.7 s;
 `host-scene-b` 129.9 s, `host-scene-a2-b` 122.7 s, `host-scene-r2` 136.7 s; `probe-r2` 128.4 s; `host-core` 40.5 s;
-`sim-27-x` 160.1 s; `stills-27-x` 21.9 s; `ci-mirror-c` after ci-mirror (research §Measurements at implement).
+`sim-27-x` 160.1 s; `stills-27-x` 21.9 s; group c 455 s before the move, group g 150 s after it (research §Measurements
+at implement).
 
 ## Run-checks
 

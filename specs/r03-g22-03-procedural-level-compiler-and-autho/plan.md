@@ -330,7 +330,7 @@ path from the repository.
 | 29 | `docs` | `python3 scripts/validate_docs.py` | documents valid |
 | 30 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents agree |
 | 31 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | catalog hash current |
-| 32 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` | group g time, added by A39 (after ci-mirror-g) |
+| 32 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` | group g time, added by A39: 150 s |
 
 Notes. Reruns at implement take their own names with the same argv (`build-r2`, `recompile-measure-r2`,
 `oracle-measure-r2`, `load-measure-r2`, `host-core-a2`, …). The two RECORD runs skip the pin-set suite, which fails by
@@ -431,7 +431,7 @@ Every named check has exit code 0. "after <check>" marks a value whose check has
 | `load()`, 100 entries, serial debug | budget 1.0 s; about 0.11 s of CPU in a scratch decoder (analyze) | 0.102 s (`load-measure`) |
 | Moire declarations | 146 before (model count) | 146 before (`documented-decls-before`), 221 after, 0 undocumented (`documented-decls`) |
 | Group c mirror | 455 … 570 s (estimate) | 454.5 s, without Time-Lock Labyrinth and with Phase Garden's scene suites (`R03-G20-04.ci-mirror-c-r2`) |
-| Group g mirror | no prediction | after ci-mirror-g |
+| Group g mirror | no prediction | 150 s |
 | Longest recompile case, serial | at most 10 s (limit) | 1.867 s, band 5 (`recompile-measure`) |
 | Whole target, parallel | cases under 30 s (limit) | 175 tests in 14 suites in 27.3 s (`host-core-r3`); longest printed oracle case 21.8 s (`host-core-r2`) |
 | VisualCore declarations | unchanged by this gate | 6,571, equal to the committed baseline (`api-baseline`) |

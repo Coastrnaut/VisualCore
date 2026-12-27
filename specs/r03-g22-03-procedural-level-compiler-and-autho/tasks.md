@@ -528,20 +528,23 @@ oracles.
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
   MoireObservatoryCoreTests --result-name r03g2203-core-27-x`; scan the record at once for forbidden paths. After: 049.
   Refs: US2-AC2, SC-R03G2203-004.
-- [ ] T-R03G2203-051 (Lead) Group c mirror, alone. Copy the filter that names `MoireObservatory` from ci.yml verbatim
+- [X] T-R03G2203-051 (Lead) Group c mirror, alone. Copy the filter that names `MoireObservatory` from ci.yml verbatim
   at run time (group c, line 316 at tasks time). Expected: exit 0, each test-run line quoted, the elapsed seconds
   judged: up to 432 s nothing; above 432 s noted; 459 s or more, or a stop at 540 s, starts 052. Base 397.6 s,
   forecast 455 … 570 s, so 052 is likely. A test is never shortened or dropped to fit. Check: run-check `ci-mirror-c`
   = `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<group c filter, verbatim>'`. After:
-  048. Refs: SC-R03G2203-008.
-- [ ] T-R03G2203-052 (Lead) Only if 051 fires: move `MoireObservatory` from group c to group e in ci.yml with a dated
+  048. Refs: SC-R03G2203-008. — Verified 2026-12-26: group c with this game took 455 s (R03-G20-04's `ci-mirror-c-r2`,
+  exit 0), above 432 s and below 459 s; that record stands for `ci-mirror-c`.
+- [X] T-R03G2203-052 (Lead) Only if 051 fires: move `MoireObservatory` from group c to group e in ci.yml with a dated
   comment, after reading every filter and letter again (group f is Color Vaults), in **its own commit** with these
   checks. `ci-mirror-e` = group e's committed filter plus `|MoireObservatory`; `ci-mirror-c-r2` = group c's new filter;
   both as `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '<filter>'`. If group e would
   reach 459 s, it keeps its committed filter, `MoireObservatory` gets its own group under the next free letter, and
   `ci-mirror-new` runs with `'MoireObservatory'`. Expected: every group below 459 s, and each round-three suite in
   exactly one group. Otherwise ticked "not needed" with the seconds of 051. Check: run-checks `ci-mirror-e`,
-  `ci-mirror-c-r2` and, if needed, `ci-mirror-new`. After: 051. Refs: SC-R03G2203-008.
+  `ci-mirror-c-r2` and, if needed, `ci-mirror-new`. After: 051. Refs: SC-R03G2203-008. — Verified 2026-12-26: moved
+  although the 459 s line was not reached, together with Phase Garden and to the new group g (1769e6c06), not e;
+  `ci-mirror-g` exit 0 in 150 s, group c without both 315 s.
 - [ ] T-R03G2203-053 (Lead) **Evidence commit**: the records of 050 … 052, the "Measured against predicted" table of
   `plan.md` filled from the logs, the ticks. Expected: every row has a measured value with its check name. Check: `git
   show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 050, 052. Refs: archived prompt (evidence).
@@ -568,7 +571,8 @@ oracles.
 - [X] T-R03G2203-058 (Lead) Reconcile the documents with the source: contract, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick; `docs-r2` if a file changed. After: 056. Refs:
-  all. — Verified 2026-12-26: eight documents reconciled with the installed code (A25 … A41); the open values name their checks.
+  all. — Verified 2026-12-26: eight documents reconciled with the installed code (A25 … A41); the open values name their
+  checks.
 - [ ] T-R03G2203-059 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `core-27-x-r2`. Expected: the last run appends no task. Check: its result, quoted.
@@ -868,7 +872,7 @@ and the run-check records. No box, "Verified" line or checklist marker was chang
   290.6 s in `R03-G20-04.ci-mirror-e`), and "Each gate moves only its own game" with "Phase Garden is never moved
   here" (§Shared files). Rows 22 … 24 are not run. In their place stands a 32nd name, `ci-mirror-g` = `timeout 540
   swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden|MoireObservatory'` (T-052). Group g's
-  seconds: after ci-mirror-g. Group c's new filter is not mirrored; it is the measured one without two games. The
+  seconds: 150. Group c's new filter took 315 s (R03-G20-04's `ci-mirror-c-r3`). The
   commit was made before group g was measured. Each of the 57 test targets matches exactly one group filter.
 - **A40 (decoder order).** `decode` checks S2, then S3 … S5 on all rows, then S6 to the authored tag entry by entry,
   then S12 and S13. So a later S6 fault is found after an earlier entry's S11 or contrast fault. Only `resource` is
@@ -906,7 +910,7 @@ states an iOS 26.5 result for this curriculum.
 | SC-R03G2203-005 | `authoredLevelsOpenEachBand`, `ideasAreTaughtBeforeUse` |
 | SC-R03G2203-006 | `movesRiseWithinAndAcrossBands` |
 | SC-R03G2203-007 | the refusal tests of FR-012, `anUnfillableBandIsExhausted`, `theCounterexamplesAreRefused`, `tamperIsRefused` (30 of 30) |
-| SC-R03G2203-008 | old pins: `host-core-r3`, and `d8ea3ce4c` changes no R03-G22-01/02 file; `api-baseline`; group time after ci-mirror-g |
+| SC-R03G2203-008 | old pins: `host-core-r3`, and `d8ea3ce4c` changes no R03-G22-01/02 file; `api-baseline`; group g 150 s |
 | SC-R03G2203-009 | `load-measure`: 0.102 s |
 | US1 1, 2 | `catalogHoldsOneHundredLevelsInBandOrder`; `movesRiseWithinAndAcrossBands` |
 | US2 1, 2 | `firstBandCompilesTwiceToTheSameBytes`, `rangeRecompilesByteForByte`; `digestIsPrintedAndCompared` (iOS 27.2 after core-27-x) |

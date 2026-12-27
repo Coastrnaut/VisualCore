@@ -480,7 +480,7 @@ record equals the rules.
     TimeLockLabyrinthSceneProbeTests`. — Verified 2026-12-26: `probe-r2` exit 0; the 343 promised lines equal the
     model's `probe.txt` (diff empty); `replay-all-ms` 18,203.9 under load. The two scene files hold no private
     trigonometry.
-- [ ] T-R03G2004-034 (lead) The CI move (clarify Q1, research D9), measured on the committed scene tree, each mirror
+- [X] T-R03G2004-034 (lead) The CI move (clarify Q1, research D9), measured on the committed scene tree, each mirror
   alone, before the push. The filters and letters of `.github/workflows/ci.yml` are re-read first (`:316` group c,
   `:333` group e, `:337` group f at analyze). `TimeLockLabyrinth` leaves group c and joins group e, with a dated
   comment. The argvs below are those of tasks time; a filter that another gate changed replaces them and is named in the
@@ -502,7 +502,10 @@ record equals the rules.
     .github/workflows/ci.yml` (exit 0: the file is listed).
   - Conditional: `ci-mirror-g` (row 43; the letter as committed): `timeout 540 swift test --package-path
     Packages/ExperiencesRound03 --filter 'TimeLockLabyrinth'`, with `ci-mirror-e-r2` on group e's former filter and
-    `tl-in-group-e-r2` on the new group's filter line.
+    `tl-in-group-e-r2` on the new group's filter line. — Verified 2026-12-26: `ci-mirror-e` exit 0 in 290 s with
+    Time-Lock Labyrinth in group e; `ci-mirror-c-r2` exit 0 in 455 s, above the 432 s warning line, so Phase Garden and
+    Moire Observatory moved to a new group g (1769e6c06); `ci-mirror-c-r3` exit 0 in 315 s; `tl-in-group-e` and
+    `tl-not-in-group-c` exit 0.
 
 ## Phase 9: The drawing and the stills (iOS 27.2 only, through the export)
 
@@ -603,7 +606,9 @@ record equals the rules.
   - the carry-forward to X-R03-G20 is written down: scene digests and stills on iOS 26.5, `stills/ios26`, the
     comparison within 2/255;
   - the look items for R03-G20-05 stay named (plan §Pre-mortem: far-tick translucency, interpolation, door pulse).
-  - Expected: `docs-r2` (the argv of row 36) exits 0 when a document changed. — Verified 2026-12-26: eight documents reconciled (A30 … A47) in bb6374af0; the cx-hold scene and the debug-only pins found there follow in the next commit.
+  - Expected: `docs-r2` (the argv of row 36) exits 0 when a document changed. — Verified 2026-12-26: eight documents
+    reconciled (A30 … A47) in bb6374af0; the cx-hold scene and the debug-only pins found there follow in the next
+    commit.
 - [ ] T-R03G2004-045 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing. A task that changes `TL/Scene` or `TL/SceneTests` repeats `host-scene-rN` and
   `pin-set-rN`; one that changes a file compiled by row 22 repeats the export run (`sim-27-rN`), and the stills if the
@@ -803,7 +808,7 @@ analyze amendments.
   commits, so group c has not run the scene suites in CI. T-034's limits still apply to the mirrors before the push.
   Plan §Order of work says so.
 - A36 (CI lines): group c :316, group e :335, group f :339 of `ci.yml` (group e was :333, f :337 at analyze). Spec
-  §Lessons and research D9 say so. Group times: after ci-mirror.
+  §Lessons and research D9 say so. Group times: e 290 s, c 455 s, then 315 s without the two games of the new group g.
 - A37 (measurements): research §Measurements holds exit codes, times, test counts, the five digests, the five stills and
   the walk times; plan §Summary and §Host SwiftPM commands replace their estimates by them. `type-check-scan` and
   `compile-time` have not run: their values stay "after" the check.
