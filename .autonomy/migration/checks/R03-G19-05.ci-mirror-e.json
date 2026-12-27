@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglass|TimeLockLabyrinth"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass|TimeLockLabyrinth'",
+  "elapsed_seconds": 454.144,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:49:54+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.ci-mirror-e.log",
+  "log_sha256": "58e5b9d41e84f2085f9df9876e91a2ce22b1577c8b458469adbb22262216d0b9",
+  "name": "ci-mirror-e",
+  "started": "2026-12-27T05:42:20+00:00",
+  "timed_out": false
+}

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-27 (R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
+Last updated: 2026-12-27 (the looks of R03-G17-05, R03-G18-05 and R03-G19-05, the curricula of R03-G24-03 and R03-G25-03; R03-G16-08 Color Vaults saves and two shared lifts; R04-F04 Round 4 geometry audit and four mesh builders;
 R04-F03 Round 4 math audit and four exact kernels with model-equal replay hashes; R03-G16-03,
 R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.stepImage` and `ShuttleStep.starts`
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
@@ -643,6 +643,22 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     runner, step count and annotations and fails only on a job that failed with steps. The gate rests on CI's jobs
     run locally (`ci-local-a/b/c`, `vc-host-all`, both runtimes' suites); a later run that gets runners is checked
     with `gh run list` between steps.
+- **Three lit looks with a CPU twin each, a glow band that needs the right picture size, and two hexagonal curricula**
+  (R03-G17-05, R03-G18-05, R03-G19-05, R03-G24-03, R03-G25-03, 2026-12-27).
+  - Looks, host: `--filter PhotonOrchardSceneTests` (70 tests), `WavefrontWeaverSceneTests` (71) and
+    `PendulumTimeglassSceneTests` (75). Each look digest was predicted by an independent model and pinned after two
+    agreeing runs. On iOS 27.2 the same look suites run again, with parity of the shaders and their twin, flash safety
+    and five lit stills per game (`stills-lit/ios27`), through the export outside the Documents folder.
+  - The glow band, the light in the 4 pixels around a glowing part, depends on the picture size. Pendulum Timeglass
+    missed 0.02 at 512 px on four levels and reaches at least 0.0223 at 1,024 px, so it is judged there. Photon Orchard
+    missed it on po-081 (0.0198) and got a glow of 1.1 on tier 0 (0.0218). Both failed runs stay on record.
+  - Curricula: `--filter SnowflakeFoundryCoreTests` (180 tests in 14 suites) and `GeodeLocksmithCoreTests` (190 in
+    14). The catalog digests equal an independent model's, and iOS 27.2 repeats both bundles. Loading 100 levels takes
+    0.39 s and 0.14 s when run alone.
+  - Parallel suite times are no serial readings: a case that shows 30 s beside 13 other suites is measured again with
+    `--no-parallel` before it is split.
+  - CI mirrors on a loaded machine (2026-12-27): group a 397 s, c 342 s, e 454 s. They are upper bounds; group e is
+    above the 432 s warning and is measured again when Time-Lock Labyrinth's look joins it.
 - **A judged play whose last tick is known, guide records behind a switch, and a type scan that scanned nothing**
   (R03-G16-08, 2026-12-27).
   - Two shared lifts came first: the restore check accepts an optional last tick, and `recordsGuide` (off by default)

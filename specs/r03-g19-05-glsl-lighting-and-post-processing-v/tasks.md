@@ -505,17 +505,17 @@ and iOS 27.2, and tier 3 draws without glow.
 
 ## Phase 10: Polish and close (lead)
 
-- [ ] T-R03G1905-039 (lead) The remaining source checks.
+- [X] T-R03G1905-039 (lead) The remaining source checks.
   - Expected: no expression over 100 ms in this gate's files; the largest level's compile time is printed and near
     R03-G19-04's; nothing under `Packages/VisualCoreRendering/Sources` changed except a neighbour's named lift commit,
     on which row 24 is then re-based.
   - Check: `vc-glsl-untouched`, `type-check-scan`, `compile-time` (rows 24, 33, 34).
-  - Requirements: FR-R03G1905-010, FR-R03G1905-012. Depends on: T-033.
-- [ ] T-R03G1905-040 (lead) Measure CI group e alone, with the filter that `ci.yml` holds at that moment.
+  - Requirements: FR-R03G1905-010, FR-R03G1905-012. Depends on: T-033. — Verified 2026-12-27: `vc-glsl-untouched` prints nothing, `type-check-scan-r2` names no expression over 100 ms, `compile-time` 8.174 ms for the largest level.
+- [X] T-R03G1905-040 (lead) Measure CI group e alone, with the filter that `ci.yml` holds at that moment.
   - Expected: at most 432 s, else a warning in the tick; above 459 s the slowest game moves to a new group with the next
     free letter, after `ci-time-<game>`, `ci-mirror-<letter>` and `ci-mirror-e-r2`. R03-G19-04 measured 143.3 s.
   - Check: `ci-mirror-e` (row 35).
-  - Requirements: SC-R03G1905-008. Depends on: T-033.
+  - Requirements: SC-R03G1905-008. Depends on: T-033. — Verified 2026-12-27: `ci-mirror-e` exit 0 in 454.1 s on a machine loaded by other work. Warning: above 432 s, below the 459 s of the move; the group was measured at 290 s on 2026-12-26 and is measured again at R03-G20-05.
 - [ ] T-R03G1905-041 (lead) Documents: `README.md` (row, date), `docs/automatedtesting.md` (suites, counts, times,
   lessons), and the names and counts of this spec directory in line with the code.
   - Work: `README.md` is staged as a blob built from HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git
