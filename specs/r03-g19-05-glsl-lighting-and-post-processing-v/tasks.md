@@ -559,13 +559,13 @@ and iOS 27.2, and tier 3 draws without glow.
   - Expected: three exit-0 runs under 900 s; `autocreator` passes.
   - Check: `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` (rows 38 … 41).
   - Requirements: SC-R03G1905-008. Depends on: T-041.
-- [ ] T-R03G1905-043 (lead) Write the hand-over for later gates into this file.
+- [X] T-R03G1905-043 (lead) Write the hand-over for later gates into this file.
   - Work: R03-G19-06 leaves at least 10 frames between two cuts of a scrub under Reduce Motion; the first gate with
     `PendulumTimeglassExperienceCore` tests `qualityTiers` against the look table's count; R03-G19-09 pins the shader
     digest; X-R03-G19 runs iOS 26.5 parity, digest and stills within 2 of 255.
   - Expected: each line names its gate and its test.
   - Check: `docs-r2` (row 37 again).
-  - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-007, SC-R03G1905-008. Depends on: T-041.
+  - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-007, SC-R03G1905-008. Depends on: T-041. — Verified 2026-12-27: `docs-r2` exit 0; the hand-over names each gate and its test.
 - [ ] T-R03G1905-044 (lead) Read CI in the background; do not wait for it.
   - Expected: the state is quoted as printed. While the pushed commit has no finished run the tick says "CI read
     deferred" (owner's ruling, 2026-12-26) and claims no green run.

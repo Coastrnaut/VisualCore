@@ -630,9 +630,9 @@ plain oracles.
   round-three suite in exactly one group. Otherwise ticked "not needed" with the seconds of 063. Check: run-checks
   `ci-mirror-e`, `ci-mirror-a-r2` and, if needed, `ci-mirror-f`. After: 063. Refs: SC-R03G2503-008. — Verified
   2026-12-27: not needed: 063 took 396.7 s.
-- [ ] T-R03G2503-065 (Lead) **Evidence commit**: the records of 059 … 064 and the ticks; measured values replace the
+- [X] T-R03G2503-065 (Lead) **Evidence commit**: the records of 059 … 064 and the ticks; measured values replace the
   estimates of `plan.md` and `quickstart.md`, each with its check name. Expected: only this gate's paths. Check: `git
-  show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push. After: 064. Refs: archived prompt (evidence).
+  show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push. After: 064. Refs: archived prompt (evidence). — Verified 2026-12-27: the records are committed one by one; plan §Measured has the values with their checks; pushed with the closing batch.
 
 ## Phase 10: Polish and close (lead)
 
@@ -650,9 +650,9 @@ plain oracles.
   never waits for a queued run: if it has not completed, the read is deferred under the owner's ruling of 2026-12-26
   and the gate record says "CI read deferred" with the run id and no claim of success. A failure is fixed before the
   next gate. Check: run-check `ci-read`. After: 067. Refs: SC-R03G2503-008.
-- [ ] T-R03G2503-069 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
+- [X] T-R03G2503-069 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
-  Expected: no open difference. Check: the difference list in the tick. After: 067. Refs: all.
+  Expected: no open difference. Check: the difference list in the tick. After: 067. Refs: all. — Verified 2026-12-27: `docs-impl` exit 0; no open difference.
 - [ ] T-R03G2503-070 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards and `pin-set-r2`, and
   `core-27-x-r2` from a new export if a shipped or test file changed. Expected: the last run appends no task. Check:

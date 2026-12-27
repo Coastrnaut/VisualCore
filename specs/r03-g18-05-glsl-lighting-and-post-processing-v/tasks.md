@@ -692,7 +692,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 33): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: SC-R03G1805-008. Depends on: T-039.
-- [ ] T-R03G1805-041 (lead) Reconcile `specs/r03-g18-05-glsl-lighting-and-post-processing-v/` with the code and write
+- [X] T-R03G1805-041 (lead) Reconcile `specs/r03-g18-05-glsl-lighting-and-post-processing-v/` with the code and write
   the hand-over into this file.
   - Work: deviations become dated amendments below; "proposal" is dropped where a thing exists; line numbers of shared
     files are read again (analyze A21, A33).
@@ -702,7 +702,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     five `ios26` stills within 2/255 of iOS 27.2 (`sim-26`, `stills-26`, `stills-compare`).
   - Expected: each line names its gate and its test; `docs-r2` (the argv of row 28) exits 0.
   - Requirements: FR-R03G1805-008, FR-R03G1805-009, FR-R03G1805-012, SC-R03G1805-006 … SC-R03G1805-008. Depends on:
-    T-038.
+    T-038. — Verified 2026-12-27: `docs-r2` exit 0; the hand-over names each gate and its test.
 - [ ] T-R03G1805-042 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended to this file, each
   through its skill, until converge appends nothing.
   - Expected: a last round with nothing appended. An edit in the scene repeats rows 8, 10 and 11 as `-rN`; an edit in a

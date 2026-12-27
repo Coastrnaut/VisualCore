@@ -360,6 +360,22 @@ against 30 s. The Spec Kit document checks of later steps (`docs-tasks`, `docs-a
 argv under their own names. `ci-read` finds the run with `gh run list`; `gh run watch` only on a run already
 `in_progress`.
 
+## Measured (2026-12-26 and 2026-12-27; replaces the estimates of this plan)
+
+Seconds on this Mac, debug unless said, other work running beside them. Simulator figures are never device figures.
+
+| Figure | Measured | Check |
+|---|---|---|
+| whole compile, serial | 29.95 s, of it band index 4 26.39 s | `resource-write` |
+| resource | 79,251 bytes, digest b1f46071…aa02 | `resource-write`, `pin` |
+| `load()`, serial | 0.392 s; 0.455 s in the later serial run | `load-measure`, `host-core-serial-r3` |
+| recompile, band index 4, five parts | 6.84, 8.01, 6.98, 7.96, 2.85 s | `host-core-serial-r3` |
+| oracles, band index 4, five slices | 4.68, 4.76, 4.23, 1.22, 3.21 s | `host-core-serial-r3` |
+| probe, band index 4, two halves | 2.05 and 2.40 s (11.97 s in one piece on a busier machine) | `host-core-serial-r3`, `-r2` |
+| whole target, host, parallel | 182 tests in 14 suites, 35.3 s | `host-core-r4` |
+| whole target, iOS 27.2 | 180 tests in 14 suites, 43.1 s, before two tests of convergence round 1 | `sim-27-x` |
+| public declarations | 205, 0 undocumented | `documented-decls` |
+
 ## Probe lines (research D9)
 
 - `PROBE band <b> mode ci|full range <x>…<y> attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>…

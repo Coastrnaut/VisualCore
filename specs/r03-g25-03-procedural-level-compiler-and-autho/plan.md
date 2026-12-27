@@ -292,6 +292,20 @@ attempts <a> seconds <t>`; `PROBE oracle-seconds band <b> proof <t> oracle <t>`;
 **Fixture format.** The stored catalog is the fixture: contract
 [catalog-resource.md](contracts/catalog-resource.md). Tampers edit its decoded tree (§Tamper tree there) and re-encode.
 
+## Measured (2026-12-26 and 2026-12-27; replaces the estimates of this plan)
+
+Seconds on this Mac, debug unless said, other work running beside them. Simulator figures are never device figures.
+
+| Figure | Measured | Check |
+|---|---|---|
+| whole compile, serial | 8.75 s and, on a busier machine, 14.74 s | `resource-write`, `resource-rewrite` |
+| resource | 78,021 bytes, digest e18d068d…f7c4 | `resource-write`, `resource-diff-r2` |
+| `load()`, serial | 0.139 s | `load-measure` |
+| counters, repairs and probe read alone | at most 7.82, 8.72 and 6.58 s | `host-core-serial` |
+| whole target, host, parallel | 190 tests in 14 suites, 16.4 s | `host-core-r3` |
+| whole target, iOS 27.2 | 190 tests in 14 suites, 19.6 s, before one test of convergence round 1 | `core-27-x` |
+| public declarations | 198, 0 undocumented | `documented-decls` |
+
 ## Pre-mortem (visual complexity of crystal solids)
 
 It is X-R03-G25, and testers cannot solve band 5. The curriculum passed every proof: one opening, reachable, within

@@ -679,7 +679,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   head's run is not finished, the tick says that the read is deferred by the owner ruling of 2026-12-26 and gives the
   run id and the state seen. A real failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
   - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`.
-- [ ] T-R03G1705-049 (lead) Reconcile the documents of `specs/r03-g17-05-glsl-lighting-and-post-processing-v/` with the
+- [X] T-R03G1705-049 (lead) Reconcile the documents of `specs/r03-g17-05-glsl-lighting-and-post-processing-v/` with the
   code:
   - deviations are dated amendments below; "proposal" is dropped where a thing exists;
   - the carry-forward to X-R03-G17 is written down: iOS 26.5 parity, composite, digest, `LitPartTranslucentTests`
@@ -688,7 +688,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   - the carry-forward to R03-G17-06 … 10: `qualityTiers` equals the table's 4 looks (research D14);
   - `git show --stat` of the gate's commits names no `project.yml`, `Catalog/registrations.json`, scheme, entitlement,
     `Vendor/angle` or `External/projectm-ios` path, and no Color Vaults file but the two of T-015.
-  - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed.
+  - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed. — Verified 2026-12-27: `docs-r2` exit 0; deviations and hand-overs are written above; no commit of the gate names a forbidden path.
 
 ## Phase 9: Close
 

@@ -627,10 +627,10 @@ oracles.
   check keeps the plan's name. Expected: every group below 459 s and each round-three suite in exactly one group.
   Otherwise ticked "not needed" with the seconds of 061. Check: run-checks `ci-mirror-e`, `ci-mirror-a-r2` and, if
   needed, `ci-mirror-f`. After: 061. Refs: SC-R03G2403-008. — Verified 2026-12-27: not needed: 061 took 396.7 s.
-- [ ] T-R03G2403-063 (Lead) **Evidence commit**: the records of 059 … 062 and the ticks. Measured values replace the
+- [X] T-R03G2403-063 (Lead) **Evidence commit**: the records of 059 … 062 and the ticks. Measured values replace the
   estimates of `plan.md` and `quickstart.md` from the logs, each with its check name. Expected: only this gate's
   paths. Check: `git show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 060, 062. Refs: archived prompt
-  (evidence).
+  (evidence). — Verified 2026-12-27: the records are committed one by one up to 8993e023d; plan §Measured has the values with their checks; pushed with the closing batch.
 
 ## Phase 10: Polish and close (lead)
 
@@ -648,10 +648,10 @@ oracles.
   never waits for a queued run: if it has not completed, the read is deferred under the owner's ruling of 2026-12-26,
   and the gate record says "CI read deferred" with the run id and no claim of success. A failure is fixed before the
   next gate. Check: run-check `ci-read`. After: 065. Refs: SC-R03G2403-008.
-- [ ] T-R03G2403-067 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
+- [X] T-R03G2403-067 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick; `docs-impl` (row `docs-plan`'s argv under its
-  own name) if a file changed. After: 065. Refs: all.
+  own name) if a file changed. After: 065. Refs: all. — Verified 2026-12-27: `docs-impl` exit 0; counts, refusals and slices follow the source; no open difference.
 - [ ] T-R03G2403-068 (Lead) Converge: invoke the converge skill; implement what it appends through the implement
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `export-head-r2` and `sim-27-x-r2`. Expected: the last run appends no task. Check: its
@@ -875,7 +875,9 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): five findings, no wro
   band-0 entry, `authoredEntry` −1 and 10, per T-R03G2403-025 (partial). — Verified 2026-12-27: `band-compile` exit 0;
   `placesOutsideTheCatalogAreRefused` passed.
 - [X] T-R03G2403-072 Repeat the serial readings with the oracle suite in the filter and split a case that stays above
-  10 s, per T-R03G2403-051 (partial). — Verified 2026-12-27: `host-core-serial-r2` read 11.97 s (probe, band index 4) and 10.62 s (oracle, 15 … 19); both are split, and `host-core-serial-r3` reads at most 8.01 s for every case; `host-core-r4` exit 0, 182 tests in 14 suites.
+  10 s, per T-R03G2403-051 (partial). — Verified 2026-12-27: `host-core-serial-r2` read 11.97 s (probe, band index 4)
+  and 10.62 s (oracle, 15 … 19); both are split, and `host-core-serial-r3` reads at most 8.01 s for every case;
+  `host-core-r4` exit 0, 182 tests in 14 suites.
 - [X] T-R03G2403-073 Correct the test counts, the refusal list and the "proposed" lines of contract, spec and
   quickstart,
   per T-R03G2403-067 (contradicts). — Verified 2026-12-27: counts, refusal list and state words corrected in contract,

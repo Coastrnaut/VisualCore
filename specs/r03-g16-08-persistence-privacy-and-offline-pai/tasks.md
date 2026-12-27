@@ -667,7 +667,7 @@ other.
   - Check: `ci-read` (row 45): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: none (CI).
   - Depends on: T-R03G1608-037.
-- [ ] T-R03G1608-039 (lead) Reconcile the documents with the code.
+- [X] T-R03G1608-039 (lead) Reconcile the documents with the code.
   - Files: this spec directory.
   - Work: measured bytes, seconds, counts and the API delta replace the model figures where a record exists; deviations
     become dated amendments.
@@ -677,7 +677,7 @@ other.
       on D1 → D2 → D3.
   - Expected: `docs-r2` (the argv of row 40) exits 0 when a document changed.
   - Requirements: FR-R03G1608-006.
-  - Depends on: T-R03G1608-038.
+  - Depends on: T-R03G1608-038. — Verified 2026-12-27: `docs-r2` exit 0; the built save has 56,642 bytes and the bound 59,234, as in the model; hand-overs are written below.
 - [ ] T-R03G1608-040 (lead) Converge rounds.
   - Files: as the appended tasks name them.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, until nothing is
