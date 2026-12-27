@@ -204,8 +204,7 @@ the order names them, and `LitPartDrawing` draws only named classes.
 release would still give `.commit`. `TwistControlSession` and `TwistTouchHandling` call `makeInert()` only for input of
 another level and offer no command path. The controller does it itself: `command` and `accessibility` begin with
 `session.endForCommand()` (lift L5), which discards the pending turn and calls `makeInert()`. `makeInert()` ends a press
-on an object
-and a sweep and leaves a camera drag and a pinch alone. The next touch-down starts normally.
+on an object and a sweep and leaves a camera drag and a pinch alone. The next touch-down starts normally.
 
 ## Numeric stability
 
