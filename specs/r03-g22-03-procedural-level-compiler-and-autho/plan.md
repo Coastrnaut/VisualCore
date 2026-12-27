@@ -437,7 +437,7 @@ Every named check has exit code 0. "after <check>" marks a value whose check has
 | VisualCore declarations | unchanged by this gate | 6,571, equal to the committed baseline (`api-baseline`) |
 | Slow expressions | none | after type-check-scan |
 | Round-three curricula | all pass | after round03-curricula |
-| iOS 27.2 | 175 tests, digest equal | after core-27-x |
+| iOS 27.2 | 175 tests, digest equal | 175 tests in 14 suites, 35.9 s, digest `ab7c5836…` equal to the pin (`core-27-x`) |
 
 ## Complexity Tracking
 

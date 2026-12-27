@@ -123,7 +123,7 @@ From the run-check records (2026-12-26; `elapsed_seconds` with the build, each e
 | `compile-time` (release) | after compile-time |
 | `resource-write-r2` / `resource-equal` | after resource-write-r2 / after resource-equal |
 | `vc-unchanged` | exit 0, no change |
-| `core-27` | after core-27 |
+| `core-27` | 65 s with the build; 176 tests in 15 suites, 52.8 s; digest `264830f1…` equal to the pin |
 | `ci-mirror-a` | 353 s |
 | `script-tests-a` / `-b` / `-c` | after script-tests |
 | `ci-read` | after ci-read |
