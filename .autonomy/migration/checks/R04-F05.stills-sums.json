@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/architecture/shading-audit-round4/ios27",
+    "--b",
+    "docs/architecture/shading-audit-round4/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b docs/architecture/shading-audit-round4/ios27 --limit 0",
+  "elapsed_seconds": 0.066,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:04:28+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.stills-sums.log",
+  "log_sha256": "00feeb66d1f286d9df91f2ae7438fd647532b5330944cace2518f64e043c32da",
+  "name": "stills-sums",
+  "started": "2026-12-27T14:04:28+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_doc_names.py",
+    "docs/architecture/shading-audit-round4.md"
+  ],
+  "command": "python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md",
+  "elapsed_seconds": 0.066,
+  "exit_code": 0,
+  "finished": "2026-12-27T14:04:28+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.audit-names.log",
+  "log_sha256": "9e09f39a85d7e23661fbe450a7b5e2826103a7bbb5d077f0f537beb8ff99004a",
+  "name": "audit-names",
+  "started": "2026-12-27T14:04:28+00:00",
+  "timed_out": false
+}
