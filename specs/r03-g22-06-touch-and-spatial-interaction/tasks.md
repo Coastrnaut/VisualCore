@@ -243,7 +243,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Check: `highlight-model`: `python3 -B .autonomy/private/lead-scripts/g2206/highlight_model.py`.
   - Requirements: FR-007, FR-008, FR-010; SC-003, SC-006, SC-007.
   - Depends on: T-001. — Verified 2026-12-27: orders-model, pacing-model, frames-model and highlight-model exit 0; 5, 5 and 4 swings give 2 flashes; the figures are model predictions
-- [ ] T-R03G2206-004 (lead) Moire Observatory gets its own CI group.
+- [X] T-R03G2206-004 (lead) Moire Observatory gets its own CI group.
   - Files: `.github/workflows/ci.yml`; `docs/automatedtesting.md`.
   - Work: read both files again first. By plan §CI groups: the entry `- group: i` with `filter: 'MoireObservatory'`
     directly after group h, with a comment that names this gate, the date and the 333 s; the filter of group g becomes
@@ -257,7 +257,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
     document. No other job names g or i. Commit, scan, push, before the first host test of this gate is pushed.
   - Check: `ci-mirror-i`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatory`.
   - Requirements: exit gates of spec.md.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: ci-mirror-i exit 0, 242 tests in 183 s before this gate's tests; group i holds Moire Observatory alone, no other job names g or i; the testing document names the groups and times
 - [X] T-R03G2206-005 (lead) Manifest links and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/MoireObservatory/SceneTests/Fixtures/interaction-transcripts.json` (new; `{ "version":
