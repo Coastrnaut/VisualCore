@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "78e12cb30",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory",
+    "docs/apps/moire-observatory"
+  ],
+  "command": "git diff --exit-code --stat 78e12cb30 -- Packages/ExperiencesRound03/MoireObservatory docs/apps/moire-observatory",
+  "elapsed_seconds": 0.032,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:56:41+00:00",
+  "gate": "R03-G22-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-06.baseline.log",
+  "log_sha256": "8dc1864a8921279e6e7e70542bce6bdf58768aafdf4bc95681d60579b24ab5ed",
+  "name": "baseline",
+  "started": "2026-12-27T12:56:41+00:00",
+  "timed_out": false
+}

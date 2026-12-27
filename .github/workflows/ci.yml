@@ -340,12 +340,17 @@ jobs:
           # R03-G22-03 (2026-12-26): with Phase Garden's scene suites and Moire Observatory's stored curriculum the local
           # group c mirror took 455 s (`R03-G20-04.ci-mirror-c-r2`, above the 432 s line and 4 s below the 459 s move
           # line); the two games move to a new group g before either gains more suites.
+          # R03-G22-06 (2026-12-27): Moire Observatory left for group i.
           - group: g
-            filter: 'PhaseGarden|MoireObservatory'
+            filter: 'PhaseGarden'
           # R03-G23-04 (2026-12-26): with Aurora Geode's scene suites the local group a mirror took 455 s
           # (`R03-G23-04.ci-mirror-a`, above the 432 s line); Aurora Geode moves to a new group h; clarify Q4.
           - group: h
             filter: 'AuroraGeode'
+          # R03-G22-06 (2026-12-27): the local group g mirror took 333 s before the input suites of its two games, so
+          # Moire Observatory moves to a new group i before it gains them.
+          - group: i
+            filter: 'MoireObservatory'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain

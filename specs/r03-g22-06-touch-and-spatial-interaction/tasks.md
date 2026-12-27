@@ -201,7 +201,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2206-001 (lead) Baselines, before any edit.
+- [X] T-R03G2206-001 (lead) Baselines, before any edit.
   - Files: none.
   - Work: write HEAD down as `<base>`; it must contain `23e16e274`. Read `git log --oneline c894fc568..HEAD` over the
     paths of row `baseline`, over the manifest and over `ci.yml`, and name what moved.
@@ -213,7 +213,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Check: `documented-decls-before`: `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2206-mo-api-before.txt --update`.
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: `<base>` 78e12cb30. `baseline` empty; since c894fc568 only the manifest moved, no source of the game; `documented-decls-before` 515, 0 undocumented.
 - [ ] T-R03G2206-002 (lead) Freeze the names that cross two agents, compile the one that was never compiled, write the
   briefs.
   - Files: none.
@@ -258,7 +258,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Check: `ci-mirror-i`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatory`.
   - Requirements: exit gates of spec.md.
   - Depends on: T-001.
-- [ ] T-R03G2206-005 (lead) Manifest links and the starter fixture.
+- [X] T-R03G2206-005 (lead) Manifest links and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/MoireObservatory/SceneTests/Fixtures/interaction-transcripts.json` (new; `{ "version":
     1, "transcripts": [] }`, no `digest`; agent D owns it afterwards).
@@ -268,7 +268,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Expected: the package builds with its tests; the staged diff changes these three targets only.
   - Check: `host-build`: `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Requirements: plan §Technical Context.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: `host-build` exit 0; the manifest diff touches the three named targets only.
 - [ ] T-R03G2206-006 [P] (agent I) The test that prints the ten recorded shader texts.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryHighlightParityTests.swift`
     (new).

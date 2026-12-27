@@ -289,11 +289,15 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "MoireObservatory/SceneTests"),
+                    path: "MoireObservatory/SceneTests",
+                    resources: [.copy("Fixtures")]),
         // R03-G22-04: draws a scene of Moire Observatory through the shared GL path (iOS only; empty on macOS).
         .target(name: "MoireObservatoryExperience",
                 dependencies: ["MoireObservatoryScene", "MoireObservatoryCore",
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G22-06: the shared input view and slot strip (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
@@ -309,6 +313,9 @@ let package = Package(
         .testTarget(name: "MoireObservatoryExperienceTests",
                     dependencies: ["MoireObservatoryExperience", "MoireObservatoryScene", "MoireObservatoryCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G22-06: the shared input view and slot strip (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
