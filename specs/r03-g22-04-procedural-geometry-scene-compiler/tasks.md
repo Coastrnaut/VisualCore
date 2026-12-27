@@ -192,7 +192,7 @@ steps inside row 15 belong to the shared reference regression.
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2204-001 (lead) Baselines, before any install.
+- [X] T-R03G2204-001 (lead) Baselines, before any install.
   - Files: none.
   - Work: re-read the base rule, `git status`, the filter of the group that holds `MoireObservatory` in
     `.github/workflows/ci.yml` and the state of R03-G22-03 (pending at tasks time, nine tasks open; T-045 needs its
@@ -203,7 +203,7 @@ steps inside row 15 belong to the shared reference regression.
   - Check: `documented-decls-before` (row 2): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api-before.txt --update`.
   - Requirements: none (setup).
-  - Depends on: —.
+  - Depends on: —. — Verified 2026-12-26: baseline prints nothing; documented-decls-before 221, 0 undocumented; the model from a scratch copy ends with PASS 80 FAIL 0 DIFF 15, probe.txt 354 lines, SHA-256 29ae0473…; R03-G22-03 is recorded as pass
 - [ ] T-R03G2204-002 (lead) Contract compile in a scratch export, before the scene is drafted.
   - Files: `<export>` only; nothing in the repository.
   - Work: replace `<export>` with `git archive HEAD` and APFS-clone the ANGLE frameworks into it. Write there every
@@ -238,7 +238,7 @@ steps inside row 15 belong to the shared reference regression.
 The lift comes first, because the star cap of US1 calls it. The probe fixes the pieces and the rules bound before the
 compiler is installed.
 
-- [ ] T-R03G2204-004 [P] (agent D) The star outline's tests, from contracts/star-outline.md §1 and §5.
+- [X] T-R03G2204-004 [P] (agent D) The star outline's tests, from contracts/star-outline.md §1 and §5.
   - Files: `VCST/MeshOutlineStarTests.swift`.
   - Work: the suite `MeshOutlineStarTests` with three tests.
     - `starIsTheAlternatingPolarOutline`: for (5, 0.40, 0.18), (4, 0.30, 0.12), (5, 0.26, 0.11) and (2, 1, 0.5) the
@@ -248,8 +248,8 @@ compiler is installed.
     - `starRefusesBadInput`: points 1, 0 and −1; each radius 0, negative, NaN and infinite.
   - Expected: they do not compile before T-005 is installed and pass in T-006.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-001.
-- [ ] T-R03G2204-005 [P] (agent A) `MeshOutline.star(points:outer:inner:)`.
+  - Depends on: T-R03G2204-001. — Verified 2026-12-26: MeshOutlineStarTests, 3 tests, pass in host-shared
+- [X] T-R03G2204-005 [P] (agent A) `MeshOutline.star(points:outer:inner:)`.
   - Files: `VCS/MeshOutline+Star.swift`.
   - Work: `public static func star(points: Int, outer: Double, inner: Double) throws(MeshError) -> [Vec2]`, documented
     as in contract §1. Fewer than 2 points are refused with `.invalidInput` before a list is made; the list appends
@@ -257,8 +257,8 @@ compiler is installed.
     alone. No game term.
   - Expected: T-004's tests pass in T-006.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-001.
-- [ ] T-R03G2204-006 (lead) W1: install the lift, write the API baseline, commit "lift".
+  - Depends on: T-R03G2204-001. — Verified 2026-12-26: MeshOutline+Star.swift installed; T-004's tests pass
+- [X] T-R03G2204-006 (lead) W1: install the lift, write the API baseline, commit "lift".
   - Files: `docs/api/visualcore-public-api.txt` (+1 line); `Packages/VisualCore/README.md` (one sentence after the one
     on `MeshOutline.glyphShape`); the files of T-004 and T-005.
   - Work: install both files; rows 3, 4 and 5; `python3 scripts/check_public_api.py --update` (a shell step); rows 6, 6a
@@ -277,8 +277,8 @@ compiler is installed.
   - Check: `type-check-scan-vc` (row 7): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-004, T-R03G2204-005.
-- [ ] T-R03G2204-007 (lead) W2: both callers forward, commit "forward".
+  - Depends on: T-R03G2204-004, T-R03G2204-005. — Verified 2026-12-26: commit def7a1188; host-shared 18 tests in 4 suites; host-visualcore-scenes 921 tests in 95 suites (920 expected, one more than counted at tasks time); documented-api and api PASS, 6,592 declarations, 0 undocumented; api-delta 1 added, 0 removed; type-check-scan-vc compiled nothing, so type-check-scan-vc-r2 was run after removing the module's build folders: 247 new objects for 245 files, no slow expression
+- [X] T-R03G2204-007 (lead) W2: both callers forward, commit "forward".
   - Files: `Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift` (`leafMesh`, the loop at
     `:424` … `:430`), `Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift` (the dark star of
     `beaconOutline`, `:331` … `:337`).
@@ -310,8 +310,8 @@ compiler is installed.
   - Check: `documented-decls-cv` (row 17): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update`.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-006.
-- [ ] T-R03G2204-008 (lead) The seven-step reference regression in two chunks, then the first push.
+  - Depends on: T-R03G2204-006. — Verified 2026-12-26: commit 51db434b0; po-unchanged 70 tests in 6 suites, cv-unchanged 125 in 10; po-pins and cv-pins equal the base; star-forwards 1 call in each file; star-no-copy names both; 424 and 536 declarations, 0 undocumented
+- [X] T-R03G2204-008 (lead) The seven-step reference regression in two chunks, then the first push.
   - Files: `<clone>` only (its two source folders).
   - Work: right after the commit "forward", with nothing else running. Row 14 in the repository. Then, while no other
     gate uses `<clone>`, replace its `Packages/VisualCore/Sources` and `Packages/VisualCoreRendering/Sources` by APFS
@@ -330,8 +330,8 @@ compiler is installed.
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
     projectm-reference-ios26`.
   - Requirements: FR-R03G2204-013, SC-R03G2204-009.
-  - Depends on: T-R03G2204-007.
-- [ ] T-R03G2204-009 [P] (agent D) The probe's phase 1.
+  - Depends on: T-R03G2204-007. — Verified 2026-12-26: reference-1 3 of 3, clone-equal-vc and clone-equal-vcr print nothing, reference-2-x 4 of 4 from a fresh clone of 51db434b0. The push is still open: it follows the next passing pre-push scan
+- [X] T-R03G2204-009 [P] (agent D) The probe's phase 1.
   - Files: `MO/SceneTests/MoireObservatorySceneProbeTests.swift`.
   - Work: the serialized suite `MoireObservatorySceneProbeTests` with `piecesAndRulesBound`. It builds the 18 pieces and
     the 15 rules-bound parts from the shared builders alone (the star through `MeshOutline.star`), validates each as
@@ -341,8 +341,8 @@ compiler is installed.
     helpers are `fileprivate`.
   - Expected: 8 lines; the star has 60 / 36 on every row.
   - Requirements: FR-R03G2204-008, FR-R03G2204-009, FR-R03G2204-010.
-  - Depends on: T-R03G2204-003, T-R03G2204-004.
-- [ ] T-R03G2204-010 (lead) W3: install the probe and compare it with the model.
+  - Depends on: T-R03G2204-003, T-R03G2204-004. — Verified 2026-12-26: phase 1 installed; 8 lines, the star has 60 / 36 on every row (probe)
+- [X] T-R03G2204-010 (lead) W3: install the probe and compare it with the model.
   - Files: `Packages/ExperiencesRound03/Package.swift` (the test target `MoireObservatorySceneTests` alone, path
     `MoireObservatory/SceneTests`, after `MoireObservatoryCoreTests`; `MoireObservatoryCore`, `VisualCoreScenes`,
     `VisualCoreMath`, `VisualCoreSimulation`).
@@ -354,7 +354,7 @@ compiler is installed.
   - Check: `probe` (row 19): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatorySceneProbeTests`.
   - Requirements: FR-R03G2204-008, FR-R03G2204-009, FR-R03G2204-010.
-  - Depends on: T-R03G2204-008, T-R03G2204-009.
+  - Depends on: T-R03G2204-008, T-R03G2204-009. — Verified 2026-12-26: probe exit 0, 1 test; diff against the first 8 lines of probe.txt prints nothing; no PROBE error
 
 ## Phase 3: US1 — Every dial setting becomes a scene (P1, MVP)
 

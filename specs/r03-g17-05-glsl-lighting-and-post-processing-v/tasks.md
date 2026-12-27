@@ -595,14 +595,14 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     next free letter, g at analyze), then `ci-mirror-<new>` and `ci-mirror-a-r2`. No test is shortened.
   - Check: `ci-mirror-a` (row 35): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`.
-- [ ] T-R03G1705-045 (lead) The seven-step reference regression in two chunks, each alone; `<clone>` is made from the
+- [X] T-R03G1705-045 (lead) The seven-step reference regression in two chunks, each alone; `<clone>` is made from the
   working tree after the last VisualCore change. Row 37 keeps its two iOS 26 steps (plan O4). Both may run right after
   T-013, where a failure costs least; a later VisualCore or VisualCoreRendering change repeats both as `-r2`.
   - Expected: 3 of 3 and 4 of 4 steps. Every commit so far is pushed (`python3 scripts/prepush_scan.py` first).
   - Check: `reference-1` (row 36): `python3 scripts/release_check.py --only reference-engine-xcframework
     reference-build-projectm-ios-sim reference-clean`.
   - Check: `reference-2` (row 37): `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27
-    reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`.
+    reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`. — Verified 2026-12-26: reference-1 3 of 3, reference-2 4 of 4, from a clone of 51db434b0. The record named R03-G17-05.R03-G17-05 is the same run under a wrong name
 - [ ] T-R03G1705-046 (lead) Docs, with counts as the logs print them:
   - `README.md`: the R03-G17 row "R03-G17-05 implemented, close pending" and the date, edited on a copy of `git show
     HEAD:README.md`, stored with `git hash-object -w` and staged with `git update-index --cacheinfo`; the same edit goes

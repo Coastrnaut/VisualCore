@@ -205,12 +205,12 @@ Blocks every story: the scene code uses `TickBlend`. Drafting of the stories may
   - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-006. — Verified 2026-12-26: `api` exit 0, 6,591
     declarations (N + 8), baseline diff +8 / −0; `readme-lift` exit 0; the baseline was updated by the lift chain, not
     as an own run-check.
-- [ ] T-R03G1905-008 (lead) Run the ProjectM reference regression in its two chunks, because VisualCore changed.
+- [X] T-R03G1905-008 (lead) Run the ProjectM reference regression in its two chunks, because VisualCore changed.
   - Work: create `<export>` from the lift commit and `<clone>` (quickstart); chunk 1 runs in the repository, chunk 2 in
     the clone.
   - Expected: all seven steps pass. It runs once for this gate; any later VisualCore change here repeats both rows.
   - Check: `reference-1`, `reference-2-x` (rows 11, 12).
-  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-007.
+  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-007. — Verified 2026-12-26: reference-1 3 of 3, reference-2-x 4 of 4, from a clone of 51db434b0. The record named R03-G19-05.R03-G19-05 is the same run under a wrong name
 - [X] T-R03G1905-009 (lead) `Package.swift`, first step: the scene target and its tests get the products their new files
   import (`VisualCoreShaderSource`, `VisualCoreEffectsGraph`, `VisualCoreParameters`, `VisualCoreDiagnostics`; the
   tests also `VisualCoreTestSupport`).

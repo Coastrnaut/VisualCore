@@ -240,11 +240,11 @@ only 010, the first half of 011 and 014 do work.
   baseline goes in the same push as the source. Expected: `git show --stat HEAD` lists only these. Check: `git show
   --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push; R03-G25-03 may adopt from here. After: 011. Refs:
   SC-R03G2403-008.
-- [ ] T-R03G2403-013 (Lead) **Branch A only.** The seven-step ProjectM reference regression in two chunks, each alone
+- [X] T-R03G2403-013 (Lead) **Branch A only.** The seven-step ProjectM reference regression in two chunks, each alone
   in the foreground under 540 s: `reference-1` in the repository, `reference-2-x` from `<clone>`, an APFS clone (`cp
   -c -R`) of the working tree taken after 012 outside ~/Documents. Expected: 3 of 3 and 4 of 4 steps pass. Check:
   run-checks `reference-1` and `reference-2-x`; each record is scanned for forbidden paths at once. After: 012. Refs:
-  SC-R03G2403-008, CLAUDE.md rule 13.
+  SC-R03G2403-008, CLAUDE.md rule 13. — Verified 2026-12-26: reference-1 3 of 3, reference-2-x 4 of 4, from a clone of 51db434b0. The record named R03-G24-03.R03-G24-03 is the same run under a wrong name
 - [X] T-R03G2403-014 (Lead) Prepare the resource in the working tree only: `resources:
   [.copy("Resources/SnowflakeFoundryCurriculum.json")]`, as the other round-three curricula have it, in target
   `SnowflakeFoundryCore` of `PKG/Package.swift` (lines 126 … 129 at plan time; found by name; the `path:` line gains a
