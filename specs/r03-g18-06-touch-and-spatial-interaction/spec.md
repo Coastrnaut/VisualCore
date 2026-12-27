@@ -128,8 +128,7 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
   - Rejected: layer changes only by key or button. 40 stored solution steps change the layer, and a touch player would
     meet a move that the lattice shows but does not allow.
 - Q4: Where does the 10-frame pacer live, and who builds it? → A: In VisualCore, as a small pure type, built by this
-  gate,
-  which starts first. R03-G19-06 adopts it as the second caller, then the -06 gates of R03-G20 … G23.
+  gate, which starts first. R03-G19-06 adopts it as the second caller, then the -06 gates of R03-G20 … G23.
   - Rejected: a game-local pacer lifted later, because the second game follows at once. Rejected: slowing the play
     itself, because actions would be lost or delayed.
 - Q5: Which gate owns `qualityTiers`? → A: R03-G18-08 declares it with the experience core and proves it equal to the

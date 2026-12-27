@@ -36,7 +36,8 @@
   accepted on the reading of the earlier gates: the behaviour can be read without those names.
 - "Feature meets measurable outcomes" is read as "the outcomes are measurable and complete". Nothing is built yet; the
   tasks prove the outcomes.
-- Clarify, 2026-12-27: the five open points are decided as recommended (§Clarifications); every item was evaluated again.
+- Clarify, 2026-12-27: the five open points are decided as recommended (§Clarifications); every item was evaluated
+  again.
 - Figures marked *(model)* come from an independent drafting script over the stored curriculum. They are predictions
   until the gate's tests reproduce them. Not modelled: whether every source stays reachable by touch at every state of
   a solution, and pick shares on the 1024 × 768 view.

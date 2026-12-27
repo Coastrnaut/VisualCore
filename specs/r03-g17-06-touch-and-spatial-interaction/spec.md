@@ -85,7 +85,7 @@ Canonical overrides:
     - Fruit crystals (radius 0.24) and lanterns (edge 0.44) carry a hue badge above them; leaves are star tufts of
       radius 0.40 merged into one part; beams are tubes of radius 0.05; the ground slab spans y 0 … 0.10.
     - A turn rebuilds the turned prism's part, the beams and the flares only.
-    - Its plan deferred "a camera that frames the selected layer and touch" to this gate (open point O3).
+    - Its plan deferred "a camera that frames the selected layer and touch" to this gate (Q3).
   - R03-G17-05 (pass 2026-12-27, record commit `874da9dc9`): the lit drawing `PhotonOrchardLitDrawing`.
     - `OrchardPartCodes` at scale 16: emitter e's lantern 2e, its badge and marks 2e + 1; fruit i's crystal 2i, its
       badge and marks 2i + 1; prism body 0, pointer 1; crowns j. Ground, foliage and beams carry no code.
@@ -104,6 +104,36 @@ Canonical overrides:
     texts and the play fingerprint.
   - Costs: a turn costs one move; undo, redo, restart and commit are free. A commit that does not solve gives
     `failedCommit` and changes nothing else. Solved and impossible end play.
+
+## Clarifications
+
+### Session 2026-12-27
+
+The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
+
+- Q1: Which ring does a prism turn on, and when is it usable? → A: The ring about world (1, 1, 1), counter-clockwise =
+  +1, used from an extent of 8 points on. Seen along that line the turning order +x, +y, +z, −x, −y, −z is a regular
+  hexagon; the authored view looks 17.9° off it, and the order holds for 180 of 180 turnable prisms in all three windows
+  (model). With the sibling's 22-point rule only 6 of 180 prisms would keep the ring on a phone.
+  - Rejected: screen +x for every prism (ignores the pointer the player sees going round); the 22-point rule; the
+    nearest direction under the finger (a drop could be up to 3 steps away, which one action cannot express).
+- Q2: Can a beam be touched? → A: No. A beam is read at its lantern ("arrives at fruit i", "lost at a leaf"); a touch on
+  a tube reaches the object behind. Leaves can be read, not selected.
+  - Rejected: beams as solid targets (counterexample 2); beams as a second pass when nothing else is hit (they would
+    beat the 22-point reach of a prism next to them).
+- Q3: What answers a target below 44 points? → A: The written fallback of §Hit targets, with four 44-point command
+  buttons at R03-G17-10, and no automatic camera. The deferral of R03-G17-04 is closed by this decision.
+  - Rejected: a camera that moves to the selected layer (the picture moves without being asked, and Reduce Motion would
+    need a cut); a larger default touch radius (87 of 180 prisms have a neighbour within 44 points on a phone).
+- Q4: Where does the 10-frame spacing live, and who builds it? → A: In VisualCore, as a small pure value between
+  controller and drawing, fed with the frame index. R03-G18-06 builds it; this gate adopts it and tests it with its own
+  pictures. The presenter of R03-G17-10 uses it for play, replays and hints.
+  - Rejected: inside the controller (it knows no frames, and replays do not pass through it); inside the lit drawing
+    (its tests and stills need immediate updates); delaying the action itself (play would lag); a second pacer here.
+- Q5: Which lifts happen in this gate? → A: L2, and L3 for Photon Orchard and Color Vaults only. L1 is adopted from
+  R03-G18-06. The other games keep their input settings until they are touched.
+  - Rejected: no lift (rule 13); adoption of L3 by all eight games now (public types of recorded games would change for
+    no behaviour).
 
 ## Product meaning
 
@@ -124,8 +154,8 @@ gives the same play state whatever the input method.
 
 ## Decisions taken in this draft
 
-Each follows the recorded sibling gate or a source fact. The choices that a clarify session should confirm are in §Open
-points.
+Each follows the recorded sibling gate or a source fact. The five choices of the clarify session
+are in §Clarifications.
 
 - **One turn per gesture.** The pending count is clamped to ±1. The action set has only single steps; sending several
   would spend several moves in one gesture. Rejected: one action per 60° passed (edge case "Long sweep").
@@ -212,8 +242,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
      limits;
    - a double tap on empty space restores the authored view exactly;
    - the play fingerprint never changes.
-3. **Given** a beam that runs in front of a prism, **When** the touch lands on both, **Then** the prism is picked (open
-   point O2).
+3. **Given** a beam that runs in front of a prism, **When** the touch lands on both, **Then** the prism is picked (Q2).
 4. **Given** any selection, **When** empty space or the ground is tapped, **Then** the selection clears.
 
 ---
@@ -278,7 +307,7 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   and targets, 330 of 720 single turns change no fruit's state, 381 change one and 9 change two (model).
 - **View from another side.** The six directions run round the screen in turning order only while the eye looks from the
   octant of the authored view or from the opposite one, a quarter of the yaw and pitch range (model). From elsewhere
-  a step may jump across the ring. The preview shows the result before release (open point O1).
+  a step may jump across the ring. The preview shows the result before release (Q1).
 - **Finger down within 8 points of the prism's centre.** The ring gives no direction; screen +x travel applies: right
   is +1.
 - **Ground.** Seen from above it lies behind everything and is not a target: a tap there is a tap on empty space, and
@@ -308,12 +337,12 @@ setting that alternates every frame gives drawn changes at least 10 frames apart
   snapshot and camera; the nearest solid object in depth wins.
   - Prism k is its whole part. Fruits and lanterns are cut from their merged parts by the R03-G17-05 codes (2i … 2i + 1
     and 2e … 2e + 1). Leaf l is the l-th equal triangle slice of the foliage part.
-  - Beams and crowns are not targets: a touch on them reaches the object behind (open point O2).
+  - Beams and crowns are not targets: a touch on them reaches the object behind (Q2).
   - With no surface hit, the shared screen fallback picks the nearest prism, fruit or lantern within the touch radius
     (22 points). The ground follows §Edge Cases.
 - **FR-R03G1706-003**: A drag from a turnable prism MUST twist it, clamped to ±1.
   - The shared ring twist about world (1, 1, 1), centred on the prism's cell centre, with radius 0.40 · √(2/3) ≈ 0.327
-    (the circle the six pointer places lie over). Counter-clockwise seen from the authored view is +1 (open point O1).
+    (the circle the six pointer places lie over). Counter-clockwise seen from the authored view is +1 (Q1).
   - The ring is used whenever its extent on screen is at least 8 points; within 8 points of its centre, or when it is
     smaller, screen +x travel applies.
   - While twisting, the preview MUST show `PhotonOrchardField.turned(level, setting, turn)` for a pending ±1 and the
@@ -399,7 +428,8 @@ interval (0.3 s).
 - **Orchard interaction output**: at most one action, the selection, the pending turn, whether the camera moved, cues
   and announcements.
 - **Orchard key commands**: the closed set of non-touch commands, used by keys, buttons and assistive technology.
-- **Drawn-change spacer**: the last drawn state, the frame it was drawn on and the latest wanted state.
+- **Drawn-state pacer** (R03-G18-06's shared piece): the last drawn state, the frame it was drawn on and the latest
+  wanted state.
 
 ## Success Criteria *(mandatory)*
 
@@ -577,50 +607,16 @@ at its start: "Prism 0 at (1, 0, 0), pointing +z, shift 0, light enters, turnabl
 
 ## Lift candidates
 
-Found by reading the sources; the plan's copy check decides (open point O5). None is built.
+Found by reading the sources; the plan's copy check decides (Q5). None is built.
 
 | Candidate | What would be copied | Callers |
 |---|---|---|
-| L1 drawn-change spacer, a pure value (state type generic, 10 frames) | nothing exists yet; the second game to need it would copy it | Photon Orchard; Wavefront Weaver at R03-G18-06 (hand-over of R03-G18-05). R03-G19-05 … R03-G22-05 hand similar rules to their -06 gates |
+| L1 drawn-state pacer, a pure value (state type generic, 10 frames); built by R03-G18-06, adopted here (Q4) | nothing exists before that gate; the second game to need it would copy it | Photon Orchard; Wavefront Weaver at R03-G18-06 (hand-over of R03-G18-05). R03-G19-05 … R03-G22-05 hand similar rules to their -06 gates |
 | L2 equal triangle slices of a merged part as pickables | `ColorVaultsPicking.bars(_:count:)` | Color Vaults' clash bars; Photon Orchard's leaves |
 | L3 the three input settings (step travel, touch radius, highlight gain) with their check | the body of `VaultInputSettings`; eight recorded games hold these three fields | Color Vaults; Photon Orchard |
 
 Not a candidate: the six-direction ring (axis (1, 1, 1)). Wavefront Weaver, the only other user of `LatticeAxis` today,
 moves sources along the axes and turns no direction, so there is no second caller. It stays in the game.
-
-## Open points
-
-Five points for `/speckit-clarify`. Each has a recommendation that the text above already follows.
-
-- **O1 — Which ring does a prism turn on, and when is it usable?** The turning order +x, +y, +z, −x, −y, −z has no flat
-  circle in the lattice, but seen along world (1, 1, 1) the six directions form a regular hexagon in exactly that order.
-  The authored view looks 17.9° off that line, and the order holds for 180 of 180 turnable prisms in all three windows
-  (model).
-  - **Recommendation**: twist about (1, 1, 1), counter-clockwise = +1, ring used from an extent of 8 points on. With the
-    sibling's rule (extent at least the 22-point touch radius) only 6 of 180 prisms would keep the ring on a phone.
-  - Rejected: screen +x for every prism (ignores the pointer the player sees going round); the 22-point rule; choosing
-    the nearest direction under the finger (a drop could be up to 3 steps away, which one action cannot express).
-- **O2 — Can a beam be touched?**
-  - **Recommendation**: no. A beam is read at its lantern ("arrives at fruit i", "lost at a leaf"); a touch on a tube
-    reaches the object behind. Leaves can be read, not selected.
-  - Rejected: beams as solid targets (counterexample 2); beams as a second pass when nothing else is hit (they would
-    then beat the 22-point reach of a prism next to them).
-- **O3 — What answers a target below 44 points?** R03-G17-04 deferred "a camera that frames the selected layer" here.
-  - **Recommendation**: the written fallback of §Hit targets, with four 44-point command buttons at R03-G17-10, and no
-    automatic camera.
-  - Rejected: a camera that moves to the selected layer (the picture moves without being asked, it needs a second orbit
-    target in shared code, and Reduce Motion would need a cut); a larger default touch radius (87 of 180 prisms have a
-    neighbour within 44 points on a phone, so a wider reach would take its touches).
-- **O4 — Where does the 10-frame spacing live?**
-  - **Recommendation**: a pure shared value between controller and drawing (L1), fed with the frame index and tested
-    here; the presenter of R03-G17-10 uses it for play, replays and hints.
-  - Rejected: inside the controller (it knows no frames, and replays do not pass through it); inside the lit drawing
-    (its tests and stills need immediate updates); delaying the action itself (play would lag).
-- **O5 — Which lifts happen in this gate?**
-  - **Recommendation**: L1 and L2. For L3 lift the type for Photon Orchard and Color Vaults and leave the other games as
-    they are until they are touched.
-  - Rejected: no lift (rule 13); adoption of L3 by all eight games now (public types change in recorded games for no
-    behaviour).
 
 ## Rejection as a duplicate
 
@@ -648,7 +644,7 @@ This feature is rejected as a duplicate if it:
 ## Proposed files (none built)
 
 - `Packages/VisualCore/Sources/VisualCoreScenes/`: one new file per accepted lift, with tests (final names at plan):
-  `DrawnChangeSpacer.swift` (L1), `Pickable+Slices.swift` (L2), `TwistInputSettings.swift` (L3).
+  `Pickable+Slices.swift` (L2), `TwistInputSettings.swift` (L3). L1 is `DrawnStatePacer.swift` of R03-G18-06.
 - `PhotonOrchard/Scene/PhotonOrchardPicking.swift`: the pickables of a snapshot, the prism's ring, the pick's target.
 - `PhotonOrchard/Scene/PhotonOrchardInteraction.swift`: the controller, selection and pending turn.
 - `PhotonOrchard/Scene/PhotonOrchardInputMap.swift`: keys and commands, elements, readings, refusal texts, settings.
@@ -680,7 +676,7 @@ Paths beginning with `PhotonOrchard/` are under `Packages/ExperiencesRound03/`.
 | FR-R03G1706-012 | all | SC-006, SC-007 |
 
 **Handed on**: R03-G17-07 — the colour-free clue of a prism's shift, onboarding. R03-G17-08 — `qualityTiers` 4.
-R03-G17-10 — the presenter: the cues, the 44-point buttons, the drawn-change spacer, Increase Contrast. X-R03-G17 — the
+R03-G17-10 — the presenter: the cues, the 44-point buttons, the drawn-state pacer, Increase Contrast. X-R03-G17 — the
 iOS 26.5 runs.
 
 ## Assumptions

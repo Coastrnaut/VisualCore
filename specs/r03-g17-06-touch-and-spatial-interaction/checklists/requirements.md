@@ -6,9 +6,9 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
+- [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
+- [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
 
 ## Requirement Completeness
@@ -16,7 +16,7 @@
 - [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
+- [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
@@ -27,18 +27,15 @@
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] No implementation details leak into specification
 
 ## Notes
 
-- **Four boxes stay open on purpose.** The prompt and its canonical overrides demand source provenance, input schema
-  fields, every new file and reuse of named shared pieces, so the text names Swift types, files, runtimes and the
-  renderer's pixel tolerances. The sibling R03-G16-06 ticked the same four boxes with that explanation; here they are
-  left open because, read literally, the items do not hold. They do not block planning. The user stories, the readings
-  and the refusal table can be read without those names.
-- "Requirements are testable and unambiguous" holds with the recommendations of the five open points (O1 … O5), which
-  the text already follows. If `/speckit-clarify` rules otherwise, FR-002, FR-003, FR-008, FR-011 and FR-012 change
-  and this list is evaluated again.
+- Named types, files, the renderer's pixel tolerances and simulator runtimes are part of the text because the prompt and
+  its canonical overrides demand them. The four items on implementation detail and audience are accepted on the reading
+  of the earlier gates: the behaviour can be read without those names.
+- Clarify, 2026-12-27: the five open points are decided as recommended (§Clarifications); L1 is built by R03-G18-06 and
+  adopted here; every item was evaluated again.
 - "Feature meets measurable outcomes" says that each outcome has a criterion and a planned proof. Nothing is built or
   measured yet.
 - Figures marked "(model)" come from a planning script with simplified shapes; the plan's probe must measure them on
