@@ -543,7 +543,7 @@ the strip's 44 points; the direction +x = later.
 
 | Reason | Cue | Text |
 |---|---|---|
-| `levelEnded` | `none` | solved: "Solved — this level is finished"; impossible: "No wind loop makes this garden bloom together" |
+| `levelEnded` | `none` | solved: `SceneAnnouncements.finished` (R03-G18-06, L3), "Solved — this level is finished"; impossible: "No wind loop makes this garden bloom together" |
 | `staleTick` | `none` | nothing |
 | `unknownSlot`, `unknownFlower` | `shakeSlot` | the shared not-possible text |
 | `lockedSlot` | `lockSlot` | "Slot s is locked" |

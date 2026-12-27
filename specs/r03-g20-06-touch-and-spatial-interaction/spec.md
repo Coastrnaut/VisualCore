@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft (five open points for clarify, O1 … O5)
+**Status**: Draft, clarified (2026-12-27; O1 … O5 decided)
 
 **Ledger gate**: R03-G20-06 (migration ledger, game feature of experience R03-G20) · FR-R03G2006-###,
 SC-R03G2006-###, T-R03G2006-###
@@ -143,44 +143,51 @@ Authored camera, target schedules, all 100 levels: 225 gates with 760 slots. The
   the witness. Undo must go back over all edits and over restarts.
 - 50 levels have one locked gate each. Horizons are 4 … 30, loops 2 … 5, gates 1 … 4, sentinels 1 … 3.
 
-## Open points for clarify
+## Clarifications
 
-Each point has a recommendation, and the text below is written for it.
+### Session 2026-12-27
 
-- **O1: In which direction does the scrub run?** Recommendation: **screen up is later, 24 points per tick**.
+The lead decided these five under the owner's standing delegation. [M] marks a figure of the planning model.
+
+- Q: In which direction does a time scrub run? → A: screen up is later, 24 points per tick (O1).
   - The echoes are stacked straight up, and the camera can never turn that stack over: its pitch stays within ± 1.2, so
     later is above in every allowed view [M]. In Pendulum Timeglass time runs to the right, so +x fitted there.
   - The longest scrub (tl-098's horizon 30) is 720 points, the median 264; 13 levels need more than 600 points, so a
     second stroke [M]. A scrub is relative, and the tick buttons and Shift-arrows jump.
   - The shared flow counts screen +x only. The controller hands it the touches of a scrub turned by a quarter turn,
     after the pick, so no shared code changes; orbit touches are not turned. The plan confirms this with a test.
-  - Alternatives: +x as in the sibling (one habit for both games, but across the drawn time); 12 points per tick (360
-    points at most, but half the finger precision).
-- **O2: How long does the picture rest, and is a rest before opposite steps enough?** Recommendation: **`turnRest` 6,
-  each level at its own step length and never shorter, no rest between steps the same way; the simulator decides.**
+  - Rejected: +x as in the sibling. One habit for both games, but across the drawn time.
+  - Rejected: 12 points per tick. At most 360 points, but half the finger precision.
+- Q: How long does the picture rest, and is a rest before opposite steps enough? → A: `turnRest` 6, no rest between
+  steps the same way, and each level at its own step length, never shorter: the input settings and the pacer of this
+  game refuse a shorter one. The simulator count of SC-R03G2006-006 confirms it; if a series there shows more than 3
+  flashes the rests or the step length grow, never the bound (O2).
   - To and fro over one step, with 6 resting frames, no step of the 100 targets or the 100 starts is above 3 flashes, at
     16 frames per step and at the levels' own lengths [M]. Without a rest 120 target and 118 start steps reach 4 at 16
     frames. [L] shows the same on two target steps: 4 without a rest, 3 with 6.
   - **The to-and-fro count is not enough.** A walk that goes on in one direction and then turns has no rest inside its
     straight part. At 16 frames per step, with every handed-over rest kept, four **start** schedules (tl-032, 034, 044,
-    072) reach 4 flashes; tl-044 still does with 12 resting frames [M].
+    072) reach 4 flashes; tl-044 still does with 12 resting frames [M]. So the step length is part of the safety rule
+    here, not only of the look: `TickPacer` allows 16, this game must not.
   - At the levels' own step lengths (19, 19, 19 and 18 frames there) no walk of five steps is above 3 flashes, over all
-    starts and targets [M]. The margin is one brightness change (tl-038, 044 and 072: 7 changes, 8 make 4 flashes).
-  - So the step length is part of the safety rule here, not only of the look: `TickPacer` allows 16, this game must not.
-  - Alternatives: `turnRest` 12 (at most 6 changes in the model; it costs 0.1 s at every turn); 6 frames also between
-    steps the same way (safe at 16 frames too, but a scrub then stutters and the shared pacer needs a new parameter).
-- **O3: What does a tap on an echo select?** Recommendation: **only its tick.** The selected gate and its strip stay.
+    starts and targets [M]; five steps of at least 16 frames outlast every 60-frame window. The margin is one brightness
+    change (tl-038, 044 and 072: 7 changes, 8 make 4 flashes).
+  - Rejected for now: `turnRest` 12. At most 6 changes in the model, but it costs 0.1 s at every turn. It is the first
+    thing to raise if the simulator disagrees.
+  - Rejected: 6 frames also between steps the same way. Safe at 16 frames too, but a scrub then stutters and the shared
+    pacer needs a new parameter.
+- Q: What does a tap on an echo select? → A: only its tick; the selected gate and its strip stay (O3).
   - An echo belongs to the traveler or a sentinel, not to one gate, unlike the sibling's echoes. So the player can keep
     a gate open and look at the ticks where it matters.
-  - Alternative: also select the gate the traveler enters or waits for at that tick. It would replace the player's
+  - Rejected: also select the gate the traveler enters or waits for at that tick. It would replace the player's
     selection on every reading, and at most ticks there is no such gate.
-- **O4: Does this gate add a "play the run" control?** Recommendation: **no.** Scrub, tick buttons and keys show the run
-  here. A played run is presentation (68 … 570 frames long at the levels' own step lengths [M]) and belongs to the
-  screen gates R03-G20-07 … 10, on the same pacer. After a failed Check the contact tick is shown.
-  - Alternative: a Play button here. It would need a frame loop that this gate does not own.
-- **O5: Do traveler and sentinels get accessibility elements of their own?** Recommendation: **no.** The Time element
-  reads all bodies of the shown tick; elements are the gates and Time, at most 5 in the curriculum and 7 by the rules.
-  - Alternative: one element per body, up to 4 more, which move and overlap the gates' elements and offer no action.
+- Q: Does this gate add a "play the run" control? → A: no. Scrub, tick buttons and keys show the run here; a played run
+  belongs to the screen gates R03-G20-07 … 10, on the same pacer. After a failed Check the contact tick is shown (O4).
+  - Rejected: a Play button here. It would need a frame loop that this gate does not own. A run is 68 … 570 frames long
+    at the levels' own step lengths [M].
+- Q: Do traveler and sentinels get accessibility elements of their own? → A: no. The Time element reads all bodies of
+  the shown tick; elements are the gates and Time, at most 5 in the curriculum and 7 by the rules (O5).
+  - Rejected: one element per body. Up to 4 more, which move and overlap the gates' elements and offer no action.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -405,7 +412,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     that has begun is finished first. The newest wanted state wins.
   - At least 10 frames lie between two cuts and between a step's last frame and a cut, whatever causes them. An opposite
     step, and any step after a cut, starts after at least `turnRest` frames.
-  - The caller supplies the frame index, at most 60 a second. A step MUST NOT be shorter than the level's own length.
+  - The caller supplies the frame index, at most 60 a second. A step MUST NOT be shorter than the level's own length; a
+    shorter one is refused, not lengthened silently.
   - The rests are those of O2 until the simulator series of SC-R03G2006-006 confirm or raise them. If a sequence shows
     more than 3 flashes, the rests or the step length grow; the bound never does.
 - **FR-R03G2006-007**: Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change the
@@ -578,7 +586,7 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 
 | Reason | Cue | Text |
 |---|---|---|
-| `levelEnded` | `none` | solved: "Solved — this level is finished"; impossible: "No schedule leads out of this labyrinth" |
+| `levelEnded` | `none` | solved: `SceneAnnouncements.finished`, "Solved — this level is finished"; impossible: "No schedule leads out of this labyrinth" |
 | `staleTick` | `none` | nothing |
 | `unknownGate`, `badSlot` | `shakeGate` | the shared not-possible text |
 | `lockedGate` | `lockGate` | "Gate k is locked" |
@@ -593,7 +601,7 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
     solved yet — the traveler does not reach the exit by tick H" or "… reaches the exit at tick a, too late to hold it".
     Impossible gives the text above.
   - The shared solved text invites the player to undo or restart to keep playing. These rules refuse both after the end,
-    so the game uses its own text.
+    so the game uses the shared `finished` text of R03-G18-06 (L3).
 - **UI.** This gate supplies the slot strip, the two tick buttons and the scene. The edit counter, Undo, Redo, Restart
   and Check buttons belong to the later screen. At accessibility text sizes the strip stacks through the shared panel
   row.
@@ -637,7 +645,7 @@ player who hears only "Slot 0 closed" would look for a change that is not there 
 
 - **Adopted, not written here**: `TickPacer`, `TickScrub`, `PuzzleSlotStrip` (R03-G19-06), `DrawnStatePacer`
   (R03-G18-06), the settings, coded pickables and the command end of R03-G17-06.
-- **New shared code: none is needed if O1 and O2 are accepted.** Two cases would change that:
+- **New shared code: none.** Two cases would change that:
   - if the plan cannot turn the scrub's touches in the controller, the shared flow gains a linear travel form with a
     screen direction (additive, +x as default, earlier digests unchanged);
   - if the simulator rejects a rest of 6 with free steps the same way, `TickPacer` gains a rest before steps the same
