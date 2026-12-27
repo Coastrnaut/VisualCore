@@ -48,15 +48,15 @@ Nothing here is persisted. The only stored artifacts are five PNGs and `SHA256SU
 
 ## Canonical encoding (R5)
 
-Line "tl-look 1" (2 fields), the constants line (27) and one line per tier (179, 179, 179, 175; tier 3 has no glow
-fields), each ending in LF: tier, light, the 46 numbers in declaration order, all palettes' stops, all backdrops, glow.
-Predicted SHA-256: `87c5d40e197e101cc9fe39ba0d701ec245331fc945cb8ef8af324ed1d5936e64`.
+Line "tl-look 1" (2 fields), the constants line (27) and one line per tier (179, 179, 179, 175; tier 3 writes the one
+word "none" for its glow), each ending in LF: tier, light, the 46 numbers in declaration order, all palettes' stops, all
+backdrops, glow. Predicted SHA-256: `87c5d40e197e101cc9fe39ba0d701ec245331fc945cb8ef8af324ed1d5936e64`.
 
 ## Derived values
 
 | Value | Rule | Prediction by the model |
 |---|---|---|
-| N | round(18 ÷ sweepPace) | 16 … 20 (2, 28, 28, 27, 15 levels) |
+| N | round(18 ÷ sweepPace), raised to 16 when smaller; 0 when transitionFrames is 0 | 16 … 20 (2, 28, 28, 27, 15 levels) |
 | beat period | round(240 ÷ sweepPace) | 219 … 266 stored, 218 … 267 over the range |
 | closure c(p) | c_a + (c_b − c_a) · clamp((p − 0.75) ÷ 0.25, 0, 1) | first moving frame 11, 12, 13, 13, 14; largest change 0.303 |
 | lintel openness | 1 − c | also for a gate whose pane never exists |

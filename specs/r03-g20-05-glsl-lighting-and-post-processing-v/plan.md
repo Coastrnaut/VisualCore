@@ -17,7 +17,8 @@ that plays the same frames forward and back. The scene compiler of R03-G20-04 is
 - **`TimeLockLabyrinthExperience`** (iOS): nine GLSL part programs and the backdrop, the lit drawing with steps,
   translucent panes, glow and flat fallback.
 - **Evidence**: 49 run-checks; interface evidence on iOS 27.2 only, through `<export>`; iOS 26.5 at X-R03-G20.
-- **Model**: 108 spec figures compared, 0 self-checks failed of 220; it contradicts the spec in three places (R1 … R3).
+- **Model**: 108 spec figures compared, 0 self-checks failed of 220; it contradicted the clarified spec in three places
+  (R1 … R3), corrected at the checklist step.
 
 ## Technical Context
 
@@ -176,13 +177,13 @@ no texture beyond the shared glow's. The precise functions are declared in [cont
 
 | Failure | Path |
 |---|---|
-| look or variety out of range | throws `r3-g20.look`, first field named; before any GL call, so the drawing keeps its last look |
-| unknown palette name, no entry | nocturne, neutral variety |
+| look out of range | throws `r3-g20.look`, first field named; before any GL call, so the drawing keeps its last look |
+| unknown palette name, no entry, an entry's variety value out of range | nocturne; neutral variety (`init(entry:)` never throws, the throwing initialiser names the refusal) |
 | tick, patterns or tier refused by the cache | `sceneReason`; previous picture kept |
 | part codes do not add up | that part `VertexCode.uncoded` with its count or coded flag 0 (route −1, dial L −1): the non-emitting class, no motion; an unsplit door is opaque; `codeReason` |
-| step not adjacent, frame outside 0 … N, N = 0, Reduce Motion | cut to the end tick |
-| no matching upper snapshot | drawn at rest on the lower tick |
-| echo coordinate without a tick | −1: ghost floor, no presence, no emission |
+| step not adjacent, frame outside 0 … N, N = 0, a given length of 1 … 15, Reduce Motion | cut to the end tick |
+| the two snapshots of a step do not match | the drawing cuts to the end tick; the state builder alone, without a matching upper snapshot, rests on the lower tick |
+| echo coordinate without a tick | −1, never a tick of the run: presence 0, so no emission; the weight follows the distance; no compiled echo reaches this |
 | a pane whose door mesh has no code 3 | no pane part; the lintel still tells the state |
 | program or buffer build fails, draw throws | flat fallback, `fallbackReason` |
 | unknown program class, or an include that cannot be expanded | `programSource` does not throw: `#error` source, so a build failure, so the fallback |
@@ -391,8 +392,9 @@ of the five still levels and `r03-g20-wide`'s 121), `uncodedPartsStayDark`, `doo
 (counterexample 3, tl-063 at p = 0.5), `stepsAreReversible` (129,675 pairs, 0 mismatches),
 `movedVerticesMeetTheNextTick` (every vertex of traveler, sentinels, rail and pointers, 1e-12),
 `pointersWrapWithTheLoop`, `cameraIsTheSameAtEveryTick`, `panesAreFarToNear`, `classesKeepTheirOrder` (with R1),
-`cappedClassesKeepTheirCaps`, `glowingClassesKeepTheirBand`, `panesShowThePattern` (slat ratio ≥ 1.77 over the bed),
-`sharedTermsAreTheSharedTerms`, `filmFollowsTheDrawnHeight`. `TimeLockLabyrinthLookPinTests`: `lookDigestIsPinned`.
+`cappedClassesKeepTheirCaps`, `glowingClassesKeepTheirBand`, `panesShowThePattern` (over the bed a slat ratio ≥ 1.76,
+and the traveler behind a pane ≥ 3 times the pane over the bed), `sharedTermsAreTheSharedTerms`,
+`filmFollowsTheDrawnHeight`. `TimeLockLabyrinthLookPinTests`: `lookDigestIsPinned`.
 
 `TimeLockLabyrinthLookParityTests` (simulator, A): `everyClassMatchesTheTwin` (27 grids), `panesCompositeLikeTheTwin` (8
 backgrounds, one and two deep), `movedVerticesProjectWithinHalfAPixel` (traveler, sentinel, rail, pointers, pane),
@@ -415,7 +417,8 @@ To **R03-G20-06**:
 
 - After a step, at least 6 resting frames before a step in the opposite direction (R3), so opposite steps start at least
   22 frames apart. A scrub that wants to be faster cuts instead.
-- With Reduce Motion, at least 10 frames between two cuts (the rule of R03-G19-05 for R03-G19-06).
+- At least 10 frames between two cuts, whatever causes them: Reduce Motion, a longer jump or a change of the patterns
+  (the rule of R03-G19-05 for R03-G19-06).
 - The presenter declares `qualityTiers` from the look table; the traveler, cursor and dial pointers are the moving parts
   that picking must follow during a step.
 
@@ -425,14 +428,15 @@ next lift candidate (research D0).
 
 ## Rulings (lead, 2026-12-26: R1 … R7 accepted as recommended)
 
-The checklist step writes R1 … R4, R6 and R7 into the spec. O3 is passed to R03-G19-06: its opposite steps are counted
-the same way before a pace is chosen. The effect quota at a view that still draws lit is reached only with a heavier
-graph (R03-G19-05, measured 2026-12-26), so `everyTierFitsTheQuota` stays an arithmetic test.
+The checklist step wrote R1 … R4, R6 and R7 into the spec (F1 … F5 in checklists/look.md). O3 is passed to R03-G19-06:
+its opposite steps are counted the same way before a pace is chosen. The effect quota at a view that still draws lit is
+reached only with a heavier graph (R03-G19-05, measured 2026-12-26), so `everyTierFitsTheQuota` stays an arithmetic
+test.
 
 
 - **R1 — cap of the closed sector.** The spec's cap(metal · closedShade · use, 0.25) lets a front face reach the open
   sector's cap: ratio 1.00, 0.92 in use, 0.81 at the pulse's trough, against its own "at least 1.13 at every normal".
-  **Recommend** cap(…, 0.25 · closedShade): 1.13, 1.19, and at least 1.027 at the trough. The digest does not change.
+  **Recommend** cap(…, 0.25 · closedShade): 1.13, 1.19, and at least 1.026 at the trough. The digest does not change.
 - **R2 — flash scene.** tl-094's ticks 1 and 2 change no region by more than 0.0457 (predicted), so SC-R03G2005-006's
   "at least 0.1" would fail. **Recommend** tl-015's target, ticks 2 and 3, at N = 16 (0.4654 predicted), and tl-019's
   ticks 1 and 2 (0.4566) for R3.

@@ -8,7 +8,7 @@ are predictions until a run confirms them.
 
 - `python3 scripts/verify_environment.py` passes; the iOS 27.2 runtime is installed.
 - `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing.
-- R03-G19-05 is recorded (for step 2 and everything after step 3).
+- R03-G20-04 is recorded, and R03-G19-05 is recorded (for every step after step 1).
 
 ## Steps
 
@@ -19,8 +19,9 @@ are predictions until a run confirms them.
    Expect 6 tests; `python3 scripts/check_public_api.py` reads N + 5 (N from row 4), 0 undocumented.
 3. **Pendulum Timeglass unchanged** (rows 15 … 19). Expect its look digest as pinned and five stills with maxdiff 0/255.
 4. **Look on the host** (rows 22 … 25). `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-   TimeLockLabyrinthLook` Expect `PROBE tl-look-digest 87c5d40e…36e64`, `PROBE codes 200 1056648 0`, `PROBE reversible
-   129675 0 naive=7468`, and every glowing class in 0.55 … 0.96 at rest.
+   TimeLockLabyrinthLook --skip TimeLockLabyrinthLookPinTests`, then the pin suite (row 24). Expect `PROBE
+   tl-look-digest 87c5d40e…36e64`, `PROBE codes 200 1056648 0`, `PROBE reversible 129675 0 naive=7468`, and every
+   glowing class in 0.55 … 0.96 at rest.
 5. **Scene unchanged** (rows 26, 27): both exit 0.
 6. **Simulator** (rows 31 … 33): build once in the export, then the look and the safety runs, without the write switch.
    Expect 27 parity grids within 2/255, motion within 0.5 px, at most 32 uniform vectors per program (20 declared), at
@@ -30,11 +31,13 @@ are predictions until a run confirms them.
    `SHA256SUMS`, compare with limit 0.
 8. **Look at the five stills** at full size and record one sentence each:
 
-   | Still | Must be readable | |---|---| | tl-001 (aurora) | one door, closed, with one bright slat of three; the
-   traveler on the lit goal; round rings | | tl-021 (verdigris) | two dials and no pane; at least one lit lintel; no
-   echo above the cursor | | tl-041 (verdigris) | one closed and one open door, told apart by pane and lintel | | tl-061
-   (ember) | three closed panes, two with the same slats and one with others; two sentinels with different glyphs | |
-   tl-081 (aurora) | three doors, two closed; three sweeps that do not hide the path |
+   | Still | Must be readable |
+   |---|---|
+   | tl-001 (aurora) | one door, closed, with one bright slat of three; the traveler on the lit goal; round rings |
+   | tl-021 (verdigris) | two dials and no pane; at least one lit lintel; no echo above the cursor |
+   | tl-041 (verdigris) | one closed and one open door, told apart by pane and lintel |
+   | tl-061 (ember) | three closed panes, two with the same slats and one with others; two sentinels with different glyphs |
+   | tl-081 (aurora) | three doors, two closed; three sweeps that do not hide the path |
 
 9. **Drawn checks**: tl-001 step 4 → 5 at N = 18, frames 9 and 15, byte-equal in both directions; tl-001's start at tick
    4 with a red square frame and a dim goal; tl-063's swap at frame 9; tl-002 in brass.

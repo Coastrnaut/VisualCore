@@ -99,8 +99,8 @@ Committed pieces were read at HEAD `cd324f234`; all are used as they are:
 | `LitPartDrawing`, `LitProgramSource`, `LitProgramUniforms`, `LitDrawingLifecycle`, `LitPartRenderScene`, `CodedPartCache`, `LitProgramTable` | VisualCoreRendering | the lit drawing, its lifecycle, fallback and coded-copy cache |
 | `StillProbe`, `ParityRun`, `ProjectedCoverage`, `FlashCounter` | as in R03-G19-05 | stills, parity, masks, flashes |
 
-Being installed by the sibling gates and adopted here without a change; none of the three was in the API baseline when
-this was drafted, so this gate's implement waits for them:
+Installed by the sibling gates and adopted here without a change; none of the three was in the API baseline when this
+was drafted, all of them are now (research §0), and the run-check `awaited-pieces` confirms it before the install:
 
 | Piece | Owner | Use here |
 |---|---|---|
@@ -131,10 +131,13 @@ points left open here were decided in the clarify session below, each as the tex
   rules for the next tick (shaders and look would own a rule).
 - Q2: What moves during a step? → A: only drawn vertices, in the vertex shader, from uniforms the CPU derives from the
   two snapshots: the traveler by (cell_b − cell_a) · p and sentinel j (body and tag) by its own difference · p, rigidly
-  in x and z; the cursor's rail by 0.25 p upward; every slot pointer about its dial's axis by 2π p ÷ L, clockwise from
-  above, forward through a loop wrap; the panel of a door whose state changes (Q3). Everything else stays as compiled: a
-  waiting traveler does not move. At p = 1 the moved centres equal the upper snapshot's within 1e-12. Rejected: meshes
-  rebuilt per frame; the echoes sliding up or down their stacks (tick t has one height, y 1.60 + 0.25 t, and the cursor
+  in x and z; the cursor's rail by 0.25 p upward; every slot pointer along the circle about its dial's axis, shifted
+  without turning by R(2π p ÷ L) · c − c (c its compiled centre relative to the axis, R the turn clockwise from above),
+  forward through a loop wrap; the panel of a door whose state changes (Q3). Everything else stays as compiled: a
+  waiting traveler does not move. At p = 1 every moved vertex of the traveler, sentinels, rail and pointers equals the
+  upper snapshot's within 1e-12. Rejected: a pointer sphere turned as one body (it is compiled unturned in every slot,
+  so its vertices would miss the next mesh by up to 0.1000 at loop 2 and pop at the end of the step, C); meshes rebuilt
+  per frame; the echoes sliding up or down their stacks (tick t has one height, y 1.60 + 0.25 t, and the cursor
   is what moves).
 - Q3: When does a door move? → A: a gate's slot a mod L governs the whole step from a to b, so its door keeps the state
   of tick a until p = doorHold = 0.75 and changes in the rest of the step: closure c(p) = c_a + (c_b − c_a) · d(p),
@@ -274,8 +277,8 @@ loop; the goal lights only when the run escapes; the first contact is a red squa
 **Why this priority**: "synchronize repeating gates with a moving light traveler" is the puzzle.
 
 **Independent Test**: on the host derive every door, slot, tile, goal and verdict state for the start and target
-patterns of every level at every tick 0 … H and compare with `TimeLockLabyrinthRun.readout`, `isOpen` and
-`physicalJudge`.
+patterns of every level at its focus tick, and of the five still levels at every tick 0 … H, and compare with
+`TimeLockLabyrinthRun.readout`, `isOpen` and `physicalJudge`.
 
 **Acceptance Scenarios**:
 
@@ -298,13 +301,13 @@ stops the beat; Reduce Flashing halves the glow.
 optional.
 
 **Independent Test**: on the host compute τ and every motion uniform for every adjacent tick pair of the 100 target
-runs, forward and backward; on the simulator draw tl-001's step 4 → 5 both ways; animate one beat period and the worst
-alternation and count flashes per region.
+runs, forward and backward; on the simulator draw tl-001's step 4 → 5 both ways; animate one beat period and two series
+of opposite steps with 6 resting frames between them and count flashes per region.
 
 **Acceptance Scenarios**:
 
 1. **Given** a step of N frames, **When** forward frame i and backward frame N − i are derived, **Then** τ, every
-   offset, the cursor's rise, the pointer's turn and every closure are bit-equal, and the two drawn frames are
+   offset, the cursor's rise, every pointer's shift and every closure are bit-equal, and the two drawn frames are
    byte-equal on one runtime.
 2. **Given** a step in which the traveler passes a gate that closes in the next slot, **When** p ≤ 0.75, **Then** the
    door is drawn fully open, and at p = 1 fully closed; every closure is monotone in p; the drawing at `restingTick` is
@@ -358,7 +361,7 @@ and after drawing; five lit PNGs with their SHA-256.
 - Two closed doors one behind the other: panes are drawn far to near by their gate cells' distance from the eye, ties
   by gate index; at most 4 panes are drawn in a curriculum scene (C), 6 under the rules.
 - The two snapshots of a step disagree in level, patterns, tier or detail row, or their ticks are not adjacent: the
-  drawing cuts to the newer one.
+  drawing cuts to the snapshot of the step's end tick.
 - A zero-length normal must not produce NaN; the shared base terms guard it.
 - A view-size change, context loss or memory warning rebuilds or releases programs, GPU buffers and glow targets;
   nothing partial is drawn. The glow graph above its memory quota at a very large view: the shared effect renderer
@@ -367,8 +370,8 @@ and after drawing; five lit PNGs with their SHA-256.
   motion between ticks) and records the reason.
 - The codes of a part cannot be built: that part is drawn with `VertexCode.uncoded` and its state uniform set to "none",
   so every vertex takes the part's non-emitting case (tiles ahead, a dark door frame, a door without a split pane drawn
-  whole and opaque, closed sectors, a sentinel body, the cursor's rail) and is not moved by a pane or pointer rule; the
-  reason is recorded; every other part still draws lit.
+  whole and opaque, closed sectors, a sentinel body, the cursor's rail) and the part does not move during a step; the
+  reason is recorded; every other part still draws lit and moves. The traveler carries no code and always moves.
 - A level outside the curriculum: palette nocturne and variety 1, 1, 1. A variety value outside its range: neutral
   values are drawn and the throwing initialiser names the refusal (`r3-g20.look`, "variety.<name>").
 
@@ -397,15 +400,16 @@ and after drawing; five lit PNGs with their SHA-256.
   translucent class (opacity panelAlpha, cap 0.20) whose L vertical slats repeat the gate's pattern (slot 0 at the left
   as seen from the authored camera's side; bright open, dark closed), and the lintel lit by its openness at openLevel ·
   doorGlow in the door light. A dial MUST show open sectors as lamps of the door light with the door pulse and closed
-  sectors as shaded brass, both raised by slotGain in the slot in use and capped at 0.25, and its hub as frosted lamp
-  (free) or steel (locked).
+  sectors as shaded brass, both raised by slotGain in the slot in use; open ones are capped at 0.25, closed ones at
+  0.25 · closedShade (0.1625), so a closed sector never reaches the open sector's cap. Its hub is a frosted lamp (free)
+  or steel (locked).
 - **FR-R03G2005-006**: The goal ring MUST be a dim lamp of the traveler's light (cap 0.25) and MUST add goalLevel by the
   traveler's exit weight at τ only when the verdict record is `escaped`; escape rings MUST glow at ringLevel; the
-  contact frame MUST be warning red, capped at 0.25, never emitting. No other part may be red.
+  contact frame MUST be warning red, capped at 0.25, never emitting. No other class may use the warning red.
 - **FR-R03G2005-007**: Steps MUST follow clarifications 1 … 3 through the shared `TickBlend`: τ from (a, frame, N) only,
-  N = round(transitionFrames ÷ sweepPace) at least 16 or 0 (cut), only between adjacent ticks of one level, pattern set,
-  tier and detail row; the vertex shader MUST move only the traveler, sentinels, cursor and changing panes, by
-  uniforms; CPU meshes and records are never changed.
+  N = 0 (cut) when transitionFrames is 0, else round(transitionFrames ÷ sweepPace) raised to 16 when it is smaller, only
+  between adjacent ticks of one level, pattern set, tier and detail row; the vertex shader MUST move only the traveler,
+  sentinels, cursor and changing panes, by uniforms; CPU meshes and records are never changed.
 - **FR-R03G2005-008**: Every state (τ, presence, past weight, offsets, closures, slot in use, slats, sectors, walked
   tiles, exit weight, verdict kind) MUST be derived on the CPU from the records of the drawn snapshots, the level they
   were compiled from, the curriculum entry and the frame index, and MUST reach the shader as uniforms; vertices MUST
@@ -415,10 +419,11 @@ and after drawing; five lit PNGs with their SHA-256.
   backdrop, and moved vertices MUST project within 0.5 px of the twin's, on iOS 27.2 here and on iOS 26.5 at X-R03-G20.
 - **FR-R03G2005-010**: The frame MUST pass through the shared emissive pass configured from the tier's `GlowSetting`
   with its Reduce Flashing rule; no other post-processing is added. The beat MUST be the frame index modulo
-  round(beatPeriod ÷ sweepPace) frames, never wall-clock time. No region may flash more than 3 times a second. A look
-  table MUST define tiers 0 … 3 (film, pulse and glow per tier; everything else the same on every tier), the tier MUST
-  come from the shared `FrameTimeGovernor`, and the table MUST have a SHA-256 digest of its canonical encoding, pinned
-  in tests and equal on the host and iOS 27.2 (iOS 26.5 at X-R03-G20).
+  round(beatPeriod ÷ sweepPace) frames, never wall-clock time. No region may flash more than 3 times a second; for this,
+  a step in the opposite direction MUST start after at least 6 resting frames (an input rule that R03-G20-06 keeps; the
+  drawing does not enforce it). A look table MUST define tiers 0 … 3 (film, pulse and glow per tier; everything else the
+  same on every tier), the tier MUST come from the shared `FrameTimeGovernor`, and the table MUST have a SHA-256 digest
+  of its canonical encoding, pinned in tests and equal on the host and iOS 27.2 (iOS 26.5 at X-R03-G20).
 - **FR-R03G2005-011**: Drawing MUST NOT change the play state and MUST NOT feed back into the rules. GPU objects MUST
   belong to the GL context that made them, be rebuilt after a context loss or resize and released on a memory warning,
   with none leaked; a shader build failure MUST fall back to the flat drawing of R03-G20-04 and record the reason.
@@ -503,7 +508,7 @@ part of the path's weight 0.85 … 1.15 times, the weight staying in 0.35 … 1;
 With base = `LitShading.base`, spec = `LitShading.specular` as a grey, lamp(c, a, k) = `LitShading.lamp`, cap(x, m) =
 `LitShading.capLuminance`, tint = `GlassShading.tint`, lev(c, l) = `LitShading.levelled`, night = the backdrop's inner
 colour, light and door the first two palette stops, c_j sentinel j's stop, breath = 1 + rhythmAmplitude · sin(2π beat ÷
-period), and metal(k) = lamp₀(brass, brassAlbedo, brassCore) + brass · spec (lamp₀ the lamp without specular):
+period), and metal = lamp₀(brass, brassAlbedo, brassCore) + brass · spec (lamp₀ the lamp without specular):
 
 | Part | Class | Colour before fit and encode |
 |---|---|---|
@@ -516,7 +521,7 @@ period), and metal(k) = lamp₀(brass, brassAlbedo, brassCore) + brass · spec (
 | door lintel | lintel, openness o | tint(cap(metal, 0.25), lev(door, openLevel · doorGlow · breath), o) |
 | door pane | pane (translucent) | slat · cap(`GlassShading.colour`(tint(frosted, door, panelTint), film), 0.20), opacity panelAlpha |
 | dial sector, open | sectorOpen | cap(lamp(door, 0.30, openCore · use · pulse), 0.25) |
-| dial sector, closed | sectorClosed | cap(metal · closedShade · use, 0.25) |
+| dial sector, closed | sectorClosed | cap(metal · closedShade · use, 0.25 · closedShade) |
 | dial hub | hubFree, hubLocked | cap(lamp(frosted, 0.30, dimLevel), 0.25); cap(lamp(steel, steelAlbedo, steelCore), 0.25) |
 | path echo t | past, present, future | cap(tint(night, lamp(m, 0.30, echoCore), w · pathShare · pulse), 0.25) + lev(light, presentLevel · presence · breath) |
 | sweep echo t | sweep | cap(tint(night, lamp(c_j, 0.30, echoCore), w₁ · sweepShare), 0.25) |
@@ -532,9 +537,11 @@ period), and metal(k) = lamp₀(brass, brassAlbedo, brassCore) + brass · spec (
   does not breathe, so its range has room).
 - use = 1 + (slotGain − 1) · u_s, u_s the mix by p of "s is the slot of a" and "s is the slot of b". On an open sector
   pulse = `TravellingWave.gain`(1, pulseAmplitude, 1, 0, s ÷ L, beat, period).
-- slat = 1 where the pattern is open in slot floor(L · x), x the pane's 0 … 1 across coordinate, else slatDark. The
-  factor follows the cap: inside it the film would fill both slats up to the cap and the pattern would vanish (slat
-  ratio 1.00 … 1.07 against 1.77 … 1.85 over the bed, C).
+- slat = 1 where the pattern is open in slot floor(L · x), clamped to 0 … L − 1, else slatDark; x is the pane's across
+  coordinate, 0 … 1 toward +x for a door along x and toward −z for a door along z (contracts/shaders.md). The pane's
+  normal at closure c > 0 is (n.x, n.y ÷ c, n.z), normalised in the fragment. The slat factor follows the cap: inside it
+  the film would fill both slats up to the cap and the pattern would vanish (slat ratio 1.00 … 1.07 against 1.77 … 1.85
+  over the bed, C).
 - m = tint(tint(light, frosted, futureTint), tint(light, door, pastTint), past), past = clamp(τ − t, 0, 1); pulse on the
   path = `TravellingWave.gain`(1, pulseAmplitude · past, pulseLength, 0, t ÷ H, beat, period); w₁ is w at trailOpacity
   1.
@@ -543,12 +550,13 @@ period), and metal(k) = lamp₀(brass, brassAlbedo, brassCore) + brass · spec (
   encode (contracts/translucent.md of R03-G17-05). A pane adds no light: a composite is at most as luminous as the
   larger of pane and background (S).
 
-**Class luminance order** (pulse and rhythm 0, before the glow): traveler, ring, goal lit, present echo and open lintel
-(0.55 … 0.96) above every capped class (at most 0.25); then walked tile above tile above bed; open sector above closed
-sector at the same normal and use; everything above the backdrop centre. The five glowing classes have no order among
-themselves; the traveler is told by size and place.
+**Class luminance order** (class means over their masks, pulse and rhythm 0, before the glow): traveler, ring, goal lit,
+present echo and open lintel (0.55 … 0.96) above every capped class (at most 0.25); then walked tile above tile above
+bed; open sector above closed sector at the same normal and use; everything above the backdrop centre. The five glowing
+classes have no order among themselves; the traveler is told by size and place.
 
-**Canonical encoding (proposal).** Line "tl-look 1"; the constants line (`LookEncoding.constantsLine`: brass, steel,
+**Canonical encoding (proposal; the full field order stands in data-model.md).** Line "tl-look 1"; the constants line
+(`LookEncoding.constantsLine`: brass, steel,
 frosted, slate, red, stone, lamp albedo, cap, bed cap, pane cap, rim power, rim intensity, film edge power, glow
 threshold); then per tier the fields in the order of the input schema, `LitLight.encodingFields`, the five palettes'
 stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the order of `varietySpec`), and
@@ -562,8 +570,9 @@ stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the 
   frame of a step changes uniforms only, and the start of a step adds at most one cached snapshot. The draw calls are at
   most 25 parts, 6 panes and the backdrop, 32 (E), against the family's 48 (S).
 - Portability: GLSL ES 3.00 through the shared expansion, no new extension, plain uniforms; at most 32 uniform vectors
-  per program by the counting rule of R03-G19-05 (its declared lists need at most 19, S), asserted per program and
-  printed as `PROBE uniform-vectors <program> <count>`; loop bounds are constants (6 gates, 8 slots, 3 sentinels).
+  per program by the counting rule of R03-G19-05 (the largest declared list here, the dial's, needs 20, C), asserted per
+  program and printed as `PROBE uniform-vectors <program> <count>`; loop bounds are constants (6 gates, 8 slots, 3
+  sentinels).
 - Memory: beside the R03-G20-04 meshes, coded copies of at most 17,688, 11,130, 10,362 and 5,926 vertices on detail rows
   0 … 3 at the rules bound (566,016 bytes on row 0 at 32 bytes per vertex) and, because a split pane keeps its door's
   vertices, at most 291,840 bytes more for the panes (C); the frame, depth and glow targets as in R03-G19-05 (about 57
@@ -571,13 +580,13 @@ stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the 
 - Test time: new host suites at most 30 s of test time; Time-Lock Labyrinth runs in CI group e with Pendulum Timeglass
   (last mirror 290.6 s, `R03-G20-04.ci-mirror-e`, S), re-measured at implement, after R03-G19-05's look suites: above
   432 s a warning, past 459 s a game moves to the next free letter (g is taken). No soak, no long replay; one beat
-  period (240 frames) and one 60-frame alternation at 128 × 128.
+  period (240 frames) and two series of 180 frames of opposite steps at 128 × 128.
 
 ### Key Entities
 
 - **LabyrinthLook / LabyrinthLookTable**: the look of one tier; the four tiers and their digest.
 - **LabyrinthPalette / LabyrinthVariety**: the five palettes by curriculum name; the entry's three checked values.
-- **LabyrinthPresent**: τ at rest or a shared `TickBlend` with the closure rule d(p) on top.
+- **LabyrinthPresent**: τ at rest or from a shared `TickBlend`; the closure rule d(p) belongs to the twin.
 - **LabyrinthPartCodes**: the coding rules, the band rule and the split of a door into frame and pane.
 - **LabyrinthStateUniforms**: every state of FR-008 from one or two snapshots.
 - **LabyrinthShading (CPU twin)**: the colour of each class, the pane's blend, the backdrop and the moved vertices.
@@ -591,40 +600,45 @@ stops and backdrops in the order brass, verdigris, ember, nocturne, aurora (the 
   surface classes (bed, tile, walked tile, goal dim, goal lit, rail, glyph, brass, open lintel, pane, open sector,
   closed sector, free hub, locked hub, past, present and future path echo, sweep, traveler, body, ring, contact; the
   cursor shares the free hub's formula) and the backdrop in 5 palettes (27 grids), and for the pane's composite over 8
-  known backgrounds, one and two panes deep; moved vertices project within 0.5 px of the twin's; on iOS 27.2.
+  known backgrounds, one and two panes deep; moved vertices project within 0.5 px of the twin's at 512 × 512 px; on iOS
+  27.2.
 - **SC-R03G2005-002**: In 5 of 5 tier-0 still scenes, drawn again at 512 × 512 px with pulse and rhythm 0 and measured
-  before the glow over masks of at least 4 px, the class luminance order holds. A class with a smaller mask is printed
-  as skipped, and a class skipped in every scene that holds it fails the test. Pixels where two classes overlap count
-  for neither.
+  before the glow over masks of at least 4 px, the class luminance order holds. It holds in the same way on two drawn
+  checks of clarification 8, which show the classes no still holds: tl-001's start at tick 4 (dim goal ring, contact
+  frame) and tl-063's start in the step 4 → 5 at frame 9 of 18 (unwalked tiles, dim goal ring, contact frame). A class
+  with a smaller mask is printed as skipped, and a class skipped in every scene that holds it fails the test. Pixels
+  where two classes overlap count for neither.
 - **SC-R03G2005-003**: Over the 200 curriculum scenes at their focus ticks and every tick 0 … H of the five still
   levels, 100 % of coded vertices decode to their piece, 100 % of echo vertices to their tick (also `r03-g20-wide`'s
   121), and 100 % of the door, slat, sector, use, tile, goal and verdict states equal the rules' (at the targets: 83 of
   225 doors open, 265 of 760 sectors open, 868 of 868 tiles walked, 100 goals lit, 236 escape rings; at the starts: 105
   of 225, 377 of 760, 533 of 868, 0 goals although 24 travelers stand on the exit, 0 rings, 86 contact frames; C).
 - **SC-R03G2005-004**: For every adjacent tick pair of the 100 target runs (1,365 steps, C) at every N in 16 … 20,
-  forward frame i and backward frame N − i give bit-equal τ, offsets, rise, turn and closures; at p = 1 every moved
-  centre equals the upper snapshot's within 1e-12; in 209 of 209 gate passages whose door closes in the next slot (C)
-  the closure is 0 for every p ≤ 0.75; tl-001's step 4 → 5 at N = 18, frames 9 and 15, is byte-equal in both
-  directions on iOS 27.2.
+  forward frame i and backward frame N − i give bit-equal τ, offsets, rise, pointer shifts and closures; at p = 1 every
+  moved vertex of the traveler, sentinels, rail and pointers equals the upper snapshot's within 1e-12; in 209 of 209
+  gate passages whose door closes in the next slot (C) the closure is 0 for every p ≤ 0.75; tl-001's step 4 → 5 at N =
+  18, frames 9 and 15, is byte-equal in both directions on iOS 27.2.
 - **SC-R03G2005-005**: In 5 of 5 tier-0 still scenes at 512 × 512 px the glow raises the mean linear luminance of the
-  4-px band outside the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S; no estimate here);
-  backdrop pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band changes by less than
-  0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety ranges and a beat
-  period, and every capped class stays at or below its cap.
-- **SC-R03G2005-006**: Over one beat period at 128 × 128 px and over 60 frames alternating between ticks 1 and 2 of
-  tl-094's target at N = 16 (all 4 doors change in that step, the most in the curriculum, C), no 8 × 8 region shows more
-  than 3 flashes in any 60-frame window (WCAG 2.x general flash threshold) by the shared counter; the alternation's
-  largest region change is printed and at least 0.1, so the counter had something to count; Reduce Flashing halves the
-  glow and runs the flash limit; with Reduce Motion two frames at different indices are byte-equal and a tick cuts.
+  4-px band outside the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S; 0.0400 … 0.0602
+  predicted, C); backdrop pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band changes
+  by less than 0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety
+  ranges and a beat period, and every capped class stays at or below its cap; over the bed a bright slat is at least
+  1.76 times a dark one, and the traveler behind a pane at least 3 times the pane over the bed.
+- **SC-R03G2005-006**: At 128 × 128 px, over one beat period at rest on tl-015's target at tick 2, and over 180 frames
+  of opposite steps at N = 16 with 6 resting frames between them, once on tl-015's target between ticks 2 and 3 and once
+  on tl-019's target between ticks 1 and 2, no 8 × 8 region shows more than 3 flashes in any 60-frame window (WCAG 2.x
+  general flash threshold) by the shared counter; in each series of steps the largest region change is printed and at
+  least 0.1 (0.4654 and 0.4566 predicted, C), so the counter had something to count; Reduce Flashing halves the glow and
+  runs the flash limit; with Reduce Motion two frames at different indices are byte-equal and a tick cuts.
 - **SC-R03G2005-007**: The look-table digest is equal on the host and iOS 27.2; the tier count is 4 and equals
   `LabyrinthSceneDetail.table.count`; at least 12 invalid looks are refused with `r3-g20.look`, each naming its field; a
   forced shader failure draws the flat fallback; 0 leaked GPU objects; 0 changes to the play fingerprint; the five
   R03-G20-04 scene digests are unchanged; each of the 3 counterexamples is caught by a named test.
 - **SC-R03G2005-008**: Five lit stills are stored with `SHA256SUMS` on iOS 27.2 and looked at one by one; the drawn
   checks of clarification 8 show the classes they hold (brass and nocturne palettes, red frame, dim goal under a
-  traveler, moving pane). A lift, if accepted, passes its tests, grows the API baseline by exactly its contract's lines,
-  leaves Pendulum Timeglass's look digest unchanged and passes the reference regression in two chunks. CI group e stays
-  within 459 s. GPU cost is measured on devices only.
+  traveler, moving pane). The lift passes its tests, grows the API baseline by exactly its contract's 5 lines, leaves
+  Pendulum Timeglass's look digest unchanged and passes the reference regression in two chunks. CI group e stays within
+  459 s. GPU cost is measured on devices only.
 
 ## Model predictions
 
@@ -632,32 +646,37 @@ All (C), from the drafting script over the committed resource; proposals of the 
 directions; views: the authored camera, front, side and top.
 
 - **Glowing classes at rest**: open lintel 0.5624 … 0.9324 (openLevel fits 0.724 … 0.761); traveler 0.7121 … 0.9430;
-  present path echo 0.7791 … 0.9010; goal ring lit 0.8382 … 0.9100; escape ring 0.7075 … 0.9500. At half presence
-  each of the two echoes of a step lies in 0.4552 … 0.5755. Ember's lintel has a peak channel of 1.47 … 2.43 before the
-  shared fit, so its orange is lightened toward yellow-white at full level; its luminance holds.
+  present path echo 0.7791 … 0.9010; goal ring lit 0.8382 … 0.9100; escape ring 0.7075 … 0.9500. At half presence each
+  of the two echoes of a step lies in 0.4409 … 0.5755, the trail pulse at past weight 0.5 included. Ember's lintel has a
+  peak channel of 1.47 … 2.43 before the shared fit, so its orange is lightened toward yellow-white at full level; its
+  luminance holds.
 - **Capped classes, top face / front face at the authored view** (backdrop centres 0.0124 … 0.0251): bed 0.0380 /
-  0.0598; tile 0.0822 / 0.2188; walked tile 0.1564 … 0.1736 / 0.25; goal dim 0.1869 … 0.2306 / 0.25; rail 0.0594 …
-  0.0688 (stop 2 only); brass 0.0415 / 0.2461; steel 0.0465 / 0.25; body 0.0612 … 0.0680 / 0.25; contact 0.2359 / 0.25;
-  glyphs 0.1438 … 0.25. Open sector 0.0921 … 0.1702, in use 0.1426 … 0.25; closed sector 0.0270, in use 0.0432; the open
-  one is at least 1.13 times the closed one at every normal.
+  0.0598; tile 0.0822 / 0.2188; walked tile 0.1564 … 0.1736 / 0.25; goal dim 0.1869 … 0.2306 / 0.25; rail 0.0454 …
+  0.0821 (top face, all three sentinel colours); brass 0.0415 / 0.2461; steel 0.0465 / 0.25; body 0.0612 … 0.0680 /
+  0.25; contact 0.2359 / 0.25; glyphs 0.1438 … 0.25. Open sector 0.0921 … 0.1702, in use 0.1426 … 0.25; closed sector
+  0.0270, in use 0.0432; with the closed cap 0.25 · closedShade the open one is at every normal at least 1.13 times the
+  closed one, 1.19 in use, and 1.026 at the trough of the door pulse.
 - **Ghosts, top face**: path at weight 1 0.1678 … 0.2463, at the floor 0.0715 … 0.0992; sweeps 0.0600 … 0.1267 and
   0.0359 … 0.0585. The weights at trailOpacity 0.85, 1 and 1.15: age 0 0.9025, 1, 1; age 3 0.6230, 0.6712, 0.7193; age 6
   0.4191, 0.4312, 0.4434; 0.35 from age 8.
-- **Panes** at opacity 0.55, front and side faces: over the bed 0.0439 … 0.1085; a bright slat 1.77 … 1.85 times a dark
-  one; the traveler behind a pane 0.2801 … 0.4454, at least 4.09 times the pane over the bed.
+- **Panes** at opacity 0.55, front and side faces, over the film shares of all tiers: over the bed 0.0439 … 0.1085; a
+  bright slat 1.768 … 1.846 times a dark one; the traveler behind a pane 0.2801 … 0.4454, at least 4.09 times the pane
+  over the bed.
 - **Closure**: with doorHold 0.75 the first moving frame is 11, 12, 13, 13 and 14 of N = 16 … 20; the largest change
   between two frames is 0.303 (N = 16). At N = 18: frame 9 p = 0.5, closure change 0; frame 15 p = 0.9330, change
   0.7321.
-- **Flash bound (E)**: a door changes at most once per step of at least 16 frames, so at most 4 times in 60 frames: 2
-  flashes.
+- **Flashes**: a door changes at most once per step of at least 16 frames, so at most 4 times in 60 frames: 2 flashes
+  from doors alone (E). The traveler and its present echo add swings: of the 1,365 target steps played to and fro at N =
+  16, 120 reach 4 flashes in a 60-frame window without a rest, and 57, 2, 0 and 0 with 2, 4, 6 and 8 resting frames;
+  none passes 4 (C, a software raster). Played forward without a rest at N = 16, no
+  target run shows more than 2 flashes in a window (C). Start patterns were not searched.
 - **Runs**: 1,365 steps over the 100 levels; the target runs move the traveler in 768 of them; 225 gate passages, 209 of
   them through a door that is closed again in the next slot. Loops of 2, 3, 4 and 5 slots in 36, 36, 15 and 13 levels.
 - **Still levels** (palette; doorGlow, trailOpacity, sweepPace; N): tl-001 aurora (0.9492, 0.9625, 1.0934; 16), tl-021
   verdigris (1.0842, 1.1133, 0.9900; 18), tl-041 verdigris (1.1043, 1.0385, 0.9382; 19), tl-061 ember (1.1527, 0.8509,
   1.0517; 17), tl-081 aurora (1.1850, 0.8814, 0.9530; 19).
-- **Not predicted**: pixel areas of the classes (at 256 px an echo is only a few pixels wide in the flat stills), the
-  glow band's gain, flashes measured on pixels, the uniform counts and the look digest. The plan's model supplies them,
-  or the simulator run measures them.
+- **Predicted since by the plan's model** (research D6, D9 … D11): pixel areas of the classes, the glow band's gain,
+  flashes, the uniform counts and the look digest. The simulator run measures them; a prediction is never evidence.
 
 ## Lessons applied up front
 
@@ -671,9 +690,10 @@ From the executed looks and the analyze amendments of R03-G17-05 and R03-G19-05:
   only. `Package.swift` is edited in two steps (scene, then experience), each with its files.
 - **Probes print every promised field**: `PROBE tl-look-digest <hex>`; `PROBE lit-still <id> <runtime> sha256=<hex>`;
   `PROBE lit-order <id> <class> <mean> <pixels>` or `skipped`; `PROBE glow-band <id> <gain>`; `PROBE glow-range <class>
-  <palette> <min> <max>`; `PROBE flash <sequence> <max>`; `PROBE codes <scenes> <vertices> <mismatches>`; `PROBE
-  echo-band …`; `PROBE reversible <pairs> <mismatches>`; `PROBE passages <count> <early>`; `PROBE classes <setting>
-  <class> <count>`; `PROBE uniform-vectors <program> <count>`. The probe suite never fails; the tests assert.
+  <palette> <min> <max>`; `PROBE flash <sequence> <max> <largest change>`; `PROBE codes <scenes> <vertices>
+  <mismatches>`; `PROBE echo-band …`; `PROBE reversible <pairs> <mismatches> naive=<count>`; `PROBE passages <count>
+  <early>`; `PROBE classes <setting> <class> <count>`; `PROBE uniform-vectors <program> <count>`. The probe suite never
+  fails; the tests assert.
 - **Reasons that cannot fire are listed, each with its owning test**: codes and `VertexCode` "scale", "code", "total" on
   any curriculum scene (largest codes 32 below 64 and 8 below 16; the codes sweep); `ghostFade` refusals, `Palette`,
   `RadialGradient`, `LitLight` and `GlowSetting` refusals of the standard table (the table test); the variety refusal of
@@ -700,8 +720,9 @@ From the executed looks and the analyze amendments of R03-G17-05 and R03-G19-05:
   (`r3-g20.scene`), an invalid look with `r3-g20.look`, both before any GL call.
 - **UI**: no controls. The step request, frame index, Reduce Motion and Reduce Flashing come from the presenter
   (R03-G20-06/07) and are inputs here.
-- **Limits**: glow intensity ≤ 1.5; beat period 60 … 720 frames; steps 0 or 16 … 60 frames; pulse plus rhythm ≤ 0.4; 6
-  doors and dials of 8 slots, 3 sentinels, 484 echoes, 7 rings, 33 codes per part; four tiers.
+- **Limits**: glow intensity ≤ 1.5; beat period 60 … 720 frames and steps 0 or 16 … 60 frames, both before the pace;
+  pulse plus rhythm ≤ 0.4; 6 doors and dials of 8 slots, 3 sentinels, 484 echoes, 7 rings, 33 codes per part; four
+  tiers.
 - **Accessibility**: §State cues; Reduce Motion cuts and holds the beat; Reduce Flashing halves the glow. The warning
   red appears only on the square frame. Touch, focus and spoken descriptions are R03-G20-06/07's; all system
   accessibility audits wait for device testing.
@@ -730,8 +751,8 @@ A tier outside 0 … 3; a glow intensity above 1.5; a step of 1 … 15 frames; �
 that are not adjacent or of two pattern sets; a forward and a mirrored frame that differ; a waiting traveler that moves;
 a door that moves before doorHold or shows a third state at rest; a pane in an open gate at rest; a lit lintel on a
 closed gate at rest; a bright slat or lit sector whose slot is closed; two glowing echoes at rest; a glowing sweep,
-sentinel, pane or contact frame; a goal ring lit in a caught or stranded run or before the traveler reaches it; red
-elsewhere than the contact frame; an echo below ghostFloor's weight; a code past its part's runs; a lit frame that
+sentinel, pane or contact frame; a goal ring lit in a caught or stranded run or before the traveler reaches it; warning
+red elsewhere than the contact frame; an echo below ghostFloor's weight; a code past its part's runs; a lit frame that
 changes the play fingerprint or a scene digest; a look digest that differs between platforms; a GPU object kept after
 release.
 
@@ -751,10 +772,10 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
   until nothing is appended.
 - Run-checks (exact argvs in the plan), among them: `probe`, `host-look` and `host-look-a2` (two agreeing runs before
   the digest is pinned), `host-look-pin`, `host-look-all` (with the scene suites; the five scene digests unchanged),
-  `sim-build-27`, `sim-27-look` (parity, digest, uniform vectors), `sim-27-safety` (flashes, fallback, leaks),
-  `stills-27` (stills and drawn checks), `stills-copied-27`, `ci-mirror-e`, `documented-decls`, `type-check-scan`,
-  `docs`, `script-tests-a` … `-c`, `catalog` last; for a lift its tests, `api`, `documented-api`, Pendulum Timeglass's
-  look suites, `reference-1` and `reference-2`.
+  `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform vectors), `sim-27-safety-x` (flashes, fallback, leaks),
+  `stills-27-x` (stills and drawn checks), `stills-copied-27`, `stills-sums-27`, `ci-mirror-e`, `documented-decls`,
+  `type-check-scan`, `docs`, `script-tests-a` … `-c`, `catalog` last; for the lift its tests, `api`, `documented-api`,
+  Pendulum Timeglass's look and still suites, `reference-1` and `reference-2-x`.
 - X-R03-G20 owns every iOS 26.5 run: parity, digest, the `ios26` stills and the comparison within 2/255 per channel.
 - Evidence types: exact command exits through `migration_ledger.py run-check`, the pinned look digest, the independent
   model re-measured by the probe, simulator xcresults and GL stills with SHA-256. Nothing here is a device measurement.
@@ -785,9 +806,11 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
 - The flat colour roles of R03-G20-04 stay for the fallback.
 - There is no fog pass: the ghosts' fade toward the night plays the "depth-layer fog" of the round-three recipe.
 - The frame budget of the governor is 1/60 s; device thresholds are set in the device campaign.
-- A cut (Reduce Motion or a longer jump) has nothing that slows a fast back-and-forth, so the 3-flash limit then rests
-  on the request rate: carried forward to R03-G20-06, whose scrub must leave at least 10 frames between two cuts (6
-  changes, 3 flashes in 60 frames; the rule R03-G19-05 handed to R03-G19-06).
+- A cut (Reduce Motion, a longer jump or a change of the patterns) has nothing that slows a fast back-and-forth, so the
+  3-flash limit then rests on the request rate: carried forward to R03-G20-06, whose scrub must leave at least 10 frames
+  between two cuts (6 changes, 3 flashes in 60 frames; the rule R03-G19-05 handed to R03-G19-06). Likewise carried
+  forward: at least 6 resting frames before a step in the opposite direction, so opposite steps start at least 22 frames
+  apart.
 - The design's "snapshot every 120 ticks" is the rules' history bound; the horizon is at most 120, so the look draws the
   whole recorded run and adds no snapshot of its own.
 - Stills are simulator evidence only.

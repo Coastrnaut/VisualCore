@@ -1,7 +1,7 @@
 # Contract: R03-G20-05 — Time-Lock Labyrinth look (Swift declarations)
 
 Everything here is **proposed**; no block has been compiled. Reason code of every refusal: `r3-g20.look`. The GLSL side
-is [shaders.md](shaders.md), the lift [ghost-trail.md](ghost-trail.md). R1 … R7 are the rulings of plan §Open rulings;
+is [shaders.md](shaders.md), the lift [ghost-trail.md](ghost-trail.md). R1 … R7 are the rulings of plan §Rulings;
 the text follows their recommendations. Doc comments belong to the contract; only bodies are left out.
 
 - **Declarations**: `check_public_api.py --packages Packages/ExperiencesRound03/TimeLockLabyrinth` prints 292 today
@@ -123,7 +123,7 @@ public struct LabyrinthLook: Sendable, Equatable {
     /// The palette's backdrop. Range: every palette. Cost: O(1). Deterministic.
     public func backdrop(_ palette: LabyrinthPalette) -> RadialGradient
     /// N: 0 when `transitionFrames` is 0, else round(transitionFrames ÷ sweepPace), 16 … 20 for the standard table;
-    /// never 1 … 15. Cost: O(1). Deterministic.
+    /// never 1 … 15 (a scaled value below 16 is raised to 16). Cost: O(1). Deterministic.
     public func transitionLength(variety: LabyrinthVariety) -> Int
     /// round(beatPeriod ÷ sweepPace), 218 … 267 for the standard table. Cost: O(1). Deterministic.
     public func beatPeriod(variety: LabyrinthVariety) -> Int
@@ -259,7 +259,8 @@ public struct LabyrinthStateUniforms: Sendable, Equatable {
     /// 0 none, 1 escaped, 2 caught, from the verdict record's prefix only.
     public let verdict: Int
     /// The states at `present`. `upper` is the snapshot of `present.tick` + 1 and needed only during a step; without a
-    /// matching one (level, patterns, tier, detail row, tick) the states rest on `lower`'s tick.
+    /// matching one (level, patterns, tier, detail row, tick) the states rest on `lower`'s tick; the drawing never asks
+    /// for that, because it cuts to the step's end tick first.
     ///
     /// Range: snapshots compiled from `level`. Cost: O(records). Deterministic.
     public init(lower: LabyrinthSceneSnapshot, upper: LabyrinthSceneSnapshot?, level: TimeLockLabyrinthLevel,
@@ -373,7 +374,8 @@ public init(level: TimeLockLabyrinthLevel, patterns: LabyrinthPatterns, tick: In
 /// Cuts to `tick` of `patterns`; a refusal keeps the picture and sets `sceneReason`. Cost: at most one snapshot.
 public func update(patterns: LabyrinthPatterns, tick: Int)
 /// Frame `frame` of the step from `start` to `end`; cuts to `end` when the ticks are not adjacent, the frame is outside
-/// 0 … N, N is 0 or Reduce Motion is on. `length` nil takes the look's N. Cost: at most one new snapshot per step.
+/// 0 … N, N is 0 or 1 … 15, or Reduce Motion is on. `length` nil takes the look's N. Cost: at most one new snapshot per
+/// step.
 public func setTransition(from start: Int, to end: Int, frame: Int, length: Int? = nil)
 /// Another tier's look. Cost: at most two snapshots.
 public func setLook(_ look: LabyrinthLook)

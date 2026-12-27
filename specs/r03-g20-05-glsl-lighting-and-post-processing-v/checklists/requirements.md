@@ -61,9 +61,10 @@ A ticked item was checked by the drafting agent on the text of spec.md; the lead
 
 ## Notes
 
-- The (C) figures come from a drafting script that imports the independent models of R03-G20-04 and R03-G19-05. This
-  gate's own model has not run; it re-derives each figure before a test relies on it.
-- Not predicted: pixel areas, the glow band's gain, flashes on pixels, uniform vector counts and the look digest. If the
-  glow band misses 0.02, the glow setting or the levels change before the digest is pinned.
-- Clarified 2026-12-26: all five answers as recommended, so no requirement changed.
+- The (C) figures of the draft came from a drafting script; this gate's own model re-derived them at the plan (108
+  figures compared, 0 of 220 self-checks failed). The corrected ones are listed in look.md §Notes.
+- Predicted, never measured: pixel areas, the glow band's gain, flashes on pixels, uniform vector counts and the look
+  digest. If the glow band misses 0.02, the glow setting or the levels change before the digest is pinned.
+- Clarified 2026-12-26: all five answers as recommended, so no requirement changed. The checklist step then wrote the
+  plan's rulings R1 … R4, R6 and R7 into the requirements.
 - Implement cannot start before R03-G20-04 is recorded and the three shared pieces are in the API baseline.

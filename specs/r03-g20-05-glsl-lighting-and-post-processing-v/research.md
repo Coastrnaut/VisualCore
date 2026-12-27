@@ -79,7 +79,7 @@ sees, is at 0.0270.
 
 - **Contradiction (R1)**: the closed sector as written, cap(metal · closedShade · use, 0.25), reaches the open sector's
   cap. The ratio open ÷ closed is then 1.00 (use 0), 0.92 (use 1) and 0.81 at the pulse's trough, against the spec's own
-  "at least 1.13 at every normal". With the cap 0.25 · closedShade = 0.1625 it is 1.13, 1.19 and at least 1.027.
+  "at least 1.13 at every normal". With the cap 0.25 · closedShade = 0.1625 it is 1.13, 1.19 and at least 1.026.
 
 ## D4 — The slot pointers (R4) [M]
 
@@ -98,7 +98,7 @@ sees, is at 0.0270.
 
 ## D5 — Panes [M]
 
-- Over the bed at opacity 0.55: 0.0439 … 0.1085; bright ÷ dark slat 1.77 … 1.85; the traveler behind a pane 0.2801 …
+- Over the bed at opacity 0.55: 0.0439 … 0.1085; bright ÷ dark slat 1.768 … 1.846; the traveler behind a pane 0.2801 …
   0.4454, at least 4.0969 times the pane over the bed. These ranges hold over the film shares of tiers 0 … 3; at tier 0
   alone the lower ends are 0.0584 and 0.3211.
 - No still has a pixel behind two panes, so the two-deep composite is proved on the parity grid only.

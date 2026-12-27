@@ -54,7 +54,7 @@ behind a pane is seen through it. The simulator test asserts at most 32 per prog
 | `u_wave` | `vec4` | pulseLength, pulseAmplitude (0 for a sweep), presentLevel · breath (0 for a sweep), beat period |
 | `u_night` | `vec3` | the backdrop's inner colour |
 | `u_stack` | `vec4` | palette stop (0 path, 2 + j sweep), τ, horizon H, beat |
-| `u_body` | `vec4` | palette stop (0 traveler, 2 + j sentinel), shift x, shift z, coded 0/1 |
+| `u_body` | `vec4` | palette stop (0 traveler, 2 + j sentinel), shift x, shift z, moves 0/1 (1 for the traveler, which has no codes; the coded flag for a sentinel) |
 | `u_glow` | `vec2` | travelerCore, travelerLevel · breath |
 | `u_cursor` | `vec2` | rise, pointer count (0 for an uncoded cursor) |
 | `u_shifts` | `vec4[3]` | shifts (x, z) of the pointers of gates 0 … 5, two per vector |

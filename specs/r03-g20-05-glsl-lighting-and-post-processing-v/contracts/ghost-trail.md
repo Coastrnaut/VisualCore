@@ -132,6 +132,7 @@ Proof, in this order:
 2. iOS 27.2: `PendulumTimeglassLookParityTests` passes, and `PendulumTimeglassLitStillTests` redraws the five stored
    stills into a scratch folder: `compare_stills.py --limit 0` prints maximum difference 0/255 for all five.
 3. If one pixel differs, the GLSL half (last two rows) is reverted by a new commit, the Swift half stays, the reason is
-   recorded, and the second caller of the GLSL is then this game alone until the difference is explained.
+   recorded, and the GLSL has one caller. It then leaves the shared library in the same window and stands in this
+   game's shader file until the difference is explained, because a lift needs two real callers (FR-R03G2005-012).
 
 The lift, the forwarding and the proof are one window: no other gate edits these files meanwhile.
