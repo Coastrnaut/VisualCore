@@ -196,7 +196,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2306-001 (lead) Baselines, before any edit.
+- [X] T-R03G2306-001 (lead) Baselines, before any edit.
   - Files: none.
   - Work: write HEAD down as `<base>`. Read `git log --oneline 49f407450..HEAD` over the paths of row `baseline`, over
     the manifest and over `ci.yml`, and name what moved.
@@ -207,7 +207,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `api-before`: `python3 scripts/check_public_api.py`
   - Check: `documented-decls-before`: `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2306-ag-api-before.txt --update`
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: base f62699f09; baseline empty; api-before 6,743 declarations; documented-decls-before 460, 0 undocumented; since 49f407450 only R04-F05 moved below VisualCore/Sources (9 files)
 - [ ] T-R03G2306-002 (lead) Freeze the names that cross two agents, compile the one that was never compiled, write the
   four briefs.
   - Files: `specs/r03-g23-06-touch-and-spatial-interaction/contracts/interaction.md` (the sentence on T-002).

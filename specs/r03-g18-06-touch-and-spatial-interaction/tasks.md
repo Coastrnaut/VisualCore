@@ -883,21 +883,21 @@ keeps at least 10 frames between two drawn state changes.
     Packages/ExperiencesRound03/WavefrontWeaver/Experience`.
   - Requirements: CLAUDE.md rule 13.
   - Depends on: T-R03G1806-051. — Verified 2026-12-27: `documented-decls` 537 declarations after 406, 0 undocumented, none lost; both documented-api rows exit 0; the contract gained the four names every input view and settings tag has.
-- [ ] T-R03G1806-054 (lead) The mirror of CI group c, alone, after the last source change.
+- [X] T-R03G1806-054 (lead) The mirror of CI group c, alone, after the last source change.
   - Files: none; `.github/workflows/ci.yml` only when the limit is passed.
   - Expected: exit 0; the last mirror took 342.2 s, about 372 s are expected. Past 432 s it is repeated once alone; past
     459 s Wavefront Weaver moves to the next free group letter and both groups are measured. Tests are not cut to fit.
   - Check: `ci-mirror-c` (row 35): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     "PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver"`.
   - Requirements: exit gates of spec.md; P8.
-  - Depends on: T-R03G1806-051.
-- [ ] T-R03G1806-055 (lead) README and testing document.
+  - Depends on: T-R03G1806-051. — Verified 2026-12-27: ci-mirror-c exit 0 in 349.9 s, 1,206 tests
+- [X] T-R03G1806-055 (lead) README and testing document.
   - Files: `README.md` (the R03-G18 row and the date, staged as a blob), `docs/automatedtesting.md` (suites, counts,
     export route, pin rule, "Last updated").
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 36): `python3 scripts/validate_docs.py`.
   - Requirements: CLAUDE.md rules 16 and 17.
-  - Depends on: T-R03G1806-052, T-R03G1806-053, T-R03G1806-054.
+  - Depends on: T-R03G1806-052, T-R03G1806-053, T-R03G1806-054. — Verified 2026-12-27: docs exit 0; the README row and the testing entry of this gate stand, each figure with its run-check
 - [ ] T-R03G1806-056 (lead) The script tests, then the steering check.
   - Files: none.
   - Work: rows 37 … 39 alone and one after the other. No build, run-check, tick or ledger write of any gate runs beside
