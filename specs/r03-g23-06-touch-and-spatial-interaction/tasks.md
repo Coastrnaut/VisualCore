@@ -388,7 +388,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `documented-api-parameters`: `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters`
   - Requirements: CLAUDE.md rule 13; constitution II.
   - Depends on: T-011. — Verified 2026-12-27: commit 57c4c509c; api-update, api and both documented rows exit 0; six changed lines, 14 new
-- [ ] T-R03G2306-013 (lead) The reference regression, alone; the push; the window is closed.
+- [X] T-R03G2306-013 (lead) The reference regression, alone; the push; the window is closed.
   - Files: none. `<clone>` is made after `<w>`.
   - Work: `reference-1` in the repository, then `clone-equal-vc`, then `reference-2-x` from the clone. No other build,
     test or simulator run of any gate beside them. Read the
@@ -400,7 +400,7 @@ is written place/aim, aims are 0 east, 2 north, 4 west, 6 south, counterclockwis
   - Check: `clone-equal-vc`: `git diff --no-index --exit-code --stat Packages/VisualCore/Sources <clone>/Packages/VisualCore/Sources`
   - Check: `reference-2-x`: `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`
   - Requirements: constitution II-a; exit gates of spec.md.
-  - Depends on: T-012.
+  - Depends on: T-012. — Verified 2026-12-27: reference-1 3 of 3, clone-equal-vc empty, reference-2-x 4 of 4, so 7 of 7; pre-push scan of 7 commits 0 findings; pushed with this commit; the window is closed
 
 **Checkpoint:** both lifts are in HEAD and pushed. The next gate may open its window; Moire Observatory may install.
 
