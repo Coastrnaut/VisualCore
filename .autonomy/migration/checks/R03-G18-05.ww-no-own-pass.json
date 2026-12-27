@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha",
+    "--",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverLitDrawing.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:03:08+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.ww-no-own-pass.log",
+  "log_sha256": "06513172822d382bcd4b73ec378121f545d648f1512f8f8d223ac3b561e8abfa",
+  "name": "ww-no-own-pass",
+  "started": "2026-12-27T02:03:08+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--target",
+    "WavefrontWeaverScene"
+  ],
+  "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target WavefrontWeaverScene",
+  "elapsed_seconds": 28.043,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:03:36+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.host-release-build.log",
+  "log_sha256": "f4ca628f6f2d5df018f4694e8b03393948ff32de007294900e2109bfd67417bc",
+  "name": "host-release-build",
+  "started": "2026-12-27T02:03:08+00:00",
+  "timed_out": false
+}
