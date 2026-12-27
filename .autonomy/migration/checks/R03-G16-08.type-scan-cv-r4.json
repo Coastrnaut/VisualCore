@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--build-tests",
+    "--scratch-path",
+    ".build-typecheck",
+    "-Xswiftc",
+    "-Xfrontend",
+    "-Xswiftc",
+    "-warn-long-expression-type-checking=100"
+  ],
+  "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+  "elapsed_seconds": 13.364,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:47:19+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.type-scan-cv-r4.log",
+  "log_sha256": "7176d0fb932e6e87fae0b0058e29cc2e77925a062884e672cefa22f7abd5cb1b",
+  "name": "type-scan-cv-r4",
+  "started": "2026-12-27T06:47:06+00:00",
+  "timed_out": false
+}

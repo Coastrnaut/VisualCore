@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaults(Save|ExperienceCore)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'ColorVaults(Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 12.958,
+  "exit_code": 0,
+  "finished": "2026-12-27T06:47:06+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.cv-save-pinned-r3.log",
+  "log_sha256": "65ddb62988ac45d8c90310a33b3d0e90c5d62fc79ae67ab315124ffe82ce1c78",
+  "name": "cv-save-pinned-r3",
+  "started": "2026-12-27T06:46:53+00:00",
+  "timed_out": false
+}

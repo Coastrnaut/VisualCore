@@ -658,7 +658,9 @@ other.
   - Check: `script-tests-b` (row 43): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 44): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Requirements: none (repository tools).
-  - Depends on: T-R03G1608-036. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
+  - Depends on: T-R03G1608-036. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04
+    `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since
+    (docs/automatedtesting.md).
 - [ ] T-R03G1608-038 (lead) The CI read, deferred if need be.
   - Files: none.
   - Work: work never waits for CI. If the run is not finished, the tick says that the read is deferred by the owner
@@ -894,7 +896,8 @@ seven low gaps in tests and documents.
 - [X] T-R03G1608-049 (lead) Repeat the type scan as `type-scan-cv-r3` after removing the `ColorVaults*.build` folders of
   `.build-typecheck`, and quote new object files and warnings, per "Later code commits" and plan row 30 (partial). —
   Verified 2026-12-27: `type-scan-cv-r3` exit 0: 12 folders removed, 70 new object files, one warning (a captured `var`
-  in `ColorVaultsSceneTests`, older than this gate); fixed, and the 163 scene tests pass without it.
+  in `ColorVaultsSceneTests`, older than this gate); fixed in de7479271; `type-scan-cv-r4`
+  (70 objects, 0 Color Vaults warnings) and `ci-mirror-f-r3` (163 + 208 tests) exit 0 on that tree.
 - [X] T-R03G1608-050 (lead) Bring the test counts and the host time range of the README row and docs/automatedtesting.md
   to the state after convergence (61 on the host, 59 on iOS 27.2, 39 … 91 ms), per T-R03G1608-036 and -044
   (contradicts). — Verified 2026-12-27: README row and test document say 61 and 59 tests and 39 … 91 ms, as in
@@ -902,4 +905,8 @@ seven low gaps in tests and documents.
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G1608-051 (lead) Repeat rows 23, 24, 29, 30 and 32 on the tree with de7479271 as `cv-core-r2`, `cv-core-earlier-r2`, `cv-save-pinned-r3`, `type-scan-cv-r4` (0 Color Vaults warnings) and `ci-mirror-f-r3`, and name the records in the tick of T-R03G1608-049, per "Later code commits" and plan row 30 (partial).
+- [X] T-R03G1608-051 (lead) Repeat rows 23, 24, 29, 30 and 32 on the tree with de7479271 as `cv-core-r2`,
+  `cv-core-earlier-r2`, `cv-save-pinned-r3`, `type-scan-cv-r4` (0 Color Vaults warnings) and `ci-mirror-f-r3`, and name
+  the records in the tick of T-R03G1608-049, per "Later code commits" and plan row 30 (partial). — Verified 2026-12-27:
+  all five exit 0 on the tree with de7479271: 23, 208 and 38 tests, the scan with 70 new objects and 0 Color Vaults
+  warnings, the mirror with 163 + 208 = 371 tests; T-R03G1608-049 names the records.
