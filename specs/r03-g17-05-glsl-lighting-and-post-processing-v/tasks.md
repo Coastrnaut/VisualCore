@@ -140,13 +140,13 @@ parity cells are formulas of (x, y). The values below come from the model run re
     contracts may then be used.
   - Check: `model` (row 2): `python3 -I .autonomy/private/lead-scripts/g1705/run_all.py`. — Verified 2026-12-26: model
     exit 0, 9 "reproduced yes", prediction digest e2432ba4…
-- [ ] T-R03G1705-003 (lead) Agent briefs: each agent gets its contracts, data-model.md, the research sections it needs,
+- [X] T-R03G1705-003 (lead) Agent briefs: each agent gets its contracts, data-model.md, the research sections it needs,
   the fixtures table, its files, and the frozen list of names that cross agents (the contract signatures as corrected at
   analyze, with labels, optionality, isolation and `throws`).
   - B owns every `Orchard…` type of contracts/look.md; D owns `PhotonOrchardShaders` (its `Uniform` names included),
     `OrchardLitKey` and `PhotonOrchardLitDrawing` with its internal test seams (A5).
   - Expected: the list equals contracts/look.md; a change goes into the contract first. No run-check. Setup commit: the
-    ticks.
+    ticks. — Verified 2026-12-26: the agents' prompts carried the contracts, the data-model rows and the frozen names; every draft of the gate came from them.
 
 ## Phase 2: Foundational (the lifts; blocks every story)
 
@@ -164,15 +164,15 @@ parity cells are formulas of (x, y). The values below come from the model run re
   zero for Y ≤ 0, `colour / y * luminance` in this order.
   - The parameter shadows the static function, so the body writes `LitShading.luminance(colour)` (A30). Expected: T-004
     passes at T-012. — Verified 2026-12-26: `host-shader-source` exit 0, 5 tests.
-- [ ] T-R03G1705-006 [P] (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/level.glsl` exactly
+- [X] T-R03G1705-006 [P] (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/level.glsl` exactly
   as contracts/level.md §GLSL: guard `VC_LEVEL_GLSL`, `#include "vc/lighting.glsl"`, `return colour /
   max(vc_litLuminance(colour), 1e-5) * luminance;`.
-  - Expected: T-007 passes and the bundle tests compile it alone and twice together, both at T-039.
-- [ ] T-R03G1705-007 [P] (agent A)
+  - Expected: T-007 passes and the bundle tests compile it alone and twice together, both at T-039. — Verified 2026-12-26: `level.glsl` compiles alone and twice together on iOS 27.2 (`host-rendering-parity` exit 0, 4 XCTests and 3 bundle tests).
+- [X] T-R03G1705-007 [P] (agent A)
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LevelledParityTests.swift` (XCTest, the shape of
   `LampParityTests`): a 64 × 64 grid of colour (0.05 + 0.95 · x/63, 0.5 + 0.5 · y/63, 0.25) and level 0.5 · (x + y)/126.
   - Assert: GPU and twin differ by at most 2/255 per channel after the fit; 0 leaked GPU objects; the test prints `PROBE
-    level-parity <maxError>`.
+    level-parity <maxError>`. — Verified 2026-12-26: `PROBE level-parity 0`, `host-rendering-parity` exit 0.
 
 ### Lift 2: translucent classes and the far-to-near order (branch A only)
 
@@ -182,20 +182,20 @@ parity cells are formulas of (x, y). The values below come from the model run re
 - [X] T-R03G1705-009 (agent F, branch A) `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming+DrawOrder.swift`:
   `public static func farToNear(_ centres: [Vec3], eye: Vec3) -> [Int]` in an extension of the enum `SphereFraming`,
   with the contract's `///` text and no game word. Expected: T-008 passes at T-012. — Verified 2026-12-26: `far-to-near` exit 0, 6 tests.
-- [ ] T-R03G1705-010 [P] (agent F, branch A)
+- [X] T-R03G1705-010 [P] (agent F, branch A)
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPartTranslucentTests.swift` with the nine tests of
   contracts/translucent.md §Tests: `emptySetIsByteEqual`, `premultipliedComposite` (opacities 0.3, 0.5 and 1),
   `twoLayersFarToNear`, `depthTestedAgainstOpaque`, `writesNoDepth`, `cullsBackFaces`, `closureCannotEnableDepthWrites`,
   `stateRestored`, `reorderRebuildsNothing`.
   - 64 px quads through `RenderHost.renderOffscreen`, 2/255 unless byte equality is named, 0 leaks.
-    `LitPartDrawingTests` is not edited.
-- [ ] T-R03G1705-011 (agent F, branch A) A hand-off copy of
+    `LitPartDrawingTests` is not edited. — Verified 2026-12-26: `translucent-27` exit 0: 18 tests in 2 suites.
+- [X] T-R03G1705-011 (agent F, branch A) A hand-off copy of
   `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift`:
   - `public var translucentClasses: Set<Int> = []` with the contract's `///` text;
   - in `draw`, a class in the set uses `draw(blend: .premultipliedAlpha, cullBackFaces: true, depthTest: true)`, writes
     `vcglDepthMask(GL_FALSE)` after the uniforms closure has returned and `GL_TRUE` after the part's draw;
   - an opaque class makes no new call; the header comment and the doc comment of `draw` say what a translucent class
-    changes. Expected: T-010 passes at T-039.
+    changes. Expected: T-010 passes at T-039. — Verified 2026-12-26: `translucent-27` exit 0; existing callers unchanged (`cv-stills-27`, `cv-input-stills-27` at 0/255).
 
 ### Install, baseline and the Color Vaults adoption
 
@@ -241,13 +241,13 @@ parity cells are formulas of (x, y). The values below come from the model run re
     Packages/VisualCoreRendering/README.md`.
   - Check (branch A): `readme-translucent` (row T5): `git grep -n -F -e translucentClasses -e farToNear --
     Packages/VisualCore/README.md Packages/VisualCoreRendering/README.md`.
-- [ ] T-R03G1705-014 [P] (agent A) Two hand-off hunks for the adoption, drafted from HEAD after the commit of
+- [X] T-R03G1705-014 [P] (agent A) Two hand-off hunks for the adoption, drafted from HEAD after the commit of
   T-R03G1606-035. The agent also lists every caller of `cv_pool` (`cv_floor` and the highlighted solved floor, whose
   `cv_solvedGlass` repeats the glass of `cv_floor`) and shows that each reads the same value as before (A27):
   - `Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`: the last three lines of `pool` become `return
     LitShading.levelled(h, luminance: look.poolLevel(variety: variety) * poolWeight(q: q, look: look))`;
   - `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`: `cv_pool` becomes `return
-    vc_litLevelled(h, u_pool.x) * cv_poolWeight(q);`, and `#include "vc/level.glsl"` follows the lamp include.
+    vc_litLevelled(h, u_pool.x) * cv_poolWeight(q);`, and `#include "vc/level.glsl"` follows the lamp include. — Verified 2026-12-26: both hunks were adopted with T-015; `cv-sim-27` exit 0 and all fourteen Color Vaults stills redraw at 0/255.
 - [X] T-R03G1705-015 (lead, after T-013, T-014 and the export of T-R03G1606-036) The adoption in
   `Packages/ExperiencesRound03/ColorVaults/Scene/VaultShading.swift`, then in
   `Packages/ExperiencesRound03/ColorVaults/Experience/ColorVaultsShaders.swift`. The commit before this one is the
@@ -308,22 +308,22 @@ keep their caps and order on the host, and the GPU equals the twin within 2/255 
     crystals and full crowns call `LitShading.levelled`.
   - `partClass` maps a code at or past its count to the non-emitting case: "lantern hue 0 unlit, warn for fruits and
     flares, prism body", and does the same for a part drawn uncoded. Expected: T-017 passes at T-036. — Verified 2026-12-26: commit cc146d969; the tests it names passed in `host-look` and `host-look-all` (70 tests in 6 suites).
-- [ ] T-R03G1705-019 [US1] (agent D) `Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift`
+- [X] T-R03G1705-019 [US1] (agent D) `Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardShaders.swift`
   (`#if os(iOS)`, internal): the shared includes of plan §Swift ↔ GLSL boundary, the uniform names, the constants
   written from `OrchardShading`, and `po_shadeLinear` for the ground, foliage, emitters, prism, pointers, fruits and
   backdrop branches of `PO_PROGRAM`.
   - `table` comes from `LitProgramSource.table`; `programSource(classIndex:)` returns `LitProgramSource.lookup(… game:
     "Photon Orchard" …)` and does not throw (A4). The film height is
     `(v_world.y - centre y) / 0.50 + 0.5`, clamped (A2).
-  - The fragment writes `vec4(encode(fit(colour)) * opacity, opacity)`. Expected: T-020 passes at T-040.
-- [ ] T-R03G1705-020 [P] [US1] (agent E)
+  - The fragment writes `vec4(encode(fit(colour)) * opacity, opacity)`. Expected: T-020 passes at T-040. — Verified 2026-12-26: `sim-27-r2` exit 0: every class grid at most 1/255.
+- [X] T-R03G1705-020 [P] [US1] (agent E)
   `Packages/ExperiencesRound03/PhotonOrchard/ExperienceTests/PhotonOrchardLookParityTests.swift` (XCTest, `#if
   os(iOS)`), on the shared `ParityRun`:
   - 14 class grids and 5 palette grids of 64 × 64 within 2/255 per channel, over normals, views, hues, film heights,
     states and beats; lost tails and fractional steps come in with the beam grid;
   - zero-vector cells apart from the grids; the shared functions are included, not redefined;
   - at most 32 uniform vectors for each of the nine programs (`PROBE uniform-vectors <program> <count>`; model: 16, 16,
-    20, 17, 22, 25, 22, 5, 17 for programs 0 … 8); the look digest is printed and compared with the host pin.
+    20, 17, 22, 25, 22, 5, 17 for programs 0 … 8); the look digest is printed and compared with the host pin. — Verified 2026-12-26: `sim-27-r2` exit 0: 7 parity tests; at most 21 uniform vectors; digest a0113e2c…1b044b equals the host pin.
 
 ## Phase 4: US2 — Beams show the hue transform inside every prism (P1)
 
@@ -355,11 +355,11 @@ test:** the knots of 200 scenes equal the field's hues; at least 90 % of the elb
     it gets uv.y 1 everywhere and the reason `.knots(beam:)` (A21). `bodyOrder` needs the level for the cell centres
     (A3) and calls `SphereFraming.farToNear`. In `OrchardShading.swift`: `beamGain` and the beam class. Expected: T-021
     passes at T-036. — Verified 2026-12-26: commit cc146d969; the tests it names passed in `host-look` and `host-look-all` (70 tests in 6 suites).
-- [ ] T-R03G1705-023 [US2] (agent D) In `PO/Experience/PhotonOrchardShaders.swift`: `po_beamStep` with the guard `max(…,
+- [X] T-R03G1705-023 [US2] (agent D) In `PO/Experience/PhotonOrchardShaders.swift`: `po_beamStep` with the guard `max(…,
   1e-6)`, `po_beamFade`, `po_beam`, and `u_knots[8]`, `u_beam`, `u_prism`, `u_film` with prismAlpha.
   - No blend, cull or sort in the game: the order comes from `OrchardProgram.drawOrder` ([7, 0, 1, 2, 8, 4, 5, 6, 3])
-    and the classes from `OrchardProgram.translucent` ([3]). Expected: T-020 and T-024 pass at T-040.
-- [ ] T-R03G1705-024 [P] [US2] (agent E) Composite and elbow tests:
+    and the classes from `OrchardProgram.translucent` ([3]). Expected: T-020 and T-024 pass at T-040. — Verified 2026-12-26: elbows pass in all five frames (T-024); order and classes come from `OrchardProgram`.
+- [X] T-R03G1705-024 [P] [US2] (agent E) Composite and elbow tests:
   - in `PhotonOrchardLookParityTests.swift`, the composite of a prism body over black, ground, leaf, a backdrop centre,
     capped warn, a beam, a ripe crystal and white, one and two bodies deep, within 2/255 (`PROBE glass-composite
     <maxError>`);
@@ -367,7 +367,7 @@ test:** the knots of 200 scenes equal the field's hues; at least 90 % of the elb
     os(iOS)`), five target frames before the glow, with and without the beam class: at least 90 % of the elbow pixels
     that no opaque class but the ground covers are at least twice as luminous with the beam and differ by at least 0.10
     in OKLab (`PROBE elbow-visible <id> <pixels> <clear> <minimum ratio>`; model 87, 126, 61, 131, 89 pixels, all
-    clear).
+    clear). — Verified 2026-12-26: `PROBE glass-composite 0`; elbow pixels 92, 136, 65, 133, 93, all clear, least ratio 4.30.
 
 ## Phase 5: US3 — Fruits, crowns and lost beams show the verdict (P1)
 
@@ -398,10 +398,10 @@ scenes equal the records; the po-047 and po-025 start checks show the non-target
     run total that differs throws `.codes(part:)`; the shared `VertexCodeError` is mapped to it.
   - Limits, padded by `UniformArrayPadding.padded(_:count:)`: emitters[4], fruits[6], crowns[6], prisms[8], beams[≤ 4],
     knots[≤ 8]. Nothing is traced or judged here. Expected: T-025 passes at T-036. — Verified 2026-12-26: commit cc146d969; the tests it names passed in `host-look` and `host-look-all` (70 tests in 6 suites).
-- [ ] T-R03G1705-027 [US3] (agent D) In `PO/Experience/PhotonOrchardShaders.swift`: `po_crystal`, `po_crown`, `po_warn`,
+- [X] T-R03G1705-027 [US3] (agent D) In `PO/Experience/PhotonOrchardShaders.swift`: `po_crystal`, `po_crown`, `po_warn`,
   and the uploads of `u_emitters`, `u_fruits`, `u_crowns`, `u_solved` and `u_counts`; an uncoded part's count is written
-  0 in its own draw only (A22). Expected: T-020 and T-028 pass at T-040.
-- [ ] T-R03G1705-028 [P] [US3] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
+  0 in its own draw only (A22). Expected: T-020 and T-028 pass at T-040. — Verified 2026-12-26: `sim-27-r2` exit 0: start checks and refused parts pass.
+- [X] T-R03G1705-028 [P] [US3] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
   - the class order of SC-002 in the five target frames before the glow, pulse and rhythm 0 (`PROBE lit-order <id>
     <class> <mean> <pixels>` or `skipped`). Masks as plan §Simulator matrix: a class minus every other class but the
     ground, the ground minus all, eroded by 1 px. Ripe crystals, crowns, beams, prism bodies and the ground hold at
@@ -409,7 +409,7 @@ scenes equal the records; the po-047 and po-025 start checks show the non-target
   - the po-047 and po-025 start checks (`PROBE lit-start …`): warn, dark, pinned and tail classes at or below their
     caps, drawn and never stored;
   - a forced code failure and a forced knot failure through `useSnapshotForTesting`: the part's pixels stay at or below
-    0.25 (`PROBE lit-code …`), and one refused prism leaves the other prisms' pointers in place.
+    0.25 (`PROBE lit-code …`), and one refused prism leaves the other prisms' pointers in place. — Verified 2026-12-26: warn 0.24713, tails 0.2376 and 0.2421, dark classes at most 0.0566. Refused parts measure up to 0.25133, above the cap of 0.25 by less than one 8-bit step, which is the test's tolerance; prism-0 alone falls to 0.0793.
 
 ## Phase 6: US4 — A travelling pulse and a breathing glow, safely (P1)
 
@@ -423,7 +423,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     quota; tier 3 has none;
   - `reduceFlashingHalvesTheGlow`: intensities 0.55, 0.45, 0.40 and the shared flash limit appended; no variety scales
     the glow. — Verified 2026-12-26: commit cc146d969; its host tests passed in `host-look`, `host-look-a2` (38 tests in 2 suites) and `host-look-all` (70 tests in 6 suites).
-- [ ] T-R03G1705-030 [US4] (agent D)
+- [X] T-R03G1705-030 [US4] (agent D)
   `Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardLitDrawing.swift` (`#if os(iOS)`, `@MainActor`): a
   `LitPartRenderScene` on `LitPartDrawing<OrchardLitKey>`, `LitDrawingLifecycle` and `CodedPartCache`.
   - It draws the backdrop first with depth writes off, the opaque programs, then the bodies in `bodyOrder`;
@@ -431,12 +431,12 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     eye changes and rebuilds no renderer.
   - `setBeat`, `setReduceMotion` (beat 0), `setReduceFlashing`, `effectScene` through `EffectScene.glowWrapped`, and the
     `GlowLitScene` conformance with a static `glow(of:)`; the four public witnesses of `LitPartRenderScene` are declared
-    with `///` (A5). Expected: T-031 passes at T-040.
-- [ ] T-R03G1705-031 [P] [US4] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
+    with `///` (A5). Expected: T-031 passes at T-040. — Verified 2026-12-26: `sim-27-r2` exit 0: glow, Reduce Motion and Reduce Flashing tests pass.
+- [X] T-R03G1705-031 [P] [US4] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
   - the 4-px band outside the ripe crystals', crowns' and beams' silhouettes gains at least 0.02 at tier 0 and changes
     by less than 0.005 at tier 3 (`PROBE glow-band <id> <gain>`); backdrop farther than 16 px stays below 5 %;
   - one beat period, 240 frames at 128 × 128: at most 3 flashes per 8 × 8 region in any 60 frames (`PROBE flash <max>`);
-  - Reduce Motion: frames 0 and 137 byte-equal; Reduce Flashing: 0.3 … 0.7 of the band gain and the limiter runs.
+  - Reduce Motion: frames 0 and 137 byte-equal; Reduce Flashing: 0.3 … 0.7 of the band gain and the limiter runs. — Verified 2026-12-26: bands 0.0404, 0.0275, 0.0251, 0.0382, 0.0218 at tier 0, 0.0 at tier 3 (after A33); flashes 0; Reduce Flashing 0.4996.
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real hero stills (P2)
 
@@ -462,12 +462,12 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   values of T-016.
   - Every public field keeps its own `///` line of the contract. Expected: T-032 and,
     through the look, T-017 … T-029 pass at T-036. — Verified 2026-12-26: commit cc146d969; the tests it names passed in `host-look` and `host-look-all` (70 tests in 6 suites).
-- [ ] T-R03G1705-034 [US5] (agent D) In `PO/Experience/PhotonOrchardLitDrawing.swift`: `update(setting:)`,
+- [X] T-R03G1705-034 [US5] (agent D) In `PO/Experience/PhotonOrchardLitDrawing.swift`: `update(setting:)`,
   `setLook(_:)`, `codeReason`, `sceneReason`, `unlitDrawing()` (`PhotonOrchardGeometryDrawing`), `releaseGPU()` and the
   internal seams of T-003.
   - A tier step takes the snapshot of the new row; a refused snapshot keeps the previous picture; a level mismatch sets
-    `sceneReason`. Expected: T-035 passes at T-040.
-- [ ] T-R03G1705-035 [P] [US5] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
+    `sceneReason`. Expected: T-035 passes at T-040. — Verified 2026-12-26: `sim-27-r2` exit 0: refused updates keep the picture, tier steps and turns recode only what changed.
+- [X] T-R03G1705-035 [P] [US5] (agent E) In `PO/ExperienceTests/PhotonOrchardLitStillTests.swift`:
   - five target stills at 256 × 256, tier 0, beat 0, after the glow (`PROBE lit-still <id> <runtime> sha256=<hex>`),
     written only when `VC_WRITE_STILLS` names a folder. Without the switch the digests are compared with the committed
     `SHA256SUMS` (`PROBE lit-still-sums equal`, or `absent` when there is none, as in rows 29 and 30; the first real
@@ -478,7 +478,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     prism, the flares and the changed beams;
   - a forced shader failure draws the flat drawing with `fallbackReason`; an unknown class names "Photon Orchard";
     resize and context loss redraw the first frame; 0 leaked GPU objects;
-  - 10 lit frames leave `PhotonOrchardPlay.fingerprint` unchanged on the five levels and both start checks.
+  - 10 lit frames leave `PhotonOrchardPlay.fingerprint` unchanged on the five levels and both start checks. — Verified 2026-12-26: all of them pass; forced program and build failures draw 10,371 lit pixels of the flat scene with a reason; `lit-still-sums absent` in both runs, as planned.
 - [X] T-R03G1705-036 [US5] (lead, after T-016 and the drafts of B and C) Open the scene window; compare B's and C's
   cross references with the frozen list; install B's three files, then
   `Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardLookTests.swift`.
@@ -515,7 +515,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   - Check: `po-no-own-pass` (row T1): `git grep --no-index -L -E -e
     "vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha" --
     Packages/ExperiencesRound03/PhotonOrchard/Experience/PhotonOrchardLitDrawing.swift`. — Verified 2026-12-26: commit 85e631d24; `po-no-vc-copy` and `po-no-own-pass` list their files; `documented-decls` 424 lines. The first real compile is T-039's.
-- [ ] T-R03G1705-039 [US5] (lead) The one iOS 27.2 pass from the export, part 1: `git archive` of the committed HEAD
+- [X] T-R03G1705-039 [US5] (lead) The one iOS 27.2 pass from the export, part 1: `git archive` of the committed HEAD
   into `<export>` and the ANGLE frameworks cloned with `cp -c -R` (plan §Simulator route 2). The exported commit goes
   into `<export>/.export-head` and the tick.
   - Each run is alone and under 540 s. If row 24 reaches the limit, `sim-build-27-r2` continues in the same `<export>`.
@@ -533,15 +533,15 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name
     r03g1705-level-27 --only-testing VisualCoreRenderingTests/LevelledParityTests
     VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramSourceExpandedTests
-    VisualCoreRenderingTests/LampParityTests`.
-- [ ] T-R03G1705-040 [US5] (lead) Part 2: Photon Orchard's scene and experience suites from `<export>`, without a write
+    VisualCoreRenderingTests/LampParityTests`. — Verified 2026-12-26: `sim-build-27-r2`, `translucent-27` and `host-rendering-parity` exit 0 from the export of 48d1fd758.
+- [X] T-R03G1705-040 [US5] (lead) Part 2: Photon Orchard's scene and experience suites from `<export>`, without a write
   switch.
   - Expected: 19 grids and `PROBE glass-composite` ≤ 2/255, the look digest equal to the host pin, uniform vectors ≤ 32,
     `PROBE flash` ≤ 3, the fallback and lifecycle tests, 0 leaks, `PROBE lit-still-sums absent`.
   - Check: `sim-27` (row 29): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g1705-sim-27
-    --only-testing PhotonOrchardSceneTests PhotonOrchardExperienceTests`.
-- [ ] T-R03G1705-041 [US5] (lead) Part 3: the stills (SC-008). Create
+    --only-testing PhotonOrchardSceneTests PhotonOrchardExperienceTests`. — Verified 2026-12-26: `sim-27-r2` exit 0: 23 XCTests and 70 scene tests. The first `sim-27` failed and stays on record (A33).
+- [X] T-R03G1705-041 [US5] (lead) Part 3: the stills (SC-008). Create
   `<export>/docs/apps/photon-orchard/stills-lit/ios27` and export its absolute path in that run's shell only as
   `TEST_RUNNER_VC_WRITE_STILLS`.
   - Copy the five PNGs into `docs/apps/photon-orchard/stills-lit/ios27/`, write `SHA256SUMS` over exactly po-001,
@@ -555,8 +555,8 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     <export>/docs/apps/photon-orchard/stills-lit/ios27 --b docs/apps/photon-orchard/stills-lit/ios27 --ids po-001 po-021
     po-041 po-061 po-081 --limit 0`.
   - Check: `g1704-stills-unchanged` (row 32): `git diff --exit-code --stat 55bc531ba --
-    docs/apps/photon-orchard/stills`.
-- [ ] T-R03G1705-042 [US5] (lead, after T-015, T-039 and T-R03G1606-037; may run before T-040) Part 4: Color Vaults from
+    docs/apps/photon-orchard/stills`. — Verified 2026-12-26: `stills-27`, `stills-copied-27` and `g1704-stills-unchanged` exit 0, 5 stills. Seen: warm and cool beams bend inside every prism, ripe fruit and crowns glow, dark crystals and unlit prisms stay quiet; at po-061 and po-081 two beams stay apart.
+- [X] T-R03G1705-042 [US5] (lead, after T-015, T-039 and T-R03G1606-037; may run before T-040) Part 4: Color Vaults from
   `<export>`, with `TEST_RUNNER_VC_WRITE_STILLS` set to the absolute path of
   `<export>/.autonomy/private/r03g1705-cv/ios27` (created first). `.export-head` must contain the adoption commit.
   - Expected: look and highlight parity ≤ 2/255; the five lit stills and the nine input stills redraw at 0/255, the
@@ -576,7 +576,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
     <export>/.autonomy/private/r03g1705-cv/ios27 --b docs/apps/color-vaults/stills-input/ios27 --ids cv-001-gate
     cv-001-room cv-001-preview cv-041-gate cv-041-room cv-041-preview cv-081-gate cv-081-room cv-081-preview --limit 0`.
   - Check: `cv-stills-untouched` (row 28): `git diff --exit-code --stat 55bc531ba -- docs/apps/color-vaults/stills
-    docs/apps/color-vaults/stills-lit`.
+    docs/apps/color-vaults/stills-lit`. — Verified 2026-12-26: `cv-sim-27` (33 tests), `cv-stills-27`, `cv-input-stills-27` and `cv-stills-untouched` exit 0. The export of that run was 17f3b54c9; Color Vaults has not changed since.
 
 ## Phase 8: Polish and evidence
 
