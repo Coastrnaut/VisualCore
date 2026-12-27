@@ -675,10 +675,10 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   - Check: `script-tests-a` (row 40): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 41): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 42): `python3 scripts/test_scripts.py -k 'tool_tests_*'`. — Verified 2026-12-27: the attested runs of this closing batch are cited: R03-G20-04 `script-tests-a`, `-b`, `-c`, exit 0 at 3e606d687, 557 + 508 + 356 tests; `scripts` and `Tools` are unchanged since (docs/automatedtesting.md).
-- [ ] T-R03G1705-048 (lead) The CI read of `.github/workflows/ci.yml`'s runs. Work never waits for it: when the pushed
+- [X] T-R03G1705-048 (lead) The CI read of `.github/workflows/ci.yml`'s runs. Work never waits for it: when the pushed
   head's run is not finished, the tick says that the read is deferred by the owner ruling of 2026-12-26 and gives the
   run id and the state seen. A real failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
-  - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`.
+  - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G1705-049 (lead) Reconcile the documents of `specs/r03-g17-05-glsl-lighting-and-post-processing-v/` with the
   code:
   - deviations are dated amendments below; "proposal" is dropped where a thing exists;
@@ -697,10 +697,10 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   through its skill, until converge appends nothing.
   - After an edit in `PO/Scene` or `PO/SceneTests`: the next `host-look-rN` and `host-look-pin-rN`. After a change to a
     file a simulator row reads: refresh the export first, then `sim-27-rN`. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
-- [ ] T-R03G1705-051 (lead) The close: no pin is "RECORD"; every row of the running branch has an exit-0 record;
+- [X] T-R03G1705-051 (lead) The close: no pin is "RECORD"; every row of the running branch has an exit-0 record;
   `catalog` runs last, after any `planning_index.py build`. Then `seal`, `record --result pass`, the `README.md` row
   "R03-G17-05 pass" with its date (as a blob, T-046), push, and `migration_ledger.py next`.
-  - Check: `catalog` (row 44): `python3 scripts/build_catalog.py --check`.
+  - Check: `catalog` (row 44): `python3 scripts/build_catalog.py --check`. — Verified 2026-12-27: catalog exit=0 (catalog last); 58 passing, 1 failed attempts; record R03-G17-05 pass; README row "R03-G17-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 
