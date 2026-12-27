@@ -89,14 +89,14 @@ Rows 21 … 26, script tests one at a time, `ci-read`, converge until nothing is
 
 | Check | Value |
 |---|---|
-| `probe` (phase 1), `probe-r2`, `PROBE replay-ms` | after `probe`, after `probe-r2` |
-| `host-scene`, `host-scene-a2`, `host-scene-r2`, `pin-set` | after each |
-| Scene digests ag-001, ag-021, ag-041, ag-061, ag-081 (debug) | after `host-scene-a2` |
-| Every part closed by the shared validation | after `host-scene` |
-| `host-core` | after `host-core` |
-| Group a; group h and group a after a move | after `ci-mirror-a`; after `ci-mirror-h`, `ci-mirror-a-r2` |
-| `sim-27`, `stills-27`; still hashes and coverage | after `sim-27`, after `stills-27` |
-| `documented-decls` (expected 271) | after `documented-decls` |
-| Slow expressions | after `type-check-scan` |
-| Compile time of ag-077's target on tier 0, records digest (release) | after `compile-time` |
+| `probe` (phase 1), `probe-r2`, `PROBE replay-ms` | 8 and then 341 lines equal the model's `probe.txt`; 17,943.5 ms for the replay in debug |
+| `host-scene`, `host-scene-a2`, `host-scene-r2`, `pin-set` | exit 0 with 37, 37, 38 (`host-scene-r3`) and 1 tests, 72 … 75 s; `host-scene-r2` exit 1 (amendment A3) |
+| Scene digests ag-001, ag-021, ag-041, ag-061, ag-081 (debug) | `74abd9b3…`, `6da781a5…`, `c69a0b48…`, `435a7047…`, `924c564b…`; equal on macOS and iOS 27.2 |
+| Every part closed by the shared validation | yes: all parts of the 800 focus and 20 fixture scenes, `host-scene` |
+| `host-core` | exit 0, 176 tests in 15 suites |
+| Group a; group h and group a after a move | a 455 s; after the move h 132 s and a 337 s |
+| `sim-27`, `stills-27`; still hashes and coverage | `sim-27` exit 65 (A1); `sim-27-r2` and `stills-27` exit 0: 38 + 3 tests, 100 % drawn, 0 % stray; hashes in `SHA256SUMS` |
+| `documented-decls` (expected 271) | 271, 0 undocumented |
+| Slow expressions | none; `type-check-scan-r2` compiled every file again |
+| Compile time of ag-077's target on tier 0, records digest (release) | 17.0 ms; `d94f22a1…` holds in release |
 | iOS 26.5 digests and stills, runtime comparison | after X-R03-G23 |

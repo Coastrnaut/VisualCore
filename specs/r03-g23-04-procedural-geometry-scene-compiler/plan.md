@@ -37,7 +37,7 @@ through an export's `scripts/xcodebuild_package.py`; script tests in three parts
 experience target is empty on macOS (`#if os(iOS)`).
 **Project Type**: a game's scene and experience targets in `Packages/ExperiencesRound03`.
 **Performance Goals**: SC-R03G2304-008: compile time of the largest curriculum scene (ag-077 target, tier 0), printed
-by a release run and read against 50 ms, never asserted. Value: after `compile-time`.
+by a release run and read against 50 ms, never asserted. Value: 17.0 ms (`compile-time`).
 **Constraints**: every part closed; every scene within `FamilyBudget.round3(.crystalSolids, tier:)`; equal bits in one
 build configuration on host and iOS 27.2 (debug); no clock, no randomness, no global state; no device run before
 ImplementationLock-100; every run under 540 s.

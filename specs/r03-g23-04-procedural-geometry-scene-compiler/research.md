@@ -84,7 +84,7 @@ z → (0, 1, 0), scale 1/16. The frame is right-handed: x × y = (0, 1, 0).
   the fixtures and four extremes). Each solid is closed (every edge shared by two faces, V − E + F = 2) and keeps every
   original face.
 - At most 28 of 64 cuts (4 bevels + 24 chamfers); coefficients at most 2; the largest offset is 431.
-- The builder tests closure in Swift: after `host-scene`.
+- The builder tests closure in Swift: all 800 focus and 20 fixture scenes (`host-scene`).
 
 ## D3 — Facts and places
 
@@ -160,7 +160,7 @@ mark), 0.99 + 0.10 (n − 1) (pips of n sources) or 1.225 (stray diamond), which
 | ag-081 | 5.847 | 17.3 px | 1.04 | 3.8 | 4.2 |
 
 A rod of about one pixel is covered by at least one sample in most rows of pixels only; the coverage test allows one
-pixel of slack for this. Measured coverage and still hashes: after `sim-27`.
+pixel of slack for this. Measured: 100 % drawn, 0 % stray (`sim-27-r2`).
 
 ### Hidden badges
 
@@ -210,8 +210,8 @@ light's mark, none lies inside one, and 40 overlap a mark of another fan.
 
 Five pins: ag-001, ag-021, ag-041, ag-061 and ag-081 at their targets, tier 0. They start as "RECORD", print
 `PROBE scene-digest <id> <hex>` and are written after two agreeing exit-0 host runs; `pin-set` fails while one is
-left. Values: after `host-scene-a2`. The optimiser changes the last bit of sine and cosine (R03-G21-04), so pins are
-compared only in debug builds; records digests hold in every build. iOS 26.5 at X-R03-G23.
+left. Values: quickstart, §Measured values. The optimiser changes the last bit of sine and cosine (R03-G21-04), so
+pins are compared only in debug builds; records digests hold in every build. iOS 26.5 at X-R03-G23.
 
 ## D11 — CI
 

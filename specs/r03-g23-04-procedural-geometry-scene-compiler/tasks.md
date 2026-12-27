@@ -606,15 +606,15 @@ SHA-256.
 
 ## Phase 10: Polish, evidence and close
 
-- [ ] T-R03G2304-032 (lead) Documented declarations.
+- [X] T-R03G2304-032 (lead) Documented declarations.
   - Files: contracts/scene.md, if a name differs.
   - Work: every public declaration of the four library files is in the contract under its installed name.
   - Expected: 271 public declarations (208 + 52 + 11), 0 undocumented.
   - Check: `documented-decls` (row 21): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2304-ag-api.txt --update`.
   - Requirements: FR-R03G2304-001.
-  - Depends on: T-R03G2304-031.
-- [ ] T-R03G2304-033 (lead) The slow-expression scan and the release run.
+  - Depends on: T-R03G2304-031. — Verified 2026-12-26: documented-decls exit 0, 271 public declarations (208 + 63), 0 undocumented
+- [X] T-R03G2304-033 (lead) The slow-expression scan and the release run.
   - Files: none.
   - Work: `touch` every Swift file of this gate before row 22, since only a compiled file can warn (plan §Run-checks);
     the log must name the module's sources as compiled. Search it for a warning with an Aurora Geode file name. The
@@ -630,8 +630,8 @@ SHA-256.
     Packages/ExperiencesRound03 --no-parallel --filter
     'AuroraGeodeSceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'`.
   - Requirements: SC-R03G2304-004, SC-R03G2304-008; US4-1.
-  - Depends on: T-R03G2304-032.
-- [ ] T-R03G2304-034 (lead) One CI group, no stale manifest, nothing else touched.
+  - Depends on: T-R03G2304-032. — Verified 2026-12-26: type-check-scan-r2 exit 0 after the module's build folders were removed: 38 new objects for 34 Swift files, no slow expression (the first scan compiled nothing and proves nothing). compile-time exit 0, 2 tests in release: the records digest d94f22a1… is asserted and holds, PROBE compile-ms 16.967 against 50 ms
+- [X] T-R03G2304-034 (lead) One CI group, no stale manifest, nothing else touched.
   - Files: none.
   - Work: read `git show --stat` of the gate's commits for a path of §Conventions "Not touched".
   - Expected: row 24 prints exactly one filter line, of the group measured in T-028; row 25 prints all nine names.
@@ -644,8 +644,8 @@ SHA-256.
     docs/apps/polar-waveglass/package-manifest.json docs/apps/prism-symphony/package-manifest.json
     docs/apps/ripple-clockwork/package-manifest.json`.
   - Requirements: none (repository hygiene).
-  - Depends on: T-R03G2304-033.
-- [ ] T-R03G2304-035 (lead) Documents, with counts as the logs print them.
+  - Depends on: T-R03G2304-033. — Verified 2026-12-26: ag-in-one-group exit 0, one filter line (group h); manifest-none exit 0, nine names; the six commits of this gate touch no path of the list Not touched
+- [X] T-R03G2304-035 (lead) Documents, with counts as the logs print them.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: the R03-G23 row says "R03-G23-04 implemented, close pending", with the date, the nine installed kind names and
     the suite names; stills are named as simulator frames. The edit is made on a copy of `git show HEAD:README.md`,
@@ -655,7 +655,7 @@ SHA-256.
   - Expected: exit 0. Docs commit; push.
   - Check: `docs` (row 26): `python3 scripts/validate_docs.py`.
   - Requirements: none (documents).
-  - Depends on: T-R03G2304-034.
+  - Depends on: T-R03G2304-034. — Verified 2026-12-26: README row "implemented, close pending" with the nine kinds and the suite names, staged as a blob; docs/automatedtesting.md entry; docs exit 0, 638 dossiers, 0 problems. The push is still open
 - [ ] T-R03G2304-036 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no other build, run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each
@@ -836,3 +836,11 @@ before it. P8 … P10 stand in this file. P4: the lead alone edits `ci.yml`, so 
    normal (0, 1, 0). Phase Garden's bed has the same builder (R03-G21-05).
 3. **A3 — `host-scene-r2` (exit 1) was started before the pins were written in** (T-025); `host-scene-r3` replaces it.
 4. **A4 — Group a took 455 s**, so Aurora Geode has its own CI group h (T-028).
+
+## Hand-overs (2026-12-26)
+
+- **R03-G23-05**: translucent curtains, with a readability check on ag-021, ag-061, ag-081 and the starts of ag-001 and
+  ag-082 (plan R1); the pips over the sources, which cannot be read at 256 px; the diamond's height; the moving fan (Q5,
+  C8); the bed's flat top lit with the normal (0, 1, 0) (A2).
+- **R03-G23-06**: the hit distances and one framing per level (plan R2).
+- **X-R03-G23**: the scene suites and stills on iOS 26.5, `stills/ios26`, both runtimes within 2/255.

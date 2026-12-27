@@ -11,10 +11,10 @@ R03-G17-03, R03-G20-03 and R03-G21-03 curricula, R03-G20-03 with the `CellGrid.s
 lifts, R03-G21-03 with `IndexPermutations`; R03-G19-02, R03-G20-02, R03-G21-02, R03-G22-02, R03-G23-02, R03-G24-02 and
 R03-G25-02 solvers, two block-search lifts and the unit-cost dial search; R03-G16-04, R03-G17-04, R03-G18-04 and
 R03-G19-04 scenes, `Mesh.sectorRing`, `MeshOutline.hueGlyph`, `LatticeLayout` and `MeshOutline.glyphShape`; R03-G16-06's
-touch input, R03-G20-04's and R03-G21-04's scenes with `Mesh.beads`, R03-G22-03's and
+touch input, R03-G20-04's, R03-G21-04's and R03-G23-04's scenes with `Mesh.beads`, R03-G22-03's and
 R03-G23-03's curricula; R03-G16-07's marks and guide; R03-G16-05's
-GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Aurora Geode, Snowflake
-Foundry and Geode Locksmith in group a, Pendulum Timeglass and Time-Lock Labyrinth in group e; on 2026-12-26 group a took 353 s, d 329 s,
+GLSL look and `LitShading.lamp`; Polar Waveglass and Color Vaults in CI group d, Photon Orchard, Snowflake
+Foundry and Geode Locksmith in group a, Pendulum Timeglass and Time-Lock Labyrinth in group e, Aurora Geode in group h (132 s); on 2026-12-26 group a took 337 s, d 329 s,
 e 290 s and f 94 s; group c reached 455 s, so Phase Garden and Moire Observatory moved to a new group g; then c 315 s and g 150 s).
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
@@ -1347,6 +1347,18 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   build compile a file again: nine `type-check-scan` runs ended with exit 0 and few or no new objects. Remove the
   game's own `*.build` folders in `.build-typecheck` first, then count the objects newer than a stamp; there must be at
   least one for every Swift file. All nine repeats (`type-check-scan-r2`, 6 to 9 s each) had no slow expression.
+- **A dark flat part can fail a coverage test without a fault in its shape** (R03-G23-04, 2026-12-26).
+  - Aurora Geode's scene has nine part kinds. Probe in two phases (8, then 341 lines equal the Python model), RECORD path
+    (`host-scene`, `host-scene-a2`, five agreeing `PROBE scene-digest` values, pinned, `host-scene-r3` with 38 tests in 3
+    suites, `pin-set`). `host-scene-r2` failed because it was started before the pins were written: never send a run in
+    parallel with the edit it depends on.
+  - `sim-27` drew 92.7 to 94.2 % of the covered pixels, the limit is 95 %. All missing pixels lay on the far side of
+    the bed: `Mesh.band` with inner radius 0 smooths its normals over the rim, so a flat disc is shaded like a dome and
+    its far side gets ambient light only. The bed's colour was too dark for the lit threshold of 8 there. Paint the
+    pixels at or below the threshold red and look at the picture before touching a limit. The colour was changed, no
+    limit; `sim-27-r2` (38 + 3 tests) draws 100 % with 0 % stray.
+  - Group a took 455 s with these suites, above the 432 s line, so the game has its own group h (132 s; a then 337 s).
+  - Five stills in `docs/apps/aurora-geode/stills/ios27` (simulator frames). iOS 26.5 follows at X-R03-G23.
 - **An exact placement counter as the repair probe of a stored curriculum** (R03-G23-03, 2026-12-26).
   - Path as at R03-G22-03, with two more steps: `counter-solver` first proves the counter against the solver, and
     `proof-measure` times proofs and oracles with `--no-parallel`.
