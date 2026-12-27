@@ -563,11 +563,11 @@ oracles.
 - [X] T-R03G2203-056 (Lead) Document checks. Expected: both exit 0. Check: run-check `docs` = `python3
   scripts/validate_docs.py`; run-check `autocreator` = `python3 scripts/validate_autocreator.py`. After: 055. Refs:
   archived prompt (documentation). — Verified 2026-12-26: docs and autocreator exit 0
-- [ ] T-R03G2203-057 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion
+- [X] T-R03G2203-057 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion
   success for a stated headSha. Work never waits for a queued run: if it has not completed, the read is deferred, the
   gate record says "CI read deferred" with the run id and no claim of success, and the read is done later. A failure
   is fixed before the next gate. Check: run-check `ci-read` = `gh run view <run id> --json
-  conclusion,headSha,status,workflowName`, or the deferral sentence. After: 055. Refs: SC-R03G2203-008.
+  conclusion,headSha,status,workflowName`, or the deferral sentence. After: 055. Refs: SC-R03G2203-008. — Verified 2026-12-26: CI read deferred (owner's ruling of 2026-12-26). Run 52036946061 was pending; runs 52025726166 and 52023867461 were cancelled, no green run is claimed. The commits of this gate are not pushed yet
 - [X] T-R03G2203-058 (Lead) Reconcile the documents with the source: contract, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick; `docs-r2` if a file changed. After: 056. Refs:
@@ -577,11 +577,11 @@ oracles.
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-rN` and, if a
   shipped or test file changed, `core-27-x-r2`. Expected: the last run appends no task. Check: its result, quoted.
   After: 058. Refs: all. — Verified 2026-12-26: converge round 1 appended nothing (12 requirements, 9 edge cases, 17 decoder refusals)
-- [ ] T-R03G2203-060 (Lead) Close. No "RECORD" pin in `MO/CoreTests` (`pinnedDigest` holds 64 hex digits), all tasks
+- [X] T-R03G2203-060 (Lead) Close. No "RECORD" pin in `MO/CoreTests` (`pinnedDigest` holds 64 hex digits), all tasks
   ticked, tree clean for this gate's paths. Then `catalog` as the last run-check, then seal and record with
   `scripts/migration_ledger.py`, then commit, scan and push. Expected: the gate recorded with the CI statement of 057;
   `next` names the next gate. Check: run-check `catalog` = `python3 scripts/build_catalog.py --check`; the output of
-  `status`. After: 054, 057, 059. Refs: all.
+  `status`. After: 054, 057, 059. Refs: all. — Verified 2026-12-26: catalog exit=0 (catalog last); 28 passing, 0 failed attempts; record R03-G22-03 pass; README row "R03-G22-03 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map (31 names, each in exactly one task)
 
