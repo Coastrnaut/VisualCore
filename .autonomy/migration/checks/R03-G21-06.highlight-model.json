@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2106/hl_gains.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2106/hl_gains.py",
+  "elapsed_seconds": 13.911,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:00:15+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.highlight-model.log",
+  "log_sha256": "aebfe3e817be40092be2a5012fcc0b29962f53f40dfe3c528d75d940736bc239",
+  "name": "highlight-model",
+  "started": "2026-12-27T13:00:01+00:00",
+  "timed_out": false
+}

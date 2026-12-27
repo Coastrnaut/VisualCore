@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2006/gain_model.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2006/gain_model.py",
+  "elapsed_seconds": 46.902,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:59:57+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.gain-model.log",
+  "log_sha256": "884c102415cf1c614f45dc966074d5a607f3b7f5877df83333c04c4616047e01",
+  "name": "gain-model",
+  "started": "2026-12-27T12:59:10+00:00",
+  "timed_out": false
+}

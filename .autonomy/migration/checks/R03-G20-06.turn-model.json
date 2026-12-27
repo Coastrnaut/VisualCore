@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2006/quarter_turn.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2006/quarter_turn.py",
+  "elapsed_seconds": 2.535,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:59:10+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.turn-model.log",
+  "log_sha256": "ad857a51c79eec5790a4427d5abff6d5df329d83147f25d305b09e75a36c7b9f",
+  "name": "turn-model",
+  "started": "2026-12-27T12:59:07+00:00",
+  "timed_out": false
+}

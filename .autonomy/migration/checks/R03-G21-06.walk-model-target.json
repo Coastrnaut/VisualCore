@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2106/walks.py",
+    "target",
+    "own",
+    "10"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2106/walks.py target own 10",
+  "elapsed_seconds": 163.739,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:05:40+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.walk-model-target.log",
+  "log_sha256": "1f258f3c8a98b199dbbf2451f1a36b210257d565e51522ee39d740f3f14e4ce8",
+  "name": "walk-model-target",
+  "started": "2026-12-27T13:02:56+00:00",
+  "timed_out": false
+}

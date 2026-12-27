@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2006/pane_order.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2006/pane_order.py",
+  "elapsed_seconds": 3.559,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:00:01+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.pane-model.log",
+  "log_sha256": "b47704eeb0ae10b41b09c761da118ebccc8f0153c163e841c0bce1a5177cc890",
+  "name": "pane-model",
+  "started": "2026-12-27T12:59:58+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2006/find_model.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2006/find_model.py",
+  "elapsed_seconds": 0.817,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:59:58+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.find-model.log",
+  "log_sha256": "1b971bc2d39589ac771193c1f2a324eeed71f970efaf9b6013133662865fbf07",
+  "name": "find-model",
+  "started": "2026-12-27T12:59:57+00:00",
+  "timed_out": false
+}

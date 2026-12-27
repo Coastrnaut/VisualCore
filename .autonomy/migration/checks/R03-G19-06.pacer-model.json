@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g1906/pacer_series.py",
+    "10"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g1906/pacer_series.py 10",
+  "elapsed_seconds": 113.811,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:55:03+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.pacer-model.log",
+  "log_sha256": "96313807f3917b9ac585e9aa0a8f4539e68c0edf4b2ca26c22e3c28308199695",
+  "name": "pacer-model",
+  "started": "2026-12-27T12:53:09+00:00",
+  "timed_out": false
+}

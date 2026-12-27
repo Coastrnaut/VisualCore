@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2006/memory_model.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2006/memory_model.py",
+  "elapsed_seconds": 0.081,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:00:01+00:00",
+  "gate": "R03-G20-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-06.memory-model.log",
+  "log_sha256": "913461db95983284da265c37c728a0941fff4339d7f1f3e2f6361303c140f9ea",
+  "name": "memory-model",
+  "started": "2026-12-27T13:00:01+00:00",
+  "timed_out": false
+}

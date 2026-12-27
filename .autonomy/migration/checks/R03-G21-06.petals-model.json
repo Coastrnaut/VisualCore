@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g2106/petals_all.py"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g2106/petals_all.py",
+  "elapsed_seconds": 0.222,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:00:16+00:00",
+  "gate": "R03-G21-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-06.petals-model.log",
+  "log_sha256": "833d627684e89874fb2e86ee1ac37b50d0baaa1239bb6d18d75a2fc7bd5eae1b",
+  "name": "petals-model",
+  "started": "2026-12-27T13:00:16+00:00",
+  "timed_out": false
+}
