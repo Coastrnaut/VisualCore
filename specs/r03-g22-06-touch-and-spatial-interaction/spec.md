@@ -47,10 +47,10 @@ Canonical overrides:
   - the twist-control flow `TwistControlGesture` / `TwistTarget` / `TwistControlSession` with `TwistInputSettings`,
     `RingTwist`, `SteppedDrag` and `SteppedCommit`: a dial is `.control(dial, twist:, limit:)`;
   - `SceneSelectionCycle`, `SelectionHighlight`, `SceneKeyInput`, `SceneHistoryCommandMap`, `SceneAnnouncements`,
-    `SceneElement`, `SceneInteractionView`, `PuzzleSlotStrip`, `DrawnStatePacer`, and the highlight uniforms with
-    `GLSL/vc/highlight.glsl`.
+    `SceneElement`, `SceneInteractionView`, `PuzzleSlotStrip`, `BlendPacer` (R03-G23-06), and the highlight uniforms
+    with `GLSL/vc/highlight.glsl`.
 - **What is deliberately not used, because the game has no time and no slots:** `TickPacer`, `TickScrub`,
-  `TickScrubSession`, `PuzzleTimeStrip`. What fits instead: a turned dial with a free preview, `DrawnStatePacer` for the
+  `TickScrubSession`, `PuzzleTimeStrip`. What fits instead: a turned dial with a free preview, `BlendPacer` for the
   picture, and `PuzzleSlotStrip` as a plain row of equal cells (dials above, values below), as Phase Garden uses it for
   its second row. `CarryGesture` / `CarrySession` are not used either; nothing is carried.
 - **Device-only items:** touch latency, feel, VoiceOver and hardware keyboards on D1 → D2 → D3, only after
@@ -457,7 +457,7 @@ series and simulator frames of the fastest input keep the flash rules.
   - Selection is always also given by the focus frame of the row and in words. With nothing selected, no camera set and
     the same size the picture is bit-identical to R03-G22-05.
 - **FR-R03G2206-008** (calm pacing): Every change of the picture MUST go through one frame-indexed paced state: level,
-  setting with preview, selection and highlight gain. It is built on `DrawnStatePacer`.
+  setting with preview, selection and highlight gain. It is held by the shared `BlendPacer`.
   - A wanted setting that differs from the drawn one in one dial is a blend with the length R03-G22-05 gives (22 … 27
     frames in the curriculum). Any other setting, another level, Reduce Motion or the fallback: a cut.
   - A blend that has begun is finished first; then the newest wanted state follows. A change of selection or
@@ -623,8 +623,9 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
     does not know the selection names the lit dial on mo-082, eight dials and 12 stars after its stored solution, one of
     the two most crowded pictures of the curriculum (mo-091 is the other), at 256 × 256 and at 390 × 844 pixels, from
     the picture alone, and says whether the stars can still be told apart; the answer is written into the task and into
-    quickstart.md. After a wrong answer no still is committed: the own shape of R03-G22-07 is brought forward into this
-    gate as a new task, and the look is repeated. The gain is not raised;
+    quickstart.md. The count of the stars is recorded and decides nothing here. After a wrong or unsure answer no still
+    is committed: the own shape of R03-G22-07 is brought forward into this gate as a new task, and the look is repeated.
+    The gain is not raised;
   - with nothing selected, no camera set and 256 × 256 the five R03-G22-05 stills are byte-identical to `SHA256SUMS` on
     iOS 27; on every version a picture before a highlight and after it was cleared is byte-identical.
 - **SC-R03G2206-008** (replay and stills): A transcript replayed twice, and on host and iOS 27.2, gives the same action
@@ -652,9 +653,9 @@ These walks hold no highlight change and no level change; the second table does.
   rest all stay at 2 flashes or fewer. This differs from Phase Garden, whose steps need 6.
 - **Cuts to and fro reach 3 flashes, the limit, without a margin.** The 10 frames set the worst case and must never
   shrink. This feature uses 16 (FR-008).
-- Lighting a dial changes a region by up to 0.121, which is a swing of its own. So the selection must be paced together
-  with the setting, not beside it (FR-008). In regions that hold a dial a blend changes at most 0.095 after its first
-  frame.
+- Lighting a dial changes a region by up to 0.150 (corrected at analyze; the first walks gave 0.121), which is a swing
+  of its own. So the selection must be paced together with the setting, not beside it (FR-008). In regions that hold a
+  dial a blend changes at most 0.095 after its first frame.
 
 The model repeated at plan, with selection changes at gain 1.0, level changes and blends that meet a highlight: 66 walks
 of 180 frames in 11 levels, every wish served as early as the rule allows (research.md D1).
@@ -759,11 +760,12 @@ and undo by turns.
 
 ## Shared code and lifts
 
-- **No change to VisualCore is needed** by this draft. All pieces named above exist.
+- **This gate changes nothing in VisualCore.** All pieces named above exist but `BlendPacer`, which the VisualCore
+  window of R03-G23-06 brings; the tasks that need it wait for that commit.
 - **The frame driver, decided at plan: no lift.** `WavefrontWeaverFrameDriver` only cuts, owns its drawing and lives on
-  the main actor. This game needs blends of any length beside cuts and a part that runs on the host. So the pure
-  `MoirePicturePacer` stands in the game's Scene module over the shared `DrawnStatePacer`; the drawing plays its
-  answers.
+  the main actor. This game needs blends of any length beside cuts and a part that runs on the host. That is the
+  shared `BlendPacer` (corrected at analyze, A2; the plan had a pacer of this game's own). The game keeps its picture
+  and the rule when a change blends; the drawing plays the pacer's answers.
 
 ## Handed to later gates
 
@@ -822,7 +824,7 @@ Paths lie in `Packages/ExperiencesRound03/MoireObservatory/` unless a full one i
 - `Scene/MoireObservatoryInputMap.swift`: keys, accessibility commands, readings, texts, settings.
 - `Experience/MoireObservatoryInputView.swift`: the thin adapter over the shared input view.
 - `Experience/MoireObservatoryDialStrip.swift`: dial row and value row over the shared strip.
-- `Scene/MoirePicturePacer.swift`: the paced state and its blends, without GL.
+- `Scene/MoirePicture.swift`: the paced picture and its rule for a blend, without GL.
 - `SceneTests/MoireObservatoryInteractionTests.swift`, `SceneTests/MoireObservatoryPacingTests.swift`,
   `SceneTests/MoireObservatoryHighlightTwinTests.swift` and `SceneTests/Fixtures/interaction-transcripts.json`.
 - `ExperienceTests/MoireObservatoryInputTests.swift`, `…HighlightParityTests.swift`,
@@ -841,5 +843,6 @@ The final cut is the file table of plan.md.
 - The presenter (frame loop, screen and registration) arrives at later gates; this feature is tested with a scripted
   frame index of at most 60 a second. At 120 a second the 16 frames would allow 4 flashes.
 - A picture change other than a blend is one step up or down in each region, and a blend passes each region once in one
-  direction; the flash model checks the second on its walks, the simulator on its series.
+  direction; the flash model checks the second on its walks, the simulator on its series. The bound of 2 flashes rests
+  on this. At analyze it was searched for directly, light joined to the blend included (research D1).
 - The sky of a level never changes size, so the authored view and the dial places do not depend on the setting.

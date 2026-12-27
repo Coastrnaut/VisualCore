@@ -85,14 +85,21 @@ public enum MoireObservatoryPicking {
 }
 ```
 
-- **Two passes.** `pick` first asks `ScenePicker.touchHit` with all pickables and no fallback. A star, dial, disc, lock
-  mark or the sky field answers. The console or no hit at all leads to a second call without the blockers, in which only
-  dials and stars may win the fallback. Board, back and frame give `.blocker`; nothing in both passes gives `.none`.
+- **Two passes.** `pick` first asks `ScenePicker.pick(touch:viewport:viewProjection:among:touchRadius:)` with all
+  pickables and takes only a `.geometric` result: a mast is a capsule, and for capsules the picker answers a near miss
+  by itself. A star, dial, disc, lock mark or the sky field answers. Board, back and frame give `.blocker`. The console
+  or no surface hit leads to the second pass; nothing in both passes gives `.none`.
+- **Second pass: the nearest on the screen.** Two questions with the same radius: `ScenePicker.pick` over the masts
+  alone, whose `point` is projected with `ScreenProjection.project` for its distance to the touch, and
+  `nearestProjectedMesh` over the dials (`MeshScreenHit.screenDistance`). The smaller distance wins, within 1e-9 the
+  dial. One `touchHit` with a fallback would not do: it asks for a dial only when no mast is near, so a mast 21 points
+  away would beat a dial 1 point away.
 - **From behind** (the eye lies behind the console plane) no dial may win: a dial or disc hit counts as `.blocker` and
   the second pass is not made.
 - **Drawn cap radius.** `MoireShading.capRadius` (exists) with the units per pixel of `view` at the cap. The look
   table's `capShare` and `capLimit` are the same in all four tiers, so the snapshot's tier picks the look. `view`
-  takes the window in points: the rule only uses the share of the short side, so points and pixels give one radius.
+  takes the window in points, each side rounded to the nearest whole number and at least 1: the rule only uses the
+  share of the short side, so points and pixels give one radius.
 - **Sky field.** A hit is rounded to the nearest whole point and clamped into the sky.
 - **Targets.**
 
@@ -202,7 +209,10 @@ extension MoireObservatoryInteraction: TwistTouchHandling {
 - A scene or play of another level clears selection and preview; every part only blocks. A new level gets a new
   controller.
 
-### Pacer
+### Picture and pacing
+
+The pacer is the shared `BlendPacer` with its answer `BlendPaint` (VisualCoreParameters). R03-G23-06 brings both in its
+VisualCore window; their contract is its contracts/interaction.md. This game writes no pacer. It keeps what is its own:
 
 ```swift
 /// Everything play can change in the picture.
@@ -213,26 +223,19 @@ public struct MoirePicture: Sendable, Equatable {
     public let gain: Double
     /// Without a dial `gain` is stored as 0, so it cannot cause a cut.
     public init(levelID: String, setting: MoireSetting, dial: MoireDialID?, gain: Double)
+    /// `BlendPacer(blendGap: settings.cutGap, cutGap: settings.cutGap)`: one gap for both. One per screen, kept across
+    /// levels.
+    public static func pacer(_ settings: MoireInputSettings = .standard) -> BlendPacer<MoirePicture>
+    /// The rule for `BlendPacer.paint(at:wanted:length:next:)`: always goes to `wanted`, and may blend when the level
+    /// is the same and exactly one dial differs, whatever dial or gain is lit.
+    public static func next(_ shown: MoirePicture, _ wanted: MoirePicture) -> (picture: MoirePicture, blends: Bool)
 }
-/// What to draw on one frame.
-public enum MoirePaint: Sendable, Equatable {
-    /// Keep the picture.
-    case hold
-    /// Show the picture at rest, at once.
-    case cut(MoirePicture)
-    /// Frame `frame` of `length` of the blend from a setting to `to`. Dial and gain of `to` are lit from frame 0.
-    case blend(from: MoireSetting, to: MoirePicture, frame: Int, length: Int)
-}
-/// The frame-indexed pacer of the picture; one per screen, kept across levels.
-public struct MoirePicturePacer: Sendable, Equatable {
-    /// The picture at rest, or at the end of the running blend; nil before the first frame.
-    public var shown: MoirePicture? { get }
-    public init(settings: MoireInputSettings = .standard)
-    /// The paint of frame `frame`. `length` is the drawing's `pacedLength`; 0 (Reduce Motion, or a
-    /// `fallbackReason`) makes every new change a cut. A blend that already runs keeps the length it began with.
-    public mutating func paint(at frame: Int, wanted: MoirePicture, length: Int) -> MoirePaint
-}
+/// What to draw on one frame. Dial and gain of `to` are lit from frame 0 of a blend.
+public typealias MoirePaint = BlendPaint<MoirePicture>
 ```
+
+`length` is the drawing's `pacedLength`; 0 (Reduce Motion, or a `fallbackReason`) makes every new change a cut. A blend
+that already runs keeps the length it began with. With both gaps equal the shared table reads for this game:
 
 | State | Answer |
 |---|---|
@@ -245,7 +248,8 @@ public struct MoirePicturePacer: Sendable, Equatable {
 | anything else that differs, also only dial or gain | `cut(wanted)`, a start |
 | the frame index falls back | a running blend ends as `cut(to)`; else `hold`; the gap counts from this frame |
 
-A start is counted by `DrawnStatePacer.state(at:wanted:)` (exists).
+- **What the shared pacer does not do for this game:** it takes any gap from 1, so the lowest value 16 is checked by
+  `MoireInputSettings`; its `blend` carries the whole picture as `from`, so `show` takes `from.setting`.
 
 Not in `MoirePicture`, so not paced: camera, beat, quality tier and the look of Increase Contrast
 (`setIncreasedContrast`, exists). With both gains at 1.0 a switch of Increase Contrast is no wish of the pacer; the
@@ -418,12 +422,19 @@ public struct MoireObservatoryDialStrip: View {
 ```
 
 - **`show`.** `hold`: nothing. `cut(p)`: `update(p.setting)`, then `setHighlight(p.dial, gain: p.gain)`. `blend`:
-  `setChange(from:to:frame:length:)`, then `setHighlight` of `to`. A picture of another level changes nothing. When
-  the scene cache refuses (`sceneReason`), the highlight stays as it was too.
-- **Camera.** The lit drawing hands its camera to a running fallback on every change and to `unlitDrawing()` when it
-  makes one. With nil, the flat drawing now frames for the shape of the view through
-  `MoireView(snapshot:width:height:)`, as the lit one does; on a square both cameras are one, so the recorded flat
-  stills stay byte-identical.
+  `setChange(from: from.setting, to: to.setting, frame:length:)`, then `setHighlight` of `to`. A picture of another
+  level changes nothing. When the scene cache refuses (`sceneReason`), the highlight stays as it was too.
+- **`pacedLength` and the fallback.** When the programs cannot be set up, `fallbackReason` stands as soon as the render
+  host exists, before frame 0, so the length is 0 from the first frame. When a program fails later, for example class
+  10 on the first frame with a lit dial, the reason stands after that frame's `render`: that frame is drawn flat, and
+  the length is 0 from the next call.
+- **`SceneInteractionDriving`** asks for `handle(_:viewport:snapshot:state:tick:)`, `command(_:state:tick:)` and
+  `accessibility(_:control:state:tick:)`. The conformance adds these three, each one line that calls the controller's
+  method with `scene:` and `play:`.
+- **Camera.** The doc comment of the lit drawing's `camera`, "never reaches the flat fallback", is corrected with it.
+  The lit drawing hands its camera to a running fallback on every change and to `unlitDrawing()` when it makes one. With
+  nil, the flat drawing now frames for the shape of the view through `MoireView(snapshot:width:height:)`, as the lit one
+  does; on a square both cameras are one, so the recorded flat stills stay byte-identical.
 - **Identifiers.** With `identifier` "moire-observatory" the rows are "moire-observatory.dials" and
   "moire-observatory.values"; the shared strip adds ".slot-<id>" for a button.
 - **The caller**, once per frame: apply the actions; `wantedPicture`; `paint` with `length: drawing.pacedLength`, asked
@@ -451,6 +462,8 @@ public struct MoireObservatoryDialStrip: View {
 
 ## Needed from other gates
 
-All committed in `c894fc568`: `DrawnStatePacer` and `SceneAnnouncements.finished` (R03-G18-06), `TwistInputSettings`,
-`endForCommand()` and `Pickable.coded` (R03-G17-06), `PuzzleSlotStrip` and `PuzzleSlot.symbols` (R03-G19-06). Nothing is
-waited for.
+Committed in `c894fc568`: `SceneAnnouncements.finished` (R03-G18-06), `TwistInputSettings`, `endForCommand()` and
+`Pickable.coded` (R03-G17-06), `PuzzleSlotStrip` and `PuzzleSlot.symbols` (R03-G19-06).
+
+**Waited for:** `BlendPacer` and `BlendPaint` in VisualCoreParameters, by the commit of the VisualCore window of
+R03-G23-06. Only `MoirePicture.swift`, `show`, their tests and what is installed after them need it.

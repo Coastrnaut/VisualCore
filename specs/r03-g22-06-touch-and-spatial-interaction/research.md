@@ -67,32 +67,47 @@ Walks by most flashes in 60 frames, 0 / 1 / 2 / 3; none has more. All [M].
   So the arithmetic above has no slack, and a gap of 12 would give 3 flashes here. Restart and undo are free, so a
   player can do this as long as wanted. Not searched: every setting (only four walks a level), and other orders of more
   than two pictures. The arithmetic covers those as long as no blend swings a region twice, which no walk showed.
+- **Added at analyze: that premise, searched for directly.** A sixth swing needs one start that swings a region twice: a
+  blend that rises and falls again, or light at frame 0 and the blend against it. `two_swing.py` draws blends of one
+  dial from settings a player reaches with seeded random edits, each with every pair of lit dials before and after it.
+  Result [M]: 515 blends in all 100 levels, none swings a region twice. The largest leg back inside one start is 0.056
+  without light and 0.025 with light joined; after frame 0 a region with dial pixels changes by at most 0.056 here and
+  0.095 in the walks of specify. Light alone changes a region by up to 0.150 (mo-060), more than the 0.121 of specify,
+  which is still one swing. A second swing needs 0.1. So 5 swings stay the bound on what was searched. It is a sample,
+  beat 0 and the authored view, not a proof; the simulator prints the most swings of one start in each of its eight
+  cases.
 - **Decisive orders** for the simulator: mo-015, 4/0,5/0 → 4/0,5/3, then restart and undo (5 swings, 4 as cuts); mo-026,
   5/0,1/0,2/3 → 5/0,1/0,2/0, then the same (5 and 4); mo-015 with the light of turn 1 and shift 1 and the restart mixed
   (4 and 3). Row `orders-model` repeats these three only, because the search took about ten minutes.
 
-## D2: the pacer stays in the game, the frame driver is not lifted
+## D2: the shared `BlendPacer`, no pacer of this game
 
-`WavefrontWeaverFrameDriver` (153 lines) was compared with what this game needs.
+**Changed at analyze (A2).** The plan had `MoirePicturePacer`, about 40 lines over `DrawnStatePacer`, and left the lift
+to the second game that blends. R03-G23-06 is that game. It lifts the machine as `BlendPacer` into VisualCoreParameters
+in its own VisualCore window, before this gate has written its file. So the file is never written.
 
-| | Wavefront Weaver | here |
-|---|---|---|
-| changes | cuts only | a blend of 18 … 60 frames for one dial, else a cut |
-| drawing | owns it and replaces it with the level | the caller owns it (as in the other games) |
-| where it runs | main actor, iOS | pure value, host tests |
-| shared core | `DrawnStatePacer` | `DrawnStatePacer` |
+| What this game promises (FR-008) | `BlendPacer(blendGap: 16, cutGap: 16)` |
+|---|---|
+| first picture at once | the same |
+| one line of changes, at least 16 frames between starts | two gaps, both 16 |
+| a running blend is finished, with the length it began with | the same |
+| wishes that replace each other: the newest wins, none is queued | the same |
+| blend over: its end once, or directly the next start | the same |
+| length 0 (Reduce Motion, fallback): new changes are cuts | the same, asked on every call |
+| the frame index falls back: a blend ends, else hold, the gap counts anew | the same; it also notes the frames of a blend, which a pacer over `DrawnStatePacer` would have had to do itself |
+| when a change blends; light joined to it | the caller's `next`: this game's rule |
+| at rest after at most 2 N frames | follows, because N ≥ 18 is longer than the gap |
 
-Equal is only what `DrawnStatePacer` holds already. **Decision: no lift.** `MoirePicturePacer` is about 40 lines over
-the shared pacer, and `show` is a switch of three cases. `TickPacer` does not fit: it steps between neighbouring ticks
-of one content, and here any two values of a dial are a blend.
-
-- **Would a second game copy it?** A game whose edit blends one of several controls to any value would. None of the
-  finished games does: they step by ticks or only cut. The type is kept free of game rules but for `isOneDial`, so
-  that a later gate can lift it as a pacer with a "may blend" test. That gate then names the VisualCore window and
-  runs the reference regression. This gate has neither.
-- Scratch: a real body of the pacer ran as a host test, with 4,000 random series of 240 frames
-  for each of the lengths 0, 18, 22 and 27: least gap 16 frames, at most 4 starts in 60 frames, at rest after at most
-  15, 34, 42 and 52 frames. The series were not seeded; the test of the gate is.
+- **What does not fit by itself:** the pacer takes any gap from 1, so the lowest value 16 stays a check of
+  `MoireInputSettings`. `from` of a blend is a picture, not a setting. A frame number near the ends of `Int` would trap
+  in its subtraction, where `DrawnStatePacer` checks for overflow; no caller comes near it, and it is a remark for
+  R03-G23-06.
+- **Tests.** The machine is tested in VisualCore. This game tests its own pictures through the shared pacer.
+- `WavefrontWeaverFrameDriver` (153 lines) stays where it is: it only cuts, owns its drawing and lives on the main
+  actor. `TickPacer` steps between neighbouring ticks of one content; here any two values of a dial are a blend.
+- The scratch run of the plan, 4,000 random series of 240 frames for each of the lengths 0, 18, 22 and 27, used the own
+  body: least gap 16 frames, at most 4 starts in 60 frames, at rest after at most 15, 34, 42 and 52 frames. The rules
+  are the same, so the figures are the expectation for the shared one, not its proof.
 
 ## D3: the other new pieces, and whether a second game would copy them
 

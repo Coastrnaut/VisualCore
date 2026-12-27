@@ -10,6 +10,9 @@ here)
 **Corrected at tasks, 2026-12-27**: the seven faults found while drafting (K1 … K7) are settled in the documents. The
 list stands at the end of plan.md.
 
+**Corrected at analyze, 2026-12-27**: A1 … A11, at the end of plan.md. The largest: no pacer of this game's own; the
+shared `BlendPacer` comes with the VisualCore window of R03-G23-06.
+
 **Format**: `- [ ] T-R03G2206-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` runs beside the other owners' open tasks, because it writes other files; `[USn]` names the user story
 of spec.md; the owner is the lead or one agent A … J. `T-0NN` is short for `T-R03G2206-0NN`; FR-0NN and SC-0NN are short
@@ -22,8 +25,8 @@ a physical destination, and no simulator figure is a device figure.
 
 **State at tasks time** (HEAD `ec3d60a4b`, read, not measured by a run-check of this gate):
 - The shared pieces are in HEAD: `Pickable.coded`, `TwistInputSettings`, `endForCommand()` (`40a437737`);
-  `DrawnStatePacer`, `SceneAnnouncements.finished` (`ba0c2c24f`); `PuzzleSlotStrip` with `PuzzleSlot.symbols`
-  (`23e16e274`). Their three gates are still pending.
+  `SceneAnnouncements.finished` (`ba0c2c24f`); `PuzzleSlotStrip` with `PuzzleSlot.symbols` (`23e16e274`). Their three
+  gates are still pending. **Not in HEAD: `BlendPacer`** (§Windows).
 - `MoireObservatoryCoreTests` holds 175 tests, `MoireObservatorySceneTests` 67, `MoireObservatoryExperienceTests` 23.
   The game has 515 public declarations, 0 undocumented. Its sources did not change since the plan's commit `c894fc568`.
 - `ci.yml` still has group g with `PhaseGarden|MoireObservatory`, and h is the last group. Phase Garden's suites of
@@ -85,7 +88,7 @@ a physical destination, and no simulator figure is a device figure.
 | Agent B | `MO/Scene/MoireObservatoryInteraction.swift` | T-012, T-014, T-017, T-028, T-034, T-039 |
 | Agent C | `MO/Scene/MoireObservatoryInputMap.swift` | T-009, T-016, T-027, T-033, T-038 |
 | Agent D | `MO/SceneTests/MoireObservatoryInteractionTests.swift`, `MO/SceneTests/Fixtures/interaction-transcripts.json` | T-008, T-010, T-013, T-015, T-026, T-032, T-037 |
-| Agent E | `MO/SceneTests/MoireObservatoryPacingTests.swift`, `MO/Scene/MoirePicturePacer.swift` | T-040, T-041 |
+| Agent E | `MO/SceneTests/MoireObservatoryPacingTests.swift`, `MO/Scene/MoirePicture.swift` | T-040, T-041 |
 | Agent F | `MO/SceneTests/MoireObservatoryHighlightTwinTests.swift`, `MO/Scene/MoireShading.swift`, `MO/Scene/MoirePartCodes.swift` | T-023, T-024 |
 | Agent G | `MO/Experience/MoireObservatoryShaders.swift`, `MO/Experience/MoireObservatoryLitDrawing.swift`, `MO/Experience/MoireObservatoryGeometryDrawing.swift` | T-030, T-043 |
 | Agent H | `MO/ExperienceTests/MoireObservatoryInputTests.swift`, `MO/Experience/MoireObservatoryDialStrip.swift`, `MO/Experience/MoireObservatoryInputView.swift` | T-018, T-019, T-031, T-035, T-036, T-042 |
@@ -111,13 +114,19 @@ a physical destination, and no simulator figure is a device figure.
 - **This gate has no VisualCore window**: no change below `Packages/VisualCore` or `Packages/VisualCoreRendering`, no
   API update and no reference regression. T-060 proves it.
 - **Free now:** T-001 … T-007, the reading in the Core (T-020 … T-022), the highlight in the CPU twin (T-023 … T-025)
-  and every draft.
+  and every draft but those of the next point.
+- **The window commit.** T-040 … T-044 use `BlendPacer` or `BlendPaint` and start when the commit of the VisualCore
+  window of R03-G23-06 is in HEAD; T-046 and all that follows it wait with them. The lead then reads `BlendPacer.swift`
+  against contracts/interaction.md §Picture and pacing, and reads that `BlendPacerTests` hold: the first picture, the
+  newest wish, a blend that no wish, picture or length breaks off, length 0 in the middle of a blend, a falling index
+  once and repeatedly, and equal gaps. A rule that is missing there gets a test in T-040, and the counts here grow.
 - **No install waits for a sibling's record.** The commits of §State are in HEAD. If R03-G17-06, R03-G18-06 or
   R03-G19-06 still changes an adopted piece, the lead reads that commit, and the rows that use the piece run again on
   the new HEAD. Only the record of this gate comes after theirs (T-064).
 - Before each install `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and `git status
   --short Packages .github` shows no foreign file. Nothing is edited while a run compiles the working tree.
-- **Commits:** by the lead, explicit paths, no trailers, the gate's name in every subject. Each push follows a `python3
+- **Commits:** by the lead, explicit paths, no trailers; the subject of every commit that holds
+  code begins with `R03-G22-06` (`vc-untouched` reads that). Each push follows a `python3
   scripts/prepush_scan.py` whose result was read. **The commit of T-049 holds iOS files and is not pushed before
   `sim-build-27` exited 0** (T-050). A push takes every earlier commit along, so no gate pushes in between.
 
@@ -208,12 +217,12 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
 - [ ] T-R03G2206-002 (lead) Freeze the names that cross two agents, compile the one that was never compiled, write the
   briefs.
   - Files: none.
-  - Work: the frozen list is contracts/interaction.md with K1 … K7. **`pacedLength` was added after the type check of
-    the contract**, so the lead compiles it first: in a scratch copy of `<base>` with the contract's stubs,
-    `MoireObservatoryLitDrawing` gains the member with its real body, and one caller hands it to
-    `MoirePicturePacer.paint(at:wanted:length:)`; `xcodebuild` for the generic iOS simulator (K7). Then each brief names
-    its files, its contract section, the research decisions, the fixtures table below and the tests of its tasks. A
-    later change goes into the contract first.
+  - Work: the frozen list is contracts/interaction.md with K1 … K7 and A1 … A11. **`pacedLength` was added after the
+    type check of the contract**, so the lead compiles it first: in a scratch copy of `<base>` with the contract's
+    stubs, `MoireObservatoryLitDrawing` gains the member with its real body, and one caller hands it to
+    `BlendPacer.paint(at:wanted:length:next:)`, written as a stub from the contract of R03-G23-06; `xcodebuild` for the
+    generic iOS simulator (K7). Then each brief names its files, its contract section, the research decisions, the
+    fixtures table below and the tests of its tasks. A later change goes into the contract first.
   - Expected: the scratch build exits 0; the tick quotes its last line and says that it proves types only. The sentence
     of the contract that names the gap is replaced by the result. All ten agents may draft at once.
   - Check: none here.
@@ -238,7 +247,10 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
   - Files: `.github/workflows/ci.yml`; `docs/automatedtesting.md`.
   - Work: read both files again first. By plan §CI groups: the entry `- group: i` with `filter: 'MoireObservatory'`
     directly after group h, with a comment that names this gate, the date and the 333 s; the filter of group g becomes
-    `'PhaseGarden'`; the table of groups in the testing document changes in the same commit. If Phase Garden or another
+    `'PhaseGarden'`, and its comment says that Moire Observatory left. The testing document has no table of groups:
+    its opening list (near line 18, "a new group g") and the entry on `round03-host-tests` (near line 76, "three parts",
+    "four") get the new group in the same commit; dated entries further down stay. No script or script test names the
+    groups (searched at analyze). If Phase Garden or another
     game took the letter i in the meantime, the plan's rule for that case holds, and plan and argv are corrected before
     the run.
   - Expected: exit 0, about 230 … 250 s before this gate's tests *(estimate)*; the time is written into the testing
@@ -325,6 +337,7 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
     - `failedCodesOnlyBlock`: a dial whose codes failed blocks;
     - `targetsOfEveryPick`: the table of the contract, a free and a locked layer, open and ended;
     - `foreignSceneOnlyBlocks`: with a scene of another level every part blocks.
+    A near miss of a mast is no surface hit: the first pass answers only for what lies under the touch.
   - Expected: proven at T-047.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-004.
@@ -345,7 +358,8 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
     `TwistControlSession`; `init`, `reframe`, `time`, `cancel`, `shownSetting`, `wantedPicture` and `handle`: one pick
     on the first `began`, after the reframe, and a reframe only while no finger is down. Every output is made last,
     after the change.
-  - Expected: proven by the story tests at T-047. The controller reads no clock, random source or device state.
+  - Expected: proven by the story tests at T-047. The controller reads no clock, random source or device state. The
+    names of T-009, T-011 and T-041 are taken from the contract; the file compiles only with theirs, at T-046.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-006.
   - Depends on: T-002, T-008.
@@ -547,7 +561,10 @@ fingerprint.
     - `starsWinAtTheirCaps`: every star of the start and target settings of the three levels at the centre of its cap
       and at 0.8 of its drawn radius to four sides, among them (0, 2) of mo-001, whose board point lies at column −1;
     - `fromBehindNoDialIsTaken`: yaw 0.6 + π, with and without the fallback;
-    - `theGapBelongsToADial`: the console between two dials gives the nearer one; board rim and back give nothing;
+    - `theGapBelongsToADial`: the console between two dials gives the nearer one; board rim and back give nothing. With
+      a star's mast in reach the nearer of mast and dial wins, both ways round: among the touches is one on mo-081 at
+      1,024 × 768 about 1 point beside a dial and about 21 beside the mast of (9, 0), near (561, 372) in the model,
+      which gives the dial. The test's own projection finds the places;
     - `blendPicksBothSkies`: during a blend the dials of the target and the stars of both settings;
     - `barsPassThrough`: a grating bar in front of the board: the board's point is read;
     - `tapsReadAndSendNothing`: dial, locked dial, lock mark of a free and of a locked layer, star, plain point, board:
@@ -734,38 +751,35 @@ input.
   - Check: none here.
   - Requirements: FR-011.
   - Depends on: T-034, T-038.
-- [ ] T-R03G2206-040 [P] [US5] (agent E) Tests of the pacer, written first.
+- [ ] T-R03G2206-040 [P] [US5] (agent E) Tests of this game's pictures through the shared pacer, written first.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatoryPacingTests.swift` (new).
-  - Work: the expected frames come from the rules alone, never from the pacer. Tests:
+  - Work: the expected frames come from the rules alone, never from the pacer. The machine itself is tested by
+    `BlendPacerTests` in VisualCore. Tests:
     - `fastestInputKeepsTheGap`: 180 frames, a new wish at every frame: values of one dial, of two dials, selections,
       gains, levels and all mixed, with lengths 0, 18, 22, 27 and 60: starts at least 16 frames apart, at most 4 in any
-      60 frames;
-    - `wishesReplaceEachOther`: three or more wishes while a blend runs and while the gap lasts: only the newest is
-      taken, those in between are never answered; a wish that returns to the shown picture gives `hold`;
-    - `worstOrdersAreReachable`: the wish lists of flash cases 6 … 8 give exactly the pictures the model named, on the
-      frames 0, max(N, 16), and so on;
-    - `aBlendIsFinishedFirst`: no wish, light, level or length breaks it off;
+      60 frames, and no blend is broken off. The gaps come from `MoirePicture.pacer(_:)`, for 16 and for 30;
+    - `worstOrdersAreReachable`: the wish lists of flash cases 6 … 8, with wishes between that are never drawn, give
+      exactly the pictures the model named, on the frames 0, max(N, 16), and so on;
     - `lastWishRestsInTime`: at most 2N frames, 54 at N = 27, 15 for cuts; the largest is a `PROBE` line;
     - `oneDialBlendsTheRestCuts`: one dial by any number of places blends; two dials, level, light or gain alone cut;
       light with one dial is the blend, lit from frame 0;
     - `gainWithoutADialIsNoChange`: stored as 0;
-    - `firstPictureIsDrawnAtOnce`: any first picture;
-    - `reduceMotionSwitchedMidBlend`: on and off at frame 10;
-    - `lengthZeroMidBlend`: the blend plays to its end, then only cuts, 16 frames apart;
-    - `fallingFrameNumbers`: once and again and again; the wanted picture is never drawn at once;
+    - `lengthZeroMidBlend`: length 0 from frame 10 of a blend, once for good, as at a lost program, and once only for a
+      while, as with Reduce Motion on and off: the blend plays to its end, then only cuts, 16 frames apart, until the
+      length is back;
     - `newLevelIsACutOfTheSamePacer`: until the cut the old level is answered.
-  - Expected: they pass at T-046.
+  - Expected: 7 tests; they pass at T-046.
   - Check: none here.
   - Requirements: FR-008; SC-006 (host part).
-  - Depends on: T-002, T-003.
-- [ ] T-R03G2206-041 [US5] (agent E) Picture, paint and pacer.
-  - Files: `Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePicturePacer.swift` (new).
-  - Work: `MoirePicture`, `MoirePaint`, `MoirePicturePacer` over the shared `DrawnStatePacer`, by the table of the
-    contract. No queue: nothing but the shown picture, the last start and the running blend is kept.
+  - Depends on: T-002, T-003, the window commit of R03-G23-06 (§Windows).
+- [ ] T-R03G2206-041 [US5] (agent E) The picture and its rule for a blend.
+  - Files: `Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePicture.swift` (new).
+  - Work: `MoirePicture` with `pacer(_:)` and `next(_:_:)`, and the name `MoirePaint` for `BlendPaint<MoirePicture>`, by
+    the contract. No pacer, no gap and no frame number of its own.
   - Expected: T-040 passes at T-046.
   - Check: none here.
   - Requirements: FR-008.
-  - Depends on: T-009, T-011, T-040.
+  - Depends on: T-009, T-011, T-040, the window commit of R03-G23-06.
 - [ ] T-R03G2206-042 [P] [US5] (agent H) Simulator tests of `show` and the stills, written first.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryInputTests.swift`.
   - Work: tests:
@@ -773,14 +787,17 @@ input.
     - `refusedSettingKeepsPictureAndLight`: `sceneReason` is set;
     - `pictureOfAnotherLevelChangesNothing`: cut and blend;
     - `reduceMotionMidBlendShowsTheEnd`: at once, `pacedLength` 0;
-    - `lostProgramsPaceAsCutsOnly`: `pacedLength` 0 from the frame of `fallbackReason`; 60 frames of alternating edits
-      reach the flat drawing as cuts only, 16 frames apart;
+    - `lostProgramsPaceAsCutsOnly`: two ways. With `failSetupForTesting` the render host sets the drawing up when it is
+      made, so `fallbackReason` stands and `pacedLength` is 0 **from the first frame on**; no frame is expected to be
+      lit. With `failAfterBuildsForTesting` set to the builds made so far, the first lit dial fails in `render`: that
+      frame is drawn flat, `pacedLength` is 0 from the next call. In both 60 frames of alternating edits reach the flat
+      drawing as cuts only, 16 frames apart;
     - `inputStills`: mo-001, mo-041 and mo-081, each `-turn`, `-shift` and `-preview` as quickstart.md says; written
       only when the switch names a folder; the digests are printed.
   - Expected: they pass at T-054. The suite then holds 15 tests.
   - Check: none here.
   - Requirements: FR-007, FR-008, FR-012; SC-006, SC-008.
-  - Depends on: T-035.
+  - Depends on: T-035, the window commit of R03-G23-06.
 - [ ] T-R03G2206-043 [US5] (agent G) `show`.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift`.
   - Work: nothing, `update` with `setHighlight`, or `setChange` with the highlight of `to`, by the contract.
@@ -790,27 +807,28 @@ input.
   - Depends on: T-030, T-041, T-042.
 - [ ] T-R03G2206-044 [P] [US5] (agent I) The flash cases, the worst orders among them.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryPacingFlashTests.swift` (new).
-  - Work: 180 frames at 128 × 128 in the authored view with the glow, through `MoirePicturePacer` and `show`, the beat
-    running with the frame index; `FlashCounter`, 8 × 8 regions, every 60-frame window. The five cases of SC-006 with a
-    new wish at every frame, then the three orders that `orders-model` names (K1): each wish is replaced by the next one
-    the frame after it was taken, and two wishes that must never be drawn are put between. Tests:
+  - Work: 180 frames at 128 × 128 in the authored view with the glow, through the shared `BlendPacer` and `show`, the
+    beat running with the frame index; `FlashCounter`, 8 × 8 regions, every 60-frame window. The five cases of SC-006
+    with a new wish at every frame, then the three orders that `orders-model` names (K1): each wish is replaced by the
+    next one the frame after it was taken, and two wishes that must never be drawn are put between. Tests:
     - `fiveCasesStayCalm`: at most 2 flashes each; cuts and blends of the drawing equal the pacer's answers; the largest
       region change over the five is at least 0.1;
     - `fiveCasesStayCalmUnderReduceMotion`: the same with cuts only;
     - `worstOrdersStayCalm`: cases 6 … 8 on settings a player made; at most 2 flashes; the most swings of each are a
       `PROBE` line beside the model's figure;
     - `worstOrdersStayCalmUnderReduceMotion`: the same with cuts only.
+    In all four the most swings of one region from one start to the next are a `PROBE` line: the bound rests on 1 (A1).
   - Expected: at most 2 flashes *(prediction)*. They pass at T-051.
   - Check: none here.
   - Requirements: FR-008; SC-006.
-  - Depends on: T-002, T-003.
+  - Depends on: T-002, T-003, the window commit of R03-G23-06.
 - [ ] T-R03G2206-045 [P] [US5] (agent I) The pictures of the blind look.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryLookPictureTests.swift` (new).
   - Work: mo-082 after its stored solution (12 stars, eight dials), gain 1.0, with the glow, authored view. Test:
-    - `picturesForTheBlindLook`: four pictures, two at 256 × 256 and two at 390 × 844, in each size one with a lit turn
-      dial and one with a lit shift dial, four different layers. Files `look-1.png` … `look-4.png`; the key goes into
-      `key/key.txt` below the same folder. Agent I chooses dials and order and names them only in the test: this list
-      does not, and the test does not print the key. Without the switch the pictures are drawn and checked for 12 stars,
+    - `picturesForTheBlindLook`: all eight dials, each at 256 × 256 and at 390 × 844: 16 different pictures. Files go
+      into `small/` and `tall/`, each named by the first eight hex digits of the SHA-256 of its own bytes, so neither
+      the test nor its author knows which is which; the key, name to dial, goes into `key/key.txt` below the same folder
+      and is not printed. Without the switch the pictures are drawn and checked for 12 stars and for being different,
       and nothing is written.
   - Expected: it passes at T-052.
   - Check: none here.
@@ -819,9 +837,9 @@ input.
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G2206-046 (lead) Install the host layer; run the pacer.
+- [ ] T-R03G2206-046 (lead) Install the host layer; run the pacing tests.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatoryPicking.swift`;
-    `Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePicturePacer.swift`;
+    `Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePicture.swift`;
     `Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatoryPacingTests.swift`;
     `Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatoryInteraction.swift`;
     `Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatoryInputMap.swift`;
@@ -829,7 +847,7 @@ input.
     `Packages/ExperiencesRound03/MoireObservatory/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: compare every cross reference with the frozen list first. A test that contradicts the code is decided by spec
     and contract, and the tick says why.
-  - Expected: 12 tests; the log shows no start nearer than 16 frames and no wish older than 54.
+  - Expected: 7 tests; the log shows no start nearer than 16 frames and no wish older than 54.
   - Check: `pacing-host`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatoryPacingTests`.
   - Requirements: FR-008; SC-006.
@@ -849,8 +867,8 @@ input.
   - Files: none.
   - Work: the CPU row runs directly after a build of the same tree and alone (K6). Its three lines `real`, `user` and
     `sys` stand at the end of the log.
-  - Expected: 67 + 6 + 12 + 61 = 146 tests, the look, scene and records digests unchanged. `user` plus `sys` of
-    `cpu-new-suites` at most 60 s for 79 tests; the figure goes into quickstart.md. Commit, scan, push.
+  - Expected: 67 + 6 + 7 + 61 = 141 tests, the look, scene and records digests unchanged. `user` plus `sys` of
+    `cpu-new-suites` at most 60 s for 74 tests; the figure goes into quickstart.md. Commit, scan, push.
   - Check: `host-scene-all`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatorySceneTests`.
   - Check: `cpu-new-suites`: `/usr/bin/time -p timeout 540 swift test --skip-build --package-path
@@ -868,7 +886,7 @@ input.
     `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryLookPictureTests.swift`;
     `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryPacingFlashTests.swift`.
   - Work: read agent G's shader diff and confirm that no base text changed and that every test seam stands inside its
-    `#if`. Read agent I's look test without telling anybody its key. Remove this game's build folders below
+    `#if`. Remove this game's build folders below
     `.build-typecheck` first.
   - Expected: no slow expression in a file of this gate, and the number of new object files, above 0, is quoted; the
     scene target builds in Release; `no-vc-copy` lists its file.
@@ -903,9 +921,10 @@ input.
 - [ ] T-R03G2206-051 (lead) The flash count on iOS 27.2, before any picture is judged.
   - Files: none.
   - Work: both switches stay unset.
-  - Expected: 4 tests; at most 2 flashes in each of the eight cases, moving and with Reduce Motion. If a case shows a
-    third, `cutGap` grows, in spec, data model and settings, never the bound; `orders-model`, `pacing-host`, the pin
-    runs and this row are repeated.
+  - Expected: 4 tests; at most 2 flashes in each of the eight cases, moving and with Reduce Motion. The most swings of
+    one start are read too: more than 1 breaks the premise of the bound and is a finding even at 2 flashes. If a case
+    shows a third, `cutGap` grows, in spec, data model and settings, never the bound; `orders-model`, `pacing-host`, the
+    pin runs and this row are repeated.
   - Check: `sim-27-pacing`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     MoireObservatoryExperienceTests/MoireObservatoryPacingFlashTests --result-name r03g2206-sim-27-pacing`.
@@ -915,7 +934,9 @@ input.
   - Files: none.
   - Work: remove `<scratch>/look`, set `TEST_RUNNER_VC_WRITE_LOOK` to it for this row alone, clear it afterwards. Move
     the folder `key` out of `look` unread.
-  - Expected: 1 test; four PNGs with neutral names, dated by this run. The key stays unread.
+    Then copy the first two names, in the order of the alphabet, of `small` and of `tall` into the empty folder
+    `<scratch>/look-shown`, which holds nothing else.
+  - Expected: 1 test; 16 PNGs with neutral names, dated by this run. The key stays unread.
   - Check: `sim-27-look` (with `TEST_RUNNER_VC_WRITE_LOOK=<scratch>/look`): `python3
     <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
     --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLookPictureTests
@@ -925,16 +946,20 @@ input.
 - [ ] T-R03G2206-053 (lead) The blind look, before any still exists.
   - Files: `specs/r03-g22-06-touch-and-spatial-interaction/quickstart.md` (the answer).
   - Work: a person or a fresh agent who has seen neither this file, the test, the log nor the key gets this order and
-    nothing else.
-    - **Shown:** `look-1.png` … `look-4.png`, one after the other, each in full size. No unselected picture beside them.
+    nothing else. A fresh agent could open the repository, so its order also says: open these four files and nothing
+    else, search nothing, run nothing. The lead reads the list of what it opened; one other file makes the look void,
+    and another looker gets the next two names of each size.
+    - **Shown:** the four files of `<scratch>/look-shown`, one after the other, each in full size. No unselected picture
+      beside them.
     - **Told:** "Each picture shows a board with a sky and below it a console. The console has four columns, numbered 0
       to 3 from the left. Each column has two round dials, the upper one called turn, the lower one shift. In each
       picture one of the eight dials is selected. Write down which one, how sure you are, and what you saw it by. Then
       count the stars and say whether you can tell each from its neighbours."
-    - **Not told:** that the selection is a light, that both kinds of dial occur, which picture is large, or that a
+    - **Not told:** that the selection is a light, how the files got their names, which picture is large, or that a
       wrong answer has consequences.
     - The answers are written down in full first; only then is the key opened and compared.
-  - Expected: four of four dials named, 12 stars counted in each. The words go into quickstart.md and into the tick. The
+  - Expected: four of four dials named. The stars counted, 12 in each, are recorded beside it; a wrong count goes to
+    R03-G22-07 and stops nothing here. The words go into quickstart.md and into the tick. The
     measured margin of T-050 decides about the light; this look can only stop the stills. **After one wrong or unsure
     answer no still is taken:** the selection shape of R03-G22-07 is brought forward as a new task with the next free
     number, spec and plan are amended, T-050 … T-053 run again with new pictures and another looker. The gain is not
@@ -1018,11 +1043,11 @@ input.
 - [ ] T-R03G2206-060 (lead) No shared code was changed.
   - Files: none.
   - Work: read `git show --name-only` of every commit of this gate since `<base>` too, because the row sees only commits
-    that name the gate. If a shared fault forces a change, this gate stops, the change gets its own VisualCore window
-    with API baseline and reference regression, and plan.md says so.
+    whose subject begins with the gate's name. If a shared fault forces a change, this gate stops, the change gets its
+    own VisualCore window with API baseline and reference regression, and plan.md says so.
   - Expected: the row prints nothing; no path of this gate below `External/projectm-ios` or `Vendor/angle`, no
     `project.yml`, registration, scheme or entitlement. It is run again as `-r2` when T-063 appended work.
-  - Check: `vc-untouched`: `git log --exit-code --oneline --grep R03-G22-06 <base>..HEAD -- Packages/VisualCore
+  - Check: `vc-untouched`: `git log --exit-code --oneline --grep ^R03-G22-06 <base>..HEAD -- Packages/VisualCore
     Packages/VisualCoreRendering`.
   - Requirements: FR-012; constitution II-a; exit gates of spec.md.
   - Depends on: T-055, T-059.
@@ -1070,6 +1095,7 @@ input.
 
 - **Free now:** T-001 → T-002, T-003, T-004, T-005; T-006 → T-007; J: T-020 → T-021 → T-022; F: T-023 → T-024 → T-025;
   every draft.
+- **After the window commit of R03-G23-06:** T-040 → T-041; T-042 → T-043; T-044; then the two layers below.
 - **Host layer:** T-005, T-022, T-025, T-039, T-041 → T-046 → T-047 → T-048.
 - **iOS layer and simulator:** T-019, T-036, T-043, T-044, T-045, T-048 → T-049 → T-050 (first row `sim-27-base`) →
   T-051 → T-052 → T-053 → T-054 → T-055.
@@ -1091,8 +1117,8 @@ input.
 
 ## Parallel groups
 
-1. At once after T-002: D (T-008), F (T-023), H (T-018), I (T-006, T-045), J (T-020). After the models E (T-040) and I
-   (T-044). As soon as D's frame stands: B (T-012), C (T-009).
+1. At once after T-002: D (T-008), F (T-023), H (T-018), I (T-006, T-045), J (T-020). After the models and the window
+   commit E (T-040) and I (T-044). As soon as D's frame stands: B (T-012), C (T-009).
 2. As soon as their tests stand: A (T-011), whose `MoireDialID` comes first, and G (T-030). Ten agents in all, the most
    allowed.
 3. US1 … US5: B and C write sources while D writes the tests of the same story one step ahead; G, H and I work beside
@@ -1157,7 +1183,7 @@ input.
 | US5-1 | `lockedDragExplainsOnceAndOrbits` | T-037 |
 | US5-2 | `refusalsAnswerAndKeepTheState` | T-037 |
 | US5-3 | `fastestInputKeepsTheGap`, `lastWishRestsInTime`, `fiveCasesStayCalm` | T-040, T-044 |
-| US5-4 | `reduceMotionSwitchedMidBlend`, `reduceMotionMidBlendShowsTheEnd` | T-040, T-042 |
+| US5-4 | `lengthZeroMidBlend`, `reduceMotionMidBlendShowsTheEnd` | T-040, T-042 |
 | US5-5 | `theLitDialStandsOut`, `raisedKeepsItsRatio` | T-029, T-023 |
 
 | Edge case or counterexample | Test | Task |
@@ -1176,18 +1202,18 @@ input.
 | Two sky points under one finger | `latticeAgreesWithTheRayTest`, `skyCursorVisitsMarkedPoints` | T-026, T-032 |
 | A dial, star or point outside the view | `elementsAndTheirActions`, `everyDialByRowAndKey` | T-035, T-015 |
 | A change of several dials at once | `oneDialBlendsTheRestCuts` | T-040 |
-| Turning during a running change | `aBlendIsFinishedFirst`, `wishesReplaceEachOther` | T-040 |
-| Reduce Motion switched during a change | `reduceMotionSwitchedMidBlend`, `reduceMotionMidBlendShowsTheEnd` | T-040, T-042 |
+| Turning during a running change | `fastestInputKeepsTheGap`; `BlendPacerTests` of R03-G23-06 | T-040, §Windows |
+| Reduce Motion switched during a change | `lengthZeroMidBlend`, `reduceMotionMidBlendShowsTheEnd` | T-040, T-042 |
 | Input with a picture or play of another level | `anotherLevelClears`, `foreignSceneOnlyBlocks` | T-026, T-010 |
 | A new level | `newLevelIsACutOfTheSamePacer`, `pictureOfAnotherLevelChangesNothing`, `anotherLevelStartsANewController` | T-040, T-042, T-035 |
-| Restored play | `savedDuringATurnEqualsBefore`, `firstPictureIsDrawnAtOnce` | T-013, T-040 |
+| Restored play | `savedDuringATurnEqualsBefore`; the first picture: `BlendPacerTests` | T-013, §Windows |
 | Fallback drawing | `lostProgramsPaceAsCutsOnly`, `lengthZeroMidBlend`, `fallbackFollowsTheCamera`, `fallbackShowsTheWholeScene` | T-042, T-040, T-031 |
 | A touch during a blend | `blendPicksBothSkies` | T-026 |
 | A part whose codes failed | `failedCodesOnlyBlock`, `uncodedDialIsNeverLit` | T-010, T-029 |
-| The frame index falls back | `fallingFrameNumbers` | T-040 |
+| The frame index falls back | `BlendPacerTests` of R03-G23-06 | §Windows |
 | A setting the drawing refuses | `refusedSettingKeepsPictureAndLight` | T-042 |
 | A forbidden star called a stray one | `aLitForbiddenPointIsAForbiddenStar`, `skyTextsAgreeWithTheCore` | T-020, T-026 |
-| Wishes that replace each other; edited settings | `wishesReplaceEachOther`, `worstOrdersAreReachable`, `worstOrdersStayCalm`, `worstOrdersStayCalmUnderReduceMotion` | T-040, T-044 |
+| Wishes that replace each other; edited settings | `worstOrdersAreReachable`, `worstOrdersStayCalm`, `worstOrdersStayCalmUnderReduceMotion` | T-040, T-044 |
 | Counterexample 1, the ticking dial | `fourPlacesBackCostOneEdit`, `touchTranscripts` | T-013 |
 | Counterexample 2, the star that reads as another point | `starsWinAtTheirCaps` | T-026 |
 | Counterexample 3, the highlight nobody sees | `theLitDialStandsOut`, `picturesForTheBlindLook` | T-029, T-045 |

@@ -15,9 +15,8 @@ signatures were compiled as stubs in a scratch copy; nothing of this gate was bu
 - **16 frames between any two changes, and one line of changes.** The flash model, repeated with selection and level
   changes, reaches 3 flashes at 10 frames by the selection alone. At 16 frames 60 frames hold 4 starts and the late
   swing of one earlier blend, so 2 flashes. The tests assert 2 (research D1).
-- **No change in VisualCore.** The frame driver of Wavefront Weaver is not lifted: it only cuts, and this game blends. A
-  pure pacer of about 40 lines stands on the shared `DrawnStatePacer` (research D2). No window, no API baseline, no
-  reference regression.
+- **No change in VisualCore by this gate.** The pacer is the shared `BlendPacer`, which R03-G23-06 brings in its window;
+  this game gives it a picture and a rule (research D2, A2). No window, no API baseline, no reference regression here.
 - **Picks what is seen.** Caps are picked with the radius they are drawn with, which on a phone is larger than built;
   during a blend the stars of both settings count (research D4).
 - **The whole dial is lit**, each colour times 2 after its cap, in one more program. The ten recorded shader texts stay
@@ -70,7 +69,7 @@ Searches of 2026-12-27 over the Swift and GLSL sources (`git grep -n -E '<patter
 | pieces by code | `static func coded` | `Pickable+Slices.swift` | reuse |
 | pick cache, picker | `struct ScenePickCache\|enum ScenePicker` | VisualCoreScenes | reuse |
 | selection cycle, history keys, sentences | `SceneSelectionCycle\|SceneHistoryCommandMap\|SceneAnnouncements` | VisualCoreScenes | reuse |
-| state pacer | `struct DrawnStatePacer` | VisualCoreParameters | reuse |
+| pacer with blends | `struct BlendPacer\|enum BlendPaint` | VisualCoreParameters, after the window of R03-G23-06 | reuse |
 | pacer with blends between any two contents | `TickPacer\|FrameDriver` | tick steps; cuts only | new, this game (research D2) |
 | slot strip | `struct PuzzleSlotStrip\|struct PuzzleSlot` | VisualCoreUI | reuse |
 | pure button description | `TimeglassStripSlot` | Pendulum Timeglass, other fields | new, 20 lines (research D3) |
@@ -102,8 +101,8 @@ MO = `Packages/ExperiencesRound03/MoireObservatory`.
 | `MO/Scene/MoireObservatoryInputMap.swift` | new | C | settings, keys, elements, rows, texts |
 | `MO/SceneTests/MoireObservatoryInteractionTests.swift` | new | D | transcripts, picking, frames, refusals, readings |
 | `MO/SceneTests/Fixtures/interaction-transcripts.json` | new | D | fixture |
-| `MO/Scene/MoirePicturePacer.swift` | new | E | picture, paint, pacer |
-| `MO/SceneTests/MoireObservatoryPacingTests.swift` | new | E | pacer series |
+| `MO/Scene/MoirePicture.swift` | new | E | picture, its rule for a blend, the pacer's two gaps |
+| `MO/SceneTests/MoireObservatoryPacingTests.swift` | new | E | this game's pictures through the shared pacer |
 | `MO/Scene/MoireShading.swift` | edit | F | highlight in the CPU twin |
 | `MO/Scene/MoirePartCodes.swift` | edit | F | `litCodes` |
 | `MO/SceneTests/MoireObservatoryHighlightTwinTests.swift` | new | F | twin against its own oracle, bounds of FR-007 |
@@ -133,7 +132,7 @@ keys, VoiceOver ─────────┘  ▲  perform      │ selection,
 dial row, value row ────────┘               ▼                                     ▼
                        MoirePicture(level, setting with preview, lit dial, gain)
                                             ▼
-                     MoirePicturePacer (one per screen, holds DrawnStatePacer) ─▶ hold | cut | blend
+                     BlendPacer (shared, one per screen) with MoirePicture.next ─▶ hold | cut | blend
                                             ▼
                      MoireObservatoryLitDrawing.show ─▶ ANGLE ─▶ Metal
                                             │ drawnScene (target, leaving)
@@ -154,7 +153,9 @@ VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCor
 - The controller, the map and the pacer are values without GL and run on the host. Only the drawing touches GL, on the
   main actor, as today.
 - `releaseGPU` and a tier change keep camera, highlight and shown setting, because they live on the CPU side. Program 10
-  is built with the others and released with them. The pacer needs no reset after a lost context.
+  is built like the others when a part of its class is first drawn, here on the first frame with a lit dial, and
+  released with them. If it fails there, that frame is drawn flat and every later change is a cut. The pacer needs no
+  reset after a lost context.
 - A new selection changes the program class of at most two parts, the console part of the old and the new layer;
   `LitPartDrawing` rebuilds those and nothing else.
 
@@ -164,7 +165,7 @@ VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCor
 |---|---|---|---|
 | A1 | `cutGap` 16 frames, also its lowest value | 4 starts in 60 frames and the late swing of one earlier blend: 5 swings, 2 flashes; with 12 frames it would be 6 and 3 | D1 |
 | A2 | light and setting wait in one line; a blend is never joined by light | three swings from two starts otherwise | D1 |
-| A3 | own pure pacer, no lift, no VisualCore change | the driver cuts only and is bound to iOS | D2 |
+| A3 | the shared `BlendPacer` with both gaps 16, no VisualCore change here (changed at analyze) | the driver cuts only; a second game blends too and lifts the pacer | D2 |
 | A4 | a cap is picked with its drawn radius | on the phone it is drawn larger than built | D4 |
 | A5 | the console asks the 22-point fallback in a second pass; not from behind | the gap belongs to a dial | D4 |
 | A6 | during a blend: dials of the target, stars of both settings | what the picture shows | D4 |
@@ -266,7 +267,7 @@ reading a pattern.
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target MoireObservatoryScene` | release compiles |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift` | no shared GLSL function redefined |
-| `vc-untouched` | `git log --exit-code --oneline --grep R03-G22-06 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | no commit that names this gate touches shared packages |
+| `vc-untouched` | `git log --exit-code --oneline --grep ^R03-G22-06 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | no commit that names this gate touches shared packages |
 | `sim-build-27-digests` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export with the new digest test and `<base>`'s shaders builds |
 | `sim-27-digests` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryHighlightParityTests --result-name r03g2206-sim-27-digests` | prints the SHA-256 of the ten recorded shader texts before any shader edit |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
@@ -298,8 +299,9 @@ reading a pattern.
   Before each of the two the named folder is removed: an export of a commit that already holds the stills would else be
   compared with its own committed copy, and `stills-copy-equal` could not fail. Without the switch the look suite draws
   and checks but writes nothing.
-- `vc-untouched` sees only commits whose message names this gate. The lead also reads the file names of this gate's own
-  commits; a hit of another gate is named in the tick.
+- `vc-untouched` sees only commits whose subject begins with this gate's name, as every code commit of this gate does.
+  Without the `^` a VisualCore commit of R03-G23-06 that mentions this gate would fail the row. The lead also reads the
+  file names of this gate's own commits; a hit of another gate is named in the tick.
 - If `sim-27-base` or `sim-27-pacing` fails, no later simulator row is run.
 - **CPU budget:** the three new host suites take at most 60 s of user and system time together, measured by
   `cpu-new-suites` alone on the machine. The elapsed time says little, because other gates load the machine. The figure
@@ -322,7 +324,7 @@ nothing waits for a measurement.
   `filter: 'MoireObservatory'` stands directly after `- group: h`, with a comment that names this gate, the date and the
   333 s. In the entry of group g the filter becomes `'PhaseGarden'`. No other job names these groups.
 - **When.** In step 1, before the first host test of this gate is pushed; `ci-mirror-i` runs then and again on the final
-  tree. The table of groups in `docs/automatedtesting.md` changes in the same commit.
+  tree. The sentences that name the groups in `docs/automatedtesting.md` (T-004) change in the same commit.
 - **If Phase Garden moved first.** R03-G21-06 may leave g above 459 s and take the letter i. Then g holds Moire
   Observatory alone, `ci.yml` stays as it is, `ci-mirror-i` is not run and `ci-mirror-g` takes the filter
   `MoireObservatory`. If another game took i, this game takes the next free letter with the same filter and place.
@@ -334,17 +336,18 @@ nothing waits for a measurement.
 |---|---|---|
 | 1 | `baseline`, `documented-decls-before`; the type check of `pacedLength`; model rows; the shader digests of `<base>`; the CI group and `ci-mirror-i`; the reading, `core-reading` and `core-all` | — |
 | 2 | highlight in the CPU twin, `look-*` | — |
-| 3 | pacer, `pacing-host` | `MoireDialID` of the contract |
+| 3 | picture and rule, `pacing-host` | `MoireDialID` of the contract; the window commit of R03-G23-06 |
 | 4 | shader, `setHighlight`, `show`, `drawnScene`, cameras; `sim-27-base`, `sim-27-lit`, `sim-27-pacing` | 2, 3 |
 | 5 | manifest; picking, map, controller; transcripts, `interaction-host-*` | 3 |
 | 6 | input view, strip, simulator tests; scans, `release-build` | 4, 5 |
 | 7 | `sim-27-look` and the blind look, then `sim-27`, stills | 6 |
 | 8 | both CI mirrors, docs, script tests, `ci-read`, converge, `catalog`, record | all |
 
-**What the gate waits for.** Only commits, never records: the lifts of R03-G17-06, R03-G18-06 and R03-G19-06 are in
-`c894fc568`, so nothing is open. If a sibling changes an adopted piece before this gate is recorded, the host and
-simulator rows are repeated on the new HEAD. Phase Garden shares the manifest, and the CI group until step 1; the lead
-merges both.
+**What the gate waits for.** Only commits, never records. The lifts of R03-G17-06, R03-G18-06 and R03-G19-06 are in
+`c894fc568`. **Open is one:** `BlendPacer` by the VisualCore window of R03-G23-06. Step 3 and all that stands on it, the
+installs of steps 4 to 7, wait for that commit; steps 1 and 2 and every other draft do not. If a sibling changes an
+adopted piece before this gate is recorded, the host and simulator rows are repeated on the new HEAD. Phase Garden
+shares the manifest, and the CI group until step 1; the lead merges both.
 
 ## Implementation split
 
@@ -354,7 +357,7 @@ merges both.
 | B | controller |
 | C | input map |
 | D | host transcripts, fixture |
-| E | pacer and its tests |
+| E | picture and rule, their tests |
 | F | CPU twin, `litCodes` and their tests |
 | G | shaders and both drawings |
 | H | input view, strip, their simulator tests |
@@ -403,3 +406,19 @@ No principle is violated.
 | K5 | §Run-checks, `core-reading` | "seen once before the edit" left no record | `core-reading-old`, which must exit 1 |
 | K6 | §Run-checks | "30 s or below" did not say which time, and no row measured it | 60 s of CPU time, row `cpu-new-suites` |
 | K7 | contract, type check | `pacedLength` was never compiled, and no step did it | first contract task, order of work step 1 |
+
+## Corrected at analyze, 2026-12-27
+
+| Id | Where | Fault | Correction |
+|---|---|---|---|
+| A1 | spec §Assumptions; research D1; T-044, T-051 | the bound of 5 swings has no slack and rests on "one start swings a region at most once", which no search had tried to break; light joined to a blend was argued only | a directed search: 515 blends, none swings twice, largest leg back 0.056 of the 0.1 needed; light alone up to 0.150, not 0.121; the simulator prints the most swings of one start |
+| A2 | spec FR-008, §Shared code; plan A3; research D2; contract §Pacer; data-model; T-002, T-040 … T-044, T-046, T-048 | a pacer of this game's own, while R03-G23-06 lifts the same one | shared `BlendPacer` with both gaps 16; the file becomes `MoirePicture.swift`; 7 tests instead of 12; the tasks that need it wait for that window's commit |
+| A3 | contract §Picking; T-010, T-026 | a mast is a capsule, so the picker answers its near misses by itself: in the first pass, which should know none, and in the second before any dial, against "the nearest" of FR-002; at 390 × 844 65 of 100 levels have such places at their start or target [M] | only surface hits in the first pass; in the second the smaller distance on the screen; a named touch in the test |
+| A4 | contract §Experience; T-042 | "from the frame of `fallbackReason`" did not say which: with the setup seam the reason stands before frame 0, and a test that expects a lit first frame fails (as in R03-G21-06) | both cases stated and tested, the second through a refused part build |
+| A5 | §Context lifecycle | "program 10 is built with the others" | it is built on the first frame with a lit dial |
+| A6 | T-045, T-049, T-052, T-053; quickstart | the look could not be blind: dials and order stood in the committed test, which the lead reads and a fresh agent can open | the test knows no choice: all 16 pictures, named by their own digest; a folder with four files only; the looker opens nothing else |
+| A7 | spec SC-007; quickstart; T-053 | "unsure" stopped the stills in the tasks only, and the star count had no rule | wrong or unsure stops; the count is recorded and decides nothing |
+| A8 | §CI groups; T-004 | the testing document has no table of groups | the sentences are named |
+| A9 | §Run-checks, `vc-untouched`; T-060 | the row fails on any VisualCore commit that mentions this gate, and R03-G23-06 has one coming | only subjects that begin with the gate's name |
+| A10 | contract §Picking, §Experience | whole-number window of `MoireView`, the three methods of `SceneInteractionDriving` and the outdated doc comment of `camera` not said | said |
+| A11 | T-012 | uses names of T-009, T-011 and T-041 without a dependency | drafted from the contract, compiled at T-046 |

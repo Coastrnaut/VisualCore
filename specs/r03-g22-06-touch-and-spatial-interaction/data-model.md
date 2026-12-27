@@ -16,7 +16,7 @@ R03-G17-06, R03-G18-06 and R03-G19-06. Nothing here is saved, and nothing here e
 | `TwistControlSession` (shared) | pending turn, held by a finger or set by a key | a command drops the first kind and keeps the second |
 | sky cursor | index of the point read last | internal; never saved or put out |
 | `MoirePicture` | level id, setting with preview, lit dial, gain | everything play can change in the picture |
-| `MoirePicturePacer` | drawn state with last start, running blend | nothing is queued |
+| `BlendPacer<MoirePicture>` (shared, R03-G23-06) | shown picture, running blend, start and gap of the last change | nothing is queued; both gaps are `cutGap` |
 | `MoireInteractionOutput` | actions (0 or 1), selection, pending, camera changed, feedback | values after the input |
 | `MoireRows` | dial buttons, value buttons | made from play, selection and preview |
 
