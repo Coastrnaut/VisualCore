@@ -498,8 +498,15 @@ public struct SnowflakeFoundryCurriculum: Sendable, Equatable {
         -> SnowflakeFoundryCurriculum {
         // S2
         guard document.id == SnowflakeFoundryCurriculumManifest.standardID else { throw .resource }
-        // S3 … S5, before any level is decoded
-        try checkPlaces(document.entries)
+        // S3 (100 entries), S4 (each in the band of its position, so 20 per band) and S5 (index and level id of the
+        // position), before any level is decoded
+        let inPlace: Bool = document.standsInPlace(
+            bands: SnowflakeFoundryCurriculumManifest.bandCount, perBand: SnowflakeFoundryCurriculumManifest.perBand,
+            idPrefix: idPrefix,
+            place: { (stored: StoredEntry) -> (index: Int, band: Int, level: StoredJSONValue) in
+                (index: stored.index, band: stored.band, level: stored.level)
+            })
+        guard inPlace else { throw .resource }
         // S6 … S13
         var entries: [SnowflakeFoundryCurriculumEntry] = []
         entries.reserveCapacity(document.entries.count)
@@ -508,29 +515,6 @@ public struct SnowflakeFoundryCurriculum: Sendable, Equatable {
         guard hasDistinctKeys(entries) else { throw .resource }
         return SnowflakeFoundryCurriculum(id: document.id, seed: document.seedValue, entries: entries,
                                           rejections: document.rejections)
-    }
-
-    /// S3 (100 entries), S4 (20 per band, each entry in the band of its position) and S5 (index and level id of the
-    /// position). Cost: O(entries). Deterministic.
-    private static func checkPlaces(_ stored: [StoredEntry]) throws(SnowflakeFoundryCurriculumError) {
-        let perBand: Int = SnowflakeFoundryCurriculumManifest.perBand
-        guard stored.count == SnowflakeFoundryCurriculumManifest.bandCount * perBand else { throw .resource }
-        // With 100 entries in place, each in band position / 20, every band holds exactly 20.
-        for position in 0..<stored.count where stored[position].band != position / perBand { throw .resource }
-        for position in 0..<stored.count {
-            guard stored[position].index == position,
-                  storedID(stored[position].level) == CurriculumText.levelID(prefix: idPrefix, index: position) else {
-                throw .resource
-            }
-        }
-    }
-
-    /// The `id` string of a stored level object, or nil. Cost: O(1).
-    private static func storedID(_ level: StoredJSONValue) -> String? {
-        guard case .object(let fields) = level, let value = fields["id"], case .string(let id) = value else {
-            return nil
-        }
-        return id
     }
 
     /// The rule of a stored target line: one ASCII decimal digit per dial, exactly six; else nil. Cost: O(line).

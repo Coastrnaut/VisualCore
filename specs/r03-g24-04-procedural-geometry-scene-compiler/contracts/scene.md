@@ -194,8 +194,9 @@ text after another in curriculum order, start before target, ticks ascending:
 `tier` → `tick` → `rule` ("dials"; per dial i "dial <i>"; per locked dial "locked <i>") → budget lookup (a missing
 family budget is `.tier`) → one `SnowflakeFoundryMould.readout`, which every part and record uses; `readoutHash` and
 `judge` give the closing lines → rows from the tier's own row down (`SceneRowPlan.firstFitting`), `.budget` with the
-last row's vertices when none fits → `.mesh` for a builder error or an open part (`SceneMeshBuild.closed`). A refused
-call builds nothing and leaves both build counters as they were. `MeshCache.mesh(for:build:)` is `rethrows` and loses
+last row's vertices when none fits → `.mesh` for a builder error or an open part (`SceneMeshBuild.closed`). A call
+refused for its tier, tick or rule builds nothing and leaves both build counters as they were; before `.budget` the rows
+tried have been built. `MeshCache.mesh(for:build:)` is `rethrows` and loses
 the error type: the cache uses a plain `catch`, passes a `SnowflakeFoundrySceneError` on unchanged and turns anything
 else into `.mesh(part:reason:)`, as Aurora Geode's does. No `catch let … as` stands on a typed-throws call.
 

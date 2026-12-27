@@ -3,6 +3,8 @@
 // global indices in written order on one seen set; hands that set to the filler; returns the authored values first,
 // then the generated ones in the filler's order; and carries the check's error and the filler's refusals unchanged.
 // Fixed seeds; test data uses explicit types and plain loops (CI type-check rule).
+// R03-G24-04 T-R03G2404-004 (contracts/lift.md L1) adds the stamped form: slot and attempt of every generated value,
+// everything else equal to the plain form, and checked values left alone.
 import Testing
 import VisualCoreSimulation
 
@@ -53,6 +55,62 @@ private func refused(_ result: Result<CurriculumBandAssembled<Int>, AssemblyTest
 /// An accepted candidate with value `n`, key "k`n`" and fingerprint "f`n`".
 private func acceptStep(_ n: Int, order: Int) -> Result<CurriculumCandidate<Int>, CurriculumRejection> {
     .success(CurriculumCandidate<Int>(value: n, order: order, fingerprint: "f\(n)", key: "k\(n)"))
+}
+
+/// A value that remembers its stamp; −1 and −1 before it has one.
+private struct StampedValue: Sendable, Equatable {
+    let n: Int
+    var slot: Int = -1
+    var attempt: Int = -1
+}
+
+/// One line of a script: the reason of a rejection, or nil for an accepted candidate.
+private typealias StampScript = [String?]
+
+/// The outcome of a stamped run and the number of `stamped` calls.
+private struct StampedRun {
+    let result: Result<CurriculumBandAssembled<StampedValue>, AssemblyTestError>
+    let stamps: Int
+    let candidates: Int
+}
+
+/// Runs the stamped assembly of band 1 on a script read one line per candidate call (its end repeats "end"). The
+/// checked values are 100 + index; the generated ones count the calls and are ordered against the call order.
+private func stampedRun(script: StampScript, perBand: Int, authored: Int, attempts: Int) -> StampedRun {
+    var calls: Int = 0
+    var stamps: Int = 0
+    let result = Result<CurriculumBandAssembled<StampedValue>, AssemblyTestError> {
+        () throws(AssemblyTestError) -> CurriculumBandAssembled<StampedValue> in
+        try CurriculumBandAssembly.assemble(
+            band: 1, shapeCount: 2, perBand: perBand, authored: authored, authoredCount: 2 * authored,
+            attempts: attempts, seed: 0x5EED_2404, as: AssemblyTestError.self,
+            check: { (index: Int, seen: inout Set<String>) throws(AssemblyTestError) -> StampedValue in
+                seen.insert("a\(index)")
+                return StampedValue(n: 100 + index)
+            },
+            candidate: { (_: inout SeededRandom, _: Set<String>) -> Result<CurriculumCandidate<StampedValue>,
+                                                                           CurriculumRejection> in
+                let line: String? = calls < script.count ? script[calls] : "end"
+                calls += 1
+                if let line { return .failure(CurriculumRejection(reason: line)) }
+                return .success(CurriculumCandidate<StampedValue>(value: StampedValue(n: calls), order: 100 - calls,
+                                                                  fingerprint: "f\(calls)", key: "k\(calls)"))
+            },
+            stamped: { (value: StampedValue, slot: Int, attempt: Int) -> StampedValue in
+                stamps += 1
+                return StampedValue(n: value.n, slot: slot, attempt: attempt)
+            })
+    }
+    return StampedRun(result: result, stamps: stamps, candidates: calls)
+}
+
+/// A seeded candidate that rejects about one draw in three.
+private func seededStep(_ random: inout SeededRandom) -> Result<CurriculumCandidate<StampedValue>,
+                                                                CurriculumRejection> {
+    let draw: UInt64 = random.next()
+    if draw % 3 == 0 { return .failure(CurriculumRejection(reason: "third")) }
+    return .success(CurriculumCandidate<StampedValue>(value: StampedValue(n: Int(draw % 1_000)), order: Int(draw % 7),
+                                                      fingerprint: "f\(draw)", key: "k\(draw)"))
 }
 
 @Suite("CurriculumBandAssembly")
@@ -253,5 +311,109 @@ struct CurriculumBandAssemblyTests {
         for candidate in direct?.generated ?? [] { directValues.append(candidate.value) }
         #expect(Array(bands[0].values.dropFirst(2)) == directValues)
         #expect(bands[0].rejections == direct?.rejections)
+    }
+
+    // MARK: The stamped form (R03-G24-04 lift L1)
+
+    @Test("every generated value carries its slot and the attempt that was accepted")
+    func stampedValuesCarrySlotAndAttempt() {
+        let script: StampScript = ["x", "y", nil, nil, "x", nil]
+        let run: StampedRun = stampedRun(script: script, perBand: 5, authored: 2, attempts: 3)
+        guard case .success(let band) = run.result else {
+            Issue.record("unexpected refusal")
+            return
+        }
+        // The filler sorts by order, which falls with the call number, so the last slot comes first.
+        var expected: [StampedValue] = [StampedValue(n: 102), StampedValue(n: 103)]
+        expected.append(StampedValue(n: 6, slot: 4, attempt: 1))
+        expected.append(StampedValue(n: 4, slot: 3, attempt: 0))
+        expected.append(StampedValue(n: 3, slot: 2, attempt: 2))
+        #expect(band.values == expected)
+        let counts: [String: Int] = ["x": 2, "y": 1]
+        #expect(band.rejections == counts)
+        #expect(run.stamps == 3)
+        #expect(run.candidates == 6)
+        // Without authored levels the slots start at 0.
+        let bare: StampScript = [nil, "x", nil]
+        let unauthored: StampedRun = stampedRun(script: bare, perBand: 2, authored: 0, attempts: 2)
+        guard case .success(let plain) = unauthored.result else {
+            Issue.record("unexpected refusal")
+            return
+        }
+        var slots: [StampedValue] = [StampedValue(n: 3, slot: 1, attempt: 1)]
+        slots.append(StampedValue(n: 1, slot: 0, attempt: 0))
+        #expect(plain.values == slots)
+    }
+
+    @Test("apart from the stamp the band equals the plain form's, and a refusal is the same")
+    func stampedEqualsPlainApartFromTheStamp() {
+        let attempts: [Int] = [40, 0]
+        for limit in attempts {
+            var values: [[Int]] = []
+            var rejections: [[String: Int]] = []
+            var refusals: [AssemblyTestError] = []
+            var slots: Set<Int> = []
+            for isStamped in [false, true] {
+                let check = { (index: Int, seen: inout Set<String>) throws(AssemblyTestError) -> StampedValue in
+                    seen.insert("a\(index)")
+                    return StampedValue(n: -index)
+                }
+                let candidate = { (random: inout SeededRandom, _: Set<String>)
+                    -> Result<CurriculumCandidate<StampedValue>, CurriculumRejection> in seededStep(&random) }
+                let result = Result<CurriculumBandAssembled<StampedValue>, AssemblyTestError> {
+                    () throws(AssemblyTestError) -> CurriculumBandAssembled<StampedValue> in
+                    if !isStamped {
+                        return try CurriculumBandAssembly.assemble(
+                            band: 3, shapeCount: 5, perBand: 8, authored: 2, authoredCount: 10, attempts: limit,
+                            seed: 0x5EED_2404, as: AssemblyTestError.self, check: check, candidate: candidate)
+                    }
+                    return try CurriculumBandAssembly.assemble(
+                        band: 3, shapeCount: 5, perBand: 8, authored: 2, authoredCount: 10, attempts: limit,
+                        seed: 0x5EED_2404, as: AssemblyTestError.self, check: check, candidate: candidate,
+                        stamped: { (value: StampedValue, slot: Int, attempt: Int) -> StampedValue in
+                            StampedValue(n: value.n, slot: slot, attempt: attempt)
+                        })
+                }
+                switch result {
+                case .success(let band):
+                    var numbers: [Int] = []
+                    for value in band.values {
+                        numbers.append(value.n)
+                        if isStamped { slots.insert(value.slot) }
+                    }
+                    values.append(numbers)
+                    rejections.append(band.rejections)
+                case .failure(let error): refusals.append(error)
+                }
+            }
+            if limit == 0 {
+                let empty: [String: Int] = [:]
+                let refusal: AssemblyTestError = .exhausted(band: 3, level: 26, rejections: empty)
+                #expect(refusals == [refusal, refusal])
+                continue
+            }
+            #expect(values.count == 2)
+            guard values.count == 2 else { continue }
+            #expect(values[0].count == 8)
+            #expect(values[0] == values[1])
+            #expect(rejections[0] == rejections[1])
+            #expect(!rejections[0].isEmpty)
+            let expectedSlots: Set<Int> = [-1, 2, 3, 4, 5, 6, 7]
+            #expect(slots == expectedSlots)
+        }
+    }
+
+    @Test("checked values are never stamped")
+    func checkedValuesAreNotStamped() {
+        let none: StampScript = []
+        let run: StampedRun = stampedRun(script: none, perBand: 3, authored: 3, attempts: 2)
+        guard case .success(let band) = run.result else {
+            Issue.record("unexpected refusal")
+            return
+        }
+        let expected: [StampedValue] = [StampedValue(n: 103), StampedValue(n: 104), StampedValue(n: 105)]
+        #expect(band.values == expected)
+        #expect(run.stamps == 0)
+        #expect(run.candidates == 0)
     }
 }

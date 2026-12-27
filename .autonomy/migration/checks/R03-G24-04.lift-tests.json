@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HexSymmetryTests|CurriculumBandAssemblyTests|CurriculumLiftTests|HexLayoutTests|ProjectedCoverageTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'HexSymmetryTests|CurriculumBandAssemblyTests|CurriculumLiftTests|HexLayoutTests|ProjectedCoverageTests'",
+  "elapsed_seconds": 46.614,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:18:50+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.lift-tests.log",
+  "log_sha256": "88b8a30ae08df7aaf4c7e2bbf989e9c19da5c5105fe80bd20e050ba561b84197",
+  "name": "lift-tests",
+  "started": "2026-12-27T11:18:03+00:00",
+  "timed_out": false
+}

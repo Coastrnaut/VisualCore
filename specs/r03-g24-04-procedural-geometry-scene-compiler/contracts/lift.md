@@ -163,9 +163,9 @@ VisualCoreTestSupport cannot hold it, because that target does not depend on Vis
 
 - `nearest` is the common part with depth start 1 and "less". It returns indices only; that is all both hexagonal scenes
   need. The shape inside a part follows from the triangle index.
-- Limits: `size` is in `ProjectedCoverage.sizeRange` (1 … 4,096), else a precondition stops, as in `mask`. A point at or
-  beyond the far plane (depth ≥ 1) is dropped; there is no near clip, but a triangle with a vertex behind the eye is
-  skipped whole. No mesh gives −1 everywhere. Both lists hold size · size values.
+- Limits: `size` is in `ProjectedCoverage.sizeRange` (1 … 4,096), else a precondition stops, as in `mask`. A point whose
+  computed depth is 1 or more is dropped; on a face exactly on the far plane that depth is 1 only within rounding, so
+  some of its pixels may stay. There is no near clip, but a triangle with a vertex behind the eye is skipped whole. No mesh gives −1 everywhere. Both lists hold size · size values.
 - Position, normal, `contested` and face culling are left out. The visitor is Aurora Geode's form without them. A later
   gate that lets the four copies forward would extend it and make it public. **The recorded copies are not edited
   here.**

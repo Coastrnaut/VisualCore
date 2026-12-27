@@ -63,3 +63,38 @@ public struct HexSymmetry: Sendable, Hashable {
         return (a: a * first.q + b * first.r, b: a * second.q + b * second.r)
     }
 }
+
+// R03-G24-04 T-R03G2404-006 (contracts/lift.md L2): the image of a facet index and of a cell list, lifted from the key
+// images of the same two level compilers.
+extension HexSymmetry {
+    /// The index of the image of facet normal `index` in ring order (1, 0) (1, 1) (0, 1) (−1, 0) (−1, −1) (0, −1).
+    ///
+    /// The normals are the coefficient pairs (a, b) of the half planes a·q + b·r ≤ d that bound a hexagon, and the
+    /// image is that of ``formImage(a:b:)``: (index + turns) mod 6, or (2 − index + turns) mod 6 when mirrored. These
+    /// are not the steps of `HexCell.directions`, whose images ``directionIndex(_:)`` gives.
+    ///
+    /// Range: any `index`, wrapped to 0 … 5 first; the result lies in 0 … 5, and the six results of one symmetry are a
+    /// permutation. Exact and deterministic. Cost: O(1).
+    public func facetIndex(_ index: Int) -> Int {
+        let wrapped: Int = RingTurns.wrapped(index, count: 6)
+        return RingTurns.wrapped(mirrored ? 2 - wrapped + turns : wrapped + turns, count: 6)
+    }
+
+    /// The images of `cells`, each moved by `shift` afterwards, sorted row-major.
+    ///
+    /// A cell c becomes ``apply(_:)`` of c plus `shift`; a repeated cell stays repeated, and the order of `cells` does
+    /// not matter. With the default shift the images stand about 0.0 as the symmetry leaves them.
+    ///
+    /// Range: |q|, |r| ≤ `Int.max / 4` for the cells and the shift; any number of cells. Exact and deterministic.
+    /// Cost: O(n log n) time and one array of n cells.
+    public func images(of cells: [HexCell], shift: HexCell = .origin) -> [HexCell] {
+        var images: [HexCell] = []
+        images.reserveCapacity(cells.count)
+        for cell in cells {
+            let image: HexCell = apply(cell)
+            images.append(HexCell(q: image.q + shift.q, r: image.r + shift.r))
+        }
+        images.sort()
+        return images
+    }
+}

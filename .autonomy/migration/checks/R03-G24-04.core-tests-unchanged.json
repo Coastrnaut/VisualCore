@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "e91e0ab49",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests",
+    "Packages/ExperiencesRound03/GeodeLocksmith/CoreTests",
+    "Packages/ExperiencesRound03/SnowflakeFoundry/Core/Resources",
+    "Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources"
+  ],
+  "command": "git diff --exit-code --stat e91e0ab49 -- Packages/ExperiencesRound03/SnowflakeFoundry/CoreTests Packages/ExperiencesRound03/GeodeLocksmith/CoreTests Packages/ExperiencesRound03/SnowflakeFoundry/Core/Resources Packages/ExperiencesRound03/GeodeLocksmith/Core/Resources",
+  "elapsed_seconds": 0.018,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:22:04+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.core-tests-unchanged.log",
+  "log_sha256": "bd68f830a2478d93ac11fb173f061ea84650297a6f43226481d1c0453279afc3",
+  "name": "core-tests-unchanged",
+  "started": "2026-12-27T11:22:03+00:00",
+  "timed_out": false
+}

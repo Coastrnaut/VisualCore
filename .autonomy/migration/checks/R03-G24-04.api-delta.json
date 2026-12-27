@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--numstat",
+    "e91e0ab49",
+    "--",
+    "docs/api/visualcore-public-api.txt"
+  ],
+  "command": "git diff --numstat e91e0ab49 -- docs/api/visualcore-public-api.txt",
+  "elapsed_seconds": 0.036,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:23:29+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.api-delta.log",
+  "log_sha256": "5f7af70194040ef57d5b32ff84c9522516fe99092357d02eef0772336b52f5e8",
+  "name": "api-delta",
+  "started": "2026-12-27T11:23:29+00:00",
+  "timed_out": false
+}

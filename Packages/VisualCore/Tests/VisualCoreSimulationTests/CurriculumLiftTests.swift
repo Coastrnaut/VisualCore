@@ -6,6 +6,7 @@
 // independent of image order; the band join summing rejections and refusing a repeated key at the later entry; the
 // stored catalog decode in the order resource, schema, build, digest. Test data uses explicit types and plain loops
 // (CI type-check rule).
+// R03-G24-04 T-R03G2404-004 (contracts/lift.md L3, L4) adds the places of stored entries and the lock repair.
 import Foundation
 import Testing
 import VisualCoreSimulation
@@ -206,6 +207,97 @@ private func decodeStored(_ data: Data, build: StoreBuild, digestCalls: inout In
 private func refusal(_ result: Result<StoreCatalog, LiftTestError>) -> LiftTestError? {
     if case .failure(let error) = result { return error }
     return nil
+}
+
+// MARK: Place helpers (R03-G24-04 lift L3)
+
+/// A stored entry with its place and its level value.
+private struct PlacedEntry: Codable, Sendable {
+    var index: Int
+    var band: Int
+    var level: StoredJSONValue
+}
+
+/// A level object with `id`, and another field.
+private func storedLevel(_ id: StoredJSONValue) -> StoredJSONValue {
+    let fields: [String: StoredJSONValue] = ["budget": .int(3), "id": id]
+    return .object(fields)
+}
+
+/// `count` entries in place: `perBand` a band, ids "zz-001", "zz-002", ….
+private func placedEntries(_ count: Int, perBand: Int) -> [PlacedEntry] {
+    var entries: [PlacedEntry] = []
+    for p in 0..<count {
+        let id: String = "zz-00" + String(p + 1)
+        entries.append(PlacedEntry(index: p, band: p / perBand, level: storedLevel(.string(id))))
+    }
+    return entries
+}
+
+/// Whether `entries` stand in place, read through a document.
+private func inPlace(_ entries: [PlacedEntry], bands: Int, perBand: Int, idPrefix: String = "zz") -> Bool {
+    let empty: [String: Int] = [:]
+    let document: CurriculumDocument<PlacedEntry> = CurriculumDocument<PlacedEntry>(
+        schema: 1, id: "lift", seed: 7, entries: entries, rejections: empty, digest: "")
+    return document.standsInPlace(bands: bands, perBand: perBand, idPrefix: idPrefix) {
+        (entry: PlacedEntry) -> (index: Int, band: Int, level: StoredJSONValue) in
+        (index: entry.index, band: entry.band, level: entry.level)
+    }
+}
+
+// MARK: Lock helpers (R03-G24-04 lift L4)
+
+/// The outcome of a lock repair and the locks of every probe.
+private struct LockRun {
+    let result: Result<[Int], CurriculumRejection>
+    let probed: [[Int]]
+
+    /// The locks of a success, else nil.
+    var locks: [Int]? {
+        if case .success(let value) = result { return value }
+        return nil
+    }
+
+    /// The reason of a refusal, else nil.
+    var reason: String? {
+        if case .failure(let rejection) = result { return rejection.reason }
+        return nil
+    }
+}
+
+/// Repairs the locks of `rules` against `goal`, where `lockOf[place]` is the lock of a place: a probe keeps the rules
+/// that agree with the goal at every locked place and is settled when at most one is left. `order` lists the places
+/// offered as variables.
+private func lockRun(_ initial: [Int], rules: [[Int]], goal: [Int], lockOf: [Int], order: [Int], maxRounds: Int = 3,
+                     mostLocked: Int = 6) -> LockRun {
+    var probed: [[Int]] = []
+    let result: Result<[Int], CurriculumRejection> = CurriculumRepair.locked(
+        initial, maxRounds: maxRounds, mostLocked: mostLocked,
+        probe: { (locks: [Int]) -> Result<CurriculumProbe, CurriculumRejection> in
+            probed.append(locks)
+            var left: [[Int]] = []
+            for rule in rules {
+                var agrees: Bool = true
+                for place in 0..<goal.count where locks.contains(lockOf[place]) && rule[place] != goal[place] {
+                    agrees = false
+                }
+                if agrees { left.append(rule) }
+            }
+            return .success(left.count <= 1 ? .settled : .ambiguous(goal: goal, solutions: left))
+        },
+        variables: { (_: [Int]) -> [(place: Int, lock: Int)] in
+            var variables: [(place: Int, lock: Int)] = []
+            for place in order { variables.append((place: place, lock: lockOf[place])) }
+            return variables
+        })
+    return LockRun(result: result, probed: probed)
+}
+
+/// Five rules on three places, the goal first. Against 1.1.0 the places 0 and 1 leave three rules each; place 2 would
+/// leave two, but it does not differ. With place 0 locked, place 2 leaves one rule and place 1 two.
+private func fiveRules() -> [[Int]] {
+    let rules: [[Int]] = [[0, 0, 0], [1, 1, 0], [0, 1, 1], [0, 0, 1], [1, 0, 1]]
+    return rules
 }
 
 @Suite("CurriculumLifts")
@@ -551,5 +643,172 @@ struct CurriculumLiftTests {
         #expect(accepted == .success(StoreCatalog(names: names)))
         #expect(digestCalls == 1)
     }
-}
 
+    // MARK: CurriculumDocument.standsInPlace (R03-G24-04 lift L3)
+
+    @Test("standsInPlace holds for entries in place, and for none in no bands")
+    func placesHold() {
+        #expect(inPlace(placedEntries(6, perBand: 2), bands: 3, perBand: 2))
+        #expect(inPlace(placedEntries(6, perBand: 6), bands: 1, perBand: 6))
+        #expect(inPlace(placedEntries(6, perBand: 1), bands: 6, perBand: 1))
+        #expect(inPlace([], bands: 0, perBand: 2))
+        #expect(inPlace([], bands: 0, perBand: Int.max))
+    }
+
+    @Test("standsInPlace refuses every misplacement and never traps")
+    func everyMisplacementIsRefused() {
+        let good: [PlacedEntry] = placedEntries(6, perBand: 2)
+        // The count, and shapes that hold no such count.
+        #expect(!inPlace(Array(good.prefix(5)), bands: 3, perBand: 2))
+        #expect(!inPlace(good + [good[5]], bands: 3, perBand: 2))
+        #expect(!inPlace([], bands: 3, perBand: 2))
+        #expect(!inPlace(good, bands: 2, perBand: 3))
+        #expect(!inPlace(good, bands: -3, perBand: -2))
+        #expect(!inPlace([], bands: -1, perBand: 0))
+        #expect(!inPlace([], bands: 3, perBand: 0))
+        #expect(!inPlace(good, bands: Int.max, perBand: 2))
+        #expect(!inPlace([], bands: Int.max, perBand: Int.max))
+        #expect(!inPlace(good, bands: 3, perBand: 2, idPrefix: "zy"))
+        // One wrong field at each position.
+        var levels: [StoredJSONValue] = []
+        levels.append(storedLevel(.string("zz-009")))
+        levels.append(storedLevel(.string("zz-1")))
+        levels.append(storedLevel(.int(1)))
+        levels.append(storedLevel(.null))
+        let bare: [String: StoredJSONValue] = ["budget": .int(3)]
+        levels.append(.object(bare))
+        levels.append(.string("zz-001"))
+        levels.append(.array([.string("zz-001")]))
+        levels.append(.null)
+        for p in 0..<good.count {
+            for step in [-1, 1] {
+                var wrongBand: [PlacedEntry] = good
+                wrongBand[p].band += step
+                #expect(!inPlace(wrongBand, bands: 3, perBand: 2))
+                var wrongIndex: [PlacedEntry] = good
+                wrongIndex[p].index += step
+                #expect(!inPlace(wrongIndex, bands: 3, perBand: 2))
+            }
+            for level in levels {
+                var wrongLevel: [PlacedEntry] = good
+                wrongLevel[p].level = level
+                #expect(!inPlace(wrongLevel, bands: 3, perBand: 2))
+            }
+        }
+        var swapped: [PlacedEntry] = good
+        swapped.swapAt(0, 1)
+        #expect(!inPlace(swapped, bands: 3, perBand: 2))
+    }
+
+    // MARK: CurriculumRepair.locked (R03-G24-04 lift L4)
+
+    @Test("locked adds the lock that leaves the fewest solutions, ascending, and only where the competitor differs")
+    func lockedTakesTheFewestLeft() {
+        let goal: [Int] = [0, 0, 0]
+        let run: LockRun = lockRun([], rules: fiveRules(), goal: goal, lockOf: [5, 4, 3], order: [0, 1, 2])
+        let expected: [Int] = [3, 5]
+        let probed: [[Int]] = [[], [5], [3, 5]]
+        #expect(run.locks == expected)
+        #expect(run.probed == probed)
+        // Locks given at the start stay; a settled first probe adds none.
+        let more: LockRun = lockRun([1, 9], rules: fiveRules(), goal: goal, lockOf: [5, 4, 3], order: [0, 1, 2])
+        let kept: [Int] = [1, 3, 5, 9]
+        #expect(more.locks == kept)
+        let settled: LockRun = lockRun([7], rules: [goal], goal: goal, lockOf: [5, 4, 3], order: [0, 1, 2],
+                                       maxRounds: 0, mostLocked: 0)
+        let same: [Int] = [7]
+        #expect(settled.locks == same)
+
+        // The other form: every round has its own goal, which holds the free places alone.
+        let shrinking: Result<[Int], CurriculumRejection> = CurriculumRepair.locked(
+            [], maxRounds: 2, mostLocked: 2,
+            probe: { (locks: [Int]) -> Result<CurriculumProbe, CurriculumRejection> in
+                var left: [[Int]] = []
+                for rule in fiveRules() {
+                    var agrees: Bool = true
+                    var free: [Int] = []
+                    for place in 0..<3 {
+                        if !locks.contains(place) {
+                            free.append(rule[place])
+                        } else if rule[place] != 0 {
+                            agrees = false
+                        }
+                    }
+                    if agrees { left.append(free) }
+                }
+                let zeros: [Int] = [Int](repeating: 0, count: 3 - locks.count)
+                return .success(left.count == 1 ? .settled : .ambiguous(goal: zeros, solutions: left))
+            },
+            variables: { (locks: [Int]) -> [(place: Int, lock: Int)] in
+                var variables: [(place: Int, lock: Int)] = []
+                for place in 0..<3 where !locks.contains(place) {
+                    variables.append((place: variables.count, lock: place))
+                }
+                return variables
+            })
+        let places: [Int] = [0, 2]
+        #expect(shrinking == .success(places))
+    }
+
+    @Test("locked takes the first listed variable on a tie")
+    func lockedTakesTheFirstOnATie() {
+        let rules: [[Int]] = [[0, 0], [1, 1]]
+        let goal: [Int] = [0, 0]
+        let forward: LockRun = lockRun([], rules: rules, goal: goal, lockOf: [2, 1], order: [0, 1])
+        let first: [Int] = [2]
+        #expect(forward.locks == first)
+        let backward: LockRun = lockRun([], rules: rules, goal: goal, lockOf: [2, 1], order: [1, 0])
+        let second: [Int] = [1]
+        #expect(backward.locks == second)
+    }
+
+    @Test("locked refuses \"ambiguous\" with the rounds spent, the most locks set, no variable or no difference")
+    func lockedRefuses() {
+        let goal: [Int] = [0, 0, 0]
+        let lockOf: [Int] = [5, 4, 3]
+        let order: [Int] = [0, 1, 2]
+        let limits: [Int] = [1, 0, -1]
+        for limit in limits {
+            let spent: LockRun = lockRun([], rules: fiveRules(), goal: goal, lockOf: lockOf, order: order,
+                                         maxRounds: limit)
+            #expect(spent.reason == "ambiguous")
+            #expect(spent.probed.count == max(0, limit) + 1)
+        }
+        let full: LockRun = lockRun([], rules: fiveRules(), goal: goal, lockOf: lockOf, order: order, mostLocked: 1)
+        #expect(full.reason == "ambiguous")
+        #expect(full.probed.count == 2)
+        let over: LockRun = lockRun([8, 9], rules: fiveRules(), goal: goal, lockOf: lockOf, order: order, mostLocked: 1)
+        #expect(over.reason == "ambiguous")
+        #expect(over.probed.count == 1)
+        let none: LockRun = lockRun([], rules: fiveRules(), goal: goal, lockOf: lockOf, order: [])
+        #expect(none.reason == "ambiguous")
+        #expect(none.probed.count == 1)
+        // The first competitor, 1.1.0, equals the goal at place 2, the only one offered.
+        let equal: LockRun = lockRun([], rules: fiveRules(), goal: goal, lockOf: lockOf, order: [2])
+        #expect(equal.reason == "ambiguous")
+        #expect(equal.probed.count == 1)
+        // No solution besides the goal: there is no competitor to compare.
+        let twice: LockRun = lockRun([], rules: [goal, goal], goal: goal, lockOf: lockOf, order: order)
+        #expect(twice.reason == "ambiguous")
+        #expect(twice.probed.count == 1)
+    }
+
+    @Test("locked passes a probe failure through, at once and after a round")
+    func lockedKeepsAProbeFailure() {
+        for failingAt in 0...1 {
+            var probes: Int = 0
+            let result: Result<[Int], CurriculumRejection> = CurriculumRepair.locked(
+                [], maxRounds: 3, mostLocked: 6,
+                probe: { (locks: [Int]) -> Result<CurriculumProbe, CurriculumRejection> in
+                    probes += 1
+                    if locks.count == failingAt { return .failure(CurriculumRejection(reason: "invalidLevel")) }
+                    let goal: [Int] = [0]
+                    let solutions: [[Int]] = [[0], [1]]
+                    return .success(.ambiguous(goal: goal, solutions: solutions))
+                },
+                variables: { (_: [Int]) -> [(place: Int, lock: Int)] in [(place: 0, lock: 4)] })
+            #expect(result == .failure(CurriculumRejection(reason: "invalidLevel")))
+            #expect(probes == failingAt + 1)
+        }
+    }
+}

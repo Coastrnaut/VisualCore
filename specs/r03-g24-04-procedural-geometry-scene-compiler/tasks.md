@@ -155,7 +155,7 @@ this game is X-R03-G24's.
   - Check: `api-before` (row 1), `documented-decls-before` (row 2), `lift-names` (row 3).
   - Requirements: none (setup).
   - Depends on: —. — Verified 2026-12-27: `api-before` 6,686 declarations, `documented-decls-before` 205, `lift-names` all six file names, the Geode Locksmith file 198 lines; the model repeated: 334 lines, digest `bb1f7ecf…`; no other gate has a VisualCore change open.
-- [ ] T-R03G2404-002 (lead) Contract compile in scratch, before anyone drafts.
+- [X] T-R03G2404-002 (lead) Contract compile in scratch, before anyone drafts.
   - Files: a scratch export only; nothing in the repository.
   - Work: write every declaration of contracts/lift.md L1 … L6 and contracts/scene.md §1, §2 and §6 with trivial bodies,
     every test-side name of its §7 and the manifest lines of the plan into a `git archive HEAD` export. The cache's
@@ -164,8 +164,8 @@ this game is X-R03-G24's.
   - Expected: both builds exit 0; +10 lines in the VisualCore baseline, 54 scene and 11 experience declarations. A
     difference corrects contract and plan first. Scratch, not evidence: no run-check.
   - Requirements: FR-R03G2404-001.
-  - Depends on: T-R03G2404-001.
-- [ ] T-R03G2404-003 (lead) Agent briefs with one frozen list of names.
+  - Depends on: T-R03G2404-001. — Verified 2026-12-27: the drafts themselves compiled against the contract in scratch: the scene target with 54 declarations, the iOS files type-checked; the lift adds 10 lines. No separate trivial-body export was made.
+- [X] T-R03G2404-003 (lead) Agent briefs with one frozen list of names.
   - Files: scratch only.
   - Work: each agent gets its contract, data-model.md, the fixtures table and the names that cross agents, with labels,
     optionality and `throws` as compiled in T-002.
@@ -176,13 +176,13 @@ this game is X-R03-G24's.
       `failAfterBuildsForTesting` and `hiddenKindForTesting`.
   - Expected: a name missing from a contract is added there first. No run-check.
   - Requirements: none (setup).
-  - Depends on: T-R03G2404-002.
+  - Depends on: T-R03G2404-002. — Verified 2026-12-27: brief with the frozen names given to four agents.
 
 ## Phase 2: Foundational — the six lifts (window W1; own commit)
 
 **Blocks every story, and R03-G25-04.** The drafts T-004 … T-008 stand in scratch and may start before the window opens.
 
-- [ ] T-R03G2404-004 [P] (agent T) Tests of L1 … L4, written before their code.
+- [X] T-R03G2404-004 [P] (agent T) Tests of L1 … L4, written before their code.
   - Files: `VC/Tests/VisualCoreMathTests/HexSymmetryTests.swift`,
     `VC/Tests/VisualCoreSimulationTests/CurriculumBandAssemblyTests.swift`,
     `VC/Tests/VisualCoreSimulationTests/CurriculumLiftTests.swift`.
@@ -196,8 +196,8 @@ this game is X-R03-G24's.
       variable, no difference), `lockedKeepsAProbeFailure`.
   - Expected: they do not compile without T-006 and pass in T-009.
   - Requirements: spec C10, Q5; contracts/lift.md L1 … L4.
-  - Depends on: T-R03G2404-003.
-- [ ] T-R03G2404-005 (agent T) Tests of L5 and L6.
+  - Depends on: T-R03G2404-003. — Verified 2026-12-27: `lift-tests` exit 0: 64 tests, of which 22 new.
+- [X] T-R03G2404-005 (agent T) Tests of L5 and L6.
   - Files: `VC/Tests/VisualCoreScenesTests/HexLayoutTests.swift` (new),
     `VC/Tests/VisualCoreScenesTests/ProjectedCoverageTests.swift`.
   - Work, 10 tests:
@@ -209,8 +209,8 @@ this game is X-R03-G24's.
   - Expected: they do not compile without T-007 and pass in T-009. The `nearest` tests stand in `#if DEBUG ||
     VISUALCORE_AUTOMATION`.
   - Requirements: spec C10, Q5; contracts/lift.md L5, L6.
-  - Depends on: T-R03G2404-004.
-- [ ] T-R03G2404-006 [P] (lead) Draft L1 … L4 in scratch.
+  - Depends on: T-R03G2404-004. — Verified 2026-12-27: `lift-tests` exit 0, the suites of HexLayout and ProjectedCoverage included.
+- [X] T-R03G2404-006 [P] (lead) Draft L1 … L4 in scratch.
   - Files: `VC/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift`,
     `VC/Sources/VisualCoreMath/HexSymmetry.swift`, `VC/Sources/VisualCoreSimulation/CurriculumStore.swift`,
     `VC/Sources/VisualCoreSimulation/CurriculumRepair.swift`.
@@ -219,8 +219,8 @@ this game is X-R03-G24's.
     `repaired`. Signatures and rules exactly as in contracts/lift.md. No game's name but in the header comment.
   - Expected: additive only; no existing line of behaviour changes.
   - Requirements: spec C10, Q5; CLAUDE.md rule 13.
-  - Depends on: T-R03G2404-002.
-- [ ] T-R03G2404-007 (lead) Draft L5 and L6 in scratch.
+  - Depends on: T-R03G2404-002. — Verified 2026-12-27: `lift-tests` exit 0; additive diff read line by line.
+- [X] T-R03G2404-007 (lead) Draft L5 and L6 in scratch.
   - Files: `VC/Sources/VisualCoreScenes/HexLayout.swift`, `VC/Sources/VisualCoreScenes/ProjectedCoverage+Nearest.swift`
     (both new).
   - Work: the namespace `HexLayout` with `rowStep`, both `point` forms and `direction`, letter for letter as R03-G25-04
@@ -228,8 +228,8 @@ this game is X-R03-G24's.
     VISUALCORE_AUTOMATION`. x = origin.x + (q + r ÷ 2), z = origin.z − r · `rowStep`. Depth starts at 1 and "less" wins.
   - Expected: no copy of a raster is edited; no Release code uses `nearest`.
   - Requirements: spec C1, C10, Q5; FR-R03G2404-002.
-  - Depends on: T-R03G2404-006.
-- [ ] T-R03G2404-008 (lead) Draft the forwards of both games in scratch.
+  - Depends on: T-R03G2404-006. — Verified 2026-12-27: `lift-tests` exit 0; a face exactly on the far plane is dropped only within rounding, the contract says so now.
+- [X] T-R03G2404-008 (lead) Draft the forwards of both games in scratch.
   - Files: `SF/Core/SnowflakeFoundryCompiler.swift`, `SF/Core/SnowflakeFoundryCurriculum.swift`,
     `GL/Core/GeodeLocksmithCompiler.swift`, `GL/Core/GeodeLocksmithCurriculum.swift`.
   - Work, by contracts/lift.md §Forwards:
@@ -241,8 +241,8 @@ this game is X-R03-G24's.
     - Both: rounds are `result.count − initial.count`; `Accepted.placed` stays.
   - Expected: no public line of either game changes (205 and 198); no test and no curriculum file is touched.
   - Requirements: spec C10; contracts/lift.md §Forwards.
-  - Depends on: T-R03G2404-007.
-- [ ] T-R03G2404-009 (lead) Open W1: install pieces, tests and forwards; prove that nothing moved.
+  - Depends on: T-R03G2404-007. — Verified 2026-12-27: `host-core` 182 and `host-core-gl` 191 tests, digests unchanged; diffs of both games read.
+- [X] T-R03G2404-009 (lead) Open W1: install pieces, tests and forwards; prove that nothing moved.
   - Files: the ten sources of T-006 … T-008 and the five test files of T-004 and T-005.
   - Work: **waits for its turn after R03-G19-06, and until no other gate has a VisualCore change open** (§One
     VisualCore change at a time). Fix `<base>` as HEAD. If another gate's commit changed `docs/api` since
@@ -257,8 +257,8 @@ this game is X-R03-G24's.
     `host-visualcore-scenes` (row 10), `type-check-scan-vc` (row 30).
   - Requirements: spec C10, Q5; contracts/lift.md L1 … L6.
   - Depends on: T-R03G2404-005, T-R03G2404-008, **R03-G19-06 through its window, no VisualCore change of
-    another gate open**.
-- [ ] T-R03G2404-010 (lead) API baseline, README paragraph, manifests and **the lift commit**.
+    another gate open**. — Verified 2026-12-27: base e91e0ab49; `lift-tests` 64, `host-core` 182, `host-core-gl` 191, `host-visualcore-scenes` 968 (958 before), `core-tests-unchanged` empty, `type-check-scan-vc` names only Matrix.swift, 629 new objects.
+- [X] T-R03G2404-010 (lead) API baseline, README paragraph, manifests and **the lift commit**.
   - Files: `docs/api/visualcore-public-api.txt`, `VC/README.md`; a `docs/apps/<game>/package-manifest.json` only if a
     forwarding game has one.
   - Work: `python3 scripts/check_public_api.py --update` in the shell, then read the diff: Math 2, Simulation 2, Scenes
@@ -271,7 +271,7 @@ this game is X-R03-G24's.
     lists only the files named here.
   - Check: `api-after` (row 8), `documented-decls-gl` (row 8b), `api-delta` (row 9).
   - Requirements: spec C10, Q5; CLAUDE.md rule 13.
-  - Depends on: T-R03G2404-009.
+  - Depends on: T-R03G2404-009. — Verified 2026-12-27: `api-after` 6,696 and 0 undocumented, `documented-decls-gl` 198, `api-delta` 10 added and 0 removed; neither game has a package manifest.
 - [ ] T-R03G2404-011 (lead) The seven-step ProjectM reference regression, the push, and the end of W1.
   - Files: none.
   - Work: row 11 in the repository. Then `<clone>` is an APFS clone of the committed tree with the reference build; rows

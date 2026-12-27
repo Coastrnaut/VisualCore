@@ -50,3 +50,39 @@ extension CurriculumDocument {
         return catalog
     }
 }
+
+// R03-G24-04 T-R03G2404-006 (contracts/lift.md L3): the place check of a stored catalog, lifted from the identical
+// `checkPlaces` of Snowflake Foundry and Geode Locksmith. It answers with a `Bool`, so the error stays the game's.
+extension CurriculumDocument {
+    /// Whether every stored entry stands in its place: entry count, band, index and level id.
+    ///
+    /// True exactly when `bands` ≥ 0, `perBand` ≥ 1, there are bands · perBand entries, and for each position p the
+    /// entry's index is p, its band is p ÷ perBand and its level is an object whose `id` is the string
+    /// ``CurriculumText/levelID(prefix:index:)`` of p. So every band holds exactly `perBand` entries, and no level is
+    /// decoded to find out. With `bands` 0 it is true for a document without entries.
+    ///
+    /// Range: any integers and any entries; false, never a trap, for a negative count and for a product beyond `Int`.
+    /// Deterministic. Cost: O(entries), at most one `place` call each; it stops at the first entry out of place.
+    /// - Parameters:
+    ///   - bands: The number of bands of the catalog.
+    ///   - perBand: The number of entries of each band.
+    ///   - idPrefix: The game's level id prefix, for example "sf" for "sf-001".
+    ///   - place: The stored index, band and level value of an entry.
+    public func standsInPlace(
+        bands: Int, perBand: Int, idPrefix: String,
+        place: (_ entry: Entry) -> (index: Int, band: Int, level: StoredJSONValue)
+    ) -> Bool {
+        guard bands >= 0, perBand >= 1 else { return false }
+        let expected: (partialValue: Int, overflow: Bool) = bands.multipliedReportingOverflow(by: perBand)
+        guard !expected.overflow, entries.count == expected.partialValue else { return false }
+        for position in 0..<entries.count {
+            let stored: (index: Int, band: Int, level: StoredJSONValue) = place(entries[position])
+            guard stored.index == position, stored.band == position / perBand,
+                  case .object(let fields) = stored.level,
+                  fields["id"] == .string(CurriculumText.levelID(prefix: idPrefix, index: position)) else {
+                return false
+            }
+        }
+        return true
+    }
+}

@@ -2044,6 +2044,7 @@ VisualCoreMath | func | public func dot(_ b: Vec4) -> Double
 VisualCoreMath | func | public func ease(_ t: Double, _ curve: EasingCurve, _ mode: EasingMode = .inOut) -> Double
 VisualCoreMath | func | public func encode(to encoder: any Encoder) throws
 VisualCoreMath | func | public func encoded() -> Data
+VisualCoreMath | func | public func facetIndex(_ index: Int) -> Int
 VisualCoreMath | func | public func fold(_ p: Vec2) -> Vec2
 VisualCoreMath | func | public func followers(of node: Int) -> [Int]
 VisualCoreMath | func | public func formImage(a: Int, b: Int) -> (a: Int, b: Int)
@@ -2053,6 +2054,7 @@ VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicErr
 VisualCoreMath | func | public func image(of axis: LatticeAxis) -> LatticeAxis
 VisualCoreMath | func | public func image(of cell: Int, under symmetry: GridSymmetry) -> Int?
 VisualCoreMath | func | public func image(of point: GridPoint, in size: GridPoint) -> GridPoint?
+VisualCoreMath | func | public func images(of cells: [HexCell], shift: HexCell = .origin) -> [HexCell]
 VisualCoreMath | func | public func images(of p: Vec2) -> [Vec2]
 VisualCoreMath | func | public func images(of p: Vec2, rings: Int) -> [Vec2]
 VisualCoreMath | func | public func index(row: Int, column: Int) -> Int?
@@ -3602,6 +3604,7 @@ VisualCoreScenes | enum | public enum GestureState: String, Sendable, Equatable
 VisualCoreScenes | enum | public enum HandleKind: Sendable, Equatable, Codable
 VisualCoreScenes | enum | public enum HandlePicker
 VisualCoreScenes | enum | public enum HarmonicCurves
+VisualCoreScenes | enum | public enum HexLayout
 VisualCoreScenes | enum | public enum InstanceOrder
 VisualCoreScenes | enum | public enum Kind: String, Sendable, Codable, CaseIterable
 VisualCoreScenes | enum | public enum LSystem
@@ -3872,6 +3875,7 @@ VisualCoreScenes | func | public static func decode(_ data: Data) throws(Terrain
 VisualCoreScenes | func | public static func depth(_ layers: [ProjectedCoverage]) -> [Int]
 VisualCoreScenes | func | public static func derive(_ grammar: PlantGrammar) throws(PlantError) -> String
 VisualCoreScenes | func | public static func dialMark(at centre: Vec3, adjustable: Bool, radius: Double, cubeSize: Double,
+VisualCoreScenes | func | public static func direction(_ index: Int) -> Vec3
 VisualCoreScenes | func | public static func direction(of vector: Vec3, at point: Vec3, viewport: Vec2, viewProjection: Mat4,
 VisualCoreScenes | func | public static func directional(towards d: Vec3) throws(ShadowError) -> ShadowLight
 VisualCoreScenes | func | public static func distanceToSegment(point: Vec3, a: Vec3, b: Vec3) -> Double
@@ -3917,6 +3921,7 @@ VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
 VisualCoreScenes | func | public static func meshed<Failure: SceneMeshFailure>(_ name: String, as failure: Failure.Type,
 VisualCoreScenes | func | public static func moved(_ tick: Int, by steps: Int, last: Int) -> Int
 VisualCoreScenes | func | public static func named(_ name: String) -> SceneHistoryCommand?
+VisualCoreScenes | func | public static func nearest(_ meshes: [Mesh], viewProjection: Mat4,
 VisualCoreScenes | func | public static func nearestProjectedMesh(touch: Vec2, viewport: Vec2, viewProjection: Mat4,
 VisualCoreScenes | func | public static func next(count: Int, current: Int?, forward: Bool) -> Int?
 VisualCoreScenes | func | public static func next(in order: [Int], current: Int?, forward: Bool) -> Int?
@@ -3933,9 +3938,11 @@ VisualCoreScenes | func | public static func place(digit: Int, current: Int, pla
 VisualCoreScenes | func | public static func plan(_ items: [DrawItem], view: Mat4, budget: FamilyBudget,
 VisualCoreScenes | func | public static func plane(normal: Vec3, offset: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func plane(subdivisions: Int = 1) -> Mesh
+VisualCoreScenes | func | public static func point(_ cell: HexCell, origin: Vec3) -> Vec3
 VisualCoreScenes | func | public static func point(among worlds: [Vec3], viewport: Vec2, margin: Double, clearOf centre: Vec2? = nil,
 VisualCoreScenes | func | public static func point(around centre: Vec3, radius: Double, spoke: Int, of count: Int, y: Double) -> Vec3
 VisualCoreScenes | func | public static func point(at position: Vec3) throws(ShadowError) -> ShadowLight
+VisualCoreScenes | func | public static func point(q: Double, r: Double, origin: Vec3) -> Vec3
 VisualCoreScenes | func | public static func points(_ polytope: ExactPolytope) -> [Vec3]
 VisualCoreScenes | func | public static func points(of id: Int, in pickables: [Pickable], limit: Int) -> [Vec3]
 VisualCoreScenes | func | public static func polar(radii: [Double], samples: Int, from: Double = 0) throws(MeshError) -> [Vec2]
@@ -4385,6 +4392,7 @@ VisualCoreScenes | let | public static let restartAction: String
 VisualCoreScenes | let | public static let rightArrow: String
 VisualCoreScenes | let | public static let ringRange
 VisualCoreScenes | let | public static let round3: [FamilyBudget]
+VisualCoreScenes | let | public static let rowStep: Double
 VisualCoreScenes | let | public static let sceneDefaults: [GestureDeclaration]
 VisualCoreScenes | let | public static let schema
 VisualCoreScenes | let | public static let screenQuad: Mesh
@@ -5040,6 +5048,7 @@ VisualCoreSimulation | func | public func save(to defaults: UserDefaults, keyPre
 VisualCoreSimulation | func | public func sediment(at cell: Int) -> Int64
 VisualCoreSimulation | func | public func setTutorialStep(_ step: Int) -> LevelProgress
 VisualCoreSimulation | func | public func solution(level: String, movesSpent: Int) -> KeptSolution<Action>?
+VisualCoreSimulation | func | public func standsInPlace(
 VisualCoreSimulation | func | public func stateSignProblems(_ signs: [StateSign]) -> [String]
 VisualCoreSimulation | func | public func stepped<Failure: Error>(apply: (inout Play, Action) throws(Failure) -> Void)
 VisualCoreSimulation | func | public func surface(at cell: Int) -> Double
@@ -5201,6 +5210,7 @@ VisualCoreSimulation | func | public static func leastFingerprint<Value: Encodab
 VisualCoreSimulation | func | public static func level<Entry, Level>(_ id: String, in entries: [Entry], level: (Entry) -> Level,
 VisualCoreSimulation | func | public static func levelID(prefix: String, index: Int) -> String
 VisualCoreSimulation | func | public static func load(from defaults: UserDefaults, keyPrefix prefix: String) -> AccessibilityPreferences
+VisualCoreSimulation | func | public static func locked(
 VisualCoreSimulation | func | public static func marksNeedRenderer(_ subject: String) -> String
 VisualCoreSimulation | func | public static func merge<A>(_ new: KeptSolution<A>, into kept: inout [KeptSolution<A>]) -> Bool
 VisualCoreSimulation | func | public static func mix(_ z: UInt64) -> UInt64

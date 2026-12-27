@@ -108,10 +108,7 @@ public enum SnowflakeFoundryCompiler {
         // The shared assembly refuses the same band index; the shape is read only after this check.
         guard band >= 0, band < manifest.shapes.count else { throw .shape(band: band, reason: "band") }
         let shape: SnowflakeFoundryBandShape = manifest.shapes[band]
-        // The filler ends a slot at its first accepted attempt and visits slots and attempts in ascending order, so the
-        // closure counts both and stamps every accepted value.
-        var slot: Int = Manifest.authoredPerBand
-        var attempt: Int = 0
+        // The shared assembly stamps every generated value with its slot and its accepted attempt.
         let assembled: CurriculumBandAssembled<Accepted> = try CurriculumBandAssembly.assemble(
             band: band, shapeCount: manifest.shapes.count, perBand: Manifest.perBand,
             authored: Manifest.authoredPerBand, authoredCount: manifest.authored.count, attempts: shape.attempts,
@@ -121,17 +118,10 @@ public enum SnowflakeFoundryCompiler {
             },
             candidate: { (random: inout SeededRandom, seen: Set<String>)
                 -> Result<CurriculumCandidate<Accepted>, CurriculumRejection> in
-                switch Self.candidate(shape, band: band, random: &random, seen: seen) {
-                case .success(let found):
-                    let stamped: Accepted = found.value.placed(slot: slot, attempt: attempt)
-                    slot += 1
-                    attempt = 0
-                    return .success(CurriculumCandidate(value: stamped, order: found.order,
-                                                        fingerprint: found.fingerprint, key: found.key))
-                case .failure(let rejection):
-                    attempt += 1
-                    return .failure(rejection)
-                }
+                Self.candidate(shape, band: band, random: &random, seen: seen)
+            },
+            stamped: { (value: Accepted, slot: Int, attempt: Int) -> Accepted in
+                value.placed(slot: slot, attempt: attempt)
             })
         let plan: [LevelVariety] = varieties(manifest)
         var entries: [SnowflakeFoundryCurriculumEntry] = []
@@ -398,7 +388,7 @@ extension SnowflakeFoundryCompiler {
     }
 
     /// The draft's locks once one rule solves (step 7 of the file header), through the shared
-    /// `CurriculumRepair.repaired` from the band's prelocked dials; "ambiguous" when the band's most locks are reached
+    /// `CurriculumRepair.locked` from the band's prelocked dials; "ambiguous" when the band's most locks are reached
     /// first.
     ///
     /// The solving rules are counted once and filtered by the current locks; the shared vectors hold the values of the
@@ -409,9 +399,8 @@ extension SnowflakeFoundryCompiler {
         let solving: [[Int]] = solvingRules(draft, locked: shape.prelocked)
         let variables: [Int] = freeDials(locked: shape.prelocked)
         let goal: [Int] = values(hidden, at: variables)
-        var rounds: Int = 0
-        let result: Result<[Int], CurriculumRejection> = CurriculumRepair.repaired(
-            shape.prelocked, maxRounds: Manifest.maxRepairs,
+        let result: Result<[Int], CurriculumRejection> = CurriculumRepair.locked(
+            shape.prelocked, maxRounds: Manifest.maxRepairs, mostLocked: shape.mostLocked,
             probe: { (locks: [Int]) -> Result<CurriculumProbe, CurriculumRejection> in
                 let left: [[Int]] = Self.consistent(solving, hidden: hidden, locks: locks)
                 if left.count <= 1 { return .success(.settled) }
@@ -419,20 +408,16 @@ extension SnowflakeFoundryCompiler {
                 for rule in left { solutions.append(Self.values(rule, at: variables)) }
                 return .success(.ambiguous(goal: goal, solutions: solutions))
             },
-            repair: { (locks: [Int], competitor: [Int]) -> [Int]? in
-                guard locks.count < shape.mostLocked else { return nil }
-                var best: (left: Int, dial: Int)? = nil
-                for place in 0..<variables.count where competitor[place] != goal[place] {
-                    let left: Int = Self.consistent(solving, hidden: hidden, locks: locks + [variables[place]]).count
-                    if let current = best, current.left <= left { continue }
-                    best = (left: left, dial: variables[place])
-                }
-                guard let best else { return nil }
-                rounds += 1
-                return (locks + [best.dial]).sorted()
+            variables: { (_: [Int]) -> [(place: Int, lock: Int)] in
+                // A dial locked since stays listed: the rules left agree with the hidden value there.
+                var places: [(place: Int, lock: Int)] = []
+                for place in 0..<variables.count { places.append((place: place, lock: variables[place])) }
+                return places
             })
         switch result {
-        case .success(let locked): return .success(Repaired(locked: locked, rounds: rounds))
+        case .success(let locked):
+            // Every round adds one lock.
+            return .success(Repaired(locked: locked, rounds: locked.count - shape.prelocked.count))
         case .failure(let rejection): return .failure(rejection)
         }
     }
@@ -616,21 +601,17 @@ extension SnowflakeFoundryCompiler {
             let turned: [Int] = imageBounds(level.mould, under: symmetry)
             let place: (bounds: [Int], shift: HexCell) = canonicalPlace(turned)
             images.append(SnowflakeFoundryKeyImage(
-                bounds: place.bounds, seeds: imageCells(seeds, under: symmetry, shift: place.shift),
-                ticks: level.ticks, target: imageCells(target, under: symmetry, shift: place.shift), locked: locked))
+                bounds: place.bounds, seeds: symmetry.images(of: seeds, shift: place.shift),
+                ticks: level.ticks, target: symmetry.images(of: target, shift: place.shift), locked: locked))
         }
         return images
     }
 
     /// The bounds of the image of a mould: the bound of facet i moves to the facet whose normal is the image of normal
-    /// i (`HexSymmetry.formImage`). Cost: O(36). Deterministic.
+    /// i (`HexSymmetry.facetIndex`). Cost: O(6). Deterministic.
     private static func imageBounds(_ bounds: [Int], under symmetry: HexSymmetry) -> [Int] {
-        let normals: [(a: Int, b: Int)] = SnowflakeFoundryMould.normals
         var result: [Int] = bounds
-        for index in 0..<normals.count {
-            let image: (a: Int, b: Int) = symmetry.formImage(a: normals[index].a, b: normals[index].b)
-            for place in 0..<normals.count where normals[place] == image { result[place] = bounds[index] }
-        }
+        for index in 0..<bounds.count { result[symmetry.facetIndex(index)] = bounds[index] }
         return result
     }
 
@@ -653,17 +634,6 @@ extension SnowflakeFoundryCompiler {
             }
         }
         return best
-    }
-
-    /// The images of `cells` under `symmetry`, then moved by `shift`, row-major. Cost: O(cells log cells).
-    private static func imageCells(_ cells: [HexCell], under symmetry: HexSymmetry, shift: HexCell) -> [HexCell] {
-        var images: [HexCell] = []
-        images.reserveCapacity(cells.count)
-        for cell in cells {
-            let turned: HexCell = symmetry.apply(cell)
-            images.append(HexCell(q: turned.q + shift.q, r: turned.r + shift.r))
-        }
-        return images.sorted()
     }
 
     /// The two strings a level adds to the seen set: its geometry key and the fingerprint of its "sf-key" form (id

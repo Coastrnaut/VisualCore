@@ -311,39 +311,32 @@ extension GeodeLocksmithCompiler {
         }
     }
 
-    /// The draft's locks once one state opens, through the shared `CurriculumRepair.repaired` from its pre-locked rings
+    /// The draft's locks once one state opens, through the shared `CurriculumRepair.locked` from its pre-locked rings
     /// with ``maxRepairs`` rounds; "ambiguous" when `mostLocked` rings are locked, fewer than two are free or the first
     /// other opening agrees with the hidden turns on every free ring.
     ///
     /// Draws nothing. Deterministic. Cost: one counter per round and one more.
     static func repaired(_ draft: GeodeDraft, mostLocked: Int) -> Result<Repaired, CurriculumRejection> {
-        // The shared loop returns the locks alone: the probe keeps its openings for the repair, which counts rounds.
-        var opening: [[Int]] = []
-        var rounds: Int = 0
-        let result: Result<[Int], CurriculumRejection> = CurriculumRepair.repaired(
-            draft.prelocked, maxRounds: maxRepairs,
+        let result: Result<[Int], CurriculumRejection> = CurriculumRepair.locked(
+            draft.prelocked, maxRounds: maxRepairs, mostLocked: mostLocked,
             probe: { (locks: [Int]) -> Result<CurriculumProbe, CurriculumRejection> in
-                opening = Self.openings(draft, locked: locks)
+                let opening: [[Int]] = Self.openings(draft, locked: locks)
                 if opening.count == 1 { return .success(.settled) }
                 return .success(.ambiguous(goal: Self.hiddenVector(draft, locked: locks), solutions: opening))
             },
-            repair: { (locks: [Int], competitor: [Int]) -> [Int]? in
+            variables: { (locks: [Int]) -> [(place: Int, lock: Int)] in
                 let free: [Int] = Self.freeRings(draft.rings, locked: locks)
-                guard locks.count < mostLocked, free.count >= 2 else { return nil }
-                let goal: [Int] = Self.hiddenVector(draft, locked: locks)
-                var best: (left: Int, ring: Int)? = nil
-                for place in 0..<free.count where competitor[2 + place] != goal[2 + place] {
-                    var left: Int = 0
-                    for values in opening where values[2 + place] == goal[2 + place] { left += 1 }
-                    if let current = best, current.left <= left { continue }
-                    best = (left: left, ring: free[place])
-                }
-                guard let best else { return nil }
-                rounds += 1
-                return (locks + [best.ring]).sorted()
+                // One ring stays free, so with fewer than two free there is nothing left to lock.
+                guard free.count >= 2 else { return [] }
+                // The vector holds the cut's normal and offset before the free rings.
+                var places: [(place: Int, lock: Int)] = []
+                for place in 0..<free.count { places.append((place: 2 + place, lock: free[place])) }
+                return places
             })
         switch result {
-        case .success(let locked): return .success(Repaired(locked: locked, rounds: rounds))
+        case .success(let locked):
+            // Every round adds one lock.
+            return .success(Repaired(locked: locked, rounds: locked.count - draft.prelocked.count))
         case .failure(let rejection): return .failure(rejection)
         }
     }
@@ -534,15 +527,11 @@ extension GeodeLocksmithCompiler {
     }
 
     /// The index in `GeodeLocksmithGeode.normals` of the image of normal `index` under `symmetry`
-    /// (`HexSymmetry.formImage`): (index + turns) mod 6, or (2 − index + turns) mod 6 when mirrored. An index outside
-    /// 0 … 5 is returned unchanged. Deterministic. Cost: O(6).
+    /// (`HexSymmetry.facetIndex`): (index + turns) mod 6, or (2 − index + turns) mod 6 when mirrored. An index outside
+    /// 0 … 5 is returned unchanged. Deterministic. Cost: O(1).
     static func normalImage(_ index: Int, under symmetry: HexSymmetry) -> Int {
-        let normals: [(a: Int, b: Int)] = GeodeLocksmithGeode.normals
-        guard index >= 0, index < normals.count else { return index }
-        let image: (a: Int, b: Int) = symmetry.formImage(a: normals[index].a, b: normals[index].b)
-        for place in 0..<normals.count where normals[place] == image { return place }
-        // The six normals are closed under the twelve symmetries: never reached.
-        return index
+        guard index >= 0, index < GeodeLocksmithGeode.normals.count else { return index }
+        return symmetry.facetIndex(index)
     }
 
     /// The image of `level` with opening state `target` under `symmetry`: every ring's crystals placed at the target,
@@ -560,13 +549,9 @@ extension GeodeLocksmithCompiler {
 
     /// The images of `cells` under `symmetry` as [q, r] pairs, row-major. Cost: O(cells · log cells).
     private static func imagePairs(_ cells: [HexCell], under symmetry: HexSymmetry) -> [[Int]] {
-        var images: [HexCell] = []
-        images.reserveCapacity(cells.count)
-        for cell in cells { images.append(symmetry.apply(cell)) }
-        images.sort()
         var pairs: [[Int]] = []
-        pairs.reserveCapacity(images.count)
-        for cell in images { pairs.append([cell.q, cell.r]) }
+        pairs.reserveCapacity(cells.count)
+        for cell in symmetry.images(of: cells) { pairs.append([cell.q, cell.r]) }
         return pairs
     }
 
@@ -617,10 +602,7 @@ extension GeodeLocksmithCompiler {
         // The shared assembly refuses the same band index; the shape is read only after this check.
         guard band >= 0, band < manifest.shapes.count else { throw .shape(band: band, reason: "band") }
         let shape: GeodeLocksmithBandShape = manifest.shapes[band]
-        // The filler ends a slot at its first accepted attempt and visits slots and attempts in ascending order, so the
-        // closure counts both and stamps every accepted value.
-        var slot: Int = Manifest.authoredPerBand
-        var attempt: Int = 0
+        // The shared assembly stamps every generated value with its slot and its accepted attempt.
         let assembled: CurriculumBandAssembled<Accepted> = try CurriculumBandAssembly.assemble(
             band: band, shapeCount: manifest.shapes.count, perBand: Manifest.perBand,
             authored: Manifest.authoredPerBand, authoredCount: manifest.authored.count, attempts: shape.attempts,
@@ -630,17 +612,10 @@ extension GeodeLocksmithCompiler {
             },
             candidate: { (random: inout SeededRandom, seen: Set<String>)
                 -> Result<CurriculumCandidate<Accepted>, CurriculumRejection> in
-                switch Self.candidate(shape, band: band, random: &random, seen: seen) {
-                case .success(let found):
-                    let stamped: Accepted = found.value.placed(slot: slot, attempt: attempt)
-                    slot += 1
-                    attempt = 0
-                    return .success(CurriculumCandidate(value: stamped, order: found.order,
-                                                        fingerprint: found.fingerprint, key: found.key))
-                case .failure(let rejection):
-                    attempt += 1
-                    return .failure(rejection)
-                }
+                Self.candidate(shape, band: band, random: &random, seen: seen)
+            },
+            stamped: { (value: Accepted, slot: Int, attempt: Int) -> Accepted in
+                value.placed(slot: slot, attempt: attempt)
             })
         let plan: [LevelVariety] = varieties(manifest)
         var entries: [GeodeLocksmithCurriculumEntry] = []

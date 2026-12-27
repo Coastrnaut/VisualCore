@@ -3,6 +3,8 @@
 // axial hexagonal lattice, checked by brute force on the 37 cells of radius 0 … 3: distinct, distance and neighbours
 // kept, equal to the literal definition, undone by `inverse`, consistent with `HexCell.directions` and with half-plane
 // forms, turns wrapped, and the whole image text pinned by its SHA-256 (the independent model's value).
+// R03-G24-04 T-R03G2404-004 (contracts/lift.md L2) adds the image of a facet index against `formImage`, its wrapping,
+// and the sorted, shifted images of a cell list.
 import Testing
 import VisualCoreMath
 
@@ -153,5 +155,65 @@ import VisualCoreMath
         }
         let digest: String = StableHash.sha256Hex(Array(text.utf8))
         #expect(digest == "4b2d03095bc66259ec01284d068880fd5954d90504944b7f1b5464e72d1be94f")
+    }
+
+    // MARK: Facet indices and cell images (R03-G24-04 lift L2)
+
+    @Test func facetIndexMatchesFormImage() {
+        var pairs: Int = 0
+        for symmetry in HexSymmetry.all {
+            var images: Set<Int> = []
+            for index in 0..<6 {
+                let normal: HexCell = Self.normals[index]
+                let form: (a: Int, b: Int) = symmetry.formImage(a: normal.q, b: normal.r)
+                let place: Int = symmetry.facetIndex(index)
+                #expect(place >= 0 && place < 6)
+                guard place >= 0, place < 6 else { continue }
+                #expect(Self.normals[place] == HexCell(q: form.a, r: form.b))
+                images.insert(place)
+                pairs += 1
+            }
+            #expect(images.count == 6)
+        }
+        #expect(pairs == 72)
+    }
+
+    @Test func facetIndexWraps() {
+        for symmetry in HexSymmetry.all {
+            for index in 0..<6 {
+                let place: Int = symmetry.facetIndex(index)
+                #expect(symmetry.facetIndex(index - 6) == place)
+                #expect(symmetry.facetIndex(index + 6) == place)
+                #expect(symmetry.facetIndex(index + 600) == place)
+            }
+        }
+        let identity: HexSymmetry = HexSymmetry(turns: 0, mirrored: false)
+        #expect(identity.facetIndex(-1) == 5)
+        #expect(identity.facetIndex(Int.max) == Int.max % 6)
+        #expect(HexSymmetry(turns: 0, mirrored: true).facetIndex(3) == 5)
+    }
+
+    @Test func imagesAreSortedAndShifted() {
+        // One sixth-turn: 1.0 → 0.1 and 0.1 → -1.1, so the row-major order swaps the two.
+        let turn: HexSymmetry = HexSymmetry(turns: 1, mirrored: false)
+        let cells: [HexCell] = [HexCell(q: 1, r: 0), HexCell(q: 0, r: 1)]
+        let turned: [HexCell] = [HexCell(q: -1, r: 1), HexCell(q: 0, r: 1)]
+        #expect(turn.images(of: cells) == turned)
+        let moved: [HexCell] = [HexCell(q: 1, r: 0), HexCell(q: 2, r: 0)]
+        #expect(turn.images(of: cells, shift: HexCell(q: 2, r: -1)) == moved)
+        #expect(turn.images(of: []).isEmpty)
+        // The shift follows the symmetry, a repeated cell stays repeated, and the order of the input does not matter.
+        let shift: HexCell = HexCell(q: -3, r: 5)
+        let input: [HexCell] = Array(Self.ball.reversed()) + [HexCell.origin]
+        for symmetry in HexSymmetry.all {
+            var expected: [HexCell] = []
+            for cell in input {
+                let image: HexCell = symmetry.apply(cell)
+                expected.append(HexCell(q: image.q + shift.q, r: image.r + shift.r))
+            }
+            expected.sort()
+            #expect(symmetry.images(of: input, shift: shift) == expected)
+            #expect(symmetry.images(of: Self.ball) == Self.ball)
+        }
     }
 }

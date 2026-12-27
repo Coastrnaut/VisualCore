@@ -114,3 +114,62 @@ extension CurriculumBandAssembly {
         return (entries: entries, rejections: totals)
     }
 }
+
+// R03-G24-04 T-R03G2404-006 (contracts/lift.md L1): the stamp every generated value gets, lifted from the band
+// compilers of Snowflake Foundry and Geode Locksmith, whose candidate closures counted slots and attempts word for word
+// alike.
+extension CurriculumBandAssembly {
+    /// `assemble` whose generated values are stamped with the slot and the accepted attempt they came from.
+    ///
+    /// Runs ``assemble(band:shapeCount:perBand:authored:authoredCount:attempts:seed:as:check:candidate:)`` and passes
+    /// `stamped(value, slot, attempt)` on for every accepted candidate, its order, fingerprint and key unchanged. The
+    /// slot starts at `max(0, authored)` and grows by one per accepted candidate; the attempt starts at 0 for every
+    /// slot and grows by one per rejection, so the pair names the filler position in the band and the attempt whose
+    /// seed gave the value. Rejections pass unchanged, and checked values are never stamped.
+    ///
+    /// Range and refusals: those of the plain form. Deterministic: the result depends only on the arguments and the
+    /// closures' answers. Cost: the plain form's, plus one `stamped` call per accepted candidate.
+    /// - Parameters:
+    ///   - band: The band index, `0 ..< shapeCount`.
+    ///   - shapeCount: The number of band shapes of the manifest.
+    ///   - perBand: The levels per band, ≥ 1.
+    ///   - authored: The authored levels at the start of each band, 0 … perBand.
+    ///   - authoredCount: The manifest's authored recipe count, all bands together.
+    ///   - attempts: The attempts per generated level; 0 or below exhausts the first generated level at once.
+    ///   - seed: The curriculum (manifest) seed.
+    ///   - failure: The caller's error type, which carries every refusal.
+    ///   - check: Checks the authored recipe at the given global index, as in the plain form.
+    ///   - candidate: Draws one candidate given the current seen set, as in the plain form.
+    ///   - stamped: The value with its slot (`max(0, authored)` … perBand − 1) and its attempt (0 … attempts − 1).
+    /// - Throws: exactly what the plain form throws.
+    public static func assemble<Value: Sendable, Failure: CurriculumFillFailure>(
+        band: Int, shapeCount: Int, perBand: Int, authored: Int, authoredCount: Int, attempts: Int, seed: UInt64,
+        as failure: Failure.Type,
+        check: (_ index: Int, _ seen: inout Set<String>) throws(Failure) -> Value,
+        candidate: (_ random: inout SeededRandom, _ seen: Set<String>) -> Result<CurriculumCandidate<Value>,
+                                                                                 CurriculumRejection>,
+        stamped: (_ value: Value, _ slot: Int, _ attempt: Int) -> Value
+    ) throws(Failure) -> CurriculumBandAssembled<Value> {
+        // The filler ends a slot at its first accepted attempt and visits slots and attempts in ascending order, so
+        // counting the closure's answers gives both numbers.
+        var slot: Int = max(0, authored)
+        var attempt: Int = 0
+        return try assemble(
+            band: band, shapeCount: shapeCount, perBand: perBand, authored: authored, authoredCount: authoredCount,
+            attempts: attempts, seed: seed, as: failure, check: check,
+            candidate: { (random: inout SeededRandom, seen: Set<String>)
+                -> Result<CurriculumCandidate<Value>, CurriculumRejection> in
+                switch candidate(&random, seen) {
+                case .success(let found):
+                    let value: Value = stamped(found.value, slot, attempt)
+                    slot += 1
+                    attempt = 0
+                    return .success(CurriculumCandidate(value: value, order: found.order,
+                                                        fingerprint: found.fingerprint, key: found.key))
+                case .failure(let rejection):
+                    attempt += 1
+                    return .failure(rejection)
+                }
+            })
+    }
+}

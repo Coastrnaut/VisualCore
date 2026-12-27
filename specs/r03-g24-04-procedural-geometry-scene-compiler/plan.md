@@ -181,8 +181,8 @@ Reasons and rejected options: [research.md](research.md).
 ## Boundaries
 
 - **Swift and GLSL**: no GLSL is added. The scene target hands meshes and roles over; the drawing owns the colours.
-- **Fail closed**: order and codes in contracts/scene.md §5. A refused call builds nothing. The drawing keeps no partial
-  picture when a GPU build fails: it draws nothing and names the reason.
+- **Fail closed**: order and codes in contracts/scene.md §5. A call refused for its tier, tick or rule builds
+  nothing. The drawing keeps no partial picture when a GPU build fails: it draws nothing and names the reason.
 - **Context lifecycle**: `releaseGPU` and `teardown` free the part table; the next frame rebuilds from the snapshot.
   Snapshots are `Sendable` values, so compile work may run off the main actor. The cache is a class for one owner.
 - **Numeric stability**: facts are integers. x is exact for every legal mould; z has at most three roundings. Records

@@ -527,8 +527,15 @@ extension GeodeLocksmithCurriculum {
         -> GeodeLocksmithCurriculum {
         // S2
         guard document.id == GeodeLocksmithCurriculumManifest.standardID else { throw .resource }
-        // S3 … S5, before any level is decoded
-        try checkPlaces(document.entries)
+        // S3 (100 entries), S4 (each in the band of its position, so 20 per band) and S5 (index and level id of the
+        // position), before any level is decoded
+        let inPlace: Bool = document.standsInPlace(
+            bands: GeodeLocksmithCurriculumManifest.bandCount, perBand: GeodeLocksmithCurriculumManifest.perBand,
+            idPrefix: idPrefix,
+            place: { (stored: StoredEntry) -> (index: Int, band: Int, level: StoredJSONValue) in
+                (index: stored.index, band: stored.band, level: stored.level)
+            })
+        guard inPlace else { throw .resource }
         // S6 … S11, the idea and the contrast
         var entries: [GeodeLocksmithCurriculumEntry] = []
         entries.reserveCapacity(document.entries.count)
@@ -544,21 +551,6 @@ extension GeodeLocksmithCurriculum {
         guard isProven(entries) else { throw .resource }
         return GeodeLocksmithCurriculum(id: document.id, seed: document.seedValue, entries: entries,
                                         rejections: document.rejections)
-    }
-
-    /// S3 (100 entries), S4 (each entry in the band of its position, so 20 per band) and S5 (index and level id of the
-    /// position). Cost: O(entries). Deterministic.
-    /// - Throws: ``GeodeLocksmithCurriculumError/resource`` for the first of them that fails.
-    static func checkPlaces(_ stored: [StoredEntry]) throws(GeodeLocksmithCurriculumError) {
-        let perBand: Int = GeodeLocksmithCurriculumManifest.perBand
-        guard stored.count == GeodeLocksmithCurriculumManifest.bandCount * perBand else { throw .resource }
-        for position in 0..<stored.count where stored[position].band != position / perBand { throw .resource }
-        for position in 0..<stored.count {
-            guard stored[position].index == position,
-                  storedID(stored[position].level) == CurriculumText.levelID(prefix: idPrefix, index: position) else {
-                throw .resource
-            }
-        }
     }
 
     /// Whether every witness of `entries` passes `GeodeLocksmithReplay.verify` on its stored level, and then (S12) no
@@ -587,14 +579,6 @@ extension GeodeLocksmithCurriculum {
         guard let normal = Int(parts[1]), let offset = Int(parts[2]) else { return nil }
         let state: GeodeLocksmithState = GeodeLocksmithState(turns: turns, cutNormal: normal, cutOffset: offset)
         return state.line == line ? state : nil
-    }
-
-    /// The `id` string of a stored level object, or nil. Cost: O(1).
-    private static func storedID(_ level: StoredJSONValue) -> String? {
-        guard case .object(let fields) = level, let value = fields["id"], case .string(let id) = value else {
-            return nil
-        }
-        return id
     }
 
     /// Whether catalog index `index` holds an authored level: index mod 20 < 2. Cost: O(1).

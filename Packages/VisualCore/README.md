@@ -681,6 +681,20 @@ hexagonal lattice about 0.0 (six sixth-turns, each with or without the mirror (q
 direction permutation and the image of a half-plane form. It is lifted for the level compilers of Snowflake Foundry and
 Geode Locksmith, which compare levels up to these symmetries. Suite `HexSymmetryTests`.
 
+Six more pieces (R03-G24-04), lifted for Snowflake Foundry and Geode Locksmith. In VisualCoreSimulation,
+`CurriculumBandAssembly.assemble(…, stamped:)` hands every generated value its slot and the attempt that was accepted,
+`CurriculumDocument.standsInPlace(bands:perBand:idPrefix:place:)` checks count, band, index and level id of a stored
+catalog before any level is decoded, and `CurriculumRepair.locked(_:maxRounds:mostLocked:probe:variables:)` adds locks
+one a round, each at the place that leaves the fewest solutions, until the game's probe is settled. In VisualCoreMath,
+`HexSymmetry.facetIndex(_:)` gives the image of a facet of a hexagon and `images(of:shift:)` the sorted, shifted images
+of a cell list. Both games' compilers and catalogs forward to these five with every stored curriculum, digest and test
+unchanged. In VisualCoreScenes, `HexLayout` places the axial lattice in the world (`rowStep` = √3 ÷ 2, `point` for a
+cell or a place between cells, `direction` for the six unit steps), and `ProjectedCoverage.nearest(_:viewProjection:
+size:)` (debug and automation builds only) names the nearest mesh and triangle at every pixel centre, −1 where nothing
+is. Suites `CurriculumBandAssemblyTests`, `CurriculumLiftTests`, `HexSymmetryTests`, `HexLayoutTests` and
+`ProjectedCoverageTests`. Contract:
+[lift.md](../../specs/r03-g24-04-procedural-geometry-scene-compiler/contracts/lift.md).
+
 ## Round 4 math kernels (R04-F03)
 
 The Round 4 audit ([`docs/architecture/math-audit-round4.md`](../../docs/architecture/math-audit-round4.md)) maps 51

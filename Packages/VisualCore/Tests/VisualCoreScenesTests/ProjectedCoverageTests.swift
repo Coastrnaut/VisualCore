@@ -6,7 +6,9 @@
 //   - two meshes give the union of their single masks;
 //   - dilation and erosion of a single cell, at the border and of the full mask; radius 1 equals the stills' 3 × 3
 //     `morph` (kept here as the reference) on pseudo-random masks;
-//   - ratios on hand masks, including drawn 1 for an empty mask and stray 0 when no cell lies outside.
+//   - ratios on hand masks, including drawn 1 for an empty mask and stray 0 when no cell lies outside;
+//   - R03-G24-04 T-R03G2404-005 (contracts/lift.md L6): the nearest mesh and triangle per pixel, against the mask, by
+//     depth, on a tie, by triangle, behind the eye and beyond the far plane.
 // Explicit types, plain loops; every test runs in milliseconds.
 import Foundation
 import Testing
@@ -51,6 +53,24 @@ private func referenceMorph(_ mask: [Bool], size: Int, all: Bool) -> [Bool] {
     }
     return out
 }
+
+#if DEBUG || VISUALCORE_AUTOMATION
+/// One mesh of the triangles of `parts`, in order.
+private func joined(_ parts: [Mesh]) -> Mesh {
+    var positions: [Vec3] = []
+    var normals: [Vec3] = []
+    var uvs: [Vec2] = []
+    var indices: [UInt32] = []
+    for part in parts {
+        let base: UInt32 = UInt32(positions.count)
+        positions += part.positions
+        normals += part.normals
+        uvs += part.uvs
+        for index in part.indices { indices.append(base + index) }
+    }
+    return Mesh(positions: positions, normals: normals, uvs: uvs, indices: indices)
+}
+#endif
 
 @Suite struct ProjectedCoverageTests {
     /// The lower-left half triangle (-1, -1), (1, -1), (-1, 1) at z 0.
@@ -210,4 +230,130 @@ private func referenceMorph(_ mask: [Bool], size: Int, all: Bool) -> [Bool] {
         #expect(both.drawn == 1)
         #expect(both.stray == 1.0 / 55.0)
     }
+
+    // MARK: The nearest mesh and triangle (R03-G24-04 lift L6)
+
+    #if DEBUG || VISUALCORE_AUTOMATION
+    /// w = z and depth 0.5 for every vertex before the eye.
+    static let halfDepth: Mat4 = Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 0.5, 1), Vec4(0, 0, 0, 0))
+
+    @Test func nearestCoversTheMask() {
+        // Uneven corners, so that no edge meets a pixel centre; the third reaches past the picture, the fourth winds
+        // the other way.
+        var meshes: [Mesh] = []
+        meshes.append(triangle(Vec3(-0.913, -0.871, 1.13), Vec3(0.677, -0.739, 1.31), Vec3(-0.127, 0.593, 1.77)))
+        meshes.append(triangle(Vec3(-0.313, -0.217, 1.51), Vec3(0.947, 0.119, 1.23), Vec3(0.271, 0.883, 1.09)))
+        meshes.append(triangle(Vec3(0.337, -1.713, 1.61), Vec3(2.219, -0.531, 1.37), Vec3(0.703, 0.411, 1.19)))
+        meshes.append(triangle(Vec3(-0.853, 0.317, 1.41), Vec3(-0.659, 1.373, 1.07), Vec3(0.043, 0.727, 1.29)))
+        let all: [Mesh] = [joined([meshes[0], meshes[1]]), meshes[2], meshes[3]]
+        // The second view is in perspective: w = z, depth 0.9 − 0.5 ÷ z.
+        let perspective: Mat4 = Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 0.9, 1), Vec4(0, 0, -0.5, 0))
+        let flat: Mat4 = Mat4(Vec4(1, 0, 0, 0), Vec4(0, 1, 0, 0), Vec4(0, 0, 0.5, 0), Vec4(0, 0, 0, 1))
+        for view in [flat, perspective] {
+            for size in [1, 31, 64] {
+                let mask: ProjectedCoverage = ProjectedCoverage.mask(all, viewProjection: view, size: size)
+                let found: (meshes: [Int], triangles: [Int]) =
+                    ProjectedCoverage.nearest(all, viewProjection: view, size: size)
+                #expect(found.meshes.count == size * size)
+                #expect(found.triangles.count == size * size)
+                var covered: [Bool] = []
+                var named: Set<Int> = []
+                for p in 0..<(size * size) {
+                    covered.append(found.meshes[p] >= 0)
+                    #expect((found.meshes[p] >= 0) == (found.triangles[p] >= 0))
+                    if found.meshes[p] >= 0 { named.insert(found.meshes[p] * 10 + found.triangles[p]) }
+                }
+                #expect(covered == mask.cells)
+                let everyTriangle: Set<Int> = [0, 1, 10, 20]
+                if size == 64 { #expect(named == everyTriangle) }
+            }
+        }
+        let none: (meshes: [Int], triangles: [Int]) =
+            ProjectedCoverage.nearest([], viewProjection: .identity, size: 3)
+        let blank: [Int] = [Int](repeating: -1, count: 9)
+        #expect(none.meshes == blank)
+        #expect(none.triangles == blank)
+    }
+
+    @Test func nearestTakesTheNearerMesh() {
+        let near: Mesh = triangle(Vec3(-3, -3, 0.25), Vec3(3, -3, 0.25), Vec3(0, 5, 0.25))
+        let far: Mesh = triangle(Vec3(-3, -3, 0.75), Vec3(3, -3, 0.75), Vec3(0, 5, 0.75))
+        // Depth 0.5 + 0.5 · x: before the far one where x < 0.5, before the near one where x < −0.5.
+        let tilted: Mesh = triangle(Vec3(-3, -3, -1), Vec3(3, -3, 2), Vec3(0, 5, 0.5))
+        let size: Int = 8
+        let ordered: [Int] = ProjectedCoverage.nearest([near, far], viewProjection: .identity, size: size).meshes
+        let turned: [Int] = ProjectedCoverage.nearest([far, near], viewProjection: .identity, size: size).meshes
+        let crossed: [Int] = ProjectedCoverage.nearest([near, tilted, far], viewProjection: .identity,
+                                                       size: size).meshes
+        let behindTilted: [Int] = ProjectedCoverage.nearest([far, tilted], viewProjection: .identity,
+                                                            size: size).meshes
+        for y in 0..<size {
+            for x in 0..<size {
+                let p: Int = y * size + x
+                #expect(ordered[p] == 0)
+                #expect(turned[p] == 1)
+                #expect(crossed[p] == (x < 2 ? 1 : 0))
+                #expect(behindTilted[p] == (x < 6 ? 1 : 0))
+            }
+        }
+    }
+
+    @Test func nearestKeepsTheFirstOnATie() {
+        let plane: Mesh = triangle(Vec3(-3, -3, 0.5), Vec3(3, -3, 0.5), Vec3(0, 5, 0.5))
+        let doubled: Mesh = joined([plane, plane])
+        let found: (meshes: [Int], triangles: [Int]) =
+            ProjectedCoverage.nearest([doubled, plane], viewProjection: .identity, size: 6)
+        let zeros: [Int] = [Int](repeating: 0, count: 36)
+        #expect(found.meshes == zeros)
+        #expect(found.triangles == zeros)
+    }
+
+    @Test func nearestNamesTheTriangle() {
+        // Upper left and lower right, 4 × 4 cells of 8 each at least in part; the second mesh counts from 0 again.
+        let upperLeft: Mesh = triangle(Vec3(-0.99, 0.99, 0.5), Vec3(-0.99, 0.01, 0.5), Vec3(-0.01, 0.99, 0.5))
+        let lowerRight: Mesh = triangle(Vec3(0.99, -0.99, 0.5), Vec3(0.99, -0.01, 0.5), Vec3(0.01, -0.99, 0.5))
+        let upperRight: Mesh = triangle(Vec3(0.99, 0.99, 0.5), Vec3(0.99, 0.01, 0.5), Vec3(0.01, 0.99, 0.5))
+        let pair: Mesh = joined([upperLeft, lowerRight])
+        let found: (meshes: [Int], triangles: [Int]) =
+            ProjectedCoverage.nearest([pair, upperRight], viewProjection: .identity, size: 8)
+        #expect(found.meshes[0] == 0)
+        #expect(found.triangles[0] == 0)
+        #expect(found.meshes[7 * 8 + 7] == 0)
+        #expect(found.triangles[7 * 8 + 7] == 1)
+        #expect(found.meshes[7] == 1)
+        #expect(found.triangles[7] == 0)
+        #expect(found.meshes[7 * 8] == -1)
+        #expect(found.triangles[7 * 8] == -1)
+        // The visitor names the triangles in order and gives the depth at the centre.
+        var order: [Int] = []
+        ProjectedCoverage.visitInside(pair, viewProjection: .identity, size: 8) {
+            (_: Int, triangle: Int, depth: Double) -> Void in
+            if order.last != triangle { order.append(triangle) }
+            #expect(abs(depth - 0.5) <= 1e-12)
+        }
+        let inOrder: [Int] = [0, 1]
+        #expect(order == inOrder)
+    }
+
+    @Test func nearestSkipsATriangleBehindTheEye() {
+        let blank: [Int] = [Int](repeating: -1, count: 64)
+        let front: Mesh = triangle(Vec3(-3, -3, 1), Vec3(3, -3, 1), Vec3(0, 5, 1))
+        let atEye: Mesh = triangle(Vec3(-3, -3, 1), Vec3(3, -3, 1), Vec3(0, 5, 0))
+        let behind: Mesh = triangle(Vec3(-3, -3, 1), Vec3(3, -3, -1), Vec3(0, 5, 1))
+        #expect(ProjectedCoverage.nearest([atEye, behind], viewProjection: Self.halfDepth, size: 8).meshes == blank)
+        let ones: [Int] = [Int](repeating: 1, count: 64)
+        #expect(ProjectedCoverage.nearest([atEye, front], viewProjection: Self.halfDepth, size: 8).meshes == ones)
+        // Beyond the far plane, just beyond and just before it, and before the near plane, which cuts nothing. Exactly
+        // on the far plane the interpolated depth is 1 within rounding, so that case decides nothing.
+        let depths: [Double] = [1.5, 1.000001, 0.999999, -2]
+        let seen: [Bool] = [false, false, true, true]
+        for i in 0..<depths.count {
+            let z: Double = depths[i]
+            let plane: Mesh = triangle(Vec3(-3, -3, z), Vec3(3, -3, z), Vec3(0, 5, z))
+            let found: [Int] = ProjectedCoverage.nearest([plane], viewProjection: .identity, size: 8).triangles
+            let expected: [Int] = [Int](repeating: seen[i] ? 0 : -1, count: 64)
+            #expect(found == expected, "depth \(z)")
+        }
+    }
+    #endif
 }
