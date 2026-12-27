@@ -13,7 +13,8 @@ and the future above, doors that roll into lit lintels, dials that pulse with th
 that plays the same frames forward and back. The scene compiler of R03-G20-04 is not edited.
 
 - **Lift**: `GhostTrail` with `vc/ghosttrail.glsl` (clarify Q1; [contracts/ghost-trail.md](contracts/ghost-trail.md)),
-  +5 API lines, and the forwarding in Pendulum Timeglass. It waits for the record of R03-G19-05; that gate's files are
+  +6 API lines with `TickBlend.windowShare` (A21), and the forwarding in Pendulum Timeglass. It waits for the record of
+  R03-G19-05; that gate's files are
   committed since `ca7d9fdf2`.
 - **`TimeLockLabyrinthScene`** (pure, host-tested): look and table, part codes with present and states, the CPU twin.
 - **`TimeLockLabyrinthExperience`** (iOS): nine GLSL part programs and the backdrop, the lit drawing with steps,
@@ -168,7 +169,7 @@ app target does not link the game before its X gate.
 | 6 | A pane at closure 0 leaves the clip volume | removing the part mid-step; a zero-height sheet | D5 |
 | 7 | Closed sectors capped at 0.25 · closedShade | the cap 0.25, which open sectors share | D3, R1 |
 | 8 | Weights that a frame shares are multiplied on the CPU (breath) | a rhythm uniform in five programs | D6 |
-| 9 | `doorShare` stays local; lift candidate at R03-G21-05 | a lift with one caller | D0 |
+| 9 | The held share is lifted as `TickBlend.windowShare` (A21; the draft kept `doorShare` local) | a local form in four looks | D0 |
 | 10 | iOS 27.2 through the export; stills in their own run | in-repository runs (they hang) | D12 |
 
 ## Swift ↔ GLSL boundary and fail-closed paths
@@ -236,7 +237,7 @@ table. Carried forward in tasks.md so that the presenter's levels cannot differ.
 |---|---|---|
 | `levelled`, `translucentClasses`, `farToNear`, `TickBlend` | in the repository | used unchanged; row 3 proves all four before the install |
 | Pendulum Timeglass's look (R03-G19-05) | committed since `ca7d9fdf2`, record open | the lift and its forwarding wait for the record; the game files may be drafted meanwhile |
-| R03-G21-05 (Phase Garden) | tasks written | third caller of `GhostTrail` with a plan radius; needs no change of the declarations. This look is committed before Phase Garden's (P2), so the held share is that gate's lift. If the order turns, T-034 stops the install, this gate writes `contracts/held-share.md` with the text and the eleven checks of T-R03G2105-028 … -032, callers exchanged, and adds the rows here |
+| R03-G21-05 (Phase Garden) | tasks written | third caller of `GhostTrail` with a plan radius; needs no change of the declarations. The held share was lifted by this gate as `TickBlend.windowShare` (A21, bf8f61303), so Phase Garden's conditional lift fell away |
 | Another gate's open lift | the API baseline moves | counts are quoted as N and N + 6 only (A21) |
 
 ## Pre-mortem — visual complexity of a temporal puzzle
@@ -367,7 +368,7 @@ sweep once per process in a static fixture.
 4. **One export of the forwarding commit**: rows 14 … 17. On one differing pixel the GLSL half is reverted by a new
    commit, `vc/ghosttrail.glsl` stays shared (P3) and the four rows run again. Then the pre-push scan and the push of
    both commits; then the reference regression, rows 12 and 13. The window closes.
-5. **Held share** (P2): this look is committed before Phase Garden's; T-034 reads the state once.
+5. **Held share**: lifted with `GhostTrail` in step 4 as `TickBlend.windowShare` (A21); T-034 reads the state once.
 6. **Scene install, only after R03-G20-04 is recorded** (P6): B, then C; row 20 again, rows 22, 23, pin, 24 … 29.
    Commit. **Experience install**: Package.swift for the experience targets, D, then A's suites; rows 30, 38; commit;
    export; row 31; push; rows 32 … 36. Commit the stills.
@@ -445,8 +446,8 @@ To **R03-G20-06**:
   that picking must follow during a step.
 
 To **X-R03-G20**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255), the shader pins, the
-package manifest and the app follow-through. To **R03-G21-05**: the third caller of `GhostTrail`; the held share as the
-next lift candidate (research D0).
+package manifest and the app follow-through. To **R03-G21-05**: the third caller of `GhostTrail`; its held
+share calls `TickBlend.windowShare` (A21).
 
 ## Rulings (lead, 2026-12-26: R1 … R7 accepted as recommended)
 
@@ -487,7 +488,7 @@ Points to settle later, not rulings:
 
 - **O1 — install order.** R03-G19-05's record is open. Drafts, manifest and probe may start; the lift may not.
 - **O2 — documented declarations.** 292 today and 230 new; the tool counts equal lines once, so at most 517
-  are predicted (P5, A7).
+  are predicted (P5, A7). Measured on 2026-12-27: 516.
 - **O3 — the same rest rule for Pendulum Timeglass.** Its opposite steps may show the same effect; not examined here.
 
 ## Complexity Tracking

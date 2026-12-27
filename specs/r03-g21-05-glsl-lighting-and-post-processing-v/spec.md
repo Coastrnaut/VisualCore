@@ -31,8 +31,8 @@ R03-G17-05 … R03-G20-05 (specs with their clarify answers and amendments) as t
 
 **How figures are marked**: **(S)** read from committed source, a record or a spec; **(C)** computed on 2026-12-26 while
 drafting by the two read-only scripts of `drafting-model/`, which import the independent models `g2104` (rules) and
-`g1905` (shared lighting terms); **(E)** estimate or bound by arithmetic. A constant of the look is a proposal unless it
-is marked (S). The gate's own model (`g2105`) re-derives every (C) at plan before a test relies on it.
+`g1905` (shared lighting terms); **(E)** estimate or bound by arithmetic. The constants of the look are the built ones
+(2026-12-27). The gate's own model (`g2105`) re-derives every (C) at plan before a test relies on it.
 
 Canonical overrides:
 
@@ -98,7 +98,7 @@ Committed pieces of recorded gates, read at HEAD `4336289df`; all are used as th
 
 Pieces of the sibling gates, adopted here without a change. The first three are committed and in the API baseline, but
 their gates are not recorded and the simulator proof of the two R03-G17-05 pieces is open (commit `023c1a8fc`); the
-fourth does not exist yet. This gate's implement waits for all four:
+fourth was installed by R03-G20-05 (bf8f61303) before this gate's implement:
 
 | Piece | Owner | Use here |
 |---|---|---|
@@ -109,8 +109,8 @@ fourth does not exist yet. This gate's implement waits for all four:
 
 **Need on `GhostTrail`.** Its two planned callers read an echo's tick from one world coordinate (z in Pendulum
 Timeglass, y in Time-Lock Labyrinth). Here the tick lies on the plan radius √(x² + z²). The band rule must therefore
-take a scalar, an origin and a pitch, not a position or an axis. This is handed to the plan of R03-G20-05; if the lift
-fixes an axis, this gate changes the contract there in one commit, and never writes a second band rule.
+take a scalar, an origin and a pitch, not a position or an axis. The lifted `GhostTrail.tick(at:origin:pitch:)` does so;
+nothing had to change.
 
 Not used: `TrailLayer` (it decays a frame-feedback image by elapsed time, so a still or a replay would depend on the
 frame history; the ghost trail here is the run's own bead stack), `HueWheel` and `vc_hueRotate` (no hue rule in this
@@ -435,8 +435,9 @@ and after drawing; five lit PNGs with their SHA-256.
 - **FR-R03G2105-012**: A piece that a second game copies MUST go to VisualCore with a CPU twin where it has GLSL, `///`
   docs, tests, an API baseline update and the seven-step reference regression, and only with two real callers. Adopted
   without a change: the four pieces of §Reuse's second table. One candidate: the held share clamp((p − hold) ÷ (1 −
-  hold), 0, 1) of a step, which R03-G20-05 plans for its doors (`doorHold`) and this gate for its blooms (O above). The
-  later of the two gates to implement lifts it beside `TickBlend`, and the earlier one forwards bit for bit. The plan's
+  hold), 0, 1) of a step, which R03-G20-05 uses for its doors (`doorHold`) and this gate for its blooms (O above). It
+  was
+  lifted by R03-G20-05 as `TickBlend.windowShare` (bf8f61303); this gate's `growth` and `opening` call it. The plan's
   copy check compares this look with every round-three look before implement.
 
 ### State cues (no state by colour alone)
@@ -456,7 +457,7 @@ and after drawing; five lit PNGs with their SHA-256.
 | Sync and hold | wide ring and thin ring | sync ring brighter when reached; hold ring glows |
 | Wilt | one square frame on a box bead | red and dim; the flower grey |
 
-### Input schema (proposal)
+### Input schema
 
 `BloomLook` per tier: `tier` (0 … 3); the shared `LitLight`; `bedAlbedo`, `steelAlbedo` (0 … 1); `bedCore`, `calmCore`,
 `gustCore`, `dimLevel`, `steelCore`, `arcCore`, `nudgeCore`, `stemCore`, `spentCore`, `petalCore`, `corollaCore`,
@@ -506,7 +507,7 @@ The tier rows are those of R03-G19-05 (S). With the variety applied: bloom light
 part of the beads' weight 0.85 … 1.15 times, the weight staying in 0.35 … 1; steps 16 … 20 frames (stored paces give N =
 16, 17, 18, 19 and 20 in 5, 32, 31, 22 and 10 levels, C) and beat periods 218 … 267 frames (stored 218 … 265, C).
 
-### Surface classes (proposal)
+### Surface classes
 
 With base = `LitShading.base`, spec = `LitShading.specular` as a grey, lamp(c, a, k) = `LitShading.lamp`, cap(x, m) =
 `LitShading.capLuminance`, tint = `GlassShading.tint`, lev(c, l) = `LitShading.levelled`, night = the backdrop's inner
@@ -580,7 +581,7 @@ no order among themselves; they are told by shape and place.
 cursor, verdict (depth tested, so the order changes overdraw only); then the petal parts, translucent, far to near.
 Blending is the shared class's: premultiplied, depth test on, depth writes off, back faces culled.
 
-**Canonical encoding (proposal).** Line "pg-look 1"; the constants line (`LookEncoding.constantsLine`: frosted, steel,
+**Canonical encoding.** Line "pg-look 1"; the constants line (`LookEncoding.constantsLine`: frosted, steel,
 slate, red, pebble, sap, ash, lamp albedo, cap, bed cap, rim power, rim intensity, film edge power, glow threshold);
 then per tier the fields in the order of the input schema with `LitLight.encodingFields` after the tier, the five
 palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloom (the order of `varietySpec`), and
@@ -602,7 +603,8 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
   rows 0 … 3 at the rules bound (989,024 bytes on row 0 at 32 bytes per vertex; a flower counts three times, because a
   split part keeps its vertices; C); the frame, depth and glow targets as in R03-G19-05 (about 57 MB at 1,290 × 2,796
   px, its arithmetic, S). All released on a memory warning.
-- Test time: new host suites at most 30 s of test time; Phase Garden runs in CI group g with Moire Observatory (last
+- Test time: new host suites about 30 s of test time (measured 29.8 and 30.1 s, 2026-12-27); Phase Garden runs in CI
+  group g with Moire Observatory (last
   mirror 149.2 s, `R03-G22-03.ci-mirror-g`, S), re-measured at implement: above 432 s a warning, past 459 s a game moves
   to the next free letter. No soak, no long replay; one beat period (255 frames) and one 60-frame alternation at 128 ×
   128.
@@ -726,11 +728,11 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
   reached, never passed: no test asks for "below its cap". Digests of floating-point meshes are compared in debug builds
   only. `Package.swift` is edited in two steps (scene, then experience), each with its files.
 - **Probes print every promised field**: `PROBE pg-look-digest <hex>`; `PROBE lit-still <id> <runtime> sha256=<hex>`;
-  `PROBE lit-order <id> <class> <mean> <pixels>` or `skipped`; `PROBE glow-band <id> <tier> <px> <gain>`; `PROBE
-  glow-range <class> <palette> <min> <max>`; `PROBE flash <sequence> <max> <largest change>`; `PROBE codes <scenes>
+  `PROBE lit-order <id> <class> <mean> <pixels>` or `skipped`; `PROBE glow-band <id> <tier> <px> <gain>`; `PROBE flash
+  <sequence> <max> <largest change>`; `PROBE codes <scenes>
   <vertices> <mismatches>`; `PROBE bead-band <ticks> <trails> <mismatches>`; `PROBE births <petals> <mismatches>`;
   `PROBE petal-order <pairs> <mismatches>`; `PROBE reversible <pairs> <mismatches>`; `PROBE blooms <count> <early>`;
-  `PROBE classes <setting> <class> <count>`; `PROBE uniform-vectors <program> <count>`. The probe suite never fails; the
+  `PROBE uniform-vectors <program> <count>`. The probe suite never fails; the
   tests assert.
 - **Reasons that cannot fire are listed, each with its owning test**: codes and `VertexCode` "scale", "code", "total" on
   any legal scene (largest code 29 below 64; the codes sweep); `ghostFade` refusals, `Palette`, `RadialGradient`,
@@ -821,7 +823,7 @@ Time-Lock Labyrinth's doors on a path, not Color Vaults' pools, not Wavefront We
 ## Exit gates
 
 - Preconditions: before the first install, the four pieces of §Reuse's second table are committed and in the API
-  baseline (`GhostTrail` is the one that is missing); before the close, R03-G21-04 is recorded and the proofs of those
+  baseline (all present since bf8f61303); before the close, R03-G21-04 is recorded and the proofs of those
   pieces are green.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.

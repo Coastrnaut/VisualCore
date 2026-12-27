@@ -67,10 +67,13 @@ merges them.
 
 `camera(_:aspect:)` frames the snapshot, whose height is 1.065 for one or two lights without a stray verdict and 1.225
 with one. A step across that border moves the view centre by up to 4.4 px at 1,024 px (M). The level camera is constant
-per level; readability holds in it (3.24 and 2.43, M). Rejected: blending the camera with p (everything drifts, although
+per level; readability holds in it (3.24 and 2.43 before R12, 3.50 and 2.50 with it, M). Rejected: blending the camera
+with p (everything drifts, although
 O5 says that kept curtains do not change); changing the compiler.
 
 ## D8 — The frame
+
+The figures are those of the drafted opacity and nine points, before R12 (D12).
 
 | Variant | Dark below 2.4 | Matched below 3 | Least dark, matched |
 |---|---|---|---|
@@ -121,12 +124,14 @@ either camera gives 3.75 and 2.41 calm and 3.72 and 2.41 over a beat (M, extra r
 finer equal parts of the triangle the least dark contrast goes 2.362 (9 parts), 2.425 (16), 2.395 (64), 2.396 (256),
 2.401 (576), 2.400 (1,600). With alphaTop 0.06 the 64 and the 256 parts agree to three decimals: 2.501 dark and 3.492
 matched in the authored view, 2.503 and 3.496 with the level camera, 2.532 and 4.081 on 390 × 844; over a beat 2.502
-and 3.463, 2.504 and 3.468, 2.532 and 4.021 (M).
+and 3.463, 2.504 and 3.468, 2.532 and 4.021 (M). The figures over a beat take the
+shimmer at each curtain's own lane position (contracts/look.md); the check of `run_all.py` that does not prints 3.44
+and 2.51. Both pass the limits.
 
-## D13 — What stays unknown until a build
+## D13 — What only a build could tell
 
-Look digest on the host, real vector counts, the count of public declarations, 8-bit parity, pixel areas and band gain
-on iOS 27.2, and test times.
+Known since 2026-12-27: look digest 605423a7…0ad07d on the host and on iOS 27.2; at most 25 uniform vectors; 460 public
+declarations; 8-bit parity within 1/255; band gain 0.031 … 0.037; 74 scene tests in 105 s of the CI mirror.
 
 ## D14 — Copy check and the shared window share
 

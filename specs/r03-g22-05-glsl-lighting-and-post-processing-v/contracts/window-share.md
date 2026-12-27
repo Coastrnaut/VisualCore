@@ -1,7 +1,8 @@
 # Contract: `TickBlend.windowShare` for four gates (written by R03-G22-05)
 
-**Not in HEAD yet** (2026-12-27); nothing has been compiled. Ruling R9 of [plan.md](../plan.md) is accepted: R03-G20-05
-installs it inside its lift window for `GhostTrail` (its tasks T-009 … T-013, note A21), and the three other gates call
+**In HEAD since bf8f61303** (2026-12-27, installed by R03-G20-05); this look calls it (branch A). Ruling R9 of
+[plan.md](../plan.md) is accepted: R03-G20-05
+installed it inside its lift window for `GhostTrail` (its tasks T-009 … T-013, note A21), and the three other gates call
 it. This gate installs it only in the plan's branch B, if that order changes.
 
 ## One rule for four callers

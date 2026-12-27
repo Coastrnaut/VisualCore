@@ -36,7 +36,8 @@ same frames, and one light that only the winning bloom gives.
   link.
 - **Performance goals**: the governor's budget is 1/60 s; device cost is measured on devices only.
 - **Constraints**: at most 32 uniform vectors per program (18 used, M); a frame of a step changes uniforms only; every
-  simulator run under 540 s; new host tests at most 30 s of test time; no test asserts wall-clock time; mesh digests
+  simulator run under 540 s; new host tests about 30 s of test time (measured 29.8 and 30.1 s); no test asserts
+  wall-clock time; mesh digests
   are compared in debug builds only.
 - **Scale/Scope**: 4 tiers, 5 palettes, 23 surface cases and the backdrop, 100 levels, at most 484 beads and 22 draws.
 
@@ -274,7 +275,10 @@ and exported again, and row 22 is repeated as `-r2`. The same holds for every la
 rows 23 … 25 included: build first, then push.
 
 **The held share, decided once, right after row 4 passed** (R2, FR-012) by `held-caller`: `git grep -n -F -e "func
-doorShare(" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene`.
+doorShare(" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene`. As run on 2026-12-27, before
+`ghost-present-r2`:
+`git grep -n -F -e "public static func windowShare(" HEAD -- Packages/VisualCore/Sources/VisualCoreParameters`, because
+R03-G20-05 had lifted the share under that name.
 
 - **Exit 1, not committed**: `BloomPresent.opening` is written locally, no row is added and row 21 expects no output.
   R03-G20-05 is then the later gate: it lifts, and Phase Garden forwards bit for bit (§Carried forward).

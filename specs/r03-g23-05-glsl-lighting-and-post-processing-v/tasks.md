@@ -366,7 +366,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: 1,289 of 1,289 at least 3.0 : 1 (least 3.24) and 343 of 343 at least 2.4 : 1 (least 2.43); a dark badge
     with nothing before it exactly 3; 0 badges covered on more than 4 points; over a beat at least 3.23 and 2.42; phone
     3.75 and 2.41; ag-001's target counts its marks; 6 tests. The dark margin on a phone is 0.01, so a miss there goes
-    to the lead before any value moves.
+    to the lead before any value moves. Superseded by R12: 3.49 and 2.50, over a beat 3.46 and 2.50, phone 4.08 and
+    2.53, and 64 points of the triangle per badge.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004, FR-R03G2305-005; SC-R03G2305-003, SC-R03G2305-007; US2-1, US2-4; E2.
   - Depends on: T-R03G2305-013. — Verified 2026-12-27: installed; every name here exists and its tests pass in
@@ -375,7 +376,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Files: `AG/Scene/AuroraGeodeShading.swift` (scratch).
   - Work: `aurora`, `stray`, `curtain(…) -> (colour, opacity)`, `over(front:opacity:back:)`, `badge(band:weight:)`,
     `sign(band:)`; in `moved`: marks + 0.40, frame − 0.10, plate + 0.19 and 1.6 times as wide in x and z only.
-  - Expected: opacity 0.10 + 0.80 (1 − v)^2.5 times the shimmer gain; a gap of a stray curtain has opacity 0; curtain
+  - Expected: opacity 0.06 + 0.84 (1 − v)^2.5 (R12) times the shimmer gain; a gap of a stray curtain has opacity 0;
+    curtain
     and badge do not move; the plate's top 1.415 lies below the mark's lower face 1.435.
   - Check: `host-look` (row 8), read at T-038.
   - Requirements: FR-R03G2305-004, FR-R03G2305-005, FR-R03G2305-009.
@@ -387,7 +389,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Work: `compositesMatchTheTwin`: one and two curtains over 8 grey steps 0 … 0.5 through the real translucent class;
     `AuroraGeodeLitReadableTests.signsAreReadable`: the targets of ag-021, ag-061 and ag-081 and the starts of ag-001
     and ag-082 with the authored camera at 1,024 px, before the glow, shimmer and rhythm 0, with and without the target
-    part; nine projected points per badge; `PROBE badge-contrast …`.
+    part; 64 projected points per badge (R12); `PROBE badge-contrast …`.
   - Expected: composites within 2/255; 9, 14 and 13 matched, 3 dark and 9 matched badges at least 3 : 1 and 2.4 : 1; no
     badge in the lane of a stray curtain of ag-082; 2 tests.
   - Check: `sim-27-look-x` (row 22), read at T-042; `sim-27-readable-x` (row 23), read at T-043.
@@ -460,7 +462,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: programs 3, 4 and 6: `ag_moveSource`, `ag_moveFan` at rest, the verdict's kinds; `setShowsVerdict`; a part
     that could not be coded writes its state "none" in its own draw; `codeReason` lists every failing part.
-  - Expected: 10, 15 and 10 uniform vectors; the plate is the only use of the warning tint; no verdict part is drawn at
+  - Expected: at most 10, 15 and 10 uniform vectors (measured 10, 9 and 4); the plate is the only use of the warning
+    tint; no verdict part is drawn at
     share 0 or with `showsVerdict` false.
   - Check: `sim-27-look-x` (row 22), read at T-042.
   - Requirements: FR-R03G2305-006, FR-R03G2305-008, FR-R03G2305-011.
@@ -577,7 +580,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Work: one test, `probe`, that prints and asserts nothing: the lines of quickstart §Expected probe lines that a host
     can give.
   - Expected: `contrast-least matched <tier> 3.24 1289`, `contrast-least dark <tier> 2.43 343`, `codes … 0`,
-    `curtain-order 35367 0`, `reversible … 0`, `red-share classes 0.68`; 1 test.
+    `curtain-order 35367 0`, `reversible … 0`, `red-share classes 0.68`; 1 test. After R12 the least contrasts are
+    3.49 and 2.50 (`host-scene-r3`).
   - Check: `probe` (row 7), run at T-038.
   - Requirements: FR-R03G2305-005, FR-R03G2305-008; SC-R03G2305-003 … SC-R03G2305-005.
   - Depends on: T-R03G2305-030. — Verified 2026-12-27: installed; every name here exists and its tests pass in
@@ -645,7 +649,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `host-look-pin` (row 10), `host-scene` (row 11), `ag-scene-pins` (row 12), `scene-sources-unchanged` (row
     13), `ag-no-lamp-copy` (row 14), `ag-no-blend-copy` (row 15), `ag-no-look-copy` (row 19).
   - Requirements: FR-R03G2305-001, FR-R03G2305-007, FR-R03G2305-010 … FR-R03G2305-012; SC-R03G2305-007.
-  - Depends on: T-R03G2305-038. — Verified 2026-12-27: pin 346e1aa9…a4b3 after two agreeing runs; `host-look-pin` 1,
+  - Depends on: T-R03G2305-038. — Verified 2026-12-27: pin 346e1aa9…a4b3 after two agreeing runs, replaced after R12 by
+    605423a7…0ad07d (`model-r3`, `host-look-r3`, `host-look-a2-r3`, `host-look-pin-r3`, `host-scene-r3`);
+    `host-look-pin` 1,
     `host-scene` 74 tests in 8 suites; scene pins and sources unchanged since 31456159d; the three copy rows as
     expected.
 - [X] T-R03G2305-040 (lead) Manifest step 2 and the files of D; commit, not pushed.
@@ -745,7 +751,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     row compiles the iOS files in Release; the tick says so.
   - Check: `documented-decls` (row 29), `type-check-scan` (row 30), `release-build` (row 31).
   - Requirements: FR-R03G2305-011, FR-R03G2305-012; SC-R03G2305-008.
-  - Depends on: T-R03G2305-046. — Verified 2026-12-27: 460 declarations against 271, 0 undocumented; type scan exit 0 with 50 new objects, no slow expression; AuroraGeodeScene builds in Release. No row compiles the iOS files in Release.
+  - Depends on: T-R03G2305-046. — Verified 2026-12-27: 460 declarations against 271, 0 undocumented; type scan exit 0
+    with 50 new objects, no slow expression; AuroraGeodeScene builds in Release. No row compiles the iOS files in
+    Release.
 - [X] T-R03G2305-048 (lead) The mirror of CI group h, alone, after the last source change.
   - Files: none.
   - Expected: 250 tests, 176 core and 74 scene; about 160 s, at most 432 s. The last mirror took 131.8 s.
@@ -760,7 +768,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 33).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-048. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+  - Depends on: T-R03G2305-048. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks;
+    `docs` prints 0 problems.
 - [X] T-R03G2305-050 (lead) The script tests, then the steering check.
   - Files: none.
   - Work: rows 34 … 36 alone and one after the other, with `--timeout 900` and no build, run-check, tick or ledger write
@@ -770,14 +779,18 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     here.
   - Check: `script-tests-a` (row 34), `script-tests-b` (row 35), `script-tests-c` (row 36), `autocreator` (row 37).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-049. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+  - Depends on: T-R03G2305-049. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27,
+    exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator`
+    16 checks, 0 problems.
 - [X] T-R03G2305-051 (lead) Read CI; do not wait for it.
   - Files: none.
   - Expected: the state as printed. While the pushed commit has no finished run the tick says "CI read deferred" and
     claims no green run. A failure is fixed before the next gate.
   - Check: `ci-read` (row 38).
   - Requirements: SC-R03G2305-008.
-  - Depends on: T-R03G2305-050. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+  - Depends on: T-R03G2305-050. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows
+    run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is
+    claimed.
 - [X] T-R03G2305-052 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: the spec directory (spec, plan, research, data model, contracts, quickstart, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
@@ -792,7 +805,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `docs-r2` (row 33 again).
   - Requirements: FR-R03G2305-007, FR-R03G2305-009, FR-R03G2305-010, FR-R03G2305-012; SC-R03G2305-006 …
     SC-R03G2305-008.
-  - Depends on: T-R03G2305-051. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
+  - Depends on: T-R03G2305-051. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
+    stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2305-053 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of the spec directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
@@ -1022,31 +1036,24 @@ the lead confirms or changes before T-003.
 - **R03-G23-06**: at least 20 frames between two step starts, at least 10 between two cuts, at most 60 frame indices a
   second; the level camera (`AuroraGeodeStep.levelCamera`) is the centre of the orbit.
 - **R03-G23-07**: decides when `showsVerdict` is true.
-- **R03-G23-09**: shader source pins and the visual replay golden.
+- **R03-G23-09**: pins the digest of the expanded shader sources and makes the visual replay golden.
 - **R03-G23-10**: `qualityTiers` equal to the look table's four, with its test; looks at dots, curtain tops and stray
   bars on a full screen, because the 256 px stills do not show them (research.md D15).
-- **X-R03-G23**: every iOS 26.5 run (parity, digest, the `ios26` stills, comparison within 2/255).
+- **X-R03-G23**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255).
 - **The second look that asks**: the red-flash count of the safety tests becomes shared.
 - **The next readability study**: a sample ring must lie inside the shape it samples (R12). A triangle's inner radius is
   half its circumradius.
 
-## Hand-over (T-R03G2305-052, 2026-12-27)
-
-- **R03-G23-06**: at least 20 frames between two step starts and 10 between two cuts; at most 60 frame indices a
-  second; the level's authored camera is the centre of the orbit.
-- **R03-G23-07**: decides when `showsVerdict` is true.
-- **R03-G23-09**: pins the digest of the expanded shader sources and makes the visual replay golden.
-- **R03-G23-10**: `qualityTiers` equal to the four rows of the look table, with its test; looks at the dots, the upper
-  half of a curtain and the bars of a stray one at full screen (research.md D15).
-- **X-R03-G23**: every iOS 26.5 run (parity, digest, `stills-lit/ios26`, comparison within 2/255).
-- **The second look that asks**: the red-flash count of `AuroraGeodeLitSafetyTests` is ready to lift into the shared
-  test support.
-
 ## Phase 10: Convergence
 
-- [ ] T-R03G2305-055 (lead) Check for growing and shrinking rods that no vertex lies farther from its light than the full rod with its cap
-  (`AuroraGeodeStepTests.swift`), per US4 AC2 (partial). Finding 3.
-- [ ] T-R03G2305-056 (lead) Correct the documents: the curtain opacity of the data model, one hand-over section with the level camera, the
+- [X] T-R03G2305-055 (lead) Check for growing and shrinking rods that no vertex lies farther from its light than the
+  full rod with its cap
+  (`AuroraGeodeStepTests.swift`), per US4 AC2 (partial). Finding 3. — Verified 2026-12-27: no vertex beyond the full rod
+  with its cap (limit 1e-9); `host-scene-c1` 74 tests.
+- [X] T-R03G2305-056 (lead) Correct the documents: the curtain opacity of the data model, one hand-over section with the
+  level camera, the
   numbers from before R12 in T-019, T-020, T-021, T-035 and research D7 and D8, the -r3 rows and the new digest in
   T-038 and T-039, the two recorded gates, built things called proposals, the vector counts of fan and verdict, and
-  the two ways to compute the beat contrast, per T-R03G2305-052 (contradicts). Findings 1, 2 and 4 … 10.
+  the two ways to compute the beat contrast, per T-R03G2305-052 (contradicts). Findings 1, 2 and 4 … 10. — Verified
+  2026-12-27: the places read again and corrected; the comment on vector counts in `AuroraGeodeShaders.swift` says 9 and
+  4 as measured.

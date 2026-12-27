@@ -91,7 +91,8 @@ a physical destination, and no simulator figure is a device figure. Every iOS 26
   [contracts/window-share.md](contracts/window-share.md) (its tasks T-R03G2005-009 … T-R03G2005-013; the commit is that
   of T-R03G2005-010). This look calls it twice and writes no local form, whatever the wait. Branch A of the plan is the
   only one planned: this gate has no lift window and no reference regression. B and C need a new decision of the lead.
-- On 2026-12-27 the function is not in HEAD. T-001 … T-032 go ahead; T-033 waits. Row 4 asks for it right before the
+- When this list was written the function was not in HEAD; bf8f61303 installed it the same day. T-001 … T-032 go ahead;
+  T-033 waits. Row 4 asks for it right before the
   install and not earlier, because it exits 1 until then.
 - Drafts may call it before. Until the lift they are compiled, if at all, beside a scratch copy of the contract's text.
 
@@ -202,7 +203,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-002, FR-R03G2205-007, FR-R03G2205-008, FR-R03G2205-010, FR-R03G2205-011; E5, E6, E17,
     E19.
-  - Depends on: T-R03G2205-003. — Verified 2026-12-27: installed in d9b199306; its names stand in the sources and pass in `host-look`, `host-look-a2` and `host-look-all` (67 tests).
+  - Depends on: T-R03G2205-003. — Verified 2026-12-27: installed in d9b199306; its names stand in the sources and pass
+    in `host-look`, `host-look-a2` and `host-look-all` (67 tests).
 - [X] T-R03G2205-005 [P] (agent A) Error, palettes, variety, levels and the look's stored fields.
   - Files: `MO/Scene/MoireObservatoryLook.swift` (scratch).
   - Work: `MoireLookError` with reason code `r3-g22.look`; `MoirePalette` ("encoding order; an unknown name is
@@ -213,7 +215,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     Initialisers and field names are those of block B1.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-002, FR-R03G2205-007, FR-R03G2205-010.
-  - Depends on: T-R03G2205-003. — Verified 2026-12-27: installed in d9b199306; its names stand in the sources and pass in `host-look`, `host-look-a2` and `host-look-all` (67 tests).
+  - Depends on: T-R03G2205-003. — Verified 2026-12-27: installed in d9b199306; its names stand in the sources and pass
+    in `host-look`, `host-look-a2` and `host-look-all` (67 tests).
 - [X] T-R03G2205-006 (agent A) The twin's constants, sizes, view and input value.
   - Files: `MO/Scene/MoireShading.swift` (scratch).
   - Work: the 5 colours and 22 numbers of data-model.md §Canonical encoding as public statics and the list `constants`;
@@ -264,7 +267,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     backdrop only.
   - Check: `mo-no-vc-copy` (row 17), `mo-no-own-pass` (row 19), run at T-035.
   - Requirements: FR-R03G2205-001, FR-R03G2205-008, FR-R03G2205-011.
-  - Depends on: T-R03G2205-003. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2 and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
+  - Depends on: T-R03G2205-003. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2
+    and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
 - [X] T-R03G2205-010 [P] (agent D) The parity harness and the uniform counts.
   - Files: `MO/ExperienceTests/MoireObservatoryLookParityTests.swift` (scratch).
   - Work: one 64 × 64 cell harness on `ParityRun` that writes a program's uniforms from a `MoirePartState` and its
@@ -273,7 +277,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     test.
   - Check: `sim-27-look-x` (row 24), read at T-037.
   - Requirements: FR-R03G2205-008, FR-R03G2205-009; SC-R03G2205-006.
-  - Depends on: T-R03G2205-003. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-003. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 
 **Checkpoint:** types, codes, constants, footprint and shader frame are drafted; the stories fill them.
 
@@ -319,7 +324,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     cap grows with (code ÷ n)²; `highp` in both stages.
   - Check: `mo-no-vc-copy` (row 17), run at T-035.
   - Requirements: FR-R03G2205-001, FR-R03G2205-002, FR-R03G2205-005, FR-R03G2205-006.
-  - Depends on: T-R03G2205-009. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2 and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
+  - Depends on: T-R03G2205-009. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2
+    and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
 - [X] T-R03G2205-014 [US1] (agent D) Parity of the classes, the composite, stars on screen and the glow band.
   - Files: `MO/ExperienceTests/MoireObservatoryLookParityTests.swift`,
     `MO/ExperienceTests/MoireObservatoryLitStillTests.swift` (scratch).
@@ -334,7 +340,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `sim-27-look-x` (row 24), read at T-037; `stills-27-x` (row 26), read at T-039.
   - Requirements: FR-R03G2205-001, FR-R03G2205-005, FR-R03G2205-009, FR-R03G2205-010; SC-R03G2205-001,
     SC-R03G2205-006; US1-1, US1-2; E2, E7, E13.
-  - Depends on: T-R03G2205-010. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-010. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 
 **Checkpoint:** a sky whose stars stand out is drafted with its twin; nothing is installed yet.
 
@@ -373,7 +380,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     increased contrast leaves the board's own light.
   - Check: `mo-no-derivatives` (row 21), run at T-035.
   - Requirements: FR-R03G2205-004, FR-R03G2205-009.
-  - Depends on: T-R03G2205-013. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2 and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
+  - Depends on: T-R03G2205-013. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2
+    and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
 - [X] T-R03G2205-018 [US2] (agent D) The scenes that are drawn and not stored.
   - Files: `MO/ExperienceTests/MoireObservatoryLitStillTests.swift` (scratch).
   - Work: `drawnChecks`: mo-066's target and the same sky with one dial one step off, mo-061 at `0/0,0/0,6/2`, mo-019 at
@@ -383,7 +391,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     diamond and the four-cornered hoop are red; 1 test.
   - Check: `stills-27-x` (row 26), read at T-039.
   - Requirements: FR-R03G2205-004 … FR-R03G2205-006; US2-2; E3.
-  - Depends on: T-R03G2205-014. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-014. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 
 **Checkpoint:** the board points at the stars and at nothing else.
 
@@ -425,7 +434,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     encode; no `discard`; no screen derivative; a new order only when the eye crosses the planes.
   - Check: `mo-no-derivatives` (row 21), `mo-no-own-sort-or-ease` (row 20), run at T-035.
   - Requirements: FR-R03G2205-003, FR-R03G2205-009.
-  - Depends on: T-R03G2205-017. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2 and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
+  - Depends on: T-R03G2205-017. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2
+    and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
 - [X] T-R03G2205-022 [US3] (agent D) Moved vertices and the calm line on the simulator.
   - Files: `MO/ExperienceTests/MoireObservatoryLookParityTests.swift` (scratch).
   - Work: `verticesMatchTheTwin`: marks, tooth, mast, three caps, bar, ball, one turned and one slid grating of mo-082
@@ -434,7 +444,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Expected: within 0.5 px; at most 12 %; the front half of a ball faces the viewer; 2 tests.
   - Check: `sim-27-look-x` (row 24), read at T-037.
   - Requirements: FR-R03G2205-003, FR-R03G2205-009; SC-R03G2205-003, SC-R03G2205-006; US3-1.
-  - Depends on: T-R03G2205-018. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-018. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 
 **Checkpoint:** a line is calm at 0.55 pixels, on the twin and in the shader.
 
@@ -481,7 +492,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     frame 0.
   - Check: `mo-no-own-sort-or-ease` (row 20), run at T-035.
   - Requirements: FR-R03G2205-006 … FR-R03G2205-008.
-  - Depends on: T-R03G2205-021. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2 and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
+  - Depends on: T-R03G2205-021. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2
+    and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
 - [X] T-R03G2205-026 [US4] (agent D) Mirrored pictures, flashes of an alternation and of cuts.
   - Files: `MO/ExperienceTests/MoireObservatoryLitSafetyTests.swift` (scratch).
   - Work: `changesAreMirrored`: one turn and one slide, three frames each, with the settled-parts seam (R4); without it
@@ -492,7 +504,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     least 0.1 (0.1281, M); 3 tests.
   - Check: `sim-27-safety-x` (row 25), read at T-038.
   - Requirements: FR-R03G2205-007, FR-R03G2205-010; SC-R03G2205-005, SC-R03G2205-007; US4-2, US4-3; E12, E20.
-  - Depends on: T-R03G2205-022. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-022. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 
 **Checkpoint:** cause comes before effect, and an undo is the same film backward.
 
@@ -542,7 +555,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     and release.
   - Check: `mo-no-own-pass` (row 19), run at T-035.
   - Requirements: FR-R03G2205-007, FR-R03G2205-010, FR-R03G2205-011.
-  - Depends on: T-R03G2205-025. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2 and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
+  - Depends on: T-R03G2205-025. — Verified 2026-12-27: agent C's draft installed in dcacf5ed5; it compiles for iOS 27.2
+    and passes `sim-27-look-x-r2` and `sim-27-safety-x`.
 - [X] T-R03G2205-031 [US5] (agent D) Beat, reduced modes, failures and leaks.
   - Files: `MO/ExperienceTests/MoireObservatoryLitSafetyTests.swift` (scratch).
   - Work: `beatDoesNotFlash` (mo-061, every 6th frame of 237, windows of 10 samples), `reduceFlashingHalves`,
@@ -555,7 +569,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `sim-27-safety-x` (row 25), read at T-038.
   - Requirements: FR-R03G2205-007, FR-R03G2205-010, FR-R03G2205-011; SC-R03G2205-007, SC-R03G2205-008; US5-1; E14 …
     E18.
-  - Depends on: T-R03G2205-026. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-026. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 - [X] T-R03G2205-032 [US5] (agent D) Five stills and the weakest tier.
   - Files: `MO/ExperienceTests/MoireObservatoryLitStillTests.swift` (scratch).
   - Work: `fiveStills`: the targets at 256 × 256, tier 0, beat 0, through `StillProbe`, written only under the write
@@ -566,7 +581,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `stills-27-x` (row 26), read at T-039.
   - Requirements: FR-R03G2205-004, FR-R03G2205-005, FR-R03G2205-010, FR-R03G2205-011; SC-R03G2205-001, SC-R03G2205-008;
     US5-2, US5-3.
-  - Depends on: T-R03G2205-031. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2205-031. — Verified 2026-12-27: agent D's draft installed in dcacf5ed5, the parity suite
+    corrected in 7baa2f6f8; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
 
 **Checkpoint:** all drafts are complete: 24 look tests, 1 pin, 1 probe on the host; 5, 9 and 5 on the simulator.
 
@@ -618,7 +634,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     fixed, committed, exported again and built as the next `-rN`. Nothing is pushed before an exit 0.
   - Check: `sim-build-27-x` (row 23).
   - Requirements: FR-R03G2205-001, FR-R03G2205-009.
-  - Depends on: T-R03G2205-035. — Verified 2026-12-27: `sim-build-27-x` and `-r2` (after the test correction) print TEST BUILD SUCCEEDED; the push follows the pre-push scan.
+  - Depends on: T-R03G2205-035. — Verified 2026-12-27: `sim-build-27-x` and `-r2` (after the test correction) print TEST
+    BUILD SUCCEEDED; the push follows the pre-push scan.
 - [X] T-R03G2205-037 (lead) Look and parity on iOS 27.2.
   - Files: none.
   - Work: `pgrep` prints no build or test; no write switch in the shell; read `.export-head` first.
@@ -627,7 +644,10 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `sim-27-look-x` (row 24).
   - Requirements: FR-R03G2205-003, FR-R03G2205-009, FR-R03G2205-010; SC-R03G2205-003, SC-R03G2205-006,
     SC-R03G2205-008.
-  - Depends on: T-R03G2205-036. — Verified 2026-12-27: 25 and 5 tests pass in `sim-27-look-x-r2`: grids and backdrops within 1/255, no pixel off the twin's outline, the pinned digest, at most 20 uniform vectors, line spread 0.0025. The first run failed (kept): 13 issues, both faults of the test, which assumed one pixel per cell and compared centres of area.
+  - Depends on: T-R03G2205-036. — Verified 2026-12-27: 25 and 5 tests pass in `sim-27-look-x-r2`: grids and backdrops
+    within 1/255, no pixel off the twin's outline, the pinned digest, at most 20 uniform vectors, line spread 0.0025.
+    The first run failed (kept): 13 issues, both faults of the test, which assumed one pixel per cell and compared
+    centres of area.
 - [X] T-R03G2205-038 (lead) Safety, with the flat still suite.
   - Files: none.
   - Work: as T-037; the shell holds **no** write switch.
@@ -637,7 +657,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `sim-27-safety-x` (row 25).
   - Requirements: FR-R03G2205-007, FR-R03G2205-010, FR-R03G2205-011; SC-R03G2205-005, SC-R03G2205-007,
     SC-R03G2205-008.
-  - Depends on: T-R03G2205-037. — Verified 2026-12-27: 13 tests; beat 0 flashes (0.0107), cuts 3 (0.218), edit 1 (0.128), Reduce Flashing 0.500; five flat digests equal SHA256SUMS.
+  - Depends on: T-R03G2205-037. — Verified 2026-12-27: 13 tests; beat 0 flashes (0.0107), cuts 3 (0.218), edit 1
+    (0.128), Reduce Flashing 0.500; five flat digests equal SHA256SUMS.
 - [X] T-R03G2205-039 (lead) Draw the five lit stills and copy exactly these five.
   - Files: `docs/apps/moire-observatory/stills-lit/ios27/` (`mo-001.png`, `mo-021.png`, `mo-041.png`, `mo-061.png`,
     `mo-081.png`, `SHA256SUMS`).
@@ -651,7 +672,9 @@ only the scene tests can see; parity cells are formulas of (x, y).
     29).
   - Requirements: FR-R03G2205-004, FR-R03G2205-005, FR-R03G2205-010, FR-R03G2205-011; SC-R03G2205-001, SC-R03G2205-006,
     SC-R03G2205-008.
-  - Depends on: T-R03G2205-038. — Verified 2026-12-27: `stills-27-x-r2` 5 tests, glow band 0.036 … 0.050; `stills-copied-27-r2` and `stills-sums-27-r2` ok, 5 stills; `g2204-stills-unchanged` exit 0. The first still files were lost with a refresh of the export, so the first copy and sum rows failed and stay on record.
+  - Depends on: T-R03G2205-038. — Verified 2026-12-27: `stills-27-x-r2` 5 tests, glow band 0.036 … 0.050;
+    `stills-copied-27-r2` and `stills-sums-27-r2` ok, 5 stills; `g2204-stills-unchanged` exit 0. The first still files
+    were lost with a refresh of the export, so the first copy and sum rows failed and stay on record.
 - [X] T-R03G2205-040 (lead) Look at the pictures at full size and commit the five stills.
   - Files: `research.md` of the spec directory; `docs/apps/moire-observatory/stills-lit/ios27/`.
   - Work: one sentence per still against the table of quickstart step 7, one per drawn check of step 8. For mo-066 and
@@ -661,7 +684,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     evidence.
   - Check: none of its own; the pictures are those of rows 26 … 28.
   - Requirements: FR-R03G2205-002, FR-R03G2205-004 … FR-R03G2205-006, FR-R03G2205-011; SC-R03G2205-008; US5-3.
-  - Depends on: T-R03G2205-039. — Verified 2026-12-27: five sentences and the drawn checks in research.md D11; the hint of mo-066 is recorded as faint; no value changed.
+  - Depends on: T-R03G2205-039. — Verified 2026-12-27: five sentences and the drawn checks in research.md D11; the hint
+    of mo-066 is recorded as faint; no value changed.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 
@@ -677,7 +701,9 @@ only the scene tests can see; parity cells are formulas of (x, y).
     files in Release; the tick says so.
   - Check: `documented-decls` (row 30), `type-check-scan` (row 31), `release-build` (row 32).
   - Requirements: FR-R03G2205-011, FR-R03G2205-012; SC-R03G2205-008.
-  - Depends on: T-R03G2205-040. — Verified 2026-12-27: 515 declarations against 289, 0 undocumented; type scan exit 0 with 49 new objects, no slow expression; MoireObservatoryScene builds in Release. No row compiles the iOS files in Release.
+  - Depends on: T-R03G2205-040. — Verified 2026-12-27: 515 declarations against 289, 0 undocumented; type scan exit 0
+    with 49 new objects, no slow expression; MoireObservatoryScene builds in Release. No row compiles the iOS files in
+    Release.
 - [X] T-R03G2205-042 (lead) The mirror of CI group g, alone, after the last source change.
   - Files: `.github/workflows/ci.yml` only by the move rule.
   - Work: read the group's filter at HEAD first and use that one. Above 459 s the heavier game moves to the next free
@@ -686,7 +712,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     the tick; the last mirror took 277.5 s, about 340 s expected. No test is shortened.
   - Check: `ci-mirror-g` (row 33).
   - Requirements: SC-R03G2205-008.
-  - Depends on: T-R03G2205-041. — Verified 2026-12-27: cites `ci-mirror-g` of R03-G21-05, the same command on the same sources: 67 and 175 tests of this game, 63 and 165 of Phase Garden, 333 s; no split.
+  - Depends on: T-R03G2205-041. — Verified 2026-12-27: cites `ci-mirror-g` of R03-G21-05, the same command on the same
+    sources: 67 and 175 tests of this game, 63 and 165 of Phase Garden, 333 s; no split.
 - [X] T-R03G2205-043 (lead) README and testing document.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: suites, counts and times as the logs print them; the R03-G22 row and the date. `README.md` is staged as a blob
@@ -695,7 +722,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 34).
   - Requirements: SC-R03G2205-008.
-  - Depends on: T-R03G2205-042. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+  - Depends on: T-R03G2205-042. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks;
+    `docs` prints 0 problems.
 - [X] T-R03G2205-044 (lead) The script tests, then the steering check.
   - Files: none.
   - Work: rows 35 … 37 alone and one after the other, with `--timeout 900` and no build, run-check, tick or ledger write
@@ -705,7 +733,9 @@ only the scene tests can see; parity cells are formulas of (x, y).
     here.
   - Check: `script-tests-a` (row 35), `script-tests-b` (row 36), `script-tests-c` (row 37), `autocreator` (row 38).
   - Requirements: SC-R03G2205-008.
-  - Depends on: T-R03G2205-043. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+  - Depends on: T-R03G2205-043. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27,
+    exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator`
+    16 checks, 0 problems.
 - [X] T-R03G2205-045 (lead) Read CI; do not wait for it.
   - Files: none.
   - Work: read the state once.
@@ -713,7 +743,9 @@ only the scene tests can see; parity cells are formulas of (x, y).
     ruling of 2026-12-26)" and claims no green run. A failure is fixed before the next gate.
   - Check: `ci-read` (row 39).
   - Requirements: SC-R03G2205-008.
-  - Depends on: T-R03G2205-044. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+  - Depends on: T-R03G2205-044. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows
+    run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is
+    claimed.
 - [X] T-R03G2205-046 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: the spec directory (spec, plan, research, data model, contracts, quickstart, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
@@ -729,7 +761,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `docs-r2` (row 34 again).
   - Requirements: FR-R03G2205-007, FR-R03G2205-009, FR-R03G2205-010, FR-R03G2205-012; SC-R03G2205-006 …
     SC-R03G2205-008.
-  - Depends on: T-R03G2205-045. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
+  - Depends on: T-R03G2205-045. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
+    stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2205-047 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of the spec directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
@@ -996,7 +1029,9 @@ Besides the table: blocks B1 … B8 go to the places they name, and research.md 
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G2205-049 (lead) Correct the documents: the outline rule and allowances of the composite test, the window share that is in HEAD, the
+- [X] T-R03G2205-049 (lead) Correct the documents: the outline rule and allowances of the composite test, the window
+  share that is in HEAD, the
   measured 42 … 44 s of the host look suites, the scenes of quickstart step 8 that are measured and not drawn, a
   sentence for the target of mo-066, the forbidden cube that reads as round at 256 px with its hand-over to
-  R03-G22-10, and the words that call built things proposals, per T-R03G2205-046 (contradicts). Findings 1 … 6.
+  R03-G22-10, and the words that call built things proposals, per T-R03G2205-046 (contradicts). Findings 1 … 6. —
+  Verified 2026-12-27: the six places read again and corrected; no look value changed.

@@ -37,7 +37,7 @@ predictions until a run confirms them.
 
 8. **Drawn checks**, not stored: mo-082's target, mo-004's start, mo-061 at `0/0,0/0,6/2`, mo-019 at `2/1,0/0`, mo-066's
    target and the same sky with one dial one step off (do the pools show the way?), mo-081 with increased contrast and
-   at tier 3, two edits in change.
+   at tier 3, two edits in change. Of these, mo-082, mo-004 and the two mo-081 variants are measured, not drawn (D11).
 9. **Close**: rows 30 … 40 in order; the CI mirror and the script tests each run alone; `catalog` last.
 
 ## Failure hints

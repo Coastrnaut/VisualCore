@@ -32,8 +32,8 @@ the specified looks R03-G20-05 and R03-G21-05 as the pattern; the shared code re
 **How figures are marked**: **(S)** read from committed source, a record or a spec. **(C)** computed on 2026-12-27 by
 the drafting model: Python, no GL and no Swift, over the committed curriculum, with the geometry twins of R03-G22-04.
 **(E)** an estimate or a bound by arithmetic. **(M)** the gate's own model `g2205` of the plan step, which re-derived
-the (C) figures that a test relies on; where the two differ, the text gives (M). Every constant of the look is a
-proposal unless it is marked (S).
+the (C) figures that a test relies on; where the two differ, the text gives (M). The constants of the look are the
+built ones (2026-12-27).
 
 Canonical overrides:
 
@@ -457,7 +457,7 @@ compare the look digest on the host and iOS 27.2; store five stills.
 | Solved, missing, forbidden | four rods; round hoop; four-cornered hoop | rods carry the star light (0.30); hoops at most 0.16 |
 | Lattice in change | it turns or slides | its two weights add up to 1 |
 
-### Input schema (proposal)
+### Input schema
 
 `MoireLook` per tier, in this order: `tier` (0 … 3); the shared `LitLight`; `boardAlbedo` (0 … 1); `boardCap` (0.005 …
 0.05); `frameCap`, `postCap`, `mastCap` (0.02 … 0.16); `skyCap` (0.05 … 0.20); `consoleCap` (0.05 … 0.25); `sectorLow`
@@ -518,7 +518,7 @@ Outer backdrop colour (0.002, 0.002, 0.004), radius 1, falloff 1.5.
 
 The glow rows are those of the earlier looks (S). Step-down changes only these columns, so no tier loses a clue.
 
-### Surface classes (proposal)
+### Surface classes
 
 base, lamp, cap, lev and tint are the shared functions; c_k is layer k's colour; light the star light; breath =
 `TravellingWave.gain`(1, 0, 1, 0.05, 0, beat, period).
@@ -553,7 +553,7 @@ base, lamp, cap, lev and tint are the shared functions; c_k is layer k's colour;
   premultiplied opacity after the encode (the shared contract). The changing layer's old and new grating are drawn one
   after the other at its place in the order. A cap stands in front of all gratings and hides them.
 
-**Canonical encoding (proposal).** Line "mo-look 1", the constants line, then per tier the fields in schema order; every
+**Canonical encoding.** Line "mo-look 1", the constants line, then per tier the fields in schema order; every
 line ends in LF; the digest is the SHA-256 of the text.
 
 ### Nonfunctional guardrails
@@ -568,7 +568,8 @@ line ends in LF; the digest is the SHA-256 of the text.
 - **Memory.** Coded copies of at most the scene's 38,257 vertices at row 0 (S), 1,224,224 bytes at 32 bytes per vertex
   (E), and at most 541,696 bytes more during a change (M), beside the frame, depth and glow targets of the shared path.
   All are released on a memory warning.
-- **Tests stay short.** New host suites at most 30 s; the 333-setting sweep evaluates caps and their surroundings, not
+- **Tests stay short.** New host suites about 45 s (drafted 30 s; measured 42 … 44 s on 2026-12-27, reason in
+  T-R03G2205-033); the 333-setting sweep evaluates caps and their surroundings, not
   whole frames. CI group g took 277.5 s with the scene suites (S); above 432 s is a warning, above 459 s a game moves to
   a group of its own. No soak and no long replay.
 

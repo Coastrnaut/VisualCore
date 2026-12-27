@@ -35,11 +35,13 @@ are predictions until a run confirms them.
 
    | Still | Must be readable |
    |---|---|
-   | tl-001 (aurora) | one door, closed, with one bright slat of three; the traveler on the lit goal; round rings |
+   | tl-001 (aurora) | one door, closed, with one bright slat of three (†); the traveler on the lit goal; round rings |
    | tl-021 (verdigris) | two dials and no pane; at least one lit lintel; no echo above the cursor |
    | tl-041 (verdigris) | one closed and one open door, told apart by pane and lintel |
-   | tl-061 (ember) | three closed panes, two with the same slats and one with others; two sentinels with different glyphs |
+   | tl-061 (ember) | three closed panes, two with the same slats and one with others; two sentinels with different glyphs (†) |
    | tl-081 (aurora) | three doors, two closed; three sweeps that do not hide the path |
+
+   † Not readable at 256 px (research.md); judged at full screen in R03-G20-10.
 
 9. **Drawn checks**: tl-001 step 4 → 5 at N = 18, frames 9 and 15, byte-equal in both directions; tl-001's start at tick
    4 with a red square frame and a dim goal; tl-063's swap at frame 9; tl-002 in brass.

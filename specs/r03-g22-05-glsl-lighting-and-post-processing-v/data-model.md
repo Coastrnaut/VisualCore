@@ -90,7 +90,7 @@ UTF-8 text, one space between values, every line ends in one LF. Numbers use `Lo
 
 The six lines hold 2, 38, 179, 179, 179 and 175 values. The digest is the SHA-256 of the whole text.
 
-| Table | Predicted digest (M) |
+| Table | Pinned digest (predicted by the model) |
 |---|---|
 | the look of this gate (R1) | `4943cfa06446e91499e54078a8133ec6c70ba66a5bf18aaf24ad2e8f38af4427` |
 | the clarified spec's values (rodLevel 0.45) | `1da08c621a4b7a3f5dcea3cb93652ddf123a556cb8f6ce2850a4695ec2b6098b` |

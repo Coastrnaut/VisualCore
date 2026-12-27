@@ -15,7 +15,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 1. **Model** (row 2): `python3 -I -B .autonomy/private/lead-scripts/g2105/run_all.py`. Expect `74 of 74 checks passed`
    and prediction digest `c3ca26672538b13987dcc8a2763077e7746fdeb2780e30f9e2a82a2303443516`, in about 21 s.
 2. **Look on the host** (rows 9 … 11): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-   PhaseGardenLookTests`. Expect 23 tests and look digest `7e22c576…7e38a35`, twice, before the pin. Exit 0 without the
+   PhaseGardenLookTests --skip PhaseGardenLookPinTests` (row 11 pins: `--filter PhaseGardenLookPinTests`). Expect 23
+   tests and look digest `7e22c576…7e38a35`, twice, before the pin. Exit 0 without the
    line `Test run with 23 tests` proves nothing.
 3. **Scene unchanged** (rows 12 … 14): 63 tests of the scene target pass, the five scene digests stand.
 4. **Simulator** (rows 22 … 24): build once in the export, the first compile of the iOS files; push only after it

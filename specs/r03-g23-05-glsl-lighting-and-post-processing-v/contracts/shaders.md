@@ -16,9 +16,9 @@ Counted by hand without `u_mvp`; the light and eye take 7 vectors where they are
 | 1 | slab | crystal | `u_tint`, `u_facets[2]`, `u_lights[2]`, `u_exits[6]`, `u_weights`, `u_palette[4]`, `u_trace[2]` | 25 |
 | 2 | pane | panes | `u_crystal` (rgb, coded), `u_film` | 9 |
 | 3 | source | source | `u_home` (built x, z, drawn x, z), `u_light`, `u_level` (level, number, coded, 0) | 10 |
-| 4 | fan | fan | `u_home`, `u_turn` (cos, sin, growth, coded), `u_full` (three lengths, aim), `u_palette[4]`, `u_level` | 15 |
+| 4 | fan | fan | `u_home`, `u_turn` (cos, sin, growth, coded), `u_full` (three lengths, aim), `u_palette[4]`, `u_level` | at most 15 (measured 9) |
 | 5 | sign | target, marks | `u_lanes[8]`, `u_palette[3]`, `u_level` (sign, badge, mode, named lane), `u_step` (r, g, lift, coded) | 20 |
-| 6 | verdict | verdict | `u_centre` (x, z, kind, scale), `u_light`, `u_level` | 10 |
+| 6 | verdict | verdict | `u_centre` (x, z, kind, scale), `u_light`, `u_level` | at most 10 (measured 4) |
 | 7 | curtain | curtains (translucent) | `u_lanes[8]`, `u_palette[4]`, `u_levels`, `u_alpha`, `u_bars`, `u_beat` | 16 |
 | 8 | backdrop | — | shared radial frame | 5 |
 

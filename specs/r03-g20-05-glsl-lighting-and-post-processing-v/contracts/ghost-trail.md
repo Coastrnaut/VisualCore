@@ -65,7 +65,8 @@ public enum GhostTrail {
 | func | `public static func past(tick: Int, present: Double) -> Double` |
 | func | `public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int` |
 
-With N the count that `api-before` prints, the count afterwards is N + 5 (predicted; `api-update` shows the lines). No
+With N the count that `api-before` prints, the count afterwards is N + 6: five lines of this file
+and `TickBlend.windowShare` (A21; measured 6,597 → 6,603). No
 document states a fixed total, because other gates' lifts move N.
 
 ## GLSL (VisualCoreRendering, new file `GLSL/vc/ghosttrail.glsl`)

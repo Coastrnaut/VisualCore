@@ -18,7 +18,7 @@
 // The curtains are the one translucent class: they write their encoded colour times the opacity, and the opacity; a gap
 // between two bars writes zero. Uncoded curtains write an opaque stray luminance in the light's colour, without bars.
 //
-// Uniform vectors without `u_mvp`: 8, 25, 9, 10, 15, 20, 10, 16 and 5 (programs 0 … 8); the limit is 32.
+// Uniform vectors without `u_mvp`: 8, 25, 9, 10, 9, 20, 4, 16 and 5 (programs 0 … 8); the limit is 32.
 #if os(iOS)
 import AuroraGeodeScene
 import Foundation

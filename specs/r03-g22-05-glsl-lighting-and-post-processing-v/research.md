@@ -198,8 +198,12 @@ Read against HEAD (`785d558d0`) and the uncommitted drafts of R03-G20-05 and R03
 - **mo-061 target**: the stars stand before the dense lattice; the rods read as a frame and stay darker than the stars.
 - **mo-081 target**: all three stars are there, small but the brightest marks (11 px, contrast 3.68); the console is
   quieter.
-- **Drawn checks**: mo-061 with a forbidden star shows it red and round; mo-019 shows the red mark over the frame and no
+- **Drawn checks**: mo-061 with a forbidden star shows it as a red blob: the cube cannot be told from a ball
+  at 256 px, and the red four-cornered hoop beside it carries the shape (R03-G22-10 judges it at full screen); mo-019
+  shows the red mark over the frame and no
   bright frame; the two edits in change show dim bars between two rests, no jump of light.
+- **Judged by measurement only**: mo-082's target, mo-004's start and mo-081 with increased contrast and on tier 3 were
+  not written out as pictures; `starsAreFoundOnScreen` and `tiersKeepEveryClue` measure them.
 - **mo-066, one step off**: empty rings mark the missed targets and white balls the wrong crossings; the pools lie at
   the crossings beside the rings. The way can be read, but the pools are faint and the rings carry it. No value was
   changed; R03-G22-10 judges it at full screen, and `fringeVeil` falls first if it is not enough.

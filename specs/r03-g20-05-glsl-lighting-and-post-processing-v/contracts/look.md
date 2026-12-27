@@ -9,10 +9,12 @@ comments belong to the contract; only bodies are left out.
   (`R03-G20-04.documented-decls`). One public declaration stands on each line with its own `///` (P5). The blocks below,
   the 51 variables of `LabyrinthLookValues` and the four protocol members of the drawing give 230, so row 38 is
   predicted to print at most 517 (O2; counted by the repository's own rule over these blocks, class line included).
+  Measured on 2026-12-27: 516.
 - **Internal members** named here (no `public`) are part of the contract too: the test targets reach them through
   `@testable import`.
 - **Digest**: the model encodes the standard table to
-  `87c5d40e197e101cc9fe39ba0d701ec245331fc945cb8ef8af324ed1d5936e64` (predicted; the pin follows the RECORD rule).
+  `87c5d40e197e101cc9fe39ba0d701ec245331fc945cb8ef8af324ed1d5936e64` (predicted by the model, equal in
+  two host runs, pinned 2026-12-27).
 
 ## `Scene/TimeLockLabyrinthLook.swift` (agent B)
 

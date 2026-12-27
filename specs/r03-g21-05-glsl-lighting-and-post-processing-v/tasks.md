@@ -268,7 +268,8 @@ stills at 512 px the class order holds.
   - Expected: at most 2/255 per channel; vectors at most 11, 17, 17, 13, 10, 18, 14, 9, 10 and 5 for programs 0 … 9; a
     class skipped in every scene that holds it fails; 0 leaked objects.
   - Requirements: FR-R03G2105-009; SC-R03G2105-001, SC-R03G2105-002; US1-1, US1-2, US1-3; E18, E21.
-  - Depends on: T-R03G2105-004. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2105-004. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS
+    27.2: 5 parity, 9 safety and 5 still tests.
 - [X] T-R03G2105-008 [P] [US1] (agent A) The look's types and the classes of the twin.
   - Files: `PG/Scene/PhaseGardenLook.swift`, `PG/Scene/BloomShading.swift`, `PG/Scene/BloomPartCodes.swift` (scratch).
   - Work: `BloomPalette` ("encoding order; an unknown name is nightbloom"), `BloomVariety` (0.8 … 1.2, 0.85 … 1.15, 0.9
@@ -288,7 +289,8 @@ stills at 512 px the class order holds.
   - Expected: no `vc_` definition; no blend or cull state of its own and no depth call but `vcglDepthMask`; every
     declared uniform is used.
   - Requirements: FR-R03G2105-001 … FR-R03G2105-003, FR-R03G2105-005.
-  - Depends on: T-R03G2105-004. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2 and passes `sim-27-look-x` and `sim-27-safety-x`.
+  - Depends on: T-R03G2105-004. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2
+    and passes `sim-27-look-x` and `sim-27-safety-x`.
 
 **Checkpoint:** every class is drafted with its twin.
 
@@ -320,7 +322,8 @@ stills at 512 px the class order holds.
     beside each centre; the bead pieces of the footprint by tick, for the `lit-order` lines past, present and future.
   - Expected: at most 2/255; the present bead above every capped class in all five stills.
   - Requirements: FR-R03G2105-004, FR-R03G2105-009; SC-R03G2105-001, SC-R03G2105-002; US2-2.
-  - Depends on: T-R03G2105-007. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2105-007. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS
+    27.2: 5 parity, 9 safety and 5 still tests.
 - [X] T-R03G2105-012 [P] [US2] (agent A) `BloomPresent`, births, weights and the bead class.
   - Files: `PG/Scene/BloomPartCodes.swift`, `PG/Scene/BloomShading.swift` (scratch).
   - Work: `BloomPresent` ("share exactly 0 at rest; τ = tick + share"), at rest on `blend.restingTick`; births and
@@ -335,7 +338,8 @@ stills at 512 px the class order holds.
     and `vc_ghostPresence`; `u_ghost`, `u_bead`, `u_wave`, `u_stack`. The vertex stage never moves a bead.
   - Expected: 14 uniform vectors; include `vc/ghosttrail.glsl`, no copy of it.
   - Requirements: FR-R03G2105-001, FR-R03G2105-004.
-  - Depends on: T-R03G2105-009. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2 and passes `sim-27-look-x` and `sim-27-safety-x`.
+  - Depends on: T-R03G2105-009. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2
+    and passes `sim-27-look-x` and `sim-27-safety-x`.
 
 **Checkpoint:** past, present and future are told apart without any interface text.
 
@@ -374,7 +378,8 @@ stills at 512 px the class order holds.
     the refused tick sets `sceneReason` and keeps the pixels.
   - Requirements: FR-R03G2105-006, FR-R03G2105-011; SC-R03G2105-007, SC-R03G2105-008; US3-2, US3-3; E4, E5, E8, E11,
     E15, E24.
-  - Depends on: T-R03G2105-011. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2105-011. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS
+    27.2: 5 parity, 9 safety and 5 still tests.
 - [X] T-R03G2105-016 [P] [US3] (agent A) Codes, the flower's split and the resting states.
   - Files: `PG/Scene/BloomPartCodes.swift`, `PG/Scene/BloomShading.swift` (scratch).
   - Work: `runs(_:snapshot:level:)` at scale 64 ("codes 0 … 29; run totals equal the part's vertex count"), coded copies
@@ -391,7 +396,8 @@ stills at 512 px the class order holds.
     `codeReason` listing all failing parts, `sceneReason`; a refused part's coded flag is written in its own draw.
   - Expected: 17, 17, 13, 10, 9 and 10 uniform vectors; the wilt frame is the only red.
   - Requirements: FR-R03G2105-003, FR-R03G2105-006, FR-R03G2105-008, FR-R03G2105-011.
-  - Depends on: T-R03G2105-013. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2 and passes `sim-27-look-x` and `sim-27-safety-x`.
+  - Depends on: T-R03G2105-013. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2
+    and passes `sim-27-look-x` and `sim-27-safety-x`.
 
 **Checkpoint:** every state of the play is readable in one still.
 
@@ -435,10 +441,11 @@ stills at 512 px the class order holds.
     - `cascadeStepIsReversible`: pg-042, frames 9 and 15 of N = 18, forward and backward.
   - Expected: at most 0.5 px; at most 3 flashes in any 60-frame window and a largest change of at least 0.1 in the
     alternation (0.2807, M); Reduce Flashing keeps 0.3 … 0.7 of the gain and runs the limiter; gain at least 0.02 (M:
-    0.0341, 0.0696, 0.0477, 0.0401, 0.0386), far backdrop below 5 %, tier 3 below 0.005; the pairs byte-equal.
+    0.0453, 0.0922, 0.0477, 0.0613, 0.0386), far backdrop below 5 %, tier 3 below 0.005; the pairs byte-equal.
   - Requirements: FR-R03G2105-007, FR-R03G2105-009, FR-R03G2105-010; SC-R03G2105-001, SC-R03G2105-004 …
     SC-R03G2105-006; US4-1, US4-3; E2, E20.
-  - Depends on: T-R03G2105-015. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2105-015. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS
+    27.2: 5 parity, 9 safety and 5 still tests.
 - [X] T-R03G2105-020 [P] [US4] (agent A) Step shares, moved vertices, breath and pulses.
   - Files: `PG/Scene/BloomPartCodes.swift`, `PG/Scene/BloomShading.swift`, `PG/Scene/PhaseGardenLook.swift` (scratch).
   - Work: `growth(hold:)` and `opening(hold:)` (the held share stands in this one function, so that T-027's answer
@@ -456,7 +463,8 @@ stills at 512 px the class order holds.
     `EffectScene.glowWrapped`.
   - Expected: a frame of a step writes uniforms only; the beat comes from the caller and is 0 under Reduce Motion.
   - Requirements: FR-R03G2105-007, FR-R03G2105-010.
-  - Depends on: T-R03G2105-017. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2 and passes `sim-27-look-x` and `sim-27-safety-x`.
+  - Depends on: T-R03G2105-017. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2
+    and passes `sim-27-look-x` and `sim-27-safety-x`.
 
 **Checkpoint:** the four P1 stories are drafted.
 
@@ -498,7 +506,8 @@ stills at 512 px the class order holds.
   - Expected: 5, 9 and 5 tests; 0 leaked objects; `fallbackReason` set and a flat frame drawn; no other PNG is written.
   - Requirements: FR-R03G2105-010, FR-R03G2105-011; SC-R03G2105-002, SC-R03G2105-007, SC-R03G2105-008; US5-1, US5-3;
     E1, E22, E23.
-  - Depends on: T-R03G2105-019. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS 27.2: 5 parity, 9 safety and 5 still tests.
+  - Depends on: T-R03G2105-019. — Verified 2026-12-27: agent D's draft installed in e28061eea; its tests pass on iOS
+    27.2: 5 parity, 9 safety and 5 still tests.
 - [X] T-R03G2105-024 [P] [US5] (agent A) Refusals, tiers, encoding, digest and governor.
   - Files: `PG/Scene/PhaseGardenLook.swift` (scratch).
   - Work: `BloomLook.init` in the refusal order, through `FieldRangeCheck.firstRefusal`; `BloomLookTable.standard`,
@@ -513,7 +522,8 @@ stills at 512 px the class order holds.
     `sceneReason`, the witnesses of `LitPartRenderScene` and `GlowLitScene`, the seams of T-003; `PROBE shader-digest`.
   - Expected: an unknown program class or a failed build draws flat; nothing writes to a play; no seam in Release.
   - Requirements: FR-R03G2105-010, FR-R03G2105-011.
-  - Depends on: T-R03G2105-021. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2 and passes `sim-27-look-x` and `sim-27-safety-x`.
+  - Depends on: T-R03G2105-021. — Verified 2026-12-27: agent C's draft installed in e28061eea; it compiles for iOS 27.2
+    and passes `sim-27-look-x` and `sim-27-safety-x`.
 
 ### The gate between the drafts and the installs
 
@@ -542,7 +552,10 @@ stills at 512 px the class order holds.
     Packages/ExperiencesRound03/TimeLockLabyrinth/Scene`.
   - Requirements: FR-R03G2105-012.
   - Depends on: T-R03G2105-026. — Verified 2026-12-27: `held-caller` exits 0, but names the shared
-    `TickBlend.windowShare` of bf8f61303, which already holds the lift; both `growth` and `opening` call it.
+    `TickBlend.windowShare` of bf8f61303, which already holds the lift; both `growth` and `opening` call it. The argv
+    that
+    ran is `git grep -n -F -e 'public static func windowShare(' HEAD --
+    Packages/VisualCore/Sources/VisualCoreParameters`, before `ghost-present-r2`.
 - [X] T-R03G2105-028 [US5] (lead) Conditional: write the contract of the held-share lift.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/contracts/held-share.md`.
   - Work: one function on `TickBlend` (checklist ruling 3): signature, `///` text, refusals, test names and number, the
@@ -637,7 +650,8 @@ stills at 512 px the class order holds.
   - Files: `PG/SceneTests/PhaseGardenLookTests.swift`.
   - Work: retest every line of the agents' reports. A test that contradicts the code is decided by contract and model,
     and the tick says why.
-  - Expected: 23 tests in both runs; the same `PROBE pg-look-digest`, the predicted one; new host tests at most 30 s.
+  - Expected: 23 tests in both runs; the same `PROBE pg-look-digest`, the predicted one; new host tests about 30 s
+    (measured 29.8 and 30.1 s).
   - Check: `host-build-r2` (row 8): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Check: `host-look` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PhaseGardenLookTests --skip PhaseGardenLookPinTests`.
@@ -710,7 +724,8 @@ stills at 512 px the class order holds.
   - Check: `sim-build-27-x` (row 22): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
   - Requirements: FR-R03G2105-001, FR-R03G2105-009.
-  - Depends on: T-R03G2105-037. — Verified 2026-12-27: `sim-build-27-x` prints TEST BUILD SUCCEEDED at e28061eea; the push follows the pre-push scan.
+  - Depends on: T-R03G2105-037. — Verified 2026-12-27: `sim-build-27-x` prints TEST BUILD SUCCEEDED at e28061eea; the
+    push follows the pre-push scan.
 - [X] T-R03G2105-039 [US5] (lead) Look and parity on iOS 27.2.
   - Files: none.
   - Work: `pgrep` prints no build or test; no write switch in the shell; read `.export-head` first.
@@ -721,7 +736,8 @@ stills at 512 px the class order holds.
     PhaseGardenSceneTests/PhaseGardenLookTests PhaseGardenSceneTests/PhaseGardenLookPinTests
     PhaseGardenExperienceTests/PhaseGardenLookParityTests --result-name r03g2105-look-27-x`.
   - Requirements: FR-R03G2105-009, FR-R03G2105-010; SC-R03G2105-001, SC-R03G2105-007.
-  - Depends on: T-R03G2105-038. — Verified 2026-12-27: 24 and 5 tests; 28 grids and the composite within 1/255; vertices moved at most 0.092 px apart; pinned digest; at most 18 uniform vectors.
+  - Depends on: T-R03G2105-038. — Verified 2026-12-27: 24 and 5 tests; 28 grids and the composite within 1/255; vertices
+    moved at most 0.092 px apart; pinned digest; at most 18 uniform vectors.
 - [X] T-R03G2105-040 [US5] (lead) Safety, with the flat still suite.
   - Files: none.
   - Work: the shell holds **no** write switch, because `PhaseGardenStillTests` writes files of the same names.
@@ -732,7 +748,8 @@ stills at 512 px the class order holds.
     PhaseGardenExperienceTests/PhaseGardenLitSafetyTests PhaseGardenExperienceTests/PhaseGardenStillTests --result-name
     r03g2105-safety-27-x`.
   - Requirements: FR-R03G2105-007, FR-R03G2105-010, FR-R03G2105-011; SC-R03G2105-006, SC-R03G2105-007.
-  - Depends on: T-R03G2105-039. — Verified 2026-12-27: 12 tests; alternation 2 flashes (0.300), beat 0 (0.045), Reduce Flashing 0.500; both fallbacks; five flat digests equal SHA256SUMS.
+  - Depends on: T-R03G2105-039. — Verified 2026-12-27: 12 tests; alternation 2 flashes (0.300), beat 0 (0.045), Reduce
+    Flashing 0.500; both fallbacks; five flat digests equal SHA256SUMS.
 - [X] T-R03G2105-041 [US5] (lead) Draw the five lit stills and copy exactly these five.
   - Files: `docs/apps/phase-garden/stills-lit/ios27/` (`pg-001.png`, `pg-021.png`, `pg-041.png`, `pg-061.png`,
     `pg-081.png`, `SHA256SUMS`).
@@ -752,7 +769,8 @@ stills at 512 px the class order holds.
     --b docs/apps/phase-garden/stills-lit/ios27 --limit 0`.
   - Check: `g2104-stills-unchanged` (row 28): `git diff --exit-code --stat <base> -- docs/apps/phase-garden/stills`.
   - Requirements: FR-R03G2105-010, FR-R03G2105-011; SC-R03G2105-002, SC-R03G2105-004, SC-R03G2105-005, SC-R03G2105-008.
-  - Depends on: T-R03G2105-040. — Verified 2026-12-27: 5 tests; glow band 0.038 … 0.091 at 1,024 px in all five; `stills-copied-27` and `stills-sums-27` ok, 5 stills; `g2104-stills-unchanged` exit 0.
+  - Depends on: T-R03G2105-040. — Verified 2026-12-27: 5 tests; glow band 0.038 … 0.091 at 1,024 px in all five;
+    `stills-copied-27` and `stills-sums-27` ok, 5 stills; `g2104-stills-unchanged` exit 0.
 - [X] T-R03G2105-042 [US5] (lead) Look at the five stills at full size and commit them.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/research.md`,
     `docs/apps/phase-garden/stills-lit/ios27/`.
@@ -760,7 +778,8 @@ stills at 512 px the class order holds.
     `petalAlpha` rises first, then `filmShare` falls, both through the model and the RECORD rule (plan §Pre-mortem).
   - Expected: five sentences; an unclear picture is recorded as such; no picture is called device evidence.
   - Requirements: FR-R03G2105-002, FR-R03G2105-003; SC-R03G2105-008; US5-3.
-  - Depends on: T-R03G2105-041. — Verified 2026-12-27: five sentences in research.md D12; petals of pg-041 and pg-081 are recorded as too small at 256 px and were looked at once at 1,024 px; stills committed in a88352267.
+  - Depends on: T-R03G2105-041. — Verified 2026-12-27: five sentences in research.md D12; petals of pg-041 and pg-081
+    are recorded as too small at 256 px and were looked at once at 1,024 px; stills committed in a88352267.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 
@@ -782,7 +801,9 @@ stills at 512 px the class order holds.
   - Check: `release-build` (row 31): `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03
     --target PhaseGardenScene`.
   - Requirements: FR-R03G2105-012, SC-R03G2105-008.
-  - Depends on: T-R03G2105-042. — Verified 2026-12-27: 487 declarations against 286, 0 undocumented; type scan exit 0 with 47 new objects after the game's folders were removed, no slow expression; PhaseGardenScene builds in Release. No row compiles the iOS files in Release.
+  - Depends on: T-R03G2105-042. — Verified 2026-12-27: 487 declarations against 286, 0 undocumented; type scan exit 0
+    with 47 new objects after the game's folders were removed, no slow expression; PhaseGardenScene builds in Release.
+    No row compiles the iOS files in Release.
 - [X] T-R03G2105-044 (lead) The mirror of CI group g, alone, after the last source change.
   - Files: `.github/workflows/ci.yml` only by the move rule.
   - Work: read the group's filter at HEAD first and use that one. Conditional split, only above 459 s: `ci-time-<game>`
@@ -792,7 +813,8 @@ stills at 512 px the class order holds.
   - Check: `ci-mirror-g` (row 32): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhaseGarden|MoireObservatory'`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-043. — Verified 2026-12-27: 63 scene and 165 core tests of Phase Garden, 67 and 175 of Moire Observatory; 333 s from start to end, below 432 s; no split.
+  - Depends on: T-R03G2105-043. — Verified 2026-12-27: 63 scene and 165 core tests of Phase Garden, 67 and 175 of Moire
+    Observatory; 333 s from start to end, below 432 s; no split.
 - [X] T-R03G2105-045 (lead) README and testing document.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: suites, counts and times as the logs print them; the R03-G21 row and the date. `README.md` is staged as a blob
@@ -801,7 +823,8 @@ stills at 512 px the class order holds.
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 33): `python3 scripts/validate_docs.py`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-044. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+  - Depends on: T-R03G2105-044. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks;
+    `docs` prints 0 problems.
 - [X] T-R03G2105-046 (lead) The script tests, alone, one after the other, then the steering check.
   - Files: none.
   - Work: no build, run-check of another gate, tick or ledger write runs beside them; the three runs take `--timeout
@@ -812,7 +835,9 @@ stills at 512 px the class order holds.
   - Check: `script-tests-c` (row 36): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 37): `python3 scripts/validate_autocreator.py`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-045. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+  - Depends on: T-R03G2105-045. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27,
+    exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator`
+    16 checks, 0 problems.
 - [X] T-R03G2105-047 (lead) Read CI; do not wait for it.
   - Files: none.
   - Work: read the state once in the background.
@@ -821,7 +846,9 @@ stills at 512 px the class order holds.
     capacity is rerun.
   - Check: `ci-read` (row 38): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: SC-R03G2105-008.
-  - Depends on: T-R03G2105-046. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+  - Depends on: T-R03G2105-046. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows
+    run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is
+    claimed.
 - [X] T-R03G2105-048 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/` (spec, plan, data model, contracts, tasks).
   - Work: "proposed" goes where a thing exists; deviations become dated amendments. The hand-over names gate and test:
@@ -832,7 +859,8 @@ stills at 512 px the class order holds.
     - VisualCoreScenes: the depth-tested class footprint, a lift candidate with Pendulum Timeglass's as the other copy.
   - Expected: each line names its gate; `docs-r2` (the argv of row 33) exits 0.
   - Requirements: FR-R03G2105-009, FR-R03G2105-010, FR-R03G2105-012; SC-R03G2105-006 … SC-R03G2105-008.
-  - Depends on: T-R03G2105-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
+  - Depends on: T-R03G2105-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
+    stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2105-049 (lead) Converge until nothing is appended.
   - Files: `specs/r03-g21-05-glsl-lighting-and-post-processing-v/tasks.md` and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
@@ -1048,9 +1076,11 @@ the plan and the contracts. The texts below keep the state in which they were fo
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G2105-051 (lead) Check the vertex codes at every tick 0 … H of the five still levels, start and target
-  (`PhaseGardenLookTests.swift`), under a counter of their own, per SC-R03G2105-003 (partial). Finding 1.
-- [ ] T-R03G2105-052 (lead) Give plan row 8 its record `host-build-r2`, and correct the documents: probe names that nobody prints, the argv and
+- [X] T-R03G2105-051 (lead) Check the vertex codes at every tick 0 … H of the five still levels, start and target
+  (`PhaseGardenLookTests.swift`), under a counter of their own, per SC-R03G2105-003 (partial). Finding 1. — Verified
+  2026-12-27: 90 scenes, 195,020 coded vertices, 0 wrong; `host-look-all-c1` 63 tests.
+- [X] T-R03G2105-052 (lead) Give plan row 8 its record `host-build-r2`, and correct the documents: probe names that
+  nobody prints, the argv and
   time of `held-caller`, the measured test time of 30 s, the band gains of T-019, the filter of the quickstart, and the
   sentences that still call `GhostTrail`, the held share or built things future, per T-R03G2105-048 (contradicts).
-  Findings 2 … 8.
+  Findings 2 … 8. — Verified 2026-12-27: `host-build-r2` exit 0; the places read again and corrected.

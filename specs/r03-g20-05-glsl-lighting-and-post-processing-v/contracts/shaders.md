@@ -38,7 +38,7 @@ behind a pane is seen through it. The simulator test asserts at most 32 per prog
 | `u_cores` | `vec4` | bedCore, tileCore, goalCore, railCore |
 | `u_metal` | `vec4` | brassCore, steelCore, bodyCore, dimLevel |
 | `u_tints` | `vec4` | railTint, bodyTint, slotGain, closedShade |
-| `u_board` | `vec2` | 0 bed or 1 corridors; coded pieces 2 S (0 for an uncoded corridors part) |
+| `u_board` | `vec2` | 0 bed or 1 corridors; coded pieces: 6, the count padded to three sentinels (0 for an uncoded corridors part) |
 | `u_walk` | `vec4` | walkedTint, walkedGain, goalLevel · g, tile count n (−1 for an uncoded route) |
 | `u_steps` | `vec3` | route index at a, route index at b, p |
 | `u_door` | `vec3` | openness o, openLevel · doorGlow · breath, coded 0/1 |
@@ -57,7 +57,7 @@ behind a pane is seen through it. The simulator test asserts at most 32 per prog
 | `u_stack` | `vec4` | palette stop (0 path, 2 + j sweep), τ, horizon H, beat |
 | `u_body` | `vec4` | palette stop (0 traveler, 2 + j sentinel), shift x, shift z, moves 0/1 (1 for the traveler, which has no codes; the coded flag for a sentinel) |
 | `u_glow` | `vec2` | travelerCore, travelerLevel · breath |
-| `u_cursor` | `vec2` | rise, pointer count (0 for an uncoded cursor) |
+| `u_cursor` | `vec2` | rise, pointer count: 6, padded to six gates (0 for an uncoded cursor) |
 | `u_shifts` | `vec4[3]` | shifts (x, z) of the pointers of gates 0 … 5, two per vector |
 | `u_verdict` | `vec2` | 1 escaped or 2 caught; ringLevel |
 

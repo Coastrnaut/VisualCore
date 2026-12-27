@@ -674,7 +674,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - A refresh of the export deletes the stills in it. Copy them out before the next refresh.
   - Two opposite steps in a row can flash. Time-Lock Labyrinth counts 4 flashes without rest and 3 with 6 resting
     frames, so the pace belongs to the input gate and is counted again there.
-  - CI mirrors (2026-12-27): group h 150 s of tests, group g 333 s from start to end with both looks.
+  - CI mirrors (2026-12-27): group h 150 s of tests, group g 333 s and group e 323 s from start to end with
+    their two looks each. Group e is below the warning again.
 - **A judged play whose last tick is known, guide records behind a switch, and a type scan that scanned nothing**
   (R03-G16-08, 2026-12-27).
   - Two shared lifts came first: the restore check accepts an optional last tick, and `recordsGuide` (off by default)

@@ -20,7 +20,7 @@ SC- and US numbers are those of R03-G21-05.
 - [x] CHK003 Is every look field given with range, value per tier and place in the encoding, so that the digest can be
   computed from the text? [Completeness; contracts/look.md §Look values, §Canonical encoding]
 - [x] CHK004 Do the package edits name every target that gains a product, the scene tests included? [Completeness; Plan
-  §Technical Context; Spec §Proposed files]
+  §Technical Context; Spec §Files]
 - [x] CHK005 Does every promised proof have a named test, the replay of the five witnesses and one picture per tier
   included? [Completeness; Spec §Replay, US5 AC1; contracts/shaders.md §Simulator tests]
 
@@ -40,7 +40,7 @@ SC- and US numbers are those of R03-G21-05.
 - [x] CHK010 Do spec, plan, research, data model and contracts say the same about the pointer: shifted by its centre's
   turn, never turned as a body? [Consistency; Spec US4 AC1, §Edge Cases, §SC-004; research D0, D4; plan decision 3]
 - [x] CHK011 Do all documents name the same sizes for the measuring draws: 512 px, and 1,024 px for the glow band of
-  pg-041 and pg-081? [Consistency; Spec §SC-005, §GL-still acceptance, §Lessons; plan R4; research D8]
+  all five stills? [Consistency; Spec §SC-005, §GL-still acceptance, §Lessons; plan R4; research D8]
 - [x] CHK012 Are the uniform counts of spec, research and contract equal and below 32? [Consistency; Spec §Nonfunctional
   guardrails; research D6; contracts/shaders.md §Programs and uniform vectors]
 - [x] CHK013 Do spec and plan use the same row names and the same number of unedited scene files? [Consistency; Spec

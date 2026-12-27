@@ -30,7 +30,7 @@ All types are implemented (3bf37e8aa, 49c58d839, 5baf94836), immutable values un
 | beat period | round(beatPeriod ÷ shimmerPace) | 218 … 267; stored 218 … 266 |
 | r, m, g | windows of p: 1 − (0 … 0.25), (0.25 … 0.75), (0.75 … 1) | r and g never both above 0 |
 | rod length | 0.45 + (full − 0.45) · growth | 0.45 … full; full at least 0.7071 |
-| curtain opacity | (0.10 + 0.80 (1 − v)^2.5) · shimmer gain · weight | 0 … 0.90 |
+| curtain opacity | (0.06 + 0.84 (1 − v)^2.5) · shimmer gain · weight | 0 … 0.90 |
 | badge level | 0.25 + (0.70 · breath − 0.25) · w | 0.25 … 0.735 |
 | slab cap (R2) | 0.04 + 0.06 · t · line | 0.04 … 0.10 |
 | ring level | 0.05 + (0.66 · breath − 0.05) · share | 0.05 … 0.693 |

@@ -48,7 +48,8 @@ Canonical overrides:
   emissive pass with its flash limit. Nothing in `Vendor/angle` or `External/projectm-ios` is touched.
 - **Maximal reuse (CLAUDE.md rule 13).** Every lit piece the earlier looks lifted is used as it is (§Reuse). One
   piece would otherwise be copied from Pendulum Timeglass, the ghost-trail weights; its lift has two real callers and
-  is settled by the clarify answer Q1. Nothing game-specific moves.
+  is settled by the clarify answer Q1. The held share of a step moved too, as `TickBlend.windowShare` (A21, 2026-12-27).
+  Nothing game-specific moves.
 - **Shaders only portray truth.** Gameplay truth is the CPU core (R03-G20-01 … 03), serialised apart from the render
   snapshots (R03-G20-04). The look reads the records of one snapshot, or of two snapshots of adjacent ticks during a
   transition, plus the level they were compiled from, the curriculum entry's palette and variety and the presenter's
@@ -434,7 +435,8 @@ and after drawing; five lit PNGs with their SHA-256.
   drawn off screen through the GL path and stored as PNG evidence with `SHA256SUMS`.
 - **FR-R03G2005-012**: A piece that a second game copies MUST go to VisualCore with a CPU twin where it has GLSL, `///`
   docs, tests, an API baseline update and the seven-step reference regression, and only with two real callers. The one
-  candidate is the ghost-trail weights (lifted, clarify answer Q1; callers Pendulum Timeglass R03-G19-05 and this game).
+  candidate of the draft is the ghost-trail weights (lifted, clarify answer Q1; callers Pendulum Timeglass R03-G19-05
+  and this game); the held share followed as `TickBlend.windowShare` (A21).
   The plan's
   copy check compares this look with every round-three look before implement.
 
@@ -698,7 +700,9 @@ From the executed looks and the analyze amendments of R03-G17-05 and R03-G19-05:
   <early>`; `PROBE classes <setting> <class> <count>`; `PROBE uniform-vectors <program> <count>`. The probe suite never
   fails; the tests assert.
 - **Reasons that cannot fire are listed, each with its owning test**: codes and `VertexCode` "scale", "code", "total" on
-  any curriculum scene (largest codes 32 below 64 and 8 below 16; the codes sweep); `ghostFade` refusals, `Palette`,
+  any curriculum scene (largest codes 32 below 64 and 8 below 16; the codes sweep); the refusal of an amplitude sum
+  above 0.4, because the two field maxima 0.3 and 0.1 only reach it (`invalidLooksAreRefused`); `ghostFade` refusals,
+  `Palette`,
   `RadialGradient`, `LitLight` and `GlowSetting` refusals of the standard table (the table test); the variety refusal of
   a stored entry and N below 16 (18 ÷ 1.1 rounds to 16; the variety sweep); the effect quota at 2,048 × 2,732 px (the
   quota test).
@@ -798,7 +802,8 @@ reads the verdict. Not Photon Orchard's hue sweeps, not Wavefront Weaver's field
 - `docs/apps/time-lock-labyrinth/stills-lit/ios27/`: five PNGs and `SHA256SUMS`.
 - By the clarify answer Q1: `Packages/VisualCore/Sources/VisualCoreShaderSource/GhostTrail.swift`,
   `vc/ghosttrail.glsl` in VisualCoreRendering, their tests, the API baseline, the package READMEs and the forwarding
-  edits in Pendulum Timeglass's twin and shaders.
+  edits in Pendulum Timeglass's twin and shaders. By A21: `windowShare` in
+  `Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift` with its tests.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the scene target gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; the experience target the same four and
   VisualCoreEffects, iOS only; the scene tests also VisualCoreTestSupport); `.github/workflows/ci.yml` only if group e

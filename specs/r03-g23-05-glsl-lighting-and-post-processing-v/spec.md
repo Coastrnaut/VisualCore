@@ -28,7 +28,7 @@ R03-G16-05 (recorded) and R03-G21-05 (specified) as the pattern; the shared code
 
 **How figures are marked**: **(S)** read from committed source, a record or a spec; **(C)** computed on 2026-12-26 while
 drafting by a light Python model that reads the stored curriculum and follows the rules, the layout and the shading
-formulas below; **(E)** estimate or bound by arithmetic. A constant of the look is a proposal unless it is marked (S).
+formulas below; **(E)** estimate or bound by arithmetic. The constants of the look are the built ones (2026-12-27).
 The drafting model is not a file of this directory. The plan step wrote the gate's own model (`g2305`, research.md) and
 derived every accepted (C) again; **(M)** marks a figure of that model. Where the two differ, the (M) figure counts and
 stands beside the (C) one.
@@ -102,7 +102,7 @@ Read at HEAD `03ce89613`; all are used as they are:
 
 `translucentClasses`, `farToNear` and `levelled` (R03-G17-05) and `TickBlend` (R03-G19-05) are committed and stand in
 the API baseline. The `far-to-near` and `translucent-27` checks of R03-G17-05 have passed (S). Both lifting gates are
-still pending in the ledger on 2026-12-26. This gate's implement re-reads the four contracts at its baseline.
+recorded (2026-12-27). This gate's implement re-reads the four contracts at its baseline.
 
 Not used, with the reason: `GhostTrail` of R03-G20-05 (this game has no time line), `HueWheel` and `vc_hueRotate` (the
 bands are told by palette colour and glyph, no hue rule), `PolytopeMeshes.edgeTubes` (open tubes, and a glowing edge
@@ -490,7 +490,7 @@ after drawing; five lit PNGs with their SHA-256.
 | First dark band | hollow square frame on the bed around its badge | no glow |
 | First stray band | diamond plate under its mark, mark dark | red tint, no glow |
 
-### Input schema (proposal)
+### Input schema
 
 `AuroraGeodeLook` per tier: `tier` (0 … 3); the shared `LitLight`; `bedAlbedo` (0 … 1), `bedCore` (0 … 1), `slabTint` (0
 … 1), `traceCore` (0 … 1), `traceWidth` (0.05 … 0.5), `causticPitch` (0.05 … 0.5), `causticSharp` (1 … 16),
@@ -543,7 +543,7 @@ The glow column is that of the sibling looks (S); half and quarter are the share
 variety applied, a step has 22 … 27 frames (stored paces give 22, 23, 24, 25, 26 and 27 in 12, 18, 24, 20, 24 and 2
 levels) and a beat period 218 … 267 frames (stored 218 … 266) (C).
 
-### Surface classes (proposal)
+### Surface classes
 
 With base = `LitShading.base`, spec = `LitShading.specular` as a grey, lamp(c, a, k) = `LitShading.lamp`, glass(c) =
 `GlassShading.colour` of the tint c with albedo 0.30 (R5), the glass rim and no film, cap(x, m) =
@@ -607,7 +607,7 @@ crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, r
 fans, marks, verdict; then the curtains, translucent, far to near. Blending is the shared class's: premultiplied, depth
 test on, depth writes off, back faces culled.
 
-**Canonical encoding (proposal).** Six lines (contracts/look.md §Canonical encoding): "ag-look 1"; the word `constants`
+**Canonical encoding.** Six lines (contracts/look.md §Canonical encoding): "ag-look 1"; the word `constants`
 and the 24 constants of §Input schema (`LookEncoding`); then one line per tier: the tier, the light's fields, the 29
 fields in the order of the input schema, all stops of the five palettes, then all five backdrops, both in the order
 amethyst, citrine, quartz, tourmaline, obsidian (the order of `varietySpec`), and the glow's fields, or the word `none`
@@ -716,7 +716,8 @@ sphere is an approximation (centre height 0.532).
 | as specified, level camera, over a beat (M) | 0 | 3.47 | 0 (least 2.50) | 0 |
 | as specified, 390 × 844 view, authored camera (M) | 0 | 4.08 | 0 (least 2.53) | 0 |
 
-All translucent rows use the opacity of C4. 31 of the 343 dark badges stand behind a curtain of another lane and lie
+All translucent rows use the opacity of C4 as drafted (0.10), the rows "as specified" that of R12 (0.06). 31 of the 343
+dark badges stand behind a curtain of another lane and lie
 between 2.44 and 3; the others have 3.0. With the frame on the bed a named badge can lose a sample point to it: the
 least in ag-001's start is 2.87 (M). Without the badge's own light 507 matched badges stay below 3 : 1, which is why a
 lit badge glows (C8).
@@ -741,8 +742,8 @@ lit badge glows (C8).
   lead; no level is raised without a ruling.
 - **Bed and occluders (M)**: the bed's whole top varies by at most 1.85/255. Rods, lights, dots, beads, pins, panes and
   slab hide no sample point of any badge.
-- **Not predicted**: 8-bit parity, real uniform counts, pixel areas and band gain of the iOS 27.2 renderer, and test
-  times. The simulator run measures them.
+- **Measured on iOS 27.2** (2026-12-27), not predicted: 8-bit parity within 1/255, at most 25 uniform vectors, band
+  gain 0.031 … 0.037.
 
 ## Lessons applied up front
 
@@ -836,8 +837,8 @@ its gate must differ from this one.
 ## Exit gates
 
 - Preconditions: R03-G23-04 is recorded (it is, `4add7c198`); the API baseline holds `translucentClasses`, `farToNear`,
-  `levelled` and `TickBlend` (it does). Their gates R03-G17-05 and R03-G19-05 are pending on 2026-12-27; their records
-  are asked for before this gate is recorded, not before it starts. `TickBlend.windowShare` (R03-G20-05) must be in HEAD
+  `levelled` and `TickBlend` (it does). Their gates R03-G17-05 and R03-G19-05 were recorded on 2026-12-27.
+  `TickBlend.windowShare` (R03-G20-05) must be in HEAD
   before the look is installed.
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills; converge repeats
   until nothing is appended.

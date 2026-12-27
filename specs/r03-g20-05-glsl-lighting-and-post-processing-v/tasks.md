@@ -498,7 +498,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     sentinels"): indices, goal, centres, `spansZ`, closure, open, locked, slots, verdict, `panes` with `hasPane`;
     `partClass`; the lintel, goal, ring and contact classes.
   - Expected: the verdict comes from the record's prefix only; no rule of the play is computed again; padding through
-    `UniformArrayPadding`.
+    `UniformArrayPadding` in the uniform writers (`Float` arrays); the states pad with a private `filled`, because the
+    shared function takes `Float` only.
   - Requirements: FR-R03G2005-005, FR-R03G2005-006, FR-R03G2005-008.
   - Depends on: T-R03G2005-019. — Verified 2026-12-27: installed; proved by `host-look-all` (62 tests) and the digest
     equal to the model's.
@@ -838,7 +839,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `compile-time` (row 40): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
     Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`.
   - Requirements: FR-R03G2005-010, FR-R03G2005-012; SC-R03G2005-008.
-  - Depends on: T-R03G2005-042. — Verified 2026-12-27: `vc-glsl-untouched` prints nothing; `type-check-scan-r2` exit 0 with 44 new objects of the game and 18 of Pendulum Timeglass, no slow expression (the first scan had not rebuilt Pendulum's files); `compile-time` 1 test in Release. No row compiles the iOS files in Release.
+  - Depends on: T-R03G2005-042. — Verified 2026-12-27: `vc-glsl-untouched` prints nothing; `type-check-scan-r2` exit 0
+    with 44 new objects of the game and 18 of Pendulum Timeglass, no slow expression (the first scan had not rebuilt
+    Pendulum's files); `compile-time` 1 test in Release. No row compiles the iOS files in Release.
 - [X] T-R03G2005-044 (lead) The mirror of CI group e, alone, after the last source change.
   - Files: `.github/workflows/ci.yml` only by the move rule.
   - Work: read the group's filter at HEAD first and use that one. Above 459 s Time-Lock Labyrinth moves to the next free
@@ -849,7 +852,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `ci-mirror-e` (row 41): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PendulumTimeglass|TimeLockLabyrinth'`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-043. — Verified 2026-12-27: 173 core and 62 scene tests of Time-Lock Labyrinth, 170 and 75 of Pendulum Timeglass; 323 s from start to end; no split.
+  - Depends on: T-R03G2005-043. — Verified 2026-12-27: 173 core and 62 scene tests of Time-Lock Labyrinth, 170 and 75 of
+    Pendulum Timeglass; 323 s from start to end; no split.
 - [X] T-R03G2005-045 (lead) README and testing document.
   - Files: `README.md`, `docs/automatedtesting.md`.
   - Work: suites, counts and times as the logs print them; the R03-G20 row and the date. `README.md` is staged as a blob
@@ -858,7 +862,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: only facts with a run-check; `git diff --cached` shows this gate's hunks only.
   - Check: `docs` (row 43): `python3 scripts/validate_docs.py`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-044. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks; `docs` prints 0 problems.
+  - Depends on: T-R03G2005-044. — Verified 2026-12-27: README row and docs/automatedtesting.md entry of the four looks;
+    `docs` prints 0 problems.
 - [X] T-R03G2005-046 (lead) The script tests of the closing batch, then the steering check.
   - Files: none.
   - Work: one attested run per closing batch. Read `git diff --stat <cited commit> -- scripts Tools`, where the cited
@@ -872,7 +877,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Check: `script-tests-c` (row 46): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Check: `autocreator` (row 47): `python3 scripts/validate_autocreator.py`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-045. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27, exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator` 16 checks, 0 problems.
+  - Depends on: T-R03G2005-045. — Verified 2026-12-27: cites `script-tests-a`, `-b`, `-c` of R03-G20-04 (2026-12-27,
+    exit 0; 557 + 508 + 356 = 1,421 tests); `git diff --stat 3e606d687 -- scripts Tools` prints nothing; `autocreator`
+    16 checks, 0 problems.
 - [X] T-R03G2005-047 (lead) Read CI; do not wait for it.
   - Files: none.
   - Work: read the state once in the background.
@@ -881,7 +888,9 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
     capacity is rerun.
   - Check: `ci-read` (row 48): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: SC-R03G2005-008.
-  - Depends on: T-R03G2005-046. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is claimed.
+  - Depends on: T-R03G2005-046. — Verified 2026-12-27: CI read deferred (owner's ruling of 2026-12-26): `ci-read` shows
+    run 52036946061 pending and two older runs cancelled; this gate's commits are not pushed yet, so no green run is
+    claimed.
 - [X] T-R03G2005-048 (lead) Reconcile the documents with the code and write the hand-over into this file.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/` (spec, plan, research, data model, contracts,
     quickstart, tasks).
@@ -897,7 +906,8 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
       package manifest and the app follow-through.
   - Expected: each line names its gate; `docs-r2` (the argv of row 43) exits 0.
   - Requirements: FR-R03G2005-009, FR-R03G2005-010, FR-R03G2005-012; SC-R03G2005-006 … SC-R03G2005-008.
-  - Depends on: T-R03G2005-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over stands at the end of this file; `docs-r2` prints 0 problems.
+  - Depends on: T-R03G2005-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
+    stands at the end of this file; `docs-r2` prints 0 problems.
 - [ ] T-R03G2005-049 (lead) Converge until nothing is appended.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/tasks.md` and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
@@ -1023,6 +1033,7 @@ T-003, T-049 and T-050 hold every requirement and are left out of the table.
 |---|---|
 | codes and `VertexCode` "scale", "code", "total" on a curriculum scene | `everyCodedVertexDecodes` |
 | refusals of `ghostFade`, `Palette`, `RadialGradient`, `LitLight` and `GlowSetting` for the standard table | `invalidLooksAreRefused` |
+| an amplitude sum above 0.4 (the field maxima 0.3 and 0.1 only reach it) | `invalidLooksAreRefused` |
 | the variety refusal of a stored entry; N below 16 | `varietyRangesHold` |
 | the effect quota at 2,048 × 2,732 px | `everyTierFitsTheQuota` |
 
@@ -1185,9 +1196,13 @@ meaning: P1 (SC-R03G2005-005) and A1 (SC-R03G2005-006 gains a printed control se
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G2005-051 (lead) Check the vertex codes at every tick 0 … H of the five still levels, start and target, in `everyEchoFindsItsTick`
-  next to the echoes (`TimeLockLabyrinthLookTests.swift`), per SC-R03G2005-003 (partial). Findings 1.
-- [ ] T-R03G2005-052 (lead) Correct the documents: held share lifted as `TickBlend.windowShare` (plan decision 9, order of work, reuse; spec
+- [X] T-R03G2005-051 (lead) Check the vertex codes at every tick 0 … H of the five still levels, start and target, in
+  `everyEchoFindsItsTick`
+  next to the echoes (`TimeLockLabyrinthLookTests.swift`), per SC-R03G2005-003 (partial). Findings 1. — Verified
+  2026-12-27: 150 scenes, 878,190 coded vertices, 0 wrong; `host-look-all-c1` 62 tests.
+- [X] T-R03G2005-052 (lead) Correct the documents: held share lifted as `TickBlend.windowShare` (plan decision 9, order
+  of work, reuse; spec
   FR-012, summary, file list), +6 API lines, 516 declarations measured, digest pinned, `amplitudeSum` as a reason that
   cannot fire, padded counts of `u_board` and `u_cursor`, the padding helper of T-023, the quickstart cells that
   R03-G20-10 judges, and the time of group e in the testing document, per T-R03G2005-048 (contradicts). Findings 2 … 10.
+  — Verified 2026-12-27: the ten places read again and corrected; no look value changed.

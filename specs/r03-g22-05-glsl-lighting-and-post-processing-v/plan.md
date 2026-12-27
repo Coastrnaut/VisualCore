@@ -35,7 +35,8 @@ that nothing outshines, a hand on every offset dial, and a lattice that visibly 
   link.
 - **Performance goals**: the governor's budget is 1/60 s; device cost is measured on devices only.
 - **Constraints**: at most 32 uniform vectors per program (20 used, M); a frame of a change writes uniforms only; every
-  simulator run under 540 s; new host tests at most 30 s of test time; no test asserts wall-clock time; mesh and look
+  simulator run under 540 s; new host tests about 45 s of test time (drafted 30 s; spec §Budgets); no test asserts
+  wall-clock time; mesh and look
   digests are compared in debug builds only.
 - **Scale/Scope**: 4 tiers, 5 palettes, 24 surface classes and the backdrop, 100 levels, at most 19 draws.
 
@@ -250,8 +251,9 @@ Read once, right before manifest step 1 (row 4; row 5 only if the lead gives up 
 | B | row 4 prints nothing, row 5 prints a committed form of another gate | installs [contracts/window-share.md](contracts/window-share.md) in a lift window, then goes on as A; row 22 expects exactly that commit |
 | C | both print nothing | one internal function with the same words in `MoirePartCodes.swift`; the lift is handed on |
 
-R9 is accepted, so R03-G20-05 installs before this gate and branch A is the plan. On 2026-12-27 both rows still print
-nothing: this gate's wave 2 waits for that install. B and C stay written down for the case that the order changes; the
+R9 is accepted, so R03-G20-05 installs before this gate and branch A is the plan. Done on 2026-12-27: bf8f61303
+installed the function, branch A was taken and `MoirePartCodes.swift` calls it. B and C stay written down for the case
+that the order changes; the
 lead decides that, not an agent.
 
 Rows of branch B, in this order, each argv under the usual `run-check` prefix:
