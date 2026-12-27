@@ -642,9 +642,9 @@ snapshot.
   any grating the measure would still be at least 0.9997 in all five stills (research §2). So it proves the outline of
   the instrument and says nothing about bars, balls, masts or caps.
 - **What proves that thin parts are drawn.** The second measure of US5: the frame with a kind left out differs in at
-  least 100 pixels for `grating` (predicted 462 … 877) and at least 10 for the other kinds (predicted 19 for `stars` at
+  least 100 pixels for `grating` (predicted 463 … 869) and at least 10 for the other kinds (predicted 18 for `stars` at
   mo-081, more elsewhere). `board` is left out of the rule because it is the outline, `tally` because only mo-061 has
-  one. Every single bar covers at least 6 front pixels in the model; no such claim is made for single balls, posts or
+  one. Every single bar covers at least 5 front pixels in the model; no such claim is made for single balls, posts or
   masts, of which many are hidden or thinner than a pixel. Their places are proved on the host from the meshes.
 - Colour roles (linear RGBA, for this gate): board (0.08, 0.10, 0.16, 1), frame (0.45, 0.42, 0.36, 1), marks (0.95,
   0.80, 0.40, 1), field (0.30, 0.38, 0.55, 1), gratings (0.55, 0.75, 0.95, 1), dials (0.70, 0.66, 0.52, 1), stars

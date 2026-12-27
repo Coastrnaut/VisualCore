@@ -236,8 +236,8 @@ time on readability instead of light.
   2.6 … 4.7 points in the first view of a phone (spec §Replay, limits of height as a cue). Line width in pixels,
   fading, bloom and the sector's light belong to R03-G22-05, zoom to R03-G22-06 and the values in words to R03-G22-07.
   The scene gives them what they need: bar ends and dial places as values and one part per layer.
-- **Early warning:** at mo-081 the frame without gratings differs in fewer than 400 pixels (predicted 483) or the frame
-  without stars in fewer than 15 (predicted 19). The coverage is no warning for thin parts.
+- **Early warning:** at mo-081 the frame without gratings differs in fewer than 400 pixels (predicted 469) or the frame
+  without stars in fewer than 15 (predicted 18). The coverage is no warning for thin parts.
 
 ## Game identity
 

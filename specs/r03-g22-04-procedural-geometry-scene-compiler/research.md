@@ -64,14 +64,16 @@ first view, one sample per pixel centre, nearest surface wins; no GL ran):
 
 | Still | Covered | Coverage without gratings | Front pixels: grating | stars | marks | field | frame | dial | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| mo-001 | 13,146 | 0.9999 | 462 | 180 | 109 | 155 | 446 | 1,162 | 569 |
-| mo-021 | 12,533 | 0.9997 | 555 | 124 | 78 | 162 | 460 | 1,596 | 383 |
-| mo-041 | 15,044 | 0.9999 | 877 | 116 | 58 | 232 | 507 | 1,568 | 418 |
-| mo-061 | 15,095 | 0.9997 | 840 | 101 | 83 | 272 | 467 | 1,535 | 382 |
-| mo-081 | 12,953 | 0.9999 | 483 | 19 | 24 | 114 | 263 | 2,394 | 164 |
+| mo-001 | 13,146 | 0.9999 | 463 | 177 | 109 | 154 | 446 | 1,162 | 569 |
+| mo-021 | 12,533 | 0.9997 | 542 | 122 | 78 | 161 | 460 | 1,596 | 383 |
+| mo-041 | 15,044 | 0.9999 | 869 | 114 | 58 | 229 | 507 | 1,568 | 418 |
+| mo-061 | 15,095 | 0.9997 | 818 | 99 | 85 | 269 | 467 | 1,535 | 382 |
+| mo-081 | 12,955 | 0.9999 | 469 | 18 | 24 | 114 | 264 | 2,394 | 164 |
 
 So the coverage measure cannot see a missing grating, and the front pixels predict how many pixels change when a kind is
-left out. Every bar has at least 6 front pixels. At mo-081 84 of 126 balls, 16 of 120 posts and 2 of 3 masts have none.
+left out. Every bar has at least 5 front pixels. At mo-081 78 of 126 balls, 16 of 120 posts and 3 of 3 masts have none.
+(Corrected on 2026-12-26 at implement: the model had drawn every ball in the last layer's plane; no count, bound or
+record of the model changes, and `probe.txt` is the same.)
 
 ## 3. Layout decisions
 
