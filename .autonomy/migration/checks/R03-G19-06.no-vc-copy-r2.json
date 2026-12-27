@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift",
+  "elapsed_seconds": 0.019,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:14:00+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.no-vc-copy-r2.log",
+  "log_sha256": "e398ce521338a2a76c1cd9321e5d3a38168e62f072d204a0b7de43319e94516a",
+  "name": "no-vc-copy-r2",
+  "started": "2026-12-27T11:14:00+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreParametersTests|VisualCoreScenesTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter 'VisualCoreParametersTests|VisualCoreScenesTests'",
+  "elapsed_seconds": 47.123,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:13:40+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.visualcore-tests-r2.log",
+  "log_sha256": "e34e29f9861063b4bdeeffbc50a35a8d475d25a717da44bdcdd407f835033272",
+  "name": "visualcore-tests-r2",
+  "started": "2026-12-27T11:12:53+00:00",
+  "timed_out": false
+}

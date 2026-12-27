@@ -473,7 +473,7 @@ and final fingerprint.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-004.
   - Depends on: T-017, T-018, T-020, T-019. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
-- [ ] T-R03G1906-022 [P] [US1] (agent B) The game's slot strip.
+- [X] T-R03G1906-022 [P] [US1] (agent B) The game's slot strip.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassSlotStrip.swift` (new).
   - Work: `PendulumTimeglassSlotStrip` over `PuzzleSlotStrip`, with name, "Earlier" and "Later" in a second row of
     `PuzzlePanelRow` and `PuzzlePanelButton`; both rows stack by `PuzzlePanelRow.stacks(at:)`. Words "held" and "free",
@@ -481,7 +481,7 @@ and final fingerprint.
   - Expected: `testStripAndTickButtonSizes` and `testStripPressSendsOneToggle` (T-037) pass at T-050.
   - Check: none here.
   - Requirements: FR-004, FR-008; SC-003.
-  - Depends on: T-010, T-020.
+  - Depends on: T-010, T-020. — Verified 2026-12-27: `sim-27-r2` exit 0; `testStripAndTickButtonSizes` and `testStripPressSendsOneToggle` pass.
 
 ## Phase 4: US2 — Scrub time (P1)
 
@@ -612,7 +612,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-003, FR-007.
   - Depends on: T-024, T-029, T-028. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
-- [ ] T-R03G1906-031 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
+- [X] T-R03G1906-031 [P] [US3] (agent I) Highlight parity on the simulator, written before the shaders.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassHighlightParityTests.swift`
     (new).
   - Work: 8 XCTests:
@@ -631,8 +631,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: they pass at T-048.
   - Check: none here.
   - Requirements: FR-008; SC-007.
-  - Depends on: T-025.
-- [ ] T-R03G1906-032 [US3] (agent G) The two highlight variants.
+  - Depends on: T-025. — Verified 2026-12-27: `sim-27-base-r2` and `sim-27-r2` exit 0; all 8 parity tests pass.
+- [X] T-R03G1906-032 [US3] (agent G) The two highlight variants.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Work: `dialHighlightProgram` 8 and `pendulumHighlightProgram` 9 by contracts/interaction.md §Shader surface; class
     9 takes the deforming vertex text of class 4; the new `drawOrder` holds both and the new
@@ -644,8 +644,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
     function is redefined.
   - Check: none here.
   - Requirements: FR-008; SC-007; §Portability of spec.md.
-  - Depends on: T-026, T-031.
-- [ ] T-R03G1906-033 [US3] (agent G) `setHighlight`, the drawn state and one camera for both drawings.
+  - Depends on: T-026, T-031. — Verified 2026-12-27: the 8 parity tests pass and `sim-27-lit-r2` holds the 6 look parity tests of R03-G19-05.
+- [X] T-R03G1906-033 [US3] (agent G) `setHighlight`, the drawn state and one camera for both drawings.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassLitDrawing.swift`,
     `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassGeometryDrawing.swift`.
   - Work: `camera` (nil draws `PendulumTimeglassSceneCompiler.camera` of the drawn snapshot), `drawnPresent`,
@@ -656,7 +656,7 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Expected: T-031 and T-037 pass on the simulator.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-007.
-  - Depends on: T-032.
+  - Depends on: T-032. — Verified 2026-12-27: `sim-27-r2` exit 0; the camera, fallback, uncoded dial and highlight tests pass.
 
 ## Phase 6: US4 — Play without touch (P1)
 
@@ -700,7 +700,7 @@ action lists and fingerprints.
   - Check: none here.
   - Requirements: FR-009, FR-010, FR-011.
   - Depends on: T-030, T-035. — Verified 2026-12-27: passed at T-045 (`interaction-host-3`, 43 tests).
-- [ ] T-R03G1906-037 [P] [US4] (agent H) Simulator tests of view, strip, camera, drawing and stills, written first.
+- [X] T-R03G1906-037 [P] [US4] (agent H) Simulator tests of view, strip, camera, drawing and stills, written first.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassInputTests.swift` (new).
   - Work: 14 XCTests:
     - `testTouchesReachTheController`, `testKeysReachTheController`, `testElementsAndTheirActions`;
@@ -721,8 +721,8 @@ action lists and fingerprints.
   - Expected: they pass at T-050.
   - Check: none here.
   - Requirements: FR-002, FR-004, FR-006, FR-007, FR-008, FR-009, FR-010, FR-012; SC-003, SC-008.
-  - Depends on: T-002.
-- [ ] T-R03G1906-038 [US4] (agent H) The input view.
+  - Depends on: T-002. — Verified 2026-12-27: `sim-27-r2` exit 0; all 14 input tests pass.
+- [X] T-R03G1906-038 [US4] (agent H) The input view.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassInputView.swift` (new).
   - Work: `PendulumTimeglassInputView` on `SceneInteractionView`, with the conformances to `SceneInteractionDriving`,
     `TwistSelectionState` and `TwistSelectionOutput`, by contracts/interaction.md. Element frames from
@@ -730,7 +730,7 @@ action lists and fingerprints.
   - Expected: T-037 passes at T-050.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010.
-  - Depends on: T-036, T-037.
+  - Depends on: T-036, T-037. — Verified 2026-12-27: `sim-27-r2` exit 0; touches, keys and elements reach the controller.
 
 ## Phase 7: US5 — Clear answers and a calm picture (P2)
 
@@ -797,7 +797,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: none here.
   - Requirements: FR-006; SC-006 (host part).
   - Depends on: T-007. — Verified 2026-12-27: passed at T-046, 6 tests.
-- [ ] T-R03G1906-043 [US5] (agent G) `show`.
+- [X] T-R03G1906-043 [US5] (agent G) `show`.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassLitDrawing.swift`.
   - Work: `show(_ picture: TickPicture<TimeglassPictureContent>)`: nothing, `update` with `setHighlight`, or
     `setTransition`. "A cut whose `update` is refused leaves the highlight too. A cut to another level changes nothing:
@@ -805,7 +805,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Expected: `testShowFollowsThePacer` and its two neighbours pass at T-050.
   - Check: none here.
   - Requirements: FR-006, FR-008.
-  - Depends on: T-008, T-033.
+  - Depends on: T-008, T-033. — Verified 2026-12-27: `sim-27-r2` exit 0; `testShowFollowsThePacer`, `testRefusedCutKeepsPictureAndHighlight` and `testPictureOfAnotherLevelChangesNothing` pass.
 - [ ] T-R03G1906-044 [P] [US5] (agent I) The five flash cases.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassPacingFlashTests.swift`
     (new).
@@ -843,7 +843,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     PendulumTimeglassSceneTests`.
   - Requirements: FR-006, FR-012; SC-006, SC-008.
   - Depends on: T-045, T-042. — Verified 2026-12-27: `pacing-host` 6 tests in 0.9 s, `host-scene-all` 130 tests; the new suites take 23 s. Look and scene digests unchanged.
-- [ ] T-R03G1906-047 (lead) Install the iOS layer and commit it; the push follows the build of T-048.
+- [X] T-R03G1906-047 (lead) Install the iOS layer and commit it; the push follows the build of T-048.
   - Files: those of T-022, T-031, T-032, T-033, T-037, T-038, T-043 and T-044.
   - Work: read agent G's shader diff and confirm that no text of classes 0 … 7 changed and that every test seam stands
     inside its `#if`. Remove this game's build folders below `.build-typecheck` first.
@@ -856,7 +856,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: `no-vc-copy`: `git grep --no-index -L -E -e "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\(" --
     Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift`.
   - Requirements: FR-004, FR-006 … FR-010; §Portability of spec.md.
-  - Depends on: T-022, T-038, T-043, T-044, T-046.
+  - Depends on: T-022, T-038, T-043, T-044, T-046. — Verified 2026-12-27: shader diff read, classes 0 … 7 unchanged; `type-check-scan-r2` 0 slow expressions with 52 new objects of the game, `release-build-r2` and `no-vc-copy-r2` exit 0, the latter lists the shader file.
 - [X] T-R03G1906-048 (lead) Export, build, and prove first that the recorded picture did not move.
   - Files: none.
   - Work: export the committed HEAD, clone the ANGLE frameworks into it, leave the stills switch **unset**. The tick
@@ -1026,12 +1026,12 @@ that a lit bob alone is not found among four pendulums. This phase runs before T
   - Expected: contracts/shared.md §5; the strip tests of the game pass with unchanged texts, identifiers and sizes.
   - Check: `sim-build-27-ui-r2`, `sim-27-strip-r2`, `documented-api-ui-r2`.
   - Requirements: FR-R03G1906-004; SC-R03G1906-003. Depends on: T-R03G1906-061. — Verified 2026-12-27: `sim-build-27-ui-r2` and `sim-27-strip-r2` exit 0 (13 tests), `documented-api-ui-r2` exit 0.
-- [ ] T-R03G1906-063 (lead) API baseline and the reference regression of the second VisualCore window.
+- [X] T-R03G1906-063 (lead) API baseline and the reference regression of the second VisualCore window.
   - Files: `docs/api/visualcore-public-api.txt`, both package READMEs.
   - Expected: 6,686 public declarations, 12 added and none removed; 7 of 7 reference steps; `visualcore-tests-r2`
     without a failure. No other gate has a VisualCore change open until then.
   - Check: `api-update-r2`, `api-r2`, `reference-1-r2`, `reference-2-x-r2`, `visualcore-tests-r2`.
-  - Requirements: CLAUDE.md rule 13; constitution II-a. Depends on: T-R03G1906-062.
+  - Requirements: CLAUDE.md rule 13; constitution II-a. Depends on: T-R03G1906-062. — Verified 2026-12-27: `api-r2` 6,686 declarations, 12 added, none removed; `reference-1-r2` 3 of 3 and `reference-2-x-r2` 4 of 4 steps; `visualcore-tests-r2` 958 and 128 tests. The window is closed.
 - [X] T-R03G1906-064 (lead) The selected pendulum's rod is lit (codes 1 … 3).
   - Files: `PendulumTimeglassLitDrawing.swift`, `PendulumTimeglassHighlightParityTests.swift`,
     `PendulumTimeglassHighlightTwinTests.swift` of Pendulum Timeglass.

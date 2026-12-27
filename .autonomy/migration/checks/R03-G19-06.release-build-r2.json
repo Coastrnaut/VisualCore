@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--target",
+    "PendulumTimeglassScene"
+  ],
+  "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PendulumTimeglassScene",
+  "elapsed_seconds": 60.284,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:16:13+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.release-build-r2.log",
+  "log_sha256": "e030baa137290e935feb76ec958583f8a738fc787f4f57f4d6d10a2c01c040e0",
+  "name": "release-build-r2",
+  "started": "2026-12-27T11:15:13+00:00",
+  "timed_out": false
+}
