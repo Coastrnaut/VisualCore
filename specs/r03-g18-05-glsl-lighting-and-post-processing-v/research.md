@@ -172,7 +172,8 @@ above the bed" holds with a wide margin.
 
 ## D14 — Refusals
 
-Order: tier; non-finite fields; ranges in encoding order; amplitude sums; shell opacity; light; backdrops; glow. 18 bad
+Order: tier; non-finite fields; ranges in encoding order; amplitude sums; shell opacity; light; backdrops; glow. A wrong
+number of backdrops is named `backdrops`; a channel above 0.05 is `backdrop.<palette>.inner.r` … `.outer.b`. 18 bad
 values are refused by their own name [M]. `GlowSetting`, `RadialGradient` and `LitLight` check themselves, so of a
 backdrop only a channel in 0.05 … 1 or a wrong number of backdrops, and of a glow only a soft start at or below 0.25,
 can reach `WeaveLook.init`; the step "light" is a third guard that cannot fire (analyze A10, A36). Two spec refusals

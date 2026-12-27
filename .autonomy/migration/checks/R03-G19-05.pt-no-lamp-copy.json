@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "base + SIMD3<Double>(repeating:",
+    "-e",
+    "lit + SIMD3<Double>(repeating:",
+    "-e",
+    "1e-5",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'base + SIMD3<Double>(repeating:' -e 'lit + SIMD3<Double>(repeating:' -e 1e-5 -- Packages/ExperiencesRound03/PendulumTimeglass/Scene/TimeglassShading.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:00:35+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.pt-no-lamp-copy.log",
+  "log_sha256": "6d5f3888163dd1749fdd1a51db44b221bef02b77d93e9c17755792bbb798f1e1",
+  "name": "pt-no-lamp-copy",
+  "started": "2026-12-27T02:00:35+00:00",
+  "timed_out": false
+}
