@@ -644,7 +644,8 @@ This feature is rejected as a duplicate if it:
 ## Proposed files (none built)
 
 - `Packages/VisualCore/Sources/VisualCoreScenes/`: one new file per accepted lift, with tests (final names at plan):
-  `Pickable+Slices.swift` (L2), `TwistInputSettings.swift` (L3). L1 is `DrawnStatePacer.swift` of R03-G18-06.
+  `Pickable+Slices.swift` (L2), `TwistInputSettings.swift` (L3). L1 is `DrawnStatePacer.swift` of R03-G18-06
+  (in `VisualCoreParameters`).
 - `PhotonOrchard/Scene/PhotonOrchardPicking.swift`: the pickables of a snapshot, the prism's ring, the pick's target.
 - `PhotonOrchard/Scene/PhotonOrchardInteraction.swift`: the controller, selection and pending turn.
 - `PhotonOrchard/Scene/PhotonOrchardInputMap.swift`: keys and commands, elements, readings, refusal texts, settings.

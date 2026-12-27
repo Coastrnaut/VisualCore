@@ -143,38 +143,38 @@ Authored camera, all 100 levels, 236 dials with 881 slots; the last row is the c
   the witness. A run of edits is therefore at most 11 long; undo must go back over all of them and over restarts (the
   shared history has no cap).
 
-## Open points
-
-Five decisions are proposed here and are the lead's to settle at `/speckit-clarify`. The text below is written with the
-recommended answer.
-
-- **O1 — Where is a slot toggled?** Recommended: only on the slot strip (and by key or assistive action). A tap in the
-  picture selects and reads, never edits. Every slot is a true 44-point target, and a missed tap cannot spend an edit.
-  Rejected: one tap on the dial's sector toggles (median 7.2 × 2.7 points on the phone [M]; a near miss toggles the
-  neighbour or another pendulum); a second tap on the selected sector toggles (same target size, and an accidental
-  double tap spends an edit).
-- **O2 — Along which direction does the scrub run?** Recommended: screen +x is later, 24 points per tick, whatever the
-  camera shows. At the authored view later ticks do lie to the right (dx 17 … 93 points on the phone [M]), the shared
-  flow carries it unchanged, and the longest scrub is 288 points (horizon 12 [M]).
-  Rejected: travel along the projected time axis (`ScreenAxis.direction`): it follows the picture, but a tick is only
-  4 … 15 points long there [M], the axis reverses when the player orbits behind the machine, and the shared flow would
-  need a third travel form.
-- **O3 — How does the picture follow a fast scrub?** Recommended: the wanted tick is shown at once in words (cursor
-  readout and strip); the picture plays a step when the wanted tick is one away and cuts to it when it is farther. A
-  step that has begun is finished first. Rejected: play every step in between (12 ticks take 192 … 240 frames, 3.2 …
-  4.0 s [M], and the picture lags behind the finger); always cut (loses the reversible motion of R03-G19-05).
-- **O4 — How long does the picture rest before a step the other way?** Recommended: 6 frames, as measured at
-  R03-G20-05, and only after this game's own count: a model search over all its steps, then the simulator. If any
-  sequence shows more than 3 flashes, the rest grows; the bound never does. Rejected: no rest, because R03-G19-05's
-  count of 1 flash [L] covers a single 60-frame window of one step pair; Time-Lock Labyrinth shows 4 flashes without a
-  rest and 3 with 6 frames [L].
-- **O5 — Where does the pacer live?** Recommended: a pure `TickPacer` in VisualCore from the start (§Lift candidates),
-  because R03-G20-06 and R03-G21-06 have received the same rule. Rejected: a private copy here, lifted at R03-G20-06
-  (two migrations of one file; owner ruling of 2026-12-03 asks for the shared form).
-
 ## Clarifications
 
-None yet. The session follows this draft; its answers and rejected alternatives are recorded here.
+### Session 2026-12-27
+
+The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
+
+- Q1: Where is a slot toggled? → A: Only on the slot strip, by key or by assistive action. A tap in the picture selects
+  and reads, never edits. Every slot is a true 44-point target, and a missed tap cannot spend an edit.
+  - Rejected: one tap on the dial's sector (median 7.2 × 2.7 points on the phone [M]; a near miss toggles the neighbour
+    or another pendulum); a second tap on the selected sector (same target size, and an accidental double tap spends an
+    edit).
+- Q2: Along which direction does the scrub run? → A: Screen +x is later, 24 points per tick, whatever the camera shows.
+  At the authored view later ticks do lie to the right (dx 17 … 93 points on the phone [M]), and the longest scrub is
+  288 points (horizon 12 [M]).
+  - Rejected: travel along the projected time axis: a tick is only 4 … 15 points long there [M], the axis reverses when
+    the player orbits behind the machine, and the shared flow would need a third travel form.
+- Q3: How does the picture follow a fast scrub? → A: The wanted tick is shown at once in words (cursor readout and
+  strip). The picture plays a step when the wanted tick is one away and cuts to it when it is farther. A step that has
+  begun is finished first.
+  - Rejected: play every step in between (12 ticks take 192 … 240 frames, 3.2 … 4.0 s [M]); always cut (loses the
+    reversible motion of R03-G19-05).
+- Q4: How long does the picture rest before a step the other way? → A: 6 frames as the candidate, fixed only after this
+  game's own count: a model search over all its steps, then the simulator. If any sequence shows more than 3 flashes,
+  the rest grows; the bound never does.
+  - Rejected: no rest, because R03-G19-05's count of 1 flash [L] covers a single 60-frame window of one step pair;
+    Time-Lock Labyrinth shows 4 flashes without a rest and 3 with 6 frames [L].
+- Q5: Is the pacer one shared type or two, and who builds what? → A: Two layers in VisualCore. `DrawnStatePacer`, built
+  by R03-G18-06, holds the 10 frames between two changes and the latest wanted state. `TickPacer`, built by this gate,
+  holds one `DrawnStatePacer` for its cuts and adds what only games with a time axis need: steps and the rest before an
+  opposite step. R03-G20-06 and R03-G21-06 have received the same rule and adopt it.
+  - Rejected: one type for both, because games without ticks would carry step lengths and rests they never use; two
+    independent types, because the 10-frame rule would exist twice; a private copy here, lifted later (two migrations).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -289,7 +289,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 3. **Given** Reduce Motion and a finger that alternates between two ticks at every event, **When** 180 frames pass,
    **Then** any two changes of the picture are at least 10 frames apart and the last wanted tick is shown at rest.
 4. **Given** Reduce Motion off and the same finger, **When** a step ends and the other direction is wanted, **Then** the
-   opposite step starts only after the chosen rest (O4).
+   opposite step starts only after the chosen rest (Q4).
 5. **Given** Increase Contrast, **When** a pendulum is selected, **Then** its highlight uses the stronger gain and its
    strip shows held slots by shape and word, not by colour alone.
 
@@ -367,7 +367,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - At least 10 frames lie between two cuts and between a step's last frame and a cut, whatever causes them. An opposite
     step, and any step after a cut, starts after at least `turnRest` frames.
   - The newest wanted state wins. The frame index advances at most 60 times a second and is supplied by the caller.
-  - `turnRest` MUST be fixed only after the flashes of opposite steps were counted (O4, SC-R03G1906-006).
+  - `turnRest` MUST be fixed only after the flashes of opposite steps were counted (Q4, SC-R03G1906-006).
 - **FR-R03G1906-007**: Any other drag MUST orbit the bounded camera at π/600 rad per point, a pinch MUST change the
   distance within the limits, and "Reset view" MUST restore the authored view. Camera changes never change play state,
   shown tick or selection. The lit drawing gains a settable camera whose nil keeps the R03-G19-05 picture bit for bit.
@@ -408,7 +408,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 | `touchRadius` | points (shared picker minimum) | 22 … 44 (`SceneInputRanges.touchRadius`) | 22 |
 | `highlightGain` | emission added to the selection, factor of its role colour | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.5 |
 | `contrastGain` | the same under Increase Contrast | `highlightGain` … 1.0 | 0.8 (to be measured) |
-| `turnRest` | frames before an opposite step | 6 … 60 | 6 (after the count, O4) |
+| `turnRest` | frames before an opposite step | 6 … 60 | 6 (after the count, Q4) |
 | `cutGap` | frames between two cuts | 10 … 60 | 10 |
 
 Invalid values are refused with reason code `r3-g19.input`. The lower ends of the two pacing ranges are the handed-over
@@ -424,7 +424,8 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 - **Selection**: a pendulum with one chosen slot, or nothing.
 - **Wanted tick and shown tick**: the tick the input asks for, and the tick or step the picture is at. Neither is part
   of the play, its fingerprint or its action ticks.
-- **Tick pacer** (proposed shared piece): current picture, wanted state, frame of the last change; gives per frame
+- **Tick pacer** (shared piece over R03-G18-06's `DrawnStatePacer`): current picture, wanted state, frame of the last
+  change; gives per frame
   "hold", "cut to" or "frame j of the step from a to b".
 - **Interaction output**: actions to apply, wanted tick, camera, selection, cues and announcements.
 
@@ -554,7 +555,8 @@ shown tick would refuse a solved machine; only the rules' judgement counts.
 
 ## Lift candidates
 
-- **`TickPacer` (new, proposed in VisualCore, pure).** Callers: Pendulum Timeglass (this gate) and Time-Lock Labyrinth
+- **`TickPacer` (new, in VisualCore, pure, over `DrawnStatePacer`; Q5).** Callers: Pendulum Timeglass (this gate) and
+  Time-Lock Labyrinth
   (R03-G20-06, whose hand-over holds the same two numbers); Phase Garden (R03-G21-06) received the 10-frame rule as a
   third. `TickBlend` stays the only blend.
 - **`TickScrub` (new, small).** The clamp of start tick plus pending steps to 0 … H, the discard and the time field's
@@ -573,7 +575,7 @@ This feature is rejected as a duplicate if it:
 - adds a second action set beside R03-G19-01's, a second transition rule beside `PendulumTimeglassRun.applied`, or a
   second run or judgement for readings;
 - adds a second blend beside `TickBlend` or a second flash counter;
-- finds, at plan, that another recorded gate already provides the pacer or the strip (then it adopts that piece);
+- finds, at plan, that another recorded gate already provides the tick pacer or the strip (then it adopts that piece);
 - writes inside the game a piece an earlier game already holds.
 
 On 2026-12-27 no gate R03-G20-06 or R03-G21-06 has a spec directory, and no scrub, pacer or input file exists for this
@@ -595,7 +597,8 @@ game (source search).
 ## Proposed files
 
 - `Packages/VisualCore/Sources/VisualCoreParameters/TickPacer.swift` with
-  `Packages/VisualCore/Tests/VisualCoreParametersTests/TickPacerTests.swift`: the shared pacer (O5).
+  `Packages/VisualCore/Tests/VisualCoreParametersTests/TickPacerTests.swift`: the shared pacer over `DrawnStatePacer`
+  (Q5).
 - `PendulumTimeglass/Scene/PendulumTimeglassPicking.swift`: pickables from a snapshot, split by code and tick; the
   field.
 - `PendulumTimeglass/Scene/PendulumTimeglassInteraction.swift`: the controller, selection, chosen slot, wanted tick.

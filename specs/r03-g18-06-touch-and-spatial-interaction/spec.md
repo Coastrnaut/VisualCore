@@ -593,7 +593,9 @@ This feature is rejected as a duplicate if it:
 All are proposals; the plan makes the final cut. Paths are under `Packages/ExperiencesRound03/WavefrontWeaver/` unless
 they start with `Packages/` or `docs/`.
 
-- `Packages/VisualCore/Sources/VisualCoreScenes/DrawnStatePacer.swift` and its tests (lift 1).
+- `Packages/VisualCore/Sources/VisualCoreParameters/DrawnStatePacer.swift` and its tests (lift 1). It stands beside
+  `TickBlend`, because the `TickPacer` of R03-G19-06 is built on it and `VisualCoreParameters` does not see
+  `VisualCoreScenes`.
 - `Packages/VisualCore/Sources/VisualCoreScenes/CarrySession.swift` and its tests (lift 2, if the copy check agrees).
 - `Scene/WavefrontWeaverPicking.swift`: pickables from a snapshot, controls, marks, blockers.
 - `Scene/WavefrontWeaverInteraction.swift`: the controller, the direction chooser, selection and pending step.
