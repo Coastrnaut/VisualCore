@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-c",
+    "-e",
+    "public struct HexSymmetry",
+    "--",
+    "Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift"
+  ],
+  "command": "git grep --no-index -c -e 'public struct HexSymmetry' -- Packages/VisualCore/Sources/VisualCoreMath/HexSymmetry.swift",
+  "elapsed_seconds": 0.026,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:05:44+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.lift-present.log",
+  "log_sha256": "88f1c8478a8873ea28a1b41bf8cad0ce49bf3ea26c3669472fae769b47341e59",
+  "name": "lift-present",
+  "started": "2026-12-27T02:05:44+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "status",
+    "--porcelain",
+    "--untracked-files=all",
+    "--",
+    "Packages/ExperiencesRound03/SnowflakeFoundry",
+    "Packages/ExperiencesRound03/Package.swift",
+    "Packages/VisualCore"
+  ],
+  "command": "git status --porcelain --untracked-files=all -- Packages/ExperiencesRound03/SnowflakeFoundry Packages/ExperiencesRound03/Package.swift Packages/VisualCore",
+  "elapsed_seconds": 0.033,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:08:41+00:00",
+  "gate": "R03-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-03.export-head.log",
+  "log_sha256": "9b93994ac17a9a87b779ddcbca9c56b1c976d90893ce5c72124fcf94becf87fb",
+  "name": "export-head",
+  "started": "2026-12-27T02:08:41+00:00",
+  "timed_out": false
+}
