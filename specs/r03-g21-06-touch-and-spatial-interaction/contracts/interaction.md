@@ -165,7 +165,7 @@ public struct BloomLoopStrip: Sendable, Equatable {
 
 /// The key table, the accessibility controls, the rows' content and every text.
 public enum PhaseGardenInputMap {
-    /// Undo, redo, restart, check, clear and reset view (the shared table).
+    /// Undo, redo, restart, check and reset view (the shared table). Escape, clear, is a row of `bindings`.
     public static let history: SceneHistoryCommandMap<BloomKeyCommand>
     public static let bindings: [SceneKeyBinding<BloomKeyCommand>]
     /// The element ids of the loop and of time; a flower's id is its index.
@@ -209,7 +209,8 @@ extension BloomShading {
     /// The colour the highlight adds to a class: the colour its lamp has; `.zero` for a class that is never lit.
     public static func highlightRole(_ surface: BloomSurface, look: BloomLook,
                                      inputs: BloomShadeInputs) -> SIMD3<Double>
-    /// The slot whose centre angle is nearest to a place on the dial; half-way counts for the later slot.
+    /// The slot whose centre angle is nearest to a place on the dial; half-way counts for the later slot, up to the
+    /// last bit of the angle.
     public static func markSlot(x: Double, z: Double, loop: Int) -> Int
 }
 ```
@@ -266,13 +267,15 @@ extension BloomShading {
   | Action | Flower k | Wind loop | Time |
   |---|---|---|---|
   | activate | select k, announce as a tap | announce the value | announce the reading again |
-  | increment, decrement | — | next or previous slot; slot 0 when none is selected | the tick by one |
+  | increment, decrement | — | next or previous slot; slot 0 when none is selected, in both directions | the tick by one |
   | "Calm", "Blow on flower k" | — | `setWind` | — |
   | Undo, Redo, Restart, Check | — | the command | — |
 
   Focus alone selects nothing (`selectsOnFocus` stays false). "Reset view" is the container's custom action
-  (`SceneAccessibility.resetViewID`), offered while the orbit is moved, never an element. An object outside the view
-  gives no element (`SceneElement.isHidden`). The rows' buttons are ordinary buttons beside the scene.
+  (`SceneAccessibility.resetViewID`, −1), offered while the orbit is moved, never an element. The shared view sends it
+  as `command(.resetView)`. `accessibility(.resetView, control:)` with −1 or a known element id is the same command;
+  with any other id nothing changes. −1 with any other action is an unknown id. An object outside the view gives no
+  element (`SceneElement.isHidden`). The rows' buttons are ordinary buttons beside the scene.
 - A snapshot or play of another level clears the selection and puts the scrub back to its start; every part only blocks.
   The tick stays one of the controller's own level. A new level gets a new controller, which starts at `focusTick`.
 
@@ -314,6 +317,7 @@ flower 0 … 3 is `circle.fill`, `triangle.fill`, `square.fill`, `diamond.fill`,
     public let settings: BloomInputSettings
     public var interaction: PhaseGardenInteraction? { get }
     public private(set) var level: PhaseGardenLevel?
+    /// The accessibility identifier is "phase-garden-input".
     public init(settings: BloomInputSettings = .standard)
     /// Hands over the level, what is drawn and the play; another level starts a new interaction.
     public func update(level: PhaseGardenLevel, snapshot: BloomSceneSnapshot, upper: BloomSceneSnapshot?,
@@ -366,6 +370,9 @@ public struct PhaseGardenLoopStrip: View {
 
 - Five more program classes, internal constants of `PhaseGardenShaders`: 10 loop, 11 plant, 12 corolla, 13 petals, 14
   trail. Each uses its base class's `PG_PROGRAM` number and vertex text, with `#define PG_HIGHLIGHT` after it.
+  - `programSource(classIndex:)` finds 0 … 14 and `fragmentName` names the variants; any other class keeps the shared
+    `#error` program. `setPart` and `fragment` go by the base kind, never by the class number, so no text says
+    `PG_PROGRAM 10`.
 - Only their texts hold `#include "vc/highlight.glsl"`, `u_highlight`, `u_highlightCode` and `u_highlightCodeHigh`
   (`HighlightUniforms`, exists). The added lines are Swift interpolations that are empty for the ten base programs, so
   those texts stay byte-identical.
@@ -375,7 +382,9 @@ public struct PhaseGardenLoopStrip: View {
   get strength 0. `translucentClasses` is classes 5 and 13. With no flower selected class 13 is empty.
 - **Codes.** Loop: the code is the slot: c for a sector, c − 8 for a badge, and for a mark (16, 17) the slot of its
   angle, `mod(floor(atan(x, −z) / 2π · L + 0.5), L)` from `v_world` and `u_dial.x`. Range s … s. Plant: 0 … 1 (stem and
-  tag). Corolla, petals and trail: whole part. A part without codes in the loop program is not highlighted.
+  tag). Corolla, petals and trail: whole part. A part whose codes failed is
+  never highlighted: it keeps its base class or gets strength 0. This holds for the dial and for a flower, whose
+  vertices would otherwise all read as code 0, the stem.
 - s = `vc_highlightCoveredRange(u_highlight, u_highlightCode, u_highlightCodeHigh, code)`. At s = 0 the base expression
   runs unchanged, in a branch, not as an added zero.
 - After the class cap: `vc_capLuminance(colour + role · s · share, limit)`, limit 0.40 and share 1, but 0.26 and 0.5 for

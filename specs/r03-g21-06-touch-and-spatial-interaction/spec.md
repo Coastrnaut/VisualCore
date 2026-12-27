@@ -5,7 +5,8 @@
 **Created**: 2026-12-27
 
 **Status**: Clarified 2026-12-27, amended at plan 2026-12-27 (gain, petal ratio, brightness bounds, pickables)
-and at checklist 2026-12-27 (findings F1 … F22 of checklists/interaction.md)
+at checklist 2026-12-27 (findings F1 … F22 of checklists/interaction.md) and at analyze 2026-12-27 (A1 … A17, listed
+at the end of plan.md)
 
 **Ledger gate**: R03-G21-06 (migration ledger, game feature of experience R03-G21) · FR-R03G2106-###,
 SC-R03G2106-###, T-R03G2106-###
@@ -416,11 +417,13 @@ series and simulator frames of the fastest input keep the flash rules.
   badge and mark, a flower by its stem, tag, corolla, petals and beads.
   - Petals keep their order: at gain 0.2 and 0.8 the mean luminance of a flower's raised petals stays at least 1.5
     times that of its low ones, and so does each raised petal against a low one of the same film. (Single petals of
-    different films stand at 1.31 without any highlight; the highlight never lowers a ratio. Research D5.) Alpha and
+    different films stand at 1.31 or more without any highlight. The highlight brings every such pair closer to the 1.83
+    of one film: a ratio may fall, but never below the smaller of its own value and 1.83. Research D5.) Alpha and
     far-to-near order do not change.
   - The badge keeps a ratio of at least 1.5 to its sector at gain 0.2 and 0.8, on the top faces with the sector in use
     at the wind crest, and between the means of their visible pixels. On side faces that look into the lamp the ratio is
-    1.00 without a highlight and 1.28 at 0.2 [M]; there the highlight only MUST NOT lower it.
+    1.00 without a highlight and 1.28 at 0.2 [M]; on every normal
+    that faces the camera the ratio MUST NOT fall below the smaller of 1.5 and its value without a highlight.
   - Under Increase Contrast the gain MUST rise from `highlightGain` to `contrastGain`. Selection is always also given in
     words. No highlight reaches the glow threshold 0.55: its luminance stops at 0.40, that of a sector at 0.26. Bloom
     light and present light come on top as before; the highlight adds nothing to them.
@@ -564,9 +567,10 @@ the strip's 44 points; the direction +x = later.
     the model gives 0.036 for low petals, and with fewer than 8 visible pixels a mean says little. A part without a
     visible pixel is not tested.
   - For every palette and flower the ratios of FR-008 hold at both gains. No highlighted pixel that is free of bloom and
-    present light reaches the glow threshold (the soft knee adds at most 0.0142).
+    present light reaches the glow threshold; this is read from the picture before the glow (the soft knee adds at most
+    0.0142 afterwards).
   - With nothing selected, no camera set and 256 × 256 the five R03-G21-05 stills are byte-identical to their
-    `SHA256SUMS`.
+    `SHA256SUMS`. The sums were made on iOS 27, so only that major version compares them.
 - **SC-R03G2106-008** (replay and stills): A transcript replayed twice, and on host and iOS 27.2, gives the same action
   list, fingerprint and replay digest; the digest of the fixture transcripts is pinned. Nine stills (pg-001, pg-041,
   pg-081 × selected slot, selected flower, scrubbed tick) are stored with their SHA-256 under
@@ -735,8 +739,9 @@ Paths without a package prefix lie in `Packages/ExperiencesRound03/`. The final 
   composes and is tested with a scripted frame index.
 - The frame index counts at most 60 a second. The 10 frames and every flash count here are safe only then: at 120 a
   second they would allow 6 flashes. The presenter of R03-G21-10 must keep this, also on 120 Hz displays.
-- R03-G17-06, R03-G18-06 and R03-G19-06 are recorded before step 4 of plan §Order of work. The highlight (steps 2 and 3)
-  needs none of them.
+- The commits of R03-G17-06, R03-G18-06 and R03-G19-06 that hold the adopted pieces are in HEAD. Nothing here waits for
+  the ledger record of those gates. If one of them still changes an adopted piece, the host and simulator rows of this
+  gate are repeated on the new HEAD.
 - The caller supplies action ticks that increase by at least 1 per applied action, and the settings Reduce Motion and
   Increase Contrast.
 - Slots and flowers are named by index from 0, as `PhaseGardenRun.describe` does.

@@ -275,8 +275,8 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenPacingFlashTests --result-name r03g2106-sim-27-pacing` | SC-006: at most 3 flashes |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills-input/ios27 --b <export>/docs/apps/phase-garden/stills-input/ios27 --ids pg-001-slot pg-001-flower pg-001-scrub pg-041-slot pg-041-flower pg-041-scrub pg-081-slot pg-081-flower pg-081-scrub --limit 0` | the committed PNGs are the captured ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/phase-garden/stills docs/apps/phase-garden/stills-lit` | recorded stills untouched |
-| `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2106-pg-api.txt --update` | growth equals the contract |
-| `documented-api-pg-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden/Scene` | `///` everywhere |
+| `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2106-pg-api.txt --update` | growth equals the contract; 0 public declarations without `///` |
+| `documented-api-pg-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden/Scene` | every shared name the game uses is in the VisualCore documents; `///` of the game itself is proven by `documented-decls` |
 | `documented-api-pg-experience` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PhaseGarden/Experience` | the same |
 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` | time of group g, alone |
 | `docs` | `python3 scripts/validate_docs.py` | links and tables |
@@ -307,7 +307,9 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 
 - Phase Garden **stays in group g**. `ci-mirror-g` runs alone on the final tree.
 - Above 432 s: measure once more on an idle machine and write the value into `docs/automatedtesting.md`.
-- Above 459 s: Phase Garden moves to the next free letter at that time, read from `ci.yml` then, before the push.
+- Above 459 s: Phase Garden moves to the next free letter at that time, read from `ci.yml` then, before the next push.
+- T-039 pushes the new host tests before this row. So T-039 compares the time of `host-scene-all` with the gate before;
+  if it grew by more than 60 s, `ci-mirror-g` runs before that push too.
 - R03-G22-06 adds its suites to the same group. Whichever of the two gates passes the line makes the move.
 
 ## Order of work
@@ -324,8 +326,9 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | 8 | CI mirror, docs, script tests, `ci-read`, converge, `catalog`, record | all |
 
 The lifts are committed: R03-G17-06 in `40a437737`, R03-G18-06 in `ba0c2c24f`, R03-G19-06 in `23e16e274` and
-`7ba6db2d7`. Their gates are still pending in the ledger. Steps 1 to 3 need nothing else and can start before R03-G18-06
-and R03-G19-06 are recorded. From step 4 on both must be recorded; no private copy bridges the wait.
+`7ba6db2d7`. Their gates are still pending in the ledger. Every step needs only these commits in
+HEAD, not the records. If a sibling still changes an adopted piece before it is recorded, the host and simulator rows of
+this gate are repeated on the new HEAD.
 
 ## Implementation split
 
@@ -375,7 +378,7 @@ push or run heavy builds; the lead retests every result.
 | Spec | Plan | Reason |
 |---|---|---|
 | `highlightGain` 0.5 | 0.2 | no headroom at 0.5 (D7) |
-| FR-008: raised petals at least 1.5 times as luminous as low ones | compared as the mean of raised over the mean of low petals (at least 2.31 [M]), and petal by petal at the same film | without any highlight the darkest raised over the brightest low petal is 1.31 [M], because of the film colours; the highlight never lowers it (D5) |
+| FR-008: raised petals at least 1.5 times as luminous as low ones | compared as the mean of raised over the mean of low petals (at least 2.31 [M]), and petal by petal at the same film | without any highlight the darkest raised over the brightest low petal is 1.31 [M], because of the film colours; the highlight raises this least ratio, though not every pair's (D5, A2) |
 | SC-007: selected parts gain at least 0.05 on average | counted without pixels lit by bloom or present light, on slots with at least 8 visible pixels | that light comes after the highlight and must not grow (D5); slot 1 of pg-081 is hidden (D7) |
 | SC-007: no highlighted pixel gives glow; FR-008: none reaches the glow threshold | luminance at most 0.40, below the threshold 0.55; the soft knee, which starts at 0.275, adds at most 0.0142 (arithmetic) | a cap of 0.275 would leave no visible highlight on petals and badge (D7) |
 | edge case: "a tap still waiting for its double tap" | no such state: a tap acts when it is lifted | the shared flow has none (D11) |
@@ -416,3 +419,25 @@ push or run heavy builds; the lead retests every result.
 | K8 | spec.md SC-008 | the nine stills have no size, gain or tick | 256 × 256, gain 0.2, first tick; scrub stills at the last tick, nothing selected |
 | K9 | §Order of work, step 1 | "model scripts moved" is done already | removed |
 - The deviations of the table above are written into spec.md.
+
+## Corrected at analyze, 2026-12-27
+
+| Id | Where | Fault | Correction |
+|---|---|---|---|
+| A1 | spec §Assumptions; §Order of work; tasks §Windows, T-038, §Dependencies | the host and iOS layers wait for three sibling records although only commits are needed, and those are in HEAD | commits, not records |
+| A2 | spec FR-008; research D5, D6; T-017 | "the highlight never lowers a ratio" is false for petals of different films and for the badge on some normals | bound: the smaller of the ratio without a highlight and 1.83 or 1.5 |
+| A3 | T-020 | not said that the pixels outside the chosen head and the cap 0.40 are read without the glow; with it the soft knee adds up to 0.0142 and both demands are false | both tests draw without the glow |
+| A4 | T-020 | `everyVisiblePieceRises` did not leave out bloom and present light, which get no highlight | left out, as SC-007 says |
+| A5 | T-017; contract; research D9 | exact half-way asserted, where the last bit decides | a tenth of a degree to each side |
+| A6 | T-017 | `zeroGainIsBitEqual` named no partner; `highlight: 0` against the default argument cannot fail | the old expression, written out in the test |
+| A7 | T-020 | the ten digests of `<base>` had no source | the `PROBE shader-digest` lines of R03-G21-05 |
+| A8 | spec SC-007; T-020 | the sums come from iOS 27, so the byte comparison can fail on iOS 26.5 at X-R03-G21 | iOS 27 only; every version compares before and after a cleared highlight |
+| A9 | contract §Shader surface; data-model; T-020, T-022 | a flower without codes reads as code 0 and would be lit whole | base class or strength 0 |
+| A10 | contract §Rules; data-model §Fixture; T-028 | "Reset view" had no id and no form in a transcript | id −1, `["view", "reset"]` |
+| A11 | contract §Shader surface; T-021 | lookup and names of classes 10 … 14 not stated | stated |
+| A12 | data-model §Fixture; T-004 | the starter fixture against the RECORD rule | no `digest` field |
+| A13 | tasks T-003 | `ray_model.py` is in the folder already | said so |
+| A14 | §Run-checks | `documented-api-*` does not check `///` | what it proves |
+| A15 | §CI groups; T-039, T-046 | the host tests are pushed before the group is measured | early look at T-039 |
+| A16 | contract; research D10 | the shared history table has no clear; the view had no identifier; D10 named the older pieces | corrected |
+| A17 | contract §Rules; T-028 | decrement with no slot selected is slot 0, but `previousSlot` gives the last | said so |

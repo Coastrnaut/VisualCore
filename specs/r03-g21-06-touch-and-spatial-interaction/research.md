@@ -99,7 +99,10 @@ the bloom light. Light and cap are both multiplied with the share.
 | least single raised over largest single low, one head | 1.31 | 1.44 | 1.78 | 1.83 |
 
 - The last row lies below 1.5 **without any highlight**: neighbouring petals differ in film colour. The highlight brings
-  petals closer to their cap and so makes the ratio better, never worse. FR-008's 1.5 is therefore tested on the means
+  petals closer to their cap, so every pair of films moves toward the 1.83 of one film. The least ratio rises. A pair
+  that stood above 1.83, a bright raised film over a dark low one, falls toward 1.83: 27,082 of 446,160 pairs of films,
+  normals and flowers, the largest fall from 3.25 to 2.72 at 0.2 and to 1.83 at 0.8 [M, analyze]. None falls below the
+  smaller of its own ratio and 1.83. FR-008's 1.5 is therefore tested on the means
   and petal by petal at the same film (deviation, OR2).
 - **Bloom light and present light come after the highlight.** The added light is weighted by 1 − bloom for petals and
   corolla (by the tint that is there already) and by 1 − presence for a bead. So a glowing part gets no more light and
@@ -126,7 +129,9 @@ pebble for a calm sector, frosted or steel for the mark. So a calm sector stays 
 
 - The ratio is stated for top faces, as R03-G21-05 stated it. On faces that look into the lamp both parts already stand
   at the cap 0.25 without a highlight (ratio 1.00 [M]), and the rule raises that to 1.28 at 0.2 and 1.54 at 0.8. So
-  FR-008 asks for 1.5 on top faces and between pixel means, and elsewhere only that the ratio does not fall.
+  FR-008 asks for 1.5 on top faces and between pixel means. Elsewhere the ratio does fall on some normals, from 2.50 to
+  1.54 at 0.8 at most: 489 of 2,640 cases fall at 0.2 and 1,072 at 0.8, none of them below 1.5 [M, analyze]. So the
+  bound there is the smaller of 1.5 and the ratio without a highlight.
 - Pixel means of the chosen slot over the test levels: at least 1.70 at 0.2 and 1.54 at 0.8 [M].
 - Rejected: a dark outline round the badge (new geometry, moves the pins of R03-G21-04); no light on the sector (the
   badge is 1 … 7 pixels at 256 [M], too small to show a selection alone).
@@ -168,7 +173,8 @@ Mean encoded luminance added to the chosen part, start pictures at the first tic
   nearer ones too, and FR-008's order would break. **Decision:** while a flower is chosen, the petals of every head are
   drawn in class 13, the others with strength 0. Class 5 is then empty.
 - With strength 0 the variant takes the base path through a branch, so those pixels stay bit-identical. A test draws two
-  overlapping heads and compares the pixels outside the chosen one.
+  overlapping heads without the glow and compares the pixels outside the chosen one: with the glow the soft knee of the
+  chosen flower would reach its neighbours.
 - `translucentClasses` gains 13. In the program order each variant follows its base class; 13 follows 5 at the end.
 - **The mark of a slot.** Its code says only free or locked. The loop variant finds the slot from the angle of
   `v_world` and the loop length already in `u_dial.x`. No fourth uniform.
@@ -187,7 +193,9 @@ Mean encoded luminance added to the chosen part, start pictures at the first tic
 - Flowers and pointer are meshes at the drawn present, moved with `BloomShading.moved`. In a step the corolla can come
   from the upper snapshot, so the drawing hands over both. A closed corolla (height 0) is not pickable.
 - The pointer stands for the slot nearest to its drawn angle, `BloomShading.markSlot`. Half-way counts for the later
-  slot. No test touches it exactly half-way, where the last bit of an angle decides. In pg-001 the step from tick 2 to 3
+  slot. No test touches it or asks
+  `markSlot` exactly half-way, where the last bit of an angle decides: at 10 of the 35 half-way angles of the loops
+  2 … 8 the formula gives the earlier slot (computed at analyze). In pg-001 the step from tick 2 to 3
   has 19 frames; at frame 10 the pointer stands for slot 0 and is visible, up to frame 8 petals hide it (ray test [M]).
 - The trail field is one flat ring (`Mesh.band`) at the bed's top from radius 2.20 to 0.20 beyond the last tick. Field
   and cursor ring are excluded from the 22-point fallback, so a drag that starts beside them orbits, unless a bead is
@@ -215,8 +223,8 @@ neighbour costs nothing and is announced.
 | Row | Piece | Cells | Ids | Set, marked, framed |
 |---|---|---|---|---|
 | slots, always | `PuzzleSlotStrip` | 2 … 8 | slot s | wind blows; acts next; chosen |
-| winds, with a slot chosen | `PuzzleSlotStrip` | 3 … 5 | 0 calm, k + 1 flower k | the slot's wind; never; candidate |
-| ticks, always | `PuzzlePanelRow` with `PuzzlePanelButton` | 2 | — | "Earlier", "Later" |
+| winds, with a slot chosen | `PuzzleTimeStrip`, its slots | 3 … 5 | 0 calm, k + 1 flower k | the slot's wind; never; candidate |
+| ticks, always | `PuzzleTimeStrip`, its two buttons | 2 | — | "Earlier", "Later" |
 
 - The wind id is the value of `GustLoop`, so a press needs no table.
 - Widths: 8 · 44 = 352 of 366 points at 390; 351 and 296 usable points at 375 and 320 give two rows of four (contract

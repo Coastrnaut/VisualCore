@@ -10,6 +10,8 @@ here)
 **Corrected at tasks, 2026-12-27**: the nine faults found while drafting (K1 … K9) are settled in the documents. The
 list stands at the end of plan.md.
 
+**Corrected at analyze, 2026-12-27**: A1 … A17, listed there too. No task was added or removed.
+
 **Format**: `- [ ] T-R03G2106-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` runs beside the other owners' open tasks, because it writes other files; `[USn]` names the user story
 of spec.md; the owner is the lead or one agent A … I. `T-0NN` is short for `T-R03G2106-0NN`; FR-0NN and SC-0NN are short
@@ -93,8 +95,9 @@ a physical destination, and no simulator figure is a device figure.
 - **This gate has no VisualCore window**: no change below `Packages/VisualCore` or `Packages/VisualCoreRendering`, no
   API update and no reference regression. T-049 proves it.
 - **Free now:** T-001 … T-004, the highlight in the CPU twin (T-017 … T-019) and every draft.
-- **Only after R03-G17-06, R03-G18-06 and R03-G19-06 are recorded as passed:** the host layer (T-038, T-039) and the iOS
-  layer (T-040). No private copy bridges the wait.
+- **No install waits for a sibling's record.** T-038 … T-040 need the four commits of §State in HEAD, and they are. If
+  R03-G17-06, R03-G18-06 or R03-G19-06 still changes an adopted piece, the lead reads that commit, and the host and
+  simulator rows of this gate run again on the new HEAD.
 - Before each install `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing and
   `git status --short Packages .github` shows no foreign file. Nothing is edited while a run compiles the working tree.
 - **Commits:** by the lead, explicit paths, no trailers, the gate's name in every subject. Each push follows a
@@ -182,7 +185,8 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
 - [ ] T-R03G2106-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine. The first four take 57 … 115 s each and use every core.
-    `ray_model.py` is put into the ignored folder of the lead scripts first (K4).
+    All
+    five scripts are in the ignored folder of the lead scripts, `ray_model.py` too (K4).
   - Expected: walks: at most 1 flash from the starts and 2 on the targets at rest 6. Series: never above 3. Badge to
     sector at least 1.64 and 1.54; means of raised to low petals at least 2.31. The ray rows of research D9, 0 of 100
     levels with a bead near 150 degrees. All are predictions, never evidence of the Swift code.
@@ -197,8 +201,8 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Depends on: nothing; an idle machine.
 - [ ] T-R03G2106-004 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
-    `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json` (version 1, no
-    transcripts; agent D owns it afterwards).
+    `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json` (`{ "version": 1,
+    "transcripts": [] }`, no `digest`, so no "RECORD" is committed; agent D owns it afterwards).
   - Work: `PhaseGardenExperience` and `PhaseGardenExperienceTests` gain `VisualCoreUI` (package `VisualCoreRendering`,
     iOS only), as `PendulumTimeglassExperience` has it. `PhaseGardenSceneTests` gains `resources: [.copy("Fixtures")]`.
     Commit.
@@ -400,11 +404,15 @@ transcripts keep the limits and leave the fingerprint unchanged.
 - [ ] T-R03G2106-017 [P] [US3] (agent F) Tests of the highlight twin, written first.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenHighlightTwinTests.swift` (new).
   - Work: 9 tests with an oracle of their own and no controller type. Tests:
-    - `zeroGainIsBitEqual`: every surface, every look and palette, gain 0;
+    - `zeroGainIsBitEqual`: every surface, every look and palette, gain 0: bit-equal to the expression of `<base>`,
+      written out in the test from `LitShading` and `GlassShading`, never to a call without the argument, which is the
+      same call;
     - `petalRatiosHold`: every palette and flower, gains 0.2 and 0.8: mean of raised over mean of low petals at least
-      1.5, and petal by petal at the same film; no ratio falls against gain 0;
+      1.5, and petal by petal at the same film, 1.83 within 1e-9; over two films no ratio falls below the smaller of its
+      value at gain 0 and 1.83, within 1e-9 (a ratio above 1.83 does fall);
     - `badgeRatioHolds`: at least 1.5 on top faces with the sector in use at the wind crest, at both gains; on every
-      other normal that faces the camera it does not fall;
+      other normal that faces the camera it stays at or above the smaller of 1.5 and its value at gain 0 (it does fall
+      on some);
     - `everyPieceRises`: sector, badge, mark, stem, tag, corolla, raised and low petal, bead: up at 0.2 and more at
       0.8, each as a `PROBE` line;
     - `highlightedLuminanceStaysUnderTheCaps`: linear luminance at most 0.26 for a sector and 0.40 else, below 0.55;
@@ -412,8 +420,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
     - `rolePerClass`: the part's own colour; zero for every class that is never lit;
     - `litPartsGetNoMoreLight`: weight 1 − bloom for petals and corolla, 1 − presence for a bead: nothing is added at
       full light;
-    - `markSlotFollowsTheAngle`: every slot of every loop length 2 … 8, 4.1 degrees to each side, and half-way the
-      later slot;
+    - `markSlotFollowsTheAngle`: every slot of every loop length 2 … 8, 4.1 degrees to each side, and a tenth of a
+      degree before and after half-way: this slot, then the later one. Exactly half-way is not asserted;
     - `lookDigestIsUnchanged`: the constants of the look are not changed.
   - Expected: `petalRatiosHold` is written first (pre-mortem 1). They pass at T-019.
   - Check: none here.
@@ -450,20 +458,27 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/ExperienceTests/PhaseGardenHighlightParityTests.swift` (new).
   - Work: 10 tests. Frames are drawn at display scale: a test reads the pixel size, it does not assume it. Tests:
     - `unselectedLitStillsAreUnchanged`: nothing selected, no camera set, 256 × 256: the five PNGs equal the sums of
-      `docs/apps/phase-garden/stills-lit/ios27/SHA256SUMS`, as literals, never written;
+      `docs/apps/phase-garden/stills-lit/ios27/SHA256SUMS`, as literals, never written, on iOS 27 only; every version
+      compares the frame before a highlight with the frame after it was cleared, byte for byte;
     - `highlightMatchesTheTwin`: every lit piece within 2/255 at 0.2 and 0.8;
-    - `strengthZeroEqualsTheBaseProgram`: for all five variants, and for a part without codes;
+    - `strengthZeroEqualsTheBaseProgram`: for all five variants; and at gain 0.8 a dial and a flower without codes stay
+      as they are;
     - `variantUniformVectors`: 20, 16, 13, 21 and 17 predicted, at most 32, as `PROBE` lines;
-    - `baseSourcesHoldNoHighlight`: the ten base texts have the digests of `<base>`;
+    - `baseSourcesHoldNoHighlight`: the ten base texts have the digests of `<base>`, as literals: the ten `PROBE
+      shader-digest` lines in the log of run-check `R03-G21-05.sim-27-look-x-c1` (vertex and fragment text through
+      `ShaderSourcePins.digest`; no shader source has changed since). Any class above 14 keeps the `#error` program;
     - `variantsStandInTheDrawOrder`: each after its base class, 13 last; a selected slot and flower are still drawn;
-    - `onlyTheChosenHeadChanges`: two heads that overlap: outside the chosen flower every pixel stays, and no petal is
-      drawn over a nearer head (pre-mortem 3);
+    - `onlyTheChosenHeadChanges`: two heads that overlap, **drawn without the glow**: outside the chosen flower's
+      silhouette, trail included and grown by one pixel, every pixel stays, and no petal is drawn over a nearer head
+      (pre-mortem 3);
     - `wholeSelectionsRise`: slot 1, 3, 4 and flower 1 on pg-001, 041, 081: the mean encoded luminance over all visible
       pixels of the selection rises by at least 0.05 at 0.2 and by more at 0.8, without pixels lit by bloom or present
       light;
-    - `everyVisiblePieceRises`: all other slots and flowers of the three levels, and each single piece; a part without
-      a visible pixel is named in a `PROBE` line and not tested;
-    - `highlightDoesNotGlow`: no highlighted pixel free of bloom and present light lies above 0.40 by more than one
+    - `everyVisiblePieceRises`: all other slots and flowers of the three levels, and each
+      single piece, again without pixels lit by bloom or present light, which get no highlight; a part without such a
+      pixel is named in a `PROBE` line and not tested;
+    - `highlightDoesNotGlow`: **drawn without the glow**, whose knee may add 0.0142: no highlighted pixel free of bloom
+      and present light, nor within one pixel of such a part, lies above 0.40 by more than one
       8-bit step in linear light; the largest is a `PROBE` line.
   - Expected: they pass at T-041.
   - Check: none here.
@@ -472,8 +487,9 @@ transcripts keep the limits and leave the fingerprint unchanged.
 - [ ] T-R03G2106-021 [US3] (agent G) The five highlight variants.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift`.
   - Work: classes 10 … 14 by contracts/interaction.md §Shader surface, each with its base class's program number and
-    vertex text; the mark's slot from its angle; one line per rule and the shared `vc_` functions, none redefined. The
-    added lines are Swift interpolations that are empty for the ten base programs.
+    vertex text, found by `programSource(classIndex:)` and named by `fragmentName`; the mark's slot from its angle; one
+    line per rule and the shared `vc_` functions, none redefined. The added lines are Swift interpolations that are
+    empty for the ten base programs.
   - Expected: T-020 passes at T-041, and the 5 tests of `PhaseGardenLookParityTests` pass unedited.
   - Check: none here.
   - Requirements: FR-008; SC-007; §Portability of spec.md.
@@ -484,7 +500,8 @@ transcripts keep the limits and leave the fingerprint unchanged.
   - Work: `drawnPresent`, `drawnSnapshot`, `drawnUpper`, `setHighlight(_:gain:)`: the parts of the selection change
     their class; while a flower is chosen the petals of every head move to class 13, the others with strength 0;
     `translucentClasses` is 5 and 13. The flat drawing gains `camera`, nil for the authored one, and the lit one hands
-    its own on. No GL call in a setter; `releaseGPU` and a tier change keep camera and highlight.
+    its own on. No GL call in a setter; `releaseGPU`, a tier change, a new scene and an orbit
+    (`reorder()`) keep the classes and strengths. A part in `uncoded` is never highlighted.
   - Expected: T-020 and T-029 pass on the simulator.
   - Check: none here.
   - Requirements: FR-002, FR-007, FR-008; SC-004, SC-007.
@@ -576,8 +593,9 @@ action lists and fingerprints.
   - Depends on: T-024, T-026.
 - [ ] T-R03G2106-028 [US4] (agent B) `command` and `accessibility`.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`.
-  - Work: an unknown id first, then the step of T-016, then the command, then the output. Cycling through
-    `SceneSelectionCycle`, tick moves through `TickScrub.moved`.
+  - Work: an unknown id first, then the step of T-016, then the command, then the output. `.resetView` is known with −1
+    and with every element id. "Wind loop" decrement with nothing selected is `selectSlot(0)`, not `previousSlot`.
+    Cycling through `SceneSelectionCycle`, tick moves through `TickScrub.moved`.
   - Expected: T-026, `commandEndsTheTouch` and `unknownElementChangesNothing` pass at T-038.
   - Check: none here.
   - Requirements: FR-001, FR-009, FR-010, FR-011.
@@ -703,8 +721,7 @@ series and simulator frames of the fastest input keep the flash rules.
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G2106-038 (lead) Install picking, controller, input map and their tests; pin the digest. **Opens only when
-  R03-G17-06, R03-G18-06 and R03-G19-06 are recorded as passed.**
+- [ ] T-R03G2106-038 (lead) Install picking, controller, input map and their tests; pin the digest.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenPicking.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInteraction.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenInputMap.swift`;
@@ -722,7 +739,9 @@ series and simulator frames of the fastest input keep the flash rules.
 - [ ] T-R03G2106-039 (lead) Install the pacing tests, run the whole scene bundle, commit the host layer.
   - Files: `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenPacingTests.swift`.
   - Expected: 9 pacing tests. The scene bundle passes with 63 + 9 + 47 + 9 = 128 tests, the look and scene digests
-    unchanged; the new suites take at most 30 s together as the logs print it. Commit, scan, push.
+    unchanged; the new suites take at most 30 s together as the logs print it. If `host-scene-all` took over 60 s
+    longer than `host-look-all` of R03-G21-05, `ci-mirror-g` runs before the push and again at T-046 as `-r2`. Commit,
+    scan, push.
   - Check: `pacing-host`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     PhaseGardenPacingTests`.
   - Check: `host-scene-all`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
@@ -813,7 +832,8 @@ series and simulator frames of the fastest input keep the flash rules.
 
 - [ ] T-R03G2106-045 (lead) Documented declarations and the contract's names.
   - Files: `contracts/interaction.md` and data-model.md of the spec directory, when a name differs.
-  - Expected: 0 undocumented three times; the growth over the 487 of T-001 is listed line by line, and every new name
+  - Expected: 0 undocumented three times (the first row counts `///` of the game, the other two the shared names it
+    uses); the growth over the 487 of T-001 is listed line by line, and every new name
     stands in the contract.
   - Check: `documented-decls`: `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden
     --baseline .build/r03g2106-pg-api.txt --update`.
@@ -828,8 +848,8 @@ series and simulator frames of the fastest input keep the flash rules.
   - Work: read the filter of Phase Garden's group again from `ci.yml` first: R03-G22-06 shares it, and a game may have
     moved. If it differs, plan.md and this argv are corrected before the run.
   - Expected: exit 0, about 363 … 393 s *(estimate)*. Past 432 s it is repeated once on an idle machine and the value
-    written into `docs/automatedtesting.md`; past 459 s Phase Garden moves to the next free letter, before the push,
-    and both groups are measured. Tests are not cut to fit.
+    written into `docs/automatedtesting.md`; past 459 s Phase Garden moves to the next free letter, before the next
+    push, and both groups are measured. Tests are not cut to fit.
   - Check: `ci-mirror-g`: `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhaseGarden|MoireObservatory'`.
   - Requirements: exit gates of spec.md.
@@ -903,7 +923,7 @@ series and simulator frames of the fastest input keep the flash rules.
 ## Dependencies and order
 
 - **Free now:** T-001, T-002, T-003 (idle machine), T-001 → T-004; F: T-017 → T-018 → T-019; every draft.
-- **Host layer:** T-004, T-008, T-019, T-033 and the three recorded sibling gates → T-038 → T-039 (with T-034).
+- **Host layer:** T-004, T-008, T-019, T-033 (with them D's T-031 and C's T-032) → T-038 → T-039 (with T-034).
 - **iOS layer and simulator:** T-014, T-030, T-036, T-037, T-039 → T-040 → T-041 (first row `sim-27-base`) → T-042 →
   T-043 → T-044.
 - **Agent chains** (drafts, each in its own files):

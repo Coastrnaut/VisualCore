@@ -95,7 +95,7 @@ s is the strength, 0 … 1; colours are linear. A class that is not listed draws
 | slot | sector, gust or calm | cap(c + own colour · 0.5 s, 0.26) |
 | slot | badge | cap(c + wind colour · s, 0.40) |
 | slot | mark | cap(c + frosted or steel · s, 0.40) |
-| flower | stem, tag | cap(c + sap or flower colour · s, 0.40); pips stay |
+| flower | stem, tag | cap(c + sap or flower colour · s, 0.40); pips stay; a flower without codes is not lit |
 | flower | corolla, before the bloom light | cap(c + hue · s, 0.40) |
 | flower | petal, before the share and the bloom light | cap(glass + hue · s, 0.40) · share |
 | flower | bead, before the present light | cap(c + flower colour · s · (1 − presence), 0.40) |
@@ -129,12 +129,14 @@ A camera change goes to the drawing at once and is not paced. The first state is
 - `method` is `touch`, `key`, `accessibility` or `mixed`; id and method together are unique.
 - A step names one input; `drag` takes a part and points of travel, `cancel` and `second-finger` end it. Part names are
   turned into screen points by the test through the shared projection, never stored as pixels.
-- An assistive step is `{ "access": ["loop", "increment"] }`: the element and the name of its action.
+- An assistive step is `{ "access": ["loop", "increment"] }`: the element and the name of its action. "Reset view" is
+  no element's action: `{ "access": ["view", "reset"] }` is `accessibility(.resetView, control: -1, …)`, the container.
 - 61 transcripts: 20 touch, 20 key and 20 accessibility ones, and one `mixed` on pg-041 (SC-001). The first 60 share
   ids, so equality across methods is a comparison of rows. The partner of the orbit is "Reset view", the partner of a
   second finger is the same tick moved back.
-- `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` and are pinned
-  after two equal host runs.
+- `actions` and `ticks` are written by hand from the spec. `fingerprint` and `digest` start as `RECORD` in
+  the working tree and are pinned after two equal host runs. The committed starter file is
+  `{ "version": 1, "transcripts": [] }`, without a `digest`.
 - `{ "drag": ["field", -48, 0], "during": { "key": "left" } }` gives a command before the finger is lifted. The `mixed`
   transcript has four such steps: a key, a button press, an assistive action and one for an unknown element.
 - An unknown version, step or level fails the test.
