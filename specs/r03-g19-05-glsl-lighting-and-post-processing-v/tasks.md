@@ -813,12 +813,12 @@ Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, two med
 - [ ] T-R03G1905-048 Add one iOS test of the recode bounds: `codings` grows by at most the allowed parts for one toggle
   and for one tick and by 0 within a step, and unchanged parts keep their renderer; delete a witness that stays unused,
   per spec §Nonfunctional guardrails, Cost (partial).
-- [ ] T-R03G1905-049 Use `partPrograms` in the program table or remove it from code and contract, per
-  contracts/shaders.md §Swift members (unrequested).
-- [ ] T-R03G1905-050 Correct the documents: 1,024 px for the glow band, the name of the class-order test, three
-  "proposed" or "not yet built" headings, the empty probe results of research D3, per T-R03G1905-041 (contradicts).
+- [X] T-R03G1905-049 Use `partPrograms` in the program table or remove it from code and contract, per
+  contracts/shaders.md §Swift members (unrequested). — Verified 2026-12-27: commit cf1a840b9: `table` reads its programs from `partPrograms`.
+- [X] T-R03G1905-050 Correct the documents: 1,024 px for the glow band, the name of the class-order test, three
+  "proposed" or "not yet built" headings, the empty probe results of research D3, per T-R03G1905-041 (contradicts). — Verified 2026-12-27: 1,024 px, the test name and the headings are corrected; research D3 has the probe results.
 - [ ] T-R03G1905-051 Print the digests of the 8 expanded shader sources in the parity suite; list the real probe names
   in spec and plan, per contracts/shaders.md (missing).
-- [ ] T-R03G1905-052 Correct the README row (no hourglass part exists), the record name in the tick of T-034, the
+- [X] T-R03G1905-052 Correct the README row (no hourglass part exists), the record name in the tick of T-034, the
   wording
-  of the tick of T-030, and list `amplitudeSum` as a reason that cannot fire, per CLAUDE.md rule 16 (contradicts).
+  of the tick of T-030, and list `amplitudeSum` as a reason that cannot fire, per CLAUDE.md rule 16 (contradicts). — Verified 2026-12-27: README row, the ticks of T-030 and T-034 and the reason `amplitudeSum` are corrected.

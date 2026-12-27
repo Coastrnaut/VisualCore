@@ -957,8 +957,8 @@ drawing code.
   `partUpdates` rises once per changed order); then correct the tick of T-026, per FR-R03G1805-002, 009 (partial).
 - [ ] T-R03G1805-046 Draw one shells part without codes: `codeReason` names it, its pixels stay under the 0.25 cap, the
   other parts are unchanged, per spec §Edge Cases (partial).
-- [ ] T-R03G1805-047 Assert the full field name in the refusal of a backdrop channel of 0.06, per FR-R03G1805-011
-  (partial).
-- [ ] T-R03G1805-048 Name the owner gate for lifting the test helpers `withoutLastVertex` and the uniform-count scene in
+- [X] T-R03G1805-047 Assert the full field name in the refusal of a backdrop channel of 0.06, per FR-R03G1805-011
+  (partial). — Verified 2026-12-27: `host-look-r3` exit 0, 39 tests; the refusal is compared with `backdrop.abyss.inner.g`; digest unchanged.
+- [X] T-R03G1805-048 Name the owner gate for lifting the test helpers `withoutLastVertex` and the uniform-count scene in
   the hand-over, and correct the five stale "not built" lines of plan, research, spec and contracts, per CLAUDE.md
-  rule 13 (contradicts).
+  rule 13 (contradicts). — Verified 2026-12-27: the hand-over names R03-G21-05; no document of this directory says "not built" outside this task.

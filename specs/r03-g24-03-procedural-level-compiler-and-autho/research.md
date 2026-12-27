@@ -259,7 +259,8 @@ moves, not the 5 of the spec's proposal table (band 5 allows 5 … 6).
 
 ## D9 — The probe
 
-`SnowflakeFoundryCurriculumProbeTests`: CI mode (100 attempts per band, seeds as D6, under 2 s per band by D2's rate)
+`SnowflakeFoundryCurriculumProbeTests`: CI mode (100 attempts per band, seeds as D6; measured 0.22 … 1.31 s, band index
+4 11.97 s and so in two halves)
 and full mode (`VC_PROBE_FULL=1`, 1,000 per band, run alone; about 47 s serial for band 5 by its cell-ticks, so the
 bands are split into 13 attempt ranges, one case each, below). Each prints `PROBE band <b> mode ci|full range <x>…<y>
 attempts <a> accepted <n> rejections <reason>=<count>… moves <m>=<count>… locks <l>=<count>… growths <g> seconds <t>`

@@ -881,15 +881,15 @@ prints 6,560.
 
 Round 1 of 2026-12-27 (independent review at `98b24e3ee`): six findings, none critical or high, no behaviour gap.
 
-- [ ] T-R03G1705-052 Add refusal cases to `PhotonOrchardLookTests`: a later palette whose backdrop has another outer
+- [X] T-R03G1705-052 Add refusal cases to `PhotonOrchardLookTests`: a later palette whose backdrop has another outer
   channel, another radius and another falloff, each with its field and value; add the check to the refusal order of
-  research D9; run the look suite again with an unchanged digest, per spec §Input schema (partial).
-- [ ] T-R03G1705-053 Correct the leaf tint of spec §Input schema to (0.066, 0.176, 0.088), citing A32 (contradicts).
-- [ ] T-R03G1705-054 Correct the tick of T-016: the leaf tint moved once (A32), per T-R03G1705-016 (contradicts).
-- [ ] T-R03G1705-055 List `amplitudeSum` as a reason that cannot fire in spec §Lessons, the table of this file and D9,
+  research D9; run the look suite again with an unchanged digest, per spec §Input schema (partial). — Verified 2026-12-27: `host-look-r4` exit 0, 40 tests, `backdropsShareTheirOuterShape` passed; digest a0113e2c…1b044b unchanged; D9 lists the check.
+- [X] T-R03G1705-053 Correct the leaf tint of spec §Input schema to (0.066, 0.176, 0.088), citing A32 (contradicts). — Verified 2026-12-27: spec §Input schema says (0.066, 0.176, 0.088) and cites A32.
+- [X] T-R03G1705-054 Correct the tick of T-016: the leaf tint moved once (A32), per T-R03G1705-016 (contradicts). — Verified 2026-12-27: the tick of T-016 says that the leaf tint moved once (A32).
+- [X] T-R03G1705-055 List `amplitudeSum` as a reason that cannot fire in spec §Lessons, the table of this file and D9,
   per
-  FR-R03G1705-011 (contradicts).
-- [ ] T-R03G1705-056 Record the accepted values (leaf tint A32, tier-0 glow A33, look digest) in plan §Implementation
-  decisions, per T-R03G1705-016 (partial).
-- [ ] T-R03G1705-057 Correct three file headers that cite FR 013, the heading "Proposed files (not yet built)" and the
-  digest ending in the tick of T-015, per T-R03G1705-049 (contradicts).
+  FR-R03G1705-011 (contradicts). — Verified 2026-12-27: spec §Lessons, the table above and research D9 name `amplitudeSum` as a reason that cannot fire.
+- [X] T-R03G1705-056 Record the accepted values (leaf tint A32, tier-0 glow A33, look digest) in plan §Implementation
+  decisions, per T-R03G1705-016 (partial). — Verified 2026-12-27: plan §Implementation decisions has the leaf tint (A32), the tier-0 glow (A33) and the digest.
+- [X] T-R03G1705-057 Correct three file headers that cite FR 013, the heading "Proposed files (not yet built)" and the
+  digest ending in the tick of T-015, per T-R03G1705-049 (contradicts). — Verified 2026-12-27: no file of the game or the plan has "FR 013" or the old heading; the digest ending is 1b044b.

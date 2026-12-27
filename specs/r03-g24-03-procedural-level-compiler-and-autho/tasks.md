@@ -559,9 +559,11 @@ oracles.
   writes nothing, the resource unchanged (`git hash-object` before and after). Check: run-check `probe`. After: 049.
   Refs: FR-R03G2403-009. — Verified 2026-12-26: `probe` exit 0, 6 tests; attempts = accepted + rejections in five bands;
   the resource kept its bytes.
-- [ ] T-R03G2403-051 [US2] (Lead) First RECORD run. Expected: exit 0, 13 suites (8 old, 5 new), more than 119 tests,
+- [X] T-R03G2403-051 [US2] (Lead) First RECORD run. Expected: exit 0, 13 suites (8 old, 5 new), more than 119 tests,
   no case over 30 s, `PROBE curriculum-digest` printed. A counter case above 10 s serial (read alone) is split by
-  draft range. Check: run-check `host-core`. After: 050. Refs: all requirements (the RECORD run; 055 is the proof).
+  draft range. Check: run-check `host-core`. After: 050. Refs: all requirements (the RECORD run; 055 is the proof). —
+  Verified 2026-12-27: `host-core` exit 0, 179 tests in 13 suites (more than 119); counter cases at most 7.23 s when
+  read alone (`host-core-serial-r2`).
 - [X] T-R03G2403-052 [US2] (Lead) Second RECORD run on the same tree. Expected: the same test count and digest as 051,
   equal to `modelDigest`; if not, no pin is written. Check: run-check `host-core-r2`. After: 051. Refs:
   FR-R03G2403-010, SC-R03G2403-004. — Verified 2026-12-26: `host-core-r2` exit 0, 179 tests in 13 suites and digest
@@ -572,19 +574,22 @@ oracles.
 - [X] T-R03G2403-054 [US2] (Lead) Pin set. Expected: "Test run with 1 test in 1 suite passed". Check: run-check
   `pin-set`. After: 053. Refs: SC-R03G2403-004. — Verified 2026-12-26: `pin-set` exit 0: Test run with 1 test in 1 suite
   passed.
-- [ ] T-R03G2403-055 (Lead) The whole target on the sealing tree. Expected: 14 suites; one test more than 051; the 119
+- [X] T-R03G2403-055 (Lead) The whole target on the sealing tree. Expected: 14 suites; one test more than 051; the 119
   old tests and their pins unchanged (`git diff --stat` shows no R03-G24-01/02 file); every case at most 30 s. Check:
-  run-check `host-core-r3`. After: 054. Refs: SC-R03G2403-001 … SC-R03G2403-008.
+  run-check `host-core-r3`. After: 054. Refs: SC-R03G2403-001 … SC-R03G2403-008. — Verified 2026-12-27: `host-core-r3`
+  exit 0, 180 tests in 14 suites, one more than 051.
 - [X] T-R03G2403-056 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-seconds-release`
   printed (estimate 2 … 6 s), not asserted. Check: run-check `compile-time`. After: 055. Refs: spec §Nonfunctional
   guardrails. — Verified 2026-12-27: `compile-time` 1 test, 0.75 s in Release.
-- [ ] T-R03G2403-057 (Lead) Static checks and neighbours. Expected: `documented-decls` prints 205 (136 + 69) and 0
+- [X] T-R03G2403-057 (Lead) Static checks and neighbours. Expected: `documented-decls` prints 205 (136 + 69) and 0
   undocumented (another figure is explained and the contract corrected); `documented-api` 0 undocumented;
   `type-check-scan` without a warning naming a Snowflake Foundry file (after a cold stop at 540 s the rerun reuses the
   cache); `round03-curricula` every curriculum suite passes, count quoted (split by game if it nears 540 s);
   `api-baseline` PASS with N + 9 (Branch A) or N (Branch B), plus whatever other gates committed since. Check:
   run-checks `documented-decls`, `documented-api`, `type-check-scan`, `round03-curricula` and `api-baseline`, read one
-  by one. After: 056. Refs: FR-R03G2403-012, SC-R03G2403-008.
+  by one. After: 056. Refs: FR-R03G2403-012, SC-R03G2403-008. — Verified 2026-12-27: `documented-decls` 205 and 0
+  undocumented; `documented-api`, `type-check-scan` and `api-baseline` exit 0; `round03-curricula` exit 0, 616 tests in
+  25 runs.
 - [X] T-R03G2403-058 (Lead) **Curriculum commit**: three Core sources, six test files, the resource, the one-line
   `Package.swift` hunk, the pin, the check records, the ticks. Expected: `git show --stat HEAD` lists only these; the
   staged resource equals the tested one. Check: `git show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0;
@@ -863,12 +868,26 @@ Made by `/speckit-analyze` (findings N1 … N22 in its report); no box was ticke
 
 Round 1 of 2026-12-27 (independent review at `98b24e3ee`): five findings, no wrong level or digest.
 
-- [ ] T-R03G2403-070 Add a default test in which `compileBand` succeeds: band 0 of the standard manifest equals the
-  stored entries 0 … 19, and its rejections total their generated attempts, per US1 and FR-R03G2403-001 (missing).
-- [ ] T-R03G2403-071 Add a table test of the place refusals: bands −1 and 5, slots 1 and 20, `placed` at index 20 for a
-  band-0 entry, `authoredEntry` −1 and 10, per T-R03G2403-025 (partial).
+- [X] T-R03G2403-070 Add a default test in which `compileBand` succeeds: band 0 of the standard manifest equals the
+  stored entries 0 … 19, and its rejections total their generated attempts, per US1 and FR-R03G2403-001 (missing). —
+  Verified 2026-12-27: `band-compile` exit 0; `compileBandReturnsTheStoredBand` passed.
+- [X] T-R03G2403-071 Add a table test of the place refusals: bands −1 and 5, slots 1 and 20, `placed` at index 20 for a
+  band-0 entry, `authoredEntry` −1 and 10, per T-R03G2403-025 (partial). — Verified 2026-12-27: `band-compile` exit 0;
+  `placesOutsideTheCatalogAreRefused` passed.
 - [ ] T-R03G2403-072 Repeat the serial readings with the oracle suite in the filter and split a case that stays above
   10 s, per T-R03G2403-051 (partial).
-- [ ] T-R03G2403-073 Correct the test counts, the refusal list and the "proposed" lines of contract, spec and
+- [X] T-R03G2403-073 Correct the test counts, the refusal list and the "proposed" lines of contract, spec and
   quickstart,
-  per T-R03G2403-067 (contradicts).
+  per T-R03G2403-067 (contradicts). — Verified 2026-12-27: counts, refusal list and state words corrected in contract,
+  spec and quickstart.
+
+Hand-over of 2026-12-27 (CLAUDE.md rule 13), found by the round 1 reviews. Snowflake Foundry and Geode Locksmith share
+four helpers that
+the next gate which changes `Packages/VisualCore` lifts; the first of R03-G24-04 and R03-G25-04 to implement does it
+when
+no earlier gate did:
+
+- an overload of `CurriculumBandAssembly.assemble` that stamps slot and attempt;
+- `HexSymmetry` with the facet index and the sorted images;
+- the check of an entry's place beside `CurriculumDocument.decodeCatalog`;
+- `CurriculumRepair` with the choice of the fewest left.

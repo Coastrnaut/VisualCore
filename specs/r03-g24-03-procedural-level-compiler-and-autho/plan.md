@@ -234,8 +234,9 @@ files over; the lead retests every file before a task is ticked.
 - `SnowflakeFoundryCurriculumTests.rangeIsUniqueAndProven(range:)`: solve (`solved`, count 1, target = stored
   target), `verifyCertificate` to 1, `verify`. `SnowflakeFoundryOracleTests.plainOraclesAndCertifyAgree(range:)`:
   `plainCount` 1, `breadthFirst` depth = moves, `certify` with depth = moves giving one solved state and shortest =
-  moves. Both over `ProofRange`: bands 0 … 3 whole, band 4 in slots 0…4, 5…9, 10…14, 15…19 (8 cases; a `ProofRange`
-  slot is a band-order position). Estimate: band 5 about 2.5 s serial per range.
+  moves. Both over `ProofRange`: bands 0 … 3 whole, band 4 in slots 0…4, 5…9, 10…14, 15…16, 17…19 (9 cases, split on
+  2026-12-27 after a
+  reading of 10.62 s; a `ProofRange` slot is a band-order position). Estimate: band 5 about 2.5 s serial per range.
 - `SnowflakeFoundryRecompileTests.rangeRecompilesByteForByte(range:)` over nine `RecompileRange` cases: bands 0 … 3 one
   each (estimate ≤ 1.6 s), band 4 {a0, a1, 2 … 7} 6.3 s, {8 … 11} 7.4 s, {12 … 14} 6.9 s, {15 … 17} 7.5 s, {18 … 19}
   2.6 s (estimates). Each compares recompiled canonical entry bytes with the stored ones and prints `PROBE recompile

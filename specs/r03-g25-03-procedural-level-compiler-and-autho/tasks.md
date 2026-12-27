@@ -875,10 +875,24 @@ tasks step are all settled, each as recommended there, by A1 … A16 in order; A
 
 Round 1 of 2026-12-27 (independent review at `98b24e3ee`): three findings, no wrong level or digest.
 
-- [ ] T-R03G2503-072 Add a default test of the public `compileBand`: band 0 equals the stored entries 0 … 19; bands −1
+- [X] T-R03G2503-072 Add a default test of the public `compileBand`: band 0 equals the stored entries 0 … 19; bands −1
   and
-  5 are refused, per US1 and FR-R03G2503-001, 012 (missing).
-- [ ] T-R03G2503-073 Correct the "proposed" lines of spec, data model and contracts and drop the README text of the
+  5 are refused, per US1 and FR-R03G2503-001, 012 (missing). — Verified 2026-12-27: `band-compile` exit 0;
+  `compileBandReturnsTheStoredBand` passed.
+- [X] T-R03G2503-073 Correct the "proposed" lines of spec, data model and contracts and drop the README text of the
   branch
-  that did not run, per T-R03G2503-069 (contradicts).
-- [ ] T-R03G2503-074 Name `host-core-serial` as the serial reading in the tick of T-052 (contradicts).
+  that did not run, per T-R03G2503-069 (contradicts). — Verified 2026-12-27: no "proposed" line is left in spec, data
+  model or contracts; the README text of the unused branch is gone.
+- [X] T-R03G2503-074 Name `host-core-serial` as the serial reading in the tick of T-052 (contradicts). — Verified
+  2026-12-27: the tick of T-052 names `host-core-serial`.
+
+Hand-over of 2026-12-27 (CLAUDE.md rule 13), found by the round 1 reviews. Geode Locksmith and Snowflake Foundry share
+four helpers that
+the next gate which changes `Packages/VisualCore` lifts; the first of R03-G24-04 and R03-G25-04 to implement does it
+when
+no earlier gate did:
+
+- an overload of `CurriculumBandAssembly.assemble` that stamps slot and attempt;
+- `HexSymmetry` with the facet index and the sorted images;
+- the check of an entry's place beside `CurriculumDocument.decodeCatalog`;
+- `CurriculumRepair` with the choice of the fewest left.

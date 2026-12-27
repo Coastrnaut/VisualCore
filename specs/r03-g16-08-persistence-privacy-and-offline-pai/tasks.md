@@ -864,21 +864,21 @@ data-model.md and plan.md.
 Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in shipped code;
 seven low gaps in tests and documents.
 
-- [ ] T-R03G1608-042 (lead) Take both refusal paths through the engine in `ColorVaultsExperienceCoreTests.swift`: a
+- [X] T-R03G1608-042 (lead) Take both refusal paths through the engine in `ColorVaultsExperienceCoreTests.swift`: a
   schema 3 snapshot gives `snapshot.newer-schema`, a malformed payload `snapshot.corrupt` with its typed reason in the
-  text, and the digest is unchanged, per FR-R03G1608-008 (partial).
-- [ ] T-R03G1608-043 (lead) Let `theBuiltSaveAndTheBoundFit` in `ColorVaultsSaveTests.swift` prove that no board of the
-  catalog has a longer play object than the one it uses, per FR-R03G1608-011 (partial).
+  text, and the digest is unchanged, per FR-R03G1608-008 (partial). — Verified 2026-12-27: `persist-27-r2` and `ci-mirror-f-r2` exit 0; both refusals go through the engine, the digest stays.
+- [X] T-R03G1608-043 (lead) Let `theBuiltSaveAndTheBoundFit` in `ColorVaultsSaveTests.swift` prove that no board of the
+  catalog has a longer play object than the one it uses, per FR-R03G1608-011 (partial). — Verified 2026-12-27: `ci-mirror-f-r2` exit 0; `theBuiltSaveAndTheBoundFit` reads 40,800 boards and finds no longer play object.
 - [X] T-R03G1608-044 (lead) Correct `docs/automatedtesting.md` (what is timed and its range; eight games unedited, Polar
   Waveglass in its two sources) and the date of the `README.md` row, per T-R03G1608-036 (contradicts). — Verified
   2026-12-27: both documents corrected; `validate_docs.py` exit 0.
 - [X] T-R03G1608-045 (lead) Correct the form of the malformed fixture entries in `data-model.md`, the call
   `ColorVaultsPuzzle(level:).isBoard(_:)` in `contracts/persistence.md` and the status line of `plan.md`, per
   T-R03G1608-039 (contradicts). — Verified 2026-12-27: data-model.md, contracts/persistence.md and plan.md corrected.
-- [ ] T-R03G1608-046 (lead) Replace the own `Driver` of `ColorVaultsPersistenceStillTests.swift` by the shared
-  `CoreDriver`, per FR-R03G1608-012 (contradicts).
+- [X] T-R03G1608-046 (lead) Replace the own `Driver` of `ColorVaultsPersistenceStillTests.swift` by the shared
+  `CoreDriver`, per FR-R03G1608-012 (contradicts). — Verified 2026-12-27: the still test uses `CoreDriver`; `persist-27-r2` exit 0.
 - [X] T-R03G1608-047 (lead) Write down the hand-over of the JSON-edit helper that ten round-three save tests repeat: the
   next gate that changes `PuzzleSaveAlteration` in VisualCore lifts it, per FR-R03G1608-012 (contradicts). — Verified
   2026-12-27: the hand-over stands above, with the first caller named.
-- [ ] T-R03G1608-048 (lead) Repeat the rows of the edited tests: `cv-save-pinned-r2`, `ci-mirror-f-r2`, and from a new
-  export `sim-build-27-r2`, `persist-27-r2`, per "Later code commits" (partial).
+- [X] T-R03G1608-048 (lead) Repeat the rows of the edited tests: `cv-save-pinned-r2`, `ci-mirror-f-r2`, and from a new
+  export `sim-build-27-r2`, `persist-27-r2`, per "Later code commits" (partial). — Verified 2026-12-27: `cv-save-pinned-r2` 38 tests, `ci-mirror-f-r2` 371 tests, `sim-build-27-r2` and `persist-27-r2` (59 tests) exit 0 at commit cf1a840b9.
