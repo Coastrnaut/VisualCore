@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SnowflakeFoundrySceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests",
+  "elapsed_seconds": 85.844,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:37:54+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.host-scene-r2.log",
+  "log_sha256": "979293224365d6d3f550f8b3818dea1d2629a4c923aec947e8000dac345c1ba8",
+  "name": "host-scene-r2",
+  "started": "2026-12-27T13:36:28+00:00",
+  "timed_out": false
+}

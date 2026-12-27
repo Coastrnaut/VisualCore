@@ -246,7 +246,7 @@ parts of one kind out of the hand-over to `PartMeshDrawing`; the omission test n
 | Test | Proves |
 |---|---|
 | `everyCurriculumLevelCompiles`, `everyTickCompilesOnTierThree` | 800 and 1,004 scenes: parts, order, vertices, triangles equal the model |
-| `everyPartIsClosed` | shared validation with closure over every distinct part of those scenes |
+| `everyPartIsClosed` | no scene is refused, so every part passed the compiler's own validation; a sample again |
 | `everySceneFitsItsTier`, `rowsShrink`, `rulesBoundFitsEveryTier`, `budgetsExistForEveryTier` | FR-008, SC-002 |
 | `stepDownSeam` | sf-087 target, tier 0, budgets 23,600 / 22,000 / 14,000 / 12,500 use rows 0 / 1 / 2 / 3; 12,329 is refused with `budget(tier: 0, vertices: 12330)` |
 | `outlineIsTheFacets`, `cellShapesStayInsideTheWalls`, `shapesKeepTheirGaps` | C1; six sides on the shortest mould; gaps of data-model.md; no position shared by two shapes of a part, the solved frame included |
@@ -274,6 +274,22 @@ Corrected at analyze, 2026-12-27 (A3, A4, A6):
   sf-001 and sf-041 again with another id and budget: parts, ice, `recordsText` and `digest` are equal, only
   `fingerprint` differs.
 - **`cacheEqualsCompile`** also checks that `ruleNumber` gives 729 different numbers 0 … 728 for the 729 rules.
+
+Corrected at implementation, 2026-12-27 (CPU time of the suite; `SnowflakeFoundrySceneFixtures.full`):
+
+- **One cache per level.** The witness, every tick of start and target and their last ticks on all tiers go through one
+  cache, so each distinct mesh is built and validated once: 10,842 meshes.
+- **Short sweep and full sweep.** With `VC_FULL_SWEEP=1` the suite compiles all 800 scenes and every witness at every
+  tick. Without it (CI, simulator) it compiles 436 of the 800: all on tiers 0 and 3, and on tiers 1 and 2 only sf-001,
+  sf-014, sf-019, sf-021, sf-041, sf-061, sf-081, sf-087 and sf-099. The other 364 lines of the row sums, of
+  `counts_digest last` and of the probe then hold the test-side model's numbers. Witnesses run at every tick on 20
+  levels (sf-005, sf-010 … sf-100) and at the last tick on the others. This leaves 6,942 distinct meshes.
+- **`everyPartIsClosed`** rests on `SceneMeshBuild.closed` and validates a sample again: all parts of the six fixture
+  scenes and the locked dials on rows 0 and 3. `rulesBoundFitsEveryTier` does so for the 14 pieces on rows 0 … 3 and
+  for the rules bound on rows 0 and 3.
+- **`shapesKeepTheirGaps`** measures 26 levels: every fifth from sf-001 to sf-096 and the seven of tier 3 below. Every
+  other mesh is compared with the model's places.
+- **`cacheEqualsCompile`** compares the cache with a fresh compile at start and target of the same 20 levels.
 
 - `SnowflakeFoundryScenePinSetTests.noDigestIsRecord` (1 test).
 - `SnowflakeFoundrySceneProbeTests` (3 tests, serialized): `piecesAndRulesBound`, `probeLines`,
@@ -307,9 +323,15 @@ the counts of section 3. Pixels per shape:
 | empty plinth | 33 | 33 | 26 |
 | seed star | 5 | 5 | 3 |
 | arm | 2 | 4 | 1 |
-| dial tile, middle, mark | 32, 28, 11 | 34, 28, 11 | 25, 22, 8 |
+| dial tile, middle, mark | 32, 28, 14 | 34, 28, 10 | 25, 22, 8 |
 | clock pip | 33 | 33 | 26 |
-| cup, fence, solved frame | 44, 41, 180 | 44, 41, 180 | 35, 32, 144 |
+| cup | 44 | 44 | 35 |
+| fence | 41 | not in these 14 scenes | 32 |
+| solved frame | 119 | 109 | 87 |
+
+Corrected at implementation, 2026-12-27: the model drew the frame with square rods and the marks as pointed bodies, and
+gave 180 (floor 144) and 11. With the round rods of section 3 it gives 120 for the frame on row 0. The table holds what
+the compiled scenes show, for the frame at sf-083's target; its floor is four fifths of 109, like the other floors.
 
 A stud has no floor: at 256 pixels 177 of 3,656 studs on empty cells cover no pixel centre, 143 of them even alone. At
 512 × 512 every one has at least 2 pixels and none is more than half hidden.

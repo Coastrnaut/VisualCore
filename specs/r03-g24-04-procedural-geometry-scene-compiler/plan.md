@@ -199,7 +199,7 @@ Reasons and rejected options: [research.md](research.md).
 |---|---|---|
 | 1 | A plinth under a spire cannot be told from a wrong spire on a large mould | `shapesStayVisible`; the sf-081 still read by eye |
 | 2 | The lift changes a stored curriculum | `host-core` and `host-core-gl` directly after the forwards, before any scene code |
-| 3 | The scene suite is slow: up to 6.9 million vertices are checked for closure | seconds of the first `host-scene`; the distinct parts are checked once |
+| 3 | The scene suite is slow: up to 6.9 million vertices are checked for closure | CPU seconds of `host-scene`; each distinct part is checked once; CI runs the short sweep |
 | 4 | Clock and arms cannot reach 100 pixels in the omission check | counted already: 86 and 111; bound 60 (ruling R1) |
 | 5 | Mirrored or shifted facets: a wall stands on the wrong side | `outlineIsTheFacets`, `cellShapesStayInsideTheWalls` on asymmetric moulds |
 | 6 | Small floors fail through another raster rule | first run prints all least values beside the model's |
@@ -225,6 +225,8 @@ Group h (lines 347–348 today) becomes:
 
 No script lists the groups. `docs/automatedtesting.md` names them in prose (first at line 17) and is updated with the
 record. Estimate for h: 311 … 331 s, the sum of Aurora Geode's 170 s, the core suites' 51 s and this gate's 90 … 110 s.
+Corrected at implementation, 2026-12-27: this gate's suites take 65 … 90 s with the short sweep, so h is 286 … 311 s
+here. A runner with fewer and slower cores needs longer: the scene suite alone costs 234 … 381 CPU seconds here.
 R03-G25-04 relies on the move. Above 432 s: a ninth group for Snowflake Foundry with the next free letter, measured
 again before the push. R03-G25-04 reserves the letter i for the same case, so the first gate that needs it takes it.
 
@@ -263,15 +265,15 @@ from sibling gates' records.
 | 13 | `clone-equal-vcr` | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources` | the same | 1 |
 | 14 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | steps 4 … 7 of 7 | 80 |
 | 15 | `probe` | `timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundrySceneProbeTests` | phase 1: pieces and rules bound equal lines 1 … 8 of `probe.txt` | 30 |
-| 16 | `host-scene` | `timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` | 43 tests; prints five digests | 110 |
+| 16 | `host-scene` | `env VC_FULL_SWEEP=1 timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` | 43 tests; prints five digests | 110 |
 | 17 | `host-scene-a2` | as 16 | the same five digests | 110 |
-| 18 | `host-scene-r2` | `timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundrySceneTests` | 44 tests with the pins | 110 |
+| 18 | `host-scene-r2` | `timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundrySceneTests` | 44 tests with the pins, short sweep | 90 |
 | 19 | `pin-set` | `timeout 540 swift test --package-path <ER3> --filter SnowflakeFoundryScenePinSetTests` | no "RECORD" left | 12 |
-| 20 | `probe-r2` | as 15 | 334 lines equal to `probe.txt` (shell comparison) | 70 |
+| 20 | `probe-r2` | as 15, with `env VC_FULL_SWEEP=1` | 334 lines equal to `probe.txt` (shell comparison) | 70 |
 | 21 | `no-copy` | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'try!' -e 'squareRoot' -e 'func neighbours' -- <ER3>/SnowflakeFoundry/Scene/SnowflakeFoundryScene.swift <ER3>/SnowflakeFoundry/Scene/SnowflakeFoundrySceneCompiler.swift <ER3>/SnowflakeFoundry/Scene/SnowflakeFoundrySceneCache.swift` | all three files are printed: no own trigonometry, lattice or growth | 1 |
 | 22 | `build-experience` | `timeout 540 swift build --package-path <ER3> --build-tests` | the manifest and the macOS build | 20 |
 | 23 | `documented-decls` | `python3 scripts/check_public_api.py --packages <ER3>/SnowflakeFoundry --baseline .build/r03g2404-sf-api.txt --update` | 270 declarations, 0 undocumented | 1 |
-| 24 | `ci-mirror-h` | `timeout 540 swift test --package-path <ER3> --filter 'AuroraGeode\|SnowflakeFoundry'` | at most 432 s | 331 |
+| 24 | `ci-mirror-h` | `timeout 540 swift test --package-path <ER3> --filter 'AuroraGeode\|SnowflakeFoundry'` | at most 432 s | 311 |
 | 25 | `ci-mirror-a` | `timeout 540 swift test --package-path <ER3> --filter 'BesselFountain\|GradientLocksmith\|ColorAlchemySpires\|HarmonicArchipelago\|PhotonOrchard\|GeodeLocksmith'` | group a without the game | 350 |
 | 26 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundrySceneTests SnowflakeFoundryExperienceTests --result-name r03g2404-sim-27` | 44 and 4 tests; digests equal the pins | 130 |
 | 27 | `stills-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing SnowflakeFoundryExperienceTests/SnowflakeFoundryStillTests --result-name r03g2404-stills-27` | five PNGs with the hashes of `sim-27` | 30 |

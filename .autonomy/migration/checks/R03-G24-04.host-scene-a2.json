@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "env",
+    "VC_FULL_SWEEP=1",
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "SnowflakeFoundrySceneTests",
+    "--skip",
+    "SnowflakeFoundryScenePinSetTests"
+  ],
+  "command": "env VC_FULL_SWEEP=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests",
+  "elapsed_seconds": 102.169,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:36:20+00:00",
+  "gate": "R03-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G24-04.host-scene-a2.log",
+  "log_sha256": "0c37c69748edf7903b529aad579e2bb2066f2a1a77bc760b0aef9ba1be08cb86",
+  "name": "host-scene-a2",
+  "started": "2026-12-27T13:34:38+00:00",
+  "timed_out": false
+}

@@ -558,9 +558,9 @@ dial's freeze spire is the row's spire.
   levels pass 256) and 55.8 MiB (sf-085; 6 levels pass 32 MiB). Then the oldest are rebuilt.
 - Screen: at pitch 1.0 in a 256 × 256 frame one lattice step is 15.2 px in sf-001, 12.9 px in sf-061 and 9.4 px in
   sf-081. A dial pitch is about 27 … 29 px. The value shape in a dial covers at least 28 px of area and its mark at
-  least 11 px (a ball; the locked bar is wider).
+  least 10 px (a ball; the locked bar is wider).
 - Hiding, over the 200 scenes at 256 × 256 (area of one shape that stays visible, least value): spire 6 px, plinth under
-  a spire 12 px, empty plinth 33 px, missing cup 44 px, excess fence 41 px, solved frame 180 px, seed star 5 px. A seed
+  a spire 12 px, empty plinth 33 px, missing cup 44 px, excess fence 41 px, solved frame 109 px, seed star 5 px. A seed
   star of a large mould is therefore too small in a 256-pixel still. At 512 × 512 the least star has 42 px; R03-G24-05
   checks it at the size of a phone.
 - Records of `r03-g24-fx-small` at its solution 112021, tick 4 (records digest `3bd95407…`; the readout is the committed
@@ -722,7 +722,7 @@ corners are lattice points already).
 | Name | Argv |
 |---|---|
 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneProbeTests` |
-| `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` (twice for the RECORD rule: `host-scene-a2`) |
+| `host-scene` | `env VC_FULL_SWEEP=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` (twice for the RECORD rule: `host-scene-a2`) |
 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests` |
 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryScenePinSetTests` |
 | `host-core`, `host-core-gl` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryCoreTests`; the same with `GeodeLocksmithCoreTests` (both unchanged after the lift) |

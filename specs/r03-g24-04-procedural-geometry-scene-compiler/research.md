@@ -122,6 +122,10 @@ as concurrent jobs per level, and the suites share one sweep per process. Aurora
 (`R03-G23-04.host-scene`); 90 … 110 s are expected here. The visibility test rasters 214 pictures at 256 × 256. No test
 asserts a time.
 
+Measured on the draft, 2026-12-27, on a loaded Mac: the short sweep takes 65 … 90 s and 234 … 381 CPU seconds, the full
+sweep 108 … 127 s and 290 … 324. The first version took 154 s and about 1,000. About half of the rest is the search for
+equal positions in the shared mesh validation.
+
 ## D10 — Pins
 
 Five scene digests, "RECORD" until two debug runs agree. Records and counts digests are asserted from the model at once.

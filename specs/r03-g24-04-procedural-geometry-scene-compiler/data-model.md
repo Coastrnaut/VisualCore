@@ -42,7 +42,7 @@ edit changes another part.
 | plinth to plinth | 0.0647 | tile to tile | 0.0448 P |
 | wall bar to wall bar | 0.1578 (26,520 moulds) | tile to the dial's middle shape | 0.0374 P |
 | arm to arm at one cell | 0.20 (12 points), 0.24 (4) | tile to lock bar | 0.0662 P |
-| spire to spire | 0.56 | pip to pip | 0.160 P |
+| spire to spire | 0.6189 (at least 0.56, two radii) | pip to pip | 0.160 P |
 
 In the solved frame a rod and its two corner balls run into each other on purpose. Its axis stops 0.05 short of each
 ball's middle, so the two rods of a corner stay 0.0266 apart.
@@ -63,6 +63,8 @@ Between parts: plinth to the inner side of a wall 0.1678; pips to the northern t
 | Cache keys on one row | every tick 5,335, at most 132 (sf-100); last ticks at most 26 |
 | Cached bytes, every tick of one witness (32 per vertex, 12 per triangle) | one row: at most 19.0 MiB on rows 0 and 1, 9.0 MiB on rows 2 and 3 (sf-085); all four rows: 55.8 MiB and at most 528 entries (sf-100) |
 | Distinct meshes behind all sweeps, with a cache per level | 10,842 with 6.87 million vertices |
+| Of these: the 800 and 1,004 scenes; the witnesses' other rules, last tick | 10,216; 626 |
+| Distinct meshes of the short sweep (contracts/scene.md §7) | 6,942 with 4.57 million vertices |
 | Bounding radius | 4.99 … 10.67; inside one level it moves by at most 0.027, its centre by at most 0.359 in y |
 
 The spec's draft stated 5,966 and 147 keys (27 at the last ticks). Those counts included arms parts that do not exist

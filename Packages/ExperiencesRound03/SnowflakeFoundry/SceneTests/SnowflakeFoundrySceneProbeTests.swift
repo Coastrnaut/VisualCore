@@ -1,360 +1,299 @@
-// SnowflakeFoundrySceneProbeTests — feature R03-G24-04 T-R03G2404-012 (phase 1) (FR-R03G2404-008, -009, -010; research
-// D5, D8; contract specs/r03-g24-04-procedural-geometry-scene-compiler/contracts/scene.md §3, §7).
+// SnowflakeFoundrySceneProbeTests — feature R03-G24-04 T-R03G2404-012 (phase 1) and T-R03G2404-030 (phase 2)
+// (FR-R03G2404-008, -009, -010; SC-R03G2404-001, -004, -008; research D5, D6, D8, D9; contract
+// specs/r03-g24-04-procedural-geometry-scene-compiler/contracts/scene.md §3, §5, §7).
 //
-// Phase 1 runs before the scene target exists. It builds the 14 pieces and the 16 parts of the rules bound of each
-// detail row from the shared builders of VisualCoreScenes and `HexLayout` alone, validates each as closed and prints
-// the first eight promised lines of contract §7 (4 `PROBE piece`, 4 `PROBE rules_bound`), which are compared with lines
-// 1 to 8 of the model's `probe.txt`. A build that fails prints `PROBE error <text>` in place of its line.
+// `promisedLines` holds the 334 lines of contract §7 in its order and formats, so that a run's log can be compared with
+// the model's `probe.txt` line by line. It is built once per process from the shared walks of
+// `SnowflakeFoundrySceneFixtures` (the 800 scenes at the last tick, the 1,004 scenes of row 3 at every tick, the six
+// fixture scenes and the 100 witnesses), which the scene suite reads too: no scene of those walks is compiled a second
+// time here. Only the pieces and the rules bound are built for the lines themselves, and the counterexample counts come
+// from the kernel's frames. A thrown error, a missing row or a difference that a shared walk found becomes a
+// `PROBE error <text>` line, which is outside the promised kinds; a line that cannot be built leaves its kind's count
+// short.
 //
-// The rules bound takes every part at its largest whether a level reaches it or not: the regular mould with all six
-// bounds 6 (127 cells), 126 studs, 127 plinths, 3 stars, six thaw dials of which five are locked, 8 pips, 342 arms,
-// 127 spires and the solved frame.
+// - `probeLines` prints every promised line once and asserts only the number of lines per kind.
+// - `piecesAndRulesBound` builds the first eight lines again through the compiler's seams `pieceMeshes(row:)` and
+//   `rulesBoundParts(row:)`, which replaced phase 1's builders, and prints only a difference (`PROBE error …`), so that
+//   no line appears twice.
+// - `probeCompileTimeOfTheLargestLevel` compiles sf-087's target on tier 0 once and prints `PROBE compile-ms <ms>`,
+//   outside the 334. The time is printed, never asserted.
 //
-// Phase 2 (T-R03G2404-030) replaces these builders by the compiler's seams `pieceMeshes(row:)` and
-// `rulesBoundParts(row:)`. Every helper is `fileprivate`. Explicit types, plain loops, no clock, no random draw.
+// Explicit types, plain loops, no clock but that one printed time, no random draw.
+import Foundation
+import SnowflakeFoundryCore
 import Testing
 import VisualCoreMath
 import VisualCoreScenes
+import VisualCoreSimulation
+@testable import SnowflakeFoundryScene
 
-/// The one failure of the probe's builders: a part that could not be built or is not closed.
-fileprivate enum ProbeFailure: SceneMeshFailure, Equatable {
-    case mesh(part: String, reason: String)
+/// The suite's shared walks (`entries`, `last`, `every`, `fixtureScenes`, `walks`).
+fileprivate typealias Shared = SnowflakeFoundrySceneFixtures
+
+/// A row's largest or least scene: its vertices and its "<id> <start|target>" name.
+fileprivate struct ProbeExtreme {
+    /// The scene's vertices.
+    var vertices: Int
+    /// "<id> <start|target>"; empty before the first scene.
+    var name: String = ""
 }
 
-/// A detail row of spec C7.
-fileprivate struct ProbeDetail {
-    /// Bevel segments of the wall bars and lock bars.
-    let bevel: Int
-    /// Segments of the free dials' balls and of the frame's corner balls.
-    let ball: Int
-    /// Segments of the frame's rods.
-    let rod: Int
-    /// Points of an arm's outline, 12 or 4.
-    let armPoints: Int
-    /// Whether a spire has its shoulder.
-    let shouldered: Bool
-}
-
-/// The probe of the Snowflake Foundry scene, phase 1 (see the file header).
+/// The probe of the Snowflake Foundry scene (see the file header).
 @Suite("SnowflakeFoundrySceneProbeTests", .serialized)
 struct SnowflakeFoundrySceneProbeTests {
-    /// Prints the 4 `piece` and the 4 `rules_bound` lines and expects eight lines without an error. Cost: 120 closed
-    /// meshes, the largest of 24,624 vertices. Deterministic.
-    @Test func piecesAndRulesBound() {
-        var lines: [String] = []
-        for row in ProbeShapes.details.indices { lines.append(Self.pieceLine(row: row)) }
-        for row in ProbeShapes.details.indices { lines.append(Self.boundLine(row: row)) }
-        for line in lines { print(line) }
-        #expect(lines.count == 8)
-        for line in lines { #expect(!line.hasPrefix("PROBE error"), "\(line)") }
-    }
+    /// The detail rows 0 … 3.
+    fileprivate static let rowCount: Int = 4
+    /// The level whose target needs the most vertices on row 0.
+    fileprivate static let largestLevel: String = "sf-087"
 
-    /// The `piece` line of detail row `row`, or an error line.
-    fileprivate static func pieceLine(row: Int) -> String {
-        do {
-            var line: String = "PROBE piece row=\(row)"
-            for piece in try ProbeShapes.pieces(row: row) {
-                line += " \(piece.name)=\(piece.mesh.positions.count)/\(piece.mesh.triangleCount)"
-            }
-            return line
-        } catch {
-            return "PROBE error piece row=\(row) \(error)"
+    /// The promised kinds in order with their number of lines (contract §7): 334 in all.
+    fileprivate static let promisedKinds: [(kind: String, count: Int)] = [
+        ("piece", 4), ("rules_bound", 4), ("scene", 206), ("rows_sum", 4), ("largest", 4), ("least", 4),
+        ("cache_keys", 101), ("counterexample", 3), ("records_digest", 2), ("counts_digest", 2),
+    ]
+
+    /// The 334 lines of contract §7 in order, built once per process. Cost: the shared walks of
+    /// `SnowflakeFoundrySceneFixtures` (once per process), the pieces and the rules bound. Deterministic.
+    static let promisedLines: [String] = buildPromisedLines()
+
+    // MARK: - Tests
+
+    /// Prints the promised lines, once each, and asserts only how many there are of every kind. Cost: that of
+    /// ``promisedLines``. Deterministic.
+    @Test func probeLines() {
+        let lines: [String] = Self.promisedLines
+        for line in lines { print(line) }
+        for (kind, count) in Self.promisedKinds {
+            var found: Int = 0
+            for line in lines where line.hasPrefix("PROBE \(kind) ") { found += 1 }
+            #expect(found == count, "PROBE \(kind) lines")
         }
     }
 
-    /// The `rules_bound` line of detail row `row`, or an error line.
-    fileprivate static func boundLine(row: Int) -> String {
+    /// Compares the eight lines of the compiler's seams, built again, with the first eight promised lines; prints
+    /// `PROBE error …` for a difference and nothing else; never fails. Cost: 120 closed meshes. Deterministic.
+    @Test func piecesAndRulesBound() {
+        let promised: [String] = Self.promisedLines
+        for (index, line) in Self.seamLines().enumerated() {
+            let expected: String = index < promised.count ? promised[index] : "(missing)"
+            if line != expected { print("PROBE error seam \(index) built \"\(line)\" promised \"\(expected)\"") }
+        }
+    }
+
+    /// Compiles sf-087 at its target rule and last tick on tier 0 once and prints `PROBE compile-ms <ms>` with one
+    /// decimal. An error prints `PROBE error compile …`; never fails. Cost: one compile of 23,526 vertices.
+    /// Deterministic but for the printed time.
+    @Test func probeCompileTimeOfTheLargestLevel() {
         do {
-            let parts: [Mesh] = try ProbeShapes.rulesBound(row: row)
-            var vertices: Int = 0
-            var triangles: Int = 0
-            var largest: Int = 0
-            for part in parts {
-                vertices += part.positions.count
-                triangles += part.triangleCount
-                largest = max(largest, part.positions.count)
+            guard let entry = Shared.entries.first(where: { $0.level.id == Self.largestLevel }) else {
+                print("PROBE error compile no \(Self.largestLevel)")
+                return
             }
-            return "PROBE rules_bound row=\(row) vertices=\(vertices) triangles=\(triangles) parts=\(parts.count) "
-                + "largest=\(largest)"
+            let clock: ContinuousClock = ContinuousClock()
+            let started: ContinuousClock.Instant = clock.now
+            let snapshot: SnowflakeFoundrySceneSnapshot = try SnowflakeFoundrySceneCompiler.compile(
+                entry.level, rule: entry.target, tick: entry.level.ticks, tier: 0)
+            let elapsed: Duration = clock.now - started
+            let milliseconds: Double = elapsed / Duration.milliseconds(1)
+            print("PROBE compile-ms " + String(format: "%.1f", milliseconds))
+            print("compile \(entry.level.id) vertices=\(snapshot.vertexCount)")
         } catch {
-            return "PROBE error rules_bound row=\(row) \(error)"
+            print("PROBE error compile \(error)")
         }
     }
 }
 
-// MARK: - Shapes
+// MARK: - The promised lines
 
-/// The shapes of contract §3, built from the shared builders. A namespace; no state.
-fileprivate enum ProbeShapes {
-    /// The detail rows 0 … 3 of spec C7.
-    static let details: [ProbeDetail] = [
-        ProbeDetail(bevel: 3, ball: 6, rod: 3, armPoints: 12, shouldered: true),
-        ProbeDetail(bevel: 2, ball: 5, rod: 3, armPoints: 12, shouldered: true),
-        ProbeDetail(bevel: 2, ball: 4, rod: 2, armPoints: 4, shouldered: false),
-        ProbeDetail(bevel: 1, ball: 3, rod: 2, armPoints: 4, shouldered: false),
-    ]
-    /// The mould's floor and the console's top.
-    static let floorY: Double = 0.20
-    /// The top of a plinth.
-    static let plinthY: Double = 0.32
-    /// The height of the solved frame's axis.
-    static let frameY: Double = 0.56
-    /// The bound of all six facets in the rules bound's mould.
-    static let bound: Int = 6
-
-    // MARK: Single shapes
-
-    /// A flat prism of `outline` (x east, y north) about (`place`.x, `place`.z) from `bottom` to `top`.
-    static func slab(_ outline: [Vec2], at place: Vec3, bottom: Double, top: Double) throws(MeshError) -> Mesh {
-        let centre: Vec3 = Vec3(place.x, (bottom + top) / 2, place.z)
-        return try Mesh.flatPrism(outline: outline, depth: top - bottom, centre: centre)
-    }
-
-    /// A hexagonal prism with corners to the north and south, like a lattice cell.
-    static func hexagon(_ radius: Double, at place: Vec3, bottom: Double, top: Double) throws(MeshError) -> Mesh {
-        let radii: [Double] = Array(repeating: radius, count: 6)
-        let outline: [Vec2] = try MeshOutline.polar(radii: radii, samples: 1, from: Double.pi / 6)
-        return try slab(outline, at: place, bottom: bottom, top: top)
-    }
-
-    /// A seed's six-pointed star on its plinth.
-    static func star(at place: Vec3) throws(MeshError) -> Mesh {
-        let outline: [Vec2] = try MeshOutline.star(points: 6, outer: 0.46, inner: 0.27)
-        return try slab(outline, at: place, bottom: plinthY, top: 0.35)
-    }
-
-    /// A rectangle `width` east to west and `depth` north to south about `place`, y 0 … 0.20.
-    static func rectangle(width: Double, depth: Double, at place: Vec3) throws(MeshError) -> Mesh {
-        let x: Double = width / 2
-        let y: Double = depth / 2
-        let outline: [Vec2] = [Vec2(-x, -y), Vec2(x, -y), Vec2(x, y), Vec2(-x, y)]
-        return try slab(outline, at: place, bottom: 0, top: floorY)
-    }
-
-    /// The six-sided slab on `corners`, y 0 … 0.20.
-    static func mould(_ corners: [Vec3]) throws(MeshError) -> Mesh {
-        var outline: [Vec2] = []
-        for corner in corners { outline.append(Vec2(corner.x, -corner.z)) }
-        return try slab(outline, at: Vec3(0, 0, 0), bottom: 0, top: floorY)
-    }
-
-    /// A faceted spire of `radius` and `height` on `place` at the floor.
-    static func spire(_ radius: Double, height: Double, at place: Vec3, detail: ProbeDetail) throws(MeshError) -> Mesh {
-        var profile: [Vec2] = [Vec2(0, 0), Vec2(0.86 * radius, 0), Vec2(radius, 0.30 * height)]
-        if detail.shouldered { profile.append(Vec2(0.60 * radius, 0.72 * height)) }
-        profile.append(Vec2(0, height))
-        let solid: Mesh = try Mesh.revolution(profile: profile, segments: 6)
-        return solid.withFlatNormals().translated(by: Vec3(place.x, floorY, place.z))
-    }
-
-    /// A hollow ring about `place` with flat normals.
-    static func ring(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
-                     at place: Vec3) throws(MeshError) -> Mesh {
-        let solid: Mesh = try Mesh.band(inner: inner, outer: outer, bottom: bottom, top: top, segments: segments)
-        return solid.withFlatNormals().translated(by: Vec3(place.x, 0, place.z))
-    }
-
-    /// An arm about `place`, turned by `direction` · 60°, y 0.36 … 0.44.
-    static func arm(at place: Vec3, direction: Int, detail: ProbeDetail) throws(MeshError) -> Mesh {
-        let half: [Double] = detail.armPoints == 12 ? [0.26, 0.09, 0.15, 0.09, 0.15, 0.09] : [0.26, 0.15]
-        let turn: Double = Double(direction) * Double.pi / 3
-        let outline: [Vec2] = try MeshOutline.polar(radii: half + half, samples: 1, from: turn)
-        return try slab(outline, at: place, bottom: 0.36, top: 0.44)
-    }
-
-    /// A wall bar of `length` along `along` with its middle at `middle`.
-    static func bar(length: Double, along: Vec3, middle: Vec3, detail: ProbeDetail) throws(MeshError) -> Mesh {
-        let up: Vec3 = Vec3(0, 1, 0)
-        let box: Mesh = try Mesh.bevelledBox(size: Vec3(length, 0.24, 0.10), radius: 0.02, segments: detail.bevel)
-        return try box.framed(origin: middle, x: along, y: up, z: along.cross(up))
-    }
-
-    /// A dial about `place`: six tiles, the thaw ring and its mark (a bar when `locked`, else a ball).
-    static func dial(_ index: Int, at place: Vec3, pitch: Double, locked: Bool,
-                     detail: ProbeDetail) throws(MeshError) -> Mesh {
-        var shapes: [Mesh] = []
-        for tile in 0..<6 {
-            let middle: Vec3 = place + HexLayout.direction(tile) * (0.27 * pitch)
-            let height: Double = (tile <= index ? 0.20 : 0.04) * pitch
-            shapes.append(try hexagon(0.13 * pitch, at: middle, bottom: floorY, top: floorY + height))
+extension SnowflakeFoundrySceneProbeTests {
+    /// Builds ``promisedLines``.
+    fileprivate static func buildPromisedLines() -> [String] {
+        var lines: [String] = seamLines()
+        let entries: [SnowflakeFoundryCurriculumEntry] = Shared.entries
+        guard !entries.isEmpty else { return lines + ["PROBE error catalog"] }
+        let sweep: [SnowflakeFoundrySweepRow] = Shared.last
+        guard sweep.count == entries.count * 2 * rowCount else {
+            return lines + ["PROBE error sweep rows \(sweep.count) of \(entries.count * 2 * rowCount)"]
         }
-        shapes.append(try ring(inner: 0.06 * pitch, outer: 0.12 * pitch, bottom: floorY, top: floorY + 0.10 * pitch,
-                               segments: 12, at: place))
-        let mark: Vec3 = Vec3(place.x, floorY + 0.07 * pitch, place.z + 0.50 * pitch)
-        if locked {
-            let size: Vec3 = Vec3(0.60 * pitch, 0.14 * pitch, 0.14 * pitch)
-            shapes.append(try Mesh.bevelledBox(size: size, radius: 0.02, segments: detail.bevel).translated(by: mark))
-        } else {
-            shapes.append(try Mesh.sphere(centre: mark, radius: 0.07 * pitch, segments: detail.ball))
-        }
-        return try Mesh.merged(shapes)
-    }
-
-    /// The solved frame on `corners`: six balls, then six rods whose axes stop 0.05 short of both corners.
-    static func frame(_ corners: [Vec3], detail: ProbeDetail) throws(MeshError) -> Mesh {
-        var shapes: [Mesh] = []
-        for corner in corners {
-            shapes.append(try Mesh.sphere(centre: corner, radius: 0.12, segments: detail.ball))
-        }
-        for index in corners.indices {
-            let from: Vec3 = corners[index]
-            let to: Vec3 = corners[(index + 1) % corners.count]
-            let step: Vec3 = (to - from).normalized * 0.05
-            shapes.append(try Mesh.capsule(from: from + step, to: to - step, radius: 0.03, segments: detail.rod))
-        }
-        return try Mesh.merged(shapes)
-    }
-
-    // MARK: The pieces
-
-    /// The 14 pieces of detail row `row` in the order and with the names of contract §7, each closed.
-    static func pieces(row: Int) throws(ProbeFailure) -> [(name: String, mesh: Mesh)] {
-        let detail: ProbeDetail = details[row]
-        let zero: Vec3 = Vec3(0, 0, 0)
-        var pieces: [(name: String, mesh: Mesh)] = []
-        func add(_ name: String, _ make: () throws(MeshError) -> Mesh) throws(ProbeFailure) {
-            let mesh: Mesh = try SceneMeshBuild.closed(name, as: ProbeFailure.self, make)
-            pieces.append((name: name, mesh: mesh))
-        }
-        try add("mould") { () throws(MeshError) -> Mesh in try mould(corners(offset: 1, y: 0)) }
-        try add("bar") { () throws(MeshError) -> Mesh in
-            try bar(length: 1.635, along: HexLayout.direction(1), middle: zero, detail: detail)
-        }
-        try add("stud") { () throws(MeshError) -> Mesh in try Mesh.sphere(centre: zero, radius: 0.07, segments: 2) }
-        try add("plinth") { () throws(MeshError) -> Mesh in
-            try hexagon(0.54, at: zero, bottom: floorY, top: plinthY)
-        }
-        try add("star") { () throws(MeshError) -> Mesh in try star(at: zero) }
-        try add("console") { () throws(MeshError) -> Mesh in try rectangle(width: 3.6, depth: 2.88, at: zero) }
-        try add("disc") { () throws(MeshError) -> Mesh in
-            let outline: [Vec2] = try MeshOutline.polar(radii: Array(repeating: 0.12, count: 12), samples: 1)
-            return try slab(outline, at: zero, bottom: floorY, top: 0.26)
-        }
-        try add("spire") { () throws(MeshError) -> Mesh in try spire(0.22, height: 0.42, at: zero, detail: detail) }
-        try add("thaw") { () throws(MeshError) -> Mesh in
-            try ring(inner: 0.072, outer: 0.144, bottom: floorY, top: 0.32, segments: 12, at: zero)
-        }
-        try add("ball") { () throws(MeshError) -> Mesh in
-            try Mesh.sphere(centre: zero, radius: 0.12, segments: detail.ball)
-        }
-        try add("arm") { () throws(MeshError) -> Mesh in try arm(at: zero, direction: 0, detail: detail) }
-        try add("rod") { () throws(MeshError) -> Mesh in
-            try Mesh.capsule(from: zero, to: HexLayout.direction(1), radius: 0.03, segments: detail.rod)
-        }
-        try add("cup") { () throws(MeshError) -> Mesh in
-            try ring(inner: 0.44, outer: 0.54, bottom: plinthY, top: 0.60, segments: 6, at: zero)
-        }
-        try add("fence") { () throws(MeshError) -> Mesh in
-            try ring(inner: 0.34, outer: 0.46, bottom: floorY, top: 0.32, segments: 4, at: zero)
-        }
-        return pieces
-    }
-
-    // MARK: The rules bound
-
-    /// The six corners of the bound's mould at `offset` beyond the bounds, corner i between facets i − 1 and i; the
-    /// mould is regular, so corner i lies (6 + `offset`) steps from the middle in direction i − 1.
-    static func corners(offset: Double, y: Double) -> [Vec3] {
-        let distance: Double = Double(bound) + offset
-        var points: [Vec3] = []
-        for index in 0..<6 { points.append(HexLayout.direction(index - 1) * distance + Vec3(0, y, 0)) }
-        return points
-    }
-
-    /// The cells of the bound's mould, row-major.
-    static func cells() -> [HexCell] {
-        var cells: [HexCell] = []
-        for r in -bound...bound {
-            for q in -bound...bound where abs(q + r) <= bound { cells.append(HexCell(q: q, r: r)) }
-        }
-        return cells
-    }
-
-    /// The 16 parts of the rules bound on detail row `row`, in scene order, each closed.
-    static func rulesBound(row: Int) throws(ProbeFailure) -> [Mesh] {
-        let detail: ProbeDetail = details[row]
-        let zero: Vec3 = Vec3(0, 0, 0)
-        let cells: [HexCell] = cells()
-        var places: [Vec3] = []
-        for cell in cells { places.append(HexLayout.point(cell, origin: zero)) }
-        let inside: Set<HexCell> = Set(cells)
-        let outline: [Vec3] = corners(offset: 1, y: 0)
-        let walls: [Vec3] = corners(offset: 0.875, y: 0.32)
-        let side: Double = max(2 * Double(bound + 1), 2 * Double(bound + 1) * HexLayout.rowStep)
-        let pitch: Double = max(1.2, 0.24 * side)
-        let north: Double = Double(bound + 1) * HexLayout.rowStep + 0.30
-        var parts: [Mesh] = []
-        func add(_ name: String, _ make: () throws(MeshError) -> [Mesh]) throws(ProbeFailure) {
-            parts.append(try SceneMeshBuild.closed(name, as: ProbeFailure.self) { () throws(MeshError) -> Mesh in
-                try Mesh.merged(try make())
-            })
-        }
-        try add("mould 0") { () throws(MeshError) -> [Mesh] in [try mould(outline)] }
-        try add("rim 0") { () throws(MeshError) -> [Mesh] in
-            var bars: [Mesh] = []
-            for facet in 0..<6 {
-                let middle: Vec3 = (walls[facet] + walls[(facet + 1) % 6]) * 0.5
-                bars.append(try bar(length: Double(bound) + 0.635, along: HexLayout.direction(facet + 1),
-                                    middle: middle, detail: detail))
-            }
-            return bars
-        }
-        try add("studs 0") { () throws(MeshError) -> [Mesh] in
-            var beads: [Mesh] = []
-            for place in places.dropLast() {
-                beads.append(try Mesh.sphere(centre: place + Vec3(0, floorY, 0), radius: 0.07, segments: 2))
-            }
-            return beads
-        }
-        try add("target 0") { () throws(MeshError) -> [Mesh] in
-            var plinths: [Mesh] = []
-            for place in places { plinths.append(try hexagon(0.54, at: place, bottom: floorY, top: plinthY)) }
-            return plinths
-        }
-        try add("seeds 0") { () throws(MeshError) -> [Mesh] in
-            var stars: [Mesh] = []
-            for place in places.prefix(3) { stars.append(try star(at: place)) }
-            return stars
-        }
-        try add("console 0") { () throws(MeshError) -> [Mesh] in
-            [try rectangle(width: 3 * pitch, depth: 2.4 * pitch, at: Vec3(0, 0, north + 1.2 * pitch))]
-        }
-        for index in 0..<6 {
-            let place: Vec3 = Vec3(Double(index % 3 - 1) * pitch, 0,
-                                   north + 0.65 * pitch + 1.1 * pitch * Double(index / 3))
-            try add("dial \(index)") { () throws(MeshError) -> [Mesh] in
-                [try dial(index, at: place, pitch: pitch, locked: index < 5, detail: detail)]
+        let ticks: [SnowflakeFoundrySweepRow] = Shared.every
+        for row in sweep + Shared.fixtureScenes + ticks {
+            if let problem = row.problems.first {
+                lines.append("PROBE error sweep \(row.id) \(row.label) tick=\(row.tick) tier=\(row.tier) \(problem)")
             }
         }
-        try add("clock 0") { () throws(MeshError) -> [Mesh] in
-            var pips: [Mesh] = []
-            for pip in 0..<8 {
-                let place: Vec3 = Vec3((Double(pip) - 3.5) * pitch / 3, 0, north + 0.15 * pitch)
-                pips.append(try hexagon(0.10 * pitch, at: place, bottom: floorY, top: floorY + 0.24 * pitch))
-            }
-            return pips
-        }
-        try add("arms 0") { () throws(MeshError) -> [Mesh] in
-            var arms: [Mesh] = []
-            for (index, cell) in cells.enumerated() {
-                for direction in 0..<3 {
-                    let step: HexCell = HexCell.directions[direction]
-                    let other: HexCell = HexCell(q: cell.q + step.q, r: cell.r + step.r)
-                    guard inside.contains(other) else { continue }
-                    let middle: Vec3 = (places[index] + HexLayout.point(other, origin: zero)) * 0.5
-                    arms.append(try arm(at: middle, direction: direction, detail: detail))
+        lines += sceneLines(sweep)
+        lines += sceneLines(Shared.fixtureScenes)
+        lines += rowLines(sweep)
+        lines += cacheLines(entries)
+        lines += counterexampleLines(entries)
+        lines.append("PROBE records_digest last \(recordsDigest(sweep, every: rowCount))")
+        lines.append("PROBE records_digest all \(recordsDigest(ticks, every: 1))")
+        lines.append("PROBE counts_digest last \(countsDigest(sweep))")
+        lines.append("PROBE counts_digest all \(countsDigest(ticks))")
+        return lines
+    }
+
+    /// The 4 `piece` lines (14 pieces) and the 4 `rules_bound` lines (16 parts) through the compiler's seams, which
+    /// validate every mesh closed.
+    fileprivate static func seamLines() -> [String] {
+        var lines: [String] = []
+        for row in 0..<rowCount {
+            do {
+                var line: String = "PROBE piece row=\(row)"
+                for piece in try SnowflakeFoundrySceneCompiler.pieceMeshes(row: row) {
+                    line += " \(piece.name)=\(piece.mesh.positions.count)/\(piece.mesh.triangleCount)"
                 }
+                lines.append(line)
+            } catch {
+                lines.append("PROBE error piece row=\(row) \(error)")
             }
-            return arms
         }
-        try add("ice 0") { () throws(MeshError) -> [Mesh] in
-            var spires: [Mesh] = []
-            for place in places { spires.append(try spire(0.22, height: 0.90, at: place, detail: detail)) }
-            return spires
+        for row in 0..<rowCount {
+            do {
+                let parts: [SnowflakeFoundryScenePart] = try SnowflakeFoundrySceneCompiler.rulesBoundParts(row: row)
+                var vertices: Int = 0
+                var triangles: Int = 0
+                var largest: Int = 0
+                for part in parts {
+                    vertices += part.mesh.positions.count
+                    triangles += part.mesh.triangleCount
+                    largest = max(largest, part.mesh.positions.count)
+                }
+                lines.append("PROBE rules_bound row=\(row) vertices=\(vertices) triangles=\(triangles) "
+                    + "parts=\(parts.count) largest=\(largest)")
+            } catch {
+                lines.append("PROBE error rules_bound row=\(row) \(error)")
+            }
         }
-        try add("verdict 0") { () throws(MeshError) -> [Mesh] in
-            [try frame(corners(offset: 0.875, y: frameY), detail: detail)]
+        return lines
+    }
+
+    /// The `scene` lines of `rows`, which hold every scene as four rows of tiers 0 … 3 in order. Rows that do not come
+    /// in such fours, or hold a failed compile, give an error line instead of their scene.
+    fileprivate static func sceneLines(_ rows: [SnowflakeFoundrySweepRow]) -> [String] {
+        guard rows.count % rowCount == 0 else { return ["PROBE error scene rows \(rows.count)"] }
+        var lines: [String] = []
+        for start in stride(from: 0, to: rows.count, by: rowCount) {
+            let first: SnowflakeFoundrySweepRow = rows[start]
+            var vertices: [Int] = []
+            var triangles: [Int] = []
+            for row in rows[start..<(start + rowCount)] {
+                guard !row.kinds.isEmpty, row.id == first.id, row.label == first.label,
+                      row.recordsText == first.recordsText, row.tier == vertices.count else { break }
+                vertices.append(row.vertexCount)
+                triangles.append(row.triangleCount)
+            }
+            guard vertices.count == rowCount else {
+                lines.append("PROBE error scene \(first.id) \(first.label) has \(vertices.count) of 4 rows")
+                continue
+            }
+            let records: String = StableHash.sha256Hex(Array(first.recordsText.utf8))
+            lines.append("PROBE scene \(first.id) \(first.label) parts=\(first.kinds.count) "
+                + "v0..v3=\(CurriculumText.joined(vertices)) t0..t3=\(CurriculumText.joined(triangles)) "
+                + "records=\(records.prefix(16)) judgement=\(first.judgement)")
         }
-        return parts
+        return lines
+    }
+
+    /// The 4 `rows_sum`, 4 `largest` and 4 `least` lines over the 200 scenes of each tier; the first scene in
+    /// curriculum order wins a tie.
+    fileprivate static func rowLines(_ sweep: [SnowflakeFoundrySweepRow]) -> [String] {
+        var sums: [Int] = Array(repeating: 0, count: rowCount)
+        var largest: [ProbeExtreme] = Array(repeating: ProbeExtreme(vertices: Int.min), count: rowCount)
+        var least: [ProbeExtreme] = Array(repeating: ProbeExtreme(vertices: Int.max), count: rowCount)
+        for row in sweep where sums.indices.contains(row.tier) {
+            let scene: ProbeExtreme = ProbeExtreme(vertices: row.vertexCount, name: "\(row.id) \(row.label)")
+            sums[row.tier] += scene.vertices
+            if scene.vertices > largest[row.tier].vertices { largest[row.tier] = scene }
+            if scene.vertices < least[row.tier].vertices { least[row.tier] = scene }
+        }
+        var lines: [String] = []
+        for (row, sum) in sums.enumerated() { lines.append("PROBE rows_sum row=\(row) vertices=\(sum)") }
+        for (row, scene) in largest.enumerated() {
+            lines.append("PROBE largest row=\(row) \(scene.name) vertices=\(scene.vertices)")
+        }
+        for (row, scene) in least.enumerated() {
+            lines.append("PROBE least row=\(row) \(scene.name) vertices=\(scene.vertices)")
+        }
+        return lines
+    }
+
+    /// The 100 `cache_keys` lines, then their total: the part builds of one cache per level over its witness rules at
+    /// every tick on row 3 (`all`), and of another at the last tick only (`last`). The total sums `all`.
+    fileprivate static func cacheLines(_ entries: [SnowflakeFoundryCurriculumEntry]) -> [String] {
+        let walk: [SnowflakeFoundryWitnessWalk] = Shared.walks
+        guard walk.count == entries.count else {
+            return ["PROBE error cache_keys levels \(walk.count) of \(entries.count)"]
+        }
+        var lines: [String] = []
+        var sum: Int = 0
+        for (index, level) in walk.enumerated() {
+            if let problem = level.problems.first {
+                lines.append("PROBE error cache_keys \(problem)")
+            }
+            let id: String = entries[index].level.id
+            lines.append("PROBE cache_keys \(id) all=\(level.everyBuilds) last=\(level.lastBuilds)")
+            sum += level.everyBuilds
+        }
+        lines.append("PROBE cache_keys total=\(sum)")
+        return lines
+    }
+
+    /// The SHA-256 of the records texts of every `step`-th row, one after another.
+    fileprivate static func recordsDigest(_ rows: [SnowflakeFoundrySweepRow], every step: Int) -> String {
+        var text: String = ""
+        for index in stride(from: 0, to: rows.count, by: step) { text += rows[index].recordsText }
+        return StableHash.sha256Hex(Array(text.utf8))
+    }
+
+    /// The SHA-256 of one line "<id> <start|target> <tick> <row> <parts> <vertices> <triangles>\n" per row.
+    fileprivate static func countsDigest(_ rows: [SnowflakeFoundrySweepRow]) -> String {
+        var text: String = ""
+        for row in rows {
+            text += "\(row.id) \(row.label) \(row.tick) \(row.tier) \(row.kinds.count) \(row.vertexCount) "
+                + "\(row.triangleCount)\n"
+        }
+        return StableHash.sha256Hex(Array(text.utf8))
+    }
+
+    // MARK: Counterexamples
+
+    /// The 3 `counterexample` lines, from the kernel's frames:
+    /// - cx1: at sf-022's target the ice of the last frame and the cells that were ice in any frame;
+    /// - cx2: at sf-041's start the judgement and the numbers of missing and of excess cells;
+    /// - cx3: sf-001's target cells, the cells after turning them about the seed in six steps, and those of them
+    ///   outside the mould.
+    fileprivate static func counterexampleLines(_ entries: [SnowflakeFoundryCurriculumEntry]) -> [String] {
+        var found: [String: SnowflakeFoundryCurriculumEntry] = [:]
+        for entry in entries { found[entry.level.id] = entry }
+        guard let thawed = found["sf-022"], let mixed = found["sf-041"], let corner = found["sf-001"],
+              let seed = corner.level.seeds.first else { return ["PROBE error counterexample levels"] }
+
+        let frames: [[SnowflakeFoundryCell]] = SnowflakeFoundryMould.frames(thawed.level, thawed.target)
+        var ever: Set<SnowflakeFoundryCell> = []
+        for frame in frames { ever.formUnion(frame) }
+
+        let start: SnowflakeFoundryRule = mixed.level.startRule
+        let ice: Set<SnowflakeFoundryCell> = Set(SnowflakeFoundryMould.frames(mixed.level, start).last ?? [])
+        let wanted: Set<SnowflakeFoundryCell> = Set(mixed.level.target)
+        let judgement: String = SnowflakeFoundryMould.physicalJudge(mixed.level, start).canonicalText
+
+        var turned: Set<SnowflakeFoundryCell> = []
+        for cell in corner.level.target {
+            var q: Int = cell.q - seed.q
+            var r: Int = cell.r - seed.r
+            for _ in 0..<6 {
+                turned.insert(SnowflakeFoundryCell(q: q + seed.q, r: r + seed.r))
+                (q, r) = (-r, q + r)
+            }
+        }
+        var outside: Int = 0
+        for cell in turned where !SnowflakeFoundryMould.contains(corner.level, cell) { outside += 1 }
+
+        return ["PROBE counterexample cx1 sf-022 ice=\(frames.last?.count ?? 0) ever=\(ever.count)",
+                "PROBE counterexample cx2 sf-041 judgement=\(judgement) missing=\(wanted.subtracting(ice).count) "
+                    + "excess=\(ice.subtracting(wanted).count)",
+                "PROBE counterexample cx3 sf-001 target=\(corner.level.target.count) turned=\(turned.count) "
+                    + "outside=\(outside)"]
     }
 }

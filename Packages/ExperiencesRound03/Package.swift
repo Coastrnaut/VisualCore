@@ -114,6 +114,8 @@ let package = Package(
         .library(name: "AuroraGeodeExperience", targets: ["AuroraGeodeExperience"]),
         // R03-G24-01: Snowflake Foundry's rule kernel (integrated at X-R03-G24).
         .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
+        // R03-G24-04: Snowflake Foundry's scene compiler and its GL drawing.
+        .library(name: "SnowflakeFoundryScene", targets: ["SnowflakeFoundryScene"]),
         // R03-G25-01: Geode Locksmith's rule kernel (integrated at X-R03-G25).
         .library(name: "GeodeLocksmithCore", targets: ["GeodeLocksmithCore"]),
         // R03-G25-04: Geode Locksmith's scene compiler and its GL drawing.
@@ -180,8 +182,14 @@ let package = Package(
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "SnowflakeFoundry/CoreTests"),
         // R03-G24-04: Snowflake Foundry's scene compiler on the shared hexagonal layout, and its GL drawing.
+        .target(name: "SnowflakeFoundryScene",
+                dependencies: ["SnowflakeFoundryCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "SnowflakeFoundry/Scene"),
         .testTarget(name: "SnowflakeFoundrySceneTests",
-                    dependencies: ["SnowflakeFoundryCore",
+                    dependencies: ["SnowflakeFoundryScene", "SnowflakeFoundryCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],

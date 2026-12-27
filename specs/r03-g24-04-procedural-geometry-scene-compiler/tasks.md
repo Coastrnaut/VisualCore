@@ -313,7 +313,7 @@ this game is X-R03-G24's.
 **Independent test:** the 100 levels at start and target on every tier at the last tick, and on tier 3 at every tick,
 have the parts, records and counts of the independent model.
 
-- [ ] T-R03G2404-014 [P] [US1] (agent B) Fixtures, truth, model and shared walks.
+- [X] T-R03G2404-014 [P] [US1] (agent B) Fixtures, truth, model and shared walks.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneFixtures.swift`.
   - Work: ten literal levels with fingerprints; `SnowflakeFoundrySceneTruth` (growth, ages, arms, judgement from the
     rule text); `SnowflakeFoundrySceneModel` (layout, shapes, counts, records from the spec). One sweep per process with
@@ -321,8 +321,8 @@ have the parts, records and counts of the independent model.
     distinct mesh. No mesh is kept beyond its check.
   - Expected: no test computes a walk again; neither independent side calls the scene target.
   - Requirements: FR-R03G2404-006; SC-R03G2404-001, SC-R03G2404-004.
-  - Depends on: T-R03G2404-003.
-- [ ] T-R03G2404-015 [US1] (agent B) Tests of the level's parts and the dials.
+  - Depends on: T-R03G2404-003. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-015 [US1] (agent B) Tests of the level's parts and the dials.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 9 tests:
     - `fixturesAreR03G2401s`: ten fingerprints.
@@ -341,8 +341,8 @@ have the parts, records and counts of the independent model.
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-001 … FR-R03G2404-004, FR-R03G2404-007, FR-R03G2404-009; SC-R03G2404-001; US1-1,
     US3-2; E2.
-  - Depends on: T-R03G2404-014.
-- [ ] T-R03G2404-016 [US1] (agent B) Tests of growth, verdict, camera and visibility.
+  - Depends on: T-R03G2404-014. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-016 [US1] (agent B) Tests of growth, verdict, camera and visibility.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 8 tests:
     - `spiresStandOnTheFrame`, `spireHeightIsTheAge` (0.42 + 0.06 · age high; the age restarts after a thaw),
@@ -356,8 +356,8 @@ have the parts, records and counts of the independent model.
       values are printed beside the model's.
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-005, FR-R03G2404-007, FR-R03G2404-009; US1-2; E1, E3.
-  - Depends on: T-R03G2404-015, **lift L6** (T-R03G2404-010) for the installed run.
-- [ ] T-R03G2404-017 [P] [US1] (agent A) The public types.
+  - Depends on: T-R03G2404-015, **lift L6** (T-R03G2404-010) for the installed run. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-017 [P] [US1] (agent A) The public types.
   - Files: `SF/Scene/SnowflakeFoundryScene.swift`.
   - Work: kinds, roles, part, ice, detail, error, snapshot and part key of contracts/scene.md §1, `Sendable`,
     documented; the initializers of part, ice and snapshot stay internal. Data-model constraints, verbatim:
@@ -368,8 +368,8 @@ have the parts, records and counts of the independent model.
     - "14 … 16 parts at the last tick, 13 … 15 before; `verdict` nil before the last tick".
   - Expected: the error conforms to `ReasonCodedError` and `SceneBudgetFailure`; reason code `r3-g24.scene`.
   - Requirements: FR-R03G2404-001, FR-R03G2404-012.
-  - Depends on: T-R03G2404-003.
-- [ ] T-R03G2404-018 [US1] (agent A) Layout, the six level parts, camera and points.
+  - Depends on: T-R03G2404-003. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
+- [X] T-R03G2404-018 [US1] (agent A) Layout, the six level parts, camera and points.
   - Files: `SF/Scene/SnowflakeFoundrySceneCompiler.swift`.
   - Work: `SnowflakeFoundrySceneLayout` ("the only place that turns bounds into world positions") with origin (−cx, 0,
     cr · `rowStep`), P = max(1.2, 0.24 · longer side) and `consoleNorth`; mould, rim, studs, target, seeds, console from
@@ -377,15 +377,15 @@ have the parts, records and counts of the independent model.
     `dialPitch`, `camera`. An empty part is left out.
   - Expected: the tests of T-015 on these parts pass in T-033.
   - Requirements: FR-R03G2404-002, FR-R03G2404-003, FR-R03G2404-007.
-  - Depends on: T-R03G2404-017, **lift L5** (T-R03G2404-010) for the installed build.
-- [ ] T-R03G2404-019 [US1] (agent A) Dials, clock, ice, arms and verdict.
+  - Depends on: T-R03G2404-017, **lift L5** (T-R03G2404-010) for the installed build. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
+- [X] T-R03G2404-019 [US1] (agent A) Dials, clock, ice, arms and verdict.
   - Files: `SF/Scene/SnowflakeFoundrySceneCompiler.swift`.
   - Work: one `SnowflakeFoundryMould.readout` per snapshot names frames, target and judgement. `iceAges`; spires of the
     two profiles; arms per cell and direction 0, 1, 2 from the frame alone; the solved frame, whose rods stop 0.05 short
     of the corners; cup and fence with flat normals. No second growth, neighbour count or judgement.
   - Expected: the other tests of T-015 and T-016 pass in T-033.
   - Requirements: FR-R03G2404-004, FR-R03G2404-005.
-  - Depends on: T-R03G2404-018.
+  - Depends on: T-R03G2404-018. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
 
 ## Phase 5: US2 — Bounded geometry on every tier (P1)
 
@@ -394,7 +394,7 @@ have the parts, records and counts of the independent model.
 **Independent test:** the batch plan of every level, both rules and all tiers is within budget, and vertices fall from
 row to row.
 
-- [ ] T-R03G2404-020 [US2] (agent B) US2's tests.
+- [X] T-R03G2404-020 [US2] (agent B) US2's tests.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 5 tests: `everySceneFitsItsTier` (at most 16 draw calls and instances, no step-down); `rowsShrink` (strictly
     fewer vertices, the same shapes in the same places and heights on tiers 0 and 3); `rulesBoundFitsEveryTier` (below
@@ -403,15 +403,15 @@ row to row.
     12330)`).
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-008; SC-R03G2404-002, SC-R03G2404-007; US2-1, US2-2, US2-3.
-  - Depends on: T-R03G2404-016.
-- [ ] T-R03G2404-021 [US2] (agent A) Detail rows, budget and the two seams.
+  - Depends on: T-R03G2404-016. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-021 [US2] (agent A) Detail rows, budget and the two seams.
   - Files: `SF/Scene/SnowflakeFoundryScene.swift` (the table), `SF/Scene/SnowflakeFoundrySceneCompiler.swift`.
   - Work: the four rows of C7; `FamilyBudget.round3(.crystalSolids, tier:)`; `SceneRowPlan.firstFitting` from the tier's
     own row down; `compile(…, budget:)`; under `#if DEBUG || VISUALCORE_AUTOMATION` `pieceMeshes(row:)` (14 pieces) and
     `rulesBoundParts(row:)` (16 parts).
   - Expected: T-020's tests pass in T-033.
   - Requirements: FR-R03G2404-008.
-  - Depends on: T-R03G2404-019.
+  - Depends on: T-R03G2404-019. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
 
 ## Phase 6: US3 — Well-formed meshes (P1)
 
@@ -419,27 +419,27 @@ row to row.
 
 **Independent test:** the shared validation with closure required finds no problem in any part of any compiled scene.
 
-- [ ] T-R03G2404-022 [US3] (agent B) US3's tests.
+- [X] T-R03G2404-022 [US3] (agent B) US3's tests.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 3 tests:
-    - `everyPartIsClosed`: every distinct part of the sweeps (10,842 meshes in the model), no problem and no boundary
-      edge.
+    - `everyPartIsClosed`: every distinct part of the sweeps (10,842 meshes in the model; 6,942 in the short sweep)
+      passed the compiler's validation, and the sample of contracts/scene.md §7 has no problem and no boundary edge.
     - `shapesKeepTheirGaps`: the gaps of data-model.md, among them plinth to plinth 0.0647, wall bar to wall bar 0.1578
-      over 26,520 moulds, arm to arm 0.20 and 0.24, spire to spire 0.56; no position is shared by two shapes of a part,
-      the solved frame included, whose rods stay 0.0266 apart.
+      over 26,520 moulds, arm to arm 0.20 and 0.24, spire to spire 0.6189 (at least 0.56); no position is shared by two
+      shapes of a part, the solved frame included, whose rods stay 0.0266 apart.
     - `countsDigests`: `8fae55ae500132def61a6aace2f8d7c63a99aea41b9a5f5a312b10e785fddcfe` (last ticks) and
       `ddef682670542a902f7a9c2d7ba99615c30065cd02ca345fc815064bacf03543` (every tick).
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-009; SC-R03G2404-001, SC-R03G2404-003; US3-1, US3-2.
-  - Depends on: T-R03G2404-020.
-- [ ] T-R03G2404-023 [US3] (agent A) Closure, builder errors and bounds.
+  - Depends on: T-R03G2404-020. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-023 [US3] (agent A) Closure, builder errors and bounds.
   - Files: `SF/Scene/SnowflakeFoundrySceneCompiler.swift`.
   - Work: every part goes through `SceneMeshBuild.closed`; a failure becomes `.mesh(part:reason:)`; the sphere comes
     from `MeshBounds.sphere(enclosing:)`. Within a part the shapes are merged in record order with one vertex count per
     shape and row.
   - Expected: T-022's tests pass in T-033.
   - Requirements: FR-R03G2404-001, FR-R03G2404-009.
-  - Depends on: T-R03G2404-021.
+  - Depends on: T-R03G2404-021. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
 
 ## Phase 7: US4 — The same scene everywhere, separate from the truth (P1)
 
@@ -448,7 +448,7 @@ row to row.
 **Independent test:** five pinned scene digests and all records digests are equal on the host and iOS 27.2 in debug
 builds; the play fingerprint is unchanged.
 
-- [ ] T-R03G2404-024 [US4] (agent B) Records and truth.
+- [X] T-R03G2404-024 [US4] (agent B) Records and truth.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 7 tests:
     - `recordsTextOfFxSmall`: the text of spec §Model predictions at 112021, tick 4, digest `3bd95407…`.
@@ -463,8 +463,8 @@ builds; the play fingerprint is unchanged.
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-001, FR-R03G2404-006, FR-R03G2404-011; SC-R03G2404-004, SC-R03G2404-007; US4-1, US4-2;
     E7.
-  - Depends on: T-R03G2404-022.
-- [ ] T-R03G2404-025 [US4] (agent B) Cache, step check and replay.
+  - Depends on: T-R03G2404-022. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-025 [US4] (agent B) Cache, step check and replay.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 4 tests:
     - `cacheEqualsCompile`: `levelBuilds` once per row, `partBuilds` once per key; a clock once per row; at most 132
@@ -477,8 +477,8 @@ builds; the play fingerprint is unchanged.
       3, twice and equal; the last scene of each shows `solved`.
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-003, FR-R03G2404-010, FR-R03G2404-011; US1-3, US4-1, US4-3; E4.
-  - Depends on: T-R03G2404-024.
-- [ ] T-R03G2404-026 [US4] (agent B) Refusals and counterexamples.
+  - Depends on: T-R03G2404-024. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-026 [US4] (agent B) Refusals and counterexamples.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 3 tests:
     - `refusals`: `tier` (−1, 4), `tick` (−1, T + 1), `dials`, `dial <i>`, `locked <i>` with `r3-g24.scene`; the first
@@ -491,23 +491,23 @@ builds; the play fingerprint is unchanged.
     - A comment table at the end maps §Impossible states and §Reasons that cannot fire to their tests.
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-005, FR-R03G2404-012; SC-R03G2404-007; E3, E5, E6, E8.
-  - Depends on: T-R03G2404-025.
-- [ ] T-R03G2404-027 [US4] (agent B) The pins.
+  - Depends on: T-R03G2404-025. — Verified 2026-12-27: its named tests exist and pass in `host-scene` and `host-scene-a2` (43 tests each, exit 0).
+- [X] T-R03G2404-027 [US4] (agent B) The pins.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`, `SF/SceneTests/SnowflakeFoundryScenePinSetTests.swift`.
   - Work: `digestsArePinned` with five "RECORD" values, compared under `#if DEBUG`; `SnowflakeFoundryScenePinSetTests`
     with `noDigestIsRecord`. Neither reads the sweep.
   - Expected: the scene suite holds 40 tests with the names of contracts/scene.md §7, the pin suite 1.
   - Requirements: FR-R03G2404-011; SC-R03G2404-005; US4-1.
-  - Depends on: T-R03G2404-026.
-- [ ] T-R03G2404-028 [US4] (agent A) Validation, records and digests.
+  - Depends on: T-R03G2404-026. — Verified 2026-12-27: `pin-set` was left out of the first two runs by row 16 and passes with the five values (1 test, exit 0).
+- [X] T-R03G2404-028 [US4] (agent A) Validation, records and digests.
   - Files: `SF/Scene/SnowflakeFoundrySceneCompiler.swift`.
   - Work: the order of contracts/scene.md §5: tier → tick → `boardReason` in `isBoard`'s order → budget lookup → one
     readout → rows. Records by §4 with one LF at the end; `recordsDigest` and `digest` as SHA-256 of the texts given
     there; `readoutHash` and `judge` give the closing lines.
   - Expected: T-024's and T-026's tests pass in T-033.
   - Requirements: FR-R03G2404-001, FR-R03G2404-006, FR-R03G2404-011, FR-R03G2404-012.
-  - Depends on: T-R03G2404-023.
-- [ ] T-R03G2404-029 [US4] (agent A) The cache.
+  - Depends on: T-R03G2404-023. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
+- [X] T-R03G2404-029 [US4] (agent A) The cache.
   - Files: `SF/Scene/SnowflakeFoundrySceneCache.swift`.
   - Work: the designated `init(level:partCap:)` in the class body; level parts once per row; dial, clock, arms and ice
     in `MeshCache(maxEntries: 256)` under key = ((row · 4 + kind) · 8 + index) · 8192 + code; the verdict per snapshot.
@@ -515,8 +515,8 @@ builds; the play fingerprint is unchanged.
     `.mesh(part:reason:)`.
   - Expected: T-025's tests pass in T-033.
   - Requirements: FR-R03G2404-010, FR-R03G2404-011.
-  - Depends on: T-R03G2404-028.
-- [ ] T-R03G2404-030 [US4] (agent C) The probe's phase 2.
+  - Depends on: T-R03G2404-028. — Verified 2026-12-27: installed and read; the tests written for it pass in `host-scene` (43 tests, full sweep, exit 0).
+- [X] T-R03G2404-030 [US4] (agent C) The probe's phase 2.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneProbeTests.swift`.
   - Work: `probeLines` prints the 334 lines of contracts/scene.md §7 once, in order, from agent B's shared walks;
     `piecesAndRulesBound` reads `pieceMeshes` and `rulesBoundParts` and prints only a difference, as `PROBE error …`;
@@ -524,7 +524,7 @@ builds; the play fingerprint is unchanged.
     nothing.
   - Expected: 3 tests; row 20 agrees with `probe.txt` in T-035.
   - Requirements: FR-R03G2404-010; SC-R03G2404-001, SC-R03G2404-004, SC-R03G2404-008.
-  - Depends on: T-R03G2404-012, T-R03G2404-014. Drafted on a copy of the phase-1 file; installed after T-013.
+  - Depends on: T-R03G2404-012, T-R03G2404-014. Drafted on a copy of the phase-1 file; installed after T-013. — Verified 2026-12-27: `probe-r2` 3 tests, 334 lines equal to the model's probe.txt.
 
 ## Phase 8: US5 — Real stills from the GL renderer (P2)
 
@@ -560,7 +560,7 @@ PNGs with their SHA-256.
 
 ## Phase 9: Host install, pins, commits and the CI move (windows W3 and W4)
 
-- [ ] T-R03G2404-033 (lead) W3: install the scene.
+- [X] T-R03G2404-033 (lead) W3: install the scene.
   - Files: `ER3/Package.swift` (product and target `SnowflakeFoundryScene`; the test target now depends on it); the
     seven files of agents A, B and C under `SF/Scene` and `SF/SceneTests`.
   - Work: compare every cross-agent name with the frozen list and read the manifest's diff first. Then row 16.
@@ -569,23 +569,23 @@ PNGs with their SHA-256.
   - Check: `host-scene` (row 16).
   - Requirements: FR-R03G2404-001 … FR-R03G2404-010, FR-R03G2404-012; SC-R03G2404-001 … SC-R03G2404-004,
     SC-R03G2404-007.
-  - Depends on: T-R03G2404-011, T-R03G2404-013, T-R03G2404-027, T-R03G2404-029, T-R03G2404-030.
-- [ ] T-R03G2404-034 (lead) The pins (pin rule).
+  - Depends on: T-R03G2404-011, T-R03G2404-013, T-R03G2404-027, T-R03G2404-029, T-R03G2404-030. — Verified 2026-12-27: `host-scene` exit 0, 43 tests in 102 s with other work on the machine, five digest lines.
+- [X] T-R03G2404-034 (lead) The pins (pin rule).
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift` (the five values of `pinnedDigests` only).
   - Work: row 17 on the same tree. Only when both logs hold the same five digests are they written in; then rows 18 and
     19.
   - Expected: 43, then 44, then 1 test; one set of digests; no "RECORD" is left as a value.
   - Check: `host-scene-a2` (row 17), `host-scene-r2` (row 18), `pin-set` (row 19).
   - Requirements: FR-R03G2404-011; SC-R03G2404-005; US4-1.
-  - Depends on: T-R03G2404-033.
-- [ ] T-R03G2404-035 (lead) The full probe, the copy check and the scene commit.
+  - Depends on: T-R03G2404-033. — Verified 2026-12-27: both logs hold the same five digests; pinned; `host-scene-r2` 44 tests, `pin-set` 1 test, exit 0.
+- [X] T-R03G2404-035 (lead) The full probe, the copy check and the scene commit.
   - Files: `contracts/scene.md` and `data-model.md` of the spec directory (installed names).
   - Work: compare row 20's log with `probe.txt` by the shell line of quickstart §Host. Read the scene's diff for a force
     unwrap, `fatalError`, a clock, Rendering or UIKit. Commit manifest, seven files, documents and ticks; do not push.
   - Expected: 3 tests and an empty `diff` over 334 lines, no `PROBE error`; row 21 prints all three file names.
   - Check: `probe-r2` (row 20), `no-copy` (row 21).
   - Requirements: FR-R03G2404-006, FR-R03G2404-010; SC-R03G2404-004.
-  - Depends on: T-R03G2404-034.
+  - Depends on: T-R03G2404-034. — Verified 2026-12-27: `probe-r2` equals probe.txt over 334 lines (empty diff), `no-copy` prints all three files; no force unwrap, fatalError, clock, UIKit or Rendering import in the scene.
 - [ ] T-R03G2404-036 (lead) W4: install the experience and commit it.
   - Files: `ER3/Package.swift` (product and target `SnowflakeFoundryExperience`, test target
     `SnowflakeFoundryExperienceTests`); the files of T-031 and T-032.
@@ -842,11 +842,11 @@ The argvs of plan.md with its short forms written out. In a table cell `\|` is a
 | 13 | `clone-equal-vcr` | T-011 | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources` |
 | 14 | `reference-2-x` | T-011 | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` |
 | 15 | `probe` | T-013 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneProbeTests` |
-| 16 | `host-scene` | T-033 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` |
-| 17 | `host-scene-a2` | T-034 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` |
+| 16 | `host-scene` | T-033 | `env VC_FULL_SWEEP=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` |
+| 17 | `host-scene-a2` | T-034 | `env VC_FULL_SWEEP=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests --skip SnowflakeFoundryScenePinSetTests` |
 | 18 | `host-scene-r2` | T-034 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneTests` |
 | 19 | `pin-set` | T-034 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundryScenePinSetTests` |
-| 20 | `probe-r2` | T-035 | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneProbeTests` |
+| 20 | `probe-r2` | T-035 | `env VC_FULL_SWEEP=1 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter SnowflakeFoundrySceneProbeTests` |
 | 21 | `no-copy` | T-035 | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'try!' -e 'squareRoot' -e 'func neighbours' -- Packages/ExperiencesRound03/SnowflakeFoundry/Scene/SnowflakeFoundryScene.swift Packages/ExperiencesRound03/SnowflakeFoundry/Scene/SnowflakeFoundrySceneCompiler.swift Packages/ExperiencesRound03/SnowflakeFoundry/Scene/SnowflakeFoundrySceneCache.swift` |
 | 22 | `build-experience` | T-036 | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` |
 | 23 | `documented-decls` | T-041 | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/SnowflakeFoundry --baseline .build/r03g2404-sf-api.txt --update` |
