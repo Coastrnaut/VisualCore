@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "build-for-testing"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action build-for-testing",
+  "elapsed_seconds": 33.605,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:13:37+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.sim-build-27-x.log",
+  "log_sha256": "be6d29c4b5256923ae901e2a92a4c51160699174bfa6a8ef1a27fc11bc974283",
+  "name": "sim-build-27-x",
+  "started": "2026-12-27T13:13:03+00:00",
+  "timed_out": false
+}

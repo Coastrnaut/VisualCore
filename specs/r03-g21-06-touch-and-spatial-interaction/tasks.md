@@ -182,7 +182,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Check: none here.
   - Requirements: FR-001 … FR-012.
   - Depends on: nothing. — Verified 2026-12-27: briefs given to four drafting agents, one writer per file.
-- [ ] T-R03G2106-003 (lead) Repeat the planning models.
+- [X] T-R03G2106-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine. The first four take 57 … 115 s each and use every core.
     All
@@ -198,7 +198,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Check: `petals-model`: `python3 -I -B .autonomy/private/lead-scripts/g2106/petals_all.py`.
   - Check: `ray-model`: `python3 -I -B .autonomy/private/lead-scripts/g2106/ray_model.py`.
   - Requirements: FR-002, FR-006, FR-008; SC-002, SC-006, SC-007 (model parts).
-  - Depends on: nothing; an idle machine.
+  - Depends on: nothing; an idle machine. — Verified 2026-12-27: seven rows exit 0. Walks: at most 1 flash from the starts and 2 on the targets; series at most 6 swings (3 flashes); least means of raised to low petals 2.31; ray: 0 of 100 levels with a bead near 150 degrees. Predictions only.
 - [X] T-R03G2106-004 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json` (`{ "version": 1,

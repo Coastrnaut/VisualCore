@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCore",
+    "--scheme",
+    "VisualCore-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f05-twins-27-x",
+    "--only-testing",
+    "VisualCoreShaderSourceTests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f05-twins-27-x --only-testing VisualCoreShaderSourceTests",
+  "elapsed_seconds": 71.351,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:15:25+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.twins-27-x.log",
+  "log_sha256": "cc609ecc7d7ba027315857738478253012f9b90b2933a8be659a594c37972858",
+  "name": "twins-27-x",
+  "started": "2026-12-27T13:14:14+00:00",
+  "timed_out": false
+}

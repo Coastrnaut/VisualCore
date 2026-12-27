@@ -182,7 +182,7 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Check: none here; proven in T-033.
   - Requirements: FR-004, FR-006.
   - Depends on: T-003. — Verified 2026-12-27: installed as in the contract; used by the twins, `host-shader` 161 tests.
-- [ ] T-R04F05-005 [P] (agent D) Tests of the shared piece scene, written first.
+- [X] T-R04F05-005 [P] (agent D) Tests of the shared piece scene, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPieceSceneTests.swift` (new).
   - Work: 2 tests: `piecesAreDrawnAndReleased` (two pieces of two classes with `whiteFragment`: lit pixels, `gpuParts`
     2, then 0 after teardown, 0 leaked objects) and `failedBuildIsThrownAndLeavesNoPart` (a class with a broken
@@ -190,8 +190,8 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Expected: they pass in T-037.
   - Check: none here.
   - Requirements: FR-012.
-  - Depends on: T-003.
-- [ ] T-R04F05-006 (agent D) `LitPieceScene`.
+  - Depends on: T-003. — Verified 2026-12-27: 2 tests in `parity-27-x`, exit 0.
+- [X] T-R04F05-006 (agent D) `LitPieceScene`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPieceScene.swift` (new).
   - Work: as contract §"Lift for the tests", the whole file inside `#if DEBUG || VISUALCORE_AUTOMATION`, over one
     `LitPartDrawing<Int>`. "main actor; owns its GPU parts between setup and teardown". "A failed build or draw releases
@@ -199,7 +199,7 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Expected: T-005 passes in T-037; 5 new API lines.
   - Check: none here.
   - Requirements: FR-012.
-  - Depends on: T-005.
+  - Depends on: T-005. — Verified 2026-12-27: its 2 tests pass in `parity-27-x`, exit 0. 5 API lines.
 - [X] T-R04F05-007 [P] (agent C) Tests of `breath`, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreParametersTests/TravellingWaveBreathTests.swift` (new).
   - Work: 3 tests: `equalsGainBitForBit` (fixed rhythms, beats and periods against `gain` with core 1, wave 0, length 1,
@@ -216,7 +216,7 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Check: none here.
   - Requirements: FR-009.
   - Depends on: T-007. — Verified 2026-12-27: `host-parameters` 131 tests; 1 API line.
-- [ ] T-R04F05-009 [P] (lead) The include list and the test target.
+- [X] T-R04F05-009 [P] (lead) The include list and the test target.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (four names:
     `vc/disperse.glsl`, `vc/contour.glsl`, `vc/motion.glsl`, `vc/peak.glsl`),
     `Packages/VisualCoreRendering/Package.swift` (test target `VisualCoreEffectsTests`: of the products
@@ -227,7 +227,7 @@ argv here names a physical destination, and no simulator figure is a device figu
   - Expected: both tests pass in T-037; no product target changes.
   - Check: none here.
   - Requirements: FR-010.
-  - Depends on: T-003.
+  - Depends on: T-003. — Verified 2026-12-27: both bundle tests pass in `parity-27-x`, exit 0.
 
 ## Phase 3: US1 — Each program class brings its own stages and switches (P1, agent D)
 
@@ -237,7 +237,7 @@ argv here names a physical destination, and no simulator figure is a device figu
 simulator, its texts equal today's merge loop for moving stages, and a duplicate class and an unknown include are
 refused.
 
-- [ ] T-R04F05-010 [P] [US1] (agent D) Tests of the stage table, written first.
+- [X] T-R04F05-010 [P] [US1] (agent D) Tests of the stage table, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitProgramStageTests.swift` (new).
   - Work: 8 tests:
     - `threeClassesCompileAndLink`: two vertex stages, defines on one class; 3 of 3 programs; no stage gives an empty
@@ -255,8 +255,8 @@ refused.
   - Expected: they pass in T-037.
   - Check: none here.
   - Requirements: FR-002, FR-003; SC-001.
-  - Depends on: T-003.
-- [ ] T-R04F05-011 [US1] (agent D) `LitProgramStage`, `LitProgramTableError` and `table(stages:backdrop:)`.
+  - Depends on: T-003. — Verified 2026-12-27: 8 tests in `parity-27-x`, exit 0.
+- [X] T-R04F05-011 [US1] (agent D) `LitProgramStage`, `LitProgramTableError` and `table(stages:backdrop:)`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitProgramTable+Stages.swift` (new).
   - Work: as contract §P1. "Order of checks: the count, the first repeated class (stages in order, then the backdrop),
     then the expansion in the same order, vertex before fragment." No partial table. No second variant type, cache,
@@ -264,7 +264,7 @@ refused.
   - Expected: T-010 passes in T-037; 6 new API lines (11 declared, 5 with the text of existing lines of the module).
   - Check: none here.
   - Requirements: FR-002, FR-003.
-  - Depends on: T-010.
+  - Depends on: T-010. — Verified 2026-12-27: `LitProgramStageTests` 8 of 8 in `parity-27-x`, exit 0. 6 API lines.
 
 ## Phase 4: US2 — A deformation runs forwards and backwards alike (P1, agent B)
 
@@ -297,13 +297,13 @@ points in ±4 and the named motions; the drawn positions follow in the parity gr
   - Check: none here.
   - Requirements: FR-006.
   - Depends on: T-004, T-012. — Verified 2026-12-27: `host-shader` 161 tests; 17 API lines.
-- [ ] T-R04F05-014 [US2] (agent B) `vc/motion.glsl`.
+- [X] T-R04F05-014 [US2] (agent B) `vc/motion.glsl`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/motion.glsl` (new).
   - Work: the five functions of contract §P4, with the same rest conditions as the twins; `turn` comes from the CPU.
   - Expected: it compiles alone and with all others in T-037; four grids of T-030 stay within 2/255.
   - Check: none here.
   - Requirements: FR-006, FR-010; SC-006.
-  - Depends on: T-013.
+  - Depends on: T-013. — Verified 2026-12-27: `move-position` 0, `move-normal` 1, `twist-position` 0, `twist-normal` 1 of 255 at worst in `parity-27-x`, exit 0.
 
 ## Phase 5: US3 — A crystal splits white light at its facets (P1, agent A)
 
@@ -333,14 +333,14 @@ is totally reflected.
   - Check: none here.
   - Requirements: FR-004.
   - Depends on: T-004, T-015. — Verified 2026-12-27: `host-shader` 161 tests; exact grazing is now stated in the contract.
-- [ ] T-R04F05-017 [US3] (agent A) `vc/disperse.glsl`.
+- [X] T-R04F05-017 [US3] (agent A) `vc/disperse.glsl`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/disperse.glsl` (new).
   - Work: `vc_dispersedRay` and `vc_dispersedRays` as the contract. "Zero input: a zero normal passes the ray on; a zero
     ray leaves along the normal; both zero give (0, 0, 1)." Not GLSL's own `refract`.
   - Expected: it compiles in T-037; the grid `dispersion` of T-030 stays within 2/255.
   - Check: none here.
   - Requirements: FR-004, FR-010; SC-006.
-  - Depends on: T-016.
+  - Depends on: T-016. — Verified 2026-12-27: `dispersion` 0 of 255 at worst in `parity-27-x`, exit 0.
 
 ## Phase 6: US4 — Even lines that never flicker into noise (P2, agent A)
 
@@ -367,13 +367,13 @@ is totally reflected.
   - Check: none here.
   - Requirements: FR-005.
   - Depends on: T-018. — Verified 2026-12-27: `host-shader` 161 tests.
-- [ ] T-R04F05-020 [US4] (agent A) `vc/contour.glsl`.
+- [X] T-R04F05-020 [US4] (agent A) `vc/contour.glsl`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/contour.glsl` (new).
   - Work: `vc_contour` as the contract; the footprint is an argument, "screen derivatives MUST NOT be used".
   - Expected: it compiles in T-037; the grid `contour` of T-030 stays within 2/255.
   - Check: none here.
   - Requirements: FR-005, FR-010; SC-006.
-  - Depends on: T-019.
+  - Depends on: T-019. — Verified 2026-12-27: `contour` 1 of 255 at worst in `parity-27-x`, exit 0.
 
 ## Phase 7: US5 — Every hue can glow (P2, agent C and lead)
 
@@ -420,7 +420,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: none here.
   - Requirements: FR-007, FR-011.
   - Depends on: T-003. — Verified 2026-12-27: `host-effects` 56 tests with the changed schema test.
-- [ ] T-R04F05-024 [P] [US5] (agent C) Simulator tests of the peak pass, written first.
+- [X] T-R04F05-024 [P] [US5] (agent C) Simulator tests of the peak pass, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePeakTests.swift` (new),
     `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePassTests.swift` (`EmissiveRun` only).
   - Work: `EmissiveRun` gains `var key: GlowKey = .luminance`; its `params` hold `key` only for peak, its reference
@@ -431,8 +431,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: they pass in T-037.
   - Check: none here.
   - Requirements: FR-007, FR-010; SC-005, SC-006.
-  - Depends on: T-003.
-- [ ] T-R04F05-025 [US5] (agent C) `vc/peak.glsl` and the peak prefilter text.
+  - Depends on: T-003. — Verified 2026-12-27: 6 tests in `parity-27-x`, exit 0. `glow-peak` 0.55 of 255 at worst.
+- [X] T-R04F05-025 [US5] (agent C) `vc/peak.glsl` and the peak prefilter text.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/peak.glsl`,
     `Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectShaders+EmissivePeak.swift` (both new).
   - Work: `vc_capPeak` as the contract. `EffectShaders.emissivePrefilterPeak` is internal and made from the existing
@@ -441,8 +441,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: `peakTextDiffersInOneLine` and the grid `peak-cap` pass in T-037.
   - Check: none here.
   - Requirements: FR-007, FR-008, FR-010.
-  - Depends on: T-022, T-024.
-- [ ] T-R04F05-026 [US5] (lead) The pass picks its prefilter; the internal test switch.
+  - Depends on: T-022, T-024. — Verified 2026-12-27: `peakTextDiffersInOneLine` passes, `peak-cap` 1 of 255 at worst in `parity-27-x`, exit 0.
+- [X] T-R04F05-026 [US5] (lead) The pass picks its prefilter; the internal test switch.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectPasses.swift` (`EmissivePass`),
     `Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectRenderer.swift`.
   - Work: `(io.params["key"]?.first ?? 0).rounded() >= 1` selects the peak program, "built on its first use, **before**
@@ -453,14 +453,14 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: T-024 and every older effect test pass in T-037 and T-038; no new API line.
   - Check: none here.
   - Requirements: FR-007, FR-011.
-  - Depends on: T-024, T-025.
+  - Depends on: T-024, T-025. — Verified 2026-12-27: the 6 peak tests and the 45 older effect tests pass (`effects-27-x`, 53 tests); no new API line.
 
 ## Phase 8: US6 — Fast selection stays smooth (P1)
 
 **Goal:** a change of class with an unchanged mesh never leads to a full release (ruling R-reuse).
 **Independent test:** 100 selection changes between two parts build nothing after the first of each class.
 
-- [ ] T-R04F05-027 [P] [US6] (agent D) Tests of the renderer reuse, written first.
+- [X] T-R04F05-027 [P] [US6] (agent D) Tests of the renderer reuse, written first.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPartReuseTests.swift` (new).
   - Work: 8 tests over a small private scene of its own (two flat quads; class 0 red, 1 green, 2 blue; the older test
     file is not touched):
@@ -483,8 +483,8 @@ colours, the luminance key 0 for red, blue and magenta.
     fail; the others guard what must stay. No failing run is recorded, because agents do not build.
   - Check: none here.
   - Requirements: FR-013; SC-009.
-  - Depends on: T-003.
-- [ ] T-R04F05-028 [US6] (agent D) Spare renderers in `LitPartDrawing`.
+  - Depends on: T-003. — Verified 2026-12-27: 8 tests in `parity-27-x`, exit 0.
+- [X] T-R04F05-028 [US6] (agent D) Spare renderers in `LitPartDrawing`.
   - Files: `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift` (existing; `sync`, `release`,
     `forget`, one private store and one private function).
   - Work: as contract §Renderer reuse. "A key's current class has no spare. All spares of a key have the mesh of its
@@ -496,7 +496,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: T-027 passes in T-037 and the 36 older tests, unedited, in T-038; 0 new API lines.
   - Check: none here.
   - Requirements: FR-011, FR-013.
-  - Depends on: T-027.
+  - Depends on: T-027. — Verified 2026-12-27: the 8 reuse tests and the 36 older tests, unedited, pass (`litpart-27-x`); no new API line.
 
 ## Phase 9: Proofs over all stories (drafts)
 
@@ -509,7 +509,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: none here.
   - Requirements: FR-004 … FR-006, FR-008, FR-010; SC-002 … SC-004.
   - Depends on: T-003. — Verified 2026-12-27: `host-shader` prints the digest d6627d0e… over 264 values, equal to the model.
-- [ ] T-R04F05-030 [P] (agent D) The parity grids of the shader pieces.
+- [X] T-R04F05-030 [P] (agent D) The parity grids of the shader pieces.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4ShaderParityTests.swift` (new).
   - Work: 8 tests: one per grid `dispersion`, `contour`, `move-position`, `move-normal`, `twist-position`,
     `twist-normal` and `peak-cap`, by the formulas of data-model.md §Parity grids, over `ParityScene`, `ParityRun` and
@@ -518,8 +518,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: they pass in T-037 and on iOS 26.5 in T-040; prediction 1/255 at most, limit 2/255.
   - Check: none here.
   - Requirements: FR-010; SC-006.
-  - Depends on: T-003.
-- [ ] T-R04F05-031 [P] (agent D) Stills 1 to 4.
+  - Depends on: T-003. — Verified 2026-12-27: 8 tests in `parity-27-x`, exit 0.
+- [X] T-R04F05-031 [P] (agent D) Stills 1 to 4.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round4ShaderStillsTests.swift` (new).
   - Work: 4 tests: `stages`, `dispersion`, `contours` and `motion`, 128 × 128, each built and checked exactly as its
     row in data-model.md §Stills, through `table(stages:)` and `LitPieceScene`. Mask measure: drawn at least 0.95;
@@ -529,8 +529,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: they pass in T-039.
   - Check: none here.
   - Requirements: FR-012; SC-008.
-  - Depends on: T-003.
-- [ ] T-R04F05-032 [P] (agent C) Stills 5 and 6.
+  - Depends on: T-003. — Verified 2026-12-27: 4 tests in `stills-27-x`, exit 0.
+- [X] T-R04F05-032 [P] (agent C) Stills 5 and 6.
   - Files: `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/Round4GlowStillsTests.swift` (new).
   - Work: 2 tests: `glow-luminance` and `glow-peak`, the same three tubes, by data-model.md §Stills. "ring of a tube =
     its mask dilated by 6 without its mask dilated by 2". Luminance key: every ring pixel of red and blue is 0, the
@@ -538,7 +538,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Expected: they pass in T-039, and with the switch unset in T-038.
   - Check: none here.
   - Requirements: FR-012; SC-008.
-  - Depends on: T-003.
+  - Depends on: T-003. — Verified 2026-12-27: 2 tests in `stills-27-x`, exit 0; also in `effects-27-x` with the switch unset.
 
 ## Phase 10: Install and prove (lead; the one VisualCore change of this gate)
 
@@ -583,7 +583,7 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: `api-update` (row 37): `python3 scripts/check_public_api.py --update`.
   - Requirements: FR-011, FR-012; SC-007; CLAUDE.md rule 13.
   - Depends on: T-034. — Verified 2026-12-27: `api-update` 33 added, 0 removed: 28 + 4 + 1; README section "Round 4 shading".
-- [ ] T-R04F05-036 (lead) Install the rendering layer, baseline, README and the commit `<w2>`.
+- [X] T-R04F05-036 (lead) Install the rendering layer, baseline, README and the commit `<w2>`.
   - Files: those of T-005, T-006, T-009, T-010, T-011, T-014, T-017, T-020, T-024, T-025, T-026, T-027, T-028, T-030,
     T-031 and T-032; `docs/api/visualcore-public-api.txt`; `Packages/VisualCoreRendering/README.md` (the stage table
     and `LitPieceScene`; the four includes with their functions; under "Emissive pass" the parameter `key`, 0 luminance
@@ -600,8 +600,8 @@ colours, the luminance key 0 for red, blue and magenta.
   - Check: `documented-api-vcr` (row 41): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCoreRendering/Sources`.
   - Requirements: FR-002, FR-007, FR-010 … FR-013; SC-007; CLAUDE.md rule 13.
-  - Depends on: T-006, T-009, T-011, T-014, T-017, T-020, T-026, T-028, T-030, T-031, T-032, T-035.
-- [ ] T-R04F05-037 (lead) Export, **build for iOS 27.2 first**, then tables, includes and parity.
+  - Depends on: T-006, T-009, T-011, T-014, T-017, T-020, T-026, T-028, T-030, T-031, T-032, T-035. — Verified 2026-12-27: `api-update-r2` 11 added, 0 removed; `api`, `documented-api`, `documented-api-vcr` exit 0; `<w2>` 59564e164, `<w1>` 064e5ae8a.
+- [X] T-R04F05-037 (lead) Export, **build for iOS 27.2 first**, then tables, includes and parity.
   - Files: none. The still switch is unset.
   - Work: export the committed HEAD and clone the ANGLE frameworks into it; the tick names the exported commit. A
     compile error is mended in the working tree, committed as a further part of `<w2>`'s package, exported again and
@@ -619,8 +619,8 @@ colours, the luminance key 0 for red, blue and magenta.
     VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests
     VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests`.
   - Requirements: FR-002, FR-003, FR-007, FR-010, FR-013; SC-001, SC-005, SC-006, SC-009.
-  - Depends on: T-036.
-- [ ] T-R04F05-038 (lead) The older tests of the drawing, all effect tests and the twins on iOS 27.2.
+  - Depends on: T-036. — Verified 2026-12-27: exported 2fde850e4. The build succeeds. `parity-27-x`: 38 tests, 0 failures. The expected 40 was a miscount: two of the six tests of `LitProgramTableTests.swift` stand in the suite `LitProgramTableGPUTests`, which the row does not name; the extra row `table-gpu-27-x` runs them. Eight `PROBE round4-parity` lines: 0, 1, 0, 1, 0, 1, 1 and 0.55, limit 2.
+- [X] T-R04F05-038 (lead) The older tests of the drawing, all effect tests and the twins on iOS 27.2.
   - Files: none. The still switch is unset.
   - Expected: `litpart-27-x`: 36 tests (9 + 9 + 7 + 6 + 5), 0 failures, in unedited files. `effects-27-x`: the count of
     the first task plus 8 (6 peak, 2 stills), 0 failures, no still written. `twins-27-x`: the count of `host-shader`,
@@ -637,8 +637,8 @@ colours, the luminance key 0 for red, blue and magenta.
     VisualCore-Package --destination sim-27.2 --action test --result-name r04f05-twins-27-x --only-testing
     VisualCoreShaderSourceTests`.
   - Requirements: FR-007, FR-010, FR-011, FR-013; SC-002 … SC-005, SC-009.
-  - Depends on: T-037.
-- [ ] T-R04F05-039 (lead) The six stills on iOS 27.2.
+  - Depends on: T-037. — Verified 2026-12-27: `litpart-27-x` 36 tests (7 + 29); `effects-27-x` 53 (45 + 8); `twins-27-x` 161, equal to `host-shader`; the digest test passes, it compares with d6627d0e….
+- [X] T-R04F05-039 (lead) The six stills on iOS 27.2.
   - Files: none in the repository.
   - Work: delete `docs/architecture/shading-audit-round4/ios27` in the export if it exists, set the switch to its
     absolute path for this row alone, unset it afterwards. "The first run records what it measured; a limit is changed
@@ -649,8 +649,8 @@ colours, the luminance key 0 for red, blue and magenta.
     --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests
     VisualCoreEffectsTests/Round4GlowStillsTests`.
   - Requirements: FR-012; SC-008.
-  - Depends on: T-038.
-- [ ] T-R04F05-040 (lead) The one iOS 26.5 parity run (answer O5).
+  - Depends on: T-038. — Verified 2026-12-27: 6 tests, 0 failures, six PNGs. SHA-256: stages a6b6faac…, dispersion b9dc8376…, contours 690af4a4…, motion 33b43370…, glow-luminance 6ac25b13…, glow-peak 4fdfde53….
+- [X] T-R04F05-040 (lead) The one iOS 26.5 parity run (answer O5).
   - Files: none. The still switch is unset. No stills are taken on this runtime.
   - Expected: the build succeeds in its own folder; `parity-26-x` shows the 40 tests of `parity-27-x`, 0 failures, eight
     `PROBE` lines of at most 2. It stays in this gate, because a shared feature has no X gate that could carry it.
@@ -664,7 +664,7 @@ colours, the luminance key 0 for red, blue and magenta.
     VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests
     VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests`.
   - Requirements: FR-010, FR-013; SC-001, SC-006, SC-009.
-  - Depends on: T-039 (one simulator run at a time).
+  - Depends on: T-039 (one simulator run at a time). — Verified 2026-12-27: `parity-26-x` 38 tests as on iOS 27.2 (see T-037 for the count), 0 failures; the same eight `PROBE` values; export 2fde850e4.
 - [ ] T-R04F05-041 (lead) The recorded games whose highlight or marks change a class (R-reuse).
   - Files: none in the repository.
   - Work: the write switch is set for row 44 alone, on the new folder `r04f05-highlight` in the export. The

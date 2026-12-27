@@ -197,7 +197,7 @@ written out in the test.
   - Requirements: FR-001 … FR-012.
   - Depends on: nothing. — Verified 2026-12-27: one brief for all nine letters, seven drafting agents; the contracts are
     the frozen name list.
-- [ ] T-R03G1906-003 (lead) Repeat the planning models.
+- [X] T-R03G1906-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine, because the models use every core. The first took 401 s of its
     540 s.
@@ -209,7 +209,7 @@ written out in the test.
   - Check: `reset-model`: `python3 -I -B .autonomy/private/lead-scripts/g1906/pacer_reset.py 10`.
   - Check: `edited-model`: `zsh .autonomy/private/lead-scripts/g1906/reduced.sh 14`; the decisive orders of D15 only.
   - Requirements: FR-006; SC-006 (model part).
-  - Depends on: nothing; an idle machine.
+  - Depends on: nothing; an idle machine. — Verified 2026-12-27: four rows exit 0. At rest 6 walks of 5 steps give at most 3 flashes, the worst pt-013 from its start (6 swings); series and falling frame numbers at most 3. `edited-model` was run as `edit_check.py 14 6,10 2 replay`, the one line inside `reduced.sh`, because a run-check takes no shell script: 60 series, most 7 swings (3 flashes). Predictions only.
 - [X] T-R03G1906-004 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/PendulumTimeglass/SceneTests/Fixtures/interaction-transcripts.json` (version 1, no

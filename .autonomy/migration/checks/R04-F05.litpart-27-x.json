@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f05-litpart-27-x",
+    "--only-testing",
+    "VisualCoreRenderingTests/LitPartDrawingTests",
+    "VisualCoreRenderingTests/LitPartTranslucentTests",
+    "VisualCoreRenderingTests/LitDrawingLifecycleTests",
+    "VisualCoreRenderingTests/LitPartRenderSceneTests",
+    "VisualCoreRenderingTests/StillProbeTests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-litpart-27-x --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests VisualCoreRenderingTests/StillProbeTests",
+  "elapsed_seconds": 8.238,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:14:04+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.litpart-27-x.log",
+  "log_sha256": "4dfa1d3e9ca12f2dbed24daf3de6d4bb77bda3cfeecda634cceb18fb2a6eb9b1",
+  "name": "litpart-27-x",
+  "started": "2026-12-27T13:13:56+00:00",
+  "timed_out": false
+}

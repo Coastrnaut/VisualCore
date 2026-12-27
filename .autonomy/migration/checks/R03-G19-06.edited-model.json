@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g1906/edit_check.py",
+    "14",
+    "6,10",
+    "2",
+    "replay"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g1906/edit_check.py 14 6,10 2 replay",
+  "elapsed_seconds": 33.138,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:16:36+00:00",
+  "gate": "R03-G19-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-06.edited-model.log",
+  "log_sha256": "223f42cca023665f985954f7cb3028f0c241fb863ea519d108e7d49cb268d634",
+  "name": "edited-model",
+  "started": "2026-12-27T13:16:03+00:00",
+  "timed_out": false
+}

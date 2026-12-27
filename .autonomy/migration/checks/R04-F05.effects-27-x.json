@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r04f05-effects-27-x",
+    "--only-testing",
+    "VisualCoreEffectsTests"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-f05/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests",
+  "elapsed_seconds": 10.064,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:14:14+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.effects-27-x.log",
+  "log_sha256": "4cce842d2aa800016484d4e437fc000e12896036760b410382c85cd7bcdb3755",
+  "name": "effects-27-x",
+  "started": "2026-12-27T13:14:04+00:00",
+  "timed_out": false
+}
