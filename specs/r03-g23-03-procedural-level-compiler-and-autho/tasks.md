@@ -534,11 +534,11 @@ per band.
   --cached`; `prepush_scan.py` exit 0; push. After: 055. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-26: README row and the R03-G23-03 entry of docs/automatedtesting.md are committed
 - [X] T-R03G2303-058 (Lead) Document checks. Expected: both exit 0. Check: run-checks `docs` and `autocreator`. After:
   057. Refs: archived prompt (documentation). — Verified 2026-12-26: docs and autocreator exit 0
-- [ ] T-R03G2303-059 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion
+- [X] T-R03G2303-059 (Lead) CI read. `gh run list` finds the run of the last pushed code commit. Expected: conclusion
   success for a stated headSha. Work never waits for a queued run: by the owner's ruling of 2026-12-26 the read may be
   deferred; the gate record then says "CI read deferred" with the run id and no claim of success, and the read is done
   later. A failure is fixed before the next gate. Check: run-check `ci-read`, or the deferral sentence. After: 057.
-  Refs: SC-R03G2303-008.
+  Refs: SC-R03G2303-008. — Verified 2026-12-26: CI read deferred (owner's ruling of 2026-12-26). Run 52036946061 was pending; runs 52025726166 and 52023867461 were cancelled, no green run is claimed. The commits of this gate are not pushed yet
 - [X] T-R03G2303-060 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; the hand-over line for R03-G23-04 (check ag-081 … ag-100 first)
   is kept; every FR, SC, scenario, edge case and tamper has a passing test. Expected: no open difference. Check: the
@@ -549,11 +549,11 @@ per band.
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards, `pin-set-r2` onwards,
   `vc-unchanged-r2` and, if a shipped or test file changed, `core-27-r2` or the next free name. Expected: the last run
   appends no task. Check: its result, quoted. After: 060. Refs: all. — Verified 2026-12-26: converge round 1 appended nothing (12 requirements, 11 scenarios, 8 edge cases, S0 … S17)
-- [ ] T-R03G2303-062 (Lead) Close. No "RECORD" pin in `AG/CoreTests`, all tasks ticked, tree clean for this gate's
+- [X] T-R03G2303-062 (Lead) Close. No "RECORD" pin in `AG/CoreTests`, all tasks ticked, tree clean for this gate's
   paths. `python3 scripts/planning_index.py build`, then `catalog` as the last run-check, then seal and record with
   `scripts/migration_ledger.py`, then the README row, commit, scan and push. Expected: the gate recorded with the CI
   statement of 059; `next` names the next gate. Check: run-check `catalog`; the output of `status`. After: 056, 059,
-  061. Refs: all.
+  061. Refs: all. — Verified 2026-12-26: catalog exit=0 (catalog last); 36 passing, 0 failed attempts; record R03-G23-03 pass; README row "R03-G23-03 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map (39 names of plan §Run-checks, each in exactly one task)
 
