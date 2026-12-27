@@ -209,6 +209,24 @@ result.
   - C: turn the whole fan with a matrix. Its rods would end inside or outside the crystal, at no exit point.
   - *Reason:* only A never draws a ray that the rules do not know. Counterexample 2 needs the kept curtains to stay.
 
+### Session 2026-12-27 (plan; six findings of the drafting model, ruled by the lead)
+
+Figures marked "model" come from the stand-alone model of the plan (research.md). They are predictions.
+
+- **R1: The verdict's frame hides its own badge.** At its built height it covers 3 to 5 of a badge's 9 sample points,
+  and
+  83 of 343 dark badges fall below 2.4 : 1 (model). Ruled: the vertex shader lowers the frame by 0.10 onto the bed, like
+  the ring; then none misses (least 2.43 dark, 3.24 matched, model). Meshes and pins stay. Rejected: a frame 1.4 times
+  as wide (35 still miss) and an exception in SC-003, which would excuse the one badge the player needs most.
+- **R2: The caustic lines are flattened by their own cap.** At the centre of a trace both sides of a line reach the
+  cap. Ruled: the cap follows the line, 0.04 + 0.06 · t · line; line contrast 1.24 … 1.40 (model), caps of FR-003 kept.
+- **R3: The authored camera follows the snapshot's height.** A stray verdict that comes or goes would move kept
+  curtains by up to 4.4 px at 1,024 px (model). Ruled: play, steps and safety draws use one camera per level; the
+  authored camera stays for stills and SC-003.
+- **R4: Window share of a step.** Stays local, unless a sibling's caller is committed when this gate installs.
+- **R5: Albedo of the glass.** 0.30 for slab and panes, the lamp albedo of the sibling looks.
+- **R6: The plate** is scaled in width only and keeps its depth of 0.05, so its top stays below the mark.
+
 ## Product meaning
 
 The player looks down on an open crystal in the night. Its floor is dark glass inside a low shimmering rim. In it stand
@@ -381,7 +399,7 @@ after drawing; five lit PNGs with their SHA-256.
 - **FR-R03G2305-003**: The crystal MUST be shaded in fixed capped classes: bed at most 0.05, bare slab at most 0.04,
   slab under a band at most 0.10, panes at most 0.15, pins at most 0.12. The caustic lines MUST lie inside the traces,
   MUST come from the level's facet planes and the records' paths (C6), and MUST be absent on tier 3; the traces stay
-  on every tier.
+  on every tier. The slab's cap MUST follow the line, so that a line stays visible inside a trace (R2).
 - **FR-R03G2305-004**: Curtains MUST be a translucent class of the shared part drawing with the opacity profile of C4 on
   every tier, drawn after every opaque part, far to near over all curtains of the frame (C5). A matched curtain MUST
   have its band's colour levelled to auroraLevel · causticGlow · breathing; a stray curtain MUST have it levelled to
@@ -389,7 +407,8 @@ after drawing; five lit PNGs with their SHA-256.
 - **FR-R03G2305-005**: In the authored view at tiers 0 … 3 and at rest, a matched badge MUST have a contrast of at least
   3 : 1 and a dark badge of at least 2.4 : 1 against the bed seen through the same curtains, (L1 + 0.05) ÷ (L2 + 0.05)
   before the glow, and no badge may be covered by a mark or the plate on more than 4 of its 9 sample points, except by
-  the plate of the named stray band. Marks MUST be drawn at height 1.45 (O1).
+  the plate of the named stray band. Marks MUST be drawn at height 1.45 (O1) and the verdict's frame on the bed, 0.10
+  below its built height (R1).
 - **FR-R03G2305-006**: Lights MUST emit at sourceLevel with i + 1 dark dots on top (O3), locked and free alike. A rod
   MUST turn from the light's colour into its band's colour by its arc share and keep the luminance rodLevel. Rod marks,
   curtain marks and dark badges MUST have signLevel. A corner bead MUST exist and glow exactly where the record names
@@ -399,7 +418,8 @@ after drawing; five lit PNGs with their SHA-256.
   level, tier and detail row (O5), with N = round(transitionFrames ÷ shimmerPace), at least 20, or 0 for a cut. With p =
   `progress`: rods of a changed light are drawn in for p ≤ 0.25, the light moves or turns the shorter way for 0.25 < p <
   0.75, and the new rods grow for p ≥ 0.75. Curtains, badges' light, beads, traces and the verdict MUST follow §Step
-  shares. CPU meshes and records are never changed.
+  shares. CPU meshes and records are never changed. A step, a cut and play MUST use one camera per level, whose height
+  does not depend on the snapshot (R3).
 - **FR-R03G2305-008**: Every state (matched, stray, dark, lit weight, rod share, pose, exit points, verdict kind, named
   band) MUST be derived on the CPU from the records of the drawn snapshots, the level, the curriculum entry and the
   frame index, and MUST reach the shader as uniforms; vertices MUST carry the codes of C10.
@@ -461,7 +481,8 @@ variety values; the frame index; the eye; `showsVerdict`; Reduce Motion and Redu
 Constants of the twin (one owner, read by the GLSL, linear light): frosted (0.90, 0.92, 0.95), steel (0.78, 0.80, 0.85),
 slate (0.10, 0.11, 0.13) and red (1.0, 0.20, 0.15), as in the sibling looks (S); caps: bed 0.05, slab 0.04, trace 0.10,
 panes 0.15, pins 0.12, dark 0.04, signs 0.25; glass rim power 2.5 and intensity 0.35; film edge power 0; glow threshold
-0.55. Motion: mark lift 0.40, plate lift 0.19 and scale 1.6, dot height 0.84, dot offset 0.09, dot scale 1.25, stub
+0.55. Motion: mark lift 0.40, plate lift 0.19 and scale 1.6 (width only, R6), frame drop 0.10 (R1), glass albedo 0.30
+(R5), dot height 0.84, dot offset 0.09, dot scale 1.25, stub
 radius 0.45. Read from the scene compiler and not encoded: curtain foot 0.12 and height 0.90, light height 0.65, rod
 start 0.28, bed top 0.10 (S).
 
@@ -501,7 +522,7 @@ crystal the fourth and fifth stop, and breath = `TravellingWave.gain`(1, 0, 1, r
 | Part | Class | Colour before fit and encode |
 |---|---|---|
 | ground | bed | cap(lamp(slate, bedAlbedo, bedCore), 0.05) |
-| crystal | slab, trace weight t | cap(glass(tint(slate, crystal, slabTint)) + t · line · traceCore · trace colour, 0.04 + 0.06 t) |
+| crystal | slab, trace weight t | cap(glass(tint(slate, crystal, slabTint)) + t · line · traceCore · trace colour, 0.04 + 0.06 · t · line) |
 | pane of facet k | pane | cap(`GlassShading.colour`(crystal, film of facet k, filmShare · facetSheen), 0.15) |
 | pin | pin | cap(lamp(frosted, 0.30, 0.10), 0.12) |
 | badge, lit weight w | badge | lev(c_b, signLevel + (badgeLevel · breath − signLevel) w) |
