@@ -1038,5 +1038,8 @@ vertices that the triangles of a cut fruit use (T-044).
 - **R03-G17-10**: the cues; the 44-point step buttons; one pacer kept over a level change, which swaps drawing and level
   only when it returns the new level; the frame index at 60 per second, also on a 120 Hz display; the drawn snapshot for
   the input view; Increase Contrast.
+- **Flat fallback, for R03-G17-10** (found at the checklist of R03-G20-06, 2026-12-27): the caller asks the pacer
+  as under Reduce Motion as soon as the drawing reports a `fallbackReason`. The flat drawing cannot blend, so a step
+  would jump at a frame that the pacer does not count.
 - **X-R03-G17**: the same classes on iOS 26.5 and the nine stills within 2/255.
 - **Device campaign**, prepared rows behind `guard-device`: touch latency, finger reach, VoiceOver, hardware keyboards.

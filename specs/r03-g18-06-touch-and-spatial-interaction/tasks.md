@@ -1094,5 +1094,8 @@ controller catches the same case. Neither changes a result that a player can rea
 - **R03-G18-10**: 44-point step buttons; cue drawing; the frame index at 60 per second, also on a 120 Hz display; the
   landscape phone, where a step can be 15.4 points; `replace(_:at:)` for a new level and only then its snapshot and play
   for the input view; after the end a new play for "restart" and an answer for "undo", which the rules refuse (O3).
+- **Flat fallback, for R03-G18-10** (found at the checklist of R03-G20-06, 2026-12-27): the caller asks the pacer
+  as under Reduce Motion as soon as the drawing reports a `fallbackReason`. The flat drawing cannot blend, so a step
+  would jump at a frame that the pacer does not count.
 - **X-R03-G18**: the same three classes on iOS 26.5 and the nine stills within 2/255.
 - **Device campaign**: touch latency, the feel of the 10-frame wait, VoiceOver, hardware keys.

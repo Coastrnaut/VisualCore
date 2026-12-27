@@ -1169,3 +1169,16 @@ that a lit bob alone is not found among four pendulums. This phase runs before T
 | `script-tests-a`, `script-tests-b`, `script-tests-c`, `autocreator` | T-056 |
 | `ci-read` | T-057 |
 | `catalog` | T-060 |
+
+## Hand-over
+
+- **R03-G19-07**: a mark of its own shape for the selected pendulum and the chosen slot; on pt-081 the selection is
+  recognisable by its paler rod, not striking (research.md). Onboarding.
+- **R03-G19-08**: `qualityTiers` of the core equals the looks of the drawing, with a package test.
+- **R03-G19-10**: the cues; the frame index at 60 per second, also on a 120 Hz display; one pacer kept over a level
+  change, which swaps drawing and level only when it returns the new level; the drawn snapshot for the input view.
+- **Flat fallback, for R03-G19-10** (found at the checklist of R03-G20-06, 2026-12-27): the caller asks the pacer
+  as under Reduce Motion as soon as the drawing reports a `fallbackReason`. The flat drawing cannot blend, so a step
+  would jump at a frame that the pacer does not count.
+- **X-R03-G19**: the same classes on iOS 26.5 and the nine stills within 2/255.
+- **Device campaign**, prepared rows behind `guard-device`: touch latency, finger reach, VoiceOver, hardware keyboards.
