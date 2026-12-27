@@ -458,7 +458,7 @@ class without a process.
   - Expected: exit 0. A fix is committed, exported and built again before the push.
   - Check: `sim-build-27-draft` (row 12b).
   - Requirements: SC-R03G1609-007.
-  - Depends on: T-029. — x
+  - Depends on: T-029. — Verified 2026-12-27: `sim-build-27-draft` exit 0 on the export of 07f0cd9a3, no error line.
 - [X] T-R03G1609-031 (lead) The write run; copy back; look at the pictures; commit.
   - Files: both files of `CV/ExperienceTests/Fixtures/`; the 15 values in `ColorVaultsGoldenFrameTests.swift`;
     `docs/apps/color-vaults/stills-golden/ios27/` (22 PNG files, `SHA256SUMS`).
