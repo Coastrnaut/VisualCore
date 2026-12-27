@@ -69,6 +69,29 @@ Canonical overrides:
   `unmatched(astray:leaks:clashes:)`; the refusal cues `shakeGate`, `lockGate`, `flashBudget` and `none`;
   `ColorVaultsSolver.solve`; the 100 levels `cv-001` … `cv-100` in 5 bands of 20.
 
+## Clarifications
+
+### Session 2026-12-26 (clarify)
+
+Decided by the lead under the owner's standing delegation, each as the draft recommended; the text follows them.
+
+- Q1: What happens with the clash rule, which never decides a campaign level? → A: the levels and the cv-061 card stay,
+  a
+  clash is named in the status clause, the clashing-only sentence is proved on a test level, and the finding is recorded
+  here. Rejected: reworking band 4 and 5 levels (it reopens R03-G16-03 and every pin after it); replacing the card (the
+  rule is true and visible).
+- Q2: Which parts carry marks? → A: the lit floors and all beacons, so equal marks mean "matches", as in Gradient
+  Locksmith. Rejected: floors only (patterns against balls are two codes); also the gates' tiles (too small).
+- Q3: How large is a mark, within 44 uniform vectors? → A: a cell is half the room's radius, measured from the room's
+  centre and taken from the room data the program already reads; the other values are constants in the source, so the
+  vault program gains no uniform. The plan settles how the beacon program learns its room's radius and probes the
+  legibility of depth-2 and depth-3 rooms. Rejected: one fixed cell for all rooms; a budget of 48 vectors.
+- Q4: What does cv-002 teach? → A: what is visible: a gate turns both ways and never stops (4 turns up against 8 down);
+  its note about a shift number is not shown. Rejected: a ninth card with the note; another level for the wrap.
+- Q5: How do refusals look? → A: the shared presentation, a 0.25 s wobble and the shared pulse, without the wobble under
+  Reduce Motion, as in Polar Waveglass; R03-G16-06's text (a lock mark and a 0.5 s pulse) is corrected by a note.
+  Rejected: a lock mark built in this game (the cube pointer already shows the pin, and the text is announced).
+
 ## Product meaning
 
 A new player meets a faceted vault: rooms inside rooms, each entered through a ring of twelve hue tiles with a pointer,
@@ -124,7 +147,8 @@ the committed rules, was run over the stored curriculum:
 
 This check is not the Swift code. The host tests repeat it against the core, and a difference corrects this document.
 
-**Two facts the check found, which shape the lessons (open point 1).** In none of the 40,800 settings do all targets
+**Two facts the check found, which shape the lessons (Clarifications Q1).** In none of the 40,800 settings do all
+targets
 hold while two neighbours clash. So the clash rule of cv-061 is real and shown, but never decides a campaign level.
 And only on cv-042 is a leaking star ever the sole thing wrong.
 
@@ -330,13 +354,14 @@ the cue list; project the first-view points of all levels on two phone views.
     already carries them.
 
   When clues resolve to off, every frame MUST be byte-identical to the R03-G16-05 and R03-G16-06 frames. The parts that
-  carry marks and their size are settled by open points 2 and 3.
+  carry marks and their size are settled by Clarifications Q2 and Q3.
 - **FR-R03G1607-009**: Accessibility MUST keep the R03-G16-06 elements, their order, labels, values, actions, key table
   and announcements unchanged and add only the room hints of User Story 4. Every scene element, level cell and panel
   button MUST be at least 44 by 44 points. Panel and list text MUST scale with Dynamic Type and wrap, never truncate a
   sentence. Every control MUST be reachable without a drag.
 - **FR-R03G1607-010**: Comfort MUST come from the shared `GuideComfort`.
-  - Cues map `shakeGate` → `shake`, `lockGate` → `lock`, `flashBudget` → `flashBudget`, `none` → `none` (open point 5).
+  - Cues map `shakeGate` → `shake`, `lockGate` → `lock`, `flashBudget` → `flashBudget`, `none` → `none` (Clarifications
+    Q5).
   - Reduce Flashing uses the reduced celebration, the outlined counter and the reduced glow graph.
   - Reduce Motion drops the shake and the wobble, holds the beat at 0 and cuts the camera.
 - **FR-R03G1607-011**: The progress MUST be the shared `LevelProgress` with this game's ids (`cv-`, 100 levels, 20 per
@@ -397,7 +422,7 @@ are unchanged.
 - **Determinism.** The same inputs give the same outputs on the host and the simulator.
 - **Portability.** The marks use the existing shared GLSL ES 3.00 includes, with no extension.
 - **Shader budget.** R03-G16-05 allows 44 uniform vectors per program, and the highlighted vault program already uses
-  all 44 (R03-G16-06, I26). A clue variant may not simply add uniforms (open point 3).
+  all 44 (R03-G16-06, I26). A clue variant may not simply add uniforms (Clarifications Q3).
 - **Memory.** The progress stays under 4 KB encoded (cap 16,384 bytes). No mesh, buffer or texture is added; only clue
   variants of existing programs.
 - **Performance.** A hint costs one bounded solve. The largest stored search of the campaign is 37 nodes, and no legal
@@ -469,42 +494,6 @@ holds, or if it adds a second solver or a second action set.
   `ExperienceTests/ColorVaultsGuideTests.swift`; stills under `docs/apps/color-vaults/stills-guide/ios27/`.
 - Edits: `VaultShading.swift` (mark coverage), `ColorVaultsShaders.swift` and `ColorVaultsLitDrawing.swift` (clue
   variants, celebration factor), `ColorVaultsInputMap.swift` (room hints), `Package.swift` if needed, README files.
-
-## Open points for the clarify step
-
-1. **The clash rule never decides a campaign level.** (See "What was checked".)
-   - A: keep the levels and the cv-061 card, name a clash in the status clause, prove the clashing-only sentence on a
-     test level, and record the finding for the lead.
-   - B: rework some band 4 and 5 levels so that a clash decides them. This reopens R03-G16-03 and every pin after it.
-   - C: replace the cv-061 card.
-   - **Recommendation: A.** The rule is true and visible; changing sealed levels is a separate decision.
-2. **Which parts carry marks?**
-   - A: lit floors and all beacons, as FR-008 says; equal marks mean "matches", as in Gradient Locksmith.
-   - B: floors only; the player compares the floor's pattern with the beacon's shape and one to three balls.
-   - C: also the twelve tiles of every gate.
-   - **Recommendation: A.** In B the two codes differ (patterns against balls). In C the tiles are too small.
-3. **Mark size and the 44-vector budget.** Room radii run from 4.0 down to about 0.22 world units, all floors are one
-   part, and the usual four mark uniforms would bring the highlighted vault program to 48.
-   - A: cell = half the room's radius, measured from the room's centre, taken from the room data the program already
-     reads; the other values are constants in the source, so the vault gains no uniform. The plan settles how the
-     beacon program learns its room's radius.
-   - B: one fixed cell for all rooms; far too large or far too small for some.
-   - C: raise the budget to 48 and use the shared uniform writer.
-   - **Recommendation: A**, with a legibility probe of depth-2 and depth-3 rooms in the plan.
-4. **What cv-002 teaches.** Its idea is `wrap` and its note says "turning past 11 comes back to 0". That is the gate's
-   shift, which only the spoken reading names; on screen the pointer moves from hue 7 to 11 and never passes 0.
-   - A: teach what is visible (both ways, never stops: 4 turns up against 8 down) and do not show the note.
-   - B: show the note as a ninth card.
-   - C: teach the visible wrap of hue 11 to 0 on another band 1 level, for example cv-003 (two turns
-     down, hue 1 → 0 → 11).
-   - **Recommendation: A.** The text is true on this level and needs no number the player cannot see.
-5. **How refusals look.** R03-G16-06 describes a lock mark for 0.5 s on a pinned gate and a 0.5 s counter pulse. The
-   shared presentation gives a 0.25 s wobble and the shared pulse, and drops the wobble under Reduce Motion.
-   - A: use the shared presentation and correct the R03-G16-06 text by a note.
-   - B: build the lock mark in this game.
-   - **Recommendation: A**, as in Polar Waveglass. The cube pointer already shows the pin, and the text is announced.
-
-Until they are answered, the requirements above are written to the recommended options.
 
 ## Assumptions
 

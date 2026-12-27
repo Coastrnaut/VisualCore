@@ -548,6 +548,8 @@ These are fixed values, not settings:
   - `shakeGate` shakes the touched gate's ring for 0.25 s. With Reduce Motion the shake is omitted.
   - `lockGate` shows a lock mark over the gate for 0.5 s. With Reduce Motion the mark is shown without fading.
   - `flashBudget` pulses the move counter once for 0.5 s. With Reduce Motion it is a static highlight for 0.5 s.
+  - Note 2026-12-26 (R03-G16-07, Q5): the screen draws these cues with the shared presentation, a 0.25 s wobble and the
+    shared pulse, instead of a lock mark and 0.5 s; this gate delivers the cue names only.
 - **Refusal table (shared `SceneAnnouncements` wherever one fits).**
   - `levelEnded`: `SceneAnnouncements.levelEnded(failed: false)` for a solved play and "No setting lights this vault"
     for an impossible one.
