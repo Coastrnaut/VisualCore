@@ -261,14 +261,25 @@ let package = Package(
                 dependencies: ["PendulumTimeglassCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G19-05: the shared lighting, glass, wave, tick blend, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "PendulumTimeglass/Scene"),
         // R03-G19-04: Pendulum Timeglass's scene tests and probe.
         .testTarget(name: "PendulumTimeglassSceneTests",
                     dependencies: ["PendulumTimeglassScene", "PendulumTimeglassCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G19-05: the shared lighting, glass, wave, tick blend, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "PendulumTimeglass/SceneTests"),
         // R03-G19-04: draws a Pendulum Timeglass scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "PendulumTimeglassExperience",

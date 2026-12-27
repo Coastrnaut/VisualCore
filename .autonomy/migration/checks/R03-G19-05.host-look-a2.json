@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PendulumTimeglassLook",
+    "--skip",
+    "PendulumTimeglassLookPinTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PendulumTimeglassLook --skip PendulumTimeglassLookPinTests",
+  "elapsed_seconds": 26.261,
+  "exit_code": 0,
+  "finished": "2026-12-27T01:58:02+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.host-look-a2.log",
+  "log_sha256": "cc5f2fe17ae2072cf7f547812c2f929044d5979d234ce8a976a3f67b5f7cdeac",
+  "name": "host-look-a2",
+  "started": "2026-12-27T01:57:35+00:00",
+  "timed_out": false
+}

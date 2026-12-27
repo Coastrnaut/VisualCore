@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "0579eafa2",
+    "--",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Core",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassScene.swift",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift",
+    "Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassGeometryDrawing.swift"
+  ],
+  "command": "git diff --exit-code --stat 0579eafa2 -- Packages/ExperiencesRound03/PendulumTimeglass/Core Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassScene.swift Packages/ExperiencesRound03/PendulumTimeglass/Scene/PendulumTimeglassSceneCompiler.swift Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassGeometryDrawing.swift",
+  "elapsed_seconds": 0.019,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:00:21+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.scene-sources-unchanged.log",
+  "log_sha256": "697785e460756e2d9e18b67d6120d2ff9f389c1d46d6665c888d35922b788bc9",
+  "name": "scene-sources-unchanged",
+  "started": "2026-12-27T02:00:21+00:00",
+  "timed_out": false
+}
