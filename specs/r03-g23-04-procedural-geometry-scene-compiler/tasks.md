@@ -656,7 +656,7 @@ SHA-256.
   - Check: `docs` (row 26): `python3 scripts/validate_docs.py`.
   - Requirements: none (documents).
   - Depends on: T-R03G2304-034. — Verified 2026-12-26: README row "implemented, close pending" with the nine kinds and the suite names, staged as a blob; docs/automatedtesting.md entry; docs exit 0, 638 dossiers, 0 problems. The push is still open
-- [ ] T-R03G2304-036 (lead) The script tests, alone and one after the other.
+- [X] T-R03G2304-036 (lead) The script tests, alone and one after the other.
   - Files: none.
   - Work: no other build, run-check, tick, ledger write or agent write runs meanwhile, in this or another gate. Each
     takes `--timeout 900`.
@@ -665,8 +665,8 @@ SHA-256.
   - Check: `script-tests-b` (row 28): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
   - Check: `script-tests-c` (row 29): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
   - Requirements: none (repository tools).
-  - Depends on: T-R03G2304-035.
-- [ ] T-R03G2304-037 (lead) The CI read, deferred if need be.
+  - Depends on: T-R03G2304-035. — Verified 2026-12-26: script-tests-a, -b and -c exit 0, run alone: 557 + 508 + 356 tests, OK three times
+- [X] T-R03G2304-037 (lead) The CI read, deferred if need be.
   - Files: none.
   - Work: work never waits for CI. When the pushed head's run is not finished, the tick says that the read is deferred
     by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real failure is fixed; a
@@ -674,8 +674,8 @@ SHA-256.
   - Expected: the state, stated with its open runs; no claim of a green run that was not read.
   - Check: `ci-read` (row 30): `gh run list --workflow ci.yml --branch main --limit 3`.
   - Requirements: none (CI).
-  - Depends on: T-R03G2304-036.
-- [ ] T-R03G2304-038 (lead) Reconcile the documents with the code.
+  - Depends on: T-R03G2304-036. — Verified 2026-12-26: ci-read exit 0: run 52036946061 pending, 52025726166 and 52023867461 cancelled; no green run is claimed. The commits of this gate are not pushed yet. Read deferred by the owner ruling of 2026-12-26
+- [X] T-R03G2304-038 (lead) Reconcile the documents with the code.
   - Files: this spec directory.
   - Work: quickstart §Measured values and every "after <row>" of plan and research are filled from the records;
     deviations are dated amendments below. The hand-overs are written down:
@@ -685,15 +685,15 @@ SHA-256.
     - X-R03-G23: the scene suites and stills on iOS 26.5, `stills/ios26`, both runtimes within 2/255.
   - Expected: `docs-r2` (the argv of row 26) exits 0 when a document changed.
   - Requirements: FR-R03G2304-007, FR-R03G2304-011.
-  - Depends on: T-R03G2304-037.
-- [ ] T-R03G2304-039 (lead) Converge rounds.
+  - Depends on: T-R03G2304-037. — Verified 2026-12-26: quickstart, plan and research carry the measured values, amendments A1 to A4 and the hand-overs are written; docs-r2 exit 0
+- [X] T-R03G2304-039 (lead) Converge rounds.
   - Files: as the appended tasks name them.
   - Work: run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, until
     converge appends nothing. Each code commit follows the rule for later code commits.
   - Expected: the last converge run appends no task.
   - Requirements: every requirement, assessed again.
-  - Depends on: T-R03G2304-038.
-- [ ] T-R03G2304-040 (lead) The close.
+  - Depends on: T-R03G2304-038. — Verified 2026-12-26: round 1 of converge appended nothing (2026-12-26)
+- [X] T-R03G2304-040 (lead) The close.
   - Files: `README.md` (as a blob, T-035); the ledger, through its script only.
   - Work: R03-G23-03 is recorded as pass, or this gate waits. No pin is "RECORD", and the last `pin-set` record is newer
     than the last scene edit. All 32 rows have an exit-0 record, or row 17 its measured move with F1 and F2. No argv
@@ -705,7 +705,7 @@ SHA-256.
     Packages/ExperiencesRound03/AuroraGeode/Core Packages/ExperiencesRound03/AuroraGeode/CoreTests`.
   - Check: `catalog` (row 32): `python3 scripts/build_catalog.py --check`.
   - Requirements: none (close).
-  - Depends on: T-R03G2304-039.
+  - Depends on: T-R03G2304-039. — Verified 2026-12-26: ag-core-unchanged-r2, catalog exit=0 (catalog last); 36 passing, 2 failed attempts; record R03-G23-04 pass; README row "R03-G23-04 pass (2026-12-26)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies
 

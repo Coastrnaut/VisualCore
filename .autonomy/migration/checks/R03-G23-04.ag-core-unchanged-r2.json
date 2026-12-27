@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "8470fde07",
+    "--",
+    "Packages/ExperiencesRound03/AuroraGeode/Core",
+    "Packages/ExperiencesRound03/AuroraGeode/CoreTests"
+  ],
+  "command": "git diff --exit-code --stat 8470fde07 -- Packages/ExperiencesRound03/AuroraGeode/Core Packages/ExperiencesRound03/AuroraGeode/CoreTests",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T04:29:33+00:00",
+  "gate": "R03-G23-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-04.ag-core-unchanged-r2.log",
+  "log_sha256": "12491b66d6b5752da8fa0c142c4bedd6ed0e17c2ff50a11a8b9585eebe895178",
+  "name": "ag-core-unchanged-r2",
+  "started": "2026-12-27T04:29:33+00:00",
+  "timed_out": false
+}

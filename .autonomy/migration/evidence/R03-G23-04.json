@@ -1,0 +1,323 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "Packages/ExperiencesRound03/Package.swift",
+    "README.md",
+    "specs/r03-g23-04-procedural-geometry-scene-compiler/tasks.md",
+    "Packages/ExperiencesRound03/MoireObservatory/SceneTests/"
+  ],
+  "failed_attempts": [
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G23-04.host-scene-r2.log",
+      "log_sha256": "981a4628566adace298beae68eb2e1f6752e4334503784789f47e271d0412a62",
+      "name": "host-scene-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2304/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G23-04.sim-27.log",
+      "log_sha256": "bf23d4bcd49e9ff3616beb642e3ce6fada30ea5d8c71a8de8959ad9f7b116f48",
+      "name": "sim-27",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G23-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git diff --exit-code --stat 8470fde07 -- Packages/ExperiencesRound03/AuroraGeode/Core Packages/ExperiencesRound03/AuroraGeode/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:29:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ag-core-unchanged-r2.log",
+      "log_sha256": "12491b66d6b5752da8fa0c142c4bedd6ed0e17c2ff50a11a8b9585eebe895178",
+      "name": "ag-core-unchanged-r2"
+    },
+    {
+      "command": "git diff --exit-code --stat 8470fde07 -- Packages/ExperiencesRound03/AuroraGeode/Core Packages/ExperiencesRound03/AuroraGeode/CoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:31:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ag-core-unchanged.log",
+      "log_sha256": "5d01c5dc887123ece828091973ab0d56bb9cf25b92acd64903fd2add4eba883f",
+      "name": "ag-core-unchanged"
+    },
+    {
+      "command": "git grep --no-index -n -E -e 'filter: '\"'\"'.*AuroraGeode' -- .github/workflows/ci.yml",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:05:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ag-in-one-group.log",
+      "log_sha256": "963599beffc9f23c38ac3cef1ead86a0a57c93d8af563ef87fb12676be0bf3de",
+      "name": "ag-in-one-group"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:41:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.api-baseline.log",
+      "log_sha256": "40ee977a8e04419feb6a80acf126ef28051e89cc319f505496e83c888a0f4cff",
+      "name": "api-baseline"
+    },
+    {
+      "command": "git diff --exit-code --stat 8470fde07 -- Packages/ExperiencesRound03/AuroraGeode",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:31:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.baseline.log",
+      "log_sha256": "30c77cc067488ab75e4df87b259fa65491bf8ff8f241c9ae130344038c911110",
+      "name": "baseline"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:41:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.build-experience.log",
+      "log_sha256": "f13cb9a9e898c10f8764cbf0bc495d50dd5e3b316386519923044d94e032099f",
+      "name": "build-experience"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:32:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.build-scene.log",
+      "log_sha256": "1f6c40af9a88fcf88d14e995b292f5f93de6991233d282326c09eeafb447edb6",
+      "name": "build-scene"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:29:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.catalog.log",
+      "log_sha256": "b0a2939815923e0a5d095c9ff043bf2fb3b05065682ea06d28c60b0f3cd62c45",
+      "name": "catalog"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|SnowflakeFoundry|GeodeLocksmith'",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:57:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ci-mirror-a-r2.log",
+      "log_sha256": "80c0bd8b10f2272609ed7f9a237187b92c553f3b4709b24f3ed6820743be1089",
+      "name": "ci-mirror-a-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:49:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ci-mirror-a.log",
+      "log_sha256": "f52a60271816bc2cda05415fc545ca57b43a33fdfc4f90b1fe4e97c38f3a0466",
+      "name": "ci-mirror-a"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeode",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:51:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ci-mirror-h.log",
+      "log_sha256": "43db8a945b76e5f4d3c67711de5771df8566a9891ea1fa1226ecb8277ec7eb74",
+      "name": "ci-mirror-h"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:29:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.ci-read.log",
+      "log_sha256": "126d623f4f29088f86ed719a8b543e223b559ea387747b000a789053b37c2e9a",
+      "name": "ci-read"
+    },
+    {
+      "command": "timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'AuroraGeodeSceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:07:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.compile-time.log",
+      "log_sha256": "8cb2020421b3e9af8fea79e5a434e149368fe10bff2af125b4db7e32b7797db3",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:29:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.docs-r2.log",
+      "log_sha256": "d55b414cec7aabf52499f72e97cf770849570b90e4eb0d482c90eda788798213",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:13:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.docs.log",
+      "log_sha256": "88d56ca1784ec6ff22f87cd5c1eccc8de1aea48e9657f9ebc61325f525c94114",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2304-ag-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:31:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.documented-decls-before.log",
+      "log_sha256": "224c76e92c87fb2470ea861c41ed6c33bf637fa0b6d572c2a6a27908e476fd13",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/AuroraGeode --baseline .build/r03g2304-ag-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:05:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.documented-decls.log",
+      "log_sha256": "551341b20541244ccd2591b681f565e6ee711020d2f6e6a574219581fa0c8a4d",
+      "name": "documented-decls"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:40:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.host-core.log",
+      "log_sha256": "8b9c754939e6320f142cb3360257a2c446a75a611af72b972295e3873744ef4c",
+      "name": "host-core"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests --skip AuroraGeodeScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:37:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.host-scene-a2.log",
+      "log_sha256": "0deb938fc8d24cf834bf26f4e911de4e0fd444e4dbc0b4f7d795a02c769249ca",
+      "name": "host-scene-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:38:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.host-scene-r3.log",
+      "log_sha256": "29374038155761d67db25b5c3d356cf9e9b198d096bdbacc53825053cd8a5819",
+      "name": "host-scene-r3"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneTests --skip AuroraGeodeScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:33:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.host-scene.log",
+      "log_sha256": "20296f26fa6fa86522b60907b6f4f78d1482d13c17c68d796edeca33ed1638b8",
+      "name": "host-scene"
+    },
+    {
+      "command": "git grep --no-index -L -F -e AuroraGeode -- docs/apps/bessel-fountain/package-manifest.json docs/apps/color-alchemy-spires/package-manifest.json docs/apps/gradient-locksmith/package-manifest.json docs/apps/harmonic-archipelago/package-manifest.json docs/apps/harmonic-helix/package-manifest.json docs/apps/phase-prism/package-manifest.json docs/apps/polar-waveglass/package-manifest.json docs/apps/prism-symphony/package-manifest.json docs/apps/ripple-clockwork/package-manifest.json",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:05:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.manifest-none.log",
+      "log_sha256": "be06a72a3a19f594b2a28783b78afdef52829b750c8865c19b67112718a7bd2e",
+      "name": "manifest-none"
+    },
+    {
+      "command": "git grep --no-index -L -F -e Double.pi -e 'sin(' -e 'cos(' -e 'try!' -e firstExits -e 'AuroraGeodeCrystal.exits(' -e 'func badge' -- Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeScene.swift Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCompiler.swift Packages/ExperiencesRound03/AuroraGeode/Scene/AuroraGeodeSceneCache.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:40:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.no-copy.log",
+      "log_sha256": "9dc91a30c31e1ef116361f205b498da0b52e70ccb5ce50c81b036a7a1812d1f6",
+      "name": "no-copy"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeScenePinSetTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:38:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.pin-set.log",
+      "log_sha256": "a8dac5dbf9a5fecef2b633df8becafbb0af1ce9d912eeefe0e7aa8ca73c8415d",
+      "name": "pin-set"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:39:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.probe-r2.log",
+      "log_sha256": "28dd8c3db38678004648eb1cd24ac04a0ba32d5dfa95e963200bea6957e21602",
+      "name": "probe-r2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter AuroraGeodeSceneProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:32:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.probe.log",
+      "log_sha256": "a8268b8a7e62ffec00d52be73dcdfa72a1f27dc8529ea34eacb41e1020081727",
+      "name": "probe"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[A-L]*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:22:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.script-tests-a.log",
+      "log_sha256": "7caaa70e02c8dfbc2b6cfa0ab1f2a857ff3fe6665658bad82c54dfba14085bdd",
+      "name": "script-tests-a"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k '__main__.[M-Z]*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:23:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.script-tests-b.log",
+      "log_sha256": "511242754596236f1d488a1ed81cfb0e2e9ef670861cdf8e07a7d844a22c36dd",
+      "name": "script-tests-b"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py -k 'tool_tests_*'",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:28:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.script-tests-c.log",
+      "log_sha256": "9893ca73097742e4410c8e9b2eb2ade0965003b5224db329caf54fb5b293fbc0",
+      "name": "script-tests-c"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2304/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests AuroraGeodeExperienceTests --result-name r03g2304-sim-27-r2",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:04:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.sim-27-r2.log",
+      "log_sha256": "0172021ef11fcae37e09e5dc617014c5e06de71ed326bec4442fcd242f7b5317",
+      "name": "sim-27-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2304/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeExperienceTests/AuroraGeodeStillTests --result-name r03g2304-stills-27",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:04:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.stills-27.log",
+      "log_sha256": "55c6e660e92fe23756efa6666df5f9b008e7b2e37aeb3e16b04480a5d80e81e1",
+      "name": "stills-27"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/aurora-geode/stills/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2304/docs/apps/aurora-geode/stills/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:05:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.stills-copy-equal-27.log",
+      "log_sha256": "5077b94225883cda088e9e3efcb948b83582fe99be7ad82cf84ef0dba240e3fd",
+      "name": "stills-copy-equal-27"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:07:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.type-check-scan-r2.log",
+      "log_sha256": "01da2c7d4886c90a198353048e7acea183f52a14ee827c00755bc05b2664f9e0",
+      "name": "type-check-scan-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T04:05:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.type-check-scan.log",
+      "log_sha256": "9dd025eaa1267e034325e898568362d2db6481dece15cb1ba0b8b3c33721758f",
+      "name": "type-check-scan"
+    },
+    {
+      "command": "git diff --exit-code --stat '9cb6363b0f87737b03bb404a179ed169c4996e35^' 9cb6363b0f87737b03bb404a179ed169c4996e35 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:41:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.vc-unchanged-experience.log",
+      "log_sha256": "87e81499bf2dc801375a46106973058350a0f7c2fdf2b0f9ec3274bc4a93a05d",
+      "name": "vc-unchanged-experience"
+    },
+    {
+      "command": "git diff --exit-code --stat '348b39032381652f8cf76100be4ea8d71e6b7d11^' 348b39032381652f8cf76100be4ea8d71e6b7d11 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+      "exit_code": 0,
+      "finished": "2026-12-27T03:41:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G23-04.vc-unchanged-scene.log",
+      "log_sha256": "db58897c06d1331dd56cc79bede760c16c685d82dba63c6dfd44381414e4ac33",
+      "name": "vc-unchanged-scene"
+    }
+  ],
+  "revision": "880d4134ad6680001a4eae28b413eaf4b7c019d7",
+  "revision_number": 1,
+  "sealed": "2026-12-27T04:29:33+00:00"
+}
