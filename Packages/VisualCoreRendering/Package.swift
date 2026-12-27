@@ -87,7 +87,11 @@ let package = Package(
         .testTarget(name: "VisualCoreAutomationTests", dependencies: ["VisualCoreAutomation", "VisualCoreRendering"]),
         .testTarget(name: "VisualCoreEffectsTests",
                     dependencies: ["VisualCoreEffects", "VisualCoreRendering", "CVisualCoreGL",
-                                   .product(name: "VisualCoreEffectsGraph", package: "VisualCore")]),
+                                   .product(name: "VisualCoreEffectsGraph", package: "VisualCore"),
+                                   // R04-F05: the glow stills draw tubes through the lit part drawing.
+                                   .product(name: "VisualCoreMath", package: "VisualCore"),
+                                   .product(name: "VisualCoreScenes", package: "VisualCore"),
+                                   .product(name: "VisualCoreTestSupport", package: "VisualCore")]),
         .testTarget(name: "VisualCoreRenderingTests",
                     dependencies: ["VisualCoreRendering", "CVisualCoreGL",
                                    .product(name: "VisualCoreShaderSource", package: "VisualCore"),

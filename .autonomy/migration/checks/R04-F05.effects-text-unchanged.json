@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "49af9c053",
+    "--",
+    "Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectShaders.swift",
+    "Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift",
+    "Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSettingEncoding.swift"
+  ],
+  "command": "git diff --exit-code 49af9c053 -- Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectShaders.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSettingEncoding.swift",
+  "elapsed_seconds": 0.025,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:12:42+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.effects-text-unchanged.log",
+  "log_sha256": "9a68b4383aafd7923371f975fd0d9e2dfd037bca60c24f9ce906b7134e20ef76",
+  "name": "effects-text-unchanged",
+  "started": "2026-12-27T13:12:42+00:00",
+  "timed_out": false
+}

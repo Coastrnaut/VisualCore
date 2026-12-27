@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--diff-filter=MDR",
+    "49af9c053",
+    "--",
+    "Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL"
+  ],
+  "command": "git diff --exit-code --diff-filter=MDR 49af9c053 -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL",
+  "elapsed_seconds": 0.032,
+  "exit_code": 0,
+  "finished": "2026-12-27T13:12:42+00:00",
+  "gate": "R04-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R04-F05.includes-unchanged.log",
+  "log_sha256": "ab3796bfe6b28e2322d36436dda42fc8c35c8ffe20acc310b472f69ad2231d22",
+  "name": "includes-unchanged",
+  "started": "2026-12-27T13:12:42+00:00",
+  "timed_out": false
+}

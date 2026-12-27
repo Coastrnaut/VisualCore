@@ -25,7 +25,9 @@ final class ShaderBundleTests: XCTestCase {
                            "vc/glassfilm.glsl",   // R03-G10-05 T-R03G1005-030
                            "vc/lamp.glsl",   // R03-G16-05 lift (clarify Q6)
                            "vc/level.glsl",   // R03-G17-05 lift (clarify Q1)
-                           "vc/ghosttrail.glsl"]   // R03-G20-05 lift (T-R03G2005-009)
+                           "vc/ghosttrail.glsl",   // R03-G20-05 lift (T-R03G2005-009)
+                           "vc/disperse.glsl", "vc/contour.glsl", "vc/motion.glsl",
+                           "vc/peak.glsl"]   // R04-F05 T-R04F05-009
 
     func testLibraryIsBundled() {
         XCTAssertEqual(Set(ShaderBundle.visualCoreLibrary.keys), Set(Self.includes))

@@ -2979,6 +2979,7 @@ VisualCoreRendering | class | public final class LevelSceneCacheSlot<Cache>
 VisualCoreRendering | class | public final class LitDrawingLifecycle<Key: Hashable & Sendable, Fallback: RenderScene>
 VisualCoreRendering | class | public final class LitEffectSlot<Scene: RenderScene, Lit: LitFallbackReporting, Key: Equatable>
 VisualCoreRendering | class | public final class LitPartDrawing<Key: Hashable & Sendable>
+VisualCoreRendering | class | public final class LitPieceScene: RenderScene
 VisualCoreRendering | class | public final class MemoryWarningObserver
 VisualCoreRendering | class | public final class MeshRenderer
 VisualCoreRendering | class | public final class ParityScene: RenderScene
@@ -3006,6 +3007,7 @@ VisualCoreRendering | enum | public enum GoldenFrameRender
 VisualCoreRendering | enum | public enum HighlightUniforms
 VisualCoreRendering | enum | public enum HueClueUniforms
 VisualCoreRendering | enum | public enum InstancingError: Error, Equatable, Sendable
+VisualCoreRendering | enum | public enum LitProgramTableError: Error, Sendable, Equatable
 VisualCoreRendering | enum | public enum LitProgramUniforms
 VisualCoreRendering | enum | public enum Messages
 VisualCoreRendering | enum | public enum OffscreenRenderError: Error, Equatable, Sendable
@@ -3128,6 +3130,7 @@ VisualCoreRendering | func | public func setUpAgain(_ context: RenderContext) th
 VisualCoreRendering | func | public func setup(_ context: RenderContext) throws
 VisualCoreRendering | func | public func setup(_ context: RenderContext, unlit: () -> Fallback?,
 VisualCoreRendering | func | public func shed()
+VisualCoreRendering | func | public func show(_ pieces: [LitPart<Int>])
 VisualCoreRendering | func | public func source(_ name: String) -> String?
 VisualCoreRendering | func | public func start(_ action: @escaping @MainActor () -> Void)
 VisualCoreRendering | func | public func startFallback(_ reason: String, context: RenderContext, unlit: () -> Fallback?)
@@ -3193,6 +3196,7 @@ VisualCoreRendering | func | public static func setLight(_ program: ShaderProgra
 VisualCoreRendering | func | public static func square(halfExtent: Double) -> WorldRect
 VisualCoreRendering | func | public static func start<Scene: RenderScene>(_ unlit: Scene?, reason: String,
 VisualCoreRendering | func | public static func table(programs: [Int], vertex: String, vertexName: String, fragment: (Int) -> String,
+VisualCoreRendering | func | public static func table(stages: [LitProgramStage], backdrop: LitBackdropProgram? = nil)
 VisualCoreRendering | func | public static func uniformName(_ parameter: String) -> String
 VisualCoreRendering | func | public static func viewPoint(_ worldPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
 VisualCoreRendering | func | public static func worldPoint(_ viewPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
@@ -3224,6 +3228,7 @@ VisualCoreRendering | init | public init(index: Int, time: Double, targetTime: D
 VisualCoreRendering | init | public init(key: Key, mesh: Mesh, programClass: Int)
 VisualCoreRendering | init | public init(key: String, outcome: Outcome, reasonCode: ShaderReasonCode? = nil)
 VisualCoreRendering | init | public init(key: String, tier: Int, size: Int)
+VisualCoreRendering | init | public init(label: String, camera: OrbitCamera, order: [Int],
 VisualCoreRendering | init | public init(label: String, programs: @escaping (Int) -> LitProgramSource)
 VisualCoreRendering | init | public init(label: String, scene: RenderScene, gpuParts: @escaping () -> Int, check: @escaping () -> Void =
 VisualCoreRendering | init | public init(mesh: Mesh, registry: ResourceRegistry) throws
@@ -3233,6 +3238,7 @@ VisualCoreRendering | init | public init(name: String, cycles: Int, bound: Int)
 VisualCoreRendering | init | public init(name: String, minimum: Int, reported: Int)
 VisualCoreRendering | init | public init(parts: LitPartDrawing<Key>)
 VisualCoreRendering | init | public init(program: Int, vertex: String, vertexName: String, fragment: String, fragmentName: String)
+VisualCoreRendering | init | public init(program: Int, vertex: String, vertexName: String, fragment: String, fragmentName: String,
 VisualCoreRendering | init | public init(program: ShaderProgram, state: RenderState)
 VisualCoreRendering | init | public init(rangeMin: Int, rangeMax: Int, precisionBits: Int)
 VisualCoreRendering | init | public init(red: Float = 0, green: Float = 0, blue: Float = 0)
@@ -3261,6 +3267,7 @@ VisualCoreRendering | let | public let check: () -> Void
 VisualCoreRendering | let | public let color: Vec4
 VisualCoreRendering | let | public let colorTexture: GLuint
 VisualCoreRendering | let | public let cycles: Int
+VisualCoreRendering | let | public let defines: DefineSet
 VisualCoreRendering | let | public let delta: Double
 VisualCoreRendering | let | public let depthRenderbuffer: GLuint
 VisualCoreRendering | let | public let description: String
@@ -3341,6 +3348,7 @@ VisualCoreRendering | let | public static let blackThreshold: UInt8
 VisualCoreRendering | let | public static let bound: Int
 VisualCoreRendering | let | public static let cell: String
 VisualCoreRendering | let | public static let centreUniform: String
+VisualCoreRendering | let | public static let classLimit: Int
 VisualCoreRendering | let | public static let code: String
 VisualCoreRendering | let | public static let codeHigh: String
 VisualCoreRendering | let | public static let cycles: Int
@@ -3382,6 +3390,7 @@ VisualCoreRendering | let | public static let vertexSource
 VisualCoreRendering | let | public static let vertexSource: String
 VisualCoreRendering | let | public static let visualCoreIncludes: ShaderLibrary
 VisualCoreRendering | let | public static let visualCoreLibrary: [String: String]
+VisualCoreRendering | let | public static let whiteFragment: String
 VisualCoreRendering | let | public static let wholePart: Int
 VisualCoreRendering | protocol | public protocol GPUResource: AnyObject
 VisualCoreRendering | protocol | public protocol LitFallbackReporting: AnyObject
@@ -3404,6 +3413,7 @@ VisualCoreRendering | struct | public struct LitBackdropProgram: Sendable, Equat
 VisualCoreRendering | struct | public struct LitCameraFrame: Equatable, Sendable
 VisualCoreRendering | struct | public struct LitPart<Key: Hashable & Sendable>: Sendable
 VisualCoreRendering | struct | public struct LitProgramSource: Sendable, Equatable
+VisualCoreRendering | struct | public struct LitProgramStage: Sendable, Equatable
 VisualCoreRendering | struct | public struct LitRebuildExpectation: Sendable, Equatable
 VisualCoreRendering | struct | public struct MeshFog: Sendable, Equatable
 VisualCoreRendering | struct | public struct MeshInstance: Sendable, Equatable
@@ -3486,6 +3496,7 @@ VisualCoreRendering | var | public var bytes: Int
 VisualCoreRendering | var | public var bytesPerPixel: Int
 VisualCoreRendering | var | public var cachedCount: Int
 VisualCoreRendering | var | public var cachedProgramCount: Int
+VisualCoreRendering | var | public var camera: OrbitCamera
 VisualCoreRendering | var | public var center: Vec2
 VisualCoreRendering | var | public var center: Vec3
 VisualCoreRendering | var | public var clearColor

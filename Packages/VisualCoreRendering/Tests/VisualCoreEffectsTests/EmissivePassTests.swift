@@ -47,10 +47,15 @@ struct EmissivePicture {
 /// Parameters of one emissive run and its CPU reference.
 struct EmissiveRun {
     var threshold = 1.0, knee = 0.5, intensity = 1.0, radius = 4.0, quality = 0.0, exposure = 0.0, tonemap = 0.0
+    /// What the threshold measures (R04-F05 T-R04F05-024); `params` names it only for the peak key.
+    var key: GlowKey = .luminance
 
     var params: [String: [Double]] {
-        ["threshold": [threshold], "knee": [knee], "intensity": [intensity], "radius": [radius], "quality": [quality],
-         "exposure": [exposure], "tonemap": [tonemap]]
+        var sent: [String: [Double]] = [
+            "threshold": [threshold], "knee": [knee], "intensity": [intensity], "radius": [radius],
+            "quality": [quality], "exposure": [exposure], "tonemap": [tonemap]]
+        if key == .peak { sent["key"] = [Double(key.rawValue)] }
+        return sent
     }
 
     static func store(_ v: Double, half: Bool) -> Double {
@@ -80,7 +85,8 @@ struct EmissiveRun {
                     let t = input.sample(u + dx, v + dy)
                     s += SIMD3(EmissiveReference.srgbDecode(t.x), EmissiveReference.srgbDecode(t.y), EmissiveReference.srgbDecode(t.z))
                 }
-                a[x, y] = Self.store(EmissiveReference.prefilter(s * 0.25, threshold: threshold, knee: knee), half: half)
+                a[x, y] = Self.store(EmissiveReference.prefilter(s * 0.25, threshold: threshold, knee: knee, key: key),
+                                     half: half)
             }
         }
         let sigma = max(radius * 0.5, 0.5)

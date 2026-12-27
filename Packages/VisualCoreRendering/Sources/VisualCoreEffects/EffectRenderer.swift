@@ -25,6 +25,10 @@ public final class EffectRenderer {
     /// Test switch (feature 207): emissive passes of this renderer use `.rgba8` blur targets.
     var forceStandardPrecision = false
 
+    /// Test switch (R04-F05): emissive passes of this renderer compile this text as their peak prefilter; nil by default.
+    /// `injectedFailures` acts before a pass exists and cannot reach a program that is built on its first use.
+    var emissivePeakFragment: String?
+
     private(set) var runners: [String: EffectPassRunner] = [:]
     private var fallback: CopyPass?
     private var generation = -1
@@ -97,6 +101,7 @@ public final class EffectRenderer {
             if injectedFailures.contains(pass.id) { throw ShaderError.compile([]) }
             let r = try EffectRenderer.makeRunner(type: pass.type, registry: registry)
             (r as? EmissivePass)?.forceStandardPrecision = forceStandardPrecision
+            (r as? EmissivePass)?.peakFragment = emissivePeakFragment
             runners[pass.id] = r
             return r
         } catch {

@@ -419,6 +419,11 @@ output size (half-float where supported), with exposure and tone mapping in line
 flash limiter measure linear light for graphs that contain it. Rules:
 [docs/architecture/shaders.md](../../docs/architecture/shaders.md).
 
+The parameter `key` (R04-F05, 0 or 1, default 0) chooses what the threshold measures: 0 the Rec. 709 luminance, 1 the
+largest channel, so that red, blue and magenta glow like yellow. The peak program is built on the first frame that asks
+for it; a build that fails lets the input through. Graphs come from `GlowSetting.graph(reduceFlashing:key:)`; the parts
+are then capped with `vc_capPeak` of `vc/peak.glsl`. `EmissivePeakTests` compares the pass with its CPU reference.
+
 ## Base lighting (R03-G02-05)
 
 `vc/lighting.glsl` (guard `VC_LIGHTING_GLSL`) gives `vc_litBase`, `vc_litSpecular` and `vc_capLuminance`, the GPU
@@ -578,6 +583,27 @@ delegate to it with their frames unchanged, and Harmonic Archipelago's lit drawi
 `write(_:on:cell:antialias:darkening:root:)` writes all six in that order through `setIfPresent`, the switch 1 only
 for `on` with a finite cell above 0, and a root clue's shape and pattern raw values or −1. Prism Symphony's `setClue`
 delegates to it with its frames unchanged, and Color Alchemy Spires' clue programs write every clue draw through it.
+
+**Spare renderers** (R04-F05, 2026-12-27): when only the program class of a part changes, as with a highlight or marks,
+`LitPartDrawing` keeps the replaced renderer as the key's spare and draws it again when the class returns, so the way
+back builds nothing. The bound is one renderer per class that a key has had with its present mesh. A changed mesh or a
+vanished key retires the spares with the renderer, and `release()` frees them all. Release the drawing before any other
+holder of the same programs. `LitPartReuseTests` holds the counts.
+
+**Stage table** (R04-F05): `LitProgramSource.table(stages:backdrop:)` makes the program table from `LitProgramStage`
+values, each with its own vertex and fragment stage and a `DefineSet`. At most `classLimit` (64) classes, each once;
+`LitProgramTableError` names a repeated class, too many classes or the stage that did not expand. Two includes are
+expanded per class. `LitProgramStageTests` holds texts and errors.
+
+**Round 4 includes** (R04-F05): `vc/disperse.glsl` (`vc_dispersedRay`, `vc_dispersedRays`: one refraction per colour
+channel), `vc/contour.glsl` (`vc_contour`: an even line that fades to one tone below a pixel), `vc/motion.glsl`
+(`vc_motionMove`, `vc_motionTwist` and a `…Normal` of each: a move and a twist of a vertex and its normal) and `vc/peak.glsl` (`vc_capPeak`). The shader clamps where the CPU twin throws.
+`Round4ShaderParityTests` compares each with its twin, at most 2/255 apart. The twins and ranges stand in the README of
+VisualCore, section "Round 4 shading".
+
+**Piece scene for tests** (R04-F05): `LitPieceScene` draws keyed pieces through one camera and their own vertex stages.
+It exists only with `DEBUG` or `VISUALCORE_AUTOMATION`; no app draws through it. Contract of all of these:
+[shaders.md](../../specs/r04-f05-shader-variant-compilation-and-emis/contracts/shaders.md).
 
 ## Premium purchase (feature 194, UA-F08)
 

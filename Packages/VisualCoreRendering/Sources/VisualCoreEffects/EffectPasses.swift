@@ -243,6 +243,10 @@ final class FlashLimitPass: EffectPassRunner {
 /// output, taken from the registry pool and recycled every frame. They are `.rgba16f` when
 /// `FloatRenderSupport.detect(in:)` reports support and `forceStandardPrecision` is off; otherwise `.rgba8`, which
 /// limits the glow to 1, warned once per pass instance.
+///
+/// With `key` 1 (rounded; R04-F05) the bright extraction measures the largest channel instead of the luminance. Its
+/// program is built on the first frame that asks for it, before a target is acquired, and then kept; a failed build
+/// throws, and `EffectRenderer` passes the input through until it is invalidated.
 @MainActor
 final class EmissivePass: EffectPassRunner {
     /// Warning recorded once per renderer when the blur targets fall back to 8 bits.
@@ -251,6 +255,10 @@ final class EmissivePass: EffectPassRunner {
     private let prefilter: ShaderProgram, blur: ShaderProgram, composite: ShaderProgram
     /// Test switch: use `.rgba8` blur targets even where half float is supported.
     var forceStandardPrecision = false
+    /// Test switch (R04-F05): fragment text compiled instead of `EffectShaders.emissivePrefilterPeak`; nil outside tests.
+    var peakFragment: String?
+    /// The prefilter of `key` 1, nil until a frame asks for it.
+    private var peakPrefilter: ShaderProgram?
     /// Size of the blur targets of the last frame (tests).
     private(set) var lastBlurSize: SIMD2<Int>?
     /// Format of the blur targets of the last frame (tests).
@@ -261,6 +269,18 @@ final class EmissivePass: EffectPassRunner {
         prefilter = try registry.program(vertex: EffectShaders.vertex, fragment: EffectShaders.emissivePrefilter)
         blur = try registry.program(vertex: EffectShaders.vertex, fragment: EffectShaders.emissiveBlur)
         composite = try registry.program(vertex: EffectShaders.vertex, fragment: EffectShaders.emissiveComposite)
+    }
+
+    /// The bright extraction for `key`: the luminance program below 0.5, the peak program from 0.5, built on first use.
+    ///
+    /// Range: key 0 … 1 (validated). Cost: O(1) after the first call. Throws the build's `ShaderError` and keeps nil.
+    private func prefilter(key: Double, registry: ResourceRegistry) throws -> ShaderProgram {
+        guard key.rounded() >= 1 else { return prefilter }
+        if let peakPrefilter { return peakPrefilter }
+        let built: ShaderProgram = try registry.program(vertex: EffectShaders.vertex,
+                                                        fragment: peakFragment ?? EffectShaders.emissivePrefilterPeak)
+        peakPrefilter = built
+        return built
     }
 
     /// Side divisor from `quality`: 2 (half) below 0.5, 4 (quarter) from 0.5, as `PassSchemas.emissiveBlurDivisor`.
@@ -275,6 +295,7 @@ final class EmissivePass: EffectPassRunner {
     func run(_ io: PassIO) throws {
         guard let input = io.inputs["input"] else { return }
         let r = io.registry
+        let extraction: ShaderProgram = try prefilter(key: io.params["key"]?.first ?? 0, registry: r)
         let size = Self.blurSize(width: io.output.width, height: io.output.height, quality: io.params["quality"]?.first ?? 0)
         let format: TextureFormat
         if !forceStandardPrecision, FloatRenderSupport.detect(in: r).supported {
@@ -290,7 +311,7 @@ final class EmissivePass: EffectPassRunner {
         let b = try r.acquireTarget(width: size.x, height: size.y, format: format)
         defer { r.recycle(b) }
         let radius = io.params.scalar("radius", 4)
-        drawFullscreen(prefilter, into: a, textures: [("input", input)]) { p in
+        drawFullscreen(extraction, into: a, textures: [("input", input)]) { p in
             p.set("u_tapOffset", SIMD2<Float>(0.25 / Float(size.x), 0.25 / Float(size.y)))
             p.set("u_threshold", io.params.scalar("threshold", 1))
             p.set("u_knee", io.params.scalar("knee", 0.5))
