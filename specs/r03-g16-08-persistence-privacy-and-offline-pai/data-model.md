@@ -105,7 +105,7 @@ The six fixtures of `ColorVaults/CoreTests/Fixtures/progress-fixtures.json` (R03
 
 ## Malformed saves (M: 57 rows, all refused as expected)
 
-`Fixtures/save-fixtures.json` uses Polar Waveglass's form (`schema`, `format`, `stray`, `saves`, `migrations`,
+`Fixtures/save-fixtures.json` uses Polar Waveglass's form (`schema`, `format`, `saves`, `migrations`,
 `malformed`; a malformed entry has `base` with `edits`, or `value`, or `pad`, and its `refusal`).
 
 | Refusal | Rows | Cases |

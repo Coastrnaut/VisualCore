@@ -178,7 +178,8 @@ Agents A to D write; the lead builds, tests, pins and commits. No agent tests it
 
 ## Commit order
 
-One window is one commit with its tests. A push follows the visible pass of `python3 scripts/prepush_scan.py`.
+One window is one commit with its tests; window 4 has two, the scene and then its pins. A push follows the visible pass
+of `python3 scripts/prepush_scan.py`.
 
 1. **Lift.** L1 and L2 with tests, `///` docs and API baseline. Rows 1 … 9.
 2. **Adopt.** Polar Waveglass's two sources and its manifest in the same commit. Rows 10 … 17, then the reference
