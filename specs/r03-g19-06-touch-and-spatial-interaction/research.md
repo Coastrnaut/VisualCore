@@ -252,6 +252,26 @@ to a bob's centre is 0.92 of the bob's radius (pt-066), over all levels at their
 points, at 195, 445) covers its echo of tick 1 within 0.06 of its radius. The camera limits allow that view (yaw ± π
 round 0.6, pitch ± 1.2).
 
+## D15: schedules edited by the player (2026-12-27)
+
+The searches of D1 and D3 use stored schedules with at most one toggle at an end. A sibling game showed that an edited
+schedule can flash more, so a second model searched edits [M].
+
+| Rest, gap | Six ordered wishes | Any wishes, newest wins | Reduce Motion |
+|---|---|---|---|
+| **6, 10** | 6 swings, 3 flashes | 7 swings, 3 flashes | 6 swings, 3 flashes |
+| 8, 10 | 6, 3 | 6, 3 | 6, 3 |
+| 12, 12 | 6, 3 | 6, 3 | 5, 2 |
+
+**Decision:** the settings stay at 6 and 10. The worst order leaves one swing before a fourth flash. It is pt-032 with
+the gain of Increase Contrast: select, toggle and jump, back, tick 3, then steps to 4 and 5.
+
+- Searched: every single toggle of all 200 schedules without a highlight; every reachable schedule of 45 levels; the
+  largest toggle of each schedule with a highlight. Not searched: several edits on the other 55 levels, other toggles
+  with a highlight outside ten levels, a gain that changes in between. The model holds no glow.
+- The worst orders run on the simulator (T-R03G1906-044). `edited-model` repeats only these orders; the full search
+  took 610 s on a busy machine, over the limit of an attested run, and is planning data.
+
 ## Open until built
 
 `contrastGain`, memory, the simulator flash counts, highlight parity, the real sizes of the strip's buttons, host and CI

@@ -578,6 +578,7 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
     8 × 8 region flashes more than 3
     times in any 60-frame window (shared `FlashCounter`), and the largest region change is printed
     and, over the five cases together, at least 0.1.
+    Three more cases, the worst orders of wishes after a toggle found by the model (research D15), keep the same bound.
 - **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
   matches its CPU twin within 2/255 on iOS 27.2 and raises the mean encoded luminance of each selected part (chosen
   slot, rest of the dial, badge, rod, bob, tag; each with at least 8 visible pixels)

@@ -207,6 +207,7 @@ written out in the test.
   - Check: `flash-model`: `python3 -I -B .autonomy/private/lead-scripts/g1906/flash_search.py`.
   - Check: `pacer-model`: `python3 -I -B .autonomy/private/lead-scripts/g1906/pacer_series.py 10`.
   - Check: `reset-model`: `python3 -I -B .autonomy/private/lead-scripts/g1906/pacer_reset.py 10`.
+  - Check: `edited-model`: `zsh .autonomy/private/lead-scripts/g1906/reduced.sh 14`; the decisive orders of D15 only.
   - Requirements: FR-006; SC-006 (model part).
   - Depends on: nothing; an idle machine.
 - [X] T-R03G1906-004 (lead) Package manifest and the starter fixture.
@@ -815,6 +816,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     pt-013 target at tick 2, slot 0 of pendulum 0 toggled. `FlashCounter`, 8 × 8 regions, every 60-frame window, at
     most 3 flashes. Each case prints its flashes and its largest region change; the first test asserts at least 0.1
     over the five together.
+    Added 2026-12-27 (D15): `testEditedCasesStayCalm` and `testEditedCasesStayCalmUnderReduceMotion` with the three
+    worst orders after an edit, each wish on the frame after the last was taken; they also print the counted swings.
   - Expected: 1, 2, 1, 3 and at most 3 flashes *(prediction)*. They pass at T-049.
   - Check: none here.
   - Requirements: FR-006; SC-006.
@@ -879,7 +882,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Depends on: T-027, T-047. — Verified 2026-12-27: `sim-build-27` and `-r2` exit 0; `sim-27-base-r2` 8 tests with the five recorded pictures byte-equal, `sim-27-lit-r2` 28 tests. Exported commit of `-r2`: 8d9ea0669.
 - [ ] T-R03G1906-049 (lead) The flash count on iOS 27.2, before any still is taken.
   - Files: none. The switch stays unset.
-  - Expected: 2 XCTests; at most 3 flashes in every case; the largest region change of the five at least 0.1. If a
+  - Expected: 4 XCTests; at most 3 flashes in all eight cases; the largest region change of the five at least 0.1. If a
     case shows a fourth flash, `turnRest` grows in spec, data model and settings, never the bound; the model rows, the
     pin runs and this row are repeated.
   - Check: `sim-27-pacing`: `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03

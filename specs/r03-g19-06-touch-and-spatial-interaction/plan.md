@@ -110,7 +110,7 @@ VC = `Packages/VisualCore`, VR = `Packages/VisualCoreRendering`, PT = `Packages/
 | `PT/Experience/PendulumTimeglassInputView.swift` | new | H | adapter |
 | `PT/ExperienceTests/PendulumTimeglassInputTests.swift` | new | H | view, transcripts on the simulator, sizes of strip and tick buttons, stills |
 | `PT/ExperienceTests/PendulumTimeglassHighlightParityTests.swift` | new | I | parity, uniform counts, base stills |
-| `PT/ExperienceTests/PendulumTimeglassPacingFlashTests.swift` | new | I | the five flash cases |
+| `PT/ExperienceTests/PendulumTimeglassPacingFlashTests.swift` | new | I | the five flash cases and three edited ones |
 | `Packages/ExperiencesRound03/Package.swift` | edit | lead | links, fixtures |
 | `docs/api/visualcore-public-api.txt` | edit | lead | baseline, 6,633 to 6,674 declarations |
 | `Packages/VisualCore/README.md`, `Packages/VisualCoreRendering/README.md` | edit | lead | the three new pieces (K7) |
