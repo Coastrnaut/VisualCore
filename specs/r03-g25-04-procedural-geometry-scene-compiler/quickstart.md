@@ -1,0 +1,90 @@
+# Quickstart: R03-G25-04 — verify the Geode Locksmith scene
+
+Date: 2026-12-27. Run from the repository root. The recorded form of every command is its row in plan.md §Run-checks.
+
+## 1. The model
+
+`<scratch>` is any folder outside the repository.
+
+```bash
+cp -R .autonomy/private/lead-scripts/g2504 <scratch>/g2504
+python3 -B <scratch>/g2504/plan_solids.py
+(cd <scratch>/g2504 && GL_CURRICULUM=<curriculum> python3 -B plan_run.py)
+(cd <scratch>/g2504 && GL_CURRICULUM=<curriculum> python3 -B plan_probe.py)
+shasum -a 256 <scratch>/g2504/probe.txt
+# 9fd91b4fba3f962f20a530754930506bb2641b0ddbeb215cde5ec7aa9d56cdc3
+```
+
+`plan_run.py` ends with `RESULT all checks passed` (under a minute) and exits 1 on a failed check.
+`<curriculum>` is the full path of `GeodeLocksmithCurriculum.json` in `GeodeLocksmith/Core/Resources`. Without the
+variable the scripts look for it relative to the repository root.
+
+## 2. The lift is there
+
+```bash
+git grep -n "enum HexLayout" HEAD -- Packages/VisualCore/Sources
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests
+```
+
+One line is printed and the kernel, solver and curriculum tests pass. Otherwise stop: this gate writes no layout.
+
+## 3. Pieces first
+
+```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneProbeTests
+```
+
+Phase 1 prints 8 lines equal to lines 1 … 8 of `probe.txt`.
+
+## 4. The scene
+
+```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests \
+    --skip GeodeLocksmithScenePinSetTests
+timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests
+```
+
+Run the first command twice. Write the five pins only when both runs exit 0 and print the same digests. Read the number
+of tests in the log: a filter that matches nothing also exits 0. Then compare the probe lines:
+
+```bash
+grep -a '^PROBE ' .autonomy/logs/migration/R03-G25-04.probe-r2.log | head -341 | diff - <scratch>/g2504/probe.txt
+```
+
+Nothing is printed when all lines agree.
+
+## 5. Nothing shared changed
+
+```bash
+git diff --exit-code --stat '<scene commit>^' '<scene commit>' -- \
+    Packages/VisualCore Packages/VisualCoreRendering docs/api
+python3 scripts/check_public_api.py
+```
+
+## 6. Simulator, iOS 27.2
+
+```bash
+python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing
+python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
+    --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
+    --only-testing GeodeLocksmithSceneTests GeodeLocksmithExperienceTests --result-name r03g2504-sim-27
+```
+
+Then the same with only the still suite and the still-writing variable exported. Look at gl-093 first (tier 3, 19
+crystals), then gl-001 at its start: the stub in a hexagon must not look like a match. Compare the copies:
+
+```bash
+python3 scripts/compare_stills.py --a docs/apps/geode-locksmith/stills/ios27 \
+    --b <export>/docs/apps/geode-locksmith/stills/ios27 --limit 0
+```
+
+## 7. CI mirror and documents
+
+Group a's filter as it stands in `.github/workflows/ci.yml`, at most 432 s; above it the edit of plan.md §CI. Then
+`python3 scripts/validate_docs.py`, the script tests in three parts, and last
+`python3 scripts/build_catalog.py --check`.
+
+## What this does not show
+
+Simulator results are not device results. The stills show plain Lambert colours; the look belongs to R03-G25-05.

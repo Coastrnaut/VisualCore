@@ -131,7 +131,7 @@ to the north. One lattice step is one world unit.
 | free or locked ring | pointed six-sided crystals and a ball stud, or square blocks and a cube stud |
 | a ring's turn | the place of its stud: between ring-corner t and the next corner; it moves one corner per turn |
 | the cut and its kept side | the straight ridge; both end triangles point to the kept side |
-| kept or cleaved crystal | full height (0.62 or 0.50) or a flat stub (0.12) |
+| kept or cleaved crystal | full height (0.595 or 0.62 pointed, 0.50 block) or a flat stub (0.12) |
 | wanted cell | a hollow hexagon around the cell |
 | matched, missing, excess, idle | seat with full crystal; seat with nothing or a stub; full crystal without seat; stub or bare floor |
 | the judgement and its cell | disc, triangle or star on the core; the same triangle or star on the named cell |
@@ -141,17 +141,18 @@ to the north. One lattice step is one world unit.
   from the normal and offset and decides nothing. Rejected: a side test in the scene.
 - **C5: How are the crystals built?** → As exact solids in thousandths of a step, laid down by one `Mesh.framed` call.
   - The pointed crystal uses the six integer side normals (±26, 0, ±15) and (0, 0, ±30) with offset 7,280, so its
-    corners are 0.28 from its middle. The cap normals add 28 upwards, with offset 17,360. All six caps then meet in one
-    point at height 620 and meet the sides exactly at 360: no sliver face can arise.
+    corners are 0.2802 from its middle. The cap normals add 28 upwards, with offset 17,360. All six caps then meet in
+    one point at height 620 and meet the sides exactly at 360: no sliver face can arise.
+  - With the ridge bevels of rows 0 and 1 the tip ends at 595; on rows 2 and 3 it is at 620.
   - The bevels are explicit further half-spaces: upright edges and cap ridges on rows 0 and 1, the shoulder (and a
-    stub's top edge) on row 0. `PolytopeMeshes.chamfered` is not used here: it adds reduced normals, and those of the
-    sides are 30 times as long as that of the base, so its cuts would lean far to one side.
+    stub's top edge) on row 0. `PolytopeMeshes.chamfered` is not used here: it adds reduced normals. Four of
+    the sides are then 30 long, two are 3 and the base is 1, so its cuts would lean to one side or remove faces.
   - The block is a box 380 × 380 × 500 (or 120) with every edge chamfered by 40 on row 0 and 24 on row 1. Its normals
     have equal length, so `chamfered` is right for it. Blocks turn with their ring.
-  - Every crystal lies within 0.28 of its cell centre. A seat's inner edge starts at 0.277 on its flat sides, where the
-    pointed crystal reaches 0.243.
+  - Every crystal lies within 0.2802 of its cell centre. A seat's inner edge starts at 0.2796 on its flat sides, where
+    the pointed crystal reaches 0.243.
 - **C6: What detail does each tier use?** → Rows of (druse crystals, crystal bevels, ball segments): tier 0: 96, all, 4;
-  tier 1: 72, uprights and ridges, 3; tier 2: 48, none, 2; tier 3: 24, none, 2. Floor, bands, seats, ridge, marks and
+  tier 1: 72, uprights and ridges, 3; tier 2: 48, none, 3; tier 3: 24, none, 3. Floor, bands, seats, ridge, marks and
   cube studs are never reduced. No tier leaves out a rule element.
 - **C7: What is recorded?** → Integers only, one line per part `<kind> <index> <records>`: geode and druse `<R>`; seats
   the target cells joined by ";"; shell the turn, then `l` when locked; crystals each placed cell with "+" (kept) or "-"
@@ -164,16 +165,17 @@ to the north. One lattice step is one world unit.
   ring's turn and lock and the cut's normal and offset. A picture in between comes from two settled snapshots, has no
   truth of its own, and takes its key, verdict and records from one of them.
   - **Hand-over to R03-G25-05:** a hexagonal ring cannot turn in its own plane. Its corners reach i + 1.455 while the
-    next ring starts at (i + 1.545) · 0.866 on its flat sides, so it would cut through its neighbours. The look must
-    lift a turning ring clear (a full crystal is 0.62 high) or crossfade. With Reduce Motion it shows the final setting
-    only.
-- **C9: What is shared with Snowflake Foundry?** → Five pieces of VisualCore that R03-G24-04 lifts before this gate
+    next ring starts at (i + 1.545) · 0.874 on its flat sides, so it would cut through its neighbours. The look must
+    lift a turning ring clear (a full crystal is at most 0.62 high) or crossfade. With Reduce Motion it shows the final
+    setting only.
+- **C9: What is shared with Snowflake Foundry?** → Six pieces of VisualCore that R03-G24-04 lifts before this gate
   implements (its clarify Q5); this gate adopts them and lifts nothing.
   - Four curriculum helpers: a `CurriculumBandAssembly.assemble` that stamps slot and attempt; the image of a facet
     index and sorted images of cells for `HexSymmetry`; the check of an entry's place beside
     `CurriculumDocument.decodeCatalog`; and a `CurriculumRepair` that keeps the fewest solutions. R03-G24-04 forwards
     this game's curriculum code to them.
   - The hexagonal world layout (cell → world point by C1, origin at the core).
+  - A test-side raster beside `ProjectedCoverage` that names the nearest mesh and triangle at each pixel (SC-006).
   - Every stored digest and pin of this game stays unchanged.
 
 ### Session 2026-12-27 (clarify)
@@ -181,11 +183,11 @@ to the north. One lattice step is one world unit.
 The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
 
 - Q1: Which camera? → A: A steep view of this game, yaw 0 (north is up) and pitch 1.1, with the shared target, distance
-  factor and field of view; it lies inside the shared orbit limit of 1.2. At 256 px every seat then shows at least 60 %
+  factor and field of view; it lies inside the shared orbit limit of 1.2. At 256 px every seat then shows at least 57 %
   of its area, and at least 65 px.
   - Rejected: pitch 1.0 as in Aurora Geode (least 50 % and 52 px, for slightly taller crystals); the shared pitch 0.35,
     at which neighbouring cells of a three-ring geode are 18 pt apart on a phone instead of 32 pt.
-- Q2: Who lifts the shared helpers? → A: R03-G24-04, which is implemented first, lifts all five of C9 in one commit.
+- Q2: Who lifts the shared helpers? → A: R03-G24-04, which is implemented first, lifts all six of C9 in one commit.
   This gate changes nothing in VisualCore, so no API baseline and no reference regression are due here.
   - Rejected: a lift by this gate, which would make the other one wait; a local copy of the layout.
 - Q3: Which CI group runs the new suites? → A: Group a is measured on the final tree, after Snowflake Foundry has moved
@@ -198,6 +200,17 @@ The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
 - Q5: When would band 5 be narrowed? → A: Only if a still of gl-093 or gl-100 on tier 3 misses a floor of
   SC-R03G2504-006. The model passes them, so no change of the curriculum is expected.
   - Rejected: narrowing now, which would reset a recorded gate's stored levels without need.
+
+### Amended at plan, 2026-12-27
+
+The plan's independent model computed every figure again; the lead ruled on the differences (plan.md §Rulings). Changed
+statements, with the values that hold now: crystal reach 0.2802 (C5, FR-R03G2504-004); height of a full pointed crystal
+0.595 on rows 0 and 1, 0.62 on rows 2 and 3 (C3, C5, C8); why `chamfered` is not used (C5); a seat's inner flat side
+0.2796 (C5) and a ring's flat side at 0.874 of its circumradius (C8); three ball segments on tiers 2 and 3 (C6), with
+the piece table, the scene table and the row sums of those rows; six lifted pieces with the nearest-mesh raster (C9,
+Q2, Exit gates); seat visibility 57 % (Q1, §Model predictions); the gaps from ridge to seat, ridge to stud and seat to
+stud; the least pixels of the stud and of the filled geode; 84 cache entries on four rows; the drafting counts of the
+stills; the row `sim-build` (Exit gates).
 
 ## Product meaning
 
@@ -334,7 +347,7 @@ with the CPU projection.
 - **FR-R03G2504-003**: The geode, druse and seats parts MUST depend on the level and detail row only, with one seat per
   target cell. Each ring MUST have one shell part with exactly one stud at the place of its turn, a ball when free and a
   cube when locked.
-- **FR-R03G2504-004**: Each ring MUST have one crystal part with exactly its placed crystals, each within 0.28 of its
+- **FR-R03G2504-004**: Each ring MUST have one crystal part with exactly its placed crystals, each within 0.2802 of its
   cell centre. A crystal MUST stand in full exactly when the kernel's key lists its cell and be a stub otherwise; it
   MUST be pointed on a free ring and a block on a locked one.
 - **FR-R03G2504-005**: The cut MUST be one ridge on the line of C1 with a triangle at each end that points to the kept
@@ -435,8 +448,8 @@ over 466 settings. No target keeps all its crystals: 398 crystals are cleaved of
 |---|---|---|---|---|---|
 | 0 | 168 / 106 | 108 / 68 | 96 / 60 | 65 / 112 | 96 × 48 / 22 |
 | 1 | 132 / 82 | 72 / 44 | 96 / 60 | 37 / 60 | 72 × 48 / 22 |
-| 2 | 48 / 22 | 36 / 20 | 24 / 12 | 17 / 24 | 48 × 48 / 22 |
-| 3 | 48 / 22 | 36 / 20 | 24 / 12 | 17 / 24 | 24 × 48 / 22 |
+| 2 | 48 / 22 | 36 / 20 | 24 / 12 | 37 / 60 | 48 × 48 / 22 |
+| 3 | 48 / 22 | 36 / 20 | 24 / 12 | 37 / 60 | 24 × 48 / 22 |
 
 On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 60 / 28; disc and star 72 / 44; triangle
 18 / 8. Every half-space of every solid carries a face.
@@ -445,30 +458,31 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 
 | Scene | Parts | Row 0 | Row 1 | Row 2 | Row 3 | Judgement |
 |---|---|---|---|---|---|---|
-| gl-001 target | 9 | 7,090 / 3,652 | 5,630 / 2,852 | 3,994 / 1,940 | 2,842 / 1,412 | solved |
-| gl-021 target | 9 | 7,498 / 3,872 | 6,038 / 3,072 | 4,306 / 2,088 | 3,154 / 1,560 | solved |
-| gl-041 target | 9 | 8,434 / 4,406 | 6,866 / 3,534 | 4,882 / 2,370 | 3,730 / 1,842 | solved |
-| gl-061 target | 11 | 8,547 / 4,548 | 6,915 / 3,600 | 4,923 / 2,412 | 3,771 / 1,884 | solved |
-| gl-081 target | 11 | 8,667 / 4,642 | 6,927 / 3,622 | 4,875 / 2,398 | 3,723 / 1,870 | solved |
-| gl-093 target (most crystals) | 11 | 9,690 / 5,208 | 7,906 / 4,192 | 5,538 / 2,776 | 4,386 / 2,248 | solved |
-| gl-100 target | 11 | 8,598 / 4,594 | 6,958 / 3,674 | 4,806 / 2,414 | 3,654 / 1,886 | solved |
-| gl-088 target (largest) | 11 | 10,311 / 5,548 | 8,499 / 4,480 | 6,039 / 2,956 | 4,887 / 2,428 | solved |
-| gl-023 start (least) | 10 | 6,430 / 3,268 | 5,042 / 2,516 | 3,574 / 1,724 | 2,422 / 1,196 | missing |
-| `r03-g25-fx-small` start | 10 | 6,778 / 3,450 | 5,390 / 2,698 | 3,874 / 1,870 | 2,722 / 1,342 | missing:2.-1 |
-| `r03-g25-wide` start | 12 | 10,275 / 5,558 | 8,427 / 4,466 | 5,787 / 2,810 | 4,635 / 2,282 | missing:0.-3 |
+| gl-001 target | 9 | 7,090 / 3,652 | 5,630 / 2,852 | 4,034 / 2,012 | 2,882 / 1,484 | solved |
+| gl-021 target | 9 | 7,498 / 3,872 | 6,038 / 3,072 | 4,346 / 2,160 | 3,194 / 1,632 | solved |
+| gl-041 target | 9 | 8,434 / 4,406 | 6,866 / 3,534 | 4,922 / 2,442 | 3,770 / 1,914 | solved |
+| gl-061 target | 11 | 8,547 / 4,548 | 6,915 / 3,600 | 4,983 / 2,520 | 3,831 / 1,992 | solved |
+| gl-081 target | 11 | 8,667 / 4,642 | 6,927 / 3,622 | 4,935 / 2,506 | 3,783 / 1,978 | solved |
+| gl-093 target (most crystals) | 11 | 9,690 / 5,208 | 7,906 / 4,192 | 5,578 / 2,848 | 4,426 / 2,320 | solved |
+| gl-100 target | 11 | 8,598 / 4,594 | 6,958 / 3,674 | 4,846 / 2,486 | 3,694 / 1,958 | solved |
+| gl-088 target (largest) | 11 | 10,311 / 5,548 | 8,499 / 4,480 | 6,099 / 3,064 | 4,947 / 2,536 | solved |
+| gl-023 start (least) | 10 | 6,430 / 3,268 | 5,042 / 2,516 | 3,614 / 1,796 | 2,462 / 1,268 | missing |
+| `r03-g25-fx-small` start | 10 | 6,778 / 3,450 | 5,390 / 2,698 | 3,914 / 1,942 | 2,762 / 1,414 | missing:2.-1 |
+| `r03-g25-wide` start | 12 | 10,275 / 5,558 | 8,427 / 4,466 | 5,847 / 2,918 | 4,695 / 2,390 | missing:0.-3 |
 | rules bound | 12 | 17,112 / 9,360 | 14,664 / 7,968 | 10,488 / 5,280 | 9,336 / 4,752 | — |
 
 - The rules bound takes every part at its largest, reachable or not: 36 full pointed crystals, 36 seats, three cube
   studs, both stars. Its largest part is the seats with 5,184 vertices. It fits every tier, so no legal scene steps
   down. The step-down is tested on gl-088's target with vertex budgets of 9,000 (row 1), 7,000 (row 2), 5,000 (row 3)
   and 4,800 (refused).
-- Sums over the 200 settings: 1,568,316, 1,262,372, 891,180 and 660,780 vertices on rows 0 … 3.
+- Sums over the 200 settings: 1,568,316, 1,262,372, 899,420 and 669,020 vertices on rows 0 … 3.
 - Memory of one snapshot at the rules bound: about 1.2 MB on row 0 and 0.65 MB on row 3 (64 bytes per vertex and 12 per
   triangle, assumed).
-- The 100 witnesses need 1,408 cached parts per row; one level needs at most 24 (gl-093), so 96 entries on four rows.
+- The 100 witnesses need 1,408 cached parts per row; one level needs at most 24 (gl-093), and at most 84 on
+  four rows, since the cut has one mesh for all rows.
 - Bounding radius 3.459 for R = 2 and 4.457 for R = 3, centre (0, −0.15, 0). No vertex of the 200 scenes lies outside.
-- Least gaps seen from above, over all cuts of both sizes: ridge to seat 0.027, to an excess star 0.018, to a stud
-  0.023, to the core marks 0.048, to its triangles 0.031; seat to stud 0.096; seat to seat 0.12.
+- Least gaps seen from above, over all cuts of both sizes: ridge to seat 0.024, to an excess star 0.018, to a stud
+  0.032, to the core marks 0.048, to its triangles 0.031; seat to stud 0.105; seat to seat 0.12.
 - **Readability at 256 × 256, pitch 1.1, row 0, all occluders drawn, over the 200 scenes** (least visible pixels):
 
 | Shape | R = 2 | R = 3 |
@@ -482,14 +496,15 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 | fault mark | 54 | 35 |
 | ridge | 157 | 136 |
 | both triangles together | 122 | 78 |
-| turn stud | 15 | 9 |
+| turn stud | 14 | 9 |
 
-  Every seat keeps at least 60 % of its area. One lattice step is about 30 px for R = 2 and 23 px for R = 3. The
-  outlines of a standing crystal and its stub differ by at least 27 px. With all 36 cells filled and wanted, standing
-  crystals show at least 140 px, stubs 64 and seats 88. **The stud is the weakest mark**: 9 px is a dot, and ball and
-  cube cannot be told apart at that size, so the lock is told by the crystals and the stud only shows the turn. On row 3
-  the least values over both sizes are 116 (standing), 72 (stub), 65 (seat), 88 (verdict), 35 (fault mark), 136 (ridge)
-  and 9 (stud). The floors of SC-R03G2504-006 lie about a quarter below the least values of rows 0 and 3.
+  Every seat keeps at least 60 % of its area on row 0 and 57 % on row 3. One lattice step is about 30 px for R = 2 and
+  23 px for R = 3. The outlines of a standing crystal and its stub differ by at least 27 px. With all 36 cells filled
+  with pointed crystals and wanted, standing crystals show at least 122 px, stubs 90 and seats 73. **The stud is the
+  weakest mark**: 9 px is a dot, and ball and cube cannot be told apart at that size, so the lock is told by the
+  crystals and the stud only shows the turn. On row 3 the least values over both sizes are 116 (standing), 72 (stub), 65
+  (seat), 88 (verdict), 35 (fault mark), 136 (ridge) and 8 (stud). The floors of SC-R03G2504-006 lie about a quarter
+  below the least values of rows 0 and 3.
 - Records of `r03-g25-fx-small` at `43/2/1` (records digest `cb7c2655…`; the readout is the committed pin):
 
   ```text
@@ -551,8 +566,8 @@ the gesture.
 - **First measure**: the coverage bounds of US5. The model covers 25,496 … 25,569 px in every one of them, because the
   outline is always the geode's. It therefore cannot show a missing part.
 - **Second measure**: each still is drawn again without the parts of one kind. The two frames must differ in at least
-  half of the pixels the CPU projection gives that kind. Drafting counts on row 0: crystals 1,355 … 2,403, seats 524 …
-  1,508, cut 388 … 620, verdict 140 … 288, fault 66 and 120. A kind whose colour equals what lies behind it would fail
+  half of the pixels the CPU projection gives that kind. Drafting counts on row 0: crystals 1,355 … 2,352, seats 524 …
+  1,508, cut 390 … 620, verdict 140 … 288, fault 66 and 120. A kind whose colour equals what lies behind it would fail
   here.
 - Colour roles (linear RGBA, for these stills only): geode (0.20, 0.17, 0.26, 1), druse (0.55, 0.45, 0.75, 1), seats
   (0.95, 0.72, 0.25, 1), shell (0.30, 0.38, 0.52, 1), crystals (0.75, 0.88, 1.00, 1), cut (0.90, 0.35, 0.28, 1), verdict
@@ -597,7 +612,7 @@ board; a part with a boundary edge; a scene above its tier's budget; a key compu
 | `beads` refuses | exactly one centre and one shape per stud |
 | an empty crystals or seats part | every ring holds a crystal and every level has a target cell |
 | `merged` over its budget | largest part 5,184 vertices of 262,144 |
-| cache eviction during a witness replay | at most 96 of 256 entries for the stored witnesses |
+| cache eviction during a witness replay | at most 84 of 256 entries for the stored witnesses |
 
 ## Rejection as a duplicate
 
@@ -630,6 +645,7 @@ Compared with the nearest games:
 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests` |
 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithScenePinSetTests` |
 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` (R03-G25-01 … 03 unchanged) |
+| `sim-build` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` |
 | `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithSceneTests GeodeLocksmithExperienceTests --result-name r03g2504-sim-27` |
 | `stills-27` | as `sim-27` with `--only-testing GeodeLocksmithExperienceTests/GeodeLocksmithStillTests --result-name r03g2504-stills-27`; the stills folder is an exported variable, never an argument |
 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` (the `\|` is a plain `|`) |
@@ -638,7 +654,7 @@ Compared with the nearest games:
 | `docs`, `catalog` | `python3 scripts/validate_docs.py`; `python3 scripts/build_catalog.py --check` (last) |
 
 - VisualCore is unchanged by this gate (Q2), so neither the API baseline nor the reference regression is due. The plan
-  checks that the five pieces of C9 are in HEAD; if they are not, the scene waits for R03-G24-04.
+  checks that the six pieces of C9 are in HEAD; if they are not, the scene waits for R03-G24-04.
 - `<export>` is the relative path of an export of the commit outside the documents folder.
 - Evidence of this gate: host and iOS 27.2 simulator. At X-R03-G25: the scene suites and stills on iOS 26.5 and the
   comparison of both runtimes. No device run before ImplementationLock-100. No figure here is a device measurement.
