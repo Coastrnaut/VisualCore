@@ -97,6 +97,24 @@
 // code its decoded part code (÷ 16); an uncovered fragment keeps the base colour. The base sources 0 … 5 keep their
 // R03-G16-05 text byte for byte. Uniform vectors: three more than the base program (vault 44, gate 32, targets 31).
 //
+// Hue marks — feature R03-G16-07 T-R03G1607-020 (agent C) (US4; FR-R03G1607-008; plan §The marks; research D4, D5;
+// contracts/experience.md §Shader surface): four more program classes draw the vault and targets parts with marks on:
+// `vaultClueProgram` 9 and `targetsClueProgram` 10 (`CV_PROGRAM` 0 and 3 with `CV_CLUE`), and
+// `vaultClueHighlightProgram` 11 and `targetsClueHighlightProgram` 12 for a selected part (also `CV_HIGHLIGHT`). "Marks
+// on" is the choice of class: the cell share, antialias and darkening are source constants written from
+// `VaultClueSet`, so the vault classes gain no uniform. Only these four carry `clueFunction` (the include
+// `vc/hueclue.glsl`, which brings `vc/clue3d.glsl`; `u_targetRooms` for `CV_PROGRAM` 3; `cv_cluePoint`, `cv_hueMark`,
+// `cv_starMark`) and the `mark` lines of `partMain(highlight:clue:)`. A lit floor takes the mark of its shown hue
+// around (x, 0, z) of its room (a floor has no stored height), a hue beacon the mark of its wanted hue and a star
+// beacon a star, solid while it holds and crosshatched while its room leaks, around `u_targetRooms`. The linear colour,
+// after the class cap and the highlight, is multiplied by 1 − 0.45 · mark, then fitted and encoded. A dark floor and a
+// code at or past its count (so also an uncoded part) keep mark 0. The CPU twin is `VaultShading.color(…,
+// clueCoverage:)`. The sources of the classes 0 … 8 keep their R03-G16-06 text byte for byte. Uniform vectors by the
+// planning model: 41, 39, 44 and 42 for the classes 9 … 12, limit 44.
+//
+// Celebration — T-R03G1607-026 (US5; FR-R03G1607-010; research D7): `setCelebration(_:look:variety:factor:)` writes
+// `u_pool` and `u_core` again with solvedGain, beaconCore and starCore times the factor; no uniform is added.
+//
 // Thread affinity: the sources are pure strings built once per process on any thread; every uniform writer touches a
 // `ShaderProgram` and is `@MainActor` (analyze A2), called inside a draw with the context current.
 #if os(iOS)
@@ -155,6 +173,9 @@ enum ColorVaultsShaders {
         static let targets: String = "u_targets"
         /// `vec3` the drawn snapshot's counts (rooms, tubes, targets); a code at or past its count is non-emitting.
         static let counts: String = "u_counts"
+        /// `vec4[11]` per targeted inner chamber (x, beacon centre y, z, radius) of its room (targets clue programs 10
+        /// and 12 only, R03-G16-07).
+        static let targetRooms: String = "u_targetRooms"
         /// `vec2` the backdrop centre in framebuffer pixels, `RadialBackdropFrame.centreUniform`.
         static let centre: String = RadialBackdropFrame.centreUniform
         /// `float` half the framebuffer diagonal in pixels, `RadialBackdropFrame.halfDiagonalUniform`.
@@ -187,39 +208,87 @@ enum ColorVaultsShaders {
     /// its code t).
     static let targetsHighlightProgram: Int = 8
 
-    /// The highlight variant classes 6, 7, 8 (R03-G16-06).
+    /// The highlight variant classes 6, 7, 8 of the unmarked programs (R03-G16-06); the marked ones, 11 and 12, are in
+    /// `cluePrograms`.
     static let highlightPrograms: [Int] = [vaultHighlightProgram, gateHighlightProgram, targetsHighlightProgram]
+
+    /// Program class of the vault part with hue marks (R03-G16-07: `CV_PROGRAM` 0 with `CV_CLUE`).
+    static let vaultClueProgram: Int = 9
+    /// Program class of the targets part with hue and star marks (`CV_PROGRAM` 3 with `CV_CLUE`).
+    static let targetsClueProgram: Int = 10
+    /// Program class of the marked vault part with a highlighted room (`CV_PROGRAM` 0 with `CV_CLUE` and
+    /// `CV_HIGHLIGHT`).
+    static let vaultClueHighlightProgram: Int = 11
+    /// Program class of the marked targets part with a highlighted beacon (`CV_PROGRAM` 3 with `CV_CLUE` and
+    /// `CV_HIGHLIGHT`).
+    static let targetsClueHighlightProgram: Int = 12
+
+    /// The clue classes 9 … 12 (R03-G16-07).
+    static let cluePrograms: [Int] = [vaultClueProgram, targetsClueProgram, vaultClueHighlightProgram,
+                                      targetsClueHighlightProgram]
 
     /// The draw order of the program classes (research D6): the backdrop first (depth writes off), then vault, gate
     /// 1 … n − 1, lights, targets and clashes (every part opaque and depth tested), then the highlight variants
-    /// (R03-G16-06; a variant draws only a selected part, so with nothing selected they draw nothing).
-    static let programOrder: [Int] = [backdropProgram] + partPrograms + highlightPrograms
+    /// (R03-G16-06; a variant draws only a selected part, so with nothing selected they draw nothing). A clue class
+    /// (R03-G16-07) follows the class it replaces, so marks never change the order of the parts:
+    /// 5, 0, 9, 1, 2, 3, 10, 4, 6, 11, 7, 8, 12.
+    static let programOrder: [Int] = [
+        backdropProgram, VaultProgram.vault.rawValue, vaultClueProgram, VaultProgram.gate.rawValue,
+        VaultProgram.lights.rawValue, VaultProgram.targets.rawValue, targetsClueProgram,
+        VaultProgram.clashes.rawValue, vaultHighlightProgram, vaultClueHighlightProgram, gateHighlightProgram,
+        targetsHighlightProgram, targetsClueHighlightProgram,
+    ]
 
-    /// The highlight variant of program class `program` (R03-G16-06): vault 0 → 6, gate 1 → 7, targets 3 → 8; nil for
-    /// every other class, which has none. Cost: O(1). Deterministic.
+    /// The clue class that draws program class `program` with marks (R03-G16-07): vault 0 → 9, targets 3 → 10, their
+    /// highlight variants 6 → 11 and 8 → 12; nil for every other class, which carries no mark. Cost: O(1).
+    /// Deterministic.
+    static func clueVariant(of program: Int) -> Int? {
+        switch program {
+        case VaultProgram.vault.rawValue: return vaultClueProgram
+        case VaultProgram.targets.rawValue: return targetsClueProgram
+        case vaultHighlightProgram: return vaultClueHighlightProgram
+        case targetsHighlightProgram: return targetsClueHighlightProgram
+        default: return nil
+        }
+    }
+
+    /// Whether class `program` defines `CV_CLUE` (9 … 12). Cost: O(1). Deterministic.
+    static func isClueVariant(_ program: Int) -> Bool {
+        cluePrograms.contains(program)
+    }
+
+    /// The highlight variant of program class `program` (R03-G16-06): vault 0 → 6, gate 1 → 7, targets 3 → 8, and of
+    /// the clue classes (R03-G16-07) 9 → 11, 10 → 12; nil for every other class, which has none. Cost: O(1).
+    /// Deterministic.
     static func highlightVariant(of program: Int) -> Int? {
         switch program {
         case VaultProgram.vault.rawValue: return vaultHighlightProgram
         case VaultProgram.gate.rawValue: return gateHighlightProgram
         case VaultProgram.targets.rawValue: return targetsHighlightProgram
+        case vaultClueProgram: return vaultClueHighlightProgram
+        case targetsClueProgram: return targetsClueHighlightProgram
         default: return nil
         }
     }
 
-    /// The `CV_PROGRAM` of class `program`: a highlight variant shades as its base class (6 → 0, 7 → 1, 8 → 3), every
-    /// other class as itself. Cost: O(1). Deterministic.
+    /// The `CV_PROGRAM` of class `program`: a highlight variant shades as its base class (6 → 0, 7 → 1, 8 → 3), and so
+    /// does a clue class (R03-G16-07: 9, 11 → 0 and 10, 12 → 3); every other class as itself. Cost: O(1).
+    /// Deterministic.
     static func baseProgram(of program: Int) -> Int {
         switch program {
-        case vaultHighlightProgram: return VaultProgram.vault.rawValue
+        case vaultHighlightProgram, vaultClueProgram, vaultClueHighlightProgram: return VaultProgram.vault.rawValue
         case gateHighlightProgram: return VaultProgram.gate.rawValue
-        case targetsHighlightProgram: return VaultProgram.targets.rawValue
+        case targetsHighlightProgram, targetsClueProgram, targetsClueHighlightProgram:
+            return VaultProgram.targets.rawValue
         default: return program
         }
     }
 
-    /// Whether class `program` defines `CV_HIGHLIGHT` (6, 7, 8). Cost: O(1). Deterministic.
+    /// Whether class `program` defines `CV_HIGHLIGHT` (6, 7, 8 and, since R03-G16-07, 11, 12). Cost: O(1).
+    /// Deterministic.
     static func isHighlightVariant(_ program: Int) -> Bool {
-        highlightPrograms.contains(program)
+        highlightPrograms.contains(program) || program == vaultClueHighlightProgram
+            || program == targetsClueHighlightProgram
     }
 
     /// The size of `u_rooms` and `u_roomLit`: the rules maximum of chambers, `VaultStateUniforms.maxRooms` (12).
@@ -509,13 +578,59 @@ enum ColorVaultsShaders {
         """
     }
 
+    /// The mark functions of the clue classes 9 … 12 (R03-G16-07; after `shadingFunction` and, for 11 and 12,
+    /// `highlightFunction`): the include `vc/hueclue.glsl` (which includes `vc/clue3d.glsl`), `u_targetRooms` for the
+    /// targets program, `vec3 cv_cluePoint(vec3 world, vec3 centre, float cell)` (`VaultClueSet.cluePoint`), and the
+    /// coverages 0 … 1 `float cv_hueMark(vec3 world, vec3 n, vec3 centre, float radius, float hueStep)` and
+    /// `float cv_starMark(vec3 world, vec3 n, vec3 centre, float radius, bool leaks)`
+    /// (`VaultShading.clueCoverage(_:position:normal:centre:radius:)`). A radius of 0 gives cell 0 and coverage 0. The
+    /// cell share, the antialias and the star's shape and patterns come from `VaultClueSet`. Cost: O(source length) to
+    /// build. Deterministic.
+    static var clueFunction: String {
+        let share: String = lit(VaultClueSet.cellShare)
+        let antialias: String = lit(VaultClueSet.antialias)
+        let dark: SurfaceClueMark = VaultClueSet.mark(.starDark)
+        let leaking: SurfaceClueMark = VaultClueSet.mark(.starLeaks)
+        return """
+        #include "vc/hueclue.glsl"
+        #if CV_PROGRAM == \(VaultProgram.targets.rawValue)
+        uniform vec4 \(Uniform.targetRooms)[\(targetSlots)];
+        #endif
+        // The room-relative clue point: the room's centre is the middle of a cell and shapes point to -z
+        // (`VaultClueSet.cluePoint`).
+        vec3 cv_cluePoint(vec3 world, vec3 centre, float cell) {
+            return vec3(world.x - centre.x, world.y - centre.y, centre.z - world.z) + vec3(0.5 * cell);
+        }
+        // Coverage of the mark of hueStep in the room of the given centre and radius.
+        float cv_hueMark(vec3 world, vec3 n, vec3 centre, float radius, float hueStep) {
+            float cell = \(share) * radius;
+            return vc_hueClueSurface(cv_cluePoint(world, centre, cell), n, cell, hueStep, \(antialias));
+        }
+        // Coverage of a star mark: crosshatched while the room leaks light, else solid.
+        float cv_starMark(vec3 world, vec3 n, vec3 centre, float radius, bool leaks) {
+            float cell = \(share) * radius;
+            return vc_clueSurface(cv_cluePoint(world, centre, cell), n, cell, \(dark.shape.rawValue),
+                leaks ? \(leaking.pattern.rawValue) : \(dark.pattern.rawValue), \(antialias));
+        }
+
+        """
+    }
+
     /// The `main` of each part program (after `header`, the defines, `shadingFunction` and, for a variant,
-    /// `highlightFunction`): declares the per-draw state uniforms, decodes the class for `CV_PROGRAM` (see the file
-    /// header) and writes `vec4(cv_fitEncode(…), 1)` (opaque). With `highlight` (the variants 6 … 8, R03-G16-06) a
-    /// covered fragment is shaded with its highlight strength before that write; without it the text is the R03-G16-05
-    /// `main` byte for byte. Cost: O(source length) to build. Deterministic.
-    static func partMain(highlight: Bool) -> String {
-        partMainDecode + (highlight ? highlightGate : "") + partMainWrite
+    /// `highlightFunction` and `clueFunction`): declares the per-draw state uniforms, decodes the class for
+    /// `CV_PROGRAM` (see the file header) and writes `vec4(cv_fitEncode(…), 1)` (opaque). With `highlight` (the classes
+    /// 6 … 8, R03-G16-06, and 11, 12) a covered fragment is shaded with its highlight strength before that write; with
+    /// `clue` (the classes 9 … 12, R03-G16-07) the decoding also finds the coverage `mark` of a lit floor or a counted
+    /// target, and the colour is darkened by it last. Without both the text is the R03-G16-05 `main` byte for byte,
+    /// with `highlight` alone the R03-G16-06 one. Cost: O(source length) to build. Deterministic.
+    static func partMain(highlight: Bool, clue: Bool = false) -> String {
+        partMainDecode(clue: clue) + (highlight ? highlightGate : "") + (clue ? clueDarkening : "") + partMainWrite
+    }
+
+    /// The darkening of the clue classes (R03-G16-07, after the highlight and before the write): the linear colour
+    /// times 1 − `VaultClueSet.darkening` · mark, the twin's last factor before the fit. Cost: O(1). Deterministic.
+    private static var clueDarkening: String {
+        "    linear *= 1.0 - \(lit(VaultClueSet.darkening)) * mark;\n"
     }
 
     /// The highlight gate of the variants (R03-G16-06, between decoding and write): the covered strength of the
@@ -536,17 +651,19 @@ enum ColorVaultsShaders {
         """
     }
 
-    /// The last piece of `partMain(highlight:)`: the opaque write and the closing brace.
+    /// The last piece of `partMain(highlight:clue:)`: the opaque write and the closing brace.
     private static let partMainWrite: String = """
             color = vec4(cv_fitEncode(linear), 1.0);
         }
 
         """
 
-    /// The first piece of `partMain(highlight:)`: the state uniforms, the inputs, the output and the decoding into
+    /// The first piece of `partMain(highlight:clue:)`: the state uniforms, the inputs, the output and the decoding into
     /// `linear` (with the locals `code`, `cls` and `hueStep` of the vault, gate and targets programs and the vault's
-    /// `q`, which `highlightGate` reads). Cost: O(source length) to build. Deterministic.
-    private static var partMainDecode: String {
+    /// `q`, which `highlightGate` reads). With `clue` (R03-G16-07) also the local `mark`, 0 but for a lit floor (its
+    /// shown hue) and a counted target (its hue, or the star, crosshatched while it does not hold), which
+    /// `clueDarkening` reads; without it the text is unchanged. Cost: O(source length) to build. Deterministic.
+    private static func partMainDecode(clue: Bool) -> String {
         let scale: Int = VaultPartCodes.scale
         let lastRoom: Int = roomSlots - 1, lastTile: Int = tileSlots - 1
         let lastTube: Int = tubeSlots - 1, lastTarget: Int = targetSlots - 1
@@ -554,6 +671,16 @@ enum ColorVaultsShaders {
         // twin's `Int(target.x.rounded())` reads it: [11.5, 12.5).
         let darkLow: String = lit(Double(ColorVaultsLevel.darkTarget) - 0.5)
         let darkHigh: String = lit(Double(ColorVaultsLevel.darkTarget) + 0.5)
+        // The mark lines (R03-G16-07), each empty without `clue`; each starts with its own line break.
+        let markStart: String = clue ? "\n    float mark = 0.0;" : ""
+        let floorMark: String = clue ? "\n            mark = cv_hueMark(v_world, v_normal, "
+            + "vec3(centre.x, 0.0, centre.y), centre.z, hueStep);" : ""
+        let targetRoom: String = clue
+            ? "\n        vec4 room = \(Uniform.targetRooms)[clamp(code, 0, \(lastTarget))];" : ""
+        let starMark: String = clue
+            ? "\n            mark = cv_starMark(v_world, v_normal, room.xyz, room.w, !holds);" : ""
+        let hueMark: String = clue
+            ? "\n            mark = cv_hueMark(v_world, v_normal, room.xyz, room.w, hueStep);" : ""
         return """
         uniform vec4 u_rooms[\(roomSlots)];
         uniform float u_roomLit[\(roomSlots)];
@@ -569,7 +696,7 @@ enum ColorVaultsShaders {
         out vec4 color;
         void main() {
             int code = vc_vertexCode(v_uv.x, \(scale));
-            vec3 linear;
+            vec3 linear;\(markStart)
         #if CV_PROGRAM == \(VaultProgram.vault.rawValue)
             int cls = \(cls(.floorDark));
             float hueStep = 0.0;
@@ -580,7 +707,7 @@ enum ColorVaultsShaders {
                 hueStep = centre.w;
                 q = length(v_world.xz - centre.xy) / max(centre.z, 1e-6);
                 if (u_roomLit[room] > 0.5) {
-                    cls = \(cls(.floorLit));
+                    cls = \(cls(.floorLit));\(floorMark)
                 }
             }
             linear = cv_shadeLinear(cls, v_normal, v_toViewer, hueStep, q, 0.0);
@@ -609,12 +736,12 @@ enum ColorVaultsShaders {
             float hueStep = 0.0;
             if (code < int(u_counts.z + 0.5)) {
                 vec2 target = u_targets[clamp(code, 0, \(lastTarget))];
-                bool holds = target.y > 0.5;
+                bool holds = target.y > 0.5;\(targetRoom)
                 if (target.x >= \(darkLow) && target.x < \(darkHigh)) {
-                    cls = holds ? \(cls(.starHeld)) : \(cls(.warn));
+                    cls = holds ? \(cls(.starHeld)) : \(cls(.warn));\(starMark)
                 } else {
                     cls = holds ? \(cls(.beaconHeld)) : \(cls(.beaconDim));
-                    hueStep = target.x;
+                    hueStep = target.x;\(hueMark)
                 }
             }
             linear = cv_shadeLinear(cls, v_normal, v_toViewer, hueStep, 0.0, 0.0);
@@ -628,13 +755,19 @@ enum ColorVaultsShaders {
     /// The fragment of part program class `program`: for 0 … 4 `header`, `#define CV_PROGRAM <program>`,
     /// `shadingFunction` and `partMain(highlight: false)`, the R03-G16-05 text byte for byte; for a highlight variant
     /// 6 … 8 (R03-G16-06) `header`, `#define CV_PROGRAM <base>`, `#define CV_HIGHLIGHT`, `shadingFunction`,
-    /// `highlightFunction` and `partMain(highlight: true)`. Cost: O(source length). Deterministic.
+    /// `highlightFunction` and `partMain(highlight: true)`; a clue class 9 … 12 (R03-G16-07) adds `#define CV_CLUE`
+    /// after `CV_PROGRAM` and `clueFunction` before the `main` with marks. Cost: O(source length). Deterministic.
     private static func partFragment(_ program: Int) -> String {
-        guard isHighlightVariant(program) else {
-            return header + "#define CV_PROGRAM \(program)\n" + shadingFunction + partMain(highlight: false)
-        }
-        return header + "#define CV_PROGRAM \(baseProgram(of: program))\n#define CV_HIGHLIGHT\n" + shadingFunction
-            + highlightFunction + partMain(highlight: true)
+        let highlight: Bool = isHighlightVariant(program)
+        let clue: Bool = isClueVariant(program)
+        var text: String = header + "#define CV_PROGRAM \(baseProgram(of: program))\n"
+        if clue { text += "#define CV_CLUE\n" }
+        if highlight { text += "#define CV_HIGHLIGHT\n" }
+        text += shadingFunction
+        if highlight { text += highlightFunction }
+        if clue { text += clueFunction }
+        text += partMain(highlight: highlight, clue: clue)
+        return text
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction`, `backdropFunction` and the shared
@@ -657,11 +790,16 @@ enum ColorVaultsShaders {
     }
 
     /// The shader-library name of class `classIndex`'s fragment (diagnostics only): `fragmentName(program:)` for 0 … 5,
-    /// "color-vaults-<base>-highlight.frag" for a highlight variant 6 … 8, else `unknownFragmentName`. Cost: O(1).
+    /// "color-vaults-<base>-highlight.frag" for a highlight variant 6 … 8, "color-vaults-<base>-clue.frag" for a clue
+    /// class 9 or 10 and "color-vaults-<base>-clue-highlight.frag" for 11 or 12 (R03-G16-07), else
+    /// `unknownFragmentName`; no two classes share a name. Cost: O(1).
     static func fragmentName(classIndex: Int) -> String {
         guard let program = VaultProgram(rawValue: baseProgram(of: classIndex)) else { return unknownFragmentName }
-        return isHighlightVariant(classIndex) ? "color-vaults-\(program)-highlight.frag"
-            : fragmentName(program: program)
+        let highlight: Bool = isHighlightVariant(classIndex)
+        if isClueVariant(classIndex) {
+            return highlight ? "color-vaults-\(program)-clue-highlight.frag" : "color-vaults-\(program)-clue.frag"
+        }
+        return highlight ? "color-vaults-\(program)-highlight.frag" : fragmentName(program: program)
     }
 
     /// The shader-library name of the shared part vertex stage (diagnostics only).
@@ -681,21 +819,22 @@ enum ColorVaultsShaders {
         try LitProgramSource.expandIncludes(source, named: name)
     }
 
-    /// The nine programs (five part classes, the backdrop and, since R03-G16-06, the three highlight variants),
-    /// expanded once by the shared `LitProgramSource.table` (research D6). A program is compiled only when a part of
-    /// its class is first drawn. Cost: one expansion per program, once per process. Deterministic.
+    /// The thirteen programs (five part classes, the backdrop, since R03-G16-06 the three highlight variants and since
+    /// R03-G16-07 the four clue classes), expanded once by the shared `LitProgramSource.table` (research D6). A program
+    /// is compiled only when a part of its class is first drawn. Cost: one expansion per program, once per process.
+    /// Deterministic.
     static let table: [Int: LitProgramSource] = LitProgramSource.table(
-        programs: partPrograms + highlightPrograms, vertex: vertex, vertexName: vertexName,
+        programs: partPrograms + highlightPrograms + cluePrograms, vertex: vertex, vertexName: vertexName,
         fragment: { (program: Int) -> String in partFragment(program) },
         fragmentName: { (program: Int) -> String in fragmentName(classIndex: program) },
         backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex, vertexName: backdropVertexName,
                                      fragment: backdropFragment, fragmentName: fragmentName(program: .backdrop)))
 
     /// The program of class `classIndex` for `LitPartDrawing`: the part vertex stage and the pre-expanded fragment for
-    /// 0 … 4 and the highlight variants 6 … 8, the backdrop stages for 5. When an expansion failed the unexpanded
-    /// fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an index outside
-    /// 0 … 8 gives the shared `#error`
-    /// fragment naming "Color Vaults" (fail closed). Cost: O(1) after the first use. Deterministic.
+    /// 0 … 4, the highlight variants 6 … 8 and the clue classes 9 … 12, the backdrop stages for 5. When an expansion
+    /// failed the unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail
+    /// closed); an index outside 0 … 12 gives the shared `#error` fragment naming "Color Vaults" (fail closed).
+    /// Cost: O(1) after the first use. Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         LitProgramSource.lookup(table, classIndex: classIndex, game: "Color Vaults", vertex: vertex,
                                 vertexName: vertexName, fragmentName: fragmentName(classIndex: classIndex))
@@ -722,6 +861,23 @@ enum ColorVaultsShaders {
     /// Cost: O(22). Deterministic.
     static func targetFloats(_ states: VaultStateUniforms) -> [Float] {
         pairs(states.targets, slots: targetSlots)
+    }
+
+    /// `u_targetRooms` as floats (R03-G16-07): per targeted inner chamber in chamber order (the order of `u_targets`
+    /// and of the beacon codes) its room's (x, beacon centre y, z, radius) of `ColorVaultsSceneCompiler.layout(_:)`
+    /// with the centre of `VaultClueSet.beaconCentre(_:)`, padded with 0 to 4 · 11 = 44 by the shared
+    /// `UniformArrayPadding.padded` (an unused slot has radius 0, so its coverage is 0). Independent of the setting.
+    ///
+    /// Range: any level. Cost: one layout, O(chambers²) with at most 12 chambers. Deterministic.
+    static func targetRoomFloats(_ level: ColorVaultsLevel) -> [Float] {
+        var flat: [Float] = []
+        flat.reserveCapacity(4 * targetSlots)
+        for room in ColorVaultsSceneCompiler.layout(level)
+        where room.chamber >= 1 && level.target(of: room.chamber) != .none {
+            let centre: SIMD3<Double> = VaultClueSet.beaconCentre(room)
+            flat.append(contentsOf: [Float(centre.x), Float(centre.y), Float(centre.z), Float(room.radius)])
+        }
+        return UniformArrayPadding.padded(flat, count: 4 * targetSlots)
     }
 
     /// `values` flattened (x, y per element) and padded with 0 to 2 · `slots` floats. Cost: O(slots).
@@ -795,6 +951,13 @@ enum ColorVaultsShaders {
         TravellingWave.reducedBeat(beat, period: look.beatPeriod)
     }
 
+    /// The celebration factor a draw uses (R03-G16-07): `factor` clamped to 1 … 2, and 1 when it is not finite. Cost:
+    /// O(1). Deterministic.
+    static func celebrationFactor(_ factor: Double) -> Double {
+        guard factor.isFinite else { return 1 }
+        return min(max(factor, 1), 2)
+    }
+
     // MARK: Uniform upload (main actor: `ShaderProgram` is @MainActor)
 
     /// Writes the look uniforms of `look` in `variety` into the bound `program` (call after `use()`): the `LitLight`
@@ -845,6 +1008,29 @@ enum ColorVaultsShaders {
     @MainActor
     static func setCounts(_ program: ShaderProgram, states: VaultStateUniforms, uncoded: VaultPartKind) {
         program.setIfPresent(Uniform.counts, counts(states, uncoded: uncoded))
+    }
+
+    /// Writes `u_targetRooms` (44 floats, `targetRoomFloats(_:)`) for a targets part drawn in a clue class
+    /// (R03-G16-07); a program without the uniform is skipped. Cost: O(chambers²), at most 12 chambers.
+    @MainActor
+    static func setTargetRooms(_ program: ShaderProgram, level: ColorVaultsLevel) {
+        program.setIfPresent(Uniform.targetRooms, vec4Floats: targetRoomFloats(level))
+    }
+
+    /// Writes `u_pool` and `u_core` with the celebration factor f = `celebrationFactor(factor)` (R03-G16-07; after
+    /// `setLookUniforms`): `u_pool.w` = solvedGain · f, `u_core.y` = beaconCore · f and `u_core.z` = starCore · f, each
+    /// product formed in Double and rounded once; every other component is the look's, and factor 1 writes the look's
+    /// bits. Only solved pools, held beacons and held stars read the three. Cost: O(1).
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: VaultLook, variety: VaultVariety, factor: Double) {
+        let gain: Double = celebrationFactor(factor)
+        var poolValue: SIMD4<Float> = pool(look, variety: variety)
+        poolValue.w = Float(look.solvedGain * gain)
+        var coreValue: SIMD4<Float> = core(look)
+        coreValue.y = Float(look.beaconCore * gain)
+        coreValue.z = Float(look.starCore * gain)
+        program.setIfPresent(Uniform.pool, poolValue)
+        program.setIfPresent(Uniform.core, coreValue)
     }
 
     /// Writes `u_beat`: `beat` reduced into 0 … `look.beatPeriod` − 1 (`reducedBeat(_:look:)`); the caller passes 0

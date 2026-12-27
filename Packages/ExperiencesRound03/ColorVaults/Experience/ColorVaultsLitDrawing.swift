@@ -59,6 +59,16 @@
 // unchanged. `setHighlight` makes no GL call. A gate or room the drawn snapshot does not carry, a part whose own
 // coding failed (its codes name nothing) and the flat fallback draw no highlight.
 //
+// Hue marks — feature R03-G16-07 T-R03G1607-021 (agent C) (US4; FR-R03G1607-008; contracts/experience.md):
+// `setClues(true)` moves the vault part to the clue class 9 and the targets part to 10, or to 11 and 12 while they are
+// highlighted; no other part changes and no mesh is coded again. The targets clue classes get `u_targetRooms` of the
+// level in every draw. With marks off the handed list is the R03-G16-06 one, so the picture is unchanged. A part whose
+// own coding failed has the count 0 and so no mark; the flat fallback draws no mark (the caller shows
+// `VaultComfortMapping.notice`).
+//
+// Celebration — T-R03G1607-026 (US5; FR-R03G1607-010): `setCelebration(factor:)` scales the solved pools, held beacons
+// and held stars of every following part draw; the caller resets it to 1. A uniform only.
+//
 // Shared glue (CLAUDE.md rule 13): the drawing is a `LitPartRenderScene` and a `GlowLitScene`, so the forwarded
 // switches and counters (`fallbackReason`, `fallback`, `gpuParts`, `partBuilds`, `programBuilds`, `retiredCount`,
 // `failSetupForTesting`, `failAfterBuildsForTesting`), the `RenderScene` methods, `litDrawing(of:)` and
@@ -146,8 +156,12 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
     var highlightStrength: Double { selectionHighlight.strength }
     /// The highlighted selection and its strength (R03-G16-06: the shared `SelectionHighlight` rule).
     private var selectionHighlight: SelectionHighlight<VaultSelection> = SelectionHighlight<VaultSelection>()
+    /// Whether the vault and targets parts are drawn with hue marks (internal; tests). Set by `setClues(_:)`.
+    private(set) var cluesOn: Bool = false
+    /// The celebration factor of the next frame (internal; tests), 1 … 2. Set by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
     /// The coded parts of the drawn snapshot in their base classes, the backdrop last (`publishParts` moves the
-    /// highlighted ones to their variant).
+    /// highlighted and the marked ones to their variant).
     private var handed: [LitPart<VaultLitKey>] = []
 
     /// The shared per-key cache of coded part copies: a part is coded again only when its mesh changed.
@@ -255,6 +269,29 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         if selectionHighlight != before { publishParts() }
     }
 
+    /// Turns the hue marks on or off from the next frame on (R03-G16-07 US4; `GuideComfort.clues`): every lit floor
+    /// carries the mark of the hue it shows and every beacon the mark of the hue or darkness it wants. The vault part
+    /// is drawn in class 9 and the targets part in class 10, or in 11 and 12 while they are highlighted. The same value
+    /// twice does nothing. No mesh is coded again; the next frame rebuilds only the renderers of the parts whose class
+    /// changed. No GL call is made here. While the drawing falls back to the flat picture no mark is drawn.
+    ///
+    /// Range: either value. Cost: O(parts + targets) when the value changed, else O(1). Deterministic.
+    public func setClues(_ on: Bool) {
+        guard on != cluesOn else { return }
+        cluesOn = on
+        publishParts()
+    }
+
+    /// Sets the celebration factor of the following frames (R03-G16-07 US5; `GuideCelebration.glowFactor`): the gain
+    /// of the solved pools and the cores of held beacons and held stars are multiplied by it, nothing else changes.
+    /// Factor 1 writes the look's own bits, so the picture is the uncelebrated one. The factor stays until the next
+    /// call; the caller resets it to 1. A uniform only (nothing is rebuilt, no GL call); the flat fallback ignores it.
+    ///
+    /// Range: any value, clamped to 1 … 2, and 1 when not finite. Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = ColorVaultsShaders.celebrationFactor(factor)
+    }
+
     /// The beat a frame draws (internal; tests): 0 under Reduce Motion, else `beat` reduced into
     /// 0 … `look.beatPeriod` − 1. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
@@ -283,15 +320,15 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         parts.renderer(for: VaultLitKey.backdrop)
     }
 
-    /// The program class part (`kind`, `index`) is drawn in, 6 … 8 while highlighted (internal; tests); nil before the
-    /// part was built. Cost: O(1).
+    /// The program class part (`kind`, `index`) is drawn in, 6 … 8 while highlighted, 9 or 10 with marks and 11 or 12
+    /// with both (internal; tests); nil before the part was built. Cost: O(1).
     func programClass(_ kind: VaultPartKind, _ index: Int) -> Int? {
         parts.programClass(for: VaultLitKey(kind: kind, index: index))
     }
 
     /// The shared lit lifecycle (`LitPartRenderScene`): `fallbackReason`, the flat `fallback`, `gpuParts` (the
     /// backdrop quad included), the build counters (`programBuilds` counts the five part classes, the backdrop and
-    /// each highlight variant in use) and the switches. Cost: O(1).
+    /// each highlight variant and clue class in use) and the switches. Cost: O(1).
     public var litLifecycle: any LitLifecycleControl<ColorVaultsGeometryDrawing> { life }
 
     /// What a lit frame draws (`LitPartRenderScene`): the handed snapshot. Cost: O(1).
@@ -437,24 +474,28 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         fallback?.update(snapshot)
     }
 
-    /// Hands the coded parts to the shared drawing, each highlighted part (strength > 0) in its program's highlight
-    /// variant class (`ColorVaultsShaders.highlightVariant(of:)`: vault 0 → 6, gate 1 → 7, targets 3 → 8) and every
-    /// other in its base class (R03-G16-06); with nothing highlighted the list is the handed one unchanged. No GL call.
-    /// Cost: O(parts + targets).
+    /// Hands the coded parts to the shared drawing: with marks on (R03-G16-07) the vault and targets parts in their
+    /// clue class (`ColorVaultsShaders.clueVariant(of:)`: 0 → 9, 3 → 10), then each highlighted part (strength > 0) in
+    /// the highlight variant of that class (`ColorVaultsShaders.highlightVariant(of:)`: vault 0 → 6, gate 1 → 7,
+    /// targets 3 → 8, marked 9 → 11, 10 → 12) and every other as it is (R03-G16-06); with marks off and nothing
+    /// highlighted the list is the handed one unchanged. No GL call. Cost: O(parts + targets).
     private func publishParts() {
-        guard selectionHighlight.strength > 0 else {
+        guard cluesOn || selectionHighlight.strength > 0 else {
             parts.update(handed)
             return
         }
         var list: [LitPart<VaultLitKey>] = []
         list.reserveCapacity(handed.count)
         for part in handed {
-            guard highlight(key: part.key).strength > 0,
-                  let variant = ColorVaultsShaders.highlightVariant(of: part.programClass) else {
-                list.append(part)
-                continue
+            var programClass: Int = part.programClass
+            if cluesOn, let marked = ColorVaultsShaders.clueVariant(of: programClass) {
+                programClass = marked
             }
-            list.append(LitPart(key: part.key, mesh: part.mesh, programClass: variant))
+            if highlight(key: part.key).strength > 0,
+               let variant = ColorVaultsShaders.highlightVariant(of: programClass) {
+                programClass = variant
+            }
+            list.append(LitPart(key: part.key, mesh: part.mesh, programClass: programClass))
         }
         parts.update(list)
     }
@@ -471,10 +512,12 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
     /// the look on every draw; the backdrop with depth writes off, the palette's gradient, its centre (the projected
     /// world origin) and half diagonal; parts with depth writes on, the camera, the beat and the state uniforms of
     /// their kind (a gate by its chamber), an uncoded part's count written 0; a highlight variant (R03-G16-06) its base
-    /// class's uniforms and its highlight strength and codes. Called by the shared lifecycle after it synced the parts
+    /// class's uniforms and its highlight strength and codes; every part the celebration factor (R03-G16-07), and the
+    /// targets part in a clue class its rooms. Called by the shared lifecycle after it synced the parts
     /// (`LitPartRenderScene`).
     ///
-    /// Cost: one draw per part plus the backdrop; at most O(48 + 12) uniform floats per draw. Deterministic.
+    /// Cost: one draw per part plus the backdrop; at most O(48 + 12) uniform floats per draw, 22 + 44 for marked
+    /// targets. Deterministic.
     /// - Throws: what the shared drawing's draw throws; the lifecycle then falls back.
     public func drawLit(_ context: RenderContext, content snapshot: VaultSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
@@ -490,6 +533,8 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
         let state: VaultStateUniforms = states
         let uncoded: Set<VaultPartKind> = uncodedKinds
         let drawn: Int = drawnBeat()
+        let level: ColorVaultsLevel = self.level
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: ColorVaultsShaders.programOrder) { key, classIndex, program in
             ColorVaultsShaders.setLookUniforms(program, look: look, variety: variety)
             guard let kind = key.kind, classIndex != ColorVaultsShaders.backdropProgram else {
@@ -501,6 +546,8 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
             }
             vcglDepthMask(GLboolean(GL_TRUE))
             LitProgramUniforms.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
+            // R03-G16-07: written by every part draw, so none keeps an earlier factor; 1 writes the look's bits.
+            ColorVaultsShaders.setCelebration(program, look: look, variety: variety, factor: celebration)
             ColorVaultsShaders.setBeat(program, beat: drawn, look: look)
             ColorVaultsShaders.setStates(program, states: state, kind: kind, gate: key.index)
             if uncoded.contains(kind) {
@@ -510,6 +557,9 @@ public final class ColorVaultsLitDrawing: LitPartRenderScene {
                 // R03-G16-06: every variant draw writes all three, so none inherits the shared program's last values.
                 let lit: (strength: Double, codes: ClosedRange<Int>) = highlight(key: key)
                 HighlightUniforms.set(program, strength: lit.strength, codes: lit.codes)
+            }
+            if kind == .targets, ColorVaultsShaders.isClueVariant(classIndex) {
+                ColorVaultsShaders.setTargetRooms(program, level: level)
             }
         }
     }
