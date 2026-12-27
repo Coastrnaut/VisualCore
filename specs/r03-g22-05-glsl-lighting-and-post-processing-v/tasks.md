@@ -763,7 +763,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     SC-R03G2205-008.
   - Depends on: T-R03G2205-045. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
     stands at the end of this file; `docs-r2` prints 0 problems.
-- [ ] T-R03G2205-047 (lead) Converge until nothing is appended.
+- [X] T-R03G2205-047 (lead) Converge until nothing is appended.
   - Files: `tasks.md` of the spec directory and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
     scene edit repeats rows 13 … 16 and 18 as `-rN`; an edit in a file the simulator compiles refreshes the export,
@@ -771,8 +771,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Expected: a last round with nothing appended.
   - Check: the rows that the appended tasks name.
   - Requirements: FR-R03G2205-001 … FR-R03G2205-012; SC-R03G2205-001 … SC-R03G2205-008.
-  - Depends on: T-R03G2205-046.
-- [ ] T-R03G2205-048 (lead) The close.
+  - Depends on: T-R03G2205-046. — Verified 2026-12-27: round 1 appended T-049 (documents), rounds 2 and 3 nothing here.
+- [X] T-R03G2205-048 (lead) The close.
   - Files: `README.md` (as a blob); the ledger, through its script only.
   - Work: every row has an exit-0 record or its written ruling (rows 5 and 10 by P7 and P2, rows 35 … 37 by P9). No pin
     is "RECORD". `git show --stat` of every commit of this gate names no shared path outside `Package.swift`,
@@ -782,7 +782,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Expected: the ledger shows R03-G22-05 pass and names the next gate.
   - Check: `catalog` (row 40).
   - Requirements: FR-R03G2205-001 … FR-R03G2205-012; SC-R03G2205-001 … SC-R03G2205-008.
-  - Depends on: T-R03G2205-047, **R03-G17-05 and R03-G19-05 recorded** (spec §Exit gates).
+  - Depends on: T-R03G2205-047, **R03-G17-05 and R03-G19-05 recorded** (spec §Exit gates). — Verified 2026-12-27: catalog exit=0 (catalog last); 37 passing, 3 failed attempts; record R03-G22-05 pass; README row "R03-G22-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies and order
 

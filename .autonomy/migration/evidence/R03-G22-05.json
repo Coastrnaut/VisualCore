@@ -1,0 +1,337 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "README.md",
+    "specs/r03-g22-05-glsl-lighting-and-post-processing-v/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryLookTests MoireObservatorySceneTests/MoireObservatoryLookPinTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests --result-name r03g2205-look-27-x",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G22-05.sim-27-look-x.log",
+      "log_sha256": "541c8f2a19c8ee2d1f97d8278e74fdb885cd200779e1875d8104c848dda0a7af",
+      "name": "sim-27-look-x",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --ids mo-001 mo-021 mo-041 mo-061 mo-081 --limit 0",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/R03-G22-05.stills-copied-27.log",
+      "log_sha256": "814ac0b620367d5d9bf5e4e8ca783be017707a60ddc9cd011eff45987ed177a3",
+      "name": "stills-copied-27",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --limit 0",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/R03-G22-05.stills-sums-27.log",
+      "log_sha256": "dc24510635dc366ce9a09d3085c8e1a0e0ab07f485b914e5353c7db1472b84f3",
+      "name": "stills-sums-27",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git grep -n -F -e 'public struct TickBlend' -e 'public var translucentClasses: Set<Int>' -e 'public static func farToNear(' -e 'public static func levelled(' HEAD -- docs/api/visualcore-public-api.txt",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:50:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.adopted-present.log",
+      "log_sha256": "74dc0ebd3a2f458f1e1d861301397afc1474394383f0f860e593295ddf7bf3be",
+      "name": "adopted-present"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.autocreator.log",
+      "log_sha256": "bd7ce9c290b7560ccad5942d6ea8eb7520c9062f83b9abdbe45360c9300bdf1e",
+      "name": "autocreator"
+    },
+    {
+      "command": "git diff --exit-code --stat 76fd3f497 -- Packages/ExperiencesRound03/MoireObservatory docs/apps/moire-observatory",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:48:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.baseline.log",
+      "log_sha256": "385659231dd1c9cb82628ac11a69980f909390ee2c8ae68f322c5fd9598270bf",
+      "name": "baseline"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:42:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.catalog.log",
+      "log_sha256": "c353010e3756223c2991b2b20d704115995c6eff1923365c67839147897221a4",
+      "name": "catalog"
+    },
+    {
+      "command": "gh run list --workflow ci.yml --branch main --limit 3",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.ci-read.log",
+      "log_sha256": "41a8e65b8ce8462c3c92314737e1c606fac0193c4371d59792ffef6dbcb6bbfa",
+      "name": "ci-read"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.docs-r2.log",
+      "log_sha256": "178c4712bd51d1503b6295ed695ad6aa4bb73d502b06c31a5409eddea554590a",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:20:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.docs.log",
+      "log_sha256": "d0f8b6700250d7c9122d56a3f8b693729aaf10c9833b26162498acb45c1fb60b",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2205-mo-api-before.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:49:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.documented-decls-before.log",
+      "log_sha256": "414efe2bbf8a301b2446cb7deed544c9627f188799a3d00a62235021f5657b5e",
+      "name": "documented-decls-before"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2205-mo-api.txt --update",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:01:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.documented-decls.log",
+      "log_sha256": "7399cd43bd0a95b7b1c0255fea9d86bf7016ba77bb38a589e76779e0edf2f92d",
+      "name": "documented-decls"
+    },
+    {
+      "command": "git diff --exit-code --stat 76fd3f497 -- docs/apps/moire-observatory/stills",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:50:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.g2204-stills-unchanged.log",
+      "log_sha256": "68a8576e4a9b2844f62cc474afb952569dc7a1d59831b8646435848e176f6e01",
+      "name": "g2204-stills-unchanged"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:34:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.host-build.log",
+      "log_sha256": "8311889946b79b013cada3d8b4464aeb202de8da5596cd0ef92d4fd6981c9db2",
+      "name": "host-build"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLook --skip MoireObservatoryLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:36:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.host-look-a2.log",
+      "log_sha256": "5e516452252571a5bdf81a610a431f5ee589c3e9b2540abcd0df5bffcc0e960d",
+      "name": "host-look-a2"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.host-look-all.log",
+      "log_sha256": "257f253f6ba77292ca597a1ca0c0b287f496d36427e2d8c82054c8cb64c0b425",
+      "name": "host-look-all"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:37:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.host-look-pin.log",
+      "log_sha256": "25c2f6360df91a5aba0ee6554568031b2f6bb31c11392d439a956e6a7ea32b63",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLook --skip MoireObservatoryLookPinTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:35:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.host-look.log",
+      "log_sha256": "e387a9a0ea6e88be2ac5cedbf93bf5353ec0617efeb7625b87254b0260ad2acd",
+      "name": "host-look"
+    },
+    {
+      "command": "git grep -l -E -e 'fwidth|dFdx|dFdy|[pP]ixelsPerUnit|[uU]nitsPerPixel|minPixel|linePixels' HEAD -- Packages/ExperiencesCreative Packages/ExperiencesRound02 Packages/ExperiencesRound03 Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:50:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.line-rule-callers.log",
+      "log_sha256": "6e5cc9ba5c97f047a2c3a17512fe394e206bdcc656270843842b8f1509b776d8",
+      "name": "line-rule-callers"
+    },
+    {
+      "command": "git grep --no-index -L -E -e 'fwidth|dFdx|dFdy' -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.mo-no-derivatives.log",
+      "log_sha256": "969f42bad21c68dc3d0d2451c08afd918f1291a575096981eaf8cea27f3fd08b",
+      "name": "mo-no-derivatives"
+    },
+    {
+      "command": "git grep --no-index -L -F -e 'albedo * base' -e 1e-5 -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireShading.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.mo-no-lamp-copy.log",
+      "log_sha256": "24879d95c1d34833c9060afd2a3b7ea5fa65c213421dec998b65575f3543cc4f",
+      "name": "mo-no-lamp-copy"
+    },
+    {
+      "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.mo-no-own-pass.log",
+      "log_sha256": "53a787eabafcce4e99de97140f26acf3cdefdc233df9623cfe756c82bdd45216",
+      "name": "mo-no-own-pass"
+    },
+    {
+      "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(|[^l]ease\\(' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePartCodes.swift Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.mo-no-own-sort-or-ease.log",
+      "log_sha256": "9bf5143321310b4bb4e147918e69801f1b772392a3add088ee863eb84a47eaa6",
+      "name": "mo-no-own-sort-or-ease"
+    },
+    {
+      "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.mo-no-vc-copy.log",
+      "log_sha256": "3ed90893526e774961f891531cfda3c523c315ba3b19f55ff4afdb0599d8cfb6",
+      "name": "mo-no-vc-copy"
+    },
+    {
+      "command": "python3 scripts/compare_line_range.py 76fd3f497 Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneTests.swift 70 74",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.mo-scene-pins.log",
+      "log_sha256": "782475ff29dfb9072cbe159aa5740f86221746b8face87e14b55556c6aaed160",
+      "name": "mo-scene-pins"
+    },
+    {
+      "command": "python3 -I -B .autonomy/private/lead-scripts/g2205/run_all.py .",
+      "exit_code": 0,
+      "finished": "2026-12-27T06:49:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.model.log",
+      "log_sha256": "5e48d7125f8f11607dbddfc36f0019a975cd6ff93855b0b0c50b40ddfa78a200",
+      "name": "model"
+    },
+    {
+      "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryLookProbeTests",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:34:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.probe.log",
+      "log_sha256": "b1cf81ad28ec65a88c8fda25822ed717a64bec84d3cda08b104e5149ad5d291e",
+      "name": "probe"
+    },
+    {
+      "command": "timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target MoireObservatoryScene",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:01:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.release-build.log",
+      "log_sha256": "a7c9f1270c6d2b145ac871968e95b16ad841efd3856409967aa69913b6f1f2ef",
+      "name": "release-build"
+    },
+    {
+      "command": "git diff --exit-code --stat 76fd3f497 -- Packages/ExperiencesRound03/MoireObservatory/Core Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryGeometryDrawing.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.scene-sources-unchanged.log",
+      "log_sha256": "690190b07a71fee4437170f362dde501649d9b5690c3abd294dc2dfb1b99b0bb",
+      "name": "scene-sources-unchanged"
+    },
+    {
+      "command": "git log --stat --oneline --grep=R03-G22-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:40:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.shared-untouched.log",
+      "log_sha256": "b3228e72472e8de7f46b84d51b4b414114385ce9ee1d1a444ec2ff352542e4c8",
+      "name": "shared-untouched"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryLookTests MoireObservatorySceneTests/MoireObservatoryLookPinTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests --result-name r03g2205-look-27-x-r2",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:50:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.sim-27-look-x-r2.log",
+      "log_sha256": "0a1aeac78be1ff4caec06b19d586b7ad46baa61f2746cb5dfd7e6792a47a4feb",
+      "name": "sim-27-look-x-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitSafetyTests MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2205-safety-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:46:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.sim-27-safety-x.log",
+      "log_sha256": "dde8423c176e1204e6eb1e9933f0f2f541c33ac6059972926436e0c6d465355c",
+      "name": "sim-27-safety-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:48:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.sim-build-27-x-r2.log",
+      "log_sha256": "ec88b898e0a9fe1d7d9ea6807f002c344ccbce748f0848738b073560d5b2dbb7",
+      "name": "sim-build-27-x-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:44:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.sim-build-27-x.log",
+      "log_sha256": "c3055e078a979629b0f9aa0ed7dcb60173c00f200171c328379173eca7336a13",
+      "name": "sim-build-27-x"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitStillTests --result-name r03g2205-stills-27-x-r2",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:59:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.stills-27-x-r2.log",
+      "log_sha256": "b2dc688314dd0d5526bbe63a054d7ff6407e7dc79cfe8e94b51e7b28761b83ab",
+      "name": "stills-27-x-r2"
+    },
+    {
+      "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLitStillTests --result-name r03g2205-stills-27-x",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:47:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.stills-27-x.log",
+      "log_sha256": "56831b593558fc6ca19134ab6c718272b8c6cefbd67006aaa5f8b3869139024b",
+      "name": "stills-27-x"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --ids mo-001 mo-021 mo-041 mo-061 mo-081 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:00:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.stills-copied-27-r2.log",
+      "log_sha256": "bb23803cd34e9dcdbd606bab3c05b7f4d7c437f2ec822e9be3fbcb447d9ebec7",
+      "name": "stills-copied-27-r2"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-lit/ios27 --b docs/apps/moire-observatory/stills-lit/ios27 --limit 0",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:00:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.stills-sums-27-r2.log",
+      "log_sha256": "9145756671c0f625101cf8067c60c49dc59a3c9c0629b55d7a7473d9388b0508",
+      "name": "stills-sums-27-r2"
+    },
+    {
+      "command": "timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+      "exit_code": 0,
+      "finished": "2026-12-27T08:01:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.type-check-scan.log",
+      "log_sha256": "eed5d523080ccc1027d69a18777d606096c2220423418c77c54bb0a313d4e634",
+      "name": "type-check-scan"
+    },
+    {
+      "command": "git grep -n -F -e 'public static func windowShare(' HEAD -- Packages/VisualCore/Sources/VisualCoreParameters/TickBlend.swift",
+      "exit_code": 0,
+      "finished": "2026-12-27T07:34:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G22-05.window-present.log",
+      "log_sha256": "641726fb5f81927c82b90a4376bde5170d0e04473fdadc57c44b7001fb5fa07c",
+      "name": "window-present"
+    }
+  ],
+  "revision": "535fe28a296c356adc9f7fbc2c52820129733dfe",
+  "revision_number": 1,
+  "sealed": "2026-12-27T08:42:52+00:00"
+}
