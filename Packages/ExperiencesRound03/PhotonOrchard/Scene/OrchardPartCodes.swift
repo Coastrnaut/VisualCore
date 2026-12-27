@@ -367,7 +367,7 @@ public struct OrchardStateUniforms: Sendable, Equatable {
     /// draw: "u_prism" (8 × 4; prism k's vector at 4k), "u_beam" (4 × 4; beam e's vector at 4e) and "u_knots"
     /// (4 × 8 × 4; beam e's knots at 32e).
     ///
-    /// Range: exactly these eight keys. Cost: O(1): 210 floats. Deterministic.
+    /// Range: exactly these eight keys. Cost: O(1): 209 floats. Deterministic.
     public var uploads: [String: [Float]] {
         var hues: [Float] = []
         for hue in emitters { hues.append(Float(hue)) }
