@@ -45,7 +45,8 @@ judgements of `MoireObservatorySky`.
 
 A snapshot has no state of its own. One edit of layer k may change only grating k, dial k, field, stars, tally and
 verdict. A cache moves through: empty → level parts of a row built → parts added per key → oldest removed at 256 entries
-or 32 MiB. A refused call changes nothing.
+or 32 MiB. A call refused for bad input changes nothing; parts built before a `.mesh` or `.budget` refusal may stay,
+since each is right for its key.
 
 ## Fixtures
 
@@ -55,7 +56,7 @@ or 32 MiB. A refused call changes nothing.
 | `r03-g22-cx-parity` | certified level: judgement `impossible`, verdict `missing:2.2` |
 | `r03-g22-cx-forbidden`, `r03-g22-cx-strays`, `r03-g22-pair`, `r03-g22-trio`, `r03-g22-quad`, `r03-g22-tight` | kinds, counts, refusals |
 | `r03-g22-locked` | "locked <k>" and the cube mark |
-| `r03-g22-wide` | 12 × 12 with four layers |
+| `r03-g22-wide` | 12 × 12 with four layers; two forbidden points side by side |
 | `r03-g22-empty` (new) | a layer that lights nothing; 2 × 2 |
 | `r03-g22-full` (new) | 72 stars; nine tally slots |
 | mo-061 at `0/0,0/0,6/2`, mo-019 at `2/1,0/0` | forbidden and strays verdicts |

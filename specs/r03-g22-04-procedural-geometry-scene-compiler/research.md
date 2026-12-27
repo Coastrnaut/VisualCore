@@ -5,7 +5,7 @@ this plan. "After <row>" marks what only Swift can answer.
 
 ## 1. The model
 
-Eight files, installed later as `.autonomy/private/lead-scripts/g2204`:
+Ten files, installed as `.autonomy/private/lead-scripts/g2204`:
 
 | File | Content |
 |---|---|
@@ -15,6 +15,7 @@ Eight files, installed later as `.autonomy/private/lead-scripts/g2204`:
 | `scene.py` | layout, shapes, records, cache keys, rules bound, first view |
 | `run_all.py` | the checks |
 | `out.txt`, `probe.txt` | its output; the 354 promised probe lines |
+| `pixels.py`, `relief.py` | added at checklist: the front pixels of §2 and the heights of §3; not part of `run_all.py` |
 
 Run: `python3 -I -B <folder>/run_all.py`, about 20 s. The repository is found by walking up from the current directory
 or given as an argument. Result: **80 PASS, 0 FAIL, 15 DIFF**, exit 0. Two runs from different directories gave equal
@@ -54,7 +55,8 @@ with 391, 336, 244 and 135 changes; the curriculum facts; 17 bars and 72 lit poi
 With the radii a world unit is 14.7 … 6.1 px in the stills and a bar 1.33 … 0.55 px.
 
 Counterexample 1 counts crossings of full lines. Bars end 0.35 past their last lit point. With bars instead of lines the
-five targets stay five and the starts fall from 16 to 14 (not mo-001 and mo-015). Crossings per target, whole lines and
+five targets stay five and the starts fall from 16 to 14 (not mo-001 and mo-015). The 16 starts: mo-001, 005, 006, 012,
+013, 014, 015, 017, 019, 035, 043, 047, 062, 063, 081 and 092. Crossings per target, whole lines and
 drawn bars: mo-045 3 and 1, mo-049 3 and 3, mo-066 6 and 6, mo-077 5 and 5, mo-095 2 and 2.
 
 **Pixels of the stills** (added at checklist; the model's twin meshes at row 0, projected at 256 × 256 with the square
@@ -88,7 +90,11 @@ left out. Every bar has at least 6 front pixels. At mo-081 84 of 126 balls, 16 o
   frame of a forbidden point stands on its corner. Its sides are 0.283 from the centre at the outer edge. Ring and frame
   stay apart in outline, which is what tells them apart.
 - **Gaps** (least, world units): bar end to rail 0.042; tag to post 0.040; diamond to rod 0.030; lock mark to dial ring
-  0.038; needle to sectors 0.076; hoop to neighbouring cap 0.220; two marks 0.220.
+  0.038; needle to sectors 0.076; hoop to neighbouring cap 0.220; ring to neighbouring four-cornered frame 0.220; two
+  such frames 0.200 (only `r03-g22-wide` has that pair). These are formulas over the layout constants, so a line that
+  repeats them proves nothing about a mesh. The Swift test measures the compiled parts against them (contracts/scene.md
+  §8 Gaps). At analyze the same measurement was made on the model's twins, 14 scenes on four rows and the 200 curriculum
+  scenes on rows 0 and 3: no gap is below its formula.
 
 - **Height as a cue.** In the first view at 390 × 844 the raised sector of an offset dial stands 2.63 … 4.72 points
   above its neighbours over all 363 skies (0.70 … 3.60 with a fixed depth of 0.16), and one step of a field post 0.19 …
@@ -113,7 +119,10 @@ The setting code is exact: a rotation below 8 and an offset below 6 give 48 valu
 
 Per level the model tries lists that are one too long or too short, every rotation −1 … 8 and every offset −1 … p on
 every layer from the start: 5,136 settings, of which 3,148 are boards, 400 fail by "layers", 1,200 by "dial" and 388 by
-"locked". The reason is nil exactly on the boards.
+"locked". The reason is nil exactly on the boards. The enumeration is written out in contracts/scene.md §8.
+
+No legal scene steps down, so the step-down is tested through the internal budget parameter: mo-082's target (17,943 /
+16,315 / 11,215 / 10,323) with 17,000, 12,000, 11,000 and 10,000 vertices takes rows 1, 2 and 3 and is refused once.
 
 ## 7. Time
 

@@ -649,7 +649,8 @@ snapshot.
 - Colour roles (linear RGBA, for this gate): board (0.08, 0.10, 0.16, 1), frame (0.45, 0.42, 0.36, 1), marks (0.95,
   0.80, 0.40, 1), field (0.30, 0.38, 0.55, 1), gratings (0.55, 0.75, 0.95, 1), dials (0.70, 0.66, 0.52, 1), stars
   (1.00, 0.95, 0.75, 1), tally (0.75, 0.60, 0.80, 1), verdict (1.00, 1.00, 0.90, 1).
-- Evidence: the test prints `PROBE still <id> <runtime> sha256=<hex>`; with the stills folder exported it writes the
+- Evidence: the test prints `PROBE still <id> <runtime> sha256=<hex>` and
+  `PROBE still-coverage <id> <runtime> covered <n> drawn <r> stray <r>`; with the stills folder exported it writes the
   PNGs, committed under `docs/apps/moire-observatory/stills/ios27/`. The `ios26` folder and the comparison of the two
   runtimes come at X-R03-G22. Simulator frames are never device evidence.
 
@@ -711,7 +712,7 @@ coincidence of integer line lattices.
 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` |
 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x` |
 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2204-stills-27-x` |
-| `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests.probeCompileTimeOfTheLargestLevel` |
+| `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` (the release run also compares the records digest) |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api.txt --update` (221 public declarations before this gate, 0 undocumented) |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (the filter of ci.yml:344, read again at the run) |

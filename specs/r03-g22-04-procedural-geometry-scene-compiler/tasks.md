@@ -24,7 +24,8 @@ steps inside row 15 belong to the shared reference regression.
   - The `|` in a quoted `--filter` value is alternation inside one argument; the plan's table writes it `\|`.
   - A rerun after a failure or a change takes the next free `-rN`. Exceptions: RECORD runs are `host-scene`,
     `host-scene-a2`, `-a3` …; reruns of the phase-1 probe are `probe-a2`, `-a3` …; `host-scene-r2`, `probe-r2` and
-    `ci-mirror-g-r2` are planned names, so their reruns start at `-r3`. A failed record stays.
+    `ci-mirror-g-r2` are planned names, so their reruns start at `-r3`. A failed record stays. A rerun of row 29 or 30
+    gives its `--result-name` the same suffix, because `xcodebuild` refuses a result bundle that exists.
   - `TEST_RUNNER_VC_WRITE_STILLS` lives in the shell environment of row 30 alone, never in an argv.
 - **Exit 0 is not enough for a filtered row.** A filter that matches nothing also exits 0. Each tick quotes the number
   of tests from the log:
@@ -37,13 +38,13 @@ steps inside row 15 belong to the shared reference regression.
   | 9 `cv-unchanged` | 108 in 8 suites | 27 `ci-mirror-g` | four bundles: 38, 165, 175 and 41 |
   | 19 `probe` | 1 | 29 `sim-27-x` | 41 and 4 |
   | 20, 21 `host-scene`, `-a2` | 40 (38 scene, 2 probe) | 30 `stills-27-x` | 4 |
-  | 22 `host-scene-r2` | 41 | 34 `compile-time` | 1 |
+  | 22 `host-scene-r2` | 41 | 34 `compile-time` | 2 |
 
   The counts of rows 4, 8, 9 and of Phase Garden's and the Core's bundles belong to other gates' files: they are read
   again before the run (point P9). A test added or removed at implement changes this gate's numbers here first.
 - **Other rows whose exit code proves little:** rows 2, 16, 17 and 32 (the printed count is read), 6a (its two numbers),
-  7 and 33 (the log is searched for warnings), 12, 13, 25 and 40 … 49 (the printed names or counts), 27 (the seconds of
-  its record), 39 (it only lists runs).
+  7 and 33 (the log is searched for warnings, and only a file that was compiled can warn: plan §Run-checks), 12, 13, 25,
+  25a and 40 … 49 (the printed names or counts), 27 (the seconds of its record), 39 (it only lists runs).
 - **Ticks:** a box is ticked only after `exit=0` was read in the run-check record, never chained after an unread run.
   The tick names the date, the checks and every count as the log prints it. An agent's report is never evidence. No
   tick, run-check or ledger write happens while script tests of any gate run.
@@ -97,14 +98,15 @@ steps inside row 15 belong to the shared reference regression.
   takes the probe and its manifest lines out of the working tree again (kept in `<scratch>`) unless W4 opens at once.
 - **Commits**, in this order: lift, forward, scene, experience, CI move (only if due), stills, docs, close. Explicit
   paths, no trailers. `scripts/tick_task.py` commits the whole tree, so ticks go into the commit of their step by hand.
-  No commit holds the pin literal "RECORD".
+  No commit holds a pin whose value is "RECORD"; the two tests that compare with that word keep it.
 - **Pushes:** each follows `python3 scripts/prepush_scan.py`, whose result is read before the push starts. Lift and
   forward are pushed together after the reference regression (T-008): its iOS steps have compiled the lift, and the two
   callers are pure Swift that the host has compiled. The scene, experience and CI-move commits stay local until the iOS
   files have compiled once (T-034), and since the checkout is shared, no other gate pushes between T-031 and T-034
   (point P2). Pushes are batched so that a CI run can finish.
 - **Later code commits:** a commit after T-032 that changes a file under `Packages/` (a fix, or a task of converge)
-  - repeats `host-scene-rN` and `pin-set-rN` when it touches `MO/Scene` or `MO/SceneTests`, comments included;
+  - repeats `host-scene-rN` and `pin-set-rN` when it touches `MO/Scene` or `MO/SceneTests`, comments included, and
+    `no-copy-rN`, `star-third-caller-rN` and `documented-decls-rN` when it touches a source file of `MO`;
   - repeats the export, rows 28a and 29 (`export-equal-rN`, `sim-27-x-rN`) when it touches a file that row 29 compiles,
     and rows 30 and 31 when a mesh, the camera or the drawing changed;
   - is not pushed before a new `build-for-testing` in a new export exits 0 when it changes code inside `#if os(iOS)`;
@@ -214,18 +216,19 @@ steps inside row 15 belong to the shared reference regression.
   - Requirements: FR-R03G2204-001.
   - Depends on: T-R03G2204-001.
 - [ ] T-R03G2204-003 (lead) Agent briefs and the frozen names.
-  - Files: contracts/scene.md §2 and §8 (names that compiled and are missing there).
+  - Files: contracts/scene.md §2 and §8 (names that compiled differently or are missing there).
   - Work: each agent gets its contract, data-model.md, the research decisions it needs, the fixtures table, its files
     and one frozen list of the names that cross agents, with labels, optionality and `throws`, as compiled in T-002.
     - B owns every public and internal name of contract §2, with the internal initializers of `MoireScenePart` and
       `MoireSceneSnapshot` that D's still test calls.
     - C owns `MoireObservatorySceneFixtures` (twelve levels, fingerprints, fx-small's solution and four edits; statics
       `loaded`, `witnesses`, `sweep`, `witnessSweep`, `cacheWalk`, `pinnedIndices`), `MoireSceneModel` and
-      `pinnedDigests`.
+      `pinnedDigests`; the four edits are written in contract §8.
     - D owns `promisedLines`. A owns the drawing's names of contract §7 with `partBuilds`, `failSetupForTesting` and
       `failAfterBuildsForTesting`.
     - Core call forms used: `MoireObservatorySky.readout`, `readoutHash`, `judge`, `physicalJudge`, `applied` and
-      `normals`; `MoireObservatoryPuzzle.isBoard`; `MoireObservatoryPlay` and its `fingerprint`.
+      `normals`, all static functions of `(level, setting)`; `MoireObservatoryPuzzle.isBoard`; `MoireObservatoryPlay`
+      and its `fingerprint`.
   - Expected: a name missing from the contract is added there first. No run-check.
   - Requirements: none (setup).
   - Depends on: T-R03G2204-002.
@@ -333,7 +336,9 @@ compiler is installed.
   - Work: the serialized suite `MoireObservatorySceneProbeTests` with `piecesAndRulesBound`. It builds the 18 pieces and
     the 15 rules-bound parts from the shared builders alone (the star through `MeshOutline.star`), validates each as
     closed and prints the 4 `PROBE piece` and 4 `PROBE rules_bound` lines in the formats of contract §8. A thrown error
-    prints `PROBE error <text>`; the test never fails. It uses no fixture name; its helpers are `fileprivate`.
+    prints `PROBE error <text>`; the test never fails, the comparison of T-010 decides. The rules-bound parts are those
+    listed in contract §2: 72 ball caps on rows 0 … 2, 8 stars and 64 balls on row 3. It uses no fixture name; its
+    helpers are `fileprivate`.
   - Expected: 8 lines; the star has 60 / 36 on every row.
   - Requirements: FR-R03G2204-008, FR-R03G2204-009, FR-R03G2204-010.
   - Depends on: T-R03G2204-003, T-R03G2204-004.
@@ -361,7 +366,8 @@ with the parts, records and counts of the independent model.
 - [ ] T-R03G2204-011 [P] [US1] (agent C) Fixtures, the independent model and the shared walks.
   - Files: `MO/SceneTests/MoireObservatorySceneFixtures.swift`.
   - Work: `MoireObservatorySceneFixtures` with the twelve literal levels, and `MoireSceneModel`: lit points, bars,
-    counts, records and the placed shapes again from the rule text and contract §3, shape by shape. `sweep` holds 800
+    counts, records and, per part, the list of shapes with builder, vertex count and place again from the rule text and
+    contract §3. One helper cuts a compiled part into these shapes (contract §8, compiled shapes). `sweep` holds 800
     scenes, `witnessSweep` the 491 settings on tier 3 with their 391 edits. Each static is computed once per process,
     results stored at their index; no mesh is kept.
   - Expected: no test recomputes a static, and the model calls no function of the scene target.
@@ -408,7 +414,7 @@ with the parts, records and counts of the independent model.
   - Files: `MO/Scene/MoireObservatorySceneTypes.swift`.
   - Work: kinds with `String` raw values in scene order, roles, grating line, dial place, part, detail, error, snapshot
     with `recordsText`, `recordsDigest` and `digest`, and part key of contract §2, `Sendable`, documented; the
-    initializers of parts, lines, places and snapshot internal.
+    initializers of parts, lines, places and snapshot stay the implicit internal ones.
   - Expected: `MoireObservatorySceneError` conforms to `ReasonCodedError` and `SceneBudgetFailure`; reason code
     `r3-g22.scene`.
   - Requirements: FR-R03G2204-001, FR-R03G2204-012.
@@ -416,10 +422,10 @@ with the parts, records and counts of the independent model.
 - [ ] T-R03G2204-014 [US1] (agent B) Layout, boards, frame, marks, field and dials.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: the constants of contract §3, `position`, `dialPlaces` and `camera`; the sky board (`LatticeLayout.bed`, then
-    `Mesh.framed`), console board and foot (`Mesh.extrusion`); posts and rails (`Mesh.capsule`, upright rails 0.01
-    shorter at each end: ruling R2); marks (`Mesh.band`, then `Mesh.aligned`); field posts; dials (`Mesh.sectorRing`,
-    needle, `MeshOutline.glyphShape`, `Mesh.dialMark`). "Then framed" means the axes x → (1, 0, 0), y → (0, 0, 1), z →
-    (0, −1, 0).
+    `Mesh.framed` at (0, 0, −0.10)), console board and foot (`Mesh.extrusion`); posts and rails (`Mesh.capsule`,
+    upright rails 0.01 shorter at each end: ruling R2); marks (`Mesh.band`, then `Mesh.aligned`); field posts; dials
+    (`Mesh.sectorRing`, needle, `MeshOutline.glyphShape`, `Mesh.dialMark`). "Then framed" means the axes x → (1, 0, 0),
+    y → (0, 0, 1), z → (0, −1, 0).
   - Expected: `layoutStandsUpright`, `marksShowThePattern`, `fieldCountsTheLayers`, `dialsShowTheSetting`,
     `dialPlacesMatchTheMeshes` and `dialCentresAreTouchable` pass in T-029.
   - Requirements: FR-R03G2204-002, FR-R03G2204-003, FR-R03G2204-004, FR-R03G2204-005, FR-R03G2204-011.
@@ -428,9 +434,9 @@ with the parts, records and counts of the independent model.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: `lines(_:rotation:)` groups the lit points of the readout by a·x + b·y; bars and needle share one direction
     expression; balls through `Mesh.beads` only with at least one lit point; masts and caps on `readout.stars`, the star
-    cap `try MeshOutline.star(points: 5, outer: 0.26, inner: 0.11)`; tally; rods and hoops from `physicalJudge`. One
-    `MoireObservatorySky(…).readout` per snapshot names every lit point, star and stray; no line is worked out from an
-    offset.
+    cap `try MeshOutline.star(points: 5, outer: 0.26, inner: 0.11)`; tally; rods and hoops from the readout's physical
+    judgement. One `MoireObservatorySky.readout(level, setting)` names every lit point, star and stray of all parts and
+    records; no line is worked out from an offset.
   - Expected: the remaining tests of T-012 pass in T-029.
   - Requirements: FR-R03G2204-004, FR-R03G2204-006, FR-R03G2204-007, FR-R03G2204-013, SC-R03G2204-009.
   - Depends on: T-R03G2204-014.
@@ -479,8 +485,9 @@ row.
     - `everyPartIsClosed`: every part of the 800 scenes and of the named fixture scenes on four rows is valid with 0
       boundary edges and has the formula's vertices and triangles, among them mo-082's target, fx-small's one-point line
       and `r03-g22-wide`.
-    - `noTwoShapesShareAPosition`: the shapes that `MoireSceneModel` places one by one share no position inside a part,
-      corners of rails and rods included.
+    - `noTwoShapesShareAPosition`: the shapes cut out of each compiled part share no position under the weld, corners of
+      rails and rods included. It also measures the twelve gaps of contract §8 on the compiled parts, each at least its
+      formula less 1e-9, and 0.20 between the two neighbouring frames of `r03-g22-wide`.
     - `countsDigest`: `8e485f813b46f7fddbdc25f114703f093a80ddc430a2fde84d3d365866797874`.
     - `boundsFollowTheLevelOnly`: one bounding sphere per level over its witness settings, and radii 6.845, 8.118,
       9.032, 9.946 and 16.416 of the still levels within 0.001.
@@ -489,8 +496,9 @@ row.
   - Depends on: T-R03G2204-016.
 - [ ] T-R03G2204-019 [US3] (agent B) Closure, builder errors and bounds.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
-  - Work: every part goes through `Mesh.merged` and `SceneMeshBuild.closed`; a builder's failure becomes `.mesh(part:
-    "<kind> <index>", reason:)`; the sphere comes from `MeshBounds.sphere`.
+  - Work: every part goes through `Mesh.merged` and `SceneMeshBuild.closed`, whose closure spells `throws(MeshError) ->
+    Mesh`; a builder's failure becomes `.mesh(part: "<kind> <index>", reason:)`; the sphere comes from
+    `MeshBounds.sphere`.
   - Expected: T-018's tests pass in T-029.
   - Requirements: FR-R03G2204-009, FR-R03G2204-012.
   - Depends on: T-R03G2204-017.
@@ -527,7 +535,7 @@ play fingerprint is unchanged.
     - `keysAreExact`: the 40 ranges of (row, slot) are disjoint, the largest key is 212,336,639, and two settings of one
       level never share a field or star key.
     - `replayGivesOneScenePerSetting`: the witnesses of the five still levels (24 settings) and fx-small's four edits
-      (5), tier 3, compiled twice and equal.
+      (5 settings, the path of contract §8), tier 3, compiled twice and equal.
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-003, FR-R03G2204-010, SC-R03G2204-005; US1-3, US4-1.
   - Depends on: T-R03G2204-020.
@@ -537,14 +545,14 @@ play fingerprint is unchanged.
     - `refusals`, one by one with `r3-g22.scene`: tier −1 and 4; `layers` (each list one longer, one shorter); `dial 0`
       and `dial 1` (rotation −1 and 8, offset −1 and p); `locked <k>` (`r03-g22-locked`). The first failing check wins
       (tier before the setting, dials before locks); a fresh cache still has 0 `levelBuilds` and 0 `partBuilds`, and the
-      play fingerprint is unchanged.
+      play fingerprint is unchanged. (After a `.budget` refusal parts may stay in the cache: contract §5.)
     - `refusalPopulation`: `settingReason` is nil exactly where `isBoard` holds on the 5,136 enumerated settings of the
-      100 levels: 3,148 boards, 400 `layers`, 1,200 `dial`, 388 `locked`.
-    - `counterexamples`: 1, crossings of whole lines found with exact fractions at the five targets (mo-045 3, mo-049 3,
-      mo-066 6, mo-077 5, mo-095 2) and 16 starts, no mast, cap, ball or post centred on one, and mo-066 still with
-      seven masts; 2, mo-001's target has the lines of layer 0 on rows 2 and 5, and the turned sign (`missing:0.2`; 84
-      of 100 targets unsolved) is not what the scene shows; 3, mo-061 at `0/0,0/0,6/2` and mo-019 at `2/1,0/0` have a
-      mast on every target and no bright frame.
+      100 levels (contract §8 lists them): 3,148 boards, 400 `layers`, 1,200 `dial`, 388 `locked`.
+    - `counterexamples`: 1, crossings of whole lines found with exact fractions at the five targets (mo-045 3, mo-049
+      3, mo-066 6, mo-077 5, mo-095 2) and 16 starts, no mast, cap, ball or post of the compiled parts centred on one,
+      and mo-066 still with seven masts; 2, mo-001's target has the lines of layer 0 on rows 2 and 5, and the turned
+      sign (`missing:0.2`; 84 of 100 targets unsolved) is not what the scene shows; 3, mo-061 at `0/0,0/0,6/2` and
+      mo-019 at `2/1,0/0` have a mast on every target and no bright frame.
     - The eleven rows of spec §Reasons that cannot fire are mapped to their tests in a comment table at the end.
   - Expected: they pass in T-029.
   - Requirements: FR-R03G2204-006, FR-R03G2204-007, FR-R03G2204-012, SC-R03G2204-007; E5, E6, E7, E9.
@@ -561,24 +569,26 @@ play fingerprint is unchanged.
   - Files: `MO/Scene/MoireObservatorySceneCompiler.swift`.
   - Work: tier → `settingReason` in `isBoard`'s order → budget lookup → one readout → records → rows (contract §5).
     Records are the integers and letters of spec D7; `recordsDigest` and `digest` through `StableHash.sha256Hex` over
-    the texts of contract §4; the verdict from `physicalJudge`, the judgement line from `judge`.
+    the texts of contract §4; the verdict from the readout's physical judgement, the two closing lines from
+    `readoutHash` and `judge`.
   - Expected: T-020's and T-022's tests pass in T-029.
   - Requirements: FR-R03G2204-001, FR-R03G2204-007, FR-R03G2204-012.
   - Depends on: T-R03G2204-019.
 - [ ] T-R03G2204-025 [US4] (agent B) The cache.
   - Files: `MO/Scene/MoireObservatorySceneCache.swift`.
   - Work: board, frame and marks once per row; grating, dial, field and stars in `MeshCache(maxEntries: 256)` under the
-    key (row · 10 + slot) · 48⁴ + code of contract §6; tally and verdict per snapshot; the internal initializer with
-    `partCap`. `compile` and `snapshot` share one path. `MeshCache` loses the error type: a plain `catch` passes a
-    `MoireObservatorySceneError` on and turns anything else into `.mesh(part:reason:)`.
+    key (row · 10 + slot) · 48⁴ + code of contract §6; tally and verdict per snapshot. `init(level:partCap:)` is the
+    designated initializer, in the class body; the public `init(level:)` calls it with 256. `compile` and `snapshot`
+    share one path. `MeshCache` loses the error type: a plain `catch` passes a `MoireObservatorySceneError` on and
+    turns anything else into `.mesh(part:reason:)`.
   - Expected: T-021's tests pass in T-029.
   - Requirements: FR-R03G2204-010.
   - Depends on: T-R03G2204-024.
 - [ ] T-R03G2204-026 [US4] (agent D) The probe's phase 2, drafted on a copy of the installed file.
   - Files: `MO/SceneTests/MoireObservatorySceneProbeTests.swift`.
   - Work: `promisedLines` from agent C's statics, the 354 lines of contract §8 in its formats; `probeLines` prints each
-    once and asserts the number per kind; `piecesAndRulesBound` now reads `pieceMeshes` and `rulesBoundParts` and prints
-    only a difference, as `PROBE error …`.
+    once and asserts the number per kind; `piecesAndRulesBound` now reads `pieceMeshes` and `rulesBoundParts`. A
+    difference is printed as `PROBE error …` and fails the test.
   - Expected: 2 tests; row 24 agrees with `probe.txt` in T-031.
   - Requirements: FR-R03G2204-010, SC-R03G2204-001, SC-R03G2204-004, SC-R03G2204-008.
   - Depends on: T-R03G2204-010, T-R03G2204-011.
@@ -597,8 +607,8 @@ and the frames are kept as PNGs with their SHA-256.
     - `stillsMatchTheCPUCoverage`: mo-001, mo-021, mo-041, mo-061 and mo-081 at their targets, tier 0, 256 × 256, clear
       black, through `RenderHost.renderOffscreen`; `gpuParts` equals the part count (10, 12, 12, 13, 14); at least 95 %
       of the `ProjectedCoverage` pixels lit within 1 px, at most 2 % stray; the play fingerprint unchanged; prints
-      `PROBE still <id> <runtime> sha256=<hex>` and the measured coverage (point P6); writes a PNG only when
-      `VC_WRITE_STILLS` names a folder.
+      `PROBE still <id> <runtime> sha256=<hex>` and `PROBE still-coverage <id> <runtime> covered <n> drawn <r> stray
+      <r>`; writes a PNG only when `VC_WRITE_STILLS` names a folder.
     - `everyKindReachesThePixels`: each still again without one kind, from a copy of the snapshot with the same bounds,
       so the same camera: at least 100 pixels differ for `grating`, at least 10 for `frame`, `marks`, `field`, `dial`,
       `stars` and `verdict`; prints 35 lines `PROBE still-without <id> <kind> pixels=<n>`.
@@ -647,19 +657,21 @@ and the frames are kept as PNGs with their SHA-256.
 - [ ] T-R03G2204-031 (lead) The full probe, the copy check, the kernel and the scene commit.
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare row 24's log with `probe.txt` by the sorted `diff` of quickstart §3. Read the scene diff for a forced
-    unwrap, which row 25 does not look for, for the imports of FR-R03G2204-001 and for the one call of
-    `MeshOutline.star`, the third caller (point P11). Commit `Package.swift`, the seven files, the documents and the
+    unwrap, which row 25 does not look for, and for the imports of FR-R03G2204-001. Row 25a shows the third caller of
+    `MeshOutline.star`. Commit `Package.swift`, the seven files, the documents and the
     ticks; do not push.
   - Expected: 2 tests and an empty `diff` over 354 lines, no `PROBE error`; a last-digit difference in `dial_distance`,
-    `bounds` or `gaps` is read by the lead, not hidden. Row 25 prints all three file names; row 26 prints 175 tests in
-    14 suites.
+    `bounds` or `gaps` is read by the lead, not hidden. Row 25 prints all three file names; row 25a prints the compiler
+    file with 1; row 26 prints 175 tests in 14 suites.
   - Check: `probe-r2` (row 24): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatorySceneProbeTests`.
   - Check: `no-copy` (row 25): `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' -e 'polar(' -e ' % ' -e
-    'isMultiple(' -e 'quotientAndRemainder(' -e 'try!' -e 'fatalError' --
+    'isMultiple(' -e 'quotientAndRemainder(' -e 'wrapped(' -e 'try!' -e 'fatalError' --
     Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift
     Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift
     Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift`.
+  - Check: `star-third-caller` (row 25a): `git grep --no-index -c -F 'try MeshOutline.star(' --
+    Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift`.
   - Check: `host-core` (row 26): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     MoireObservatoryCoreTests`.
   - Requirements: FR-R03G2204-001, FR-R03G2204-010, FR-R03G2204-013, SC-R03G2204-004, SC-R03G2204-005, SC-R03G2204-009.
@@ -714,10 +726,10 @@ and the frames are kept as PNGs with their SHA-256.
     `Packages/VisualCoreRendering`. On a stall, the log tail and the process list are read first. The records with a
     real export path go through the pre-push scan at once.
   - Expected: row 28a prints nothing; 41 scene-target and 4 still tests; five scene digests equal the pins; the log's
-    distinct promised lines equal `probe.txt` (left out: `compile-ms`, `scene-digest`, `still` and `still-without`
-    lines); 10, 12, 12, 13 and 14 renderers; coverage at least 95 %, stray at most 2 %; no PNG written. Pixels without a
-    kind: at least 100 for `grating` (predicted 462 … 877), at least 10 otherwise (least predicted 19, `stars` at
-    mo-081). A number below its bound is a finding to trace, never a bound to lower.
+    distinct promised lines equal `probe.txt` (left out: `compile-ms`, `scene-digest`, `still`, `still-coverage` and
+    `still-without` lines); 10, 12, 12, 13 and 14 renderers; coverage at least 95 %, stray at most 2 %; no PNG written.
+    Pixels without a kind: at least 100 for `grating` (predicted 462 … 877), at least 10 otherwise (least predicted 19,
+    `stars` at mo-081). A number below its bound is a finding to trace, never a bound to lower.
   - Check: `export-equal` (row 28a): `git diff --no-index --exit-code --stat
     Packages/ExperiencesRound03/MoireObservatory <export>/Packages/ExperiencesRound03/MoireObservatory`.
   - Check: `sim-27-x` (row 29): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
@@ -755,15 +767,17 @@ and the frames are kept as PNGs with their SHA-256.
   - Depends on: T-R03G2204-036.
 - [ ] T-R03G2204-038 (lead) The slow-expression scan and the release run.
   - Files: none.
-  - Work: search row 33's log for a Moire Observatory file name; the iOS-only files are outside that build. Read row
-    34's printed time.
-  - Expected: no slow expression in a file of this gate; row 34 runs 1 test, and `PROBE compile-ms <value>` is read
-    against 50 ms (estimate about 15 ms). A higher value is a finding in the tick, not a failed test. With point P5 the
-    row runs 2 tests and `0fd8ae84…` also holds in release.
+  - Work: `touch` every Swift file of this gate before row 33, since only a compiled file can warn; afterwards compare
+    the object files with the time of the `touch` (plan §Run-checks). Search the log for a Moire Observatory file name;
+    the iOS-only files are outside that build. Read row 34's printed time.
+  - Expected: every touched file has a newer object file, and no slow expression stands in a file of this gate. Row 34
+    runs 2 tests: `0fd8ae84…` also holds in release, and its `PROBE compile-ms <value>`, the only one that counts, is
+    read against 50 ms (estimate about 15 ms). A higher value is a finding in the tick, not a failed test.
   - Check: `type-check-scan` (row 33): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
     --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 34): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
-    Packages/ExperiencesRound03 --filter MoireObservatorySceneTests.probeCompileTimeOfTheLargestLevel`.
+    Packages/ExperiencesRound03 --no-parallel --filter
+    'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'`.
   - Requirements: SC-R03G2204-004, SC-R03G2204-008; US4-1.
   - Depends on: T-R03G2204-037.
 - [ ] T-R03G2204-039 (lead) One CI group, no stale manifest, nothing else touched.
@@ -848,7 +862,7 @@ and the frames are kept as PNGs with their SHA-256.
 - [ ] T-R03G2204-045 (lead) The close.
   - Files: `README.md` (as a blob, T-040); the ledger, through its script only.
   - Work: R03-G22-03 is recorded as pass, or this gate waits. No pin is "RECORD", and the last `pin-set` record is newer
-    than the last scene edit. All 56 unconditional rows have an exit-0 record, or row 27 its measured move with F1 and
+    than the last scene edit. All 57 unconditional rows have an exit-0 record, or row 27 its measured move with F1 and
     F2. No argv names a physical destination. Rows 50 and 51 run after the last edit; `planning_index.py build`; row 52
     last. Then `seal`, `record --result pass`, the README row "R03-G22-04 pass" with its date, the pre-push scan, push,
     and `migration_ledger.py next`.
@@ -895,7 +909,7 @@ The Requirements field of each task is the full map; these tables name the provi
 
 | Requirement | Proving test or check |
 |---|---|
-| FR-R03G2204-001 | `everyCurriculumLevelCompiles`, `cacheEqualsCompile`, `digestsArePinned`; the signature takes no variety record; imports read in T-031 |
+| FR-R03G2204-001 | `everyCurriculumLevelCompiles`, `cacheEqualsCompile`, `digestsArePinned`; the signature takes a level, which holds no variety record (point P12); imports read in T-031 |
 | FR-R03G2204-002 | `layoutStandsUpright` |
 | FR-R03G2204-003 | `marksShowThePattern`, `boundsFollowTheLevelOnly`, `witnessStepsRebuildOnlyTheirParts` |
 | FR-R03G2204-004 | `gratingsFollowTheReadout`, `fieldCountsTheLayers`, `emptyLayerKeepsItsTag` |
@@ -903,7 +917,7 @@ The Requirements field of each task is the full map; these tables name the provi
 | FR-R03G2204-006 | `starsStandOnTheReadout`, `tallyShowsTheStrays`, `counterexamples` |
 | FR-R03G2204-007 | `verdictFollowsThePhysicalJudge`, `recordsTextOfFxSmall`, `recordsDigestOfTheCurriculum`, `readoutIsTheCores` |
 | FR-R03G2204-008 | `everySceneFitsItsTier`, `rulesBoundFitsEveryTier`, `budgetsExistForEveryTier`, `stepDownSeam` |
-| FR-R03G2204-009 | `everyPartIsClosed`, `noTwoShapesShareAPosition`, `countsDigest` |
+| FR-R03G2204-009 | `everyPartIsClosed`, `noTwoShapesShareAPosition` (positions and gaps, on compiled parts), `countsDigest` |
 | FR-R03G2204-010 | `cacheEqualsCompile`, `witnessStepsRebuildOnlyTheirParts`, `keysAreExact`, `sceneCacheEvictsOldestPastItsCap`; `probe-r2` |
 | FR-R03G2204-011 | `dialPlacesMatchTheMeshes`, `dialCentresAreTouchable` |
 | FR-R03G2204-012 | `refusals`, `refusalPopulation`, `compilingLeavesThePlayStateUnchanged`, `releaseAndRebuild`, `failureDrawsNothingPartial` |
@@ -914,12 +928,12 @@ The Requirements field of each task is the full map; these tables name the provi
 | SC-R03G2204-001 | `everyCurriculumLevelCompiles`, `everyWitnessSettingCompiles`, `countsDigest` |
 | SC-R03G2204-002 | `everySceneFitsItsTier`, `rowsShrink`, `rulesBoundFitsEveryTier` |
 | SC-R03G2204-003 | `everyPartIsClosed` |
-| SC-R03G2204-004 | `readoutIsTheCores`, `recordsDigestOfTheCurriculum` |
+| SC-R03G2204-004 | `readoutIsTheCores`, `recordsDigestOfTheCurriculum`; row 34 in release |
 | SC-R03G2204-005 | `digestsArePinned`, `replayGivesOneScenePerSetting`, `witnessStepsRebuildOnlyTheirParts`; rows 21 … 23 and 29 |
 | SC-R03G2204-006 | `stillsMatchTheCPUCoverage`, `everyKindReachesThePixels`; rows 29 … 31 |
 | SC-R03G2204-007 | `refusals`, `compilingLeavesThePlayStateUnchanged`, `counterexamples` |
 | SC-R03G2204-008 | `dialCentresAreTouchable`, `probeCompileTimeOfTheLargestLevel`; row 34 |
-| SC-R03G2204-009 | `starIsTheAlternatingPolarOutline`; rows 6a, 8 … 15; the third caller read in T-031 |
+| SC-R03G2204-009 | `starIsTheAlternatingPolarOutline`; rows 6a, 8 … 15; row 25a for the third caller |
 
 | Edge case (code used in the tasks) | Test |
 |---|---|
@@ -959,14 +973,14 @@ The Requirements field of each task is the full map; these tables name the provi
 | 19 | T-010 | 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 | T-039 |
 | 18, 20 | T-029 | 35 | T-040 |
 | 21, 22, 23 | T-030 | 36, 37, 38 | T-041 |
-| 24, 25, 26 | T-031 | 39 | T-042 |
+| 24, 25, 25a, 26 | T-031 | 39 | T-042 |
 | 28 | T-032 | 50, 51, 52 | T-045 |
 | 27, F1, F2 | T-033 | | |
 
 ## Points for the lead
 
-**Ruling of 2026-12-26 (lead): all twelve points are decided as recommended.** The analyze step carries them into the
-plan and the contracts; no agent is briefed before that.
+**Ruling of 2026-12-26 (lead): all twelve points are decided as recommended.** The analyze step of the same day carried
+them into the plan, the contracts and the tasks above. The texts below describe the documents before that step.
 
 P1, P2, P3, P6 and P7 follow the rulings P2, P1, P3, P5 and P7 of R03-G23-04; the rest is new.
 

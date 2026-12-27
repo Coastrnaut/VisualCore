@@ -124,43 +124,43 @@ conditional rows F1 and F2 are something else.
 
 | Item | Result | Answered by |
 |---|---|---|
-| CHK001 | pass | `spec.md:377`, `data-model.md:30`, `spec.md:266` |
-| CHK002 | pass | `contracts/scene.md:137`, `plan.md:355` |
+| CHK001 | pass | `spec.md:378`, `data-model.md:30`, `spec.md:267` |
+| CHK002 | pass | `contracts/scene.md:151`, `plan.md:410` |
 | CHK003 | pass | `spec.md:154`, `spec.md:552` |
 | CHK004 | pass | `spec.md:408`, `spec.md:56` |
 | CHK005 | pass after fix F1 | `spec.md:419`, `spec.md:485` |
 | CHK006 | pass | `spec.md:127`, `spec.md:384` |
 | CHK007 | pass after fix F5 | `spec.md:583` |
 | CHK008 | pass | `spec.md:326`, `spec.md:394`, `data-model.md:27` |
-| CHK009 | pass after fix F9 | `spec.md:408`, `contracts/scene.md:247` |
-| CHK010 | pass after fix F8 | `spec.md:488`, `research.md:36` |
-| CHK011 | pass after fix F9 | `spec.md:403`, `contracts/scene.md:234` |
-| CHK012 | pass | `spec.md:413`, `contracts/scene.md:185`, `plan.md:107` |
-| CHK013 | pass after fix F11 | `plan.md:337` |
-| CHK014 | pass | `spec.md:400`, `spec.md:470`, `plan.md:358` |
-| CHK015 | pass | `contracts/scene.md:173`, `research.md:78` |
-| CHK016 | pass after fix F6 | `plan.md:287`, `spec.md:588` |
-| CHK017 | pass | `spec.md:377`, `spec.md:164`, `spec.md:442` |
+| CHK009 | pass after fix F9 | `spec.md:408`, `contracts/scene.md:284` |
+| CHK010 | pass after fix F8 | `spec.md:489`, `research.md:37` |
+| CHK011 | pass after fix F9 | `spec.md:403`, `contracts/scene.md:257` |
+| CHK012 | pass | `spec.md:413`, `contracts/scene.md:199`, `plan.md:108` |
+| CHK013 | pass after fix F11 | `plan.md:389` |
+| CHK014 | pass | `spec.md:400`, `spec.md:470`, `plan.md:413` |
+| CHK015 | pass | `contracts/scene.md:187`, `research.md:80` |
+| CHK016 | pass after fix F6 | `plan.md:325`, `spec.md:588` |
+| CHK017 | pass | `spec.md:378`, `spec.md:164`, `spec.md:442` |
 | CHK018 | pass | `spec.md:83`, `spec.md:86`, `spec.md:474` |
 | CHK019 | pass | `spec.md:397`, `spec.md:468` |
-| CHK020 | pass | `plan.md:168`, `contracts/scene.md:196` |
+| CHK020 | pass | `plan.md:193`, `contracts/scene.md:217` |
 | CHK021 | pass after fix F4 | `spec.md:640`, `spec.md:342` |
-| CHK022 | pass after fix F4 | `spec.md:344`, `spec.md:477`, `research.md:60` |
-| CHK023 | pass | `spec.md:482`, `plan.md:297` |
-| CHK024 | pass | `spec.md:349`, `contracts/scene.md:255` |
-| CHK025 | pass after fix F5 | `spec.md:480`, `contracts/scene.md:244` |
+| CHK022 | pass after fix F4 | `spec.md:344`, `spec.md:477`, `research.md:62` |
+| CHK023 | pass | `spec.md:482`, `plan.md:336` |
+| CHK024 | pass | `spec.md:350`, `contracts/scene.md:292` |
+| CHK025 | pass after fix F5 | `spec.md:480`, `contracts/scene.md:281` |
 | CHK026 | pass | `spec.md:360`, `spec.md:592` |
 | CHK027 | pass | `spec.md:166`, `spec.md:273` |
-| CHK028 | pass | `spec.md:346`, `spec.md:370`, `contracts/scene.md:237` |
-| CHK029 | pass | `contracts/star-outline.md:6`, `contracts/star-outline.md:57` |
+| CHK028 | pass | `spec.md:346`, `spec.md:370`, `contracts/scene.md:260` |
+| CHK029 | pass | `contracts/star-outline.md:6`, `contracts/star-outline.md:58` |
 | CHK030 | pass after fix F3 | `contracts/star-outline.md:49` |
-| CHK031 | pass after fix F2 | `plan.md:266`, `contracts/star-outline.md:36` |
-| CHK032 | pass after fix F1, F2 | `plan.md:275`, `plan.md:277`, `plan.md:233` |
+| CHK031 | pass after fix F2 | `plan.md:304`, `contracts/star-outline.md:36` |
+| CHK032 | pass after fix F1, F2 | `plan.md:313`, `plan.md:315`, `plan.md:261` |
 | CHK033 | pass | `spec.md:394`, `spec.md:139`, `spec.md:143` |
-| CHK034 | pass after fix F10 | `spec.md:628`, `plan.md:208` |
+| CHK034 | pass after fix F10 | `spec.md:628`, `plan.md:235` |
 | CHK035 | pass | `spec.md:408`, `spec.md:482` |
-| CHK036 | pass | `spec.md:625`, `plan.md:154` |
-| CHK037 | pass | `spec.md:449`, `spec.md:44`, `spec.md:682` |
-| CHK038 | pass after fix F7 | `plan.md:321`, `plan.md:323` |
-| CHK039 | pass after fix F2, F4 | `contracts/scene.md:230`, `plan.md:291` |
-| CHK040 | pass | `spec.md:724`, `spec.md:653`, `plan.md:247` |
+| CHK036 | pass | `spec.md:625`, `plan.md:179` |
+| CHK037 | pass | `spec.md:449`, `spec.md:44`, `spec.md:684` |
+| CHK038 | pass after fix F7 | `plan.md:361`, `plan.md:366` |
+| CHK039 | pass after fix F2, F4 | `contracts/scene.md:253`, `plan.md:330` |
+| CHK040 | pass | `spec.md:725`, `spec.md:654`, `plan.md:281` |

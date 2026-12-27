@@ -47,7 +47,7 @@ host and simulator; no clock, random number or global state; no new GLSL; no dev
 | Principle | Before | After design |
 |---|---|---|
 | I Proven renderer only | pass: shared `MeshRenderer` on GL ES → ANGLE → Metal | pass: only `PartMeshDrawing` is used |
-| II App-neutral public API | pass | pass: `MeshOutline.star` has no game term; game types stay in `ExperiencesRound03` |
+| II App-neutral public API | pass | pass: `MeshOutline.star` has no game term; game types stay in `ExperiencesRound03`; the owner of each component is named in §Module ownership |
 | II-a Preserve the reference | pass | pass: the seven-step regression in two chunks (rows 14, 15) because `VisualCoreScenes` changes; `External/projectm-ios` and `Vendor/angle` untouched |
 | III GPU lifecycle and threads | pass | pass: GPU copies belong to the drawing's context; the scene target makes no GL call |
 | IV Host-testable, test-first | pass | pass: pure compiler; tests and probe are drafted beside it from the contract, not from its code |
@@ -78,7 +78,7 @@ specs/r03-g22-04-procedural-geometry-scene-compiler/
 | File | Writer | Kind |
 |---|---|---|
 | `Packages/VisualCore/Sources/VisualCoreScenes/MeshOutline+Star.swift` | agent A | new |
-| `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineStarTests.swift` | agent A | new |
+| `Packages/VisualCore/Tests/VisualCoreScenesTests/MeshOutlineStarTests.swift` | agent D | new |
 | `docs/api/visualcore-public-api.txt` (+1) | lead | edit |
 | `Packages/VisualCore/README.md` (one sentence after `glyphShape`) | lead | edit |
 | `Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift` (`leafMesh`) | lead | edit |
@@ -90,14 +90,15 @@ specs/r03-g22-04-procedural-geometry-scene-compiler/
 | `Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneTests.swift` | agent C | new |
 | `Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatoryScenePinSetTests.swift` | agent C | new |
 | `Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneProbeTests.swift` | agent D | new |
-| `Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryGeometryDrawing.swift` | agent E | new |
-| `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryStillTests.swift` | agent E | new |
+| `Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryGeometryDrawing.swift` | agent A | new |
+| `Packages/ExperiencesRound03/MoireObservatory/ExperienceTests/MoireObservatoryStillTests.swift` | agent D | new |
 | `Packages/ExperiencesRound03/Package.swift` (2 products, 2 targets, 2 test targets) | lead | edit |
 | `docs/apps/moire-observatory/stills/ios27/` (5 PNGs, `SHA256SUMS`) | lead | new |
 | `.github/workflows/ci.yml` | lead | only by the rule of Q5 |
 | `README.md`, `docs/automatedtesting.md` | lead | edit |
 
-Agents hand files to the lead, run no build and do not commit. The lead tests every agent file before a task is ticked.
+Four agents: A and B write sources, C and D tests, so nobody tests their own code (point P1). Agents hand files to the
+lead, run no build and do not commit. The lead tests every agent file before a task is ticked.
 
 ## Architecture and call flow
 
@@ -106,8 +107,9 @@ MoireObservatoryLevel + MoireSetting + tier
   └─ MoireSceneCache.snapshot(_:tier:)
        ├─ refuse: tier → layers → dial <k> → locked <k>
        ├─ FamilyBudget.round3(.waveMathematics, tier:)
-       ├─ MoireObservatorySky(level).readout(setting)      once per snapshot
-       │    → lit[k], stars, stray count; physicalJudge; judge; readoutHash
+       ├─ MoireObservatorySky.readout(level, setting)      once for all parts and records
+       │    → lit[k], stars, strays, physical judgement
+       ├─ readoutHash, judge                               the two closing lines; each evaluates the kernel again
        ├─ records, grating lines, dial places              integers and layout values
        ├─ per detail row, from the tier's own row down (SceneRowPlan.firstFitting)
        │    board, frame, marks          ← level store, once per row
@@ -135,6 +137,29 @@ MoireObservatoryExperienceTests → Experience, Scene, Core, VisualCoreScenes, V
 ```
 
 No edge from Core to Scene, from Scene to rendering, or between games. The manifest blocks follow Phase Garden's.
+
+## Module ownership
+
+The constitution (principle II, maximal reuse) asks which VisualCore module owns each component. Read from the source on
+2026-12-26:
+
+| Component | Shared code | Owning module |
+|---|---|---|
+| boards, bars, posts, needle, pips | `LatticeLayout.bed`, `Mesh.extrusion`, `Mesh.framed` | VisualCoreScenes |
+| rails, posts, masts, rods | `Mesh.capsule` | VisualCoreScenes |
+| rings, four-cornered frames, hoops | `Mesh.band`, `Mesh.aligned` | VisualCoreScenes |
+| dials, lock marks | `Mesh.sectorRing`, `Mesh.dialMark` | VisualCoreScenes |
+| balls, cube cap | `Mesh.beads`, `BeadShape`, `Mesh.sphere`, `Mesh.bevelledBox` | VisualCoreScenes |
+| glyphs, star cap | `MeshOutline.glyphShape`, `MeshOutline.star` (new, lifted here) | VisualCoreScenes |
+| closure, budget, cache | `Mesh.merged`, `SceneMeshBuild`, `SceneRowPlan`, `FamilyBudget`, `MeshCache` | VisualCoreScenes |
+| bounds, first view, coverage | `MeshBounds.sphere`, `SphereFraming`, `ProjectedCoverage` | VisualCoreScenes; `OrbitCamera` in VisualCoreMath |
+| hashes, vectors | `StableHash.sha256Hex`, `Vec3`, `Vec4`, `GridPoint` | VisualCoreMath |
+| reason codes | `ReasonCodedError` | VisualCoreSimulation |
+| drawing | `PartMeshDrawing`, `MemoryWarningObserver`, `RenderHost` | VisualCoreRendering (iOS) |
+| still files, stills folder (tests) | `StillProbe`; `RegressionFixtures.stillsFolder` | VisualCoreRendering (iOS); VisualCoreTestSupport |
+
+The bar rule, the needle, the layout, the records and the cache keys are this game's own rules and live in
+`MoireObservatoryScene`; the drawing's colours and part table live in `MoireObservatoryExperience`.
 
 ## Decisions (ADR summary)
 
@@ -189,7 +214,9 @@ No edge from Core to Scene, from Scene to rendering, or between games. The manif
 
 Ten levels of R03-G22-01 as literals, with their fingerprints asserted, plus `r03-g22-empty` and `r03-g22-full`
 (contract §8). A scene is written `<level id> <setting line> <tier>`. Records are the texts of spec D7. Named scenes:
-the twelve rows of the spec's scene table and the two new levels.
+the twelve rows of the spec's scene table and the two new levels. Two populations are enumerated in contract §8, so that
+Swift builds the same ones: the 5,136 settings of `refusalPopulation`, and the vertex budgets 17,000, 12,000, 11,000 and
+10,000 of `stepDownSeam` on mo-082's target (point P7).
 
 ## Pre-mortem: the gratings turn into noise (visual complexity of the wave family)
 
@@ -220,9 +247,10 @@ other game of the round shows a coincidence of integer line lattices (spec §Rej
 ## CI group
 
 Group g runs `'PhaseGarden|MoireObservatory'` (ci.yml:344), 149.2 s in `R03-G22-03.ci-mirror-g`, before the scene
-suites. Expected with them: 270 … 340 s. Row 27 mirrors the committed filter on the final tree before the push: above
-432 s is a recorded warning; above 459 s Moire Observatory moves to a new group h in a commit of its own, and both
-groups are mirrored again. A run that stops at 540 s counts as above 459 s. R03-G21-05 adds suites to the same group.
+suites. Expected with them: 270 … 340 s. Row 27 mirrors the committed filter after the experience commit, on the tree
+that is pushed (point P2): above 432 s is a recorded warning; above 459 s Moire Observatory moves to a new group h in a
+commit of its own, and both groups are mirrored again. A run that stops at 540 s counts as above 459 s. R03-G21-05 adds
+suites to the same group.
 
 ## Simulator route
 
@@ -232,14 +260,20 @@ an APFS clone of the working tree there, with the submodule's build output. Neit
 
 Reference chunk 2, right after the commit "forward": while no other gate uses the clone, replace its two folders
 `Packages/VisualCore/Sources` and `Packages/VisualCoreRendering/Sources` by APFS copies of the working tree's; then rows
-14a, 14b and 15. The shared clone is older than the lift, so without this step row 15 passes on sources that lack it. A
+14a, 14b and 15. The shared clone is older than the lift, so without this step row 15 passes on sources that lack it.
+Chunk 1 (row 14) runs in the repository, since it has no simulator step (point P10). The clone's
+`Packages/VisualCore/Package.swift` lags by one test-target dependency that row 15 does not build; if row 15 fails to
+build, that manifest is refreshed first. A
 later change of a shared source, also one from converge, repeats rows 14, 14a, 14b and 15.
 
 This game's scene and stills:
 
 1. Commit sources and tests. Replace the export with the archive of that commit.
 2. Copy `External/projectm-ios/Build/ANGLEFrameworks` into the same place of the export with APFS clones.
-3. Warm up with the export's `xcodebuild_package.py --action build-for-testing` (shell step).
+3. Warm up with the export's `xcodebuild_package.py --action build-for-testing` (shell step). This is the first iOS
+   compile of the drawing and the still tests, which are empty on macOS. The scene, experience and CI-move commits are
+   pushed only after it exits 0, and no other gate pushes from the shared checkout between those commits and this step
+   (point P2).
 4. Row 28a, then row 29 with no stills folder exported.
 5. Row 30 with `TEST_RUNNER_VC_WRITE_STILLS` exported as the export's stills folder.
 6. Copy the PNGs, write `SHA256SUMS`, row 31.
@@ -252,21 +286,25 @@ automation stays disabled until ImplementationLock-100.
 
 Each row is `python3 scripts/migration_ledger.py run-check --gate R03-G22-04 --name <name> -- <argv>` from the
 repository root. Argvs without their own `timeout 540` take `--timeout 540` before the `--`; rows 36 … 38 take
-`--timeout 900`. Seconds are estimates from the records of R03-G21-04 and R03-G22-03. Base: `c74441056` (clarify). When
-another gate's commit touches a row's path, that commit replaces the base and the tick names it.
+`--timeout 900`. Seconds are estimates from the records of R03-G21-04 and R03-G22-03.
+
+**Base:** `c74441056` (clarify). When another gate's recorded commit touches a row's path, that commit replaces the base
+and the tick names it. For rows 1 and 50 only a commit of R03-G22-03 may do so, because that gate is still open and owns
+these paths (point P3). If the resource, a fingerprint or a readout hash changed, the model runs again before anything
+else; if the number of Core tests changed, rows 26 and 27 follow.
 
 | # | Name | Argv | Expected | s |
 |---|---|---|---|---|
 | 1 | `baseline` | `git diff --exit-code --stat c74441056 -- Packages/ExperiencesRound03/MoireObservatory` | exit 0 | 1 |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api-before.txt --update` | 221, 0 undocumented | 1 |
-| 3 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineStarTests\|MeshOutlinePolarTests\|MeshOutlineGlyphShapeTests\|MeshOutlineHueGlyphTests'` | all pass; 3 star tests | 20 |
-| 4 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | all pass | 60 |
+| 3 | `host-shared` | `timeout 540 swift test --package-path Packages/VisualCore --filter 'MeshOutlineStarTests\|MeshOutlinePolarTests\|MeshOutlineGlyphShapeTests\|MeshOutlineHueGlyphTests'` | 18 tests in 4 suites, 3 of them the star's | 20 |
+| 4 | `host-visualcore-scenes` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests` | 920 tests (917 in the source at tasks, 3 new) | 60 |
 | 5 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes` | exit 0 | 1 |
 | 6 | `api` | `python3 scripts/check_public_api.py` | after the baseline was written: PASS, 0 undocumented; 6,592 if no other lift lands | 1 |
 | 6a | `api-delta` | `git diff --numstat c74441056 -- docs/api/visualcore-public-api.txt` | printed `1` added, `0` removed | 1 |
 | 7 | `type-check-scan-vc` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in new files | 20 |
-| 8 | `po-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests` | all pass, 5 pins | 60 … 200 |
-| 9 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | all pass, 5 pins | 40 … 100 |
+| 8 | `po-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhotonOrchardSceneTests` | 70 tests in 6 suites, 5 pins | 60 … 200 |
+| 9 | `cv-unchanged` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests` | 108 tests in 8 suites, 5 pins | 75 … 260 |
 | 10 | `po-pins` | `python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/PhotonOrchard/SceneTests/PhotonOrchardSceneTests.swift 242 248` | equal | 1 |
 | 11 | `cv-pins` | `python3 scripts/compare_line_range.py c74441056 Packages/ExperiencesRound03/ColorVaults/SceneTests/ColorVaultsSceneTests.swift 201 207` | equal | 1 |
 | 12 | `star-forwards` | `git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/PhotonOrchard/Scene/PhotonOrchardSceneCompiler.swift Packages/ExperiencesRound03/ColorVaults/Scene/ColorVaultsSceneCompiler.swift` | both files, 1 each | 1 |
@@ -278,23 +316,24 @@ another gate's commit touches a row's path, that commit replaces the base and th
 | 16 | `documented-decls-po` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g2204-po-api.txt --update` | as before the forward: 424 at `85e631d24` | 1 |
 | 17 | `documented-decls-cv` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/ColorVaults --baseline .build/r03g2204-cv-api.txt --update` | as before the forward: 486 at `85e631d24` | 1 |
 | 18 | `build-scene` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 | 15 |
-| 19 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneProbeTests` | phase 1: 8 lines equal to the first 8 of `probe.txt` | 25 |
-| 20 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests --skip MoireObservatoryScenePinSetTests` | all pass; 5 digests printed | 100 … 180 |
-| 21 | `host-scene-a2` | as row 20 | the same 5 digests | 100 … 180 |
-| 22 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests` | pins hold | 100 … 180 |
-| 23 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryScenePinSetTests` | no "RECORD" | 12 |
-| 24 | `probe-r2` | as row 19 | phase 2: 354 lines equal to `probe.txt`, sorted | 60 … 130 |
-| 25 | `no-copy` | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' -e 'polar(' -e ' % ' -e 'isMultiple(' -e 'quotientAndRemainder(' -e 'try!' -e 'fatalError' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift` | all 3 names printed: no own circle math and no second lattice rule | 1 |
+| 19 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneProbeTests` | phase 1, before the compiler is installed: 1 test; 8 lines equal to the first 8 of `probe.txt` | 25 |
+| 20 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests --skip MoireObservatoryScenePinSetTests` | 40 tests (38 scene, 2 probe); 5 digests printed | 100 … 180 |
+| 21 | `host-scene-a2` | as row 20 | 40 tests; the same 5 digests | 100 … 180 |
+| 22 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests` | 41 tests; pins hold | 100 … 180 |
+| 23 | `pin-set` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryScenePinSetTests` | 1 test; no "RECORD" | 12 |
+| 24 | `probe-r2` | as row 19 | phase 2: 2 tests; 354 lines equal to `probe.txt`, sorted | 60 … 130 |
+| 25 | `no-copy` | `git grep --no-index -L -F -e 'sin(' -e 'cos(' -e 'Double.pi' -e 'polar(' -e ' % ' -e 'isMultiple(' -e 'quotientAndRemainder(' -e 'wrapped(' -e 'try!' -e 'fatalError' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneTypes.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCache.swift` | all 3 names printed: no own circle math and no second lattice rule | 1 |
+| 25a | `star-third-caller` | `git grep --no-index -c -F 'try MeshOutline.star(' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoireObservatorySceneCompiler.swift` | the file with 1: the third caller of SC-R03G2204-009 (point P11) | 1 |
 | 26 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | 175 tests in 14 suites, as R03-G22-03 | 46 |
-| 27 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (filter read again from ci.yml) | at most 432 s; above 459 s the move | 270 … 340 |
+| 27 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (filter read again from ci.yml) | four bundles: 38, 165, 175 and 41 tests; at most 432 s; above 459 s the move | 270 … 340 |
 | 28 | `build-experience` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | exit 0 (empty on macOS; first real compile is the warm-up) | 10 |
 | 28a | `export-equal` | `git diff --no-index --exit-code --stat Packages/ExperiencesRound03/MoireObservatory <export>/Packages/ExperiencesRound03/MoireObservatory` | exit 0: the simulator tests this commit's sources | 1 |
-| 29 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x` | all pass; 5 digests equal the host's | 160 … 250 |
-| 30 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2204-stills-27-x` | 5 PNGs; hashes equal row 29's | 25 |
+| 29 | `sim-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x` | 41 and 4 tests; 5 digests equal the host's; coverage printed | 160 … 250 |
+| 30 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests --result-name r03g2204-stills-27-x` | 4 tests; 5 PNGs; hashes equal row 29's | 25 |
 | 31 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills/ios27 --b <export>/docs/apps/moire-observatory/stills/ios27 --limit 0` | 0/255 over 5 stills | 2 |
 | 32 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2204-mo-api.txt --update` | 289 predicted (221 + 57 + 11), 0 undocumented | 1 |
 | 33 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning in new files | 60 … 300 |
-| 34 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests.probeCompileTimeOfTheLargestLevel` | value printed, read against 50 ms | 60 … 300 |
+| 34 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'MoireObservatorySceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` | 2 tests; the records digest `0fd8ae84…` also holds in release (point P5); value printed, read against 50 ms | 60 … 300 |
 | 35 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 5 |
 | 36 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | all pass | to 900 |
 | 37 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | all pass | to 900 |
@@ -317,14 +356,27 @@ another gate's commit touches a row's path, that commit replaces the base and th
 | F2 | `ci-mirror-g-r2` (with F1) | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden'` | at most 432 s | — |
 
 - The filter `MoireObservatorySceneTests` names the test target, so rows 20 … 22 also run the probe suite.
-- Rows 12, 13, 25 and 41 … 49 exit 0 already when one file matches; the printed names or counts are read.
+- Rows 12, 13, 25 and 41 … 49 exit 0 already when one file matches; the printed names or counts are read. Row 25a looks
+  at one file, so it fails without the call; its number is read too.
 - A test filter that matches nothing exits 0. Rows 3, 4, 8, 9, 19 … 24, 26, 27, 29, 30 and 34 count only when the log
-  names the suites and their numbers of tests (contract §8: 38 scene, 1 pin-set, 2 probe and 4 still tests).
+  names the suites and their numbers of tests (contract §8: 38 scene, 1 pin-set, 2 probe and 4 still tests). The numbers
+  of rows 4, 8, 9, 26 and 27 belong partly to other gates' files and are read again before the run (point P9). Their
+  sources: `R03-G17-05.host-look-all-r2`, `R03-G16-06.host-scene-all`, `R03-G22-03.ci-mirror-g`; row 4 is a count of the
+  `@Test` lines.
 - Rows 2, 16, 17 and 32 write their file and exit 0 whatever the number is; the printed count is read. Row 6a exits 0
   for any delta; its two numbers are read. Rows 7 and 33 exit 0 with warnings; their logs are read.
+- **Rows 7 and 33 compile this gate's files again.** The compiler reports a slow expression only for a file it compiles,
+  and both scratch folders are incremental and shared with other gates. Right before the row the lead runs `touch` on
+  every Swift file of this gate that the row builds. The row counts only when each of these files has an object file in
+  the scratch folder that is newer than the `touch` (a shell step). The log cannot show this alone: this toolchain's
+  build log names targets now and then and source files only in a diagnostic. The tick quotes the object files and, when
+  the log has one, the line with the module's name. (Ruling of 2026-12-26: the shared folder stays, a folder of its own
+  would need a cold build of unknown length.)
 - Row 27 proves that the group passes. The seconds come from its record, not from its exit code. Row 39 only lists runs.
-- The table writes `\|` for a plain `|` in rows 3 and 27. The argv holds `|`, or the filter matches nothing.
-- An edit after a row gives a new row with `-r2`, `-r3` and so on. A failed record stays.
+- The table writes `\|` for a plain `|` in rows 3, 27 and 34. The argv holds `|`, or the filter matches nothing.
+- An edit after a row gives a new row with `-r2`, `-r3` and so on. A failed record stays. A rerun of row 29 or 30 gives
+  its `--result-name` the same suffix (`r03g2204-sim-27-x-r2`): the name fixes the path of the result bundle, and
+  `xcodebuild` refuses a path that exists.
 
 ## Order of work and waves
 
@@ -332,20 +384,23 @@ another gate's commit touches a row's path, that commit replaces the base and th
 |---|---|---|---|
 | 0 | lead | read HEAD, ledger and ci.yml again; install the model and rerun it; apply the rulings to the spec | 1, 2 |
 | 1 | lead | contract compile: scene and experience declarations with trivial bodies, fixture names, probe helpers, in a scratch copy; freeze the names | shell step |
-| 1 | agent A | the star outline and its tests | 3, 4, 5, 6, 6a, 7; commit "lift" |
-| 2 | lead | both callers forward; then at once the reference regression | 8 … 17 with 14a and 14b; commit "forward" before row 14 |
-| 2 | agents B, C, D, E at once | types, compiler, cache; fixtures and tests; probe; drawing and stills, handed over in a folder outside the package | none (agents build nothing) |
-| 3 | lead | manifest; build; phase-1 probe; RECORD runs; pins; phase-2 probe | 18 … 26; commit "scene" |
-| 4 | lead | mirror, then push | 27, F1, F2 |
-| 5 | lead | experience entries; export; simulator; stills | 28 … 31 with 28a; commits "experience", "stills" |
-| 6 | lead | declarations, type-check scan, compile time | 32 … 34 |
-| 7 | lead | documents, script tests alone, remaining checks | 35 … 51 |
-| 8 | lead | converge until nothing is appended; index build; row 52; seal; record after R03-G22-03 | 52 |
+| 1 | agents A and D | the star outline (A) and its tests (D) | 3, 4, 5, 6, 6a, 7; commit "lift" |
+| 2 | lead | both callers forward; at once the reference regression; pre-push scan; first push | 8 … 17 with 14a and 14b; commit "forward" before row 14 |
+| 2 | agents A, B, C, D at once | drawing (A); types, compiler, cache (B); fixtures and tests (C); probe, then stills (D); handed over in a folder outside the package | none (agents build nothing) |
+| 3 | lead | manifest step 1, the scene test target alone, with the probe only; phase-1 probe | 19 |
+| 4 | lead | manifest step 2, the scene; build; RECORD runs; pins; phase-2 probe; no push | 18, 20 … 26 with 25a; commit "scene" |
+| 5 | lead | manifest step 3, the experience; mirror on the committed tree; no push | 28; commit "experience"; 27, F1, F2; commit of the CI move if due |
+| 6 | lead | export; warm-up (first iOS compile); scan and push; simulator; stills | 28a, 29 … 31; commit "stills" |
+| 7 | lead | declarations, type-check scan, release run | 32 … 34 |
+| 8 | lead | documents, script tests alone, remaining checks | 35 … 51 |
+| 9 | lead | converge until nothing is appended; index build; row 52; seal; record after R03-G22-03 | 52 |
 
-`Package.swift` grows in two steps, because a declared target needs its folder. While a run-check compiles, no source
-file in the tree is edited. No host test runs beside the reference regression or a simulator run.
+`Package.swift` grows in three steps, because a declared target needs its folder and because the phase-1 probe proves
+something only before the compiler exists (point P4). Row numbers are names, not the order. While a run-check compiles,
+no source file in the tree is edited. No host test runs beside the reference regression or a simulator run.
 
-**Critical path**: contract compile → compiler → RECORD runs → simulator pass. The lift can be finished first.
+**Critical path**: contract compile → compiler → RECORD runs → first iOS compile → simulator pass. The lift can be
+finished first.
 
 ## Rulings of the lead (2026-12-26)
 

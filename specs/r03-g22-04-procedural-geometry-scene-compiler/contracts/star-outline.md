@@ -51,6 +51,7 @@ Another gate may lift something first. The proof is then the delta +1 / −0, no
   every star vertex over its 100 levels, within 1e-9.
 - The seven-step reference regression runs on the forwarded sources; its second chunk runs in a clone, which rows
   `clone-equal-vc` and `clone-equal-vcr` compare with the repository first.
+- The third caller does not exist before the scene is installed; row `star-third-caller` (25a) shows it then.
 - Both edits are in one commit. No public line of either game changes (424 and 486 declarations at `85e631d24`).
 - The test loop at PhotonOrchardSceneTests.swift:944 stays: it is the independent side of that game's check.
 

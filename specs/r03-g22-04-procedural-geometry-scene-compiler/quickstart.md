@@ -16,7 +16,8 @@ probe lines 354, SHA-256 29ae04731107f0055b7eae352e2c298c1396d50f436cf92a42f3743
 PASS 80 FAIL 0 DIFF 15
 ```
 
-`--write` stores `out.txt` and `probe.txt` beside the script. The 15 DIFF lines are the figures of research §2.
+Without `--write` nothing is stored; with it `out.txt` and `probe.txt` beside the script are replaced. The 15 DIFF
+lines are the figures of research §2.
 
 ## 2. The star outline and its callers
 
@@ -30,7 +31,7 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Color
 ```
 
 Expected: the last API command prints 1 added and 0 removed; both games pass with unedited pins. Then row 14, the
-clone's refresh, rows 14a and 14b (no output means equal) and row 15.
+clone's refresh, rows 14a and 14b (no output means equal) and row 15. Then the pre-push scan and the first push.
 
 ## 3. The scene
 
@@ -41,7 +42,8 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Moire
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests
 ```
 
-The second command prints five lines `PROBE scene-digest mo-0?1 <hex>`. They are pinned after two agreeing runs with
+The first command runs twice: before the compiler exists (row 19, 8 lines) and after the pins (row 24, 354 lines). The
+second prints five lines `PROBE scene-digest mo-0?1 <hex>`. They are pinned after two agreeing runs with
 exit 0. Compare the probe with the model in a shell step; no output means equal:
 
 ```bash
@@ -52,12 +54,13 @@ sort .autonomy/private/lead-scripts/g2204/probe.txt | diff <scratch>/swift-probe
 
 ## 4. CI group
 
-Row 27 with the filter that ci.yml holds at that moment. Above 432 s: a recorded warning. Above 459 s: the move to
-group h with rows F1 and F2.
+After the experience is committed, row 27 with the filter that ci.yml holds at that moment. Above 432 s: a recorded
+warning. Above 459 s: the move to group h with rows F1 and F2. Nothing is pushed yet.
 
 ## 5. Simulator and stills
 
-Commit, export, clone the ANGLE frameworks, warm up, then rows 28a, 29, 30 and 31 (plan §Simulator route). Look at the
+Export the commit, clone the ANGLE frameworks, warm up. Only when that exits 0: `python3 scripts/prepush_scan.py`, read
+it, push. Then rows 28a, 29, 30 and 31 (plan §Simulator route). Look at the
 stills for the three points of the pre-mortem. iOS 26.5 is X-R03-G22's.
 
 ## 6. Close
@@ -74,6 +77,6 @@ record after R03-G22-03 is recorded.
 | Probe lines equal to the model | after `probe-r2` |
 | Group g, seconds | after `ci-mirror-g` |
 | Digests on iOS 27.2 | after `sim-27-x` |
-| Coverage of the stills (outline), pixels that change without a kind | after `sim-27-x` |
+| Coverage of the stills (outline; `PROBE still-coverage`), pixels that change without a kind (`still-without`) | after `sim-27-x` |
 | Public declarations | after `documented-decls` |
-| Compile time of mo-082's target, release | after `compile-time` |
+| Compile time of mo-082's target and the records digest, release | after `compile-time` |
