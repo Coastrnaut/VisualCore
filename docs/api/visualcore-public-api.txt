@@ -2704,6 +2704,7 @@ VisualCoreMath | var | public var xyz: Vec3
 VisualCoreMath | var | public var yaw: Double
 VisualCoreMath | var | public var zoom: Double
 VisualCoreMath | var | public var zoomRange: ClosedRange<Double>
+VisualCoreParameters | enum | public enum BlendPaint<Picture: Equatable & Sendable>: Equatable, Sendable
 VisualCoreParameters | enum | public enum CluePattern: Int, CaseIterable, Sendable, Codable
 VisualCoreParameters | enum | public enum ClueReference
 VisualCoreParameters | enum | public enum ClueShape: Int, CaseIterable, Sendable, Codable
@@ -2739,6 +2740,7 @@ VisualCoreParameters | func | public func resolve(_ supplied: [String: Double]) 
 VisualCoreParameters | func | public func sample(_ t: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func simulate(sRGB c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreParameters | func | public func value(normalized t: Double) -> Double
+VisualCoreParameters | func | public mutating func paint(at frame: Int, wanted: Picture, length: Int,
 VisualCoreParameters | func | public mutating func picture(at frame: Int, wanted: TickState<Content>, stepLength: Int) -> TickPicture<Content>
 VisualCoreParameters | func | public mutating func rebase(_ values: [String: Double]) throws(ParameterError)
 VisualCoreParameters | func | public mutating func record(_ state: State, at frame: Int)
@@ -2784,6 +2786,7 @@ VisualCoreParameters | func | public static func step(wheelStep s: Double) -> Hu
 VisualCoreParameters | func | public static func windowShare(_ share: Double, from: Double, to: Double) -> Double
 VisualCoreParameters | init | public init(_ definitions: [ParameterDefinition]) throws(ParameterError)
 VisualCoreParameters | init | public init(_ states: [CodedState]) throws(ColorAccessError)
+VisualCoreParameters | init | public init(blendGap: Int, cutGap: Int)
 VisualCoreParameters | init | public init(content: Content, tick: Int)
 VisualCoreParameters | init | public init(first: Int, second: Int, condition: ColorVisionCondition, distance: Double)
 VisualCoreParameters | init | public init(from decoder: Decoder) throws
@@ -2801,9 +2804,11 @@ VisualCoreParameters | init | public init(step: HueStep)
 VisualCoreParameters | init | public init(steps: Int = 12, lightness: Double = 0.72, chroma: Double = 0.13,
 VisualCoreParameters | init | public init?(from start: Int, to end: Int, frame: Int, length: Int)
 VisualCoreParameters | init | public init?(turnRest: Int = 6, cutGap: Int = 10)
+VisualCoreParameters | let | public let blendGap: Int
 VisualCoreParameters | let | public let chroma: Double
 VisualCoreParameters | let | public let condition: ColorVisionCondition
 VisualCoreParameters | let | public let content: Content
+VisualCoreParameters | let | public let cutGap: Int
 VisualCoreParameters | let | public let defaultValue: Double
 VisualCoreParameters | let | public let definitions: [ParameterDefinition]
 VisualCoreParameters | let | public let distance: Double
@@ -2850,6 +2855,7 @@ VisualCoreParameters | let | public static let threshold
 VisualCoreParameters | let | public static let version
 VisualCoreParameters | let | public static let warmCool: Palette
 VisualCoreParameters | let | public static let z12: HueWheel
+VisualCoreParameters | struct | public struct BlendPacer<Picture: Equatable & Sendable>: Equatable, Sendable
 VisualCoreParameters | struct | public struct CodedState: Sendable, Equatable, Codable
 VisualCoreParameters | struct | public struct CodedStateSet: Sendable, Equatable
 VisualCoreParameters | struct | public struct DrawnStatePacer<State: Equatable & Sendable>: Equatable, Sendable
@@ -2870,6 +2876,7 @@ VisualCoreParameters | struct | public struct TickState<Content: Equatable & Sen
 VisualCoreParameters | var | public private(set) var baseline: [String: Double]
 VisualCoreParameters | var | public private(set) var countedFrom: Int?
 VisualCoreParameters | var | public private(set) var drawn: State?
+VisualCoreParameters | var | public private(set) var shown: Picture?
 VisualCoreParameters | var | public private(set) var values: [String: Double]
 VisualCoreParameters | var | public static var shortestCutGap: Int
 VisualCoreParameters | var | public static var shortestStep: Int
@@ -3845,8 +3852,8 @@ VisualCoreScenes | func | public static func adaptedAspect(_ aspect: Double) -> 
 VisualCoreScenes | func | public static func annularSector(inner: Double, outer: Double, from: Double, to: Double,
 VisualCoreScenes | func | public static func area(_ polygon: [Vec2]) -> Double
 VisualCoreScenes | func | public static func areaVector(_ corners: [Vec3]) -> Vec3
-VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double) -> OrbitCamera
-VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double) -> OrbitCamera
+VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double,
+VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double, view: SphereView = .standard) -> OrbitCamera
 VisualCoreScenes | func | public static func authoredDistance(radius: Double, aspect: Double) -> Double
 VisualCoreScenes | func | public static func backToFront(depths: [Double]) throws(MeshError) -> [Int]
 VisualCoreScenes | func | public static func band(inner: Double, outer: Double, bottom: Double, top: Double, segments: Int,
@@ -3942,8 +3949,8 @@ VisualCoreScenes | func | public static func nearestProjectedMesh(touch: Vec2, v
 VisualCoreScenes | func | public static func next(count: Int, current: Int?, forward: Bool) -> Int?
 VisualCoreScenes | func | public static func next(in order: [Int], current: Int?, forward: Bool) -> Int?
 VisualCoreScenes | func | public static func nudge(_ current: Int, by delta: Int, limit: Int) -> Int
-VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double) -> OrbitLimits
-VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double) -> OrbitLimits
+VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double,
+VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double, view: SphereView = .standard) -> OrbitLimits
 VisualCoreScenes | func | public static func orthonormalFrame(_ direction: Vec3) -> (e1: Vec3, e2: Vec3)
 VisualCoreScenes | func | public static func outline(of solid: ConvexSolid, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [Vec2]
 VisualCoreScenes | func | public static func parallelTransport(_ samples: CurveSamples,
@@ -3970,7 +3977,7 @@ VisualCoreScenes | func | public static func raisedCap(_ cap: Double) -> Double
 VisualCoreScenes | func | public static func ramp(_ value: Double, plane: Double, scale: Double) -> Double
 VisualCoreScenes | func | public static func ramped(_ mesh: Mesh, axis: Vec3, plane: Double, scale: Double) -> Mesh
 VisualCoreScenes | func | public static func rayHitsBox(_ o: Vec3, _ d: Vec3, _ low: Vec3, _ high: Vec3) -> Bool
-VisualCoreScenes | func | public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double) -> BoundedOrbit
+VisualCoreScenes | func | public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double,
 VisualCoreScenes | func | public static func resolve(current: Int, count: Int, places: Int) -> Outcome?
 VisualCoreScenes | func | public static func revolution(profile: [Vec2], segments: Int,
 VisualCoreScenes | func | public static func ribbon(_ samples: CurveSamples, width: RibbonWidth, repeatLength: Double = 1,
@@ -4031,7 +4038,7 @@ VisualCoreScenes | init | public init(behind: Int, ahead: Int, drawDistance: Dou
 VisualCoreScenes | init | public init(boundsMin: Vec3, boundsMax: Vec3, resolution: Int, insideCount: Int, volume: Double, digest: UInt64)
 VisualCoreScenes | init | public init(budget: MeshBudget = .default, weldTolerance: Double = 1e-9, weldPositionsOnly: Bool = false)
 VisualCoreScenes | init | public init(capacity: Int, make: (Int) -> Element)
-VisualCoreScenes | init | public init(centre: Vec3, radius: Double, aspect: Double = 1)
+VisualCoreScenes | init | public init(centre: Vec3, radius: Double, aspect: Double = 1, view: SphereView = .standard)
 VisualCoreScenes | init | public init(columns: Int, rows: Int, cellSize: Double, originX: Double = 0, originZ: Double = 0,
 VisualCoreScenes | init | public init(control: ID, steps: Int)
 VisualCoreScenes | init | public init(count: Int, code: Int)
@@ -4105,6 +4112,7 @@ VisualCoreScenes | init | public init(vertices: Int, triangles: Int, boundaryEdg
 VisualCoreScenes | init | public init(width: Int, height: Int)
 VisualCoreScenes | init | public init(x: Double, y: Double, width: Double, height: Double)
 VisualCoreScenes | init | public init(yaw: ClosedRange<Double>, pitch: ClosedRange<Double>, distance: ClosedRange<Double>, target: Vec3,
+VisualCoreScenes | init | public init(yaw: Double, pitch: Double, pitchRange: ClosedRange<Double>)
 VisualCoreScenes | init | public init(yawPerPoint: Double = defaultRadiansPerPoint, pitchPerPoint: Double = defaultRadiansPerPoint,
 VisualCoreScenes | init | public init?(behind: Int, ahead: Int, capacity: Int)
 VisualCoreScenes | init | public init?(centre: Vec3, axis: Vec3, radius: Double, camera: OrbitCamera, viewport: Vec2,
@@ -4241,7 +4249,9 @@ VisualCoreScenes | let | public let pieceCells: Int
 VisualCoreScenes | let | public let pieceLength: Double
 VisualCoreScenes | let | public let pieces: Int
 VisualCoreScenes | let | public let pitch: ClosedRange<Double>
+VisualCoreScenes | let | public let pitch: Double
 VisualCoreScenes | let | public let pitchPerPoint: Double
+VisualCoreScenes | let | public let pitchRange: ClosedRange<Double>
 VisualCoreScenes | let | public let plane: ClipPlane
 VisualCoreScenes | let | public let planes: [ClipPlane]
 VisualCoreScenes | let | public let point: Vec3
@@ -4317,6 +4327,7 @@ VisualCoreScenes | let | public let velocity: Vec2
 VisualCoreScenes | let | public let vertexBudget: Int
 VisualCoreScenes | let | public let vertexCount: Int
 VisualCoreScenes | let | public let vertices: [Vec3]
+VisualCoreScenes | let | public let view: SphereView
 VisualCoreScenes | let | public let viewSize: Vec2
 VisualCoreScenes | let | public let volume: Double
 VisualCoreScenes | let | public let weldPositionsOnly: Bool
@@ -4419,6 +4430,7 @@ VisualCoreScenes | let | public static let solved: String
 VisualCoreScenes | let | public static let square
 VisualCoreScenes | let | public static let standard: CameraGestureMap
 VisualCoreScenes | let | public static let standard: SDFMarchOptions
+VisualCoreScenes | let | public static let standard: SphereView
 VisualCoreScenes | let | public static let stepTravel: ClosedRange<Double>
 VisualCoreScenes | let | public static let story
 VisualCoreScenes | let | public static let subdivisionRange
@@ -4524,6 +4536,7 @@ VisualCoreScenes | struct | public struct SkyParameters: Sendable, Equatable
 VisualCoreScenes | struct | public struct SlotPool<Element: Sendable>: Sendable
 VisualCoreScenes | struct | public struct SpatialHandle: Sendable, Equatable, Codable
 VisualCoreScenes | struct | public struct SphereFramer: Sendable, Equatable
+VisualCoreScenes | struct | public struct SphereView: Sendable, Equatable
 VisualCoreScenes | struct | public struct StemShape: Sendable, Equatable
 VisualCoreScenes | struct | public struct StreamingBudget: Sendable, Equatable
 VisualCoreScenes | struct | public struct StreamingLevel: Sendable, Equatable
@@ -4653,6 +4666,7 @@ VisualCoreScenes | var | public var isComplete: Bool
 VisualCoreScenes | var | public var isContinuous: Bool
 VisualCoreScenes | var | public var isLandscape: Bool
 VisualCoreScenes | var | public var isMoved: Bool
+VisualCoreScenes | var | public var isNearerThanAuthored: Bool
 VisualCoreScenes | var | public var isTerminal: Bool
 VisualCoreScenes | var | public var isValid: Bool
 VisualCoreScenes | var | public var isVisible

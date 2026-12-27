@@ -1157,6 +1157,26 @@ never draws it at once. O(1), frame numbers only, no clock; at most 60 frames a 
 flashes of its own picture are still counted by each game. First user: Pendulum Timeglass. Contract:
 [shared.md](../../specs/r03-g19-06-touch-and-spatial-interaction/contracts/shared.md).
 
+## Blend pacer (R03-G23-06)
+
+VisualCoreParameters' `BlendPacer<Picture>(blendGap:cutGap:)` paces a picture that may cut or blend from one state to
+the next. The caller asks once per drawn frame with `paint(at:wanted:length:next:)` and gets a `BlendPaint`: `.hold`,
+`.cut(picture)` or `.blend(from:to:frame:length:)`. `shown` is the picture at rest or the end of the running blend.
+
+| State | Answer |
+|---|---|
+| first call | a cut to the wanted picture |
+| a blend runs | its next frame, whatever is wanted, with the length it began with |
+| a blend is over | a cut to its end once, or directly the next start when its gap is over |
+| nothing new is wanted, or the gap is not over | hold |
+| the gap is over | `next(shown, wanted)` names the picture to go to and whether it may blend; a length of 0 cuts |
+| the frame number falls back | a running blend ends as a cut to its end; else hold; the gap counts anew |
+
+`blendGap` counts from a blend's start and `cutGap` from a cut; after a blend the later of gap and length decides. The
+newest wish wins and nothing is queued. O(1), frame numbers only, no clock. Which gaps are safe depends on the picture,
+so each game counts the flashes of its own: Moire Observatory plans 16 and 16, Aurora Geode 36 and 16. Contract:
+[interaction.md](../../specs/r03-g23-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 ## Ghost trail (R03-G20-05)
 
 VisualCoreShaderSource's `GhostTrail` weighs a stack of echoes, one per tick, around a real-valued present:
@@ -1316,6 +1336,13 @@ framer, all six round-three games to the history commands, with every digest, ke
 only (`#if DEBUG || VISUALCORE_AUTOMATION`): `ScenePointerScript` (drag, twist and tap scripts), `PickableSampling`,
 `SceneOutputLog` and `ProjectedCoverage.exclusivePixels(own:others:viewProjection:size:erosion:)`; VisualCoreTestSupport
 gains `PixelStatistics` (encoded luminance, linear mean, lift hue distance).
+
+**Authored view and near question** (`VisualCoreScenes`, R03-G23-06, 2026-12-27): `SphereView(yaw:pitch:pitchRange:)` is
+the direction from which a framed sphere is first seen and how far a look may tilt. It is the last parameter `view` of
+`SphereFraming.authoredCamera`, `orbitLimits` and `reframed` and of `SphereFramer`; `SphereView.standard` (0.6, 0.35,
+−1.2 … 1.2) is the default and gives the bits of before. The framer keeps its `view` through every re-frame. Values that
+are not finite fall back to the standard, so the limits never trap. `BoundedOrbit.isNearerThanAuthored` tells whether the
+eye is nearer than in the first view; a game whose steps are judged at that distance asks it before it plays one.
 
 **Twist touch handling and session-test host** (`VisualCoreScenes`, `VisualCoreTestSupport`, R03-G06-06 convergence
 round 2, 2026-12-05): `TwistTouchHandling` (with `TwistTouchOutput`) is the touch wrapper around a

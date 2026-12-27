@@ -117,6 +117,11 @@ public struct BoundedOrbit: Sendable, Equatable {
         yaw != limits.authoredYaw || pitch != limits.authoredPitch || distance != limits.authoredDistance
     }
 
+    /// True when the distance is (exactly) below the authored one, whatever yaw and pitch are; false at the authored
+    /// view and after ``reset()``. A nearer eye sees every change of the scene larger, so a scene whose pace is judged
+    /// at the authored distance can ask here. Range: Bool. Cost: O(1). Deterministic.
+    public var isNearerThanAuthored: Bool { distance < limits.authoredDistance }
+
     /// An orbit at the authored view. Cost: O(1). Deterministic.
     public init(limits: OrbitLimits) {
         self.limits = limits

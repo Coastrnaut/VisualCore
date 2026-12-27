@@ -27,8 +27,60 @@
 // specs/r03-g06-06-touch-and-spatial-interaction/contracts/interaction.md): `reframed(_:centre:radius:aspect:)`, the
 // orbit carried over to a new aspect, lifted from Harmonic Archipelago's and Color Alchemy Spires'
 // `reframe(viewport:)`.
+//
+// R03-G23-06 T-R03G2306-008 (research D1; contract
+// specs/r03-g23-06-touch-and-spatial-interaction/contracts/interaction.md §VisualCoreScenes): the authored view as a
+// value, `SphereView`. Yaw, pitch and pitch range come from it; without one, `.standard` puts the old constants into
+// the old expressions, so every game keeps its bits. Distance, near and far never depend on the view.
 import Foundation
 import VisualCoreMath
+
+/// The authored direction of a scene framed by its bounding sphere, and how far a free look may tilt from it.
+///
+/// ``standard`` holds what every game used before R03-G23-06: yaw 0.6, pitch 0.35, pitch range −1.2 … 1.2. The yaw
+/// range is always ``yaw`` ± π; the distance rules stay those of ``SphereFraming``.
+///
+/// Range: finite; the pitch inside the range, the range inside ± `OrbitCamera.pitchLimit` (89°). Cost: O(1).
+/// Deterministic.
+public struct SphereView: Sendable, Equatable {
+    /// The authored yaw, radians.
+    ///
+    /// Range: finite. Cost: O(1) to read. Deterministic.
+    public let yaw: Double
+    /// The authored pitch, radians.
+    ///
+    /// Range: inside ``pitchRange``. Cost: O(1) to read. Deterministic.
+    public let pitch: Double
+    /// The pitches a free look may reach, radians.
+    ///
+    /// Range: inside ± `OrbitCamera.pitchLimit`; always contains ``pitch``. Cost: O(1) to read. Deterministic.
+    public let pitchRange: ClosedRange<Double>
+
+    /// The pitch range of ``standard``, also taken for a range that is not finite.
+    private static let standardPitchRange: ClosedRange<Double> = -1.2...1.2
+
+    /// Yaw 0.6, pitch 0.35, pitch range −1.2 … 1.2: what every game used before.
+    ///
+    /// Range: constant. Cost: O(1). Deterministic.
+    public static let standard: SphereView = SphereView(yaw: SphereFraming.yaw, pitch: SphereFraming.pitch,
+                                                        pitchRange: standardPitchRange)
+
+    /// A view. A yaw, pitch or range that is not finite is taken from ``standard``, each by itself; then the range is
+    /// clamped to ± `OrbitCamera.pitchLimit` (one that lies wholly outside becomes the nearer end alone) and the pitch
+    /// into the range. So `OrbitLimits` accepts every view.
+    ///
+    /// Range: total, any input. Cost: O(1). Deterministic.
+    public init(yaw: Double, pitch: Double, pitchRange: ClosedRange<Double>) {
+        let isFinite: Bool = pitchRange.lowerBound.isFinite && pitchRange.upperBound.isFinite
+        let wanted: ClosedRange<Double> = isFinite ? pitchRange : Self.standardPitchRange
+        let limit: Double = OrbitCamera.pitchLimit
+        let range: ClosedRange<Double> = wanted.clamped(to: -limit...limit)
+        let angle: Double = pitch.isFinite ? pitch : SphereFraming.pitch
+        self.yaw = yaw.isFinite ? yaw : SphereFraming.yaw
+        self.pitch = min(max(angle, range.lowerBound), range.upperBound)
+        self.pitchRange = range
+    }
+}
 
 /// The framing of a scene by its bounding sphere (see the file header).
 ///
@@ -69,36 +121,36 @@ public enum SphereFraming {
         return min(max(radius, minimumRadius), maximumRadius)
     }
 
-    /// The authored still camera: target `centre`, distance 2.2 r, yaw 0.6, pitch 0.35, field of view π/3, near
-    /// 0.5 r and far 4 r with r = ``effectiveRadius(_:)`` of `radius`.
+    /// The authored still camera: target `centre`, distance 2.2 r, yaw and pitch of `view` (0.6 and 0.35 without one),
+    /// field of view π/3, near 0.5 r and far 4 r with r = ``effectiveRadius(_:)`` of `radius`.
     ///
     /// Range: any input; a non-finite `centre` is replaced by the origin. Cost: O(1). Deterministic.
-    public static func authoredCamera(centre: Vec3, radius: Double) -> OrbitCamera {
+    public static func authoredCamera(centre: Vec3, radius: Double, view: SphereView = .standard) -> OrbitCamera {
         let r: Double = effectiveRadius(radius)
-        return OrbitCamera(target: centre.isFinite ? centre : Vec3.zero, distance: distanceFactor * r, yaw: yaw,
-                           pitch: pitch, fovY: fovY, near: 0.5 * r, far: 4 * r)
+        return OrbitCamera(target: centre.isFinite ? centre : Vec3.zero, distance: distanceFactor * r, yaw: view.yaw,
+                           pitch: view.pitch, fovY: fovY, near: 0.5 * r, far: 4 * r)
     }
 
-    /// The bounded orbit limits: target `centre`; yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r; the authored
-    /// view of ``authoredCamera(centre:radius:)`` (yaw 0.6, pitch 0.35, distance 2.2 r); field of view π/3 (r =
-    /// ``effectiveRadius(_:)`` of `radius`).
+    /// The bounded orbit limits: target `centre`; yaw `view.yaw` ± π, pitch `view.pitchRange`, distance 1.2 r … 4 r;
+    /// the authored view of ``authoredCamera(centre:radius:view:)`` (distance 2.2 r); field of view π/3 (r =
+    /// ``effectiveRadius(_:)`` of `radius`). Without a view: yaw 0.6 ± π, pitch −1.2 … 1.2, authored 0.6 and 0.35.
     ///
     /// Range: any input; a non-finite `centre` is replaced by the origin. The limits always validate (the force-try
-    /// cannot trap: every value is finite, pitch lies inside ±89°, the distance range inside 0.012 … 1,000,000, and
-    /// the authored view inside its ranges). Cost: O(1). Deterministic.
-    public static func orbitLimits(centre: Vec3, radius: Double) -> OrbitLimits {
+    /// cannot trap: every value is finite, ``SphereView`` keeps the pitch range inside ±89° and the authored pitch
+    /// inside the range, and the distances lie inside 0.012 … 1,000,000). Cost: O(1). Deterministic.
+    public static func orbitLimits(centre: Vec3, radius: Double, view: SphereView = .standard) -> OrbitLimits {
         let r: Double = effectiveRadius(radius)
-        return try! OrbitLimits(yaw: (yaw - Double.pi)...(yaw + Double.pi), pitch: -1.2...1.2,
+        return try! OrbitLimits(yaw: (view.yaw - Double.pi)...(view.yaw + Double.pi), pitch: view.pitchRange,
                                 distance: (1.2 * r)...(4 * r), target: centre.isFinite ? centre : Vec3.zero,
-                                authoredYaw: yaw, authoredPitch: pitch, authoredDistance: distanceFactor * r,
-                                fovY: fovY)
+                                authoredYaw: view.yaw, authoredPitch: view.pitch,
+                                authoredDistance: distanceFactor * r, fovY: fovY)
     }
 
     /// The drawing camera of `orbit`: the orbit's target, distance, yaw, pitch and field of view, with near 0.25 r
     /// and far distance + 2 r (r = ``effectiveRadius(_:)`` of `radius`), so nothing is clipped at any allowed
     /// distance.
     ///
-    /// Range: any orbit, typically one over ``orbitLimits(centre:radius:)`` of the same radius. Cost: O(1).
+    /// Range: any orbit, typically one over ``orbitLimits(centre:radius:view:)`` of the same radius. Cost: O(1).
     /// Deterministic.
     public static func camera(orbit: BoundedOrbit, radius: Double) -> OrbitCamera {
         let r: Double = effectiveRadius(radius)
@@ -130,34 +182,36 @@ public enum SphereFraming {
         return max(base, min(fitted, maximumAuthoredDistance))
     }
 
-    /// The authored still camera for a view of aspect `aspect`: exactly ``authoredCamera(centre:radius:)`` for an
+    /// The authored still camera for a view of aspect `aspect`: exactly ``authoredCamera(centre:radius:view:)`` for an
     /// aspect of 1 or wider (or not finite or not positive); otherwise the same target, yaw, pitch, field of view and
     /// near 0.5 r at distance d = ``authoredDistance(radius:aspect:)`` with far d + 1.8 r.
     ///
     /// Range: any input; a non-finite `centre` is replaced by the origin. Cost: O(1). Deterministic.
-    public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double) -> OrbitCamera {
-        guard adaptedAspect(aspect) != nil else { return authoredCamera(centre: centre, radius: radius) }
+    public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double,
+                                      view: SphereView = .standard) -> OrbitCamera {
+        guard adaptedAspect(aspect) != nil else { return authoredCamera(centre: centre, radius: radius, view: view) }
         let r: Double = effectiveRadius(radius)
         let d: Double = authoredDistance(radius: radius, aspect: aspect)
-        return OrbitCamera(target: centre.isFinite ? centre : Vec3.zero, distance: d, yaw: yaw, pitch: pitch,
-                           fovY: fovY, near: 0.5 * r, far: d + 1.8 * r)
+        return OrbitCamera(target: centre.isFinite ? centre : Vec3.zero, distance: d, yaw: view.yaw,
+                           pitch: view.pitch, fovY: fovY, near: 0.5 * r, far: d + 1.8 * r)
     }
 
-    /// The bounded orbit limits for a view of aspect `aspect`: exactly ``orbitLimits(centre:radius:)`` for an aspect
-    /// of 1 or wider (or not finite or not positive); otherwise the same yaw and pitch ranges, target and field of
-    /// view, the distance range 1.2 r … max(4 r, d · 4 ÷ 2.2) and the authored distance d =
+    /// The bounded orbit limits for a view of aspect `aspect`: exactly ``orbitLimits(centre:radius:view:)`` for an
+    /// aspect of 1 or wider (or not finite or not positive); otherwise the same yaw and pitch ranges, target and field
+    /// of view, the distance range 1.2 r … max(4 r, d · 4 ÷ 2.2) and the authored distance d =
     /// ``authoredDistance(radius:aspect:)``, so a reset returns to the first view.
     ///
     /// Range: any input; the limits always validate (d ≤ 550,000 keeps the upper bound at most 1,000,000, and d lies
     /// inside the range). Cost: O(1). Deterministic.
-    public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double) -> OrbitLimits {
-        guard adaptedAspect(aspect) != nil else { return orbitLimits(centre: centre, radius: radius) }
+    public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double,
+                                   view: SphereView = .standard) -> OrbitLimits {
+        guard adaptedAspect(aspect) != nil else { return orbitLimits(centre: centre, radius: radius, view: view) }
         let r: Double = effectiveRadius(radius)
         let d: Double = authoredDistance(radius: radius, aspect: aspect)
         let upper: Double = max(4 * r, d * 4 / distanceFactor)
-        return try! OrbitLimits(yaw: (yaw - Double.pi)...(yaw + Double.pi), pitch: -1.2...1.2,
+        return try! OrbitLimits(yaw: (view.yaw - Double.pi)...(view.yaw + Double.pi), pitch: view.pitchRange,
                                 distance: (1.2 * r)...upper, target: centre.isFinite ? centre : Vec3.zero,
-                                authoredYaw: yaw, authoredPitch: pitch, authoredDistance: d, fovY: fovY)
+                                authoredYaw: view.yaw, authoredPitch: view.pitch, authoredDistance: d, fovY: fovY)
     }
 
     /// The aspect the first view adapts to: nil for an aspect of 1 or wider, or one that is not finite or not
@@ -172,19 +226,20 @@ public enum SphereFraming {
 
     // MARK: Reframing on a new aspect (R03-G06-06 lift L7)
 
-    /// The orbit for a view of aspect `aspect`: over ``orbitLimits(centre:radius:aspect:)``; an `orbit` still exactly
-    /// at its authored view (yaw, pitch and distance equal to its limits' authored values) gives the new first view,
-    /// a moved one keeps its offsets from the authored view (yaw and pitch, through `BoundedOrbit.orbit(dYaw:dPitch:)`)
-    /// and its distance (`setDistance`), each clamped into the new ranges. The body of Harmonic Archipelago's and
-    /// Color Alchemy Spires' `reframe(viewport:)`; the caller keeps its own "same adapted aspect" and between-touches
-    /// guards.
+    /// The orbit for a view of aspect `aspect`: over ``orbitLimits(centre:radius:aspect:view:)``; an `orbit` still
+    /// exactly at its authored view (yaw, pitch and distance equal to its limits' authored values) gives the new first
+    /// view, a moved one keeps its offsets from the authored view (yaw and pitch, through
+    /// `BoundedOrbit.orbit(dYaw:dPitch:)`) and its distance (`setDistance`), each clamped into the new ranges. The body
+    /// of Harmonic Archipelago's and Color Alchemy Spires' `reframe(viewport:)`; the caller keeps its own "same adapted
+    /// aspect" and between-touches guards.
     ///
-    /// Range: any orbit and input (sanitized as ``orbitLimits(centre:radius:aspect:)``); the result lies inside its
-    /// limits. Cost: O(1). Deterministic.
-    public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double) -> BoundedOrbit {
+    /// Range: any orbit and input (sanitized as ``orbitLimits(centre:radius:aspect:view:)``); the result lies inside
+    /// its limits. Cost: O(1). Deterministic.
+    public static func reframed(_ orbit: BoundedOrbit, centre: Vec3, radius: Double, aspect: Double,
+                                view: SphereView = .standard) -> BoundedOrbit {
         let atAuthored: Bool = orbit.yaw == orbit.limits.authoredYaw && orbit.pitch == orbit.limits.authoredPitch
             && orbit.distance == orbit.limits.authoredDistance
-        let limits: OrbitLimits = orbitLimits(centre: centre, radius: radius, aspect: aspect)
+        let limits: OrbitLimits = orbitLimits(centre: centre, radius: radius, aspect: aspect, view: view)
         var result: BoundedOrbit = BoundedOrbit(limits: limits)
         if !atAuthored {
             result.orbit(dYaw: orbit.yaw - limits.authoredYaw, dPitch: orbit.pitch - limits.authoredPitch)

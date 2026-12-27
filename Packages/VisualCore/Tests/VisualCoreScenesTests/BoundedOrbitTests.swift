@@ -116,6 +116,24 @@ import VisualCoreMath
         #expect(orbit == BoundedOrbit(limits: authored))
     }
 
+    @Test func nearerThanAuthoredIsReadFromTheDistanceAlone() throws {
+        var orbit: BoundedOrbit = BoundedOrbit(limits: try limits())
+        #expect(!orbit.isNearerThanAuthored, "the authored view")
+        orbit.orbit(dYaw: 0.4, dPitch: -0.2)
+        #expect(orbit.isMoved && !orbit.isNearerThanAuthored, "turned at the same distance")
+        orbit.setDistance(3)
+        #expect(orbit.isNearerThanAuthored, "nearer")
+        orbit.reset()
+        #expect(!orbit.isNearerThanAuthored, "after the reset")
+        orbit.setDistance(9)
+        #expect(orbit.isMoved && !orbit.isNearerThanAuthored, "farther")
+        // The authored distance is 6: exactly there it is not nearer, one step of the number below it is.
+        orbit.setDistance((6.0).nextDown)
+        #expect(orbit.isNearerThanAuthored, "one ulp nearer")
+        orbit.setDistance(6)
+        #expect(!orbit.isNearerThanAuthored, "back at the authored distance")
+    }
+
     @Test func reduceMotionMakesTheResetInstant() throws {
         let orbit: BoundedOrbit = BoundedOrbit(limits: try limits())
         #expect(orbit.resetDuration(0.4, reduceMotion: true) == 0)
