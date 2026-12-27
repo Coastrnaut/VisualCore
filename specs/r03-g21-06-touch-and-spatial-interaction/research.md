@@ -283,6 +283,21 @@ During a step the fallback shows the lower tick and jumps at the last frame. If 
 and the step back would jump at frame N and at frame N + 7, nearer than the 10 frames between cuts (arithmetic from the
 code). **Decision:** the caller passes step length 0 as soon as `fallbackReason` is set, so the pacer answers cuts.
 
+## D15: what the eye finds (2026-12-27)
+
+The nine stills of 256 pixels were compared with the unselected lit stills. All parts of a selection are lit; none
+stayed dark.
+
+- **Flower:** found by its trail of beads and the rim of its head, clearly brighter than those of the two others
+  (pg-041, pg-081). Stem and head alone would not tell it.
+- **Slot:** not found by eye. The dial is a few dozen pixels wide, a sector 8 … 16 of them. The rise is measured
+  (576, 192 and 104 changed pixels at the parity size, none outside), but nobody would see it at once. More gain is no
+  remedy: badge and mark stand at the cap.
+- **Scrub:** head, beads and the ring show the last tick; the phase can be counted.
+
+**Decision:** the rows outline the chosen slot and say its number and its content, and they carry the selection
+of a slot in this gate. A mark of its own shape on the dial is handed to R03-G21-07, as for the pendulum in R03-G19-07.
+
 ## Open until built
 
 Both gains, memory, the simulator flash counts, highlight parity, uniform counts of the variants, the real sizes of the

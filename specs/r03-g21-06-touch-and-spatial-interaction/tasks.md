@@ -816,8 +816,8 @@ series and simulator frames of the fastest input keep the flash rules.
     (`docs/apps/phase-garden/stills-lit/ios27/`). pg-041 and pg-081 have three flowers, so the chosen one must be told
     from two others. Look for a piece of the chosen part that stayed dark: in R03-G19-06 only the picture showed that
     the rod had been left out.
-  - Expected: nine stills at 0/255, sums ok, the earlier stills untouched. The chosen flower is found at once; of the
-    chosen slot at least sector or mark is; its phase can still be counted; the scrub still shows the last tick. One
+  - Expected: nine stills at 0/255, sums ok, the earlier stills untouched. The chosen flower is found at once; its
+    phase can still be counted; (corrected 2026-12-27: a chosen slot is not found by eye, research D15; the rows carry it); the scrub still shows the last tick. One
     sentence per picture goes into research.md. A dark piece is a finding for T-018 and T-021, not a remark. iOS 26.5
     is left to X-R03-G21.
   - Check: `stills-copy-equal`: `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills-input/ios27 --b
