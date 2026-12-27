@@ -11,7 +11,7 @@
 //     gate, Escape clear, ⌘Z undo, ⇧⌘Z redo, ⌘R restart, Space check, 0 reset view (11 kinds, 12 rows); the five
 //     history rows come from the shared `SceneHistoryCommandMap`;
 //   - `controls(level:play:)`: one adjustable control per gate (id 200 + k) — pinned gates too, so an adjustment can
-//     answer — and one static control per room (id 100 + c), each with the custom actions Undo, Redo, Restart, Check;
+//     answer — and one static control per room (id 100 + c, since R03-G16-07 with the hint of its open target), each with the custom actions Undo, Redo, Restart, Check;
 //     the shared "Reset view" is the scene container's;
 //   - the readings of FR-R03G1606-004 from `ColorVaultsField.readout` and `HueStep.name`, parts joined by ", ": a
 //     gate's announced reading is its label, " " and its value; a room's is its label, ", " and its value;
@@ -167,6 +167,9 @@ public enum ColorVaultsInputMap {
     ///     `.adjustable` (a pinned gate too: an adjustment answers with its cue and text);
     ///   - per room c = 0 … n − 1: id 100 + c, label ``roomLabel(_:)``, value ``roomValue(_:level:setting:)``,
     ///     `.staticElement`.
+    /// A room whose target does not hold carries what it needs as its hint (R03-G16-07,
+    /// `VaultGuideFeedback.roomHint(_:readout:)`); a gate has none.
+    ///
     /// Every control has the actions "Undo", "Redo", "Restart", "Check". The values read the play's setting when the
     /// play is of `level`, else the level's start setting. The shared "Reset view" is the scene container's own
     /// element, not listed here.
@@ -188,7 +191,8 @@ public enum ColorVaultsInputMap {
         for chamber in readout.chambers.indices {
             if let control = try? ObjectControl(id: ColorVaultsPicking.floorBase + chamber, label: roomLabel(chamber),
                                                 value: roomValue(chamber, readout: readout), kind: .staticElement,
-                                                actions: shared) {
+                                                actions: shared,
+                                                hint: VaultGuideFeedback.roomHint(chamber, readout: readout)) {
                 list.append(control)
             }
         }

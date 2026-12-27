@@ -33,6 +33,8 @@
 // floor (glass at its cap and role under the raised cap, then the pool) whose sum reaches linear luminance 1, which the
 // fit would draw white, shows its role at full saturation instead (`LitShading.saturatedIfWhite`); k = 0 takes exactly
 // the R03-G16-05 path, bit-equal;
+// with a hue or star mark (R03-G16-07 T-R03G1607-018, `VaultClueSet`) of coverage m > 0 every surface class is then
+// multiplied by 1 − 0.45 · m; m = 0 returns the unmarked colour bit for bit;
 // then `LitShading.fitted` and `LitShading.encode` (`color(...)`). The constants are the probe's (T-R03G1605-017); a
 // retune changes one named constant here and the look digest. Nothing here reads time, randomness or global state.
 import ColorVaultsCore
@@ -153,13 +155,50 @@ public enum VaultShading {
     ///   - beat: The integer beat (0 under Reduce Motion).
     ///   - highlight: The selection highlight gain (R03-G16-06), reduced by `SelectionHighlight.strength` to 0 … 1;
     ///     0 (the default), negative or non-finite is unhighlighted, bit-equal to R03-G16-05. The backdrop ignores it.
+    ///   - clueCoverage: The coverage of a mark (R03-G16-07, `clueCoverage(_:position:normal:centre:radius:)`), clamped
+    ///     to 0 … 1; the result is multiplied by 1 − `VaultClueSet.darkening` · coverage, after the cap and the
+    ///     highlight. 0 (the default), negative or non-finite is unmarked, bit-equal to R03-G16-06. The backdrop
+    ///     ignores it.
     /// - Returns: Channels ≥ 0; floorLit solved, tube, beaconHeld and starHeld may exceed 1; every capped class's
     ///   luminance is at or below its cap, or at or below `SelectionHighlight.raisedCap` of it when highlighted.
     /// - Complexity: O(1): a few square roots, at most four `pow` calls, two sines. Deterministic.
     public static func linear(class partClass: VaultPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: VaultLook, hue: Double = 0, q: Double = 0, solved: Bool = false,
                               s: Double = 0, variety: VaultVariety = .neutral, beat: Int = 0,
-                              highlight: Double = 0) -> SIMD3<Double> {
+                              highlight: Double = 0, clueCoverage: Double = 0) -> SIMD3<Double> {
+        let unmarked: SIMD3<Double> = unmarkedLinear(class: partClass, normal: normal, toViewer: toViewer, look: look,
+                                                     hue: hue, q: q, solved: solved, s: s, variety: variety,
+                                                     beat: beat, highlight: highlight)
+        guard clueCoverage.isFinite, clueCoverage > 0, partClass != .backdrop else { return unmarked }
+        return unmarked * (1 - VaultClueSet.darkening * min(clueCoverage, 1))
+    }
+
+    /// The coverage of the mark `kind` at a world point of a floor or beacon (R03-G16-07, research D5): the shared
+    /// `SurfaceClue.coverage` of `VaultClueSet.mark(_:)` at `VaultClueSet.cluePoint(_:centre:radius:)` with the cell
+    /// `VaultClueSet.cellShare` · radius.
+    ///
+    /// - Parameters:
+    ///   - kind: What the mark says; nil (a dark floor, a chamber without a target) gives 0.
+    ///   - position: The world point.
+    ///   - normal: The surface normal at the point.
+    ///   - centre: The room's floor centre (x, 0, z) or `VaultClueSet.beaconCentre(_:)`.
+    ///   - radius: The room's circumradius; one that is not finite and above 0 gives 0.
+    /// - Returns: 0 … 1.
+    /// - Complexity: O(1). Deterministic.
+    public static func clueCoverage(_ kind: VaultClueKind?, position: SIMD3<Double>, normal: SIMD3<Double>,
+                                    centre: SIMD3<Double>, radius: Double) -> Double {
+        guard let kind, radius.isFinite, radius > 0 else { return 0 }
+        let mark: SurfaceClueMark = VaultClueSet.mark(kind)
+        return SurfaceClue.coverage(position: VaultClueSet.cluePoint(position, centre: centre, radius: radius),
+                                    normal: normal, cell: VaultClueSet.cellShare * radius, shape: mark.shape,
+                                    pattern: mark.pattern, antialias: VaultClueSet.antialias)
+    }
+
+    /// `linear` without the mark: the R03-G16-06 colour, highlight included. Cost and determinism as `linear`.
+    private static func unmarkedLinear(class partClass: VaultPartClass, normal: SIMD3<Double>,
+                                       toViewer: SIMD3<Double>, look: VaultLook, hue: Double, q: Double,
+                                       solved: Bool, s: Double, variety: VaultVariety, beat: Int,
+                                       highlight: Double) -> SIMD3<Double> {
         let c: Composition = composition(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue,
                                          q: q, solved: solved, s: s, variety: variety, beat: beat)
         let strength: Double = SelectionHighlight<Int>.strength(highlight)
@@ -271,16 +310,17 @@ public enum VaultShading {
     }
 
     /// `LitShading.encode(LitShading.fitted(linear(...)))`, sRGB 0 … 1, with the same arguments as
-    /// `linear(class:normal:toViewer:look:hue:q:solved:s:variety:beat:highlight:)`; `highlight` 0 (the default),
-    /// negative or non-finite is bit-equal to R03-G16-05.
+    /// `linear(class:normal:toViewer:look:hue:q:solved:s:variety:beat:highlight:clueCoverage:)`; `highlight` and
+    /// `clueCoverage` 0 (the defaults), negative or non-finite are bit-equal to R03-G16-05.
     ///
     /// Range: each channel 0 … 1. Cost: O(1) plus three `pow` calls. Deterministic.
     public static func color(class partClass: VaultPartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                              look: VaultLook, hue: Double = 0, q: Double = 0, solved: Bool = false,
                              s: Double = 0, variety: VaultVariety = .neutral, beat: Int = 0,
-                             highlight: Double = 0) -> SIMD3<Double> {
+                             highlight: Double = 0, clueCoverage: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(class: partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, q: q,
-                                      solved: solved, s: s, variety: variety, beat: beat, highlight: highlight)
+                                      solved: solved, s: s, variety: variety, beat: beat, highlight: highlight,
+                                      clueCoverage: clueCoverage)
         return LitShading.encode(LitShading.fitted(c))
     }
 

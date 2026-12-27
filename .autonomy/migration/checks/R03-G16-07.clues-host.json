@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsCluesTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsCluesTests",
+  "elapsed_seconds": 16.462,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:41:51+00:00",
+  "gate": "R03-G16-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-07.clues-host.log",
+  "log_sha256": "489094bb92e9fb757cf74a4b060c40ac435d8aacdc101849d08449c9d92d2c87",
+  "name": "clues-host",
+  "started": "2026-12-27T02:41:35+00:00",
+  "timed_out": false
+}

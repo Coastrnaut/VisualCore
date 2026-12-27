@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsFirstViewTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsFirstViewTests",
+  "elapsed_seconds": 16.078,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:42:07+00:00",
+  "gate": "R03-G16-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-07.firstview-host.log",
+  "log_sha256": "968c3e35b5e18f793fca8be66bbd501d56bdfe785db549f36b080f6a0fee68c2",
+  "name": "firstview-host",
+  "started": "2026-12-27T02:41:51+00:00",
+  "timed_out": false
+}

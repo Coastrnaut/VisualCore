@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorVaultsSceneTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter ColorVaultsSceneTests",
+  "elapsed_seconds": 92.829,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:44:03+00:00",
+  "gate": "R03-G16-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-07.host-scene-all.log",
+  "log_sha256": "09634a988183e7540f313c91e13aeb04a3053bab96b97d716b67942e25193f15",
+  "name": "host-scene-all",
+  "started": "2026-12-27T02:42:30+00:00",
+  "timed_out": false
+}
