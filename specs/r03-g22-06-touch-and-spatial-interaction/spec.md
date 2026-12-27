@@ -6,7 +6,7 @@
 
 **Status**: Clarified 2026-12-27. The five open points of the draft are decided in §Clarifications (Q1 … Q5); the text
 is written on these answers. Amended at plan on 2026-12-27; the changes are listed in §Amended at plan. Corrected at
-checklist on 2026-12-27; §Corrected at checklist.
+checklist on 2026-12-27; §Corrected at checklist. SC-006 gained three flash cases at tasks (K1; plan.md).
 
 **Ledger gate**: R03-G22-06 (migration ledger, game feature of experience R03-G22) · FR-R03G2206-###,
 SC-R03G2206-###, T-R03G2206-###
@@ -595,21 +595,24 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
   controller, so that the text table is covered as well.
 - **SC-R03G2206-006** (calm picture):
   - Host, exact: under the fastest input (a new wanted state at every frame, 180 frames; alternating values of one dial,
-    of two dials, selections, gains, levels, all mixed, with and without Reduce Motion) no two changes start less than
-    16 frames apart, no blend is broken off by a new wish, and the last wanted state is at rest at most 54 frames after
-    it last changed. Reduce Motion switched on and off during a change gives what the edge case says. A series whose
-    length turns to 0 in the middle of a blend, as at a lost program, plays that blend to its end and then only cuts, 16
-    frames apart.
+    of two dials, selections, gains, levels, all mixed, wishes that replace each other while they wait, with and without
+    Reduce Motion) no two changes start less than 16 frames apart, no blend is broken off by a new wish, and the last
+    wanted state is at rest at most 54 frames after it last changed. Reduce Motion switched on and off during a change
+    gives what the edge case says. A series whose length turns to 0 in the middle of a blend, as at a lost program,
+    plays that blend to its end and then only cuts, 16 frames apart.
   - Simulator, iOS 27.2: 180 frames at 128 × 128, authored view, through the pacer, with and without Reduce Motion, in
-    five cases: mo-001, layer 0 to and fro between rotations 5 and 4; mo-001 with a seeded walk over all values of all
-    its dials and over its selections; mo-016 after its first stored edit, layer 0 to and fro between rotations 4 and 0
-    (the largest region change of the model, 0.21); mo-082 at its start with the selection changing between the shift
-    dial of layer 3 and the turn dial of layer 1; mo-001 changing with mo-021. No 8 × 8 region flashes more than 2 times
-    in any 60-frame window (shared `FlashCounter`); 3 is the limit of the safety rule and stays the margin. If a case
-    shows more than 2, `cutGap` is raised and the series are run again; the bound is never raised. The largest region
-    change is printed and, over all cases, is at least 0.1, so that an empty picture cannot pass. The cuts and blends
-    the drawing took are compared with the pacer's answers; pixels are not, because the beat moves too. In one more test
-    a drawing without its lit programs gives `pacedLength` 0, and 60 frames of alternating edits reach it as cuts only.
+    eight cases. Five have a new wish at every frame: mo-001, layer 0 to and fro between rotations 5 and 4; mo-001 with
+    a seeded walk over all values of all its dials and over its selections; mo-016 after its first stored edit, layer 0
+    to and fro between rotations 4 and 0 (the largest region change of the model, 0.21); mo-082 at its start with the
+    selection changing between the shift dial of layer 3 and the turn dial of layer 1; mo-001 changing with mo-021.
+    Three more cases replay the worst orders that the model found on settings a player made, with wishes that replace
+    each other (research D1): on mo-015 and on mo-026 an edit, then restart and undo by turns; on mo-015 an edit with
+    changing light and a restart. No 8 × 8 region flashes more than 2 times in any 60-frame window (shared
+    `FlashCounter`); 3 is the limit of the safety rule and stays the margin. If a case shows more than 2, `cutGap` is
+    raised and the series are run again; the bound is never raised. The largest region change is printed and, over the
+    five first cases, is at least 0.1, so that an empty picture cannot pass. The cuts and blends the drawing took are
+    compared with the pacer's answers; pixels are not, because the beat moves too. In one more test a drawing without
+    its lit programs gives `pacedLength` 0, and 60 frames of alternating edits reach it as cuts only.
 - **SC-R03G2206-007** (highlight and base stills): On iOS 27.2, authored view, mo-001, mo-041 and mo-081 at their start:
   - all luminance is read without the glow, whose soft knee adds up to 0.0142;
   - every dial, selected in turn, matches its CPU twin within 2/255 and keeps the bounds of FR-007 in both looks, over
@@ -665,6 +668,11 @@ of 180 frames in 11 levels, every wish served as early as the rule allows (resea
 | 16, cuts only | 40 / 24 / 2 / 0 / 0 |
 
 - The 3 at a gap of 10 is a selection that alternates between two dials of mo-082, without any edit.
+
+Both tables serve every wish in its turn. In play the newest wish wins, so a player can choose which picture follows
+which. The search of the tasks step (research.md D1) took 393 settings that players reach by up to five edits, over all
+100 levels, and 1,572 orders: at a gap of 16 at most 5 swings, 2 flashes. The 5 come from an edit followed by restart
+and undo by turns.
 
 ## Non-functional guardrails
 

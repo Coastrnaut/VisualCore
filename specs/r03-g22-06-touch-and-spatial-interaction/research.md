@@ -51,6 +51,25 @@ Walks by most flashes in 60 frames, 0 / 1 / 2 / 3; none has more. All [M].
 - **At rest after at most 2 N frames**, 54 at N = 27: the running blend, then one more. N is never below 18, so the
   gap is always over when a blend ends. Scratch run in D2.
 - If a simulator series shows more than 2 flashes, `cutGap` grows. The bound does not (now also in SC-006).
+- **Added at tasks: the worst order, not only the worst state.** `pacing_model.py` serves every wish in its turn. The
+  pacer takes the newest and forgets the rest, so every order of taken pictures is some player's order.
+  `orders_model.py` searched them at gap 16, with blends and as cuts, on settings reached by up to five random edits
+  (seeded) from the start: 393 settings in all 100 levels, four orders each [M].
+
+  | Order | Walks by most swings in 60 frames, 0 / 1 / 2 / 3 / 4 / 5 / 6 |
+  |---|---|
+  | an edit as a blend, then restart and undo by turns | 339 / 16 / 1 / 4 / 26 / 7 / 0 |
+  | restart and undo by turns, cuts only | 355 / 0 / 1 / 4 / 33 / 0 / 0 |
+  | an edit, then the light between the two dials that differ most | 213 / 84 / 0 / 0 / 96 / 0 / 0 |
+  | edit, light and restart mixed | 132 / 6 / 147 / 81 / 27 / 0 / 0 |
+
+  The bound of 5 swings is met by seven orders and passed by none: the late swing of the edit's blend, then four cuts.
+  So the arithmetic above has no slack, and a gap of 12 would give 3 flashes here. Restart and undo are free, so a
+  player can do this as long as wanted. Not searched: every setting (only four walks a level), and other orders of more
+  than two pictures. The arithmetic covers those as long as no blend swings a region twice, which no walk showed.
+- **Decisive orders** for the simulator: mo-015, 4/0,5/0 → 4/0,5/3, then restart and undo (5 swings, 4 as cuts); mo-026,
+  5/0,1/0,2/3 → 5/0,1/0,2/0, then the same (5 and 4); mo-015 with the light of turn 1 and shift 1 and the restart mixed
+  (4 and 3). Row `orders-model` repeats these three only, because the search took about ten minutes.
 
 ## D2: the pacer stays in the game, the frame driver is not lifted
 

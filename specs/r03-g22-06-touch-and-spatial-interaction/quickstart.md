@@ -8,6 +8,7 @@ plan except the models.
 
 ```bash
 python3 -B .autonomy/private/lead-scripts/g2206/pacing_model.py 2
+python3 -B .autonomy/private/lead-scripts/g2206/orders_model.py cases
 python3 -B .autonomy/private/lead-scripts/g2206/frames_model.py
 python3 -B .autonomy/private/lead-scripts/g2206/highlight_model.py
 python3 -B .autonomy/private/lead-scripts/g2206/input_model.py
@@ -16,6 +17,8 @@ python3 -B .autonomy/private/lead-scripts/g2206/picture_model.py <scratch> mo-08
 
 `base.py` lies beside them and reads the model of R03-G22-05 in `.autonomy/private/lead-scripts/g2205`. Without `-I`,
 because that option hides `base.py`. `pacing_model.py 2` took 346 seconds with two processes on 2026-12-27.
+`orders_model.py 4 1` is the search behind the three cases; it took about ten minutes, and its output lies beside it as
+`orders_output.txt`.
 
 ## Host
 
@@ -36,11 +39,15 @@ A filter that matches nothing ends with exit 0. A run counts only when its log s
    ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`
 4. The rows of [plan.md](plan.md) §Run-checks in this order, one after the other: `sim-27-base`, `sim-27-lit`,
    `sim-27-pacing`, `sim-27-look`, `sim-27`.
-5. Only for `sim-27-look`: set `TEST_RUNNER_VC_WRITE_LOOK` in the shell to `<scratch>`. Somebody who does not know the
-   selection writes down, for each picture, which dial is lit and whether every star can be told apart. The key is read
-   afterwards. After a wrong answer step 6 waits: the selection shape of R03-G22-07 is brought forward (spec SC-007).
-6. Only for `sim-27`: set `TEST_RUNNER_VC_WRITE_STILLS` in the shell to the export's still folder. In any other row it
-   would let the older still suites write there too.
+5. Only for `sim-27-look`: remove `<scratch>/look` and set `TEST_RUNNER_VC_WRITE_LOOK` in the shell to it. It gets four
+   pictures, `look-1.png` to `look-4.png`, and the key in a folder of its own, which is moved away unread. The look is a
+   task of its own: somebody who has seen neither tasks, test, log nor key is shown the four pictures only, is told how
+   the eight dials are named, and is not told that the mark is a light. For each picture this person writes down which
+   dial is selected, how sure, by what, and how many stars can be told apart. The key is read afterwards. After a wrong
+   answer step 6 waits: the selection shape of R03-G22-07 is brought forward (spec SC-007).
+6. Only for `sim-27`: remove the export's folder `docs/apps/moire-observatory/stills-input/ios27`, make it empty and set
+   `TEST_RUNNER_VC_WRITE_STILLS` in the shell to it. In any other row it would let the older still suites write there
+   too.
 7. Look at the nine stills, copy them to `docs/apps/moire-observatory/stills-input/ios27/`, write `SHA256SUMS`.
 8. `stills-copy-equal`.
 
@@ -62,6 +69,9 @@ in this gate.
 | flashes, mo-016 layer 0 between 4 and 0 | at most 2 | RECORD |
 | flashes, mo-082 selection between two dials | at most 2 | RECORD |
 | flashes, mo-001 ↔ mo-021 | at most 2 | RECORD |
+| flashes (swings), mo-015 edit, then restart and undo | at most 2 (5) | RECORD |
+| flashes (swings), mo-026 edit, then restart and undo | at most 2 (5) | RECORD |
+| flashes (swings), mo-015 edit, light and restart mixed | at most 2 (4) | RECORD |
 | largest region change of the set | 0.21 | RECORD |
 | uniform vectors of program 10 | 15 | RECORD |
 | rise of the lit dial, least, normal and Increase Contrast | 0.134, 0.102 | RECORD |
@@ -73,5 +83,6 @@ in this gate.
 | pickables at rest and during a blend, most in the curriculum | at most 47 and 66 | RECORD |
 | rebuild time on the host, seeded walk | not predicted | RECORD |
 | interaction digest | — | RECORD |
+| CPU time of the three new host suites | limit 60 s | RECORD |
 | time of CI group i, Moire Observatory alone | 250 … 280 s | RECORD |
 | time of CI group g, Phase Garden alone | 220 … 250 s | RECORD |

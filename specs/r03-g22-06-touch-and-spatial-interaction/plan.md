@@ -1,7 +1,7 @@
 # Implementation Plan: R03-G22-06 — Moire Observatory: Touch and spatial interaction
 
 **Gate**: R03-G22-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: planned; corrected at checklist
-(F1 … F14)
+(F1 … F14) and at tasks (K1 … K7)
 
 **Input**: the clarified spec with its amendments P1 … P13, the archived plan prompt, the plans of R03-G19-06,
 R03-G20-06 and R03-G21-06 with their corrections, and the sources of commit `c894fc568`. [M] marks a figure of a Python
@@ -115,7 +115,7 @@ MO = `Packages/ExperiencesRound03/MoireObservatory`.
 | `MO/ExperienceTests/MoireObservatoryInputTests.swift` | new | H | view, transcripts, button sizes, fallback camera, stills |
 | `MO/ExperienceTests/MoireObservatoryHighlightParityTests.swift` | new | I | base stills, texts, parity, uniform count |
 | `MO/ExperienceTests/MoireObservatoryLookPictureTests.swift` | new | I | mo-082 in both sizes for the blind look |
-| `MO/ExperienceTests/MoireObservatoryPacingFlashTests.swift` | new | I | the five flash cases |
+| `MO/ExperienceTests/MoireObservatoryPacingFlashTests.swift` | new | I | the five flash cases and the three worst orders |
 | `MO/Core/MoireObservatorySky.swift` | edit | J | the reading of a forbidden star |
 | `MO/CoreTests/MoireObservatorySkyTests.swift` | edit | J | one expectation narrowed, one test new |
 | `Packages/ExperiencesRound03/Package.swift` | edit | lead | links, fixtures |
@@ -232,7 +232,7 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 | 2 | `sim-build-27` |
 | 3 | `sim-27-base` first, then `sim-27-lit` (flat stills of R03-G22-04 with the edited camera among them) |
 | 4 | `sim-27-pacing`, before any picture is judged |
-| 5 | `sim-27-look`, the blind look, the answer written down |
+| 5 | `sim-27-look`; then, as a step of its own, the blind look: what is shown and told stands in quickstart.md step 5; the answer is written down before the key is read |
 | 6 | `sim-27` with stills written; look at the nine, copy, `SHA256SUMS`, `stills-copy-equal` |
 
 ## Run-checks
@@ -246,9 +246,11 @@ reading a pattern.
 | `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/MoireObservatory docs/apps/moire-observatory` | only that the working tree holds no edit of these paths; what moved since the plan is read from `git log` |
 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2206-mo-api-before.txt --update` | game count before |
 | `pacing-model` | `python3 -B .autonomy/private/lead-scripts/g2206/pacing_model.py 2` | research D1; prediction only |
+| `orders-model` | `python3 -B .autonomy/private/lead-scripts/g2206/orders_model.py cases` | the three worst orders on settings a player made (research D1); exit 1 above 5 swings; prediction only |
 | `frames-model` | `python3 -B .autonomy/private/lead-scripts/g2206/frames_model.py` | research D5; prediction only |
 | `highlight-model` | `python3 -B .autonomy/private/lead-scripts/g2206/highlight_model.py` | bounds of FR-007; prediction only |
-| `core-reading` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySkyTests` | FR-003: a forbidden star is called one; the new test fails on the old code (seen once before the edit) |
+| `core-reading-old` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySkyTests` | the new test on the old source: **must exit 1** and name that test; the only row that must fail |
+| `core-reading` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySkyTests` | FR-003: a forbidden star is called one |
 | `core-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryCoreTests` | a Core source changed: the whole Core bundle, all digests and fingerprints unchanged |
 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest and sources build |
 | `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryHighlightTwinTests` | SC-007 on the CPU |
@@ -260,16 +262,19 @@ reading a pattern.
 | `interaction-host-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryInteractionTests` | the pinned digest is asserted |
 | `pacing-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryPacingTests` | SC-006 on the host |
 | `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests` | the whole scene bundle, digests included |
+| `cpu-new-suites` | `/usr/bin/time -p timeout 540 swift test --skip-build --package-path Packages/ExperiencesRound03 --filter 'MoireObservatory(Interaction\|Pacing\|HighlightTwin)Tests'` | CPU time of the three new host suites, alone and already built |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target MoireObservatoryScene` | release compiles |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift` | no shared GLSL function redefined |
 | `vc-untouched` | `git log --exit-code --oneline --grep R03-G22-06 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | no commit that names this gate touches shared packages |
+| `sim-build-27-digests` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export with the new digest test and `<base>`'s shaders builds |
+| `sim-27-digests` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryHighlightParityTests --result-name r03g2206-sim-27-digests` | prints the SHA-256 of the ten recorded shader texts before any shader edit |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
 | `sim-27-base` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryHighlightParityTests --result-name r03g2206-sim-27-base` | SC-007: ten texts, five stills byte-equal, parity, uniform count |
 | `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests MoireObservatoryExperienceTests/MoireObservatoryLitStillTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests MoireObservatoryExperienceTests/MoireObservatoryLitSafetyTests --result-name r03g2206-sim-27-lit` | the tests of R03-G22-04 and -05 still pass |
-| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryPacingFlashTests --result-name r03g2206-sim-27-pacing` | SC-006: at most 2 flashes |
-| `sim-27-look` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLookPictureTests --result-name r03g2206-sim-27-look` | the pictures of mo-082 for the blind look |
-| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryInteractionTests MoireObservatoryExperienceTests/MoireObservatoryInputTests --result-name r03g2206-sim-27` | SC-001, SC-003, SC-004, SC-005, SC-008 |
+| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryPacingFlashTests --result-name r03g2206-sim-27-pacing` | SC-006: at most 2 flashes, in the five cases and in the three worst orders |
+| `sim-27-look` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLookPictureTests --result-name r03g2206-sim-27-look` | with the look switch: the pictures of mo-082 for the blind look |
+| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryInteractionTests MoireObservatoryExperienceTests/MoireObservatoryInputTests --result-name r03g2206-sim-27` | with the still switch: SC-001, SC-003, SC-004, SC-005, SC-008 |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-input/ios27 --b <export>/docs/apps/moire-observatory/stills-input/ios27 --ids mo-001-turn mo-001-shift mo-001-preview mo-041-turn mo-041-shift mo-041-preview mo-081-turn mo-081-shift mo-081-preview --limit 0` | the committed PNGs are the captured ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/moire-observatory/stills docs/apps/moire-observatory/stills-lit` | recorded stills untouched |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2206-mo-api.txt --update` | growth equals the contract; 0 public declarations without `///` |
@@ -285,14 +290,20 @@ reading a pattern.
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state, or the stated deferral |
 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 
+- `core-reading-old` stays in the evidence as a failed attempt; the tick says that this was asked for.
 - **A filter that matches no test ends with exit 0.** A test row passes only when its log shows more than 0 tests, and
   that count is copied into the evidence. Every suite type is named like its file.
-- `sim-27-look` runs with `TEST_RUNNER_VC_WRITE_LOOK`, `sim-27` with `TEST_RUNNER_VC_WRITE_STILLS`, no other row with
-  either. Without the switch the look suite draws and checks but writes nothing.
+- `sim-27-look` runs with `TEST_RUNNER_VC_WRITE_LOOK=<scratch>/look`, `sim-27` with
+  `TEST_RUNNER_VC_WRITE_STILLS=<export>/docs/apps/moire-observatory/stills-input/ios27`, no other row with either.
+  Before each of the two the named folder is removed: an export of a commit that already holds the stills would else be
+  compared with its own committed copy, and `stills-copy-equal` could not fail. Without the switch the look suite draws
+  and checks but writes nothing.
 - `vc-untouched` sees only commits whose message names this gate. The lead also reads the file names of this gate's own
   commits; a hit of another gate is named in the tick.
 - If `sim-27-base` or `sim-27-pacing` fails, no later simulator row is run.
-- New host tests stay at 30 s or below together; none asserts a wall-clock time.
+- **CPU budget:** the three new host suites take at most 60 s of user and system time together, measured by
+  `cpu-new-suites` alone on the machine. The elapsed time says little, because other gates load the machine. The figure
+  is a limit that was set, not a prediction; none of the tests asserts a time.
 
 ## CI groups
 
@@ -321,7 +332,7 @@ nothing waits for a measurement.
 
 | Step | Work | Needs |
 |---|---|---|
-| 1 | `baseline`, `documented-decls-before`; model rows; the CI group and `ci-mirror-i`; the reading, `core-reading` and `core-all` | — |
+| 1 | `baseline`, `documented-decls-before`; the type check of `pacedLength`; model rows; the shader digests of `<base>`; the CI group and `ci-mirror-i`; the reading, `core-reading` and `core-all` | — |
 | 2 | highlight in the CPU twin, `look-*` | — |
 | 3 | pacer, `pacing-host` | `MoireDialID` of the contract |
 | 4 | shader, `setHighlight`, `show`, `drawnScene`, cameras; `sim-27-base`, `sim-27-lit`, `sim-27-pacing` | 2, 3 |
@@ -380,3 +391,15 @@ checklists/interaction.md.
 | one more program | the ten recorded texts stay byte-identical | a uniform in all programs changes every recorded text |
 
 No principle is violated.
+
+## Corrections found at tasks (2026-12-27)
+
+| Id | Where | Fault | Correction |
+|---|---|---|---|
+| K1 | SC-006; research D1; §Run-checks; quickstart | the flash model serves every wish in its turn; wishes that replace each other on edited settings were not searched, and the simulator cases use stored settings | a search over 1,572 orders: 5 swings, 2 flashes; its three worst orders are flash cases 6 … 8 and row `orders-model` |
+| K2 | contract §Shader surface; §Run-checks | the ten shader digests were to be printed "from `<base>`", but no log holds them and no row prints them | a test prints them before the first shader edit: `sim-build-27-digests`, `sim-27-digests` |
+| K3 | §Run-checks; quickstart | with a second export, `stills-copy-equal` would compare the committed stills with themselves | the drawn folder is removed before the row; both rows name their switch |
+| K4 | §Simulator route; quickstart | the blind look had no order: who, what is shown, what is told | a step and a task of its own before any still |
+| K5 | §Run-checks, `core-reading` | "seen once before the edit" left no record | `core-reading-old`, which must exit 1 |
+| K6 | §Run-checks | "30 s or below" did not say which time, and no row measured it | 60 s of CPU time, row `cpu-new-suites` |
+| K7 | contract, type check | `pacedLength` was never compiled, and no step did it | first contract task, order of work step 1 |

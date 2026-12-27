@@ -7,8 +7,9 @@ packages.
 **Type check, 2026-12-27.** Every signature below was compiled with stub bodies in a scratch copy of commit `c894fc568`:
 the Scene part with `swift build -j 2 --target MoireObservatoryScene` on macOS, the iOS part with `xcodebuild -jobs 2`
 for the generic simulator. The pacer had a real body there and ran (research D2). The stubs prove types and
-conformances, not behaviour. `pacedLength` was added at the checklist and was not in that check. In the sources every
-declaration carries `///` with range, cost and determinism.
+conformances, not behaviour. `pacedLength` was added at the checklist and was not in that check; the first contract task
+(T-R03G2206-002) compiles it for the iOS simulator before any agent starts. In the sources every declaration carries
+`///` with range, cost and determinism.
 
 ## MoireObservatoryCore (edit)
 
@@ -436,8 +437,9 @@ public struct MoireObservatoryDialStrip: View {
 - One more program class, 10, "dial, lit": the base number `MO_PROGRAM 4` with its vertex text, and
   `#define MO_HIGHLIGHT 1`. Only its text holds `#include "vc/highlight.glsl"` and the three floats of
   `HighlightUniforms` (exists): `u_highlight`, `u_highlightCode`, `u_highlightCodeHigh`.
-- The added lines are Swift interpolations that are empty for the ten base programs, so those texts stay
-  byte-identical. A test compares their SHA-256 with values printed from `<base>`.
+- The added lines are Swift interpolations that are empty for the ten base programs, so those texts stay byte-identical.
+  A test compares their SHA-256 with literals. No log of R03-G22-05 holds them, so the same test prints them once before
+  the shaders are edited (`sim-27-digests`).
 - `MoireObservatoryShaders` keeps `programOrder` and `table` as they are and gains `dialHighlightProgram` 10,
   `drawOrder` (10 directly after 4) and `variantTable`. `programSource(classIndex:)` looks in both. The frame passes
   `drawOrder`; a class missing there would not be drawn. `setLook` and `setState` go by the part's kind, never by the
