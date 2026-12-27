@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/scripts/release_check.py",
+    "--only",
+    "reference-test-anglerendering-ios27",
+    "reference-test-anglerendering-ios26",
+    "projectm-reference-ios27",
+    "projectm-reference-ios26"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+  "elapsed_seconds": 45.797,
+  "exit_code": 0,
+  "finished": "2026-12-27T09:39:10+00:00",
+  "gate": "R03-G17-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-06.reference-2-x-r2.log",
+  "log_sha256": "b5ed0e1648e1d288a9f821b68c7c57bcfda36f0237e0fcca9128284578d8ca74",
+  "name": "reference-2-x-r2",
+  "started": "2026-12-27T09:38:24+00:00",
+  "timed_out": false
+}

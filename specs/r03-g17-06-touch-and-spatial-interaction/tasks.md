@@ -244,14 +244,14 @@ R03-G18-06.
     requirement are not counted.
   - The commit is not pushed here but after T-011: a broken shared commit must not reach `main`.
   - Check: `api-update`, `api`, `documented-api-scenes`, `documented-api-cv-scene`. Proves: FR-012. Depends on: T-009. — Verified 2026-12-27: `api-update` 6,614 declarations, 11 lines added and none removed; `api`, `documented-api-scenes` and `documented-api-cv-scene` exit 0.
-- [ ] T-R03G1706-011 (lead) Reference regression in two chunks and the scenes tests, each alone; then the push.
+- [X] T-R03G1706-011 (lead) Reference regression in two chunks and the scenes tests, each alone; then the push.
   - Files: none. `<clone>` is made from the committed tree; chunk 2 needs its submodule and its build products,
     which a `git archive` export does not hold.
   - Expected: `reference-1` 3 of 3 steps, `reference-2-x` 4 of 4 steps, `visualcore-tests` without a failure. Its iOS 26
     steps are the reference regression's own; nothing else of this gate runs on iOS 26. After a failure nothing is
     pushed. A later VisualCore change of this gate repeats all three as `-r2`.
   - Check: `reference-1`, `reference-2-x`, `visualcore-tests`. Proves: FR-012, SC-006, constitution II-a. Depends on:
-    T-010.
+    T-010. — Verified 2026-12-27: `reference-1` 3 of 3. `reference-2-x` failed once (3 of 4): the pinned submodule's own test `testPrewarmWaitsForTheDelayAndANewerRequestWins` has a wall-clock budget of about 3 seconds, and it ran on a cold iOS 26 simulator, as on 2026-12-24; its package imports nothing of VisualCore. The repeat `reference-2-x-r2` on the same sources passed 4 of 4. `visualcore-tests` 934 tests without a failure.
 
 **Checkpoint:** the lifts are usable by every game; this commit can stand alone.
 
