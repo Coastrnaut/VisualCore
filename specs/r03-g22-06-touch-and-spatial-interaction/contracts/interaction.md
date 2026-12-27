@@ -38,7 +38,8 @@ public struct MoireDialID: Sendable, Hashable {
     public init?(index: Int, level: MoireObservatoryLevel)
     /// 8 for the turn dial, the period of the layer for the shift dial.
     public func places(in level: MoireObservatoryLevel) -> Int
-    /// The value of the dial in `setting`, for the shift dial wrapped into 0 … p − 1.
+    /// The value of the dial as `setting` stores it. A setting knows no period; where this feature shows or reads a
+    /// value, it is wrapped into 0 ..< places of the level (corrected at implement, 2026-12-27).
     public func value(in setting: MoireSetting) -> Int
     /// `setting` with this dial at `value`; nil for a value the dial does not have.
     public func setting(_ setting: MoireSetting, to value: Int, in level: MoireObservatoryLevel) -> MoireSetting?
@@ -67,7 +68,7 @@ public enum MoireObservatoryPicking {
     /// First ids: dials 0 … 7, their discs 8 … 15, lock marks 16 … 19, caps 32 … 175 and masts 176 … 319, each at
     /// + y · width + x.
     public static let discBase: Int, lockBase: Int, capBase: Int, mastBase: Int
-    /// The sky field 320, the console 321, and board, back and frame 322.
+    /// The sky field 320, the console 321, and board, back and the board's rim 322; posts and rails are not pickables.
     public static let fieldID: Int, consoleID: Int, boardID: Int
     /// Dials, discs, lock marks, sky field and blockers; they do not depend on the view, so they are cached.
     public static func fixedPickables(_ scene: MoireDrawnScene, level: MoireObservatoryLevel) -> [Pickable]

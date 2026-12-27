@@ -42,7 +42,7 @@ are bad values. Integers are reported as doubles.
 | lock marks | 16 … 19 | 4 |
 | star caps | 32 + y · width + x, up to 175 | 144 |
 | star masts | 176 + y · width + x, up to 319 | 144 |
-| sky field; console; board, back and frame | 320; 321; 322 | 3 |
+| sky field; console; board, back and the board's rim | 320; 321; 322 | 3 |
 
 47 at rest in the curriculum and 66 during a blend, over all settings a player can reach [M]; 311 under the rules
 (arithmetic); the picker takes 4,096. A test proves that the blocks are disjoint for a 12 × 12 sky. A smaller id wins an

@@ -234,9 +234,9 @@ The three worst orders of `orders-model`; pictures in the order they are taken, 
     wished: the newest wish wins, so any order of taken pictures is the order of some player's wishes (research D1).
   - Expected: `orders-model`: 5, 5 and 4 swings with blends and 4, 4 and 3 as cuts, so 2 flashes each; it exits 1 above
     5 swings. `pacing-model`: no walk above 2 flashes at 16 frames, the worst mo-082 between shift 3 and turn 1.
-    `frames-model`: 65, 516 and 0 overlapping pairs. `highlight-model`: rise at least 0.134 and 0.102, margin at least
-    0.078 and 0.054, ratio 2.30. All are predictions. If an order above 5 swings appears, `cutGap` grows in documents
-    and settings before anything is installed.
+    `frames-model`: 65, 516 and 0 overlapping pairs of ring boxes. `highlight-model`: rise at least 0.134 and 0.102,
+    margin at least 0.078 and 0.054, ratio 2.30. All are predictions. If an order above 5 swings appears, `cutGap`
+    grows in documents and settings before anything is installed.
   - Check: `pacing-model`: `python3 -B .autonomy/private/lead-scripts/g2206/pacing_model.py 2`.
   - Check: `orders-model`: `python3 -B .autonomy/private/lead-scripts/g2206/orders_model.py cases`.
   - Check: `frames-model`: `python3 -B .autonomy/private/lead-scripts/g2206/frames_model.py`.
@@ -563,8 +563,9 @@ fingerprint.
     - `fromBehindNoDialIsTaken`: yaw 0.6 + π, with and without the fallback;
     - `theGapBelongsToADial`: the console between two dials gives the nearer one; board rim and back give nothing. With
       a star's mast in reach the nearer of mast and dial wins, both ways round: among the touches is one on mo-081 at
-      1,024 × 768 about 1 point beside a dial and about 21 beside the mast of (9, 0), near (561, 372) in the model,
-      which gives the dial. The test's own projection finds the places;
+      1,024 × 768 about 1 point beside a dial and about 21 beside the mast of (9, 0), near (561.8, 395.3), which
+      gives the dial; at (561, 372) the star's cap is hit and wins (corrected at implement, 2026-12-27). The test's own
+      projection finds the places;
     - `blendPicksBothSkies`: during a blend the dials of the target and the stars of both settings;
     - `barsPassThrough`: a grating bar in front of the board: the board's point is read;
     - `tapsReadAndSendNothing`: dial, locked dial, lock mark of a free and of a locked layer, star, plain point, board:
@@ -702,7 +703,8 @@ fingerprint.
 - [ ] T-R03G2206-036 [US4] (agent H) The input view.
   - Files: `Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryInputView.swift` (new).
   - Work: `MoireObservatoryInputView` over `SceneInteractionView`; the three conformances of the contract; identifier
-    "moire-observatory-input". No rule and no text of its own.
+    "moire-observatory-input". No rule of its own; its texts are the titles of the eight game keys (corrected at
+    implement, 2026-12-27).
   - Expected: T-031 and T-035 pass at T-054.
   - Check: none here.
   - Requirements: FR-001, FR-006, FR-009, FR-010.
@@ -759,7 +761,8 @@ input.
       gains, levels and all mixed, with lengths 0, 18, 22, 27 and 60: starts at least 16 frames apart, at most 4 in any
       60 frames, and no blend is broken off. The gaps come from `MoirePicture.pacer(_:)`, for 16 and for 30;
     - `worstOrdersAreReachable`: the wish lists of flash cases 6 … 8, with wishes between that are never drawn, give
-      exactly the pictures the model named, on the frames 0, max(N, 16), and so on;
+      exactly the pictures the model named, on the frames 0, 16, 16 + max(N, 16) and then every 16: the first picture is
+      a cut (corrected at implement, 2026-12-27);
     - `lastWishRestsInTime`: at most 2N frames, 54 at N = 27, 15 for cuts; the largest is a `PROBE` line;
     - `oneDialBlendsTheRestCuts`: one dial by any number of places blends; two dials, level, light or gain alone cut;
       light with one dial is the blend, lit from frame 0;

@@ -80,7 +80,7 @@ in this gate.
 | lit dial over the lightest unlit one, least; at least 0.04 | 0.078, 0.054 | RECORD |
 | raised : low sector, least | 2.30 | RECORD |
 | blind look at mo-082, both sizes | the lit dial is named | RECORD |
-| overlapping dial frames, 390 × 844, 844 × 390, 1,024 × 768 | 65, 516, 0 | RECORD |
+| overlapping dial frames, 390 × 844, 844 × 390, 1,024 × 768 | 65, 516, 0 (ring boxes) | 341, 656, 300 (world boxes) |
 | height of the two rows at 390, 375 and 320 points | not predicted | RECORD |
 | pickables at rest and during a blend, most in the curriculum | at most 47 and 66 | RECORD |
 | rebuild time on the host, seeded walk | not predicted | RECORD |

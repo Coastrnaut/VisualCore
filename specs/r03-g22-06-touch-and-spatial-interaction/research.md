@@ -152,6 +152,9 @@ authored view [M]:
 | 1,024 × 768 | 0 of 600 | 0 | 0 | — | 35.8 points |
 
 - No frame leaves the window.
+- **The host counts more overlaps** (corrected at implement, 2026-12-27): 341, 656 and 300 pairs, shared part at most 0.04,
+  0.15 and 0.09, least centre distance 20.1, 11.6 and 34.7 points. The model boxed the projected ring; `SceneControls`
+  projects the corners of the world box. Every asserted criterion holds with the larger frames.
 - **What an overlap does.** VoiceOver and Switch Control move through the elements in a fixed order and act on an
   element by its id, so an overlap never sends an action to the wrong dial. Only exploring by finger can meet two
   frames at one place; which one the system names is not claimed. The centre of each frame belongs to it alone.

@@ -338,7 +338,9 @@ series and simulator frames of the fastest input keep the flash rules.
 ### Edge Cases
 
 - **A turn past the end of a dial.** Both dials wrap. The count is limited to one turn less one place either way (7 for
-  rotation, p − 1 for offset), so each value is reached both ways and the hand never winds up a count.
+  rotation, p − 1 for offset), so each value is reached both ways and the count
+  never passes the limit. The shared gesture limits the count, not the travel: after a turn far beyond the limit the
+  way back first uses up the excess (corrected at implement, 2026-12-27).
 - **A turn over 0 places** ends without an action, a cue or an announcement other than the dial's reading.
 - **A press on a dial that never moves 10 points** is a tap when lifted within 0.3 s: it selects and reads. Held longer
   it does nothing.
@@ -492,8 +494,9 @@ series and simulator frames of the fastest input keep the flash rules.
     running touch.
   - Frames come from the shared projection. The frame of every element in the view MUST be at least 44 × 44 points; the
     shared view grows a smaller one about its centre and pushes it back into the window. Grown frames of neighbouring
-    dials overlap on both phone windows: 516 pairs in 97 levels sideways, 65 pairs in 27 levels upright, there by 0.02
-    of a frame at most [M].
+    dials overlap: 341 pairs upright, 656 sideways and 300 on the wide window, by 0.04, 0.15 and 0.09 of a frame at most
+    (corrected at implement, 2026-12-27): the model boxed the projected ring, the shared projection boxes the corners
+    of the world box.
     - An action goes to an element by its id, never by a place on the screen. At the default text size the centre of
       each dial MUST lie outside every other dial's frame. At larger text sizes the shared view grows frames up to 79
       points; then more of them overlap, sideways the centres may be covered too, and only order and id tell them apart.
@@ -566,9 +569,9 @@ interval 0.3 s (shared recognizers); the rows' 44 points; clockwise = higher.
   least 44 points apart in the authored view.
   - Over all 100 levels at 390 × 844, 844 × 390 and 1,024 × 768 in the authored view, all 700 element frames are at
     least 44 × 44 points and inside the window, and the centre of every dial lies outside the frame of every other dial
-    at the default text size (predicted least distance 20.2, 11.7 and 35.8 points [M]). A sky frame over a dial's centre
-    is counted and printed (predicted 0, 1 and 1). How many frames overlap is printed, not limited (predicted 65, 516
-    and 0 pairs [M]).
+    at the default text size (least distance measured on the host 20.1, 11.6 and 34.7 points). A sky frame over a
+    dial's centre is counted and printed (predicted 0, 1 and 1). How many frames overlap is printed, not limited (341,
+    656 and 300 pairs on the host, corrected at implement, 2026-12-27).
 - **SC-R03G2206-004** (camera): Camera transcripts on mo-041 (390 × 844 and 844 × 390) keep yaw, pitch and distance
   within the limits for every event; a reset returns the authored view exactly; lit and flat drawing use the same camera
   after each event; no camera transcript changes the fingerprint. The flat drawing of mo-081 at 390 × 844 pixels leaves
