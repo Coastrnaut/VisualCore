@@ -531,7 +531,7 @@ SHA-256.
   - Check: `vc-unchanged-scene` (row 14): argv in the plan, with the scene commit's hash.
   - Requirements: FR-R03G2304-006, FR-R03G2304-010, SC-R03G2304-004, SC-R03G2304-005.
   - Depends on: T-R03G2304-025. — Verified 2026-12-26: probe-r2 exit 0, 341 lines equal by diff; host-core exit 0, 176 tests in 15 suites; no-copy names all three files; no force unwrap, fatalError, Rendering, UIKit or clock; scene commit 348b39032; vc-unchanged-scene exit 0
-- [ ] T-R03G2304-027 (lead) W3: install the experience and commit it.
+- [X] T-R03G2304-027 (lead) W3: install the experience and commit it.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `AuroraGeodeExperience`, test target
     `AuroraGeodeExperienceTests`; `VisualCoreRendering` for iOS only, `VisualCoreTestSupport` for the tests); the files
     of T-022 and T-023.
@@ -543,8 +543,8 @@ SHA-256.
   - Check: `vc-unchanged-experience` (row 15): argv in the plan, with the experience commit's hash.
   - Check: `api-baseline` (row 16): `python3 scripts/check_public_api.py`.
   - Requirements: FR-R03G2304-011.
-  - Depends on: T-R03G2304-022, T-R03G2304-023, T-R03G2304-026.
-- [ ] T-R03G2304-028 (lead) The CI group, measured on the committed tree, alone (clarify Q4, plan §CI).
+  - Depends on: T-R03G2304-022, T-R03G2304-023, T-R03G2304-026. — Verified 2026-12-26: build-experience and api-baseline exit 0; vc-unchanged-experience exit 0 on 9cb6363b0
+- [X] T-R03G2304-028 (lead) The CI group, measured on the committed tree, alone (clarify Q4, plan §CI).
   - Files: `.github/workflows/ci.yml`, only if the move is due.
   - Work: the filter of the group that holds `AuroraGeode` is re-read from `ci.yml`; a changed filter replaces the
     plan's and is named in the tick. Up to 432 s: no edit, F1 and F2 are not run. Above 432 s, or stopped at 540 s (the
@@ -558,7 +558,7 @@ SHA-256.
     'AuroraGeode'`.
   - Conditional: `ci-mirror-a-r2` (row F2): argv in the plan (row 17 without `AuroraGeode|`).
   - Requirements: none (CI capacity; clarify Q4).
-  - Depends on: T-R03G2304-027.
+  - Depends on: T-R03G2304-027. — Verified 2026-12-26: ci-mirror-a exit 0 in 455 s, above 432 s, so Aurora Geode moved to the new group h; ci-mirror-h exit 0 in 132 s; ci-mirror-a-r2 exit 0 in 337 s; no game left the union of the filters
 
 ## Phase 9: The first iOS compile, the simulator and the stills (iOS 27.2 only)
 

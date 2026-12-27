@@ -293,7 +293,7 @@ jobs:
           # group c's local mirror took 455.12 s (R03-G22-02.ci-mirror-c), group a's 276.3 s
           # (R03-G23-02.ci-mirror-a-before); clarify Q1.
           - group: a
-            filter: 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'
+            filter: 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|SnowflakeFoundry|GeodeLocksmith'
           # R03-G08-01: PhasePrism (core only) joins the lighter half b; R03-G09-01: PolarWaveglass (core only) too;
           # R03-G10-01: StandingWaveGarden (core only) joins group c.
           # R03-G11-01: SinewaveSculptor (core only) joins group c too; R03-G12-01: NeonMosaicRoute (core only) too.
@@ -342,6 +342,10 @@ jobs:
           # line); the two games move to a new group g before either gains more suites.
           - group: g
             filter: 'PhaseGarden|MoireObservatory'
+          # R03-G23-04 (2026-12-26): with Aurora Geode's scene suites the local group a mirror took 455 s
+          # (`R03-G23-04.ci-mirror-a`, above the 432 s line); Aurora Geode moves to a new group h; clarify Q4.
+          - group: h
+            filter: 'AuroraGeode'
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain
