@@ -27,7 +27,7 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 6. **Stills** (rows 28 … 30): set `TEST_RUNNER_VC_WRITE_STILLS` in that shell to the absolute path of the export's
    `docs/apps/pendulum-timeglass/stills-lit/ios27` and run `PendulumTimeglassLitStillTests` alone; copy the PNGs, write
    `SHA256SUMS`, compare with limit 0. Read `glow-band` (at least 0.02) and `lit-order` in the log; both come from
-   512-px draws that are not stored.
+   draws that are not stored, `lit-order` at 512 px and `glow-band` at 1,024 px (the 512-px gains are printed only).
 7. **Look at the five stills** at full size and record one sentence each:
 
    | Still | Must be readable |

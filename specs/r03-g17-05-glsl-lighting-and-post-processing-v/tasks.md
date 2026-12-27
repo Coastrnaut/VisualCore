@@ -805,3 +805,8 @@ prints 6,560.
 - A32 (probe, 2026-12-26): the leaf tint is (0.066, 0.176, 0.088) instead of (0.06, 0.16, 0.08) (research D3); the
   look digest becomes `cb7944c4…db7e` and the prediction digest `51c28be3…e6b1` (`model-a2`, 9 reproduced). The record
   `model` (`e2432ba4…`) belongs to the tint before the probe. Every encoding line, the last included, ends in LF.
+- A33 (first iOS 27.2 pass, 2026-12-26): `sim-27` failed, because po-081's band gained 0.01976, below 0.02 (the other
+  four 0.0228 … 0.0367). The bound stayed. The tier-0 glow intensity went from 1.0 to 1.1 (research D3); a brighter beam
+  core was rejected, because it lowers the hue step behind glass below 0.02. The look digest becomes `a0113e2c…1b044b`,
+  the prediction digest `efbd6b4d…22b90b` (`model-r2`). The host rows ran again as `-r2` and `-r3`, the simulator as
+  `sim-27-r2`; the records before belong to the old intensity.

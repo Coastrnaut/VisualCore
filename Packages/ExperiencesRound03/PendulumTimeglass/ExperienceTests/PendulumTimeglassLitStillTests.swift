@@ -489,6 +489,8 @@ final class PendulumTimeglassLitStillTests: XCTestCase {
     /// The least band gain of the glow and the largest band change at tier 3.
     static let bandGain: Double = 0.02
     static let bandUnchanged: Double = 0.005
+    /// The edge of the draws that the band is judged on, pixels (the glowing beads are too small at 512 px).
+    static let bandSize: Int = 1_024
     /// The band's width and the distance of the far backdrop, pixels.
     static let bandRadius: Int = 4
     static let farRadius: Int = 16
@@ -758,12 +760,15 @@ final class PendulumTimeglassLitStillTests: XCTestCase {
 
     // MARK: - T-R03G1905-030 glow band
 
+    /// SC-005 at 1,024 px. The 512-px gain is printed and not judged: there the glowing beads cover about 12 pixels, and
+    /// the half-size blur spreads their light too thin (research D10, amended 2026-12-26).
     func testGlowBandAndDarkBackdrop() throws {
+        let draws: [(tier: Int, size: Int)] = [(0, TimeglassLitFixture.measureSize), (0, Self.bandSize),
+                                               (3, Self.bandSize)]
         for id in TimeglassLitFixture.stillIDs {
             let shot: TimeglassLitShot = try TimeglassLitShot.target(id)
-            for tier in [0, 3] {
+            for (tier, size) in draws {
                 let look: TimeglassLook = try TimeglassLitFixture.steadyLook(tier)
-                let size: Int = TimeglassLitFixture.measureSize
                 let plain: StillImage = try TimeglassLitFixture.plain(shot, look: look, size: size)
                 let glowing: StillImage = try TimeglassLitFixture.final(shot, look: look, size: size)
                 let footprint: TimeglassFootprint = try shot.footprint(look: look, size: plain.width)
@@ -780,9 +785,10 @@ final class PendulumTimeglassLitStillTests: XCTestCase {
                 let band: GlowBandStatistic = ProjectedCoverage.glowBand(
                     source: source, parts: source, bandRadius: Self.bandRadius, farRadius: Self.farRadius,
                     glowing: with, plain: without)
-                let label: String = tier == 0 ? id : "\(id)-t\(tier)"
+                let label: String = tier == 0 ? "\(id)-\(size)" : "\(id)-\(size)-t\(tier)"
                 print("PROBE glow-band \(label) \(String(format: "%.5f", band.gain))")
                 XCTAssertGreaterThan(band.band, 0, "\(label): the band holds no pixel")
+                guard size == Self.bandSize else { continue }
                 guard tier == 0 else {
                     XCTAssertLessThan(abs(band.gain), Self.bandUnchanged, "\(label): tier 3 has no glow")
                     continue

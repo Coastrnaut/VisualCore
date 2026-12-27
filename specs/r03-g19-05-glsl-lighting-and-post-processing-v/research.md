@@ -158,6 +158,9 @@ There is no experience core, no `qualityTiers` and no package manifest for this 
 
   Polar Waveglass met the same limit (pw-081 0.00856 at 256 px) and measured at 512 px. If pt-081 falls below 0.02 on
   GL, the size of the measuring draw is raised first; the threshold is not lowered and no look number is tuned for it.
+  **That happened on 2026-12-26**: iOS 27.2 measured 0.0299, 0.0143, 0.0146, 0.0133 and 0.0073 at 512 px, so four levels
+  missed, not only pt-081; the rough picture had been 1.2 to 3 times too bright. The band is therefore judged at 1,024
+  px on all five levels. A phone draws the play view above 1,000 px wide, so this size is nearer to play than 512.
 - **Future echoes**: the five stored stills rest on their horizon, so none shows one. pt-058 (N 18, frame 9; about 170
   px of future echoes at 256) and pt-093 at tick 9 (four, about 40 px at 512) carry the glass side; both are measured.
 - Echo masks by tick band: a triangle belongs to tick t when its three vertices do.

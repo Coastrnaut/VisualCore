@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests",
+    "PendulumTimeglassExperienceTests/PendulumTimeglassStillTests",
+    "--result-name",
+    "r03g1905-safety-27-x-r2"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests PendulumTimeglassExperienceTests/PendulumTimeglassStillTests --result-name r03g1905-safety-27-x-r2",
+  "elapsed_seconds": 23.176,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:23:04+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.sim-27-safety-x-r2.log",
+  "log_sha256": "03a962b0cba40a1f26a242dfcf1d976dd3d3c78f3e524a5c4cf6388359acdfa6",
+  "name": "sim-27-safety-x-r2",
+  "started": "2026-12-27T02:22:41+00:00",
+  "timed_out": false
+}

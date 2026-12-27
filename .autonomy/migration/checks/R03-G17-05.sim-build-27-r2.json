@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "build-for-testing"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g1606/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing",
+  "elapsed_seconds": 73.838,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:19:46+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.sim-build-27-r2.log",
+  "log_sha256": "37c8c9fa79627b4cb267bf5fb8d9dac20d1b1613ae5fdba0c8c601e0f2852f7b",
+  "name": "sim-build-27-r2",
+  "started": "2026-12-27T02:18:32+00:00",
+  "timed_out": false
+}

@@ -155,13 +155,16 @@ the tests, not evidence.
   - Expected: no difference against `0579eafa2` in the game's folder and `docs/apps/pendulum-timeglass`. The public API
     equals its baseline; N is the printed count.
   - Check: `baseline` (row 1), `api-before` (row 3).
-  - Requirements: FR-R03G1905-011, FR-R03G1905-012. Depends on: none. — Verified 2026-12-26: `baseline` exit 0 with no difference, N = 6,583 (`api-before`); R03-G17-05's levelled lift was at HEAD.
+  - Requirements: FR-R03G1905-011, FR-R03G1905-012. Depends on: none. — Verified 2026-12-26: `baseline` exit 0 with no
+    difference, N = 6,583 (`api-before`); R03-G17-05's levelled lift was at HEAD.
 - [X] T-R03G1905-002 (lead) Reproduce the model and store the game's documented declarations before any edit.
   - Expected: exit 0, every line "reproduced yes", prediction digest
     `fd0873c85830850d8349dc8824283e15c823f2550d7db9053fbcab4e4b7cb695`; `git status` shows no new change. The
     declaration scan prints 281 public declarations, 0 undocumented (read at tasks time).
   - Check: `model` (row 2), `documented-decls-before` (row 4).
-  - Requirements: SC-R03G1905-003, SC-R03G1905-004. Depends on: T-001. — Verified 2026-12-26: `model` exit 0, prediction digest fd0873c8… as planned (the model prints no "reproduced yes" line, the digest is the proof); `documented-decls-before` 281, 0 undocumented.
+  - Requirements: SC-R03G1905-003, SC-R03G1905-004. Depends on: T-001. — Verified 2026-12-26: `model` exit 0, prediction
+    digest fd0873c8… as planned (the model prints no "reproduced yes" line, the digest is the proof);
+    `documented-decls-before` 281, 0 undocumented.
 - [ ] T-R03G1905-003 (lead) Write the four briefs: files, contracts, data-model rows, model values, §Rules for every
   file, the texts the grep checks read, the levelled form, and the hand-over folder of each agent.
   - Expected: no file stands in two briefs; the brief of C names no implementation file and that of A no Swift source of
@@ -180,23 +183,28 @@ Blocks every story: the scene code uses `TickBlend`. Drafting of the stories may
   - Expected: over 11,400 pairs forward and mirrored backward frames are equal bit for bit (0 mismatches); the travel
     form differs in 176, so the test can fail.
   - Check: `host-params` (row 5), at T-006.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-012, SC-R03G1905-004. Depends on: T-003. — Verified 2026-12-26: `host-params` exit 0, 6 tests.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-012, SC-R03G1905-004. Depends on: T-003. — Verified 2026-12-26:
+    `host-params` exit 0, 6 tests.
 - [X] T-R03G1905-005 (A) Draft `TickBlend.swift`: the 8 public declarations of the contract, each with `///` range, cost
   and determinism; no GLSL, no clock, no allocation.
   - Expected: the contract's names and refusals exactly; nothing about pendulums or loops in the text.
   - Check: `host-params` (row 5), `documented-api` (row 7), at T-006.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-012. Depends on: T-004. — Verified 2026-12-26: `host-params` and `documented-api` exit 0; 8 declarations.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-012. Depends on: T-004. — Verified 2026-12-26: `host-params` and
+    `documented-api` exit 0; 8 declarations.
 - [X] T-R03G1905-006 (lead) Open the lift window, install both files and test them.
   - Expected: 6 tests pass; the whole Parameters target passes with 6 more tests than before; no undocumented
     declaration; no expression over 100 ms in the two files.
   - Check: `host-params`, `host-params-all`, `documented-api`, `type-check-scan-vc` (rows 5 … 8).
-  - Requirements: FR-R03G1905-012, SC-R03G1905-004. Depends on: T-005. — Verified 2026-12-26: `host-params` 6 tests, `host-params-all` 96 (90 before), `documented-api` and `type-check-scan-vc` exit 0, no warning in the two files.
+  - Requirements: FR-R03G1905-012, SC-R03G1905-004. Depends on: T-005. — Verified 2026-12-26: `host-params` 6 tests,
+    `host-params-all` 96 (90 before), `documented-api` and `type-check-scan-vc` exit 0, no warning in the two files.
 - [X] T-R03G1905-007 (lead) Update the API baseline and `Packages/VisualCore/README.md`, then commit source, tests,
   baseline and README together and close the window.
   - Expected: the baseline diff is exactly 8 added lines, all `TickBlend`; the count is N + 8. The README paragraph says
     what the type is for, its cost, and that there is no GLSL form.
   - Check: `api-update`, `api` (rows 9, 10), `readme-lift` (row 36).
-  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-006. — Verified 2026-12-26: `api` exit 0, 6,591 declarations (N + 8), baseline diff +8 / −0; `readme-lift` exit 0; the baseline was updated by the lift chain, not as an own run-check.
+  - Requirements: FR-R03G1905-012, SC-R03G1905-008. Depends on: T-006. — Verified 2026-12-26: `api` exit 0, 6,591
+    declarations (N + 8), baseline diff +8 / −0; `readme-lift` exit 0; the baseline was updated by the lift chain, not
+    as an own run-check.
 - [ ] T-R03G1905-008 (lead) Run the ProjectM reference regression in its two chunks, because VisualCore changed.
   - Work: create `<export>` from the lift commit and `<clone>` (quickstart); chunk 1 runs in the repository, chunk 2 in
     the clone.
@@ -208,7 +216,8 @@ Blocks every story: the scene code uses `TickBlend`. Drafting of the stories may
   tests also `VisualCoreTestSupport`).
   - Expected: only the two Pendulum Timeglass scene targets differ; no foreign hunk is staged.
   - Check: `host-build` (row 13), at T-010; `git diff` read.
-  - Requirements: FR-R03G1905-010. Depends on: T-007. — Verified 2026-12-26: commit ca7d9fdf2; `host-build` exit 0; only the scene target and its tests differ in the manifest.
+  - Requirements: FR-R03G1905-010. Depends on: T-007. — Verified 2026-12-26: commit ca7d9fdf2; `host-build` exit 0; only
+    the scene target and its tests differ in the manifest.
 - [X] T-R03G1905-010 (lead) Write and run `PendulumTimeglassLookProbeTests.swift`: it prints, asserts nothing, and calls
   only the scene API that exists.
   - Work: print run lengths and totals per row, the camera-fraction band of the echoes, bob and mark widths in pixels at
@@ -216,7 +225,9 @@ Blocks every story: the scene code uses `TickBlend`. Drafting of the stories may
   - Expected: rows 0 … 3 hold 407,978, 316,058, 245,634 and 190,818 coded vertices; the side rings of the undeformed rod
     lie at 0.03. A surprise goes through the model before any look value changes.
   - Check: `host-build`, `probe` (rows 13, 14).
-  - Requirements: FR-R03G1905-003, FR-R03G1905-007, SC-R03G1905-003. Depends on: T-009. — Verified 2026-12-26: commit ca7d9fdf2; `probe` exit 0: 407,978, 316,058, 245,634 and 190,818 coded vertices with 0 mismatches, side rings at 0.03, every acceptance line "yes".
+  - Requirements: FR-R03G1905-003, FR-R03G1905-007, SC-R03G1905-003. Depends on: T-009. — Verified 2026-12-26: commit
+    ca7d9fdf2; `probe` exit 0: 407,978, 316,058, 245,634 and 190,818 coded vertices with 0 mismatches, side rings at
+    0.03, every acceptance line "yes".
 
 **Checkpoint:** the lift is committed and proved; the numbers the drafts rely on are measured.
 
@@ -238,7 +249,8 @@ count"; `TimeglassLitKey` "nil is the backdrop quad".
     brass fronts may reach 0.25).
   - Check: `host-look` (row 15), at T-031.
   - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-007, SC-R03G1905-003, SC-R03G1905-009. Depends on:
-    T-003. — Verified 2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and `host-look-all` (75 tests in 6 suites).
+    T-003. — Verified 2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2
+    suites) and `host-look-all` (75 tests in 6 suites).
 - [X] T-R03G1905-012 [P] [US1] (B) Draft the types: palettes, variety, look values and look table, part classes and
   programs, `TimeglassPartCodes`, and the machinery, glass and backdrop branches of `TimeglassShading`.
   - Work: data model quotes for the look: "table below; checked in research D8's order"; `TimeglassShadeInputs` "the
@@ -246,7 +258,9 @@ count"; `TimeglassLitKey` "nil is the backdrop quad".
     public field has its own `///` line.
   - Expected: all shared terms are calls, no lamp arithmetic here.
   - Check: `host-look` (row 15), `pt-no-lamp-copy` (row 21), at T-031 and T-032.
-  - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-007, FR-R03G1905-008. Depends on: T-003. — Verified 2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
+  - Requirements: FR-R03G1905-001 … FR-R03G1905-003, FR-R03G1905-007, FR-R03G1905-008. Depends on: T-003. — Verified
+    2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest
+    79133aac…c756d as predicted.
 - [ ] T-R03G1905-013 [P] [US1] (D) Draft the shader file's frame, the machinery and backdrop programs and the drawing's
   skeleton.
   - Work: `PendulumTimeglassShaders` (`programSource(classIndex:)`, which does not throw; three merged
@@ -279,14 +293,17 @@ pt-058 at frame 9 and the target of pt-093 at tick 9 show future echoes in the g
   - Expected: every weight within 0.35 … 1; presence sums to 1 at every frame of N 16 … 20; exactly one glowing echo per
     stack at rest, at most two in a transition; 0 vertices outside their tick's band.
   - Check: `host-look` (row 15), at T-031.
-  - Requirements: FR-R03G1905-004, FR-R03G1905-007, SC-R03G1905-002, SC-R03G1905-003. Depends on: T-011. — Verified 2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and `host-look-all` (75 tests in 6 suites).
+  - Requirements: FR-R03G1905-004, FR-R03G1905-007, SC-R03G1905-002, SC-R03G1905-003. Depends on: T-011. — Verified
+    2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and
+    `host-look-all` (75 tests in 6 suites).
 - [X] T-R03G1905-016 [P] [US2] (B) Draft `TimeglassPresent`, `echoTick`, `presence(tick:)`, `sand(tick:)` and the echo
   branch of `emission` and `color`.
   - Work: data model: "share 0 ..< 1, exactly 0 at rest; τ = tick + share". The fade is `SurfaceShading.ghostFade`; the
     pulse amplitude is multiplied by the sand weight, so the future does not pulse.
   - Expected: no fade curve of its own.
   - Check: `host-look` (row 15), `pt-no-blend-copy` (row 22), at T-031 and T-032.
-  - Requirements: FR-R03G1905-004, FR-R03G1905-007. Depends on: T-012. — Verified 2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
+  - Requirements: FR-R03G1905-004, FR-R03G1905-007. Depends on: T-012. — Verified 2026-12-26: commit ca7d9fdf2;
+    `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
 - [ ] T-R03G1905-017 [P] [US2] (D) Draft the echo program: the tick is read from the tick's depth in object space,
   weight by `vc_ghostFade`, presence emission, sand and glass tints; opaque and depth tested.
   - Expected: 18 uniform vectors; no blending state is set.
@@ -313,13 +330,16 @@ shows both bobs on mark 4 and no red part.
   - Expected: over the 200 scenes the starts give 236 present echoes, 59 lit marks, 0 rings, 19 contacts, 81 unsynced
     and 420 of 881 held sectors; the targets 236, 236, 236, 0, 100 synced and 474 of 881.
   - Check: `host-look` (row 15), at T-031.
-  - Requirements: FR-R03G1905-005, FR-R03G1905-007, SC-R03G1905-003. Depends on: T-015. — Verified 2026-12-26: commit ca7d9fdf2; `host-look` prints starts 236, 59, 0, 19, 81 unsynced, 420 of 881 and targets 236, 236, 236, 0, 100 synced, 474 of 881; also green in `host-look-all`.
+  - Requirements: FR-R03G1905-005, FR-R03G1905-007, SC-R03G1905-003. Depends on: T-015. — Verified 2026-12-26: commit
+    ca7d9fdf2; `host-look` prints starts 236, 59, 0, 19, 81 unsynced, 420 of 881 and targets 236, 236, 236, 0, 100
+    synced, 474 of 881; also green in `host-look-all`.
 - [X] T-R03G1905-020 [P] [US3] (B) Draft `TimeglassStateUniforms` and the dial, mark, ring and contact branches.
   - Work: data model: "from records, level and present only". On-mark "m(a) · (1 − share) + m(a + 1) · share"; verdict
     "0, 1 or 2 from the record's prefix", "never from positions".
   - Expected: no state is computed twice; no rule of the play is written again.
   - Check: `host-look` (row 15), at T-031.
-  - Requirements: FR-R03G1905-005, FR-R03G1905-007. Depends on: T-016. — Verified 2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
+  - Requirements: FR-R03G1905-005, FR-R03G1905-007. Depends on: T-016. — Verified 2026-12-26: commit ca7d9fdf2;
+    `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
 - [ ] T-R03G1905-021 [P] [US3] (D) Draft the dial, marks and verdict programs and
   `setStates(_:states:kind:index:coded:)`.
   - Work: each draw writes its own part's states; a part whose key failed to code writes count 0 or L = −1 in that draw,
@@ -350,13 +370,16 @@ frame i of pt-058's swap equals the mirrored backward frame byte for byte.
     keeps its own distance from the axis (0.03 on the side rings) within 1e-12 over the 12 reach pairs and d −6 … 6;
     beat periods 218 … 267; Δ is 0 while held; the Reduce Flashing graph has half the intensity and the limiter pass.
   - Check: `host-look` (row 15), at T-031.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-004, SC-R03G1905-006. Depends on: T-019. — Verified 2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and `host-look-all` (75 tests in 6 suites).
+  - Requirements: FR-R03G1905-006, FR-R03G1905-009, SC-R03G1905-004, SC-R03G1905-006. Depends on: T-019. — Verified
+    2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and
+    `host-look-all` (75 tests in 6 suites).
 - [X] T-R03G1905-024 [P] [US4] (B) Draft `deformed`, `pulse`, `breath`, the shifts, rod gain, slide and turn.
   - Work: rod gain "√(1.22² + (d + Δ_k)²) ÷ √(1.22² + d²)", not clamped over the caps; the share is
     `TickBlend.progress`; slide −0.5 · share.
   - Expected: no easing curve in the game.
   - Check: `host-look` (row 15), `pt-no-blend-copy` (row 22), at T-031 and T-032.
-  - Requirements: FR-R03G1905-006, FR-R03G1905-009. Depends on: T-020. — Verified 2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
+  - Requirements: FR-R03G1905-006, FR-R03G1905-009. Depends on: T-020. — Verified 2026-12-26: commit ca7d9fdf2;
+    `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
 - [ ] T-R03G1905-025 [P] [US4] (D) Draft the deforming pendulum and cursor programs, `setTransition`, `setBeat`,
   `setReduceMotion`, `setReduceFlashing` and the glow scene with `static glow(of:)`.
   - Work: a transition writes uniforms only and rebuilds no buffer; Reduce Motion cuts to the end of the step and
@@ -386,13 +409,16 @@ and iOS 27.2, and tier 3 draws without glow.
     order, one of them with an early value out of range and a late NaN (the NaN is named); glowing classes 0.55 … 0.96;
     tier 3 has no glow. The pin comparison stands in `#if DEBUG`.
   - Check: `host-look`, `host-look-pin` (rows 15, 17), at T-031 and T-032.
-  - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-005, SC-R03G1905-007. Depends on: T-023. — Verified 2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and `host-look-all` (75 tests in 6 suites).
+  - Requirements: FR-R03G1905-009, FR-R03G1905-010, SC-R03G1905-005, SC-R03G1905-007. Depends on: T-023. — Verified
+    2026-12-26: commit ca7d9fdf2; its tests passed in `host-look`, `host-look-a2` (40 tests in 2 suites) and
+    `host-look-all` (75 tests in 6 suites).
 - [X] T-R03G1905-028 [P] [US5] (B) Draft the four tiers, `lines()`, `encoded()`, `digest`, the refusals and
   `governor(level:budget:)`.
   - Work: data model: "tiers 0 … 3; count equals the scene's detail rows". The budget is in seconds, default 1/60.
   - Expected: the predicted digest of §RECORD rule.
   - Check: `host-look` (row 15), at T-031.
-  - Requirements: FR-R03G1905-009 … FR-R03G1905-011. Depends on: T-024. — Verified 2026-12-26: commit ca7d9fdf2; `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
+  - Requirements: FR-R03G1905-009 … FR-R03G1905-011. Depends on: T-024. — Verified 2026-12-26: commit ca7d9fdf2;
+    `host-look` (40 tests), `pt-no-lamp-copy` and `pt-no-blend-copy` exit 0; digest 79133aac…c756d as predicted.
 - [ ] T-R03G1905-029 [P] [US5] (D) Complete the drawing: `setLook`, the refusal and fallback routes (`r3-g19.look`),
   `releaseGPU`, the witnesses and the snapshot seam under `#if DEBUG || VISUALCORE_AUTOMATION`.
   - Expected: a program that does not build draws the flat scene of R03-G19-04; a refused look never reaches the
@@ -420,20 +446,25 @@ and iOS 27.2, and tier 3 draws without glow.
     reason is written in the tick.
   - Check: `host-build-r2` (row 13), `level-lift` (row 44), `host-look`, `host-look-a2` (rows 15, 16).
   - Requirements: FR-R03G1905-001 … FR-R03G1905-010, SC-R03G1905-003 … SC-R03G1905-005, SC-R03G1905-009. Depends on:
-    T-007, T-010, T-027, T-028, T-R03G1705-013. — Verified 2026-12-26: `host-build-r2`, `level-lift` (one Swift and one GLSL line), `host-look` and `host-look-a2` exit 0; both runs print digest 79133aac…c756d, the predicted one.
+    T-007, T-010, T-027, T-028, T-R03G1705-013. — Verified 2026-12-26: `host-build-r2`, `level-lift` (one Swift and one
+    GLSL line), `host-look` and `host-look-a2` exit 0; both runs print digest 79133aac…c756d, the predicted one.
 - [X] T-R03G1905-032 (lead) Pin the look digest, prove that the scene did not move, and commit scene code and tests.
   - Expected: the pin suite passes; the whole scene target passes with its five digests; lines 369 … 373 of the scene
     tests equal the base; scene, compiler, kernel and flat drawing are unchanged; no shared formula is copied.
   - Check: `host-look-pin`, `host-look-all`, `pt-scene-pins`, `scene-sources-unchanged`, `pt-no-lamp-copy`,
     `pt-no-blend-copy` (rows 17 … 22).
-  - Requirements: FR-R03G1905-010 … FR-R03G1905-012, SC-R03G1905-007. Depends on: T-031. — Verified 2026-12-26: commit ca7d9fdf2; `host-look-pin` 1 test, `host-look-all` 75 tests in 6 suites, `pt-scene-pins`, `scene-sources-unchanged`, `pt-no-lamp-copy`, `pt-no-blend-copy` exit 0.
+  - Requirements: FR-R03G1905-010 … FR-R03G1905-012, SC-R03G1905-007. Depends on: T-031. — Verified 2026-12-26: commit
+    ca7d9fdf2; `host-look-pin` 1 test, `host-look-all` 75 tests in 6 suites, `pt-scene-pins`, `scene-sources-unchanged`,
+    `pt-no-lamp-copy`, `pt-no-blend-copy` exit 0.
 - [X] T-R03G1905-033 (lead) `Package.swift`, second step (the experience target and its tests: the four products of
   T-009 and `VisualCoreEffects` with `.when(platforms: [.iOS])`), and install D's two and A's three files; commit.
   - Work: on macOS these files compile empty, so this commit is pushed only after row 25 has passed.
   - Expected: every new public declaration is documented; the count is 430 (281 before, 149 of this gate, measured
     at analyze; a different contract count is explained in the tick); no `vc_` copy.
   - Check: `pt-no-vc-copy`, `documented-decls` (rows 23, 32).
-  - Requirements: FR-R03G1905-008, FR-R03G1905-011, FR-R03G1905-012. Depends on: T-029, T-030, T-032. — Verified 2026-12-26: commit 4238b98d2; `pt-no-vc-copy` exit 0, `documented-decls` 430 lines. Not pushed before row 25 (first iOS compile) has passed.
+  - Requirements: FR-R03G1905-008, FR-R03G1905-011, FR-R03G1905-012. Depends on: T-029, T-030, T-032. — Verified
+    2026-12-26: commit 4238b98d2; `pt-no-vc-copy` exit 0, `documented-decls` 430 lines. Not pushed before row 25 (first
+    iOS compile) has passed.
 
 ## Phase 9: One iOS 27.2 pass and the stills (lead)
 
@@ -720,3 +751,10 @@ step; the list here is quoted as "analyze A1" and so on.
 - **A30**: a refused look never reaches the drawing; the flat fallback belongs to programs and buffers (T-029, T-030).
 - **A31**: `FieldRangeCheck.firstRefusal` names a non-finite value before any value out of range; T-027 tests it. The
   equal outer colour, radius and falloff of the backdrops are a table property, not a refusal.
+- **A32** (first iOS 27.2 pass, 2026-12-26): `sim-27-safety-x` failed, because the over-quota test drew at 4,736 px,
+  where the lit targets alone exceed the 256 MiB budget and the flat fallback draws. The test now makes the graph
+  heavier at 2,048 px until the validator refuses it (16 passes); `sim-27-safety-x-r2` passes. The game did not change.
+- **A33** (same pass): `stills-27-x` failed on the glow band of pt-021, pt-041, pt-061 and pt-081 at 512 px (0.0143,
+  0.0146, 0.0133, 0.0073 against 0.02). As research D10 had ruled beforehand, the measuring draw grows and neither the
+  threshold nor a look number changes: SC-R03G1905-005 is judged at 1,024 px on all five levels. The failed record
+  stays.

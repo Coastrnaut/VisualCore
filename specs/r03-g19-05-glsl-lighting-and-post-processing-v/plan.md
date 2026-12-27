@@ -229,7 +229,8 @@ cause: up to 44 echoes, four dials, four bobs and rings compete, and the glow of
 player must align. Signs we would have ignored: `lit-order` passes on means while pt-081's shadows cover fewer than 4
 pixels and are printed as skipped; the glow band rises where two stacks are one unit apart.
 Prevention in this plan: only three classes may exceed 0.25; ghosts fade in 6 ticks to a floor; the shadow must be
-below the bed and its lit badge above every capped class in every still; order and glow band are measured at 512 px;
+below the bed and its lit badge above every capped class in every still; order is measured at 512 px and the glow band
+at 1,024 px (A33);
 skipped classes are listed in the tick, and an ordered class (shadow, present echo, lit mark, ring, past and future
 echo) skipped in every scene that holds it fails `litStillsShowTheLook`; the lead looks at each still at full size and
 records

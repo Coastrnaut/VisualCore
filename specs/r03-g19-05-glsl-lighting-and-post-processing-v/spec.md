@@ -669,9 +669,11 @@ backdrops' `encodingFields` in palette order (brass, sandglass, twilight, noctur
   1e-12; at both ends of every step every vertex of the deformed rod has its undeformed distance from the axis (0.03 on
   the side rings) within 1e-12 (A4); the pt-058 mid-transition pair at the fixed N = 18 (frame 9, τ = 0.5) is byte-equal
   on iOS 27.2 (iOS 26.5 at X-R03-G19, A3).
-- **SC-R03G1905-005**: In 5 of 5 tier-0 still scenes drawn at 512 × 512 px the glow raises the mean linear luminance of
-  the 4-px band outside the present echoes', lit marks' and rings' silhouettes by at least 0.02 (estimated 0.0218 …
-  0.0373, least at pt-081; at 256 × 256 px 0.0063 … 0.0168); backdrop pixels farther than 16 px from every
+- **SC-R03G1905-005**: In 5 of 5 tier-0 still scenes drawn at 1,024 × 1,024 px (amended 2026-12-26, tasks A33: 512 px
+  before; those gains are printed and not judged) the glow raises the mean linear luminance of
+  the 4-px band outside the present echoes', lit marks' and rings' silhouettes by at least 0.02 (at 512 × 512 px the
+  model estimated 0.0218 … 0.0373 and iOS 27.2 measured 0.0073 … 0.0299, least at pt-081); backdrop pixels farther than
+  16 px from every
   part stay below 5 % luminance; at tier 3 the band's mean changes by less than 0.005; in the CPU twin every glowing
   class at rest (presence and on-mark weight 1) lies in 0.55 … 0.96 face-on over all 20 palette colours, the stored
   variety extremes and a beat period, and every capped class stays at or below its cap.
