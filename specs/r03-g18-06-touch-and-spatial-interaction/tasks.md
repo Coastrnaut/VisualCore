@@ -324,7 +324,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 ### Manifest, model and the frame of the pure layer
 
-- [ ] T-R03G1806-014 (lead) Package manifest and the starter fixture.
+- [X] T-R03G1806-014 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json` (schema 1, no
     transcripts; agent G owns it afterwards).
@@ -335,7 +335,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `host-build-r2` (row 8 again): `timeout 540 swift build --package-path Packages/ExperiencesRound03
     --build-tests`.
   - Requirements: plan §Targets.
-  - Depends on: T-R03G1806-010 (nothing of the game before the lift commit), T-R03G1806-013.
+  - Depends on: T-R03G1806-010 (nothing of the game before the lift commit), T-R03G1806-013. — Verified 2026-12-27: `host-build-r2` exit 0; `VisualCoreUI` in the drawing target and its tests, `Fixtures` in the scene tests, no other target.
 - [ ] T-R03G1806-015 (lead) Repeat the planning model.
   - Files: none.
   - Work: one row per view and one for the visible points, one after the other and alone on the machine, because the
@@ -397,7 +397,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-006.
   - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-019 [P] (agent J) Tests of pickables and controls, written first.
+- [X] T-R03G1806-019 [P] (agent J) Tests of pickables and controls, written first.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverReachTests.swift` (new).
   - Work:
     - `pickablesCoverEverySourceAndMark`: over the 100 starts the ids are exactly those of the level (100 + k, 200 + k,
@@ -409,8 +409,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: they pass at T-047.
   - Check: none here.
   - Requirements: FR-002.
-  - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-020 (agent C) Pickables, `pick` and `control`.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
+- [X] T-R03G1806-020 (agent C) Pickables, `pick` and `control`.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverPicking.swift` (new).
   - Work: `WeaveMark`, `WeaveControl`, `WeavePick`, the seven ids, `pickables`, `elementPickables`, `pick`, `control`,
     `cell(of:level:)` by contracts/interaction.md §Picking and research D6. `pick` asks `ScenePicker.touchHit` with ids
@@ -418,7 +418,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: T-019 passes at T-047; at most 26 pickables by the rules.
   - Check: none here.
   - Requirements: FR-002.
-  - Depends on: T-R03G1806-019.
+  - Depends on: T-R03G1806-019. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
 
 ## Phase 3: US1 — Slide a source one cell (P1) — MVP
 
@@ -426,7 +426,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 **Independent test:** scripted drags on ww-021, ww-026 and ww-081 give exactly the expected moves and fingerprints.
 
-- [ ] T-R03G1806-021 [P] [US1] (agent J) Tests of the direction chooser (counterexample 3).
+- [X] T-R03G1806-021 [P] [US1] (agent J) Tests of the direction chooser (counterexample 3).
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverReachTests.swift`.
   - Work: over every movable source of the 515 states of the stored solutions, at 390 × 844, 1024 × 768 and 844 × 390:
     `straightDragsReadRight` (1, 1.5, 2 and 3 steps), `turnedDragsReadRight` (5° and 8°),
@@ -437,15 +437,15 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     T-047.
   - Check: none here.
   - Requirements: FR-003.
-  - Depends on: T-R03G1806-019.
-- [ ] T-R03G1806-022 [US1] (agent C) `WeaveDrawnStep` and `WeaveStepChooser`.
+  - Depends on: T-R03G1806-019. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
+- [X] T-R03G1806-022 [US1] (agent C) `WeaveDrawnStep` and `WeaveStepChooser`.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverPicking.swift`.
   - Work: `candidates` ("At most 6 per drag, each at least 8 points long", at most 7 projections) and `axis`: the
     smallest angle, then the larger of `moveFraction` times the drawn step and 10 points.
   - Expected: T-021 passes at T-047.
   - Check: none here.
   - Requirements: FR-003.
-  - Depends on: T-R03G1806-020, T-R03G1806-021.
+  - Depends on: T-R03G1806-020, T-R03G1806-021. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
 - [ ] T-R03G1806-023 [P] [US1] (agent G) Move transcripts and the ends of a carry.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
@@ -488,7 +488,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 **Independent test:** scripted sweeps on ww-001 and ww-026 give exactly the expected turns and fingerprints.
 
-- [ ] T-R03G1806-025 [P] [US2] (agent J) Tests of the ring twist.
+- [X] T-R03G1806-025 [P] [US2] (agent J) Tests of the ring twist.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverReachTests.swift`.
   - Work: `twistNeedsRoomOnTheScreen`: nil for all 169 sources at 390 × 844; for ww-001 at 1024 × 768 not nil outside 22
     points of the centre and nil inside. `clockwiseFromAboveIsPlusOne`, also with the camera turned by π.
@@ -496,15 +496,15 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: they pass at T-047.
   - Check: none here.
   - Requirements: FR-004.
-  - Depends on: T-R03G1806-021.
-- [ ] T-R03G1806-026 [US2] (agent C) `twist`.
+  - Depends on: T-R03G1806-021. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
+- [X] T-R03G1806-026 [US2] (agent C) `twist`.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverPicking.swift`.
   - Work: `RingTwist` with the source's centre, axis (0, −1, 0), radius 0.30 and `minimumExtent: touchRadius`, then
     `usable(at:touchRadius:)`, at the state of the touch-down snapshot (research D4).
   - Expected: T-025 passes at T-047.
   - Check: none here.
   - Requirements: FR-004.
-  - Depends on: T-R03G1806-022, T-R03G1806-025.
+  - Depends on: T-R03G1806-022, T-R03G1806-025. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
 - [ ] T-R03G1806-027 [P] [US2] (agent G) Dial transcripts and fixed sources.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
@@ -536,7 +536,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 **Independent test:** 64 fixture points on each of 3 levels pick what an independent ray test names, and camera
 transcripts leave the play fingerprint unchanged.
 
-- [ ] T-R03G1806-029 [P] [US3] (agent J) Picking against the ray test, and the proof that every source can be touched.
+- [X] T-R03G1806-029 [P] [US3] (agent J) Picking against the ray test, and the proof that every source can be touched.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverReachTests.swift`.
   - Work:
     - `sixtyFourPointsPerLevel` (SC-002): ww-001, ww-061 and ww-081 at 390 × 844, radius 22; the expected side is a
@@ -550,7 +550,7 @@ transcripts leave the play fingerprint unchanged.
     s, every third level stays and the test's text says so.
   - Check: none here.
   - Requirements: FR-002; SC-002.
-  - Depends on: T-R03G1806-025.
+  - Depends on: T-R03G1806-025. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
 - [ ] T-R03G1806-030 [P] [US3] (agent G) Taps, readings and the camera.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
@@ -586,7 +586,7 @@ transcripts leave the play fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-005, FR-006, FR-007.
   - Depends on: T-R03G1806-028, T-R03G1806-031.
-- [ ] T-R03G1806-033 [P] [US3] (agent H) Tests of the highlight twin, written first.
+- [X] T-R03G1806-033 [P] [US3] (agent H) Tests of the highlight twin, written first.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverHighlightTwinTests.swift` (new).
   - Work: 7 tests over every `WeavePartClass` and the four looks, with fixed directions that face the viewer:
     `zeroGainIsBitEqual` (0, negative and non-finite), `meanRisesPerRole` (at least 0.05 at 0.5; the mean at 1.0 not
@@ -596,15 +596,15 @@ transcripts leave the play fingerprint unchanged.
     at T-047.
   - Check: none here.
   - Requirements: FR-007; SC-007 (host part).
-  - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-034 [US3] (agent F) The highlight term of the CPU twin.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: installed at T-047; `twin-host` exit 0, 7 tests, and `look-pins` 93 tests with every recorded digest unchanged.
+- [X] T-R03G1806-034 [US3] (agent F) The highlight term of the CPU twin.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeaveShading.swift`.
   - Work: `highlightRole(_:look:source:)` and `colour(…, highlight: Double = 0)` by contracts/interaction.md §Highlight.
     `WeaveShading.constants` does not change.
   - Expected: T-033 passes at T-047.
   - Check: none here.
   - Requirements: FR-007; SC-007.
-  - Depends on: T-R03G1806-033.
+  - Depends on: T-R03G1806-033. — Verified 2026-12-27: installed at T-047; `twin-host` exit 0, 7 tests, and `look-pins` 93 tests with every recorded digest unchanged.
 - [ ] T-R03G1806-035 [P] [US3] (agent H) Highlight parity on the simulator, written before the shaders.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/ExperienceTests/WavefrontWeaverHighlightParityTests.swift`
     (new).
@@ -780,7 +780,7 @@ keeps at least 10 frames between two drawn state changes.
 
 ## Phase 8: Install, measure and pin (lead)
 
-- [ ] T-R03G1806-047 (lead) Install the pure pieces and settle the two early risks (P2, P4) before the controller.
+- [X] T-R03G1806-047 (lead) Install the pure pieces and settle the two early risks (P2, P4) before the controller.
   - Files: those of T-020 with T-022 and T-026, T-034, T-033, and agent J's file without `touchReachesItsControl`.
   - Expected: 14 reach tests, 64 of 64 points three times, every source touchable in the 515 states; 7 twin tests; the
     scene pins untouched. A source that cannot be touched is a finding, not a smaller test. Commit.
@@ -791,7 +791,7 @@ keeps at least 10 frames between two drawn state changes.
   - Check: `ww-pins` (row 24): `python3 scripts/compare_line_range.py <base>
     Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift 251 257`.
   - Requirements: FR-002, FR-003, FR-004, FR-007; SC-002, SC-007.
-  - Depends on: T-R03G1806-014, T-R03G1806-026, T-R03G1806-029, T-R03G1806-034.
+  - Depends on: T-R03G1806-014, T-R03G1806-026, T-R03G1806-029, T-R03G1806-034. — Verified 2026-12-27: `reach-host` 15 tests, `twin-host` 7 tests, `ww-pins` exit 0. `touchReachesItsControl` (T-048) ran in the same installation, because the controller was ready.
 - [ ] T-R03G1806-048 (lead) Install the controller, the input map and their tests.
   - Files: those of agents D, E and G, and `touchReachesItsControl`.
   - Expected: every test named in T-017, T-023, T-027, T-030, T-038 and T-042 passes, 47 in one suite; 15 reach tests;

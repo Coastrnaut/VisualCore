@@ -17,6 +17,13 @@
 // - nodeBead: lamp(pearl, 0.15, nodeCore · nodeGlow · gain), uncapped.
 // The caller then takes `LitShading.fitted` and `LitShading.encode` (a shell is premultiplied after both). Nothing
 // here reads time, randomness or global state; the beat is an integer argument.
+//
+// Highlight — feature R03-G18-06 T-R03G1806-034 (FR-R03G1806-007; research D7; contract
+// specs/r03-g18-06-touch-and-spatial-interaction/contracts/interaction.md §Highlight). With s the strength of the gain
+// (`SelectionHighlight.strength`) above 0, the class's role colour (`highlightRole`) times s is added to the colour
+// above: a capped class is capped again at `SelectionHighlight.raisedCap` of its cap (0.40), and ringBlaze, uncapped,
+// goes through `LitShading.saturatedIfWhite`. A strength of 0 or a class without a role returns the colour above
+// unchanged, bit for bit. No constant is new, so `constants` and the look digest stay as they were.
 import Foundation
 import VisualCoreMath
 import VisualCoreParameters
@@ -154,13 +161,87 @@ public enum WeaveShading {
     /// The class colour at a normal, toward the viewer: linear RGB after the class's cap and before the fit (formulas
     /// in the file header). `source` is read by bodies, oscillators and shells; `v` by shells; `gain` by oscillators,
     /// shells and beads; `variety` by beads. `.backdrop` is no surface and gives black (0, 0, 0): callers use
-    /// `backdrop(q:palette:look:)`.
+    /// `backdrop(q:palette:look:)`. `highlight` is the selection's gain (R03-G18-06): above 0 it adds the role colour
+    /// times its strength and raises the class's cap (file header); 0, the default, is bit-equal to R03-G18-05.
     ///
-    /// Range: any vectors (a zero normal or view gives the guarded shared terms, never NaN), finite `gain` ≥ 0;
-    /// channels ≥ 0; only ringBlaze and nodeBead may exceed 1. Cost: O(1). Deterministic.
+    /// Range: any vectors (a zero normal or view gives the guarded shared terms, never NaN), finite `gain` ≥ 0, any
+    /// `highlight` (non-finite or ≤ 0 counts as 0, above 1 as 1); channels ≥ 0; only ringBlaze and nodeBead may exceed
+    /// 1. Cost: O(1). Deterministic. GLSL twin of the highlight `ww_highlighted`.
     public static func colour(_ part: WeavePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: WeaveLook, variety: WeaveVariety, source: Int, v: Double,
-                              gain: Double) -> SIMD3<Double> {
+                              gain: Double, highlight: Double = 0) -> SIMD3<Double> {
+        let plain: SIMD3<Double> = plainColour(part, normal: normal, toViewer: toViewer, look: look, variety: variety,
+                                               source: source, v: v, gain: gain)
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else { return plain }
+        let role: SIMD3<Double> = highlightRole(part, look: look, source: source)
+        guard role != .zero else { return plain }
+        let added: SIMD3<Double> = plain + role * strength
+        guard let cap = highlightCap(part) else { return LitShading.saturatedIfWhite(added, role: role) }
+        return LitShading.capLuminance(added, cap: cap)
+    }
+
+    /// The role colour a highlight adds to a class, linear RGB: pearl for the rings, steel for the quiet frame and the
+    /// locked hand, the warn colour for the burning frame, the body's own tint for ball and block, the source's hue for
+    /// the oscillator, frosted for the turnable hand; zero for bed, rock, shell, beads and backdrop, which are never
+    /// lit.
+    ///
+    /// Range: any class, checked look, any `source` (reduced modulo 4; read by bodies and oscillator); channels 0 … 1.
+    /// Cost: O(1). Deterministic. GLSL twin `ww_highlightRole`.
+    public static func highlightRole(_ part: WeavePartClass, look: WeaveLook, source: Int) -> SIMD3<Double> {
+        switch part {
+        case .ringDark, .ringLit, .ringBlaze:
+            return pearl
+        case .frameQuiet, .handLocked:
+            return steel
+        case .frameBurning:
+            return warnColour(look: look)
+        case .bodyBall:
+            return ballTint(look: look, source: source)
+        case .bodyBlock:
+            return blockTintColour(source: source)
+        case .oscillator:
+            return hue(source: source)
+        case .handTurn:
+            return frosted
+        case .bed, .rock, .shell, .nodeBead, .nodeFault, .backdrop:
+            return .zero
+        }
+    }
+
+    /// The cap of a highlighted class: `SelectionHighlight.raisedCap` of its own cap; nil for ringBlaze, which has
+    /// none, and for the classes without a role.
+    ///
+    /// Range: 0.40 or nil. Cost: O(1). Deterministic. GLSL twin `ww_raisedCap`.
+    private static func highlightCap(_ part: WeavePartClass) -> Double? {
+        switch part {
+        case .ringDark, .frameQuiet, .handLocked, .bodyBlock:
+            return SelectionHighlight<Int>.raisedCap(metalCap)
+        case .ringLit, .frameBurning, .oscillator, .handTurn:
+            return SelectionHighlight<Int>.raisedCap(cap)
+        case .bodyBall:
+            return SelectionHighlight<Int>.raisedCap(glassCap)
+        case .ringBlaze, .bed, .rock, .shell, .nodeBead, .nodeFault, .backdrop:
+            return nil
+        }
+    }
+
+    /// The ball body's glass tint: frosted towards the source's hue by `look.bodyTint`. Cost: O(1). Deterministic.
+    private static func ballTint(look: WeaveLook, source: Int) -> SIMD3<Double> {
+        GlassShading.tint(white: frosted, colour: hue(source: source), share: look.bodyTint)
+    }
+
+    /// The block body's metal tint: steel towards the source's hue by `blockTint`. Cost: O(1). Deterministic.
+    private static func blockTintColour(source: Int) -> SIMD3<Double> {
+        GlassShading.tint(white: steel, colour: hue(source: source), share: blockTint)
+    }
+
+    /// The class colour without a highlight: the R03-G18-05 formulas of the file header.
+    ///
+    /// Range, cost and determinism: as `colour(…)`.
+    private static func plainColour(_ part: WeavePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                                    look: WeaveLook, variety: WeaveVariety, source: Int, v: Double,
+                                    gain: Double) -> SIMD3<Double> {
         let surface: Surface = Surface(normal: normal, toViewer: toViewer, look: look)
         switch part {
         case .bed:
@@ -179,12 +260,9 @@ public enum WeaveShading {
             let warn: SIMD3<Double> = warnColour(look: look)
             return LitShading.capLuminance(surface.lamp(warn, albedo: albedo, core: look.ringDim), cap: cap)
         case .bodyBall:
-            let tint: SIMD3<Double> = GlassShading.tint(white: frosted, colour: hue(source: source),
-                                                        share: look.bodyTint)
-            return LitShading.capLuminance(surface.glass(tint), cap: glassCap)
+            return LitShading.capLuminance(surface.glass(ballTint(look: look, source: source)), cap: glassCap)
         case .bodyBlock:
-            let tint: SIMD3<Double> = GlassShading.tint(white: steel, colour: hue(source: source), share: blockTint)
-            return LitShading.capLuminance(surface.matte(tint), cap: metalCap)
+            return LitShading.capLuminance(surface.matte(blockTintColour(source: source)), cap: metalCap)
         case .oscillator:
             return LitShading.capLuminance(surface.lamp(hue(source: source), albedo: lampAlbedo,
                                                         core: look.oscCore * gain), cap: cap)

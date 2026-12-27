@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "WavefrontWeaverReachTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverReachTests",
+  "elapsed_seconds": 19.692,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:19:43+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.reach-host.log",
+  "log_sha256": "0fa497dd80042dd373497ecffbf2ce86846e40c714b48310bb254b67b6d50120",
+  "name": "reach-host",
+  "started": "2026-12-27T10:19:23+00:00",
+  "timed_out": false
+}

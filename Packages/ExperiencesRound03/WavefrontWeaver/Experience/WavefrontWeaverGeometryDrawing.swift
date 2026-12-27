@@ -26,6 +26,11 @@
 // releases every GPU object and from then on draws only the black clear colour (nothing partial); `render` does not
 // throw, so the host keeps presenting frames. A new context (`setup`) clears the reason and tries again. The drawing
 // never touches the play state: it only reads snapshots.
+//
+// Camera — feature R03-G18-06 T-R03G1806-037 (FR-R03G1806-006; research D7; contract
+// specs/r03-g18-06-touch-and-spatial-interaction/contracts/interaction.md §iOS drawing): `camera` replaces the authored
+// view; nil draws it as before. The lit drawing passes its own camera on, so a fallback after an orbit shows the view
+// that picking uses. The setter makes no GL call.
 #if os(iOS)
 import Foundation
 import UIKit
@@ -48,12 +53,18 @@ struct WavefrontPartKey: Hashable, Sendable {
 /// Draws a Wavefront Weaver scene snapshot through the shared OpenGL ES path with depth testing, on the main thread.
 ///
 /// Cost per frame: one draw per part plus one depth pass (clear, blit). Rebuilds are lazy and limited to changed parts.
-/// Deterministic: the same snapshot, size and context give the same pixels.
+/// Deterministic: the same snapshot, camera, size and context give the same pixels.
 @MainActor
 public final class WavefrontWeaverGeometryDrawing: RenderScene {
     /// Why the drawing shows only the clear colour; nil while it draws the scene. Set by a failed setup, renderer
     /// build or draw; cleared by the next `setup` (a new context).
     public private(set) var failureReason: String?
+
+    /// The camera to draw with; nil draws the authored view of the snapshot (`WavefrontWeaverSceneCompiler.camera`), as
+    /// in R03-G18-04. Read every frame; setting it rebuilds nothing and makes no GL call.
+    ///
+    /// Range: any camera of the shared orbit, or nil. Cost: O(1). Deterministic.
+    public var camera: OrbitCamera?
 
     /// The number of part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
     /// `teardown` or a failure and before the first frame. Cost: O(1).
@@ -153,7 +164,7 @@ public final class WavefrontWeaverGeometryDrawing: RenderScene {
         }
         do {
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
-            let camera: OrbitCamera = WavefrontWeaverSceneCompiler.camera(snapshot)
+            let camera: OrbitCamera = self.camera ?? WavefrontWeaverSceneCompiler.camera(snapshot)
             let table: [WavefrontPartKey: Vec4] = colors
             let black: Vec4 = Vec4(0, 0, 0, 1)
             try parts.draw(colors: { key in table[key] ?? black }, view: camera.view(),

@@ -45,6 +45,18 @@
 // (26); the backdrop `u_centre`, `u_halfDiagonal`, `u_inner`, `u_outer`, `u_radial` (5). A program declares only its
 // own.
 //
+// Highlight — feature R03-G18-06 T-R03G1806-036 (US3; FR-R03G1806-007; research D7; contract
+// specs/r03-g18-06-touch-and-spatial-interaction/contracts/interaction.md §Highlight, §iOS drawing): two more program
+// classes draw the part that holds the selection, 6 the marks and 7 one source. Each is the source of its base class
+// 1 or 2 with `#define WW_HIGHLIGHT` after `WW_PROGRAM`, then `highlightFunctions(program:)` (the includes
+// `vc/highlight.glsl` and `vc/saturate.glsl`, the three `HighlightUniforms` declarations and `ww_highlightRole`,
+// `ww_raisedCap`, `ww_highlighted`, twins of `WeaveShading.highlightRole` and of the highlight of
+// `WeaveShading.colour`) and its own `main` (`highlightMain`), which decodes as `partMain` does and lights the
+// fragments whose code is covered: the vertex code of a source, the cell index of a mark. A fragment outside the
+// covered codes has strength 0 and keeps its plain colour. The texts of classes 0 … 5 are those of R03-G18-05 byte
+// for byte, and `WeaveProgram` has no case for a variant. The three scalars raise the vectors of the bases (25, 12)
+// to 28 and 15.
+//
 // Thread affinity: the sources are pure strings built once per process on any thread; every uniform writer touches a
 // `ShaderProgram` and is `@MainActor`, called inside a draw with the context current.
 #if os(iOS)
@@ -119,6 +131,50 @@ enum WavefrontWeaverShaders {
 
     /// The program class of the full-screen backdrop quad, 5.
     static let backdropProgram: Int = WeaveProgram.backdrop.rawValue
+
+    // MARK: Highlight variants (R03-G18-06)
+
+    /// The marks program with `WW_HIGHLIGHT` (`WW_PROGRAM` 1): the marks part while a mark is selected.
+    static let marksHighlightProgram: Int = 6
+    /// The source program with `WW_HIGHLIGHT` (`WW_PROGRAM` 2): the source part of the selected source.
+    static let sourceHighlightProgram: Int = 7
+    /// The highlight variant classes 6 and 7.
+    static let highlightPrograms: [Int] = [marksHighlightProgram, sourceHighlightProgram]
+
+    /// The class order of a frame: `WeaveProgram.drawOrder` with each variant right after its base class, so a selected
+    /// source still lies behind its shells and a selected mark still follows them: 5, 0, 2, 7, 3, 1, 6, 4.
+    ///
+    /// Range: every class once. Cost: built once. Deterministic.
+    static let drawOrder: [Int] = {
+        var order: [Int] = []
+        for program in WeaveProgram.drawOrder {
+            order.append(program)
+            if let variant = highlightVariant(of: program) { order.append(variant) }
+        }
+        return order
+    }()
+
+    /// The highlight variant of `classIndex`: marks 1 → 6, source 2 → 7; nil when it has none (the variants included).
+    ///
+    /// Range: any integer. Cost: O(1). Deterministic.
+    static func highlightVariant(of classIndex: Int) -> Int? {
+        switch classIndex {
+        case WeaveProgram.marks.rawValue: return marksHighlightProgram
+        case WeaveProgram.source.rawValue: return sourceHighlightProgram
+        default: return nil
+        }
+    }
+
+    /// The program a highlight variant shades as: 6 → marks, 7 → source; nil for every other class.
+    ///
+    /// Range: any integer. Cost: O(1). Deterministic.
+    static func highlightBase(of classIndex: Int) -> WeaveProgram? {
+        switch classIndex {
+        case marksHighlightProgram: return .marks
+        case sourceHighlightProgram: return .source
+        default: return nil
+        }
+    }
 
     /// The number of cells `u_field` and `u_marks` hold: 64, four per vector.
     static let cellSlots: Int = 64
@@ -505,6 +561,146 @@ enum WavefrontWeaverShaders {
         """
     }()
 
+    // MARK: Highlight sources (R03-G18-06)
+
+    /// `SelectionHighlight.raisedCap` of `cap` as a GLSL float literal. Cost: O(1). Deterministic.
+    private static func raised(_ cap: Double) -> String {
+        lit(SelectionHighlight<Int>.raisedCap(cap))
+    }
+
+    /// The role and the raised cap of the marks classes: `ww_highlightRole(int cls)`, `ww_raisedCap(int cls)`.
+    /// Cost: O(source length). Deterministic.
+    private static let marksHighlightRoles: String = {
+        let steel: String = lit(WeaveShading.steel)
+        let red: String = lit(WeaveShading.red)
+        return """
+        // The role colour a highlight adds to a ring or frame (twin WeaveShading.highlightRole).
+        vec3 ww_highlightRole(int cls) {
+            if (cls == \(cls(.frameQuiet))) {
+                return \(steel);
+            }
+            if (cls == \(cls(.frameBurning))) {
+                return vc_glassTint(\(steel), \(red), u_markLook.z);
+            }
+            return \(lit(WeaveShading.pearl));
+        }
+        // The raised cap of a capped class.
+        float ww_raisedCap(int cls) {
+            return cls == \(cls(.ringLit)) || cls == \(cls(.frameBurning)) ? \(raised(WeaveShading.cap))
+                : \(raised(WeaveShading.metalCap));
+        }
+
+        """
+    }()
+
+    /// The role and the raised cap of the source classes: `ww_highlightRole(int cls)`, `ww_raisedCap(int cls)`.
+    /// Cost: O(source length). Deterministic.
+    private static let sourceHighlightRoles: String = {
+        let steel: String = lit(WeaveShading.steel)
+        let frosted: String = lit(WeaveShading.frosted)
+        return """
+        // The role colour a highlight adds to a source piece (twin WeaveShading.highlightRole).
+        vec3 ww_highlightRole(int cls) {
+            if (cls == \(cls(.handLocked))) {
+                return \(steel);
+            }
+            if (cls == \(cls(.handTurn))) {
+                return \(frosted);
+            }
+            vec3 h = vc_hueWheel(u_source.x, u_wheel.x, u_wheel.y, u_wheel.z, u_wheel.w);
+            if (cls == \(cls(.oscillator))) {
+                return h;
+            }
+            if (cls == \(cls(.bodyBlock))) {
+                return vc_glassTint(\(steel), h, \(lit(WeaveShading.blockTint)));
+            }
+            return vc_glassTint(\(frosted), h, u_sourceLook.z);
+        }
+        // The raised cap of a capped class.
+        float ww_raisedCap(int cls) {
+            if (cls == \(cls(.bodyBall))) {
+                return \(raised(WeaveShading.glassCap));
+            }
+            return cls == \(cls(.oscillator)) || cls == \(cls(.handTurn)) ? \(raised(WeaveShading.cap))
+                : \(raised(WeaveShading.metalCap));
+        }
+
+        """
+    }()
+
+    /// The highlight block of a variant of `program` (after `functions(program:)`): the includes `vc/highlight.glsl`
+    /// and `vc/saturate.glsl`, the uniforms of `HighlightUniforms`, the program's role and cap and
+    /// `vec3 ww_highlighted(int cls, vec3 plain, float highlight)`, the highlight of `WeaveShading.colour` on the plain
+    /// linear colour; empty for a program without a variant. Cost: O(source length). Deterministic.
+    static func highlightFunctions(program: WeaveProgram) -> String {
+        let roles: String
+        switch program {
+        case .marks: roles = marksHighlightRoles
+        case .source: roles = sourceHighlightRoles
+        case .ground, .shells, .nodes, .backdrop: return ""
+        }
+        return """
+        #include "vc/highlight.glsl"
+        #include "vc/saturate.glsl"
+        uniform float \(HighlightUniforms.strength);
+        uniform float \(HighlightUniforms.code);
+        uniform float \(HighlightUniforms.codeHigh);
+
+        """ + roles + """
+        // The plain colour of class cls lit with strength highlight; 0 keeps it.
+        vec3 ww_highlighted(int cls, vec3 plain, float highlight) {
+            if (!(highlight > 0.0)) {
+                return plain;
+            }
+            vec3 role = ww_highlightRole(cls);
+            vec3 added = plain + role * min(highlight, 1.0);
+            if (cls == \(cls(.ringBlaze))) {
+                return vc_saturatedIfWhite(added, role);
+            }
+            return vc_capLuminance(added, ww_raisedCap(cls));
+        }
+
+        """
+    }
+
+    /// The varyings, the output and the `main` of the variants: decodes the class and gain as `partMain` does, takes
+    /// the covered strength of the fragment's code and writes the highlighted colour, opaque. Cost: O(source length).
+    static let highlightMain: String = {
+        let scale: Int = WeavePartCodes.scale
+        return """
+        in vec3 v_normal;
+        in vec3 v_toViewer;
+        in vec2 v_uv;
+        in vec3 v_world;
+        out vec4 color;
+        void main() {
+            #if WW_PROGRAM == \(WeaveProgram.marks.rawValue)
+            int code = ww_cell(v_world);
+            int cls = ww_markClass(ww_mark(code));
+            float gain = 1.0;
+            #else
+            int code = vc_vertexCode(v_uv.x, \(scale));
+            int cls = ww_sourceClass(code);
+            float gain = cls == \(cls(.oscillator)) ? ww_chaseGain(ww_theta(v_world)) : 1.0;
+            #endif
+            float covered = vc_highlightCoveredRange(\(HighlightUniforms.strength), \(HighlightUniforms.code),
+                \(HighlightUniforms.codeHigh), code);
+            vec3 plain = ww_colour(cls, v_normal, v_toViewer, 0.0, gain);
+            color = vec4(ww_encode(ww_highlighted(cls, plain, covered)), 1.0);
+        }
+
+        """
+    }()
+
+    /// The start of variant `classIndex`'s fragment without varyings and `main` (a parity test appends its own, as with
+    /// `prelude(program:)`): `WW_PROGRAM` of its base, `WW_HIGHLIGHT`, `header`, the base's functions and the highlight
+    /// block; empty for a class that is no variant. Cost: O(source length). Deterministic.
+    static func highlightPrelude(classIndex: Int) -> String {
+        guard let base = highlightBase(of: classIndex) else { return "" }
+        return "#define WW_PROGRAM \(base.rawValue)\n#define WW_HIGHLIGHT\n" + header + functions(program: base)
+            + highlightFunctions(program: base)
+    }
+
     /// The backdrop's gradient uniforms (after `header`): `u_inner`, `u_outer`, `u_radial`.
     static let backdropDeclarations: String = """
     uniform vec3 u_inner;
@@ -535,14 +731,24 @@ enum WavefrontWeaverShaders {
         return RadialBackdropFrame.fragmentSource(prefix: prelude(program: program), colour: backdropColour(q: "q"))
     }
 
+    /// The fragment source of class `classIndex` (unexpanded): `fragment(program:)` for 0 … 5, `highlightPrelude` and
+    /// `highlightMain` for the variants 6 and 7, empty for any other. Cost: O(source length). Deterministic.
+    static func fragment(classIndex: Int) -> String {
+        if let program = WeaveProgram(rawValue: classIndex) { return fragment(program: program) }
+        guard highlightBase(of: classIndex) != nil else { return "" }
+        return highlightPrelude(classIndex: classIndex) + highlightMain
+    }
+
     /// The shader-library name of `program`'s fragment, "wavefront-weaver-<program>.frag" (diagnostics only).
     /// Cost: O(1).
     static func fragmentName(program: WeaveProgram) -> String {
         "wavefront-weaver-\(program).frag"
     }
 
-    /// The shader-library name of class `classIndex`'s fragment; `unknownFragmentName` outside 0 … 5. Cost: O(1).
+    /// The shader-library name of class `classIndex`'s fragment: `fragmentName(program:)` for 0 … 5,
+    /// "wavefront-weaver-<base>-highlight.frag" for the variants 6 and 7, else `unknownFragmentName`. Cost: O(1).
     static func fragmentName(classIndex: Int) -> String {
+        if let base = highlightBase(of: classIndex) { return "wavefront-weaver-\(base)-highlight.frag" }
         guard let program = WeaveProgram(rawValue: classIndex) else { return unknownFragmentName }
         return fragmentName(program: program)
     }
@@ -564,20 +770,19 @@ enum WavefrontWeaverShaders {
         try LitProgramSource.expandIncludes(source, named: name)
     }
 
-    /// The six programs, expanded once by the shared `LitProgramSource.table`. A program is compiled only when a part
-    /// of its class is first drawn. Cost: one expansion per program, once per process. Deterministic.
+    /// The six programs and the two highlight variants, expanded once by the shared `LitProgramSource.table`. A program
+    /// is compiled only when a part of its class is first drawn. Cost: one expansion per program, once per process.
+    /// Deterministic.
     static let table: [Int: LitProgramSource] = LitProgramSource.table(
-        programs: partPrograms, vertex: vertex, vertexName: vertexName,
-        fragment: { (program: Int) -> String in
-            WeaveProgram(rawValue: program).map { fragment(program: $0) } ?? ""
-        },
+        programs: partPrograms + highlightPrograms, vertex: vertex, vertexName: vertexName,
+        fragment: { (program: Int) -> String in fragment(classIndex: program) },
         fragmentName: { (program: Int) -> String in fragmentName(classIndex: program) },
         backdrop: LitBackdropProgram(program: backdropProgram, vertex: backdropVertex, vertexName: backdropVertexName,
                                      fragment: fragment(program: .backdrop),
                                      fragmentName: fragmentName(program: .backdrop)))
 
     /// The program of class `classIndex` for `LitPartDrawing`. When an expansion failed the unexpanded fragment is
-    /// returned, so the renderer build throws and the drawing falls back; an index outside 0 … 5 gives the shared
+    /// returned, so the renderer build throws and the drawing falls back; an index outside 0 … 7 gives the shared
     /// `#error` fragment naming "Wavefront Weaver" (both fail closed). Never throws. Cost: O(1) after the first use.
     /// Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
@@ -668,7 +873,8 @@ enum WavefrontWeaverShaders {
     /// Writes every uniform but the camera of a part of `kind` and `index` into the bound `program` (call after
     /// `use()`): the light, the hue wheel, the look and state vectors, the cell arrays of `uploads`
     /// (`WeaveStateUniforms.uploads`) and the beat (0 under Reduce Motion, the caller's rule). `uncoded` writes the
-    /// count of this draw as 0. A uniform that this program does not hold is skipped. Cost: O(64).
+    /// count of this draw as 0. A uniform that this program does not hold is skipped. A highlight variant takes the
+    /// same values as its base; its highlight is written by `HighlightUniforms`. Cost: O(64).
     @MainActor
     static func setPart(_ program: ShaderProgram, kind: WavefrontPartKind, index: Int, states: WeaveStateUniforms,
                         uploads: [String: [Float]], look: WeaveLook, beat frame: Int, uncoded: Bool = false) {

@@ -4,12 +4,12 @@
 // level at one weave state lit through the shared keyed lit part drawing `LitPartDrawing<WeaveLitKey>` of
 // VisualCoreRendering: one `ShaderMeshRenderer` per part with its program class's program (`WavefrontWeaverShaders`,
 // `WW_PROGRAM` 0 ground, 1 marks, 2 source, 3 shells, 4 nodes) plus one full-screen backdrop quad (program 5), into the
-// shared drawing's owned colour and depth target cleared black, in the order `WeaveProgram.drawOrder`: backdrop (depth
-// writes off), ground, source, shells, marks, nodes. The shells program is the one class of
-// `WeaveProgram.translucent`, given to the shared drawing's `translucentClasses`; marks and nodes come after it,
-// opaque and depth tested against the opaque parts only, so no shell veils them. The picture is then copied to
-// `context.framebuffer`. `effectScene(...)` wraps the drawing in the shared `EffectScene` with the tier's glow
-// (`EffectScene.glowWrapped`; none at tier 3).
+// shared drawing's owned colour and depth target cleared black, in the order `WavefrontWeaverShaders.drawOrder`:
+// backdrop (depth writes off), ground, source, shells, marks, nodes, a highlight variant right after its base class.
+// The shells program is the one class of `WeaveProgram.translucent`, given to the shared drawing's
+// `translucentClasses`; marks and nodes come after it, opaque and depth tested against the opaque parts only, so no
+// shell veils them. The picture is then copied to `context.framebuffer`. `effectScene(...)` wraps the drawing in the
+// shared `EffectScene` with the tier's glow (`EffectScene.glowWrapped`; none at tier 3).
 //
 // Thread affinity: the class is `@MainActor`. Every GL object is made, used and released on the main actor inside the
 // `RenderScene` callbacks of `RenderHost` with the context current; the look, codes, states and twin are pure values
@@ -39,6 +39,17 @@
 // GPU ownership is the shared drawing's: renderers belong to the context generation that made them, are built lazily on
 // the first frame, after `releaseGPU()` (also run on the system's memory warning, observed from `setup` to `teardown`)
 // and after a context loss. The drawn copies are CPU data and are kept.
+//
+// Camera and highlight — feature R03-G18-06 T-R03G1806-037 (US3; FR-R03G1806-006, 007; research D7; contract
+// specs/r03-g18-06-touch-and-spatial-interaction/contracts/interaction.md §iOS drawing). `camera` goes to the flat
+// fallback too: to a running one with each change, to a new one when it is made, so an orbit before or after the
+// failure shows the same view. `setHighlight(_:gain:)` stores the highlight in the shared `SelectionHighlight`; the
+// one part that holds it, a source part or the marks part, is handed in the variant class of its program
+// (`WavefrontWeaverShaders.highlightVariant`), and every draw of a variant writes its strength and codes. A new lit
+// part hands the parts over again, although their keys stay equal, and the next frame rebuilds the renderers of the
+// old and the new lit part; another piece, mark or gain writes uniforms only. A selection the level does not have, an
+// uncoded source and the flat fallback draw none. With no highlight no part has a variant class, so the parts,
+// classes, uniforms and order are those of R03-G18-05.
 //
 // Shared glue (CLAUDE.md rule 13): the forwarded switches and counters, the `RenderScene` methods, `litDrawing(of:)`
 // and `apply(_:reduceFlashing:to:)` come from the extensions of `LitPartRenderScene` and `GlowLitScene`.
@@ -72,8 +83,8 @@ struct WeaveLitKey: Hashable, Sendable {
 /// `WavefrontWeaverGeometryDrawing` and records why.
 ///
 /// Cost per frame: one draw per part plus the backdrop quad, a clear and a blit. Rebuilds are lazy and limited to
-/// changed parts. Deterministic: the same level, state, look, palette, variety, beat, camera, size and context give the
-/// same pixels; nothing reads time or randomness.
+/// changed parts. Deterministic: the same level, state, look, palette, variety, beat, camera, highlight, size and
+/// context give the same pixels; nothing reads time or randomness.
 @MainActor
 public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
     /// One part's drawn copy and the mesh it was made from (the shared `CodedPartCache` entry).
@@ -88,10 +99,13 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
     public private(set) var sceneReason: String?
 
     /// The camera to draw with; nil is `WavefrontWeaverSceneCompiler.camera` of the drawn snapshot. A new camera orders
-    /// the shells again and rebuilds nothing; the flat fallback always uses the snapshot's camera. Cost: O(sources).
+    /// the shells again and rebuilds nothing; a running flat fallback gets it too, and `unlitDrawing()` gives a new one
+    /// the camera of that moment. No GL call. Cost: O(sources).
     public var camera: OrbitCamera? {
         didSet {
-            if camera != oldValue { publish(partsChanged: false) }
+            guard camera != oldValue else { return }
+            fallback?.camera = camera
+            publish(partsChanged: false)
         }
     }
 
@@ -135,10 +149,19 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
     private var shellParts: [Int: LitPart<WeaveLitKey>] = [:]
     /// The keys of the last list given to the shared drawing, in its order.
     private var publishedKeys: [WeaveLitKey] = []
+    /// The highlight and its strength (the shared `SelectionHighlight` rule: no key exactly when the strength is 0).
+    private var selectionHighlight: SelectionHighlight<WeaveHighlight> = SelectionHighlight<WeaveHighlight>()
+    /// The part handed in its variant class in the last list given to the shared drawing (internal; tests); nil when
+    /// nothing is lit.
+    private(set) var litKey: WeaveLitKey?
+    /// The highlight set (internal; tests); nil for none, whether or not the level has its object.
+    var highlighted: WeaveHighlight? { selectionHighlight.key }
+    /// The highlight strength (internal; tests), 0 … 1; 0 while nothing is highlighted.
+    var highlightStrength: Double { selectionHighlight.strength }
 
     #if DEBUG || VISUALCORE_AUTOMATION
-    /// Test seam: the class order of the next frames; nil is `WeaveProgram.drawOrder`. A class left out is not drawn
-    /// (the frame without shells). Read every frame; nothing is rebuilt.
+    /// Test seam: the class order of the next frames; nil is `WavefrontWeaverShaders.drawOrder`. A class left out is
+    /// not drawn, a highlight variant (6, 7) included (the frame without shells). Read every frame; nothing is rebuilt.
     var drawOrderForTesting: [Int]?
     #endif
 
@@ -222,6 +245,49 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
     /// Range: either value. Cost: O(1). Deterministic.
     public func setReduceFlashing(_ on: Bool) {
         reduceFlashing = on
+    }
+
+    /// Lights `highlight` from the next frame on with the strength of `gain` (`SelectionHighlight.strength`); nil or a
+    /// gain of 0 draws the R03-G18-05 picture. Another lit part hands the parts over again and the next frame rebuilds
+    /// the renderers of the two parts concerned; another piece, mark or gain changes uniforms only. A selection the
+    /// level does not have, an uncoded source and the flat fallback draw no highlight. No GL call.
+    ///
+    /// Range: any highlight and gain. Cost: O(parts) when the lit part changed, else O(1). Deterministic.
+    public func setHighlight(_ highlight: WeaveHighlight?, gain: Double) {
+        selectionHighlight.set(highlight, gain: gain)
+        // The keys stay equal when only a class changes, so the change is named here.
+        if highlightedPart()?.key != litKey { publish(partsChanged: true) }
+    }
+
+    /// The part that draws the highlight now and the codes it lights (data-model.md §WeaveDrawnState): a source's part
+    /// with 0 … 2, its ball 0 … 0 or its dial 1 … 2, or the marks part with the mark's cell index; nil when nothing is
+    /// lit: no highlight, a source or mark the level does not have, or a part that is missing or uncoded (internal;
+    /// tests).
+    ///
+    /// Range: codes 0 … 63. Cost: O(parts). Deterministic.
+    func highlightedPart() -> (key: WeaveLitKey, codes: ClosedRange<Int>)? {
+        guard let highlight = selectionHighlight.key else { return nil }
+        let key: WeaveLitKey
+        let codes: ClosedRange<Int>
+        switch highlight.selection {
+        case .source(let source):
+            key = WeaveLitKey(kind: .source, index: source)
+            switch highlight.piece {
+            case .all: codes = 0...(WavefrontWeaverShaders.sourcePieces - 1)
+            case .ball: codes = 0...0
+            case .dial: codes = 1...(WavefrontWeaverShaders.sourcePieces - 1)
+            }
+        case .mark(let mark):
+            guard let cell = WavefrontWeaverPicking.cell(of: mark, level: level),
+                  let index = level.cellIndex(cell) else { return nil }
+            key = WeaveLitKey(kind: .marks, index: 0)
+            codes = index...index
+        }
+        guard !uncodedKeys.contains(key),
+              opaqueParts.contains(where: { (part: LitPart<WeaveLitKey>) -> Bool in part.key == key }) else {
+            return nil
+        }
+        return (key: key, codes: codes)
     }
 
     /// The beat a frame draws (internal; tests): 0 under Reduce Motion, else `beat` reduced into 0 … beatPeriod − 1.
@@ -346,12 +412,13 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
         uploads = states.uploads
         opaqueParts = opaque
         shellParts = shells
-        publish(partsChanged: codedParts.codings != codingsBefore)
+        publish(partsChanged: codedParts.codings != codingsBefore || highlightedPart()?.key != litKey)
         fallback?.update(snapshot)
     }
 
-    /// Gives the shared drawing the opaque parts and the shells far to near from the drawn camera's eye, only when a
-    /// part changed (`partsChanged`, or a part appeared or vanished) or the order did. No GL. Cost: O(parts).
+    /// Gives the shared drawing the opaque parts, the highlighted one in its variant class, and the shells far to near
+    /// from the drawn camera's eye, only when a part or its class changed (`partsChanged`, or a part appeared or
+    /// vanished) or the order did. No GL. Cost: O(parts).
     private func publish(partsChanged: Bool) {
         let order: [Int] = states.shellOrder(eye: drawnCamera(snapshot).eye)
         var list: [LitPart<WeaveLitKey>] = opaqueParts
@@ -365,6 +432,11 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
         let keys: [WeaveLitKey] = list.map { (part: LitPart<WeaveLitKey>) -> WeaveLitKey in part.key }
         guard partsChanged || keys != publishedKeys else { return }
         publishedKeys = keys
+        litKey = highlightedPart()?.key
+        if let litKey, let at = list.firstIndex(where: { (part: LitPart<WeaveLitKey>) -> Bool in part.key == litKey }),
+           let variant = WavefrontWeaverShaders.highlightVariant(of: list[at].programClass) {
+            list[at] = LitPart(key: litKey, mesh: list[at].mesh, programClass: variant)
+        }
         partUpdates += 1
         parts.update(list)
     }
@@ -374,24 +446,27 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
         camera ?? WavefrontWeaverSceneCompiler.camera(snapshot)
     }
 
-    /// The class order of the next frame: the test seam's, else `WeaveProgram.drawOrder`. Cost: O(1).
+    /// The class order of the next frame: the test seam's, else `WavefrontWeaverShaders.drawOrder`. Cost: O(1).
     private func classOrder() -> [Int] {
         #if DEBUG || VISUALCORE_AUTOMATION
         if let drawOrderForTesting { return drawOrderForTesting }
         #endif
-        return WeaveProgram.drawOrder
+        return WavefrontWeaverShaders.drawOrder
     }
 
     // MARK: Lit frame
 
-    /// The flat drawing of the handed snapshot, set up when the lit path fails. Cost: O(parts). Deterministic.
+    /// The flat drawing of the handed snapshot with this drawing's camera, set up when the lit path fails. Cost:
+    /// O(parts). Deterministic.
     public func unlitDrawing() -> WavefrontWeaverGeometryDrawing? {
-        WavefrontWeaverGeometryDrawing(snapshot: snapshot)
+        let flat: WavefrontWeaverGeometryDrawing = WavefrontWeaverGeometryDrawing(snapshot: snapshot)
+        flat.camera = camera
+        return flat
     }
 
     /// Draws one frame; called by the lifecycle after its sync. The backdrop is centred on the projection of the
     /// snapshot's bounds centre and writes no depth; every other part gets the camera, the light, its look and state
-    /// vectors and the beat, an uncoded part with its count 0.
+    /// vectors and the beat, an uncoded part with its count 0, a part in a variant class its highlight.
     ///
     /// Cost: one draw per part plus the backdrop; at most 64 array floats per draw. Deterministic.
     /// - Throws: what the shared drawing throws; the lifecycle then falls back.
@@ -408,7 +483,9 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
         let arrays: [String: [Float]] = uploads
         let uncoded: Set<WeaveLitKey> = uncodedKeys
         let drawn: Int = drawnBeat()
-        try parts.draw(context: context, order: classOrder()) { key, _, program in
+        let lit: (key: WeaveLitKey, codes: ClosedRange<Int>)? = highlightedPart()
+        let strength: Double = highlightStrength
+        try parts.draw(context: context, order: classOrder()) { key, classIndex, program in
             guard let kind = key.kind else {
                 // Behind every part: depth tested against the clear, never written (the next part writes again).
                 vcglDepthMask(GLboolean(GL_FALSE))
@@ -421,6 +498,14 @@ public final class WavefrontWeaverLitDrawing: LitPartRenderScene {
             LitProgramUniforms.setCamera(program, mvp: cameraFrame.mvp, eye: cameraFrame.eye)
             WavefrontWeaverShaders.setPart(program, kind: kind, index: key.index, states: states, uploads: arrays,
                                            look: look, beat: drawn, uncoded: uncoded.contains(key))
+            guard WavefrontWeaverShaders.highlightBase(of: classIndex) != nil else { return }
+            // Every draw of a variant writes all three values, so none inherits the shared program's last ones.
+            if let lit, lit.key == key {
+                HighlightUniforms.set(program, strength: strength, codes: lit.codes)
+            } else {
+                HighlightUniforms.set(program, strength: 0,
+                                      codes: HighlightUniforms.wholePart...HighlightUniforms.wholePart)
+            }
         }
     }
 }
