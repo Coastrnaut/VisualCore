@@ -65,7 +65,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
 - **Ticks:** a box is ticked only after `exit=0` was read in the run-check record, never chained after an unread run.
   The tick names the date, the checks and every count as the log prints it. An agent's report is never evidence. No
   tick, run-check or ledger write happens while script tests of any gate run.
-- **`<base>`** is HEAD before the first code change of this gate; T-001 writes the hash here. **`<lift commit>`** is
+- **`<base>`** (955e48710) is HEAD before the first code change of this gate; T-001 writes the hash here. **`<lift commit>`** is
   T-R03G2404-010's, or a later commit of that gate that touches `GL/Core`; T-010 writes it here.
 - **`<export>`** is the relative path of plan §Simulator route: a `git archive HEAD` export outside the documents
   folder. The real path stands only in the attested argv. An export shared with another gate is replaced only when no
@@ -170,7 +170,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2504-001 (lead) Install the corrected model, then take the baselines.
+- [X] T-R03G2504-001 (lead) Install the corrected model, then take the baselines.
   - Start: free.
   - Files: `.autonomy/private/lead-scripts/g2504/` (the model, not tracked); this file (`<base>`).
   - Work: install the model as corrected by K1 and K8, run it in a scratch copy (quickstart §1) and write `<base>` into
@@ -183,7 +183,7 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
   - Check: `documented-decls-before` (row 2): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/GeodeLocksmith --baseline .build/r03g2504-gl-api-before.txt --update`.
   - Requirements: none (setup).
-  - Depends on: —.
+  - Depends on: —. — Verified 2026-12-27: model ends with "all checks passed", 341 lines, SHA-256 96efc4e1…; `baseline` empty; 198 declarations, 0 undocumented.
 - [ ] T-R03G2504-002 (lead) Contract compile, before anyone drafts.
   - Start: free (a scratch stub stands for L5 and L6; it never enters the repository).
   - Files: scratch only.

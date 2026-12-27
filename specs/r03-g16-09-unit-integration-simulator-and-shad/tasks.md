@@ -26,7 +26,7 @@ Depends on. `[P]` runs beside other owners' open tasks, because it writes other 
   commit that the row is meant to prove, and runs `pgrep -fl xcodebuild`.
 - **`<export>`** is a `git archive` copy of a commit outside the documents folder with the ANGLE frameworks put in.
   **`<clone>`** is a clone outside that folder. **`<export-head>`** is the commit in `.export-head` of the check run.
-- **`<base>`** is noted in T-002, after R03-G17-06's adoption in Color Vaults and its repair commit, and before the
+- **`<base>`** (955e48710) is noted in T-002, after R03-G17-06's adoption in Color Vaults and its repair commit, and before the
   first commit of this gate that touches `Packages`.
 - **Switches** are exported in the shell of the named row and unset right after it; they never stand in an argv:
 
@@ -100,7 +100,7 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
 
 ## Phase 1: Setup (lead)
 
-- [ ] T-R03G1609-001 (lead) Copy check and briefs. **Free.**
+- [X] T-R03G1609-001 (lead) Copy check and briefs. **Free.**
   - Files: none in the repository; briefs outside it.
   - Work: read again that every shared name of contracts/regression.md is declared where it says, that
     `PuzzleSessionScript.staleProblems` and `PuzzleMemoryCore` do not exist, and that none of the new files of plan.md
@@ -108,8 +108,8 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
   - Expected: nothing is missing; a changed signature is corrected in the contract first.
   - Check: none (read only).
   - Requirements: FR-R03G1609-012.
-  - Depends on: nothing.
-- [ ] T-R03G1609-002 (lead) Note `<base>` and take the two baseline rows. **Waits** only for a working tree
+  - Depends on: nothing. — Verified 2026-12-27: neither lift and none of the new files exists; drafting started, one writer per file.
+- [X] T-R03G1609-002 (lead) Note `<base>` and take the two baseline rows. **Waits** only for a working tree
   without uncommitted edits of another gate in the paths below (A8; on 2026-12-27 R03-G24-04 has its VisualCore change
   there). The four tasks of R03-G17-06 it waited for are ticked and in HEAD: the adoption and VisualCore commit
   (T-R03G1706-009 and -010: L2 … L5 in `ColorVaultsPicking.swift`, `ColorVaultsInputMap.swift` and one test), its
@@ -122,7 +122,7 @@ T-015, T-018, T-023 … T-026, T-031, T-036, T-043. No task was added or removed
     tests in 28 suites today, 372 expected with the one test of T-R03G1706-009).
   - Check: `api-before` (row 1), `cv-before` (row 2).
   - Requirements: FR-R03G1609-012; SC-R03G1609-007.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: `<base>` is 955e48710; `api-before` exit 0, 6,696 lines; `cv-before-r2` exit 0, 372 tests in 28 suites (`cv-before` was started with the unexpanded path `P` and did not run).
 
 ## Phase 2: Foundational — the two lifts, one VisualCore change of their own
 
