@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "f696a363d",
+    "--",
+    "Packages/ExperiencesRound03/ColorVaults",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCoreRendering/Sources",
+    "docs/apps/color-vaults"
+  ],
+  "command": "git diff --exit-code --stat f696a363d -- Packages/ExperiencesRound03/ColorVaults Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources docs/apps/color-vaults",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:39:32+00:00",
+  "gate": "R03-G16-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-07.baseline.log",
+  "log_sha256": "17505c63543c583af761b2c005c2435421e1b633e0c8e66828cc0751932b0920",
+  "name": "baseline",
+  "started": "2026-12-27T02:39:32+00:00",
+  "timed_out": false
+}

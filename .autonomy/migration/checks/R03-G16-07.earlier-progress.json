@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "(PrismSymphony|ColorAlchemySpires|BesselFountain|HarmonicArchipelago|PhasePrism|PolarWaveglass|HarmonicHelix|RippleClockwork|GradientLocksmith)ProgressTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(PrismSymphony|ColorAlchemySpires|BesselFountain|HarmonicArchipelago|PhasePrism|PolarWaveglass|HarmonicHelix|RippleClockwork|GradientLocksmith)ProgressTests'",
+  "elapsed_seconds": 10.135,
+  "exit_code": 0,
+  "finished": "2026-12-27T02:41:33+00:00",
+  "gate": "R03-G16-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-07.earlier-progress.log",
+  "log_sha256": "ab56b5eda78c62b1407b5265a8663b51d4e2a5f8f2ea766c59d18915abbafaad",
+  "name": "earlier-progress",
+  "started": "2026-12-27T02:41:22+00:00",
+  "timed_out": false
+}

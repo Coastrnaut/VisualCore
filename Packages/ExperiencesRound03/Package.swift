@@ -463,7 +463,9 @@ let package = Package(
                                    // R03-G16-07: the shared guide, progression and comfort types.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "ColorVaults/CoreTests"),
+                    path: "ColorVaults/CoreTests",
+                    // R03-G16-07: the progress fixtures.
+                    resources: [.copy("Fixtures")]),
         // R03-G16-04: Color Vaults' scene compiler, its tests and probe.
         .target(name: "ColorVaultsScene",
                 dependencies: ["ColorVaultsCore",
