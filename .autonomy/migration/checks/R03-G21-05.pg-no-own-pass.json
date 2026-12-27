@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:55:34+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.pg-no-own-pass.log",
+  "log_sha256": "a0b5bda29acc3e226c84bfa2d08620884b1aacc52b990a2d17f7318b628b6b60",
+  "name": "pg-no-own-pass",
+  "started": "2026-12-27T07:55:34+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "\\.sorted|\\.sort\\(",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift",
+    "Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(' -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:55:34+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.pg-no-own-sort.log",
+  "log_sha256": "5fffbc28cab7febf0b44c2c8917c7bff7121bc8b0fb644198096bde1e4870711",
+  "name": "pg-no-own-sort",
+  "started": "2026-12-27T07:55:34+00:00",
+  "timed_out": false
+}

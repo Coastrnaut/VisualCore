@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenShaders.swift",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:55:34+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.pg-no-vc-copy.log",
+  "log_sha256": "a7f52bdff69f57b4d7cb5e0e64bf5a528e21c82a075c72ab9a5be8bea3f0a0f0",
+  "name": "pg-no-vc-copy",
+  "started": "2026-12-27T07:55:34+00:00",
+  "timed_out": false
+}

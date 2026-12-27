@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "MoireObservatorySceneTests/MoireObservatoryLookTests",
+    "MoireObservatorySceneTests/MoireObservatoryLookPinTests",
+    "MoireObservatoryExperienceTests/MoireObservatoryLookParityTests",
+    "--result-name",
+    "r03g2205-look-27-x-r2"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryLookTests MoireObservatorySceneTests/MoireObservatoryLookPinTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests --result-name r03g2205-look-27-x-r2",
+  "elapsed_seconds": 99.986,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:50:15+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.sim-27-look-x-r2.log",
+  "log_sha256": "0a1aeac78be1ff4caec06b19d586b7ad46baa61f2746cb5dfd7e6792a47a4feb",
+  "name": "sim-27-look-x-r2",
+  "started": "2026-12-27T07:48:35+00:00",
+  "timed_out": false
+}

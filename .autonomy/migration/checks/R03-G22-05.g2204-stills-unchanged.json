@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "76fd3f497",
+    "--",
+    "docs/apps/moire-observatory/stills"
+  ],
+  "command": "git diff --exit-code --stat 76fd3f497 -- docs/apps/moire-observatory/stills",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:50:24+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.g2204-stills-unchanged.log",
+  "log_sha256": "68a8576e4a9b2844f62cc474afb952569dc7a1d59831b8646435848e176f6e01",
+  "name": "g2204-stills-unchanged",
+  "started": "2026-12-27T07:50:24+00:00",
+  "timed_out": false
+}
