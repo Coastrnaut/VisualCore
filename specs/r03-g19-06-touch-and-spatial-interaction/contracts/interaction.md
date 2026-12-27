@@ -5,6 +5,10 @@ shared pieces in [shared.md](shared.md). Everything here is new unless marked "e
 and settings signatures were type-checked as stubs on 2026-12-27 against compiled modules of the package (Swift 6);
 the documentation comments, the iOS surface and the shader surface were not. No repository target was built.
 
+**Corrected at checklist, 2026-12-27**: F1 and F2 (a command uses the shared `endForCommand()`), F3 (end of a scrub), F6
+(another level in the drawing), F7 (locked pendulum after the end), F17 (refused cut, tick of a field tap), F20 (gain
+0.2). Each statement is corrected in place.
+
 ## PendulumTimeglassScene (pure)
 
 ```swift
@@ -41,7 +45,7 @@ public enum TimeglassInputGame: TwistInputGame {
 public typealias TimeglassInputError = TwistInputError<TimeglassInputGame>
 /// The checked settings of the input (data-model.md §Settings).
 public struct TimeglassInputSettings: Sendable, Equatable {
-    /// 24, 22, 0.5, 0.8, 6, 10.
+    /// 24, 22, 0.2, 0.8, 6, 10.
     public static let standard: TimeglassInputSettings
     /// Step travel, touch radius and highlight gain (the shared settings).
     public let twist: TwistInputSettings<TimeglassInputGame>
@@ -193,8 +197,9 @@ extension TimeglassShading {
 
 ### Needed from R03-G17-06
 
-`TwistInputSettings`, `TwistInputError`, `TwistInputGame` (L3) and `Pickable.coded(_:count:scale:firstID:)` (L4) are
-planned in that gate's `contracts/shared.md` and are not in the sources today. `Pickable.coded` cuts dials and marks by
+`TwistInputSettings`, `TwistInputError`, `TwistInputGame` (L3), `Pickable.coded(_:count:scale:firstID:)` (L4) and
+`TwistControlSession.endForCommand()` (L5) are planned in that gate's `contracts/shared.md` and are not in the
+committed sources on 2026-12-27. `Pickable.coded` cuts dials and marks by
 code; echoes are cut by `TimeglassPartCodes.echoTick(z:)` in this game's own file.
 
 ### Rules of the controller
@@ -202,21 +207,26 @@ code; echoes are cut by `TimeglassPartCodes.echoTick(z:)` in this game's own fil
 - `handle` picks once, on the first `began` of a touch. It passes **`ended: false`** to `handleTwistTouch` always: the
   flow turns a drag that starts on a control into `.explain` when `ended` is true, and a scrub must work after the end
   (US2, scenario 4).
-- `.select` that starts a scrub (`startsTwist(at:)`) changes neither selection nor text. `.pending(c, n)` moves the
-  `TickScrub`, made at the first one from the wanted tick. `.commit` keeps the tick and reads it;
-  `.discardPending` returns to `start`. None of them makes an action.
+- `.select` that starts a scrub (`startsTwist(at:)`) changes neither selection nor text. `.pending(c, n)` calls
+  `session.pend(c, steps: n)`, which marks the session as twisting, and moves the `TickScrub`, made at the first one
+  from the wanted tick. `.commit` keeps the tick and reads it; `.discardPending` returns to `start`. None of them makes
+  an action.
+- **A scrub ends with the touch.** A release at 0 steps gives `.pending(c, 0)` and no `.commit`. So after the events of
+  every input, when no pointer is down, `pending` becomes nil and the wanted tick stays. At 0 steps nothing is
+  announced.
 - A tap: slot → pendulum and slot; badge, pendulum, mark → pendulum, keeping the chosen slot when it was selected
   already, else slot 0; echo → pendulum and tick; time → the tick of the hit point,
-  `TimeglassPartCodes.echoTick(z:)` clamped to 0 … H.
-- **A command ends the touch first.** `command` and `accessibility` begin with one private step. When a pointer is down,
-  or a tap still waits for its double tap:
-  1. `session.gesture.makeInert()`, `session.discardPending()`; a `pending` scrub sets the wanted tick back to its
-     `start` and becomes nil;
-  2. a flag is set. While it is set, `apply` drops every event of the flow. The next `began` with no pointer down clears
-     it.
+  `TimeglassPartCodes.echoTick(z:)` clamped to 0 … H. `.select(.time)` carries no point, so that tick is computed at
+  the touch-down, from the pick made after the reframe, and kept until the touch ends.
+- **A command ends the touch first.** `command` and `accessibility` begin with one private step:
+  1. `session.endForCommand()` (L5): the flow is inert until every pointer lifts, and its pending count is discarded;
+  2. a `pending` scrub sets the wanted tick back to its `start` and becomes nil;
+  3. when a pointer is down, a flag is set. While it is set, `apply` drops every event of the flow. The next `began`
+     with no pointer down clears it.
 
-  Then the command runs from the restored tick. `makeInert()` alone is not enough: it leaves the pending value to the
-  caller, and it does not stop a press on empty space, whose late tap would clear a selection the command just made.
+  Then the command runs from the restored tick. The flag is this game's own: L5 leaves a press on empty space alone by
+  design, and its late tap would clear a selection the command just made. `session.suppressed` cannot serve, because
+  only the session sets it. A tap acts at its lift, so without a pointer down there is nothing to end.
   An orbit or a pinch that has begun may go on (`makeInert()` leaves both); it moves only the camera.
 - **Announcements.** Every command that selects (`nextPendulum`, `previousPendulum`, activate) gives the same
   `.announce` as a tap on that pendulum. `moveSlot` announces the slot, a tick command the reading of the tick.
@@ -234,9 +244,10 @@ code; echoes are cut by `TimeglassPartCodes.echoTick(z:)` in this game's own fil
   offered while the orbit is moved, never an element. An object that is hidden or outside the view gives no element
   (`SceneElement.isHidden`) until the camera brings it back.
 - `toggleChosen` and `toggleSlot(s)` send one `.toggle` for the selected pendulum. On a locked one they send nothing and
-  give `.cue(.lockPendulum)` and the lock text. Without a selection they send nothing and announce
-  `selectPendulumFirst`; `moveSlot` does the same.
-- After the end of the play a toggle is still sent; the rules refuse it (`levelEnded`), so the text has one source.
+  give `.cue(.lockPendulum)` and the lock text, but only while the play is open. Without a selection
+  they send nothing and announce `selectPendulumFirst`; `moveSlot` does the same.
+- After the end of the play a toggle is still sent, for a locked pendulum too; the rules check the end first and refuse
+  it (`levelEnded`), so the text has one source.
 - A snapshot or play of another level clears selection and scrub, and every part only blocks.
 
 ## PendulumTimeglassExperience (iOS)
@@ -274,7 +285,8 @@ public struct PendulumTimeglassSlotStrip: View {
     public var drawnSnapshot: TimeglassSceneSnapshot { get }
     /// Highlights the dial of a pendulum, its chosen slot, its bob and its tag; nil or a gain of 0 highlights nothing.
     public func setHighlight(_ selection: TimeglassSelection?, gain: Double)
-    /// Does what a pacer answered: nothing, `update` with `setHighlight`, or `setTransition`.
+    /// Does what a pacer answered: nothing, `update` with `setHighlight`, or `setTransition`. A cut whose `update` is
+    /// refused leaves the highlight too. A picture of another level changes nothing: this drawing has one level.
     public func show(_ picture: TickPicture<TimeglassPictureContent>)
 ```
 
@@ -282,6 +294,10 @@ public struct PendulumTimeglassSlotStrip: View {
 - The caller makes the wanted state from the play's schedule, the controller's `wantedTick` and `selection` and the
   gain, asks the pacer once per frame, and passes the answer to `show`. The step length is
   `look.transitionLength(variety:)`, or 0 under Reduce Motion.
+- **Another level.** `PendulumTimeglassLitDrawing` holds one level and draws in its `init`. So the caller makes the new
+  drawing on the frame on which the pacer answers the cut to that level, not earlier, and in the same frame gives level,
+  snapshot, present and play to the input view. Until then the old drawing and the old values stay in use. The pacer
+  lives on. This is a duty of R03-G19-10; here `PendulumTimeglassPacingTests` proves the pacer's half.
 - The flat fallback draws no highlight and no step, but takes the camera (`PendulumTimeglassGeometryDrawing` gains the
   same `camera` property): otherwise a fallback after an orbit would show another view than the picker uses. This
   follows ruling O2 of R03-G17-06.

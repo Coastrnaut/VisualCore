@@ -4,7 +4,7 @@
 
 **Input**: the spec with its clarifications Q1 … Q5 and its amendments at plan, the archived plan prompt, and the
 sources read on 2026-12-27. Figures marked [M] come from a Python model and are predictions. Nothing of this gate was
-built or tested.
+built or tested. Corrected at checklist, 2026-12-27; the list is at the end.
 
 ## Summary
 
@@ -16,7 +16,7 @@ built or tested.
 - **The rest before an opposite step is 6 frames**: no searched case exceeds 3 flashes [M]. The worst step is pt-013
   from its **start** schedule, ticks 1 to 2: 4 flashes without a rest at 16 frames per step. The simulator decides.
 - **Two gates come first**: R03-G18-06 (`DrawnStatePacer`) for the pacer and its tests only, and the VisualCore commit
-  of R03-G17-06 (`TwistInputSettings`, `Pickable.coded`) for picking and settings.
+  of R03-G17-06 (`TwistInputSettings`, `Pickable.coded`, `endForCommand()`) for settings, picking and commands.
 
 ## Technical Context
 
@@ -61,6 +61,7 @@ Searches of 2026-12-27 over the Swift and GLSL sources (`git grep -n -E '<patter
 | nearest tick | `func echoTick` | `TimeglassPartCodes.swift` | reuse |
 | settings with check | `struct [A-Za-z]*InputSettings` | ten games | adopt L3 of R03-G17-06 |
 | pieces by code | `ColorVaultsPicking.pieces` | `ColorVaultsPicking.swift` | adopt L4 of R03-G17-06 |
+| a command ends a touch | `endForCommand` | nothing committed | adopt L5 of R03-G17-06 |
 | gesture flow | `protocol TwistTouchHandling` | VisualCoreScenes | reuse |
 | pick cache, picker | `struct ScenePickCache\|enum ScenePicker` | VisualCoreScenes | reuse |
 | selection cycle, history keys | `SceneSelectionCycle\|SceneHistoryCommandMap` | VisualCoreScenes | reuse |
@@ -105,14 +106,14 @@ VC = `Packages/VisualCore`, VR = `Packages/VisualCoreRendering`, PT = `Packages/
 | `PT/Experience/PendulumTimeglassLitDrawing.swift` | edit | G | camera, highlight, `show`, drawn state |
 | `PT/Experience/PendulumTimeglassGeometryDrawing.swift` | edit | G | camera of the fallback |
 | `PT/Experience/PendulumTimeglassInputView.swift` | new | H | adapter |
-| `PT/ExperienceTests/PendulumTimeglassInputTests.swift` | new | H | view, transcripts on the simulator, stills |
+| `PT/ExperienceTests/PendulumTimeglassInputTests.swift` | new | H | view, transcripts on the simulator, sizes of strip and tick buttons, stills |
 | `PT/ExperienceTests/PendulumTimeglassHighlightParityTests.swift` | new | I | parity, uniform counts, base stills |
 | `PT/ExperienceTests/PendulumTimeglassPacingFlashTests.swift` | new | I | the five flash cases |
 | `Packages/ExperiencesRound03/Package.swift` | edit | lead | links, fixtures |
 | `docs/api/visualcore-public-api.txt` | edit | lead | baseline |
 | `docs/apps/pendulum-timeglass/stills-input/ios27/` | new | lead | nine stills, `SHA256SUMS` |
 | `docs/automatedtesting.md`, `README.md` | edit | lead | times, state |
-| `.github/workflows/ci.yml` | edit only at the 459 s line | lead | group i |
+| `.github/workflows/ci.yml` | edit only at the 459 s line | lead | the next free group |
 
 Three files differ from the spec's list: the pacing tests and the flash tests stand alone, so that only they wait for
 R03-G18-06; and the fallback drawing gains a camera, by ruling O2 of R03-G17-06.
@@ -189,6 +190,8 @@ Only the last arrow is new; Color Vaults' experience target has the same one.
 | pacer rest or gap below the floor | `init?` gives nil; `standard` cannot fail |
 | frame index goes backwards | nothing new drawn; a running step shows its end; the count starts afresh |
 | command during a touch | the touch ends without effect, then the command runs |
+| a picture of another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G19-10) |
+| locked pendulum after the end | the toggle is sent, the rules refuse it as `levelEnded` |
 
 ## Pre-mortem: Temporal puzzles visual complexity
 
@@ -196,12 +199,12 @@ Only the last arrow is new; Color Vaults' experience target has the same one.
 |---|---|---|
 | 1 | the pacer breaks its bound when the presenter starts again or counts 120 frames a second | P7 with falls inside steps is among the first tests; the 60 a second go to R03-G19-10 as a written duty |
 | 2 | the simulator shows a fourth flash that the model does not (glow, beat, antialiasing) | flash cases run as soon as the drawing has `show`, before the stills |
-| 3 | the variants change an unselected frame | five stills with `--limit 0` right after the shader edit |
+| 3 | the variants change an unselected frame | `sim-27-base`, the byte comparison of the five stills, right after the shader edit |
 | 4 | a finger that rests on the bed undoes a key or strip press when it is lifted | the command-during-drag transcript, before the input view |
 | 5 | the player toggles the wrong slot: "next" and "reached by" are confused | counterexample 2 (pt-033, tick 3) as the first reading test |
 | 6 | the strip breaks at L 8 or large text | hosted sizes for L 2 … 8 before the wrapper |
 | 7 | picks are wrong: beside the bed, during a step, or bob against echo | 20 points beside the field; half a step on pt-001; pt-049 at yaw 0, pitch 0.20 |
-| 8 | `contrastGain` 0.8 looks like 0.5 because both reach the cap | CPU twin computes both luminances before any GL run |
+| 8 | `contrastGain` 0.8 looks like 0.5 because both reach the cap | CPU twin computes the luminance of every part at 0.2, 0.5 and 0.8 before any GL run; the model found 0.5 at the cap |
 
 ## Simulator route
 
@@ -211,7 +214,7 @@ iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
 |---|---|
 | 1 | commit; `git archive HEAD` into `<export>` outside the Documents folder; clone the ANGLE frameworks |
 | 2 | `sim-build-27` |
-| 3 | `sim-27-lit` first: the unselected picture did not move |
+| 3 | `sim-27-base` first: the unselected picture did not move, byte for byte; then `sim-27-lit` |
 | 4 | `sim-27` with stills written, then `sim-27-pacing` |
 | 5 | `sim-27-strip` |
 | 6 | look at the nine stills, copy, `SHA256SUMS`, `stills-copy-equal` |
@@ -254,10 +257,11 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PendulumTimeglassScene` | release compiles |
 | `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/PendulumTimeglass/Experience/PendulumTimeglassShaders.swift` | no shared GLSL function redefined |
 | `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
-| `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitStillTests PendulumTimeglassExperienceTests/PendulumTimeglassLookParityTests PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests --result-name r03g1906-sim-27-lit` | R03-G19-05 still holds |
-| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests/PendulumTimeglassInteractionTests PendulumTimeglassExperienceTests/PendulumTimeglassInputTests PendulumTimeglassExperienceTests/PendulumTimeglassHighlightParityTests --result-name r03g1906-sim-27` | SC-001, SC-005, SC-007, SC-008 |
+| `sim-27-base` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassHighlightParityTests --result-name r03g1906-sim-27-base` | SC-007: five stills byte-equal to `SHA256SUMS`, parity |
+| `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassLitStillTests PendulumTimeglassExperienceTests/PendulumTimeglassLookParityTests PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests --result-name r03g1906-sim-27-lit` | the tests of R03-G19-05 still pass; they compare with the CPU twin, not with stored stills |
+| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassSceneTests/PendulumTimeglassInteractionTests PendulumTimeglassExperienceTests/PendulumTimeglassInputTests PendulumTimeglassExperienceTests/PendulumTimeglassHighlightParityTests --result-name r03g1906-sim-27` | SC-001, SC-003 with the tick buttons, SC-005, SC-007, SC-008 |
 | `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PendulumTimeglassExperienceTests/PendulumTimeglassPacingFlashTests --result-name r03g1906-sim-27-pacing` | SC-006: at most 3 flashes |
-| `sim-27-strip` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreUITests/PuzzleSlotStripTests VisualCoreUITests/PuzzlePanelControlsTests --result-name r03g1906-sim-27-strip` | SC-003 |
+| `sim-27-strip` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreUITests/PuzzleSlotStripTests VisualCoreUITests/PuzzlePanelControlsTests --result-name r03g1906-sim-27-strip` | SC-003 for the shared slots |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/pendulum-timeglass/stills-input/ios27 --b <export>/docs/apps/pendulum-timeglass/stills-input/ios27 --ids pt-001-selection pt-001-slot pt-001-scrub pt-041-selection pt-041-slot pt-041-scrub pt-081-selection pt-081-slot pt-081-scrub --limit 0` | the committed PNGs are the captured ones |
 | `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/pendulum-timeglass/stills docs/apps/pendulum-timeglass/stills-lit` | recorded stills untouched |
 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PendulumTimeglass --baseline .build/r03g1906-pt-api.txt --update` | growth equals the contract |
@@ -272,6 +276,9 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state, or the stated deferral |
 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 
+- **A filter that matches no test ends with exit 0.** A test row passes only when its log shows more than 0 tests, and
+  that count is copied into the evidence. Every suite type is named like its file. (Checklist, 2026-12-27: F18.)
+- `sim-27-lit` and `sim-27-base` need the shader edit; if `sim-27-base` fails, no later simulator row is run.
 - The filter of `host-scene-all` is the bundle's name, so it runs every scene suite.
 - New host tests stay at 30 s or below together; none asserts a wall-clock time.
 - `flash-model` took 401 s; its limit of 540 s leaves room on an idle machine only, so it runs alone.
@@ -284,7 +291,8 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 
 - Pendulum Timeglass **stays in group e**. `ci-mirror-e` runs alone on the final tree.
 - Above 432 s: measure once more on an idle machine and write the value into `docs/automatedtesting.md`.
-- Above 459 s: Pendulum Timeglass moves to group i, the next free letter today, before the push.
+- Above 459 s: Pendulum Timeglass moves to the next free letter at that time, before the push. R03-G25-04 also plans to
+  take i, so the letter is read from `ci.yml` then.
 - R03-G20-06 will add its suites to the same group. Whichever of the two gates passes the line makes the move.
 
 ## Order of work
@@ -294,7 +302,7 @@ only keep a shell from reading a pattern; `\|` in the table is a plain `|`.
 | 1 | `baseline`, `api-before`, `documented-decls-before`; model scripts moved, both model rows | — |
 | 2 | `TickScrub`, `PuzzleSlotStrip` and their tests; API rows | — |
 | 3 | highlight in the CPU twin, shader variants, camera; `look-*` | — |
-| 4 | manifest; picking, map, controller; transcripts, `interaction-host-*` | R03-G17-06's VisualCore commit |
+| 4 | manifest; picking, map, controller; transcripts, `interaction-host-*` | R03-G17-06's VisualCore commit (L3, L4, L5) |
 | 5 | input view, strip wrapper, simulator tests written; scans, `release-build` | 2, 3, 4 |
 | 6 | `TickPacer`, `show`, pacing and flash tests; `pacer-host`, `pacing-host`; API rows again | **R03-G18-06** |
 | 7 | reference regression once, after the last VisualCore change | 2, 6 |
@@ -328,7 +336,9 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 - **R03-G19-08**: `qualityTiers` equal to the four rows of the look table, with its test.
 - **R03-G19-10**: the frame loop. It must advance the frame index at most 60 times a second, also on 120 Hz displays:
   the 10 frames are safe only then. It must keep **one** pacer over level changes; a pacer per level would drop the
-  10-frame rule between levels.
+  10-frame rule between levels. It makes the drawing of a new level on the frame of the pacer's cut, not before, and
+  hands level, snapshot, present and play to the input view in that frame. The end text is `SceneAnnouncements.finished`
+  (F16).
 - **R03-G20-06**: must adopt `PuzzleSlotStrip` (ruling R5), and adopts `TickPacer` and `TickScrub`, and counts its own
   flashes, from its start schedules too.
 - **X-R03-G19**: iOS 26.5, still comparison. **Devices**: latency, feel, VoiceOver, audits.
@@ -346,10 +356,27 @@ Nine agents, one writer per file. Agents do not commit, push or run heavy builds
 
 - **R1, `DrawnStatePacer`**: its contract is committed in R03-G18-06. The first state is drawn at once and starts the
   spacing. `TickPacer` records each frame of a step in it. A lower frame index never draws at once; a running step then
-  counts as finished. One sentence of that contract, "begins a step only when `isReady(at:)` is true", could not be
-  followed (research D5); the lead corrected it there on 2026-12-27.
-- **R2, order**: step 4 waits for R03-G17-06's VisualCore commit (L3, L4).
+  counts as finished. A step begins by `TickPacer`'s own rule (research D5), as that contract says since 2026-12-27.
+- **R2, order**: step 4 waits for R03-G17-06's VisualCore commit (L3, L4 and, since the checklist, L5).
 - **R3, flash cases**: SC-006 covers the start schedules too, with the five cases of research D3.
 - **R4, refused request**: the pacer counts it, and it is not repeated.
 - **R5, slot strip**: `PuzzleSlotStrip` goes into VisualCoreUI, and R03-G20-06 must adopt it.
 - **R6, US3 scenario 2**: the reading agrees with `describe`.
+
+## Corrected at checklist, 2026-12-27
+
+| Finding | Correction here |
+|---|---|
+| F1 | L5 `endForCommand()` in the summary, the copy check, step 4 and R2 |
+| F6, F7 | two rows in §Fail-closed paths; the duty of R03-G19-10 at a change of level |
+| F13 | the game's own test hosts strip and tick buttons; `sim-27` proves that part of SC-003 |
+| F14 | row `sim-27-base`, run first; `sim-27-lit` no longer claims byte equality |
+| F15 | the next free CI letter instead of i |
+| F16 | the solved text is `SceneAnnouncements.finished` (R03-G18-06, L3) |
+| F18 | a test row needs a test count above 0 |
+| F20 | pre-mortem 8: `highlightGain` 0.2 |
+
+**No sixth simulator flash case** (lead, 2026-12-27; F11). Selections alone are cuts at least 10 frames apart: at most 6
+in 60 frames, so at most 3 flashes, by arithmetic. Selections mixed with steps are covered by the host series, which run
+the same pacer; the model's search found at most 3 flashes. The five simulator cases prove that the drawn pixels follow
+that model.

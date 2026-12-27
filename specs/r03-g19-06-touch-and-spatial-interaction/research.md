@@ -5,6 +5,9 @@ app. **[L]** marks a figure from a run-check log of an earlier gate. Nothing of 
 model is independent of the repository's Swift code and reads only the stored curriculum. It lies in `<scratch>` and
 moves to `.autonomy/private/lead-scripts/g1906/` with the plan.
 
+**Corrected at checklist, 2026-12-27**: D1 (swings of pt-013 at N 18, F19), D3 and D4 (highlight changes counted, F11),
+D11 (gain 0.2, F20), D13 (shared `endForCommand()`, F1 and F2).
+
 ## D0: the flash model and its calibration
 
 - The model writes out rules, layout, camera, deformation, class colours and a rasteriser of its own, at 128 × 128
@@ -40,7 +43,7 @@ All [M].
 - pt-013 is the worst because one region goes dark, bright and dark **inside one step**: 0.094 … 0.203, two swings per
   step. Its levels at rest differ by only 0.081, so a cut there is no swing at all.
 - In the app N is fixed by the level's look: 16, 17, 18, 19 and 20 frames in 4, 33, 28, 24 and 11 levels. pt-013 and
-  pt-011 take 18. With N 18 pt-013 gives 3 flashes (6 swings) without a rest and 2 flashes (5 swings) with 6 frames.
+  pt-011 take 18. With N 18 pt-013 gives 3 flashes (7 swings) without a rest and 2 flashes (5 swings) with 6 frames.
 - Walks of five steps in any mix of directions: at most 2 flashes on targets at every rest, and at rest 6 on starts at
   most 3 (6 swings).
 
@@ -77,6 +80,9 @@ Series: alternating ticks, alternating edits, start against target schedule, bot
   4, 6, 8, 10) also stays at 3 flashes or below. Its worst at rest 6 is pt-032 from the start schedule, 6 swings.
 - Bounding argument for cuts: 60 frames hold at most 6 cuts, so at most 6 swings, 3 flashes, whatever is drawn.
 - There is **no such argument for steps**, because one step can hold two swings (pt-013). Steps rest on search and test.
+- The highlight was not in these series. A second model run at the checklist added it: selections alone, and selections
+  mixed with ticks, 10 levels with an active region, 120 random sequences each at rest 6, with and without Reduce
+  Motion, at gain 0.8. A selection alone changes one region by up to 0.164 (pt-013). Most: 6 swings, 3 flashes [M].
 - Largest change of one toggle from the target: 0.157 (pt-013, slot 0, tick 2); 56 of 4,722 pairs of toggle and tick
   reach 0.1.
 
@@ -114,8 +120,8 @@ An orbit and "Reset view" are not paced: they answer the finger directly. A rese
 makes cuts with `state(at:wanted:)`. The earlier idea, a fresh `DrawnStatePacer` at each step end, is dropped: recording
 gives the same count with no second copy of state.
 
-- **Not followed**: "begins a step only when `isReady(at:)` is true" (R03-G18-06, contracts/shared.md, L1). It would
-  hold a scrub for 10 frames after each step in the same direction, and it would turn a `turnRest` of 6 into 10. The
+- **Not asked**: `isReady(at:)` before a step (R03-G18-06, contracts/shared.md, L1, says the same). It would hold a
+  scrub for 10 frames after each step in the same direction, and it would turn a `turnRest` of 6 into 10. The
   wait of a step is counted from `countedFrom`.
 - **Falling frame numbers**: the end tick is shown, then the next step waits the longer of rest and gap. `turnRest`
   alone would allow a jump every 7 frames, 4 flashes. With the longer wait the model's 17,656 series with falls gave
@@ -170,6 +176,19 @@ no actions and the rules refuse a late toggle.
 - The cap is raised to 0.40 for the highlighted parts, below the glow threshold 0.55, so a selection never glows.
 - `contrastGain` 0.8 is to be measured: SC-007 needs a higher luminance than at 0.5. Near the cap both could be equal.
   If so, the plan's answer is a lower `highlightGain`, not a higher cap.
+- **They are equal, so `highlightGain` is 0.2** (corrected at checklist, 2026-12-27). Mean encoded luminance of pendulum
+  0 on the start picture, 256 × 256 [M]:
+
+  | Part | pt-001: 0, 0.2, 0.5, 0.8 | pt-081: 0, 0.2, 0.5, 0.8 |
+  |---|---|---|
+  | bob | 0.506, 0.620, 0.661, 0.662 | 0.505, 0.635, 0.657, 0.655 |
+  | tag | 0.534, 0.638, 0.662, 0.662 | 0.517, 0.634, 0.640, 0.640 |
+  | badge | 0.534, 0.589, 0.661, 0.662 | 0.517, 0.579, 0.640, 0.640 |
+  | chosen slot | 0.333, 0.498, 0.631, 0.660 | 0.451, 0.595, 0.663, 0.663 |
+  | other slots, free | 0.304, 0.408, 0.515, 0.585 | 0.277, 0.387, 0.498, 0.577 |
+
+  At 0.5 the bob stands at the cap and Increase Contrast adds nothing (on pt-081 it takes 0.002 away). At 0.2 every part
+  gains at least 0.055 and still has room, and the chosen slot stands out more from the others.
 
 ## D12: readings name numbers
 
@@ -184,9 +203,13 @@ Forms: "tick 3 of 5, reached by slot 2, next slot 0; pendulum 0 at 2, mark 4, he
 ## D13: a command during a drag
 
 The shared flow keeps its travel while a command runs, so a later release could still commit; for this game the scrub
-would jump back to the finger. **Decision:** the command ends the touch first (contracts/interaction.md §Rules).
+would jump back to the finger. **Decision:** the command ends the touch first (contracts/interaction.md §Rules), through
+the shared `TwistControlSession.endForCommand()` (L5 of R03-G17-06). (Corrected at checklist, 2026-12-27: this gate had
+written the same two calls itself.)
 
-- `makeInert()` covers a press on a control and a scrub. It leaves the pending value and a press on empty space.
+- L5 discards the count only while the session is twisting, so the `.pending` arm must call `session.pend(_:steps:)`.
+- L5 covers a press on a control and a scrub. It leaves a press on empty space by design; one private flag covers that.
+- A tap is recognised at its lift, so no tap waits for its double tap and nothing is ended when no finger is down.
 - Rejected: `cancelTwistTouch()`. It forgets the pointers, so a second finger would start a new touch while the first is
   still down.
 - An orbit in progress goes on. Stopping it would need a change of the shared flow for no gain in safety.

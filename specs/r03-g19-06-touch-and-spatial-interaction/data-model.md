@@ -3,6 +3,9 @@
 Signatures are in [contracts/interaction.md](contracts/interaction.md) and [contracts/shared.md](contracts/shared.md).
 Nothing here is saved, and nothing here enters the play's fingerprint.
 
+**Corrected at checklist, 2026-12-27**: F3 (end of a scrub), F5 (the fixture example broke the rules), F6 (life of one
+frame at a change of level), F7 (locked pendulum after the end), F20 (gain 0.2).
+
 ## Entities
 
 | Entity | Fields | Rules |
@@ -11,7 +14,7 @@ Nothing here is saved, and nothing here enters the play's fingerprint.
 | `TimeglassPick` | control with world point, blocker, none | one per touch-down |
 | `TimeglassSelection` | pendulum k, slot s | nil or valid for the level; locked pendulums too |
 | wanted tick | integer | 0 … H always; starts at `focusTick`; kept after a toggle |
-| `TickScrub` | start, last, steps | exists only during a scrub; discarded → wanted tick = start |
+| `TickScrub` | start, last, steps | exists only during a scrub; discarded → wanted tick = start; ends when no pointer is down, also at 0 steps |
 | `TimeglassInputState` | play, drawn present | handed over with each input |
 | `TimeglassPictureContent` | level id, schedule, selection, gain | everything of the picture but the tick |
 | `TickPacer` state | one `DrawnStatePacer` (drawn state, frame of the last change), running step, last direction, last frame, whether the count is fresh | nothing is queued |
@@ -23,7 +26,7 @@ Nothing here is saved, and nothing here enters the play's fingerprint.
 |---|---|---|---|
 | `stepTravel` | 8 … 64 points | 24 | shared settings (L3) |
 | `touchRadius` | 22 … 44 points | 22 | shared settings (L3) |
-| `highlightGain` | 0 … 1 | 0.5 | shared settings (L3) |
+| `highlightGain` | 0 … 1 | 0.2, to be measured | shared settings (L3) |
 | `contrastGain` | `highlightGain` … 1 | 0.8, to be measured | this game |
 | `turnRest` | 6 … 60 frames | 6 | this game, and `TickPacer.init?` |
 | `cutGap` | 10 … 60 frames | 10 | this game, and `TickPacer.init?` |
@@ -56,8 +59,9 @@ and a test proves that the blocks are disjoint.
 | double tap empty, `resetView` | — | — | none; authored view |
 | scrub by n steps | — | clamp(start + n, 0, H) | none |
 | scrub discarded | — | start | none |
+| scrub let go at 0 steps | — | — | none; nothing announced |
 | drag elsewhere, pinch | — | — | none; camera |
-| strip press s, Return, element action | (k, s) | — | one toggle; none if locked or nothing selected |
+| strip press s, Return, element action | (k, s) | — | one toggle; none with nothing selected, or if locked while play is open |
 | `moveSlot(±1)` | slot wraps in 0 … L − 1 | — | none |
 | `nextPendulum`, `previousPendulum` | wraps; from nothing: first or last | — | none |
 | `moveTick(±1)`, `firstTick`, `lastTick` | — | clamped | none |
@@ -79,16 +83,22 @@ and a test proves that the blocks are disjoint.
 4. `drawing.show(answer)`; the drawing publishes `drawnSnapshot` and `drawnPresent`.
 5. The input view gets both with `update(…)`; the next touch-down picks on them.
 
+At a change of level step 4 differs: when the answer is the cut to the new level, the caller makes that level's drawing
+and hands level, snapshot, present and play over in the same frame. While the answer is `hold` or a step, the old
+drawing and the old values stay.
+
 ## Fixture `interaction-transcripts.json`
 
 ```json
 { "version": 1,
   "transcripts": [ { "id": "pt-001/toggle", "level": "pt-001", "viewport": [390, 844],
-      "steps": [ { "tap": "pendulum-0" }, { "press": 0 }, { "drag": ["time", 48, 0] }, { "key": "return" } ],
-      "actions": ["toggle p0 0"], "ticks": [0, 0, 2, 2], "fingerprint": "RECORD" } ],
+      "steps": [ { "tap": "pendulum-0" }, { "press": 0 }, { "drag": ["time", -48, 0] }, { "key": "return" } ],
+      "actions": ["toggle p0 0", "toggle p0 0"], "ticks": [10, 10, 8, 8], "fingerprint": "RECORD" } ],
   "digest": "RECORD" }
 ```
 
+- The example starts at tick 10, the `focusTick` and last tick of pt-001; 48 points to the left are 2 ticks. Strip press
+  and Return each toggle once. `ticks` holds the wanted tick after each step.
 - A step names one input; `drag` takes a part and points of travel, `cancel` and `second-finger` end it. Part names are
   turned into screen points by the test through the shared projection, never stored as pixels.
 - 20 touch, 20 key and 20 accessibility transcripts share ids, so equality across methods is a comparison of rows.

@@ -122,14 +122,14 @@ second copy of the drawn state or of the frame of the last change.
   recorded once more, on the lower frame.
 - **Rest**: `state(at:wanted:)` with the drawn state itself. That keeps its count right when a frame number falls.
 
-**`isReady(at:)` is not asked before a step.** R03-G18-06's contract says a step begins only when it is true. That is
-wrong in two cases, both of this gate's normal use:
+**`isReady(at:)` is not asked before a step.** R03-G18-06's contract leaves the start of a step to `TickPacer`. Asking
+would be wrong in two cases, both of this gate's normal use:
 1. a step that follows another in the same direction starts on the frame the first one ended, 0 frames after the last
    change. With `isReady(at:)` a scrub over several ticks would stand still for 10 frames after each step;
 2. an opposite step starts after `turnRest` 6. With `isReady(at:)` every rest below `cutGap` would silently be 10.
 
 A step does not change the picture on its frame 0, so the 10-frame rule for changes is not broken. The wait is computed
-from `countedFrom` instead. No change to `DrawnStatePacer` is needed, only to that sentence of its contract.
+from `countedFrom` instead. No change to `DrawnStatePacer` is needed.
 
 **The frame number counts at most 60 a second.** All numbers here are frames; at 120 a second the same 10 frames would
 allow 6 flashes. Neither type can see the rate, so the presenter must keep it (R03-G19-10).

@@ -3,6 +3,8 @@
 `<export>`: a `git archive HEAD` copy outside the Documents folder. `<base>`: the commit before the first change of this
 gate. All commands run from the repository root. None was run for this plan except the model.
 
+**Corrected at checklist, 2026-12-27**: F1 (L5 named), F14 (byte equality first), F18 (test counts), F20 (gain 0.2).
+
 ## Model (predictions)
 
 ```bash
@@ -24,6 +26,9 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Pendu
 ```
 
 `TickPacerTests` and `PendulumTimeglassPacingTests` need `DrawnStatePacer` from R03-G18-06.
+`PendulumTimeglassInteractionTests` needs L3, L4 and L5 of R03-G17-06.
+
+A filter that matches nothing ends with exit 0. A run counts only when its log shows more than 0 tests.
 
 ## Simulator (iOS 27.2, one build)
 
@@ -32,7 +37,8 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Pendu
 3. `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`
 4. Set `TEST_RUNNER_VC_WRITE_STILLS` in the shell to the export's still folder.
-5. The `sim-27-*` rows of [plan.md](plan.md) §Run-checks, one after the other.
+5. The `sim-27-*` rows of [plan.md](plan.md) §Run-checks, one after the other, `sim-27-base` first: it compares the
+   bytes of the five recorded stills.
 6. Look at the nine stills, copy them to `docs/apps/pendulum-timeglass/stills-input/ios27/`, write `SHA256SUMS`.
 7. `stills-copy-equal`.
 
@@ -54,7 +60,7 @@ looked at in this gate.
 | flashes, pt-013 edits | at most 3 | RECORD |
 | largest region change of the set | 0.175 | RECORD |
 | uniform vectors of programs 8 and 9 | 22, 19 | RECORD |
-| luminance gain at 0.5 and at `contrastGain` | at least 0.05, and more | RECORD |
+| luminance gain at 0.2 and at `contrastGain`, least of all parts | 0.055, and more | RECORD |
 | widths of the strip at L 8 on 390 points | 352 | RECORD |
 | pickables, largest level | at most 77 | RECORD |
 | interaction digest | — | RECORD |

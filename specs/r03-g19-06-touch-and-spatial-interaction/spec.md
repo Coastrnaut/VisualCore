@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft, amended at plan (2026-12-27)
+**Status**: Draft, amended at plan and corrected at checklist (2026-12-27)
 
 **Ledger gate**: R03-G19-06 (migration ledger, game feature of experience R03-G19) · FR-R03G1906-###,
 SC-R03G1906-###, T-R03G1906-###
@@ -201,6 +201,25 @@ Rulings of the lead on the plan, and faults found in the sibling gate R03-G17-06
 | FR-006, Assumptions | at most 60 frame numbers a second as a rule only | also an assumption of the 10 frames, handed to R03-G19-10 |
 | Input schema | six settings of this game | three come from the shared settings of R03-G17-06 |
 
+### Corrected at checklist, 2026-12-27
+
+Findings of the independent reader (`checklists/interaction.md`). Each statement is corrected in place.
+
+| Finding | Where | Before | Now |
+|---|---|---|---|
+| F1, F2 | edge case "A command during a touch" | a tap "still waiting for its double tap" was ended too | no such state exists; only a touch with a finger down is ended, through the shared `endForCommand()` |
+| F3 | FR-005 | silent on a scrub let go at its first tick | it ends, keeps its tick and announces nothing |
+| F4 | SC-001 | scrub "to the last tick and back" | to tick 0 and back; the four levels start at their last tick |
+| F6 | edge cases | silent on the change of level in the drawing | the old level stays until its successor's cut is answered |
+| F7 | FR-004 | locked press refused locally at any time | only while play is open; after the end the rules answer |
+| F8, F9 | edge cases | a press held long "is a tap"; a resize reframes at once | a press over 0.3 s does nothing; the orbit is reframed when no finger is down |
+| F10 | SC-005 | "20 of 20" although an orbit has no key | the substitute of each gesture without a key is named |
+| F11, F12 | FR-006, SC-006 | selection, gain, level and first state unpaced in the tests | all in the host series; camera moves named as not paced |
+| F13 | SC-003 | no test for "Earlier" and "Later" | hosted in the game's own simulator test |
+| F14 | FR-008, SC-007 | "no selection" alone was the condition of byte equality | also no camera set, 256 × 256 |
+| F16 | Assumptions | silent | the shared solved text names undo and restart, which the rules refuse then; this game uses "Solved — this level is finished" |
+| F20 | input schema, SC-007 | `highlightGain` 0.5 | 0.2: at 0.5 bob and tag already reach the cap, so 0.8 adds nothing [M] |
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hold or free a slot (Priority: P1)
@@ -341,12 +360,17 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   says "swap places"; during the step the bobs pass each other as R03-G19-05 draws them.
 - **Second finger or system cancel during a scrub.** The shown tick returns; no action was pending.
 - **A command during a touch** (key, strip button, accessibility; a second hand or a keyboard makes it possible).
-  - The command first ends what the touch holds: a scrub is discarded, a press selects nothing when it is lifted. Until
-    all fingers are up, and for a tap that is still waiting for its double tap, the touch changes no tick, selection or
-    play. Then the command runs.
+  - The command first ends what the touch holds (shared `endForCommand()`, R03-G17-06): a scrub is discarded, a press
+    selects nothing when it is lifted. Until all fingers are up the touch changes no tick, selection or play. Then the
+    command runs.
+  - A tap acts when it is lifted, so no tap waits for a second one. A second tap on empty space after a command can at
+    most reset the view. (Corrected at checklist, 2026-12-27: F2.)
   - An orbit or pinch that has begun may go on: it only moves the camera.
-- **A press on the bed that never moves 10 points** is a tap: it reads the echo or, beside one, goes to the nearest
-  tick. A drag's touch-down never jumps to the tick under it.
+- **A press on the bed that never moves 10 points** and is lifted within 0.3 s is a tap: it reads the echo or, beside
+  one, goes to the nearest tick. Held longer it does nothing. A drag's touch-down never jumps to the tick under it.
+- **A scrub let go at the tick it began on.** It ends there: the tick stays, nothing is announced, nothing is pending.
+- **The next level.** The picture of the old level stays until the pacer answers the cut to the new one. In that frame
+  the new drawing, snapshot, present and play go to the input view together. Until then a touch meets the old level.
 - **Tap during a moving step.** The pick uses the picture as drawn: bobs, cursor and pointers at the present position of
   the step; everything else does not move.
 - **A tap within 22 points of several dials.** On the phone neighbouring dials are a median 15.8 points apart [M]. A
@@ -359,7 +383,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   `focusTick`.
 - **A part whose codes failed** is picked only as a whole: a dial gives its pendulum without a slot. Strip, keys and
   VoiceOver still reach every slot.
-- **View resize or rotation during a gesture.** The gesture continues in the new coordinates; the orbit is reframed.
+- **View resize or rotation during a gesture.** The gesture continues in the new coordinates. The orbit is reframed
+  when no finger is down, at the latest at the next touch-down.
 - **The frame index goes backwards** (a presenter that starts again). Nothing is drawn at once. At rest the picture
   stays. A running step counts as finished: its end tick is shown, one jump in its own direction. From that frame the
   next cut waits the full `cutGap`, and the next step the longer of `turnRest` and `cutGap`, whatever its direction.
@@ -398,7 +423,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - A button shows the slot number, "held" or "free" by shape and word, a "next" mark on the slot that acts next, and
     the focus frame on the chosen slot.
   - A press MUST send exactly one `.toggle(pendulum: "p<k>", slot: s, tick:)`. On a locked pendulum it MUST send nothing
-    and give the cue and text of the rules' refusal.
+    and give the cue and text of the rules' refusal while play is open. After the end every toggle, a locked one too, is
+    sent and refused by the rules as `levelEnded`, which they check first.
   - The strip is the shared `PuzzleSlotStrip` of VisualCoreUI. Its cells touch: eight need 352 of the 366 points the
     panel leaves on a 390-point window. On a narrower window it takes a second row.
   - Beside the slots, "Earlier" and "Later" change the wanted tick by one, so no tick needs a target below 44 points.
@@ -406,9 +432,11 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 - **FR-R03G1906-005**: A drag from the time field or an echo MUST scrub: screen +x is later, `stepTravel` points per
   tick, the wanted tick clamped to 0 … H. A scrub is free, sends no action, works after the level ended, and returns to
   its first tick when discarded. A command during a scrub discards it, then runs; the rest of that touch changes nothing
-  but, at most, the camera.
+  but, at most, the camera. When the last finger lifts, the scrub ends and its tick stays, also at 0 steps.
 - **FR-R03G1906-006**: Every change of the picture MUST go through one frame-indexed pacer.
   - The picture is level, schedule, tick, selection and highlight gain together. A change of the highlight is a cut.
+  - The first state is drawn at once and starts the count. Orbit, pinch and "Reset view" are not paced and are no cuts;
+    they answer the finger directly.
   - Wanted tick one away and nothing else changed: a step of `transitionLength` frames (16 … 20) through
     `setTransition`. Farther, after an edit, an undo or a level change, or under Reduce Motion: a cut. A step that has
     begun is finished first.
@@ -424,8 +452,8 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   slot, and its bob and tag.
   - Under Increase Contrast the gain MUST rise from `highlightGain` to `contrastGain`, and the strip MUST outline held
     slots. Selection is always also given in words.
-  - A frame with no selection is bit-identical to the R03-G19-05 picture. Selection, chosen slot, shown tick and camera
-    are never persisted.
+  - A frame with no selection, no camera set and the same size is bit-identical to the R03-G19-05 picture. Selection,
+    chosen slot, shown tick and camera are never persisted.
 - **FR-R03G1906-009**: A keyboard map MUST give the same actions as touch for the same intent:
   - Tab and Shift-Tab: next or previous pendulum, locked ones included (wrapping); ↑ and ↓: next or previous slot of the
     selected pendulum (wrapping); Return: hold or free the chosen slot;
@@ -464,7 +492,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
 |---|---|---|---|
 | `stepTravel` | points of screen x per tick | 8 … 64 (`SceneInputRanges.stepTravel`) | 24 |
 | `touchRadius` | points (shared picker minimum) | 22 … 44 (`SceneInputRanges.touchRadius`) | 22 |
-| `highlightGain` | emission added to the selection, factor of its role colour | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.5 |
+| `highlightGain` | emission added to the selection, factor of its role colour | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.2 (F20; to be measured) |
 | `contrastGain` | the same under Increase Contrast | `highlightGain` … 1.0 | 0.8 (to be measured) |
 | `turnRest` | frames before an opposite step | 6 … 60 | 6 (after the count, Q4) |
 | `cutGap` | frames between two cuts | 10 … 60 | 10 |
@@ -494,8 +522,11 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 
 - **SC-R03G1906-001**: 20 of 20 scripted touch transcripts give exactly the expected action lists, shown ticks and final
   fingerprints on the host and on iOS 27.2: four levels (pt-001, pt-021, pt-041, pt-081) × five gestures (select and
-  toggle; toggle and undo; scrub to the last tick and back; scrub discarded by a second finger; orbit then toggle).
+  toggle; toggle and undo; scrub to tick 0 and back; scrub discarded by a second finger; orbit then toggle).
   Window 390 × 844; each starts in the authored view at the level's start with its `focusTick` shown.
+  - On all four levels that is the last tick, H, so a scrub has room only to the left. A scrub to tick 0 takes 24 H
+    points (up to 240 here), in one stroke or several inside the window. The discarded scrub is at least 2 ticks to the
+    left when the second finger lands. (Corrected at checklist, 2026-12-27: F4.)
   - The stored witnesses of the four levels, played through the strip, end solved.
   - One more transcript on pt-041 gives a key, a strip press and an accessibility command, each during a scrub: each
     time the tick returns first, then exactly the command's result follows, and lifting the finger adds nothing.
@@ -506,13 +537,15 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
   in 192 sends an action. The orbited case of US3 scenario 1 and a drag that starts 20 points beside the field are
   tested on the same window.
 - **SC-R03G1906-003**: For every loop length 2 … 8 at 390 points width and the default text size, every slot button and
-  both tick buttons are at least 44 × 44 points and do not overlap. Every slot of every level (881 in the curriculum) is
+  both tick buttons are at least 44 × 44 points and do not overlap (the slots in the shared strip's test, slots and tick
+  buttons together in the game's own, both hosted at 366 points). Every slot of every level (881 in the curriculum) is
   reachable by strip and by key. No action has a target below 44 points as its only way.
 - **SC-R03G1906-004**: Camera transcripts on pt-041 (390 × 844 and 844 × 390, from the authored view) keep yaw, pitch
   and distance within the limits for every event, a reset returns the authored view exactly, and no camera or scrub
   transcript changes the fingerprint.
 - **SC-R03G1906-005**: Keyboard and accessibility transcripts of the intents of SC-001 give identical action lists and
-  edit counts (20 of 20 each, a second finger being Escape or a returned tick). A transcript of 10 cases covers all
+  edit counts (20 of 20 each). A gesture without a key has a named substitute: an orbit is "Reset view" (key 0), and a
+  scrub discarded by a second finger is the same number of tick moves and back. A transcript of 10 cases covers all
   eight refusal reasons, `levelEnded` on a solved and on an impossible play, and the locked strip press: 10 of 10 give
   their cue and text and an unchanged fingerprint.
 
@@ -533,7 +566,9 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 - **SC-R03G1906-006**: Calm picture.
   - Host, exact: under the fastest legal input (a new wanted state at every frame, 180 frames; alternating ticks,
     alternating edits, both mixed, with and without Reduce Motion) no two cuts are less than 10 frames apart, no
-    opposite step starts before `turnRest`, and the last wanted state is reached.
+    opposite step starts before `turnRest`, and the last wanted state is reached. The same holds for alternating
+    selections, for selections mixed with ticks, for a change of gain and for a change of level (F11), and the first
+    state is drawn on the first frame.
     A frame index that falls back, once and again and again, never draws at once and keeps the rests.
   - Model, before the pace is chosen: all steps of the 100 targets and of the 100 start schedules to and fro, with 0, 2,
     4, 6 and 8 resting frames; the result is recorded in research.md.
@@ -544,9 +579,12 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
     times in any 60-frame window (shared `FlashCounter`), and the largest region change is printed
     and, over the five cases together, at least 0.1.
 - **SC-R03G1906-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, the highlight
-  matches its CPU twin within 2/255 on iOS 27.2, raises the selected parts' encoded
-  luminance by at least 0.05 over the unselected still, and more under Increase Contrast; the caps and glow rules of
-  R03-G19-05 still hold; with nothing selected the five R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
+  matches its CPU twin within 2/255 on iOS 27.2 and raises the mean encoded luminance of each selected part (chosen
+  slot, rest of the dial, badge, bob, tag) by at least 0.05 over the unselected still, and by more under Increase
+  Contrast; the caps and glow rules of R03-G19-05 still hold. With nothing selected, no camera set and 256 × 256 pixels
+  the five R03-G19-05 stills are byte-identical to their `SHA256SUMS`.
+  - Predicted for the three levels [M]: at 0.2 every part gains 0.055 … 0.18, at `contrastGain` 0.8 it gains more; at
+    0.5 bob and tag stand at the 0.40 cap and 0.8 adds nothing.
 - **SC-R03G1906-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
   and replay digest; the digest of the fixture transcripts is pinned. Nine stills (three levels pt-001, pt-041, pt-081 ×
   selection, chosen slot, scrubbed tick) are stored with their SHA-256 under
@@ -588,7 +626,7 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 
 | Reason | Cue | Text |
 |---|---|---|
-| `levelEnded` | `none` | the shared level-ended text for a solved play; "No schedule synchronizes this machine" for an impossible one |
+| `levelEnded` | `none` | `SceneAnnouncements.finished`, "Solved — this level is finished", for a solved play; "No schedule synchronizes this machine" for an impossible one |
 | `staleTick` | `none` | nothing |
 | `unknownPendulum`, `badSlot` | `shakePendulum` | the shared not-possible text |
 | `lockedPendulum` | `lockPendulum` | "Pendulum k is locked" |
@@ -598,7 +636,8 @@ Fixed values, not settings: the camera rate (π/600 rad per point); drag start 1
 - **After an accepted action.**
   - After a toggle: "Slot s held" or "Slot s free", then the pendulum's reading.
   - After undo, redo or restart: the selected pendulum's reading, or "Undone", "Redone", "Restarted" with none.
-  - After a commit: solved gives the shared solved text; contact gives "Not solved yet — pendulums a and b share a
+  - After a commit: solved gives "Solved — this level is finished"; contact gives "Not solved yet — pendulums a and b
+    share a
     position at tick t" or "… swap places at tick t"; unsynced gives "Not solved yet — no tick of the window has every
     bob on its mark"; impossible gives the text above. A contact also makes its tick the wanted tick.
 - **UI.** This gate supplies the slot strip with its two tick buttons and the scene. The edit counter, Undo, Redo,
@@ -717,5 +756,7 @@ Paths without a package prefix lie in `Packages/ExperiencesRound03/`. The final 
   (R03-G19-04), and this feature serves all.
 - The impossible play of SC-005 uses the R03-G19-01 fixture `r03-g19-cx-swap` (`certifiedImpossible`), rebuilt in the
   scene tests; the stored curriculum holds no impossible level.
+- The shared solved text says "Solved — undo or restart to keep playing", but these rules refuse both after the end.
+  This gate therefore uses `SceneAnnouncements.finished` of R03-G18-06 (L3). (F16, 2026-12-27.)
 - Rings of pt-061 and badge corners of pt-081 that cannot be read at 256 px are repaired by the clue marks of
   R03-G19-07, not here.
