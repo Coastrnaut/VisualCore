@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '(vec3|float|vec2|vec4|int) vc_[A-Za-z]+\\(' -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift",
+  "elapsed_seconds": 0.011,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:39+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.mo-no-vc-copy.log",
+  "log_sha256": "3ed90893526e774961f891531cfda3c523c315ba3b19f55ff4afdb0599d8cfb6",
+  "name": "mo-no-vc-copy",
+  "started": "2026-12-27T07:40:39+00:00",
+  "timed_out": false
+}

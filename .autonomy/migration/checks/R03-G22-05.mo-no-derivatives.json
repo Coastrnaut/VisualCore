@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "fwidth|dFdx|dFdy",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'fwidth|dFdx|dFdy' -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:40+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.mo-no-derivatives.log",
+  "log_sha256": "969f42bad21c68dc3d0d2451c08afd918f1291a575096981eaf8cea27f3fd08b",
+  "name": "mo-no-derivatives",
+  "started": "2026-12-27T07:40:40+00:00",
+  "timed_out": false
+}

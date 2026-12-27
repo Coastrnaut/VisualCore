@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e 'vcglBlendFunc|GL_BLEND|GL_CULL_FACE|premultipliedAlpha' -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:40+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.mo-no-own-pass.log",
+  "log_sha256": "53a787eabafcce4e99de97140f26acf3cdefdc233df9623cfe756c82bdd45216",
+  "name": "mo-no-own-pass",
+  "started": "2026-12-27T07:40:40+00:00",
+  "timed_out": false
+}

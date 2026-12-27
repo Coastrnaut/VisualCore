@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-E",
+    "-e",
+    "\\.sorted|\\.sort\\(|[^l]ease\\(",
+    "--",
+    "Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePartCodes.swift",
+    "Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift"
+  ],
+  "command": "git grep --no-index -L -E -e '\\.sorted|\\.sort\\(|[^l]ease\\(' -- Packages/ExperiencesRound03/MoireObservatory/Scene/MoirePartCodes.swift Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryLitDrawing.swift",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:40:40+00:00",
+  "gate": "R03-G22-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G22-05.mo-no-own-sort-or-ease.log",
+  "log_sha256": "9bf5143321310b4bb4e147918e69801f1b772392a3add088ee863eb84a47eaa6",
+  "name": "mo-no-own-sort-or-ease",
+  "started": "2026-12-27T07:40:40+00:00",
+  "timed_out": false
+}
