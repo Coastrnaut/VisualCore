@@ -588,15 +588,15 @@ and the fingerprint.
   - Check: `autocreator` (row 42): `python3 scripts/validate_autocreator.py`. — Verified 2026-12-26: `docs-a2` and
     `autocreator` exit 0 (`docs`, exit 1, had found one mis-worded tick of R03-G24-03, since corrected); the README row
     and the testing entry are written; the L1 paragraph of the VisualCore README was committed with the lift.
-- [ ] T-R03G1606-041 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
+- [X] T-R03G1606-041 (lead) The script tests alone, one after the other. No other build, run-check, tick, ledger write
   or agent write runs meanwhile, in this or another gate. Each takes `--timeout 900`. Expected: OK three times.
   - Check: `script-tests-a` (row 39): `python3 scripts/test_scripts.py -k '__main__.[A-L]*'`.
   - Check: `script-tests-b` (row 40): `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'`.
-  - Check: `script-tests-c` (row 41): `python3 scripts/test_scripts.py -k 'tool_tests_*'`.
-- [ ] T-R03G1606-042 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
+  - Check: `script-tests-c` (row 41): `python3 scripts/test_scripts.py -k 'tool_tests_*'`. — Verified 2026-12-26: `script-tests-a` 557, `script-tests-b` 508 and `script-tests-c` 356 tests, each exit 0, run alone one after the other.
+- [X] T-R03G1606-042 (lead) The CI read. Work never waits for it: when the pushed head's run is not finished, the tick
   says that the read is deferred by the owner ruling of 2026-12-26 and gives the run id and the state seen. A real
   failure is fixed; a runner-capacity cancel is rerun with `gh run rerun --failed`.
-  - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`.
+  - Check: `ci-read` (row 43): `gh run list --workflow ci.yml --branch main --limit 3`. — Verified 2026-12-26: `ci-read` exit 0. The read of the result is deferred by the owner's ruling of 2026-12-26: run 52036946061 is pending and earlier runs were cancelled. 59 later commits, among them this gate's last ones, are not pushed yet, so no hosted run has built them.
 - [X] T-R03G1606-043 (lead) Reconcile the documents with the code:
   - spec, plan, research, data model, contract and quickstart name what was built; deviations are dated amendments
     below; "proposal" is dropped where a thing exists;
