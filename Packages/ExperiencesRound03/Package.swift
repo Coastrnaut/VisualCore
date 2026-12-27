@@ -329,14 +329,25 @@ let package = Package(
                 dependencies: ["WavefrontWeaverCore",
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G18-05: the shared lighting, glass, wave, glow and governor types.
+                               .product(name: "VisualCoreShaderSource", package: visualCore),
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "WavefrontWeaver/Scene"),
         // R03-G18-04: Wavefront Weaver's scene tests and probe.
         .testTarget(name: "WavefrontWeaverSceneTests",
                     dependencies: ["WavefrontWeaverScene", "WavefrontWeaverCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G18-05: the shared lighting, glass, wave, glow and governor types.
+                                   .product(name: "VisualCoreShaderSource", package: visualCore),
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "WavefrontWeaver/SceneTests"),
         // R03-G18-04: draws a Wavefront Weaver scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "WavefrontWeaverExperience",
