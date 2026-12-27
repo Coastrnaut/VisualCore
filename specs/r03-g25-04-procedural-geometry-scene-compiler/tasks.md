@@ -4,7 +4,7 @@
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
 [contracts/scene.md](contracts/scene.md), [quickstart.md](quickstart.md), [checklists/scene.md](checklists/scene.md)
-(40 of 40; the findings F1 … F16 and the corrections K1 … K8 are in the documents)
+(40 of 40; the findings F1 … F16 and the corrections K1 … K8 and A1 … A11 are in the documents)
 
 **Format**: `- [ ] T-R03G2504-NNN [P?] [USn?] (owner) title`, then Start, Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` runs in parallel with the other owners' open tasks (different files); `[USn]` names the user story of
@@ -59,9 +59,9 @@ gate opens no such window, so it takes no turn and holds nobody up; R04-F05 need
     their reruns start at `-r3`.
   - `TEST_RUNNER_VC_WRITE_STILLS` lives in the shell environment of row 20 alone, never in an argv.
 - **Exit 0 is not enough for a filtered row.** A filter that matches nothing also exits 0. Each tick quotes the number
-  of tests from the log: 191 in 14 suites (`host-core`), 1 (`probe`), 26 (`host-scene`, `host-scene-a2`), 27
-  (`host-scene-r2`), 1 (`pin-set`), 2 (`probe-r2`, `compile-time`), 27 and 4 (`sim-27`), 4 (`stills-27`). A test added
-  or removed at implement changes these numbers in the plan first.
+  of tests from the log: 191 in 14 suites (`host-core`), 3 (`pieces`), 1 (`probe`), 26 (`host-scene`, `host-scene-a2`),
+  27 (`host-scene-r2`), 1 (`pin-set`), 2 (`probe-r2`, `compile-time`), 27 and 4 (`sim-27`), 4 (`stills-27`). A test
+  added or removed at implement changes these numbers in the plan first.
 - **Ticks:** a box is ticked only after `exit=0` was read in the run-check record, never chained after an unread run.
   The tick names the date, the checks and every count as the log prints it. An agent's report is never evidence. No
   tick, run-check or ledger write happens while script tests of any gate run.
@@ -230,7 +230,8 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
   - Work: the recipes of contract §2.2 in thousandths of a step through `ExactPolytope` and `PolytopeMeshes.mesh`;
     `PolytopeMeshes.chamfered` for the block alone; one immutable `static let` table of `Result` values. Data model,
     verbatim: "twelve exact solids, immutable".
-  - Expected: `solidsKeepEveryFace` (T-007) passes in T-009.
+    A failed solid throws `.mesh(part: "<shape>", reason:)`; `rowParts` names kind and index later (T-018).
+  - Expected: `solidsKeepEveryFace` (T-007) passes in T-009, row 5b.
   - Requirements: FR-R03G2504-004, FR-R03G2504-009.
   - Depends on: T-R03G2504-004.
 - [ ] T-R03G2504-006 [P] (agent B) Fixtures, the independent model and the shared walks.
@@ -253,7 +254,7 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
       turns, 85 shifts), 466 settings, all 100 witnesses end `solved`, 94 starts `missing` and 6 `excess`.
     - `solidsKeepEveryFace`: counts, faces, heights and reach of contract §2.2 for four shapes and three bevel levels;
       every half-space keeps a face; closed; at most 30 cuts.
-  - Expected: they pass in T-009.
+  - Expected: they pass in T-009, row 5b.
   - Requirements: FR-R03G2504-004, FR-R03G2504-009, SC-R03G2504-003; US3-2.
   - Depends on: T-R03G2504-006.
 - [ ] T-R03G2504-008 [P] (agent C) The probe's phase 1.
@@ -270,12 +271,14 @@ Nothing here needs a lift. There is no VisualCore task: the lifts are R03-G24-04
   - Start: free.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `GeodeLocksmithScene`, test target
     `GeodeLocksmithSceneTests`, as in plan §Package.swift); the files of T-004 … T-008.
-  - Work: install; run the three tests of T-007 (a shell step with `--filter
-    GeodeLocksmithSceneTests.GeodeLocksmithSceneTests`); run row 5; compare its `^PROBE ` lines with the first 8 of
-    `probe.txt` by `diff` (a shell step). Commit the manifest hunk, five files and ticks; then `vc-unchanged-1`.
-  - Expected: 3 tests pass; row 5 runs 1 test; `diff` prints nothing; rules bound 17,112 / 9,360, 14,664 / 7,968,
+  - Work: install; run row 5b, the three tests of T-007; run row 5; compare its `^PROBE ` lines with the first 8 of
+    `probe.txt` by `diff` (a shell step). Commit the manifest hunk, five files and ticks; then `vc-unchanged-1`; scan;
+    push. T-005 and T-007 are ticked only after row 5b was read.
+  - Expected: row 5b runs 3 tests; row 5 runs 1 test; `diff` prints nothing; rules bound 17,112 / 9,360, 14,664 / 7,968,
     10,488 / 5,280 and 9,336 / 4,752, largest part 5,184; no `PROBE error`. A difference stops the work until it is
     traced. `vc-unchanged-1` prints nothing.
+  - Check: `pieces` (row 5b): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
+    GeodeLocksmithSceneTests.GeodeLocksmithSceneTests`.
   - Check: `probe` (row 5): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     GeodeLocksmithSceneProbeTests`.
   - Check: `vc-unchanged-1` (form of row 14): `git diff --exit-code --stat <pieces commit>^ <pieces commit> --
@@ -313,17 +316,20 @@ the independent model.
   - Start: waits for L5 (the walks call the compiler).
   - Files: `GL/SceneTests/GeodeLocksmithSceneTests.swift`, `GL/SceneTests/GeodeLocksmithSceneFixtures.swift` (walks).
   - Work:
-    - `placementFollowsTheLayout`: every crystal within 0.2802 of its cell; stud and cut places; `cellCentre`,
-      `cutEnds`; the camera has yaw 0, pitch 1.1 and the shared target, distance and field of view.
+    - `placementFollowsTheLayout`: every crystal within 0.2802 of its cell; stud and cut places; block frames, seat
+      and fault places and the verdict's radius (contract §7, A11); `cellCentre`, `cutEnds`; the camera has yaw 0, pitch
+      1.1 and the shared target, distance and field of view.
     - `curriculumMatchesTheModel`: 800 scenes with 9 or 10 parts for R = 2 and 11 or 12 for R = 3, counts, records,
       closed, in budget, falling rows, ring and cut poses equal to the setting, one sphere per R (radius 3.459046 and
       4.457017) with every vertex inside to 1e-9; row sums 1,568,316 / 1,262,372 / 899,420 / 669,020; the fixtures
       table.
-    - `standingCrystalsAreTheKey`: the cells with `+` are the kernel's key in all 200 settings.
+    - `standingCrystalsAreTheKey`: the cells with `+` are the kernel's key in all 200 settings, and on rows 0 and 3 the
+      height of each crystal in the mesh says the same (contract §7; 97 full and 103 stub blocks have equal counts).
     - `stepsChangeOnlyTheirParts`: over 366 edits shell 195, crystals 467, cut 171, verdict 104, fault 159; geode,
       druse and seats 0; gl-053 and gl-080, whose ring 2 is locked, are among them, and so are the two witness settings
       with an empty key (gl-060 at `13/5/-2`, gl-086 at `334/2/-3`): stubs only, `missing`.
-    - `gapsAtEveryCut`: 72 cuts, 30 for R = 2 and 42 for R = 3, with the bounds of contract §7.
+    - `gapsAtEveryCut`: 72 cuts, 30 for R = 2 and 42 for R = 3, with the bounds of contract §7, the end
+      triangles to the core marks included.
     - `endsStayOnTheRim`: at every cut, ±R included, both triangle middles lie on the rim's middle line and both tips
       point to the kept side.
     - `counterexamples`: gl-015 at `21/5/0` has a stub on 2.-1 (20 settings of this kind); gl-001's start draws the
@@ -416,7 +422,8 @@ row (`curriculumMatchesTheModel`, T-011).
   - Start: waits for L5.
   - Files: `GL/Scene/GeodeLocksmithSceneCompiler.swift`.
   - Work: every part goes through `SceneMeshBuild.closed`; a failure becomes `.mesh(part: "<kind> <index>", reason:)`,
-    a failed solid too; the sphere comes from `MeshBounds.sphere(enclosing: [geode])`.
+    a failed solid too: druse and crystals are built first, a `.mesh` error of theirs is renamed, and the finished mesh
+    goes to `closed` (contract §2.2); the sphere comes from `MeshBounds.sphere(enclosing: [geode])`.
   - Expected: T-017's test and the sphere of T-011 pass in T-027.
   - Requirements: FR-R03G2504-001, FR-R03G2504-002, FR-R03G2504-009.
   - Depends on: T-R03G2504-016.
@@ -509,7 +516,7 @@ kept as PNGs with their SHA-256.
   - Files: `GL/Experience/GeodeLocksmithGeometryDrawing.swift` (`#if os(iOS)`, `@MainActor`).
   - Work: the public members of contract §1 over `PartMeshDrawing<GeodeLocksmithScenePartKey>`, the eight colours of
     spec §GL-still acceptance, the camera at the aspect of the context, `MemoryWarningObserver`, `ClearColorScene`,
-    `GLState.resetForVisualCore` and the two guarded failure seams. No GLSL.
+    `GLState.resetForVisualCore`, the internal `partBuilds` and the two guarded failure seams. No GLSL.
   - Expected: T-026's tests pass in T-033.
   - Requirements: FR-R03G2504-011, SC-R03G2504-006.
   - Depends on: T-R03G2504-004.
@@ -522,10 +529,11 @@ kept as PNGs with their SHA-256.
       `ProjectedCoverage` pixels lit within 1 px, at most 2 % stray; the play fingerprint unchanged; prints `PROBE still
       …` and `PROBE still-coverage …`; writes a PNG only when the switch names a folder.
     - `everyKindIsSeen`: each still again without the parts of one kind, same camera. Of the pixels where `nearest`,
-      given the whole parts, has that kind in front, at least half differ in a colour channel; prints `PROBE still-kind
-      …`.
+      given the whole parts, has that kind in front, there is at least one, and at least half differ in a colour
+      channel; prints `PROBE still-kind …`.
     - `releaseAndRebuild`: `releaseGPU()`, a memory warning and a new context each leave 0 renderers; the next frame is
-      rebuilt from the CPU snapshot with equal pixels.
+      rebuilt from the CPU snapshot with equal pixels. `update` from gl-001's start to its target raises `partBuilds`
+      by the number of new or different meshes, and an equal snapshot by 0.
     - `failureDrawsNothingPartial`: a forced setup and a forced build failure set `failureReason`, leave 0 renderers and
       show only the clear colour; the play fingerprint is unchanged.
   - Expected: they pass in T-033.
@@ -562,8 +570,8 @@ kept as PNGs with their SHA-256.
   - Start: waits for L5 and L6 (through T-028).
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare the whole `^PROBE ` output of row 10 with `probe.txt` by the `diff` of quickstart §4. Read the scene
-    diff for a force unwrap or `fatalError` and for its imports: no Rendering, UIKit or clock. Commit, then row 14; its
-    record goes into the next commit.
+    diff for a force unwrap or `fatalError` and for its imports: no Rendering, UIKit or clock. Commit, then row 14;
+    scan; push. The record of row 14 goes into the next commit.
   - Expected: 2 tests and an empty `diff` over 341 lines; row 12 prints all four file names; row 14 prints nothing.
   - Check: `probe-r2` (row 10): the argv of row 5.
   - Check: `no-copy` (row 12): `git grep --no-index -L -F -e "sin(" -e "cos(" -e "try!" -e "onCutSide" -e
@@ -620,7 +628,8 @@ kept as PNGs with their SHA-256.
   - Files: none.
   - Work: the still switch is unset. The tick names the exported commit and the tree hashes of
     `Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`.
-  - Expected: 27 scene and 4 still tests; five scene digests equal the pins; the 341 promised lines equal `probe.txt`;
+  - Expected: 27 scene and 4 still tests; five scene digests equal the pins; the 341 promised lines equal `probe.txt`
+    (the command of quickstart §6 leaves the other `PROBE` lines out);
     coverage at least 95 %, stray at most 2 %; no PNG written.
   - Check: `sim-27` (row 19): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GeodeLocksmithSceneTests
@@ -670,7 +679,7 @@ Every task of this phase waits for L5 and L6 through T-034.
     Packages/ExperiencesRound03 --no-parallel --filter
     'GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel|recordsDigestOfTheCurriculum)'`.
   - Requirements: FR-R03G2504-001, SC-R03G2504-004, SC-R03G2504-008; US4-1.
-  - Depends on: T-R03G2504-031, T-R03G2504-034.
+  - Depends on: T-R03G2504-034 (not T-031, which waits for another gate).
 - [ ] T-R03G2504-036 (lead) Documents, with counts as the logs print them.
   - Start: waits (through T-035).
   - Files: `README.md`, `docs/automatedtesting.md`.
@@ -682,7 +691,7 @@ Every task of this phase waits for L5 and L6 through T-034.
   - Expected: exit 0. Docs commit; scan; push.
   - Check: `docs` (row 24): `python3 scripts/validate_docs.py`.
   - Requirements: none (documents).
-  - Depends on: T-R03G2504-035.
+  - Depends on: T-R03G2504-031, T-R03G2504-035.
 - [ ] T-R03G2504-037 (lead) The script tests, alone and one after the other, then the steering check.
   - Start: waits (through T-036).
   - Files: none.
@@ -726,7 +735,7 @@ Every task of this phase waits for L5 and L6 through T-034.
   - Start: waits (through T-040).
   - Files: `README.md` (as a blob, T-036); the ledger, through its script only.
   - Work: no pin is "RECORD", and the last `pin-set` record is newer than the last scene edit. Row 29b prints nothing;
-    if another gate changed the core meanwhile, its commit becomes the base of a rerun and the tick names it. All 32
+    if another gate changed the core meanwhile, its commit becomes the base of a rerun and the tick names it. All 33
     rows have an exit-0 record, or row 23 its measured move with F1 and F2. No argv names a physical destination. `git
     show --stat` of this gate's commits names no path of §Conventions
     "Not touched". `planning_index.py build`, then row 30 last. Then `seal`, `record --result pass`, the README row
@@ -747,8 +756,8 @@ Every task of this phase waits for L5 and L6 through T-034.
 - Agent A: T-004 → T-005 and T-020 → T-012 → T-013 → T-016 → T-018 → T-022. Agent B: T-006 → T-007 → T-019 (free part) →
   T-011 → T-014 → T-015 → T-017 → T-021 → T-023. Agent C: T-008 → T-024 → T-026. Agent D: T-025.
 - T-022, T-023 and T-024 → T-027 → T-028 → T-029. With T-025 and T-026 → T-030 → T-032 → T-033 → T-034.
-  T-030 → T-031, which also waits for R03-G24-04's `ci.yml` commit. T-031 and T-034 → T-035 → … → T-041, one after the
-  other.
+  T-030 → T-031, which also waits for R03-G24-04's `ci.yml` commit. T-034 → T-035. T-031 and T-035 → T-036 → … →
+  T-041, one after the other.
 - Stories: US1 has no story before it. US2 and US3 need US1's parts. US4 needs US1's parts and US2's rows. US5 needs the
   snapshot of US4. The drafts do not wait for each other; the installs do.
 
@@ -781,7 +790,7 @@ Every `swift test`, mirror, simulator run and script-test run is alone and the l
 | FR-R03G2504-003 | `placementFollowsTheLayout`, `piecesMatchTheTable`, `stepsChangeOnlyTheirParts` |
 | FR-R03G2504-004 | `standingCrystalsAreTheKey`, `placementFollowsTheLayout`, `solidsKeepEveryFace` |
 | FR-R03G2504-005 | `gapsAtEveryCut`, `endsStayOnTheRim` |
-| FR-R03G2504-006 | `curriculumMatchesTheModel`, `recordsDigestOfTheCurriculum`, `counterexamples` |
+| FR-R03G2504-006 | `placementFollowsTheLayout` (fault cell, verdict shape), `curriculumMatchesTheModel`, `recordsDigestOfTheCurriculum`, `counterexamples` |
 | FR-R03G2504-007 | `placementFollowsTheLayout` (camera, `cellCentre`, `cutEnds`) |
 | FR-R03G2504-008 | `stepDownAndRefusal`, `denseGeode`, `curriculumMatchesTheModel`; `probe` (rules bound) |
 | FR-R03G2504-009 | `piecesMatchTheTable`, `solidsKeepEveryFace`, `curriculumMatchesTheModel` |
@@ -842,9 +851,9 @@ Every `swift test`, mirror, simulator run and script-test run is alone and the l
 |---|---|---|---|
 | 1, 2 | T-001 | 18 | T-032 |
 | 3, 4 | T-010 | 19 | T-033 |
-| 5 | T-009 | 20, 21 | T-034 |
+| 5, 5b | T-009 | 20, 21 | T-034 |
 | 6 | T-027 | 13, 17, 22, 22b | T-035 |
-| 7, 8, 9 | T-028 | 24 | T-036 |
+| 7, 8, 9 | T-028 | 24 | T-036; again in T-039 |
 | 10, 12, 14 | T-029 | 25, 26, 27, 28 | T-037 |
 | 11, 15, 16 | T-030 | 29 | T-038 |
 | 23, F1, F2 | T-031 | 29b, 30 | T-041 |
@@ -864,3 +873,5 @@ Corrected at tasks, 2026-12-27: K1 … K8 are in the documents as follows.
 - **K6: Push order** (plan §Order of work; T-032).
 - **K7: New row 22b**, `release-build` (plan; T-035).
 - **K8: The model's largest part** prints 5,184. No document held the wrong 6,048.
+
+Corrected at analyze, 2026-12-27: A1 … A11, listed in plan §Corrected at analyze.

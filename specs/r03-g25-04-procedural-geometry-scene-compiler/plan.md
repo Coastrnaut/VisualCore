@@ -233,7 +233,7 @@ made on the test side. No new file format is introduced.
 | 5 | A star tip or the ridge touches its neighbour after a small change | `gapsAtEveryCut`, 72 cuts |
 | 6 | Outline coverage passes although a part is missing: the geode's outline hides it | `everyKindIsSeen`, the second measure of the spec |
 | 7 | gl-093 is unreadable on tier 3 | it is the first still drawn; Q5 names the way out |
-| 8 | Group a passes 432 s | `ci-mirror-a` before the push; §CI |
+| 8 | Group a passes 432 s | `ci-mirror-a` as soon as R03-G24-04's `ci.yml` commit is there; the push does not wait for it (T-031, T-032); §CI |
 
 ## Order of work
 
@@ -299,6 +299,7 @@ touches this game's core. `P` stands for `Packages/ExperiencesRound03`, written 
 | 3 | `lift-in-head` | `git grep -n -F -e "enum HexLayout" -e "func nearest(_ meshes" -e "func standsInPlace(" -e "func facetIndex(" -e "func images(of cells" -e "func locked(" -e "stamped:" HEAD -- Packages/VisualCore/Sources` | all six lifted pieces are there: read that each of the seven patterns is printed (exit 0 holds for one; `func nearest(` and `func images(of` alone match older functions) |
 | 4 | `host-core` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithCoreTests` | R03-G25-01 … 03 unchanged after the lift |
 | 5 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneProbeTests` | phase 1: lines 1 … 8 |
+| 5b | `pieces` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests.GeodeLocksmithSceneTests` | the three tests that need no placed part, before anything placed exists |
 | 6 | `host-scene` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests --skip GeodeLocksmithScenePinSetTests` | the scene; prints five digests |
 | 7 | `host-scene-a2` | as `host-scene` | the same five digests |
 | 8 | `host-scene-r2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneTests` | with the pins written in |
@@ -318,7 +319,7 @@ touches this game's core. `P` stands for `Packages/ExperiencesRound03`, written 
 | 22 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` (plain `|`) | SC-008; the records digest in release |
 | 22b | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target GeodeLocksmithScene` | the scene target needs no test support in Release |
 | 23 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a's filter, re-read>` | at most 432 s, or the move |
-| 24 | `docs` | `python3 scripts/validate_docs.py` | documents |
+| 24 | `docs` | `python3 scripts/validate_docs.py` | documents; again as `docs-r2` after the reconciliation (T-039) |
 | 25 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents |
 | 26 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | run alone |
 | 27 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | run alone |
@@ -329,10 +330,10 @@ touches this game's core. `P` stands for `Packages/ExperiencesRound03`, written 
 | F1 | `ci-mirror-i` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmith` | only after a move |
 | F2 | `ci-mirror-a-r2` | row 23 with the new filter | only after a move |
 
-**Exit 0 is not enough for a filtered row**: a filter that matches nothing also exits 0. The log must show `probe` 1
-test in phase 1 and `probe-r2` 2; `host-scene` and `host-scene-a2` 26 (24 scene tests and the 2 probe tests, since the
-filter also matches the target's name); `host-scene-r2` 27; `pin-set` 1; `host-core` 191 in 14 suites; `compile-time`
-2; `sim-27` 27 and 4; `stills-27` 4. A test added at implement changes these numbers here first.
+**Exit 0 is not enough for a filtered row**: a filter that matches nothing also exits 0. The log must show `pieces` 3
+tests at T-009, `probe` 1 test in phase 1 and `probe-r2` 2; `host-scene` and `host-scene-a2` 26 (24 scene tests and the
+2 probe tests, since the filter also matches the target's name); `host-scene-r2` 27; `pin-set` 1; `host-core` 191 in 14
+suites; `compile-time` 2; `sim-27` 27 and 4; `stills-27` 4. A test added at implement changes these numbers here first.
 
 **Rows 14 and 15 see one commit each.** Every later code commit of this gate, for example from converge, takes the same
 row again as `vc-unchanged-<n>`.
@@ -380,3 +381,22 @@ Corrected at tasks, 2026-12-27 (K1 … K8 of the tasks step, accepted):
 - K2: removed build folders before row 17. K3: new row 29b. K7: new row 22b.
 - K4 and K5: settings and values for `denseGeode` and the empty key (contract §7).
 - K6: push order (§Order of work).
+
+## Corrected at analyze, 2026-12-27
+
+An independent review read all documents, ran the model again (every figure agrees) and compiled the solids and pieces
+from the committed shared sources in a scratch package: counts, faces, heights and closure are as contract §2 says.
+
+| # | Severity | Where | Fault | Correction |
+|---|---|---|---|---|
+| A1 | medium | contract §2.2, §5; T-005, T-018 | two builders should name a ring index that they do not get, and cannot be passed to `SceneMeshBuild.closed` | they throw the shape's name; `rowParts` puts in kind and index and closes the finished mesh |
+| A2 | medium | T-035, T-036, §Dependencies | declarations, scan and release runs waited for another gate's `ci.yml` commit | T-035 depends on T-034; T-036 on T-031 and T-035 |
+| A3 | medium | contract §7, spec §GL-still, T-026 | `everyKindIsSeen` passed with 0 of 0 pixels | the count must be above 0 |
+| A4 | medium | row 5b, T-005, T-007, T-009, T-041 | three tests that prove two tasks had no recorded run | new row 5b `pieces`; 33 rows |
+| A5 | low | §Pre-mortem 8 | said that the CI measurement comes before the push | the push does not wait for it |
+| A6 | low | T-033, quickstart §6 | the simulator log holds more `PROBE` lines than the 341, so a plain `diff` is never empty | the command leaves the other prefixes out |
+| A7 | low | contract §7, spec §Model predictions, T-011 | the gap from an end triangle to the core marks had no value | 1.786, bound 1.785 |
+| A8 | low | T-009, T-029 | two commits without scan and push | scan; push |
+| A9 | low | contract §1, T-025, T-026 | "rebuilds only parts whose mesh changed" had no test | internal `partBuilds`, read in `releaseAndRebuild` |
+| A10 | low | row 24, T-039 | `docs-r2` was not in the plan | named there |
+| A11 | medium | contract §7, T-011 | full and stub blocks, and disc and excess star, have equal counts; seats and fault mark had no place test. A swap would have been pinned | heights, block frames, places and verdict radii are read from the meshes |

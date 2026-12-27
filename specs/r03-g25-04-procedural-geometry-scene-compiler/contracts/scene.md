@@ -1,6 +1,7 @@
 # Contract: the Geode Locksmith scene (R03-G25-04)
 
-Date: 2026-12-27. Corrected at tasks, 2026-12-27: tests of §7 (K4, K5), hash and `memory` line of §8 (K1). The
+Date: 2026-12-27. Corrected at tasks, 2026-12-27: tests of §7 (K4, K5), hash and `memory` line of §8 (K1).
+Corrected at analyze, 2026-12-27: A1, A3, A7, A9 and A11 (plan §Corrected at analyze). The
 declarations of §1 and §2.1 were type-checked in Swift 6 mode against the package modules built from the tree of
 `cf1a840b9`, with a stub for `HexLayout` (R03-G24-04 lifts it, §6). That proves signatures, not behaviour. World axes: x
 east, y up, −z north; one lattice step is one unit. Counts are the model's (research D2) until the probe reproduces
@@ -197,6 +198,10 @@ It has the shape of `AuroraGeodeGeometryDrawing` (AuroraGeodeGeometryDrawing.swi
 `GeodeLocksmithScenePartKey`, `MemoryWarningObserver`, `ClearColorScene`, `GLState.resetForVisualCore`, and the test
 seams `failSetupForTesting` and `failAfterBuildsForTesting` inside `#if DEBUG || VISUALCORE_AUTOMATION`.
 
+An internal `var partBuilds: Int { parts.partBuilds }`, as in that drawing, lets `releaseAndRebuild` prove the promise
+of `update`: with gl-001 on tier 0, going from its start to its target builds exactly the parts whose mesh differs or is
+new; a second `update` with the same snapshot builds none.
+
 Not provided, on purpose: no in-between scene (spec C8), no gesture, no side test, no seed.
 
 ## 2. Construction
@@ -286,7 +291,10 @@ keeps only its bottom, and the top of a stub), all are closed.
 At most 30 cuts (limit 64), coefficients at most 60, |d| at most 33,320. Shortest edge 9.06 (stub, row 0).
 
 `GeodeLocksmithSceneCrystals.mesh` reads a `static let` table of `Result` values per (shape, bevel level): twelve
-solids once per process. A failed solid is thrown as `.mesh(part: "<kind> <index>", reason:)` by the caller.
+solids once per process. `solid`, `mesh`, `druseMesh` and `crystalsMesh` do not know the ring index, so they throw
+`.mesh(part: "<shape>", reason:)`. `rowParts` catches that and throws `.mesh(part: "<kind> <index>", reason:)` with the
+same reason. `SceneMeshBuild.closed` takes only a closure that throws `MeshError`; so `rowParts` builds these two meshes
+first and hands the finished mesh to `closed`.
 
 ### 2.3 Laying a mesh down
 
@@ -392,7 +400,8 @@ repetitions of the start are counted. `tier` is tested apart, with −1 and 4 (`
   triangles) has 119,664 bytes as `Mesh.byteSize` counts them, and 256 of those are 30.6 of 33.6 million.
 - Verdict and fault are built per snapshot (at most 144 vertices).
 - `MeshCache.mesh(for:build:)` rethrows untyped: catch plainly and cast to `GeodeLocksmithSceneError`.
-- Every built part passes `SceneMeshBuild.closed`. Rows go through `SceneRowPlan.firstFitting(from:rowCount:…)`, 4 rows.
+- Every built part passes `SceneMeshBuild.closed` (druse and crystals as a finished mesh, §2.2). Rows go through
+  `SceneRowPlan.firstFitting(from:rowCount:…)`, 4 rows.
 - The bounding sphere is `MeshBounds.sphere(enclosing: [geode])`: centre (0, −0.15, 0), radius 3.459046 (R = 2) or
   4.457017 (R = 3).
 
@@ -420,11 +429,23 @@ nothing is; the first mesh, then the first triangle, wins a tie. The scene targe
 
 | Suite | Tests |
 |---|---|
-| `GeodeLocksmithSceneTests` | `fixturesMatchTheKernel` (ten fingerprints, three readouts), `modelReproducesTheCommittedFacts`, `solidsKeepEveryFace` (§2.2), `piecesMatchTheTable`, `placementFollowsTheLayout` (every crystal within 0.2802 of its cell; stud and cut places; `cellCentre`, `cutEnds`; camera of yaw 0 and pitch 1.1 with the shared target, distance and field of view), `curriculumMatchesTheModel` (800 scenes: parts, counts, records, closed, budget, falling rows, ring and cut poses equal to the setting, one sphere per R with every vertex inside it to 1e-9), `standingCrystalsAreTheKey`, `recordsDigestOfTheCurriculum`, `stepsChangeOnlyTheirParts` (366 edits), `replayTwice` (23 settings), `cacheEqualsFreshAndCounts`, `evictionRebuildsEqual` (part limit 2), `stepDownAndRefusal`, `refusalOrder`, `refusalPopulation`, `gapsAtEveryCut` (72 cuts: 30 for R = 2, 42 for R = 3), `endsStayOnTheRim`, `denseGeode` (36 cells), `counterexamples`, `impossibleLevelsStayPhysical`, `compilingLeavesThePlayStateAlone`, `readabilityFloors`, `pinnedDigestsMatch`, `probeCompileTimeOfTheLargestLevel` |
+| `GeodeLocksmithSceneTests` | `fixturesMatchTheKernel` (ten fingerprints, three readouts), `modelReproducesTheCommittedFacts`, `solidsKeepEveryFace` (§2.2), `piecesMatchTheTable`, `placementFollowsTheLayout` (every crystal within 0.2802 of its cell; seat, fault, stud and cut places; block frames; `cellCentre`, `cutEnds`; camera of yaw 0 and pitch 1.1 with the shared target, distance and field of view), `curriculumMatchesTheModel` (800 scenes: parts, counts, records, closed, budget, falling rows, ring and cut poses equal to the setting, one sphere per R with every vertex inside it to 1e-9), `standingCrystalsAreTheKey` (records and mesh heights), `recordsDigestOfTheCurriculum`, `stepsChangeOnlyTheirParts` (366 edits), `replayTwice` (23 settings), `cacheEqualsFreshAndCounts`, `evictionRebuildsEqual` (part limit 2), `stepDownAndRefusal`, `refusalOrder`, `refusalPopulation`, `gapsAtEveryCut` (72 cuts: 30 for R = 2, 42 for R = 3), `endsStayOnTheRim`, `denseGeode` (36 cells), `counterexamples`, `impossibleLevelsStayPhysical`, `compilingLeavesThePlayStateAlone`, `readabilityFloors`, `pinnedDigestsMatch`, `probeCompileTimeOfTheLargestLevel` |
 | `GeodeLocksmithScenePinSetTests` | `noDigestIsRecord` |
 | `GeodeLocksmithSceneProbeTests` | serialized: `piecesAndRulesBound` (phase 1: prints lines 1 … 8 from the shared builders; phase 2: builds them again through the seams of §2.1 and prints only a difference, as `PROBE error …`), `probeLines` (phase 2: prints all 341 once, in order) |
 | `GeodeLocksmithStillTests` (iOS) | `stillsMatchTheCPUCoverage`, `everyKindIsSeen`, `releaseAndRebuild`, `failureDrawsNothingPartial` |
 
+- **Counts cannot tell every shape.** A full and a stub block have equal counts (96 / 60 or 24 / 12), and so have the
+  disc and the excess star (72 / 44). Each is therefore read from the mesh, by the vertex ranges of §2.5:
+  - `standingCrystalsAreTheKey`, 200 settings on rows 0 and 3: crystal j of a crystals part has its highest vertex at
+    0.6 (pointed, row 0), 0.625 (pointed, row 3) or 0.505 (block) when the kernel's key holds its cell, and at 0.125
+    when not, to 1e-9. The 200 settings hold 97 full and 103 stub blocks.
+  - `placementFollowsTheLayout`: the vertices of a block, measured from its cell along the axes of its ring's turn, stay
+    within 0.19 + 1e-9 (in the frame of another turn, other than the opposite one, they reach at least 0.239); the
+    middle of seat k is target cell k; the middle of the fault mark is the cell that `physicalJudge` names; the
+    verdict's furthest vertex from the axis is 0.34 (disc), 0.36 (triangle) or 0.38 (star), to 1e-9.
+- `everyKindIsSeen`: for each kind that the still has, the CPU count of pixels in front is above 0 and at least half of
+  them differ. Without the first condition a hidden kind would pass with 0 of 0. The model's least counts are 140
+  (verdict) and 66 (fault, in the two starts only).
 - `stepDownAndRefusal`: gl-088 target, tier 0, vertex budgets 9,000 → row 1 (8,499), 7,000 → row 2 (6,099), 5,000 →
   row 3 (4,947), 4,800 → `.budget(tier: 0, vertices: 4947)`.
 - `stepsChangeOnlyTheirParts`, changed parts over the 366 edits: shell 195, crystals 467, cut 171, verdict 104, fault
@@ -439,8 +460,8 @@ nothing is; the first mesh, then the first triangle, wins a tie. The scene targe
 - `gapsAtEveryCut` bounds (seen from above, model value less 0.001): ridge to seat 0.022, excess star 0.017, stud
   0.030, core marks 0.047, end triangles 0.029, crystal 0.147; end triangle to seat 0.004, excess star on a kept cell
   0.128, crystal 0.140, stud 0.186; seat to stud 0.104; seat to seat 0.119; crystal to its seat 0.019;
-  fault triangle to the ridge 0.167, to an end triangle 0.193. The probe's `gaps` line keeps its seven values; the
-  others are asserted only.
+  fault triangle to the ridge 0.167, to an end triangle 0.193; end triangle to the core marks 1.785 (model 1.786). The
+  probe's `gaps` line keeps its seven values; the others are asserted only.
 - Test-side names: `GeodeLocksmithSceneFixtures`, `GeodeLocksmithSceneModel` (written from §2 … §4 without calling the
   scene target); pins in `GeodeLocksmithSceneTests.pinnedDigests`, "RECORD" until two runs agree.
 

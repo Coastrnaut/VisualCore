@@ -523,8 +523,8 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 - Bounding radius 3.459 for R = 2 and 4.457 for R = 3, centre (0, −0.15, 0). No vertex of the 200 scenes lies outside.
 - Least gaps seen from above, over all cuts of both sizes: ridge to seat 0.024, to an excess star 0.018, to a stud
   0.032, to the core marks 0.048, to its triangles 0.031, to a crystal 0.148; an end triangle to a seat 0.005 (it also
-  floats 0.055 above it), to an excess star 0.130, to a crystal 0.141, to a stud 0.187; seat to stud 0.105; seat to
-  seat 0.12; a crystal to its seat 0.037, a block without bevels 0.020.
+  floats 0.055 above it), to the core marks 1.786, to an excess star 0.130, to a crystal 0.141, to a stud 0.187; seat to
+  stud 0.105; seat to seat 0.12; a crystal to its seat 0.037, a block without bevels 0.020.
 - **Readability at 256 × 256, pitch 1.1, row 0, all occluders drawn, over the 200 scenes** (least visible pixels):
 
 | Shape | R = 2 | R = 3 |
@@ -612,9 +612,9 @@ the gesture.
   outline is always the geode's. It therefore cannot show a missing part.
 - **Second measure**: each still is drawn again without the parts of one kind, with the same camera. A pixel differs
   when any colour channel of the two frames differs. Among the pixels where the CPU projection of the whole scene has
-  that kind in front, at least half must differ. Drafting counts on row 0: crystals 1,355 … 2,352, seats 524 …
-  1,508, cut 390 … 620, verdict 140 … 288, fault 66 and 120. A kind whose colour equals what lies behind it would fail
-  here.
+  that kind in front, at least half must differ, and there must be at least one such pixel. Drafting counts on row 0:
+  crystals 1,355 … 2,352, seats 524 … 1,508, cut 390 … 620, verdict 140 … 288, fault 66 and 120. A kind whose colour
+  equals what lies behind it would fail here.
 - Colour roles (linear RGBA, for these stills only): geode (0.20, 0.17, 0.26, 1), druse (0.55, 0.45, 0.75, 1), seats
   (0.95, 0.72, 0.25, 1), shell (0.30, 0.38, 0.52, 1), crystals (0.75, 0.88, 1.00, 1), cut (0.90, 0.35, 0.28, 1), verdict
   and fault (1.00, 1.00, 1.00, 1).

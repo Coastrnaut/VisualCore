@@ -1,6 +1,7 @@
 # Quickstart: R03-G25-04 — verify the Geode Locksmith scene
 
-Date: 2026-12-27. Corrected at tasks, 2026-12-27: model hash (K1), rows of §5 (K3, K7). Run from the repository root.
+Date: 2026-12-27. Corrected at tasks, 2026-12-27: model hash (K1), rows of §5 (K3, K7). Corrected at
+analyze, 2026-12-27: §3 (A4), §6 (A6). Run from the repository root.
 The recorded form of every command is its row in plan.md §Run-checks.
 
 ## 1. The model
@@ -34,10 +35,12 @@ suites). R03-G24-04's reference rows are green as well. Otherwise stop: this gat
 ## 3. Pieces first
 
 ```bash
+timeout 540 swift test --package-path Packages/ExperiencesRound03 \
+    --filter GeodeLocksmithSceneTests.GeodeLocksmithSceneTests
 timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmithSceneProbeTests
 ```
 
-Phase 1 prints 8 lines equal to lines 1 … 8 of `probe.txt`.
+The first command runs 3 tests at this point. Phase 1 prints 8 lines equal to lines 1 … 8 of `probe.txt`.
 
 ## 4. The scene
 
@@ -82,6 +85,14 @@ python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRou
 python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test \
     --only-testing GeodeLocksmithSceneTests GeodeLocksmithExperienceTests --result-name r03g2504-sim-27
+```
+
+The simulator log also holds the lines that contract §8 names as outside the 341. Leave them out before comparing:
+
+```bash
+grep -a '^PROBE ' .autonomy/logs/migration/R03-G25-04.sim-27.log \
+    | grep -a -v -E '^PROBE (scene-digest|compile-ms|readability|still|still-coverage|still-kind) ' \
+    | diff - <scratch>/g2504/probe.txt
 ```
 
 Then the same with only the still suite and the still-writing variable exported. Look at gl-093 first (tier 3, 19
