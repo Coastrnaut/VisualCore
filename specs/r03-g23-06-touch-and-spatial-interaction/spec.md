@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft. Five points are open (O1 … O5, §Clarifications). The text is written on the recommended answers.
+**Status**: Clarified on 2026-12-27. O1 … O5 are decided as recommended (§Clarifications); the text rests on them.
 
 **Ledger gate**: R03-G23-06 (migration ledger, game feature of experience R03-G23) · FR-R03G2306-###,
 SC-R03G2306-###, T-R03G2306-###
@@ -77,7 +77,7 @@ Canonical overrides:
   - A solved or impossible play refuses **every** action, undo and restart included. A failed check keeps it open.
   - `AuroraGeodeCrystal` is the one source of bands, auroras, judgement and readings.
 - **Handed-over rules this gate must keep:** at least 10 frames between two cuts; at least 20 between two step starts
-  (this draft shows that 20 are too few and asks for 30, O4); at most 60 frame indices a second, also at 120 Hz; the
+  (20 are too few; O4 sets 30); at most 60 frame indices a second, also at 120 Hz; the
   level camera is the centre of the orbit.
 
 ## Product meaning
@@ -154,7 +154,22 @@ One order decides, always on the setting as drawn:
 
 ## Clarifications
 
-### Open points of the draft
+### Session 2026-12-27
+
+The lead decided under the owner's standing delegation; the reasons and the rejected alternatives stand below.
+
+- Q: What does a dragged light show, and when is the edit spent? → A: The picture follows live; lifting the finger spends
+  one edit (O1). That some levels can be solved by looking at one edit is accepted: the choice is the puzzle.
+- Q: How does the finger choose between moving and turning? → A: By where it lands, light or fan (O2).
+- Q: What is lit on a selected light? → A: A halo on the crystal's floor, with "aim" also its rods and signs (O3). A
+  blind look at the halo on the real renderer comes before any still is recorded.
+- Q: How far apart must two changes of the picture start? → A: 30 frames after a step start, 12 after a cut (O4). The
+  bound asserted by the tests is 2 flashes. The plan repeats the search for all levels, for selected lights, for edited
+  settings and for wishes that replace each other, because a sibling game's worst case needed exactly that.
+- Q: Where may the camera go? → A: Around the level camera, pitch 0.6 … 1.2 (O5). The shared framing gets the angles and
+  the pitch range as parameters; Snowflake Foundry and Geode Locksmith are measured against the same parameters at plan.
+
+### The five points and their alternatives
 
 - **O1: What does a dragged light show, and when is the edit spent?**
   - **Recommended:** the picture follows live, lifting the finger sends one edit, back at the first value nothing is
@@ -653,7 +668,7 @@ flashes), and one `run_…` file per section: `sizes`, `picks`, `cover`, `order`
 
 ## Shared code and lifts
 
-- **One lift is recommended (O5):** authored yaw, authored pitch and the pitch range as parameters of
+- **One lift (O5):** authored yaw, authored pitch and the pitch range as parameters of
   `SphereFraming.orbitLimits`, its portrait form and `SphereFramer`, with today's values as defaults, so every other
   game keeps its bits. It needs tests, the API baseline and the reference regression. Snowflake Foundry (R03-G24) and
   Geode Locksmith (R03-G25) are to be checked at plan for the same need.
