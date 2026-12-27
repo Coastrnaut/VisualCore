@@ -178,12 +178,12 @@ the expected side of the tests, not evidence.
     func farToNear(" HEAD -- docs/api/visualcore-public-api.txt`.
   - Check: `api-before` (row 35): `python3 scripts/check_public_api.py`.
   - Requirements: FR-R03G1805-002, SC-R03G1805-008. Depends on: T-001, T-R03G1705-013 (R03-G17-05). — Verified 2026-12-26: `translucent-present` exit 0 with two HEAD lines (translucentClasses, farToNear), both signatures as in the contract; `api-before` N = 6,591, 0 undocumented.
-- [ ] T-R03G1805-004 (lead) Write the four agent briefs: files, contracts, data-model rows, research sections, the
+- [X] T-R03G1805-004 (lead) Write the four agent briefs: files, contracts, data-model rows, research sections, the
   fixtures table, §Rules for every file, the texts the grep checks read, the frozen list of names that cross agents
   (contracts/look.md with labels, optionality, isolation and `throws`), and the analyze amendments A1 … A36.
   - Expected: no file stands in two briefs; B's brief names no implementation file; D's names only the declarations of
     contracts/look.md, the shader file's setters and the three internal seams. No run-check.
-  - Requirements: all. Depends on: T-002.
+  - Requirements: all. Depends on: T-002. — Verified 2026-12-27: the four briefs were written and used; the drafts landed as 3b989cebc and 17f3b54c9, one writer per file.
 
 ## Phase 2: Foundational (lead; blocks the installs, not the drafts)
 
@@ -444,7 +444,7 @@ the phase at beat 0; the 4-px band gains at least 0.02; one beat period has at m
 **Goal**: four tiers, one pinned digest, a safe fallback and five real stills. **Independent test**: the digest is equal
 on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unchanged; five PNGs with their sums.
 
-- [ ] T-R03G1805-023 [P] [US5] (agent B) Table and replay tests in `WW/SceneTests/WavefrontWeaverLookTests.swift`:
+- [X] T-R03G1805-023 [P] [US5] (agent B) Table and replay tests in `WW/SceneTests/WavefrontWeaverLookTests.swift`:
   - `standardTableHasFourTiers` (US5 AC1): the tier table of the spec; light, palettes, tints, cores and shell opacity
     equal on every tier; tier 3 without pulse, chase and glow; the count equals `WavefrontSceneDetail.table`, and look
     tier t compiles row t; soft start 0.275 above 0.25;
@@ -464,7 +464,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - `witnessesReachTheStoredStates`: the stored moves of the five still levels, played step by step, are accepted, reach
     the stored target and give equal state uniforms; a refused action changes no uniform.
   - Check: `host-look`, `host-look-pin` (rows 8, 10), at T-027 and T-028.
-  - Requirements: FR-R03G1805-009 … FR-R03G1805-011, SC-R03G1805-007. Depends on: T-019.
+  - Requirements: FR-R03G1805-009 … FR-R03G1805-011, SC-R03G1805-007. Depends on: T-019. — Verified 2026-12-27: the table and replay tests run in `host-look`, `host-look-a2` and `host-look-pin` (35 tests each, exit 0).
 - [X] T-R03G1805-024 [P] [US5] (agent D) Complete the safety and still suites:
   - safety: `fallbackDrawsTheFlatScene` (a forced setup failure, a build failure after two parts and an unknown program
     class, each with `fallbackReason` and a non-empty flat frame); `foreignSnapshotIsRefused` (through
@@ -494,7 +494,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     `WavefrontWeaverGeometryDrawing` with a reason; nothing writes to a play.
   - Check: `sim-27-safety-x` (row 19), at T-032.
   - Requirements: FR-R03G1805-009, FR-R03G1805-010. Depends on: T-022. — Verified 2026-12-26: `sim-27-safety-x` exit 0: release, memory warning, new context and resize redraw the first frame; no leak.
-- [ ] T-R03G1805-027 [US5] (lead) Open the scene window: compare A's and B's cross references with the frozen list,
+- [X] T-R03G1805-027 [US5] (lead) Open the scene window: compare A's and B's cross references with the frozen list,
   install A's three files and B's test file, and run the look suite twice on one tree.
   - Expected: it builds; every test named in T-007, T-011, T-015, T-019 and T-023 passes twice; both runs print the same
     digest, the predicted one; new host test time at most 30 s. A test that contradicts the code is decided by contract
@@ -504,8 +504,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Check: `host-look-a2` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     WavefrontWeaverLookTests`.
   - Requirements: FR-R03G1805-001 … FR-R03G1805-009, FR-R03G1805-011, SC-R03G1805-003, SC-R03G1805-004. Depends on:
-    T-006, T-023, T-025.
-- [ ] T-R03G1805-028 [US5] (lead) Write the pin into `WW/SceneTests/WavefrontWeaverLookTests.swift`, prove that the
+    T-006, T-023, T-025. — Verified 2026-12-27: `host-look` and `host-look-a2` exit 0, 35 tests each, one digest c5a4dbef… in both.
+- [X] T-R03G1805-028 [US5] (lead) Write the pin into `WW/SceneTests/WavefrontWeaverLookTests.swift`, prove that the
   scene did not move, commit scene code and tests with the contract's implemented names, and push.
   - Expected: the pinned digest is asserted; look, probe and scene suites pass together; the five scene pins (lines 251
     … 257) and the unchanged sources equal the base; no sort of its own; `RECORD` no longer stands as a literal.
@@ -523,8 +523,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     docs/apps/wavefront-weaver/stills`.
   - Check: `ww-no-own-sort` (row 16): `git grep --no-index -L -E -e "\.sorted|\.sort\(" --
     Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeavePartCodes.swift`.
-  - Requirements: FR-R03G1805-007, FR-R03G1805-009, FR-R03G1805-010, SC-R03G1805-007. Depends on: T-027.
-- [ ] T-R03G1805-029 [US5] (lead) `Packages/ExperiencesRound03/Package.swift`, step 2, and the install of C's two and
+  - Requirements: FR-R03G1805-007, FR-R03G1805-009, FR-R03G1805-010, SC-R03G1805-007. Depends on: T-027. — Verified 2026-12-27: `host-look-pin` 35 tests, `host-look-all` 71 tests in 5 suites, `ww-scene-pins`, `scene-sources-unchanged` and `ww-no-own-sort` exit 0; committed as 3b989cebc, not yet pushed.
+- [X] T-R03G1805-029 [US5] (lead) `Packages/ExperiencesRound03/Package.swift`, step 2, and the install of C's two and
   D's three files; commit, not yet pushed.
   - Work: `WavefrontWeaverExperience` and `WavefrontWeaverExperienceTests` gain `VisualCoreShaderSource`,
     `VisualCoreEffectsGraph`, `VisualCoreParameters` and `VisualCoreDiagnostics`, and `VisualCoreEffects` with
@@ -539,8 +539,8 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverLitDrawing.swift`.
   - Check: `documented-decls` (row 23): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/WavefrontWeaver --baseline .build/r03g1805-ww-api.txt --update`.
-  - Requirements: FR-R03G1805-001, FR-R03G1805-002, FR-R03G1805-010, FR-R03G1805-012. Depends on: T-024, T-026, T-028.
-- [ ] T-R03G1805-030 [US5] (lead) The one iOS 27.2 build: extract `git archive HEAD` into `<export>`, clone
+  - Requirements: FR-R03G1805-001, FR-R03G1805-002, FR-R03G1805-010, FR-R03G1805-012. Depends on: T-024, T-026, T-028. — Verified 2026-12-27: `documented-decls` 406 declarations, 0 undocumented; `ww-no-vc-copy` and `ww-no-own-pass` exit 0; committed as 17f3b54c9.
+- [X] T-R03G1805-030 [US5] (lead) The one iOS 27.2 build: extract `git archive HEAD` into `<export>`, clone
   `External/projectm-ios/Build/ANGLEFrameworks` into the same place with `cp -c -R`, write the commit's hash into
   `<export>/.export-head`, and build for testing. Then push.
   - Expected: `TEST BUILD SUCCEEDED`. A cold build stopped at the limit continues as `sim-build-27-x-r2` in the same
@@ -548,7 +548,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     only.
   - Check: `sim-build-27-x` (row 17): `python3 <export>/scripts/xcodebuild_package.py --package
     Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing`.
-  - Requirements: FR-R03G1805-008, FR-R03G1805-010. Depends on: T-029.
+  - Requirements: FR-R03G1805-008, FR-R03G1805-010. Depends on: T-029. — Verified 2026-12-27: `sim-build-27-x` exit 0; not yet pushed.
 - [X] T-R03G1805-031 [US5] (lead) Run the look and parity suites on iOS 27.2 from `<export>`.
   - Expected: 20 grids, the zero-vector cells and both composites at most 2/255; the digest equals the host pin; at most
     32 vectors per program; more than 0 tests in both suites.
@@ -594,7 +594,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
 
 ## Phase 8: Polish and close (lead)
 
-- [ ] T-R03G1805-035 (lead) Prove that no shared file was changed.
+- [X] T-R03G1805-035 (lead) Prove that no shared file was changed.
   - Work: beside row 5, read `git show --stat` of every commit of this gate: no path under `Packages/VisualCore`,
     `Packages/VisualCoreRendering`, `docs/api`, `Vendor/angle` or `External/projectm-ios`, and no `project.yml`, scheme
     or registration. Run row 24 between lift windows.
@@ -603,16 +603,16 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
   - Check: `shared-untouched` (row 5): `git log --oneline --grep=R03-G18-05 -- Packages/VisualCore
     Packages/VisualCoreRendering docs/api`.
   - Check: `api` (row 24): `python3 scripts/check_public_api.py`.
-  - Requirements: FR-R03G1805-002, FR-R03G1805-012, SC-R03G1805-008. Depends on: T-034.
-- [ ] T-R03G1805-036 (lead) The type-check scan and the Release build of the new files.
+  - Requirements: FR-R03G1805-002, FR-R03G1805-012, SC-R03G1805-008. Depends on: T-034. — Verified 2026-12-27: `shared-untouched` prints no commit; `api` 6,591 declarations, 0 undocumented.
+- [X] T-R03G1805-036 (lead) The type-check scan and the Release build of the new files.
   - Expected: the scan's log names no expression over 100 ms in this gate's files (it exits 0 either way); the Release
     build of the scene target passes. No row compiles the iOS files in Release (analyze A17).
   - Check: `type-check-scan` (row 25): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
     --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Check: `host-release-build` (row 26): `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03
     --target WavefrontWeaverScene`.
-  - Requirements: SC-R03G1805-008. Depends on: T-029.
-- [ ] T-R03G1805-037 (lead) Measure CI group c alone, with the filter that `.github/workflows/ci.yml` (:316 at
+  - Requirements: SC-R03G1805-008. Depends on: T-029. — Verified 2026-12-27: `type-check-scan-r2` names no expression over 100 ms; `host-release-build` exit 0.
+- [X] T-R03G1805-037 (lead) Measure CI group c alone, with the filter that `.github/workflows/ci.yml` (:316 at
   `1769e6c06`) holds at that moment.
   - Expected: at most 432 s, else a warning in the tick; above 459 s one `ci-time-<game>` run per game, then the
     heaviest game moves to a new group with the next free letter (h at tasks time), then `ci-mirror-<letter>` and
@@ -620,7 +620,7 @@ on the host and iOS 27.2; tier 3 draws without glow; the play fingerprint is unc
     (`R03-G20-04.ci-mirror-c-r3`), so about 330 s are expected (analyze A34).
   - Check: `ci-mirror-c` (row 27): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'`.
-  - Requirements: SC-R03G1805-008. Depends on: T-029.
+  - Requirements: SC-R03G1805-008. Depends on: T-029. — Verified 2026-12-27: `ci-mirror-c` exit 0 in 342.2 s on a loaded machine, below the 432 s warning.
 - [ ] T-R03G1805-038 (lead) Documents: `README.md` (the R03-G18 row and the date) and `docs/automatedtesting.md`
   (suites, counts, times, lessons, "Last updated").
   - Work: `README.md` is staged as a blob built from HEAD's text plus this gate's hunk (`git show HEAD:README.md`, `git

@@ -235,11 +235,11 @@ only 010, the first half of 011 and 014 do work.
   commit. Expected: every math test passes, `HexSymmetryTests` with 8 tests among them; under A both `HexCell` users
   (Snowflake Foundry and Geode Locksmith) pass unchanged with their old counts. Check: run-check `host-vc-math`; under
   Branch A also run-check `host-shared`. After: 009 (A) or 010 (B). Refs: SC-R03G2403-008. — Verified 2026-12-26: `host-vc-math` 557 tests in 72 suites, `host-shared` 120 tests in 8 suites, both exit 0.
-- [ ] T-R03G2403-012 (Lead) **Branch A only.** **Lift commit**: `VCM/HexSymmetry.swift`,
+- [X] T-R03G2403-012 (Lead) **Branch A only.** **Lift commit**: `VCM/HexSymmetry.swift`,
   `VCMT/HexSymmetryTests.swift`, the nine baseline lines, the README paragraph, the check records, the ticks. The
   baseline goes in the same push as the source. Expected: `git show --stat HEAD` lists only these. Check: `git show
   --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push; R03-G25-03 may adopt from here. After: 011. Refs:
-  SC-R03G2403-008.
+  SC-R03G2403-008. — Verified 2026-12-27: the lift was committed as 7bca7a60c with source, tests, baseline and README; not yet pushed.
 - [X] T-R03G2403-013 (Lead) **Branch A only.** The seven-step ProjectM reference regression in two chunks, each alone
   in the foreground under 540 s: `reference-1` in the repository, `reference-2-x` from `<clone>`, an APFS clone (`cp
   -c -R`) of the working tree taken after 012 outside ~/Documents. Expected: 3 of 3 and 4 of 4 steps pass. Check:
@@ -486,15 +486,15 @@ oracles.
   seconds` at most 10 s serial (worst estimate 7.5 s; 9.3 s with Phase Garden's factor 1.24). A longer case is split
   by slots in the range table, then `recompile-measure-r2`. Check: run-check `recompile-measure`. After: 046. Refs:
   FR-R03G2403-002, SC-R03G2403-004. — Verified 2026-12-26: `recompile-measure` exit 0: 100 entries equal, longest range 6.641 s.
-- [ ] T-R03G2403-048 [US2] (Lead) Measure `load()`, alone and serially. Expected: 1 test executed and `PROBE
+- [X] T-R03G2403-048 [US2] (Lead) Measure `load()`, alone and serially. Expected: 1 test executed and `PROBE
   load-seconds` at most 1.0, read by the lead and quoted; exit 0 alone does not prove the budget. Check: run-check
-  `load-measure`. After: 047. Refs: FR-R03G2403-010, SC-R03G2403-009.
-- [ ] T-R03G2403-049 [US2] (Lead) Only if 048 prints more than 1.0 s: first `sample` the run and remove waste; if
+  `load-measure`. After: 047. Refs: FR-R03G2403-010, SC-R03G2403-009. — Verified 2026-12-27: `load-measure` 1 test, load 0.392 s, budget 1.0 s.
+- [X] T-R03G2403-049 [US2] (Lead) Only if 048 prints more than 1.0 s: first `sample` the run and remove waste; if
   still above, `decode` no longer calls `hasDistinctKeys(_:)` and a host test calls it over all 100 stored entries.
   Tamper 27 is then refused by that check, the other 27 by `decode`, as contract `catalog-resource.md` §Fallback,
   FR-R03G2403-010 and SC-R03G2403-007 already say. Expected: `load-measure-r2` at most 1.0 s and 28 of 28 tampers
   refused. Otherwise ticked "not needed" with the measured value. Check: run-check `load-measure-r2`, same argv as
-  `load-measure` (a rerun, not a planned row). After: 048. Refs: FR-R03G2403-010, SC-R03G2403-007, SC-R03G2403-009.
+  `load-measure` (a rerun, not a planned row). After: 048. Refs: FR-R03G2403-010, SC-R03G2403-007, SC-R03G2403-009. — Verified 2026-12-27: not needed: 048 measured 0.392 s.
 - [X] T-R03G2403-050 (Lead) CI-mode probe. Expected: attempts = accepted + rejections in five bands; `writeCurriculum`
   writes nothing, the resource unchanged (`git hash-object` before and after). Check: run-check `probe`. After: 049.
   Refs: FR-R03G2403-009. — Verified 2026-12-26: `probe` exit 0, 6 tests; attempts = accepted + rejections in five bands; the resource kept its bytes.
@@ -511,9 +511,9 @@ oracles.
 - [ ] T-R03G2403-055 (Lead) The whole target on the sealing tree. Expected: 14 suites; one test more than 051; the 119
   old tests and their pins unchanged (`git diff --stat` shows no R03-G24-01/02 file); every case at most 30 s. Check:
   run-check `host-core-r3`. After: 054. Refs: SC-R03G2403-001 … SC-R03G2403-008.
-- [ ] T-R03G2403-056 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-seconds-release`
+- [X] T-R03G2403-056 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-seconds-release`
   printed (estimate 2 … 6 s), not asserted. Check: run-check `compile-time`. After: 055. Refs: spec §Nonfunctional
-  guardrails.
+  guardrails. — Verified 2026-12-27: `compile-time` 1 test, 0.75 s in Release.
 - [ ] T-R03G2403-057 (Lead) Static checks and neighbours. Expected: `documented-decls` prints 205 (136 + 69) and 0
   undocumented (another figure is explained and the contract corrected); `documented-api` 0 undocumented;
   `type-check-scan` without a warning naming a Snowflake Foundry file (after a cold stop at 540 s the rerun reuses the
@@ -521,10 +521,10 @@ oracles.
   `api-baseline` PASS with N + 9 (Branch A) or N (Branch B), plus whatever other gates committed since. Check:
   run-checks `documented-decls`, `documented-api`, `type-check-scan`, `round03-curricula` and `api-baseline`, read one
   by one. After: 056. Refs: FR-R03G2403-012, SC-R03G2403-008.
-- [ ] T-R03G2403-058 (Lead) **Curriculum commit**: three Core sources, six test files, the resource, the one-line
+- [X] T-R03G2403-058 (Lead) **Curriculum commit**: three Core sources, six test files, the resource, the one-line
   `Package.swift` hunk, the pin, the check records, the ticks. Expected: `git show --stat HEAD` lists only these; the
   staged resource equals the tested one. Check: `git show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0;
-  push. After: 057. Refs: FR-R03G2403-010.
+  push. After: 057. Refs: FR-R03G2403-010. — Verified 2026-12-27: committed as 317090bfb; not yet pushed.
 
 **Checkpoint**: US1 … US5 proven on the host, digest pinned.
 
@@ -541,18 +541,18 @@ oracles.
   failure, the pinned digest loaded. If the run times out while preparing tests, `sample` the simulator's xctest
   process before any retry. iOS 26.5 is not run here; its digest is read at X-R03-G24. Check: run-check `sim-27-x`;
   the record is scanned for forbidden paths at once. After: 059. Refs: US2-AC2, SC-R03G2403-004. — Verified 2026-12-26: `sim-27-x`: 180 tests in 14 suites as on the host, digest b1f46071…aa02 equal to the pin, 0 failures.
-- [ ] T-R03G2403-061 (Lead) Group a mirror, alone, with the filter that names `SnowflakeFoundry` copied verbatim from
+- [X] T-R03G2403-061 (Lead) Group a mirror, alone, with the filter that names `SnowflakeFoundry` copied verbatim from
   ci.yml at run time (line 296 at tasks time), on the tree that holds whichever of R03-G23-03 and R03-G25-03 have
   landed; both are named in the tick. Expected: exit 0; up to 432 s nothing; above 432 s noted; 459 s or more, or a
   stop at 540 s, starts 062. Base 335.4 s, estimate 360 … 440 s. No test is shortened or dropped to fit. Check:
-  run-check `ci-mirror-a`. After: 060. Refs: SC-R03G2403-008, clarify Q5.
-- [ ] T-R03G2403-062 (Lead) Conditional: only if 061 fires. Move `SnowflakeFoundry` from group a to group e in ci.yml
+  run-check `ci-mirror-a`. After: 060. Refs: SC-R03G2403-008, clarify Q5. — Verified 2026-12-27: `R03-G17-05.ci-mirror-a` (same filter, same tree, with the curricula of R03-G23-03, R03-G24-03 and R03-G25-03 landed) exit 0 in 396.7 s on a loaded machine; Snowflake Foundry 180 tests.
+- [X] T-R03G2403-062 (Lead) Conditional: only if 061 fires. Move `SnowflakeFoundry` from group a to group e in ci.yml
   with a dated comment, after reading both filters again, in **its own commit**; run `ci-mirror-e` and
   `ci-mirror-a-r2`. If group e reaches 459 s it keeps its committed filter, `SnowflakeFoundry` gets the new group g
   alone (f is Color Vaults since ca378e829; the letter is read again at commit time), and `ci-mirror-f` runs; the
   check keeps the plan's name. Expected: every group below 459 s and each round-three suite in exactly one group.
   Otherwise ticked "not needed" with the seconds of 061. Check: run-checks `ci-mirror-e`, `ci-mirror-a-r2` and, if
-  needed, `ci-mirror-f`. After: 061. Refs: SC-R03G2403-008.
+  needed, `ci-mirror-f`. After: 061. Refs: SC-R03G2403-008. — Verified 2026-12-27: not needed: 061 took 396.7 s.
 - [ ] T-R03G2403-063 (Lead) **Evidence commit**: the records of 059 … 062 and the ticks. Measured values replace the
   estimates of `plan.md` and `quickstart.md` from the logs, each with its check name. Expected: only this gate's
   paths. Check: `git show --stat HEAD`; `prepush_scan.py` exit 0; push. After: 060, 062. Refs: archived prompt

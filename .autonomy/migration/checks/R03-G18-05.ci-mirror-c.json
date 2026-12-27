@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'",
+  "elapsed_seconds": 342.15,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:35:43+00:00",
+  "gate": "R03-G18-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-05.ci-mirror-c.log",
+  "log_sha256": "6f050ad9e231f0d2997550e03390f5566bc38bff3abcd54fd4a7f01719d42d11",
+  "name": "ci-mirror-c",
+  "started": "2026-12-27T05:30:01+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|SnowflakeFoundry|GeodeLocksmith"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|SnowflakeFoundry|GeodeLocksmith'",
+  "elapsed_seconds": 396.655,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:42:20+00:00",
+  "gate": "R03-G17-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G17-05.ci-mirror-a.log",
+  "log_sha256": "4cace426b20480bd9c03fefb6efcd214e169c97d5d0e3a48ac3b66ec92a4a83d",
+  "name": "ci-mirror-a",
+  "started": "2026-12-27T05:35:43+00:00",
+  "timed_out": false
+}

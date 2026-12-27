@@ -580,7 +580,7 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
 
 ## Phase 8: Polish and evidence
 
-- [ ] T-R03G1705-043 (lead) Documented declarations and the slow-expression scan. Every public declaration of the new
+- [X] T-R03G1705-043 (lead) Documented declarations and the slow-expression scan. Every public declaration of the new
   files under `Packages/ExperiencesRound03/PhotonOrchard/` is in contracts/look.md and data-model.md under its
   implemented name.
   - Expected: 424 (302 plus the 122 of contracts/look.md, scanned at analyze), or the figure of the reconciled contract
@@ -588,13 +588,13 @@ beat period shows at most 3 flashes, and Reduce Motion frames are byte-equal.
   - Check: `documented-decls` (row 33): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhotonOrchard --baseline .build/r03g1705-po-api.txt --update`.
   - Check: `type-check-scan` (row 34): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
-    --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
-- [ ] T-R03G1705-044 (lead) The CI group a mirror, alone, with the filter of `.github/workflows/ci.yml` re-read at HEAD.
+    --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`. — Verified 2026-12-27: `documented-decls` 424 declarations, 0 undocumented; `type-check-scan-r2` names no slow expression.
+- [X] T-R03G1705-044 (lead) The CI group a mirror, alone, with the filter of `.github/workflows/ci.yml` re-read at HEAD.
   - Expected: exit 0 in ≤ 459 s; above 432 s research D11 notes a warning. Above 459 s: one `ci-time-<game>` run per
     game of the filter, the heaviest game moves (to group e while its mirror stays ≤ 432 s, else to a new group at the
     next free letter, g at analyze), then `ci-mirror-<new>` and `ci-mirror-a-r2`. No test is shortened.
   - Check: `ci-mirror-a` (row 35): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`.
+    'BesselFountain|GradientLocksmith|ColorAlchemySpires|HarmonicArchipelago|PhotonOrchard|AuroraGeode|SnowflakeFoundry|GeodeLocksmith'`. — Verified 2026-12-27: `ci-mirror-a` exit 0 in 396.7 s on a loaded machine, below the 432 s warning; the filter is that of today's ci.yml, without AuroraGeode, which moved to group h.
 - [X] T-R03G1705-045 (lead) The seven-step reference regression in two chunks, each alone; `<clone>` is made from the
   working tree after the last VisualCore change. Row 37 keeps its two iOS 26 steps (plan O4). Both may run right after
   T-013, where a failure costs least; a later VisualCore or VisualCoreRendering change repeats both as `-r2`.

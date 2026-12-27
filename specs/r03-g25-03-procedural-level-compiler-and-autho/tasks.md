@@ -514,16 +514,16 @@ plain oracles.
 - [X] T-R03G2503-056 (Lead) The whole target on the sealing tree. Expected: 14 suites (8 old, 6 new), one test more
   than 052, every case at most 30 s. Check: run-check `host-core-r3`. After: 055. Refs: SC-R03G2503-001 …
   SC-R03G2503-008. — Verified 2026-12-26: `host-core-r3` exit 0: 190 tests in 14 suites in 16.4 s, so every case is below 30 s.
-- [ ] T-R03G2503-057 (Lead) Static checks. Expected: `documented-decls` 198 (131 + 67 distinct lines), 0 undocumented;
+- [X] T-R03G2503-057 (Lead) Static checks. Expected: `documented-decls` 198 (131 + 67 distinct lines), 0 undocumented;
   `documented-api` PASS; `type-check-scan` without a warning in a new file; `no-symmetry-copy` lists the compiler
   file; `core-unchanged-r2` exits 0 without output; `api-baseline` PASS with N + 9 (A) or N (B), plus whatever other
   gates committed since. Check: run-checks `documented-decls`, `documented-api`, `type-check-scan`,
   `no-symmetry-copy`, `core-unchanged-r2` and `api-baseline`, read one by one. After: 056. Refs: FR-R03G2503-007,
-  FR-R03G2503-012, SC-R03G2503-008.
-- [ ] T-R03G2503-058 (Lead) **Curriculum commit**: three Core sources, six test files, the resource, the
+  FR-R03G2503-012, SC-R03G2503-008. — Verified 2026-12-27: 198 declarations, 0 undocumented; `documented-api` PASS; `type-check-scan-r2` without a slow expression; `no-symmetry-copy` lists the compiler; `core-unchanged-r2` empty; `api-baseline` 6,591.
+- [X] T-R03G2503-058 (Lead) **Curriculum commit**: three Core sources, six test files, the resource, the
   `Package.swift` hunk, the pin, the check records, the ticks. Expected: `git show --stat HEAD` lists only these; the
   staged resource equals the tested one. Check: that output; `python3 scripts/prepush_scan.py` exit 0; push. After:
-  057. Refs: FR-R03G2503-010.
+  057. Refs: FR-R03G2503-010. — Verified 2026-12-27: committed as d96342146; not yet pushed.
 
 **Checkpoint**: US1 … US5 proven on the host, digest pinned.
 
@@ -533,9 +533,9 @@ plain oracles.
   count; `resource-diff` exits 0, so the regenerated file equals the committed one, seed and tally included. Check:
   run-checks `resource-rewrite` and `resource-diff`, in this order. After: 058. Refs: US2-AC1, FR-R03G2503-002,
   SC-R03G2503-004.
-- [ ] T-R03G2503-060 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-time seconds`
+- [X] T-R03G2503-060 (Lead) Release compile time, once. Expected: 1 test executed and `PROBE compile-time seconds`
   printed (0.47 s in scratch), not asserted. Check: run-check `compile-time`. After: 059. Refs: spec §Nonfunctional
-  guardrails.
+  guardrails. — Verified 2026-12-27: `compile-time` 1 test, 0.45 s in Release.
 - [X] T-R03G2503-061 [US2] (Lead) Make the export outside the Documents folder: `git archive HEAD` (whole tree)
   unpacked into this gate's own emptied `<export>`, then `cp -c -R` of `External/projectm-ios/Build/ANGLEFrameworks`
   to the same relative place, never a symlink. Another gate's export is never touched. Expected: `diff -r` of `GL`
@@ -547,17 +547,17 @@ plain oracles.
   `sim-build-27-x`, then the pass again as `core-27-x-r2`. iOS 26.5 is read at X-R03-G25. Check: run-check `core-27-x`;
   the tick names the exported HEAD; the record is scanned for forbidden paths at once. After: 060, 061. Refs: US2-AC2,
   SC-R03G2503-004. — Verified 2026-12-26: `core-27-x` from the export of 17f3b54c9: 190 tests in 14 suites as on the host, digest e18d068d…f7c4 equal to the pin, 0 failures.
-- [ ] T-R03G2503-063 (Lead) Group mirror, alone, with the filter that names `GeodeLocksmith` copied from ci.yml at the
+- [X] T-R03G2503-063 (Lead) Group mirror, alone, with the filter that names `GeodeLocksmith` copied from ci.yml at the
   run (group a, line 296 at tasks time), on the tree that holds whichever of R03-G23-03 and R03-G24-03 have landed;
   both are named in the tick. Expected: exit 0; below 432 s nothing; 432 … 459 s a note; 459 s or more, or a stop at
   540 s, starts 064. Base 335.4 s, estimate 345 … 375 s for this gate alone. No test is shortened to fit. Check:
-  run-check `ci-mirror-a`. After: 062. Refs: SC-R03G2503-008, clarify Q4.
-- [ ] T-R03G2503-064 (Lead) Only if 063 fires. Read every group's filter again, then move `GeodeLocksmith` from its
+  run-check `ci-mirror-a`. After: 062. Refs: SC-R03G2503-008, clarify Q4. — Verified 2026-12-27: `R03-G17-05.ci-mirror-a` (same filter, same tree) exit 0 in 396.7 s on a loaded machine, below 432 s.
+- [X] T-R03G2503-064 (Lead) Only if 063 fires. Read every group's filter again, then move `GeodeLocksmith` from its
   group to group e in ci.yml with a dated comment, in **its own commit**; run `ci-mirror-e` and `ci-mirror-a-r2`. If
   group e reaches 459 s it keeps its committed filter and `GeodeLocksmith` gets the next free letter alone (g at tasks
   time), with `ci-mirror-f`, a name that does not depend on the letter. Expected: every group below 459 s and each
   round-three suite in exactly one group. Otherwise ticked "not needed" with the seconds of 063. Check: run-checks
-  `ci-mirror-e`, `ci-mirror-a-r2` and, if needed, `ci-mirror-f`. After: 063. Refs: SC-R03G2503-008.
+  `ci-mirror-e`, `ci-mirror-a-r2` and, if needed, `ci-mirror-f`. After: 063. Refs: SC-R03G2503-008. — Verified 2026-12-27: not needed: 063 took 396.7 s.
 - [ ] T-R03G2503-065 (Lead) **Evidence commit**: the records of 059 … 064 and the ticks; measured values replace the
   estimates of `plan.md` and `quickstart.md`, each with its check name. Expected: only this gate's paths. Check: `git
   show --stat HEAD`; `python3 scripts/prepush_scan.py` exit 0; push. After: 064. Refs: archived prompt (evidence).

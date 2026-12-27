@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "8470fde07",
+    "--",
+    "Packages/VisualCoreRendering/Sources"
+  ],
+  "command": "git diff --exit-code --stat 8470fde07 -- Packages/VisualCoreRendering/Sources",
+  "elapsed_seconds": 0.014,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:29:43+00:00",
+  "gate": "R03-G19-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G19-05.vc-glsl-untouched.log",
+  "log_sha256": "e9fb4d376b2bdc06b9351a1b1afb4065c8c371ad72f4d695109e651791848c92",
+  "name": "vc-glsl-untouched",
+  "started": "2026-12-27T05:29:43+00:00",
+  "timed_out": false
+}
