@@ -807,7 +807,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Check: none here.
   - Requirements: FR-006, FR-008.
   - Depends on: T-008, T-033. — Verified 2026-12-27: `sim-27-r2` exit 0; `testShowFollowsThePacer`, `testRefusedCutKeepsPictureAndHighlight` and `testPictureOfAnotherLevelChangesNothing` pass.
-- [ ] T-R03G1906-044 [P] [US5] (agent I) The five flash cases.
+- [X] T-R03G1906-044 [P] [US5] (agent I) The five flash cases.
   - Files: `Packages/ExperiencesRound03/PendulumTimeglass/ExperienceTests/PendulumTimeglassPacingFlashTests.swift`
     (new).
   - Work: 2 XCTests, `testFiveCasesStayCalm` and `testFiveCasesStayCalmUnderReduceMotion`: 180 frames at 128 × 128 in
@@ -821,7 +821,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
   - Expected: 1, 2, 1, 3 and at most 3 flashes *(prediction)*. They pass at T-049.
   - Check: none here.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-002.
+  - Depends on: T-002. — Verified 2026-12-27: `sim-27-pacing-r3` exit 0, 4 XCTests; the five first cases 1, 2, 1, 3 and 3 flashes.
 
 ## Phase 8: Install, measure and pin (lead)
 
@@ -880,7 +880,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     PendulumTimeglassExperienceTests/PendulumTimeglassLitSafetyTests --result-name r03g1906-sim-27-lit`.
   - Requirements: FR-007, FR-008; SC-007.
   - Depends on: T-027, T-047. — Verified 2026-12-27: `sim-build-27` and `-r2` exit 0; `sim-27-base-r2` 8 tests with the five recorded pictures byte-equal, `sim-27-lit-r2` 28 tests. Exported commit of `-r2`: 8d9ea0669.
-- [ ] T-R03G1906-049 (lead) The flash count on iOS 27.2, before any still is taken.
+- [X] T-R03G1906-049 (lead) The flash count on iOS 27.2, before any still is taken.
   - Files: none. The switch stays unset.
   - Expected: 4 XCTests; at most 3 flashes in all eight cases; the largest region change of the five at least 0.1. If a
     case shows a fourth flash, `turnRest` grows in spec, data model and settings, never the bound; the model rows, the
@@ -889,7 +889,7 @@ schedules and simulator frames of the fastest input sequences keep the flash rul
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
     PendulumTimeglassExperienceTests/PendulumTimeglassPacingFlashTests --result-name r03g1906-sim-27-pacing`.
   - Requirements: FR-006; SC-006.
-  - Depends on: T-048.
+  - Depends on: T-048. — Verified 2026-12-27: `sim-27-pacing-r3` exit 0 on the export of 3671146e9: at most 3 flashes in all eight cases; the worst edited order has 7 swings, as the model said; largest region change 0.1767 of the five, 0.1959 of the edited. `sim-27-pacing` and `-r2` hold the five cases only.
 - [X] T-R03G1906-050 (lead) Transcripts, view, strip, parity and stills on iOS 27.2.
   - Files: none in the repository.
   - Work: create the export's `docs/apps/pendulum-timeglass/stills-input/ios27` folder, set the switch to its absolute

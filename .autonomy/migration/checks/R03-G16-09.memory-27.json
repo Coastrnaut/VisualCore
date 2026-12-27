@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorVaultsExperienceTests/ColorVaultsMemoryTests",
+    "--result-name",
+    "r03g1609-memory-27"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorVaultsExperienceTests/ColorVaultsMemoryTests --result-name r03g1609-memory-27",
+  "elapsed_seconds": 30.657,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:59:21+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.memory-27.log",
+  "log_sha256": "f70e0ce688a22fc69498efb0444bdff3edee0bdb5a58009fceaec4edc7cbda60",
+  "name": "memory-27",
+  "started": "2026-12-27T11:58:50+00:00",
+  "timed_out": false
+}

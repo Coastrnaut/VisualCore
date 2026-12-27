@@ -289,7 +289,7 @@ simulator.
   - Check: `cv-regression` (row 8), `cv-api` (row 10), at T-028.
   - Requirements: FR-R03G1609-004.
   - Depends on: T-016. — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
-- [ ] T-R03G1609-018 [P] [US2] (E) The golden frame suite. **Free** to draft.
+- [X] T-R03G1609-018 [P] [US2] (E) The golden frame suite. **Free** to draft.
   - Files: `CV/ExperienceTests/ColorVaultsGoldenFrameTests.swift` (new, 4 tests, 15 pins as `RECORD`).
   - Work: `goldenManifestNamesEveryFrame`, `goldenFramesMatchTheirPins`, `shaderSourcesMatchTheirPins` and
     `goldenAlterationsAreNamed`, by contracts/regression.md §3.
@@ -307,7 +307,7 @@ simulator.
     `PROBE shader-digest <name> <sha256>`. No call of `ColorVaultsLitStillTests.finish` or `.coded`.
   - Check: `golden-27` (row 14, at T-033).
   - Requirements: FR-R03G1609-005, FR-R03G1609-006, FR-R03G1609-011; SC-R03G1609-003.
-  - Depends on: T-017 (names from the contract).
+  - Depends on: T-017 (names from the contract). — Verified 2026-12-27: `golden-27-r2` exit 0, 4 tests; at the write run it failed by key and program name.
 - [X] T-R03G1609-019 [P] [US2] (lead) Resource line and empty fixtures. **Free** to draft.
   - Files: `P/Package.swift` (target `ColorVaultsExperienceTests`: `resources: [.copy("Fixtures")]` with the comment of
     plan.md §Files); `CV/ExperienceTests/Fixtures/golden-frames.json`;
@@ -326,7 +326,7 @@ simulator.
 **Goal**: 12 checkpoints through the real input view, core, panel, drawing and save. **Independent test**: one simulator
 suite.
 
-- [ ] T-R03G1609-020 [P] [US4] (G) The session host. **Free** to draft.
+- [X] T-R03G1609-020 [P] [US4] (G) The session host. **Free** to draft.
   - Files: `CV/ExperienceTests/ColorVaultsSessionTests.swift` (new; `ColorVaultsSessionHost`).
   - Work: contracts/regression.md §5: view 390 × 844, panel 390 × 240, frame 128 × 128, tier 0, beat 0, seed 0, digest
     domain `r03-g16.color-vaults`. `SceneOutputLog<String>` for the announcements. "An id that is not of this form goes
@@ -336,13 +336,13 @@ suite.
     before the restore and at the end with `#expect(host.destroyCountingLeaks() == 0)`.
   - Check: `session-27` (row 16, at T-034).
   - Requirements: FR-R03G1609-009.
-  - Depends on: T-001.
-- [ ] T-R03G1609-021 [P] [US4] (G) The session test. **Free** to draft.
+  - Depends on: T-001. — Verified 2026-12-27: `session-27` exit 0; a wrong expected leak count failed at its line.
+- [X] T-R03G1609-021 [P] [US4] (G) The session test. **Free** to draft.
   - Files: `CV/ExperienceTests/ColorVaultsSessionTests.swift` (1 test, `sessionMatchesThePinnedTranscript`).
   - Work: the 12 checkpoints `fresh`, `tutorial`, `stale`, `drag`, `voiceover`, `check`, `undo`, `solve`, `save`,
     `restore`, `watch-start` and `watch-end`, each with the input and the states of data-model.md §7. Step 3 through
     `staleAndLocked` with the lifted `staleProblems` and the cue `none`; steps 9 … 12 through `saveRestoreWatch`.
-    Besides the transcript, plain expectations hold the states, so that a write run cannot pin a wrong session:
+    Besides the transcript, plain expectations hold the states, so that a write run cannot pin a wrong session: — Verified 2026-12-27: `session-27` exit 0, 12 checkpoints.
 
     | Checkpoint | After (step, moves, outcome) |
     |---|---|
@@ -374,7 +374,7 @@ suite.
   - Check: `cv-regression` (row 8, at T-028).
   - Requirements: FR-R03G1609-008.
   - Depends on: T-017 (same agent and file). — Verified 2026-12-27: `cv-regression` and `cv-regression-r2`: 19 tests in 2 suites.
-- [ ] T-R03G1609-023 [P] [US3] (F) The two new parity tests, before the change. **Free.**
+- [X] T-R03G1609-023 [P] [US3] (F) The two new parity tests, before the change. **Free.**
   - Files: `CV/ExperienceTests/ColorVaultsLookParityTests.swift` (XCTest, edited in place).
   - Work: `testClassTierGridsMatchTheTwin` (33 grids, 64 × 64 cells, bound 2/255) and
     `testEveryClassAndTierPairIsCovered`: "the test counts the new grids (33), their pairs (33, none at tier 0) and all
@@ -384,8 +384,8 @@ suite.
   - Expected: a missing pair is named; the tests do not compile without T-024.
   - Check: `golden-27` (row 14, at T-033).
   - Requirements: FR-R03G1609-007; SC-R03G1609-004.
-  - Depends on: T-001.
-- [ ] T-R03G1609-024 [P] [US3] (F) Tiers in the parity cases. **Free.**
+  - Depends on: T-001. — Verified 2026-12-27: `golden-27-r2`: 33 new grids, all 44 pairs.
+- [X] T-R03G1609-024 [P] [US3] (F) Tiers in the parity cases. **Free.**
   - Files: `CV/ExperienceTests/ColorVaultsLookParityTests.swift`;
     `CV/ExperienceTests/ColorVaultsHighlightParityTests.swift` (header comment only).
   - Work: contracts/regression.md §4: `ParityCase.tier` (0 for every earlier grid), `atTier`, `pairSlot`, the 11
@@ -396,14 +396,14 @@ suite.
   - Expected: "No existing case, name, count or test changes."; 6 tests become 8.
   - Check: `golden-27` (row 14, at T-033).
   - Requirements: FR-R03G1609-007; SC-R03G1609-004.
-  - Depends on: T-023.
+  - Depends on: T-023. — Verified 2026-12-27: `golden-27-r2`: 8 tests.
 
 ## Phase 7: US5 — Nothing left behind, and one command (P2)
 
 **Goal**: 12 clean cycles; one local command with one summary. **Independent test**: the memory suite alone; the script
 class without a process.
 
-- [ ] T-R03G1609-025 [P] [US5] (H) The memory suite. **Free** to draft.
+- [X] T-R03G1609-025 [P] [US5] (H) The memory suite. **Free** to draft.
   - Files: `CV/ExperienceTests/ColorVaultsMemoryTests.swift` (new, 1 test).
   - Work: contracts/regression.md §6 on `PuzzleMemoryCycles.run`, its core from the lifted `PuzzleMemoryCore.open`:
     "Cycles 1 … 12 at tiers 0, 1, 2, 3, 0, … (three cycles per tier); two drawings (lit, geometry); 3 frames, the
@@ -413,7 +413,7 @@ class without a process.
     cycle 1, only with `COLOR_VAULTS_MEMORY_ISOLATED=1`." No second test of the picture after the warning (research D7).
   - Check: `memory-27` (row 17, at T-034).
   - Requirements: FR-R03G1609-010; SC-R03G1609-006.
-  - Depends on: T-001; T-006 for the signature.
+  - Depends on: T-001; T-006 for the signature. — Verified 2026-12-27: `memory-27-r2` exit 0 with the isolated switch.
 - [X] T-R03G1609-026 [P] [US5] (I) The script class, before the script. **Free.**
   - Files: a separate file with the class `ColorVaultsRegressionTests(GameRegressionScriptCase, unittest.TestCase)`,
     handed to the lead for `scripts/test_scripts.py`.
@@ -479,28 +479,28 @@ class without a process.
   - Check: none here; proven by T-032 … T-035.
   - Requirements: FR-R03G1609-004 … FR-R03G1609-006, FR-R03G1609-009, FR-R03G1609-011.
   - Depends on: T-030. — Verified 2026-12-27: 22 pictures looked at, 15 text pins, 12 checkpoints; details in research.md.
-- [ ] T-R03G1609-032 (lead) Fresh export of the commit of T-031, its still folder removed, one build.
+- [X] T-R03G1609-032 (lead) Fresh export of the commit of T-031, its still folder removed, one build.
   - Files: none.
   - Expected: `.export-head` is that commit and is noted as `<export-head>`; exit 0; all three switches unset.
   - Check: `sim-build-27` (row 12).
   - Requirements: SC-R03G1609-003, SC-R03G1609-007.
-  - Depends on: T-031.
-- [ ] T-R03G1609-033 [US2] [US3] (lead) Frames, texts and parity against their pins; the stills drawn again.
+  - Depends on: T-031. — Verified 2026-12-27: `sim-build-27` exit 0 on the export of b3fb810a6.
+- [X] T-R03G1609-033 [US2] [US3] (lead) Frames, texts and parity against their pins; the stills drawn again.
   - Files: none.
   - Work: only the still switch is set for row 14, and it is unset right after. Then row 15.
   - Expected: 4 and 8 tests; 22 frames, 15 texts, 46 grids for 44 pairs within 2/255; worst 0/255 over 22 stills and
     `SHA256SUMS: ok` for the committed folder.
   - Check: `golden-27` (row 14), `golden-copy-equal-27` (row 15).
   - Requirements: FR-R03G1609-004 … FR-R03G1609-007, FR-R03G1609-011; SC-R03G1609-003, SC-R03G1609-004.
-  - Depends on: T-032.
-- [ ] T-R03G1609-034 [US4] [US5] (lead) Session and memory, each in a run of its own.
+  - Depends on: T-032. — Verified 2026-12-27: `golden-27-r2` exit 0 with only the still switch set, the export folder removed first: 22 frames, 15 texts, 46 grids. `golden-copy-equal-27-r2` 0/255 over 22 freshly drawn stills. The first `golden-27` ran without the switch, so `golden-copy-equal-27` had compared the committed copy with itself; both are kept, not counted.
+- [X] T-R03G1609-034 [US4] [US5] (lead) Session and memory, each in a run of its own.
   - Files: none.
   - Work: row 16 with every switch unset; row 17 with the isolated switch only.
   - Expected: 1 test and 12 checkpoints; 1 test, 12 `PROBE memory` lines, every reading of cycles 2 … 12 within 16 MB of
     cycle 1, 0 GPU parts.
   - Check: `session-27` (row 16), `memory-27` (row 17).
   - Requirements: FR-R03G1609-009 … FR-R03G1609-011; SC-R03G1609-005, SC-R03G1609-006.
-  - Depends on: T-033.
+  - Depends on: T-033. — Verified 2026-12-27: `session-27` 1 test; `memory-27-r2` with the isolated switch, 12 readings of about 32.0 MB. The first `memory-27` lacked the switch and is not counted.
 - [ ] T-R03G1609-035 (lead) Every Color Vaults suite on iOS 27.2, all switches unset.
   - Files: none.
   - Work: near 540 s it is split into `suites-27-a` (Core and Scene) and `suites-27-b` (experience).

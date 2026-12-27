@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/color-vaults/stills-golden/ios27",
+    "--b",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/color-vaults/stills-golden/ios27",
+    "--limit",
+    "0"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/color-vaults/stills-golden/ios27 --b ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/docs/apps/color-vaults/stills-golden/ios27 --limit 0",
+  "elapsed_seconds": 5.778,
+  "exit_code": 0,
+  "finished": "2026-12-27T12:04:23+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.golden-copy-equal-27.log",
+  "log_sha256": "4ecc5c4833439c259f689a040ad5b2c0b8da49b32d056d0a6e65199176708849",
+  "name": "golden-copy-equal-27",
+  "started": "2026-12-27T12:04:17+00:00",
+  "timed_out": false
+}
