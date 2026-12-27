@@ -389,7 +389,7 @@ record equals the rules.
 
 **Independent test:** five levels drawn off screen on iOS 27.2 meet the coverage bounds and are kept as PNGs.
 
-- [ ] T-R03G2004-029 [P] [US5] (agent E, after T-004) `TL/ExperienceTests/TimeLockLabyrinthStillTests.swift`, written
+- [X] T-R03G2004-029 [P] [US5] (agent E, after T-004) `TL/ExperienceTests/TimeLockLabyrinthStillTests.swift`, written
   first (`#if os(iOS)`, `.serialized`, `@MainActor`; Pendulum Timeglass's still suite as the pattern), 3 tests; FR-011:
   - `stillsMatchTheCPUCoverage`: the five still levels at their targets, ticks 5, 9, 11, 15, 24, parts 11, 13, 13, 17,
     19, tier 0, 256 × 256, clear black, through `RenderHost.renderOffscreen`; at least 95 % of the `ProjectedCoverage`
@@ -397,12 +397,12 @@ record equals the rules.
     sha256=<hex>`; a PNG is written only when `VC_WRITE_STILLS` names a folder;
   - `releaseAndRebuild`: release, memory warning and context recreation rebuild equal pixels from the CPU snapshot;
   - `failureDrawsNothingPartial`: a forced setup and a forced build failure set `failureReason`, leave 0 GPU parts and
-    draw only the clear colour; the snapshot is unchanged.
-- [ ] T-R03G2004-030 [P] [US5] (agent E) `TL/Experience/TimeLockLabyrinthGeometryDrawing.swift` (`#if os(iOS)`,
+    draw only the clear colour; the snapshot is unchanged. — Verified 2026-12-26: `sim-27` and `stills-27` exit 0, each with 3 still tests in 1 suite on iOS 27.2; drawn 1.0 and stray 0.0 in all five stills.
+- [X] T-R03G2004-030 [P] [US5] (agent E) `TL/Experience/TimeLockLabyrinthGeometryDrawing.swift` (`#if os(iOS)`,
   `@MainActor`) over `PartMeshDrawing`: the 11 public lines of contracts/scene.md §4, the eleven colours of spec
   §GL-still acceptance, the two failure seams, `partBuilds`.
   - No GLSL, uniform or second coverage mask. The docs say which parts an update rebuilds. Expected: T-029 passes in
-    T-036.
+    T-036. — Verified 2026-12-26: `build-experience-x` exit 0; the 3 still tests of T-029, which draw through `TimeLockLabyrinthGeometryDrawing`, pass on iOS 27.2 (`sim-27`).
 
 ## Phase 8: Host install, pins and the CI move (window W3)
 
@@ -468,7 +468,7 @@ record equals the rules.
     manifest, the two files, the ticks. W4 closes.
   - Check: `build-experience` (row 20): `timeout 540 swift build --package-path Packages/ExperiencesRound03
     --build-tests`. — Verified 2026-12-26: `build-experience` exit 0 on the installed manifest; the iOS files compile for the first time in `build-experience-x`.
-- [ ] T-R03G2004-036 (lead) The one simulator pass. Replace `<export>` with `git archive HEAD` and APFS-clone the
+- [X] T-R03G2004-036 (lead) The one simulator pass. Replace `<export>` with `git archive HEAD` and APFS-clone the
   ANGLE frameworks into it (never a symbolic link into ~/Documents); `TEST_RUNNER_VC_WRITE_STILLS` and `VC_RUN_AUDITS`
   are unset. Build first (`scripts/xcodebuild_package.py` has `build-for-testing` and refuses `--only-testing` with
   it; it has no `test-without-building`, so row 22 builds again incrementally), then test, each alone.
@@ -485,8 +485,8 @@ record equals the rules.
     build-for-testing`.
   - Check: `sim-27` (row 22): `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing
-    TimeLockLabyrinthSceneTests TimeLockLabyrinthExperienceTests --result-name r03g2004-sim-27`.
-- [ ] T-R03G2004-037 (lead) The stills, in the same export. `TEST_RUNNER_VC_WRITE_STILLS` is exported for this run
+    TimeLockLabyrinthSceneTests TimeLockLabyrinthExperienceTests --result-name r03g2004-sim-27`. — Verified 2026-12-26: `build-experience-x` and `sim-27` exit 0 on iOS 27.2 from an export of 7a6141d6f: 37 tests in 3 suites (104.4 s, longest test 93.7 s) and 3 tests in 1 suite; the five scene digests equal the host's, and the 343 distinct probe lines without times equal those of `host-scene-r2`.
+- [X] T-R03G2004-037 (lead) The stills, in the same export. `TEST_RUNNER_VC_WRITE_STILLS` is exported for this run
   alone as the export's own `docs/apps/time-lock-labyrinth/stills/ios27`, then unset. Copy the five PNGs into
   `docs/apps/time-lock-labyrinth/stills/ios27/`, write `SHA256SUMS` there with `shasum -a 256`, and look at each
   picture.
@@ -500,7 +500,7 @@ record equals the rules.
   - Check: `stills-copy-equal` (row 24): `python3 scripts/compare_stills.py --a
     docs/apps/time-lock-labyrinth/stills/ios27 --b <export>/docs/apps/time-lock-labyrinth/stills/ios27 --limit 0`.
   - Check: `prepush` (row 41; attested once, here; every other push runs the same command plainly): `python3
-    scripts/prepush_scan.py`.
+    scripts/prepush_scan.py`. — Verified 2026-12-26: `stills-27` exit 0; the five hashes of `sim-27`, `stills-27` and `SHA256SUMS` agree; `stills-copy-equal` 0/255 over 5 stills. All five pictures were looked at: tiles, doors, dials, sentinels, bead columns, the timeline and the goal ring can be told apart by shape; the glyphs on the dials are only a few pixels wide at 256 x 256. The pre-push scan runs before the push.
 
 ## Phase 10: Polish, evidence and close
 
