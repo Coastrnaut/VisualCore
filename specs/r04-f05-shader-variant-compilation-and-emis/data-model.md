@@ -47,6 +47,9 @@ GlowSetting + GlowKey -> EffectGraphDescription -> EffectGraphValidator -> Emiss
 - **Peak program:** nil → built on the first frame with key 1 → kept until its runner is dropped with the context
   generation. A failed build leaves nil and throws; `EffectRenderer` then passes the input through and does not try
   again before the renderer is invalidated.
+- **Spare renderers** (ruling R-reuse), per key of a `LitPartDrawing`: built for a class → drawn → kept as spare when
+  only the class changes → drawn again when the class returns. A changed mesh or a vanished key retires it; `release()`
+  frees it; a lost context forgets it. At most one renderer per class and key; none is saved.
 - **No state machine** is added. Twins are functions of their arguments.
 
 ## Twin digest layout

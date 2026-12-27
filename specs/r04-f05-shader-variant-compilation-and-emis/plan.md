@@ -3,6 +3,9 @@
 **Branch**: `r04-f05-shader-variant-compilation-and-emis` (spec directory only; work on `main`) | **Date**: 2026-12-27 |
 **Spec**: [spec.md](spec.md)
 
+**Corrected at tasks, 2026-12-27** (K1 … K12); the list stands at the end. **Ruling R-reuse** of the same day adds one
+requirement (FR-R04F05-013) on renderer reuse in `LitPartDrawing`; it stands under §Rulings.
+
 **Input**: the clarified spec (O1 … O5, binding) and the archived `/speckit-plan` prompt with its canonical overrides
 (ADR-0009, Auto-Creator.md §13, §19, §21).
 
@@ -12,7 +15,8 @@ scratch check made at checklist.
 
 ## Summary
 
-Six small additions to existing types, an audit of 37 shading needs of the 25 games, and one lifted test scene.
+Six small additions to existing types, an audit of 37 shading needs of the 25 games, one lifted test scene, and one
+repair inside `LitPartDrawing`.
 
 - **P1** `LitProgramSource.table(stages:backdrop:)`: own vertex stage and switches per program class, typed refusals.
 - **P2** `DispersionShading` with `vc/disperse.glsl`; **P3** `ContourShading` with `vc/contour.glsl`; **P4**
@@ -20,6 +24,7 @@ Six small additions to existing types, an audit of 37 shading needs of the 25 ga
 - **P5** `key` of the `emissive` pass, `GlowKey`, `LitShading.capPeak` with `vc/peak.glsl`.
 - **P6** `TravellingWave.breath`; dropped when an earlier VisualCore gate has brought it.
 - **Lift** `LitPieceScene`, public test support: the scene five games copied and stills 1 to 4 need (research D9).
+- **R-reuse**: a part that changes only its program class keeps its old renderer for the way back (research D16).
 - **Eight amendments** A1 to A8 are written into the spec (Clarifications, "Amended at plan, 2026-12-27"), and the
   checklist's findings F1 to F23 under "Amended at checklist, 2026-12-27".
 
@@ -32,8 +37,12 @@ Six small additions to existing types, an audit of 37 shading needs of the 25 ga
   `ParityScene`, `ParityGrid`, `ProjectedCoverage`, `HueReading`, `StillProbe`, `RegressionFixtures`, `EffectHarness`.
 - **Storage:** none. **Platforms:** host macOS for the twins, iOS 27.2 simulator, one iOS 26.5 parity run.
 - **Budget:** at most 64 programs per table, 64 KiB per text, one more program when a peak glow is used; no new target,
-  texture or buffer. **API:** 44 added lines (counted with the scan of `check_public_api.py` over the contract).
-- **Performance:** no claim. Fragment cost and thermals belong to the device campaign.
+  texture or buffer. **API:** 44 added lines (counted with the scan of `check_public_api.py` over the contract, again
+  at tasks): `VertexMotion.swift` 17, `DispersionShading.swift` 7, `ContourShading.swift` 3, `LitShading+Peak.swift` 1,
+  the two glow files 4, breath 1, `LitProgramTable+Stages.swift` 6, `LitPieceScene.swift` 5. R-reuse adds none: its
+  store is private.
+- **Performance:** one claim in counts, not in time: SC-R04F05-009. Fragment cost and thermals belong to the device
+  campaign.
 
 ## Architecture
 
@@ -61,7 +70,7 @@ VisualCoreRendering (table(stages:), vc/*.glsl, LitPieceScene) <- VisualCoreEffe
 | I Proven Renderer Only | due: shaders change | pass: GLSL ES 3.00 in new include files on the existing path |
 | II App-Neutral Public API | due | pass: no game's name in a declaration; the consumers are named in the audit only |
 | II-a Preserve the Reference | due: VisualCore changes | pass when `reference-1` and `reference-2-x` pass on the final tree |
-| III Explicit GPU Lifecycle and Thread Ownership | due: one more program | pass: built lazily with the context current, before a target is acquired |
+| III Explicit GPU Lifecycle and Thread Ownership | due: one more program | pass: built lazily with the context current, before a target is acquired; spare renderers follow the owner's release, context-loss and main-actor rules |
 | IV Host-Testable, Test-First | pass | pass: every formula has a twin with host tests, written first |
 | V Implementation Before Devices | pass | pass: no device step |
 | VI Evidence Over Assertion | pass | pass: model figures are named predictions; stills are checked by numbers |
@@ -90,6 +99,7 @@ Greps over `Packages/` at `37037af35`, 2026-12-27.
 | breath | `func breath` | five games, none shared | add P6 |
 | dot, cross, unit of `SIMD3` | `private static func dot` | private in LitShading | internal `ShadingVector` for the two new twins; `LitShading` stays |
 | vertex piece scene | `MotionScene`, `PieceScene`, `DeformScene` | five games | lift `LitPieceScene`, guarded test support; the five adopt later |
+| renderer reuse | `spare`, `reuse` in `R` and `FX` | no `spare`; `reuse` only for buffers, pooled targets, cached programs and coded meshes (`CodedPartCache`), never for renderers; `PartMeshDrawing` has one program and needs none; Photon Orchard keeps variant copies under keys of their own | private store in `LitPartDrawing` |
 | cell-fragment harness | `CellFragments`, `glslCellPreamble` | game texts; ParityTables.swift | not lifted; `ParityGrid` used |
 
 ## Files
@@ -112,16 +122,18 @@ Greps over `Packages/` at `37037af35`, 2026-12-27.
 | `VR/Tests/VisualCoreEffectsTests/EmissivePassTests.swift` (`EmissiveRun.key` only) | edit | C |
 | `VR/Sources/VisualCoreRendering/LitProgramTable+Stages.swift`, `LitPieceScene.swift` | new | D |
 | `VR/Tests/VisualCoreRenderingTests/LitProgramStageTests.swift`, `LitPieceSceneTests.swift`, `Round4ShaderParityTests.swift`, `Round4ShaderStillsTests.swift` | new | D |
+| `VR/Tests/VisualCoreRenderingTests/LitPartReuseTests.swift` (R-reuse) | new | D |
+| `VR/Sources/VisualCoreRendering/LitPartDrawing.swift` (R-reuse: `sync`, `release`, `forget`, one private store, `///` texts) | edit | D |
 | `VC/Sources/VisualCoreEffectsGraph/PassSchemas.swift`; `VR/Sources/VisualCoreEffects/EffectPasses.swift` | edit | lead |
 | `VR/Sources/VisualCoreEffects/EffectRenderer.swift` (internal test switch, contract P5) | edit | lead |
 | `VC/Tests/VisualCoreEffectsGraphTests/EmissiveSchemaTests.swift` (:17–21); `VR/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift` (four names) | edit | lead |
 | `VR/Package.swift` (test target `VisualCoreEffectsTests`) | edit | lead |
 | `docs/architecture/shading-audit-round4.md`, `docs/architecture/shading-audit-round4/ios27/` (6 PNGs, `SHA256SUMS`) | new | lead |
-| `docs/api/visualcore-public-api.txt`, `docs/architecture/shaders.md`, both package READMEs, `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json`, `Auto-Creator.md` (rendered) | edit | lead |
+| `docs/api/visualcore-public-api.txt` and both package READMEs (in the commits W1 and W2), `docs/architecture/shaders.md`, `docs/automatedtesting.md`, `README.md`, `docs/catalog/shared-feature-map.json`, `Auto-Creator.md` (rendered) | edit | lead |
 | `.autonomy/private/lead-scripts/r04f05/r04f05_model.py`, `audit_round4_shading.py` | private, not committed | lead |
 
-`scripts/`, `.github/workflows/ci.yml`, `VC/Package.swift`, `project.yml`, all experience packages and every existing
-`vc` file stay as they are.
+`scripts/`, `.github/workflows/ci.yml`, `VC/Package.swift`, `project.yml`, all experience packages, every existing
+`vc` file and every existing test of `LitPartDrawing` stay as they are.
 
 ## Tests
 
@@ -140,9 +152,10 @@ New host tests are fixed inputs and short loops, together well under 30 s. No wa
 | `LitPieceSceneTests` | 2 | draws and releases; a failed build is thrown and leaves no part |
 | `Round4ShaderParityTests` | 8 | seven grids; `cellsKeepTheirDistance` |
 | `EmissivePeakTests` | 6 | one line differs; no key equals key 0 byte for byte; compile counts 3, 4, 4; `glow-peak` grid; a broken peak text (test switch) passes the input through; context rebuild |
+| `LitPartReuseTests` | 8 | R-reuse: 100 selections build nothing after the first of each class; the same bytes as a fresh drawing; three classes; a changed mesh, a vanished key and a refused build; context loss; release |
 | `Round4ShaderStillsTests`, `Round4GlowStillsTests` | 4 and 2 | the six stills, each with a control that must fail where the data model names one |
 
-Host 39 new tests, simulator 30. **Fixture format:** literals in the test files and the digest layout of
+Host 39 new tests, simulator 38. **Fixture format:** literals in the test files and the digest layout of
 [data-model.md](data-model.md); no fixture files. A test title lists what it covers; it is one test function, or one
 parameterised function per line where the cases are equal in form.
 
@@ -165,68 +178,82 @@ the twin digest per platform; § 5 the six stills with SHA-256; § 6 deferred wo
   text says that every game may use it.
 - **Exit codes by design:** without `--before-build` the script exits 1 while a declaration is missing: 13 before W1, 7
   between W1 and W2 (the stage table and the GLSL functions), 0 after W2. That run, with or without `--audit`, is
-  therefore no check row before step 7. `--before-build` hides a missing piece, so only row 3 may use it.
+  therefore no check row before step 8. `--before-build` hides a missing piece, so only row 3 may use it.
 - **P6 dropped:** then the script's entry `TravellingWave.breath` is pointed at the other gate's file first, or row 25
   cannot pass.
 - **Script:** `audit_round4_shading.py . --audit <doc>` exits 1 on a missing declaration, a wrong line, a missing or
-  repeated row, a wrong family, game, need number or verdict, and wrong totals. Run on today's sources with
+  repeated row, a wrong family, game, need number or verdict, and wrong totals. Run on the sources of 2026-12-27 with
   `--before-build` it finds all 24 existing declarations.
 
 ## Two writers
 
-| Gate | What it changes in VisualCore | Shared with this gate |
+Corrected at tasks, 2026-12-27 (K1, K2, K8).
+
+| Gate | What it changes in VisualCore or VisualCoreRendering | Shared with this gate |
 |---|---|---|
-| R03-G17-06 | three lifts in VisualCoreScenes | API baseline, READMEs |
-| R03-G18-06 | `DrawnStatePacer` (VisualCoreParameters), `CarrySession` (VisualCoreScenes) | baseline, READMEs |
-| R03-G19-06 | `TickPacer` (VisualCoreParameters) | baseline, READMEs |
-| R03-G24-04 | six lifts in VisualCoreMath, Simulation, Scenes; its plan expects 10 baseline lines | baseline, READMEs |
-| R03-G16-09 | two additions to VisualCoreTestSupport | baseline, READMEs |
+| R03-G17-06 | shared twist lifts in VisualCoreScenes; in HEAD since `40a437737` | nothing any more |
+| R03-G18-06 | `DrawnStatePacer`, `CarrySession`, `SceneAnnouncements.finished`; lift commit `ba0c2c24f`; its window is open until its reference rows are green | baseline, READMEs |
+| R03-G19-06 | `TickPacer`, `TickScrub`, and `PuzzleSlotStrip` in VisualCoreUI | baseline, both READMEs |
+| R03-G24-04 | six lifts in VisualCoreMath, Simulation, Scenes | baseline, README |
+| R03-G25-04 | nothing (it takes no window) | nothing |
+| R03-G16-09 | two additions to VisualCoreTestSupport, in a small window whenever no other one is open | baseline, README |
 
 No source file has two writers, and none of them brings `breath`. Rules:
 
-1. **One window at a time.** The lead opens a window when
-   `git status --short -- Packages docs/api ':!Packages/Experiences*'` prints nothing and closes it with a commit.
-2. **The baseline is regenerated on the tree being committed**, never merged by hand. Counts are relative: N at T-001
-   (6,603 today), N + 44 at the end plus what other gates landed, each named in the tick.
-3. **Order (ruled):** the waiting round-three lifts go first: R03-G17-06, R03-G18-06, R03-G19-06, R03-G24-04. Then this
-   gate takes W1 and W2 in one stretch. No source depends on the order; it only keeps those games from waiting.
-4. **Reference regression:** every gate records its own rows. They run after W2, on the committed tree, in a clone whose
-   sources are proven equal (row 21). If another gate changes VisualCore before this gate's rows ran, they run
-   once on the tree that holds both. If it does so afterwards, its own rows cover its change and this gate's stand,
-   provided the tick names the tree. A run is never copied from one gate's evidence into another's.
-5. **P6** is dropped when `git grep "func breath" -- Packages/VisualCore/Sources` finds a hit at T-001. Then its files,
-   three tests and one API line go, the audit names the other declaration and the audit script looks for it there.
-6. `games-unchanged` is judged by this gate's own commits if a round-three gate commits in between (spec, Assumptions):
-   the row then runs per window with `<base>` set to the commit before that window.
+1. **One VisualCore change is open among all gates.** It is open from the first edit under `Packages/VisualCore`,
+   `Packages/VisualCoreRendering` or `docs/api` in the working tree until it is committed and its reference rows are
+   green. This gate has one such change, made of two commits, W1 and W2. It opens when R03-G24-04 has closed its own
+   and `git status --short -- Packages docs/api ':!Packages/Experiences*'` prints nothing.
+2. **The baseline is regenerated on the tree being committed**, never merged by hand. Counts are relative: N is what
+   `api-before` prints at the first task, N + 33 after W1 and N + 44 after W2.
+3. **Order (ruled):** R03-G18-06, R03-G19-06, R03-G24-04, then this gate. No source depends on it; it only keeps those
+   games from waiting. Drafts in scratch do not wait.
+4. **Reference regression:** every gate records its own rows. They run at the end of this gate's window, on the
+   committed tree, in a clone whose sources are proven equal (row 21). A run is never copied from one gate's evidence
+   into another's.
+5. **P6** is dropped when `git grep "func breath" -- Packages/VisualCore/Sources` finds a hit at the first task.
+   Then its files, three tests and one API line go, the audit names the other declaration and the audit script looks for
+   it there.
+6. **Other gates may commit in their games meanwhile.** Row 19 therefore compares each commit of this gate with its own
+   parent, never `<base>` with the working tree (K9).
 
 ## Order of work
 
-1. **T-001 Start (lead).** Read the neighbours again; `<base>`, N; rows 1 to 3.
-2. **Drafts (agents A, B, C, D in parallel).** Tests first, then source, in an isolated copy at `<base>`; nothing is
-   compiled in the repository and no agent commits. D writes against the contract while A and B work.
-3. **Window W1, `Packages/VisualCore` (lead).** The twins, `LitShading+Peak`, breath, `GlowKey`, the prefilter twin, the
-   schema line and all host tests. Rows 4 to 10; API update (33 lines); commit.
-4. **Window W2, `Packages/VisualCoreRendering` (lead).** Four `vc` files, the stage table, `LitPieceScene`, the peak
-   text, `EmissivePass`, their tests, `ShaderBundleTests`, `EmissivePassTests`, `Package.swift`. API update (11
-   lines); commit; export; rows 11 to 13. The new GLSL first compiles in the package here. Fix, commit, export again. A
-   fix that changes the order of operations or a range changes contract, twin and shader together: it reopens
-   `Packages/VisualCore` under the window rule, and rows 4, 7, 9 and 14 are run again (`-rN`), row 2 too if the
-   digest moves.
-5. **Whole tree.** Rows 14 to 22.
-6. **Pictures.** Copy the six PNGs, write `SHA256SUMS`, rows 23 and 24; look at all six.
-7. **Audit and documents (lead).** Rows 25 to 30.
-8. **Close (lead).** Script tests alone, CI read or its deferral, `/speckit-converge` until nothing is appended, catalog
+Corrected at tasks, 2026-12-27 (K2 to K8).
+
+1. **Start (lead).** `<base>` is HEAD at the first task, written as a hash; it holds the lifts of the three gates
+   before this one. Row 1, 3 and 36. Because `<base>` is that HEAD, no later diff row shows what moved since the plan:
+   `git log 37037af35..<base>` over both packages is read, and the greps of the copy check are repeated.
+2. **Drafts (agents A, B, C, D in parallel; free from now on).** Tests first, then source, in scratch, against the
+   contract. Nothing is compiled in the repository and no agent commits.
+3. **W1, `Packages/VisualCore` (lead).** The twins, `LitShading+Peak`, breath, `GlowKey`, the prefilter twin, the
+   schema line and all host tests. Rows 4 to 10 and 37 (33 lines). The README of this package goes into the same
+   commit. Not pushed.
+4. **W2, `Packages/VisualCoreRendering` (lead).** Four `vc` files, the stage table, `LitPieceScene`, the peak
+   text, `EmissivePass`, `EffectRenderer`, the renderer reuse in `LitPartDrawing`, their tests, `ShaderBundleTests`,
+   `EmissivePassTests`, `Package.swift` and the README. Rows 38 (11 lines), 27, 40 and 41; commit; not pushed.
+5. **Simulator, from an export of W2.** Row 11 first: no host row and no other gate compiles this package before a push,
+   and CI's app build does. Then 12, 42, 13, 14, 15, 39, 16 and 43 to 46, in this
+   order. A fix that changes the order of operations
+   or a range changes contract, twin and shader together; then rows 4, 7, 9 and 14 are run again (`-rN`), row 2 too if
+   the digest moves. Every fix is committed and exported again, and the build is repeated first.
+6. **Whole tree.** Rows 17 to 22 on the final sources, the reference rows alone. Then the push of W1 and W2 together,
+   and the VisualCore change is closed.
+7. **Pictures.** Copy the six PNGs, write `SHA256SUMS`, rows 23 and 24; look at all six.
+8. **Audit and documents (lead).** Rows 25, 26 and 28 to 30. No file under `Packages/` is edited any more.
+9. **Close (lead).** Script tests alone, CI read or its deferral, `/speckit-converge` until nothing is appended, catalog
    last, seal, record.
 
-**Why two windows.** They follow the package border: W1 is the CPU side and is proven on the host alone, W2 is the GPU
+**Why two commits.** They follow the package border: W1 is the CPU side and is proven on the host alone, W2 is the GPU
 side and needs the simulator. Between them the schema accepts `key` 1 while the pass still draws the luminance glow, and
 the twins name GLSL files that do not exist yet. No caller exists, so an app build at W1 alone is complete and correct.
-The two commits are pushed together. If another gate must commit or push in between, it may, but no game may use `key`,
-a twin of P2 to P4 or `capPeak` before W2 is in. Rows that need both sides (3 without its flag, 12 to 16, 25) are not
-run on W1.
+A push takes every earlier commit along, so no gate pushes from the commit of W2 until row 11 has passed. No game may
+use `key`, a twin of P2 to P4 or `capPeak` before W2 is in. Rows that need both sides (3 without its flag, 12 to 16,
+25) are not run on W1.
 
-Audit text (step 7) can be written while the simulator runs. Never at the same
-time: two windows; a source edit during a row that compiles; script tests with any other row. At most four agents.
+Audit text (step 8) can be written while the simulator runs. Never at the same
+time: a source edit, also of another gate, during a row that compiles that source; script tests with any other row. At
+most four agents.
 
 ## Checks
 
@@ -246,16 +273,16 @@ it is written out in the real call. `\|` is a plain `|`.
 | 7 | `twins-release` | `timeout 540 swift test -c release -Xswiftc -enable-testing -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/VisualCore --filter ShaderTwinDigestTests` | the same digest with the optimiser | 200 |
 | 8 | `look-pins` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'lookDigestIsPinned\|pinnedLookDigest\|lookDigestIsTheEncodingDigest'` | 19 tests over the stored look digests of 18 games: unchanged by P5 | 200 |
 | 9 | `host-full` | `timeout 540 swift test --package-path Packages/VisualCore` | whole package, as CI job `host-tests` | 200 |
-| 10 | `type-check-scan` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression | 300 |
+| 10 | `type-check-scan` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression; the folder is removed first, because the scan reports only what it compiles again; it does not see VisualCoreRendering | 300 |
 | 11 | `sim-build-27-x` | `<pkg> --destination sim-27.2 --action build-for-testing` | compiles once | 400 |
-| 12 | `parity-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreEffectsTests/EmissivePeakTests` | SC-001, 006; every include alone and together | 120 |
-| 13 | `effects-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests` | old and new effect tests | 150 |
+| 12 | `parity-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests` | SC-001, 006, 009; every include alone and together | 130 |
+| 13 | `effects-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests` | old and new effect tests, `Round4GlowStillsTests` among them: write switch unset | 150 |
 | 14 | `twins-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --result-name r04f05-twins-27-x --only-testing VisualCoreShaderSourceTests` | the twin digest on iOS | 250 |
 | 15 | `stills-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests VisualCoreEffectsTests/Round4GlowStillsTests` (write switch in the shell) | SC-008 | 60 |
-| 16 | `parity-26-x` | as row 12 with `--destination sim-26.5 --result-name r04f05-parity-26-x` | SC-006 on iOS 26.5 (O5) | 500 |
+| 16 | `parity-26-x` | as row 12 with `--destination sim-26.5 --result-name r04f05-parity-26-x` | SC-006 on iOS 26.5 (O5); reuses the build of row 39 | 200 |
 | 17 | `includes-unchanged` | `git diff --exit-code --diff-filter=MDR <base> -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL` | no old `vc` file changed | 1 |
 | 18 | `effects-text-unchanged` | `git diff --exit-code <base> -- Packages/VisualCoreRendering/Sources/VisualCoreEffects/EffectShaders.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSettingEncoding.swift` | 3 of 3 emissive texts and the encoding untouched | 1 |
-| 19 | `games-unchanged` | `git diff --exit-code <base> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03` | no recorded game changed (rule 6 above) | 1 |
+| 19 | `games-unchanged` | `git diff --exit-code <w1-parent> <w1> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03`; `games-unchanged-w2` the same with `<w2-parent> <w2>` | neither commit of this gate changes a recorded game (rule 6 above; two records) | 1 |
 | 20 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 of 7 | 60 |
 | 21 | `clone-equal` | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources`; `clone-equal-vc` the same for `Packages/VisualCore/Sources` | the clone holds this tree (two records) | 1 |
 | 22 | `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | steps 4 … 7 of 7 | 500 |
@@ -263,7 +290,7 @@ it is written out in the real call. `\|` is a plain `|`.
 | 24 | `stills-sums` | `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b docs/architecture/shading-audit-round4/ios27 --limit 0` | `SHA256SUMS: ok (6 stills)` | 1 |
 | 25 | `audit-probe` | `python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md` | 37 needs, 37 declarations at their lines; exits 1 before W2 by design | 1 |
 | 26 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md` | cited Swift names are public | 1 |
-| 27 | `api` | `python3 scripts/check_public_api.py` | baseline equal, 0 undocumented; the diff against `<base>` only adds | 1 |
+| 27 | `api` | `python3 scripts/check_public_api.py` (before the commit W2) | baseline equal, 0 undocumented; the diff against `<base>` only adds | 1 |
 | 28 | `render` | `python3 scripts/render_autocreator.py --check` | feature map rendered | 1 |
 | 29 | `docs` | `python3 scripts/validate_docs.py` | documents | 2 |
 | 30 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents | 2 |
@@ -272,15 +299,32 @@ it is written out in the real call. `\|` is a plain `|`.
 | 33 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` (alone) | tools | 380 |
 | 34 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state of CI, or the deferral stated | 2 |
 | 35 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | catalog | 1 |
+| 36 | `api-before` | `python3 scripts/check_public_api.py` (first task) | N, 0 undocumented | 1 |
+| 37 | `api-update` | `python3 scripts/check_public_api.py --update` (W1) | N + 33 | 1 |
+| 38 | `api-update-r2` | `python3 scripts/check_public_api.py --update` (W2) | N + 44 | 1 |
+| 39 | `sim-build-26-x` | `<pkg> --destination sim-26.5 --action build-for-testing` (before row 16) | the build folder of iOS 26.5, apart from that of iOS 27.2 | 400 |
+| 40 | `documented-api` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources` (W2) | every used name is documented | 15 |
+| 41 | `documented-api-vcr` | `python3 scripts/check_documented_api.py --sources Packages/VisualCoreRendering/Sources` (W2) | the same | 15 |
+| 42 | `litpart-27-x` | `<pkg> --destination sim-27.2 --action test --result-name r04f05-litpart-27-x --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests VisualCoreRenderingTests/StillProbeTests` | the 36 older tests of the drawing, unedited | 60 |
+| 43 | `games-build-27-x` | `<games> --destination sim-27.2 --action build-for-testing` | the recorded games compile against this tree | 400 |
+| 44 | `games-input-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-input-27-x --only-testing BesselFountainExperienceTests/BesselFountainInputTests ColorVaultsExperienceTests/ColorVaultsInputTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests GradientLocksmithExperienceTests/GradientLocksmithInputTests PhasePrismExperienceTests/PhasePrismInputTests PolarWaveglassExperienceTests/PolarWaveglassInputTests ColorVaultsExperienceTests/ColorVaultsHighlightParityTests PhotonOrchardExperienceTests/PhotonOrchardHighlightParityTests` (write switch in the shell, on a folder of its own) | six games whose highlight changes a class, and Photon Orchard; build counts and pinned pictures | 150 |
+| 45 | `games-lit-27-x` | `<games> --destination sim-27.2 --action test --result-name r04f05-games-lit-27-x --only-testing BesselFountainExperienceTests/BesselFountainLitStillTests ColorVaultsExperienceTests/ColorVaultsLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests GradientLocksmithExperienceTests/GradientLocksmithLitStillTests PhasePrismExperienceTests/PhasePrismLitStillTests PolarWaveglassExperienceTests/PolarWaveglassLitStillTests` | the rebuild counts and lit stills of the same six | 300 |
+| 46 | `highlight-stills-equal` | `python3 scripts/compare_stills.py --a docs/apps/polar-waveglass/stills-input/ios27 --b <export>/r04f05-highlight --ids pw-001-crest pw-001-dial pw-001-preview pw-041-crest pw-041-dial pw-041-preview pw-081-crest pw-081-dial pw-081-preview --limit 0` | nine recorded pictures with a highlight are the same | 1 |
+
+Rows 36 to 41 were added at tasks, rows 42 to 46 with ruling R-reuse. `<games>` stands for `python3
+<export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package`. A
+number is a name, not a place in the order; the order is that of §Order of work.
 
 **Simulator route.** `<export>` is a `git archive` export of the committed HEAD outside the documents folder, with
-`External/projectm-ios/Build/ANGLEFrameworks` cloned in; `<clone>` a clone that also holds `Harnesses/`. Before row 15
-the still folder in the export is deleted and its absolute path goes into `TEST_RUNNER_VC_WRITE_STILLS` in the shell,
-never into an argv. A build that times out is continued under `-r2`. Rows 12, 13 and 15 reuse the build of row 11. Row
-16 builds for its own runtime first, so it is the one most likely to need `-r2`.
-**Not a row:** `check_documented_api.py` on the rendering tests exits 1 today for three older types
-(`GradientQuadScene`, `ResourceBudgetError`, `UniformMismatch`); `api` already proves 0 undocumented new declarations.
-**XcodeGen and device automation:** nothing changes; there is no device step in this feature.
+`External/projectm-ios/Build/ANGLEFrameworks` cloned in; `<clone>` a clone that also holds `Harnesses/`. For row 15 the
+still folder in the export is deleted and its absolute path goes into `TEST_RUNNER_VC_WRITE_STILLS` in the shell, never
+into an argv; for row 44 the same with `<export>/r04f05-highlight`. It is unset for every other row. A build that times
+out is continued under `-r2`. Rows 12, 13 and 15 reuse the build of row 11, row 16 that of row 39:
+`xcodebuild_package.py` keeps one build folder per destination. A rerun of a test row takes a new `--result-name` too,
+since a result bundle is never overwritten. **Not a row:** `check_documented_api.py` on the rendering tests exits 1
+today for three older types (`GradientQuadScene`, `ResourceBudgetError`, `UniformMismatch`); `api` already proves 0
+undocumented new declarations. **XcodeGen and device automation:** nothing changes; there is no device step in this
+feature.
 
 ## Fail-closed paths
 
@@ -290,6 +334,7 @@ never into an argv. A build that times out is continued under `-r2`. Rows 12, 13
 | P2 | incident, normal, ratio | ratio clamped; zero vectors have a stated direction; lengths up to 1e18 |
 | P3 | value, spacing, half width, footprint | clamped |
 | P4 | centre, axis, angle, growth, shift; or centre, axis, rate; all bounded | gets checked values only |
+| R-reuse | a refused or failed build changes nothing that is held; the error is thrown as today | spares go with `release()` and are forgotten, without a GL call, with their context |
 | P5 | `key` outside 0 … 1; bad cap is black | a failed peak program passes the input through until the context is rebuilt |
 
 ## Pre-mortem: all Round 4 families, visual complexity
@@ -306,6 +351,7 @@ never into an argv. A build that times out is continued under `-r2`. Rows 12, 13
 | 6 | Contours shimmer because a game passes a wrong footprint | the audit gives the formula of still 3 (one pixel in value units ÷ facing); G05 and G23 check their own flat view |
 | 7 | Twin and shader drift after an edit of one | one contract, one digest on three builds, parity grids in one suite |
 | 8 | Two gates write the API baseline | windows, regeneration on the committed tree, relative counts |
+| 9 | A spare renderer outlives its program or its context and a part goes black | an evicted program lives until its holder releases it (ResourceRegistry.swift:358); `LitPartReuseTests` for context loss and release; rows 42 to 46 |
 
 ## Handed to later gates
 
@@ -333,11 +379,47 @@ never into an argv. A build that times out is continued under `-r2`. Rows 12, 13
    Release, so an unguarded test kit would fail there late. Package tests build in debug and see it. The API scan
    reads the text and counts its five lines either way. (`ParityScene` beside it is older and unguarded; it stays.)
    Later adopters: Pendulum Timeglass, Aurora Geode, Moire Observatory, Phase Garden, Time-Lock Labyrinth.
-3. **The waiting round-three lifts go first**, one VisualCore window at a time. This gate uses two windows, not three.
+3. **The waiting round-three lifts go first**, one VisualCore change at a time. This gate has one change in two commits.
 4. **The plain `catch`** of the typed-throws helper stays; `catch let e as T` has crashed the compiler of CI here.
 5. **The model scripts** live in `.autonomy/private/lead-scripts/r04f05/`. The folder is ignored by git, so the logs of
    `model`, `audit-before` and `audit-probe` are the evidence, and no committed document links to a script.
+6. **R-reuse: a change of class with an unchanged mesh never leads to a full release** (FR-R04F05-013, SC-R04F05-009).
+   - *Fact.* `sync` builds a new renderer for a part whose class changed and retires the old one. Past `retiredLimit`
+     16 the next sync releases all renderers and programs and builds them again in one frame. Moving a highlight
+     between two parts retires two renderers, so this happens about every ninth selection.
+   - *Who is hit.* Bessel Fountain, Color Alchemy Spires, Color Vaults, Gradient Locksmith, Phase Prism and Polar
+     Waveglass (read in their `…LitDrawing.swift`), and Wavefront Weaver, whose highlight is being built. Photon Orchard
+     is not: it keeps its variant copies under keys of their own.
+   - *Decision.* `LitPartDrawing` keeps the replaced renderer as the key's **spare** for its class and swaps it back in
+     when the class returns. No new public name, no other GL call in a draw, the same pixels.
+   - *Bound.* At most one renderer per class that a key has had with its present mesh; for a highlight two, so at most
+     twice the buffers of the parts that were ever selected. A memory warning frees them, as it frees all others.
+   - *Rejected.* Changing the program of a renderer: `partBuilds` would no longer count a class change, which an
+     existing test asks for, and a program without a holder would leak. A higher `retiredLimit`: it only delays the
+     hitch. A copy per variant in every game, as in Photon Orchard: seven changes of recorded games and private copies
+     of one rule.
+   - *What stays.* A part whose **mesh** changes still retires, with its spares, and the bound of 16 still holds for it.
+     The first use of a highlight class still compiles its program once.
+
+## Corrected at tasks, 2026-12-27
+
+| Fault | Where | Before | Now |
+|---|---|---|---|
+| K1 | §Two writers | R03-G17-06 still waiting, R03-G18-06 with two pieces, R03-G19-06 with `TickPacer` only, "6,603 today" | R03-G17-06 is in HEAD; three pieces each, one of them in VisualCoreUI; no fixed count; R03-G25-04 takes no window |
+| K2 | §Two writers 1, §Order of work | a window was open only while files were uncommitted, so this gate had two | one change, open from the first edit until its reference rows are green, in two commits |
+| K3 | §Order of work | no moment for the push; host rows do not compile VisualCoreRendering | row 11 first, push after rows 17 to 22 |
+| K4 | §Order of work, §Files | both package READMEs in step 7, an edit under `Packages/` after the close | in the commits W1 and W2 |
+| K5 | §Checks | no row for the start count, the two updates; `api` after the last package edit | rows 36 to 38; row 27 before the commit W2; lines per file |
+| K6 | §Checks 16 | build and test of iOS 26.5 in one row of 500 s | row 39 builds, row 16 tests |
+| K7 | §Checks 13, §Simulator route; quickstart.md | the still switch "before row 15"; row 13 also runs a suite that writes stills | set for row 15 alone, unset before and after |
+| K8 | §Order of work 1 | "read the neighbours again" | `<base>` is HEAD at the first task, so what moved since the plan is read from `git log` |
+| K9 | §Checks 19; spec.md §Exit gates, §Assumptions | `<base>` against the working tree fails as soon as another gate edits its game | each commit against its parent, two records |
+| K10 | §Checks 10 | the scan's build folder is shared with other gates | removed first |
+| K11 | §Checks | documentation of new names unchecked: only the excluded test folders were discussed | rows 40 and 41 over both source folders, which pass today |
+| K12 | §Checks 12 to 16 | nothing on reruns | a rerun of a test row needs a new result name |
 
 ## Rollback
 
-Revert W2, then W1. Every piece is an addition; no recorded game or stored value depends on it.
+Revert W2, then W1. Every piece is an addition except R-reuse, which changes only when a renderer is built; no recorded
+game or stored value depends on any of them. R-reuse alone is undone by restoring `LitPartDrawing.swift` and removing
+`LitPartReuseTests.swift`.

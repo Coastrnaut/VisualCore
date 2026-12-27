@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified, amended at plan and at checklist (2026-12-27); nothing below is built
+**Status**: Clarified, amended at plan and at checklist, one check corrected and FR-013 added at tasks (2026-12-27);
+nothing is built
 
 **Ledger gate**: R04-F05 (migration ledger, shared round feature) · FR-R04F05-###, SC-R04F05-###, T-R04F05-###
 
@@ -149,6 +150,13 @@ One line per finding of [checklists/shading.md](checklists/shading.md); the text
 - **F22, commands.** The `-k` patterns are quoted, and the iOS 26.5 row allows for its own build.
 - **F23, research.** Three places quoted statements of the specification that the plan had already replaced.
 
+### Added at tasks, 2026-12-27 (ruling R-reuse)
+
+- Q: Fast selection in the lit games releases and compiles all programs every few selections. Is that repaired here? →
+  A: Yes, inside `LitPartDrawing`, without a new public name: a part that changes only its class keeps its old renderer
+  for the way back (FR-013, SC-009, User Story 6). Rejected: a higher retire limit, which only delays the hitch; a
+  renderer that changes its program, which breaks the build counts of existing tests; variant copies in each game.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each program class brings its own stages and switches (Priority: P1)
@@ -247,6 +255,24 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
 
 ---
 
+### User Story 6 - Fast selection stays smooth (Priority: P1)
+
+A player steps through the parts of a lit game with the Tab key. Each step moves the highlight at once. No step makes
+the game compile its programs again.
+
+**Why this priority**: a part with a highlight is drawn by another program class in at least six recorded games. Today
+17 replaced renderers make the drawing release everything and build all parts and programs in one frame.
+
+**Independent Test**: 100 selection changes between two parts; build and compile counts are read after each.
+
+**Acceptance Scenarios**:
+1. **Given** two parts that were both selected once, **When** the selection changes 100 times, **Then** no renderer and
+   no program is built and nothing is released.
+2. **Given** any of these selections, **Then** the frame is byte-equal to that of a new drawing with the same parts.
+3. **Given** a lost context or a release, **Then** no kept renderer survives, and the next frame builds what it draws.
+
+---
+
 ### Edge Cases
 
 - **P1:** no classes gives an empty table; 65 classes are refused because the program cache holds 64; a backdrop with
@@ -268,6 +294,9 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
   or refused, where it was ignored with a warning before. Between the two commits of the gate, key 1 is accepted but
   still draws the luminance glow.
 - **P6:** a period below 1 gives gain 1, as `TravellingWave.gain` does.
+- **Renderer reuse:** a part whose mesh and class change together keeps nothing; a part that vanishes takes its kept
+  renderers along; a refused build of a new class leaves the drawn and the kept renderers as they were; a class that
+  returns is not a build, so the failure seams do not refuse it.
 
 ## Requirements *(mandatory)*
 
@@ -324,6 +353,13 @@ and white the share 0.45. The luminance key gives red, blue and magenta 0 **(com
   baseline and the seven-step reference regression, and MUST update the documents listed under Files. The scene that
   draws a piece through its own vertex stage MUST be shared as `LitPieceScene`, compiled only with `DEBUG` or
   `VISUALCORE_AUTOMATION`; the five recorded games that hold a copy MUST NOT be edited in this gate.
+
+- **FR-R04F05-013 (renderer reuse, ruling R-reuse)**: When a part of `LitPartDrawing` changes its program class and
+  keeps its mesh, the drawing MUST keep the replaced renderer and MUST use it again when the class returns, without a
+  build, a program request or a release. At most one renderer per class and key MAY be kept. A changed mesh, a vanished
+  key, `release()` and a lost context MUST end the reuse, the last without a GL call. No public name MUST be added,
+  every frame MUST stay byte-equal, and the existing tests of `LitPartDrawing` and the recorded games MUST pass
+  unedited.
 
 ### Formulas (proposals; the plan fixes the evaluation order)
 
@@ -398,6 +434,10 @@ does not ask for it; a rule result read from a shader.
   named declarations are found; 0 pins, stills or manifests of recorded games change; the API diff has 0 removed lines
   and 0 undocumented declarations; the reference regression passes 7 of 7.
 - **SC-R04F05-008**: 6 of 6 GL stills pass their numeric checks and are kept with their SHA-256 sums.
+- **SC-R04F05-009**: 100 selection changes between two parts end with 4 part builds and 2 program builds in total (2 and
+  1 of them before the first selection), 0 retired renderers and an unchanged compile count after the first selection;
+  the frame of every selection equals that of a new drawing byte for byte; after `release()` the number of live GPU
+  objects is that of the start; 36 of 36 older tests of the drawing pass unedited.
 
 The plan MUST confirm the computed values with an independent Python model before a test pins them.
 
@@ -438,6 +478,10 @@ The plan MUST confirm the computed values with an independent Python model befor
    vc/glassfilm.glsl:2–5 was added. The new files therefore use no `pow`, and P3 keeps `smoothstep` edges apart by at
    least s · 10⁻⁴, because equal edges are undefined too.
 
+4. **Selecting makes the game compile.** `sync` retires the renderer of every part whose class changed, and past 16 it
+   releases everything (R/LitPartDrawing.swift). Two parts change class per selection, so every ninth selection or so
+   builds all parts and all programs in one frame **(read)**.
+
 ## Conditions for rejection as a duplicate
 
 A piece is dropped, and only the audit note stays, when a tested VisualCore declaration already gives its contract:
@@ -465,13 +509,15 @@ directory. The plan may split rows, not drop them.
 | `host-parameters` | `timeout 540 swift test --package-path Packages/VisualCore --filter VisualCoreParametersTests` | P6 |
 | `host-full` | `timeout 540 swift test --package-path Packages/VisualCore` | whole package |
 | `type-check-scan` | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path <scratch> -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
-| `parity-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreEffectsTests/EmissivePeakTests` | SC-001, 006 |
+| `parity-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPieceSceneTests VisualCoreRenderingTests/LitPartReuseTests VisualCoreEffectsTests/EmissivePeakTests` | SC-001, 006, 009 |
 | `effects-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-effects-27-x --only-testing VisualCoreEffectsTests` | old and new effect tests |
 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-stills-27-x --only-testing VisualCoreRenderingTests/Round4ShaderStillsTests VisualCoreEffectsTests/Round4GlowStillsTests` | SC-008 |
 | `parity-26-x` | as `parity-27-x` with `--destination sim-26.5 --result-name r04f05-parity-26-x` | SC-006 on iOS 26.5 (answer O5) |
+| `litpart-27-x` | as `parity-27-x` with `--result-name r04f05-litpart-27-x --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests VisualCoreRenderingTests/StillProbeTests` | 36 older tests, unedited |
+| `games-input-27-x`, `games-lit-27-x`, `highlight-stills-equal` | the recorded games whose highlight changes a class, on iOS 27.2 (plan.md rows 43 to 46) | FR-013: counts and pictures unchanged |
 | `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 --b <export>/docs/architecture/shading-audit-round4/ios27 --limit 0` | exact copy |
 | `includes-unchanged` | `git diff --exit-code --diff-filter=MDR <base> -- Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL` | no old file changed |
-| `games-unchanged` | `git diff --exit-code <base> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03` | see Assumptions on parallel gates |
+| `games-unchanged`, `games-unchanged-w2` | `git diff --exit-code <parent> <commit> -- Packages/ExperiencesRound02 Packages/ExperiencesRound03`, for each package commit of this gate | no output; see Assumptions on parallel gates |
 | `audit-probe` | `python3 .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --audit docs/architecture/shading-audit-round4.md` | every declaration found; exit 1 while one is missing, so it runs after both commits |
 | `audit-names` | `python3 scripts/check_doc_names.py docs/architecture/shading-audit-round4.md` | names in the baseline |
 | `api` | `python3 scripts/check_public_api.py` | baseline equal, 0 undocumented (after `--update`) |
@@ -520,10 +566,12 @@ New:
 - `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitProgramStageTests.swift`,
   `LitPieceSceneTests.swift`, `Round4ShaderParityTests.swift`, `Round4ShaderStillsTests.swift`
 - `Packages/VisualCoreRendering/Tests/VisualCoreEffectsTests/EmissivePeakTests.swift`, `Round4GlowStillsTests.swift`
+- `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LitPartReuseTests.swift` (FR-013)
 - `docs/architecture/shading-audit-round4.md` and `docs/architecture/shading-audit-round4/ios27/` (6 PNGs, sums)
 - `.autonomy/private/lead-scripts/r04f05/r04f05_model.py`, `…/audit_round4_shading.py` (private folder, not committed)
 
 Modified:
+- `R`/LitPartDrawing.swift (FR-013: a private store of kept renderers; no public line changes)
 - `EG`/PassSchemas.swift (`key`), `FX`/EffectPasses.swift (`EmissivePass` picks the prefilter) and
   `FX`/EffectRenderer.swift (one internal test switch for the peak text)
 - `EmissiveSchemaTests.swift` (its full parameter list at :17–21 gains `key`) and `ShaderBundleTests.swift` (its include
@@ -537,7 +585,8 @@ Modified:
 
 - An added emissive parameter with a default does not change a recorded graph digest, because a graph lists only the
   parameters its game gives. The plan checks this against every stored look digest.
-- `games-unchanged` holds if no Round 3 gate runs beside this one. Otherwise it is judged by this gate's own commits.
+- `games-unchanged` is judged by this gate's own commits, each against its parent, because Round 3 gates commit in their
+  games meanwhile (corrected at tasks, 2026-12-27: K9 of plan.md).
 - No shared ray-march shader is needed: the shared SDF functions exist, and the Crystal games judge exact solids whose
   meshes R04-F04 draws. If two games later march the same way, their scene features raise it.
 - Projected caustics are contours of a slow wave field or `vc_gradientNoise`; no light transport is claimed.

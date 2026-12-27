@@ -23,7 +23,7 @@ python3 -I -B .autonomy/private/lead-scripts/r04f05/audit_round4_shading.py . --
 ```
 
 Expected before the build: 13 pending names and `PASS 37 needs, 37 declarations`. After the build, without
-`--before-build` and with `--audit docs/architecture/shading-audit-round4.md`, nothing is pending. Until both windows
+`--before-build` and with `--audit docs/architecture/shading-audit-round4.md`, nothing is pending. Until both commits
 are committed that second form exits 1 by design; it is not run as a check before then.
 
 ## Host
@@ -61,11 +61,13 @@ python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRend
     --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-parity-27-x \
     --only-testing VisualCoreRenderingTests/Round4ShaderParityTests VisualCoreRenderingTests/LitProgramStageTests \
     VisualCoreRenderingTests/LitPieceSceneTests VisualCoreRenderingTests/ShaderBundleTests \
-    VisualCoreRenderingTests/LitProgramTableTests VisualCoreEffectsTests/EmissivePeakTests
+    VisualCoreRenderingTests/LitProgramTableTests VisualCoreRenderingTests/LitPartReuseTests \
+    VisualCoreEffectsTests/EmissivePeakTests
 ```
 
 Expected: eight grids within 2/255, each with a line `PROBE round4-parity <grid> <worst>`; 0 leaked GPU objects. The
-same call with `--destination sim-26.5 --result-name r04f05-parity-26-x` is the one iOS 26.5 run.
+same two calls with `--destination sim-26.5` (the second with `--result-name r04f05-parity-26-x`) are the one iOS 26.5
+run; it has a build folder of its own.
 
 ```bash
 python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering \
@@ -74,13 +76,27 @@ python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRend
 ```
 
 Before it, delete `docs/architecture/shading-audit-round4/ios27` in the export and put its absolute path into
-`TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv. Expected: six PNGs and six lines
+`TEST_RUNNER_VC_WRITE_STILLS` in the shell, never in the argv. Unset it again after this call: it is unset for every
+other simulator call (K7). Expected: six PNGs and six lines
 `PROBE round4-still <id> sha256=<hex>`. Copy them, write `SHA256SUMS`, then:
 
 ```bash
 python3 scripts/compare_stills.py --a docs/architecture/shading-audit-round4/ios27 \
     --b <export>/docs/architecture/shading-audit-round4/ios27 --limit 0
 ```
+
+Renderer reuse (ruling R-reuse): the older tests of the drawing, then the recorded games whose highlight changes a
+class (rows 42 to 46 of the plan; the write switch is set for row 44 alone, on a folder of its own):
+
+```bash
+python3 <export>/scripts/xcodebuild_package.py --package Packages/VisualCoreRendering \
+    --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r04f05-litpart-27-x \
+    --only-testing VisualCoreRenderingTests/LitPartDrawingTests VisualCoreRenderingTests/LitPartTranslucentTests \
+    VisualCoreRenderingTests/LitDrawingLifecycleTests VisualCoreRenderingTests/LitPartRenderSceneTests \
+    VisualCoreRenderingTests/StillProbeTests
+```
+
+Expected: 36 tests, none edited; and nine highlight pictures of Polar Waveglass equal to the stored ones.
 
 ## A first use (for a Round 4 game)
 
@@ -108,7 +124,8 @@ python3 scripts/check_public_api.py --update
 python3 scripts/check_public_api.py
 ```
 
-Expected: N + 44 declarations with N read at T-001, no line removed, 0 undocumented.
+Expected: N + 33 after the first commit and N + 44 after the second, with N read at the first
+task, no line removed, 0 undocumented.
 
 ```bash
 python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean

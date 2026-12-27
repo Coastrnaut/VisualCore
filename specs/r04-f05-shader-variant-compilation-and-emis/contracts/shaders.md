@@ -640,8 +640,66 @@ It is the common body of `AuroraGeodeMotionScene`, `LabyrinthMotionScene`, `Time
 siblings (research D9). Those five keep their copies (clarification O2). The guard keeps the class
 out of Release builds: only tests draw through it.
 
+## Renderer reuse (VisualCoreRendering/LitPartDrawing.swift, edited; ruling R-reuse, FR-R04F05-013)
+
+No public line changes. New private state, beside `renderers`:
+
+```swift
+    /// Renderers kept for the way back: per key the renderers of its other classes, all with the mesh of the key's
+    /// current renderer and never of its current class. Bounded by one per class and key.
+    private var spares: [Key: [Int: ShaderMeshRenderer]] = [:]
+```
+
+The loop of `sync` becomes:
+
+```swift
+        for part in parts {
+            present.insert(part.key)
+            let built: (renderer: ShaderMeshRenderer, programClass: Int)? = renderers[part.key]
+            let sameMesh: Bool = built.map { $0.renderer.mesh == part.mesh } ?? false
+            if let built, sameMesh {
+                if built.programClass == part.programClass { continue }
+                if let spare: ShaderMeshRenderer = spares[part.key]?.removeValue(forKey: part.programClass) {
+                    spares[part.key, default: [:]][built.programClass] = built.renderer
+                    renderers[part.key] = (renderer: spare, programClass: part.programClass)
+                    continue
+                }
+            }
+            // The two failure seams, `makeRenderer` and `partBuilds += 1` as today, in today's order.
+            if let built {
+                if sameMesh {
+                    spares[part.key, default: [:]][built.programClass] = built.renderer
+                } else {
+                    retired.append(built.renderer)
+                    retireSpares(of: part.key)
+                }
+            }
+            renderers[part.key] = (renderer: made, programClass: part.programClass)
+        }
+```
+
+- **`retireSpares(of:)`** (private) moves the spares of a key to `retired`. The loop over vanished keys calls it too.
+- **`release()`** releases the spares with the renderers and retired ones, under the same generation check;
+  **`forget()`** drops them without a GL call. Both are needed: a spare holds three buffers and the shared program of
+  its class.
+- **Never one alone.** `ShaderMeshRenderer.release()` deletes the program for every holder, so a spare is retired or
+  released with all others, never released by itself.
+- **Invariants.** (1) A key's current class has no spare. (2) All spares of a key have the mesh of its current renderer.
+  (3) A key without a current renderer has no spare. A throw changes none of them, because the state is written after
+  `makeRenderer` has returned.
+- **Counts.** A swap changes neither `partBuilds` nor `programBuilds`. `gpuParts` and `retiredCount` do not count
+  spares; their `///` texts say so. When a mesh changes, its spares join `retiredCount`; that is never more than today,
+  where each of them had been retired already. `expectedBuilds(…)` holds for drawings without spares, as its callers
+  are.
+- **Seams.** `refuseBuildsForTesting` and `failAfterBuildsForTesting` refuse builds. A swap is none and passes.
+- **Program cache.** A program evicted from the cache stays alive until its holder releases it
+  (ResourceRegistry.swift:358), so a spare can always draw.
+- **Texts to correct:** the file header, the class text ("superseded renderers are retired"), `gpuParts`,
+  `retiredCount`, `update`, `sync` and `release()`.
+
 ## Compatibility
 
-- Added public lines only; no existing declaration, `vc` file, effect text or stored field changes.
+- Added public lines only; no existing declaration, `vc` file, effect text or stored field changes. Renderer reuse
+  changes when a renderer is built, never what is drawn.
 - A graph without `key` encodes, compares and validates as before; only `ValidatedGraph.parameters` shows the new
   default, and nothing stores that value.

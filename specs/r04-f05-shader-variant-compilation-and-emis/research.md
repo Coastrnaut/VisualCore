@@ -165,3 +165,23 @@ The five games' own functions are `AuroraGeodeShading.breath(_:)` (:416, with it
 ## D15. No ADR
 
 No module, dependency between product targets, renderer or stored format is added; the decisions fit in this file.
+
+## D16. Renderer reuse: a spare per class (ruling R-reuse, added at tasks)
+
+`ShaderMeshRenderer` holds its sources as constants and shares its program with all renderers of the class, and its
+`release()` deletes that program for all of them. So a replaced renderer can only be kept or released with all others.
+Today it is kept uselessly in `retired`, and 17 of them end in a full release. Keeping it by key and class makes the
+same object useful.
+
+| Design | Why (not) |
+|---|---|
+| spare per key and class | **chosen:** private, bounded, no build count of an existing test moves |
+| a renderer that changes its program | `changedMeshOrClassRebuildsOnlyThatPart` wants a build for a first class change; a program that no renderer holds would survive `release()` |
+| one spare per key | a part that cycles three classes would still end in a release |
+| higher `retiredLimit` | delays the hitch and keeps useless buffers; an existing test pins 16 |
+| variant copies in the game (Photon Orchard) | works, but every other game would copy the rule |
+
+**Existing assertions, read on 2026-12-27.** No recorded test counts part builds after a part returned to an earlier
+class. The input tests of the six games count program builds per variant used, which stay. The forced fallbacks refuse
+the next build after a memory warning, which has released all spares, so they still fail as intended. Wavefront Weaver's
+draft arms the seam before the first highlight, which is a real build.
