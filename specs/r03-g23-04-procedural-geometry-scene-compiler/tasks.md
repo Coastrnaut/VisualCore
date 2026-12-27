@@ -562,7 +562,7 @@ SHA-256.
 
 ## Phase 9: The first iOS compile, the simulator and the stills (iOS 27.2 only)
 
-- [ ] T-R03G2304-029 (lead) The first iOS compile, then the first push.
+- [X] T-R03G2304-029 (lead) The first iOS compile, then the first push.
   - Files: `<export>` only.
   - Work: replace `<export>` with `git archive HEAD`; APFS-clone `External/projectm-ios/Build/ANGLEFrameworks` into it;
     run its `scripts/xcodebuild_package.py` for the package, scheme and destination of row 18 with `--action
@@ -572,8 +572,8 @@ SHA-256.
   - Expected: the drawing and the still tests compile for iOS 27.2 before either is on `origin/main`. No run-check: row
     18 attests the same tree (point P1). W3 closes.
   - Requirements: FR-R03G2304-011.
-  - Depends on: T-R03G2304-028.
-- [ ] T-R03G2304-030 (lead) The one simulator pass, alone.
+  - Depends on: T-R03G2304-028. — Verified 2026-12-26: the export of 9cb6363b0 compiled for iOS 27.2 (TEST BUILD SUCCEEDED, no error). The push itself is still open: it follows the next passing pre-push scan
+- [X] T-R03G2304-030 (lead) The one simulator pass, alone.
   - Files: none.
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is unset. Row 18 on the warm export. The tick names the exported commit and the
     tree hashes of `Packages/ExperiencesRound03`, `Packages/VisualCore` and `Packages/VisualCoreRendering`. On a stall,
@@ -585,8 +585,8 @@ SHA-256.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing AuroraGeodeSceneTests
     AuroraGeodeExperienceTests --result-name r03g2304-sim-27`.
   - Requirements: FR-R03G2304-011, SC-R03G2304-005, SC-R03G2304-006; US4-1, US4-2, US5-1, US5-2; E11.
-  - Depends on: T-R03G2304-029.
-- [ ] T-R03G2304-031 (lead) The five stills, looked at.
+  - Depends on: T-R03G2304-029. — Verified 2026-12-26: sim-27 (exit 65) failed the coverage of all five stills, amendment A1; sim-27-r2 exit 0 on the export of 9cb6363b0 with the drawing of ad5c14a7c: 38 scene and 3 still tests, five digests equal the pins, all 341 model lines equal, drawn 100 %, stray 0 % on five stills, none written; trees cbc62a722, 41019a64b, 6de61a75f
+- [X] T-R03G2304-031 (lead) The five stills, looked at.
   - Files: `docs/apps/aurora-geode/stills/ios27/` (five PNGs, `SHA256SUMS`).
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is exported for row 19 alone as the export's own stills folder, then unset. Copy
     the PNGs, write `SHA256SUMS` with `shasum -a 256`, run row 20. **Open and look at each of the five pictures**: a
@@ -602,7 +602,7 @@ SHA-256.
   - Check: `stills-copy-equal-27` (row 20): `python3 scripts/compare_stills.py --a
     docs/apps/aurora-geode/stills/ios27 --b <export>/docs/apps/aurora-geode/stills/ios27 --limit 0`.
   - Requirements: SC-R03G2304-006; US5-1.
-  - Depends on: T-R03G2304-030.
+  - Depends on: T-R03G2304-030. — Verified 2026-12-26: stills-27 exit 0, hashes equal those of sim-27-r2 and SHA256SUMS; stills-copy-equal-27 worst 0/255 over 5. Seen: ag-001 one ball, three rays, one lit facet; ag-021 two balls, four lit facets; ag-041 a block and a ball, six; ag-061 two balls and a block, eight; ag-081 two balls and a block, seven; the ring closes in each, a curtain stands at each lit facet, a bead on each ray. The pips over the sources cannot be read at 256 px
 
 ## Phase 10: Polish, evidence and close
 
