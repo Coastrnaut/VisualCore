@@ -286,9 +286,9 @@ bundle lies inside it), with the ANGLE frameworks cloned into it. A retry gets a
 
 - A test filter that matches nothing exits 0. Rows 5 to 13, 26, 27 and 30 count only when the log names the suites and
   the numbers of tests: progress 7, tutorial 7, feedback 10, clues 12, first view 4, guide 11; row 12 names nine suites.
-  Row 13: 124 tests in 10 suites (108 before). Row 27: 33 tests (look parity 6, highlight parity 5, input 9, lit stills
-  13). Row 30: 185 core tests in 13 suites and 124 scene tests in 10 (161 and 108 before). A test that R03-G16-06 still
-  adds raises these figures.
+  Row 13: 125 tests in 10 suites (109 before). Row 27: 35 tests (look parity 6, highlight parity 5, input 11, lit
+  stills 13). Row 30: 185 core tests in 13 suites and 125 scene tests in 10 (161 and 109 before). These figures hold
+  the three tests that the converge round of R03-G16-06 added (one scene, two input).
 - Row 13 took 298 s for the 108 earlier tests in its last recorded run. If it nears 540 s it is split by suite into new
   names; no test is shortened.
 - In row 12 the table writes `\|` for a plain `|`. The argv carries `|`, or the filter matches nothing.

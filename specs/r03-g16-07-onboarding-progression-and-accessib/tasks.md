@@ -371,14 +371,14 @@ every case.
   - Expected: `beaconCentre(_:)` reads the internal `ColorVaultsSceneCompiler.glyphLift`; the compiler is not edited.
   - Check: `clues-host` (row 10), at T-030.
   - Requirements: FR-R03G1607-008. Depends on: T-015. — Verified 2026-12-26: `clues-host` exit 0, 12 tests.
-- [ ] T-R03G1607-018 [US4] (lead) `CV/Scene/VaultShading.swift`: the defaulted last argument `clueCoverage: Double = 0`
+- [X] T-R03G1607-018 [US4] (lead) `CV/Scene/VaultShading.swift`: the defaulted last argument `clueCoverage: Double = 0`
   on `linear` and `color`, and `clueCoverage(_:position:normal:centre:radius:)`, per contracts/scene.md.
   - Constraint (contract): "`linear` multiplies its result by 1 − 0.45 · c, c = `clueCoverage` clamped to 0 … 1 and 0
     when not finite. c = 0 returns the earlier result bit for bit."
   - Expected: the coverage comes from `SurfaceClue`; the factor from `VaultClueSet.darkening`; the levelled pool of
     R03-G17-05 is not touched; one more public declaration.
   - Check: `clues-host` (row 10) and `cv-look-pin-line` (row 14), at T-030.
-  - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-017.
+  - Requirements: FR-R03G1607-008, SC-R03G1607-005. Depends on: T-017. — Verified 2026-12-26: clues-host exit 0 (12 tests), cv-look-pin-line exit 0; the look pin is unchanged
 - [X] T-R03G1607-019 [US4] (lead) `CV/Scene/ColorVaultsInputMap.swift`: `controls(level:play:)` passes
   `VaultGuideFeedback.roomHint` as the room's `ObjectControl.hint`; its signature stays.
   - Constraint (contract): "Ids, order, labels, values, actions and gate elements do not change."
@@ -529,12 +529,12 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   |---|---|
   | `<nine suites>` | `"(PrismSymphony\|ColorAlchemySpires\|BesselFountain\|HarmonicArchipelago\|PhasePrism\|PolarWaveglass\|HarmonicHelix\|RippleClockwork\|GradientLocksmith)ProgressTests"` |
 
-- [ ] T-R03G1607-030 (lead) Open the Scene window: install A's `CV/Scene/ColorVaultsClues.swift`, the lead's
+- [X] T-R03G1607-030 (lead) Open the Scene window: install A's `CV/Scene/ColorVaultsClues.swift`, the lead's
   `VaultShading.swift` and `ColorVaultsInputMap.swift` and D's two files under `CV/SceneTests/`; prove that nothing
   earlier moved; commit and push.
-  - Expected: clues 12, first view 4 with `PROBE first-view 200/200`; row 13 names 10 suites with 124 tests (108 at
-    `<base>` and 16 new; 298 s for the 108 before; near 540 s it is
-    split by suite into new names); three pins unchanged; 0 undocumented.
+  - Expected: clues 12, first view 4 with `PROBE first-view 200/200`; row 13 names 10 suites with 125 tests (109 at
+    `<base>` and 16 new; 298 s for the 108 before; near 540 s it
+    is split by suite into new names); three pins unchanged; 0 undocumented.
   - Check: `clues-host` (row 10): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaultsCluesTests`.
   - Check: `firstview-host` (row 11): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
@@ -550,8 +550,8 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Check: `documented-scene` (row 22): `python3 scripts/check_documented_api.py --sources
     Packages/ExperiencesRound03/ColorVaults/Scene`.
   - Requirements: FR-R03G1607-008 … FR-R03G1607-010, FR-R03G1607-012, SC-R03G1607-005, SC-R03G1607-006,
-    SC-R03G1607-008. Depends on: T-018, T-019, T-024, T-025, T-029.
-- [ ] T-R03G1607-031 (lead) Open the Experience window: install C's three files under `CV/Experience/` and D's
+    SC-R03G1607-008. Depends on: T-018, T-019, T-024, T-025, T-029. — Verified 2026-12-26: clues-host 12 tests, firstview-host 4 tests with first-view 200/200, host-scene-all 125 tests in 10 suites in 82 s, cv-look-pin-line, cv-scene-pins, cv-interaction-pin and documented-scene all exit 0; committed, the push follows with the next passing scan
+- [X] T-R03G1607-031 (lead) Open the Experience window: install C's three files under `CV/Experience/` and D's
   `CV/ExperienceTests/ColorVaultsGuideTests.swift`; commit, not yet pushed.
   - Work: compare every reference of C and D with the installed scene API, because macOS compiles these files empty.
     Compare the two baselines of rows 3 and 18 with the contracts, line by line.
@@ -567,7 +567,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
     Packages/ExperiencesRound03/ColorVaults/Experience`.
   - Check: `type-check-scan` (row 24): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests
     --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
-  - Requirements: FR-R03G1607-004, FR-R03G1607-008, FR-R03G1607-010. Depends on: T-026, T-027, T-030.
+  - Requirements: FR-R03G1607-004, FR-R03G1607-008, FR-R03G1607-010. Depends on: T-026, T-027, T-030. — Verified 2026-12-26: cv-no-vc-copy, cv-api (536 declarations, 486 before), documented-experience and type-check-scan all exit 0; the scan built 55 of 55 ColorVaults files anew without a slow-expression warning; commit 5612ade3f
 
 **Checkpoint:** the host proves the rules, texts, marks and first views; the iOS files are committed.
 
@@ -595,7 +595,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
 - [ ] T-R03G1607-034 (lead) Run the earlier suites with the write switch unset.
   - Work: first read the simulator proof of the levelled pool (T-R03G1705-042 of R03-G17-05). If it is still open, a
     failure here is compared with an export of `<base>` before this gate is blamed (P3).
-  - Expected: 33 tests: look parity 6, highlight parity 5, input 9, lit stills 13; the five lit digests and the nine
+  - Expected: 35 tests: look parity 6, highlight parity 5, input 11, lit stills 13; the five lit digests and the nine
     input digests are the pinned ones. A run that nears 540 s is split by suite into new names. The tick says that the
     flat suite `ColorVaultsStillTests` is not run again, because this gate edits neither the flat drawing nor the scene
     compiler (P14).
@@ -646,7 +646,7 @@ test**: the celebration against the flash limiter, the cue list, 200 projected f
   - Requirements: FR-R03G1607-011, SC-R03G1607-008. Depends on: T-036.
 - [ ] T-R03G1607-038 (lead) Measure CI group f alone, with the filter that `.github/workflows/ci.yml` holds then.
   - Expected: at most 459 s, a warning in the tick above 432 s (94 s before; 110 to 180 s predicted); core 185 tests in
-    13 suites and scene 124 in 10 (161 and 108 at `<base>`). Above 459 s the group is split; no test is shortened.
+    13 suites and scene 125 in 10 (161 and 109 at `<base>`). Above 459 s the group is split; no test is shortened.
   - Check: `ci-mirror-f` (row 30): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     ColorVaults`.
   - Requirements: SC-R03G1607-008. Depends on: T-031.
@@ -918,3 +918,4 @@ above already follow.
 17. **P17 — The plan gives no test counts for rows 13, 27 and 30**, although an exit code alone does not prove them.
     *Recommendation:* add them to the plan at the analyze step: 108 scene and 161 core tests in the last recorded runs,
     so 124 and 185 with this gate's 16 and 24; 33 in row 27. They change if R03-G16-06's converge adds a test.
+    (It added three: 125 and 185, and 35 in row 27.)
