@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g09.polar-waveglass",
+    "--write"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --write",
+  "elapsed_seconds": 0.069,
+  "exit_code": 0,
+  "finished": "2026-12-27T11:40:22+00:00",
+  "gate": "R03-G16-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-09.pw-manifest-write.log",
+  "log_sha256": "3e7140a53b0fa5b826bf620459b16e06ea545f13dc2766cb7dd8c3cb9bddd229",
+  "name": "pw-manifest-write",
+  "started": "2026-12-27T11:40:22+00:00",
+  "timed_out": false
+}

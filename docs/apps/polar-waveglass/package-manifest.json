@@ -200,7 +200,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassMemoryTests.swift",
-      "sha256": "a12e323d5d06aa720aa42b30599d45aeb16d5a418d51d573d07cb139977ba99b"
+      "sha256": "2892a5cfb2c22464100ba28ba3d1bb063c99dec47b3b25694fd22c1e10df1254"
     },
     {
       "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassPersistenceStillTests.swift",
@@ -212,7 +212,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassSessionTests.swift",
-      "sha256": "bb53c2912bd8701d3f10903095c8b3c6952d90e8277ff72a438672a21d537529"
+      "sha256": "abeafaeef32f3252927e8121675fe0b6ccc59218aa38fa254fcde1ee02cd72bc"
     },
     {
       "path": "Packages/ExperiencesRound03/PolarWaveglass/ExperienceTests/PolarWaveglassShellTest.swift",

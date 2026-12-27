@@ -411,13 +411,9 @@ import VisualCoreUI
     /// The problems right after the stale tick: its cue delivered once (`none`) and the status line still showing
     /// `shown` (staleTick has no spoken text).
     static func staleProblems(_ host: PolarWaveglassSessionHost, cuesBefore: Int, shown: String) -> [String] {
-        var problems: [String] = []
-        let cue: String = PolarWaveglassSessionHost.cueName(.none)
-        if !(host.cues.count == cuesBefore + 1 && host.cues.last == cue) {
-            problems.append("stale: the refusal's cue was not delivered: \(host.cues)")
-        }
-        if host.shownText != shown { problems.append("stale: the stale tick shows no text") }
-        return problems
+        PuzzleSessionScript.staleProblems(name: "stale", cues: host.cues, cuesBefore: cuesBefore,
+                                          cue: PolarWaveglassSessionHost.cueName(.none),
+                                          shownText: host.shownText, wantedText: shown)
     }
 
     // MARK: - T-R03G0909-028 (FR-007; SC-004)

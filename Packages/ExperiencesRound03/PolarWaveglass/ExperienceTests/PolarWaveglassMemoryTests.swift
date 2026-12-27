@@ -64,11 +64,10 @@ import VisualCoreTestSupport
 
     /// A fresh core at `tier`, checked to open pw-001 there.
     static func prepare(cycle: Int, tier: Int) async throws -> PolarWaveglassExperienceCore {
-        var core: PolarWaveglassExperienceCore = try await PolarWaveglassExperienceCore.prepare(seed: seed)
-        core.setQualityTier(tier)
-        #expect(core.levelID == firstID, "cycle \(cycle): opened \(core.levelID)")
-        #expect(core.qualityTier == tier, "cycle \(cycle): tier \(core.qualityTier)")
-        return core
+        try await PuzzleMemoryCore.open(
+            cycle: cycle, tier: tier, seed: seed, levelID: firstID,
+            qualityTier: { (core: PolarWaveglassExperienceCore) -> Int in core.qualityTier },
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) })
     }
 
     /// The lit drawing of the core's play (look of the core's tier, the play's setting, pw-001's palette and variety,
