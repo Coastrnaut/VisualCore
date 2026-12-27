@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Clarified 2026-12-27
+**Status**: Clarified 2026-12-27, amended at plan 2026-12-27 (gain, petal ratio, brightness bounds, pickables)
 
 **Ledger gate**: R03-G21-06 (migration ledger, game feature of experience R03-G21) · FR-R03G2106-###,
 SC-R03G2106-###, T-R03G2106-###
@@ -311,8 +311,8 @@ series and simulator frames of the fastest input keep the flash rules.
   reading says "bloomed together, but not with every flower", not just "alone".
 - **A sync too late for the hold** and **no common bloom** are both `unsynced`. The text names neither as the cause.
 - **A command during a touch** (key, strip press, accessibility). It first ends what the touch holds: a scrub is
-  discarded, a press selects nothing when lifted. Until all fingers are up, and for a tap still waiting for its double
-  tap, the touch changes no tick, selection or play. An orbit or pinch that has begun may go on.
+  discarded, a press selects nothing when lifted. Until all fingers are up the touch changes no
+  tick, selection or play. (A tap acts when it is lifted, so none waits for a double tap.) An orbit or pinch that has begun may go on.
 - **A press on the trail field that never moves 10 points** is a tap: it reads the bead or goes to the nearest tick. The
   touch-down of a drag never jumps to the tick under it.
 - **Tap during a moving step.** The pick uses the picture as drawn: pips, petals, corollas, ring and pointer at the
@@ -382,10 +382,12 @@ series and simulator frames of the fastest input keep the flash rules.
   R03-G21-05 picture bit for bit.
 - **FR-R03G2106-008**: The drawing MUST show the selection with the shared highlight: a slot by its sector, badge and
   mark, a flower by its stem, tag, corolla, petals and beads.
-  - Petals keep their order: raised petals of a flower stay at least 1.5 times as luminous as its low ones. The badge
+  - Petals keep their order: at gain 0.2 and 0.8 the mean luminance of a flower's raised petals stays at least 1.5
+    times that of its low ones, and so does each raised petal against a low one of the same film. (Single petals of
+    different films stand at 1.31 without any highlight; the highlight never lowers a ratio. Research D5.) The badge
     keeps a ratio of at least 1.5 to its sector. Alpha and far-to-near order do not change.
   - Under Increase Contrast the gain MUST rise from `highlightGain` to `contrastGain`. Selection is always also given in
-    words. No highlight reaches the glow threshold.
+    words. No highlight reaches the glow threshold 0.55: its luminance stops at 0.40, that of a sector at 0.26.
   - With nothing selected the picture is bit-identical to R03-G21-05. Selection, candidate, shown tick and camera are
     never persisted.
 - **FR-R03G2106-009**: A keyboard map MUST give the same actions as touch for the same intent:
@@ -422,7 +424,7 @@ series and simulator frames of the fastest input keep the flash rules.
 |---|---|---|---|
 | `stepTravel` | points of screen x per tick | 8 … 64 (`SceneInputRanges.stepTravel`) | 24 |
 | `touchRadius` | points (shared picker minimum) | 22 … 44 (`SceneInputRanges.touchRadius`) | 22 |
-| `highlightGain` | emission added to the selection, factor of its role colour | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.5 |
+| `highlightGain` | emission added to the selection, factor of its role colour | 0.0 … 1.0 (`SceneInputRanges.highlightGain`) | 0.2 |
 | `contrastGain` | the same under Increase Contrast | `highlightGain` … 1.0 | 0.8 (to be measured) |
 | `turnRest` | frames before an opposite step | 6 … 60 | 6 |
 | `cutGap` | frames between two cuts | 10 … 60 | 10 |
@@ -503,8 +505,10 @@ the strip's 44 points; the direction +x = later.
     printed and, over all cases together, is at least 0.1, so the count is not empty.
 - **SC-R03G2106-007**: In the authored view at the size of the recorded stills, on the levels of SC-008, on iOS 27.2:
   the highlight matches its CPU twin within 2/255 and raises the selected parts' encoded luminance by at least 0.05 on
-  average, more under Increase Contrast; for every palette and flower the ratios of FR-008 hold at both gains; no
-  highlighted pixel gives glow; with nothing selected the five R03-G21-05 stills are byte-identical to their
+  average, more under Increase Contrast. The average leaves out pixels lit by glow or present light and slots with fewer
+  than 8 visible pixels. For every palette and flower the ratios of FR-008 hold at both gains; no highlighted pixel
+  reaches the glow threshold (the soft knee adds at most 0.0142); with nothing selected the five R03-G21-05 stills are
+  byte-identical to their
   `SHA256SUMS`.
 - **SC-R03G2106-008**: A transcript replayed twice, and on host and iOS 27.2, gives the same action list, fingerprint
   and replay digest; the digest of the fixture transcripts is pinned. Nine stills (pg-001, pg-041, pg-081 × selected
@@ -522,8 +526,8 @@ the strip's 44 points; the direction +x = later.
   are cut once per snapshot; the scene cache does not grow.
 - **Performance.** At most one pick per touch-down. Work per moved event is O(1) besides the reading. At most one
   picture change per allowed frame, so fast input cannot queue work.
-  - Pickables: at most 65 in the curriculum (pg-096: 8 slots, 3 flowers, 51 beads, field, ring and pointer [M]); under
-    the rules at most 8 + 4 + 484 + 3 = 499, within the picker's 4,096.
+  - Pickables: at most 81 in the curriculum (pg-096: sector, badge and mark of 8 slots, 3 flowers, 51 beads, field, ring
+    and pointer [M]); under the rules at most 24 + 4 + 484 + 3 = 515, within the picker's 4,096.
   - Latency and feel are measured only on devices after ImplementationLock-100.
 - **Short tests.** Transcripts and 180-frame series only; no soak or long replay; no wall-clock assertion on CI.
 - **Originality and licensing.** Code and shader change are written for this app; no third-party library, asset or
