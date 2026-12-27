@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookTests",
+    "TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookPinTests",
+    "TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests",
+    "--result-name",
+    "r03g2005-look-27-x-c1"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-export-g2204/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookTests TimeLockLabyrinthSceneTests/TimeLockLabyrinthLookPinTests TimeLockLabyrinthExperienceTests/TimeLockLabyrinthLookParityTests --result-name r03g2005-look-27-x-c1",
+  "elapsed_seconds": 94.154,
+  "exit_code": 0,
+  "finished": "2026-12-27T08:40:40+00:00",
+  "gate": "R03-G20-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-05.sim-27-look-x-c1.log",
+  "log_sha256": "a833052d316010a11ab2c97d25c21df194305738ddbeb138fc4df0a620abd7ff",
+  "name": "sim-27-look-x-c1",
+  "started": "2026-12-27T08:39:06+00:00",
+  "timed_out": false
+}

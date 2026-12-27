@@ -908,15 +908,15 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Requirements: FR-R03G2005-009, FR-R03G2005-010, FR-R03G2005-012; SC-R03G2005-006 … SC-R03G2005-008.
   - Depends on: T-R03G2005-047. — Verified 2026-12-27: status lines, contracts and plan say what is built; the hand-over
     stands at the end of this file; `docs-r2` prints 0 problems.
-- [ ] T-R03G2005-049 (lead) Converge until nothing is appended.
+- [X] T-R03G2005-049 (lead) Converge until nothing is appended.
   - Files: `specs/r03-g20-05-glsl-lighting-and-post-processing-v/tasks.md` and what the appended tasks name.
   - Work: `/speckit-converge`, then `/speckit-implement` for what it appended, each through its skill, in rounds. A
     scene edit repeats rows 24 … 29 as `-rN`; an edit in a file the simulator compiles refreshes the export, builds, and
     only then is pushed; its rows run again.
   - Expected: a last round with nothing appended.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-012; SC-R03G2005-001 … SC-R03G2005-008.
-  - Depends on: T-R03G2005-048.
-- [ ] T-R03G2005-050 (lead) The close.
+  - Depends on: T-R03G2005-048. — Verified 2026-12-27: round 1 appended T-051 and T-052, round 2 T-053, round 3 nothing; `host-look-all-c1` 62 tests, `host-look-c2` 24, `sim-27-look-x-c1` 24 + 6 on iOS 27.2, exit 0.
+- [X] T-R03G2005-050 (lead) The close.
   - Files: `README.md` (as a blob); the ledger, through its script only.
   - Work: every row has an exit-0 record or its written ruling (rows 44 … 46 may be the cited records of T-046). No pin
     is "RECORD". `git show --stat` of every commit of this gate names no shared path outside T-004, T-010, T-011, T-037
@@ -925,7 +925,7 @@ cells are formulas of (x, y). Expected numbers are Swift literals with the model
   - Expected: the ledger shows R03-G20-05 pass and names the next gate.
   - Check: `catalog` (row 49): `python3 scripts/build_catalog.py --check`.
   - Requirements: FR-R03G2005-001 … FR-R03G2005-012; SC-R03G2005-001 … SC-R03G2005-008.
-  - Depends on: T-R03G2005-049.
+  - Depends on: T-R03G2005-049. — Verified 2026-12-27: catalog exit=0 (catalog last); 53 passing, 0 failed attempts; record R03-G20-05 pass; README row "R03-G20-05 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Dependencies and order
 
