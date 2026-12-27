@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g1806/g1806_plan_visible.py",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_visible.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json",
+  "elapsed_seconds": 1.957,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:30:08+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.model-visible.log",
+  "log_sha256": "6e66350c5e7ce8b4e8fafcfd183879c1dad1aa6cf0704d8428a53e3263148aaf",
+  "name": "model-visible",
+  "started": "2026-12-27T10:30:06+00:00",
+  "timed_out": false
+}

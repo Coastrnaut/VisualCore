@@ -336,7 +336,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     --build-tests`.
   - Requirements: plan §Targets.
   - Depends on: T-R03G1806-010 (nothing of the game before the lift commit), T-R03G1806-013. — Verified 2026-12-27: `host-build-r2` exit 0; `VisualCoreUI` in the drawing target and its tests, `Fixtures` in the scene tests, no other target.
-- [ ] T-R03G1806-015 (lead) Repeat the planning model.
+- [X] T-R03G1806-015 (lead) Repeat the planning model.
   - Files: none.
   - Work: one row per view and one for the visible points, one after the other and alone on the machine, because the
     model uses every core. Each is to stay well below its 540 s.
@@ -352,12 +352,12 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `model-visible` (row 4d): `python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_visible.py
     Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json`.
   - Requirements: FR-002, FR-003.
-  - Depends on: T-R03G1806-010.
-- [ ] T-R03G1806-016 [P] (agent E) Settings and their error.
+  - Depends on: T-R03G1806-010. — Verified 2026-12-27: `model-phone`, `model-tablet`, `model-landscape` and `model-visible` exit 0.
+- [X] T-R03G1806-016 [P] (agent E) Settings and their error.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInputMap.swift` (new).
   - Work: `WeaveInputGame` (tag, reason code `r3-g18.input`), `WeaveInputError` as an alias of the shared
     `TwistInputError<WeaveInputGame>`, `WeaveInputSettings` round the shared `TwistInputSettings<WeaveInputGame>`,
-    `WeaveKeyCommand`. Ranges and defaults, verbatim from data-model.md:
+    `WeaveKeyCommand`. Ranges and defaults, verbatim from data-model.md: — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 
     | Field | Range | Default |
     |---|---|---|
@@ -373,7 +373,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: none here.
   - Requirements: §Input schema of spec.md; FR-007.
   - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-017 [P] (agent G) The frame of the interaction tests.
+- [X] T-R03G1806-017 [P] (agent G) The frame of the interaction tests.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift` (new),
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the decoder, the resolver of named parts (a projected triangle centre that `SceneTestGeometry.triangleEntry`
@@ -385,8 +385,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: expected values are computed by the Core alone or written by hand, never by the controller.
   - Check: none here.
   - Requirements: FR-001, FR-012; §Input schema.
-  - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-018 [P] (agent D) Types and touch frame of the controller.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
+- [X] T-R03G1806-018 [P] (agent D) Types and touch frame of the controller.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInteraction.swift` (new).
   - Work: the public types of contracts/interaction.md §Controller; `init`, `setSettings`, `orbit`, `camera`, `reframe`,
     `time`, `cancel`; in `handle` the order `beginsTouch` → keep the drawn snapshot, the play and the viewport → pick
@@ -396,7 +396,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     not move while a source is carried" (data-model.md §Invariants). Proven at T-048.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-006.
-  - Depends on: T-R03G1806-002.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 - [X] T-R03G1806-019 [P] (agent J) Tests of pickables and controls, written first.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverReachTests.swift` (new).
   - Work:
@@ -446,7 +446,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: none here.
   - Requirements: FR-003.
   - Depends on: T-R03G1806-020, T-R03G1806-021. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
-- [ ] T-R03G1806-023 [P] [US1] (agent G) Move transcripts and the ends of a carry.
+- [X] T-R03G1806-023 [P] [US1] (agent G) Move transcripts and the ends of a carry.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the ball rows of the table below, then one `opposite` (ww-021, −x after an orbit by π) and three `interrupted`
@@ -460,7 +460,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
       `resetViewDuringACarryEndsIt`: the release sends, selects and announces nothing;
     - `touchUsesTheDrawnSnapshot`: with an older drawn snapshot the pick, the steps and the ring follow it, the preview
       and the texts follow the play;
-    - `nonFiniteEventsChangeNothing`; `anotherLevelMakesTheTouchInert` (selection cleared, no action).
+    - `nonFiniteEventsChangeNothing`; `anotherLevelMakesTheTouchInert` (selection cleared, no action). — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 
     | Level, control | One step | Long drag, one action | Returned | Different step |
     |---|---|---|---|---|
@@ -473,14 +473,14 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: none here.
   - Requirements: FR-001, FR-002, FR-003, FR-012; SC-001.
   - Depends on: T-R03G1806-017.
-- [ ] T-R03G1806-024 [US1] (agent D) The move drag.
+- [X] T-R03G1806-024 [US1] (agent D) The move drag.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInteraction.swift`.
   - Work: the first `dropTarget` call measures the candidates on the touch-down snapshot; `pending`, `previewState`,
     `action(source:step:level:tick:)`; `.drop` gives exactly one action, legal or not; `.cancelCarry` gives none.
   - Expected: T-023 passes at T-048.
   - Check: none here.
   - Requirements: FR-001, FR-003, FR-012.
-  - Depends on: T-R03G1806-018, T-R03G1806-022.
+  - Depends on: T-R03G1806-018, T-R03G1806-022. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 
 ## Phase 4: US2 — Turn a phase dial (P1)
 
@@ -505,7 +505,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: none here.
   - Requirements: FR-004.
   - Depends on: T-R03G1806-022, T-R03G1806-025. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
-- [ ] T-R03G1806-027 [P] [US2] (agent G) Dial transcripts and fixed sources.
+- [X] T-R03G1806-027 [P] [US2] (agent G) Dial transcripts and fixed sources.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: the dial rows of T-023's table; two `ring` transcripts (ww-001 at 1024 × 768, ±1 along the ring); the
@@ -518,8 +518,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: they pass at T-048.
   - Check: none here.
   - Requirements: FR-004, FR-006, FR-012; SC-001, SC-005 (blocked drag).
-  - Depends on: T-R03G1806-023.
-- [ ] T-R03G1806-028 [US2] (agent D) The dial drag and the fixed source.
+  - Depends on: T-R03G1806-023. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
+- [X] T-R03G1806-028 [US2] (agent D) The dial drag and the fixed source.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInteraction.swift`.
   - Work: the travel is the sum of `twist.travel(at:delta:)`, or `finger.x − down.x`; `SteppedDrag.steps(…, limit: 1)`.
     A fixed source is `.source(.fixed(k))` with a nil target; `.hover(nil)` right after its `.select` gives cue and
@@ -527,7 +527,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: T-027 passes at T-048.
   - Check: none here.
   - Requirements: FR-004, FR-006.
-  - Depends on: T-R03G1806-024, T-R03G1806-026.
+  - Depends on: T-R03G1806-024, T-R03G1806-026. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 
 ## Phase 5: US3 — Read the lattice by touch and look round it (P1)
 
@@ -551,7 +551,7 @@ transcripts leave the play fingerprint unchanged.
   - Check: none here.
   - Requirements: FR-002; SC-002.
   - Depends on: T-R03G1806-025. — Verified 2026-12-27: installed at T-047; `reach-host` exit 0, 15 tests.
-- [ ] T-R03G1806-030 [P] [US3] (agent G) Taps, readings and the camera.
+- [X] T-R03G1806-030 [P] [US3] (agent G) Taps, readings and the camera.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
   - Work: six `camera` transcripts (ww-001 and ww-081: orbit past both pitch limits, pinch past both distance limits,
@@ -569,15 +569,15 @@ transcripts leave the play fingerprint unchanged.
   - Expected: they pass at T-048.
   - Check: none here.
   - Requirements: FR-002, FR-005, FR-006, FR-007; SC-002, SC-003 (readings), SC-004.
-  - Depends on: T-R03G1806-027.
-- [ ] T-R03G1806-031 [P] [US3] (agent E) Labels and readings.
+  - Depends on: T-R03G1806-027. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
+- [X] T-R03G1806-031 [P] [US3] (agent E) Labels and readings.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInputMap.swift`.
   - Work: `label`, `value`, `boardText` by contracts/interaction.md §Texts, from `WavefrontWeaverField` alone.
   - Expected: `readingsAgreeWithTheField` passes at T-048.
   - Check: none here.
   - Requirements: FR-005.
-  - Depends on: T-R03G1806-016.
-- [ ] T-R03G1806-032 [US3] (agent D) Selection, highlight, drawn state and camera events.
+  - Depends on: T-R03G1806-016. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
+- [X] T-R03G1806-032 [US3] (agent D) Selection, highlight, drawn state and camera events.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInteraction.swift`.
   - Work: `.select` followed by `.hover` selects silently, otherwise it reads; `.clearSelection`; `highlight`;
     `drawnState`; `cameraChanged`. A mark is `.selectable`, a rock or unmarked bead `.blocker`. With `suppressed` the
@@ -585,7 +585,7 @@ transcripts leave the play fingerprint unchanged.
   - Expected: T-030 passes at T-048.
   - Check: none here.
   - Requirements: FR-005, FR-006, FR-007.
-  - Depends on: T-R03G1806-028, T-R03G1806-031.
+  - Depends on: T-R03G1806-028, T-R03G1806-031. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 - [X] T-R03G1806-033 [P] [US3] (agent H) Tests of the highlight twin, written first.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverHighlightTwinTests.swift` (new).
   - Work: 7 tests over every `WeavePartClass` and the four looks, with fixed directions that face the viewer:
@@ -647,7 +647,7 @@ transcripts leave the play fingerprint unchanged.
 **Independent test:** the stored solution of every one of the 100 levels is played by keyboard commands alone and ends
 solved.
 
-- [ ] T-R03G1806-038 [P] [US4] (agent G) Keys, elements and equal cost.
+- [X] T-R03G1806-038 [P] [US4] (agent G) Keys, elements and equal cost.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`.
   - Work:
     - `keysPlayEveryStoredSolution`: 100 solved plays, 415 steps, 100 checks, printed;
@@ -665,8 +665,8 @@ solved.
   - Expected: they pass at T-048.
   - Check: none here.
   - Requirements: FR-008, FR-009, FR-012; SC-003.
-  - Depends on: T-R03G1806-030.
-- [ ] T-R03G1806-039 [US4] (agent E) Key table, commands and elements.
+  - Depends on: T-R03G1806-030. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
+- [X] T-R03G1806-039 [US4] (agent E) Key table, commands and elements.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInputMap.swift`.
   - Work: `history`, `bindings`, `command(input:modifiers:)`, `moveName`, `directions`, `controls`, and the extension
     with `command(_:play:tick:)` and `accessibility(_:control:play:tick:)`. Both call `session.forget()` first. Cycling
@@ -674,7 +674,7 @@ solved.
   - Expected: T-038 and `commandDuringAPressSilencesTheTouch` pass at T-048.
   - Check: none here.
   - Requirements: FR-008, FR-009.
-  - Depends on: T-R03G1806-018, T-R03G1806-031.
+  - Depends on: T-R03G1806-018, T-R03G1806-031. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 - [ ] T-R03G1806-040 [US4] (agent I) The input view.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverInputView.swift` (new).
   - Work: `WavefrontWeaverInputView` on `SceneInteractionView`, with the conformances to `SceneInteractionDriving`,
@@ -709,10 +709,10 @@ solved.
 **Independent test:** one transcript per refusal reason leaves the fingerprint unchanged, and the fastest scripted input
 keeps at least 10 frames between two drawn state changes.
 
-- [ ] T-R03G1806-042 [P] [US5] (agent G) Refusals, accepted texts and the replay test.
+- [X] T-R03G1806-042 [P] [US5] (agent G) Refusals, accepted texts and the replay test.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverInteractionTests.swift`,
     `Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/Fixtures/interaction-transcripts.json`.
-  - Work: `refusalTranscripts`, 12 cases, with T-027's blocked drag 13 of 13 (SC-005):
+  - Work: `refusalTranscripts`, 12 cases, with T-027's blocked drag 13 of 13 (SC-005): — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 
     | # | Case | Set-up | Cue | Text |
     |---|---|---|---|---|
@@ -737,22 +737,22 @@ keeps at least 10 frames between two drawn state changes.
   - Check: none here.
   - Requirements: FR-012; SC-001, SC-005.
   - Depends on: T-R03G1806-038.
-- [ ] T-R03G1806-043 [P] [US5] (agent E) The texts of refusals and checks.
+- [X] T-R03G1806-043 [P] [US5] (agent E) The texts of refusals and checks.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInputMap.swift`.
   - Work: `fixedText`, `refusalText`, `commitText`, `endedText`; `SceneAnnouncements` wherever a shared text fits;
     `endedText(.solved)` is `SceneAnnouncements.finished` (L3).
   - Expected: T-042 passes at T-048.
   - Check: none here.
   - Requirements: FR-012.
-  - Depends on: T-R03G1806-039.
-- [ ] T-R03G1806-044 [US5] (agent D) `accepted`, `rejected` and the ended play.
+  - Depends on: T-R03G1806-039. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
+- [X] T-R03G1806-044 [US5] (agent D) `accepted`, `rejected` and the ended play.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Scene/WavefrontWeaverInteraction.swift`.
   - Work: the cue first, also when it is `.none`, then the text; `.explain` gives `endedText`; no retry, no change of
     the play.
   - Expected: T-042 passes at T-048.
   - Check: none here.
   - Requirements: FR-011 (cues as names), FR-012.
-  - Depends on: T-R03G1806-032, T-R03G1806-043.
+  - Depends on: T-R03G1806-032, T-R03G1806-043. — Verified 2026-12-27: installed at T-048; `interaction-host-1` … `-4` exit 0, 47 tests each.
 - [ ] T-R03G1806-045 [P] [US5] (agent F) The frame driver.
   - Files: `Packages/ExperiencesRound03/WavefrontWeaver/Experience/WavefrontWeaverFrameDriver.swift` (new).
   - Work: `WeaveFrameInput` and `WavefrontWeaverFrameDriver` by contracts/interaction.md §Frame driver, on
@@ -792,7 +792,7 @@ keeps at least 10 frames between two drawn state changes.
     Packages/ExperiencesRound03/WavefrontWeaver/SceneTests/WavefrontWeaverSceneTests.swift 251 257`.
   - Requirements: FR-002, FR-003, FR-004, FR-007; SC-002, SC-007.
   - Depends on: T-R03G1806-014, T-R03G1806-026, T-R03G1806-029, T-R03G1806-034. — Verified 2026-12-27: `reach-host` 15 tests, `twin-host` 7 tests, `ww-pins` exit 0. `touchReachesItsControl` (T-048) ran in the same installation, because the controller was ready.
-- [ ] T-R03G1806-048 (lead) Install the controller, the input map and their tests.
+- [X] T-R03G1806-048 (lead) Install the controller, the input map and their tests.
   - Files: those of agents D, E and G, and `touchReachesItsControl`.
   - Expected: every test named in T-017, T-023, T-027, T-030, T-038 and T-042 passes, 47 in one suite; 15 reach tests;
     the log prints 41 transcripts, 415 steps, 100 checks and one digest. A failure on the interrupted transcripts (P9)
@@ -802,8 +802,8 @@ keeps at least 10 frames between two drawn state changes.
   - Check: `reach-host-r2` (row 21 again): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     WavefrontWeaverReachTests`.
   - Requirements: FR-001 … FR-009, FR-012; SC-001 … SC-005.
-  - Depends on: T-R03G1806-042, T-R03G1806-044, T-R03G1806-047.
-- [ ] T-R03G1806-049 (lead) Pin the digest, prove that look and scene did not move, commit the scene.
+  - Depends on: T-R03G1806-042, T-R03G1806-044, T-R03G1806-047. — Verified 2026-12-27: `interaction-host-1` exit 0, 47 tests; `touchReachesItsControl` passed with `reach-host` (15 tests) on the same sources, so no `-r2` was needed.
+- [X] T-R03G1806-049 (lead) Pin the digest, prove that look and scene did not move, commit the scene.
   - Files: the pin literal in `WavefrontWeaverInteractionTests.swift`; contracts and data model when a name changed.
   - Work: `interaction-host-2` on the tree of `interaction-host-1`; equal digests are written; `interaction-host-3`
     asserts it. The filter of row 23 matches the whole target `WavefrontWeaverSceneTests`, so that run repeats every
@@ -817,7 +817,7 @@ keeps at least 10 frames between two drawn state changes.
   - Check: `host-release-build` (row 25): `timeout 540 swift build -c release --package-path
     Packages/ExperiencesRound03 --target WavefrontWeaverScene`.
   - Requirements: FR-012; SC-001, SC-003, SC-004, SC-005, SC-007.
-  - Depends on: T-R03G1806-048.
+  - Depends on: T-R03G1806-048. — Verified 2026-12-27: `interaction-host-1`, `-2` and `-3` print the same digest `a0dab6dc…be58b9`, also the value of the Python model; `-4` asserts it, 47 tests. `look-pins` 93 tests, `host-release-build` exit 0.
 - [ ] T-R03G1806-050 (lead) Install the iOS layer and commit it; the push follows T-051's build.
   - Files: those of T-035, T-036, T-037, T-040, T-041, T-045 and T-046.
   - Work: read agent F's shader diff and confirm that no source line of classes 0 … 5 changed.

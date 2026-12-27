@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "WavefrontWeaverInteractionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter WavefrontWeaverInteractionTests",
+  "elapsed_seconds": 31.291,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:31:07+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.interaction-host-2.log",
+  "log_sha256": "7f3e7b51cfb31930dce936b0e60248ffa32e903ce37cd885915562689b35e144",
+  "name": "interaction-host-2",
+  "started": "2026-12-27T10:30:35+00:00",
+  "timed_out": false
+}

@@ -198,7 +198,7 @@ public struct PuzzleSlot: Equatable, Sendable, Identifiable {
     public let isOn: Bool
     /// Whether the slot acts next (drawn as a small triangle above the number).
     public let isMarked: Bool
-    /// Whether the slot is the chosen one (drawn as a frame).
+    /// Whether the slot is the chosen one (drawn as a frame, and "selected" for VoiceOver).
     public let isFocused: Bool
     /// The accessibility label, "Slot 0".
     public let label: String

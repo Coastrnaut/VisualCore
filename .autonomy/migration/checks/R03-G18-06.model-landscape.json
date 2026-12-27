@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "-I",
+    "-B",
+    ".autonomy/private/lead-scripts/g1806/g1806_plan_model.py",
+    "Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json",
+    "844",
+    "390"
+  ],
+  "command": "python3 -I -B .autonomy/private/lead-scripts/g1806/g1806_plan_model.py Packages/ExperiencesRound03/WavefrontWeaver/Core/Resources/WavefrontWeaverCurriculum.json 844 390",
+  "elapsed_seconds": 96.651,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:30:06+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.model-landscape.log",
+  "log_sha256": "0b0e750752342adab5aefb736a21b04c1858927cbe9609d3b693da409ebc4c1e",
+  "name": "model-landscape",
+  "started": "2026-12-27T10:28:30+00:00",
+  "timed_out": false
+}
