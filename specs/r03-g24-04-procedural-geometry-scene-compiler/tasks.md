@@ -5,6 +5,8 @@
 [contracts/lift.md](contracts/lift.md), [contracts/scene.md](contracts/scene.md), [quickstart.md](quickstart.md),
 [checklists/scene.md](checklists/scene.md) (40 of 40; findings F1 … F14 are in the documents)
 
+**Corrected at analyze, 2026-12-27**: A1 … A10, listed in plan.md §Corrected at analyze.
+
 **Format**: `- [ ] T-R03G2404-NNN [P?] [USn?] (owner) title`, then Files, Work, Expected, Check, Requirements and
 Depends on. `[P]` can run beside the other owners' open tasks, in different files. `[USn]` is the user story of spec.md.
 The owner is the lead or one agent: T, A, B or C. In running text T-NNN stands for T-R03G2404-NNN.
@@ -45,8 +47,8 @@ this game is X-R03-G24's.
 
 - Only one VisualCore change may be open among all gates (plan R4). "Open" lasts from the first edit under
   `Packages/VisualCore`, `Packages/VisualCoreRendering` or `docs/api` in the working tree until the change is committed
-  and its reference regression passed. Order of the windows: R03-G17-06, R03-G18-06, R03-G19-06, R03-G24-04, then
-  R03-G25-04 and R04-F05.
+  and its reference regression passed. Order of the windows: R03-G19-06 (open), R03-G24-04, then R04-F05. Those of
+  R03-G17-06 and R03-G18-06 are closed; R03-G25-04 takes none.
 - This gate has exactly one, the lift window T-009 … T-011. Before T-009 the lead reads `git status --short --
   Packages/VisualCore Packages/VisualCoreRendering docs/api`, which must print nothing, and that no other gate waits for
   its reference rows. Otherwise the lift waits, and the drafts in scratch go on.
@@ -146,7 +148,7 @@ this game is X-R03-G24's.
     scratch copy (a shell step). `ls VC/Sources/VisualCoreScenes` shows neither `HexLayout.swift` nor
     `ProjectedCoverage+Nearest.swift`. Write the file that row 8b compares with, in the shell: row 8b's command with
     `--update`.
-  - Expected: row 1 prints N public declarations, 0 undocumented (N = 6,603 at tasks time); row 2 prints 205, 0
+  - Expected: row 1 prints N public declarations, 0 undocumented (N = 6,674 at `23e16e274`); row 2 prints 205, 0
     undocumented; row 3 prints **all six file names**; the Geode Locksmith file holds 198 lines. A missing name means
     that a piece exists already: its part of the lift is dropped after a line-by-line comparison with contracts/lift.md.
     `probe.txt` has 334 lines and `bb1f7ecf…`.
@@ -242,20 +244,20 @@ this game is X-R03-G24's.
   - Depends on: T-R03G2404-007.
 - [ ] T-R03G2404-009 (lead) Open W1: install pieces, tests and forwards; prove that nothing moved.
   - Files: the ten sources of T-006 … T-008 and the five test files of T-004 and T-005.
-  - Work: **waits for its turn after R03-G17-06, R03-G18-06 and R03-G19-06, and until no other gate has a VisualCore
-    change open** (§One VisualCore change at a time). Fix `<base>` as HEAD. If another gate's commit changed `docs/api`
-    since T-001, `api-before-r2` gives the new N. Install, then run the rows one after the other. Row 30 runs here,
-    before the commit; the build folders of the changed modules under `.build/typecheck-vc` are removed first and the
-    new object files counted.
+  - Work: **waits for its turn after R03-G19-06, and until no other gate has a VisualCore change open** (§One
+    VisualCore change at a time). Fix `<base>` as HEAD. If another gate's commit changed `docs/api` since
+    T-001, `api-before-r2` gives the new N. Install, then run the rows one after the other. Row 30 runs here, before the
+    commit; the build folders of the changed modules under `.build/typecheck-vc` are removed first and the new object
+    files counted.
   - Expected: row 4: 64 tests in 5 suites (42 before, 22 new); row 5: 182 tests in 14 suites; row 6: 191 tests in 14
-    suites; row 7 prints nothing; row 10: 10 tests more than the module had (921 test functions at tasks time); row 30
+    suites; row 7 prints nothing; row 10: 10 tests more than the module had (953 → 963 when nothing else landed); row 30
     names no file of the lift. Catalog digests `b1f46071…` and `e18d068d…`, rejection counts, fingerprints and replay
     digests are unchanged, since no test file changed. A moved pin stops the work; it is never re-recorded.
   - Check: `lift-tests` (row 4), `host-core` (row 5), `host-core-gl` (row 6), `core-tests-unchanged` (row 7),
     `host-visualcore-scenes` (row 10), `type-check-scan-vc` (row 30).
   - Requirements: spec C10, Q5; contracts/lift.md L1 … L6.
-  - Depends on: T-R03G2404-005, T-R03G2404-008, **R03-G17-06, R03-G18-06, R03-G19-06 through their windows, no
-    VisualCore change of another gate open**.
+  - Depends on: T-R03G2404-005, T-R03G2404-008, **R03-G19-06 through its window, no VisualCore change of
+    another gate open**.
 - [ ] T-R03G2404-010 (lead) API baseline, README paragraph, manifests and **the lift commit**.
   - Files: `docs/api/visualcore-public-api.txt`, `VC/README.md`; a `docs/apps/<game>/package-manifest.json` only if a
     forwarding game has one.
@@ -264,7 +266,7 @@ this game is X-R03-G24's.
     `EXPERIENCES` in `scripts/check_package_manifest.py`): one that went stale is written again with `--write` and goes
     **into the same commit**. At tasks time neither game has one, so nothing is due; the tick says what was found. One
     commit: six VisualCore sources, five test files, four forwards, baseline, README paragraph, records, ticks.
-  - Expected: row 8 prints N + 10 (6,613 if nothing else landed), 0 undocumented; row 8b prints 198, 0 undocumented and
+  - Expected: row 8 prints N + 10 (6,684 if nothing else landed), 0 undocumented; row 8b prints 198, 0 undocumented and
     PASS, so no declaration of Geode Locksmith changed; row 9 prints 10 added and 0 removed; `git show --stat HEAD`
     lists only the files named here.
   - Check: `api-after` (row 8), `documented-decls-gl` (row 8b), `api-delta` (row 9).
@@ -334,15 +336,18 @@ have the parts, records and counts of the independent model.
     - `dialsShowCountValueAndLock`: k tall tiles, disc, spire or ring, ball or bar.
     - `clockShowsTheTick`: T pips, the first `tick` tall.
     - `pointsAreTheMarks`: `cellPoint` and `dialPoint` against the meshes; a dial index outside 0 … 5 is clamped.
+    - `levelPartsShowTheLevel`, `dialsShowCountValueAndLock` and `clockShowsTheTick` read shape n as vertex run n and
+      compare its place with record n (contracts/scene.md §7, Record order).
   - Expected: they pass in T-033.
-  - Requirements: FR-R03G2404-001 … FR-R03G2404-004, FR-R03G2404-007; SC-R03G2404-001; US1-1, US3-2; E2.
+  - Requirements: FR-R03G2404-001 … FR-R03G2404-004, FR-R03G2404-007, FR-R03G2404-009; SC-R03G2404-001; US1-1,
+    US3-2; E2.
   - Depends on: T-R03G2404-014.
 - [ ] T-R03G2404-016 [US1] (agent B) Tests of growth, verdict, camera and visibility.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 8 tests:
     - `spiresStandOnTheFrame`, `spireHeightIsTheAge` (0.42 + 0.06 · age high; the age restarts after a thaw),
       `armsJoinTheNeighbours` (each pair once, no `arms` part without a pair), `starStandsUnderASpire` (every tick),
-      all against the test-side growth.
+      all against the test-side growth. Spires and arms are read as vertex runs in record order.
     - `verdictOnlyAtTheLastTick`: nil and no part before; rule 101000 of sf-046 shows the target at tick 4 of 5 without
       a frame.
     - `verdictFollowsThePhysicalJudge`: 98 cups, 2 fences, 100 frames at the named cells.
@@ -350,7 +355,7 @@ have the parts, records and counts of the independent model.
     - `shapesStayVisible`: the scenes and floors of contracts/scene.md §7 through `ProjectedCoverage.nearest`; all least
       values are printed beside the model's.
   - Expected: they pass in T-033.
-  - Requirements: FR-R03G2404-005, FR-R03G2404-007; US1-2; E1, E3.
+  - Requirements: FR-R03G2404-005, FR-R03G2404-007, FR-R03G2404-009; US1-2; E1, E3.
   - Depends on: T-R03G2404-015, **lift L6** (T-R03G2404-010) for the installed run.
 - [ ] T-R03G2404-017 [P] [US1] (agent A) The public types.
   - Files: `SF/Scene/SnowflakeFoundryScene.swift`.
@@ -453,7 +458,8 @@ builds; the play fingerprint is unchanged.
     - `readoutIsTheKernels`; `impossibleLevelStaysPhysical` (cx-symmetry: verdict `excess:0.-2`, judgement
       `impossible`).
     - `playStateIsUnchanged`: the fingerprint before and after; `varietyIsNotRead`: two entries that differ only in
-      palette and variety give equal snapshots.
+      palette and variety give equal snapshots, and the levels of sf-001 and sf-041 with another id and budget give
+      equal parts, ice, records and digest (contracts/scene.md §7).
   - Expected: they pass in T-033.
   - Requirements: FR-R03G2404-001, FR-R03G2404-006, FR-R03G2404-011; SC-R03G2404-004, SC-R03G2404-007; US4-1, US4-2;
     E7.
@@ -462,7 +468,7 @@ builds; the play fingerprint is unchanged.
   - Files: `SF/SceneTests/SnowflakeFoundrySceneTests.swift`.
   - Work, 4 tests:
     - `cacheEqualsCompile`: `levelBuilds` once per row, `partBuilds` once per key; a clock once per row; at most 132
-      keys (sf-100) on one row and nothing evicted there.
+      keys (sf-100) on one row and nothing evicted there; `ruleNumber` gives 729 different numbers 0 … 728.
     - `witnessEditsChangeOnlyTheirParts`: over 310 edits the dial changes 310 times, the ice 303, the arms 301, the
       verdict 253; no other part changes; the edit of sf-027 that sets dial 1 from thaw to freeze changes only the dial
       and the readout line.
@@ -608,10 +614,11 @@ PNGs with their SHA-256.
   - Files: `<export>` only.
   - Work: replace `<export>` with `git archive HEAD`; APFS-clone `External/projectm-ios/Build/ANGLEFrameworks` to the
     same place in it; build with the first simulator command of quickstart (a shell step, `build-for-testing`). A
-    compile error is fixed in a new commit and the export replaced. After exit 0 read the pre-push scan and push scene,
-    experience and CI move together.
-  - Expected: `TEST BUILD SUCCEEDED` before any iOS file is on `origin/main`. No run-check: row 26 attests the same
-    tree.
+    compile error is fixed in a new commit and the export replaced. Then row 31, since otherwise only CI builds in
+    release. After both exit 0 read the pre-push scan and push scene, experience and CI move together.
+  - Expected: `TEST BUILD SUCCEEDED` before any iOS file is on `origin/main`; it needs no run-check, because row 26
+    attests the same tree. Row 31: the scene target builds in release without the guarded test support.
+  - Check: `release-build` (row 31).
   - Requirements: FR-R03G2404-011.
   - Depends on: T-R03G2404-037.
 - [ ] T-R03G2404-039 (lead) The one simulator pass, alone.
@@ -643,14 +650,13 @@ PNGs with their SHA-256.
   - Check: `documented-decls` (row 23).
   - Requirements: FR-R03G2404-001.
   - Depends on: T-R03G2404-040.
-- [ ] T-R03G2404-042 (lead) Slow expressions, the release build and the compile time.
+- [ ] T-R03G2404-042 (lead) Slow expressions and the compile time.
   - Files: none.
   - Work: before row 29 remove this game's module build folders under `.build-typecheck`, since only a newly compiled
-    file can warn, and count the new object files. Rows 31 and 32 one after the other.
-  - Expected: no slow expression names a file of this gate; the scene target builds in release without the guarded test
-    support; row 32 runs 2 tests, the records digest `270a534a…` holds, and `PROBE compile-ms <value>` is read against
-    50 ms. A higher value is a finding in the tick, not a failed test.
-  - Check: `type-check-scan` (row 29), `release-build` (row 31), `compile-time` (row 32).
+    file can warn, and count the new object files. Then row 32.
+  - Expected: no slow expression names a file of this gate; row 32 runs 2 tests, the records digest `270a534a…` holds,
+    and `PROBE compile-ms <value>` is read against 50 ms. A higher value is a finding in the tick, not a failed test.
+  - Check: `type-check-scan` (row 29), `compile-time` (row 32).
   - Requirements: SC-R03G2404-004, SC-R03G2404-008; US4-1.
   - Depends on: T-R03G2404-041.
 - [ ] T-R03G2404-043 (lead) Documents, with counts as the logs print them.
@@ -714,8 +720,8 @@ PNGs with their SHA-256.
 ## Dependencies
 
 - T-001 → T-002 → T-003 → the agents. The lead's drafts T-006 → T-007 → T-008 need only T-002.
-- **Lift:** T-005 and T-008 → T-009 → T-010 → T-011. T-009 also waits for R03-G17-06, R03-G18-06 and R03-G19-06 and
-  until no other gate has a VisualCore change open.
+- **Lift:** T-005 and T-008 → T-009 → T-010 → T-011. T-009 also waits for R03-G19-06 and until no
+  other gate has a VisualCore change open.
 - Agent T: T-004 → T-005 → T-032. Agent C: T-012 → T-030 (with T-014) → T-031.
 - Agent A: T-017 → T-018 → T-019 → T-021 → T-023 → T-028 → T-029. Agent B: T-014 → T-015 → T-016 → T-020 → T-022 →
   T-024 → T-025 → T-026 → T-027.
@@ -754,7 +760,7 @@ PNGs with their SHA-256.
 | FR-R03G2404-006 | T-028 | `recordsTextOfFxSmall`, `recordsDigestOfTheCurriculum`, `recordsDigestOfEveryTick`, `readoutIsTheKernels` |
 | FR-R03G2404-007 | T-018, T-046 | `cameraIsSteepAndShared`, `pointsAreTheMarks` |
 | FR-R03G2404-008 | T-021 | `everySceneFitsItsTier`, `rowsShrink`, `rulesBoundFitsEveryTier`, `budgetsExistForEveryTier`, `stepDownSeam` |
-| FR-R03G2404-009 | T-019, T-023 | `everyPartIsClosed`, `countsDigests`, `shapesKeepTheirGaps` |
+| FR-R03G2404-009 | T-019, T-023 | `everyPartIsClosed`, `countsDigests`, `shapesKeepTheirGaps`; record order by `levelPartsShowTheLevel`, `dialsShowCountValueAndLock`, `clockShowsTheTick`, `spiresStandOnTheFrame`, `armsJoinTheNeighbours` |
 | FR-R03G2404-010 | T-029, T-030 | `cacheEqualsCompile`, `witnessEditsChangeOnlyTheirParts`, `cacheEvictsAndRebuildsEqual`; `probe`, `probe-r2` |
 | FR-R03G2404-011 | T-028, T-029, T-032 | `digestsArePinned`, `replayGivesOneScenePerRuleAndTick`, `playStateIsUnchanged`, `releaseAndRebuild`, `failureDrawsNothingPartial`; C8 by the snapshot's `ice` and the hand-over of T-046 |
 | FR-R03G2404-012 | T-017, T-028 | `refusals`, `refusalPopulation` |
@@ -851,7 +857,7 @@ The argvs of plan.md with its short forms written out. In a table cell `\|` is a
 | 28 | `stills-copy-equal-27` | T-040 | `python3 scripts/compare_stills.py --a docs/apps/snowflake-foundry/stills/ios27 --b <export>/docs/apps/snowflake-foundry/stills/ios27 --limit 0` |
 | 29 | `type-check-scan` | T-042 | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
 | 30 | `type-check-scan-vc` | T-009 | `timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` |
-| 31 | `release-build` | T-042 | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target SnowflakeFoundryScene` |
+| 31 | `release-build` | T-038 | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target SnowflakeFoundryScene` |
 | 32 | `compile-time` | T-042 | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'SnowflakeFoundryScene(Probe)?Tests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` |
 | 33 | `sf-in-one-group` | T-037 | `git grep -n -E -e "filter: '.*SnowflakeFoundry" -- .github/workflows/ci.yml` |
 | 34 | `docs` | T-043 | `python3 scripts/validate_docs.py` |

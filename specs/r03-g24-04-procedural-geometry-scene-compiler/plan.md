@@ -33,7 +33,8 @@ bound, never asserted.
 **Constraints**: closed parts; `FamilyBudget.round3(.crystalSolids, tier:)`; equal bits in one build configuration; no
 clock, randomness or global state; no device before ImplementationLock-100; every run under 540 s.
 **Scale/Scope**: 100 levels, 200 start and target rules, 310 witness edits, ten kernel fixtures; 65 new declarations in
-the game (205 → 270), 10 new lines in the VisualCore baseline (N → N + 10; N is what `api-before` prints, 6,603 today).
+the game (205 → 270), 10 new lines in the VisualCore baseline (N → N + 10; N is what `api-before` prints, 6,674 at
+`23e16e274`).
 
 ## Constitution Check
 
@@ -60,7 +61,8 @@ No deviation, before or after design.
 
 ## Copy check
 
-Read at `37037af35`; each row is searched again when the task starts (path `Packages/*/Sources` unless named).
+Read at `37037af35` and again at `acc019307`; each row is searched again when the task starts (path `Packages/*/Sources`
+unless named).
 
 | Need | Search | Result |
 |---|---|---|
@@ -75,6 +77,7 @@ Read at `37037af35`; each row is searched again when the task starts (path `Pack
 | budget | `grep -rn 'func round3'` | BatchPlanner.swift:132: used |
 | camera, bounds | `grep -rn 'func authoredCamera\|func sphere(enclosing'` | SphereFraming.swift:138, MeshBounds.swift:41: used |
 | GPU part table | `grep -rn 'class PartMeshDrawing'` | PartMeshDrawing.swift:44: used |
+| one mesh of several | `grep -rn 'func mergedOrFirst'` | Mesh+MergedOrFirst.swift:11 (R03-G17-06): **not used**; it gives the first mesh when a merge is refused, so a part would lose shapes without an error. Parts use `Mesh.merged`, which throws |
 
 The spire stays in the game (Q5): no second caller.
 
@@ -244,7 +247,7 @@ from sibling gates' records.
 
 | # | Name | Argv | What it proves | s |
 |---|---|---|---|---|
-| 1 | `api-before` | `python3 scripts/check_public_api.py` | N declarations before the lift (6,603 on 2026-12-27) | 2 |
+| 1 | `api-before` | `python3 scripts/check_public_api.py` | N declarations before the lift (6,674 at `23e16e274`) | 2 |
 | 2 | `documented-decls-before` | `python3 scripts/check_public_api.py --packages <ER3>/SnowflakeFoundry --baseline .build/r03g2404-sf-api-before.txt --update` | 205 declarations | 1 |
 | 3 | `lift-names` | `git grep --no-index -L -F -e 'func facetIndex' -e 'func images(of' -e 'stamped:' -e 'func standsInPlace' -e 'static func locked' -e 'enum HexLayout' -e 'func nearest(_ meshes' -- <VC>/Sources/VisualCoreMath/HexSymmetry.swift <VC>/Sources/VisualCoreSimulation/CurriculumBandAssembly.swift <VC>/Sources/VisualCoreSimulation/CurriculumStore.swift <VC>/Sources/VisualCoreSimulation/CurriculumRepair.swift <VC>/Sources/VisualCoreScenes/ProjectedCoverage.swift <VC>/Sources/VisualCoreScenes/LatticeLayout.swift` | exit 0 **and all six file names in the log**: no piece was lifted before. A missing name means that this file already holds one | 1 |
 | 4 | `lift-tests` | `timeout 540 swift test --package-path <VC> --filter 'HexSymmetryTests\|CurriculumBandAssemblyTests\|CurriculumLiftTests\|HexLayoutTests\|ProjectedCoverageTests'` | the six pieces, 22 new tests | 60 |
@@ -254,7 +257,7 @@ from sibling gates' records.
 | 8 | `api-after` | `python3 scripts/check_public_api.py` | N + 10 declarations, all documented | 2 |
 | 8b | `documented-decls-gl` | `python3 scripts/check_public_api.py --packages <ER3>/GeodeLocksmith --baseline .build/r03g2404-gl-api-before.txt` | Geode Locksmith keeps its 198 declarations, line by line, 0 undocumented | 1 |
 | 9 | `api-delta` | `git diff --numstat <base> -- docs/api/visualcore-public-api.txt` | 10 added lines, none removed | 1 |
-| 10 | `host-visualcore-scenes` | `timeout 540 swift test --package-path <VC> --filter VisualCoreScenesTests` | the rest of the module | 40 |
+| 10 | `host-visualcore-scenes` | `timeout 540 swift test --package-path <VC> --filter VisualCoreScenesTests` | the rest of the module: 10 tests more than before (953 → 963) | 40 |
 | 11 | `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | steps 1 … 3 of 7 | 30 |
 | 12 | `clone-equal-vc` | `git diff --no-index --exit-code --stat <VC>/Sources <clone>/Packages/VisualCore/Sources` | the clone holds this tree | 1 |
 | 13 | `clone-equal-vcr` | `git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources <clone>/Packages/VisualCoreRendering/Sources` | the same | 1 |
@@ -312,8 +315,9 @@ from sibling gates' records.
 4. **Phase 1 (lead).** Test target with the piece probe only. Row 15. A difference stops the work.
 5. **Scene (lead).** Rows 16 … 21; pins only from two agreeing runs. Commit.
 6. **Experience and CI (lead).** Rows 22, 24, 25, commit, row 33; no push yet.
-7. **Simulator (lead).** Export, warm-up, then scan and push. Rows 26 … 28, then 23. The lead looks at the stills.
-8. **Measure and document (lead).** Rows 29, 31, 32, 34, 35, then 36 … 38 one at a time or cited (R5), 39.
+7. **Simulator (lead).** Export, warm-up, row 31, then scan and push. Rows 26 … 28, then 23. The lead looks at the
+   stills.
+8. **Measure and document (lead).** Rows 29, 32, 34, 35, then 36 … 38 one at a time or cited (R5), 39.
 9. **Close.** Converge until nothing is appended, row 40, seal, record.
 
 No source edit during a row. No other host test while a simulator run is active.
@@ -325,12 +329,14 @@ No source edit during a row. No other host test while a simulator run is active.
    from the two birth ticks (at most 81); a code from the arm's first cell (at most 127; up to three arms share one); or
    one arms part per direction j with the first cell as code (every arm its own, but two more parts and other records
    and figures). Vertex runs follow section 3 of the scene contract.
+   For the picture between two ticks, `TickBlend` and `TickPacer` (VisualCoreParameters) are read before anything new.
 2. **R03-G24-05**: the seed star has 5 pixels at 256 × 256 and is judged at phone size. Studs are texture, not a sign:
    some cover no pixel at 256. Cup and fence are first drawn there.
 3. **R03-G24-06 (interaction)**: `dialPoint`, `dialPitch` and `cellPoint` give the hit centres. Neighbouring dials are
    at least 46.9 points apart on 390 × 844. The camera is framed once per level: inside one level the bounding radius
    moves by at most 0.027 and its centre by at most 0.359. `SphereFraming.orbitLimits` carries the shared reset angles
-   (yaw 0.6, pitch 0.35); this game needs its own, yaw 0 and pitch 1.0.
+   (yaw 0.6, pitch 0.35); this game needs its own, yaw 0 and pitch 1.0. A drag along the clock is `TickScrub`
+   (VisualCoreScenes), and a row of slot buttons is `PuzzleSlotStrip` (VisualCoreUI); both exist since R03-G19-06.
 4. **R03-G24-07 (interface)**: decides when the verdict is drawn; checks the dial distance under its bars.
 5. **R03-G25-04**: uses L5 and L6 as they stand.
 6. **X-R03-G24**: iOS 26.5, comparison of both runtimes within 2/255, app linking.
@@ -350,8 +356,9 @@ No source edit during a row. No other host test while a simulator run is active.
 Corrected at tasks, 2026-12-27 (K1 … K10 of the tasks step):
 
 - **R4** (K1) Only one VisualCore change is open among all gates. The window opens with the first edit in the working
-  tree and ends when the reference rows (11 … 14) are green. Order: R03-G17-06, R03-G18-06, R03-G19-06, R03-G24-04, then
-  R03-G25-04 and R04-F05. R03-G16-09 takes its small window after R03-G17-06, wherever no other one is open.
+  tree and ends when the reference rows (11 … 14) are green. Order: R03-G19-06 (open), R03-G24-04, then R04-F05. The
+  windows of R03-G17-06 and R03-G18-06 are closed. R03-G25-04 takes no window; it waits for this gate's. R03-G16-09
+  takes its small window wherever no other one is open. Corrected at analyze (A2).
 - **R5** Attested script-test records of a sibling gate may be cited while the trees `scripts` and `Tools` are unchanged
   since that record. The last one is R03-G20-04, `script-tests-a`, `-b`, `-c` at `3e606d687`, 1,421 tests. When either
   tree changed, all three rows run here.
@@ -359,6 +366,24 @@ Corrected at tasks, 2026-12-27 (K1 … K10 of the tasks step):
 - K4 and K8: drafts in scratch are free after the contract compile; only the working tree waits for rows 5 and 6.
 - K5: the baseline counts from N to N + 10. K6: new row 8b. K7: package manifests are looked for at the lift commit.
 - K9 is corrected in contracts/scene.md §7, K10 in spec.md §Exit gates.
+
+## Corrected at analyze, 2026-12-27
+
+An independent review read all documents against `acc019307`. Its own script counted scenes, records, cache keys, bytes,
+witness edits, refusals and counterexamples again; they all agree with the model. Pixels were not counted again.
+
+| # | Severity | Where | Fault | Correction |
+|---|---|---|---|---|
+| A1 | medium | plan §Technical Context, row 1; spec §Exit gates; contracts/lift.md; T-001, T-010 | N was 6,603; three gates have added declarations since | N is 6,674 at `23e16e274`, 6,684 after the lift; `api-before` still decides |
+| A2 | medium | R4; tasks §One VisualCore change at a time, T-009, §Dependencies | the order named two closed windows and gave R03-G25-04 a turn that it does not take | R03-G19-06 (open), this gate, R04-F05 |
+| A3 | medium | contracts/scene.md §7, T-024 | `varietyIsNotRead` compared a scene with itself: palette and variety are fields of the entry, and `compile` gets only the level | it also builds the level with another id and budget: everything but the fingerprint is equal |
+| A4 | medium | contracts/scene.md §7, T-015, T-016, §Traceability | FR-R03G2404-009 asks for the record order inside a part; no test proved it | five tests read shape n of a part as vertex run n and compare its place with record n |
+| A5 | low | row 10, T-009 | 921 tests of the scene module | 953 at `23e16e274`, 963 after the lift |
+| A6 | low | contracts/scene.md §7, T-025 | nothing proved that the key of a rule is exact | `cacheEqualsCompile` also checks 729 different numbers 0 … 728 |
+| A7 | low | §Copy check, §Hand-over; contracts/scene.md §3 | shared pieces that landed after the plan were not named | `mergedOrFirst` is excluded with its reason; `TickPacer`, `TickBlend`, `TickScrub` and `PuzzleSlotStrip` are handed on |
+| A8 | low | spec §Edge Cases | "51 of the 100 targets" did not say which cells count | cells that are ice in the last frame; with cells that thaw again it is 52 |
+| A9 | medium | §Order of work 7, 8; T-038, T-042 | `release-build` ran after the push of the scene, so a test-support name in shipped code would have reached `main` first | row 31 runs in T-038, before the push |
+| A10 | low | spec §Model predictions, data-model.md | 163 arms and 8,928 vertices stood side by side; 163 is a frame at an earlier tick (11,736 vertices on row 0), 8,928 is 124 arms at the last tick | each figure says which ticks it counts |
 
 ## Complexity tracking
 

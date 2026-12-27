@@ -265,6 +265,13 @@ The findings are listed in [checklists/scene.md](checklists/scene.md):
 - Only one VisualCore change is open among all gates, until its reference rows are green (plan R4).
 - Script-test records of a sibling gate may be cited while `scripts` and `Tools` are unchanged (plan R5).
 
+### Corrected at analyze, 2026-12-27
+
+- A1: the baseline holds N = 6,674 declarations at `23e16e274` (§Exit gates).
+- A8: the 51 targets with a cell that froze again are counted on the last frame (§Edge Cases).
+- A10: the largest frame and the largest part say which ticks they count (§Model predictions).
+- A2 … A7 and A9 change the plan, the tasks and the contracts only (plan §Corrected at analyze).
+
 ## Product meaning
 
 The player looks down into a six-sided casting mould. Raised hexagonal plinths join into one platform: the snowflake
@@ -381,8 +388,8 @@ save each frame as PNG with its SHA-256 and compare it with the CPU projection.
 - A single seed at tick 0 or with no ice beside it: one spire, no `arms` part (170 of the 200 start and target scenes at
   tick 0 have no arms but do have studs).
 - A target that fills the mould (sf-058): no `studs` part. Its start scene has no arms either: 14 parts, the least.
-- A cell that thaws and freezes again (at 51 of the 100 targets): its age counts from the last freezing, so it is short
-  again.
+- A cell that thaws and freezes again (in the last frame of 51 of the 100 targets): its age counts from the last
+  freezing, so it is short again.
 - An edit that leaves the last frame as it was (7 of 310 witness edits, for example the one of sf-027 that sets dial 1
   from thaw to freeze): only the dial and the readout line change.
 - Missing and too much at once: all such cells show it although the judgement names one (counterexample 2).
@@ -539,7 +546,8 @@ dial's freeze spire is the row's spire.
 - The least scene of rows 1 and 3 is sf-014's start (5,109 and 3,617 vertices), the largest of rows 2 and 3 sf-099's
   target (13,939 and 12,883). Sums over the 200 scenes: 2,249,058, 1,911,962, 1,506,650 and 1,270,482 vertices on rows 0
   … 3.
-- Largest frame of a start or target: 75 ice cells and 163 arms. The largest curriculum part has 8,928 vertices.
+- Largest frame of a start or target at any tick: 75 ice cells and 163 arms (11,736 vertices of arms on row 0). At the
+  last tick the largest curriculum part has 8,928 vertices (124 arms).
 - Memory of one snapshot at the rules bound: about 3.9 MB on row 0 and 2.1 MB on row 3 (64 bytes per vertex and 12 per
   triangle: the `Double` vectors in memory). The cache budget counts the uploaded form, 32 bytes per vertex and 12 per
   triangle (`MeshCache.byteSize`).
@@ -730,7 +738,7 @@ corners are lattice points already).
 | `docs`, `catalog` | `python3 scripts/validate_docs.py`; `python3 scripts/build_catalog.py --check` (last) |
 
 - `<export>` is the relative path of an export of the commit outside the documents folder.
-- The lift changes VisualCore, so its API baseline grows from N (6,603 declarations at `bf8f61303`) to N + 10, the
+- The lift changes VisualCore, so its API baseline grows from N (6,674 declarations at `23e16e274`) to N + 10, the
   lifted declarations, in the same commit, and the reference regression is due. If another gate lifted the helpers
   first, the lift rows and the reference rows are dropped.
 - Evidence of this gate: host and iOS 27.2 simulator. At X-R03-G24: the scene suites and stills on iOS 26.5 and the

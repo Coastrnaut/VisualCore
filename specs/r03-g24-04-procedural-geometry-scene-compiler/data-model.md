@@ -59,7 +59,7 @@ Between parts: plinth to the inner side of a wall 0.1678; pips to the northern t
 | Largest | sf-087 target 23,526 and 21,990 (rows 0, 1); sf-099 target 13,939 and 12,883 (rows 2, 3) |
 | Least | sf-019 start 6,753 and 4,857 (rows 0, 2); sf-014 start 5,109 and 3,617 (rows 1, 3) |
 | Rules bound | 54,101 / 51,945 / 30,573 / 29,057 vertices; 35,552 / 31,796 / 18,612 / 16,136 triangles; 342 arms |
-| Largest curriculum frame | 75 ice cells, 163 arms, 8,928 vertices in one part |
+| Largest curriculum frame | any tick: 75 ice cells, 163 arms (11,736 vertices on row 0); last tick: 124 arms, 8,928 vertices in one part |
 | Cache keys on one row | every tick 5,335, at most 132 (sf-100); last ticks at most 26 |
 | Cached bytes, every tick of one witness (32 per vertex, 12 per triangle) | one row: at most 19.0 MiB on rows 0 and 1, 9.0 MiB on rows 2 and 3 (sf-085); all four rows: 55.8 MiB and at most 528 entries (sf-100) |
 | Distinct meshes behind all sweeps, with a cache per level | 10,842 with 6.87 million vertices |

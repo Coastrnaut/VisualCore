@@ -5,7 +5,8 @@ own VisualCore commit with their tests, the API baseline and both games' forward
 working tree, followed by this gate's own reference regression. No window is shared with another gate, and only one
 VisualCore change is open among all gates: the window ends when the reference rows are green (order: plan R4). If
 another gate landed a piece first, its part is dropped and the row `lift-names` proves the name. R03-G25-04 (its C1 and
-C9) builds on this commit. Corrected at tasks, 2026-12-27: window rule, N, the row `documented-decls-gl`.
+C9) builds on this commit. Corrected at tasks, 2026-12-27: window rule, N, the row `documented-decls-gl`. Corrected at
+analyze, 2026-12-27: N (A1).
 
 Path prefixes: `SF` = `Packages/ExperiencesRound03/SnowflakeFoundry/Core/SnowflakeFoundry`, `GL` =
 `Packages/ExperiencesRound03/GeodeLocksmith/Core/GeodeLocksmith`.
@@ -188,8 +189,9 @@ digests (182 and 191 tests).
 
 ## API baseline and tests
 
-`check_public_api.py` gains **10** lines (N → N + 10; N was 6,603 on 2026-12-27): Math 2, Simulation 2 (`standsInPlace`,
-`locked`), Scenes 6 (`HexLayout`, `rowStep`, two `point`, `direction`, `nearest`). The new `assemble` adds none, because
+`check_public_api.py` gains **10** lines (N → N + 10; N is 6,674 at `23e16e274`): Math 2, Simulation 2
+(`standsInPlace`, `locked`), Scenes 6 (`HexLayout`, `rowStep`, two `point`, `direction`, `nearest`). The new
+`assemble` adds none, because
 the script counts equal first lines of a module once.
 
 | Suite | New tests |

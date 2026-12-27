@@ -133,7 +133,8 @@ extension SnowflakeFoundrySceneCompiler {
 
 ## 3. Shapes, merge order and vertex counts
 
-P is the dial pitch; "row" columns are vertices per detail row 0 / 1 / 2 / 3. Shapes are merged in the order given.
+P is the dial pitch; "row" columns are vertices per detail row 0 / 1 / 2 / 3. Shapes are merged in the order given, with
+`Mesh.merged`, which throws. `Mesh.mergedOrFirst` is never used: it drops shapes when a merge is refused.
 
 | Part | Shapes in merge order | Vertices per shape |
 |---|---|---|
@@ -260,6 +261,18 @@ parts of one kind out of the hand-over to `PartMeshDrawing`; the omission test n
 | `shapesStayVisible` | floors below, through `ProjectedCoverage.nearest` |
 | `counterexamples` | the three cases with the wrong scene built test-side and shown to differ |
 | `fixturesAreR03G2401s`, `digestsArePinned` | fingerprints; five digests, debug only, "RECORD" first |
+
+Corrected at analyze, 2026-12-27 (A3, A4, A6):
+
+- **Record order.** `levelPartsShowTheLevel`, `dialsShowCountValueAndLock`, `clockShowsTheTick`, `spiresStandOnTheFrame`
+  and `armsJoinTheNeighbours` read shape n of a part as its vertex run n, by the counts of section 3. They compare the
+  place of that run with entry n of the part's record; studs, dials (tiles 0 … 5, middle, mark) and pips, whose records
+  name no cell, with the order of section 3. A scene with the right shapes in another order fails.
+- **`varietyIsNotRead`.** Palette and variety are fields of the curriculum entry, and `compile` gets the level alone, so
+  two entries that differ only there give equal snapshots by construction. The test therefore also builds the levels of
+  sf-001 and sf-041 again with another id and budget: parts, ice, `recordsText` and `digest` are equal, only
+  `fingerprint` differs.
+- **`cacheEqualsCompile`** also checks that `ruleNumber` gives 729 different numbers 0 … 728 for the 729 rules.
 
 - `SnowflakeFoundryScenePinSetTests.noDigestIsRecord` (1 test).
 - `SnowflakeFoundrySceneProbeTests` (3 tests, serialized): `piecesAndRulesBound`, `probeLines`,
