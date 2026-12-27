@@ -42,9 +42,9 @@ Limit 32 per program, asserted on iOS 27.2 with `ShaderProgram.uniforms` (array 
 | `u_shellWave` | `vec4` | shellRim, pulseAmplitude, pulseLength · wavePace, 0 |
 | `u_nodeLook` | `vec4` | nodeCore · nodeGlow, ringDim, warnTint, 0 |
 
-Products are formed in Double on the CPU and rounded once. The count of a coded part is written in that part's own
-draw, so one refused part never uncodes another. The world centre the spec lists for `u_shell` is dropped: no shell
-term reads it.
+Products are formed in Double on the CPU and rounded once. The count of a coded part is written in that part's own draw,
+so one refused part never uncodes another. `u_shell` carries no world centre and the woven flag has no uniform of its
+own (spec clarification 2 as amended by A7).
 
 ## Terms
 
@@ -72,8 +72,9 @@ int ww_cell(vec3 p) {
 ## Frame
 
 Order of `LitPartDrawing.draw`: backdrop, ground, source, shells, marks, nodes. `translucentClasses` is `[3]`. Shells
-parts are handed far to near from `WeaveStateUniforms.shellOrder(eye:)`, re-sorted when the eye or the state changes;
-no part is rebuilt by a re-sort. Marks and nodes are opaque, depth tested against the opaque depth only.
+parts are handed far to near from `WeaveStateUniforms.shellOrder(eye:)`, re-sorted when the eye or the state changes; no
+part is rebuilt by a re-sort. Marks and nodes are opaque, depth tested against the opaque depth only, so no shell veils
+them (A1).
 
 ## Adoption (branch B of R03-G17-05's `contracts/translucent.md`)
 
@@ -82,4 +83,5 @@ no part is rebuilt by a re-sort. Marks and nodes are opaque, depth tested agains
 - This gate edits no shared file: API +0, no reference regression, no Color Vaults rerun.
 - The game defines no blend, cull or sort of its own (`ww-no-own-pass`, `ww-no-own-sort`) and proves its own composite.
 - That contract's semantic 8 asks for parts separable by a far-to-near order. Nested and crossing shells are not; the
-  resulting difference is bounded in research D11 and accepted there, not hidden.
+  resulting difference is bounded in research D11 (at most 13.28/255) and accepted there and in spec §Assumptions, not
+  hidden.

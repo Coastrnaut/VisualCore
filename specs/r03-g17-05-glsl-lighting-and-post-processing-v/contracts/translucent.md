@@ -68,6 +68,8 @@ signature.
 8. **What it does not do.** No sorting inside a mesh and no order-independent blending: the caller's parts must be
    separable by a far-to-near order (disjoint convex parts in lattice cells are), and one part shows at most its front
    faces.
+   Accepted exception (2026-12-26): Wavefront Weaver's nested and crossing shells are not separable; R03-G18-05 bounds
+   the order error at 13.28/255 (its research D11).
 
 ## Tests
 

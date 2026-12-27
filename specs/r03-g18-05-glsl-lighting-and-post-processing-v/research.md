@@ -6,7 +6,9 @@ Sources read at `bb6374af0` … `1769e6c06` (the game's files are equal at both)
 The model reproduces Color Vaults' look digest `5c9ae0cc…0b30` and R03-G18-04's records digest `bc5fd415…79b5` before it
 predicts. Prediction digest `c050673b85915a053e010f1f05406dcf278ee3922335f1d7b30c444508397ba5`; two runs were
 byte-equal; 0 self-checks failed. Its raster repeats the shared builders and camera but approximates the oscillator
-tube's frames; it predicts, the GL still tests measure. No Swift or GLSL of this gate has been compiled.
+tube's frames; it predicts, the GL still tests measure. No Swift or GLSL of this gate has been compiled. "The spec's"
+value or position below means the spec before the amendments A1 … A8 of the checklist step (2026-12-26), which follow
+the decisions here.
 
 ## D1 — Part codes
 
@@ -19,7 +21,8 @@ Drawn radius counts of the 338 source readings: 23 have 0, 263 have 1, 48 have 2
 
 Decision: field, sources, radii and judgement come from the snapshot; target and forbidden **cells** come from the
 level, because the snapshot holds their states only (WavefrontWeaverScene.swift:201 [R]). The drawing takes the level it
-compiled; a different fingerprint is refused as `sceneReason`. Rejected: parsing the marks part's records text.
+compiled; a different fingerprint is refused as `sceneReason`. The spec's "records only" was corrected at the checklist
+step (A8). Rejected: parsing the marks part's records text.
 
 | [M] | starts | targets |
 |---|---|---|
@@ -37,7 +40,8 @@ Field values equal 1 exactly on nodes; 24,642 sampled points on 9 lattice sizes 
 A crest plane of a 3-axis taxicab lattice also cuts cells one step nearer and farther. In the seven raster scenes only
 20 … 70 % of the drawn shell fragments lie in cells of value 1 (57.0 % at ww-001, 20.1 % at ww-081) [M]; the rest show
 their own cell's colour. This follows clarify Q2 and is truthful, but the spec's edge case "both of the shell's own
-values" and "every crest cell" text describe the crest cells only. No code change; ruling R7 corrects the sentence.
+values" and "every crest cell" text describe the crest cells only. No code change; ruling R7 corrected the sentences
+(A7).
 
 ## D4 — Class values
 
@@ -149,7 +153,9 @@ transparency (a second pass design). The most layers at a pixel is 11 [M].
 
 Every gain is one sine of the beat period, so a class level turns twice per period. In a 60-frame window at 240 frames
 at most one turn occurs; at the shortest allowed period, 60 frames, two turns, one flash; the limit is 3. The largest
-bead swing is 0.169171 over 120 frames [M]. The 240-frame run at 128 px confirms it once.
+bead swing is 0.169171 over 120 frames [M]. The 240-frame run at 128 px confirms it once, on ww-001's target: of the
+five still scenes it has the largest beads (418 pixels for 3 at 512 px) and the largest nodeGlow, 1.194147 [M]. A woven
+change is a step driven by a move, not by the beat; R03-G18-06 keeps at least 10 frames between two drawn state changes.
 
 ## D13 — The bed is darker than the backdrop
 

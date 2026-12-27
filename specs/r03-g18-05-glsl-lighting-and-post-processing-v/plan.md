@@ -1,7 +1,7 @@
 # Implementation Plan: R03-G18-05 — Wavefront Weaver: GLSL lighting and post-processing visual signature
 
 **Branch**: `r03-g18-05-glsl-lighting-and-post-processing-v` (spec directory only; work on `main`) | **Date**:
-2026-12-26 | **Spec**: [spec.md](spec.md) (clarified 2026-12-26)
+2026-12-26 | **Spec**: [spec.md](spec.md) (clarified 2026-12-26, amended A1 … A8 at the checklist step)
 
 Number tags: [M] model, [R] read from source, [C] measured before with its check name, [E] estimate.
 
@@ -71,9 +71,9 @@ After design: unchanged. No shader or drawing changes the play state (fingerprin
 | `docs/apps/wavefront-weaver/stills-lit/ios27/` (5 PNGs, `SHA256SUMS`) | new | lead |
 | `README.md`, `docs/automatedtesting.md`, spec amendments; `.github/workflows/ci.yml` only if row 27 demands it | edited | lead |
 
-The safety suite is one file more than the spec lists: it keeps the write switch away from tests that must not write.
-Unchanged: `WW/Core`, `WavefrontWeaverScene.swift`, `WavefrontWeaverSceneCompiler.swift`,
-`WavefrontWeaverGeometryDrawing.swift`, all of VisualCore and VisualCoreRendering.
+The safety suite is a file of its own, so that the write switch stays away from tests that must not write. Unchanged:
+`WW/Core`, `WavefrontWeaverScene.swift`, `WavefrontWeaverSceneCompiler.swift`, `WavefrontWeaverGeometryDrawing.swift`,
+all of VisualCore and VisualCoreRendering.
 
 ## Reuse (file and line at `1769e6c06`)
 
@@ -131,8 +131,8 @@ VisualCoreEffects on iOS. No edge between games.
 |---|---|---|---|
 | 1 | Marks and beads after the shells | marks before: the ww-081 ring falls to 0.456 [M] | D5 |
 | 2 | Six programs, at most 28 vectors | one program; 48 vectors | D6 |
-| 3 | Mark cells from the level | parsing records text | D2 |
-| 4 | Chase position + 1/4 | the spec's, a quarter turn off | D8 |
+| 3 | Mark cells from the level (A8) | parsing records text | D2 |
+| 4 | Chase position + 1/4 | without it, as first clarified: a quarter turn off | D8 |
 | 5 | Pulse position over 6 | over R, which can run inward | D9 |
 | 6 | Order and band at 512 px, stills at 256 px | a stronger glow | D10 |
 | 7 | Part order for shells, error bounded | per-facet parts | D11 |
@@ -161,16 +161,21 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
 ## Tests
 
 - **Host look (B)**: digest and field counts 2, 40, 75, 75, 75, 71; refusals by name, two unreachable ones listed;
-  variety sweep over 100 entries; tiers equal detail rows; codes over 200 scenes (326,144 vertices); field, marks,
-  woven against the readout; lookup of every curriculum cell and shape sample; caps; monotone shells; chase peak at
-  30° · φ; outward lag 0 … 0.5 for R 2 … 6; shell order for two eyes; uncoded parts never glow. Digests compared inside
-  `#if DEBUG`.
+  variety sweep over 100 entries; tiers equal detail rows; codes over 200 scenes (326,144 vertices); field, marks, woven
+  against the readout; lookup of every curriculum cell and shape sample; caps; monotone shells; chase peak at 30° · φ;
+  outward lag 0 … 0.5 for R 2 … 6; shell order for two eyes; uncoded parts never glow; the three counterexamples by name
+  (ww-058 start: a fault bead and unwoven rings; ww-081 target: 20 crest-cell readings, 2 nodes; ww-082's witness state:
+  cell (2, 3, 0) at v = −1, darkest and clearest); a four-source level built like the core fixture `r03-g18-cube` takes
+  hue step 1 for its fourth source and, judged `impossible`, ignites no ring; the five still witnesses replayed reach
+  the state uniforms of their stored targets. Digests compared inside `#if DEBUG`.
 - **Parity (D)**: 20 grids of 64 × 64 within 2/255; one shell over a known background and two layers in order; counted
   uniform vectors ≤ 32.
-- **Safety (D)**: 240 frames at 128 px, flashes ≤ 3; Reduce Motion byte-equal; Reduce Flashing band ratio 0.3 … 0.7;
-  forced build and code failure; release, recreate, resize; play fingerprint; effect quota at 2,048 × 2,732 px.
-- **Stills (D)**: class order and band at 512 px; a bead and a ring equal the frame drawn without shells; ww-058 and
-  ww-002 starts; tiers 0 … 3 of ww-081; five PNGs at 256 px.
+- **Safety (D)**: 240 frames of ww-001's target at 128 px, flashes ≤ 3, largest region change printed; Reduce Motion
+  byte-equal; Reduce Flashing band ratio 0.3 … 0.7; forced build and code failure; release, recreate, resize; play
+  fingerprint; effect quota at 2,048 × 2,732 px.
+- **Stills (D)**: class order and band at 512 px, an ordered class skipped in a scene that holds it fails; every bead,
+  ring and frame pixel equals the frame drawn without shells; far backdrop below 5 %; tier 3's band below 0.005; ww-058
+  and ww-002 starts; tiers 0 … 3 of ww-081; five PNGs at 256 px.
 - Seams sit in `#if DEBUG || VISUALCORE_AUTOMATION`. Tables are loops, not nested literals. Typed throws use a plain
   `catch`.
 
@@ -199,7 +204,7 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
 | 16 | `ww-no-own-sort` | `git grep --no-index -L -E -e "\.sorted\|\.sort\(" -- Packages/ExperiencesRound03/WavefrontWeaver/Scene/WeavePartCodes.swift` | file listed | < 1 |
 | 17 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
 | 18 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverSceneTests/WavefrontWeaverLookTests WavefrontWeaverExperienceTests/WavefrontWeaverLookParityTests --result-name r03g1805-look-27-x` | 20 grids and composite ≤ 2/255; digest equal to the host; ≤ 32 vectors | 60 … 240 |
-| 19 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1805-safety-27-x` (no write switch) | flashes ≤ 3; 0 leaks; flat still digests equal the stored sums | 60 … 240 |
+| 19 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLitSafetyTests WavefrontWeaverExperienceTests/WavefrontWeaverStillTests --result-name r03g1805-safety-27-x` (no write switch) | flashes ≤ 3; 0 leaks; the flat suite prints its digests, and the five are compared with `docs/apps/wavefront-weaver/stills/ios27/SHA256SUMS` before the tick | 60 … 240 |
 | 20 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing WavefrontWeaverExperienceTests/WavefrontWeaverLitStillTests --result-name r03g1805-stills-27-x` (write switch in the shell) | 5 PNGs; class order; band ≥ 0.02 at 512 px | 40 … 200 |
 | 21 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --ids ww-001 ww-021 ww-041 ww-061 ww-081 --limit 0` | maxdiff 0/255 | < 1 |
 | 22 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/wavefront-weaver/stills-lit/ios27 --b docs/apps/wavefront-weaver/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
@@ -216,18 +221,19 @@ is reduced before a sine; `highp` in every stage; v is an integer ÷ 8n.
 | 33 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state recorded, or stated as deferred | < 5 |
 | 34 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | exit 0 | 1 |
 
-Row 24 is read-only and fails while another gate's lift is uncommitted; run it between lift windows. The spec's rows
-`host-rendering`, `documented-api`, `cv-*`, `reference-1`, `reference-2` fall away with branch B; `sim-26`, `stills-26`,
-`stills-compare` move to X-R03-G18.
+Row 24 is read-only and fails while another gate's lift is uncommitted; run it between lift windows. With branch B no
+row for `host-rendering`, `documented-api`, `cv-*`, `reference-1` or `reference-2` is due here; `sim-26`, `stills-26`
+and `stills-compare` belong to X-R03-G18.
 
 **RECORD rule.** The pin holds `RECORD` in rows 8 and 9; it is set only when both exit 0 with one digest. Another value
 than the model's is explained first.
 
 ## CI group effect
 
-Group c keeps Wavefront Weaver. It lost Phase Garden and Moire Observatory in `1769e6c06`, so its mirror is unknown but
-below 454.5 s (`R03-G20-04.ci-mirror-c-r2` [C]). New test time 5 … 15 s [E]. Above 459 s the heaviest game of the group
-moves to the next free letter, h, with both groups measured. No test is shortened.
+Group c keeps Wavefront Weaver (`PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver`). It
+lost Phase Garden and Moire Observatory in `1769e6c06`, so its mirror is unknown but below 454.5 s
+(`R03-G20-04.ci-mirror-c-r2` [C]). New test time 5 … 15 s [E]. Above 459 s the heaviest game of the group moves to the
+next free letter, h, with both groups measured. No test is shortened.
 
 ## Order of work
 
@@ -258,14 +264,15 @@ simulator rows names them as open.
 It is two weeks later and the gate had to be reopened. The still test was green, yet on ww-084 the player could not tell
 which rings were lit: the marks had been drawn before the shells after all, because the drawing took the snapshot's part
 order instead of `WeaveProgram.drawOrder`, and the test measured only ww-001, where one shell veils little.
-**Prevention:** the still test compares every ring and bead pixel of all five stills, before the glow, with a
-frame drawn without
-shells, byte for byte; at ww-081 the wrong order changes the ring's mean from 0.695 to 0.456 [M], so it cannot pass.
+**Prevention:** the still test compares every ring, frame and bead pixel of all five still scenes at 512 px, before the
+glow, with a frame drawn without shells, byte for byte; at ww-081 the wrong order changes the ring's mean from 0.695 to
+0.456 [M], so it cannot pass.
 
 ## Open rulings for the lead
 
-Each changes spec text and is applied at the checklist step. **Ruled 2026-12-26 by the lead under the owner's standing
-delegation: R1 … R7 yes, as recommended.**
+Each changed spec text and was applied at the checklist step of 2026-12-26 as the amendment of the same number (A1 … A7;
+A8 is decision 3). "The spec's" below means the spec before those amendments. **Ruled 2026-12-26 by the lead under the
+owner's standing delegation: R1 … R7 yes, as recommended.**
 
 - **R1 — marks after the shells** (FR-002, US1). Recommend yes (D5). Without it SC-005 fails at ww-081.
 - **R2 — `blockTint` as an encoded constant** (Input schema, encoding). Recommend yes; look digest `c5a4dbef…`, else

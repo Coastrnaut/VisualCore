@@ -9,7 +9,7 @@ imported. A public name that changes at implement is recorded in tasks.md and re
 ## Shared VisualCore API
 
 **No new declaration.** `LitPartDrawing.translucentClasses` and `SphereFraming.farToNear(_:eye:)` are used as
-R03-G17-05's `contracts/translucent.md` states them (branch B, [shaders.md](shaders.md) §Adoption).
+R03-G17-05's `contracts/translucent.md` states them (branch B, amendment A7, [shaders.md](shaders.md) §Adoption).
 `LitShading.levelled` is not used (spec clarify Q5).
 
 ## WavefrontWeaverScene — `Scene/WavefrontWeaverLook.swift` (agent A)
@@ -193,7 +193,8 @@ public struct WeaveStateUniforms: Sendable, Equatable {
     /// The checked variety values.
     public let variety: WeaveVariety
     /// The uniforms of `snapshot`; `level` (the same fingerprint) gives the target and forbidden cells, whose states
-    /// the snapshot records hold in the same order. Cost: O(cells + records). Deterministic.
+    /// the snapshot records hold in the same order. The drawing refuses another fingerprint before it calls this.
+    /// Cost: O(cells + records). Deterministic.
     public init(snapshot: WavefrontSceneSnapshot, level: WavefrontWeaverLevel, palette: WeavePalette,
                 variety: WeaveVariety)
     /// The flat float arrays `u_field` and `u_marks`, 64 values each through `UniformArrayPadding.padded(_:count:)`.
@@ -329,7 +330,7 @@ extension WavefrontWeaverLitDrawing: GlowLitScene {
 ```
 
 Internal seams, inside `#if DEBUG || VISUALCORE_AUTOMATION`: `useSnapshotForTesting(_:)` (a forced code failure),
-`drawOrderForTesting: [Int]?` (the frame without shells of SC-002) and `renderer(_:_:)` (buffer identity).
+`drawOrderForTesting: [Int]?` (the frame without shells of SC-002 and US1 AC3) and `renderer(_:_:)` (buffer identity).
 The frame before the glow needs no seam: it is this drawing without its effect scene.
 
 ## Declaration count
