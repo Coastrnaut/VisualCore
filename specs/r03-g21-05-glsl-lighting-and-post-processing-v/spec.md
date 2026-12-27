@@ -133,7 +133,8 @@ were settled in the clarify session below, as recommended.
   Rejected: elapsed time; a blend that knows its direction (R03-G19-05 showed that its frames differ in the last bits).
 - Q2: What moves during a step? → A: only drawn vertices, in the vertex shader, from uniforms the CPU derives from the
   two snapshots: the heights of petals and pips, the corolla's height, the radius of the cursor's ring, and the slot
-  pointer about the dial's axis (2π p ÷ L clockwise from above, forward through a loop wrap). Beads, pollen, dial,
+  pointer, shifted by its centre's turn about the dial's axis (2π p ÷ L clockwise from above, forward through a loop
+  wrap; turning the sphere itself would miss the upper mesh by up to 0.1000). Beads, pollen, dial,
   stems, bed and verdict stay as compiled. At p = 1 every moved vertex equals the upper snapshot's within 1e-12.
   Rejected: meshes rebuilt per frame; beads that slide along their trail (a bead is one tick and has one place).
 - Q3: In which order does a step show growth and bloom? → A: as the rule does, first growth, then bloom. With
@@ -425,7 +426,8 @@ and after drawing; five lit PNGs with their SHA-256.
   belong to the GL context that made them, be rebuilt after a context loss or resize and released on a memory warning,
   with none leaked; a shader build failure MUST fall back to the flat drawing of R03-G21-04 and record the reason.
   Invalid look settings (non-finite values; a field outside its range; filmMin not below filmMax; budShade not below
-  petalFloor; pulse plus rhythm above 0.4; a beat period outside 60 … 720; a transition of 1 … 15 frames; bloomHold
+  petalFloor; pulse plus rhythm above 0.4 (a guard the field ranges already keep out of reach); a beat period outside 60
+  … 720; a transition of 1 … 15 frames; bloomHold
   outside 0.4 … 0.8; a backdrop channel above 0.05; a glow soft start not above 0.25; a tier outside 0 … 3; a variety
   value outside its range; codes that cannot be built) MUST be refused with reason code `r3-g21.look`, the first failure
   in the order of the input schema named. Five lit stills MUST be drawn off screen through the GL path and stored as PNG
@@ -638,7 +640,9 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
   p = 1 every moved vertex equals the upper snapshot's within 1e-12; in 419 of 419 blooms (C) all petals are fully
   raised at p = 0.6 and the new corolla's share is 0 for every p ≤ 0.6; pg-042's step 6 → 7 at N = 18, frames 9 and 15,
   is byte-equal in both directions on iOS 27.2.
-- **SC-R03G2105-005**: In 5 of 5 tier-0 still scenes at 512 × 512 px the glow raises the mean linear luminance of the
+- **SC-R03G2105-005**: In 5 of 5 tier-0 still scenes (pg-001, pg-021 and pg-061 at 512 × 512 px, pg-041 and pg-081,
+  which hold beads only,
+  at 1,024 × 1,024 px) the glow raises the mean linear luminance of the
   4-px band outside the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S; no estimate here);
   backdrop pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band changes by less than
   0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety ranges and a beat
