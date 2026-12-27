@@ -106,6 +106,8 @@ let package = Package(
         .library(name: "MoireObservatoryCore", targets: ["MoireObservatoryCore"]),
         // R03-G23-01: Aurora Geode's rule kernel (integrated at X-R03-G23).
         .library(name: "AuroraGeodeCore", targets: ["AuroraGeodeCore"]),
+        // R03-G23-04: Aurora Geode's scene compiler and its GL drawing.
+        .library(name: "AuroraGeodeScene", targets: ["AuroraGeodeScene"]),
         // R03-G24-01: Snowflake Foundry's rule kernel (integrated at X-R03-G24).
         .library(name: "SnowflakeFoundryCore", targets: ["SnowflakeFoundryCore"]),
         // R03-G25-01: Geode Locksmith's rule kernel (integrated at X-R03-G25).
@@ -151,6 +153,20 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "AuroraGeode/CoreTests"),
+        // R03-G23-04: Aurora Geode's scene compiler (pure: snapshot, records, digests, cache).
+        .target(name: "AuroraGeodeScene",
+                dependencies: ["AuroraGeodeCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "AuroraGeode/Scene"),
+        // R03-G23-04: Aurora Geode's scene tests and probe.
+        .testTarget(name: "AuroraGeodeSceneTests",
+                    dependencies: ["AuroraGeodeScene", "AuroraGeodeCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "AuroraGeode/SceneTests"),
         // R03-G22-01: Moire Observatory's pure rule kernel on the shared ring turns, puzzle contract and product search.
         .target(name: "MoireObservatoryCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

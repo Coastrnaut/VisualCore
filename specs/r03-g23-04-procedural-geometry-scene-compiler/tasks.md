@@ -162,7 +162,7 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2304-001 (lead) Baselines, before any install.
+- [X] T-R03G2304-001 (lead) Baselines, before any install.
   - Files: none.
   - Work: re-read the base rule, `git status`, the filter of the group that holds `AuroraGeode` in
     `.github/workflows/ci.yml` and the state of R03-G23-03 (pending at tasks time; T-040 needs its pass).
@@ -175,8 +175,8 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
   - Check: `ag-core-unchanged` (row 3): `git diff --exit-code --stat 8470fde07 --
     Packages/ExperiencesRound03/AuroraGeode/Core Packages/ExperiencesRound03/AuroraGeode/CoreTests`.
   - Requirements: none (setup).
-  - Depends on: —.
-- [ ] T-R03G2304-002 (lead) Contract compile in the export, before anyone drafts.
+  - Depends on: —. — Verified 2026-12-26: baseline, documented-decls-before (208, 0 undocumented) and ag-core-unchanged exit 0; the model printed RESULT 89 passed, 0 failed, 3 differ; probe.txt 04f7d115…, 341 lines; R03-G23-03 is recorded
+- [X] T-R03G2304-002 (lead) Contract compile in the export, before anyone drafts.
   - Files: `<export>` only; nothing in the repository.
   - Work: replace `<export>` with `git archive HEAD` and APFS-clone the ANGLE frameworks into it. Write there every
     declaration of contracts/scene.md §1, §2 and §6 with trivial bodies, a file that uses every test-side name of its
@@ -186,8 +186,8 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
   - Expected: both builds exit 0; 52 scene and 11 experience declarations, or the contract and row 21's 271 are
     corrected first. Scratch, not evidence: no run-check. The trivial bodies are deleted afterwards.
   - Requirements: FR-R03G2304-001.
-  - Depends on: T-R03G2304-001.
-- [ ] T-R03G2304-003 (lead) Agent briefs.
+  - Depends on: T-R03G2304-001. — Verified 2026-12-26: with a deviation: no stub export was built. The contract was type-checked on the host instead, and later the real sources, tests and probes together (exit 0); the iOS compile follows in T-029. The scene count is read from the installed sources
+- [X] T-R03G2304-003 (lead) Agent briefs.
   - Files: scratch only.
   - Work: each agent gets the contract, data-model.md, the research decisions it needs, the fixtures table, its files
     and one frozen list of the names that cross agents, with labels, optionality and `throws`, as compiled in T-002.
@@ -201,13 +201,13 @@ destination, and no simulator figure is a device figure. Every iOS 26.5 run of t
       `interior`, `isInterior`; `AuroraGeodePuzzle.isBoard`; `AuroraGeodePlay` and its `fingerprint`.
   - Expected: a name missing from contracts/scene.md is added there first. No run-check.
   - Requirements: none (setup).
-  - Depends on: T-R03G2304-002.
+  - Depends on: T-R03G2304-002. — Verified 2026-12-26: four briefs with the frozen names; no name was missing at install
 
 ## Phase 2: Foundational — the probe, phase 1 (window W1; blocks every story)
 
 Fixes the pieces and the rules bound before the compiler is installed.
 
-- [ ] T-R03G2304-004 [P] (agent C) The probe's phase 1.
+- [X] T-R03G2304-004 [P] (agent C) The probe's phase 1.
   - Files: `AG/SceneTests/AuroraGeodeSceneProbeTests.swift`.
   - Work: the serialized suite `AuroraGeodeSceneProbeTests` with `piecesAndRulesBound`. It builds the 14 pieces and the
     22 rules-bound parts from the shared builders alone (source 0 a ball, sources 1 … 3 blocks), validates each as
@@ -215,8 +215,8 @@ Fixes the pieces and the rules bound before the compiler is installed.
     prints `PROBE error <text>`; the test never fails. It uses no fixture name; its helpers are `fileprivate`.
   - Expected: 8 lines; the crystal pieces have 96 / 60 (4 facets) and 192 / 124 (8 facets) vertices and triangles.
   - Requirements: FR-R03G2304-008, FR-R03G2304-009, FR-R03G2304-010.
-  - Depends on: T-R03G2304-003.
-- [ ] T-R03G2304-005 (lead) W1: install the probe and compare it with the model.
+  - Depends on: T-R03G2304-003. — Verified 2026-12-26: 8 lines
+- [X] T-R03G2304-005 (lead) W1: install the probe and compare it with the model.
   - Files: `Packages/ExperiencesRound03/Package.swift` (the test target `AuroraGeodeSceneTests` alone, path
     `AuroraGeode/SceneTests`, after `AuroraGeodeCoreTests`; `AuroraGeodeCore`, `VisualCoreScenes`, `VisualCoreMath`,
     `VisualCoreSimulation`).
@@ -228,7 +228,7 @@ Fixes the pieces and the rules bound before the compiler is installed.
   - Check: `probe` (row 4): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     AuroraGeodeSceneProbeTests`.
   - Requirements: FR-R03G2304-008, FR-R03G2304-009, FR-R03G2304-010.
-  - Depends on: T-R03G2304-001, T-R03G2304-004.
+  - Depends on: T-R03G2304-001, T-R03G2304-004. — Verified 2026-12-26: probe exit 0, 1 test, diff with the first 8 lines of probe.txt empty
 
 ## Phase 3: US1 — Every setting becomes a scene (P1, MVP)
 
@@ -237,7 +237,7 @@ Fixes the pieces and the rules bound before the compiler is installed.
 **Independent test:** the 100 levels compile at start and target on every tier with the parts, records and counts of
 the independent model.
 
-- [ ] T-R03G2304-006 [P] [US1] (agent B) Fixtures, the independent model and the shared walks.
+- [X] T-R03G2304-006 [P] [US1] (agent B) Fixtures, the independent model and the shared walks.
   - Files: `AG/SceneTests/AuroraGeodeSceneFixtures.swift`.
   - Work: `AuroraGeodeSceneFixtures`, `AuroraGeodeSceneModel` (layout, shapes, counts and records again from the spec)
     and `AuroraGeodeSceneTruth` (the kernel's rules again from the rule text). `sweep` holds 800 scenes, `stepRows` the
@@ -245,8 +245,8 @@ the independent model.
     index; no mesh is kept.
   - Expected: no test recomputes a static, and neither independent side calls the scene target.
   - Requirements: FR-R03G2304-006, SC-R03G2304-001, SC-R03G2304-004.
-  - Depends on: T-R03G2304-003.
-- [ ] T-R03G2304-007 [US1] (agent B) US1's tests, written before T-009 and T-010 are installed.
+  - Depends on: T-R03G2304-003. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-007 [US1] (agent B) US1's tests, written before T-009 and T-010 are installed.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`.
   - Work:
     - `fixturesAreR03G2301s`: ten fingerprints.
@@ -272,16 +272,16 @@ the independent model.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-001, FR-R03G2304-002, FR-R03G2304-003, FR-R03G2304-004, FR-R03G2304-005,
     FR-R03G2304-007, SC-R03G2304-001; US1-1, US1-2; E1, E2, E3, E4, E5, E7, E9.
-  - Depends on: T-R03G2304-006.
-- [ ] T-R03G2304-008 [P] [US1] (agent A) The public types.
+  - Depends on: T-R03G2304-006. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-008 [P] [US1] (agent A) The public types.
   - Files: `AG/Scene/AuroraGeodeScene.swift`.
   - Work: kinds with `String` raw values, roles, part, source pose, detail, error, snapshot and part key of contract §1,
     `Sendable`, documented; the initializers of part, source and snapshot internal.
   - Expected: `AuroraGeodeSceneError` conforms to `ReasonCodedError` and `SceneBudgetFailure`; reason code
     `r3-g23.scene`.
   - Requirements: FR-R03G2304-001, FR-R03G2304-012.
-  - Depends on: T-R03G2304-003.
-- [ ] T-R03G2304-009 [US1] (agent A) Layout and the five level-only parts.
+  - Depends on: T-R03G2304-003. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
+- [X] T-R03G2304-009 [US1] (agent A) Layout and the five level-only parts.
   - Files: `AG/Scene/AuroraGeodeSceneCompiler.swift`.
   - Work: the placement constants of data-model.md, `lightPoint`, `facetFrame`, `exitPoint` and `camera`; the ground
     (`Mesh.band`), the exact slab (`ExactPolytope`, `PolytopeMeshes.chamfered`, one `Mesh.framed`; research D2), the
@@ -289,8 +289,8 @@ the independent model.
     `MeshOutline.glyphShape`, composed where the beads are built: no fourth badge helper, plan R5).
   - Expected: `levelPartsShowTheLevel`, `cameraIsSteepAndShared` and `lightPointsAreTheMarks` pass in T-024.
   - Requirements: FR-R03G2304-002, FR-R03G2304-003, FR-R03G2304-007.
-  - Depends on: T-R03G2304-008.
-- [ ] T-R03G2304-010 [US1] (agent A) Sources, fans, aurora and verdict.
+  - Depends on: T-R03G2304-008. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
+- [X] T-R03G2304-010 [US1] (agent A) Sources, fans, aurora and verdict.
   - Files: `AG/Scene/AuroraGeodeSceneCompiler.swift`.
   - Work: `Mesh.dialMark` with pips; per band a `Mesh.capsule`, its mark at the middle of the rod (plan R3) and the
     corner beads; curtains with their glyphs; ring, frame of 4 segments (plan R4) and diamond. One
@@ -298,7 +298,7 @@ the independent model.
     a rod. No second exit comparison.
   - Expected: the remaining tests of T-007 pass in T-024.
   - Requirements: FR-R03G2304-004, FR-R03G2304-005.
-  - Depends on: T-R03G2304-009.
+  - Depends on: T-R03G2304-009. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
 
 ## Phase 4: US2 — Bounded geometry on every tier (P1)
 
@@ -307,7 +307,7 @@ the independent model.
 **Independent test:** the batch plan of the 200 settings on every tier is within budget, and vertices fall from row to
 row.
 
-- [ ] T-R03G2304-011 [US2] (agent B) US2's tests.
+- [X] T-R03G2304-011 [US2] (agent B) US2's tests.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`.
   - Work:
     - `everySceneFitsItsTier`: 800 scenes, at most 22 draw calls and instances, no step-down.
@@ -321,15 +321,15 @@ row.
       row 3 (4,997), 4,900 throws `.budget(tier: 0, vertices: 4997)`; no part or shape is dropped.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-008, SC-R03G2304-002; US2-1, US2-2, US2-3.
-  - Depends on: T-R03G2304-007.
-- [ ] T-R03G2304-012 [US2] (agent A) Detail rows, budget and the two test seams.
+  - Depends on: T-R03G2304-007. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-012 [US2] (agent A) Detail rows, budget and the two test seams.
   - Files: `AG/Scene/AuroraGeodeScene.swift` (the table), `AG/Scene/AuroraGeodeSceneCompiler.swift`.
   - Work: `AuroraGeodeSceneDetail.table` (3,6,3,3 / 2,5,3,3 / 2,4,2,2 / 1,3,2,2), the budget lookup,
     `SceneRowPlan.firstFitting` from the tier's own row down, `compile(_:setting:tier:budget:)`; under `#if DEBUG ||
     VISUALCORE_AUTOMATION` `pieceMeshes(row:)` (14 pieces) and `rulesBoundParts(row:)` (22 parts).
   - Expected: T-011's tests pass in T-024.
   - Requirements: FR-R03G2304-008.
-  - Depends on: T-R03G2304-010.
+  - Depends on: T-R03G2304-010. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
 
 ## Phase 5: US3 — Well-formed meshes (P1)
 
@@ -337,7 +337,7 @@ row.
 
 **Independent test:** the shared validation with closure required finds no problem in any part of any compiled scene.
 
-- [ ] T-R03G2304-013 [US3] (agent B) US3's tests.
+- [X] T-R03G2304-013 [US3] (agent B) US3's tests.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`.
   - Work:
     - `everyPartIsClosed`: every part of the 800 scenes and of the five fixture scenes on four rows is valid with 0
@@ -350,8 +350,8 @@ row.
       side of length 1.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-002, FR-R03G2304-009, SC-R03G2304-001, SC-R03G2304-003; US3-1, US3-2; E1, E2, E4.
-  - Depends on: T-R03G2304-011.
-- [ ] T-R03G2304-014 [US3] (agent A) Closure, builder errors and bounds.
+  - Depends on: T-R03G2304-011. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-014 [US3] (agent A) Closure, builder errors and bounds.
   - Files: `AG/Scene/AuroraGeodeSceneCompiler.swift`.
   - Work: every part goes through `SceneMeshBuild.closed`; a failure becomes `.mesh(part: "<kind> <index>", reason:)`,
     a `PolytopeError` or `PolytopeMeshError` `.mesh(part: "crystal 0", reason:)`, caught before the call, since the
@@ -359,7 +359,7 @@ row.
     `MeshBounds.sphere(enclosing:)`.
   - Expected: T-013's tests pass in T-024.
   - Requirements: FR-R03G2304-001, FR-R03G2304-009.
-  - Depends on: T-R03G2304-012.
+  - Depends on: T-R03G2304-012. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
 
 ## Phase 6: US4 — The same scene everywhere, separate from the truth (P1)
 
@@ -368,7 +368,7 @@ row.
 **Independent test:** five pinned scene digests and all records digests are equal on the host and iOS 27.2 in debug; the
 play fingerprint is unchanged.
 
-- [ ] T-R03G2304-015 [US4] (agent B) Records and truth.
+- [X] T-R03G2304-015 [US4] (agent B) Records and truth.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`.
   - Work:
     - `recordsTextOfFxSmall`: the 16 lines of the spec at `3.1/3,2.1/5`, records digest `cf5aba27…`.
@@ -383,8 +383,8 @@ play fingerprint is unchanged.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-001, FR-R03G2304-006, FR-R03G2304-011, SC-R03G2304-004, SC-R03G2304-007; US4-1, US4-2;
     E8.
-  - Depends on: T-R03G2304-013.
-- [ ] T-R03G2304-016 [US4] (agent B) Cache, step check and replay.
+  - Depends on: T-R03G2304-013. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-016 [US4] (agent B) Cache, step check and replay.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`.
   - Work:
     - `cacheEqualsCompileAndCountsPartBuilds`: the five still levels and `r03-g23-wide` on four rows; `levelBuilds` once
@@ -397,8 +397,8 @@ play fingerprint is unchanged.
       path of contract §7 (5), tier 3, compiled twice and equal; each witness ends on `solved`.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-003, FR-R03G2304-010, FR-R03G2304-011, SC-R03G2304-005; US1-3, US4-1, US4-3.
-  - Depends on: T-R03G2304-015.
-- [ ] T-R03G2304-017 [US4] (agent B) Refusals and counterexamples.
+  - Depends on: T-R03G2304-015. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-017 [US4] (agent B) Refusals and counterexamples.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`.
   - Work:
     - `refusals`, nine cases with `r3-g23.scene`: tier −1 and 4; `sources` (one fewer, one more); `aim 1` (8), `aim 0`
@@ -414,16 +414,16 @@ play fingerprint is unchanged.
     - The nine rows of spec §Reasons that cannot fire are mapped to their tests in a comment table at the end.
   - Expected: they pass in T-024.
   - Requirements: FR-R03G2304-005, FR-R03G2304-012, SC-R03G2304-007; E5, E6, E10.
-  - Depends on: T-R03G2304-016.
-- [ ] T-R03G2304-018 [US4] (agent B) The pins and the compile-time probe.
+  - Depends on: T-R03G2304-016. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3)
+- [X] T-R03G2304-018 [US4] (agent B) The pins and the compile-time probe.
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift`, `AG/SceneTests/AuroraGeodeScenePinSetTests.swift`.
   - Work: `digestsArePinned` with five "RECORD" values, compared under `#if DEBUG`;
     `probeCompileTimeOfTheLargestLevel` (ag-077's target, tier 0; prints `PROBE compile-ms <value>`, asserts no time);
     `AuroraGeodeScenePinSetTests` with `noDigestIsRecord`. None of them reads `sweep`.
   - Expected: agent B's file holds 34 scene tests with the names of contract §7; the pin suite holds 1.
   - Requirements: FR-R03G2304-011, SC-R03G2304-005, SC-R03G2304-008; US4-1.
-  - Depends on: T-R03G2304-017.
-- [ ] T-R03G2304-019 [US4] (agent A) Validation, records and digests.
+  - Depends on: T-R03G2304-017. — Verified 2026-12-26: 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); five pins, compile-time probe printed
+- [X] T-R03G2304-019 [US4] (agent A) Validation, records and digests.
   - Files: `AG/Scene/AuroraGeodeSceneCompiler.swift`.
   - Work: tier → `boardReason` in `isBoard`'s order → budget lookup → one readout for parts and records, `readoutHash`
     and `judge` for the two closing lines → rows (contract §4).
@@ -431,8 +431,8 @@ play fingerprint is unchanged.
     over the texts of contract §3.
   - Expected: T-015's and T-017's tests pass in T-024.
   - Requirements: FR-R03G2304-001, FR-R03G2304-006, FR-R03G2304-011, FR-R03G2304-012.
-  - Depends on: T-R03G2304-014.
-- [ ] T-R03G2304-020 [US4] (agent A) The cache.
+  - Depends on: T-R03G2304-014. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
+- [X] T-R03G2304-020 [US4] (agent A) The cache.
   - Files: `AG/Scene/AuroraGeodeSceneCache.swift`.
   - Work: the designated `init(level:partCap:)` in the class body and the public convenience `init(level:)` (contract
     §2); level-only parts once per row; source, fan and aurora parts in `MeshCache(maxEntries: 256)` under the packed
@@ -440,15 +440,15 @@ play fingerprint is unchanged.
     type: a plain `catch` passes an `AuroraGeodeSceneError` on and turns anything else into `.mesh(part:reason:)`.
   - Expected: T-016's tests pass in T-024.
   - Requirements: FR-R03G2304-010, FR-R03G2304-011.
-  - Depends on: T-R03G2304-019.
-- [ ] T-R03G2304-021 [US4] (agent C) The probe's phase 2, drafted on a copy of the installed file.
+  - Depends on: T-R03G2304-019. — Verified 2026-12-26: build-scene and 37 scene and probe tests, exit 0 (host-scene, host-scene-a2, host-scene-r3); all 341 model lines equal
+- [X] T-R03G2304-021 [US4] (agent C) The probe's phase 2, drafted on a copy of the installed file.
   - Files: `AG/SceneTests/AuroraGeodeSceneProbeTests.swift`.
   - Work: `promisedLines` from agent B's statics, the 341 lines of contract §7 in its order and formats; `probeLines`
     prints each once and asserts the number per kind; `piecesAndRulesBound` reads `pieceMeshes` and `rulesBoundParts`
     and prints only a difference, as `PROBE error …`; `probeReplayCost` prints `PROBE replay-ms <ms>`, outside the 341.
   - Expected: 3 tests; row 10 agrees with `probe.txt` in T-026.
   - Requirements: FR-R03G2304-010, SC-R03G2304-001, SC-R03G2304-004.
-  - Depends on: T-R03G2304-005, T-R03G2304-006.
+  - Depends on: T-R03G2304-005, T-R03G2304-006. — Verified 2026-12-26: probe-r2 exit 0, 3 tests
 
 ## Phase 7: US5 — Real stills from the GL renderer (P2)
 
@@ -486,7 +486,7 @@ SHA-256.
 
 ## Phase 8: Host install, pins and commits (windows W2 and W3)
 
-- [ ] T-R03G2304-024 (lead) W2: install the scene.
+- [X] T-R03G2304-024 (lead) W2: install the scene.
   - Files: `Packages/ExperiencesRound03/Package.swift` (product and target `AuroraGeodeScene`, path
     `AuroraGeode/Scene`; the test target now depends on it); the seven scene and test files.
   - Work: compare every cross-agent name with the frozen list, then install. Read `git diff` of the manifest first.
@@ -497,8 +497,8 @@ SHA-256.
     AuroraGeodeSceneTests --skip AuroraGeodeScenePinSetTests`.
   - Requirements: FR-R03G2304-001, SC-R03G2304-001, SC-R03G2304-002, SC-R03G2304-003, SC-R03G2304-004,
     SC-R03G2304-007.
-  - Depends on: T-R03G2304-005, T-R03G2304-018, T-R03G2304-020, T-R03G2304-021.
-- [ ] T-R03G2304-025 (lead) The pins (pin rule).
+  - Depends on: T-R03G2304-005, T-R03G2304-018, T-R03G2304-020, T-R03G2304-021. — Verified 2026-12-26: build-scene exit 0; host-scene exit 0, 37 tests in 72.6 s, five digests printed
+- [X] T-R03G2304-025 (lead) The pins (pin rule).
   - Files: `AG/SceneTests/AuroraGeodeSceneTests.swift` (the five values of `pinnedDigests` only).
   - Work: run `host-scene-a2` on the same tree; when both logs hold the same five digests, write them in.
   - Expected: 37 tests, then 38, then 1; three runs with one set of digests; no "RECORD" is left. The tick names the
@@ -510,7 +510,7 @@ SHA-256.
   - Check: `pin-set` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     AuroraGeodeScenePinSetTests`.
   - Requirements: FR-R03G2304-011, SC-R03G2304-005; US4-1.
-  - Depends on: T-R03G2304-024.
+  - Depends on: T-R03G2304-024. — Verified 2026-12-26: host-scene and host-scene-a2 printed the same five digests; host-scene-r2 (exit 1) was started by mistake before they were written in and failed only in the pin suite (11 issues); repeated as host-scene-r3: exit 0, 38 tests; pin-set exit 0, 1 test. VisualCore tree 41019a64bb1f
 - [ ] T-R03G2304-026 (lead) The full probe, the copy check, the kernel and the scene commit.
   - Files: contracts/scene.md and data-model.md (installed names); the scene commit.
   - Work: compare row 10's log with `probe.txt` by the `diff` of quickstart §3. Read the scene diff for a force unwrap
