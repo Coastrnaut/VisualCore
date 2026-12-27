@@ -61,14 +61,14 @@ The five `PROBE still` hashes of both runs equal `SHA256SUMS`. `VC_RUN_AUDITS` s
 ```bash
 swift test --package-path Packages/ExperiencesRound03 --filter 'PendulumTimeglass|TimeLockLabyrinth'     # group e
 swift test --package-path Packages/ExperiencesRound03 \
-  --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver|PhaseGarden|MoireObservatory'
+  --filter 'PhasePrism|StandingWaveGarden|SinewaveSculptor|NeonMosaicRoute|WavefrontWeaver'
 ```
 
 ## Measured
 
 2026-12-26 (research §Measurements): `host-scene` 36 tests in 2 suites, `host-scene-r2` 37 in 3, `probe-r2` 343 lines
-equal to the model, `sim-27` 37 and 3 tests, five stills with coverage 1.0 and stray 0.0. The mirrors, `type-check-scan`
-and `compile-time` are open: after their checks.
+equal to the model, `sim-27` 37 and 3 tests, five stills with coverage 1.0 and stray 0.0. The mirrors
+take 291 s (group e) and 315 s (group c), `type-check-scan-r2` finds nothing slow, `compile-time` prints 18.652 ms.
 
 ## Close
 

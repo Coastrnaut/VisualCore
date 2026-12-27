@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "(HarmonicHelix|RippleClockwork|PrismSymphony|HarmonicArchipelago)(Save|ExperienceCore|PrivacyAudit)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicHelix|RippleClockwork|PrismSymphony|HarmonicArchipelago)(Save|ExperienceCore|PrivacyAudit)Tests'",
+  "elapsed_seconds": 54.936,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:09:17+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.nine-host-a.log",
+  "log_sha256": "89c4fac6fbb4439cbfe12bf8bec964a8e01ad620fc36139036be492fd8ba15c4",
+  "name": "nine-host-a",
+  "started": "2026-12-27T05:08:22+00:00",
+  "timed_out": false
+}

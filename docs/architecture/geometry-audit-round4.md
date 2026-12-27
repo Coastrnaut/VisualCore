@@ -246,7 +246,7 @@ committed by R03-F04, `c29ca9b9745098e35638635a152a3e856c99de977215a94ab2bd9f45c
 
 | Lift | Host suite | Tests | Host check | iOS 27.2 | iOS 26.5 |
 |---|---|---|---|---|---|
-| L1 | MeshFrameTests | 12 | `suite-frame`, exit 0 | `scenes-27-x`, exit 0 | `scenes-26-x`, exit 0 |
+| L1 | MeshFrameTests | 13 | `suite-frame-r2`, exit 0 | `scenes-27-x`, exit 0 | `scenes-26-x`, exit 0 |
 | L2 | PolytopeEdgesTests | 16 | `suite-edges`, exit 0 | `scenes-27-x`, exit 0 | `scenes-26-x`, exit 0 |
 | L3 | TickRibbonTests | 10 | `suite-ticks`, exit 0 | `scenes-27-x`, exit 0 | `scenes-26-x`, exit 0 |
 | L4 | MeshLoftTests | 8 | `suite-loft`, exit 0 | `scenes-27-x`, exit 0 | `scenes-26-x`, exit 0 |

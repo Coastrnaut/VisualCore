@@ -58,7 +58,8 @@ range is lengths 1e-150 … 1e150.
 
 ## Tests
 
-`Packages/VisualCore/Tests/VisualCoreScenesTests/MeshFrameTests.swift` (agent A, 12 tests):
+`Packages/VisualCore/Tests/VisualCoreScenesTests/MeshFrameTests.swift` (agent A, 13 tests, one of them
+`overflowIsReportedByTheMeshCheck`):
 - the four digests; the three placed cubes validate with `requireClosed: true`; texture coordinates and indices equal
   the input;
 - at least 6 refusals: origin, axis, scale 0 and NaN, axis length (1 + 1e-6), skew, the mirror (1, 0, 0), (0, 1, 0),

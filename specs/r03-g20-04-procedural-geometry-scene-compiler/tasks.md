@@ -574,7 +574,9 @@ record equals the rules.
     --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
     -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 27): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
-    Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`. — Verified 2026-12-27: type-check-scan-r2 exit 0 from removed module folders, no slow expression; compile-time exit 0, 1 test, PROBE scene-compile-ms tl-087 18.652 against 50 ms
+    Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests.probeCompileTimeOfTheLargestLevel`. — Verified
+    2026-12-27: type-check-scan-r2 exit 0 from removed module folders, no slow expression; compile-time exit 0, 1 test,
+    PROBE scene-compile-ms tl-087 18.652 against 50 ms
 - [X] T-R03G2004-040 The packaged-game manifests. Not due, adopted from f622e65c3: this gate changes no file that a
   packaged game links. — Verified 2026-12-26: not due, adopted from f622e65c3.
 - [X] T-R03G2004-041 (lead) Docs, with counts as the logs print them:
@@ -833,3 +835,29 @@ analyze amendments.
 - A46 (without a test): the edge case names two certified-impossible fixtures; the scene tests compile `r03-g20-cx-swap`
   only. `r03-g20-cx-hold` has no scene test here.
 - A47 (`docs`): T-041 is ticked, and its `docs` record is still to come, as its Verified line says.
+
+- A48 (2026-12-27, convergence; supersedes A46): `cxHold()` has its scene test, its pinned fingerprint and its expected
+  records (T-R03G2004-047).
+- A49 (2026-12-27, FR-R03G2004-011, SC-R03G2004-005): the five pins and the equality of host and iOS 27.2 are values of
+  the debug build. The optimiser changes last bits, so the digest test compares only in debug builds.
+- A50 (2026-12-27, spec clarification 2): the gap of 0.02 between exit ring and tile is that of the nominal radii. The
+  ring is a polygon and the tile's corners stand at 45°, so the least radial gap is 0.0152 at row 1 (18 segments) and
+  0.0057 at row 2 (12 segments). The shapes stay apart on every row; no geometry changes.
+
+## Phase 11: Convergence
+
+Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in shipped code;
+seven low gaps in tests, evidence and documents.
+
+- [ ] T-R03G2004-047 (lead) Pin the fingerprint of the rebuilt level `r03-g20-cx-hold`, compare its records with the
+  expected ones, and correct the comments ("five" literal levels; cell 0 is front left, row 0 is the front row), per
+  spec §Edge Cases and §Lessons (partial).
+- [ ] T-R03G2004-048 (lead) Repeat the host scene suite and record `pin-set-r2` after that edit, per the RECORD rule and
+  T-R03G2004-046 (partial).
+  - Check: `host-scene-r3` (argv of `host-scene`). Check: `pin-set-r2` (argv of `pin-set`).
+- [ ] T-R03G2004-049 (lead) Repeat the scene tests on iOS 27.2 from the next export, per SC-R03G2004-005 (partial).
+  - Check: `sim-27-r2` (argv of `sim-27` with the new export and result name).
+- [ ] T-R03G2004-050 (lead) Documents: the pins and the platform equality are debug-build values (FR-011); the gap
+  between exit ring and tile is nominal, with the per-row values; the lines of `research.md`, `quickstart.md`, `spec.md`
+  §Status and A46 that the later runs overtook; then record `docs`, per FR-R03G2004-011 and T-R03G2004-044
+  (contradicts).

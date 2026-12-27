@@ -138,7 +138,7 @@ are X-R03-G16's; the two iOS 26 steps of row 21 belong to the shared reference r
 Every story needs the lifts. The action roles of T-011 come here too, because the shared save cannot be compiled for
 Color Vaults without them (point P1).
 
-- [ ] T-R03G1608-003 [P] (agent B) Tests of lift L1, the optional last tick.
+- [X] T-R03G1608-003 [P] (agent B) Tests of lift L1, the optional last tick.
   - Files: `VCT/VisualCoreSimulationTests/PlayRestoreCheckTests.swift`,
     `VCT/VisualCoreExperienceTests/PuzzleSavePartsTests.swift` (additions only).
   - Work: six new tests, written from contracts/lifts.md §L1.
@@ -148,8 +148,8 @@ Color Vaults without them (point P1).
       `everyOtherTickValueIsDamaged` (missing, true, "0", 0.5, 1.0).
   - Expected: they do not compile before T-005 is installed and pass in T-007.
   - Requirements: FR-R03G1608-002, FR-R03G1608-012.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-004 [P] (agent B) Tests of lift L2, the guide records.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: installed in bf14fb4f7; lift-tick 13 + 27 = 40 tests, six of them new
+- [X] T-R03G1608-004 [P] (agent B) Tests of lift L2, the guide records.
   - Files: `PuzzleSessionTests.swift`, `PuzzleCorePartsTests.swift`, `PuzzleExperienceCoreTests.swift` in
     `VCT/VisualCoreExperienceTests` (additions only).
   - Work: nine new tests, one for each line of the table in contracts/lifts.md §L2.
@@ -161,8 +161,8 @@ Color Vaults without them (point P1).
       (`action.unknown-control`, digest unchanged).
   - Expected: no existing test is edited; all pass in T-007.
   - Requirements: FR-R03G1608-006, FR-R03G1608-012.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-005 [P] (agent A) Lift L1.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: installed in bf14fb4f7; lift-guide 64 tests in 3 suites, nine of them new
+- [X] T-R03G1608-005 [P] (agent A) Lift L1.
   - Files: `VC/VisualCoreSimulation/PlayRestoreCheck.swift`, `VC/VisualCoreExperience/PuzzleSaveParts.swift`.
   - Work: `tickIsPossible(_:movesSpent:isOpen:)`, `tickValue(_:)` and `tick(_:codes:)` exactly as in contracts/lifts.md
     §L1, with `///` docs.
@@ -170,8 +170,8 @@ Color Vaults without them (point P1).
       − 1 (open) or ≥ `movesSpent` (judged). `movesSpent` below 0 gives false, checked before the subtraction.
   - Expected: the existing `countersInRange` and `status` are not changed; T-003's tests pass.
   - Requirements: FR-R03G1608-002, FR-R03G1608-012.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-006 [P] (agent A) Lift L2.
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: installed in bf14fb4f7; lift-tick exit 0; countersInRange and status unchanged
+- [X] T-R03G1608-006 [P] (agent A) Lift L2.
   - Files: `PuzzleSession.swift`, `PuzzleCoreParts.swift`, `PuzzleExperienceCore.swift` in `VC/VisualCoreExperience`.
   - Work: `guideControls(finishedStep:)`, the requirement `recordsGuide` with the default false, the `controls` default,
     and the two cases of `apply(control:values:move:)` as in contracts/lifts.md §L2.
@@ -182,8 +182,8 @@ Color Vaults without them (point P1).
       fingerprint covers the tick is corrected if it still stands.
   - Expected: no other line of the session changes; T-004's tests pass.
   - Requirements: FR-R03G1608-006, FR-R03G1608-012.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-007 (lead) W1: install both lifts, update the API baseline, commit "lift".
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: installed in bf14fb4f7; lift-guide exit 0; the comment on the fingerprint is corrected
+- [X] T-R03G1608-007 (lead) W1: install both lifts, update the API baseline, commit "lift".
   - Files: the ten files of T-003 to T-006; `docs/api/visualcore-public-api.txt`.
   - Work: install; rows 4, 5, 6; row 7; read `git diff --numstat -- docs/api/visualcore-public-api.txt`; row 8.
     - Before row 9 remove the `VisualCoreSimulation*.build` and `VisualCoreExperience*.build` folders of
@@ -201,16 +201,16 @@ Color Vaults without them (point P1).
   - Check: `type-scan-vc` (row 9): `timeout 540 swift build --package-path Packages/VisualCore --build-tests
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-R03G1608-006, FR-R03G1608-012.
-  - Depends on: T-R03G1608-003, T-R03G1608-004, T-R03G1608-005, T-R03G1608-006.
-- [ ] T-R03G1608-008 [P] (agent A) Polar Waveglass adopts L1.
+  - Depends on: T-R03G1608-003, T-R03G1608-004, T-R03G1608-005, T-R03G1608-006. — Verified 2026-12-27: lift bf14fb4f7 (base 8c8dfb746); lift-tick 40, lift-guide 64, vc-host exit 0; api-update +5 lines, 0 deleted, api-after 6,597 declarations, 0 undocumented; type-scan-vc from removed module folders, no slow expression
+- [X] T-R03G1608-008 [P] (agent A) Polar Waveglass adopts L1.
   - Files: `R3/PolarWaveglass/Core/PolarWaveglassPlay.swift` (the block at `:441-448`),
     `R3/PolarWaveglass/Scene/PolarWaveglassSave.swift` (`:132`, `:155-162`).
   - Work: the three replacements of the table in contracts/lifts.md §L1, and the sentence of a `///` text or header that
     describes the private rule. The read of the tick stays between the `damaged` guards and the outcome's `invalidPlay`.
   - Expected: nothing else changes; no test, fixture, pin, control or code is edited.
   - Requirements: FR-R03G1608-012.
-  - Depends on: T-R03G1608-002.
-- [ ] T-R03G1608-009 (lead) W2: install the adoption, prove the nine games unchanged, commit "adopt".
+  - Depends on: T-R03G1608-002. — Verified 2026-12-27: installed in 03ce89613; the three contract replacements and their doc lines
+- [X] T-R03G1608-009 (lead) W2: install the adoption, prove the nine games unchanged, commit "adopt".
   - Files: the two files of T-008; `docs/apps/polar-waveglass/package-manifest.json` (row 13 writes it).
   - Work: row 13 runs before the commit, so the manifest is in the same commit. Then rows 10 to 12 and 14 to 17b; rows
     17a and 17b run one after the other.
@@ -244,7 +244,7 @@ Color Vaults without them (point P1).
   - Check: `nine-host-b` (row 17b): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
     '(ColorAlchemySpires|BesselFountain|GradientLocksmith|PhasePrism|PolarWaveglass)(Save|ExperienceCore|PrivacyAudit)Tests'`.
   - Requirements: FR-R03G1608-012, SC-R03G1608-005.
-  - Depends on: T-R03G1608-007, T-R03G1608-008.
+  - Depends on: T-R03G1608-007, T-R03G1608-008. — Verified 2026-12-27: adopt 03ce89613; polar-host 40 + 39 = 79 tests in 6 suites; both pin ranges equal 8c8dfb746; polar-manifest-since 2 allowed changes; nine-unedited empty; nine-not-opted-in the nine cores; nine-host-a 12 suites, nine-host-b 15 suites
 - [ ] T-R03G1608-010 (lead) The reference regression, in two chunks from a fresh clone.
   - Files: `<clone>` only.
   - Work: make the clone outside the documents folder after the commits of T-007 and T-009, with the submodule's build

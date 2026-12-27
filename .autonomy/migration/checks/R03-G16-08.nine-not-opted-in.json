@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "-L",
+    "recordsGuide",
+    "--",
+    "Packages/ExperiencesRound03/*/Scene/*ExperienceCore.swift"
+  ],
+  "command": "git grep -L recordsGuide -- 'Packages/ExperiencesRound03/*/Scene/*ExperienceCore.swift'",
+  "elapsed_seconds": 0.015,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:08:22+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.nine-not-opted-in.log",
+  "log_sha256": "05cb8613b35a603a6652bfb30802bcf4c2fd94ac4933ceb04368667ac4cb837a",
+  "name": "nine-not-opted-in",
+  "started": "2026-12-27T05:08:22+00:00",
+  "timed_out": false
+}

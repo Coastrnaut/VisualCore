@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "8c8dfb746",
+    "--",
+    "Packages/ExperiencesRound03/HarmonicHelix",
+    "Packages/ExperiencesRound03/RippleClockwork",
+    "Packages/ExperiencesRound03/PrismSymphony",
+    "Packages/ExperiencesRound03/HarmonicArchipelago",
+    "Packages/ExperiencesRound03/ColorAlchemySpires",
+    "Packages/ExperiencesRound03/BesselFountain",
+    "Packages/ExperiencesRound03/GradientLocksmith",
+    "Packages/ExperiencesRound03/PhasePrism",
+    "Packages/ExperiencesRound03/PolarWaveglass",
+    ":(exclude)Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift",
+    ":(exclude)Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift"
+  ],
+  "command": "git diff --exit-code --stat 8c8dfb746 -- Packages/ExperiencesRound03/HarmonicHelix Packages/ExperiencesRound03/RippleClockwork Packages/ExperiencesRound03/PrismSymphony Packages/ExperiencesRound03/HarmonicArchipelago Packages/ExperiencesRound03/ColorAlchemySpires Packages/ExperiencesRound03/BesselFountain Packages/ExperiencesRound03/GradientLocksmith Packages/ExperiencesRound03/PhasePrism Packages/ExperiencesRound03/PolarWaveglass ':(exclude)Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift' ':(exclude)Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift'",
+  "elapsed_seconds": 0.016,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:08:22+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.nine-unedited.log",
+  "log_sha256": "08f34aa9aa6707222a6ef3058e632af76ed8f46760c6ad0eb1ded1df7161d65b",
+  "name": "nine-unedited",
+  "started": "2026-12-27T05:08:22+00:00",
+  "timed_out": false
+}

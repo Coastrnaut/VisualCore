@@ -90,6 +90,6 @@ From the run-check records (2026-12-26; `elapsed_seconds`, each exit 0 unless no
 | `sim-27-x` | 160.1 s; 38 tests in 3 suites and 3 in 1; five digests equal to the host |
 | `stills-27-x` / `stills-copy-equal-27` | 21.9 s, 3 tests / worst 0/255 over 5 stills |
 | `documented-decls` | 286 declarations, 0 undocumented |
-| `type-check-scan` | after type-check-scan |
-| `compile-time` (release, pg-096) | after compile-time |
+| `type-check-scan-r2` | from removed module folders; no slow expression |
+| `compile-time` (release, pg-096) | 12.390 ms (limit 50) |
 | Scene digests and stills on iOS 26.5 | after X-R03-G21 |

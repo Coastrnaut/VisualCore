@@ -60,4 +60,5 @@ VisualCoreScenes | func | public static func beads(at centres: [Vec3], shapes: [
 ## Branch
 
 The lift branch was taken: this gate installed the builder with `SpokeLayout` first (`f622e65c3`), and R03-G20-04
-adopts both. Row F4 was not run. The adopt branch stays described in plan §Adopt branch as the alternative not taken.
+adopts both. Row F4 (`adopt-beads`) was not needed; it was run later and exits 0. The adopt branch stays described in
+plan §Adopt branch as the alternative not taken.

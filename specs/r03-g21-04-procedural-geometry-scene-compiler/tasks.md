@@ -608,7 +608,9 @@ record equals the rules.
     --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc
     -warn-long-expression-type-checking=100`.
   - Check: `compile-time` (row 28): `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path
-    Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel`. — Verified 2026-12-27: type-check-scan-r2 exit 0 from removed module folders, no slow expression; compile-time exit 0, 1 test, PROBE scene-compile-ms pg-096 12.390 against 50 ms
+    Packages/ExperiencesRound03 --filter PhaseGardenSceneTests.probeCompileTimeOfTheLargestLevel`. — Verified
+    2026-12-27: type-check-scan-r2 exit 0 from removed module folders, no slow expression; compile-time exit 0, 1 test,
+    PROBE scene-compile-ms pg-096 12.390 against 50 ms
 - [X] T-R03G2104-042 (lead) Nothing else changed: `git show --stat` of the gate's commits names no path of
   §Conventions "Not touched"; the group that runs `PhaseGarden` is printed; no packaged manifest names a changed path.
   - Expected: exit 0 ten times; row 36 prints exactly one line, the filter of the group measured in T-036; each manifest
@@ -616,7 +618,9 @@ record equals the rules.
   - Check: `pg-in-group` (row 36): `git grep --no-index -n -E -e "filter: '.*PhaseGarden" --
     .github/workflows/ci.yml`.
   - Checks (rows 37 … 45), each `git grep --no-index -L -F -e PhaseGarden -e PendulumTimeglass -e VisualCoreScenes -e
-    MeshPlacement -e SpokeLayout -- <file>`: — Verified 2026-12-27: the scene commits name no path of Not touched; pg-in-group prints one line, 'PhaseGarden|MoireObservatory' (group g); nine manifest-none checks exit 0, each lists its file
+    MeshPlacement -e SpokeLayout -- <file>`: — Verified 2026-12-27: the scene commits name no path of Not touched;
+    pg-in-group prints one line, 'PhaseGarden|MoireObservatory' (group g); nine manifest-none checks exit 0, each lists
+    its file
 
   | Row | Name | `<file>` |
   |---|---|---|
@@ -940,10 +944,27 @@ Until then no document states an iOS 26.5 result for this scene.
 | SC-R03G2104-005 | `digestsArePinned`, `replayGivesOneScenePerLoop`, `witnessStepsRebuildOnlyTheirParts`; `probe-r2`, `sim-27-x`; iOS 26.5 after X-R03-G21 |
 | SC-R03G2104-006 | `stillsMatchTheCPUCoverage`; `stills-27-x`, `stills-copy-equal-27`; iOS 26.5 after X-R03-G21 |
 | SC-R03G2104-007 | `refusals`, `refusalPopulation`, `compilingLeavesThePlayStateUnchanged`, `counterexamples` |
-| SC-R03G2104-008 | simulator `sim-27-x`; compile time after compile-time; CI group g 150 s |
+| SC-R03G2104-008 | simulator `sim-27-x`; compile time 12.390 ms; CI group g 150 s |
 | US1 1, 2, 3 | the shape tests of FR-002 … 007; `witnessStepsRebuildOnlyTheirParts` |
 | US2 1, 2, 3 | `everySceneFitsItsTier`; `rowsShrink` and the shape tests on all four rows; `stepDownSeam` |
 | US3 1, 2 | `everyPartIsClosed`; `counterexamples` |
 | US4 1, 2, 3 | `digestsArePinned`, `sim-27-x` (iOS 26.5 after X-R03-G21); `compilingLeavesThePlayStateUnchanged`, `stillsMatchTheCPUCoverage` (drawn); `readoutIsTheCores` |
 | US5 1, 2 | `stillsMatchTheCPUCoverage` (iOS 26.5 after X-R03-G21); `releaseAndRebuild`, `failureDrawsNothingPartial` |
 | Edge cases | the tests of the tasks in §Coverage's edge-case table, all in `host-scene-r2`; memory warning, lost context and GL failure in `sim-27-x` |
+
+- A44 (2026-12-27, convergence; supersedes parts of A27 and A42): row F4 `adopt-beads` was run later and exits 0, though
+  the lift branch stands. `type-check-scan-r2` replaces the first scan, which compiled nothing. `compile-time` prints
+  12.390 ms. Group c was measured without Phase Garden (315 s), group g with it (277 s).
+- A45 (2026-12-27, FR-R03G2104-011, SC-R03G2104-005): the five pins and the equality of host and iOS 27.2 are values of
+  the debug build. The optimiser changes last bits, so the digest test compares only in debug builds (research D11).
+
+## Phase 11: Convergence
+
+Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in the code, the
+tests or the assertions; two low gaps in evidence and documents.
+
+- [ ] T-R03G2104-049 (lead) Refresh the lines that later runs overtook (compile time, type-check scan, rows with a
+  record, F4, the test file's line count) and say in an amendment that the pins are debug-build values, per
+  T-R03G2104-046
+  (partial).
+- [ ] T-R03G2104-050 (lead) Record `docs-r2` after the last document edit, per plan §Run-checks (missing).

@@ -185,7 +185,8 @@ lift, the Pendulum Timeglass forwarding and a draft of the two scene files. Resu
 
 - **Decision**: printed, not asserted (SC-008), release build with `-DVISUALCORE_AUTOMATION`. R03-G19-04 measured
   pt-093's target at 8.246 ms with 6,726 vertices at row 0; tl-087's target has 15,438, so about 19 ms by vertices,
-  under 50 ms (scratch debug 165 ms). The release value is open: after `compile-time`. The tick compares the printed
+  under 50 ms (scratch debug 165 ms). The release value is 18.652 ms (`compile-time`, 2026-12-27). The tick compares the
+  printed
   time with 50 ms and records a finding above it.
 
 ### D12 — Probe
@@ -218,8 +219,8 @@ also did other work, so times are not benchmarks. Nothing here is a device measu
 | `stills-27` | 0 | 18.9 s | 3 tests in 1 suite, 1.5 s |
 | `stills-copy-equal` | 0 | 0.2 s | worst 0/255 over 5 stills; `SHA256SUMS` ok |
 | `ci-mirror-e`, `ci-mirror-c-r2` | exit 0 | 290 s; 455 s | then g split off, c 315 s |
-| `type-check-scan` | after `type-check-scan` | — | — |
-| `compile-time` (tl-087, release) | after `compile-time` | — | — |
+| `type-check-scan-r2` | 0 | 9.0 s | from removed module folders; no slow expression |
+| `compile-time` (tl-087, release) | 0 | 1 test | 18.652 ms against 50 ms |
 
 Scene digests at the targets and escape ticks, tier 0; the same in `host-scene`, `host-scene-a2`, `host-scene-r2` and
 `sim-27`, and pinned in `TimeLockLabyrinthSceneTests.pinnedDigests`:

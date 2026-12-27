@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "(ColorAlchemySpires|BesselFountain|GradientLocksmith|PhasePrism|PolarWaveglass)(Save|ExperienceCore|PrivacyAudit)Tests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter '(ColorAlchemySpires|BesselFountain|GradientLocksmith|PhasePrism|PolarWaveglass)(Save|ExperienceCore|PrivacyAudit)Tests'",
+  "elapsed_seconds": 14.615,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:09:32+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.nine-host-b.log",
+  "log_sha256": "96c1f404e9dfc76573a06c911827e87aaf256c2ac21100540d71f466fd8bf007",
+  "name": "nine-host-b",
+  "started": "2026-12-27T05:09:17+00:00",
+  "timed_out": false
+}

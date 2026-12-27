@@ -44,7 +44,7 @@ change); script tests in three parts.
 tests; the experience target is empty on macOS (`#if os(iOS)` as Pendulum Timeglass's).
 **Project Type**: shared-package lift plus a game's scene and experience targets in `Packages/ExperiencesRound03`.
 **Performance Goals**: SC-R03G2104-008 compile of the largest curriculum scene (pg-096 target, tier 0) printed in a
-release run (`compile-time`; measured value: after compile-time); estimate under 15 ms on this Mac (Pendulum Timeglass's
+release run (`compile-time`; measured value 12.390 ms); estimate under 15 ms on this Mac (Pendulum Timeglass's
 largest, 8,312 vertices, 7.0 ms; scaled by vertex count). Debug test suites under 540 s per run (longest `pt-unchanged`,
 192.1 s).
 **Constraints**: closed, non-degenerate meshes on every part; every scene within `FamilyBudget.round3(.temporalPuzzles,
@@ -107,7 +107,7 @@ specs/r03-g21-04-procedural-geometry-scene-compiler/
 | `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift` (constants, part builders, records, compile, camera, rules bound seam) | agent B | new | 756 |
 | `Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift` | agent B | new | 238 |
 | `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneFixtures.swift` (sweep, tick sweep, step rows, cache walk statics; fixture helpers) | agent C | new | 1,208 |
-| `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift` (US1 … US4, pins) | agent C | new | 1,589 |
+| `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift` (US1 … US4, pins) | agent C | new | 1,593 |
 | `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenScenePinSetTests.swift` | agent C | new | 19 |
 | `Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneProbeTests.swift` (phase 1 and 2) | agent D | new | 442 |
 | `Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift` | agent E | new | 205 |
@@ -336,7 +336,8 @@ branch:** the eight [L] rows are not run, F4 is: 42 planned rows. A mirror that 
 stills on iOS 26.5, writes `stills/ios26` and compares the runtimes (`compare_stills.py --dir`, 2/255). Nine manifests
 at the base: bessel-fountain, color-alchemy-spires, gradient-locksmith, harmonic-archipelago, harmonic-helix,
 phase-prism, polar-waveglass, prism-symphony, ripple-clockwork. A `docs-r2` follows any document edit after row 31;
-`host-scene-r3` follows any source edit after row 17. Rows 21, 27, 28 and 32 … 47 have no record at reconcile.
+`host-scene-r3` follows any source edit after row 17. At convergence (2026-12-27) rows 32 … 35, 46 and 47 are still to
+come; row 21 is replaced by the move to CI group g.
 
 ## Order of work
 

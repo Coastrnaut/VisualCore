@@ -470,7 +470,8 @@ from the logs. The full list is quickstart §Measured values.
   `probeLines` reports 112.1 s, the 14 tests that read `sweep` about 110 s, `everyTickCompiles` 103.5 s and
   `witnessStepsRebuildOnlyTheirParts` 98.0 s; the other scene tests report 56.8 s each. No test was shortened and
   nothing is asserted on time. No run came near 540 s, so none was split.
-- **Compile time (SC-R03G2104-008):** after compile-time. The debug values of `PROBE scene-compile-ms pg-096` printed
+- **Compile time (SC-R03G2104-008):** 12.390 ms for pg-096 in release (`compile-time`, 2026-12-27). The debug values of
+  `PROBE scene-compile-ms pg-096` printed
   inside parallel runs (429.5, 214.3 and 418.4 ms on the host, 616.1 ms on iOS 27.2) are not that figure.
 - **Model:** the 342 promised lines equal `probe.txt` in every full run, so the counts in those lines (scenes, row
   sums, rules bound, cached keys, steps, bounds, memory) are now also printed by the installed code.

@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g09.polar-waveglass",
+    "--since",
+    "8c8dfb746",
+    "--allow",
+    "Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift",
+    "Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g09.polar-waveglass --since 8c8dfb746 --allow Packages/ExperiencesRound03/PolarWaveglass/Core/PolarWaveglassPlay.swift Packages/ExperiencesRound03/PolarWaveglass/Scene/PolarWaveglassSave.swift",
+  "elapsed_seconds": 0.06,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:08:22+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.polar-manifest-since.log",
+  "log_sha256": "fdf1f5a6121e097e8f55fd5adc21c53d7539c6c6b44434a2e1ecfc365ee3c690",
+  "name": "polar-manifest-since",
+  "started": "2026-12-27T05:08:22+00:00",
+  "timed_out": false
+}

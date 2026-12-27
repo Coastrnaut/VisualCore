@@ -455,7 +455,8 @@ While this gate is open, no other gate edits `MeshPlacement.swift`, `PolytopeMes
     reference-build-projectm-ios-sim reference-clean`.
   - Check: `reference-2-x` (row 37): `python3 <clone>/scripts/release_check.py --only
     reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27
-    projectm-reference-ios26`. — Verified 2026-12-26: (tree of `Packages/VisualCore`: 719f73e24) `reference-1` 3/3 and `reference-2-x-r2` 4/4 steps passed on a
+    projectm-reference-ios26`. — Verified 2026-12-26: (tree of `Packages/VisualCore`: 719f73e24) `reference-1` 3/3 and
+    `reference-2-x-r2` 4/4 steps passed on a
     clone of the tree with both forwards. The first `reference-2-x` (exit 1) had been given a clone without
     `Harnesses/`: its two rendering steps passed, the two harness steps found no project; the rerun is the same clone
     with the folder added.
@@ -613,7 +614,8 @@ The whole-package run and the reference regression (T-032, T-033) stand in Phase
   - The public declarations of the four new files equal the contracts' signatures; `git show --stat` of the gate's
     commits names no `Package.swift`, `project.yml`, `ci.yml`, `Vendor/angle` or `External/projectm-ios` path.
   - Requirements: FR-R04F04-010, -012. Depends on: T-026, T-029, T-034, T-035.
-  - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed. — Verified 2026-12-26: ten documents reconciled (I18 … I31) in bb6374af0; the overflow case found without a test has one (`suite-frame-r2`, 13 tests).
+  - Expected: `docs-r2` (the argv of row 39) exits 0 when a document changed. — Verified 2026-12-26: ten documents
+    reconciled (I18 … I31) in bb6374af0; the overflow case found without a test has one (`suite-frame-r2`, 13 tests).
 - [ ] T-R04F04-037 (lead) Run `/speckit-converge`, then `/speckit-implement` for what it appended, each through its
   skill, until converge appends nothing.
   - A task that changes `VCS` or `VCST` repeats rows 12, 16, 19, 22, 29, 30, 33 and 49 under their next names, and rows
@@ -863,3 +865,20 @@ No box, tick or source is changed by this section.
 
 **Open at reconcile:** `script-tests-a`, `-b`, `-c` (T-034), `ci-read` (T-035), `docs-r2` (T-036), `pins-core-r2`,
 `audit-probe-r2` and `catalog` (T-038).
+
+- **I32 (2026-12-27, convergence; corrects I25)**: `10d8407c5` added `overflowIsReportedByTheMeshCheck` to
+  `MeshFrameTests` (13 tests, `suite-frame-r2`), so the `Tests` tree changed after the regression. `Sources` changed by
+  one comment line only; the reference regression needs no new run.
+
+## Phase 11: Convergence
+
+Round 1 (2026-12-27, an independent reader; code against spec, plan, tasks and constitution): no gap in the code; three
+gaps in evidence and documents.
+
+- [ ] T-R04F04-039 (lead) Correct the counts after the overflow test: `contracts/l1-frame-placement.md` and
+  `docs/architecture/geometry-audit-round4.md` name 13 tests with `suite-frame-r2`, and an amendment corrects I25, per
+  contract L1 §Tests (partial).
+- [ ] T-R04F04-040 (lead) Run the frame suite with `overflowIsReportedByTheMeshCheck` once on iOS 27.2 from the next
+  export, per spec edge case L1 overflow (partial).
+  - Check: `suite-frame-27` : the export's `scripts/xcodebuild_package.py` with `--only-testing` of `MeshFrameTests`.
+- [ ] T-R04F04-041 (lead) Record `docs-r2` (argv of row 39) after the last document edit, per T-R04F04-036 (partial).

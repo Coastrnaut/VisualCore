@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Implemented; close pending (2026-12-27)
 
 **Ledger gate**: R03-G20-04 (migration ledger, game feature of experience R03-G20) · FR-R03G2004-###,
 SC-R03G2004-###, T-R03G2004-###
@@ -226,7 +226,8 @@ judgement digests) and re-runs the R03-G20-03 decoder checks on all 100 entries.
     one square frame (the same band with 4 segments) at the contact: on the shared cell at y_t, or for a swap halfway
     between the two cells at 1.60 + 0.25 (t − 0.5).
   - Shapes merged into one part never share a position (model gaps: echoes of one body 0.05 at least (0.25 − 0.10 −
-    0.10); sweep prisms 0.20; route tiles 0.43; the exit ring 0.02 outside its tile; door panel 0.02 inside the
+    0.10); sweep prisms 0.20; route tiles 0.43; the exit ring 0.02 outside its tile (nominal radii; as a polygon at
+    least 0.0057); door panel 0.02 inside the
     posts, lintel 0.02 above them; dial hub at least 0.10 inside the ring; badge and tag 0.01 above rail and cube;
     escape rings 0.19 apart; cursor pointers 1 apart (one θ for every dial) and at least 0.42 below the capsule).
     Shapes of different parts may interpenetrate (a traveler in a doorway, a sweep echo and a path echo in one cell at

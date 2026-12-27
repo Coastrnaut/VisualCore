@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "8c8dfb746",
+    "--",
+    "Packages/VisualCoreRendering",
+    "External",
+    "Vendor"
+  ],
+  "command": "git diff --exit-code --stat 8c8dfb746 -- Packages/VisualCoreRendering External Vendor",
+  "elapsed_seconds": 0.114,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:09:32+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.vcr-unchanged.log",
+  "log_sha256": "4c92c9ba2200b3279e4137d7f2ab7dcca53f486d8ddcf63d8ba4a6ec4b55cc6c",
+  "name": "vcr-unchanged",
+  "started": "2026-12-27T05:09:32+00:00",
+  "timed_out": false
+}
