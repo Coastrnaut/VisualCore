@@ -5,7 +5,8 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 
 ## Prerequisites
 
-- R03-G21-04, R03-G17-05 and R03-G19-05 recorded, and `GhostTrail` in HEAD (row 4 lists both halves).
+- R03-G21-04, R03-G17-05 and R03-G19-05 recorded, and `GhostTrail` in HEAD (row 4 lists both halves). While row 4 exits
+  1 only rows 1, 2, 3 and 5 can run (plan §GhostTrail branches).
 - `python3 scripts/verify_environment.py` passes; the iOS 27.2 runtime is installed.
 - `pgrep -fl 'xcodebuild|swift-build|swift-test|swift-frontend'` prints nothing.
 
@@ -14,14 +15,16 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 1. **Model** (row 2): `python3 -I -B .autonomy/private/lead-scripts/g2105/run_all.py`. Expect `74 of 74 checks passed`
    and prediction digest `c3ca26672538b13987dcc8a2763077e7746fdeb2780e30f9e2a82a2303443516`, in about 21 s.
 2. **Look on the host** (rows 9 … 11): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-   PhaseGardenLookTests`. Expect look digest `7e22c576…7e38a35`, twice, before the pin.
-3. **Scene unchanged** (rows 12 … 14): all suites of the scene target pass, the five scene digests stand.
-4. **Simulator** (rows 22 … 24): build once in the export, then the look and the safety run, without the write switch.
-   Expect 28 grids within 2/255, moved vertices within 0.5 px, at most 32 uniform vectors, at most 3 flashes per
-   window, 0 leaked GPU objects.
+   PhaseGardenLookTests`. Expect 23 tests and look digest `7e22c576…7e38a35`, twice, before the pin. Exit 0 without the
+   line `Test run with 23 tests` proves nothing.
+3. **Scene unchanged** (rows 12 … 14): 63 tests of the scene target pass, the five scene digests stand.
+4. **Simulator** (rows 22 … 24): build once in the export, the first compile of the iOS files; push only after it
+   passed. Then the look and the safety run, without the write switch: 24 and 5 tests, then 12. Expect 28 grids within
+   2/255, moved vertices within 0.5 px, at most 32 uniform vectors, at most 3 flashes per window, 0 leaked GPU objects.
 5. **Stills** (rows 25 … 28): set `TEST_RUNNER_VC_WRITE_STILLS` in that shell to the absolute path of the export's
-   `docs/apps/phase-garden/stills-lit/ios27` and run `PhaseGardenLitStillTests` alone. Copy the PNGs, write
-   `SHA256SUMS`, compare with limit 0. Read `lit-order` and `glow-band` in the log.
+   `docs/apps/phase-garden/stills-lit/ios27` and run `PhaseGardenLitStillTests` alone (5 tests). Copy the PNGs, write
+   `SHA256SUMS`, compare with limit 0. Read `lit-order` and `glow-band` in the log: at least 0.02 at 512 px for pg-001,
+   pg-021 and pg-061 and at 1,024 px for pg-041 and pg-081.
 6. **Look at the five stills** at full size and record one sentence each:
 
    | Still | Must be readable |
@@ -32,9 +35,10 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
    | pg-061 tick 10 (meadow) | three lit heads; the sync ring brighter than the thin hold ring outside it |
    | pg-081 tick 7 (lilac) | 26 of 30 petals raised, the newest brightest; three lit beads |
 
-7. **Drawn checks** (row 25, not stored): pg-042's step 6 → 7 at frames 9 and 15 is byte-equal both ways, full ring at
-   9, light at 15; pg-022 at tick 1 and pg-005's start at tick 4 have open dark corollas; pg-061's start at tick 6 has
-   a red frame and a grey flower; pg-001 at tick 4 has a lit hold ring.
+7. **Drawn checks** (row 25, not stored): pg-042's step 6 → 7 at frames 9 and 15 is byte-equal both ways; at 9 the
+   missing petals have risen by 0.83 and nothing is open (the ring is full from frame 11), at 15 the head is light;
+   pg-022 at tick 1 and pg-005's start at tick 4 have open dark corollas; pg-061's start at tick 6 has a red frame and a
+   grey flower; pg-001 at tick 4 has a lit hold ring.
 8. **Close**: rows 29 … 39 in order; script tests and the CI mirror each run alone; `catalog` last.
 
 ## Failure hints

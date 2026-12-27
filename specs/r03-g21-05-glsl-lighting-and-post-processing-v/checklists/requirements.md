@@ -61,7 +61,8 @@ A ticked item was checked by the drafting agent on the text of spec.md; the lead
 ## Notes
 
 - The (C) figures come from two drafting scripts that import the independent models of R03-G21-04 and R03-G19-05. This
-  gate's own model has not run; it re-derives each figure before a test relies on it.
-- Not predicted: pixel areas, the glow band's gain, flashes on pixels, uniform vector counts and the look digest. If the
-  glow band misses 0.02, the glow setting or the levels change before the digest is pinned.
+  gate's own model ran at the plan step and re-derived 118 of them without a difference.
+- That model also predicts pixel areas, the glow band's gain, flashes, uniform vector counts and the look digest; the
+  simulator run measures them. If the glow band still misses 0.02 at the sizes of SC-005, the value is explained and no
+  level is raised (plan, ruling R4).
 - Implement cannot start before R03-G21-04 is recorded and `GhostTrail` exists with a band rule over a scalar.

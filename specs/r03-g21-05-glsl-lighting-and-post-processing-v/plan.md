@@ -25,8 +25,9 @@ same frames, and one light that only the winning bloom gives.
 
 - **Language/Version**: Swift 6 strict concurrency; GLSL ES 3.00 through the shared expansion.
 - **Primary dependencies**: VisualCoreScenes, Math and Simulation (present). `PhaseGardenScene` gains
-  VisualCoreShaderSource, EffectsGraph, Parameters and Diagnostics; `PhaseGardenExperience` and its tests the same
-  four and VisualCoreEffects (iOS only). The experience tests already have VisualCoreTestSupport.
+  VisualCoreShaderSource, EffectsGraph, Parameters and Diagnostics, and `PhaseGardenSceneTests` the same four and
+  VisualCoreTestSupport; `PhaseGardenExperience` and its tests the same four and VisualCoreEffects (iOS only). The
+  experience tests already have VisualCoreTestSupport.
 - **Storage**: none at run time; five PNGs and `SHA256SUMS` as evidence.
 - **Testing**: Swift Testing on macOS for the pure targets; `xcodebuild_package.py` on the iOS 27.2 simulator.
 - **Target platform**: iOS and iPadOS 26.5 and later; macOS host for the pure targets.
@@ -48,7 +49,7 @@ same frames, and one light that only the winning bloom gives.
 | II App-neutral public API | pass: game types stay in the game's targets | pass: no shared declaration added |
 | II-a Preserve the reference | pass: no shared source changes | pass: no regression run is due unless R2 is ruled as a lift |
 | III GPU lifecycle and threads | pass: main actor, shared lifecycle | pass: loss, resize and memory warning tested with 0 leaks |
-| IV Host-testable, test-first | pass: look, codes, states and twin are pure | pass: 23 named host tests; digest pinned after two agreeing runs |
+| IV Host-testable, test-first | pass: look, codes, states and twin are pure | pass: 23 named look tests; digest pinned after two agreeing runs |
 | V Implementation before devices | pass: simulator only | pass |
 | VI Evidence over assertion | pass: figures are tagged | pass: rows whose exit code proves nothing are named |
 | VII Native, accessible UI | pass: Reduce Motion, Reduce Flashing, no state by colour alone | pass: R8 names one weak cue; audits wait for devices |
@@ -65,9 +66,10 @@ same frames, and one light that only the winning bloom gives.
 
 ```text
 specs/r03-g21-05-glsl-lighting-and-post-processing-v/
-├── spec.md, checklists/requirements.md          (exist)
+├── spec.md, checklists/requirements.md, checklists/look.md   (exist)
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/look.md, contracts/motion.md, contracts/shaders.md
+├── contracts/held-share.md                       (only with a lift window)
 └── tasks.md                                      (tasks step)
 ```
 
@@ -194,42 +196,78 @@ memory warning calls `releaseGPU()`; `teardown` leaves 0 objects. All through `L
 
 Coded copies at most 989,024 bytes on row 0 at the rules bound (M); a petal part's reordered index list at most 7,488
 bytes (12 petals of 52 triangles); uniforms below 1 KB per draw; frame, depth and glow targets about 57 MB at 1,290 ×
-2,796 px (arithmetic of R03-G19-05, S). Released on a memory warning. The 1,024-px measuring draw of R4 exists in
-tests only.
+2,796 px (arithmetic of R03-G19-05, S). Released on a memory warning.
+
+**The 1,024-px measuring draws of R4** exist in one test, `glowBandAndDarkBackdrop` (row 25): 2 scenes at tiers 0 and 3,
+before and after the glow, 8 frames. A frame's targets take at most about 28 MiB (E: three colour and three depth
+targets at 4 bytes a pixel, two half-size blur targets at 8), far below the 256 MiB effect quota; the two pictures of a
+pair take 8 MiB. The CPU side builds coverage masks only (1 byte a pixel, 1 MiB each): a per-pixel sample record as in
+`TimeglassFootprint` (96 bytes) would take 96 MiB at this size and stays at 512 px. One host lives at a time and is
+destroyed before the next. With these 8 frames the test draws 1.6 times the pixels it would draw with all 20 frames at
+512 px, so row 25's estimate stands (E); its log gives the test's time.
 
 ## GhostTrail branches
 
 | | A: `GhostTrail` is in HEAD | B: it is not |
 |---|---|---|
-| Test | row 4 lists one Swift and one GLSL declaration | row 4 fails with exit 1 |
-| Drafting | from HEAD | from R03-G20-05's contract, in scratch copies only |
-| Installs | as planned | wave 1 and later wait for the lift commit; rows 1 … 3 may run |
-| Afterwards | — | row 4 is repeated as `ghost-present-r2`; the drafts are compared with the committed signatures |
+| Test | row 4 exits 0 and lists one Swift and one GLSL declaration | row 4 exits 1 and prints nothing |
+| Rows that can run | 1 … 39 in order | 1, 2, 3 and 5 pass; 4 is recorded as a failed attempt; 6 … 39 wait |
+| Drafting | from HEAD | wave 1 in scratch copies only, from R03-G20-05's committed `ghost-trail.md` |
+| Installs | as planned | wave 2 and later wait for the lift commit |
+| Afterwards | — | row 4 passes as `ghost-present-r2`, row 1 is repeated on the same `<base>`; the drafts are compared with the committed signatures |
+
+**Rule for the tasks.** No task that runs before the lift commit installs, builds, tests or commits a file that names
+`GhostTrail` or `vc_ghost`. The one task that repeats row 4 stands between those tasks and wave 2. A scratch draft
+compiles only beside a scratch copy of the drafted lift, which this gate never commits. Its contract is
+committed (`db2b96377`) and both patterns of row 4 match it; the signatures stay a proposal until row 4 passes.
 
 Never a second copy, in neither branch. The band rule takes an already computed scalar: Phase Garden passes the plan
 radius √(x² + z²), origin 2.40 and pitch 0.40. If the committed lift fixes an axis instead, that contract is corrected
 there in one commit.
 
-State at `5eda4c654`: branch B. `TickBlend`, `levelled`, `translucentClasses` and `farToNear` are in HEAD; R03-G17-05,
-R03-G19-05 and R03-G21-04 are not recorded yet.
+State at `5eda4c654`, unchanged at `49ddc6a04`: branch B. `TickBlend`, `levelled`, `translucentClasses` and `farToNear`
+are in HEAD; R03-G17-05, R03-G19-05 and R03-G21-04 are not recorded yet.
 
 ## Work order and waves
 
 | Wave | Work | Writer |
 |---|---|---|
-| 0 | preconditions; rows 1 … 5; rulings; `<base>` fixed | lead |
+| 0 | preconditions; rows 1 … 5 (row 4 exits 1 in branch B); rulings; `<base>` fixed | lead |
 | 1 (parallel, scratch copies) | A look, codes, twin; B host tests; C shaders and drawing; D simulator suites | A, B, C, D |
-| 2 | manifest step 1 (scene target), A's files, row 6; probe, row 7; then B's file, row 8 | lead |
+| 2 (only after row 4 passed) | the held share decided (below); manifest step 1 (scene target and its tests), A's files, row 6; probe, row 7; then B's file, row 8 | lead |
 | 3 | rows 9 … 14, pin between 10 and 11; commit | lead |
-| 4 | manifest step 2 (experience), C's and D's files, rows 15 … 21; commit; export; rows 22 … 28 | lead |
+| 4 | manifest step 2 (experience), C's and D's files, rows 15 … 21; commit, not pushed; export; row 22; push; rows 23 … 28 | lead |
 | 5 | rows 29 … 39; README and testing document; converge until nothing is appended; seal and record; push | lead |
 
 A manifest step never names a product before the file that uses it exists. Agents do not build heavily, commit, push
-or tick. No source edit while a chain runs. iOS files are pushed only after row 22, their first compile.
+or tick. No source edit while a chain runs.
 
-If R2 is ruled as a lift, a **lift window** comes before wave 2: the shared source and test, `api-before`,
-`api-update`, `api`, the other caller's forward and look suites, `reference-1` and `reference-2-x` through
-`scripts/release_check.py --only …`. Row 21 then expects exactly that commit.
+**First iOS compile before the push.** macOS compiles the iOS files empty, so no host row can find an error in them. The
+commit of wave 4 is pushed only after row 22 exited 0 on an export of exactly that commit. `main` is shared and a push
+takes every local commit with it, so nothing else is pushed between that commit and row 22. An error is fixed, committed
+and exported again, and row 22 is repeated as `-r2`. The same holds for every later edit of an iOS file, a fix after
+rows 23 … 25 included: build first, then push.
+
+**The held share, decided once, right after row 4 passed** (R2, FR-012) by `held-caller`: `git grep -n -F -e "func
+doorShare(" HEAD -- Packages/ExperiencesRound03/TimeLockLabyrinth/Scene`.
+
+- **Exit 1, not committed**: `BloomPresent.opening` is written locally, no row is added and row 21 expects no output.
+  R03-G20-05 is then the later gate: it lifts, and Phase Garden forwards bit for bit (§Carried forward).
+- **Exit 0, committed**: this gate is the later one and lifts, in a **lift window** before manifest step 1. It starts
+  with `contracts/held-share.md` (signature, `///` text, tests, the exact baseline lines), because no contract of the
+  lift exists yet. Then the rows below, one commit, and row 21 expects exactly that commit.
+
+A `doorShare` that lands after this decision changes nothing here: the first case stands.
+
+| Row | argv | Expected |
+|---|---|---|
+| `held-api-before` | `python3 scripts/check_public_api.py` | exit 0; count N |
+| `held-host` | `timeout 540 swift test --package-path Packages/VisualCore --filter TickBlendTests` | the contract's number of tests, more than HEAD's |
+| `held-api-update`, `held-api` | the first argv with `--update`, then without | N plus the contract's lines, none removed |
+| `held-documented` | `python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreParameters` | exit 0 |
+| `held-other-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter TimeLockLabyrinthSceneTests` | the number of tests of its last record; its pinned look digest unchanged |
+| `reference-1` | `python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean` | 3 of 3 steps |
+| `reference-2-x` | `python3 <clone>/scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26` | 4 of 4 steps; `<clone>` is a clone of the repository outside the Documents folder |
 
 ## CI timing
 
@@ -256,9 +294,10 @@ Device automation is prepared but disabled: the still and safety suites have no 
 `<export>` is a `git archive HEAD` export outside the Documents folder, `<scratch>` a folder beside it; both are
 written as relative paths, and the real path appears only in an attestation's argv.
 
-1. Commit sources and tests; refresh the export; clone the ANGLE frameworks folder into it as R03-G19-05 does.
-2. Row 22 builds once. Rows 23 and 24 run **without** the write switch in the shell: row 24 selects
-   `PhaseGardenStillTests`, which writes files of the same names when the switch is set.
+1. Commit sources and tests without pushing; refresh the export and write the commit's hash beside it; clone the ANGLE
+   frameworks folder into it as R03-G19-05 does.
+2. Row 22 builds once, the first compile of the iOS files; then push. Rows 23 and 24 run **without** the write switch in
+   the shell: row 24 selects `PhaseGardenStillTests`, which writes files of the same names when the switch is set.
 3. Row 25 runs `PhaseGardenLitStillTests` alone with `TEST_RUNNER_VC_WRITE_STILLS` set in that shell.
 4. Copy the five PNGs, write `SHA256SUMS`, run rows 26 … 28.
 5. Before each run `pgrep` prints no build or test. A run near 540 s is split by `--only-testing`, never extended.
@@ -277,12 +316,12 @@ the last commit that touched Phase Garden at wave 0; today `10d8407c5`.
 | 4 | `ghost-present` | `git grep -n -F -e "public static func tick(at coordinate: Double, origin: Double, pitch: Double) -> Int" -e "float vc_ghostTick(highp float coordinate" HEAD -- Packages/VisualCore/Sources Packages/VisualCoreRendering/Sources` | two lines, one Swift and one GLSL; both read (one alone also exits 0) | < 1 |
 | 5 | `adopted-present` | `git grep -n -F -e "public struct TickBlend" -e "public var translucentClasses: Set<Int>" -e "public static func farToNear(" -e "public static func levelled(" HEAD -- docs/api/visualcore-public-api.txt` | four lines, read | < 1 |
 | 6 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after manifest step 1 | 30 … 180 |
-| 7 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookProbeTests` | `PROBE codes`, `bead-band`, `births`, `petal-order`, `reversible` and `blooms` equal the model | 20 … 150 |
+| 7 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookProbeTests` | 1 test; the six lines of contracts/motion.md §Expected probe lines, compared by reading (the probe never fails) | 20 … 150 |
 | 8 | `host-build-r2` | same argv as 6 | builds with the look tests | 10 … 60 |
-| 9 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests` | all pass; `PROBE pg-look-digest` printed | 15 … 150 |
-| 10 | `host-look-a2` | same argv as 9 | the same digest | 15 … 150 |
-| 11 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookPinTests` | pinned digest equal | 10 … 60 |
-| 12 | `host-look-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests` | every suite of the scene test target passes | 130 … 220 |
+| 9 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests` | 23 tests pass; `PROBE pg-look-digest` printed | 15 … 150 |
+| 10 | `host-look-a2` | same argv as 9 | 23 tests; the same digest | 15 … 150 |
+| 11 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookPinTests` | 1 test; pinned digest equal | 10 … 60 |
+| 12 | `host-look-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests` | 63 tests: the 38 of R03-G21-04 (S), 23, 1 and 1 | 130 … 220 |
 | 13 | `pg-scene-pins` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/PhaseGarden/SceneTests/PhaseGardenSceneTests.swift 122 128` | exit 0: the five scene digests | < 1 |
 | 14 | `scene-sources-unchanged` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/PhaseGarden/Core Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCache.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneCompiler.swift Packages/ExperiencesRound03/PhaseGarden/Scene/PhaseGardenSceneTypes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenGeometryDrawing.swift` | exit 0 | < 1 |
 | 15 | `pg-no-lamp-copy` | `git grep --no-index -L -F -e "albedo * base" -e "1e-5" -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomShading.swift` | the file is listed | < 1 |
@@ -293,16 +332,16 @@ the last commit that touched Phase Garden at wave 0; today `10d8407c5`.
 | 20 | `pg-no-own-sort` | `git grep --no-index -L -E -e "\.sorted\|\.sort\(" -- Packages/ExperiencesRound03/PhaseGarden/Scene/BloomPartCodes.swift Packages/ExperiencesRound03/PhaseGarden/Experience/PhaseGardenLitDrawing.swift` | both files listed, read | < 1 |
 | 21 | `shared-untouched` | `git log --stat --oneline --grep=R03-G21-05 -- Packages/VisualCore Packages/VisualCoreRendering docs/api` | empty output, read: this gate changed no shared file | < 1 |
 | 22 | `sim-build-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | builds; `-r2` continues a timed-out build | 200 … 540 |
-| 23 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests/PhaseGardenLookTests PhaseGardenSceneTests/PhaseGardenLookPinTests PhaseGardenExperienceTests/PhaseGardenLookParityTests --result-name r03g2105-look-27-x` | 28 grids within 2/255, composite, 0.5 px, digest, vectors at most 32 | 60 … 300 |
-| 24 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenLitSafetyTests PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2105-safety-27-x` (no write switch) | at most 3 flashes, largest change at least 0.1 (0.2807, M), fallback, 0 leaks; flat stills keep their digests, read | 60 … 300 |
-| 25 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenLitStillTests --result-name r03g2105-stills-27-x` (write switch in the shell) | 5 PNGs; `lit-order`; `glow-band` at least 0.02 at the sizes of R4; drawn checks; pg-042 byte-equal | 40 … 300 |
+| 23 | `sim-27-look-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenSceneTests/PhaseGardenLookTests PhaseGardenSceneTests/PhaseGardenLookPinTests PhaseGardenExperienceTests/PhaseGardenLookParityTests --result-name r03g2105-look-27-x` | 24 tests in the scene bundle and 5 in the experience bundle; 28 grids within 2/255, composite, 0.5 px, digest, vectors at most 32 | 60 … 300 |
+| 24 | `sim-27-safety-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenLitSafetyTests PhaseGardenExperienceTests/PhaseGardenStillTests --result-name r03g2105-safety-27-x` (no write switch) | 12 tests (9 and the 3 flat ones); at most 3 flashes, largest change at least 0.1 (0.2807, M), fallback, 0 leaks; flat stills keep their digests, read | 60 … 300 |
+| 25 | `stills-27-x` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PhaseGardenExperienceTests/PhaseGardenLitStillTests --result-name r03g2105-stills-27-x` (write switch in the shell) | 5 tests; 5 PNGs; `lit-order`; `glow-band` at least 0.02 at the sizes of R4 (the 1,024-px draws are here only); drawn checks; pg-042 byte-equal | 40 … 300 |
 | 26 | `stills-copied-27` | `python3 scripts/compare_stills.py --a <export>/docs/apps/phase-garden/stills-lit/ios27 --b docs/apps/phase-garden/stills-lit/ios27 --ids pg-001 pg-021 pg-041 pg-061 pg-081 --limit 0` | 5 stills, largest difference 0/255 | < 1 |
 | 27 | `stills-sums-27` | `python3 scripts/compare_stills.py --a docs/apps/phase-garden/stills-lit/ios27 --b docs/apps/phase-garden/stills-lit/ios27 --limit 0` | `SHA256SUMS: ok (5 stills)` | < 1 |
 | 28 | `g2104-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/phase-garden/stills` | exit 0 | < 1 |
 | 29 | `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2105-pg-api.txt --update` | 0 undocumented; the count goes into the contract | < 1 |
-| 30 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression in the new files; iOS files are not compiled here | 10 … 180 |
+| 30 | `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no warning that names a new file, read; a warning is printed only when its file is compiled, so the new files must be compiled in this very run; iOS files are not compiled here | 10 … 180 |
 | 31 | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target PhaseGardenScene` | builds without test seams | 30 … 180 |
-| 32 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (alone) | at most 459 s; above 432 s a warning | 160 … 260 |
+| 32 | `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` (alone) | 63 scene and 165 core tests of Phase Garden and at least 175 of Moire Observatory (S); at most 459 s, read from the record; above 432 s a warning | 160 … 260 |
 | 33 | `docs` | `python3 scripts/validate_docs.py` | exit 0 | 2 |
 | 34 | `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` (alone) | exit 0 | 45 … 260 |
 | 35 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` (alone) | exit 0 | 20 … 40 |
@@ -311,7 +350,11 @@ the last commit that touched Phase Garden at wave 0; today `10d8407c5`.
 | 38 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | state recorded, or the read deferred and stated so | < 5 |
 | 39 | `catalog` | `python3 scripts/build_catalog.py --check` (last) | exit 0 | 1 |
 
-**Rows whose exit code proves nothing alone**: 4, 5, 16, 20, 21 and 38. Their output is read and quoted in the tick.
+**Rows whose exit code proves nothing alone**: 4, 5, 7, 9 … 12, 16, 20, 21, 23 … 25, 30, 32 and 38. Their output is read
+and quoted in the tick. For the filtered test rows (7, 9 … 12, 23 … 25 and 32) the reason is that a filter or an
+`--only-testing` name that matches nothing also exits 0: the tick quotes the line `Test run with <n> tests` of every
+bundle, and a number below the table's fails the row. On the simulator XCTest prints `Executed 0 tests` beside it; that
+line belongs to the other test system and says nothing. A test added later changes the number here first.
 
 **RECORD rule.** Rows 9 and 10 print the look digest while the pin holds the text `RECORD`. The lead pins only when
 both runs pass and agree, then runs row 11. The model predicts `7e22c576…7e38a35`; another value is explained first.
@@ -323,9 +366,10 @@ after the fix, and both stay on record.
 Host tests are named in contracts/motion.md, simulator tests in contracts/shaders.md. The three counterexamples have
 `bloomNeverShrinksFirst`, `lostGardenStaysDark` and `agesAreNotIndices`. Two rules of the test code:
 
-- Class masks need depth. `ProjectedCoverage` has no depth test, so opaque masks come from id-coloured draws or a
-  depth-aware pass, and petal masks count only pixels with exactly one petal. The masks handed to
-  `CoverageLayers.glowBand` name the emitting silhouettes as parts and as emitters.
+- Class masks need depth. `ProjectedCoverage` has no depth test, so opaque masks come from a CPU footprint with a depth
+  test, in the shape of `TimeglassFootprint` (R03-G19-05), and petal masks count only pixels with exactly one petal. The
+  masks handed to `ProjectedCoverage.glowBand` name the emitting silhouettes as parts and as emitters; a second call
+  with the mask of every part gives the far backdrop.
 - The measuring draw for the bed and the parts behind heads is the frame without the petal parts.
 
 ## Pre-mortem — visual complexity of a temporal puzzle
@@ -373,6 +417,7 @@ R2 the lift is decided when `doorShare` is committed; until then FR-012 stands a
 
 ## Carried forward
 
+- **R03-G20-05**: when this gate wrote the opening locally, that gate lifts the held share and forwards both callers.
 - **R03-G21-06**: at least 10 frames between two cuts; the pointer's legibility (R8); the petal order follows the eye
   of the play camera.
 - **R03-G21-09**: shader source pins and the visual replay golden.

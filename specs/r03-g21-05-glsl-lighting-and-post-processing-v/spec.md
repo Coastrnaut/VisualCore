@@ -226,8 +226,8 @@ of beads, over a palette backdrop that is brightest behind the garden and fades 
 
 **Why this priority**: this is the hero art and the game's identity.
 
-**Independent Test**: draw the five stills through the GL path at tier 0 and measure each class's masked pixels
-(`ProjectedCoverage`); compare the GPU shading with its CPU twin on a parity grid.
+**Independent Test**: draw the five stills through the GL path at tier 0 and measure each class over the pixels where it
+is in front; compare the GPU shading with its CPU twin on a parity grid.
 
 **Acceptance Scenarios**:
 
@@ -301,7 +301,7 @@ alternation and count flashes per region.
 **Acceptance Scenarios**:
 
 1. **Given** a step of N frames, **When** forward frame i and backward frame N − i are derived, **Then** τ, every petal,
-   pip and corolla share, the ring's radius and the pointer's turn are bit-equal, and the two drawn frames are
+   pip and corolla share, the ring's radius and the pointer's shift are bit-equal, and the two drawn frames are
    byte-equal on one runtime.
 2. **Given** a step in which a flower blooms, **When** p = 0.6, **Then** all its petals are fully raised and its new
    corolla is not yet drawn; at p = 1 all are low and the corolla is open; every share is monotone within each of the
@@ -352,7 +352,8 @@ and after drawing; five lit PNGs with their SHA-256.
 - `unsynced` (4 starts, C): no verdict part, focus tick the horizon.
 - A `certifiedImpossible` fixture: the judgement text is `impossible`; the look follows the verdict record, which stays
   physical.
-- A loop wrap (slot L − 1 to 0): the pointer turns forward by 2π ÷ L; the wind pulse passes without a jump.
+- A loop wrap (slot L − 1 to 0): the pointer's centre goes forward by 2π ÷ L, never back; the wind pulse passes without
+  a jump.
 - A step at the ends: none before tick 0 or after the horizon; a tick outside 0 … H is refused by the scene compiler.
 - The longest run (`r03-g21-wide`, horizon 120): 121 beads per trail decode by the band rule; ghostFloor keeps them. Its
   bed has radius 51, so a rosette line is thinner than a pixel in a small view; only lines within ghostLife of τ stand
@@ -571,9 +572,10 @@ beat, period):
 | every other class | never | — | 0.25 |
 
 **Class luminance order** (pulse and rhythm 0, before the glow): the glowing classes above every capped one; then badge
-above its sector, gusting above calm sector at the same normal and use, a raised petal of any age above a low petal at
-the same normal and film, a left pip above a spent one, the reached sync ring above the unreached one; everything above
-the backdrop centre. The glowing classes have no order among themselves; they are told by shape and place.
+above its sector, gusting above calm sector at the same normal and use (equal only where both reach the cap, 220 of
+10,300 checked pairs, M), a raised petal of any age above a low petal at the same normal and film, a left pip above a
+spent one, the reached sync ring above the unreached one; everything above the backdrop centre. The glowing classes have
+no order among themselves; they are told by shape and place.
 
 **Draw order.** Backdrop (depth writes off); opaque parts in the order ground, loop, pollen, plants, corollas, trails,
 cursor, verdict (depth tested, so the order changes overdraw only); then the petal parts, translucent, far to near.
@@ -595,15 +597,15 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
   22 (E), against the family's 48 (S).
 - Portability: GLSL ES 3.00 through the shared expansion, no new extension, plain uniforms; at most 32 uniform vectors
   per program by the counting rule of R03-G19-05 (without `u_mvp`), asserted per program and printed as `PROBE
-  uniform-vectors <program> <count>`; the largest lists are pollen and petals with about 19 each (E). Loop bounds are
-  constants (4 flowers, 8 slots, 12 links, 12 petals, 6 pips).
+  uniform-vectors <program> <count>`; the largest lists are petals with 18 and loop and pollen with 17 each (M). Loop
+  bounds are constants (4 flowers, 8 slots, 12 links, 12 petals, 6 pips).
 - Memory: beside the R03-G21-04 meshes, coded copies of at most 30,907, 22,683, 17,199 and 12,607 vertices on detail
   rows 0 … 3 at the rules bound (989,024 bytes on row 0 at 32 bytes per vertex; a flower counts three times, because a
   split part keeps its vertices; C); the frame, depth and glow targets as in R03-G19-05 (about 57 MB at 1,290 × 2,796
   px, its arithmetic, S). All released on a memory warning.
 - Test time: new host suites at most 30 s of test time; Phase Garden runs in CI group g with Moire Observatory (last
   mirror 149.2 s, `R03-G22-03.ci-mirror-g`, S), re-measured at implement: above 432 s a warning, past 459 s a game moves
-  to the next free letter. No soak, no long replay; one beat period (240 frames) and one 60-frame alternation at 128 ×
+  to the next free letter. No soak, no long replay; one beat period (255 frames) and one 60-frame alternation at 128 ×
   128.
 
 ### Key Entities
@@ -627,8 +629,9 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
   deep; moved vertices project within 0.5 px of the twin's; on iOS 27.2.
 - **SC-R03G2105-002**: In 5 of 5 tier-0 still scenes, drawn again at 512 × 512 px with pulse and rhythm 0 and measured
   before the glow over masks of at least 4 px, the class luminance order holds. A class with a smaller mask is printed
-  as skipped, and a class skipped in every scene that holds it fails the test. Pixels where two classes overlap count
-  for neither.
+  as skipped, and a class skipped in every scene that holds it fails the test. A pixel belongs to the opaque class in
+  front there (depth tested, because every part stands over the bed), a petal pixel counts only under exactly one petal,
+  and the opaque classes are measured in the frame without the petal parts.
 - **SC-R03G2105-003**: Over the 200 curriculum scenes at their focus ticks and every tick 0 … H of the five still
   levels, 100 % of coded vertices decode to their piece, 100 % of bead vertices to their tick (also `r03-g21-wide`'s
   121), and 100 % of the sector, petal, birth, corolla, light, pip, link, ring and wilt states equal the rules' (at the
@@ -636,23 +639,25 @@ palettes' stops and backdrops in the order dawn, meadow, lilac, amber, nightbloo
   139 of 139 pips spent; at the starts: 392 of 540, 771 of 2,255, 126 open and 0 lit, 35 of 91, 139 of 139, 96 frames;
   C).
 - **SC-R03G2105-004**: For every adjacent tick pair of the 100 target runs (748 steps, 14,235 frame pairs at the stored
-  paces, C) and for N in 16 … 20, forward frame i and backward frame N − i give bit-equal τ, shares, radius and turn; at
-  p = 1 every moved vertex equals the upper snapshot's within 1e-12; in 419 of 419 blooms (C) all petals are fully
+  paces, C) and for N in 16 … 20, forward frame i and backward frame N − i give bit-equal τ, shares, radius and shift;
+  at p = 1 every moved vertex equals the upper snapshot's within 1e-12; in 419 of 419 blooms (C) all petals are fully
   raised at p = 0.6 and the new corolla's share is 0 for every p ≤ 0.6; pg-042's step 6 → 7 at N = 18, frames 9 and 15,
   is byte-equal in both directions on iOS 27.2.
-- **SC-R03G2105-005**: In 5 of 5 tier-0 still scenes (pg-001, pg-021 and pg-061 at 512 × 512 px, pg-041 and pg-081,
-  which hold beads only,
-  at 1,024 × 1,024 px) the glow raises the mean linear luminance of the
-  4-px band outside the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S; no estimate here);
-  backdrop pixels farther than 16 px from every part stay below 5 % luminance; at tier 3 the band changes by less than
-  0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety ranges and a beat
-  period, and every capped class stays at or below its cap.
-- **SC-R03G2105-006**: Over one beat period at 128 × 128 px and over 60 frames alternating between ticks 2 and 3 of
-  pg-001's target at N = 16 (both heads turn to light in that step, and it is the smallest bed of the stills, so the
-  largest heads), no 8 × 8 region shows more than 3 flashes in any 60-frame window (WCAG 2.x general flash threshold) by
-  the shared counter; the alternation's largest region change is printed and at least 0.1, so the counter had something
-  to count (a smaller one is explained in the evidence and the scene enlarged); Reduce Flashing halves the glow and runs
-  the flash limit; with Reduce Motion two frames at different indices are byte-equal and a tick cuts.
+- **SC-R03G2105-005**: In 5 of 5 tier-0 still scenes the glow raises the mean linear luminance of the 4-px band outside
+  the glowing silhouettes by at least 0.02 (the bound of the sibling looks, S), measured at 512 × 512 px for pg-001,
+  pg-021 and pg-061 and at 1,024 × 1,024 px for pg-041 and pg-081, which hold only beads as emitters; backdrop pixels
+  farther than 16 px from every part stay below 5 % luminance; at tier 3, at the same sizes, the band changes by less
+  than 0.005; in the twin every glowing class at rest lies in 0.55 … 0.96 over 5 palettes, the full variety ranges and a
+  beat period, and every capped class stays at or below its cap.
+- **SC-R03G2105-006**: Over one beat period at 128 × 128 px of pg-021's target at tick 4 (three lit heads and the
+  largest petalGlow of the still levels, 255 frames) and over 60 frames alternating between ticks 2 and 3 of pg-001's
+  target at N = 16 (both heads turn to light in that step, and it is the smallest bed of the stills, so the largest
+  heads), no 8 × 8 region shows more than 3 flashes in any 60-frame window (WCAG 2.x general flash threshold) by the
+  shared counter; the alternation's largest region change is printed and at least 0.1, so the counter had something to
+  count (a smaller one is explained in the evidence and the scene enlarged); breathing alone changes luminance by at
+  most 0.089 (E), so the beat sequence is expected to count 0; Reduce Flashing runs the flash limit and leaves 0.3 … 0.7
+  of the band gain of pg-021 at 512 px (the bounds of the sibling looks, S); with Reduce Motion two frames at different
+  indices are byte-equal and a tick cuts.
 - **SC-R03G2105-007**: The look-table digest is equal on the host and iOS 27.2; the tier count is 4 and equals
   `BloomSceneDetail.table.count`; at least 12 invalid looks are refused with `r3-g21.look`, each naming its field; a
   forced shader failure draws the flat fallback; 0 leaked GPU objects; 0 changes to the play fingerprint; the five
@@ -702,15 +707,14 @@ directions; views: the authored camera, front, side and top.
   18), pg-081 lilac (1.0663, 1.1185, 0.9422; 19).
 - **Not predicted**: pixel areas of the classes (in the flat stills a bead is 2 … 4 px and a corolla about 1 px wide at
   256 px), the glow band's gain, flashes measured on pixels, the uniform counts and the look digest. The plan's model
-  supplies them, or the simulator run measures them.
+  predicts them (research D0, D6 … D9), and the simulator run measures them.
 
 ## Lessons applied up front
 
 From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
 
-- **Class order and glow band need pixels.** They are measured on unstored 512-px draws (glow band of pg-041
-  and pg-081: 1,024 px); the stored stills stay at 256
-  px. A class skipped in every scene that holds it fails.
+- **Class order and glow band need pixels.** They are measured on unstored 512-px draws (glow band of pg-041 and pg-081:
+  1,024 px); the stored stills stay at 256 px. A class skipped in every scene that holds it fails.
 - **A flash check needs something that can flash**, and it prints the largest region change. State changes without a
   step have no brake: the cut rate is handed on (§Assumptions).
 - **Factors after the cap** where a pattern or an age must stay readable (petal ages here).
@@ -723,18 +727,19 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
   reached, never passed: no test asks for "below its cap". Digests of floating-point meshes are compared in debug builds
   only. `Package.swift` is edited in two steps (scene, then experience), each with its files.
 - **Probes print every promised field**: `PROBE pg-look-digest <hex>`; `PROBE lit-still <id> <runtime> sha256=<hex>`;
-  `PROBE lit-order <id> <class> <mean> <pixels>` or `skipped`; `PROBE glow-band <id> <gain>`; `PROBE glow-range <class>
-  <palette> <min> <max>`; `PROBE flash <sequence> <max> <largest change>`; `PROBE codes <scenes> <vertices>
-  <mismatches>`; `PROBE bead-band …`; `PROBE births <petals> <mismatches>`; `PROBE petal-order <pairs> <mismatches>`;
-  `PROBE reversible <pairs> <mismatches>`; `PROBE blooms <count> <early>`; `PROBE classes <setting> <class> <count>`;
-  `PROBE uniform-vectors <program> <count>`. The probe suite never fails; the tests assert.
+  `PROBE lit-order <id> <class> <mean> <pixels>` or `skipped`; `PROBE glow-band <id> <tier> <px> <gain>`; `PROBE
+  glow-range <class> <palette> <min> <max>`; `PROBE flash <sequence> <max> <largest change>`; `PROBE codes <scenes>
+  <vertices> <mismatches>`; `PROBE bead-band <ticks> <trails> <mismatches>`; `PROBE births <petals> <mismatches>`;
+  `PROBE petal-order <pairs> <mismatches>`; `PROBE reversible <pairs> <mismatches>`; `PROBE blooms <count> <early>`;
+  `PROBE classes <setting> <class> <count>`; `PROBE uniform-vectors <program> <count>`. The probe suite never fails; the
+  tests assert.
 - **Reasons that cannot fire are listed, each with its owning test**: codes and `VertexCode` "scale", "code", "total" on
   any legal scene (largest code 29 below 64; the codes sweep); `ghostFade` refusals, `Palette`, `RadialGradient`,
   `LitLight` and `GlowSetting` refusals of the standard table (the table test); the variety refusal of a stored entry
   and N below 16 (18 ÷ 1.1 rounds to 16; the variety sweep); the effect quota at 2,048 × 2,732 px (the quota test).
 - **Quality tiers declared with the look.** The adapter that a later gate adds must declare four `qualityTiers`; that
   gate adds the test against this table.
-- **Scene pins stay.** Nothing here edits the four files of `PhaseGarden/Scene` of R03-G21-04.
+- **Scene pins stay.** Nothing here edits the three files of `PhaseGarden/Scene` of R03-G21-04.
 - **Simulator route.** Package tests on iOS 27.2 run from a `git archive` export outside the Documents folder; built
   once, then tested in runs under 540 s. Run-check argvs are argument lists with relative paths; the still write switch
   lives in the shell environment.
@@ -744,9 +749,10 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
 
 - **Replay**: a replay (R03-G21-02, `PhaseGardenReplay`) gives a gust loop per edit; each frame is compiled by the cache
   and drawn with the same look, the beat of its frame index and the blend of its frame, so it looks the same on every
-  run and plays backward through the mirrored frames. Tested: the witnesses of the five still levels end on their
-  stills' look, and the blend over all steps of the 100 target runs; the rest is bounded by arithmetic, because the look
-  is a pure function of records, look, τ, beat and eye. The visual replay golden (seed `a59ecfd09dcd`) is R03-G21-09's.
+  run and plays backward through the mirrored frames. Tested: the witnesses of the five still levels, replayed, draw
+  their stills byte for byte at the still's tick (`litStillsShowTheLook`), and the blend over all steps of the 100
+  target runs; the rest is bounded by arithmetic, because the look is a pure function of records, look, τ, beat and eye.
+  The visual replay golden (seed `a59ecfd09dcd`) is R03-G21-09's.
 - **Invalid action**: refused by the rule kernel (`ActionRejected`, PhaseGardenPlay.swift:53); the picture shows the
   unchanged state. A tick outside the run or a loop that is no board is refused by the scene compiler (`r3-g21.scene`),
   an invalid look with `r3-g21.look`, both before any GL call.
@@ -764,10 +770,11 @@ From the executed looks and the amendments of R03-G16-05 … R03-G20-05:
   at the target loops of R03-G21-04's still levels: pg-001, pg-021 and pg-061 at their sync ticks 3, 4 and 10, where
   every head is light; pg-041 and pg-081 one tick before theirs, 5 and 7, with 17 of 21 and 26 of 30 petals raised (C).
   They hold the palettes nightbloom, meadow, dawn and lilac. The ticks are settled by clarify Q5.
-- **Drawn and measured but not stored**: every measuring draw at 512 × 512; pg-042's target in the step 6 → 7 at a fixed
-  N = 18 (frames 9 and 15, forward and backward; the cascade); pg-022's target at tick 1 (amber; two of three open, both
-  dark); pg-005's start at tick 4 (all open after a wilt, dark); pg-061's start at tick 6 (`wilted:6:2`, red frame, grey
-  flower); pg-001's target at tick 4 (hold ring lit).
+- **Drawn and measured but not stored**: every measuring draw, at 512 × 512 or, for the glow band of pg-041 and pg-081,
+  at 1,024 × 1,024; pg-042's target in the step 6 → 7 at a fixed N = 18 (frames 9 and 15, forward and backward; the
+  cascade); pg-022's target at tick 1 (amber; two of three open, both dark); pg-005's start at tick 4 (all open after a
+  wilt, dark); pg-061's start at tick 6 (`wilted:6:2`, red frame, grey flower); pg-001's target at tick 4 (hold ring
+  lit).
 - The PNGs are read back from the GL framebuffer after the final pass (backdrop, parts, petals, tier-0 glow), never
   mock-ups. Simulator frames are never device evidence. Byte equality across runtimes is not asked for, because the
   blur's rounding is not guaranteed equal.
@@ -819,10 +826,10 @@ Time-Lock Labyrinth's doors on a path, not Color Vaults' pools, not Wavefront We
   until nothing is appended.
 - Run-checks (exact argvs in the plan), among them: `probe`, `host-look` and `host-look-a2` (two agreeing runs before
   the digest is pinned), `host-look-pin`, `host-look-all` (with the scene suites; the five scene digests unchanged),
-  `sim-build-27`, `sim-27-look` (parity, digest, uniform vectors), `sim-27-safety` (flashes, fallback, leaks),
-  `stills-27` (stills and drawn checks), `stills-copied-27`, `ci-mirror-g`, `documented-decls`, `type-check-scan`,
-  `docs`, `script-tests-a` … `-c`, `catalog` last; for a lift its tests, `api`, `documented-api`, the other caller's
-  look suites, `reference-1` and `reference-2`.
+  `sim-build-27-x`, `sim-27-look-x` (parity, digest, uniform vectors), `sim-27-safety-x` (flashes, fallback, leaks),
+  `stills-27-x` (stills, glow band and drawn checks), `stills-copied-27`, `ci-mirror-g`, `documented-decls`,
+  `type-check-scan`, `docs`, `script-tests-a` … `-c`, `catalog` last; for a lift the rows of the plan's lift window,
+  `reference-1` and `reference-2-x` among them.
 - X-R03-G21 owns every iOS 26.5 run: parity, digest, the `ios26` stills and the comparison within 2/255 per channel.
 - Evidence types: exact command exits through `migration_ledger.py run-check`, the pinned look digest, the independent
   model re-measured by the probe, simulator xcresults and GL stills with SHA-256. Nothing here is a device measurement,
@@ -844,8 +851,8 @@ Time-Lock Labyrinth's doors on a path, not Color Vaults' pools, not Wavefront We
 - Only if this gate makes the lift of FR-012: its VisualCoreParameters source and test, the API baseline, the package
   README and the forwarding edit in the other caller.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (the scene target gains VisualCoreShaderSource,
-  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics; the experience target the same four and
-  VisualCoreEffects, iOS only; the scene tests also VisualCoreTestSupport, where they lack it);
+  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics, the scene tests the same four and
+  VisualCoreTestSupport; the experience target and its tests the same four and VisualCoreEffects, iOS only);
   `.github/workflows/ci.yml` only if group g passes 459 s; README.md and `docs/automatedtesting.md`.
 
 ## Assumptions

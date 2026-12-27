@@ -14,9 +14,10 @@ Two bounds of the spec are rounded down and stay true: a badge is at least 2.647
 bead 2.356 times the reached sync ring ("2.35"). Points the spec could not see:
 
 1. The glow band of pg-081 falls below 0.02 at 512 px (D8, ruling R4).
-2. A pointer turned as a body misses the upper mesh by up to 0.1000, against SC-004's 1e-12 (D4, ruling R3).
+2. A pointer turned as a body would miss the upper mesh by up to 0.1000, against SC-004's 1e-12; the spec now shifts it
+   by its centre's turn (D4, ruling R3).
 3. "Pulse plus rhythm above 0.4" cannot be reached inside the field ranges (ruling R7).
-4. The largest uniform list is 18, not "about 19 each" (E): pollen 17, petals 18.
+4. The largest uniform list is petals with 18, then loop and pollen with 17; the draft had estimated 19.
 5. No stored still holds a reached hold ring, a left pip, a dark corolla or a wilt frame; the drawn checks hold them.
 6. The slot pointer covers 0 … 9 px in the 512-px stills (ruling R8).
 
@@ -28,12 +29,12 @@ difference 0 (M). **Rejected**: elapsed time; a blend that knows its direction.
 
 ## D2 — GhostTrail, two branches
 
-The four functions of `GhostTrail` and their GLSL twin are planned by R03-G20-05 (its contract `ghost-trail.md`) and
-are not in HEAD at `5eda4c654`. The contract takes an already computed scalar: `tick(at coordinate:origin:pitch:)`.
-Phase Garden passes √(x² + z²), 2.40 and 0.40, so no change is needed there.
+The four functions of `GhostTrail` and their GLSL twin are planned by R03-G20-05 (its contract `ghost-trail.md`,
+committed in `db2b96377`) and are not in HEAD at `5eda4c654`. The contract takes an already computed scalar:
+`tick(at coordinate:origin:pitch:)`. Phase Garden passes √(x² + z²), 2.40 and 0.40, so no change is needed there.
 
 - **Branch A**: `GhostTrail` is in HEAD. Row `ghost-present` lists both halves; the gate adopts it.
-- **Branch B**: it is not. Agents may draft against the contract in scratch copies; nothing that names `GhostTrail` is
+- **Branch B**: it is not. Agents may draft against that contract in scratch copies; nothing that names `GhostTrail` is
   installed before the lift commit. This gate never writes a second ghost weight or band rule.
 
 The chain is R03-G17-05 and R03-G19-05 recorded, then R03-G20-05's lift window, then this gate's installs.
@@ -44,7 +45,7 @@ The plan's copy check compared this look with the round-three looks:
 
 | Rule | Other caller | Outcome |
 |---|---|---|
-| held share clamp((p − hold) ÷ (1 − hold)) | `LabyrinthShading.doorShare` (R03-G20-05, planned) | two callers: ruling R2 |
+| held share clamp((p − hold) ÷ (1 − hold)) | `LabyrinthShading.doorShare` (R03-G20-05, planned) | two callers: ruling R2, decided after row 4 by `held-caller` (plan §Work order) |
 | a turn about an axis | Pendulum Timeglass (inline), Time-Lock Labyrinth (`vc_rotate`) | not needed here (D4) |
 | a lit vertex stage with motion | Pendulum Timeglass, Time-Lock Labyrinth | the frame is shared text, the bodies differ: ruling R5 |
 | growth share clamp(p ÷ hold) | none | local |
@@ -90,9 +91,10 @@ No class falls below 4 px in every still that holds it. The six drawn checks als
 50 px (pg-005, tick 4) and 32 px (pg-061 start, tick 6), the lit hold ring 2,387 px (pg-001, tick 4).
 
 The glow band needs an emitter of some size. pg-041 and pg-081 hold only three present beads each: gain 0.0202 and
-0.0101 at 512 px, 0.0477 and 0.0386 at 1,024 px. **Decision**: measure these two at 1,024 px (R4). Polar Waveglass met
-the same limit at 256 px and moved to 512. **Rejected**: a higher presentLevel (the bead would pass 0.96); a lower
-bound; other still ticks (clarify Q5).
+0.0101 at 512 px, 0.0477 and 0.0386 at 1,024 px. **Decision**: measure these two at 1,024 px (R4), in
+`glowBandAndDarkBackdrop`, row 25; memory and time are in plan §Memory budget. Polar Waveglass met the same limit at 256
+px and moved to 512. **Rejected**: a higher presentLevel (the bead would pass 0.96); a lower bound; other still ticks
+(clarify Q5).
 
 The raster uses one convex cell per arc step, no driver rules and a model of the shared blur. The simulator decides.
 

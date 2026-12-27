@@ -24,8 +24,8 @@ light uniforms) and the list below. The limit is 32. The model counts the same l
 | 8 | verdict | shared | `u_light`, `u_verdict`, `u_frame` | 10 |
 | 9 | backdrop | `RadialBackdropFrame.vertexSource` | `u_centre`, `u_halfDiagonal`, `u_inner`, `u_outer`, `u_radial` | 5 |
 
-The largest is 18; the spec estimated about 19 for pollen and petals (E). `PROBE uniform-vectors <program> <count>`
-prints what the driver reports; it may be lower, never higher.
+The largest is petals with 18. `PROBE uniform-vectors <program> <count>` prints what the driver reports; it may be
+lower, never higher.
 
 | Name | Type | Value |
 |---|---|---|
@@ -174,12 +174,21 @@ stay at or below 0.0205 in all five.
 
 ## Simulator tests
 
-- `PhaseGardenLookParityTests`: `gpuMatchesTwin` (28 grids of 64 × 64: 23 surface cases and 5 backdrops),
+- `PhaseGardenLookParityTests`, 5 tests: `gpuMatchesTwin` (28 grids of 64 × 64: 23 surface cases and 5 backdrops),
   `petalsCompositeLikeTheTwin` (8 backgrounds, one and two petals), `movedVerticesProjectLikeTheTwin` (0.5 px),
   `uniformVectorsStayInBudget`, `lookDigestOnTheSimulator`.
-- `PhaseGardenLitSafetyTests`: `beatNeverFlashes` (one period), `bloomToAndFroNeverFlashes`,
-  `reduceMotionCutsAndHolds`, `reduceFlashingHalvesTheGlow`, `forcedFailureDrawsFlat`, `lifecycleLeavesNothing`,
-  `refusedCodesDrawDark`, `playIsUntouchedByDrawing`, `quotaHoldsOnEveryTier`.
-- `PhaseGardenLitStillTests`: `litStillsShowTheLook` (order at 512 px, band by R4, five PNGs),
-  `cascadeStepIsReversible` (pg-042), `drawnChecks` (pg-022, pg-005, pg-061 start, pg-001 tick 4),
-  `tierThreeHasNoGlow`.
+- `PhaseGardenLitSafetyTests`: `beatNeverFlashes` (pg-021's target at tick 4, one period of 255 frames),
+  `bloomToAndFroNeverFlashes` (pg-001, ticks 2 and 3), `reduceMotionCutsAndHolds`, `reduceFlashingHalvesTheGlow` (pg-021
+  at 512 px: the band gain is 0.3 … 0.7 of the full one, and the flash limit pass runs), `forcedFailureDrawsFlat`,
+  `lifecycleLeavesNothing`, `refusedCodesDrawDark`, `playIsUntouchedByDrawing`, `quotaHoldsOnEveryTier`: 9 tests.
+- `PhaseGardenLitStillTests`, 5 tests:
+  - `litStillsShowTheLook`: the class order at 512 px, five PNGs at 256 px, and per still level the stored witness
+    replayed through `PhaseGardenReplay` draws the same PNG at the still's tick;
+  - `glowBandAndDarkBackdrop`: gain, far backdrop and tier 3 (SC-005), at 512 px for pg-001, pg-021 and pg-061 and at
+    1,024 px for pg-041 and pg-081 (R4), on coverage masks only;
+  - `cascadeStepIsReversible` (pg-042);
+  - `drawnChecks` (pg-022, pg-005, pg-061 start, pg-001 tick 4);
+  - `tiersKeepTheLook`: pg-021 at tiers 1, 2 and 3 at 512 px keeps the class order (US5 AC1).
+
+Band and far backdrop are two calls of `ProjectedCoverage.glowBand`: for the band the emitters are both `source` and
+`parts`; for the far backdrop `parts` is the mask of every part.

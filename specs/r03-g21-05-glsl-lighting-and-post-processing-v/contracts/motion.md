@@ -39,17 +39,17 @@ snapshots differ; N is 0; Reduce Motion is on; the frame is outside 0 … N (the
 | sync y; hold h (hold > 0) | tick ≥ T; tick ≥ T + hold | mix by O |
 | slot use of s | s = tick mod L | (1 − p)[s = a mod L] + p[s = b mod L] |
 | cursor ring | compiled radius | radius + 0.40 p, along each vertex's own direction from the axis |
-| pointer | compiled place | shifted by R(2π p ÷ L)·c − c, c its centre at tick a (ruling R3) |
+| pointer | compiled place | shifted by R(φ)·c − c, φ = 2π p ÷ L, c its centre at tick a (ruling R3); R(φ) is clockwise from above: (x cos φ − z sin φ, z cos φ + x sin φ) |
 
 Checked by the model over the 748 steps of the 100 target runs: at p = 1 every share, height, light and grey equals
 the resting tick b exactly (difference 0); every share is monotone up to p = 0.6 and after it; no corolla opens before
 its ring is full (419 blooms); a flower that bloomed stands at phase 0.
 
-**Why the pointer is shifted.** The spec turns the slot pointer about the dial's axis and asks that every moved vertex
-equal the upper snapshot's within 1e-12 (SC-004). The compiled pointer is an unturned sphere at each slot. Turning its
-vertices as one body also turns the sphere about itself and misses the upper mesh by up to 0.1000 (loop 2). Shifting
-the sphere by the difference of its turned and its compiled centre keeps the same path of the centre and meets the
-upper mesh within 1e-15. No normal changes and no rotation helper is needed.
+**Why the pointer is shifted.** Every moved vertex must equal the upper snapshot's within 1e-12 (SC-004), and the
+compiled pointer is an unturned sphere at each slot. Turning its vertices as one body would also turn the sphere about
+itself and miss the upper mesh by up to 0.1000 (loop 2). Only the centre turns about the dial's axis; the sphere is
+shifted by the way its centre goes (spec Q2, ruling R3) and meets the upper mesh within 1e-15. At a loop wrap φ still
+grows from 0 to 2π ÷ L. No normal changes and no rotation helper is needed.
 
 **Normals.** Petals and pips have flat faces, so a vertical scale leaves their normals right. The corolla's normals
 are blended over its profile corners; the scaled ring keeps the compiled ones (ruling R6). At o = 1 they are the
@@ -124,7 +124,18 @@ scene of the curriculum needs 18.
 `statesEqualTheRules`, `ghostWeightsStayInRange`, `stepIsReversible`, `ringFillsBeforeItOpens`,
 `stepEndsOnTheUpperMesh`, `petalOrderIsExact`, `cameraIsConstantOverTicks`, `classOrderAndCaps`, `glowRangesAtRest`,
 `rosetteMeetsEveryBead`, `lostGardenStaysDark` (counterexample 2), `bloomNeverShrinksFirst` (1), `agesAreNotIndices`
-(3), `uncodedPartsAreDark`, `playIsUntouched`. `PhaseGardenLookPinTests`: `lookDigestIsPinned`.
-`PhaseGardenLookProbeTests`: `probe` (never fails).
+(3), `uncodedPartsAreDark`, `playIsUntouched`: 23 tests. `PhaseGardenLookPinTests`: `lookDigestIsPinned`, 1 test.
+`PhaseGardenLookProbeTests`: `probe`, 1 test (never fails). With the 38 of R03-G21-04 the target holds 63.
+
+### Expected probe lines
+
+| Line | Fields | Model |
+|---|---|---|
+| `PROBE codes` | scenes, vertices on row 0, mismatches | 200 1003192 0 |
+| `PROBE bead-band` | ticks, trails, mismatches (`r03-g21-wide`) | 121 4 0 |
+| `PROBE births` | raised petals over every tick of both sets, mismatches | 17305 0 |
+| `PROBE petal-order` | pairs, mismatches | 205200 0 |
+| `PROBE reversible` | frame pairs at the stored paces, mismatches | 14235 0 |
+| `PROBE blooms` | blooms of the target runs, corollas open too early | 419 0 |
 
 A broken snapshot for `uncodedPartsAreDark` needs `@testable import PhaseGardenScene`.
