@@ -1,7 +1,8 @@
 # Data Model: R03-G25-04 — Geode Locksmith scene
 
-Date: 2026-12-27. Planned entities. Inputs come from `GeodeLocksmithCore` unchanged: `GeodeLocksmithLevel`,
-`GeodeLocksmithState`, `GeodeLocksmithReadout`, `GeodeLocksmithJudgement`.
+Date: 2026-12-27. Corrected at tasks, 2026-12-27: bytes of one snapshot (K1), dense level (K4). Planned entities. Inputs
+come from `GeodeLocksmithCore` unchanged: `GeodeLocksmithLevel`, `GeodeLocksmithState`, `GeodeLocksmithReadout`,
+`GeodeLocksmithJudgement`.
 
 ## Entities (target `GeodeLocksmithScene`)
 
@@ -54,7 +55,7 @@ possibly crystals, verdict and fault. Geode, druse and seats never change on one
 | crystals, seats | 36, 36 | 19, 14 |
 | cuts of one solid | 30 of 64 | 30 |
 | keyed parts per level, all rows | 256 | 84 (stored witnesses) |
-| bytes of one snapshot (64 per vertex, 12 per triangle, assumed) | about 1.2 MB / 0.65 MB on rows 0 / 3 | — |
+| bytes of one snapshot at the rules bound (`Mesh.byteSize`: 32 per vertex, 12 per triangle) | 659,904 / 355,776 on rows 0 / 3 | — |
 
 ## Life of a snapshot
 
@@ -70,4 +71,4 @@ value) → dropped. It is never changed. A failure leaves the snapshot intact an
 | gl-001, 021, 041, 061, 081 at target, tier 0 | pinned scene digests ("RECORD" first) |
 | gl-088 target | step-down, compile time |
 | gl-015, gl-001, gl-002 | counterexamples 1, 2, 3 |
-| a level of 36 crystals and 36 targets, test side | dense geode |
+| a level of 36 crystals and 36 targets, no lock, start `000/2/0`, test side | dense geode (contract §7) |

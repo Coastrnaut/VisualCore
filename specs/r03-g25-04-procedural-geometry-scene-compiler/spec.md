@@ -233,6 +233,22 @@ An independent reader checked the documents; the findings are in [checklists/sce
 - F15: the byte limit of the cache cannot act before its entry limit (contract §5).
 - F16: group a took 336.5 s in all documents (Q3).
 
+### Corrected at tasks, 2026-12-27
+
+The lead accepted K1 … K8 of the tasks step. No shape, count, floor or record changed.
+
+- K1: a mesh has 32 bytes per vertex, not 64 (§Model predictions). The promised probe line `memory` and with it the
+  SHA-256 of the 341 lines changed (contract §8).
+- K2: the slow-expression scan counts only after the module's build folders were removed (plan).
+- K3: a new row shows at the close that the kernel, solver and curriculum stayed as the lift left them (plan).
+- K4: the dense geode of §Edge Cases has settings, counts and pixel floors, and it shows the ring that looks alike after
+  a turn (contract §7). Its least pixels were 122, 90 and 73 without the cut and the marks; with them and over all cuts
+  they are 122, 55 and 53 (§Model predictions). Every floor still holds.
+- K5: the empty key of §Edge Cases is tested on the two stored settings that have one (contract §7).
+- K6: the experience commit is pushed only after its first iOS compile (plan).
+- K7: a new row builds the scene target in Release without test support (plan).
+- K8: only the model's print of the largest part was wrong; 5,184 stands.
+
 ## Product meaning
 
 The player looks down into a cracked-open geode. A rough six-sided rind sparkles with tiny crystals. Inside lie two or
@@ -500,8 +516,8 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
   down. The step-down is tested on gl-088's target with vertex budgets of 9,000 (row 1), 7,000 (row 2), 5,000 (row 3)
   and 4,800 (refused).
 - Sums over the 200 settings: 1,568,316, 1,262,372, 899,420 and 669,020 vertices on rows 0 … 3.
-- Memory of one snapshot at the rules bound: about 1.2 MB on row 0 and 0.65 MB on row 3 (64 bytes per vertex and 12 per
-  triangle, assumed).
+- Memory of one snapshot at the rules bound: 659,904 bytes (0.66 MB) on row 0 and 355,776 bytes (0.36 MB) on row 3, as
+  `Mesh.byteSize` counts them (32 bytes per vertex and 12 per triangle).
 - The 100 witnesses need 1,408 cached parts per row; one level needs at most 24 (gl-093), and at most 84 on
   four rows, since the cut has one mesh for all rows.
 - Bounding radius 3.459 for R = 2 and 4.457 for R = 3, centre (0, −0.15, 0). No vertex of the 200 scenes lies outside.
@@ -527,13 +543,13 @@ On every row: geode 360 / 184; seat and band 144 / 72; cube stud 92 / 108; cut 6
 
   Every seat keeps at least 60 % of its area on row 0 and 57 % on row 3. One lattice step is about 30 px for R = 2 and
   23 px for R = 3. The outlines of a standing crystal and its stub differ by at least 27 px. With all 36 cells filled
-  with pointed crystals and wanted, standing crystals show at least 122 px, stubs 90 and seats 73. **The stud is the
-  weakest mark**: 9 px is a dot, and ball and cube cannot be told apart at that size, so the lock is told by the
-  crystals and the stud only shows the turn. On row 3 the least values over both sizes are 116 (standing), 72 (stub), 65
-  (seat), 88 (verdict), 35 (fault mark), 136 (ridge), 36 (one end triangle) and 8 (stud). The floors of
-  SC-R03G2504-006 lie a fifth to a quarter below the least values of rows 0 and 3. Row 2 has the shapes of row 3 but
-  for the druse, which hides nothing, so its values are the same. Row 1 has 115, 64, 65, 88, 35, 136, 36 and 8 in the
-  same order. The floors therefore hold on all four rows; the test measures rows 0 and 3.
+  with pointed crystals and wanted, standing crystals show at least 122 px, stubs 55 and seats 53 over all 42 cuts.
+  **The stud is the weakest mark**: 9 px is a dot, and ball and cube cannot be told apart at that size, so the lock is
+  told by the crystals and the stud only shows the turn. On row 3 the least values over both sizes are 116 (standing),
+  72 (stub), 65 (seat), 88 (verdict), 35 (fault mark), 136 (ridge), 36 (one end triangle) and 8 (stud). The floors of
+  SC-R03G2504-006 lie a fifth to a quarter below the least values of rows 0 and 3. Row 2 has the shapes of row 3 but for
+  the druse, which hides nothing, so its values are the same. Row 1 has 115, 64, 65, 88, 35, 136, 36 and 8 in the same
+  order. The floors therefore hold on all four rows; the test measures rows 0 and 3.
 - Records of `r03-g25-fx-small` at `43/2/1` (records digest `cb7c2655…`; the readout is the committed pin):
 
   ```text

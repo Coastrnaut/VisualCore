@@ -13,6 +13,9 @@ The lead accepted the findings
 (F1 … F16), the documents were corrected, and on 2026-12-27 the lead evaluated every item against the corrected text:
 40 of 40 hold.
 
+Corrected at tasks, 2026-12-27: K1 changed the byte count per vertex and so the SHA-256 of `probe.txt` that the findings
+below call the stated one; the new value stands in contracts/scene.md §8. The items hold unchanged.
+
 ## Requirement completeness
 
 - [x] CHK001 Are all eight part kinds given with order, index, presence rule and number per scene (9 … 12)?

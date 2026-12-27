@@ -1,6 +1,7 @@
 # Quickstart: R03-G25-04 — verify the Geode Locksmith scene
 
-Date: 2026-12-27. Run from the repository root. The recorded form of every command is its row in plan.md §Run-checks.
+Date: 2026-12-27. Corrected at tasks, 2026-12-27: model hash (K1), rows of §5 (K3, K7). Run from the repository root.
+The recorded form of every command is its row in plan.md §Run-checks.
 
 ## 1. The model
 
@@ -12,7 +13,7 @@ python3 -B <scratch>/g2504/plan_solids.py
 (cd <scratch>/g2504 && GL_CURRICULUM=<curriculum> python3 -B plan_run.py)
 (cd <scratch>/g2504 && GL_CURRICULUM=<curriculum> python3 -B plan_probe.py)
 shasum -a 256 <scratch>/g2504/probe.txt
-# 9fd91b4fba3f962f20a530754930506bb2641b0ddbeb215cde5ec7aa9d56cdc3
+# 96efc4e1da316a42c74463b5b9163137d551c46a6598ad89b73f4f55b387487d
 ```
 
 `plan_run.py` ends with `RESULT all checks passed` (under a minute) and exits 1 on a failed check.
@@ -28,7 +29,7 @@ timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter Geode
 ```
 
 Each of the seven patterns is printed at least once and the kernel, solver and curriculum tests pass (191 tests in 14
-suites). Otherwise stop: this gate writes no layout and no raster.
+suites). R03-G24-04's reference rows are green as well. Otherwise stop: this gate writes no layout and no raster.
 
 ## 3. Pieces first
 
@@ -64,7 +65,14 @@ git diff --exit-code --stat '<scene commit>^' '<scene commit>' -- \
 python3 scripts/check_public_api.py
 ```
 
-The same `git diff` for the experience commit and for every later code commit of this gate.
+The same `git diff` for the experience commit and for every later code commit of this gate. The scene target also builds
+in Release without test support, and at the close the core stands as R03-G24-04 left it:
+
+```bash
+timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target GeodeLocksmithScene
+git diff --exit-code --stat '<lift commit>' -- Packages/ExperiencesRound03/GeodeLocksmith/Core \
+    Packages/ExperiencesRound03/GeodeLocksmith/CoreTests
+```
 
 ## 6. Simulator, iOS 27.2
 

@@ -16,6 +16,7 @@ from the repository and reads the shipped curriculum resource as data.
 | `plan_scene.py` | contract §2 and §3 again as real meshes; camera; nearest-piece raster |
 | `plan_run.py` | all figures; writes `plan_out.txt`; ends `RESULT all checks passed` |
 | `plan_gaps.py`, `plan_extra.py`, `plan_stills.py` | gaps; outline differences and the dense geode; still pixels |
+| `plan_dense.py` | the filled geode over all cuts (added at tasks) |
 | `plan_probe.py` | writes the 341 promised lines `probe.txt` |
 
 It reproduced first the three committed readout hashes (GeodeLocksmithGeodeTests.swift:46, :50, :54), and all 100
@@ -72,7 +73,7 @@ The lead ruled that the spec is amended in place (2026-12-27). Ten statements we
 | 6 | gaps ridge to stud, seat to stud | 0.032, 0.105 | outlines of cube and ball, not their circles |
 | 7 | C5: why `chamfered` is not used | four reduced side normals are 30 long, two 3, the base 1 | `HalfSpace.reduced` (ExactPolytope.swift:66); at depth 400 and 700 it removes 6 and 8 faces |
 | 8 | pixel counts of the stills on row 0 | crystals 1,355 … 2,352, cut 390 … 620 | counted on the meshes |
-| 9 | filled geode; seat visibility on row 3 | 122, 90 and 73 px; 57 % of the area | counted on the meshes |
+| 9 | filled geode; seat visibility on row 3 | 122, 55 and 53 px with cut and marks (K4 below); 57 % of the area | counted on the meshes |
 | 10 | Exit gates | row `sim-build` | build once |
 
 Besides: 84 cache entries on four rows (the cut has no row) and six lifted pieces (ruling R1).
@@ -80,7 +81,7 @@ Besides: 84 cache entries on four rows (the cut has no row) and six lifted piece
 ## What the checklist added
 
 Computed on 2026-12-27 with the same model (its shapes, camera and raster), beside `plan_run.py`, whose output and
-`probe.txt` are unchanged:
+`probe.txt` were unchanged by it:
 
 | Figure | Value |
 |---|---|
@@ -92,6 +93,27 @@ Computed on 2026-12-27 with the same model (its shapes, camera and raster), besi
 
 An end triangle also comes within 0.001 of a druse crystal seen from above. In space they are apart: at the triangle's
 height the druse crystal is only its tip.
+
+## Corrected at tasks, 2026-12-27
+
+- **Bytes (K1).** `plan_probe.py` and `plan_run.py` counted 64 bytes per vertex. `Mesh.byteSize` (MeshCache.swift:8)
+  counts 32 per vertex and 12 per triangle: 659,904, 564,864, 398,976 and 355,776 bytes for the four rows
+  of the rules bound. Of the 341 promised lines only `memory` changed.
+- **Largest part (K8).** `plan_run.py` added the crystals of all three rings as one part and printed 6,048 on row 0. It
+  now lists 12 parts and prints 5,184, as the documents and the probe say.
+- **Dense geode (K4)**, 36 crystals, 36 targets, R = 3:
+
+| Setting | Standing, stubs | Parts | Row 0 | Row 3 | Judgement |
+|---|---|---|---|---|---|
+| `000/2/0` | 21, 15 | 12 | 16,023 / 8,730 | 8,883 / 4,506 | missing:-3.1 |
+| `000/0/3` | 36, 0 | 11 | 16,959 / 9,328 | 9,099 / 4,564 | solved |
+| `100/2/0` | 21, 15 | 12 | 16,023 / 8,730 | 8,883 / 4,506 | missing:-3.1 |
+
+  Least visible pixels with every occluder drawn, rows 0 and 3: `000/2/0` standing 140, stub 64, seat 87; `000/0/3`
+  standing 122, seat 73. Over all 42 cuts: standing 122 (`000/0/-1`), stub 55 (`000/2/2`), seat 53 (`000/5/-3`), above
+  the floors of 90, 45 and 50. The older 122, 90 and 73 left out the cut and the marks.
+- **Empty key (K5).** Two of the 466 witness settings have one: gl-060 at `13/5/-2` (`missing:-2.1`) and gl-086 at
+  `334/2/-3` (`missing:2.-3`). No witness edit turns a ring onto itself, so only the dense geode shows that case.
 
 ## Decisions
 

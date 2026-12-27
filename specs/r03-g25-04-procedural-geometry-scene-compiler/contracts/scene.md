@@ -1,9 +1,10 @@
 # Contract: the Geode Locksmith scene (R03-G25-04)
 
-Date: 2026-12-27. The declarations of §1 and §2.1 were type-checked in Swift 6 mode against the package modules built
-from the tree of `cf1a840b9`, with a stub for `HexLayout` (R03-G24-04 lifts it, §6). That proves signatures, not
-behaviour. World axes: x east, y up, −z north; one lattice step is one unit. Counts are the model's (research D2) until
-the probe reproduces them.
+Date: 2026-12-27. Corrected at tasks, 2026-12-27: tests of §7 (K4, K5), hash and `memory` line of §8 (K1). The
+declarations of §1 and §2.1 were type-checked in Swift 6 mode against the package modules built from the tree of
+`cf1a840b9`, with a stub for `HexLayout` (R03-G24-04 lifts it, §6). That proves signatures, not behaviour. World axes: x
+east, y up, −z north; one lattice step is one unit. Counts are the model's (research D2) until the probe reproduces
+them.
 
 ## 1. Public API
 
@@ -426,7 +427,15 @@ nothing is; the first mesh, then the first triangle, wins a tie. The scene targe
 
 - `stepDownAndRefusal`: gl-088 target, tier 0, vertex budgets 9,000 → row 1 (8,499), 7,000 → row 2 (6,099), 5,000 →
   row 3 (4,947), 4,800 → `.budget(tier: 0, vertices: 4947)`.
-- Changed parts over the 366 edits: shell 195, crystals 467, cut 171, verdict 104, fault 159; geode, druse, seats 0.
+- `stepsChangeOnlyTheirParts`, changed parts over the 366 edits: shell 195, crystals 467, cut 171, verdict 104, fault
+  159; geode, druse, seats 0. It also names the two settings with an empty key, gl-060 at `13/5/-2` (`missing:-2.1`) and
+  gl-086 at `334/2/-3` (`missing:2.-3`): every crystal is a stub.
+- `denseGeode`: R = 3, 36 pointed crystals, 36 targets, no lock.
+  - `000/2/0`: 21 stand, 15 are stubs; 12 parts; 16,023 / 8,730 on row 0, 8,883 / 4,506 on row 3; `missing:-3.1`.
+  - `000/0/3`: all stand; 11 parts; 16,959 / 9,328 and 9,099 / 4,564; `solved`.
+  - `100/2/0`: ring 1 looks alike after its turn. Crystal records and meshes equal those of `000/2/0`; the stud moved.
+  - `000/2/0` and `000/0/3` on rows 0 and 3, meshes and counting as in `readabilityFloors`: every standing crystal, stub
+    and seat keeps its floor (model: at least 122, 64 and 73 px).
 - `gapsAtEveryCut` bounds (seen from above, model value less 0.001): ridge to seat 0.022, excess star 0.017, stud
   0.030, core marks 0.047, end triangles 0.029, crystal 0.147; end triangle to seat 0.004, excess star on a kept cell
   0.128, crystal 0.140, stud 0.186; seat to stud 0.104; seat to seat 0.119; crystal to its seat 0.019;
@@ -443,7 +452,7 @@ own. Floors: plan §Readability. `everyKindIsSeen` passes the whole parts, becau
 
 ## 8. Promised probe lines
 
-341 lines, SHA-256 `9fd91b4fba3f962f20a530754930506bb2641b0ddbeb215cde5ec7aa9d56cdc3` (each line with its newline), in
+341 lines, SHA-256 `96efc4e1da316a42c74463b5b9163137d551c46a6598ad89b73f4f55b387487d` (each line with its newline), in
 `probe.txt` of the model. In this order:
 
 | Lines | Format |
@@ -457,6 +466,7 @@ own. Floors: plan §Readability. `everyKindIsSeen` passes the whole parts, becau
 | 3 | `counterexample cx1 …`, `cx2 …`, `cx3 …` |
 | 1 each | `steps`, `memory`, `records_digest`, `counts_digest` |
 
-`counts_digest` is over `<id> <start|target> <v>/<t> <v>/<t> <v>/<t> <v>/<t>\n` per scene:
+`memory` is the sum of `Mesh.byteSize` over the rules-bound parts: `row0=659904 row3=355776`. `counts_digest` is over
+`<id> <start|target> <v>/<t> <v>/<t> <v>/<t> <v>/<t>\n` per scene:
 `24b8cccecc1706bc628bd42e9aa5548fc378fc42baa3a097590a0dc5d4891ca0`. Outside the 341: `PROBE scene-digest <id> <hex>`,
 `PROBE compile-ms`, `PROBE readability …`, `PROBE still …`, `PROBE still-coverage …`, `PROBE still-kind …`.

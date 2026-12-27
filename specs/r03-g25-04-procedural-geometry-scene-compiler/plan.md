@@ -239,15 +239,23 @@ made on the test side. No new file format is introduced.
 
 | Wave | Work | Needs the lift in HEAD |
 |---|---|---|
-| 0 | baseline rows; model installed; contract declarations compiled again with the test-side names | no |
+| 0 | baseline rows; corrected model installed; contract declarations compiled again with the test-side names | no |
 | 1 | `Package.swift`, W1, W2 with `solidsKeepEveryFace`, W5 (fixtures, model), W7 phase 1 (`piecesAndRulesBound`) | no |
 | 2 | refusals and records (parts of W3 and their tests), W8 | no; they compile only against finished W1 |
-| 3 | adoption check: all six lifted pieces are in HEAD, `host-core` passes | **yes** |
+| 3 | adoption check: all six lifted pieces are in HEAD, R03-G24-04's reference rows are green, `host-core` passes | **yes** |
 | 4 | W3 placement, W4, W6, W7 phase 2, W9 | **yes** |
 | 5 | two agreeing runs, pins, `pin-set`, `probe-r2`, simulator, stills, CI measurement, documents | yes |
 
 If the lift is not in HEAD after wave 2, the gate waits there; no local layout or raster is written. This gate changes
 none of its curriculum files: R03-G24-04 forwards them, and `host-core` shows that every stored digest stayed.
+
+**What is awaited (corrected at tasks, 2026-12-27).** The lift commit is T-R03G2404-010, and its window ends with the
+green reference rows of T-R03G2404-011. Only then does this gate build on it. That gate's ruling R4 allows one open
+VisualCore change among all gates and names this gate next in the order. This gate opens no such window, so it takes no
+turn and holds nobody up. Drafts in scratch may be written from the lift contract while waiting.
+
+**Push order (corrected at tasks, 2026-12-27).** The iOS files are empty on macOS. The experience commit therefore stays
+local until `sim-build` has compiled an export of it; then the pre-push scan is read, and the push follows.
 
 ## Simulator route
 
@@ -259,8 +267,9 @@ for D1 … D3 and stay disabled until ImplementationLock-100 (`python3 scripts/m
 
 ## CI
 
-Today group a's filter (`.github/workflows/ci.yml:296`) names this game, and the target names match it, so nothing
-must be added. R03-G24-04 moves Snowflake Foundry from a to h first. Then `ci-mirror-a` is measured on the final tree.
+Today group a's filter (`.github/workflows/ci.yml:296`) names this game, and the target names match it, so nothing must
+be added. R03-G24-04 moves Snowflake Foundry from a to h first (T-R03G2404-037). Then `ci-mirror-a` is measured on the
+final tree.
 
 - Up to 432 s: `ci.yml` stays.
 - Above 432 s: one commit. Delete `|GeodeLocksmith` from group a's filter, and add after the last group's filter line:
@@ -274,12 +283,14 @@ must be added. R03-G24-04 moves Snowflake Foundry from a to h first. Then `ci-mi
 
   Then `ci-mirror-i` and `ci-mirror-a-r2`. The files that list the groups are `.github/workflows/ci.yml` and
   `docs/automatedtesting.md` (lines 16 … 18 and 76 … 77). Line numbers, filter and next free letter are read again at
-  the edit.
+  the edit. R03-G24-04 may need a ninth group as well: whoever needs one first takes the letter i, and the other takes
+  the next letter and renames F1.
 
 ## Run-checks
 
 Each row runs as `python3 scripts/migration_ledger.py run-check --gate R03-G25-04 --name <name> -- <argv>`. `<base>` is
-the commit before the first code change. `P` stands for `Packages/ExperiencesRound03`, written out in the argv.
+the commit before the first code change; `<lift commit>` is T-R03G2404-010's, or a later commit of that gate that
+touches this game's core. `P` stands for `Packages/ExperiencesRound03`, written out in the argv.
 
 | # | Name | Argv | What it proves |
 |---|---|---|---|
@@ -305,6 +316,7 @@ the commit before the first code change. `P` stands for `Packages/ExperiencesRou
 | 20 | `stills-27` | as `sim-27` with `--only-testing GeodeLocksmithExperienceTests/GeodeLocksmithStillTests --result-name r03g2504-stills-27` | nine PNG files, the hashes of `sim-27` |
 | 21 | `stills-copy-equal-27` | `python3 scripts/compare_stills.py --a docs/apps/geode-locksmith/stills/ios27 --b <export>/docs/apps/geode-locksmith/stills/ios27 --limit 0` | the committed files are the drawn ones |
 | 22 | `compile-time` | `timeout 540 swift test -c release -Xswiftc -DVISUALCORE_AUTOMATION --package-path Packages/ExperiencesRound03 --no-parallel --filter 'GeodeLocksmithSceneTests.(probeCompileTimeOfTheLargestLevel\|recordsDigestOfTheCurriculum)'` (plain `|`) | SC-008; the records digest in release |
+| 22b | `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target GeodeLocksmithScene` | the scene target needs no test support in Release |
 | 23 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a's filter, re-read>` | at most 432 s, or the move |
 | 24 | `docs` | `python3 scripts/validate_docs.py` | documents |
 | 25 | `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents |
@@ -312,6 +324,7 @@ the commit before the first code change. `P` stands for `Packages/ExperiencesRou
 | 27 | `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | run alone |
 | 28 | `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | run alone |
 | 29 | `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | the state, stated honestly (may be deferred) |
+| 29b | `gl-core-unchanged` | `git diff --exit-code --stat <lift commit> -- Packages/ExperiencesRound03/GeodeLocksmith/Core Packages/ExperiencesRound03/GeodeLocksmith/CoreTests` | this gate changed no kernel, solver, curriculum or test of them |
 | 30 | `catalog` | `python3 scripts/build_catalog.py --check` | last |
 | F1 | `ci-mirror-i` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter GeodeLocksmith` | only after a move |
 | F2 | `ci-mirror-a-r2` | row 23 with the new filter | only after a move |
@@ -325,8 +338,12 @@ filter also matches the target's name); `host-scene-r2` 27; `pin-set` 1; `host-c
 row again as `vc-unchanged-<n>`.
 
 **Row 17 must compile this gate's files.** The build folder is incremental, and a file that is not compiled reports no
-slow expression. Before the row, `touch` every Swift file of this gate; the row counts only when each has a newer object
-file. The iOS drawing is not compiled on macOS and stays outside this row.
+slow expression. `touch` is not enough: in R03-G23-04 such a scan compiled nothing. Before the row, remove the build
+folders of the modules `GeodeLocksmith…` under `.build-typecheck`; the row counts only when every Swift file of them has
+a new object file (corrected at tasks, 2026-12-27). The iOS drawing is not compiled on macOS and stays outside this row.
+
+**Row 29b** fails when another gate changed the core after the lift. That commit then becomes the base of a rerun, and
+the tick names it.
 
 The reference regression (seven steps in two chunks) is not due: no VisualCore file changes. The lift's own
 regression and API baseline belong to R03-G24-04.
@@ -356,3 +373,10 @@ regression and API baseline belong to R03-G24-04.
   all tiers. The rows stay far inside their budgets (research §The rows against the tier budgets).
 - **R3** The spec is amended in place with all corrected statements; no superseded figure stays in any document.
 - **R4** 30 s for the new host tests is a target. The measured time is recorded and never asserted.
+
+Corrected at tasks, 2026-12-27 (K1 … K8 of the tasks step, accepted):
+
+- K1: 32 bytes per vertex; new SHA-256 of `probe.txt` (contract §8). K8: the model's print of the largest part.
+- K2: removed build folders before row 17. K3: new row 29b. K7: new row 22b.
+- K4 and K5: settings and values for `denseGeode` and the empty key (contract §7).
+- K6: push order (§Order of work).
