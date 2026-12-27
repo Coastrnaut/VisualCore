@@ -1,0 +1,365 @@
+# Implementation Plan: R03-G22-06 — Moire Observatory: Touch and spatial interaction
+
+**Gate**: R03-G22-06 | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md) | **Status**: planned
+
+**Input**: the clarified spec with its amendments P1 … P13, the archived plan prompt, the plans of R03-G19-06,
+R03-G20-06 and R03-G21-06 with their corrections, and the sources of commit `c894fc568`. [M] marks a figure of a Python
+model, a prediction; [L] a figure from an earlier gate's record; "arithmetic" a figure worked out by hand. The
+signatures were compiled as stubs in a scratch copy; nothing of this gate was built or tested in the repository.
+
+## Summary
+
+- **Turn a dial with a finger, or press its value.** The picture follows the turn; lifting the finger sends one edit.
+  Rows of 44-point buttons, keys and assistive actions send the same.
+- **16 frames between any two changes, and one line of changes.** The flash model, repeated with selection and level
+  changes, reaches 3 flashes at 10 frames by the selection alone. At 16 frames 60 frames hold 4 starts, so 2 flashes.
+  The tests assert 2 (research D1).
+- **No change in VisualCore.** The frame driver of Wavefront Weaver is not lifted: it only cuts, and this game blends. A
+  pure pacer of about 40 lines stands on the shared `DrawnStatePacer` (research D2). No window, no API baseline, no
+  reference regression.
+- **Picks what is seen.** Caps are picked with the radius they are drawn with, which on a phone is larger than built;
+  during a blend the stars of both settings count (research D4).
+- **The whole dial is lit**, each colour times 2 after its cap, in one more program. The ten recorded shader texts stay
+  as they are.
+- **Two faults of earlier gates are corrected where they stand**: a lit forbidden point reads "a stray star" (Core), and
+  the flat fallback ignores the camera (this game's drawing).
+
+## Technical Context
+
+- **Language**: Swift 6, strict concurrency; GLSL ES 3.00; Python 3 for the models.
+- **Package**: `Packages/ExperiencesRound03`. Targets edited: MoireObservatoryCore, -Scene, -Experience and their tests.
+  No new target, scheme, bundle identifier or XcodeGen link.
+- **Manifest**: `MoireObservatoryExperience` and its tests gain `VisualCoreUI` (package VisualCoreRendering, iOS only);
+  the scene tests gain `resources: [.copy("Fixtures")]`.
+- **Testing**: Swift Testing on macOS and the iOS 27.2 simulator. iOS 26.5 at X-R03-G22. No device: device tests are
+  prepared as the same suites and stay off until ImplementationLock-100.
+- **Performance**: one pick per touch-down, at most two passes; no work queue. Latency is a device item for later.
+- **Limits**: 4 layers, 8 dials, 144 points, at most 311 pickables (arithmetic), under 1 MB of new state (estimate).
+
+## Constitution Check
+
+| Principle | Result |
+|---|---|
+| I Proven renderer only | pass: one variant of an existing program on the shared lit drawing; no second renderer |
+| II App-neutral public API | pass: shared packages are not changed |
+| II-a Preserve the reference | pass: no VisualCore change; `vc-untouched` and the lead's reading of the commits prove it |
+| III GPU lifecycle and threads | pass: camera, highlight and pacer make no GL call; the variant lives and dies with the drawing |
+| IV Host-testable, test-first | pass: picking, controller, map, pacer and twin are pure; `show` is a switch of three cases |
+| V Implementation before devices | pass: nothing runs on a device; `guard-device` untouched |
+| VI Evidence over assertion | pass: every criterion has a row in §Run-checks; model figures are marked as predictions |
+| VII Native, accessible UI | pass: SwiftUI buttons of 44 points; keys and VoiceOver reach every action; words beside light |
+| VIII Public Apple APIs, privacy | pass: public UIKit and SwiftUI only; no input is stored or sent |
+| IX Bounded untrusted input | pass: settings refused with `r3-g22.input`; dials, values and points bounded by the level |
+| X Licensing and provenance | pass: own code and shader text only |
+| XI One app | pass: existing targets; no new app target or bundle identifier |
+| XII One purchase, no ads | pass: entitlement untouched |
+| XIII Code-driven visuals | pass: the highlight is computed; no asset |
+
+## Copy check
+
+Searches of 2026-12-27 over the Swift and GLSL sources (`git grep -n -E '<pattern>' -- Packages`).
+
+| Piece | Pattern | Found | Decision |
+|---|---|---|---|
+| input of this game | `(struct\|enum\|class) (Moire(Control\|Pick\|Dial\|Input\|Row)\|MoireObservatory(Pick\|Inter\|Input\|Dial))` | nothing | new, this game |
+| gesture flow, session | `protocol TwistTouchHandling\|struct TwistControlSession` | VisualCoreScenes | reuse |
+| ring around a dial | `struct RingTwist` | VisualCoreScenes | reuse |
+| settings with check | `struct TwistInputSettings` | VisualCoreScenes | reuse |
+| wrap of a count | `enum SteppedCommit` | VisualCoreScenes | reuse |
+| pieces by code | `static func coded` | `Pickable+Slices.swift` | reuse |
+| pick cache, picker | `struct ScenePickCache\|enum ScenePicker` | VisualCoreScenes | reuse |
+| selection cycle, history keys, sentences | `SceneSelectionCycle\|SceneHistoryCommandMap\|SceneAnnouncements` | VisualCoreScenes | reuse |
+| state pacer | `struct DrawnStatePacer` | VisualCoreParameters | reuse |
+| pacer with blends between any two contents | `TickPacer\|FrameDriver` | tick steps; cuts only | new, this game (research D2) |
+| slot strip | `struct PuzzleSlotStrip\|struct PuzzleSlot` | VisualCoreUI | reuse |
+| pure button description | `TimeglassStripSlot` | Pendulum Timeglass, other fields | new, 20 lines (research D3) |
+| highlight | `HighlightUniforms\|vc_highlightCoveredRange` | shared | reuse; "times 1 + s" is own |
+| flash counter | `enum FlashCounter` | shared | reuse |
+| input view | `class SceneInteractionView` | VisualCoreUI | reuse |
+
+**Would a second game copy a new piece?** Only the pacer comes near it. It holds one rule of this game, "one dial
+differs", and is otherwise ready to be lifted. The gate of the second game that blends does that, names its window and
+runs the reference regression. The other pieces are this game's layout, keys and texts.
+
+## Project Structure
+
+```text
+specs/r03-g22-06-touch-and-spatial-interaction/
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md
+├── contracts/interaction.md
+└── checklists/, tasks.md (later steps)
+```
+
+### Files, each with one writer
+
+MO = `Packages/ExperiencesRound03/MoireObservatory`.
+
+| File | Kind | Writer | Content |
+|---|---|---|---|
+| `MO/Scene/MoireObservatoryPicking.swift` | new | A | dial ids, pickables, pick, target, elements |
+| `MO/Scene/MoireObservatoryInteraction.swift` | new | B | controller, output |
+| `MO/Scene/MoireObservatoryInputMap.swift` | new | C | settings, keys, elements, rows, texts |
+| `MO/SceneTests/MoireObservatoryInteractionTests.swift` | new | D | transcripts, picking, frames, refusals, readings |
+| `MO/SceneTests/Fixtures/interaction-transcripts.json` | new | D | fixture |
+| `MO/Scene/MoirePicturePacer.swift` | new | E | picture, paint, pacer |
+| `MO/SceneTests/MoireObservatoryPacingTests.swift` | new | E | pacer series |
+| `MO/Scene/MoireShading.swift` | edit | F | highlight in the CPU twin |
+| `MO/Scene/MoirePartCodes.swift` | edit | F | `litCodes` |
+| `MO/SceneTests/MoireObservatoryHighlightTwinTests.swift` | new | F | twin against its own oracle, bounds of FR-007 |
+| `MO/Experience/MoireObservatoryShaders.swift` | edit | G | program 10 |
+| `MO/Experience/MoireObservatoryLitDrawing.swift` | edit | G | `setHighlight`, `show`, `drawnScene`, camera to the fallback |
+| `MO/Experience/MoireObservatoryGeometryDrawing.swift` | edit | G | camera |
+| `MO/Experience/MoireObservatoryInputView.swift` | new | H | adapter |
+| `MO/Experience/MoireObservatoryDialStrip.swift` | new | H | the two rows |
+| `MO/ExperienceTests/MoireObservatoryInputTests.swift` | new | H | view, transcripts, button sizes, fallback camera, stills |
+| `MO/ExperienceTests/MoireObservatoryHighlightParityTests.swift` | new | I | base stills, texts, parity, uniform count |
+| `MO/ExperienceTests/MoireObservatoryLookPictureTests.swift` | new | I | mo-082 in both sizes for the blind look |
+| `MO/ExperienceTests/MoireObservatoryPacingFlashTests.swift` | new | I | the five flash cases |
+| `MO/Core/MoireObservatorySky.swift` | edit | J | the reading of a forbidden star |
+| `MO/CoreTests/MoireObservatorySkyTests.swift` | edit | J | one expectation corrected, one test new |
+| `Packages/ExperiencesRound03/Package.swift` | edit | lead | links, fixtures |
+| `docs/apps/moire-observatory/stills-input/ios27/` | new | lead | nine stills, `SHA256SUMS` |
+| `docs/automatedtesting.md`, `README.md` | edit | lead | times, state |
+| `.github/workflows/ci.yml` | edit only at the line of §CI groups | lead | the next free group |
+
+`MoireObservatorySkyTests.swift` is the only existing test file that changes. It holds no pinned digest.
+
+## Architecture and data flow
+
+```text
+touch, pinch ─▶ SceneInteractionView ─▶ MoireObservatoryInteraction ─▶ actions ─▶ MoireObservatoryPlay
+keys, VoiceOver ─────────┘  ▲  perform      │ selection, preview                  │ setting
+dial row, value row ────────┘               ▼                                     ▼
+                       MoirePicture(level, setting with preview, lit dial, gain)
+                                            ▼
+                     MoirePicturePacer (one per screen, holds DrawnStatePacer) ─▶ hold | cut | blend
+                                            ▼
+                     MoireObservatoryLitDrawing.show ─▶ ANGLE ─▶ Metal
+                                            │ drawnScene (target, leaving)
+                                            └─▶ next touch-down picks on what is seen
+```
+
+Rows and words follow the wanted state at once; only the picture is paced. The camera is not paced.
+
+### Package dependencies
+
+```text
+MoireObservatoryCore ◀─ MoireObservatoryScene ◀─ MoireObservatoryExperience ─▶ VisualCoreUI (iOS only, new)
+VisualCoreScenes, VisualCoreParameters ◀──┘          └─▶ VisualCoreRendering, VisualCoreEffects (iOS only, as today)
+```
+
+### Context lifecycle, CPU and renderer isolation
+
+- The controller, the map and the pacer are values without GL and run on the host. Only the drawing touches GL, on the
+  main actor, as today.
+- `releaseGPU` and a tier change keep camera, highlight and shown setting, because they live on the CPU side. Program 10
+  is built with the others and released with them. The pacer needs no reset after a lost context.
+- A new selection changes the program class of at most two parts, the console part of the old and the new layer;
+  `LitPartDrawing` rebuilds those and nothing else.
+
+### Decisions
+
+| Id | Decision | Reason | Research |
+|---|---|---|---|
+| A1 | `cutGap` 16 frames, also its lowest value | 4 starts in 60 frames; 2 flashes with room for one extra swing | D1 |
+| A2 | light and setting wait in one line; a blend is never joined by light | three swings from two starts otherwise | D1 |
+| A3 | own pure pacer, no lift, no VisualCore change | the driver cuts only and is bound to iOS | D2 |
+| A4 | a cap is picked with its drawn radius | on the phone it is drawn larger than built | D4 |
+| A5 | the console asks the 22-point fallback in a second pass; not from behind | the gap belongs to a dial | D4 |
+| A6 | during a blend: dials of the target, stars of both settings | what the picture shows | D4 |
+| A7 | frames grow about their centre to 44 points and may overlap sideways | actions go by id; the centre stays free | D5 |
+| A8 | `camera` in the flat drawing; nil frames for the shape of the view | lit and flat show one view | D6 |
+| A9 | length 0 as soon as `fallbackReason` is set | the flat picture shows no blend | D6 |
+| A10 | gain 1.0 stays; a blind look at mo-082 before stills | the raised sector of another dial competes | D7 |
+| A11 | ×(1 + s) after the cap, in program 10; sectors with needle or glyph, not the lock | the ratio of raised to low stays | D8 |
+| A12 | the far turn is four places on | defined values with a wrap on each level | D9 |
+| A13 | the forbidden reading is corrected in the Core | one source of readings | D10 |
+| A14 | a locked dial gets limit 1 after the end | the flow looks at the limit first | D11 |
+| A15 | a command drops a finger's turn and keeps a key's preview | what the shared session does | D11 |
+| A16 | an accessibility id is looked up before the touch is ended | an unknown id changes nothing | D11 |
+| A17 | another level is a new drawing on the frame of the pacer's cut | one drawing holds one level | D12 |
+
+## Numeric stability
+
+- Values wrap with `SteppedCommit.wrap`, in integers. The count is limited to places − 1 either way before it is added.
+- The ring twist falls back to sideways travel when the ring is edge on or the finger is within 8 points of the centre,
+  so no angle is taken of a zero vector.
+- A sky hit is rounded, then clamped; a hit that is not finite gives no pick.
+- The frame difference is taken once per call and may be negative; nothing is multiplied by it.
+- Mesh and scene digests are compared in debug builds only: the optimiser changes last bits of sine and cosine.
+
+## Fail-closed paths
+
+| Failure | What happens |
+|---|---|
+| setting out of range or not finite | `TwistInputError.setting`, reason code `r3-g22.input`, no object |
+| scene or play of another level | selection and preview cleared, every part only blocks, nothing sent |
+| accessibility action with an unknown id | nothing changes, a running touch goes on |
+| dial index or value outside the level | `init?` and `setting(_:to:in:)` give nil; a raw action is refused by the rules |
+| codes of a dial part failed | the dial blocks and is not lit; row, keys and elements still work |
+| rules refuse | cue and text, preview dropped, no retry |
+| drawing refuses a setting | picture and light kept, `sceneReason`; not repeated |
+| program 10 fails to compile | `fallbackReason`, flat scene in the same camera, every change a cut |
+| frame index goes backwards | nothing new is drawn at once; a running blend shows its end; the gap counts from there |
+| command during a touch | the touch ends without effect, then the command runs |
+| picture of another level reaches a drawing | nothing changes; the caller makes a new drawing (R03-G22-10) |
+
+## Pre-mortem: Wave mathematics visual complexity
+
+It is a month later and the gate has failed. **The player lit a dial and did not see which one it was.** On mo-082 with
+twelve stars the picture holds four gratings, eight dials and forty bars. The large raised sector of a shift dial that
+nobody chose was as light as the low sectors of the chosen one, and the test did not notice, because it compared means
+of whole dials. Around it the other faults of a crowded picture came up:
+
+| # | What went wrong | Early test |
+|---|---|---|
+| 1 | the lit dial is taken for another one | the blind look at mo-082 in both sizes, on the real renderer, before stills; a wrong answer moves the selection shape of R03-G22-07 forward |
+| 2 | a tap on a star reads the point behind it, because the cap is drawn larger than it is picked | every star of three levels tapped at 0.8 of its drawn radius on 390 × 844, beside the 192 lattice points |
+| 3 | a third flash from light and blend together | `sim-27-pacing` runs as soon as `show` exists, before any still; the bound is 2, not 3 |
+| 4 | the new program changes an unselected picture | `sim-27-base` first: ten shader texts and five stills, byte for byte |
+| 5 | program 10 is not drawn, because it stands in the table but not in the draw order | the parity test counts lit pixels: 186 or more for each dial |
+| 6 | the wrong dial of a layer is lit | parity compares both dials of the layer, the unlit one unchanged |
+| 7 | two rows leave no picture on a small phone | hosted heights at 390, 375 and 320 points for 4 layers and period 6, before the wrapper is finished |
+
+## Simulator route
+
+iOS 27.2, one pass. Audits stay off (`VC_RUN_AUDITS` unset).
+
+| Step | Work |
+|---|---|
+| 1 | commit; `git archive HEAD` into `<export>` outside the Documents folder; clone the ANGLE frameworks |
+| 2 | `sim-build-27` |
+| 3 | `sim-27-base` first, then `sim-27-lit` (flat stills of R03-G22-04 with the edited camera among them) |
+| 4 | `sim-27-pacing`, before any picture is judged |
+| 5 | `sim-27-look`, the blind look, the answer written down |
+| 6 | `sim-27` with stills written; look at the nine, copy, `SHA256SUMS`, `stills-copy-equal` |
+
+## Run-checks
+
+Each is `python3 scripts/migration_ledger.py run-check --gate R03-G22-06 --name <name> -- <argv>` with `--timeout 540`,
+or 900 for the script tests. Reruns take `-r2`, `-r3`. `\|` in the table is a plain `|`; quotes only keep a shell from
+reading a pattern.
+
+| Name | Argv | Proves |
+|---|---|---|
+| `baseline` | `git diff --exit-code --stat <base> -- Packages/ExperiencesRound03/MoireObservatory docs/apps/moire-observatory` | only that the working tree holds no edit of these paths; what moved since the plan is read from `git log` |
+| `documented-decls-before` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2206-mo-api-before.txt --update` | game count before |
+| `pacing-model` | `python3 -B .autonomy/private/lead-scripts/g2206/pacing_model.py 2` | research D1; prediction only |
+| `frames-model` | `python3 -B .autonomy/private/lead-scripts/g2206/frames_model.py` | research D5; prediction only |
+| `highlight-model` | `python3 -B .autonomy/private/lead-scripts/g2206/highlight_model.py` | bounds of FR-007; prediction only |
+| `core-reading` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySkyTests` | FR-003: a forbidden star is called one |
+| `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | manifest and sources build |
+| `look-twin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryHighlightTwinTests` | SC-007 on the CPU |
+| `look-pin-line` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatoryLookTests.swift 835 835` | look digest untouched |
+| `scene-pin-lines` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneTests.swift 69 75` | scene digests untouched |
+| `scene-records-lines` | `python3 scripts/compare_line_range.py <base> Packages/ExperiencesRound03/MoireObservatory/SceneTests/MoireObservatorySceneTests.swift 1071 1103` | records digests untouched |
+| `interaction-host-1` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryInteractionTests` | SC-001 … SC-005, SC-008; prints the digest |
+| `interaction-host-2` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryInteractionTests` | the same digest |
+| `interaction-host-3` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryInteractionTests` | the pinned digest is asserted |
+| `pacing-host` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatoryPacingTests` | SC-006 on the host |
+| `host-scene-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter MoireObservatorySceneTests` | the whole scene bundle, digests included |
+| `type-check-scan` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests --scratch-path .build-typecheck -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100` | no slow expression |
+| `release-build` | `timeout 540 swift build -c release --package-path Packages/ExperiencesRound03 --target MoireObservatoryScene` | release compiles |
+| `no-vc-copy` | `git grep --no-index -L -E -e "(vec3\|float\|vec2\|vec4\|int) vc_[A-Za-z]+\(" -- Packages/ExperiencesRound03/MoireObservatory/Experience/MoireObservatoryShaders.swift` | no shared GLSL function redefined |
+| `vc-untouched` | `git log --exit-code --oneline --grep R03-G22-06 <base>..HEAD -- Packages/VisualCore Packages/VisualCoreRendering` | no commit that names this gate touches shared packages |
+| `sim-build-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build-for-testing` | the export builds |
+| `sim-27-base` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryHighlightParityTests --result-name r03g2206-sim-27-base` | SC-007: ten texts, five stills byte-equal, parity, uniform count |
+| `sim-27-lit` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryStillTests MoireObservatoryExperienceTests/MoireObservatoryLitStillTests MoireObservatoryExperienceTests/MoireObservatoryLookParityTests MoireObservatoryExperienceTests/MoireObservatoryLitSafetyTests --result-name r03g2206-sim-27-lit` | the tests of R03-G22-04 and -05 still pass |
+| `sim-27-pacing` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryPacingFlashTests --result-name r03g2206-sim-27-pacing` | SC-006: at most 2 flashes |
+| `sim-27-look` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatoryExperienceTests/MoireObservatoryLookPictureTests --result-name r03g2206-sim-27-look` | the pictures of mo-082 for the blind look |
+| `sim-27` | `python3 <export>/scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests/MoireObservatoryInteractionTests MoireObservatoryExperienceTests/MoireObservatoryInputTests --result-name r03g2206-sim-27` | SC-001, SC-003, SC-004, SC-005, SC-008 |
+| `stills-copy-equal` | `python3 scripts/compare_stills.py --a docs/apps/moire-observatory/stills-input/ios27 --b <export>/docs/apps/moire-observatory/stills-input/ios27 --ids mo-001-turn mo-001-shift mo-001-preview mo-041-turn mo-041-shift mo-041-preview mo-081-turn mo-081-shift mo-081-preview --limit 0` | the committed PNGs are the captured ones |
+| `lit-stills-unchanged` | `git diff --exit-code --stat <base> -- docs/apps/moire-observatory/stills docs/apps/moire-observatory/stills-lit` | recorded stills untouched |
+| `documented-decls` | `python3 scripts/check_public_api.py --packages Packages/ExperiencesRound03/MoireObservatory --baseline .build/r03g2206-mo-api.txt --update` | growth equals the contract; 0 public declarations without `///` |
+| `documented-api-mo-scene` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory/Scene` | every shared name the game uses is in the VisualCore documents; it does not check the game's own `///` |
+| `documented-api-mo-experience` | `python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/MoireObservatory/Experience` | the same |
+| `ci-mirror-g` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter 'PhaseGarden\|MoireObservatory'` | time of group g, alone |
+| `docs` | `python3 scripts/validate_docs.py` | links and tables |
+| `autocreator` | `python3 scripts/validate_autocreator.py` | steering documents agree |
+| `script-tests-a` | `python3 scripts/test_scripts.py -k '__main__.[A-L]*'` | scripts, alone |
+| `script-tests-b` | `python3 scripts/test_scripts.py -k '__main__.[M-Z]*'` | scripts, alone |
+| `script-tests-c` | `python3 scripts/test_scripts.py -k 'tool_tests_*'` | scripts, alone |
+| `ci-read` | `gh run list --workflow ci.yml --branch main --limit 3` | CI state, or the stated deferral |
+| `catalog` | `python3 scripts/build_catalog.py --check` | last |
+
+- **A filter that matches no test ends with exit 0.** A test row passes only when its log shows more than 0 tests, and
+  that count is copied into the evidence. Every suite type is named like its file.
+- `sim-27-look` runs with `TEST_RUNNER_VC_WRITE_LOOK`, `sim-27` with `TEST_RUNNER_VC_WRITE_STILLS`, no other row with
+  either. Without the switch the look suite draws and checks but writes nothing.
+- `vc-untouched` sees only commits whose message names this gate. The lead also reads the file names of this gate's own
+  commits; a hit of another gate is named in the tick.
+- If `sim-27-base` or `sim-27-pacing` fails, no later simulator row is run.
+- New host tests stay at 30 s or below together; none asserts a wall-clock time.
+
+## CI groups
+
+| Group | Measured | After this gate |
+|---|---|---|
+| g (Phase Garden, Moire Observatory) | 333 s [L]; Phase Garden's -06 adds 30 … 60 s (its estimate) | + 20 … 40 s: about **383 … 433 s** idle (estimate) |
+
+- `ci-mirror-g` runs alone on the final tree. Above 432 s it is measured once more on an idle machine and the value goes
+  into `docs/automatedtesting.md`. Above 459 s Moire Observatory moves to the next free letter, read from `ci.yml` at
+  that time, before the next push. Whichever of the two gates passes the line makes the move.
+- The new host tests are pushed before that row. If `host-scene-all` grew by more than 60 s against the gate before,
+  `ci-mirror-g` runs before that push too.
+
+## Order of work
+
+| Step | Work | Needs |
+|---|---|---|
+| 1 | `baseline`, `documented-decls-before`; model rows; the reading and `core-reading` | — |
+| 2 | highlight in the CPU twin, `look-*` | — |
+| 3 | pacer, `pacing-host` | `MoireDialID` of the contract |
+| 4 | shader, `setHighlight`, `show`, `drawnScene`, cameras; `sim-27-base`, `sim-27-lit`, `sim-27-pacing` | 2, 3 |
+| 5 | manifest; picking, map, controller; transcripts, `interaction-host-*` | 3 |
+| 6 | input view, strip, simulator tests; scans, `release-build` | 4, 5 |
+| 7 | `sim-27-look` and the blind look, then `sim-27`, stills | 6 |
+| 8 | CI mirror, docs, script tests, `ci-read`, converge, `catalog`, record | all |
+
+**What the gate waits for.** Only commits, never records: the lifts of R03-G17-06, R03-G18-06 and R03-G19-06 are in
+`c894fc568`, so nothing is open. If a sibling changes an adopted piece before this gate is recorded, the host and
+simulator rows are repeated on the new HEAD. Phase Garden shares the manifest and the CI group; the lead merges both.
+
+## Implementation split
+
+| Agent | Files |
+|---|---|
+| A | picking |
+| B | controller |
+| C | input map |
+| D | host transcripts, fixture |
+| E | pacer and its tests |
+| F | CPU twin, `litCodes` and their tests |
+| G | shaders and both drawings |
+| H | input view, strip, their simulator tests |
+| I | parity, look and flash tests |
+| J | the reading in the Core and its test |
+
+Ten agents, one writer per file. They share only the types of [contracts/interaction.md](contracts/interaction.md);
+`MoireDialID` stands in A's file and is written first. Agents do not commit, push or build; the lead builds and retests
+every result.
+
+## Risks handed on
+
+| Risk | To |
+|---|---|
+| light alone may not be enough as a selection mark in a crowded picture | R03-G22-07: an own shape |
+| in steep views caps pass in front of a lit dial (spec FR-007) | R03-G22-07, R03-G22-10 |
+| one pacer across levels, 60 frame indices a second at 120 Hz, new drawing on the pacer's cut | R03-G22-10 |
+| which of two overlapping frames VoiceOver names when a finger explores the sideways phone | device campaign |
+| latency and feel of a turn, 24 points per place | device campaign |
+
+## Amendments of the spec
+
+P1 … P13 are listed in [spec.md](spec.md) §Amended at plan. The two that change what a player gets: **P1**, a command
+during a turn drops the turn instead of keeping its preview, and **P3**, changes start 16 instead of 10 frames apart.
+
+## Complexity Tracking
+
+| Item | Why needed | Simpler way rejected |
+|---|---|---|
+| a pacer in the game | blends beside cuts, with light in the same line | the shared driver only cuts; two pacers side by side would allow twice the starts |
+| two pick passes | the console between two dials must give the touch to a dial | without the console as a blocker a touch would read the sky or clear the selection |
+| one more program | the ten recorded texts stay byte-identical | a uniform in all programs changes every recorded text |
+
+No principle is violated.
