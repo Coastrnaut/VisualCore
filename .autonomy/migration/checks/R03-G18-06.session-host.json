@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CarrySessionTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter CarrySessionTests",
+  "elapsed_seconds": 3.402,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:07:46+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.session-host.log",
+  "log_sha256": "13cad9d8d2bb0e778abafb3ae714ebd016315c1f6a4ac411a5dca3073b7a1613",
+  "name": "session-host",
+  "started": "2026-12-27T10:07:42+00:00",
+  "timed_out": false
+}

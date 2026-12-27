@@ -2722,6 +2722,7 @@ VisualCoreParameters | func | public func encode(to encoder: Encoder) throws
 VisualCoreParameters | func | public func firstChannel(above cap: Double, prefix: String = "backdrop") -> (field: String, value: Double)?
 VisualCoreParameters | func | public func formatted(_ name: String) -> String
 VisualCoreParameters | func | public func isModified(_ name: String) -> Bool
+VisualCoreParameters | func | public func isReady(at frame: Int) -> Bool
 VisualCoreParameters | func | public func linear(step: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func linear(wrapping hue: Int) -> SIMD3<Double>
 VisualCoreParameters | func | public func normalized(_ name: String) -> Double
@@ -2732,10 +2733,12 @@ VisualCoreParameters | func | public func sample(_ t: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func simulate(sRGB c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreParameters | func | public func value(normalized t: Double) -> Double
 VisualCoreParameters | func | public mutating func rebase(_ values: [String: Double]) throws(ParameterError)
+VisualCoreParameters | func | public mutating func record(_ state: State, at frame: Int)
 VisualCoreParameters | func | public mutating func reset(_ name: String)
 VisualCoreParameters | func | public mutating func resetAll()
 VisualCoreParameters | func | public mutating func set(_ name: String, normalized t: Double) -> Bool
 VisualCoreParameters | func | public mutating func set(_ name: String, to value: Double) -> Bool
+VisualCoreParameters | func | public mutating func state(at frame: Int, wanted: State) -> State
 VisualCoreParameters | func | public static func builtIn(_ id: String) -> Palette?
 VisualCoreParameters | func | public static func canonical(scope: String, seed: UInt64, paletteID: String, values: [String: Double]) -> String
 VisualCoreParameters | func | public static func cell(position: SIMD3<Double>, normal: SIMD3<Double>, cell: Double) -> SIMD2<Double>
@@ -2783,6 +2786,7 @@ VisualCoreParameters | init | public init(name: String, title: String, unit: Str
 VisualCoreParameters | init | public init(schema: ParameterSchema, values: [String: Double] = [:]) throws(ParameterError)
 VisualCoreParameters | init | public init(shape: ClueShape, pattern: CluePattern)
 VisualCoreParameters | init | public init(shape: ClueShape, pattern: CluePattern, name: String)
+VisualCoreParameters | init | public init(spacing: Int = 10)
 VisualCoreParameters | init | public init(step: HueStep)
 VisualCoreParameters | init | public init(steps: Int = 12, lightness: Double = 0.72, chroma: Double = 0.13,
 VisualCoreParameters | init | public init?(from start: Int, to end: Int, frame: Int, length: Int)
@@ -2810,6 +2814,7 @@ VisualCoreParameters | let | public let schema: ParameterSchema
 VisualCoreParameters | let | public let second: Int
 VisualCoreParameters | let | public let seed: UInt64
 VisualCoreParameters | let | public let shape: ClueShape
+VisualCoreParameters | let | public let spacing: Int
 VisualCoreParameters | let | public let startDegrees: Double
 VisualCoreParameters | let | public let states: [CodedState]
 VisualCoreParameters | let | public let steps: Int
@@ -2833,6 +2838,7 @@ VisualCoreParameters | let | public static let warmCool: Palette
 VisualCoreParameters | let | public static let z12: HueWheel
 VisualCoreParameters | struct | public struct CodedState: Sendable, Equatable, Codable
 VisualCoreParameters | struct | public struct CodedStateSet: Sendable, Equatable
+VisualCoreParameters | struct | public struct DrawnStatePacer<State: Equatable & Sendable>: Equatable, Sendable
 VisualCoreParameters | struct | public struct HueGlyphClue: Sendable, Equatable
 VisualCoreParameters | struct | public struct HueWheel: Sendable, Equatable
 VisualCoreParameters | struct | public struct Palette: Codable, Equatable, Sendable, Identifiable
@@ -2846,6 +2852,8 @@ VisualCoreParameters | struct | public struct ResolvedParameters: Sendable, Equa
 VisualCoreParameters | struct | public struct SurfaceClueMark: Sendable, Equatable
 VisualCoreParameters | struct | public struct TickBlend: Sendable, Equatable
 VisualCoreParameters | var | public private(set) var baseline: [String: Double]
+VisualCoreParameters | var | public private(set) var countedFrom: Int?
+VisualCoreParameters | var | public private(set) var drawn: State?
 VisualCoreParameters | var | public private(set) var values: [String: Double]
 VisualCoreParameters | var | public var color: SIMD3<Double>
 VisualCoreParameters | var | public var defaults: [String: Double]
@@ -3649,6 +3657,7 @@ VisualCoreScenes | func | public func add(_ child: SceneNode)
 VisualCoreScenes | func | public func aligned(along direction: Vec3, at origin: Vec3, scale: Double = 1) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public func angle(around center: Vec3) -> Double
 VisualCoreScenes | func | public func background(margin: Int = 1) -> ProjectedCoverage
+VisualCoreScenes | func | public func beginsTouch(_ event: PointerEvent) -> Bool
 VisualCoreScenes | func | public func build() -> Mesh
 VisualCoreScenes | func | public func camera(orbit: BoundedOrbit) -> OrbitCamera
 VisualCoreScenes | func | public func cellCentre(x: Int, y: Int) -> Vec2
@@ -3750,6 +3759,7 @@ VisualCoreScenes | func | public mutating func endCoalescing()
 VisualCoreScenes | func | public mutating func endForCommand()
 VisualCoreScenes | func | public mutating func fill(_ polygon: [Vec2])
 VisualCoreScenes | func | public mutating func fill(_ polygons: [[Vec2]])
+VisualCoreScenes | func | public mutating func forget()
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> Bool
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> [Sample]
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent, tracker: PointerTracker)
@@ -4037,6 +4047,7 @@ VisualCoreScenes | init | public init(size: Int, cells: [Bool])
 VisualCoreScenes | init | public init(size: Vec2, scale: Double)
 VisualCoreScenes | init | public init(solid: ConvexSolid)
 VisualCoreScenes | init | public init(solid: ConvexSolid, ledger: VolumeLedger? = nil)
+VisualCoreScenes | init | public init(source: Source, hover: Target?)
 VisualCoreScenes | init | public init(spacing: Double, maxSamplesPerUpdate: Int = 16, smoothing: Double = 0.5)
 VisualCoreScenes | init | public init(start: String, rules: [PlantRule], generations: Int, angle: Double, step: Double, radius: Double = 0.05,
 VisualCoreScenes | init | public init(step: AssistiveStep, historyDepth: Int = 100) throws(SceneControlError)
@@ -4117,6 +4128,7 @@ VisualCoreScenes | let | public let height: Int
 VisualCoreScenes | let | public let highlightGain: Double
 VisualCoreScenes | let | public let hint: String?
 VisualCoreScenes | let | public let hitRadius: Double
+VisualCoreScenes | let | public let hover: Target?
 VisualCoreScenes | let | public let id: Int
 VisualCoreScenes | let | public let id: String
 VisualCoreScenes | let | public let initialOrbit: BoundedOrbit
@@ -4221,6 +4233,7 @@ VisualCoreScenes | let | public let size: Double
 VisualCoreScenes | let | public let size: Int
 VisualCoreScenes | let | public let smoothing: Double
 VisualCoreScenes | let | public let solid: ConvexSolid
+VisualCoreScenes | let | public let source: Source
 VisualCoreScenes | let | public let spacing: Double
 VisualCoreScenes | let | public let speed: Double
 VisualCoreScenes | let | public let start: Double
@@ -4287,6 +4300,7 @@ VisualCoreScenes | let | public static let downArrow: String
 VisualCoreScenes | let | public static let edgeOnCosine: Double
 VisualCoreScenes | let | public static let escape: String
 VisualCoreScenes | let | public static let fastRelaxation
+VisualCoreScenes | let | public static let finished: String
 VisualCoreScenes | let | public static let foreshortening: Double
 VisualCoreScenes | let | public static let fovY: Double
 VisualCoreScenes | let | public static let hardMaxEdge
@@ -4377,8 +4391,10 @@ VisualCoreScenes | struct | public struct BatchPlan: Sendable, Equatable
 VisualCoreScenes | struct | public struct BoundedOrbit: Sendable, Equatable
 VisualCoreScenes | struct | public struct CameraGestureMap: Sendable, Equatable
 VisualCoreScenes | struct | public struct CapShape: Sendable, Equatable
+VisualCoreScenes | struct | public struct Carry: Sendable, Equatable
 VisualCoreScenes | struct | public struct CarryGesture<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct CarryGestureOutput<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | struct | public struct CarrySession<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct CatmullRomSpline: ParametricCurve, Equatable
 VisualCoreScenes | struct | public struct ClipPlane: Sendable, Equatable, Codable
 VisualCoreScenes | struct | public struct ControlCoverage: Sendable, Equatable
@@ -4480,6 +4496,7 @@ VisualCoreScenes | var | public internal(set) var orbit: BoundedOrbit
 VisualCoreScenes | var | public private(set) var active: [Int: Vec2]
 VisualCoreScenes | var | public private(set) var angle
 VisualCoreScenes | var | public private(set) var cappedUpdates
+VisualCoreScenes | var | public private(set) var carry: Carry?
 VisualCoreScenes | var | public private(set) var cells: [Bool]
 VisualCoreScenes | var | public private(set) var center: Vec2?
 VisualCoreScenes | var | public private(set) var children: [SceneNode]
@@ -4508,6 +4525,7 @@ VisualCoreScenes | var | public private(set) var pointers: Set<Int>
 VisualCoreScenes | var | public private(set) var position: Vec3
 VisualCoreScenes | var | public private(set) var rejectedSamples
 VisualCoreScenes | var | public private(set) var scale
+VisualCoreScenes | var | public private(set) var source: Source?
 VisualCoreScenes | var | public private(set) var start: [Int: Vec2]
 VisualCoreScenes | var | public private(set) var state: GestureState
 VisualCoreScenes | var | public private(set) var step: AssistiveStep
@@ -4558,6 +4576,7 @@ VisualCoreScenes | var | public var effectiveMaxEdge: Int
 VisualCoreScenes | var | public var events: [CarryGestureEvent<Source, Target>]
 VisualCoreScenes | var | public var events: [TwistGestureEvent<Control>]
 VisualCoreScenes | var | public var firstLine: String
+VisualCoreScenes | var | public var gesture: CarryGesture<Source, Target>
 VisualCoreScenes | var | public var gesture: String
 VisualCoreScenes | var | public var gesture: TwistControlGesture<ID>
 VisualCoreScenes | var | public var glowExponent

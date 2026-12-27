@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_line_range.py",
+    "83694c331",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresInteractionTests.swift",
+    "96",
+    "96"
+  ],
+  "command": "python3 scripts/compare_line_range.py 83694c331 Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresInteractionTests.swift 96 96",
+  "elapsed_seconds": 0.047,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:11:45+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.adopt-pin-line.log",
+  "log_sha256": "0f02f3aeae196df7237bdecab61abace3aa3a01f6d786a6eb9ba4aeaa9b8fdf5",
+  "name": "adopt-pin-line",
+  "started": "2026-12-27T10:11:45+00:00",
+  "timed_out": false
+}

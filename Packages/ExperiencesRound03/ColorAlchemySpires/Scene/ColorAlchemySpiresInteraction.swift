@@ -34,6 +34,9 @@
 //
 // R03-G06-06 T-R03G0606-036 (agent P1, converge round 1): the first snapshot's bounding sphere, the framed aspect, the
 // first orbit and the body of `reframe(viewport:)` live in the shared `SphereFramer`; this file forwards to it.
+//
+// R03-G18-06 T-R03G1806-007 (research D2, lift L2): the flow, the pointers down, the held source, the carry and the
+// suppressed rest of a touch live in the shared `CarrySession`, which keeps the carry in step with the flow's events.
 import ColorAlchemySpiresCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -182,21 +185,19 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     public internal(set) var selection: SpireSelection?
     /// The armed tray kind, or nil.
     public internal(set) var armed: Int?
-    /// The carry in progress, if any.
-    var carryValue: SpireCarry?
+    /// The carry in progress, if any: the session's as a ``SpireCarry``. Cost: O(1).
+    var carryValue: SpireCarry? {
+        guard let held = session.carry else { return nil }
+        return SpireCarry(source: held.source, hover: held.hover)
+    }
 
-    /// The shared carry flow over tray kinds, plinths, cells and beams; it owns the orbit.
-    var gesture: CarryGesture<SpireSource, SpireDrop>
+    /// The shared carry session over tray kinds, plinths, cells and beams: the flow (it owns the orbit), the pointers
+    /// down, the held source, the carry and whether the rest of the touch is suppressed (R03-G18-06 lift L2).
+    var session: CarrySession<SpireSource, SpireDrop>
     /// The touch-down snapshot of the gesture in progress (the first snapshot before any touch).
     var snapshot: SpireSceneSnapshot
     /// The pickables of ``snapshot``, built once per touch-down.
     var downPickables: [Pickable]
-    /// The carryable source of the current touch-down (a tray kind with discs left or a plinth with discs), or nil.
-    var downSource: SpireSource?
-    /// The pointers down, so the end of a touch is known (the flow keeps its own list).
-    var pointers: Set<Int> = []
-    /// True when a snapshot or state of another level arrived during the current touch: it sends nothing more.
-    var suppressed: Bool = false
     /// The picks made so far (internal; tests: R03-G05-06 T-033 counts one per touch-down and at most one per
     /// carrying move).
     var picks: Int = 0
@@ -224,7 +225,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
         self.framer = framer
         self.snapshot = snapshot
         self.downPickables = ColorAlchemySpiresPicking.pickables(snapshot)
-        self.gesture = CarryGesture<SpireSource, SpireDrop>(orbit: framer.initialOrbit)
+        self.session = CarrySession<SpireSource, SpireDrop>(orbit: framer.initialOrbit)
     }
 
     /// The carry in progress (its source and the drop target under the finger), or nil.
@@ -236,7 +237,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     /// bounding sphere, or the portrait limits of the framed aspect).
     ///
     /// Range: always within its limits. Cost: O(1). Deterministic.
-    public var orbit: BoundedOrbit { gesture.orbit }
+    public var orbit: BoundedOrbit { session.orbit }
 
     /// The drawing and picking camera: `SphereFraming.camera(orbit:radius:)` of ``orbit`` with the first snapshot's
     /// bounding radius. At the authored view its target, yaw, pitch, distance and field of view equal
@@ -244,7 +245,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     ///
     /// Range: always a valid camera. Cost: O(1). Deterministic.
     public var camera: OrbitCamera {
-        framer.camera(orbit: gesture.orbit)
+        framer.camera(orbit: session.orbit)
     }
 
     /// The stacks to draw during a carry (research D4): `ColorAlchemySpiresField.apply` of the drop under the finger
@@ -287,49 +288,32 @@ public struct ColorAlchemySpiresInteraction: Sendable {
         } else {
             observe(state)
         }
-        if event.phase == .began, pointers.isEmpty {
+        if session.beginsTouch(event) {
             reframe(viewport: viewport)
             self.snapshot = snapshot
             downPickables = ColorAlchemySpiresPicking.pickables(snapshot)
-            downSource = nil
         }
-        if event.phase == .began { pointers.insert(event.id) }
         let view: OrbitCamera = camera
         let level: ColorAlchemySpiresLevel = self.level
         let radius: Double = settings.touchRadius
         let pickables: [Pickable] = downPickables
-        let held: SpireSource? = downSource
-        var picked: CarryTarget<SpireSource>? = nil
         var made: Int = 0
-        var flow: CarryGesture<SpireSource, SpireDrop> = gesture
-        let result: CarryGestureOutput<SpireSource, SpireDrop> = flow.handle(event, viewport: viewport, target: {
-            () -> CarryTarget<SpireSource> in
-            let target: CarryTarget<SpireSource> = Self.touchTarget(event.location, viewport: viewport,
-                                                                    camera: view, pickables: pickables,
-                                                                    level: level, state: state, radius: radius,
-                                                                    usable: usable)
-            picked = target
-            made += 1
-            return target
-        }, dropTarget: { (point: Vec2) -> SpireDrop? in
-            guard let source = held else { return nil }
-            made += 1
-            let pick: SpirePick = ColorAlchemySpiresPicking.pick(at: point, viewport: viewport, camera: view,
-                                                                 pickables: pickables, level: level,
-                                                                 touchRadius: radius)
-            return ColorAlchemySpiresPicking.drop(pick, from: source)
-        }, ended: Self.hasEnded(state.status))
-        gesture = flow
+        let result: CarryGestureOutput<SpireSource, SpireDrop> = session.handle(
+            event, viewport: viewport, usable: usable, ended: Self.hasEnded(state.status), target: {
+                () -> CarryTarget<SpireSource> in
+                made += 1
+                return Self.touchTarget(event.location, viewport: viewport, camera: view, pickables: pickables,
+                                        level: level, state: state, radius: radius, usable: usable)
+            }, dropTarget: { (source: SpireSource, point: Vec2) -> SpireDrop? in
+                made += 1
+                let pick: SpirePick = ColorAlchemySpiresPicking.pick(at: point, viewport: viewport, camera: view,
+                                                                     pickables: pickables, level: level,
+                                                                     touchRadius: radius)
+                return ColorAlchemySpiresPicking.drop(pick, from: source)
+            })
         picks += made
-        if let picked {
-            if case .source(let source) = picked { downSource = source } else { downSource = nil }
-        }
-        if event.phase == .ended || event.phase == .cancelled { pointers.remove(event.id) }
         let out: SpireInteractionOutput = apply(result, state: state, tick: tick)
-        if pointers.isEmpty {
-            suppressed = false
-            downSource = nil
-        }
+        session.settle()
         return out
     }
 
@@ -340,7 +324,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     /// Range: any time. Cost: O(1) plus the shared flow. Deterministic.
     public mutating func time(now: Double) -> SpireInteractionOutput {
         guard now.isFinite else { return output() }
-        let result: CarryGestureOutput<SpireSource, SpireDrop> = gesture.time(now: now)
+        let result: CarryGestureOutput<SpireSource, SpireDrop> = session.time(now: now)
         return apply(result, state: lastState ?? startState, tick: lastTick)
     }
 
@@ -349,12 +333,9 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> SpireInteractionOutput {
-        let result: CarryGestureOutput<SpireSource, SpireDrop> = gesture.cancel()
+        let result: CarryGestureOutput<SpireSource, SpireDrop> = session.cancel()
         var out: SpireInteractionOutput = apply(result, state: lastState ?? startState, tick: lastTick)
-        carryValue = nil
-        pointers = []
-        suppressed = false
-        downSource = nil
+        session.settle()
         out.actions = []
         out.carry = nil
         return out
@@ -366,14 +347,11 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     /// become `SphereFraming.orbitLimits(centre:radius:aspect:)` of the new aspect; an orbit still at its authored
     /// view moves to the new first view, a moved orbit keeps its yaw, pitch and distance (clamped into the new
     /// ranges; the shared `SphereFraming.reframed(_:centre:radius:aspect:)`, R03-G06-06 lift L7). The flow is rebuilt
-    /// over the new orbit (`CarryGesture.orbit` is set only inside VisualCoreScenes). An aspect framed as before is a
+    /// over the new orbit (`CarrySession.reframe(framer:viewport:)`). An aspect framed as before is a
     /// no-op (the shared `SphereFramer.reframe(_:viewport:pointersDown:)`, R03-G06-06 T-R03G0606-036). Cost: O(1).
     /// Deterministic.
     public mutating func reframe(viewport: Vec2) {
-        guard let orbit = framer.reframe(gesture.orbit, viewport: viewport, pointersDown: !pointers.isEmpty) else {
-            return
-        }
-        gesture = CarryGesture<SpireSource, SpireDrop>(orbit: orbit)
+        session.reframe(framer: &framer, viewport: viewport)
     }
 
     // MARK: - Touch targets
@@ -396,8 +374,8 @@ public struct ColorAlchemySpiresInteraction: Sendable {
 
     // MARK: - Flow events
 
-    /// Applies the shared flow's events in order to the selection, the armed kind, the carry, the actions and the
-    /// feedback (the file header). Cost: O(events) plus a reading. Deterministic.
+    /// Applies the shared flow's events in order to the selection, the armed kind, the actions and the feedback (the
+    /// file header); the session already keeps the carry. Cost: O(events) plus a reading. Deterministic.
     mutating func apply(_ result: CarryGestureOutput<SpireSource, SpireDrop>, state: ColorAlchemySpiresState,
                         tick: Int) -> SpireInteractionOutput {
         var actions: [ColorAlchemySpiresAction] = []
@@ -405,14 +383,12 @@ public struct ColorAlchemySpiresInteraction: Sendable {
         for event in result.events {
             switch event {
             case .select(let source):
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 tap(source, state: state, tick: tick, actions: &actions, feedback: &feedback)
-            case .hover(let target):
-                guard !suppressed, let source = downSource else { continue }
-                carryValue = SpireCarry(source: source, hover: target)
+            case .hover, .cancelCarry:
+                continue // the session keeps the carry
             case .drop(let source, let target):
-                carryValue = nil
-                guard !suppressed, actions.isEmpty else { continue }
+                guard !session.suppressed, actions.isEmpty else { continue }
                 switch (source, target) {
                 case (.tray(let kind), .cell(let cell)):
                     actions.append(.place(cell: cell, kind: kind, tick: tick))
@@ -422,7 +398,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
                     continue
                 }
             case .blocked(let source):
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 switch source {
                 case .tray(let kind):
                     feedback += noneLeft(kind)
@@ -433,13 +409,11 @@ public struct ColorAlchemySpiresInteraction: Sendable {
                 case .beam:
                     continue
                 }
-            case .cancelCarry:
-                carryValue = nil
             case .clearSelection:
                 selection = nil
                 armed = nil
             case .explain:
-                guard !suppressed else { continue }
+                guard !session.suppressed else { continue }
                 feedback.append(.announce(ColorAlchemySpiresInputMap.levelEndedText(state.status)))
             }
         }
@@ -525,17 +499,13 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     }
 
     /// Clears what a snapshot or state of another level makes stale: the selection, the armed kind, the carry and the
-    /// observed tray counts; a touch already down is suppressed and the flow made inert. Cost: O(1).
+    /// observed tray counts; a touch already down is suppressed and the flow made inert
+    /// (`CarrySession.forget()`). Cost: O(1).
     mutating func clearForeign() {
         selection = nil
         armed = nil
-        carryValue = nil
         observedLeft = nil
-        if !pointers.isEmpty {
-            suppressed = true
-            downSource = nil
-            gesture.makeInert()
-        }
+        session.forget()
     }
 
     /// True when `state` belongs to this level: same fingerprint, one stack per cell and one count per tray kind.

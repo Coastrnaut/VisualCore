@@ -291,6 +291,7 @@ import VisualCoreMath
         #expect(SceneAnnouncements.nothingToRedo == "Nothing to redo")
         #expect(SceneAnnouncements.notPossible == "That move is not possible")
         #expect(SceneAnnouncements.solved == "Solved \u{2014} undo or restart to keep playing")
+        #expect(SceneAnnouncements.finished == "Solved \u{2014} this level is finished")
         #expect(SceneAnnouncements.outOfMoves == "Out of moves \u{2014} undo or restart to keep playing")
     }
 }

@@ -1088,6 +1088,18 @@ uniforms. Pendulum Timeglass moves its pendulums with it. Contract:
 non-finite input gives 0. Contract:
 [window-share.md](../../specs/r03-g22-05-glsl-lighting-and-post-processing-v/contracts/window-share.md).
 
+## Drawn-state pacer (R03-G18-06)
+
+VisualCoreParameters' `DrawnStatePacer<State>(spacing: 10)` keeps two changes of a drawn picture at least `spacing`
+frames apart, so nothing on screen changes more than six times in 60 frames. The caller asks once per drawn frame with
+`state(at:wanted:)` and says what it wants now: the first state is drawn at once, the newest wanted state wins, a return
+to the drawn state changes nothing, and after the last request the wanted state is drawn at most `spacing` frames later.
+`isReady(at:)` changes nothing and tells a replay when its next step would be drawn; `record(_:at:)` notes a frame of a
+blend that the caller drew itself. A lower frame number starts the count afresh. O(1), frame numbers only, no clock. The
+interval is a limit on changes, not a proof about flashes: a game still counts the flashes of its own picture. First
+users: Wavefront Weaver and Photon Orchard. Contract:
+[shared.md](../../specs/r03-g18-06-touch-and-spatial-interaction/contracts/shared.md).
+
 ## Ghost trail (R03-G20-05)
 
 VisualCoreShaderSource's `GhostTrail` weighs a stack of echoes, one per tick, around a real-valued present:
@@ -1195,6 +1207,15 @@ ranges (step travel 8 … 64 points, touch radius 22 … 44 points, highlight ga
 inside). Color Alchemy Spires carries its discs through the flow; Prism Symphony, Ripple Clockwork, Harmonic
 Archipelago and Harmonic Helix take their clamps and ranges from the shared pieces. Contract:
 [interaction.md](../../specs/r03-g05-06-touch-and-spatial-interaction/contracts/interaction.md).
+
+**Carry session** (`VisualCoreScenes`, R03-G18-06, 2026-12-27): `CarrySession<Source, Target>` holds what a carry game
+keeps round `CarryGesture`: the pointers down, the carryable source of the touch, the carry with its hover, and the flag
+that the rest of a touch sends nothing. One event runs `beginsTouch(_:)` (with `reframe(framer:viewport:)`),
+`handle(_:viewport:usable:ended:target:dropTarget:)`, the game's own handling of the events, then `settle()`. `forget()`
+ends a carry before a command or on another level: the release then gives no drop and no selection, while a camera drag
+goes on. Color Alchemy Spires and Wavefront Weaver use it. `SceneAnnouncements.finished` is the text after a solved level
+whose rules refuse undo and restart. Contract:
+[shared.md](../../specs/r03-g18-06-touch-and-spatial-interaction/contracts/shared.md).
 
 **Ring-twist camera form and the twist-control lifts** (`VisualCoreScenes`, R03-G06-06, 2026-12-05): eight bodies
 that the round-three twist-control games each repeated now live once. `RingTwist.init?(centre:axis:radius:camera:

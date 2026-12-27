@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "DrawnStatePacerTests"
+  ],
+  "command": "timeout 540 swift test --package-path Packages/VisualCore --filter DrawnStatePacerTests",
+  "elapsed_seconds": 21.451,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:07:42+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.pacer-host.log",
+  "log_sha256": "438454de2b71195ca8c4fcdc86ff580b4a899730830f17961cf18ec89b2bb595",
+  "name": "pacer-host",
+  "started": "2026-12-27T10:07:21+00:00",
+  "timed_out": false
+}

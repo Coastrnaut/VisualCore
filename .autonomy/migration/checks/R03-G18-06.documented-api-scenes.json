@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources/VisualCoreScenes"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+  "elapsed_seconds": 6.027,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:08:17+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.documented-api-scenes.log",
+  "log_sha256": "b3cc38f38f86271e753b0c579516312a9e5a325800cc78cec65ece8d28923bc6",
+  "name": "documented-api-scenes",
+  "started": "2026-12-27T10:08:11+00:00",
+  "timed_out": false
+}

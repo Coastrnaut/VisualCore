@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "git",
+    "grep",
+    "--no-index",
+    "-L",
+    "-F",
+    "-e",
+    "var downSource",
+    "-e",
+    "var suppressed",
+    "-e",
+    "var pointers",
+    "--",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInteraction.swift"
+  ],
+  "command": "git grep --no-index -L -F -e 'var downSource' -e 'var suppressed' -e 'var pointers' -- Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInteraction.swift",
+  "elapsed_seconds": 0.022,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:11:45+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.adopt-no-copy.log",
+  "log_sha256": "401d8d83b38c56fd484bf6523cb19dc4c3587e163ad840d73e49eab27c69bb1b",
+  "name": "adopt-no-copy",
+  "started": "2026-12-27T10:11:45+00:00",
+  "timed_out": false
+}

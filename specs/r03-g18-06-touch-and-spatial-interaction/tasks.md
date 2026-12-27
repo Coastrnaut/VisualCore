@@ -166,7 +166,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
 
 ### The VisualCore lifts, their adoption and their own commit
 
-- [ ] T-R03G1806-003 [P] (agent A) Tests of `DrawnStatePacer`, written first.
+- [X] T-R03G1806-003 [P] (agent A) Tests of `DrawnStatePacer`, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreParametersTests/DrawnStatePacerTests.swift` (new).
   - Work: 14 tests, all by frame numbers: `firstStateIsDrawnAtOnce` (default spacing 10), `spacingBelowOneActsAsOne`,
     `changeWaitsForTheTenthFrame` (A → B waits at frame 9, draws at 10), `newestWantedStateWins` (A → B → C draws C,
@@ -177,8 +177,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     10 frames after the last request" (contracts/shared.md). Proven in T-008.
   - Check: none here.
   - Requirements: FR-010; SC-006 (host part).
-  - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-004 (agent A) `DrawnStatePacer`.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: 14 tests, `pacer-host` exit 0.
+- [X] T-R03G1806-004 (agent A) `DrawnStatePacer`.
   - Files: `Packages/VisualCore/Sources/VisualCoreParameters/DrawnStatePacer.swift` (new).
   - Work: the whole type exactly as contracts/shared.md §L1: `init(spacing:)`, `isReady(at:)`, `state(at:wanted:)`,
     `record(_:at:)`; readable `spacing`, `drawn`, `countedFrom`. "spacing ≥ 1; […] two changes at least `spacing` frames
@@ -186,8 +186,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: T-003 passes in T-008.
   - Check: none here.
   - Requirements: FR-010; SC-006.
-  - Depends on: T-R03G1806-003.
-- [ ] T-R03G1806-005 [P] (agent B) Tests of `CarrySession`, written first.
+  - Depends on: T-R03G1806-003. — Verified 2026-12-27: the type of the contract; `pacer-host` exit 0.
+- [X] T-R03G1806-005 [P] (agent B) Tests of `CarrySession`, written first.
   - Files: `Packages/VisualCore/Tests/VisualCoreScenesTests/CarrySessionTests.swift` (new).
   - Work: 14 tests with a small integer source and target: `carryOverTwoTargetsDropsOnce`,
     `releaseWithoutATargetSendsNothing`, `secondFingerEndsTheCarry`, `cancelledPointerEndsTheCarry`, `cancelThenSettle`,
@@ -198,8 +198,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: every case of contracts/shared.md §L2 "Tests" has its test. Proven in T-008.
   - Check: none here.
   - Requirements: FR-001, FR-008; SC-001.
-  - Depends on: T-R03G1806-002.
-- [ ] T-R03G1806-006 (agent B) `CarrySession`.
+  - Depends on: T-R03G1806-002. — Verified 2026-12-27: 14 tests, `session-host` exit 0; each of six deliberate faults failed at least one of them in the author's scratch build.
+- [X] T-R03G1806-006 (agent B) `CarrySession`.
   - Files: `Packages/VisualCore/Sources/VisualCoreScenes/CarrySession.swift` (new).
   - Work: the declarations and the order of contracts/shared.md §L2. "`carry` ≠ nil only while carrying; per-touch
     values reset at `settle()` with no pointer down" (data-model.md). `forget()` clears `carry` and `source` and, with a
@@ -207,8 +207,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: T-005 passes in T-008.
   - Check: none here.
   - Requirements: FR-001.
-  - Depends on: T-R03G1806-005.
-- [ ] T-R03G1806-007 (agent B) Color Alchemy Spires adopts `CarrySession` without a change of behaviour.
+  - Depends on: T-R03G1806-005. — Verified 2026-12-27: `session-host` exit 0; read by the lead against the contract.
+- [X] T-R03G1806-007 (agent B) Color Alchemy Spires adopts `CarrySession` without a change of behaviour.
   - Files: `Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInteraction.swift`,
     `Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInputMap.swift` (only
     `session.gesture.resetView()`).
@@ -218,8 +218,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Expected: no test file is edited; T-009 passes.
   - Check: none here.
   - Requirements: FR-001; §Lift candidates of spec.md.
-  - Depends on: T-R03G1806-006.
-- [ ] T-R03G1806-008 (lead) Open the VisualCore window, install L1 and L2 with their tests. **The window opens after
+  - Depends on: T-R03G1806-006. — Verified 2026-12-27: proven in T-009; two sources, no recorded test edited.
+- [X] T-R03G1806-008 (lead) Open the VisualCore window, install L1 and L2 with their tests. **The window opens after
   the reference rows of R03-G17-06 are green.**
   - Files: the four files of T-003 … T-006.
   - Work: read the exit-0 records `reference-1`, `reference-2-x` and `visualcore-tests` of R03-G17-06 first, and see
@@ -233,8 +233,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
     --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100`.
   - Requirements: FR-001, FR-010; SC-006.
   - Depends on: T-R03G1806-001, T-R03G1806-004, T-R03G1806-006, **T-R03G1706-011 (reference rows of R03-G17-06 green)**;
-    no open VisualCore window of R03-G19-06.
-- [ ] T-R03G1806-009 (lead) Install the Spires adoption and prove it behaviour-preserving.
+    no open VisualCore window of R03-G19-06. — Verified 2026-12-27: the three reference records of R03-G17-06 were green first. `pacer-host` 14, `session-host` 14, `type-check-scan-vc` exit 0 and names neither new file.
+- [X] T-R03G1806-009 (lead) Install the Spires adoption and prove it behaviour-preserving.
   - Files: the two files of T-007; `docs/apps/color-alchemy-spires/package-manifest.json` (by the tool).
   - Expected: every Spires host suite passes with no test edited (329 test declarations at tasks time, 24 of them in
     `ColorAlchemySpiresInteractionTests`); the digest `3fdf601906bcd034f621172ebd7c26224def89a75b82092504911c30be341ffc`
@@ -251,8 +251,8 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `spires-manifest` (row 13): `python3 scripts/check_package_manifest.py --experience
     r03-g05.color-alchemy-spires`.
   - Requirements: FR-001; exit gate "unchanged digests of any game that adopts a lift".
-  - Depends on: T-R03G1806-007, T-R03G1806-008.
-- [ ] T-R03G1806-010 (lead) API baseline, README paragraph and the lift commit. **R03-G17-06 and R03-G19-06 can use L1
+  - Depends on: T-R03G1806-007, T-R03G1806-008. — Verified 2026-12-27: `host-build` exit 0; `adopt-host` exit 0, 195 host tests in 17 suites (the other declarations are iOS tests); line 96 unchanged; `adopt-no-copy` lists the file; the manifest changed in the two edited sources only.
+- [X] T-R03G1806-010 (lead) API baseline, README paragraph and the lift commit. **R03-G17-06 and R03-G19-06 can use L1
   from this commit on.**
   - Files: `docs/api/visualcore-public-api.txt` (by the tool), `Packages/VisualCore/README.md` (one paragraph on
     `DrawnStatePacer` beside `TickBlend`, one on `CarrySession` beside `CarryGesture`).
@@ -271,7 +271,7 @@ time. They are the expected side of `levelFactsMatchTheFixture`, not evidence.
   - Check: `documented-api-parameters` (row 18): `python3 scripts/check_documented_api.py --sources
     Packages/VisualCore/Sources/VisualCoreParameters`.
   - Requirements: FR-001, FR-010; CLAUDE.md rule 13.
-  - Depends on: T-R03G1806-009.
+  - Depends on: T-R03G1806-009. — Verified 2026-12-27: `api-update` 6,633 lines, 19 added and none lost; `api` exit 0; both `documented-api` rows exit 0; two README paragraphs.
 - [ ] T-R03G1806-011 (lead) The reference regression in two chunks and the VisualCore tests, each run alone. Then the
   VisualCore window closes.
   - Files: none. `<clone>` is refreshed from the working tree after the lift commit.

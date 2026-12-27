@@ -487,7 +487,7 @@ extension ColorAlchemySpiresInteraction {
         case .check:
             return output(actions: [.commit(tick: tick)])
         case .resetView:
-            let moved: Bool = gesture.resetView() // R03-G08-06 lift M2: whether the orbit had moved
+            let moved: Bool = session.gesture.resetView() // R03-G08-06 lift M2: whether the orbit had moved
             return output(cameraChanged: moved)
         }
     }

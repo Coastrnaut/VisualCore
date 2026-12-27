@@ -262,7 +262,7 @@ public struct SceneKeyBinding<Command: Sendable & Equatable>: Sendable, Equatabl
 
 /// The fixed announcement texts of refused actions and ended levels shared by the stepped-dial games.
 ///
-/// Range: six fixed, non-empty strings. Cost: O(1). Deterministic.
+/// Range: seven fixed, non-empty strings. Cost: O(1). Deterministic.
 public enum SceneAnnouncements {
     /// The move budget is spent: "No moves left — undo or restart".
     public static let noMovesLeft: String = "No moves left \u{2014} undo or restart"
@@ -274,6 +274,8 @@ public enum SceneAnnouncements {
     public static let notPossible: String = "That move is not possible"
     /// An action after a solved level: "Solved — undo or restart to keep playing".
     public static let solved: String = "Solved \u{2014} undo or restart to keep playing"
+    /// An action after a solved level whose rules refuse undo and restart: "Solved — this level is finished".
+    public static let finished: String = "Solved \u{2014} this level is finished"
     /// An action after a failed level: "Out of moves — undo or restart to keep playing".
     public static let outOfMoves: String = GuideSentences.outOfMoves
 }

@@ -236,11 +236,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInputMap.swift",
-      "sha256": "532488d5392cdabca2831e131002b7adc23b827bceb0ca70183f8113af0d0a2d"
+      "sha256": "38eda124a22fb42e22001bb78d42eeba58a3442e64913078720ff09c214cf3b9"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresInteraction.swift",
-      "sha256": "8d522b76a9755b259217bfc018edc8516d94ddec03f73fb6ac51520e400cb969"
+      "sha256": "36f343611c7e5cf1d5adcae3ff1ed2867d8f556d2435b035f564c8684c2025be"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Scene/ColorAlchemySpiresLook.swift",

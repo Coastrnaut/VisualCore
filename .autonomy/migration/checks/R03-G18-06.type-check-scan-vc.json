@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "timeout",
+    "540",
+    "swift",
+    "build",
+    "--package-path",
+    "Packages/VisualCore",
+    "--build-tests",
+    "--scratch-path",
+    ".build/typecheck-vc",
+    "-Xswiftc",
+    "-Xfrontend",
+    "-Xswiftc",
+    "-warn-long-expression-type-checking=100"
+  ],
+  "command": "timeout 540 swift build --package-path Packages/VisualCore --build-tests --scratch-path .build/typecheck-vc -Xswiftc -Xfrontend -Xswiftc -warn-long-expression-type-checking=100",
+  "elapsed_seconds": 23.222,
+  "exit_code": 0,
+  "finished": "2026-12-27T10:08:09+00:00",
+  "gate": "R03-G18-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G18-06.type-check-scan-vc.log",
+  "log_sha256": "22798c0d15a7d624abd607f249330fe0b5746dbc14725b5572295cd666918cbd",
+  "name": "type-check-scan-vc",
+  "started": "2026-12-27T10:07:46+00:00",
+  "timed_out": false
+}
