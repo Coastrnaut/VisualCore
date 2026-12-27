@@ -65,8 +65,8 @@ Canonical overrides:
 | Distinct marks for key, missing and excess cells | G25-01 plan | C3, FR-004, FR-006 |
 | Show a crystal as opened only when `key` lists it; the drawn key equals `key` | G25-02 plan | C4, FR-004 |
 | Show the lock of every locked ring | G25-02 plan | C3, FR-003, FR-004 |
-| Draw gl-093 (19 crystals) and gl-100 first; if unreadable, narrow band 5 | G25-03 plan §Pre-mortem | US5, SC-006, O5 |
-| Lift the four curriculum helpers shared with Snowflake Foundry | G25-03 tasks | C9, O2 |
+| Draw gl-093 (19 crystals) and gl-100 first; if unreadable, narrow band 5 | G25-03 plan §Pre-mortem | US5, SC-006, Q5 |
+| Lift the four curriculum helpers shared with Snowflake Foundry | G25-03 tasks | C9, Q2 |
 
 ## Lessons applied up front
 
@@ -167,37 +167,37 @@ to the north. One lattice step is one world unit.
     next ring starts at (i + 1.545) · 0.866 on its flat sides, so it would cut through its neighbours. The look must
     lift a turning ring clear (a full crystal is 0.62 high) or crossfade. With Reduce Motion it shows the final setting
     only.
-- **C9: What is lifted into VisualCore?** → Whatever both hexagonal games need, by the gate that is implemented first.
-  - Four curriculum helpers were handed to R03-G24-04 and R03-G25-04: a `CurriculumBandAssembly.assemble` that stamps
-    slot and attempt; the image of a facet index and sorted images of cells for `HexSymmetry` (the type itself is
-    already in `VisualCoreMath/HexSymmetry.swift`); the check of an entry's place beside
-    `CurriculumDocument.decodeCatalog`; and a `CurriculumRepair` that keeps the fewest solutions.
-  - New candidate: a hexagonal world layout (cell → world point by C1), needed by Snowflake Foundry's scene too. No such
-    layout exists; `LatticeLayout` is square.
-  - Every stored digest and pin of both games stays unchanged. A gate that finds a helper lifted only adopts it.
+- **C9: What is shared with Snowflake Foundry?** → Five pieces of VisualCore that R03-G24-04 lifts before this gate
+  implements (its clarify Q5); this gate adopts them and lifts nothing.
+  - Four curriculum helpers: a `CurriculumBandAssembly.assemble` that stamps slot and attempt; the image of a facet
+    index and sorted images of cells for `HexSymmetry`; the check of an entry's place beside
+    `CurriculumDocument.decodeCatalog`; and a `CurriculumRepair` that keeps the fewest solutions. R03-G24-04 forwards
+    this game's curriculum code to them.
+  - The hexagonal world layout (cell → world point by C1, origin at the core).
+  - Every stored digest and pin of this game stays unchanged.
 
-## Open points
+### Session 2026-12-27 (clarify)
 
-- **O1: Which camera?** Recommended: a steep view of this game, yaw 0 (north is up) and pitch 1.1, with the shared
-  target, distance factor and field of view; it lies inside the shared orbit limit of 1.2. At 256 px every seat then
-  shows at least 60 % of its area, and at least 65 px. Rejected: pitch 1.0 as in Aurora Geode (least 50 % and 52 px, for
-  slightly taller crystals), and the shared pitch 0.35, at which neighbouring cells of a three-ring geode are 18 pt
-  apart on a phone instead of 32 pt.
-- **O2: Who lifts the shared helpers?** Recommended: the first of R03-G24-04 and R03-G25-04 to be implemented lifts all
-  five of C9 in one commit and forwards what exists of both games; the other adopts them. The plan reads which case
-  holds. If this gate lifts, VisualCore tests, the API baseline and the seven-step reference regression in two chunks
-  are due; if not, those rows are dropped. Rejected: leaving the layout to the second caller, which would copy it for a
-  time.
-- **O3: Which CI group runs the new suites?** Recommended: measure group a on the final tree; above the 432 s warning
-  line Geode Locksmith moves to a new group i (a … h are used). Group a took 336 s in the check
-  `R03-G23-04.ci-mirror-a-r2`, and Snowflake Foundry's scene suites join it too. Rejected: moving at once without a
-  measurement.
-- **O4: Is the verdict always built?** Recommended: yes, from `physicalJudge`, as in the earlier games; the presenter
-  decides when to draw `verdict` and `fault` (R03-G25-07). Rejected: building it only after a commit, which would make
-  the outcome an input of the compiler.
-- **O5: When would band 5 be narrowed?** Recommended: only if a still of gl-093 or gl-100 on tier 3 misses a floor of
-  SC-R03G2504-006. The model passes them, so no change of the curriculum is expected. Rejected: narrowing now, which
-  would reset a recorded gate's stored levels without need.
+The lead decided these under the owner's standing delegation (CLAUDE.md rule 7).
+
+- Q1: Which camera? → A: A steep view of this game, yaw 0 (north is up) and pitch 1.1, with the shared target, distance
+  factor and field of view; it lies inside the shared orbit limit of 1.2. At 256 px every seat then shows at least 60 %
+  of its area, and at least 65 px.
+  - Rejected: pitch 1.0 as in Aurora Geode (least 50 % and 52 px, for slightly taller crystals); the shared pitch 0.35,
+    at which neighbouring cells of a three-ring geode are 18 pt apart on a phone instead of 32 pt.
+- Q2: Who lifts the shared helpers? → A: R03-G24-04, which is implemented first, lifts all five of C9 in one commit.
+  This gate changes nothing in VisualCore, so no API baseline and no reference regression are due here.
+  - Rejected: a lift by this gate, which would make the other one wait; a local copy of the layout.
+- Q3: Which CI group runs the new suites? → A: Group a is measured on the final tree, after Snowflake Foundry has moved
+  to group h (R03-G24-04 C11). Above the 432 s warning line Geode Locksmith moves to a new group i (a … h are used).
+  Group a took 336 s in the check `R03-G23-04.ci-mirror-a-r2`.
+  - Rejected: moving at once without a measurement.
+- Q4: Is the verdict always built? → A: Yes, from `physicalJudge`, as in the earlier games; the presenter decides when
+  to draw `verdict` and `fault` (R03-G25-07).
+  - Rejected: building it only after a commit, which would make the outcome an input of the compiler.
+- Q5: When would band 5 be narrowed? → A: Only if a still of gl-093 or gl-100 on tier 3 misses a floor of
+  SC-R03G2504-006. The model passes them, so no change of the curriculum is expected.
+  - Rejected: narrowing now, which would reset a recorded gate's stored levels without need.
 
 ## Product meaning
 
@@ -342,7 +342,7 @@ with the CPU projection.
 - **FR-R03G2504-006**: The verdict and fault parts MUST follow `physicalJudge`: the disc and no fault for `solved`, the
   triangles for `missing` and the stars for `excess`, the fault on exactly the named cell. No state of C3 may be told by
   colour alone. The records MUST state every value of C7 and equal the kernel's readout and judgement.
-- **FR-R03G2504-007**: The feature MUST provide the authored camera of O1 and, for R03-G25-06, the world centre of every
+- **FR-R03G2504-007**: The feature MUST provide the authored camera of Q1 and, for R03-G25-06, the world centre of every
   cell and the end points of the cut (§Hit targets). It adds no gesture.
 - **FR-R03G2504-008**: Each tier MUST have the detail row of C6, and the scene MUST fit the tier's "Crystal solids"
   budget as planned by the shared batch planner. If it does not, the compiler MUST step down one row at a time, record
@@ -545,7 +545,7 @@ the gesture.
 ## GL-still acceptance (code-only procedural art)
 
 - Nine stills at 256 × 256 through the shared off-screen path (RenderHost.swift:499) with the shared Lambert part
-  drawing, black clear colour and the camera of O1, in this order: gl-093 and gl-100 at their targets on tier 3; then on
+  drawing, black clear colour and the camera of Q1, in this order: gl-093 and gl-100 at their targets on tier 3; then on
   tier 0 gl-001, gl-021, gl-041, gl-061 and gl-081 at their targets, gl-001 at its start (`missing:1.0`) and gl-003 at
   its start (`excess:-2.1`). The two starts prove the triangle and star, which no solved scene shows.
 - **First measure**: the coverage bounds of US5. The model covers 25,496 … 25,569 px in every one of them, because the
@@ -637,9 +637,8 @@ Compared with the nearest games:
 | `ci-mirror-a` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter <group a filter of ci.yml, re-read at the run>` |
 | `docs`, `catalog` | `python3 scripts/validate_docs.py`; `python3 scripts/build_catalog.py --check` (last) |
 
-- **Only if this gate lifts (O2):** VisualCore host tests of the lift, `SnowflakeFoundryCoreTests` with unchanged pins,
-  `python3 scripts/check_public_api.py` before and after the baseline update (6,603 declarations on 2026-12-27), and the
-  seven-step ProjectM reference regression in two chunks. Otherwise VisualCore is unchanged and none of them is due.
+- VisualCore is unchanged by this gate (Q2), so neither the API baseline nor the reference regression is due. The plan
+  checks that the five pieces of C9 are in HEAD; if they are not, the scene waits for R03-G24-04.
 - `<export>` is the relative path of an export of the commit outside the documents folder.
 - Evidence of this gate: host and iOS 27.2 simulator. At X-R03-G25: the scene suites and stills on iOS 26.5 and the
   comparison of both runtimes. No device run before ImplementationLock-100. No figure here is a device measurement.
@@ -660,10 +659,8 @@ Compared with the nearest games:
   `PartMeshDrawing`.
 - `Packages/ExperiencesRound03/GeodeLocksmith/ExperienceTests/GeodeLocksmithStillTests.swift`: the stills.
 - `docs/apps/geode-locksmith/stills/ios27/`: nine PNGs and `SHA256SUMS`.
-- If this gate lifts first: `Packages/VisualCore/Sources/VisualCoreScenes/HexLayout.swift` with its tests, the four
-  helpers beside their present types, and `docs/api/visualcore-public-api.txt`.
 - Edits: `Packages/ExperiencesRound03/Package.swift` (targets and products `GeodeLocksmithScene`,
-  `GeodeLocksmithExperience` and their tests); `.github/workflows/ci.yml` only after the measurement of O3; `README.md`;
+  `GeodeLocksmithExperience` and their tests); `.github/workflows/ci.yml` only after the measurement of Q3; `README.md`;
   `docs/automatedtesting.md`.
 
 ## Assumptions
