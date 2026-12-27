@@ -162,7 +162,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
 
 ## Phase 1: Setup
 
-- [ ] T-R03G2106-001 (lead) Baselines, before any edit.
+- [X] T-R03G2106-001 (lead) Baselines, before any edit.
   - Files: none.
   - Work: write HEAD down as `<base>`. It must contain `7ba6db2d7`. Read `git log --oneline` from `535fe28a2` over the
     paths of row `baseline` and the manifest, and name what moved.
@@ -173,15 +173,15 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Check: `documented-decls-before`: `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2106-pg-api-before.txt --update`.
   - Requirements: exit gates of spec.md.
-  - Depends on: nothing.
-- [ ] T-R03G2106-002 (lead) Freeze the names that cross two agents and write the briefs.
+  - Depends on: nothing. — Verified 2026-12-27: base f027318ba holds 7ba6db2d7; no commit since 535fe28a2 touched the game or its docs; `baseline` prints nothing; 487 declarations, 0 undocumented.
+- [X] T-R03G2106-002 (lead) Freeze the names that cross two agents and write the briefs.
   - Files: none.
   - Work: the frozen list is contracts/interaction.md. Each brief names its files, its contract section, the research
     decisions, the fixtures table and the tests of its tasks. A change goes into the contract first.
   - Expected: all nine agents may draft at once. Their installs wait as §Windows says.
   - Check: none here.
   - Requirements: FR-001 … FR-012.
-  - Depends on: nothing.
+  - Depends on: nothing. — Verified 2026-12-27: briefs given to four drafting agents, one writer per file.
 - [ ] T-R03G2106-003 (lead) Repeat the planning models.
   - Files: none.
   - Work: one row after the other, alone on the machine. The first four take 57 … 115 s each and use every core.
@@ -199,7 +199,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Check: `ray-model`: `python3 -I -B .autonomy/private/lead-scripts/g2106/ray_model.py`.
   - Requirements: FR-002, FR-006, FR-008; SC-002, SC-006, SC-007 (model parts).
   - Depends on: nothing; an idle machine.
-- [ ] T-R03G2106-004 (lead) Package manifest and the starter fixture.
+- [X] T-R03G2106-004 (lead) Package manifest and the starter fixture.
   - Files: `Packages/ExperiencesRound03/Package.swift`;
     `Packages/ExperiencesRound03/PhaseGarden/SceneTests/Fixtures/interaction-transcripts.json` (`{ "version": 1,
     "transcripts": [] }`, no `digest`, so no "RECORD" is committed; agent D owns it afterwards).
@@ -209,7 +209,7 @@ expected side of `levelFactsMatchTheFixture`, not evidence. No test of this gate
   - Expected: the package builds with its tests; the diff changes these three targets only.
   - Check: `host-build`: `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Requirements: plan §Technical Context.
-  - Depends on: T-001.
+  - Depends on: T-001. — Verified 2026-12-27: `host-build` exit 0; the diff changes the three targets only.
 
 ## Phase 2: Foundational (blocks every story)
 

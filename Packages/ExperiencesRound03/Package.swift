@@ -324,11 +324,15 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "PhaseGarden/SceneTests"),
+                    path: "PhaseGarden/SceneTests",
+                    resources: [.copy("Fixtures")]),
         // R03-G21-04: draws a Phase Garden scene through the shared GL path (iOS only; empty on macOS).
         .target(name: "PhaseGardenExperience",
                 dependencies: ["PhaseGardenScene", "PhaseGardenCore",
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G21-06: the shared input view and the two puzzle strips (iOS only).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
@@ -344,6 +348,9 @@ let package = Package(
         .testTarget(name: "PhaseGardenExperienceTests",
                     dependencies: ["PhaseGardenExperience", "PhaseGardenScene", "PhaseGardenCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G21-06: the shared input view and the two puzzle strips (iOS only).
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
