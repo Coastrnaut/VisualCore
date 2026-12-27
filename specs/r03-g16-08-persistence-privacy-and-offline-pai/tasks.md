@@ -245,7 +245,7 @@ Color Vaults without them (point P1).
     '(ColorAlchemySpires|BesselFountain|GradientLocksmith|PhasePrism|PolarWaveglass)(Save|ExperienceCore|PrivacyAudit)Tests'`.
   - Requirements: FR-R03G1608-012, SC-R03G1608-005.
   - Depends on: T-R03G1608-007, T-R03G1608-008. — Verified 2026-12-27: adopt 03ce89613; polar-host 40 + 39 = 79 tests in 6 suites; both pin ranges equal 8c8dfb746; polar-manifest-since 2 allowed changes; nine-unedited empty; nine-not-opted-in the nine cores; nine-host-a 12 suites, nine-host-b 15 suites
-- [ ] T-R03G1608-010 (lead) The reference regression, in two chunks from a fresh clone.
+- [X] T-R03G1608-010 (lead) The reference regression, in two chunks from a fresh clone.
   - Files: `<clone>` only.
   - Work: make the clone outside the documents folder after the commits of T-007 and T-009, with the submodule's build
     output (point P3). Rows 18 and 19 run directly before row 20; row 21 follows alone, without a host test beside it.
@@ -263,7 +263,7 @@ Color Vaults without them (point P1).
   - Check: `vcr-unchanged` (row 22): `git diff --exit-code --stat <base> -- Packages/VisualCoreRendering External
     Vendor`.
   - Requirements: FR-R03G1608-012.
-  - Depends on: T-R03G1608-009.
+  - Depends on: T-R03G1608-009. — Verified 2026-12-27: fresh clone of 659371582; clone-equal-vc and clone-equal-vcr empty; reference-1 3/3 and reference-2 4/4 steps pass
 - [ ] T-R03G1608-011 [P] (agent C) Action roles and kept solutions of Color Vaults.
   - Files: `CV/Core/ColorVaultsSolutions.swift` (new).
   - Work: `ColorVaultsAction: TraceableAction`, `VaultKeptSolution`, `VaultTrace`, `VaultSolutions` as in

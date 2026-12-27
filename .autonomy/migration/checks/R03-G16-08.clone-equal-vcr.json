@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--no-index",
+    "--exit-code",
+    "--stat",
+    "Packages/VisualCoreRendering/Sources",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/Packages/VisualCoreRendering/Sources"
+  ],
+  "command": "git diff --no-index --exit-code --stat Packages/VisualCoreRendering/Sources ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/Packages/VisualCoreRendering/Sources",
+  "elapsed_seconds": 0.045,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:10:42+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.clone-equal-vcr.log",
+  "log_sha256": "238dd62c693528087c2bf4462a2da13f7996933628ea535d51867ee6cb6e6469",
+  "name": "clone-equal-vcr",
+  "started": "2026-12-27T05:10:42+00:00",
+  "timed_out": false
+}

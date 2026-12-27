@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/scripts/release_check.py",
+    "--only",
+    "reference-engine-xcframework",
+    "reference-build-projectm-ios-sim",
+    "reference-clean"
+  ],
+  "command": "python3 ../../../../../private/tmp/claude-501/s/336034103657/scratchpad/vc-clone-g1608/scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+  "elapsed_seconds": 107.064,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:12:29+00:00",
+  "gate": "R03-G16-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G16-08.reference-1.log",
+  "log_sha256": "33d67f0b5bac44c97ba4f70541476d45b17572422a1bf4dc900f838bd687a7e9",
+  "name": "reference-1",
+  "started": "2026-12-27T05:10:42+00:00",
+  "timed_out": false
+}
