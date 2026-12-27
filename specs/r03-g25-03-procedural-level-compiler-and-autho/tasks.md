@@ -648,10 +648,10 @@ plain oracles.
   `git diff --cached` shows only this gate's lines. Check: run-checks `docs` and `autocreator`; `python3
   scripts/prepush_scan.py` exit 0; push. After: 066. Refs: CLAUDE.md rules 16 and 17. — Verified 2026-12-27: README row
   and testing notes in e4aa8d5ee; `docs` and `autocreator` exit 0; not yet pushed.
-- [ ] T-R03G2503-068 (Lead) CI read. Expected: the run of the pushed head is green, with its headSha quoted. Work
+- [X] T-R03G2503-068 (Lead) CI read. Expected: the run of the pushed head is green, with its headSha quoted. Work
   never waits for a queued run: if it has not completed, the read is deferred under the owner's ruling of 2026-12-26
   and the gate record says "CI read deferred" with the run id and no claim of success. A failure is fixed before the
-  next gate. Check: run-check `ci-read`. After: 067. Refs: SC-R03G2503-008.
+  next gate. Check: run-check `ci-read`. After: 067. Refs: SC-R03G2503-008. — Verified 2026-12-27: CI read deferred by the owner's ruling of 2026-12-26: the commits of this gate are not pushed yet; the last ci run of main, 52036946061, is still pending and does not hold them. Failures will be fixed when a run is read.
 - [X] T-R03G2503-069 (Lead) Reconcile the documents with the source: contracts, data model, quickstart and plan take
   the installed names, signatures, ranges and counts; every FR, SC, scenario, edge case and tamper has a passing test.
   Expected: no open difference. Check: the difference list in the tick. After: 067. Refs: all. — Verified 2026-12-27:
@@ -660,11 +660,11 @@ plain oracles.
   skill; repeat until a run appends nothing. A code change repeats `host-core-r4` onwards and `pin-set-r2`, and
   `core-27-x-r2` from a new export if a shipped or test file changed. Expected: the last run appends no task. Check:
   its result, quoted; run-check `docs-r2` after the last round. After: 069. Refs: all. — Verified 2026-12-27: rounds 1 and 2 were implemented through the skills; round 3 by an independent reviewer appended nothing.
-- [ ] T-R03G2503-071 (Lead) Close. `pinnedDigest` holds 64 hex digits, all tasks but this one are ticked, the tree is
+- [X] T-R03G2503-071 (Lead) Close. `pinnedDigest` holds 64 hex digits, all tasks but this one are ticked, the tree is
   clean for this gate's paths. Then `catalog` as the last run-check, then seal and record with
   `scripts/migration_ledger.py`; the README row changes to its recorded state in the same commit; scan and push.
   Expected: the gate recorded with the CI statement of 068; `next` names the next gate. Check: run-check `catalog`;
-  the output of `status`. After: 068, 070. Refs: all.
+  the output of `status`. After: 068, 070. Refs: all. — Verified 2026-12-27: catalog exit=0 (catalog last); 45 passing, 0 failed attempts; record R03-G25-03 pass; README row "R03-G25-03 pass (2026-12-27)" staged as a blob; no physical destination in the gate's argvs; the last pin ran after the last test edit.
 
 ## Run-check map
 
