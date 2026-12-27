@@ -954,7 +954,8 @@ Until then no document states an iOS 26.5 result for this scene.
 
 - A44 (2026-12-27, convergence; supersedes parts of A27 and A42): row F4 `adopt-beads` was run later and exits 0, though
   the lift branch stands. `type-check-scan-r2` replaces the first scan, which compiled nothing. `compile-time` prints
-  12.390 ms. Group c was measured without Phase Garden (315 s), group g with it (277 s).
+  12.390 ms. Group c was measured without Phase Garden (315 s, `R03-G20-04.ci-mirror-c-r3`), group g with it: 149 s
+  (`R03-G22-03.ci-mirror-g`), later 277 s with Moire Observatory's scene (`R03-G22-04.ci-mirror-g`).
 - A45 (2026-12-27, FR-R03G2104-011, SC-R03G2104-005): the five pins and the equality of host and iOS 27.2 are values of
   the debug build. The optimiser changes last bits, so the digest test compares only in debug builds (research D11).
 
@@ -967,4 +968,16 @@ tests or the assertions; two low gaps in evidence and documents.
   record, F4, the test file's line count) and say in an amendment that the pins are debug-build values, per
   T-R03G2104-046
   (partial). — Verified 2026-12-27: amendments A44 and A45, measured lines in plan, quickstart and research (659371582).
-- [X] T-R03G2104-050 (lead) Record `docs-r2` after the last document edit, per plan §Run-checks (missing). — Verified 2026-12-27: `docs-r2` exit 0.
+- [X] T-R03G2104-050 (lead) Record `docs-r2` after the last document edit, per plan §Run-checks (missing). — Verified
+  2026-12-27: `docs-r2` exit 0.
+
+## Phase 12: Convergence
+
+Round 2 (2026-12-27, an independent reader): no gap in shipped code; two low gaps in documents and one in evidence.
+
+- [X] T-R03G2104-051 (lead) Correct plan.md's sentence on row 21 and name both records of group g's time in an
+  amendment;
+  then record `docs-r3`, per T-R03G2104-049 (contradicts). — Verified 2026-12-27: plan.md and A44 corrected; `docs-r3` exit 0.
+- [ ] T-R03G2104-052 (lead) Repeat the scene suites on iOS 27.2 from the next export, because the shared capsule builder
+  and a test file changed after `sim-27-x`, per SC-R03G2104-005 (partial).
+  - Check: `sim-27-x-r2` (argv of `sim-27-x` with the new export and result name).

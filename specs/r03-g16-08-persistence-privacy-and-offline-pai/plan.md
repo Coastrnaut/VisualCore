@@ -3,7 +3,8 @@
 **Branch**: `r03-g16-08-persistence-privacy-and-offline-pai` (spec directory only; work on `main`) | **Date**:
 2026-12-26 | **Spec**: [spec.md](spec.md) | **Research**: [research.md](research.md)
 
-Nothing in this plan is built. Numbers marked "model" come from the stand-alone Python script `model/run_all.py` and are
+Built on 2026-12-26 and 2026-12-27; the records stand under the run-check names below. Numbers marked "model" come from
+the stand-alone Python script `model/run_all.py` and are
 predictions. Numbers marked "measured" come from recorded run-checks of earlier gates. VC stands for
 `Packages/VisualCore/Sources`, R3 for `Packages/ExperiencesRound03`, CV for `R3/ColorVaults`.
 

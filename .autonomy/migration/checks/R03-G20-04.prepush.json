@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/prepush_scan.py"
+  ],
+  "command": "python3 scripts/prepush_scan.py",
+  "elapsed_seconds": 2.358,
+  "exit_code": 0,
+  "finished": "2026-12-27T05:35:29+00:00",
+  "gate": "R03-G20-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G20-04.prepush.log",
+  "log_sha256": "64f2569bf98df84b835c767488950efd539f7252392ae57d778e4035f7924d4c",
+  "name": "prepush",
+  "started": "2026-12-27T05:35:27+00:00",
+  "timed_out": false
+}

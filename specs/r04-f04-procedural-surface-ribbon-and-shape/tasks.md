@@ -877,8 +877,20 @@ gaps in evidence and documents.
 
 - [X] T-R04F04-039 (lead) Correct the counts after the overflow test: `contracts/l1-frame-placement.md` and
   `docs/architecture/geometry-audit-round4.md` name 13 tests with `suite-frame-r2`, and an amendment corrects I25, per
-  contract L1 §Tests (partial). — Verified 2026-12-27: both documents name 13 tests with `suite-frame-r2`; amendment I32; `validate_docs.py` exit 0.
+  contract L1 §Tests (partial). — Verified 2026-12-27: both documents name 13 tests with `suite-frame-r2`; amendment
+  I32; `validate_docs.py` exit 0.
 - [X] T-R04F04-040 (lead) Run the frame suite with `overflowIsReportedByTheMeshCheck` once on iOS 27.2 from the next
   export, per spec edge case L1 overflow (partial).
-  - Check: `suite-frame-27` : the export's `scripts/xcodebuild_package.py` with `--only-testing` of `MeshFrameTests`. — Verified 2026-12-27: `suite-frame-27` exit 0 on iOS 27.2 from the export of 2521e66eb, 13 tests in 1 suite.
-- [X] T-R04F04-041 (lead) Record `docs-r2` (argv of row 39) after the last document edit, per T-R04F04-036 (partial). — Verified 2026-12-27: `docs-r2` exit 0 after the last document edit.
+  - Check: `suite-frame-27` : the export's `scripts/xcodebuild_package.py` with `--only-testing` of `MeshFrameTests`. —
+    Verified 2026-12-27: `suite-frame-27` exit 0 on iOS 27.2 from the export of 2521e66eb, 13 tests in 1 suite.
+- [X] T-R04F04-041 (lead) Record `docs-r2` (argv of row 39) after the last document edit, per T-R04F04-036 (partial). —
+  Verified 2026-12-27: `docs-r2` exit 0 after the last document edit.
+
+## Phase 12: Convergence
+
+Round 2 (2026-12-27, an independent reader): no gap in shipped code; two low gaps in documents.
+
+- [X] T-R04F04-042 (lead) Say in `docs/architecture/geometry-audit-round4.md` that `scenes-27-x` and `scenes-26-x` ran
+  12 of the 13 tests of L1, that the 13th ran on iOS 27.2 in `suite-frame-27` and has no iOS 26.5 run, and set the
+  status
+  line of `spec.md`; then record `docs-r3`, per SC-R04F04-001 and T-R04F04-036 (contradicts). — Verified 2026-12-27: the audit's L1 row names 12 and 13 tests with their runs; status line set; `docs-r3` exit 0.

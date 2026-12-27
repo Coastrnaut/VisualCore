@@ -74,7 +74,7 @@ in that file. The play's own `fingerprint` (`:191`) forwards to the state's and 
 **`restoreCheck` in detail**
 
 1. `state.levelFingerprint == level.fingerprint`.
-2. `ColorVaultsPuzzle.isBoard(_:level:)` (`CV/Core/ColorVaultsPuzzle.swift:68`): one shift per chamber, each 0 … 11,
+2. `ColorVaultsPuzzle(level:).isBoard(_:)` (`CV/Core/ColorVaultsPuzzle.swift:68`): one shift per chamber, each 0 … 11,
    chamber 0 at 0, pinned gates at their start. This comes before any subscript.
 3. `PlayRestoreCheck.countersInRange(movesSpent:budget:lastTick:)` with `lastTick ?? 0`.
 4. `RingTurns.holds(moves:sizes:distances:)` over `ColorVaultsField.variables(level)`: every size 12, every distance

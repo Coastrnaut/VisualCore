@@ -343,7 +343,8 @@ come; row 21 is replaced by the move to CI group g.
 
 As executed: the lift branch; commits `f622e65c3` (lift), `0579eafa2` (forward), `afd10abe9` (regression and phase-1
 probe records), `e25067fa0` (scene), `e4068247a` (experience), `bc31ea373` (stills), `7b1a87b4c` (declarations) and
-`aaf1f2d97` (docs). Row 21 did not run before the scene commit; it is open (T-036). The contract compile of step 4 was
+`aaf1f2d97` (docs). Row 21 did not run before the scene commit; the move to CI group g replaced it (T-036). The contract
+compile of step 4 was
 replaced by the build of the real sources (T-003).
 
 1. Base: re-read HEAD, the ledger (`migration_ledger.py next`), R03-G20-04's state (branch). Rows 1 … 3.
