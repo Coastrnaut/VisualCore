@@ -1,0 +1,210 @@
+# Contract: shared lifts of R03-G17-06
+
+Plan of 2026-12-27; nothing here is built. Three lifts go into **VisualCoreScenes** (`Packages/VisualCore`): L2, equal
+triangle slices of a merged part; L3, the three twist input settings with their check; and L4, the coded pieces of a
+merged part with the blocker mesh. They exist today as code of Color Vaults, which adopts them in the same commit. L1,
+`DrawnStatePacer`, is built by R03-G18-06 in
+VisualCoreParameters; its signatures are in that gate's contract and are not repeated here.
+
+The Swift blocks of this file were type-checked together against the package's built modules on 2026-12-27 (Swift 6
+mode, macOS, `swiftc -typecheck`), including the forms in which Color Vaults' recorded code and tests use L3. L3 was
+also compiled and run alone, unoptimised and optimised, with a stand-in for `SceneInputRanges`: the 12 refusal cases of
+Color Vaults' own test gave the right name and code. No package was built and no package test was run.
+
+## L2: `Packages/VisualCore/Sources/VisualCoreScenes/Pickable+Slices.swift` (new)
+
+```swift
+extension Pickable {
+    /// Cuts a merged part of `count` equal pieces into one `.mesh` pickable per piece: piece i is triangles
+    /// i · T ÷ count ..< (i + 1) · T ÷ count of the part's T triangles, with id `firstID` + i.
+    ///
+    /// Range: empty when `count` < 1, the mesh has no triangle, its index count is not a multiple of 3 or T is not a
+    /// multiple of `count` (fail closed). The caller keeps `firstID` + count inside its own id block. Cost:
+    /// O(count + triangles); the pieces share the part's vertex arrays. Deterministic.
+    public static func slices(of mesh: Mesh, count: Int, firstID: Int) -> [Pickable] {
+        let triangles: Int = mesh.indices.count / 3
+        guard count >= 1, triangles >= 1, mesh.indices.count % 3 == 0, triangles % count == 0 else { return [] }
+        let share: Int = triangles / count
+        var out: [Pickable] = []
+        out.reserveCapacity(count)
+        for piece in 0..<count {
+            let slice: [Int] = Array((piece * share)..<((piece + 1) * share))
+            out.append(Pickable(id: firstID + piece, shape: .mesh(mesh.subMesh(triangles: slice))))
+        }
+        return out
+    }
+}
+```
+
+The body is the one of `ColorVaultsPicking.bars(_:count:)` (`ColorVaultsPicking.swift:353`) without its two game
+constants: the 100-piece id block and the id base 500.
+
+**Rules a test must hold** (`Tests/VisualCoreScenesTests/PickableSlicesTests.swift`, new):
+1. three merged boxes with count 3 give three pickables with ids `firstID` … `firstID` + 2, each with one third of the
+   triangles, in order, and the slices together hold every triangle once;
+2. count 1 gives the whole mesh; count 0, a negative count, an empty mesh, an index count that is not a multiple of 3
+   and a triangle count that is not a multiple of `count` give an empty list;
+3. a ray at the centre of box i picks id `firstID` + i through `ScenePicker`.
+
+## L3: `Packages/VisualCore/Sources/VisualCoreScenes/TwistInputSettings.swift` (new)
+
+```swift
+/// The game a set of twist input settings belongs to: it gives only the reason code of a refused setting.
+///
+/// Range: conformers are empty enums, never instantiated. Cost: O(1). Deterministic.
+public protocol TwistInputGame: Sendable {
+    /// The stable reason code of a refused setting, for example "r3-g17.input". Range: fixed. Cost: O(1).
+    static var inputReasonCode: String { get }
+}
+
+/// Why a twist input setting was refused. Every case carries the game's reason code.
+///
+/// Range: one case naming the setting and the value found. Cost: O(1). Deterministic.
+public enum TwistInputError<Game: TwistInputGame>: Error, Sendable, Equatable {
+    /// The setting `name` ("stepTravel", "touchRadius" or "highlightGain") is not finite or outside its range.
+    case setting(name: String, value: Double)
+
+    /// The stable reason code of every case: ``TwistInputGame/inputReasonCode``. Range: fixed. Cost: O(1).
+    public var reasonCode: String { Game.inputReasonCode }
+}
+
+/// The three tunable values of a twist interaction: step travel, touch radius and highlight gain.
+///
+/// Range: the shared `SceneInputRanges` (8 … 64 points, 22 … 44 points, 0.0 … 1.0); every value finite. Cost: O(1).
+/// Deterministic.
+public struct TwistInputSettings<Game: TwistInputGame>: Sendable, Equatable {
+    /// The standard settings: step travel 24 points, touch radius 22 points, highlight gain 0.5. Range: fixed. Cost:
+    /// O(1). Deterministic.
+    public static var standard: TwistInputSettings<Game> {
+        TwistInputSettings<Game>(unchecked: 24, touchRadius: 22, highlightGain: 0.5)
+    }
+
+    /// Sweep travel per step, points of arc round the ring or of screen x. Range: 8 … 64. Cost: O(1).
+    public let stepTravel: Double
+    /// The picker's reach beyond a surface, points. Range: 22 … 44. Cost: O(1).
+    public let touchRadius: Double
+    /// The emission added to the selected object, as a factor of its role colour. Range: 0.0 … 1.0. Cost: O(1).
+    public let highlightGain: Double
+
+    /// Validated settings through `SceneInputRanges.firstRefusal`, in the order stepTravel, touchRadius,
+    /// highlightGain.
+    ///
+    /// Range: see the type. Cost: O(1). Deterministic.
+    /// - Throws: ``TwistInputError/setting(name:value:)`` for the first value not finite or outside its range.
+    public init(stepTravel: Double, touchRadius: Double,
+                highlightGain: Double) throws(TwistInputError<Game>) {
+        let refused: (name: String, value: Double)? = SceneInputRanges.firstRefusal([
+            (name: "stepTravel", value: stepTravel, range: SceneInputRanges.stepTravel),
+            (name: "touchRadius", value: touchRadius, range: SceneInputRanges.touchRadius),
+            (name: "highlightGain", value: highlightGain, range: SceneInputRanges.highlightGain),
+        ])
+        if let refused { throw .setting(name: refused.name, value: refused.value) }
+        self.init(unchecked: stepTravel, touchRadius: touchRadius, highlightGain: highlightGain)
+    }
+
+    /// Settings without checks, for constants known to be in range.
+    private init(unchecked stepTravel: Double, touchRadius: Double, highlightGain: Double) {
+        self.stepTravel = stepTravel
+        self.touchRadius = touchRadius
+        self.highlightGain = highlightGain
+    }
+}
+```
+
+**Why a type parameter.** Each game's refusals carry its own reason code ("r3-g16.input", "r3-g17.input"), and the
+recorded Color Vaults test reads it from the error (`inputSettingsRefuseOutOfRange` in
+`ColorVaultsInteractionTests.swift`).
+A plain shared error would lose the code or need it stored in every value. The parameter is a tag that is never stored,
+so equality and size do not change. A generic type cannot hold a static stored property, so `standard` is computed.
+
+**Rules a test must hold** (`Tests/VisualCoreScenesTests/TwistInputSettingsTests.swift`, new):
+1. `standard` is 24, 22 and 0.5; both ends of every range are accepted;
+2. just outside each end, NaN and infinity are refused with the field's name and value; with two bad fields the first in
+   the order stepTravel, touchRadius, highlightGain is named;
+3. two tags give their own reason codes.
+
+## L4: `Pickable.coded` in `Pickable+Slices.swift`, `Mesh.mergedOrFirst` in `Mesh+MergedOrFirst.swift` (new)
+
+Added by ruling O3. Written after the type-check above; `visualcore-lift` is the first compile of these two.
+
+```swift
+extension Pickable {
+    /// The pieces of a coded part: piece i holds the triangles whose vertex code is i (`PickShape.codedMesh`), with id
+    /// `firstID` + i, for i in 0 ..< `count`; a code without a triangle gives no pickable.
+    ///
+    /// Range: empty when `count` < 1. The caller keeps `firstID` + count inside its own id block. Cost: O(count ·
+    /// triangles). Deterministic.
+    public static func coded(_ mesh: Mesh, count: Int, scale: Int, firstID: Int) -> [Pickable]
+}
+
+extension Mesh {
+    /// One mesh of several that share one role: nil for none, the mesh itself for one, `Mesh.merged` for more; the
+    /// first alone when the merge is refused.
+    ///
+    /// Range: any list. Cost: O(vertices). Deterministic.
+    public static func mergedOrFirst(_ meshes: [Mesh]) -> Mesh?
+}
+```
+
+The type of `scale` is the one that `PickShape.codedMesh` takes. The bodies are those of `ColorVaultsPicking.pieces`
+(`ColorVaultsPicking.swift:338`) and `blockerMesh` (`:370`) without the 100-piece block and the game's scale.
+
+**Rules a test must hold**: codes 0, 1 and 3 with count 4 give the ids `firstID`, + 1 and + 3; count 0 gives none;
+`mergedOrFirst` gives nil, the same mesh, and the merged mesh for 0, 1 and 2 meshes, and the first for a refused merge.
+
+Color Vaults keeps `pieces(_:count:base:)`, which calls `Pickable.coded(coded, count: min(count, block), scale:
+VaultPartCodes.scale, firstID: base)`. Its `blockerMesh` is removed and its callers use `Mesh.mergedOrFirst`.
+
+## Adoption by Color Vaults (same commit)
+
+`ColorVaultsPicking.swift`: `bars(_:count:)` keeps its name, its 100-piece guard and its ids, and calls L2:
+
+```swift
+static func bars(_ mesh: Mesh, count: Int) -> [Pickable] {
+    guard count <= block else { return [] }
+    return Pickable.slices(of: mesh, count: count, firstID: clashBase)
+}
+```
+
+`ColorVaultsInputMap.swift`: the enum `VaultInputError` (lines 31 … 37) and the struct `VaultInputSettings` (43 … 81)
+are replaced by a tag and two aliases:
+
+```swift
+/// Color Vaults' tag of the shared twist input settings. Range: never instantiated. Cost: O(1).
+public enum VaultInputGame: TwistInputGame {
+    /// "r3-g16.input". Range: fixed. Cost: O(1). Deterministic.
+    public static var inputReasonCode: String { "r3-g16.input" }
+}
+
+/// Why an input setting was refused (the shared error with the reason code "r3-g16.input").
+public typealias VaultInputError = TwistInputError<VaultInputGame>
+
+/// The tunable values of the interaction (the shared settings; standard 24, 22 and 0.5).
+public typealias VaultInputSettings = TwistInputSettings<VaultInputGame>
+```
+
+**Why its pins cannot move.**
+
+| Pin | Where | Why it stays |
+|---|---|---|
+| interaction digest `90414106…0c7a29` | `ColorVaultsInteractionTests.swift:48` | same settings values, same pickables in the same order with the same ids |
+| look digest `5c9ae0cc…0b30` | `ColorVaultsLookTests.swift:82` | no look file is edited |
+| five scene digests | `ColorVaultsSceneTests.swift:202…206` | no compiler file is edited |
+| stills (`stills`, `-lit`, `-input`, `-guide`, `-persistence`) | `docs/apps/color-vaults/` | no drawing file is edited |
+
+No call site changes. `VaultInputSettings` and `VaultInputError` are named in `ColorVaultsInteraction.swift`,
+`ColorVaultsInputView.swift` and four test files, always as a type, as `.standard`, through the initialiser or as
+`.setting(name:value:)`. All four forms work through an alias. Color Vaults has no package manifest yet
+(`docs/apps/color-vaults/` holds none), so none goes stale.
+
+## Not adopted here
+
+Ten round-three games hold a settings struct (grep `struct [A-Za-z]*InputSettings`): Spire, Vault, PrismSymphony,
+Prism, Polar, Helix, RippleClockwork, Fountain, Archipelago and Lock. Clarify Q5 limits adoption to Color Vaults and
+Photon Orchard. The other nine stay as recorded.
+
+## API baseline
+
+`docs/api/visualcore-public-api.txt` grows by exactly the public declarations of the blocks above, in the commit
+that adds them, and loses none. R03-G18-06 adds its own lines in its own
+commit; see plan.md §The VisualCore commit of this gate.

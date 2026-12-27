@@ -465,8 +465,9 @@ interval (0.3 s).
   po-001, po-041 and po-081 (nine PNGs with SHA-256 under `docs/apps/photon-orchard/stills-input/ios27/`):
   - raises the mean encoded luminance of the selected object by at least 0.05; an object already near white (a ripe
     crystal) instead changes its mean saturation by at least 0.05;
-  - keeps the object within 15° of its role hue in the CPU twin; a role colour of saturation below 0.10 keeps its added
-    light at saturation 0.25 or less;
+  - adds light within 15° of the role hue in the CPU twin at the default gain 0.5 (measured on highlighted minus plain,
+    linear, as Color Vaults does; the final colour of a lantern holds film and white light and is not judged); a role
+    colour of saturation below 0.10 keeps its added light at saturation 0.25 or less;
   - matches the twin within 2/255 on the GPU, seen through prism glass as well;
   - leaves the five lit stills of R03-G17-05 byte-identical with nothing selected.
 - **SC-R03G1706-008**: With a wanted state that alternates every frame for 120 frames (po-001, prism 0, dark and
@@ -541,8 +542,10 @@ at its start: "Prism 0 at (1, 0, 0), pointing +z, shift 0, light enters, turnabl
 - **Memory.** One snapshot reference, one twist session, one orbit and one drawn-change record: under 1 MB (to be
   confirmed at plan). A preview rebuilds what a turn rebuilds: one prism part per new direction, the beams, the flares.
 - **Performance.** At most one pick per touch-down over at most 8 prisms + 6 fruits + 4 lanterns + 16 leaves + 1 ground
-  = 35 pickables (at most 17 in the curriculum, counting the ground; model), within the shared 4,096. Per moved event
-  O(1) work, plus one turned setting and one cached snapshot when the pending count changes. Latency is measured only on
+  = 35 pickables (at most 17 in the curriculum, counting the ground; model), within the shared 4,096. The ground is in
+  the list only while the eye is below its top, because a surface hit comes before the 22-point reach (plan A2). Per
+  moved event O(1) work, plus one turned setting and one cached snapshot when the pending count changes. Latency is
+  measured only on
   devices after ImplementationLock-100.
 - **Accessibility settings.** Reduce Motion: no inertia (there is none), no shake cue, an immediate view reset. Increase
   Contrast: highlight gain 1.0. Reduce Flashing keeps its R03-G17-05 rules; the 10-frame spacing always holds.
