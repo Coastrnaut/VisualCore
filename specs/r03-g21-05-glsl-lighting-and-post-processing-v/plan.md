@@ -354,7 +354,7 @@ the last commit that touched Phase Garden at wave 0; today `10d8407c5`.
 | 6 | `host-build` | `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests` | builds after manifest step 1 | 30 … 180 |
 | 7 | `probe` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookProbeTests` | 1 test; the six lines of contracts/motion.md §Expected probe lines, compared by reading (the probe never fails) | 20 … 150 |
 | 8 | `host-build-r2` | same argv as 6 | builds with the look tests | 10 … 60 |
-| 9 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests` | 23 tests pass; `PROBE pg-look-digest` printed | 15 … 150 |
+| 9 | `host-look` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookTests --skip PhaseGardenLookPinTests` | 23 tests pass; `PROBE pg-look-digest` printed | 15 … 150 |
 | 10 | `host-look-a2` | same argv as 9 | 23 tests; the same digest | 15 … 150 |
 | 11 | `host-look-pin` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenLookPinTests` | 1 test; pinned digest equal | 10 … 60 |
 | 12 | `host-look-all` | `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter PhaseGardenSceneTests` | 63 tests: the 38 of R03-G21-04 (S), 23, 1 and 1 | 130 … 220 |

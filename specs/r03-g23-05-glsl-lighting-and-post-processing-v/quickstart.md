@@ -25,20 +25,22 @@ through `migration_ledger.py run-check`. `<export>` is defined in plan §Simulat
 6. **Look at the five stills** at full size and at the two unsolved scenes, which the write switch leaves in the export
    as `ag-001-start.png` and `ag-082-start.png`; one sentence each:
 
-   | Still | Must be readable | |---|---| | ag-001 target (quartz) | one ball with one dot; three curtains on W and all
-   three signs behind them; the ring | | ag-021 target (obsidian) | two lights with one and two dots; nine lit signs;
-   caustic lines under the rays | | ag-041 target (amethyst) | two lights; rays white at the light and coloured at the
-   exit | | ag-061 target (quartz) | three lights; fourteen lit signs, also on the short N side | | ag-081 target
-   (quartz) | one, two and three dots; thirteen lit signs on a cut crystal | | ag-001 start (not stored) | three dim
-   signs without curtains; the frame around one of them, the sign inside it whole | | ag-082 start (not stored) | two
-   curtains broken into bars; one dark mark on a reddish plate |
+   | Still | Must be readable |
+   |---|---|
+   | ag-001 target (quartz) | one ball with one dot; three curtains on W and all three signs behind them; the ring |
+   | ag-021 target (obsidian) | two lights with one and two dots; nine lit signs; caustic lines under the rays |
+   | ag-041 target (amethyst) | two lights; rays white at the light and coloured at the exit |
+   | ag-061 target (quartz) | three lights; fourteen lit signs, also on the short N side |
+   | ag-081 target (quartz) | one, two and three dots; thirteen lit signs on a cut crystal |
+   | ag-001 start (not stored) | three dim signs without curtains; the frame around one of them, the sign whole |
+   | ag-082 start (not stored) | two curtains broken into bars; one dark mark on a reddish plate |
 
 7. **Close**: rows 29 … 39 in order; script tests and the CI mirror each run alone; `catalog` last.
 
 ## Expected probe lines
 
 `PROBE ag-look-digest 605423a7…`; `PROBE codes <vertices> 0`; `PROBE curtain-order 35367 0`; `PROBE reversible <pairs>
-0`; `PROBE contrast-least matched <tier> 3.24 1289` and `PROBE contrast-least dark <tier> 2.43 343` for tiers 0 … 3;
+0`; `PROBE contrast-least matched <tier> 3.49 1289` and `PROBE contrast-least dark <tier> 2.50 343` for tiers 0 … 3;
 `PROBE red-share classes 0.68`. On the simulator also `lit-still`, `badge-contrast`, `lit-order`, `glow-band`, `flash`,
 `red-share` and `uniform-vectors`. The contrast may differ from the model in the second decimal, since the model leaves
 out bevels; a larger difference is explained first.

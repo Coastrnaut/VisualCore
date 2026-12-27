@@ -140,3 +140,17 @@ light, glass, level, blend and backdrop term is a call of a shared function. Thr
 because each has one caller or one line: the red-flash count of the safety tests; `piece(of:start:count:)`, a vertex
 range of a mesh as a mesh of its own; `breath`, one line around `TravellingWave.gain`, which Pendulum Timeglass,
 Time-Lock Labyrinth and Moire Observatory have too and which the next gate that changes VisualCore should lift.
+
+## D15 — The pictures of iOS 27.2 (2026-12-27, simulator, 256 × 256 px; no device evidence)
+
+- **ag-001 target**: one light, three rays and three curtains on W with their lit signs, inside the bright ring; clear.
+- **ag-021 target**: two lights and nine lit signs; the coloured rays read at once, and the light trace under them too.
+- **ag-041 target**: two lights on violet glass; the rays start white and end coloured; clear.
+- **ag-061 target**: three lights and fourteen lit signs, the three on the short N side close together but apart.
+- **ag-081 target**: three lights and thirteen lit signs on the cut crystal; busy, not noise; no value was changed.
+- **ag-001 start**: no ring; three dim signs, one inside the frame and whole, as R1 asks.
+- **ag-082 start**: no ring; two broken curtains and one dark mark on a reddish plate; the bars are 1 to 2 px wide here.
+
+At this size three things are too small to read: the dots on the lights (at most 3 px; at 1,024 px
+`dotsAreCounted` counts 1, 2 and 3), the upper half of a curtain and the bars of a stray one. R03-G23-10 looks at
+them on a full screen.

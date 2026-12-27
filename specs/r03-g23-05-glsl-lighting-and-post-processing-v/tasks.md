@@ -230,7 +230,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Requirements: FR-R03G2305-001, FR-R03G2305-009, FR-R03G2305-010.
   - Depends on: T-R03G2305-003. — Verified 2026-12-27: installed; every name here exists and its tests pass in
     `host-look-r2` (34) or run in `probe`.
-- [ ] T-R03G2305-009 [P] (agent D) The shader frame and the drawing's body.
+- [X] T-R03G2305-009 [P] (agent D) The shader frame and the drawing's body.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: one fragment text with `#define AG_PROGRAM`, constants through `GLSLLiteral`, the nine entries of
     `LitProgramTable`; the drawing on `LitPartDrawing`, `LitDrawingLifecycle`, `LitPartRenderScene` and
@@ -239,7 +239,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     its own; `translucentClasses` is `[7]`.
   - Check: `ag-no-vc-copy` (row 17), `ag-no-own-pass` (row 18), run at T-040.
   - Requirements: FR-R03G2305-001, FR-R03G2305-004, FR-R03G2305-011.
-  - Depends on: T-R03G2305-003.
+  - Depends on: T-R03G2305-003. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
 
 **Checkpoint:** types, codes, constants and frame are drafted; the stories fill them.
 
@@ -290,7 +291,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Requirements: FR-R03G2305-001 … FR-R03G2305-003, FR-R03G2305-009.
   - Depends on: T-R03G2305-012. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
     equal to the model's.
-- [ ] T-R03G2305-014 [P] [US1] (agent D) Parity grids, uniform counts and the bed.
+- [X] T-R03G2305-014 [P] [US1] (agent D) Parity grids, uniform counts and the bed.
   - Files: `AG/ExperienceTests/AuroraGeodeLookParityTests.swift` (scratch).
   - Work: `surfacesMatchTheTwin`: 24 grids of 64 × 64 (19 cases and the backdrop in 5 palettes) on `ParityRun`, points
     off the bar borders, zero-length normals included, the worst value printed per grid; `uniformVectorsStayBelow32`:
@@ -301,8 +302,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `sim-27-look-x` (row 22), read at T-042.
   - Requirements: FR-R03G2305-001, FR-R03G2305-009; SC-R03G2305-001, SC-R03G2305-002, SC-R03G2305-008; US1-2, US1-3;
     E18.
-  - Depends on: T-R03G2305-009.
-- [ ] T-R03G2305-015 [US1] (agent D) Lamp, slab, pane and backdrop programs.
+  - Depends on: T-R03G2305-009. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
+- [X] T-R03G2305-015 [US1] (agent D) Lamp, slab, pane and backdrop programs.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: programs 0, 1, 2 and 8 of contracts/shaders.md: `ag_bed`, `ag_trace`, `ag_slab`, `ag_pane`, `ag_dark`,
     `ag_backdrop`; the slab's packed facets, lights, exits and weights; `RadialBackdropFrame` centred on the camera's
@@ -310,8 +312,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: loops of 8 facets and 12 paths with constant bounds; the first largest trace wins; `highp` in both stages.
   - Check: `ag-no-vc-copy` (row 17), run at T-040.
   - Requirements: FR-R03G2305-001 … FR-R03G2305-003, FR-R03G2305-011.
-  - Depends on: T-R03G2305-014.
-- [ ] T-R03G2305-016 [US1] (agent D) Class order, glow band and dark backdrop of the stills.
+  - Depends on: T-R03G2305-014. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
+- [X] T-R03G2305-016 [US1] (agent D) Class order, glow band and dark backdrop of the stills.
   - Files: `AG/ExperienceTests/AuroraGeodeLitStillTests.swift` (scratch).
   - Work: `classOrderAndGlowBand`: the five targets at 1,024 × 1,024 px, shimmer and rhythm 0; before the glow the order
     light, bead, ring, matched badge > rod, sign > slab under a ray (t above 0.25) > bare slab over depth-tested masks
@@ -322,7 +325,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     than 16 px below 5 %; 1 test.
   - Check: `stills-27-x` (row 25), read at T-045.
   - Requirements: FR-R03G2305-003, FR-R03G2305-006, FR-R03G2305-010; SC-R03G2305-002, SC-R03G2305-007; US1-1.
-  - Depends on: T-R03G2305-015.
+  - Depends on: T-R03G2305-015. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
 
 **Checkpoint:** the crystal and its floor are drafted with their twin; nothing is installed yet.
 
@@ -377,7 +381,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Requirements: FR-R03G2305-004, FR-R03G2305-005, FR-R03G2305-009.
   - Depends on: T-R03G2305-019. — Verified 2026-12-27: installed; proved by `host-look-r2` (34 tests) and the digest
     equal to the model's.
-- [ ] T-R03G2305-021 [P] [US2] (agent D) The composite and the five check scenes on the simulator.
+- [X] T-R03G2305-021 [P] [US2] (agent D) The composite and the five check scenes on the simulator.
   - Files: `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`, `AG/ExperienceTests/AuroraGeodeLitStillTests.swift`
     (scratch).
   - Work: `compositesMatchTheTwin`: one and two curtains over 8 grey steps 0 … 0.5 through the real translucent class;
@@ -388,8 +392,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     badge in the lane of a stray curtain of ag-082; 2 tests.
   - Check: `sim-27-look-x` (row 22), read at T-042; `sim-27-readable-x` (row 23), read at T-043.
   - Requirements: FR-R03G2305-004, FR-R03G2305-005, FR-R03G2305-009; SC-R03G2305-001, SC-R03G2305-003; US2-1 … US2-3.
-  - Depends on: T-R03G2305-016.
-- [ ] T-R03G2305-022 [US2] (agent D) Sign and curtain programs and the translucent pass.
+  - Depends on: T-R03G2305-016. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
+- [X] T-R03G2305-022 [US2] (agent D) Sign and curtain programs and the translucent pass.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: programs 5 and 7: `ag_digit`, `ag_weight`, `ag_alpha`, `ag_curtain`, `ag_moveLane`; marks and curtains as two
     parts of the coded union; the order computed in `drawLit` for the frame's eye, the list handed over again before
@@ -398,7 +403,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     the named mark dark only while its plate is drawn.
   - Check: `ag-no-own-pass` (row 18), `ag-no-own-sort` (row 16), run at T-040.
   - Requirements: FR-R03G2305-004 … FR-R03G2305-006, FR-R03G2305-008.
-  - Depends on: T-R03G2305-021.
+  - Depends on: T-R03G2305-021. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
 
 **Checkpoint:** a match and a stray are told apart on every side of the crystal.
 
@@ -441,15 +447,16 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Requirements: FR-R03G2305-006, FR-R03G2305-009.
   - Depends on: T-R03G2305-020. — Verified 2026-12-27: installed; every name here exists and its tests pass in
     `host-look-r2` (34) or run in `probe`.
-- [ ] T-R03G2305-026 [P] [US3] (agent D) Test of the dots.
+- [X] T-R03G2305-026 [P] [US3] (agent D) Test of the dots.
   - Files: `AG/ExperienceTests/AuroraGeodeLitStillTests.swift` (scratch).
   - Work: `dotsAreCounted`: ag-081's target at 1,024 px; connected dark regions inside each light's silhouette.
   - Expected: 1, 2 and 3 regions of at least 9 px (37 … 42 predicted); 1 test. If the three merge, research D6 names the
     fallback, which needs a ruling.
   - Check: `stills-27-x` (row 25), read at T-045.
   - Requirements: FR-R03G2305-006; SC-R03G2305-008; US3-2.
-  - Depends on: T-R03G2305-022.
-- [ ] T-R03G2305-027 [US3] (agent D) Source, fan and verdict programs and the state writers.
+  - Depends on: T-R03G2305-022. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
+- [X] T-R03G2305-027 [US3] (agent D) Source, fan and verdict programs and the state writers.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: programs 3, 4 and 6: `ag_moveSource`, `ag_moveFan` at rest, the verdict's kinds; `setShowsVerdict`; a part
     that could not be coded writes its state "none" in its own draw; `codeReason` lists every failing part.
@@ -457,7 +464,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     share 0 or with `showsVerdict` false.
   - Check: `sim-27-look-x` (row 22), read at T-042.
   - Requirements: FR-R03G2305-006, FR-R03G2305-008, FR-R03G2305-011.
-  - Depends on: T-R03G2305-026.
+  - Depends on: T-R03G2305-026. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
 
 **Checkpoint:** every state is readable in one still without colour.
 
@@ -502,7 +510,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Requirements: FR-R03G2305-004, FR-R03G2305-007, FR-R03G2305-009, FR-R03G2305-010.
   - Depends on: T-R03G2305-025. — Verified 2026-12-27: installed; every name here exists and its tests pass in
     `host-look-r2` (34) or run in `probe`.
-- [ ] T-R03G2305-031 [P] [US4] (agent D) Motion, byte equality, flashes, red share and the reduce switches.
+- [X] T-R03G2305-031 [P] [US4] (agent D) Motion, byte equality, flashes, red share and the reduce switches.
   - Files: `AG/ExperienceTests/AuroraGeodeLookParityTests.swift`, `AG/ExperienceTests/AuroraGeodeLitStillTests.swift`,
     `AG/ExperienceTests/AuroraGeodeLitSafetyTests.swift` (scratch).
   - Work:
@@ -519,8 +527,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `sim-27-look-x` (row 22) at T-042; `sim-27-safety-x` (row 24) at T-044; `stills-27-x` (row 25) at T-045.
   - Requirements: FR-R03G2305-007, FR-R03G2305-009, FR-R03G2305-010; SC-R03G2305-001, SC-R03G2305-005,
     SC-R03G2305-006, SC-R03G2305-008; US4-1 … US4-4; E8 … E10.
-  - Depends on: T-R03G2305-027.
-- [ ] T-R03G2305-032 [US4] (agent D) Steps, beat and glow of the drawing.
+  - Depends on: T-R03G2305-027. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
+- [X] T-R03G2305-032 [US4] (agent D) Steps, beat and glow of the drawing.
   - Files: `AG/Experience/AuroraGeodeShaders.swift`, `AG/Experience/AuroraGeodeLitDrawing.swift` (scratch).
   - Work: the moving branches of the three vertex stages with the extra varying of the rods; `update`, `setStep`,
     `setBeat`, `setReduceMotion`, `setReduceFlashing`, `effectScene(…)` through `EffectScene.glowWrapped`, `glow(of:)`.
@@ -529,7 +538,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     non-finite eye is replaced by the level camera's; `init` and `effectScene` pass on what the scene cache throws.
   - Check: `sim-27-safety-x` (row 24), read at T-044.
   - Requirements: FR-R03G2305-007, FR-R03G2305-010, FR-R03G2305-011.
-  - Depends on: T-R03G2305-031.
+  - Depends on: T-R03G2305-031. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
 
 **Checkpoint:** the four P1 stories are drafted.
 
@@ -572,7 +582,7 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Requirements: FR-R03G2305-005, FR-R03G2305-008; SC-R03G2305-003 … SC-R03G2305-005.
   - Depends on: T-R03G2305-030. — Verified 2026-12-27: installed; every name here exists and its tests pass in
     `host-look-r2` (34) or run in `probe`.
-- [ ] T-R03G2305-036 [P] [US5] (agent D) Stills, tiers, fallback and lifecycle tests.
+- [X] T-R03G2305-036 [P] [US5] (agent D) Stills, tiers, fallback and lifecycle tests.
   - Files: `AG/ExperienceTests/AuroraGeodeLitStillTests.swift`, `AG/ExperienceTests/AuroraGeodeLitSafetyTests.swift`
     (scratch).
   - Work:
@@ -590,8 +600,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     bars, marks, dots, traces, steps and backdrop on every tier.
   - Check: `sim-27-safety-x` (row 24) at T-044; `stills-27-x` (row 25) at T-045.
   - Requirements: FR-R03G2305-010, FR-R03G2305-011; SC-R03G2305-007, SC-R03G2305-008; US5-1 … US5-3; E17, E19 … E21.
-  - Depends on: T-R03G2305-032.
-- [ ] T-R03G2305-037 [US5] (agent D) Look changes, fallback, release and seams.
+  - Depends on: T-R03G2305-032. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
+- [X] T-R03G2305-037 [US5] (agent D) Look changes, fallback, release and seams.
   - Files: `AG/Experience/AuroraGeodeLitDrawing.swift`, `AG/Experience/AuroraGeodeShaders.swift` (scratch).
   - Work: `setLook` (both snapshots at the new detail row, the frame kept), `releaseGPU`, the flat
     `AuroraGeodeGeometryDrawing` of the snapshot a step was going to, `codeReason`, `sceneReason`, the seams of T-002.
@@ -600,7 +611,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Expected: nothing writes to a play; no seam in Release; the flat file is not edited.
   - Check: `sim-27-safety-x` (row 24), read at T-044.
   - Requirements: FR-R03G2305-010, FR-R03G2305-011.
-  - Depends on: T-R03G2305-036.
+  - Depends on: T-R03G2305-036. — Verified 2026-12-27: agent D's draft installed in 49c58d839 and compiled at the first
+    attempt; its tests pass on iOS 27.2 in the `-r2` rows of T-042 … T-045.
 
 **Checkpoint:** every draft is handed over; none was installed.
 
@@ -649,7 +661,8 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `ag-no-own-sort` (row 16), `ag-no-vc-copy` (row 17), `ag-no-own-pass` (row 18), `shared-untouched` (row 20).
   - Requirements: FR-R03G2305-001, FR-R03G2305-004, FR-R03G2305-009, FR-R03G2305-011, FR-R03G2305-012;
     SC-R03G2305-008.
-  - Depends on: T-R03G2305-037, T-R03G2305-039. — Verified 2026-12-27: manifest step 2 and D's five files in 49c58d839; the three grep rows list their files, `shared-untouched` prints nothing; every test seam stands inside its `#if`.
+  - Depends on: T-R03G2305-037, T-R03G2305-039. — Verified 2026-12-27: manifest step 2 and D's five files in 49c58d839;
+    the three grep rows list their files, `shared-untouched` prints nothing; every test seam stands inside its `#if`.
 
 ### The iOS 27.2 pass
 
@@ -661,8 +674,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     fixed, committed, exported again and built as the next `-rN`. Nothing is pushed before an exit 0.
   - Check: `sim-build-27-x` (row 21).
   - Requirements: FR-R03G2305-001, FR-R03G2305-009.
-  - Depends on: T-R03G2305-040. — Verified 2026-12-27: `sim-build-27-x` `TEST BUILD SUCCEEDED` at 49c58d839, first attempt; the push is deferred with the CI read.
-- [ ] T-R03G2305-042 (lead) Look and parity on iOS 27.2.
+  - Depends on: T-R03G2305-040. — Verified 2026-12-27: `sim-build-27-x` `TEST BUILD SUCCEEDED` at 49c58d839, first
+    attempt; the push is deferred with the CI read.
+- [X] T-R03G2305-042 (lead) Look and parity on iOS 27.2.
   - Files: none.
   - Work: `pgrep` prints no build or test; no write switch in the shell; read `.export-head` first.
   - Expected: 13 tests in the scene bundle and 5 in the experience bundle; 24 grids and the composites within 2/255,
@@ -670,15 +684,19 @@ targets, witness edits, palettes and varieties come from the public curriculum l
   - Check: `sim-27-look-x` (row 22).
   - Requirements: FR-R03G2305-009, FR-R03G2305-010; SC-R03G2305-001, SC-R03G2305-002, SC-R03G2305-007,
     SC-R03G2305-008.
-  - Depends on: T-R03G2305-041.
-- [ ] T-R03G2305-043 (lead) The five check scenes on iOS 27.2.
+  - Depends on: T-R03G2305-041. — Verified 2026-12-27: at dcacf5ed5 (`-r2`, after R12) 13 + 5 tests; 24 grids and 6
+    composites within 1/255; moved 0.040 px; digest 605423a7…0ad07d; at most 25 uniform vectors. The first pass at
+    49c58d839 passed too.
+- [X] T-R03G2305-043 (lead) The five check scenes on iOS 27.2.
   - Files: none.
   - Work: as T-042. Compare the least values with the model's 4.15, 4.05, 4.33, 2.87 and 3.93.
   - Expected: 1 test; 45 matched badges at least 3 : 1 and 3 dark ones at least 2.4 : 1.
   - Check: `sim-27-readable-x` (row 23).
   - Requirements: FR-R03G2305-005; SC-R03G2305-003.
-  - Depends on: T-R03G2305-042.
-- [ ] T-R03G2305-044 (lead) Safety, with the flat still suite.
+  - Depends on: T-R03G2305-042. — Verified 2026-12-27: `sim-27-readable-x` FAILED at 49c58d839 (3 of 48 badges) and
+    stays on record: ruling R12. `-r2` at dcacf5ed5: 1 test; 45 matched, least 3.93; 3 dark, least 2.70; per scene 4.16,
+    4.09, 4.32, 2.70, 3.93 against the model's 4.15, 4.05, 4.33, 2.87, 3.93.
+- [X] T-R03G2305-044 (lead) Safety, with the flat still suite.
   - Files: none.
   - Work: as T-042; the shell holds **no** write switch.
   - Expected: 11 tests, 8 and the 3 flat ones; flashes, largest change and red share as T-031; the fallback; 0 leaks;
@@ -686,8 +704,9 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     line.
   - Check: `sim-27-safety-x` (row 24).
   - Requirements: FR-R03G2305-007, FR-R03G2305-010, FR-R03G2305-011; SC-R03G2305-006, SC-R03G2305-007.
-  - Depends on: T-R03G2305-043.
-- [ ] T-R03G2305-045 (lead) Draw the five lit stills and copy exactly these five.
+  - Depends on: T-R03G2305-043. — Verified 2026-12-27: `-r2`: 11 tests; alternation 2 flashes (0.148), beat 0 (0.017),
+    red share 0.597; Reduce Flashing 0.500; fallback named; the five flat digests equal SHA256SUMS.
+- [X] T-R03G2305-045 (lead) Draw the five lit stills and copy exactly these five.
   - Files: `docs/apps/aurora-geode/stills-lit/ios27/` (`ag-001.png`, `ag-021.png`, `ag-041.png`, `ag-061.png`,
     `ag-081.png`, `SHA256SUMS`).
   - Work: empty the export's `stills-lit/ios27` folder; set `TEST_RUNNER_VC_WRITE_STILLS` to it in the shell of row 25
@@ -700,15 +719,17 @@ targets, witness edits, palettes and varieties come from the public curriculum l
     (row 28).
   - Requirements: FR-R03G2305-010, FR-R03G2305-011; SC-R03G2305-002, SC-R03G2305-005, SC-R03G2305-007,
     SC-R03G2305-008.
-  - Depends on: T-R03G2305-044.
-- [ ] T-R03G2305-046 (lead) Look at the seven pictures at full size and commit the five stills.
+  - Depends on: T-R03G2305-044. — Verified 2026-12-27: `-r2`: 4 tests; glow band 0.031 … 0.037, tier 3 none; dots 1, 2,
+    3; three byte-equal pairs; `stills-copied-27` and `stills-sums-27` ok (5 stills), flat stills unchanged.
+- [X] T-R03G2305-046 (lead) Look at the seven pictures at full size and commit the five stills.
   - Files: `research.md` of the spec directory; `docs/apps/aurora-geode/stills-lit/ios27/`.
   - Work: one sentence per picture against the table of quickstart step 6, the two starts included. If ag-081 reads as
     noise, `causticShare` falls first, then `rodLevel`, each through the model and the RECORD rule.
   - Expected: seven sentences; an unclear picture is recorded as such; no picture is called device evidence.
   - Check: none of its own; the pictures are those of rows 25 … 27.
   - Requirements: FR-R03G2305-002, FR-R03G2305-005, FR-R03G2305-006, FR-R03G2305-011; SC-R03G2305-008; US5-3.
-  - Depends on: T-R03G2305-045.
+  - Depends on: T-R03G2305-045. — Verified 2026-12-27: seven sentences in research.md D15; what 256 px does not show
+    goes to R03-G23-10.
 
 **Checkpoint:** the look is drawn, measured and stored on iOS 27.2.
 
@@ -995,3 +1016,16 @@ the lead confirms or changes before T-003.
 - **AN12**: `runs` returns the shared `VertexCodeRun`; public initialisers for `AuroraGeodeLane` and
   `AuroraGeodeShadeInputs`; `index` for `AuroraGeodePalette`; the governor's error is typed; the aim in `rods` is the
   built one; glow quality is 0 or 1; the replay takes a witness.
+
+## Hand-over (T-R03G2305-052, 2026-12-27)
+
+- **R03-G23-06**: at least 20 frames between two step starts, at least 10 between two cuts, at most 60 frame indices a
+  second; the level camera (`AuroraGeodeStep.levelCamera`) is the centre of the orbit.
+- **R03-G23-07**: decides when `showsVerdict` is true.
+- **R03-G23-09**: shader source pins and the visual replay golden.
+- **R03-G23-10**: `qualityTiers` equal to the look table's four, with its test; looks at dots, curtain tops and stray
+  bars on a full screen, because the 256 px stills do not show them (research.md D15).
+- **X-R03-G23**: every iOS 26.5 run (parity, digest, the `ios26` stills, comparison within 2/255).
+- **The second look that asks**: the red-flash count of the safety tests becomes shared.
+- **The next readability study**: a sample ring must lie inside the shape it samples (R12). A triangle's inner radius is
+  half its circumradius.

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "31456159d",
+    "--",
+    "docs/apps/aurora-geode/stills"
+  ],
+  "command": "git diff --exit-code --stat 31456159d -- docs/apps/aurora-geode/stills",
+  "elapsed_seconds": 0.039,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:44:25+00:00",
+  "gate": "R03-G23-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G23-05.g2304-stills-unchanged.log",
+  "log_sha256": "78732511f216663bfa8827a799109da851bd62bda02cd7ed339f01bbfb778ba6",
+  "name": "g2304-stills-unchanged",
+  "started": "2026-12-27T07:44:25+00:00",
+  "timed_out": false
+}

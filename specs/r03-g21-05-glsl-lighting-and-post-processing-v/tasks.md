@@ -180,7 +180,8 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
   - Check: `documented-decls-before` (row 3): `python3 scripts/check_public_api.py --packages
     Packages/ExperiencesRound03/PhaseGarden --baseline .build/r03g2105-pg-api-before.txt --update`.
   - Requirements: FR-R03G2105-011, SC-R03G2105-003, SC-R03G2105-004.
-  - Depends on: none. — Verified 2026-12-27: `<base>` is 10d8407c5; `baseline` prints nothing; `model` 118 figures, 0 differing, 74 of 74, the expected prediction digest; `documented-decls-before` 286, 0 undocumented.
+  - Depends on: none. — Verified 2026-12-27: `<base>` is 10d8407c5; `baseline` prints nothing; `model` 118 figures, 0
+    differing, 74 of 74, the expected prediction digest; `documented-decls-before` 286, 0 undocumented.
 - [X] T-R03G2105-002 (lead) Which branch holds: `GhostTrail` in HEAD or not, and the four adopted pieces.
   - Files: none.
   - Work: run both rows and read their output. Compare the four signatures with `contracts/translucent.md` and
@@ -195,7 +196,8 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
     Set<Int>" -e "public static func farToNear(" -e "public static func levelled(" HEAD --
     docs/api/visualcore-public-api.txt`.
   - Requirements: FR-R03G2105-001, FR-R03G2105-012.
-  - Depends on: T-R03G2105-001. — Verified 2026-12-27: branch A: `ghost-present` one Swift and one GLSL line; `adopted-present` four lines.
+  - Depends on: T-R03G2105-001. — Verified 2026-12-27: branch A: `ghost-present` one Swift and one GLSL line;
+    `adopted-present` four lines.
 
 ## Phase 2: Foundational (lead; blocks the installs)
 
@@ -208,14 +210,16 @@ from (`.autonomy/private/lead-scripts/g2105`). They are the expected side of the
     and tells every agent.
   - Expected: a grep finds a declaration for every type and seam that a second agent uses. No look value changes.
   - Requirements: FR-R03G2105-008, FR-R03G2105-009.
-  - Depends on: T-R03G2105-002. — Verified 2026-12-27: every shared type and seam has its declaration in contracts/look.md, motion.md or shaders.md; the held share is settled in contracts/motion.md; no look value changed.
+  - Depends on: T-R03G2105-002. — Verified 2026-12-27: every shared type and seam has its declaration in
+    contracts/look.md, motion.md or shaders.md; the held share is settled in contracts/motion.md; no look value changed.
 - [X] T-R03G2105-004 (lead) Write the four agent briefs.
   - Files: none in the repository (briefs live in `<scratch>`).
   - Work: per agent its files, contracts, data-model rows, research sections, fixtures, §Rules for every file, the grep
     texts, the GhostTrail rule with the committed contract, and the hand-over folder.
   - Expected: no file stands in two briefs. B's brief names no source file of A and D's none of C.
   - Requirements: FR-R03G2105-001 … FR-R03G2105-012.
-  - Depends on: T-R03G2105-003. — Verified 2026-12-27: one common brief and four assignments; no file stands in two; B's names no source of A as a pattern, D's none of C.
+  - Depends on: T-R03G2105-003. — Verified 2026-12-27: one common brief and four assignments; no file stands in two; B's
+    names no source of A as a pattern, D's none of C.
 - [ ] T-R03G2105-005 (lead) Draft `PhaseGardenLookProbeTests` in `<scratch>`.
   - Files: `PG/SceneTests/PhaseGardenLookProbeTests.swift` (a scratch copy until T-034).
   - Work: one Swift Testing test, `probe`, that prints and asserts nothing. It calls the frozen names of
@@ -611,9 +615,9 @@ stills at 512 px the class order holds.
   - Expected: 23 tests in both runs; the same `PROBE pg-look-digest`, the predicted one; new host tests at most 30 s.
   - Check: `host-build-r2` (row 8): `timeout 540 swift build --package-path Packages/ExperiencesRound03 --build-tests`.
   - Check: `host-look` (row 9): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    PhaseGardenLookTests`.
+    PhaseGardenLookTests --skip PhaseGardenLookPinTests`.
   - Check: `host-look-a2` (row 10): `timeout 540 swift test --package-path Packages/ExperiencesRound03 --filter
-    PhaseGardenLookTests`.
+    PhaseGardenLookTests --skip PhaseGardenLookPinTests`.
   - Requirements: FR-R03G2105-001 … FR-R03G2105-010; SC-R03G2105-003 … SC-R03G2105-005, SC-R03G2105-007.
   - Depends on: T-R03G2105-034.
 - [ ] T-R03G2105-036 [US5] (lead) Pin the digest, prove that the scene did not move, commit the scene.

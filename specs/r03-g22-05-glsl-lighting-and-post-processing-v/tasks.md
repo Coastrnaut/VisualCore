@@ -214,7 +214,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-002, FR-R03G2205-007, FR-R03G2205-010.
   - Depends on: T-R03G2205-003.
-- [ ] T-R03G2205-006 (agent A) The twin's constants, sizes, view and input value.
+- [X] T-R03G2205-006 (agent A) The twin's constants, sizes, view and input value.
   - Files: `MO/Scene/MoireShading.swift` (scratch).
   - Work: the 5 colours and 22 numbers of data-model.md §Canonical encoding as public statics and the list `constants`;
     the sizes that are not encoded, given out for the GLSL writer in the other module; `MoireView`; `MoireShadeInputs`
@@ -224,8 +224,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     values with its first word.
   - Check: `mo-no-lamp-copy` (row 18), run at T-034.
   - Requirements: FR-R03G2205-001, FR-R03G2205-003, FR-R03G2205-009.
-  - Depends on: T-R03G2205-005.
-- [ ] T-R03G2205-007 (agent A) Programs, runs, coded copies and the stars that stay.
+  - Depends on: T-R03G2205-005. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
+- [X] T-R03G2205-007 (agent A) Programs, runs, coded copies and the stars that stay.
   - Files: `MO/Scene/MoirePartCodes.swift` (scratch).
   - Work: `MoireProgram` ("raw values equal `MO_PROGRAM`"); `runs`, `coded` ("codes at scale 64; run totals equal the
     part's vertex count"), `kept(level:lower:upper:)` and `changingStars(_:)` (block B3), through `VertexCode` and
@@ -236,8 +236,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     3, any other 4 … 7.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-005, FR-R03G2205-008.
-  - Depends on: T-R03G2205-006.
-- [ ] T-R03G2205-008 [P] (agent B) The CPU footprint with a depth test (P4).
+  - Depends on: T-R03G2205-006. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
+- [X] T-R03G2205-008 [P] (agent B) The CPU footprint with a depth test (P4).
   - Files: `MO/Scene/MoireFootprint.swift` (scratch).
   - Work: block B6: per pixel centre the front opaque shape with its class, shape number, position and normal; shapes
     are the coded parts after `MoireShading.moved`; an optional list of pixel boxes limits the work. In the form of
@@ -246,7 +246,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     per-pixel rule; a triangle that joins two codes is refused. It knows no expected number.
   - Check: `release-build` (row 32), run at T-041.
   - Requirements: FR-R03G2205-005, FR-R03G2205-009.
-  - Depends on: T-R03G2205-003.
+  - Depends on: T-R03G2205-003. — Verified 2026-12-27: agent B's draft installed in d9b199306; every named test exists and passes in `host-look`, `host-look-a2` and `host-look-all`; the pin suite failed only while the literal was open.
 - [ ] T-R03G2205-009 [P] (agent C) The shader frame and the drawing's body.
   - Files: `MO/Experience/MoireObservatoryShaders.swift`, `MO/Experience/MoireObservatoryLitDrawing.swift` (scratch).
   - Work: one fragment text with `#define MO_PROGRAM`, constants through `GLSLLiteral`, the ten programs in
@@ -279,7 +279,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 **Goal**: every class has its light; caps, masts and rods follow the visibility rule.
 **Independent test**: the rule holds for 333 of 333 witness settings on the twin and for seven scenes on the simulator.
 
-- [ ] T-R03G2205-011 [P] [US1] (agent B) The visibility tests (counterexample 2) and the class light.
+- [X] T-R03G2205-011 [P] [US1] (agent B) The visibility tests (counterexample 2) and the class light.
   - Files: `MO/SceneTests/MoireObservatoryLookTests.swift` (scratch).
   - Work: one sweep per process in a `static let`: each of the 333 settings once per tier 0 and 3 at 256 × 256 in the
     authored view, only boxes around the caps with a margin of 3 pixels, shaded for both contrast modes at shine 1 and
@@ -293,8 +293,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-001, FR-R03G2205-002, FR-R03G2205-005, FR-R03G2205-006; SC-R03G2205-001; US1-1 … US1-3;
     E3, E4, E13.
-  - Depends on: T-R03G2205-004, T-R03G2205-008.
-- [ ] T-R03G2205-012 [US1] (agent A) Surface classes, cap sizes, breath and shine.
+  - Depends on: T-R03G2205-004, T-R03G2205-008. — Verified 2026-12-27: agent B's draft installed in d9b199306; every named test exists and passes in `host-look`, `host-look-a2` and `host-look-all`; the pin suite failed only while the literal was open.
+- [X] T-R03G2205-012 [US1] (agent A) Surface classes, cap sizes, breath and shine.
   - Files: `MO/Scene/MoireShading.swift` (scratch).
   - Work: `MoireSurface` ("24 classes; the backdrop is a function of its own"); `surface(code:state:)`, `colour`, one
     row of the spec's surface table per class, `backdropColour`, `encoded`, `capRadius`, `breath`, `shine`; a class with
@@ -304,7 +304,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     last column.
   - Check: `mo-no-lamp-copy` (row 18), run at T-034.
   - Requirements: FR-R03G2205-001, FR-R03G2205-002, FR-R03G2205-005, FR-R03G2205-006, FR-R03G2205-009.
-  - Depends on: T-R03G2205-007.
+  - Depends on: T-R03G2205-007. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
 - [ ] T-R03G2205-013 [US1] (agent C) The programs of frame, marks, field, stars, tally, verdict and backdrop.
   - Files: `MO/Experience/MoireObservatoryShaders.swift`, `MO/Experience/MoireObservatoryLitDrawing.swift` (scratch).
   - Work: programs 1, 2, 3, 5, 6, 7 and 9 of contracts/shaders.md: the surface rows with R1 and R2, the star vertex rule
@@ -337,7 +337,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 **Goal**: bands of light on the board, full only under the stars, none with increased contrast.
 **Independent test**: weight 1 exactly at 510 stars over 200 scenes; nothing above 0.487 near another point.
 
-- [ ] T-R03G2205-015 [P] [US2] (agent B) The fringe tests (counterexample 1).
+- [X] T-R03G2205-015 [P] [US2] (agent B) The fringe tests (counterexample 1).
   - Files: `MO/SceneTests/MoireObservatoryLookTests.swift` (scratch).
   - Work: `fringeIsOneExactlyAtTheStars`: 200 scenes, every whole point of the board, the ring one step outside the sky
     included; `fringeStaysLowElsewhere`: 16 places per unit over the whole board and all crossings of the 5 targets and
@@ -347,8 +347,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     most 0.25, 0 beyond the sky's cells; the plain product is 1 at the six; board at most 0.16; 3 tests.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-004; SC-R03G2205-002; US2-1 … US2-3; E1, E2, E5.
-  - Depends on: T-R03G2205-011.
-- [ ] T-R03G2205-016 [US2] (agent A) Phases, product and fringe weight.
+  - Depends on: T-R03G2205-011. — Verified 2026-12-27: agent B's draft installed in d9b199306; every named test exists and passes in `host-look`, `host-look-a2` and `host-look-all`; the pin suite failed only while the literal was open.
+- [X] T-R03G2205-016 [US2] (agent A) Phases, product and fringe weight.
   - Files: `MO/Scene/MoireShading.swift` (scratch).
   - Work: `phases(level:setting:)` ("per layer a, b, o, p; (0, 0, 0, 1) past n"), `product`, `fringe` with the window of
     `windowInner` and `windowOuter` through the shared smoothstep (`ClueReference.smoothstep`, VisualCoreParameters).
@@ -356,7 +356,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     or verdict is read from it.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-004, FR-R03G2205-008, FR-R03G2205-009.
-  - Depends on: T-R03G2205-012.
+  - Depends on: T-R03G2205-012. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
 - [ ] T-R03G2205-017 [US2] (agent C) The board program.
   - Files: `MO/Experience/MoireObservatoryShaders.swift` (scratch).
   - Work: program 0: `mo_product`, `mo_fringe` and the board row with front face, sky cells, `u_mix` and the two layer
@@ -384,7 +384,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 **Goal**: bars, rings, masts and balls keep a least width in pixels, dim when widened, and have soft edges.
 **Independent test**: the light of a line varies by at most 10 % over 64 positions, on the simulator by at most 12 %.
 
-- [ ] T-R03G2205-019 [P] [US3] (agent B) The line tests (counterexample 3).
+- [X] T-R03G2205-019 [P] [US3] (agent B) The line tests (counterexample 3).
   - Files: `MO/SceneTests/MoireObservatoryLookTests.swift` (scratch).
   - Work: `lineLightIsSteady` (widths 0.55, 0.75, 1.0 and 1.33 pixels, directions 90°, 63.4°, 45° and 26.6°, 64
     positions; fade and middle opacity without a jump over a growing distance), `aHardLineComesAndGoes` (the same sweep
@@ -395,8 +395,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     bar at most 0.30; 3 tests.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-003; SC-R03G2205-003; US3-1 … US3-3; E11, E12.
-  - Depends on: T-R03G2205-015.
-- [ ] T-R03G2205-020 [US3] (agent A) The line rule and the vertex rules at rest.
+  - Depends on: T-R03G2205-015. — Verified 2026-12-27: agent B's draft installed in d9b199306; every named test exists and passes in `host-look`, `host-look-a2` and `host-look-all`; the pin suite failed only while the literal was open.
+- [X] T-R03G2205-020 [US3] (agent A) The line rule and the vertex rules at rest.
   - Files: `MO/Scene/MoireLineRule.swift`, `MO/Scene/MoireShading.swift` (scratch).
   - Work: `MoireLineRule` ("plain numbers, no game type"); in `MoireShading` `moved` with the rules of
     contracts/shaders.md §Vertex rules for marks, masts, caps, bars and balls, `lineValues` (the twin of `v_line`) and
@@ -405,7 +405,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     ball is flattened to the front plane of its bars and placed 1 ÷ 0.84 farther out; a tag does not move.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-003, FR-R03G2205-005, FR-R03G2205-009.
-  - Depends on: T-R03G2205-016.
+  - Depends on: T-R03G2205-016. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
 - [ ] T-R03G2205-021 [US3] (agent C) `mo_vertex` for marks and gratings, and the translucent grating.
   - Files: `MO/Experience/MoireObservatoryShaders.swift`, `MO/Experience/MoireObservatoryLitDrawing.swift` (scratch).
   - Work: `mo_unitsPerPixel` and `mo_vertex` for programs 2 and 8, `mo_edge`, the fragment of program 8 with bar, ball
@@ -433,7 +433,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 **Goal**: a hand on every offset dial; the lattice turns or slides, stars wait for it, and an undo plays it backward.
 **Independent test**: 391 witness edits at N 22 … 27 give 59,823 mirrored frames with equal bits.
 
-- [ ] T-R03G2205-023 [P] [US4] (agent B) The tests of tooth and change.
+- [X] T-R03G2205-023 [P] [US4] (agent B) The tests of tooth and change.
   - Files: `MO/SceneTests/MoireObservatoryLookTests.swift` (scratch).
   - Work: `toothMarksTheOffset` (every offset dial of the 200 scenes by `moved`: one sector reaches 0.14 P, its length,
     light on the front face, points on 390 × 844), `editsAreMirrored` (every edit, N 22 … 27, all fields of
@@ -446,8 +446,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
     within 1e-12; 5 tests.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-006 … FR-R03G2205-008; SC-R03G2205-004, SC-R03G2205-005; US4-1 … US4-3; E5, E7 … E11.
-  - Depends on: T-R03G2205-019.
-- [ ] T-R03G2205-024 [US4] (agent A) The change, the part state, the draw order and the moving rules.
+  - Depends on: T-R03G2205-019. — Verified 2026-12-27: agent B's draft installed in d9b199306; every named test exists and passes in `host-look`, `host-look-a2` and `host-look-all`; the pin suite failed only while the literal was open.
+- [X] T-R03G2205-024 [US4] (agent A) The change, the part state, the draw order and the moving rules.
   - Files: `MO/Scene/MoirePartCodes.swift`, `MO/Scene/MoireShading.swift` (scratch).
   - Work: `MoireChange` ("exactly one layer differs in exactly one of rotation and offset"), `MoireChangeFrame` ("the
     same bits for a frame and its mirror") through `TickBlend` and `windowShare`; `MoirePartState` and
@@ -458,7 +458,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     `leastShare` is not drawn.
   - Check: `mo-no-own-sort-or-ease` (row 20), run at T-035.
   - Requirements: FR-R03G2205-005 … FR-R03G2205-009.
-  - Depends on: T-R03G2205-020.
+  - Depends on: T-R03G2205-020. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
 - [ ] T-R03G2205-025 [US4] (agent C) The dial program, the motion and the part list of a change.
   - Files: `MO/Experience/MoireObservatoryShaders.swift`, `MO/Experience/MoireObservatoryLitDrawing.swift` (scratch).
   - Work: program 4 with the tooth; turn, slide and weight in `mo_vertex`; `setChange` and `update`; the part list of
@@ -489,7 +489,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 **Goal**: four tiers with one digest, accessibility inputs, a fallback, no leak, five stored stills.
 **Independent test**: the digest equals the model's on host and iOS 27.2; no 60-frame window holds four flashes.
 
-- [ ] T-R03G2205-027 [P] [US5] (agent B) The tests of table, refusals, governor and play, and the pin suite.
+- [X] T-R03G2205-027 [P] [US5] (agent B) The tests of table, refusals, governor and play, and the pin suite.
   - Files: `MO/SceneTests/MoireObservatoryLookTests.swift` (scratch).
   - Work: `encodingHasTheContractsFields`, `standardTableIsLegalAndMatchesTheSceneTiers`, `refusalsNameTheFirstField`
     (the 22 bad looks of the model's `BAD`, each through `MoireLook.init`; one of them with two faults names the first),
@@ -499,16 +499,16 @@ only the scene tests can see; parity cells are formulas of (x, y).
     in the model's order; 30 frames over budget give one step; 5 tests and 1.
   - Check: `host-look` (row 11), `host-look-pin` (row 13), read at T-033 and T-034.
   - Requirements: FR-R03G2205-005, FR-R03G2205-010, FR-R03G2205-011; SC-R03G2205-008; US5-2, US5-3.
-  - Depends on: T-R03G2205-023.
-- [ ] T-R03G2205-028 [P] [US5] (lead) The probe.
+  - Depends on: T-R03G2205-023. — Verified 2026-12-27: agent B's draft installed in d9b199306; every named test exists and passes in `host-look`, `host-look-a2` and `host-look-all`; the pin suite failed only while the literal was open.
+- [X] T-R03G2205-028 [P] [US5] (lead) The probe.
   - Files: `MO/SceneTests/MoireObservatoryLookProbeTests.swift` (scratch).
   - Work: prints the eight lines of contracts/look.md §Expected probe lines from the public twin and B's footprint, for
     tier 0; asserts nothing.
   - Expected: 1 test; the eight lines, compared by reading with the model's.
   - Check: `probe` (row 9), run at T-033.
   - Requirements: FR-R03G2205-009; SC-R03G2205-001 … SC-R03G2205-005.
-  - Depends on: T-R03G2205-003.
-- [ ] T-R03G2205-029 [US5] (agent A) The checked look, the table, its encoding and its governor.
+  - Depends on: T-R03G2205-003. — Verified 2026-12-27: drafted by agent B, read by the lead; one test, eight lines, all equal to the model's in `probe`.
+- [X] T-R03G2205-029 [US5] (agent A) The checked look, the table, its encoding and its governor.
   - Files: `MO/Scene/MoireObservatoryLook.swift` (scratch).
   - Work: `MoireLook.init` with the refusal order of contracts/look.md through `FieldRangeCheck`; `MoireLookTable`
     ("count equals `MoireSceneDetail.table.count`"), `standard`, `lines`, `encoded`, `digest`, `governor`, `glowGraph`,
@@ -517,7 +517,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
     all backdrops; the 14 contrast values last.
   - Check: `host-look` (row 11), read at T-033.
   - Requirements: FR-R03G2205-005, FR-R03G2205-010, FR-R03G2205-011.
-  - Depends on: T-R03G2205-024.
+  - Depends on: T-R03G2205-024. — Verified 2026-12-27: agent A's draft installed in d9b199306; every name stands in the sources and its tests pass in `host-look` and `host-look-a2` (25 each); digest 4943cfa0…f4427 as the model.
 - [ ] T-R03G2205-030 [US5] (agent C) Accessibility inputs, fallback, lifecycle, glow and seams.
   - Files: `MO/Experience/MoireObservatoryLitDrawing.swift` (scratch).
   - Work: `setReduceMotion`, `setReduceFlashing`, `setIncreasedContrast`, `setLook`, `releaseGPU`, `unlitDrawing`,
@@ -557,7 +557,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
 
 ## Phase 8: Install and evidence (lead)
 
-- [ ] T-R03G2205-033 (lead) Manifest step 1, A's and B's files and the probe; two agreeing runs.
+- [X] T-R03G2205-033 (lead) Manifest step 1, A's and B's files and the probe; two agreeing runs.
   - Files: `Packages/ExperiencesRound03/Package.swift`; the four files of A, the two of B, the probe.
   - Work: row 4 first; with exit 1 nothing is installed. Then `MoireObservatoryScene` gains VisualCoreShaderSource,
     EffectsGraph, Parameters and Diagnostics, and `MoireObservatorySceneTests` the same four and VisualCoreTestSupport.
@@ -567,8 +567,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `window-present` (row 4), `host-build` (row 8), `probe` (row 9), `host-look` (row 11), `host-look-a2` (row
     12).
   - Requirements: FR-R03G2205-001 … FR-R03G2205-010; SC-R03G2205-001 … SC-R03G2205-005, SC-R03G2205-008.
-  - Depends on: T-R03G2205-027 … T-R03G2205-029; **`TickBlend.windowShare` in HEAD (T-R03G2005-010)**.
-- [ ] T-R03G2205-034 (lead) Pin the look digest, prove the scene unchanged, commit once.
+  - Depends on: T-R03G2205-027 … T-R03G2205-029; **`TickBlend.windowShare` in HEAD (T-R03G2005-010)**. — Verified 2026-12-27: `window-present` one line; `host-build` complete; `probe` 1 test, eight lines as the model; `host-look` and `host-look-a2` 25 tests each, same digest 4943cfa0…f4427. The new tests take 42 … 44 s, not 30 s: the cost is the scene compiler's mesh check over all 200 scenes and three rows; kept, because less would drop coverage the contract asks for; group g decides at T-044's mirror.
+- [X] T-R03G2205-034 (lead) Pin the look digest, prove the scene unchanged, commit once.
   - Files: `MO/SceneTests/MoireObservatoryLookTests.swift` (the literal).
   - Work: write the agreed digest; rows 13 … 16 and 18; one commit of `Package.swift`, the seven files and the records.
   - Expected: 1 test; then 67 tests (41 of R03-G22-04, 24, 1 and 1); lines 70 … 74 and the scene sources unchanged. No
@@ -576,8 +576,8 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `host-look-pin` (row 13), `host-look-all` (row 14), `mo-scene-pins` (row 15), `scene-sources-unchanged` (row
     16), `mo-no-lamp-copy` (row 18).
   - Requirements: FR-R03G2205-010 … FR-R03G2205-012; SC-R03G2205-008.
-  - Depends on: T-R03G2205-033.
-- [ ] T-R03G2205-035 (lead) Manifest step 2, C's and D's files; commit without a push.
+  - Depends on: T-R03G2205-033. — Verified 2026-12-27: `host-look-pin` 1; `host-look-all` 67 tests in 6 suites (184 s); `mo-scene-pins` lines 70 … 74 equal; `scene-sources-unchanged` prints nothing; `mo-no-lamp-copy` lists its file; committed as d9b199306. The push is deferred with the CI read.
+- [X] T-R03G2205-035 (lead) Manifest step 2, C's and D's files; commit without a push.
   - Files: `Packages/ExperiencesRound03/Package.swift`; the two files of C, the three of D.
   - Work: `MoireObservatoryExperience` and its tests gain the same four products and VisualCoreEffects (iOS only); a
     host build shows that the files compile empty on macOS (unattested). Rows 17 and 19 … 21, then the commit, then row
@@ -587,7 +587,7 @@ only the scene tests can see; parity cells are formulas of (x, y).
   - Check: `mo-no-vc-copy` (row 17), `mo-no-own-pass` (row 19), `mo-no-own-sort-or-ease` (row 20), `mo-no-derivatives`
     (row 21), `shared-untouched` (row 22).
   - Requirements: FR-R03G2205-001, FR-R03G2205-003, FR-R03G2205-011, FR-R03G2205-012.
-  - Depends on: T-R03G2205-030, T-R03G2205-032, T-R03G2205-034.
+  - Depends on: T-R03G2205-030, T-R03G2205-032, T-R03G2205-034. — Verified 2026-12-27: the four greps list their files; macOS builds; committed as dcacf5ed5; `shared-untouched` prints nothing.
 - [ ] T-R03G2205-036 (lead) Export exactly that commit, compile the iOS files for the first time, then push.
   - Files: none in the repository.
   - Work: refresh `<export>` with `git archive HEAD`, clone the ANGLE frameworks into it with `cp -c -R`, write the

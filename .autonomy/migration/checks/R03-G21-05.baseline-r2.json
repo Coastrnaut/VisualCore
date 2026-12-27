@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "10d8407c5",
+    "--",
+    "Packages/ExperiencesRound03/PhaseGarden",
+    "docs/apps/phase-garden"
+  ],
+  "command": "git diff --exit-code --stat 10d8407c5 -- Packages/ExperiencesRound03/PhaseGarden docs/apps/phase-garden",
+  "elapsed_seconds": 0.033,
+  "exit_code": 0,
+  "finished": "2026-12-27T07:41:47+00:00",
+  "gate": "R03-G21-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G21-05.baseline-r2.log",
+  "log_sha256": "9840b064fff8cc2b6cbba76ff56b4664f9e6a8347e06b2d55e1cd87688b11df4",
+  "name": "baseline-r2",
+  "started": "2026-12-27T07:41:47+00:00",
+  "timed_out": false
+}
