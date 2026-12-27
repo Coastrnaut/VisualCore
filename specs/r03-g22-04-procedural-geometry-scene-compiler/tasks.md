@@ -736,7 +736,7 @@ and the frames are kept as PNGs with their SHA-256.
     --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing MoireObservatorySceneTests
     MoireObservatoryExperienceTests --result-name r03g2204-sim-27-x`.
   - Requirements: FR-R03G2204-012, SC-R03G2204-005, SC-R03G2204-006; US4-1, US4-2, US5-1, US5-2, US5-3; E10, E13.
-  - Depends on: T-R03G2204-034. — Verified 2026-12-26: export of 82c51681f, trees R03 , VC , VCR ; export-equal empty; sim-27-x 41 + 4 tests, digests equal the pins, 354 lines equal the model, drawn 1.0, stray 0.0; gratings 463 to 869 pixels, least 18 (stars, mo-081)
+  - Depends on: T-R03G2204-034. — Verified 2026-12-26: export of 82c51681f, trees R03 e6a5ae8fb, VC 2523b37a7, VCR 6de61a75f; export-equal empty; sim-27-x 41 + 4 tests, digests equal the pins, 354 lines equal the model, drawn 1.0, stray 0.0; gratings 463 to 869 pixels, least 18 (stars, mo-081)
 - [X] T-R03G2204-036 (lead) The five stills, looked at.
   - Files: `docs/apps/moire-observatory/stills/ios27/` (five PNGs, `SHA256SUMS`).
   - Work: `TEST_RUNNER_VC_WRITE_STILLS` is exported for row 30 alone as the export's own stills folder, then unset.
